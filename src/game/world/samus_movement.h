@@ -37,7 +37,7 @@ struct SamusHanging :                                // @ 0x003BBD34
     explicit SamusHanging(CSamusMovement* whose) : SamusWay(whose, MovesAs::kHangs) {}
     void collider_changed() override;                // whether the edge is still there. Its other vtable's +0x00. @ 0x005E3B70
 
-    // +0x10 not kept, 12 bytes: where she stands after she climbed
+    Vector3 m_stand{0, 0, 0};                        // +0x10, where she stands after she climbed
     Vector3 m_edge{0, 0, 0};                         // +0x1C, as high as it, and her width beside it
     Vector3 m_away{0, 0, 0};                         // +0x28, from the wall
     Handle<Collider> m_on;                           // +0x34
@@ -172,6 +172,7 @@ class CSamusMovement : public CPlayerMovement {
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
+    void happened(int16_t kind);                                     // its events 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
 
  private:
@@ -239,7 +240,9 @@ class CSamusMovement : public CPlayerMovement {
     void raise_gun_hanging(CAnimationComponent& its);                // from 0x003BB904 on
     void hear_stick_hanging();                                       // @ 0x003BABD4
     bool may_climb() const;                                          // @ 0x003BBCA4
-    bool climb(StepFrame& frame);                                    // left out: she never does. @ 0x003BB4A8
+    bool climb(StepFrame& frame);                                    // up to the edge, if there is room. @ 0x003BB4A8
+    bool has_room_after(const StringId& action, Shape* shape, uint16_t layers, const Vector3& from, Vector3* there) const;   // @ 0x005AA1E0
+    bool is_blocked_at(const Vector3& place, uint16_t layers, Shape* shape) const;   // @ 0x005AFB00
     Answer jump_from_edge();                                         // off it, or she lets go. @ 0x003BB024
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
     bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C

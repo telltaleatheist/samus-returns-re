@@ -99,7 +99,7 @@ for each in (0x103580, 0x593378):                              # the sounds of a
 files.CALLED[0x2A127C] = lambda: 0                              # her aim, brought up to date
 NO_AIM = files.uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x2A127C, end=0x2A127C)
 POWER_BEAM, GUN_NUMBERS, SHOT = 0x79001C, 0x78FAC4, 0x1BC       # two tunables, and a shot's size
-FIRE, SCENARIO, COLLIDING, SAMUS_NODE = 0x78F92C, 0x79BF74, 0x790778, word(0x123188)   # four classes
+FIRE, SCENARIO, COLLIDING, SAMUS_NODE, ANIMATED_NODE = 0x78F92C, 0x79BF74, 0x790778, word(0x123188), 0x779CB0   # five classes
 AIMS = [b"", b"up", b"frontup", b"front", b"frontdown", b"down"]
 
 
@@ -208,7 +208,7 @@ class Original(movements.Original):
     def may_hang(self):
         """Edges hold her, and no boss is fought (0x76F228)."""
         for at, text in ((0x7084AC, b"hanginit"), (0x7084B0, b"hanginitback"), (0x769AB4, b"hangshotfireinit"), (0x769AB8, b"hang2fall"), (0x708494, b"Hang"), (0x70849C, b"Hang Shot"),
-                         (0x707FAC, b"Cant Fire"), (0x707F10, b"blockhang"), (0x7088A8, b"meleehang"), (0x708354, b"FullBody"), (0x708574, b"Ignore Hang"), (0x708418, b"Grapple"), (0x708540, b"Ignore Climb")):
+                         (0x707FAC, b"Cant Fire"), (0x707F10, b"blockhang"), (0x7088A8, b"meleehang"), (0x708354, b"FullBody"), (0x708574, b"Ignore Hang"), (0x708418, b"Grapple"), (0x708540, b"Ignore Climb"), (0x7084A4, b"hangclimb"), (0x7084BC, b"hangshotend"), (0x708158, b"DC_RootMotion")):
             guest.new_name(at, text)
         guest.uc.mem_write(self.game + 0x12E, b"\1")
         guest.put(0x76F228, self.room("bosses", 0x98))
@@ -278,7 +278,7 @@ class Original(movements.Original):
             if a:
                 none = guest.allocate(0x54)
                 guest.uc.mem_write(none, bytes(0x54))
-                guest.call(*((0x2C86B4, self.moving) if a == 182 else (0x2A1138, self.real_aim)), a, none)
+                guest.call(*((0x2C86B4, self.moving) if a in (161, 169, 182) else (0x2A1138, self.real_aim)), a, none)
         elif what == "P":
             files.uc.reg_write(files.arm.UC_ARM_REG_S0, 0xBF800000)
             files.call(0x1E1FF8, part, actions.name(more[:-1].decode()), a, 0, 0)
@@ -355,6 +355,8 @@ def one_of_her(walls, model, tree, actor, animations, colliders, scale=1.0, in_u
     gun = guest.allocate(0x400)       # one that does nothing
     guest.uc.mem_write(gun, bytes(0x400))
     guest.put(both.original.entity + 0x1A4, gun)
+    if hangs:                         # the model once more, for where its joints are
+        guest.put(word(word(both.original.entity + 0x160) + 0x30) + 0xE8, actions.the["thing"])
     both.do("A")
     both.do("M", 1, 1, floats(0))     # the model's place was still each side's own
     return both
@@ -635,19 +637,23 @@ def low_tags(rng, text, frames):
     return rows
 
 
-HANGING = ["hanginit", "hanginitback", "hang", "hang2fall", "hangshotfireinit", "blockhang", "meleehang", "hanganalog", "hangaimend", "fallanalog"]
+HANGING = ["hanginit", "hanginitback", "hang", "hang2fall", "hangclimb", "hangshotfireinit", "hangshotend", "blockhang", "meleehang", "hanganalog",
+           "hangaimend", "fallanalog"]
+
+
+CLIMBS = "climbs.bcskla"
 
 
 def a_hanging_action(rng, text):
     """Those in which she hangs say so for nearly all of their time, and one leads to the next. As in her own file, they name no action for when she lands, and running doesn't end them."""
     frames, hangs = rng.randrange(8, 34), "hang" in text and text != "hang2fall"
-    its = {"Hang": 0.97 if hangs else 0.01, "Analog Aim": 0.9 if "analog" in text else 0, "Ignore Hang": 0.03, "Spin Jump": 0.9 if text.startswith("spin") else 0.03, "Climbing": 0.03, "Grapple": 0.02,
+    its = {"Hang": 0.97 if hangs else 0.01, "Analog Aim": 0.9 if "analog" in text else 0, "Ignore Hang": 0.03, "Spin Jump": 0.9 if text.startswith("spin") else 0.03, "Climbing": 0.95 if text == "hangclimb" else 0.03, "Grapple": 0.02,
            "Ignore SpinJump": 0.04, "Ignore Climb": 0.05, "Cant Fire": 0.1, "Hang Shot": 0.15 if hangs else 0, "Crouch": 0.03,
            "Tweak Fall End Action": 0.96 if hangs else 0.1, "Ignore Rotation": 0.5 if hangs else 0, "Ignore Jump": 0.1}
     rows = [struct.pack("<I", 1) + trees.text(key) + struct.pack("<2i", *((0, frames) if rng.random() < 0.8 else (0, rng.randrange(1, frames)))) + values() for key, chance in its.items() if rng.random() < chance]
     repeats = text in ("relax", "run", "crouch", "fall", "hang")
-    follows = "" if repeats else "hang" if hangs and rng.random() < 0.9 else "fall"
-    return struct.pack("<H6B", frames, len(rows), 0, 0, 0, 0, 0) + trees.text(text) + trees.text(rng.choice(actions.PLAYED)) + trees.text(follows) + \
+    follows = "" if repeats else rng.choice(("relax", "fall")) if text == "hangclimb" else "hang" if hangs and rng.random() < 0.9 else "fall"
+    return struct.pack("<H6B", frames, len(rows), 0, 0, 0, 0, 0) + trees.text(text) + trees.text(CLIMBS if text == "hangclimb" and rng.random() < 0.9 else rng.choice(actions.PLAYED)) + trees.text(follows) + \
         struct.pack("<Ii2f", int(repeats) | 4, 2 if hangs or text.startswith("spin") else 0, rng.choice((0.0, 0.12)), -1.0) + b"".join(rows)
 
 
@@ -663,12 +669,12 @@ def that_fires(rng):
             ("Gun Check Back Analog Fall Distance", 0.06, [])]
 
 
-def with_muzzle(rng, model, count):
-    """One joint of the model gets the name of the arm cannon's end; which one."""
+def with_joint(rng, model, count, name=b"DC_Shot"):
+    """One joint of the model gets that name, or that of the arm cannon's end; which one."""
     at = lambda place: struct.unpack_from("<I", model, place)[0]   # noqa: E731
     which, model = rng.randrange(count), bytearray(model)
     entry, new = at(at(0x24)), len(model)
-    model += b"DC_Shot\0"
+    model += name + b"\0"
     while entry:
         for name in (4, 8):
             if at(its := at(entry) + name) and bytes(model[at(its):]).startswith(b"joint%d\0" % which):
@@ -768,11 +774,26 @@ def ceilings(rng):
     return a_file(a_box(b"floor", b"GENERIC", wide, 200), *rows), 102, places
 
 
-def pillars(rng):
+def a_climb(rng):
+    """An animation that carries her ahead and up about as far as from an edge onto it, now and then too far or not far enough."""
+    up, ahead, frames = rng.choice((66, 66, 70, 90, 40)), rng.choice((60, 90, 90, 90, 150)), rng.randrange(4, 8)
+    tracks, at = b"", 0x14 + 0x28
+    places = []
+    for to in (0, up, ahead):
+        places.append(at + len(tracks))
+        tracks += struct.pack("<2H12f", 3, 2, 0, 0, 0, 0, frames, to, 0, 0, 1000, to, 0, 0)   # after a key the original goes on by its slope, far away
+    for still in (0, 0, 0, 1, 1, 1):                                         # its turns and its size
+        places.append(at + len(tracks))
+        tracks += struct.pack("<2HIf", 0, 2, 0, still)
+    return struct.pack("<4s2IfI10I", b"MANM", 0x60001, 0, 1000, 1, zlib.crc32(b"DC_RootMotion") ^ 0xFFFFFFFF, *places) + tracks
+
+
+def pillars(rng, only=None):
     """Pillars with square corners, their tops where she takes hold or can't: near the ground, under a ceiling, leaning, with something on them. Where each corner is, and on which side of it the wall."""
     rows, corners = [a_box(b"floor", b"GENERIC", 9000, 200)], []
     for i, x in enumerate(range(-1800, 1801, 600)):
-        wide, high, kind = rng.choice((60, 100, 300)), rng.choice((235, 260, 500, 900)), rng.choice(("plain", "plain", "plain", "plain", "plain", "ceiling", "taken", "leans", "beside", "slopes"))
+        wide, high, kind = rng.choice((60, 100, 300)), rng.choice((235, 260, 500, 900)), only or rng.choice(("plain", "plain", "plain", "plain", "plain", "ceiling", "taken", "leans", "beside", "slopes"))
+        wide = 300 if kind == "farther" else wide
         top, half = 100 + high, wide / 2
         name = b"pillar_%d" % i
         if kind in ("leans", "slopes"):
@@ -785,6 +806,8 @@ def pillars(rng):
             rows.append(a_box(b"over_%d" % i, b"GENERIC", 500, 50, x, top + 25 + rng.choice((15, 25, 60, 120))))
         if kind == "taken":
             rows.append(a_box(b"on_%d" % i, b"GENERIC", 40, 40, x + rng.choice((-1, 1)) * (half - 20 - rng.choice((0, 10, 30))), top + 20))
+        if kind == "farther":                                          # room to hang and to begin a climb, but not to end one
+            rows.append(a_box(b"on_%d" % i, b"GENERIC", 140, 110, x, top + 55))
         if kind == "beside":
             rows.append(a_box(b"beside_%d" % i, b"GENERIC", 40, high, x - half - 100, 100 + high / 2 - rng.choice((0, 50))))
         corners += [(x - half, top, 1), (x + half, top, -1)]
@@ -820,20 +843,20 @@ def at_edges(rng, both, corners, walls):
             both.do("H", 7, rng.choice((3, 3, 2, 1)), floats(rng.uniform(-1, 1), rng.uniform(-1, 1)))
             since = 0
         elif hangs and since % 6 == 5 or rng.random() < 0.03:
-            angle, length = math.radians(rng.choice((0, 0, 30, 45, 90, 180, 180, 150, 225, 270))), rng.choice((1, 1, 0.4, 0))
+            angle, length = math.radians(rng.choice((0, 0, 30, 45, 90, 90, 180, 180, 150, 225, 270))), rng.choice((1, 1, 0.4, 0))
             both.do("S", more=stick(math.cos(angle) * length, length, math.sin(angle) * length))
         if hangs:
             what = rng.random()
             if what < 0.06:
                 both.do("B", 1)
                 found["presses hanging"] += 1
-            elif what < 0.10:
+            elif what < 0.10 and since:                                         # what the original hears is one list, not two
                 both.do("H", 7, rng.choice((3, 2, 1)), floats(rng.uniform(-1, 1), rng.uniform(-1, 1)))
             elif what < 0.14:
                 name = rng.choice((b"blockhang", b"meleehang", b"hang", b"hanginit", b"fall")) + b"\0"
                 both.do("P", 2, len(name), name)
             elif what < 0.2:
-                both.do("W", 0, rng.choice((1, 5, 5, 5, 0x41, 0xC1)), floats(0, 0, 0))
+                both.do("W", rng.choice((0, 0, 161, 169, 169)), rng.choice((1, 1, 5, 5, 5, 0x41, 0xC1)), floats(0, 0, 0))
             elif what < 0.23 and walls:
                 on = movements.behind(word(word(its.moving + 0x754) + 0x34))
                 if on in its.colliders:
@@ -845,7 +868,8 @@ def at_edges(rng, both, corners, walls):
 def count_hangs():
     """What of it happens in the original."""
     where = {0x3BBB80: "times she took hold", 0x3BB700: "times she let go", 0x3BB304: "jumps off", 0x3BB120: "times she fell", 0x5E3B88: "changes heard", 0x3BB9E4: "guns raised", 0x36F29C: "holds looking away",
-             0x36F2F8: "holds aiming freely", 0x2C44FC: "corners of someone's", 0x36EF18: "corners near the ground, or none"}
+             0x36F2F8: "holds aiming freely", 0x3BB568: "climbs", 0x3BB5BC: "climbs refused",
+             0x5AA284: "motions of a climb looked at", 0x5AA3B0: "with room half way", 0x5AA3F4: "and at its end", 0x3BAED0: "events that put her up there", 0x3BAE90: "events that end a shot", 0x2C44FC: "corners of someone's", 0x36EF18: "corners near the ground, or none"}
 
     def one(_uc, address, _size, _data):
         found[where[address]] += 1
@@ -858,26 +882,37 @@ def count_hangs():
 def with_edges():
     with_her_aim()
     guest.uc.hook_del(guest.HOOKS.pop(0x36EAE8))
-    guest.CALLED[0x1EB828] = lambda: int((guest.arg(0), guest.arg(1)) == (movements.current.colliding, COLLIDING))
-    guest.CALLED[0x3BB4A8] = lambda: 0                                   # she never climbs yet
-    guest.HOOKS[0x3BB4A8] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x3BB4A8, end=0x3BB4A8)
+    guest.CALLED[0x1EB828] = is_a
+    guest.CALLED[0x212C5C] = run_there(0x212C5C)                          # where a joint of her model is in an action
+    guest.HOOKS[0x212C5C] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x212C5C, end=0x212C5C)
+
+    def as_ours(uc, _address, _size, _data):                             # of a matrix without an inverse the original leaves what its stack held
+        to, of = guest.arg(0), guest.arg(1)
+        uc.mem_write(to, bytes(uc.mem_read(of, 0x40)))
+    guest.uc.hook_add(guest.UC_HOOK_CODE, as_ours, begin=0x5B403C, end=0x5B403C)
     return count_hangs()
 
 
 def hangs_drawn(rng):
     counted = with_edges()
-    actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
+    actions.PLAYED[:] = [CLIMBS, *(f"{each}.bcskla" for each in "abcdefghijklmn")]
     for turn in range(40):
         model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
         count = actions.joints_of(model)
+        mover = None
+        if turn % 8:                                                # the joint that moves her; without one she can't climb
+            model, mover = with_joint(rng, model, count, b"DC_RootMotion")
         halves = ("Top", "Bottom")                                  # the free aim asks for the upper one by its name
-        moves = lambda half: trees.listed([trees.text("RootMotion") + b"b" + bytes([half != "Top" and turn % 4 == 1]), trees.text("Bone") + b"s" + trees.text(f"joint{rng.randrange(count)}")])  # noqa: E731
+        bones = [f"joint{i}" if i != mover else "DC_RootMotion" for i in range(count)]
+        moves = lambda half: trees.listed([trees.text("RootMotion") + b"b" + bytes([half != "Top" and turn % 4 in (1, 2)]), trees.text("Bone") + b"s" + trees.text(rng.choice(bones))])  # noqa: E731
         nodes = [trees.text("n") + trees.text("CNodeFilterNode") + trees.listed([]), *(trees.text(half) + trees.text(trees.ANIMATED[3]) + moves(half) for half in halves)]
         tree = b"MSAT\1\0\2\0" + trees.listed(nodes) + trees.listed([]) + trees.listed([trees.text(half) + trees.text("n") for half in halves]) + trees.text("n")
         texts = dict.fromkeys([*ACTIONS, *CROUCHING, *HANGING, *FREELY])
         actor = actions.head(rng) + trees.listed([trees.text("Default") + trees.listed([]) + trees.listed([trees.text(half) + trees.listed([a_hanging_action(rng, text) for text in texts]) for half in halves])])
-        walls, corners = pillars(rng)
-        both = one_of_her(walls, model, tree, actor, {each: actions.with_mover(rng, count) for each in actions.PLAYED}, made_up_samus(), rng.choice((1, 1, 1.25)), greatest=rng.choice((42, 42, 42, 60, 25)), hangs=True)
+        walls, corners, hers = *pillars(rng, "farther" if turn % 3 == 1 else None), made_up_samus()
+        if turn % 3:                                                # else her own box is in the way of most climbs, as it is there
+            hers = hers.replace(b"Stand Collider\0\0\0GENERIC\0", b"Stand Collider\0\0\0AI\0")
+        both = one_of_her(walls, model, tree, actor, {each: actions.with_mover(rng, count) if each != CLIMBS else a_climb(rng) for each in actions.PLAYED}, hers, rng.choice((1, 1, 1.25)), greatest=rng.choice((42, 42, 42, 60, 25)), hangs=True)
         walked(both, (0, 102, 0), 120, at_edges(rng, both, corners, len(both.original.colliders)), odd_order=turn % 4 == 3)
     if not all(found[each] for each in counted):
         raise SystemExit(f"not what was meant: {movements.summary()}")
@@ -889,7 +924,7 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
         model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
         muzzle = None
         if fires and turn % 8:                                                  # now and then without one
-            model, muzzle = with_muzzle(rng, model, actions.joints_of(model))
+            model, muzzle = with_joint(rng, model, actions.joints_of(model))
         count, two = actions.joints_of(model), rng.random() < 0.5 or freely     # the free aim asks for the upper half by its name
         halves = ["Top", "Bottom"] if two else ["FullBody"]
 
@@ -1049,7 +1084,7 @@ def hangs_in_first_level(rng):
 def is_a():
     """0x1EB828, for what the gun, "FIRE" and the shots ask: nothing else here has its class."""
     of, its, now = guest.arg(0), guest.arg(1), movements.current
-    return int((of, its) in ((now.fires, FIRE), (now.level_part, SCENARIO), (now.colliding, COLLIDING)) or (its == SAMUS_NODE and of in actions.nodes()))
+    return int((of, its) in ((now.fires, FIRE), (now.level_part, SCENARIO), (now.colliding, COLLIDING)) or (its in (SAMUS_NODE, ANIMATED_NODE) and of in actions.nodes()))
 
 
 def with_her_gun():

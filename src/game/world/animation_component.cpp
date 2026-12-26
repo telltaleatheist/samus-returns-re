@@ -1,5 +1,6 @@
 #include "game/world/animation_component.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <cstdio>
@@ -205,7 +206,7 @@ float hundredths(const KeptAnimation& animation, float seconds) {
 
 }  // namespace
 
-bool CAnimationComponent::joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out) const {
+bool CAnimationComponent::joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out, bool with_models) const {
     static const StringId kDefault("Default");
     if (!action) return false;
     if (seconds < 0) seconds = canonical(static_cast<float>(static_cast<int32_t>(action->frames)) * 30.0f);
@@ -221,7 +222,7 @@ bool CAnimationComponent::joint_in(float seconds, const Action* action, const St
         const resource::AnimatedJoint* const moves = animation->m_animation.m_object->find(its->m_name.hash());
         *out = product(moves ? joint_at(*moves, frame) : *its->m_place, *out);
     }
-    *out = product(drawn->model()->m40, *out);
+    if (with_models) *out = product(drawn->model()->m40, *out);
     return true;
 }
 
@@ -290,6 +291,24 @@ Matrix CAnimationComponent::motion_left(uint32_t parts) const {
     const AnimationTree::Named* const half = m_tree->named(action->set->name);
     const float at = half ? half->nodes[0]->m_playing.m10 : 0.0f;
     return motion(at, canonical(action->seconds - at), action, false, true, parts);
+}
+
+bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
+    static const StringId kJoint("DC_RootMotion");
+    const Action* action = nullptr;                  // of the half that moves that joint, or the last that was looked at. @ 0x00212D08
+    if (m_tree && m_actions)
+        for (const auto* set = m_actions->sets.first(); set; set = set->next) {
+            const auto* const node = dynamic_cast<const CAnimatedNode*>(m_tree->node(set->key));
+            if (!node) continue;
+            action = find_action(set->key, name, false);
+            if (!action || !node->m_animation) continue;
+            const std::vector<uint32_t>& only = node->m_animation->m_only;
+            if (only.empty() || std::find(only.begin(), only.end(), kJoint.hash()) != only.end()) break;
+        }
+    Matrix first = scale_matrix(1, 1, 1), last = first;
+    if (!action || !joint_in(0, action, kJoint, &first, false) || !joint_in(action->seconds, action, kJoint, &last, false)) return false;
+    *out = product(inverse(first), last);            // FIX (A): without an inverse the original goes on with what its stack held
+    return true;
 }
 
 void CAnimationComponent::keep_motion(const Action& stopped) {

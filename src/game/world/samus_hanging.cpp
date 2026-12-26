@@ -8,6 +8,7 @@
 #include "crt/arm_float.h"
 #include "game/collision/edges.h"
 #include "game/collision/find_contact.h"
+#include "game/collision/shape.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/animation_tree.h"
 #include "game/world/action_tags.h"
@@ -184,6 +185,7 @@ void CSamusMovement::step_usual(StepFrame& frame) {
 
 void CSamusMovement::begin_hanging() {
     if (Collider* const its = m_hanging.m_on.get()) its->add(m_hanging);
+    m_hanging.m_stand = kStill;
     m_hanging.m_seconds = 0;
     if (entity->way(Way::kInput)) m_hanging.m_held = stick_of(*entity);
     m_hanging.m_held_then = {0, 0};
@@ -215,8 +217,56 @@ bool CSamusMovement::may_climb() const {
     return !action_has(*entity, "Climbing") && hers && hers->m_state != AimState::kFree && !action_has(*entity, "Ignore Climb");
 }
 
-// Left out: the climb. 0x003BB4A8
-bool CSamusMovement::climb(StepFrame&) { return false; }
+// Whether a shape, a tenth smaller, touches something there. That it is made smaller and larger again leaves it a little off, as in the original. @ 0x005AFB00
+bool CSamusMovement::is_blocked_at(const Vector3& place, uint16_t layers, Shape* shape) const {
+    constexpr float kSmaller = 1.0f - 0.1f;
+    if (!shape || !g_level_shapes) return false;     // FIX (A): without a shape the original reads through null
+    shape->scale(kSmaller);
+    const bool touches = g_level_shapes->m_space.test_shape(layers, *shape, place_and_scale(place, {1, 1, 1}), nullptr);
+    shape->scale(canonical(1.0f / kSmaller));
+    return touches;
+}
+
+// Whether an action would carry her to where there is room, once what is left of the one at play has; and at half of the way, already as high.
+bool CSamusMovement::has_room_after(const StringId& action, Shape* shape, uint16_t layers, const Vector3& from, Vector3* there) const {
+    const CAnimationComponent* const its = animation_of(*entity);
+    Matrix moves = scale_matrix(1, 1, 1);
+    if (!its || !its->motion_of(action, &moves)) return false;
+    const Matrix after = product(product(entity->place.matrix(), its->motion_left(kMotionTurn)), moves);
+    const Vector3 at{after.rows[0][3], after.rows[1][3], after.rows[2][3]}, way = minus(at, entity->place.place());
+    if (is_blocked_at({canonical(from.x + canonical(way.x * 0.5f)), canonical(from.y + way.y), canonical(from.z + 0.0f)}, layers, shape)) return false;
+    if (is_blocked_at(plus(from, way), layers, shape)) return false;
+    *there = at;
+    return true;
+}
+
+// Left out: where only the Morph Ball has room she becomes it ("hangclimb2mb").
+bool CSamusMovement::climb(StepFrame& frame) {
+    static const StringId kClimb("hangclimb");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its) return false;
+    const Collider* const hers = m_by_action ? m_by_action : m_usual;
+    Vector3 there{0, 0, 0};
+    if (lets_go_seconds > 0 || action_has(*entity, "Ignore Hang")) return false;
+    if (!has_room_after(kClimb, hers ? hers->m_shape.get() : nullptr, m1C8, frame.to.place(), &there)) return false;
+    m_hanging.m_stand = there;
+    its->play(kClimb, 0, kAgain);
+    landed();
+    return true;
+}
+
+// Of an action's events, those that her way to move hears. Nothing on the cartridge has 161: it is the climb's own motion that carries her up.
+void CSamusMovement::happened(int16_t kind) {
+    static const StringId kShotEnd("hangshotend");
+    if (m_moves_as != MovesAs::kHangs) return;
+    if (kind == 161) {
+        entity->place.put_at(m_hanging.m_stand);
+        entity->was_placed = true;
+    } else if (kind == 169) {
+        const CGunComponent* const hers = gun();
+        if (CAnimationComponent* const its = animation_of(*entity); its && !(hers && hers->mC8)) its->play(kShotEnd);
+    }
+}
 
 void CSamusMovement::raise_gun_hanging(CAnimationComponent& its) {
     static const StringId kFireInit("hangshotfireinit"), kFullBody("FullBody");

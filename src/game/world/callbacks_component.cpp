@@ -140,8 +140,11 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 35:   // 0x00357DE4
             if (CLifeComponent* const life = life_of(*entity)) life->happened(kind, arguments);
             return;
-        case 182:   // 0x00357CA8. Left out: the other kinds that her movement hears
+        case 182:   // 0x00357CA8, and 161 and 169 below. Left out: the other kinds that her movement hears
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
+            return;
+        case 161: case 169:
+            if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->happened(kind);
             return;
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:

@@ -71,12 +71,14 @@ class CAnimationComponent : public CComponent {
     // The same from where the action that moves it is, for the node that does. @ 0x005B4078
     Matrix motion_ahead(float seconds, bool own_speed, bool tweaked, uint32_t parts) const;
     Matrix motion_left(uint32_t parts) const;                        // of that action to its end, in the action's own seconds. @ 0x005B4248
+    // How an action would move the creature, from its first frame to its end, whatever plays; false when none has that joint. @ 0x005B3F14
+    bool motion_of(const StringId& name, Matrix* out) const;
     void keep_motion(const Action& stopped);                         // what is left of it when it is cut short. @ 0x00353B58
     void forget_motion();                                            // @ 0x00163DE0
 
-    // Where a joint of its model is so many seconds into that action, whatever plays; below 0: at its end. False without the action or the joint.
+    // Where a joint of its model is so many seconds into that action, whatever plays; below 0: at its end. `with_models`: moved by the model's own matrix too. False without the action or the joint.
     // @ 0x00212C5C, with 0x00217A68
-    bool joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out) const;
+    bool joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out, bool with_models = true) const;
 
     AnimationTree* m_tree = nullptr;                // +0x30, its own
     StringId m_default{"relax"};                    // +0x34, the action after one that names none

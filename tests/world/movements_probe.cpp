@@ -219,7 +219,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
-        said += std::string("hangs ") + name_of(on.m_on.get()), say_all({on.m_edge, on.m_away}), say(on.m_gone, on.m_seconds, on.m_held.x, on.m_held.y, on.m_let_go_x, on.m_let_go_y, on.m_held_then.x, on.m_held_then.y, on.m_let_go_x_then, on.m_let_go_y_then, on.m_aimed_freely), said += "\n";
+        said += std::string("hangs ") + name_of(on.m_on.get()), say_all({on.m_stand, on.m_edge, on.m_away}), say(on.m_gone, on.m_seconds, on.m_held.x, on.m_held.y, on.m_let_go_x, on.m_let_go_y, on.m_held_then.x, on.m_held_then.y, on.m_let_go_x_then, on.m_let_go_y_then, on.m_aimed_freely), said += "\n";
     }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
@@ -434,6 +434,7 @@ int main() {
                 if (step.b & 16) aim->m_front_seconds = front;
                 NamedValues none;
                 if (step.a == 182) dynamic_cast<CSamusMovement&>(*movement).lower_gun();
+                else if (step.a == 161 || step.a == 169) dynamic_cast<CSamusMovement&>(*movement).happened(static_cast<int16_t>(step.a));
                 else if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
                 break;
             }

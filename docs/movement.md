@@ -122,7 +122,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), climbing from an edge and stepping up a low one (0x3BB4A8, 0x2C8EF4), the state of the Grapple Beam, and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), stepping up a low edge (0x2C8EF4), the state of the Grapple Beam, and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
@@ -182,10 +182,16 @@ hanging have a tag "Tweak Fall End Action" that names nothing, which keeps the l
 **The stick** does nothing until it was let go since she took hold, and since she last aimed freely (0x3BABD4), each axis by itself: back in the middle, or over to the other side. Then up climbs, down lets go, and to the wall
 climbs, or lets go if it is below the middle.
 
+**She climbs** (0x3BB4A8) unless she let go less than 0.2 seconds ago or her action says "Ignore Hang", "Ignore Climb" or "Climbing", and only if there is room (0x5AA1E0). For that the game takes the joint "DC_RootMotion" at the first
+and the last frame of "hangclimb" (0x5B3F14): how the action will move her, after what is left of the turn of the one at play. Her collider, a tenth smaller (0x5AFB00), must touch nothing at two places: all the way up but only half the way across, and at the end. If it fits, "hangclimb"
+starts and its own motion carries her up. She counts as landed at once, and she hangs until the action stops saying "Hang", with her own files at frame 12 of 20.
+
+The place where she will stand is kept, and an event of kind 161 puts her there (0x3BAE5C); no file on the cartridge has one. Kind 169, at the end of "hangshot", plays "hangshotend" unless the gun's +0xC8 is set. Where Samus doesn't fit, the ball is tried with "hangclimb2mb", if she has it.
+
 **The jump button** (0x3BB024) goes by where she aims: to the front or up on a slant with the stick over, she jumps off with a spin; with no aim or up, she climbs; else she lets go ("hang2fall"). When she lets go she
 looks to the wall, unless she aims down on a slant.
 
-**Left out by name:** the climb (0x3BB4A8; until then she never can), a low edge that she steps up to (0x2C8EF4, 0x36E3D4), the ball's way from an edge ("hangclimb2mb"), the fights in which no edge holds
+**Left out by name:** a low edge that she steps up to (0x2C8EF4, 0x36E3D4), the ball's way from an edge ("hangclimb2mb"), the fights in which no edge holds
 her ("queen", "manicminerbot"), and the blocks that she breaks by touching them (0x34CEB4).
 
 ## Samus crouches
@@ -276,7 +282,7 @@ Not ported. Where the original would turn into the ball, ours says so once in th
 - **The change of players**, 1.5 KB: 0x2CA734 (220), 0x1F2074 (232), 0x1E12AC (452), 0x1E0E34 (644). Two more for its other kind: 0x1EB4AC (892), 0x1E09B8 (1,148).
 - **A place with room near one**, 0x5AF6BC (1,092, table +0xD4, three tries). Called in the change of players (0x1EB654 and 0x1EB780, in 0x1EB4AC) and where a character takes another collider (0x185860, in 0x185804, which the ball's own code
   uses at 0x33D1DC). So it belongs to the ball, not to climbing. Three more calls through +0xD4 (0x3A056C, 0x519C78, 0x4A85F4) weren't looked into.
-- **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8), 0x5AFB00 (284; also 0x398514, 0x399A7C). It ends as the ball,
+- **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8) and 0x5AFB00 (284; also 0x398514, 0x399A7C), the last three ported. It ends as the ball,
   by "climb1m2mb" and "climb2m2mb", so it comes after it.
 - **The ball's own movement**, roughly, from the inventory: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C, with the Spider Ball in it; 1 KB of that is ported. Another 25 functions, 5 KB, from 0x33629C to
   0x337450 may be a neighbor's: not checked.
@@ -391,7 +397,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
-After these: climbing from an edge and the grapple, water, being hit, the ball
+After these: the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.
 
 ## Tests
@@ -418,7 +424,7 @@ After these: climbing from an edge and the grapple, water, being hit, the ball
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
   that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
 - `samus_hangs`: thrown at the corners of drawn pillars, with a top near the ground, under a ceiling, with something on it, or leaning; from above and below, rising and falling, aiming and with her gun charging. Hanging, she aims
-  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Replaced in the original: the climb (it never can), and the share of gravity while she is on the Grapple Beam. Not drawn: the two boss fights, edges that don't hold.
+  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: the share of gravity while she is on the Grapple Beam, and what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: the two boss fights, edges that don't hold.
 - `samus_hangs_in_first_level`: the same at the 326 square corners of the surface of SR388, with her own files.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what 0x5A7CE8 aims at by itself,
