@@ -15,6 +15,8 @@
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
+#include "game/world/scenario_entities.h"
+#include "game/world/trigger_component.h"
 
 namespace msr::game {
 
@@ -82,7 +84,6 @@ Collider* put_at_start(CEntity& player, const CEntity& start, Space& cameras) {
     return polygons_at(cameras, kCameraRed, {at.x, at.y}, nullptr);
 }
 
-// Left out: the scenario's triggers are told (its list at +0x1B0), as they aren't ported.
 void start_at(CEntity& player, CEntity& start) {
     static const StringId kStartPoint("STARTPOINT"), kDirX("DirX"), kViewDirX("ViewDirX");
     auto* const point = dynamic_cast<CStartPointComponent*>(start.part(kStartPoint));   // FIX (A): the original reads through null without one
@@ -95,6 +96,9 @@ void start_at(CEntity& player, CEntity& start) {
         const float side = angles.y > 0 ? 1.0f : -1.0f;
         tell_movement(player, kDirX, side);
         tell_movement(player, kViewDirX, side);
+        if (const ScenarioEntities* const level = game_entities().m_scenario)
+            for (const EntityPointer& each : level->m_triggers)
+                if (CEntity* const trigger = each.get()) static_cast<CTriggerComponent*>(trigger->way(Way::kTrigger))->m_player_was_there = false;
         its->stop(true);
     }
     if (point) point->arrived(player);

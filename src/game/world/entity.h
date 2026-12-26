@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 #include "game/base/handle.h"
 #include "game/base/list.h"
@@ -63,7 +64,7 @@ class CEntity : public CTypedObject {
     bool is_out_of_view() const;                         // @ 0x001BBDC4
     float time_factor() const;                           // how fast its time goes, while Phase Drift slows it. @ 0x005E315C
 
-    // +0x08 not kept, 24 bytes: a chain that nothing ported fills
+    std::vector<CEntity*> triggers_in;   // +0x08, the triggers that it is in, the first it came into first; a chain there
     // +0x20 not kept, 24 bytes: the names of its class's sounds (docs/actor-files.md)
     uint32_t m38 = 1;                    // +0x38, bits, not known: 8 is set for Samus and the ball, and none for the third player
     StringId name;                       // +0x3C

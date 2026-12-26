@@ -286,10 +286,11 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
 - **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), and its sounds stop (0x19B834).
-- The triggers that an entity is in, when it leaves the scenario (the chain at +0x08, 0x1C85CC).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 - **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.
+
+**Triggers.** An entity keeps those it is in (+0x08), and leaves them all when it leaves the scenario, before its parts are told: [triggers.md](triggers.md).
 
 ## Tests
 

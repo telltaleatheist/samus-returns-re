@@ -288,6 +288,7 @@ add_library(msr_game STATIC
   src/game/world/samus_hanging.cpp
   src/game/world/samus_movement.cpp
   src/game/world/start_point.cpp
+  src/game/world/trigger_component.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
@@ -505,6 +506,8 @@ add_executable(life_probe EXCLUDE_FROM_ALL tests/world/life_probe.cpp)
 target_link_libraries(life_probe PRIVATE msr_game)
 add_executable(doors_probe EXCLUDE_FROM_ALL tests/world/doors_probe.cpp)
 target_link_libraries(doors_probe PRIVATE msr_game)
+add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
+target_link_libraries(triggers_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)
 target_link_libraries(enemy_life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)

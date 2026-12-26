@@ -1229,7 +1229,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125808	12	4	returns constant	524	bosses	high	file 524: reads its variable 007894A0			
 00125814	12	4	returns constant	756	world	high	file 756: reads its variable 0079269C			
 00125820	12	4	returns constant	630	bosses	high	file 630: reads its variable 0078D038			
-0012582C	12	4	returns constant	666	collision	high	file 666: reads its variable 0078E9CC			
+0012582C	12	4	returns constant	666	collision	high	file 666: reads its variable 0078E9CC	src/game/world/trigger_component.h	triggers	
 00125838	12	4	returns constant	589	enemies	high	file 589: reads its variable 0078B9B8			
 00125844	252	4			unknown	none	no evidence	src/game/world/entity_lists.cpp kLongestStep	entity_steps entity_steps_real level_real	
 00125940	92	4			engine	weak	related code 0.60, strength 1.5: callers			
@@ -2734,7 +2734,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017F510	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0017F530	80				unknown	none	no evidence			
 0017F580	32			706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp level_changed	input_part	0017F5A0
-0017F5A0	100				unknown	none	no evidence			
+0017F5A0	100				unknown	none	no evidence	src/game/world/component.cpp enable	triggers	
 0017F604	716				unknown	none	no evidence			
 0017F8D0	100	4			enemies	weak	related code 0.70, strength 2.4: callers, shared data	src/game/world/scenario.h LevelPath	scenario_list scenario_list_real level_real	
 0017F934	452	20			unknown	none	no evidence			
@@ -3301,7 +3301,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A7B38	1880	168			engine	high	read: finds the file of a character class	src/game/world/actor_classes.cpp ActorClasses::path_of	actor_files	
 001A8290	1612	44			engine	high	read: makes an entity from its actor file	src/game/world/entity.cpp make_entity	entities entities_real entity_lists entity_steps entity_steps_real entity_store entity_store_real	
 001A88DC	12	4	returns constant	907	engine	high	file 907: reads its variable 0079AA48			
-001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580			
+001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580	src/game/world/trigger_component.h	triggers	
 001A88F4	12	4	returns constant	905	enemies	high	file 905: reads its variable 0079A930			
 001A8900	200	24			enemies	weak	related code 0.67, strength 1.0: neighbors			
 001A89C8	1404	16			unknown	none	no evidence			
@@ -3350,7 +3350,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ACC68	12	4	returns constant	919	graphics-engine	high	file 919: reads its variable 0079B344			
 001ACC74	576	24			unknown	none	no evidence			
 001ACEB4	396	20			unknown	none	no evidence			
-001AD040	420	12			unknown	none	no evidence			
+001AD040	420	12			unknown	none	no evidence	src/game/world/trigger_component.cpp	triggers	
 001AD1E4	12	4	returns constant	912	game-sound	high	file 912: reads its variable 0079AE1C			
 001AD1F0	12	4	returns constant	723	graphics-engine	high	file 723: reads its variable 00791340			
 001AD1FC	12	4	returns constant	741	graphics-engine	high	file 741: reads its variable 00791DFC			
@@ -3781,7 +3781,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C84B0	12	4	returns constant	719	graphics-engine	high	file 719: reads its variable 00791118			
 001C84BC	132	4			unknown	none	no evidence			
 001C8540	140				unknown	none	no evidence	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
-001C85CC	228	8			unknown	none	no evidence			
+001C85CC	228	8			unknown	none	no evidence	src/game/world/trigger_component.cpp let_go	triggers	
 001C86B0	20				unknown	none	no evidence	src/game/world/entity_store.h has		
 001C86C4	320	12			engine	weak	related code 0.90, strength 1.8: callers, neighbors	src/game/world/entity_store.cpp EntityStore::take	entity_store entity_store_real	
 001C8804	60				unknown	none	no evidence			
@@ -3796,7 +3796,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C8ECC	12	4	returns constant	634	collision	high	file 634: reads its variable 0078D500			
 001C8ED8	104				unknown	none	no evidence			
 001C8F40	12	4	returns constant	736	bosses	high	file 736: reads its variable 00791B28			
-001C8F4C	184	12			unknown	none	no evidence			
+001C8F4C	184	12			unknown	none	no evidence	src/game/world/trigger_component.cpp drop_collider	triggers	
 001C9004	12	4	returns constant	750	graphics-engine	high	file 750: reads its variable 00792340			
 001C9010	56				graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors			
 001C9048	60				sdk	high	same code as A Link Between Worlds 003CD2EC			
@@ -4408,7 +4408,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE048	228				gui	weak	related code 0.90, strength 1.9: callers, neighbors, callees			
 001EE12C	292	12			unknown	none	no evidence			
 001EE250	172				gui	weak	related code 0.78, strength 1.7: callers, neighbors	src/game/base/list.h		
-001EE2FC	492	8			unknown	none	no evidence			
+001EE2FC	492	8			unknown	none	no evidence	src/game/world/trigger_component.cpp drop	triggers	
 001EE4E8	208	16			gui	likely	called only by 001CBC24 and what it calls			
 001EE5B8	648				gui	weak	related code 0.64, strength 1.0: neighbors			
 001EE840	92				unknown	none	no evidence			
@@ -9717,16 +9717,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003219A0	224	12		899	world	high	file 899: between 003218BC and 00321A80			
 00321A80	228	12		899	world	high	class 0079A580: accessor			
 00321B64	224	12		899	world	high	file 899: between 00321A80 and 00321C44			
-00321C44	52	4		899	world	high	class 0079A580: accessor			
-00321C78	468	120	fields	899	world	high	class 0079A580: fields			
-00321E4C	1380	56		899	world	high	class 0079A580: vtable			
+00321C44	52	4		899	world	high	class 0079A580: accessor	src/game/world/trigger_component.cpp	triggers	
+00321C78	468	120	fields	899	world	high	class 0079A580: fields	src/game/world/trigger_component.cpp declare	registrations	
+00321E4C	1380	56		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp set_scenario_params	triggers	
 003223B0	156	12		899	world	high	file 899: reads its variable 0075C870			
 0032244C	120	12		899	world	high	file 899: between 003223B0 and 003224C4			
-003224C4	180			899	world	high	class 0079A580: vtable			
-00322578	1172	16		899	world	high	file 899: between 003224C4 and 00322AA8			
+003224C4	180			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
+00322578	1172	16		899	world	high	file 899: between 003224C4 and 00322AA8	src/game/world/trigger_component.cpp	triggers	
 00322A0C	156	4		899	world	high	file 899: between 003224C4 and 00322AA8			
-00322AA8	72			899	world	high	class 0079A580: vtable			
-00322AF0	196	8		899	world	high	file 899: between 00322AA8 and 00322BB4			
+00322AA8	72			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
+00322AF0	196	8		899	world	high	file 899: between 00322AA8 and 00322BB4	src/game/world/trigger_component.cpp	triggers	
 00322BB4	8		create	899	world	high	class 0079A5E8: create			
 00322BBC	808	108	fields	899	world	high	class 0079A5E8: fields	src/game/tunables/world_tunables.cpp CTunableTriggerComponent::declare	registrations	
 00322EE4	16			899	world	high	class 0079A5E8: vtable			
@@ -9736,17 +9736,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003234FC	376	28		899	world	high	file 899: reads its variable 0075C870			
 00323674	248	8		899	world	high	file 899: between 003234FC and 003238C0			
 0032376C	340	12		899	world	high	file 899: between 003234FC and 003238C0			
-003238C0	240	8		899	world	high	class 0079A580: vtable			
+003238C0	240	8		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 003239B0	388	12			unknown	none	no evidence			
-00323B34	508	8			world	weak	related code 0.80, strength 2.0: callers, neighbors			
+00323B34	508	8			world	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/world/trigger_component.cpp	triggers	
 00323D30	80				unknown	none	no evidence			
 00323D80	4			666	collision	high	class 0078E9CC: vtable			00323D84
 00323D84	300	32		899	world	high	class 0079A580: vtable			
 00323EB0	1836	84		899	world	high	class 0079A580: vtable			
-003245DC	308	24		899	world	high	class 0079A580: constructor			
-00324710	16			899	world	high	class 0079A580: vtable			
+003245DC	308	24		899	world	high	class 0079A580: constructor	src/game/world/trigger_component.h	triggers	
+00324710	16			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 00324720	4			666	collision	high	class 0078E9CC: vtable			00324724
-00324724	428	20		899	world	high	class 0079A580: vtable			
+00324724	428	20		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 003248D0	64	4	create	585	enemies	high	class 0078B7A0: create			
 00324910	96	8		585	enemies	high	class 0078B7A0: vtable			
 00324970	4		fields	585	enemies	high	class 0078B7A0: fields			
@@ -12573,14 +12573,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D61A4	4			630	bosses	high	class 0078D1D8: vtable			
 003D61A8	212	8		630	bosses	high	class 0078D038: sets its vtable			
 003D627C	124	4		630	bosses	high	class 0078D038: vtable			
-003D62F8	64	4	create	666	collision	high	class 0078E9CC: create			
-003D6338	4		fields	666	collision	high	class 0078E9CC: fields			
-003D633C	168	4		666	collision	high	class 0078E9CC: vtable			
-003D63E4	1100	32		666	collision	high	file 666: reads its variable 0078EA58			
-003D6830	572	16		666	collision	high	file 666: between 003D63E4 and 003D6A6C			
-003D6A6C	88	4		666	collision	high	class 0078E9CC: vtable			
-003D6AC4	24	4		666	collision	high	class 0078E9CC: constructor			
-003D6ADC	16			666	collision	high	class 0078E9CC: vtable			
+003D62F8	64	4	create	666	collision	high	class 0078E9CC: create	src/game/world/trigger_component.h	registrations	
+003D6338	4		fields	666	collision	high	class 0078E9CC: fields	src/game/world/trigger_component.h	registrations	
+003D633C	168	4		666	collision	high	class 0078E9CC: vtable	src/game/world/trigger_component.cpp	triggers	
+003D63E4	1100	32		666	collision	high	file 666: reads its variable 0078EA58	src/game/world/trigger_component.cpp find_touching	triggers	
+003D6830	572	16		666	collision	high	file 666: between 003D63E4 and 003D6A6C	src/game/world/trigger_component.cpp use_box	triggers	
+003D6A6C	88	4		666	collision	high	class 0078E9CC: vtable	src/game/world/trigger_component.cpp	triggers	
+003D6AC4	24	4		666	collision	high	class 0078E9CC: constructor	src/game/world/trigger_component.h	triggers	
+003D6ADC	16			666	collision	high	class 0078E9CC: vtable	src/game/world/trigger_component.cpp	triggers	
 003D6AEC	64		create	589	enemies	high	class 0078B9B8: create			
 003D6B2C	88			589	enemies	high	file 589: between 003D6AEC and 003D6B84			
 003D6B84	676	12		589	enemies	high	class 0078B9B8: vtable			
@@ -18214,7 +18214,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059D3D8	792	4			unknown	none	no evidence			
 0059D6F0	68	4	create	934	world	high	class 0079BF74: create			
 0059D734	792	4		934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/ai_component.cpp level_path	ai	
-0059DA4C	104			934	world	high	file 934: between 0059D6F0 and 0059DAFC			
+0059DA4C	104			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/trigger_component.cpp	triggers	
 0059DAB4	72			934	world	high	file 934: between 0059D6F0 and 0059DAFC			
 0059DAFC	4		fields	934	world	high	class 0079BF74: fields			
 0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8			
@@ -18861,7 +18861,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF2D4	12	4	returns constant	899	world	high	class 0079A5E8: vtable			
 005AF2E0	140	16		899	world	high	file 899: between 005AF2D4 and 005AF378			
 005AF36C	12			899	world	high	file 899: between 005AF2D4 and 005AF378			
-005AF378	12	4	returns constant	899	world	high	class 0079A580: vtable			
+005AF378	12	4	returns constant	899	world	high	class 0079A580: vtable	src/game/world/trigger_component.h	triggers	
 005AF384	144				unknown	none	no evidence			
 005AF414	12	4	returns constant	585	enemies	high	class 0078B7A0: vtable			
 005AF420	12	4	returns constant	809	enemies	high	class 00794450: vtable			
@@ -19396,7 +19396,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C0624	12	4	returns constant	630	bosses	high	class 0078D1D8: vtable			
 005C0630	12	4	returns constant	630	bosses	high	class 0078D038: vtable			
 005C063C	84	8		642	game-sound	high	file 642: reads its variable 0078D95C			
-005C0690	552	20		642	game-sound	high	file 642: between 005C063C and 005C08B8			
+005C0690	552	20		642	game-sound	high	file 642: between 005C063C and 005C08B8	src/game/world/trigger_component.cpp touches	triggers	
 005C08B8	100	12		642	game-sound	high	file 642: reads its variable 0078D95C			
 005C091C	12	4	returns constant	666	collision	high	class 0078E9CC: vtable			
 005C0928	12	4	returns constant	589	enemies	high	class 0078B9B8: vtable			

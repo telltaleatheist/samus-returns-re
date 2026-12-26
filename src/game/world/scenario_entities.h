@@ -40,6 +40,7 @@ class ScenarioEntities {
     Pointers m_inside;                                   // +0x0E8
     Pointers m_arriving;                                 // +0x128, by the next settle()
     Pointers m_leaving;                                  // +0x168
+    Pointers m_triggers;                                 // +0x1A8, those in it that are triggers, in the order they came
     Pointers m_unlisted;                                 // ours alone: those in it for which m_inside had no room
     Handles m_actors;                                    // +0x514, of the level's list
 

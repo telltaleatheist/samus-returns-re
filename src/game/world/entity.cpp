@@ -13,6 +13,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/trigger_component.h"
 
 namespace msr::game {
 
@@ -230,7 +231,7 @@ void CEntity::turn(bool to_on) {
 void CEntity::enter(ScenarioEntities* to) {
     if (group == to) return;
     ScenarioEntities* const from = group;
-    // Left out: it leaves the triggers it is in (0x001C85CC), which are in the chain at +0x08.
+    while (from && !triggers_in.empty()) static_cast<CTriggerComponent*>(triggers_in.front()->way(Way::kTrigger))->let_go(*this);
     group = to;
     const bool wakes = waits_for_group && on;
     const uint32_t count = parts.size();

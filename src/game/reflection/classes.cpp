@@ -54,6 +54,7 @@
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 #include "game/world/start_point.h"
+#include "game/world/trigger_component.h"
 
 namespace msr {
 
@@ -142,6 +143,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassAttackComponent::s_class,
         &game::CCharClassFXComponent::s_class,
         &game::CCharClassModelUpdaterComponent::s_class,
+        &game::CColliderTriggerComponent::s_class,
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,
@@ -220,6 +222,7 @@ std::span<CClass* const> all_classes() {
         &game::CCameraFX_RandShake::s_class,
         &game::CCameraFX_RotationShake::s_class,
         &game::CCameraFX_Shake::s_class,
+        &game::CTriggerComponent::s_class,
         &game::CTunableTriggerComponent::s_class,
         &game::CAIComponent::s_class,
         &game::CAIIdleState::s_class,
