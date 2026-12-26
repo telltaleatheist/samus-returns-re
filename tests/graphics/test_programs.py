@@ -7,6 +7,10 @@ program("shader_files", target="shader_files_probe", script="tests/graphics/shad
 SURROUNDINGS = dict(target="surroundings_files_probe", script="tests/graphics/surroundings_files.py")
 program("surroundings_files", **SURROUNDINGS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py"])
 program("surroundings_files_real", **SURROUNDINGS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tools/packs.py"])
+PARTICLES = dict(target="particle_files_probe", script="tests/graphics/particle_files.py")
+program("particle_files", **PARTICLES, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/resource/model_files.py"])
+program("particle_files_real", **PARTICLES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"],
+        files=["tests/harness/original.py", "tests/resource/model_files.py", "tools/packs.py"])
 program("texture_decoder", target="texture_decoder_test")
 program("draw_rules", target="draw_rules_test", arguments=["shared/strings.csv"], files=["shared/strings.csv"])
 program("settings_renderer", target="settings_renderer_test", needs=["MSR_GPU_TESTS"])

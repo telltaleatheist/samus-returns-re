@@ -11,6 +11,7 @@
 #include "game/graphics/draw.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model.h"
+#include "game/resource/particle_file.h"
 #include "game/text/fonts.h"
 
 using namespace msr;
@@ -81,24 +82,18 @@ int main() {
     resources->set_maker(Group::Graphics, make_graphics_resource);
     const auto load = [&](const char* name) { return static_cast<GraphicsResource*>(resources->load(StringId(name), Group::Graphics, kPlain)); };
 
-    int refused = 0;
-    for (const char* letters : {"MPSY"}) {
-        const std::string name = std::string(letters) + ".bin";
-        rom.files[name] = Data(letters, letters + 4);
-        check(!load(name.c_str()) && graphics_refused() == ++refused && resources->count() == 0, name + " is refused and counted");
-    }
-    for (const char* letters : {"MMDL", "MANM", "MCAN", "MLTG"}) {
+    for (const char* letters : {"MMDL", "MANM", "MCAN", "MLTG", "MPSY"}) {
         const std::string name = std::string(letters) + ".bin";
         rom.files[name] = Data(letters, letters + 4);
         GraphicsResource* const cut = load(name.c_str());
-        check(cut && graphics_refused() == refused && (cut->model() ? !cut->model()->file().whole() && !cut->model()->animation() : cut->animation() ? !cut->animation()->whole() : cut->camera_animation() ? !cut->camera_animation()->whole() : !cut->lights()->whole() && cut->lights()->lights().empty()) &&
+        check(cut && (cut->model() ? !cut->model()->file().whole() && !cut->model()->animation() : cut->animation() ? !cut->animation()->whole() : cut->camera_animation() ? !cut->camera_animation()->whole() : cut->lights() ? !cut->lights()->whole() && cut->lights()->lights().empty() : !cut->particles()->file().whole() && cut->particles()->file().sets().empty()) &&
                   cut->held().empty() && resources->folders().size() == 1,
               name + ", cut after its letters, has nothing in it");
         check(resources->give_back(cut) == 0, name + " goes");
     }
     rom.files["a.bshdat"] = {'M', 'S', 'H', 'D', 7};
     const GraphicsResource* const shader = load("a.bshdat");
-    check(shader && shader->bytes().size() == 5 && !shader->texture_file() && graphics_refused() == refused, "a shader has its bytes");
+    check(shader && shader->bytes().size() == 5 && !shader->texture_file(), "a shader has its bytes");
 
     rom.files["good.bctex"] = texture();
     GraphicsResource* good = load("good.bctex");

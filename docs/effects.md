@@ -1,0 +1,80 @@
+# Effects: their files, and who moves them on
+
+An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. There are 521 in the game's packs; "every file" below means those.
+`src/game/resource/particle_file.h` reads one, `src/game/graphics/particle_system.h` is one at play. All names here are ours. What a field is
+for was read from the code where an address is given, else guessed from its values.
+
+**Ported:** the reader and what is made of a file when an effect starts. **Not yet:** birth, movement and death, the corners and vertices, the
+drawing, and the calls that start an effect. So no effect is seen in play.
+
+## Who moves an effect on
+
+**The game's step does, not the picture.** 0x581774 is slot +0x10 of an effect's object in the scene (table 0x6E86C4). The list of a drawing pass's things that step
+calls it, once in each step of the game and before anything is drawn: `Scene::step`, called from `prepare_drawing`. While the game is paused the step is
+0 seconds long, and the list isn't gone through at all.
+
+**An effect that isn't seen goes on, but does less.** 0x194B1C, which moves a system on, asks whether it was seen (+0xE6), which 0x581774 takes from
+its object (+0xCD, or +0xD2 for one that must go on all the same):
+
+| | seen | not seen |
+|---|---|---|
+| the time since the last step | as many whole periods as it is longer than; the rest waits | in one piece |
+| emitters | run, 0x1B56B4 | run, 0x1B55D0, and draw as many random numbers of their own |
+| new particles | are born, and their rules draw random numbers | none |
+| particles | move by their rules, age and die | age and die, 0x1B5458 |
+
+So whether an effect is in view decides how many random numbers it draws, and the game shares those (0x103580). "In view" is the answer of the last step's
+view test (0x5827F4, slot +0x30 of the object, 0x58124C), the one that puts creatures to sleep, too. **What this asks of other frame rates**
+is therefore nothing new: one view test in each step of the game, by the original's camera and screen shape ([timing.md](timing.md), "The view test belongs to the
+logic step"). Pictures between steps move no effect.
+
+The effects in the pool of small things (0x1757D0) are the exception: they are moved on inside the drawing, by 0 seconds. All this was read in the code, not
+watched while it ran.
+
+## The file
+
+Version 0x120001 in every file. The header is 0x28 bytes: the letters, the version, the period in seconds (1/30 in every file), a 0, then the heads of six lists. An entry
+of a list is two words, the offset of a thing and the offset of the next entry. The original turns the offsets into addresses (0x550EEC, 0x550E0C) and back when the file goes (0x551450);
+ours leaves the file alone.
+
+| at | list of | what is in one |
+|---|---|---|
+| +0x10 | sets of particles | whether they stay in the world when the effect moves; how many there can be, never more than 1,000 (0x764854); how they face; the pivot; what a new particle starts with; a list of rules for its birth and one for each step |
+| +0x14 | materials | as in a model ([models.md](models.md)); textures are looked for in the folders of the moment, none of the effect's own |
+| +0x18 | what is drawn | a set by its number, a material, and a word like that of a model's nodes |
+| +0x1C | emitters | life (below 0: for good), start, how many each time and how often, each with how far it may differ; a shape, a place, angles, a size; its set |
+| +0x20 | rules | those of all the sets again; the original finds their offsets by it |
+| +0x24 | parameters | a name and a number |
+
+**The parameters** are asked for by name. Nine names are in the files: MinPeriod, BlockRotate, Preload, BSphereRadius, UpdateCulled, TimeStepRestricted, DynamicFollow, Amplitude,
+MinParticleLength. Two are read as the effect is made: MinPeriod takes the place of the period, and with TimeStepRestricted, unless it is above a half, the rest doesn't wait.
+"AutoOrient" is asked for in the code and in none of the files.
+
+### Rules
+
+A rule works on one of the eleven numbers of a particle: life, place, axis, size, a second size, speed, color, alpha, the texture's shift, turn, the texture's scale. Which way it does so is a second number:
+
+| way | what it does | for | made by | data |
+|---|---|---|---|---|
+| 0 | gives a value | all | | the value |
+| 1 | gives a random one between two | all | | the two, and whether all components get one random number |
+| 2, 3 | adds what the rule inside it gives, or multiplies by it | all | | a rule |
+| 4 | follows a curve over the particle's life | all | 0x579838, 0x578F58, 0x5794F0 | how to go from key to key, the length, a curve for each component |
+| 5 | goes straight from one value to another, stays there, and goes on to a third at the end of the particle's life (0x6BB464, 0x6BB620) | all | | the two moments, as parts of the life, and three values |
+| 6 | picks one of the pictures in a texture | those of two components | 0x57A394 | as 4, then columns, rows, the pictures' numbers. In two files there are none |
+| 8 | moves on away from where it was born | those of three | 0x57A1F0 | how far, a flag |
+| 9 | turns about an axis | those of three | 0x578BE8 | the axis and the angle |
+| 10 | takes the angles at which another of its values points | those of three | 0x579DBC | which: 1 to 6, or 11 for how far it moved |
+| 11 | moves by its speed | those of three | 0x579FC0 | |
+| 12 | puts place, axis and speed where the effect is | those of three | 0x579A9C | |
+| 13 | does the rule inside it once in so many seconds | all | | the seconds, a rule |
+
+What wasn't read to the end: the flag of 8. A number that no rule works on is kept once for the whole set, not for each particle; so a rule that is made also makes room.
+
+### An effect at play
+
+0x5781B0 makes an empty one, 0x576C90 fills it: a set (0x576264) and an emitter (0x578678) for each of the file's, a material as a model's, and a node for each thing that is drawn. A set's mesh has
+no vertices until its first step in view. Its joint is the effect's own place, or none for a set in the world.
+
+**Tests:** `particle_files` (300 made-up files, and 600 damaged ones that only ours is given) and `particle_files_real` (every file). Both compare all that the original has made of a file when the effect
+starts, each rule included. Not compared: what turns the corners (chosen by 0x5579C4, not ported) and the textures that a file holds.

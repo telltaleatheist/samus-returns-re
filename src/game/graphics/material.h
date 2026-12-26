@@ -22,6 +22,7 @@ struct Material {
 
     Material();                                   // @ 0x001E7E50, of no file: what makes it sets the rest
     Material(const resource::Model& model, const resource::ModelMaterial& from);   // @ 0x0057A890, 0x001E7A68
+    Material(const resource::ModelMaterial& from, const Texture* const* pictures);  // the same one, with the three pictures of its textures
     ~Material();                                  // nothing draws with its settings any more
     Material(Material&&);
 
@@ -58,9 +59,6 @@ struct Material {
     std::unique_ptr<TextureStates> m_kept_textures;   // +0xB0
     // +0xBD not kept, 1 byte: whether the fog falls on it. It does on all that are ported
     bool m_corner_lights = true;                  // +0xBE, not in the file: the points that light corners fall on it
-
- private:
-    Material(const resource::ModelMaterial& from, const Texture* const* pictures);
 };
 
 // One number that keys lead through, or one that stays.

@@ -1,18 +1,16 @@
 #include "game/resource/graphics_resource.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <cstring>
 #include <string>
 
 #include "game/resource/model.h"
 #include "game/resource/model_file.h"
+#include "game/resource/particle_file.h"
 
 namespace msr::resource {
 
 namespace {
-int refused = 0;
-
 // The text at an offset of the file's; none at 0 or past the end.
 StringId name_at(file::Bytes bytes, uint32_t at) {
     if (at == 0 || at >= bytes.size())
@@ -117,8 +115,10 @@ bool GraphicsResource::prepare(const StringId& name) {
             camera_animation_ = std::make_unique<CameraAnimationFile>(bytes());
         else if (type_ == GraphicsType::Lights)
             lights_ = std::make_unique<LightFile>(bytes());
+        else if (type_ == GraphicsType::Particles)
+            particles_ = std::make_unique<Particles>(this);
     }
-    return texture_file_ || font_file_ || glyph_table_ || model_ || animation_ || camera_animation_ || lights_;
+    return texture_file_ || font_file_ || glyph_table_ || model_ || animation_ || camera_animation_ || lights_ || particles_;
 }
 
 bool GraphicsResource::release() {
@@ -131,30 +131,11 @@ bool GraphicsResource::release() {
         animation_.reset();
         camera_animation_.reset();
         lights_.reset();
+        particles_.reset();
     }
     return true;
 }
 
-Resource* make_graphics_resource(file::FilePtr file, const StringId& name, uint8_t) {
-    auto made = std::make_unique<GraphicsResource>(std::move(file), name);
-    switch (made->type()) {
-        case GraphicsType::Shader:
-        case GraphicsType::Texture:
-        case GraphicsType::Font:
-        case GraphicsType::GlyphTable:
-        case GraphicsType::Model:
-        case GraphicsType::ModelAnimation:
-        case GraphicsType::CameraAnimation:
-        case GraphicsType::Lights:
-        case GraphicsType::None:
-            return made.release();
-        default:
-            ++refused;
-            std::fprintf(stderr, "Not loaded, as what it is made into isn't ported (type %d): %s\n", static_cast<int>(made->type()), name.c_str());
-            return nullptr;
-    }
-}
-
-int graphics_refused() { return refused; }
+Resource* make_graphics_resource(file::FilePtr file, const StringId& name, uint8_t) { return new GraphicsResource(std::move(file), name); }
 
 }  // namespace msr::resource

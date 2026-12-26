@@ -17,23 +17,29 @@ GraphicsResource* hold(GraphicsResource* resource, const std::string& name, uint
     return dynamic_cast<GraphicsResource*>(resource->hold(StringId(name.c_str()), Group::Graphics, kind));
 }
 
-// @ 0x0057A5D4, but for the shader
-Model::Textures hold_textures(GraphicsResource* resource, const ModelMaterial& material) {
+}  // namespace
+
+Model::Textures hold_material(GraphicsResource& resource, const ModelMaterial& material) {
+    if (game::g_shader_list)
+        game::g_shader_list->hold_for(resource, material.shader);
     Model::Textures textures{};
     for (size_t i = 0; i < 3; ++i) {
         const StringId name(material.textures[i].name);
         if (name == StringId() || !material.textures[i].there)
             continue;
-        const GraphicsResource* texture = hold(resource, std::string(name.c_str()) + ".bctex", kTexture);
+        const GraphicsResource* texture = hold(&resource, std::string(name.c_str()) + ".bctex", kTexture);
         if (!texture)
-            texture = hold(resource, "system/engine/textures/debug.bctex", kTexture);
+            texture = hold(&resource, "system/engine/textures/debug.bctex", kTexture);
         if (texture && texture->texture_file())
             textures[i] = texture->texture_file()->texture();
     }
     return textures;
 }
 
-}  // namespace
+void drop_material(const ModelMaterial& material) {
+    if (game::g_shader_list)   // FIX (A): the original's list is never destroyed
+        game::g_shader_list->drop(material.shader);
+}
 
 Model::Model(GraphicsResource* resource, const StringId& name) : file_(resource->bytes()) {
     for (const ModelVertices& from : file_.vertices()) {
@@ -52,11 +58,8 @@ Model::Model(GraphicsResource* resource, const StringId& name) : file_(resource-
     }
     const std::string path = name.c_str();
     resource->manager().push_folder(StringId((path.substr(0, path.rfind('/')) + "/textures/").c_str()));
-    for (const ModelMaterial& material : file_.materials()) {
-        if (game::g_shader_list)
-            game::g_shader_list->hold_for(*resource, material.shader);
-        textures_.push_back(hold_textures(resource, material));
-    }
+    for (const ModelMaterial& material : file_.materials())
+        textures_.push_back(hold_material(*resource, material));
     resource->manager().pop_folder();
     for (const ModelTransform& t : file_.transforms())
         transforms_.push_back(place_turn_and_scale(t.place, t.angles, t.scale));
@@ -69,9 +72,8 @@ Model::~Model() {
         game::free_vertices(format);
     for (game::IndexBuffer* const buffer : indices_)
         game::free_indices(buffer);
-    if (game::g_shader_list)   // FIX (A): the original's list is never destroyed
-        for (const ModelMaterial& material : file_.materials())
-            game::g_shader_list->drop(material.shader);
+    for (const ModelMaterial& material : file_.materials())
+        drop_material(material);
 }
 
 }  // namespace msr::resource

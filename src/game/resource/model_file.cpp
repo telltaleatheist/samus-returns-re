@@ -1,105 +1,12 @@
 #include "game/resource/model_file.h"
 
 #include <cstring>
-#include <type_traits>
+
+#include "game/resource/file_reader.h"
 
 namespace msr::resource {
-namespace {
 
-// FIX (A): the original turns the file's offsets into addresses, and back when it is done, wherever they lead. This reads them
-// in place and says when one leads outside.
-class Reader {
- public:
-    explicit Reader(file::Bytes bytes) : bytes_(bytes) {}
-    bool good() const { return good_; }
-    void spoil() { good_ = false; }
-
-    const uint8_t* data(uint32_t at, uint64_t size) {
-        if (at <= bytes_.size() && size <= bytes_.size() - at)
-            return bytes_.data() + at;
-        good_ = false;
-        return nullptr;
-    }
-    template <class T> T get(uint32_t at) {
-        static_assert(std::is_trivially_copyable_v<T>);
-        T value{};
-        if (const uint8_t* const from = data(at, sizeof value))
-            std::memcpy(static_cast<void*>(&value), from, sizeof value);
-        return value;
-    }
-    uint32_t word(uint32_t at) { return get<uint32_t>(at); }
-    const char* text(uint32_t at) {
-        if (at == 0)
-            return "";
-        if (at < bytes_.size() && std::memchr(bytes_.data() + at, 0, bytes_.size() - at))
-            return reinterpret_cast<const char*>(bytes_.data() + at);
-        good_ = false;
-        return "";
-    }
-    // Calls `take` with the offset of each thing in a list.
-    template <class Take> void each(uint32_t entry, Take take) {
-        for (size_t left = bytes_.size() / 8; entry != 0 && good_; entry = word(entry + 4))
-            if (left-- == 0)   // it goes in circles
-                good_ = false;
-            else
-                take(word(entry));
-    }
-
- private:
-    file::Bytes bytes_;
-    bool good_ = true;
-};
-
-// The things of one list, and where in the file each lies, for those that lead to them.
-template <class T> struct Things {
-    Reader& file;
-    std::vector<T>& all;
-    std::map<uint32_t, size_t> places = {};
-
-    template <class Read> void read(uint32_t list, Read read_one) {
-        file.each(list, [&](uint32_t at) {
-            places[at] = all.size();
-            all.push_back(read_one(at));
-        });
-    }
-    // Good once all are read. Null for 0.
-    const T* at(uint32_t offset) {
-        if (offset == 0)
-            return nullptr;
-        const auto found = places.find(offset);
-        if (found != places.end())
-            return &all[found->second];
-        file.spoil();
-        return nullptr;
-    }
-};
-
-ModelVertices read_vertices(Reader& file, uint32_t at) {
-    ModelVertices v{file.word(at + 4), file.word(at + 8), file.word(at + 0xC), nullptr, {}};
-    v.data = file.data(file.word(at + 0x10), v.bytes);
-    const uint32_t attributes = file.word(at + 0x14);
-    file.data(at + 0x18, uint64_t{attributes} * 0x10);
-    for (uint32_t i = 0; i < attributes && file.good(); ++i) {
-        const uint32_t from = at + 0x18 + 0x10 * i;
-        const uint32_t use = file.word(from), offset = file.word(from + 4), numbers = file.word(from + 8);
-        const uint64_t end = offset + uint64_t{v.count} * (numbers >> 16) * 4;   // floats: vertex_format.h makes them of any kind
-        if (use >= game::kVertexUses || (!(v.flags & game::kInterleaved) && end > v.bytes))
-            file.spoil();
-        v.attributes.push_back({static_cast<game::VertexUse>(use), offset, numbers});
-    }
-    if (v.count == 0)   // the original divides by it
-        file.spoil();
-    return v;
-}
-
-ModelIndices read_indices(Reader& file, uint32_t at) {
-    ModelIndices i{file.word(at + 4), file.word(at + 8), file.word(at + 0xC), nullptr};
-    // One that copies them copies twice as much as there is (0x54F394).
-    i.data = file.data(file.word(at + 0x10), uint64_t{i.count} * (i.flags & game::kOwnsData ? 4 : 2));
-    return i;
-}
-
-ModelMaterial read_material(Reader& file, uint32_t at) {
+ModelMaterial read_material(FileReader& file, uint32_t at) {
     ModelMaterial m{};
     m.name = file.text(file.word(at));
     m.shader = file.text(file.word(at + 4));
@@ -118,7 +25,34 @@ ModelMaterial read_material(Reader& file, uint32_t at) {
     return m;
 }
 
-ModelCurve read_curve(Reader& file, uint32_t at) {
+namespace {
+
+ModelVertices read_vertices(FileReader& file, uint32_t at) {
+    ModelVertices v{file.word(at + 4), file.word(at + 8), file.word(at + 0xC), nullptr, {}};
+    v.data = file.data(file.word(at + 0x10), v.bytes);
+    const uint32_t attributes = file.word(at + 0x14);
+    file.data(at + 0x18, uint64_t{attributes} * 0x10);
+    for (uint32_t i = 0; i < attributes && file.good(); ++i) {
+        const uint32_t from = at + 0x18 + 0x10 * i;
+        const uint32_t use = file.word(from), offset = file.word(from + 4), numbers = file.word(from + 8);
+        const uint64_t end = offset + uint64_t{v.count} * (numbers >> 16) * 4;   // floats: vertex_format.h makes them of any kind
+        if (use >= game::kVertexUses || (!(v.flags & game::kInterleaved) && end > v.bytes))
+            file.spoil();
+        v.attributes.push_back({static_cast<game::VertexUse>(use), offset, numbers});
+    }
+    if (v.count == 0)   // the original divides by it
+        file.spoil();
+    return v;
+}
+
+ModelIndices read_indices(FileReader& file, uint32_t at) {
+    ModelIndices i{file.word(at + 4), file.word(at + 8), file.word(at + 0xC), nullptr};
+    // One that copies them copies twice as much as there is (0x54F394).
+    i.data = file.data(file.word(at + 0x10), uint64_t{i.count} * (i.flags & game::kOwnsData ? 4 : 2));
+    return i;
+}
+
+ModelCurve read_curve(FileReader& file, uint32_t at) {
     if (at == 0)
         return {};
     ModelCurve c{file.word(at), file.word(at + 4), file.word(at + 8), file.word(at + 0xC), file.get<float>(at + 0x10), nullptr, true};
@@ -129,7 +63,7 @@ ModelCurve read_curve(Reader& file, uint32_t at) {
     return c;
 }
 
-AnimationTrack read_track(Reader& file, uint32_t at, float without) {
+AnimationTrack read_track(FileReader& file, uint32_t at, float without) {
     AnimationTrack track;
     track.value = without;
     if (at == 0)
@@ -146,13 +80,13 @@ AnimationTrack read_track(Reader& file, uint32_t at, float without) {
 }  // namespace
 
 ModelFile::ModelFile(file::Bytes bytes) {
-    Reader file(bytes);
-    Things<ModelVertices> vertices{file, vertices_};
-    Things<ModelIndices> indices{file, indices_};
-    Things<ModelMesh> meshes{file, meshes_};
-    Things<ModelMaterial> materials{file, materials_};
-    Things<ModelMeshId> mesh_ids{file, mesh_ids_};
-    Things<ModelTransform> transforms{file, transforms_};
+    FileReader file(bytes);
+    FileThings<ModelVertices> vertices{file, vertices_};
+    FileThings<ModelIndices> indices{file, indices_};
+    FileThings<ModelMesh> meshes{file, meshes_};
+    FileThings<ModelMaterial> materials{file, materials_};
+    FileThings<ModelMeshId> mesh_ids{file, mesh_ids_};
+    FileThings<ModelTransform> transforms{file, transforms_};
     vertices.read(file.word(0x08), [&](uint32_t at) { return read_vertices(file, at); });
     indices.read(file.word(0x0C), [&](uint32_t at) { return read_indices(file, at); });
     meshes.read(file.word(0x10), [&](uint32_t at) {
@@ -212,7 +146,7 @@ ModelFile::ModelFile(file::Bytes bytes) {
 }
 
 AnimationFile::AnimationFile(file::Bytes bytes) {
-    Reader file(bytes);
+    FileReader file(bytes);
     past_end_ = file.word(8);
     length_ = file.get<float>(0xC);
     const uint32_t count = file.word(0x10);
@@ -233,7 +167,7 @@ AnimationFile::AnimationFile(file::Bytes bytes) {
 }
 
 CameraAnimationFile::CameraAnimationFile(file::Bytes bytes) {
-    Reader file(bytes);
+    FileReader file(bytes);
     const auto curves = [&](ModelCurve(&into)[3], uint32_t at) {
         for (uint32_t axis = 0; axis < 3; ++axis) into[axis] = read_curve(file, at ? file.word(at + 4 * axis) : 0);
     };
@@ -259,7 +193,7 @@ CameraAnimationFile::CameraAnimationFile(file::Bytes bytes) {
 }
 
 LightFile::LightFile(file::Bytes bytes) {
-    Reader file(bytes);
+    FileReader file(bytes);
     file.each(file.word(8), [&](uint32_t at) {
         file.data(at, 0x9C);
         FileLight light{file.text(file.word(at)), file.get<uint8_t>(at + 4), file.get<float>(at + 8), file.get<float>(at + 0xC),

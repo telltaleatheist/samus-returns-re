@@ -39,4 +39,7 @@ class Model {
     GraphicsResource* animation_ = nullptr;        // +0x0C
 };
 
+Model::Textures hold_material(GraphicsResource& resource, const ModelMaterial& material);   // @ 0x0057A5D4, its shader and its textures
+void drop_material(const ModelMaterial& material);                                          // @ 0x0057A800
+
 }  // namespace msr::resource

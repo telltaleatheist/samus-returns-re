@@ -4677,7 +4677,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00204B2C	196	4			unknown	none	no evidence			
 00204BF0	228	8			gui	weak	related code 0.69, strength 1.8: callers			
 00204CD4	624	24			unknown	none	no evidence			
-00204F44	776	8			unknown	none	no evidence			
+00204F44	776	8			unknown	none	no evidence	src/game/math/matrix.cpp inverse	particle_files particle_files_real	
 0020524C	1400	12			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 002057C4	1792	4			collision	likely	called only by 001FBB34 and what it calls			
 00205EC4	2068	4			collision	likely	called only by 001FBB34 and what it calls			
@@ -17152,11 +17152,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00550B68	56				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
 00550BA0	552				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550DC8	68				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
-00550E0C	224				unknown	none	no evidence			
-00550EEC	1112				unknown	none	no evidence			
-00551344	232				unknown	none	no evidence			
-0055142C	36				unknown	none	no evidence			
-00551450	120				unknown	none	no evidence			
+00550E0C	224				unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
+00550EEC	1112				unknown	none	no evidence	src/game/resource/particle_file.cpp ParticleFile	particle_files particle_files_real	
+00551344	232				unknown	none	no evidence	src/game/resource/particle_file.cpp Particles	particle_files particle_files_real	
+0055142C	36				unknown	none	no evidence	src/game/resource/particle_file.cpp Particles	particle_files particle_files_real	
+00551450	120				unknown	none	no evidence	src/game/resource/particle_file.cpp ~Particles		
 005514C8	660				unknown	none	no evidence	src/game/resource/model_file.cpp CameraAnimationFile::CameraAnimationFile	camera_files camera_files_real	
 0055175C	276				unknown	none	no evidence	src/game/resource/model_file.cpp CameraAnimationFile::CameraAnimationFile	camera_files camera_files_real	
 00551870	272				unknown	none	no evidence	src/game/resource/model_file.cpp CameraAnimationFile::CameraAnimationFile	camera_files camera_files_real	
@@ -17256,13 +17256,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005573BC	52				unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 005573F0	76	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 0055743C	28	4			unknown	none	no evidence			
-00557458	36				unknown	none	no evidence			
+00557458	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
 0055747C	20				unknown	none	no evidence			
-00557490	36				unknown	none	no evidence			
+00557490	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
 005574B4	652	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00557740	644	20		1015	graphics-engine	high	file 1015: reads its variable 007C28EC			
 005579C4	1784	896			graphics-engine	high	read: picks one of the 96 particle functions			
-005580BC	92				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
+005580BC	92				graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
 00558118	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls			
 00558604	1416	20			graphics-engine	likely	called only by 005579C4 and what it calls			
 00558B8C	1252	20			graphics-engine	likely	called only by 005579C4 and what it calls			
@@ -17361,28 +17361,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00575D14	1208	24			graphics-engine	likely	called only by 005579C4 and what it calls			
 005761CC	40	4			graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
 005761F4	112	4			graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
-00576264	1540	48		1015	graphics-engine	high	file 1015: reads its variable 007C2840			
+00576264	1540	48		1015	graphics-engine	high	file 1015: reads its variable 007C2840	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
 00576868	16				graphics-engine	likely	related code 1.00, strength 5.5: vtable, neighbors, callees			
-00576878	620	16			graphics-engine	likely	related code 0.92, strength 5.0: shared data, vtable, neighbors			
+00576878	620	16			graphics-engine	likely	related code 0.92, strength 5.0: shared data, vtable, neighbors	src/game/graphics/particle_system.h ParticleSet		
 00576AE4	116				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 00576B58	80	4			unknown	none	no evidence			
 00576BA8	128				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
-00576C28	104				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
-00576C90	1680	36			graphics-engine	weak	related code 0.83, strength 2.2: callees, neighbors			
+00576C28	104				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/graphics/particle_system.cpp find_parameter	particle_files particle_files_real	
+00576C90	1680	36			graphics-engine	weak	related code 0.83, strength 2.2: callees, neighbors	src/game/graphics/particle_system.cpp fill	particle_files particle_files_real	
 00577320	96				unknown	none	no evidence			
 00577380	68				unknown	none	no evidence			
-005773C4	36				unknown	none	no evidence			
-005773E8	164	12			unknown	none	no evidence			
-0057748C	360	44			unknown	none	no evidence			005775F4
-005775F4	824	84			unknown	none	no evidence			
-0057792C	1140	128			unknown	none	no evidence			
-00577DA0	916	84			unknown	none	no evidence			
+005773C4	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp fill	particle_files particle_files_real	
+005773E8	164	12			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
+0057748C	360	44			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	005775F4
+005775F4	824	84			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
+0057792C	1140	128			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
+00577DA0	916	84			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00578134	124	4			unknown	none	no evidence			
-005781B0	504	20			graphics-engine	weak	related code 1.00, strength 1.5: callers			
+005781B0	504	20			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/particle_system.h ParticleSystem	particle_files particle_files_real	
 005783A8	16				unknown	none	no evidence			
-005783B8	632	8			unknown	none	no evidence			
+005783B8	632	8			unknown	none	no evidence	src/game/graphics/particle_system.h ~ParticleSystem		
 00578630	72	4			unknown	none	no evidence			
-00578678	260	12			unknown	none	no evidence			
+00578678	260	12			unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleEmitter	particle_files particle_files_real	
 0057877C	16	4			unknown	none	no evidence			
 0057878C	220	8			unknown	none	no evidence			
 00578868	292	8			unknown	none	no evidence			
@@ -17393,40 +17393,40 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00578AD8	64				unknown	none	no evidence			
 00578B18	88				unknown	none	no evidence			
 00578B70	120				unknown	none	no evidence			
-00578BE8	80	4			unknown	none	no evidence			
+00578BE8	80	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00578C38	28	4			unknown	none	no evidence			
 00578C54	120				unknown	none	no evidence			
 00578CCC	652	12			unknown	none	no evidence			
-00578F58	300	16			unknown	none	no evidence			
+00578F58	300	16			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579084	80	8			unknown	none	no evidence			
 005790D4	148				unknown	none	no evidence			
 00579168	904	12			unknown	none	no evidence			
-005794F0	308	8			unknown	none	no evidence			
+005794F0	308	8			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579624	80	8			unknown	none	no evidence			
 00579674	80				unknown	none	no evidence			
 005796C4	372	12			unknown	none	no evidence			
-00579838	188	12			unknown	none	no evidence			
+00579838	188	12			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 005798F4	80	8			unknown	none	no evidence			
 00579944	148				unknown	none	no evidence			
 005799D8	196				unknown	none	no evidence			
-00579A9C	220	8			unknown	none	no evidence			
+00579A9C	220	8			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579B78	36	4			unknown	none	no evidence			
 00579B9C	172	16			unknown	none	no evidence			
 00579C48	372	16			unknown	none	no evidence			
-00579DBC	32	4			unknown	none	no evidence			
+00579DBC	32	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579DDC	28	4			unknown	none	no evidence			
 00579DF8	120				unknown	none	no evidence			
 00579E70	336				unknown	none	no evidence			
-00579FC0	48	4			unknown	none	no evidence			
+00579FC0	48	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579FF0	32	4			unknown	none	no evidence			
 0057A010	212	12			unknown	none	no evidence			
 0057A0E4	268	12			unknown	none	no evidence			
-0057A1F0	72	4			unknown	none	no evidence			
+0057A1F0	72	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 0057A238	32	4			unknown	none	no evidence			
 0057A258	4				unknown	none	no evidence			
 0057A25C	140				unknown	none	no evidence			
 0057A2E8	172				unknown	none	no evidence			
-0057A394	200	16			unknown	none	no evidence			
+0057A394	200	16			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 0057A45C	80	8			unknown	none	no evidence			
 0057A4AC	20	4			unknown	none	no evidence			
 0057A4C0	4				unknown	none	no evidence			
@@ -17434,8 +17434,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057A4C8	56				unknown	none	no evidence			
 0057A500	16				unknown	none	no evidence			
 0057A510	196				unknown	none	no evidence	src/game/resource/model_file.cpp ModelFile	model_files	
-0057A5D4	556	28			graphics-engine	weak	related code 0.72, strength 1.4: shared data, callees	src/game/resource/model.cpp hold_textures	model_requests	
-0057A800	60	4			unknown	none	no evidence	src/game/resource/model.cpp ~Model	model_requests	
+0057A5D4	556	28			graphics-engine	weak	related code 0.72, strength 1.4: shared data, callees	src/game/resource/model.cpp hold_material	model_requests	
+0057A800	60	4			unknown	none	no evidence	src/game/resource/model.cpp drop_material	model_requests	
 0057A83C	84				unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 0057A890	244	8			graphics-engine	weak	related code 0.64, strength 1.0: shared data	src/game/graphics/material.cpp	model_object	
 0057A984	4				unknown	none	no evidence			
@@ -22869,9 +22869,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BAFBC	316	12			unknown	none	no evidence			
 006BB0F8	116	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 006BB16C	52	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			
-006BB1A0	100	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
+006BB1A0	100	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/particle_system.cpp keep_what_it_needs	particle_files particle_files_real	
 006BB204	24	4			unknown	none	no evidence			
-006BB21C	100	8			unknown	none	no evidence			
+006BB21C	100	8			unknown	none	no evidence	src/game/graphics/particle_system.cpp keep_what_it_needs	particle_files particle_files_real	
 006BB280	24	4			unknown	none	no evidence			
 006BB298	24	4			unknown	none	no evidence			
 006BB2B0	184	8			unknown	none	no evidence			

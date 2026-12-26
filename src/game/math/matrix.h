@@ -11,7 +11,7 @@ struct Matrix {
 };
 
 Matrix product(const Matrix& a, const Matrix& b);              // @ 0x001DD414
-Matrix inverse(const Matrix& of);                               // inline in 0x001E601C; the same again when there is none
+Matrix inverse(const Matrix& of);                               // @ 0x00204F44, and inline in 0x001E601C; the same again when there is none
 Vector3 placed(const Matrix& by, const Vector3& point);        // @ 0x001ECA64, divided by the fourth number
 Vector3 turned(const Matrix& by, const Vector3& direction);    // @ 0x001EC99C, not moved
 // @ 0x0016DA54

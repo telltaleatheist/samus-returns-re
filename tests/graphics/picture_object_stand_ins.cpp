@@ -4,6 +4,7 @@
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model.h"
+#include "game/resource/particle_file.h"
 
 using namespace msr;
 
@@ -24,6 +25,7 @@ GraphicsResource::~GraphicsResource() = default;
 bool GraphicsResource::prepare(const StringId&) { return true; }
 bool GraphicsResource::release() { return true; }
 Model::~Model() = default;
+Particles::~Particles() = default;
 bool Resource::prepare(const StringId&) { return true; }
 bool Resource::release() { return true; }
 Resource* ResourceManager::load(const StringId& name, Group group, uint8_t kind, std::span<const StringId>) {

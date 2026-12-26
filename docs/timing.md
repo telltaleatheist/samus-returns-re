@@ -99,7 +99,7 @@ The list follows literal loads of the clock pointer (0x76F368). A read through a
 | 0x2D4EE0, 0x336430, 0x419D38 | free, Metroid and Manic Miner Bot cameras |
 | 0x5E1498 | an animation track, advanced in pieces of at most `dt` |
 | 0x273858, 0x2D70F4, 0x27398C | blur fades (the last not identified) |
-| 0x1B9958, 0x585974, 0x590140, 0x590E24 | particles, a light or material value, post effects: **in the draw pass** |
+| 0x1B9958, 0x585974, 0x590140, 0x590E24 | the models of the pool of large things, a light or material value, post effects: **in the draw pass** |
 | 0x114118, 0x13DE88, 0x15660C | loading |
 
 **Raw elapsed time (0x12C7F8), without the cap or the game speed:** the frame function; slow motion's easing and length (0x10C688);
@@ -112,7 +112,7 @@ the play-time clock (0x2513FC, 0x2A68DC, at most 1 s per frame); 0x2729B4 (not r
 0x1A62A8 and 0x1A63CC (not identified), 0x2B2D1C, 0x2B3178 and 0x2B348C (camera easing), 0x3AAE4C (when a model was last visible).
 **Milliseconds (0x17AB90):** the limiter, and an overlay fade in the draw pass (0x58C820).
 
-**The tick counter (0x7049FC):** 0x1B9958, 0x1D3B78 and 0x590E24 (effects), 0x1EBF04 (collision transforms), 0x1F4978 (radar).
+**The tick counter (0x7049FC):** 0x1B9958 and 0x1D3B78 (models' materials), 0x590E24 (post effects), 0x1EBF04 (collision transforms), 0x1F4978 (radar).
 
 **Game speed (game+0x374):** 0x1099AC and 0x10C688 apply and ease it. 0x126DE4 (GUI), 0x1255F8, 0x2EB3B0 (camera) and 0x301174 (abilities) divide it
 back out, so slow motion does not affect them. 0x2D4EE0 and 0x2D54F8 (free camera) store it. It is set from 0x10D6B8, 0x130790, 0x1809DC,
@@ -173,7 +173,8 @@ need a fixed order for repeatable runs. ALBW's one-core, strict-priority scheme 
 
 Running the game's draw pass twice per step is not safe:
 
-- Particles advance while being rendered (0x1B9958). They and 0x1D3B78 are guarded by the tick counter, so a second draw does not move them.
+- The models of the pool of large things move on while they are drawn (0x1B9958). They and 0x1D3B78 are guarded by the tick counter, so a second draw does not move them.
+  Particles don't: they move with the game's step ([effects.md](effects.md)).
 - Other things are not guarded: the light or material value (0x585974) and the post-effect timer (0x590E24) advance on every draw.
 - Drawing also flips buffers and frees objects (0x156450, 0x13FE40).
 - **Logic depends on the draw pass's view test.** See below.

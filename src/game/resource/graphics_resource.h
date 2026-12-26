@@ -13,6 +13,7 @@ class AnimationFile;
 class CameraAnimationFile;
 class LightFile;
 class Model;
+class Particles;
 
 // By the file's first four letters, in the original's numbers.
 enum class GraphicsType : uint8_t {
@@ -121,6 +122,7 @@ class GraphicsResource : public Resource {
     const AnimationFile* animation() const { return animation_.get(); }   // a model's
     const CameraAnimationFile* camera_animation() const { return camera_animation_.get(); }
     const LightFile* lights() const { return lights_.get(); }
+    const Particles* particles() const { return particles_.get(); }
 
  private:
     std::unique_ptr<TextureFile> texture_file_;   // +0x30, the one for its type
@@ -130,12 +132,11 @@ class GraphicsResource : public Resource {
     std::unique_ptr<AnimationFile> animation_;
     std::unique_ptr<CameraAnimationFile> camera_animation_;
     std::unique_ptr<LightFile> lights_;
+    std::unique_ptr<Particles> particles_;
     GraphicsType type_;                           // +0x34
 };
 
-// The renderer's maker (0x153918), for ResourceManager::set_maker. FIX (A): it answers null for a type that isn't ported,
-// names the file on stderr and counts it. A shader gets the resource with its bytes, and nothing made of them.
+// The renderer's maker (0x153918), for ResourceManager::set_maker. A shader gets the resource with its bytes, and nothing made of them.
 Resource* make_graphics_resource(file::FilePtr file, const StringId& name, uint8_t kind);
-int graphics_refused();
 
 }  // namespace msr::resource
