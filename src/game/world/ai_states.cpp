@@ -8,6 +8,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack.h"
 #include "game/world/entity.h"
 #include "game/world/life_component.h"
 
@@ -95,6 +96,16 @@ void CAIBehaviorTreeState::step(float delta) {
 void CAIBehaviorTreeState::ends(CAIBaseState* next) {
     CAIState::ends(next);
     if (m_tree) m_tree->stop();
+}
+
+CAttack* CAIBehaviorTreeState::choose_attack() const {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    const auto* const its = ai ? dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(ai->own()) : nullptr;
+    if (!its || !its->m_chooses_ahead) return nullptr;
+    AttackAsked asked{.m_own = m_entity, .m_done = &ai->m_done};
+    const CEntity* const target = its->m_uses_target_place ? target_of(*m_entity) : nullptr;
+    if (target) asked.m_far = asked.m_near = ai->distance_for_attacks(*target);
+    return ai->choose_attack(asked, false);
 }
 
 CAIBaseState* AIStateMachine::add(std::unique_ptr<CAIBaseState> state) {

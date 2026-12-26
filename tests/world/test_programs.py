@@ -140,6 +140,8 @@ program("ai_attack", target="ai_attack_probe", script="tests/world/ai_attack.py"
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py"])
 program("attack_choice", target="attack_choice_probe", script="tests/world/attack_choice.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py"])
+program("attack_turns", target="attack_turns_probe", script="tests/world/attack_turns.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
 program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg_dive.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
 WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")

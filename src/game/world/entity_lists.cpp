@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "crt/arm_float.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
 
@@ -139,7 +140,8 @@ void EntityLists::delete_later(CEntity& entity) {
     m_going.push_back(&entity);
     stop_waiting(&entity);
     stay(&entity);
-    // Left out: the object at *0x0076F228 forgets it (0x00180B24), and its sounds stop (0x0019B834).
+    attack_turns().leave(entity);
+    // Left out: its sounds stop (0x0019B834).
 }
 
 // What a part does as its entity goes may have more deleted, so the loop looks at the list's length again.
@@ -150,7 +152,8 @@ void EntityLists::delete_those_going() {
         if (is_enemy(entity)) drop_enemy(entity);
         m_stepped.remove(entity.name);
         if (entity.group) entity.group->remove(&entity);
-        // Left out: the objects at *0x0076F320 and *0x0076F228 forget it (0x00162928, 0x00180B24).
+        attack_turns().leave(entity);
+        // Left out: the object at *0x0076F320 forgets it (0x00162928).
         // FIX (A): where the original forgets one, as after a change of name, and goes on with it when it is freed.
         for (EntityTable* const table : {&m_stepped, &m_idle}) table->forget(entity);
         while (drop_enemy(entity)) {}

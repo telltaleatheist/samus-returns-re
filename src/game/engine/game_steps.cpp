@@ -8,6 +8,7 @@
 #include "game/graphics/drawer.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
+#include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -58,6 +59,7 @@ void step_sound_player(float) {}
 void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen(bool) {}
+void step_attack_turns(float delta) { attack_turns().step(delta); }
 void step_shots(float delta) { g_shots.step(delta); }
 void step_entities(float delta) { game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing, [] { change_player(*g_game, game_entities()); }); }
 void add_and_delete_entities() { game_entities().settle(); }

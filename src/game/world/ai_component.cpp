@@ -17,6 +17,7 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/attack_turns.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -169,6 +170,49 @@ void CAIComponent::start() {
 }
 
 // Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84).
+// Left out: that its links at +0x800 and +0x808 go into the lists of the object at *0x0076F238.
+void CAIComponent::turned_on() {
+    if (m_own && !m_own->m_waits_for_turn) return;
+    attack_turns().join(*entity);
+    attack_turns().choose();
+}
+
+// Left out: the function "BeginPlay" of its script.
+void CAIComponent::begin_play() {
+    if (!m_own || m_own->m_waits_for_turn) attack_turns().choose();
+    m_path.clear();
+    m_path.close();
+}
+
+void CAIComponent::let_attack_go() {
+    if (m_chosen && dynamic_cast<const CAttackPreset_Default*>(m_chosen->preset(m_preset))) m_chosen = nullptr;
+}
+
+bool CAIComponent::keeps_attack() const {
+    const auto* const state = m_states ? dynamic_cast<const CAIState*>(m_states->m_now.get()) : nullptr;
+    return state && state->keeps_attack();
+}
+
+bool CAIComponent::choose_ahead() {
+    const auto* const part = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (m_chosen || (part && part->m_attacks) || !m_states) return false;
+    const auto* const state = dynamic_cast<const CAIState*>(m_states->m_now.get());
+    m_chosen = state ? state->choose_attack() : nullptr;
+    return m_chosen;
+}
+
+float CAIComponent::distance_for_attacks(const CEntity& target) const {
+    const Vector3 here = entity->place.place(), there = target.place.place();
+    const float x = canonical(here.x - there.x), y = canonical(here.y - there.y);
+    if (m_own && m_own->m_follows == CCharClassAIComponent::Follows::kGround) return std::fabs(x);
+    return canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
+}
+
+float CAIComponent::rank(float distance) const {
+    const float its = canonical(distance * 0.01f);
+    return 0 < m1D4 ? canonical(m1D8 * its) : its;
+}
+
 void CAIComponent::pre_begin_play() {
     entity->m38 |= 2;
     if (!m_states) return;
@@ -332,6 +376,7 @@ void CAIComponent::put_away() { electrify(0); }
 
 // Left out: that its attacks are no longer waited for (0x00180B24).
 void CAIComponent::turned_off() {
+    attack_turns().leave(*entity);
     if (CAINavigationComponent* const navigation = navigation_of(*entity)) {
         NavigationOrder stand;
         stand.kind = NavigationOrder::Kind::kStand;

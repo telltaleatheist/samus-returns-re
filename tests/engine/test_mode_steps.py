@@ -58,6 +58,7 @@ bool cutscene_is_playing() { return false; }
 void call_59CD00() {}
 void step_entities(float) {}                                     // after the calls, so not compared
 void step_shots(float) {}
+void step_attack_turns(float) {}
 void IngameMode::step_end(float) {}                              // while the player dies, which she doesn't here
 void MainMenuMode::enter(const String&) {}                       // in a file of its own, tests/script/menu_scripts.py
 void IngameMenuMode::step(float) {}                              // in a file of their own, test_menu_modes.py

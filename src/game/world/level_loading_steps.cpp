@@ -29,6 +29,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -172,7 +173,7 @@ void let_camera_go() {
 void drop_delayed_calls() { script::g_delayed_calls->clear(); }
 void tell_sounds_of_loading(bool) { leave_out("the sounds' knowing of the loading"); }
 void begin_drawing_anew() { g_frame_drawing->begin(); }
-void settle_15CF18() { leave_out("0x0015CF18"); }
+void settle_15CF18() { attack_turns().choose(); }
 
 // --- the files ---
 

@@ -11,6 +11,7 @@ namespace msr::game {
 
 class CEntity;
 class CBehaviorTree;
+class CAttack;
 
 bool is_dead(const CEntity* entity);
 
@@ -64,6 +65,8 @@ class CAIState : public CAIBaseState {
     void step(float delta) override;                              // @ 0x00593C90
     void ends(CAIBaseState*) override { m_for = 0; }              // @ 0x00593C80
     void choose_next() override;                                  // @ 0x00593BDC
+    virtual CAttack* choose_attack() const { return nullptr; }    // to come, before anyone asks for it. vtable +0x3C. @ 0x00593BC4
+    virtual bool keeps_attack() const { return false; }           // vtable +0x40. @ 0x00593BCC
 
     // What follows when there is nothing for it to do any more. No settings that are ported name one.
     Handle<CAIBaseState> m_when_dead;                 // +0x2C
@@ -86,7 +89,7 @@ class CAIIdleState : public CAIState {
 };
 
 // Goes through the creature's behavior tree. vtable 0x006D472C
-// Left out: those that wait to attack (0x00371BEC, and in 0x00371E48), and what the nodes hear of events (0x00371DB8).
+// Left out: that all who wait for a turn choose when one begins (in 0x00371E48, with its settings' +0x11D), and what the nodes hear of events (0x00371DB8).
 class CAIBehaviorTreeState : public CAIState {
  public:
     static constexpr uint32_t k3dsSize = 0x3C;
@@ -101,6 +104,8 @@ class CAIBehaviorTreeState : public CAIState {
     void begins(CAIBaseState* before) override;                   // @ 0x00371E48
     void step(float delta) override;                              // @ 0x00371E10
     void ends(CAIBaseState* next) override;                       // @ 0x00371DEC
+    CAttack* choose_attack() const override;                      // if its settings ask for that. @ 0x00371BEC
+    bool keeps_attack() const override { return true; }           // @ 0x00371DB0
 
     std::unique_ptr<CBehaviorTree> m_tree;                        // +0x38
 };

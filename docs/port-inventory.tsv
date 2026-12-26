@@ -2293,15 +2293,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015C8F8	132	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_in_0015C8F8	
 0015C97C	508	52		851	samus	high	file 851: reads its variable 00798FA4			
 0015CB78	80	12			samus	weak	related code 0.69, strength 1.0: neighbors			
-0015CBC8	196				unknown	none	no evidence			
+0015CBC8	196				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::choose_ahead	attack_turns	
 0015CC8C	144				world	weak	related code 0.82, strength 1.5: callers			
 0015CD1C	220	8			world	weak	related code 0.86, strength 1.5: callers			
-0015CDF8	112				unknown	none	no evidence			
-0015CE68	176	4			unknown	none	no evidence			
-0015CF18	140	4			unknown	none	no evidence			
-0015CFA4	164				unknown	none	no evidence			
-0015D048	1192	4			unknown	none	no evidence			
-0015D4F0	532	32			unknown	none	no evidence			
+0015CDF8	112				unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::has_turn	attack_turns	
+0015CE68	176	4			unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::look_after_members	attack_turns	
+0015CF18	140	4			unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::choose	attack_turns	
+0015CFA4	164				unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::measure	attack_turns	
+0015D048	1192	4			unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::in_order	attack_turns	
+0015D4F0	532	32			unknown	none	no evidence	src/game/world/attack_turns.h AttackTurns	attack_turns	
 0015D704	100	4			world	weak	related code 0.69, strength 1.0: neighbors			
 0015D768	68				world	likely	related code 1.00, strength 2.8: callers, neighbors			
 0015D7AC	528	12		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real	
@@ -2739,9 +2739,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017F8D0	100	4			enemies	weak	related code 0.70, strength 2.4: callers, shared data	src/game/world/scenario.h LevelPath	scenario_list scenario_list_real level_real	
 0017F934	452	20			unknown	none	no evidence			
 0017FAF8	924	8			unknown	none	no evidence			
-0017FE94	16				unknown	none	no evidence			
-0017FEA4	124				unknown	none	no evidence			
-0017FF20	44	8			unknown	none	no evidence			
+0017FE94	16				unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::give_up	attack_turns	
+0017FEA4	124				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::keeps_attack	attack_turns	
+0017FF20	44	8			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::rank	attack_turns	
 0017FF4C	224				unknown	none	no evidence			
 0018002C	444	4			unknown	none	no evidence	src/game/world/entity_lists.cpp delete_later	entity_steps entity_steps_real level_real	
 001801E8	228	4			unknown	none	no evidence	src/game/camera/camera_component.cpp find_level_camera	actors_in_scene script_items samus_in_play	
@@ -6247,7 +6247,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00256560	824	16		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::renew	ai	
 00256898	152	8		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_idle_path	ai	
 00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees			
-00256B58	80				unknown	none	no evidence			
+00256B58	80				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::let_attack_go	attack_turns attack_choice	
 00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data	src/game/world/ai_component.cpp CAIComponent::has_hurt		
 00256BD4	4			490	enemies	high	class 00787FE8: vtable			00256BD8
 00256BD8	120	4		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::put_away	ai	
@@ -6306,9 +6306,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025BC64	1344	36		900	enemies	high	file 900: reads its variable 0075CA4C			
 0025C1A4	4				enemies	likely	related code 1.00, strength 2.0: neighbors			
 0025C1A8	4			590	enemies	high	class 0078BA58: vtable			0025C1AC
-0025C1AC	264	24		900	enemies	high	class 0079A674: vtable			
+0025C1AC	264	24		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::begin_play	attack_turns	
 0025C2B4	100	8		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::take_settings		
-0025C318	228	12		900	enemies	high	class 0079A674: vtable			
+0025C318	228	12		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_on	attack_turns	
 0025C3FC	4			900	enemies	high	file 900: between 0025C318 and 0025C400			
 0025C400	256	16		900	enemies	high	file 900: reads its variable 0075CA60			
 0025C500	4			900	enemies	high	class 0079A674: vtable			
@@ -6567,7 +6567,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels shot_pictures	
 00274374	180	4			samus	weak	related code 0.72, strength 1.5: callers			
 00274428	172	4			enemies	weak	related code 0.76, strength 1.8: callers, shared data			
-002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data			
+002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data	src/game/world/attack_turns.cpp AttackTurns::give_up	attack_turns attack_choice	
 00274580	76	4			unknown	none	no evidence			
 002745CC	8		create	936	world	high	class 0079C0A0: create			
 002745D4	732	84	fields	936	world	high	class 0079C0A0: fields	src/game/tunables/enemy_tunables.cpp CTunableTeamManager::declare	registrations	
@@ -6575,7 +6575,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002748C0	4			936	world	high	class 0079C0A0: vtable			
 002748C4	88			936	world	high	file 936: between 002748C0 and 0027491C			
 0027491C	112	12		936	world	high	file 936: reads its variable 0079C060			
-0027498C	300	8			unknown	none	no evidence			
+0027498C	300	8			unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::step	attack_turns	
 00274AB8	296				enemies	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/attack_turns.cpp AttackTurns::join	attack_choice	
 00274BE0	80	8	create	163	enemies	high	class 0077C52C: create			
 00274C30	4		fields	163	enemies	high	class 0077C52C: fields			
@@ -10888,8 +10888,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00371B68	124	8		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::prepare	ai	
 00371BE4	4			640	enemies	high	class 0078D830: vtable			
 00371BE8	4		fields	640	enemies	high	class 0078D830: fields			
-00371BEC	452	4		640	enemies	high	file 640: between 00371BE8 and 00371DEC			
-00371DB0	8			640	enemies	high	file 640: between 00371BE8 and 00371DEC			
+00371BEC	452	4		640	enemies	high	file 640: between 00371BE8 and 00371DEC	src/game/world/ai_states.cpp CAIBehaviorTreeState::choose_attack	attack_turns	
+00371DB0	8			640	enemies	high	file 640: between 00371BE8 and 00371DEC	src/game/world/ai_states.h CAIBehaviorTreeState::keeps_attack	attack_turns	
 00371DB8	52			640	enemies	high	file 640: between 00371BE8 and 00371DEC			
 00371DEC	36			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::ends	ai	
 00371E10	56			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::step	ai	
@@ -18036,8 +18036,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00593B54	92	4	create	902	enemies	high	class 0079A78C: create			
 00593BB0	16	4		902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.h CAIState::own_name	ai	
 00593BC0	4		fields	902	enemies	high	class 0079A78C: fields			
-00593BC4	8				enemies	weak	related code 1.00, strength 1.3: neighbors			
-00593BCC	8				enemies	weak	related code 1.00, strength 1.0: neighbors			
+00593BC4	8				enemies	weak	related code 1.00, strength 1.3: neighbors	src/game/world/ai_states.h CAIState::choose_attack	attack_turns	
+00593BCC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/ai_states.h CAIState::keeps_attack	attack_turns	
 00593BD4	4				enemies	weak	related code 1.00, strength 1.3: neighbors			
 00593BD8	4			640	enemies	high	class 0078D830: vtable			00593BDC
 00593BDC	160			902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.cpp CAIState::choose_next	ai	

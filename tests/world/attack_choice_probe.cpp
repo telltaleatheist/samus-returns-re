@@ -213,7 +213,8 @@ int main() {
             std::printf("status %d\n", int(node.run(0)));
             now->part.m_attacks = attacks;
             std::printf("status %d\n", int(node.abort()));
-            const CAttack* const its = now->part.m_attack;
+            const CAttack *const its = now->part.m_attack, *const chosen = now->ai.m_chosen;
+            std::printf("chosen %d\n", chosen ? int(chosen - now->attacks) + 1 : 0);
             std::printf("begun %d %d\n", node.m_begun, its ? int(its - now->attacks) + 1 : 0);
         }
         std::puts(".");

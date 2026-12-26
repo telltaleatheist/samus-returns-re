@@ -92,13 +92,25 @@ When several attacks may begin, chance decides (`CAIComponent::choose_attack`). 
 1. **The last attack isn't drawn.** It goes to the end if its preset has a chance at all, so it comes again only when there is no other.
 2. **One is drawn** by how likely each is, and goes to the front. Those before it that have no chance are gone.
 3. **What it did before goes back:** each of its last ten attacks, from the oldest on, goes to the end every second time, also the one just drawn.
-4. If asked for, those whose distance is wrong go behind the others, from middle to middle with both sizes. `CCanAttackCondition` doesn't ask for that, nor does a tree that chooses ahead (0x371BEC); the AI's step does (0x256930).
+4. If asked for, those whose distance is wrong go behind the others, from middle to middle with both sizes. `CCanAttackCondition` doesn't ask for that, nor does a tree that chooses ahead (0x371BEC); the AI's step does (0x256930, not ported).
 
 **How likely a preset is** (0x5BA428) goes by how far off the target is: near, medium or far, by the AI settings' `m_fShortDistance` and `m_fLongDistance`; with neither of the two it is 0. There are three numbers for that, and three more for when the
 creature "abuses" an attack, which is when it waits too long to make the one it chose (`m_fAbuseTime`, 0x256930). The distance isn't the one now, but the one that was last taken by the object at `*0x76F228`
-(`AttackTurns`), where all who may attack are (0x274AB8, 0x180B24); for one that isn't there it is the most there is, so far.
+(`AttackTurns`), where all who may attack are (0x274AB8, 0x180B24); for one that isn't there it is the most there is.
 
-In ours nobody is there, as taking turns isn't ported. The gullugg has one attack, which its tree names, so nothing is chosen in play. `CCanAttackCondition` with `m_bUseSuitableAttack` asks for the choice when there is no attack of its name.
+The gullugg has one attack, which its tree names, so nothing is chosen in play. `CCanAttackCondition` with `m_bUseSuitableAttack` asks for the choice when there is no attack of its name.
+
+## Taking turns (`*0x76F228`)
+
+`AttackTurns` has all who may attack. A creature joins when its AI is turned on (0x25C318; a class of AI can say no, +0x68), and leaves when that is turned off, when it dies, and when it is deleted. Every 0.2 seconds (0x27498C), not while a cutscene plays, and also when a
+creature comes, a level is loaded or the player is put somewhere else, this happens (0x15CF18):
+
+1. **Who has no attack at play** lets go of the attack that it had chosen (0x15CE68), unless it goes by a behavior tree (0x371DB0), which keeps it.
+2. **How far off** each one's target is is measured again (0x15CFA4).
+3. **They are put in order** (0x15D048), the nearest first, those that are off or not in play left out. For a time (the AI's +0x1D4) the distance may count more or less (+0x1D8); nothing ported asks for that.
+4. **One after the other they choose** an attack to come (0x15CBC8), if they have none and none is at play. Only an AI with a behavior tree and +0x11C in its settings chooses then (0x371BEC); a gullugg's hasn't. `CCanAttackCondition` and `CAttackAction` take that one when they name none.
+
+So the order says who chooses first, and that is all: nobody is kept from an attack because another is at one. A creature gives up its turn, and with it the attack that it chose, when that couldn't begin (0x2744D4, 0x256B58).
 
 ## The gullugg's dive (0x7864E4)
 
@@ -124,11 +136,10 @@ It hurts by its touch, as at any other time, but more: the action of the dive na
 - **Samus's melee attack:** while her gun part is at one (+0x148), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
 - **Samus's counter:** in 0x2E58C4, at a melee attack or a counter her gun part is asked first (0x34BF3C), and may stop the attack.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
-- At an attack's end: that it no longer waits for its turn (0x15D4F0) and that its AI lets go of the attack (0x256B58).
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - Of `CAIAttackComponent`: what a counter does to the creature (0x325634), for which scripts give two actions and a time ("SetAttackFailParams"), and that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
-- That creatures take turns to attack (0x15CF18, 0x27498C, with 0x15CE68, 0x15CFA4, 0x15D048, 0x15CBC8 and 0x15CDF8; that they join and leave, 0x25C318; 0x255EA8; in 0x5E19D4 the settings' +0xD9 with the object at `*0x76F228`, its +0x84 and +0x94; in 0x27A83C with 0x2744D4).
-- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00), and that its tree chooses one ahead (0x371BEC). One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
+- Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
+- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: a target that is held (+0x80, 0x5A991C), a boss's attacks (+0x68), how far along the creature's path the target is (0x5A0714, 0x5A04F4), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks to its target or away (`m_bCheckViewDirection`, `m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a

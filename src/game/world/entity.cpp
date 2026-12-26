@@ -5,11 +5,14 @@
 
 #include "crt/arm_float.h"
 #include "game/base/sort.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/script/arguments.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_classes.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
@@ -215,7 +218,7 @@ void CEntity::put_at(Vector3 to, bool corrected) {
     was_placed = true;
     for (const Way told : {Way::kMovement, Way::kInterpolation, Way::kModelUpdater, Way::kCollision})
         if (CComponent* const part = way(told)) part->placed(to);
-    // Left out: the player's place goes to the object at *0x0076F228, which then goes through entities that have an AI (0x0015CF18).
+    if (g_game && game_entities().m_player.get() == this) attack_turns().choose();
 }
 
 void CEntity::face(const Vector3& angles) {

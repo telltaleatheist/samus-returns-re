@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Whether a creature's attack may begin, ours (src/game/world/attack.h, attack_settings.h) against the original's (0x5E19D4 with 0x5E2D70, 0x5E2E84, 0x5AC04C, the settings'
 0x5AC044 and 0x5AC03C, and a preset's 0x5B9784, 0x5A84FC), the pause after it (0x5E28E8, 0x5BA3EC), its action and name (0x5E26D4, 0x5E2E6C), the last ten attacks (0x25794C), an attack by its
-name (0x5A3F74) and the two nodes of a behavior tree that ask for one and begin it (0x283610; 0x27AA68, 0x27A83C, 0x27A8E8, with 0x5A5F88). What an attack, its settings, its preset and an AI
+name (0x5A3F74) and the two nodes of a behavior tree that ask for one and begin it (0x283610; 0x27AA68, 0x27A83C, 0x27A8E8, with 0x5A5F88, and 0x2744D4 with 0x256B58). What an attack, its settings, its preset and an AI
 are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are NaN at times.
 
 Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
-whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours), and that a creature gives up its turn (0x2744D4). Not run, as ours leaves it out: the turns to
+whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours). Not run, as ours leaves it out: the turns to
 attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
 how far along its path the target is (0x5A0714, 0x5A04F4), a free line to it (0x5A39D4), Samus as a ball, and of a preset the look (+0x40, +0x41), the places (+0x5C, +0x74, +0x8C) and the room behind
 (+0x48). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
@@ -23,9 +23,9 @@ import ai_attack  # noqa: E402
 from ai_attack import NAN, S0, attack, base, bits, byte, guest, out, room, uc, word  # noqa: E402
 
 NAMES = {0x70852C: b"Ignore Attack", 0x708784: b"KeepApplyingAfterAnimationIsFinished", 0x70891C: b"MOVEMENT", 0x708304: b"Flying", 0x708494: b"Hang", 0x7080F0: b"Crouch", 0x708508: b"ID",
-         0x707E5C: b"ATTACK", 0x707ED0: b"bEntityImpacted"}
+         0x707E5C: b"ATTACK", 0x707D8C: b"AI", 0x707ED0: b"bEntityImpacted"}
 ATTACKS = 4
-AI_PART, SAMUS, PRESET, SETTINGS, ATTACK = 0x79A930, 0x791CE4, 0x77C4A0, 0x77BAC8, 0x77B898
+AI, AI_PART, SAMUS, PRESET, SETTINGS, ATTACK = 0x79A674, 0x79A930, 0x791CE4, 0x77C4A0, 0x77BAC8, 0x77B898
 SECTION_NUMBER, TURNS, TEXT_SETTING = 0x718D20, 0x76F228, "sCrazyEndAnim"
 found, now = collections.Counter(), {"tags": (set(), set()), "target": 0, "random": [], "is": {}, "setting": ""}
 
@@ -42,8 +42,8 @@ def setting():
 
 
 STANDS = {0x1ED38C: tag, 0x1ED304: tag, 0x19E80C: lambda: now["target"], 0x1E9878: lambda: now["parts"].get((guest.arg(0), guest.said(guest.arg(1))), 0),
-          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"].pop(0), 0x2744D4: lambda: 0, 0x5B37F8: lambda: 0}
-for each in (0x25794C, 0x1C5428):
+          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"].pop(0), 0x5B37F8: lambda: 0}
+for each in (0x25794C, 0x1C5428, 0x2744D4, 0x256B58):
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
         guest.CALLED.pop(each)
@@ -97,7 +97,7 @@ class Original(ai_attack.Original):
         self.can, self.act = room(0x34), room(0x34)
         guest.put(self.can + 0xC, self.entity)
         guest.put(self.act + 0xC, self.entity)
-        now["is"] = {self.part: AI_PART, self.her_moves: SAMUS, **{each: SETTINGS for each in self.their_settings}}
+        now["is"] = {self.ai: AI, self.part: AI_PART, self.her_moves: SAMUS, **{each: SETTINGS for each in self.their_settings}}
 
     def without_height(self):
         """Without a target the original reads through null for its height, and ours asks for none: it isn't asked. What it was."""
@@ -145,7 +145,7 @@ class Original(ai_attack.Original):
             guest.put(self.entity + 0x16C, ai)
             guest.put(self.entity + 0x15C, self.animations[0])
             guest.put(hers + 0x15C, self.animations[1])
-            now["parts"] = {(self.entity, "ATTACK"): part} if how & 2 else {}
+            now["parts"] = {(self.entity, "AI"): ai, **({(self.entity, "ATTACK"): part} if how & 2 else {})}
             if how & 4:
                 now["parts"][hers, "MOVEMENT"] = self.her_moves
             now["target"] = hers if how & 8 else 0
@@ -237,6 +237,7 @@ class Original(ai_attack.Original):
                 guest.call(step, self.act)
                 if step != 0x27AA68:
                     out.append(f"status {uc.reg_read(guest.R[0])}")
+            out.append(f"chosen {self.attacks.index(word(ai + 0x1C4)) + 1 if word(ai + 0x1C4) else 0}")
             out.append(f"begun {byte(self.act + 0x31)} {self.attacks.index(word(part + 0xD0)) + 1 if word(part + 0xD0) else 0}")
         done = out[:]
         out.clear()

@@ -43,6 +43,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     float m_past_path = 0;                           // +0x58, how far, where it may not
     float m_short_distance = -1.0f;                  // +0x60
     float m_long_distance = -1.0f;                   // +0x64
+    bool m_waits_for_turn = true;                    // +0x68, among those that may attack (attack_turns.h); no name in the file
     bool m_sleeps_out_of_view = true;                // +0x69, until it is in view for the first time
     bool m_same_from_both_sides = false;             // +0x8C, what it plays goes by left and right, whichever way it looks
     StringId m_life{""};                             // +0x90, a tunable number's name
@@ -86,6 +87,8 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
     ~CCharClassBehaviorTreeAIComponent() override;                             // @ 0x00438620
     void after_reading() override;                                             // @ 0x00438520
 
+    bool m_chooses_ahead = false;                    // +0x11C, its state chooses the next attack before the tree asks; no name in the file
+    // +0x11D not kept, 1 byte: that all choose when the state begins, which no class seen asks for
     StringId m_tree;                                 // +0x120, the file's path
 };
 
@@ -102,7 +105,9 @@ class CAIComponent : public CComponent {
     void pre_begin_play() override;                                  // @ 0x00255B68
     void renew() override;                                           // @ 0x00256560
     void put_away() override;                                        // @ 0x00256BD8
+    void begin_play() override;                                      // @ 0x0025C1AC
     void step(float delta) override;                                 // @ 0x0025B630
+    void turned_on() override;                                       // @ 0x0025C318
     void turned_off() override;                                      // @ 0x00255894
     // vtable +0x150: a spawn point has made it. Left out: that its settings hear of it (their vtable +0x28), and a function of its script. @ 0x0025C400
     virtual void came_from_point() {}
@@ -143,6 +148,13 @@ class CAIComponent : public CComponent {
     // Left out: a boss's own, which prefers one attack to others (0x002584E4, in the vtable at 0x006D0758). @ 0x00258794
     virtual void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const;
     CAttack* choose_attack(AttackAsked& asked, bool by_distance) const;   // of those that may begin; null without one. @ 0x00256CC4
+    // The attack that it chose isn't to come any more. vtable +0x98. @ 0x00256B58
+    virtual void let_attack_go();
+    bool keeps_attack() const;                                       // or is it let go when none is at play. @ 0x0017FEA4
+    // It chooses an attack to come if it has none and none is at play. Whether it did. @ 0x0015CBC8
+    bool choose_ahead();
+    float rank(float distance) const;                                // among those that wait for a turn: the least goes first. @ 0x0017FF20
+    float distance_for_attacks(const CEntity& target) const;         // how far off it is. In 0x00283610, 0x00371BEC
     void remember(const CAttack& attack);                            // it is over; the last ten are kept. @ 0x0025794C
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
@@ -198,9 +210,10 @@ class CAIComponent : public CComponent {
     float m1B8 = -1.0f;                              // +0x1B8
     AIStateMachine* m_states = nullptr;              // +0x1BC, its own
     int32_t m_preset = 0;                            // +0x1C0, of the attack it is at
-    CAttack* m_chosen = nullptr;                     // +0x1C4, the attack that is to come next; nothing ported chooses one
-    // +0x1C8 not kept, 12 bytes: what goes with that choice (0x00256930)
-    float m1D4 = 0;                                  // +0x1D4, seconds left
+    CAttack* m_chosen = nullptr;                     // +0x1C4, the attack that is to come next
+    // +0x1C8 not kept, 12 bytes: how long it has waited to make that one, and whether it began (0x00256930)
+    float m1D4 = 0;                                  // +0x1D4, seconds left in which its rank is multiplied by the next; nothing ported sets it
+    float m1D8 = 0;                                  // +0x1D8
     List<AttackDone> m_done;                         // +0x1DC, its last ten attacks, there the last first, here the last at the end
     bool m_may_sleep = false;                        // +0x21C, until its first step
     bool m_ignored = false;                          // +0x21D, it does nothing

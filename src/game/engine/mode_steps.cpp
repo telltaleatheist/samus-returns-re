@@ -14,6 +14,7 @@ void IngameMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
     if (is_paused()) return;
     if (m_end < 2) {                                               // then the world stands still
+        step_attack_turns(delta);
         if (!cutscene_is_playing()) step_entities(delta);
         step_shots(delta);
     }

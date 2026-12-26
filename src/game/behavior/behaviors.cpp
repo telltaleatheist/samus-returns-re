@@ -12,6 +12,7 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
@@ -73,14 +74,6 @@ CAIAttackComponent* attacks_of(const CEntity* entity) { return entity ? dynamic_
 
 // Its AI's attack of that name; without a name the one that the AI chose.
 CAttack* find_attack(CAIComponent* ai, const String& name) { return !ai ? nullptr : name.length() ? ai->attack_named(name) : ai->m_chosen; }
-
-// How far off its target is for its attacks.
-float distance_for_attacks(const CEntity& own, const CAIComponent& ai, const CEntity& target) {
-    const Vector3 here = own.place.place(), there = target.place.place();
-    const float x = canonical(here.x - there.x), y = canonical(here.y - there.y);
-    if (ai.own() && ai.own()->m_follows == CCharClassAIComponent::Follows::kGround) return std::fabs(x);
-    return canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
-}
 
 // By the side that it looks to.
 bool is_behind(CEntity& own, const CEntity& target) {
@@ -417,7 +410,7 @@ bool CCanAttackCondition::holds() const {
     CAttack* attack = find_attack(ai, m_attack);
     if (!target || !ai || !(attack || m_takes_other)) return false;
     AttackAsked asked{.m_own = m_entity, .m_minds_look = m_minds_turn, .m_done = &ai->m_done};
-    if (!m_any_distance) asked.m_far = asked.m_near = distance_for_attacks(*m_entity, *ai, *target);
+    if (!m_any_distance) asked.m_far = asked.m_near = ai->distance_for_attacks(*target);
     if (!attack) attack = ai->choose_attack(asked, false);
     else if (!attack->may_be_chosen(asked, ai->m_preset)) return false;
     if (!attack) return false;
@@ -439,7 +432,11 @@ bool CAttackAction::attacks() const {
     return part && part->m_attacks;
 }
 
-BehaviorStatus CAttackAction::run(float) { return !m_begun ? kFailed : attacks() ? kRunning : kSuccess; }
+BehaviorStatus CAttackAction::run(float) {
+    if (m_begun) return attacks() ? kRunning : kSuccess;
+    if (m_entity) AttackTurns::give_up(*m_entity);
+    return kFailed;
+}
 
 BehaviorStatus CAttackAction::abort() { return m_begun && m_ends_it_first && attacks() ? kAborting : kAborted; }
 

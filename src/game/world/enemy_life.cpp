@@ -16,6 +16,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -210,7 +211,7 @@ void CEnemyLifeComponent::react(const Hit& hit) {
     }
 }
 
-// Left out: that nobody aims at it any more (0x180B24), what its AI does then, and the effect and sound of one that a charged shot stops in its charge.
+// Left out: that its AI ends the effect of being crazy (its vtable +0x118), and the effect and sound of one that a charged shot stops in its charge.
 void CEnemyLifeComponent::died(State before, const Hit* given) {
     CCharacterLifeComponent::died(before, given);
     const Hit none;
@@ -223,6 +224,7 @@ void CEnemyLifeComponent::died(State before, const Hit* given) {
         if (!hit.m_without_action) play_death(hit);
     }
     if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) moves->speed = {0, 0, 0};
+    attack_turns().leave(*entity);
 }
 
 void CEnemyLifeComponent::play_death(const Hit& hit) {

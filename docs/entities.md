@@ -50,7 +50,7 @@ The original then writes into the parts at hand from outside, in this order. Our
 | collision (ported) | 0x14B368, with 1 | |
 | animation | | 0 at +0xAC, then 0x163DE0 |
 
-When it is the player who is placed, the object at `*0x76F228` goes through entities that have an AI (0x15CF18). Not ported.
+When it is the player who is placed, the creatures that may attack choose anew (0x15CF18; [attacks.md](attacks.md), "Taking turns").
 
 ## The lists
 
@@ -285,7 +285,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 - **Of the store:** the time at which one is taken, which nothing found reads. A boss that is taken (its AI is a `CBossAIComponent`, 0x78101C, or one of the ten that derive from it) is noted at +0x90 of the object at `*0x76F228` (0x1A8290); ours keeps that in the lists, and knows them by their names, as none is ported.
 - **Left out of the step:** the kept player's timers (0x254300), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
-- **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), and its sounds stop (0x19B834).
+- **Left out of deleting one:** the object at `*0x76F320` forgets it (0x162928), and its sounds stop (0x19B834).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 - **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.

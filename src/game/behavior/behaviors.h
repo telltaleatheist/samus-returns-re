@@ -144,7 +144,7 @@ class CAttackAction : public CBaseAction {
     static void declare(Declare<CAttackAction>& d);                  // @ 0x0027A95C
     const CClass* get_class() const override { return &s_class; }
     void begin() override;                                           // @ 0x0027AA68
-    // It runs while the attack does, and fails when that couldn't begin. Left out: that it then lets others have its turn (0x002744D4). @ 0x0027A83C
+    // It runs while the attack does, and fails when that couldn't begin, and gives up its turn. @ 0x0027A83C
     BehaviorStatus run(float) override;
     BehaviorStatus abort() override;                                 // @ 0x0027A8E8
 
