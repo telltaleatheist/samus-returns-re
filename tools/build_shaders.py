@@ -6,6 +6,7 @@ MSR_SHADER_TOOLS is the folder that holds bin/dxc, bin/spirv-val and bin/spirv-c
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,23 @@ def fingerprint():
     return hashlib.sha256(sources + repr(SHADERS).encode()).hexdigest()[:32]
 
 
+def unlike_the_others(text):
+    """What on the way to SV_Position, in Direct3D's form as dxc writes it out, a graphics card's compiler may work out another way than in the next program."""
+    steps = dict(re.findall(r"^  (%[\w.]+) = ([^;\n]*)", text, re.M))
+    output = re.search(r'^!\d+ = !\{i32 (\d+), !"SV_Position", i8 9, i8 3,', text, re.M)[1]
+    due, seen, found = re.findall(rf"storeOutput\.f32\(i32 5, i32 {output}, i32 0, i8 \d, float (%[\w.]+)", text), set(), []
+    if not due:
+        return ["no place found"]
+    while due:
+        step = due.pop()
+        if step not in seen and step in steps:
+            seen.add(step)
+            due += re.findall(r"%[\w.]+", steps[step])
+            if " fast " in steps[step] or "@dx.op.dot" in steps[step]:
+                found.append(steps[step].strip())
+    return found
+
+
 def build(tools, name, profile, folder):
     def run(tool, *arguments):
         subprocess.run([tools / "bin" / tool, *map(str, arguments)], check=True)
@@ -32,6 +50,10 @@ def build(tools, name, profile, folder):
     source, spirv, dxil, metal = SOURCES / "programs.hlsl", folder / "a.spv", folder / "a.dxil", folder / "a.metal"
     common = ["-nologo", "-E", name, "-T", profile, "-O3", "-WX", "-Wno-ignored-attributes", source]
     run("dxc", *common, "-Fo", dxil)
+    if profile.startswith("vs"):
+        loose = unlike_the_others(subprocess.run([tools / "bin/dxc", "-dumpbin", dxil], check=True, capture_output=True, text=True).stdout)
+        if loose:
+            sys.exit(f"{name}: Direct3D's form may give another place than the other programs (docs/renderer.md, \"The same place in every program\"): {loose[0]}")
     run("dxc", *common, "-spirv", "-fspv-target-env=vulkan1.0", "-Fo", spirv)
     run("spirv-val", "--target-env", "vulkan1.0", spirv)
     # Without the option it numbers the buffers in the order it meets them.

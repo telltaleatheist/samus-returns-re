@@ -240,6 +240,25 @@ way aren't drawn, as asked. Not compared with a picture of the original yet.
 Built ahead for all three systems and kept in the repository as `built_shaders.cpp`, so a build needs no shader tools. **To change one:** edit the source, then
 `MSR_SHADER_TOOLS=<folder> python3 tools/build_shaders.py`. `trial_vertex` is none of the game's: the lights' test uses it to hand on normals. The folder holds `bin/dxc`, `bin/spirv-val` and `bin/spirv-cross`. `--check` says whether the file is as old as its sources.
 
+### The same place in every program
+
+A material that lies over a model (docs/effects.md) is drawn by another vertex program than the model's own, and then only where the depth is exactly the same. A shader compiler may join a multiplication and an addition in one
+program and not in the other, and the last bit differs: the model would be speckled, flicker or not be seen. So all 25 vertex programs are held to the same steps:
+
+- **In the source:** every step toward the place is `precise`, and dot products on the way are written out (`along`), since a mark on a dot product doesn't say how it is added up. The place itself carries `[[vk::ext_decorate(18)]]`,
+  SPIR-V's Invariant. `precise` alone doesn't put that there. A value handed to a function as an argument can lose its mark, so it is named first.
+- **For Vulkan** each step has NoContraction and the place Invariant.
+- **For Metal** spirv-cross writes `[[position, invariant]]` and works out each marked step in a function that the compiler may not join with another. SDL compiles Metal source without `preserveInvariance` (3.4.16), so whether Metal
+  heeds `invariant` there isn't certain; the steps don't depend on it.
+- **For Direct3D** there is no mark for the place. Its steps are without `fast`, which is what allows a compiler to work them out another way.
+
+The test `same_place` reads the Vulkan and the Metal form in `built_shaders.cpp`: the marks, and that 19 of the materials' programs take the very same steps, as do the three that can take the depth farther away. `tools/build_shaders.py`
+looks at Direct3D's form as it builds, and stops at a step that is `fast` or a dot product. The pixel programs are as they were.
+
+**Seen:** the dissolving in `effect_in_level` on an M1 Ultra (Metal). Against the programs before the marks, at most 24 of a picture's 96,000 points changed there, each by 1 of 255. **Not looked at:** any picture on Windows or Linux, so whether each driver keeps to the marks.
+
+### Limits
+
 **At most 4 KB of numbers in one place.** SDL's Vulkan side shows a shader no more of each (`MAX_UBO_SECTION_SIZE`, SDL 3.4.12), so the lights' tables have a place of their own, filled exactly.
 
 **No array read by a number in the shader.** The mixing first kept its sources in one. On an M1 Ultra (Metal) the alpha test then compared something other than the color it wrote,

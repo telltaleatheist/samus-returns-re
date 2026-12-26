@@ -1,6 +1,19 @@
 // The game's two flat vertex programs, written by hand after the originals' instructions, those of the materials (materials.hlsli), one for the tests, and
 // what a pixel goes through.
 // Built ahead for every system by tools/build_shaders.py. The spaces are the ones SDL's GPU API asks for.
+
+// A material that lies over a model is drawn at the model's own depth, by another program, and both must work out the very same place. So every step toward
+// it is `precise`, dot products are written out, and the place is marked Invariant (18 in SPIR-V). docs/renderer.md, "The same place in every program".
+#if __SHADER_TARGET_STAGE == __SHADER_STAGE_VERTEX
+#define AS_IN_THE_OTHERS [[vk::ext_decorate(18)]] precise
+#else
+#define AS_IN_THE_OTHERS
+#endif
+float along(float4 row, float4 v) {
+    precise float sum = row.x * v.x + row.y * v.y + row.z * v.z + row.w * v.w;
+    return sum;
+}
+
 #include "color_mix.hlsli"
 
 cbuffer Numbers : register(b0, space1) {
@@ -18,7 +31,7 @@ struct VertexIn {
 // The place both programs start from, right and down on the turned screen.
 float2 on_screen(VertexIn v) {
     const float4 p = float4(v.place.xy, 0, 1);
-    return float2(dot(rows[25], p), dot(rows[26], p));
+    return float2(along(rows[25], p), along(rows[26], p));
 }
 
 float4 flat_place(float x, float y) { return float4(x, y, depth.x, 1); }
@@ -30,7 +43,8 @@ float2 upward(float2 uv) { return float2(uv.x, 1 - uv.y); }
 Between flat_vertex(VertexIn v) {
     const float2 at = on_screen(v);
     Between o;
-    o.position = flat_place(at.y - rows[27].w * rows[29].x, -at.x);
+    precise const float across = at.y - rows[27].w * rows[29].x;
+    o.position = flat_place(across, -at.x);
     o.color = v.color;
     o.uv0 = o.uv1 = o.uv2 = upward(v.uv.xy);
     o.turn = 0;

@@ -18,16 +18,18 @@ static const uint kNoJoints = 1, kOneJoint = 2, kSeveralJoints = 3, kWithNormals
                   kMovesTexture = 8, kMovesSecond = 9, kWithDepthOffset = 10, kLitByCorner = 11;
 
 float3 by_rows(int first, float4 v) { return float3(dot(rows[first], v), dot(rows[first + 1], v), dot(rows[first + 2], v)); }
+float3 place_by_rows(int first, float3 v) { return float3(along(rows[first], float4(v, 1)), along(rows[first + 1], float4(v, 1)), along(rows[first + 2], float4(v, 1))); }
 
 struct Corner {
-    float3 place, normal;
+    precise float3 place;
+    float3 normal;
 };
 
 // Rows 19 to 78 are the joints', three each. A number past the 20th reads the rows that come after, as in the original, up to the last there are.
 Corner by_joint(Corner c, float joint) {
     const int row = 19 + clamp(int(3 * joint), 0, 74);
     Corner o;
-    o.place = by_rows(row, float4(c.place, 1));
+    o.place = place_by_rows(row, c.place);
     o.normal = by_rows(row, float4(c.normal, 0));
     return o;
 }
@@ -66,17 +68,17 @@ Surface seen(MaterialIn v, float farther = 0) {
     if (is_on(kOneJoint)) c = by_joint(c, v.joints.x);
     if (is_on(kNoJoints)) c = by_joint(c, 0);
     Surface s;
-    s.in_world.place = by_rows(8, float4(c.place, 1));
+    s.in_world.place = place_by_rows(8, c.place);
     s.in_world.normal = is_on(kWithNormals) ? by_rows(8, float4(c.normal, 0)) : 0;
     s.to_eye = shortened(by_rows(4, float4(s.in_world.normal, 0)));
-    float4 to_eye = float4(by_rows(4, float4(s.in_world.place, 1)), 1);
-    float4 at = float4(by_rows(0, to_eye), dot(rows[3], to_eye));
+    precise float4 to_eye = float4(place_by_rows(4, s.in_world.place), 1);
+    precise float4 at = float4(place_by_rows(0, to_eye.xyz), along(rows[3], to_eye));
     if (farther != 0) {
         to_eye.z -= farther;
-        at.z = dot(rows[2], to_eye);
+        at.z = along(rows[2], to_eye);
     }
     // Near to far is 0 to -1 on the console. By distance, z decides only what is cut away.
-    const float to_depth = at.z * depth.y + at.w * depth.z;
+    precise const float to_depth = at.z * depth.y + at.w * depth.z;
     s.shown.position = float4(at.xy, depth.w != 0 ? -at.z : to_depth, at.w);
     s.shown.distance = depth.w != 0 ? to_depth : 0;
     s.shown.turn = is_on(kWithNormals) ? turn_to(s.to_eye) : float4(1, 0, 0, 0);

@@ -650,6 +650,8 @@ add_executable(texture_decoder_test EXCLUDE_FROM_ALL tests/graphics/texture_deco
 target_link_libraries(texture_decoder_test PRIVATE msr_platform)
 add_executable(draw_rules_test EXCLUDE_FROM_ALL tests/graphics/draw_rules_test.cpp)
 target_link_libraries(draw_rules_test PRIVATE msr_platform)
+add_executable(same_place_test EXCLUDE_FROM_ALL tests/graphics/same_place_test.cpp)
+target_link_libraries(same_place_test PRIVATE msr_platform)
 add_executable(settings_renderer_test EXCLUDE_FROM_ALL tests/graphics/settings_renderer_test.cpp)
 target_link_libraries(settings_renderer_test PRIVATE msr_platform)
 add_executable(pictures_on_stages_test EXCLUDE_FROM_ALL tests/graphics/pictures_on_stages_test.cpp)

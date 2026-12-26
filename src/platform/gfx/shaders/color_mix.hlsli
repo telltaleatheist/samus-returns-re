@@ -10,7 +10,7 @@ struct Between {
     float4 turn : TEXCOORD4;   // a quaternion: from 0, 0, 1 to the normal, as the eye sees it
     float3 view : TEXCOORD5;   // from here to the eye
     float distance : TEXCOORD6;   // the depth, where it is counted by distance; else 0
-    float4 position : SV_Position;
+    AS_IN_THE_OTHERS float4 position : SV_Position;
 };
 
 // src/platform/gfx/shader_draw.h, PixelNumbers, has the same.

@@ -279,7 +279,7 @@ of some names (0x212C44, 0x21C1C4), and taken off again (0x209B04), or off all a
 - **How a creature dissolves:** a material that writes depth, as `disolve.bcmdl` does, has its models' own materials changed as long as it lies on them: they write no depth and are drawn only where the depth is just what is there. The material leaves depth where its texture's alpha
   is enough, more or less of it as it fades, and the model shows there alone. At 1 the model is whole, at 0 it is gone.
 - **One that writes no depth**, such as `sedisolve.bcmdl`, is itself drawn only where the depth is just the model's: a glow over it.
-- **On a graphics card of today** the depth is just the same both times when both vertex programs work it out alike. Ours do, from the same lines of source, and in the test's picture on a Mac every point agrees. Nothing makes a shader compiler keep to that; Windows and Linux: not checked.
+- **On a graphics card of today** the depth is just the same both times when both vertex programs work it out alike. Ours are marked so that they have to (docs/renderer.md, "The same place in every program"), and in the test's picture on a Mac every point agrees. Pictures on Windows and Linux: not checked.
 
 `cover_in_pass` compares the object and what it does to the models with the original's code: 400 materials, 25,265 things done. `draw_cover_0058DA7C` compares the draws, `draw_world_0058F59C` its order among the rest. How its file is loaded isn't compared. `effect_in_level` lays the
 dissolving material on Samus in the first level, which the game never does, and compares pictures of her whole, half gone and gone; and has a hornoad die as the game does.
