@@ -34,6 +34,7 @@
 #include "game/tunables/balance_file.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
@@ -138,6 +139,16 @@ void jump(uint32_t since) {
     InputListener& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
     if (!since) to.take({kInputB, InputEvent::kPressed, 0.0f, 1.0f});
     to.take({kInputB, InputEvent::kHeld, 0.0f, 1.0f});
+}
+// Pressed, held, and let go. After that nothing.
+void fire(uint32_t since) {
+    if (since < 3) dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(since + 1), 0.0f, 1.0f});
+}
+std::vector<CBombMovement*> bombs() {
+    std::vector<CBombMovement*> all;
+    for (const EntityPointer& each : game_entities().m_scenario->m_inside)
+        if (auto* const its = each.get() ? dynamic_cast<CBombMovement*>(each.get()->way(Way::kMovement)) : nullptr; its && !each.get()->is_going) all.push_back(its);
+    return all;
 }
 void twice_down(uint32_t since) {
     if (since < 4 || (since >= 8 && since < 12)) push(0, -1);
@@ -262,6 +273,31 @@ const Part kParts[] = {
         check(is_ball() && !moves().in_air && highest - kFloor - kLies > 250, "with it the ball jumps, and lands as the ball");
         return true;
     }},
+    {"no bomb", 30, [](uint32_t since) {
+        if (since < 20) fire(since % 5);
+        if (since < 25) return false;
+        check(bombs().empty(), "without the item no bomb is laid");
+        script::call("Game.SetItemAmount", {"morphball", "ITEM_WEAPON_BOMB", 1.0f});
+        return true;
+    }},
+    {"bombs", 140, [](uint32_t since) {
+        static size_t most = 0;
+        static uint32_t went_off = 0;
+        fire(since < 25 ? since % 5 : 4);
+        const std::vector<CBombMovement*> all = bombs();
+        most = std::max(most, all.size());
+        if (since % 2 == 0) save(2000 + since);
+        if (since == 3) check(all.size() == 1 && std::abs(all[0]->entity->place.place().x - at().x) < 1 && std::abs(at().y - all[0]->entity->place.place().y - 0.33f * who().mC0) < 0.01f,
+                              "the fire button lays a bomb where the ball is");
+        if (!went_off && !all.empty() && all[0]->m_went_off) {
+            went_off = since;
+            std::printf("a bomb goes off %u steps after the button\n", since);
+        }
+        if (since < 130) return false;
+        check(most == 4, "four at most lie there, though the button is pressed five times");
+        check(went_off > 20 && went_off < 30 && bombs().empty(), "each goes off, and then is gone");
+        return true;
+    }},
     {"a script", 90, [](uint32_t since) {
         if (!since) script::call("Game.ForceConvertToSamus");
         if (since == 3) check(!is_ball() && who().on, "a script can make the ball Samus again");
@@ -359,6 +395,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 23 && !wrong ? 0 : 1;
+    if (right != 27 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 27 && !wrong ? 0 : 1;
 }

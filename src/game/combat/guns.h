@@ -1,4 +1,4 @@
-// The guns that Samus's gun part holds, and how they fire. The power beam's and the missiles' are ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The power beam's, the missiles' and the ball's bombs are ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 
@@ -94,6 +94,18 @@ class CPowerBeamGun : public CBeamGun {
 
  private:
     bool fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims);   // @ 0x002B0A94
+};
+
+// vtable 0x006E0918. The Morph Ball's, which lays bombs where the ball is.
+class CBombGun : public CPrimaryGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15B4;
+    static CClass s_class;   // @ 0x0078F828
+    static void declare(Declare<CBombGun>&) {}                       // @ 0x005959C0
+    const CClass* get_class() const override { return &s_class; }
+
+    bool can_fire() const override;                  // the player has the item, and not all of the store's lie there. @ 0x005E3468
+    bool fire(const FireKind& how) override;         // @ 0x005959C4, with 0x005E3438, 0x005E3448, 0x005E3458
 };
 
 // vtable 0x006CCF88. The guns that she readies, whose shots are counted.

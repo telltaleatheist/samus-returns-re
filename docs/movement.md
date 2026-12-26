@@ -284,7 +284,7 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 
 ### What the ball needs
 
-Ported is the way there and back, below, and the ball while it rolls. Not ported: the Spider Ball, bombs, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
+Ported is the way there and back, below, and the ball while it rolls. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Ball, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on

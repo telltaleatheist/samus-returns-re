@@ -39,6 +39,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/bomb_movement.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
@@ -167,6 +168,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableFrozenComponent::s_class,
         &game::CTunableGrappleBeamComponent::s_class,
         &game::CBeamGun::s_class,
+        &game::CBombGun::s_class,
         &game::CTunableBomb::s_class,
         &game::CFireComponent::s_class,
         &game::CTunableGrappleBeamGun::s_class,
@@ -209,6 +211,7 @@ std::span<CClass* const> all_classes() {
         &game::CSideEnemyMovement::s_class,
         &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
+        &game::CBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,
         &game::CMissileMovement::s_class,
         &game::CCharClassProjectileMovement::s_class,

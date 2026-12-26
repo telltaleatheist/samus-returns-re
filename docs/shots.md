@@ -141,6 +141,20 @@ Ported: the primary guns' groups, the choice, the secondary guns, the classes of
 its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its explosion, the effect of one that bounces (0x36AC98), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
+## The ball's bombs
+
+The Morph Ball has a gun part of its own, of the plain class. Its primary gun is "Bomb" (`CBombGun`), its secondary one the Power Bomb, which isn't ported. So the fire button lays a bomb as it is pressed, on the same way through "GUN" and "FIRE" as a shot; none of the ball's actions has
+"Cant Fire". A bomb is an actor out of the store, `bomb`, as a missile is. `src/game/world/bomb_movement.h`.
+
+- **One can be laid** (0x5E3468) with the item "ITEM_WEAPON_BOMB" while one is at rest in the store. The actor file has four made ahead, so never more than four lie there. There is no time to wait between two.
+- **Where** (0x2A5488): at the ball's place, and from there 0.33 of its +0xC0 toward the ground under it, or straight down when nothing is; nearer to the eye by both ones' +0xC0. In the air it stays where it was laid: it only moves by a speed, and nothing ported gives it one.
+- **What it does** (0x5959C4): its damage, kinds and heat are the tunable numbers "Bomb".
+- **It goes off** (0x2A4C24, 0x2A48C4) 0.81 seconds after that. Its model is hidden then, and it is an effect alone, which isn't ported.
+- **The blast** begins with nothing in that very step and grows evenly to a radius of 100 in 0.35 seconds. It looks around itself in each step while it grows, and no more after that. Half a second after it went off the bomb goes back to the store: so each one is away for 1.31 seconds.
+
+**Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
+("OnExplosion"), which make the sounds, the effects (0x1A058C, 0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
+
 ## How it is checked
 
 `shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
@@ -157,6 +171,9 @@ Stood in for: the action's tag, the hit test, the effects, and what deletes it. 
 `missiles_among_shapes`: the missile and the plain class out of the gun and through their steps among the drawn shapes of `shots`, with a collider of their own of each plain kind or without one, on every side, for a shooter who walks, falls or stands: where it ends, and what it keeps
 of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. `missiles_hurt`: at four in a row with a character's life part, a thing's or none, dead, about to go or not to be met: what each part is told, bit by bit, whether it flies on, ends or bounces, and what it keeps.
 Stood in for in all three: that its collider is found by its name, a life part's own answer to the hit, that an action starts, the rumble, the effects, and what deletes it.
+
+`bombs`: whether one can be laid, laid by the gun and by itself over drawn places of the ball with and without ground, used again, and its steps at drawn frame lengths until it goes, with its own numbers and with drawn ones, moved and turned as nothing ported does.
+Stood in for: the actor out of the store and how many are at rest, the player's items, what the blast meets, the effects, the scripts, whether the model is seen, and what deletes it. `ball_in_play` lays them in the first level by the button.
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils

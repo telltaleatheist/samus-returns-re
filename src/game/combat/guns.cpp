@@ -18,6 +18,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -33,16 +34,22 @@ constinit CClass CGun::s_class = an_abstract_class<CGun, CTypedObject>("CGun");
 constinit CClass CPrimaryGun::s_class = an_abstract_class<CPrimaryGun, CGun>("CPrimaryGun");
 constinit CClass CBeamGun::s_class = an_abstract_class<CBeamGun, CPrimaryGun>("CBeamGun");
 constinit CClass CPowerBeamGun::s_class = a_class<CPowerBeamGun, CBeamGun>("CPowerBeamGun");
+constinit CClass CBombGun::s_class = a_class<CBombGun, CPrimaryGun>("CBombGun");
 constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>("CSecondaryGun");
 constinit CClass CMissileBaseGun::s_class = an_abstract_class<CMissileBaseGun, CSecondaryGun>("CMissileBaseGun");
 constinit CClass CMissileGun::s_class = a_class<CMissileGun, CMissileBaseGun>("CMissileGun");
 
 namespace {
 
+// The flags for what is fired as an actor of its own. 0x00706AF0, set by 0x0062D000.
+constexpr uint8_t kFired = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;
+
 // @ 0x00707F68, 0x00707F6C, 0x00707F70
 const StringId& missile_part() { static const StringId its("C01_Missile_Ch"); return its; }
 const StringId& shut_part() { static const StringId its("C01_MuzzleClosed_Ch"); return its; }
 const StringId& open_part() { static const StringId its("C01_MuzzleOpened_Ch"); return its; }
+
+const StringId& bomb_actor() { static const StringId its("bomb"); return its; }   // @ 0x00707F1C, whatever the gun's own actor is
 
 // FIX (A): the original reads through null without a model.
 void show_part_of(const CEntity& entity, const StringId& name, bool shown) {
@@ -105,6 +112,35 @@ bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const V
     return true;
 }
 
+// Left out, here and in fire(): that the ball's action names another actor than "bomb" ("CharClass"), as inside the queen.
+bool CBombGun::can_fire() const {
+    static const StringId kItem("ITEM_WEAPON_BOMB");
+    if (!CGun::can_fire() || !g_entity_store || g_entity_store->at_rest(bomb_actor()) < 1) return false;
+    const CInventoryComponent* const items = items_of_player();
+    return items && items->amount(kItem) >= 1.0f;
+}
+
+// Left out: on ground that turns itself the bomb goes round with it (0x002A52E0), the boss of the place hears of it (its AI's vtable +0x16C), and the scripts
+// do, for the sound ("OnBombFire", 0x0020F0F0).
+bool CBombGun::fire(const FireKind&) {
+    static const StringId kMovement("MOVEMENT");
+    if (!can_fire()) return false;
+    CEntity* const bomb = make_entity(game_entities(), bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(bomb_actor()) : nullptr, kFired);   // 0x001C8540
+    if (!bomb) return false;
+    auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
+    if (!its) return true;
+    Vector3 at{0, 0, 0}, angles{0, 0, 0};
+    its->where_laid(*m_entity, &at, &angles);
+    bomb->put_at(at);
+    bomb->face(angles);
+    its->set_shooter(m_entity);
+    its->m_hit.m_damage = CTunableBomb::s_tunable.damage;
+    its->m_hit.m_kinds = CTunableBomb::s_tunable.source.kinds;
+    its->m_hit.m6C = CTunableBomb::s_tunable.heat;
+    its->m_hit.m70 = 0;
+    return true;
+}
+
 bool CMissileBaseGun::can_fire() const {
     const auto* const items = dynamic_cast<const CInventoryComponent*>(m_entity->way(Way::kInventory));
     if (items && items->amount(m_left_item) <= 0) return false;
@@ -123,11 +159,9 @@ float CMissileBaseGun::most() const {
 
 bool CMissileBaseGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
-    // The flags: 0x00706AF0, set by 0x0062D000.
-    constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;
     if (!can_fire()) return false;
     count_one();
-    CEntity* const shot = make_entity(game_entities(), m_actor.c_str(), g_actor_classes ? g_actor_classes->find(m_actor) : nullptr, kFlags);   // 0x001C8540
+    CEntity* const shot = make_entity(game_entities(), m_actor.c_str(), g_actor_classes ? g_actor_classes->find(m_actor) : nullptr, kFired);   // 0x001C8540
     if (!shot) return false;
     const Aimed its = aimed();
     shot->put_at(its.muzzle);
