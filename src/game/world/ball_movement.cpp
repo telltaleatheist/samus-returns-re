@@ -1,5 +1,6 @@
 #include "game/world/ball_movement.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -13,11 +14,13 @@
 #include "game/engine/game_object.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_in_water.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -144,7 +147,13 @@ void CMorphBallMovement::turned_off() {
 void CMorphBallMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     slides_seconds = 0;
+    throws_since_ground = 0;
     rises_off_wall = false;
+}
+
+void CMorphBallMovement::ground_changed() {
+    CPlayerMovement::ground_changed();
+    if (on_ground) throws_since_ground = 0;
 }
 
 void CMorphBallMovement::lose_speed_again() {
@@ -303,12 +312,12 @@ bool CMorphBallMovement::may_jump() {
     return find_ground(g_level_shapes->m_space, stopping_too, *its, entity->place.place(), {kDown, 20, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &found) && !gives_way(found);
 }
 
-// Left out: 0.72 of either speed while the player is slowed, by the game's +0x128 (CTunablePlayerMovement's slow_down_impulse_factor).
 void CMorphBallMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
     if (!on_ground && crt::gt_or_nan(seconds_in_air, late_jump)) return;
     auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
     speed.y = items && items->whole_amount(kBoots) >= 1 ? high_jump_y : jump_y;
+    if (is_slowed()) speed.y = canonical(CTunablePlayerMovement::s_tunable.slow_down_impulse_factor * speed.y);
     jump_began();
 }
 
@@ -321,10 +330,10 @@ void CMorphBallMovement::jump_began() {
 }
 
 // Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
-// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; the Spider Ball, which lets go when the bomb is near enough; and the slowed player, of whose
-// throws each is weaker than the one before (CTunableMorphBallMovement's water_bomb_..._impact_factor), all by 0.72 (as in jump()).
+// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; and the Spider Ball, which lets go when the bomb is near enough.
 void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
+    ++throws_since_ground;
     constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
     const Vector3& toward = kept_touch.m_contact.m_toward;
     const Vector3 up = kept_touch.m_collider ? one_of_eight({-toward.x, -toward.y, -toward.z}) : Vector3{0, 1, 0};
@@ -332,10 +341,16 @@ void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     Vector3 then{0, 0, 0};
     const auto keeps_speed = [this] { loses_speed = false, loses_on_ground = loses_once_turned = true; };
     if (dot(off, up) > 0) {
-        if (!in_air) in_air = true, air_changed();
+        if (!in_air) throws_since_ground = 1, in_air = true, air_changed();
         const float goes = dot(speed, up);
         auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
-        const float throws = items && items->whole_amount(kBoots) != 0 ? high_jump_y : jump_y;
+        float throws = items && items->whole_amount(kBoots) != 0 ? high_jump_y : jump_y;
+        if (is_slowed()) {                           // each throw is weaker than the one before
+            const CTunableMorphBallMovement& its = CTunableMorphBallMovement::s_tunable;
+            const float by[] = {its.water_bomb_first_impact_factor, its.water_bomb_first_impact_factor, its.water_bomb_second_impact_factor, its.water_bomb_third_impact_factor,
+                                its.water_bomb_fourth_impact_factor, its.water_bomb_fifth_impact_factor};
+            throws = canonical(by[std::min(throws_since_ground, 5u)] * canonical(CTunablePlayerMovement::s_tunable.slow_down_impulse_factor * throws));
+        }
         if (canonical(throws * throws) < goes) then = times(up, goes);   // the original compares with the square, so hardly ever
         else then = up.y > 0 ? times(up, throws) : times(times(up, throws), 0.5f);
         keeps_speed();
@@ -398,13 +413,12 @@ bool CMorphBallMovement::stands() const {
     return on_ground || (m1B4 == 0 && !(near(way.x, 0, kNothing) && near(way.y, 0, kNothing) && near(way.z, 0, kNothing)));
 }
 
-// Left out: the ball's own time while the game is slowed (0x002DD0C0), as in CMovementComponent::step().
 void CMorphBallMovement::go_faster(const Vector3& along, float delta) {
     if (!(how_much > 0)) return;
     const float goes = dot(along, speed), kept = std::abs(canonical(goes * (in_air ? 0.75f : 0.0f)));
     float then = way.x > 0 && goes < 0 ? kept : way.x < 0 && goes > 0 ? -kept : goes;
     then = canonical(then + canonical(way.x * canonical(delta * 2000.0f)));
-    const float most = stands() ? running_x : air_running_x;
+    const float most = !stands() ? air_running_x : is_slowed() ? canonical(g_slowed_time * running_x) : running_x;   // @ 0x005B2348
     then = then <= -most ? -most : then >= most ? most : then;
     speed = plus(speed, times(along, canonical(then - goes)));
 }

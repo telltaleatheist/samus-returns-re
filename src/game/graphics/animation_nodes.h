@@ -46,6 +46,7 @@ enum class ActionMoment : uint8_t { kEvent = 0, kSureEvent = 1, kStarted = 2, kC
 
 int32_t frame_at(float seconds);                                            // the one it is in; so near the next that is it. Inline in many
 float own_seconds(const Action& action, float start, float seconds);        // as its call "Anim Speed" makes them. @ 0x005E1498
+float own_seconds(const AnimationTree* tree, const Action& action, float start, float seconds);   // and as what slows the player does. @ 0x005B3584
 
 // vtable 0x006CEF34
 class CAnimTreeElement : public CTypedObject {

@@ -15,6 +15,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
@@ -27,6 +28,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_change.h"
+#include "game/world/player_in_water.h"
 #include "game/world/inventory_component.h"
 
 namespace msr::game {
@@ -192,7 +194,12 @@ void CSamusMovement::take_step(float delta) {
         look = to_look;
     }
     slow_in_air(delta);
-    speed.y = !(fastest_down < speed.y) ? fastest_down : !(speed.y < fastest_up) ? fastest_up : speed.y;
+    float down = fastest_down, rising = fastest_up;
+    if (is_slowed(*entity)) {
+        const float by = CTunablePlayerMovement::s_tunable.slow_down_impulse_factor;
+        down = canonical(by * down), rising = canonical(by * rising);
+    }
+    speed.y = !(down < speed.y) ? down : !(speed.y < rising) ? rising : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
     m_at_low_edge = false;
     if (moves && !goes_through_all() && !action_has(*entity, "Hang")) move_through_level(frame);   // the last two are vtable +0x80, 0x002C5DC4
@@ -207,7 +214,7 @@ void CSamusMovement::take_step(float delta) {
 void CSamusMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     m_turns_back = false;
-    relaxed_seconds = lets_go_seconds = 0;
+    relaxed_seconds = lets_go_seconds = spin_held_seconds = 0;
     space_jumps = 0;
     jumps_off_wall = turned_by_wall = false;
     leave_wall();
@@ -230,7 +237,7 @@ void CSamusMovement::input_ends() {
 void CSamusMovement::input_begins() {
     how_much = 0;
     real_speed = {0, 0, 0};
-    m220 = lets_go_seconds = 0;
+    m220 = lets_go_seconds = spin_held_seconds = 0;
     m_stick_x = m_stick_y = 0;
     may_run = true;
     kept_side = kept_side_seconds = 0;
@@ -412,13 +419,15 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), slow motion's factors, and the
-// Screw Attack's sounds.
+// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), and the Screw Attack's sounds.
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
-    const float up = has(kBoots) ? high_jump_y : jump_y;
+    const bool slowed = is_slowed();
+    const float whole_up = has(kBoots) ? high_jump_y : jump_y;
+    const float up = slowed ? canonical(CTunablePlayerMovement::s_tunable.slow_down_impulse_factor * whole_up) : whole_up;
+    const float across = slowed ? canonical(g_slowed_time * running_jump_x) : running_jump_x;
     if (aim_state() == AimState::kFree) {            // straight up, and she goes on aiming
         if (in_air && crt::gt_or_nan(seconds_in_air, late_jump)) return;
         its->play(kFree, -1.0f, action_has(*entity, "Analog Aim") ? kKeepsSeconds : 0);
@@ -434,7 +443,7 @@ void CSamusMovement::jump() {
     const bool gun_forbids = hers && hers->mB0 == 2 && hers->mDA;   // FIX (A): the original reads through null
     const bool spins = action_has(*entity, "Spin Jump"), may_spin = !spins && !gun_forbids && !action_has(*entity, "Ignore SpinJump");
     if (in_air && !action_has(*entity, "Climbing") && seconds_in_air > late_jump) {
-        if (spins && has(kSpaceJump)) {
+        if (spins && !slowed && has(kSpaceJump)) {
             const bool now = !(since_spin < space_jump_delay) && !(speed.y > 0);
             since_spin = 0;
             if (now) {
@@ -443,25 +452,25 @@ void CSamusMovement::jump() {
             }
         }
         if (at_wall) {
-            jump_off_wall(up);
+            jump_off_wall(up, across);
         } else if (may_spin) {                       // a spin that starts late
             its->play(kSpin, -1.0f, kOnlyAfter);
             const float since = canonical(space_jump_delay - 0.2f);
             since_spin = since < 0 ? 0 : since;
-            if (!cannot_steer() && whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * running_jump_x);
+            if (!cannot_steer() && whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * across);
         }
         return;
     }
     const bool to_side = how_much > 0 && may_spin;
     if (!to_side && spins) return;
     its->play(to_side ? kSpin : kJump, -1.0f, kOnlyAfter);
-    if (whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * running_jump_x);
+    if (whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * across);
     speed.y = up;
     jump_began();
 }
 
 // Left out: "OnKickJump", which her audio part is told.
-void CSamusMovement::jump_off_wall(float up) {
+void CSamusMovement::jump_off_wall(float up, float across) {
     static const StringId kOff("spinfall");
     // Behind her there has to be room: 112 wide and 56 high.
     const Vector3 at = entity->place.place();
@@ -473,7 +482,7 @@ void CSamusMovement::jump_off_wall(float up) {
     animation_of(*entity)->play(kOff);
     const Vector3 angles{at_wall_angles.x, -at_wall_angles.y, at_wall_angles.z};
     since_spin = 0;
-    speed.x = angles.y > 0 ? running_jump_x : -running_jump_x;
+    speed.x = angles.y > 0 ? across : -across;
     speed.y = up;
     entity->face(angles);
     jumps_off_wall = turned_by_wall = true;
@@ -488,7 +497,7 @@ void CSamusMovement::leave_wall() {
 // In a spin, as she looks to it: at least two upright faces in a box beside her, none with oil. With one she stays as she was.
 void CSamusMovement::look_for_wall(float delta) {
     constexpr uint8_t kOil = 2;
-    if (!action_has(*entity, "Spin Jump") || has(StringId("ITEM_SPACE_JUMP"))) return leave_wall();   // left out: nor in slow motion
+    if (!action_has(*entity, "Spin Jump") || is_slowed() || has(StringId("ITEM_SPACE_JUMP"))) return leave_wall();
     const Vector3 angles = entity->place.angles(), at = entity->place.place();
     CCollisionComponent* const its = colliders();
     Collider* const hers = its ? its->find(m_hit_at) : nullptr;
@@ -1023,7 +1032,7 @@ void CSamusMovement::fall_ended() {
     rise = usual_rise;
     other_rise_seconds = -1;
     m_turns_back = false;
-    relaxed_seconds = lets_go_seconds = kept_side = kept_side_seconds = 0;
+    relaxed_seconds = lets_go_seconds = spin_held_seconds = kept_side = kept_side_seconds = 0;
     jumps_off_wall = turned_by_wall = false;
 }
 

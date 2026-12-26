@@ -103,6 +103,9 @@ def run_there(address):
     return its
 
 
+for each in (0x354294, 0x186814):                               # the actions for water, and no longer
+    guest.CALLED[each] = run_there(each)
+    guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 for each in (*THERE, *MODEL_TOLD):
     guest.CALLED[each] = run_there(each) if each in THERE else lambda: 0
     guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
@@ -111,6 +114,7 @@ for each in (0x103580, 0x593378):                              # the sounds of a
     guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 files.CALLED[0x2A127C] = lambda: 0                              # her aim, brought up to date
 NO_AIM = files.uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x2A127C, end=0x2A127C)
+NOT_IN_LOW = "Ignore Slomo In Low Water"                        # of an action: slowed only while the chest is under
 POWER_BEAM, GUN_NUMBERS, SHOT = 0x79001C, 0x78FAC4, 0x1BC       # two tunables, and a shot's size
 FIRE, SCENARIO, COLLIDING, SAMUS_NODE, ANIMATED_NODE, BLOCKS = 0x78F92C, 0x79BF74, 0x790778, word(0x123188), 0x779CB0, 0x798340   # six classes
 AIMS = [b"", b"up", b"frontup", b"front", b"frontdown", b"down"]
@@ -231,8 +235,18 @@ class Original(movements.Original):
         guest.put(0x76F228, self.room("bosses", 0x98))
         guest.put(0x7C3E48 + 0xB8, 0x3F800000)          # the Grapple Beam's share of gravity, left out in ours
 
+    has_actions = True
+
     def do(self, what, a, b, more):
         part = actions.the["part"]
+        if what == "~":                  # as there, and b: 8, 16, into one more water, out of one, with the actions for that
+            super().do(what, a, b, more)
+            before = word(part + 0x128)
+            for bit, function in ((8, 0x252EDC), (16, 0x15C97C)):
+                if b & bit:
+                    guest.call(function, word(movements.finds.THE_GAME) + 0x100, 0)
+            found["actions changed for water"] += word(part + 0x128) != before
+            return self.lines()
         if what == "G":
             self.with_gun(more)
             guest.uc.mem_write(self.beam + 0x40, bytes([a]))            # it can charge, and she has the Charge Beam
@@ -874,6 +888,8 @@ def an_aimed_action(rng, text, low, freely=False, fires=False):
         tags += [("Analog Aim", 0.95 if "analog" in text else 0, []), ("Ignore Aim", 0.08, []), ("Crouch", 0.9 if "crouch" in text else 0.1, [])]
     tags += that_fires(rng) if fires else []
     tags += [("Crazy", 0.8, []), ("Can Be Grabbed", 0.1, []), ("Flying", 0.6, [])] if locking else []   # of what she is locked on, which plays the same
+    if movements.wet:
+        tags.append((NOT_IN_LOW, 0.3, []))
     calls = [struct.pack("<I", 1) + trees.text(key) + struct.pack("<2i", *((0, frames) if rng.random() < 0.7 else sorted(rng.sample(range(frames + 1), 2)))) + values(*its)
              for key, chance, its in tags if rng.random() < chance]
     files_of_it = rng.sample(actions.PLAYED, len(names) + 1)
@@ -1238,6 +1254,20 @@ def aims_drawn(rng):
     return drawn(rng, low=True, aimed=True)
 
 
+def in_water(rng):
+    """What slows her comes and goes, and with water the actions for it."""
+    movements.wet = random.Random("wet")
+    with_her_aim()
+    actions.NAMES[0x7085B8] = NOT_IN_LOW
+    actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
+    drawn(rng, jumps=True, aimed=True)
+    drawn(rng, walls_too=True)
+    for each in ("times slowed", "times another is slowed", "actions changed for water"):
+        if found[each] < 20:
+            raise SystemExit(f"hardly {each}: {movements.summary()}")
+    return movements.summary()
+
+
 def aims_in_first_level(rng):
     with_her_aim()
     return in_first_level(rng, jumps=True, aimed=True)
@@ -1477,7 +1507,7 @@ if __name__ == "__main__":
     print({"drawn": drawn, "real": in_first_level, "jumps": lambda rng: drawn(rng, True), "jumps_real": lambda rng: in_first_level(rng, True),
            "walls": lambda rng: drawn(rng, False, True), "walls_real": lambda rng: in_first_level(rng, False, True),
            "crouches": lambda rng: drawn(rng, low=True), "crouches_real": lambda rng: in_first_level(rng, low=True),
-           "aims": aims_drawn, "aims_real": aims_in_first_level,
+           "water": in_water, "aims": aims_drawn, "aims_real": aims_in_first_level,
            "frees": frees_drawn, "frees_real": frees_in_first_level,
            "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
            "locks": locks_drawn, "locks_real": locks_in_first_level,

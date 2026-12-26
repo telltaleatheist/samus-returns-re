@@ -52,6 +52,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/player_in_water.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/ball_movement.h"
@@ -397,13 +398,15 @@ struct Other {
 void with_ball(std::unique_ptr<GameObject>& game) {
     static CEntity ball;
     if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
+    game->m_waters = game->m_slowed_by = 0, game->m_chest_is_under = false;
+    game_entities().m_player = {}, game_entities().m_first_player = {};
     game_entities().m_second_player = &ball, game_entities().m_player_is_stepping = true;
 }
 
-// What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball.
+// What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit.
 void fill(CInventoryComponent& bag, uint32_t has) {
     uint32_t bit = 1;
-    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL", "ITEM_SPRING_BALL"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
+    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL", "ITEM_SPRING_BALL", "ITEM_GRAVITY_SUIT"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
 }
 
 }  // namespace
@@ -903,6 +906,17 @@ int main() {
             case 't': ++g_step_count, colliders->step(read_one<float>()); break;
             case 'e': level->m_space.sort(); break;
             case 'u': clock.m_delta = read_one<float>(), movement->step(clock.m_delta); break;   // a whole step of Samus's
+            case '~': {                                           // what slows whoever plays, a: how many places; b: 1, the chest is under, 2, in water, 4, this one plays, 8, 16, into one more water, out of one
+                game->m_waters = step.b >> 1 & 1, game->m_slowed_by = int32_t(step.a), game->m_chest_is_under = step.b & 1;
+                game_entities().m_first_player = entity.get(), game_entities().m_player = step.b & 4 ? entity.get() : nullptr;
+                set_slowed_time(read_one<float>()), CTunablePlayerMovement::s_tunable.slow_down_impulse_factor = read_one<float>();
+                CTunableMorphBallMovement& its = CTunableMorphBallMovement::s_tunable;
+                for (float* const each : {&its.water_bomb_first_impact_factor, &its.water_bomb_second_impact_factor, &its.water_bomb_third_impact_factor, &its.water_bomb_fourth_impact_factor,
+                                          &its.water_bomb_fifth_impact_factor}) *each = read_one<float>();
+                if (step.b & 8) go_into_water(nullptr);
+                if (step.b & 16) come_out_of_water(nullptr);
+                break;
+            }
             case 'r': {                                           // what else she has, that only the test sets
                 auto& samus = dynamic_cast<CSamusMovement&>(*movement);
                 samus.rise = read_one<float>(), samus.other_rise = read_one<float>(), samus.other_rise_seconds = read_one<float>();

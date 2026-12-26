@@ -30,6 +30,7 @@ TAGS = (0x1ED38C, 0x1ED304, 0x5B33F8, 0x353AF8, 0x35153C)      # of the action: 
 CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448, b"CurrentPos": 0x346450, b"LastValidZDepth": 0x34681C, b"InitialAng": 0x346820,
          b"SetSpecificNavigationParameters": 0x346828, b"DirX": 0x346838, b"ViewDirX": 0x34683C, b"PosX": 0x346840, b"AngY": 0x346844}     # where each name is
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
+PLAYERS_NUMBERS, BALLS_NUMBERS = 0x799E98, 0x791478
 SAMUS, BALL = 2, 3                                              # which of the four a character is: 0 any, 1 a player's
 # Left out of her step: climbing into a gap, her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
@@ -39,6 +40,7 @@ ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
 landed = 0
+wet = None                                                      # chance, for runs in which what is on the move is slowed now and then
 current = None                                                  # the original's level that is asked
 
 
@@ -66,8 +68,9 @@ def amount_of():
 
 
 def has_ball():
-    """0x1C895C, asked for the ball, or by it for the Spider Ball, which nobody has."""
-    with_float(1 if current.items & 4 and word(guest.arg(1)) != word(0x708700) else 0)
+    """0x1C895C, asked for the ball, for the Gravity Suit, or by the ball for the Spider Ball, which nobody has."""
+    asked = word(guest.arg(1))
+    with_float(1 if current.items & (16 if asked == word(0x7086CC) else 4) and asked != word(0x708700) else 0)
     return 0
 
 
@@ -164,6 +167,7 @@ class Original(moves.Original):
     """A level with one character in it."""
     says_bounds = True                                          # whether a collider's are old: not where only ours looks for edges
     wants_samus = 0                                             # and 0x1A52D8
+    has_actions = False
     ignored, hearers = (0, 0, 0, 0), ()                         # of the ball's input
     wants_ball = 0                                              # 0x1F2074 was called since the last answer, and with what
 
@@ -179,7 +183,7 @@ class Original(moves.Original):
         guest.put(0x791D04, 0, 0, 0)
         global current
         current = self
-        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x708704, b"ITEM_SPRING_BALL"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
+        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x7086CC, b"ITEM_GRAVITY_SUIT"), (0x708704, b"ITEM_SPRING_BALL"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
                          (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708DA8, b"spinfall"), (0x70854C, b"Ignore Crouch"), (0x74EDA0, b"spinfall2mb"), (0x74EDA4, b"Ignore Morphball"),
                          (0x74ED98, b"Need Smallest Hittable"), (0x74ED9C, b"To Morph Collider"),
                          (0x74EDA8, b"Ignore Crouch End"), (0x74EDAC, b"Instant Morphball Conversion"), (0x7086DC, b"ITEM_MORPH_BALL"), (0x7080E4, b"crouch2relax"), (0x7080E8, b"crouch2relaxshot"),
@@ -368,9 +372,21 @@ class Original(moves.Original):
             found["bombs that throw it aside"] += abs(now[0]) >= 600
         elif what in "67":
             guest.call({"6": 0x342DF0, "7": 0x33D17C}[what], self.moving)
-        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball
+        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit
             self.items = a
             guest.put(self.entity + 0x18C, self.stick)
+        elif what == "~":                # what slows whoever plays, a: how many places; b: 1, the chest is under, 2, in water, 4, this one plays; how much time, the impulse and five throws by bombs keep
+            game = word(finds.THE_GAME)
+            guest.put(game + 0x124, b >> 1 & 1, a)
+            uc.mem_write(game + 0x12C, bytes([b & 1]))
+            guest.put(handle := guest.allocate(12), 0, 100, self.entity)
+            guest.put(game + 0xF0, handle)
+            guest.put(game + 0xFC, handle if b & 4 else 0)
+            with_float(numbers[0])
+            guest.call(0x203D18)
+            put_floats(PLAYERS_NUMBERS + 0x40, numbers[1])
+            put_floats(BALLS_NUMBERS + 0x38, *numbers[2:])
+            found["times " + ("another is slowed" if a and not b & 4 else "slowed" if a else "in the usual time")] += 1
         elif what == "r":
             put_floats(self.moving + 0x264, *numbers[:5])
             put_floats(self.moving + 0x84, numbers[5])
@@ -657,8 +673,16 @@ class Both:
 
     def step(self, delta=1 / 30):
         """A whole one of Samus's."""
+        if wet and wet.random() < 0.06:
+            self.wade()
         self.do("t", more=floats(delta))
         self.do("u", more=floats(delta))
+
+
+    def wade(self):
+        """Something slows them from now on, or nothing."""
+        self.do("~", wet.choice((0, 1, 1, 2)), wet.randrange(4) | (wet.random() < 0.9) << 2 | (self.original.has_actions and wet.choice((0, 8, 8, 16))),
+                floats(wet.choice((0.6, 0.6, 0.8, 0.8, 0.3, 1, 0)), wet.choice((0.72, 0.72, 0.4)), *(wet.uniform(0.2, 1) for _ in range(5))))
 
 
 def turned(rng, scale=1):
@@ -947,12 +971,25 @@ def roll_about(both, rng, steps, through):
         yield step
 
 
-def rolls(rng):
+def in_water(rng):
+    """The ball and Samus, slowed now and then."""
+    global wet
+    wet = random.Random("wet")
+    answers_nothing(0x15CF18)                                   # creatures hear where the one who plays was put
+    rolls(rng, 40)
+    samus_falls(rng)
+    for each in ("times slowed", "times another is slowed", "times in the usual time"):
+        if found[each] < 20:
+            raise SystemExit(f"hardly {each}: {summary()}")
+    return summary()
+
+
+def rolls(rng, turns=60):
     """The ball on floors and slopes and in the air, by all that its stick may say, where nothing stops it."""
     samus_wanted()
     answers_nothing(*BALLS_LOOK)
     uc.hook_add(guest.UC_HOOK_CODE, begins_jump, begin=0x342E78, end=0x342E78)
-    for turn in range(60):
+    for turn in range(turns):
         rise = rng.choice((0, 0, 20, -90, 300, -300, 900))
         ground = a_floor((-9000, -900), (-9000, 100 + abs(rise)), (-300, 100 + abs(rise)), (300, 100 + abs(rise) + rise), (9000, 100 + abs(rise) + rise), (9000, -900))
         both = Both(a_file(a_box(b"floor", b"GENERIC", 9000, 200)) if turn % 3 == 0 else a_file(ground), False)
@@ -1370,4 +1407,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water}[sys.argv[1]](random.Random(sys.argv[1])))

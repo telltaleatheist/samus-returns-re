@@ -210,7 +210,7 @@ class CSamusMovement : public CPlayerMovement {
     void steer_in_air();                                             // @ 0x002C8418
     void look_for_wall(float delta);                                 // to jump off. @ 0x002C5E70
     void leave_wall();
-    void jump_off_wall(float up);                                    // 0x002CBA24 to 0x002CBBB4
+    void jump_off_wall(float up, float across);                      // 0x002CBA24 to 0x002CBBB4
     bool keeps_its_angles() const override { return CPlayerMovement::keeps_its_angles() || turned_by_wall; }   // @ 0x005AA020
     bool cannot_steer() const override { return jumps_off_wall || CPlayerMovement::cannot_steer(); }   // @ 0x005AA430
     // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18

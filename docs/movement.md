@@ -28,10 +28,18 @@ stories 1 to 4 and 7 below are ported. It was read as decompiled C, once; what w
 Her step with everything it calls directly is 162 KB, but only 28 KB of that is movement; the rest is animation, sound, effects and
 the sweep. The ball needs 40 KB more.
 
+**Slowed.** In water and in what else slows ([triggers.md](triggers.md), "Water, and what slows") the player has less time of their own: 0.6 of it as Samus, 0.8 as the ball. A step and its actions go by that time. Besides:
+
+- a jump, a throw by a bomb and the fastest she rises and falls are 0.72 of what they are (`slow_down_impulse_factor`);
+- a run into a jump and the ball's fastest on the ground are times the same factor as the time;
+- she can't jump off a wall (0x2C5E70), and the Space Jump doesn't jump again in the air (0x2CB7B0);
+- an action with the tag "Ignore Slomo In Low Water" is only slowed once her chest is under (0x5B3584).
+
+An action that carries her is asked how far for the whole time (0x344EFC with 0x2DD92C), since the action's own clock slows it.
+
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
 - the collider that an action may ask for ("Change Character Collider");
-- Samus's own time while the game is slowed (0x2DD0C0);
 - what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
@@ -151,9 +159,9 @@ the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
-**Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
+**Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
 sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
-"Where she aims"), slow motion's factors on her speeds, and the sounds.
+"Where she aims"), and the sounds.
 
 ## Samus hangs from an edge
 
@@ -260,7 +268,7 @@ about, so a spin goes on until she lands or does something else.
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
 
-Also left out: what 0x5A7724 does at its end for the Grapple Beam as the gun in use, and a number of the game's (+0x124) that isn't known; while it is above 0 she aims ahead with the stick to the side.
+In water (the game's +0x124 is above 0) she aims ahead whenever the stick is pushed to the side. Also left out: what 0x5A7724 does at its end for the Grapple Beam as the gun in use.
 
 ### She aims freely
 
@@ -439,16 +447,16 @@ along x goes along the floor.
 - **Aside:** when the ball's middle is more than half its size (+0xC0) to one side of the bomb, it also gets 600 to that side, and 600 more on a wall when that is up or down. What it had along there stays.
 - **Nothing slows it** without the stick (+0x306) until it is on the ground or the stick turns it round in the air (+0x307, +0x308).
 
-Left out: while the player is slowed the speed is 0.72 of that, and with each throw before the ball is on the ground again less (+0x4BC, `CTunableMorphBallMovement`'s five factors); that something may forbid it (the game's +0x130 and +0x134, which hold off the Spider Ball too; what sets them wasn't
+While the player is slowed the speed is 0.72 of that, and less with each throw before the ball is on the ground again (+0x4BC, `CTunableMorphBallMovement`'s five factors). Left out: that something may forbid it (the game's +0x130 and +0x134, which hold off the Spider Ball too; what sets them wasn't
 found); and what a bomb does to the Spider Ball, which lets go when it is near enough.
 
 **The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
-a block that gives way under it. Left out: 0.72 of the speed while the player is slowed (the game's +0x128 is above 0, which a trigger's +0x175 counts up), and the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
+a block that gives way under it. While the player is slowed it jumps at 0.72 of that. Left out: the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
-the game is slowed (0x2DD0C0), sounds and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
+**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
+and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 
 ## Samus walks and runs
@@ -468,8 +476,8 @@ Nothing in her movement has a speed for the ground: **the animation carries her*
 6. **In the air** "fall" starts, or what "Tweak Fall Action" names, and "jump2fall" once she goes down after a jump (0x36E7F4, her usual state's). On the ground again it is "fallend" or "fallend2run",
    "spinfallend" or "spinfallend2run" (0x2CA3FC).
 
-**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), Samus's own time in
-slow motion (0x2DD92C), and the Grapple Beam's gravity.
+**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), and the
+Grapple Beam's gravity.
 
 ## The mover (0x5432A8)
 
@@ -534,7 +542,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`) |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
-| tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
+| tunables | `CTunablePlayerMovement` (0x799E98): how much time and speed she keeps while slowed. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count. The ball and the Screw Attack aren't ported |
 | her weapon and aim | entity +0x1A4, +0x1A8 | ported for the usual state, the free aim and the power beam ("Where she aims", [shots.md](shots.md)) |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
@@ -580,6 +588,8 @@ After these: the grapple, water, being hit, the ball
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.
 - `samus_on_blocks`: the same over blocks that break under her weight, beside others that don't, at any speed of time.
 - `samus_starts`: a player put at start points above a floor, in it, far above it and over nothing, by the point's own wishes, and then falling from there.
+- `moves_in_water`: the runs of `ball_rolls` and `samus_falls` again, shorter, with the player slowed now and then, by one place or two, with different factors, and somebody else slowed. Stood in for: creatures being told where the player was put (0x15CF18).
+- `samus_in_water`: runs of `samus_aims` and `samus_wall_jumps` the same way, with going into water and out of it, so with the actions for water, and with actions that aren't slowed in low water.
 - `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
   for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.
   Three colliders hang on bones, one of which her model doesn't have, while the model is moved and its joints step before her, after her or not at all, shown and hidden.

@@ -115,7 +115,9 @@ A node that plays animations plays an action of an actor file ([actor-files.md](
 - An action may begin as far along as the last one was (flag 4 of the call), as many seconds in (8), or as far from its end (0x10 with one of them). In seconds from the end of a shorter action that is below 0. No curve has a
   number there, and the original's sine then never comes back. Whether the game ever does that: not checked.
 
-**Left out:** Samus's own time while the game is slowed (0x5B3584 multiplies by 0x2DD0C0; the movement leaves the same out), and what the entity's audio part is told (0x3514F4).
+While the player is slowed, 0x5B3584 multiplies those seconds by the player's own time ([movement.md](movement.md), "Slowed").
+
+**Left out:** what the entity's audio part is told (0x3514F4).
 
 ## The animation part (`src/game/world/animation_component.h`, `CAnimationComponent`)
 

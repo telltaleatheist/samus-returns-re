@@ -524,6 +524,10 @@ int main() {
             }
         } else if (what == "players") {    // players.py from here on: the game's difficulty and what is forced
             static GameObject& game = *new GameObject;   // its end is the program's
+            struct Now {                       // the game, as a player's suit is looked for through it
+                ~Now() { g_game->m_entities = nullptr, g_game = nullptr; }
+            } const now;
+            g_game = &game, game.m_entities = &lists;
             if (name == "new") {
                 lua_createtable(lua::g_state, 0, 2);
                 for (const char* const callback : {"OnNewPlayerCreated", "OnPlayerReinit"}) {

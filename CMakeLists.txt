@@ -304,6 +304,7 @@ add_library(msr_game STATIC
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp
   src/game/world/player_change.cpp
+  src/game/world/player_in_water.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
@@ -565,6 +566,9 @@ target_include_directories(melee_in_play_probe PRIVATE tests/graphics)
 add_executable(near_aim_in_play_probe EXCLUDE_FROM_ALL tests/world/near_aim_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(near_aim_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(near_aim_in_play_probe PRIVATE tests/graphics)
+add_executable(water_in_play_probe EXCLUDE_FROM_ALL tests/world/water_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(water_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(water_in_play_probe PRIVATE tests/graphics)
 add_executable(door_shields_in_play_probe EXCLUDE_FROM_ALL tests/world/door_shields_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(door_shields_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)

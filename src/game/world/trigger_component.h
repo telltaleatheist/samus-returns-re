@@ -68,7 +68,7 @@ class CTriggerComponent : public CComponent {
     bool m_calls_entity_script = false;              // +0x2D
     int32_t m_reverb = -1;                           // +0x30, how it sounds in there; -1: as elsewhere
     int32_t m_low_pass_filter = -1;                  // +0x34
-    // +0x38 not kept, 1 byte: whether it sounds so now
+    bool m_sounds_so = false;                        // +0x38, now
     bool m_changes_sound = false;                    // +0x39
     // +0x3A not kept, 4 bytes: whether the entity's script is still to be called, for each of the four things that happen
     std::vector<Inside> m_inside;                    // +0x40, a count and room for 16
@@ -80,7 +80,7 @@ class CTriggerComponent : public CComponent {
     bool m_was_on = false;                           // +0x172, the one was called
     bool m_was_off = false;                          // +0x173, the other
     bool m_is_water = false;                         // +0x174
-    bool m_is_heat = false;                          // +0x175 (?): what lowers a count of the game (its +0x128), unless a suit helps
+    bool m_slows = false;                            // +0x175, as water does, who has no Gravity Suit
     bool m_for_everyone = false;                     // +0x176, not only the player. No level says so, and it would find nobody
     // +0x177 not kept, 1 byte: only ever set to 0. With it the scenario has it in a second list, and comes_in does more
     // +0x178 not kept, 20 bytes: a text that goes with that
@@ -101,7 +101,6 @@ class CTriggerComponent : public CComponent {
     virtual Vector2 middle() = 0;
     virtual Vector2 size() = 0;
 
-    // Left out of these four: water, heat and how it sounds in there. docs/triggers.md, "Not ported"
     virtual void comes_in(CEntity& who, const Vector3& at);          // vtable +0x88. @ 0x003239B0
     virtual void goes_out(CEntity& who, const Vector3* at);          // vtable +0x8C, null when the scenario is left. @ 0x00323674
     virtual void stays(CEntity& who);                                // vtable +0x98. @ 0x0032376C
@@ -123,6 +122,7 @@ class CTriggerComponent : public CComponent {
     void take_in(const Inside& next);                                // @ 0x00323B34
     void take_out(size_t which, bool has_place);                     // inline at 0x00322578, 0x00322AF0 and 0x001C85CC
     void all_go_out();                                               // the last first. @ 0x00322AF0
+    void sound(bool so);                                             // as in there, or as elsewhere: asked for. @ 0x003217C8
     void drop(size_t which);                                         // the last takes the place. @ 0x001EE2FC
 };
 

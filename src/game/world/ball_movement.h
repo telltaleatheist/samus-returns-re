@@ -25,6 +25,7 @@ class CMorphBallMovement : public CPlayerMovement {
     void turned_off() override;                                      // @ 0x00337970
     void take_step(float delta) override;                            // @ 0x0033CCE4
     void stop(bool starts_action) override;                          // @ 0x00338AD4
+    void ground_changed() override;                                  // @ 0x00340FD0
     void find_collider() override;                                   // @ 0x0033D1DC
     void keep_touch(const Touch& given) override;                    // @ 0x0033F73C
     void let_run(bool) override {}                                   // it writes +0x2E8, which nothing reads. @ 0x0033C15C
@@ -104,7 +105,9 @@ class CMorphBallMovement : public CPlayerMovement {
     StringId oil_fall_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x490
     // +0x494 not kept, 28 bytes: effects, and what holds it inside the queen
     StringId impulse_shake;                          // +0x4B0
-    // +0x4B4 not kept, 28 bytes: the Spider Ball's, how many bombs threw it since it was on the ground, which counts only while the player is slowed, and the speed before a touch, which nothing reads
+    // +0x4B4 not kept, 8 bytes: the Spider Ball's
+    uint32_t throws_since_ground = 0;                // +0x4BC, by bombs. It counts only while the player is slowed
+    // +0x4C0 not kept, 16 bytes: the speed before a touch, which nothing reads
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
     // +0x4D1 not kept, 7 bytes: padding, and how long it doesn't rise, which nothing reads
     float falling_seconds = 0;                       // +0x4D8

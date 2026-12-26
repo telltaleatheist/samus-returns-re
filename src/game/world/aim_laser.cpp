@@ -109,8 +109,7 @@ void CAimComponent::step_laser(float delta) {
             if (HeldEffect* const its = laser(); its && !its->m_object.m_on) effects->switch_on(*its, true, false);
         }
     }
-    HeldEffect* const its = laser();
-    if (!its || !its->m_object.m_on || !g_level_shapes) return;
+    if (!g_level_shapes) return;
     Space& space = g_level_shapes->m_space;
 
     Matrix joint = scale_matrix(1, 1, 1);
@@ -131,6 +130,8 @@ void CAimComponent::step_laser(float delta) {
     const Collider* const struck = hits ? touches.m_touch.m_collider.get() : nullptr;
     end = {hits ? at.x : end.x, hits ? at.y : end.y, from.z};
     if (struck && struck->m_layers & kHittableEnemyNoAutoaim) hits = false;
+    HeldEffect* const its = laser();                 // looked for only now, as the lines bring the bounds of what they pass up to date
+    if (!its || !its->m_object.m_on) return;
 
     // Whether it goes to one. One that it touches far away counts only while it is in view.
     const auto touches_one = [&] {

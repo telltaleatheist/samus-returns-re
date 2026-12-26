@@ -2291,8 +2291,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015C410	504	20		24	world	high	file 24: reads its variable 0077095C			
 0015C608	752	12			unknown	none	no evidence			
 0015C8F8	132	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_in_0015C8F8	
-0015C97C	508	52		851	samus	high	file 851: reads its variable 00798FA4			
-0015CB78	80	12			samus	weak	related code 0.69, strength 1.0: neighbors			
+0015C97C	508	52		851	samus	high	file 851: reads its variable 00798FA4	src/game/world/player_in_water.cpp come_out_of_water	triggers samus_in_water	
+0015CB78	80	12			samus	weak	related code 0.69, strength 1.0: neighbors	src/game/world/player_in_water.cpp see_what_suit_changes	triggers	
 0015CBC8	196				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::choose_ahead	attack_turns	
 0015CC8C	144				world	weak	related code 0.82, strength 1.5: callers			
 0015CD1C	220	8			world	weak	related code 0.86, strength 1.5: callers			
@@ -2795,7 +2795,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00185804	324	4			samus	weak	related code 0.65, strength 1.8: callers			
 00185948	12	4	returns constant	889	graphics-engine	high	file 889: reads its variable 00799FFC			
 00185954	3776	196		889	graphics-engine	high	file 889: reads its variable 0075B65C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::take_file	camera_files camera_files_real	
-00186814	48				unknown	none	no evidence			
+00186814	48				unknown	none	no evidence	src/game/world/player_in_water.cpp play_for_water	samus_in_water	
 00186844	276	4			world	weak	related code 0.75, strength 4.9: callees, callers, neighbors	src/game/world/blocks.cpp Blocks::turn	blocks blocks_real	
 00186958	160	12		828	world	high	class 00798340: constructor	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
 001869F8	12	4	returns constant	939	engine	high	file 939: reads its variable 0079C224			
@@ -4547,7 +4547,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F8800	2140	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::read	actor_files, actor_files_real	
 001F905C	480	16			unknown	none	no evidence	src/game/world/actor_actions.h Action	actor_files, actor_files_real	
 001F923C	492	24			unknown	none	no evidence	src/game/world/start_point.cpp	samus_starts samus_in_play	
-001F9428	128	8		887	samus	high	file 887: reads its variable 00799E98	src/game/world/players.cpp let_play	players players_real	
+001F9428	128	8		887	samus	high	file 887: reads its variable 00799E98	src/game/world/players.cpp let_play	players players_real triggers	
 001F94A8	76				samus	weak	related code 0.69, strength 1.0: neighbors	src/game/world/players.cpp let_play	players players_real	
 001F94F4	416				unknown	none	no evidence	src/game/world/entity.cpp take_out	players players_real	
 001F9694	76				unknown	none	no evidence			
@@ -4657,7 +4657,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002039C4	400				unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
 00203B54	248	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
 00203C4C	204				samus	weak	related code 0.69, strength 1.0: neighbors	src/game/world/actor_actions.cpp ActionNote::read	actor_files, actor_files_real	
-00203D18	52	12			samus	likely	related code 1.00, strength 2.2: callers, shared data			
+00203D18	52	12			samus	likely	related code 1.00, strength 2.2: callers, shared data	src/game/world/player_in_water.cpp set_slowed_time	triggers	
 00203D4C	12				graphics-engine	weak	related code 0.71, strength 2.4: callers			
 00203D58	44				world	weak	related code 0.75, strength 1.5: callers			
 00203D84	384	12			unknown	none	no evidence			
@@ -6145,19 +6145,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00252DAC	4		fields	694	samus	high	class 0078FDC4: fields	src/game/combat/guns.h	registrations	
 00252DB0	284	16		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::step_in_use	guns	
 00252ECC	16			694	samus	high	class 0078FDC4: vtable			
-00252EDC	588	60		851	samus	high	file 851: reads its variable 00798FA4			
+00252EDC	588	60		851	samus	high	file 851: reads its variable 00798FA4	src/game/world/player_in_water.cpp go_into_water	triggers samus_in_water	
 00253128	64		create	851	samus	high	class 00798F84: create			
 00253168	4			851	samus	high	file 851: between 00253128 and 00253204			
 0025316C	152	4		851	samus	high	file 851: between 00253128 and 00253204			
 00253204	140	4		851	samus	high	class 00798F84: accessor			
-00253290	16			851	samus	high	file 851: between 00253204 and 002532A0			
+00253290	16			851	samus	high	file 851: between 00253204 and 002532A0	src/game/world/trigger_component.cpp stays	triggers	
 002532A0	1876	880	fields	851	samus	high	class 00798F84: fields			
 002539F4	100			851	samus	high	class 00798F84: accessor			
 00253A58	16			851	samus	high	class 00798F84: accessor			
 00253A68	44	4		851	samus	high	class 00798F84: accessor			
 00253A94	40	4		851	samus	high	file 851: between 00253A68 and 00253ABC			
 00253ABC	16			851	samus	high	class 00798F84: accessor			
-00253ACC	16			851	samus	high	file 851: between 00253ABC and 00253ADC			
+00253ACC	16			851	samus	high	file 851: between 00253ABC and 00253ADC	src/game/world/trigger_component.cpp stays	triggers	
 00253ADC	20			851	samus	high	class 00798F84: accessor			
 00253AF0	44	4		851	samus	high	class 00798F84: accessor			
 00253B1C	40	4		851	samus	high	file 851: between 00253AF0 and 00253B44			
@@ -8201,12 +8201,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.h		
 002C571C	648	32		739	samus	high	file 739: reads its variable 0074EDB4	src/game/world/samus_movement.cpp CSamusMovement::start_turn	samus_walks samus_walks_in_first_level	
 002C59A4	120	16		739	samus	high	file 739: between 002C571C and 002C5E70			
-002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_begins	input_part	
+002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_begins	input_part samus_in_water	
 002C5A64	864	24		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C5E10	96	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_ends	input_part	
-002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C	src/game/world/samus_movement.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
-002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C	src/game/world/samus_movement.cpp	samus_wall_jumps samus_wall_jumps_in_first_level samus_in_water	
+002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_in_water	
 002C6BBC	96			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C6C1C	520	40		739	samus	high	file 739: reads its variable 0074EDA8	src/game/world/samus_movement.cpp CSamusMovement::stand_up	samus_crouches samus_crouches_in_first_level	
 002C6E24	252	16		739	samus	high	file 739: between 002C6C1C and 002C7140	src/game/world/samus_movement.cpp CSamusMovement::slow_in_air	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
@@ -8245,7 +8245,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CAD18	76			739	samus	high	file 739: between 002CA9B4 and 002CAD70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CAD64	12			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
 002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
-002CB7B0	2912	260		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
+002CB7B0	2912	260		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play samus_in_water	
 002CC310	120			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_hanging.cpp CSamusMovement::dies	samus_dies	
 002CC388	632	132		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002CC600	44			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.h CSamusMovement::lives_again	samus_dies	
@@ -8484,13 +8484,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DCE28	236	4		887	samus	high	file 887: between 002DCDE4 and 002DCF78			
 002DCF14	100	8		887	samus	high	file 887: between 002DCDE4 and 002DCF78	src/game/world/player_movement.cpp	movements movements_real	
 002DCF78	328	8		887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp CPlayerMovement::begins_to_play	player_changes	
-002DD0C0	16	4		887	samus	high	file 887: between 002DCF78 and 002DD0D0			
+002DD0C0	16	4		887	samus	high	file 887: between 002DCF78 and 002DD0D0	src/game/world/player_in_water.h g_slowed_time	moves_in_water samus_in_water	
 002DD0D0	848	420	fields	887	samus	high	class 00799E78: fields			
 002DD420	392	8		887	samus	high	file 887: between 002DD0D0 and 002DD5A8			
 002DD5A8	328	4		887	samus	high	class 00799E78: vtable			
 002DD6F0	260	28			samus	likely	related code 1.00, strength 3.2: callers, neighbors			
 002DD7F4	312	8			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
-002DD92C	16	4			samus	likely	related code 0.87, strength 3.0: neighbors, shared data			
+002DD92C	16	4			samus	likely	related code 0.87, strength 3.0: neighbors, shared data	src/game/world/player_in_water.h g_slowed_time_back	moves_in_water samus_in_water	
 002DD93C	4			739	samus	high	class 00791CE4: vtable	src/game/world/player_movement.cpp player_is_reset	movements	002DD940
 002DD940	16			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp player_is_reset	movements	
 002DD950	4			739	samus	high	class 00791CE4: vtable	src/game/world/player_movement.cpp level_changed	movements	002DD954
@@ -9712,7 +9712,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003213A8	4			666	collision	high	class 0078E9CC: vtable			003213AC
 003213AC	304	32		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp turned_off	triggers	
 003214DC	748	16		899	world	high	class 0079A580: vtable			
-003217C8	244	12		899	world	high	file 899: between 003214DC and 003218BC			
+003217C8	244	12		899	world	high	file 899: between 003214DC and 003218BC	src/game/world/trigger_component.cpp sound	triggers	
 003218BC	228	12		899	world	high	class 0079A580: accessor			
 003219A0	224	12		899	world	high	file 899: between 003218BC and 00321A80			
 00321A80	228	12		899	world	high	class 0079A580: accessor			
@@ -10112,7 +10112,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033C3C0	76	4		725	samus	high	file 725: between 0033C170 and 0033C69C			
 0033C40C	656	12		725	samus	high	file 725: between 0033C170 and 0033C69C	src/game/world/ball_movement.cpp count	ball_rolls	
 0033C69C	196	12		725	samus	high	file 725: reads its variable 00791458			
-0033C760	1288	80		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp CMorphBallMovement::thrown_by_bomb	ball_rolls ball_in_level ball_in_play	
+0033C760	1288	80		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp CMorphBallMovement::thrown_by_bomb	ball_rolls ball_in_level ball_in_play moves_in_water	
 0033CC68	124	4		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp input_ends	ball_rolls	
 0033CCE4	1176	64		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp take_step	ball_rolls	
 0033D17C	96			725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp prepare	ball_rolls ball_in_level	
@@ -10152,7 +10152,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00340BE4	984	240	fields	725	samus	high	class 007914C8: fields	src/game/tunables/samus_tunables.cpp CTunableMorphBallMovement::declare	registrations	
 00340FBC	16			725	samus	high	class 007914C8: vtable			
 00340FCC	4			725	samus	high	class 007914C8: vtable			
-00340FD0	32			725	samus	high	file 725: between 00340FCC and 00341238			
+00340FD0	32			725	samus	high	file 725: between 00340FCC and 00341238	src/game/world/ball_movement.cpp CMorphBallMovement::ground_changed	moves_in_water	
 00340FF0	564	4		725	samus	high	file 725: between 00340FCC and 00341238			
 00341224	20	4		725	samus	high	file 725: between 00340FCC and 00341238			
 00341238	376	4		725	samus	high	file 725: reads its variable 007914E8			
@@ -10170,7 +10170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00342AA0	168	8			samus	likely	related code 1.00, strength 3.3: callers, neighbors, callees	src/game/world/ball_movement.cpp roll	ball_in_level	
 00342B48	680	52		887	samus	high	file 887: reads its variable 00799E98	src/game/world/ball_movement.cpp CMorphBallMovement::jump	ball_rolls ball_in_level ball_in_play	
 00342DF0	136	12			samus	likely	related code 1.00, strength 2.1: neighbors, callees	src/game/world/ball_movement.cpp CMorphBallMovement::dies	ball_rolls ball_in_level ball_in_play	
-00342E78	344	40		725	samus	high	file 725: reads its variable 0074D564	src/game/world/ball_movement.cpp CMorphBallMovement::jump_began	ball_rolls ball_in_level ball_in_play	
+00342E78	344	40		725	samus	high	file 725: reads its variable 0074D564	src/game/world/ball_movement.cpp CMorphBallMovement::jump_began	ball_rolls ball_in_level ball_in_play moves_in_water	
 00342FD0	384	32		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp CMorphBallMovement::may_jump	ball_rolls ball_in_level ball_in_play	
 00343150	48	4		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp landed	ball_in_level	
 00343180	36			725	samus	high	class 00791458: vtable			003431A4
@@ -10433,7 +10433,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035410C	144	8		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.cpp CAnimationComponent::step	actions, actions_real	
 0035419C	100	4		922	graphics-engine	high	class 0079B8E8: accessor	src/game/world/animation_component.cpp CAnimationComponent::has_track		
 00354200	148			922	graphics-engine	high	file 922: between 0035419C and 003542C4			
-00354294	48			922	graphics-engine	high	file 922: between 0035419C and 003542C4			
+00354294	48			922	graphics-engine	high	file 922: between 0035419C and 003542C4	src/game/world/player_in_water.cpp play_for_water	samus_in_water	
 003542C4	576	32		922	graphics-engine	high	class 0079B8E8: vtable			
 00354504	124	8		922	graphics-engine	high	class 0079B8E8: accessor	src/game/world/animation_component.cpp CAnimationComponent::set_action		
 00354580	772	64		922	graphics-engine	high	class 0079B8E8: constructor	src/game/world/animation_component.h CAnimationComponent	actions, actions_real	
@@ -18925,7 +18925,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B2220	244	32			samus	likely	related code 0.90, strength 2.3: callers, neighbors			
 005B2314	40				samus	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ball_movement.h	ball_rolls	
 005B233C	12	4	returns constant	725	samus	high	class 007914C8: vtable			
-005B2348	120	32		725	samus	high	file 725: between 005B233C and 005B23C0			
+005B2348	120	32		725	samus	high	file 725: between 005B233C and 005B23C0	src/game/world/ball_movement.cpp	moves_in_water	
 005B23C0	224	12		725	samus	high	file 725: reads its variable 0074D55C	src/game/world/ball_movement.cpp CMorphBallMovement::thrown_by_bomb		
 005B24A0	12	4	returns constant	725	samus	high	class 00791458: vtable			
 005B24AC	312	16			samus	weak	related code 0.62, strength 1.0: neighbors			
@@ -18979,7 +18979,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B3498	56	4			unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 005B34D0	108				unknown	none	no evidence			
 005B353C	72	4			samus	weak	related code 0.61, strength 1.4: callers			
-005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors			
+005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors	src/game/graphics/action_clock.cpp own_seconds	samus_in_water moves_in_water	
 005B3674	220				samus	weak	related code 0.92, strength 1.8: callers			
 005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::find_moving	samus_low_edges samus_low_edges_in_first_level	
 005B37F8	120				unknown	none	no evidence			

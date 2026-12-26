@@ -18,12 +18,12 @@ A trigger is a place in a level that notices who comes in, stays and goes out, a
 | `OnEnable`, `OnDisable` each time, not once | +0x170, +0x171 | 32 |
 | the three others each time | the condition's +0x31 | often |
 | for everyone, not only the player | +0x176 | none |
-| is water, is what the suit protects from (?) | +0x174, +0x175 | 117 have both |
+| is water, slows | +0x174, +0x175 | 117 have both |
 | keeps in the blackboard what was done | +0x1BC | 92 |
 | "water", "lava", "none": how it sounds in there | +0x30, +0x34, +0x39, from `CTunableTriggerComponent` | 97, 20 |
 | the shape's name, or three sizes | the shape | |
 
-All after the third group is optional, one by one, in the original. A trigger in water or in what +0x175 is steps each time, whatever interval its class has.
+All after the third group is optional, one by one, in the original. A trigger that is water or slows steps each time, whatever interval its class has.
 
 The shape: a box of that size around the entity's place, as wide as the first number and as high as the third, the second is its depth and unused (0x3D6830); or the level's shape of that name, which stays the level's (0x1AD040, 0x59DA4C). The box is in the
 collider's shape and not in its place, which stays 0, 0, so a trigger that moves would leave its shape behind. The collider is the trigger's own, on no layer, and in no space. An empty name takes the shape away; a name
@@ -89,6 +89,17 @@ All 961 conditions that the levels give are named for damage: by spikes (645), b
 - **Edges** (0x1F2A60, the game's +0x12E): Samus can't take hold of one while she is in such a trigger, unless it is water, brambles, heat or lava. It is looked at each time the player goes into a trigger or out of one.
 - **Her body** (0x5AA458): while she hangs from an edge she counts as not in it, unless her animation plays the action "grapplehang". The ball always counts.
 
+## Water, and what slows
+
+Lava is "water" here too: both flags are set for each, and only the sound differs. What lava and heat do to her is a condition's harm of that kind ([life.md](life.md), "Her suits").
+
+- **Into water** (0x252EDC): the game counts the waters that the player is in (+0x124). By the first, Samus and the ball both get the actions whose names begin with "water" (the 4 in the animation part's +0x128), and what plays is started again from where it is; not with the Gravity Suit. And it
+  splashes at the surface ("watersplash"), from 0.6 to 1 times its size, by how fast she goes up or down, from 20 to 900; for the ball up to 0.9 and at most 0.8 wide. No splash in the middle of a crossing between sub-areas.
+- **Out of it** (0x15C97C): by the last, the actions are the usual ones again, and it splashes ("waterexit"), its size by a speed from 200 to 900. When the scenario is left there is none.
+- **What slows** (+0x175) counts at +0x128, for a player without the Gravity Suit. While that is above 0 the player is slowed ([movement.md](movement.md), "Slowed"). As the player is reset with the suit it is 0 (0x15CB78).
+- **How deep:** as long as the player stays, the trigger asks whether it touches the collider "Chest Collider" (+0x12C), and if so "Listener", the ears (+0x12D). Neither is set back as the player goes out: who is put elsewhere at once, and doesn't walk out, keeps it until the next water.
+- **How it sounds** (0x3217C8): while the ears are under, and always as the ball, the trigger asks for its reverb and its low-pass filter, reached in 0.2 seconds; else for the usual ones. Ours notes what is asked for (`g_sound_there`), and nothing plays it yet.
+
 ## In the first level
 
 The test `samus_in_play` walks through its first rooms. These triggers go off there:
@@ -108,8 +119,8 @@ The level has 29 triggers. The test's way passes these five.
 ## Not ported
 
 - **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
-- **Water, lava and heat, and how they sound:** the parts of 0x3239B0, 0x323674 and 0x32376C that tell the player's parts and the sound (0x3217C8, 0x252EDC, 0x15C97C, 0x253ACC, 0x253290), the scenario's lists of water and heat (+0x1C0, +0x1D8)
-  and the look of water (0x1445DC). 2.5 KB.
+- **Lists of water:** the scenario's of water (+0x1C0) and of what slows (+0x1D8), and "WATER" in the game's list of texts (+0x7BC, 0x1445DC). Nothing was found that reads any of the three.
+- **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
 - **The areas with music or a sound of their own** (0x355CD0, 0x355BC4, 0x3557F4, 0x355780). 1.0 KB.
 - **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
   counts once counts again when the level is loaded again. 2.5 KB.
@@ -120,5 +131,8 @@ The level has 29 triggers. The test's way passes these five.
 - `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, become the other in the triggers they are in (0x1F2918), leave the level and are deleted, and triggers are told new
   settings, moved, turned on and off, and leave the level. They are given conditions of every kind, with sides, intervals, classes and damage, while time goes on, Samus hangs or doesn't, and players have
   a script or not. Compared are who comes, stays and goes and where, each script's function that is called with what it is given, each action that would be done, and after each request all that is kept, with whether edges hold.
-  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), water, heat and sound, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
+  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
+  Some triggers are water or slow; the players have a Gravity Suit or not, speeds, a chest and ears. Compared are the counts, whose actions are for water, the splashes and what sound is asked for. A player leaving water while nobody plays is kept out: the original reads through null there.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.
+- `water_in_play` in the game's second level: from the start point `ST_Teleporter_01_01` Samus runs into the pool beside it (`Water_Trigger_010`), with 0.6 of her speed and her actions for water, and out of it nothing slows her; with the Gravity Suit she runs as on land. Then
+  she is held in the heat of `TG_Heat_001`, which harms her unless she has the Varia Suit, and in `Lava_Trigger_001`, which harms her unless she has the Gravity Suit.

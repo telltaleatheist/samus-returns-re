@@ -244,7 +244,7 @@ Matrix CAnimationComponent::motion(float at, float seconds, const Action* action
     if (!joint) return none;
     const float end = action->seconds;
     const bool repeats = action->m04 == Action::kRepeats;
-    float to = canonical(at + (own_speed ? own_seconds(*action, at, seconds) : seconds));
+    float to = canonical(at + (own_speed ? own_seconds(m_tree, *action, at, seconds) : seconds));
     if (!repeats && canonical(to - 0.001f) <= end && end <= canonical(to + 0.001f)) to = end;
     const auto moved = [&](const resource::AnimatedJoint& by, float from, float until) {
         return joint_moves(by, from, until, parts & kMotionPlace, parts & kMotionTurn);

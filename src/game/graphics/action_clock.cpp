@@ -6,9 +6,13 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/player_in_water.h"
 
 namespace msr::game {
 
@@ -135,6 +139,19 @@ void CAnimatedNode::Playing::stop(bool keeps_time) {
     m2C = std::exchange(m28, nullptr);
 }
 
+// The player's actions are slowed as the player is, but those that say so only while the chest is under.
+float own_seconds(const AnimationTree* tree, const Action& action, float start, float seconds) {
+    static const StringId kNotInLow("Ignore Slomo In Low Water");
+    const float own = own_seconds(action, start, seconds);
+    if (!tree || !tree->m_entity || !g_game || (!g_game->m_chest_is_under && !is_slowed())) return own;
+    const int32_t frame = frame_at(start);
+    const bool only_deep = std::ranges::any_of(tree->m_animated, [&](const CAnimatedNode* each) {   // @ 0x005E36AC
+        return each->m_runs && each->m_playing.m28 && each->m_playing.m28->call(kNotInLow, frame);
+    });
+    const bool slows = only_deep ? g_game->m_chest_is_under : is_slowed();
+    return slows && tree->m_entity == game_entities().m_player.get() ? canonical(g_slowed_time * own) : own;
+}
+
 void CAnimatedNode::Playing::forward(float seconds) {
     if (!m28 || (m28->m04 == Action::kStays && m28->seconds == m10)) return;
     if (m04 != 0.0f) {
@@ -147,7 +164,7 @@ void CAnimatedNode::Playing::forward(float seconds) {
     m18 = m10;
     const float end = m28->seconds;
     const bool repeats = m28->m04 == Action::kRepeats;
-    float at = canonical(m10 + own_seconds(*m28, m10, seconds));   // left out: Samus's own time while the game is slowed (0x005B3584)
+    float at = canonical(m10 + own_seconds(m30->m_tree, *m28, m10, seconds));
     if (!repeats && canonical(at - kHair) <= end && end <= canonical(at + kHair)) at = end;
     if (at >= end) {
         m1C = at;
@@ -162,7 +179,7 @@ void CAnimatedNode::Playing::back(float seconds) {
     if (!m28) return;
     m18 = m10;
     const float end = m28->seconds;
-    float at = canonical(m10 - own_seconds(*m28, m10, seconds));   // left out: as in `forward`
+    float at = canonical(m10 - own_seconds(m30->m_tree, *m28, m10, seconds));
     if (at < 0.0f) {
         if (m28->m04 == Action::kRepeats && end > 0.0f) {
             float over = std::fabs(at);

@@ -4,7 +4,11 @@ who is in it after a step (0x3238C0, 0x322578, 0x3D63E4, 0x5C0690, 0x323B34, 0x1
 an entity that leaves the scenario leaving its triggers (0x1B9D10, 0x1C85CC), and one player taking the other's place in them (0x1F2918). Three triggers, some with one of two shapes of the level's, and two players, of whom one or none plays.
 At the end the original is asked for a trigger for everyone, with the player's collider in the level's space: it finds nobody (docs/triggers.md).
 
-Stood in for: what is set off (0x3239B0, 0x323674, 0x32376C, 0x323D30), conditions (0x3234FC), the edges (0x1F2A60), the look of water (0x1445DC), a collider of the player's by its name
+With them what water does: the count of the player's waters and of what slows them (0x3239B0, 0x323674, 0x32376C), the actions for water and the splashes (0x252EDC, 0x15C97C, 0x354294, 0x186814),
+whether the chest and the ears are under (0x253ACC, 0x253290), and which sound is asked for (0x3217C8); the sound itself is stood in for (0x51D560, 0x1B1A58, 0x1CFED0, 0x365C6C, 0x365CE8), and firing
+the splash (effects_noted.py). The players' trees have no nodes here; samus_walks.py plays the actions for water.
+
+Stood in for: the text "WATER" (0x1445DC), a collider of the player's by its name
 (0x19DEA4) and its being put in place (0x203FCC), and the C library's small letters (0x1048E4). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -15,6 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import effects_noted  # noqa: E402
 import life as base  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
@@ -36,8 +41,29 @@ def sets_off(what, at_place):
     return does
 
 
+COLLIDERS = {"Feet": 0x90, "Chest Collider": 0xA0, "Listener": 0xA4}
+BALLS_CLASS = 0xBA11
+sound = [0xFFFFFFFF, 0xFFFFFFFF]                                    # which was asked for last: the room's, and the filter
+
+
 def by_name():
-    return word(guest.arg(0) + 0x90) if guest.arg(0) and guest.said(guest.arg(1)) == "Feet" else 0
+    at = COLLIDERS.get(guest.said(guest.arg(1)))
+    return word(guest.arg(0) + at) if guest.arg(0) and at else 0
+
+
+def sounds(which, says):
+    def does():
+        sound[which] = says()
+        return 0
+    return does
+
+
+def amount():
+    """0x1C895C, of the Gravity Suit."""
+    if guest.said(guest.arg(1)) != "ITEM_GRAVITY_SUIT":
+        raise SystemExit("another item is asked for")
+    uc.reg_write(guest.arm.UC_ARM_REG_S0, word(guest.arg(0)))
+    return 0
 
 
 uc.hook_del(guest.HOOKS.pop(0x1A5654))                              # who plays: the original's own
@@ -60,11 +86,16 @@ def acts():
 for at, its in {0x3239B0: sets_off("in", True), 0x323674: sets_off("out", True), 0x32376C: sets_off("stays", False), 0x323D30: sets_off("empty", False)}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_, its=its: its(), begin=at, end=at)
 for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: lambda: 1, 0x1DB19C: lambda: 0, 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
-                0x252EDC: lambda: 0, 0x15C97C: lambda: 0, 0x253ACC: lambda: 0, 0x253290: lambda: 0, 0x3217C8: lambda: 0, 0x1EB828: lambda: int(guest.arg(0) == Original.now.scenario), 0x1A8F44: lambda: 0,
+                0x51D560: sounds(1, lambda: guest.arg(1)), 0x1B1A58: sounds(0, lambda: guest.arg(1)), 0x1CFED0: sounds(0, lambda: 0xFFFFFFFF), 0x365C6C: lambda: 0, 0x365CE8: lambda: 0, 0x1C895C: amount,
+                0x1EB828: lambda: int(guest.arg(0) == Original.now.scenario or guest.arg(1) == BALLS_CLASS and guest.arg(0) == word(Original.now.players[1] + 0x148)), 0x1A8F44: lambda: BALLS_CLASS,
                 0x19E888: lambda: 0, 0x1445DC: lambda: 0, 0x19DEA4: by_name, 0x203FCC: lambda: 0,
                 0x1048E4: lambda: ord(chr(guest.arg(0)).lower())}.items():
     guest.CALLED[at] = its
-    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    if at not in guest.HOOKS:
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
+effects_noted.listen()
 
 
 def a_list(at):
@@ -95,6 +126,12 @@ class Original:
         Original.now = self
         for at, text in CALLS.items():
             guest.put(at, guest.name(text))
+        for at, text in ((0x758AA8, b"actors/characters/samus/fx/watersplash.bcptl"), (0x758AAC, b"actors/characters/samus/fx/waterexit.bcptl")):
+            guest.new_name(at, text)
+        sound[:] = 0xFFFFFFFF, 0xFFFFFFFF
+        guest.put(word(0x3218B8), room(0x1F8))                      # the surroundings, the crossing and the shared effects
+        guest.put(word(0x2530F8), room(0x1C8))
+        guest.put(word(0x253118), room(0x100))
         uc.mem_write(guest.GAME, bytes(0x1C00))
         uc.mem_write(guest.GAME + 0x12E, b"\1")
         guest.put(0x76F2C0, 0, 0)                                   # who has all colliders, and who tests shapes: made when first needed
@@ -106,7 +143,7 @@ class Original:
         guest.put(self.scenario + 0x4D8, room(0xEC))                # an empty space
         guest.new_name(self.scenario + 0xC, b"scenario")
         guest.put(guest.GAME + 0x318, self.scenario)
-        self.places, self.triggers, self.players = [], [], [0, 0]
+        self.places, self.triggers, self.players, self.plays, self.colliders = [], [], [0, 0], [0, 0], [0, 0]
         for i in range(3):
             entity, part = self.entity(b"Trigger%d" % i), room(0x1C4)
             guest.call(0x3D6AC4, part)
@@ -132,6 +169,10 @@ class Original:
 
     def player(self, i):
         self.players[i] = at = self.entity((SAMUS, BALL)[i])
+        self.plays[i], self.colliders[i] = plays, _ = room(0x140), room(0x100)
+        guest.put(plays + 0x30, room(0x150))
+        guest.put(at + 0x15C, plays if i else 0)
+        guest.put(at + 0x11C, bits(1))
         moves, kind, state = room(0xBE4), room(0x120), room(0xC)
         table = 0x6CDC74 if i == 0 else room(0x160)
         if i:
@@ -161,7 +202,17 @@ class Original:
                 guest.call(0x1F2918, word(trigger + 0x144), to, before)
                 out.append(f"{said_of(trigger)} over")
             guest.call(0x1F2A60, to)
-        elif what in ("body", "feet"):
+        elif what == "suit":
+            who, has, much = given
+            bag = room(4)
+            guest.put(bag, much)
+            guest.put(self.players[who] + 0x18C, bag if has else 0)
+        elif what == "speed":
+            guest.put(word(self.players[given[0]] + 0x148) + 0x94, given[1])
+            guest.put(self.players[given[0]] + 0x11C, given[2])
+        elif what == "crossing":
+            guest.put(word(word(0x2530F8)) + 8, given[0])
+        elif what in ("body", "feet", "chest", "ears"):
             who, has, x, y, kind, *numbers = given
             collider = room(0x90)
             guest.call(0x1D279C, collider)
@@ -170,9 +221,10 @@ class Original:
             if what == "body":
                 guest.put(word(self.players[who] + 0x14C) + 0x1BC, collider if has else 0)
             else:
-                colliders = room(0x94)
-                guest.put(colliders + 0x90, collider)
-                guest.put(self.players[who] + 0x1A0, colliders if has else 0)
+                at = {"feet": 0x90, "chest": 0xA0, "ears": 0xA4}[what]
+                guest.put(self.colliders[who] + at, collider if has or what == "feet" else 0)
+                if what == "feet":
+                    guest.put(self.players[who] + 0x1A0, self.colliders[who] if has else 0)
         elif what == "gone":
             handle = word(self.players[given[0]] + 0x124)
             guest.put(handle + 8, 0)
@@ -188,7 +240,7 @@ class Original:
             guest.put(at + 0xCC, *numbers[6:])
         elif what == "hangs":
             guest.put(word(word(self.players[0] + 0x148) + 0x7A8) + 8, 3 if given[0] & 1 else 1)
-            guest.put(self.players[0] + 0x15C, room(0x140) if given[0] & 2 else 0)
+            guest.put(self.players[0] + 0x15C, self.plays[0] if given[0] & 2 else 0)
         elif what == "scripted":
             who, has = given
             guest.put((self.players + self.places)[who] + 0x140, room(0x70) if has else 0)
@@ -251,13 +303,15 @@ class Original:
                 line += f" shape {kind:x} layers {word(collider + 0x88) & 0xFFFF:x}"
                 if kind == 4:
                     line += "".join(f" {w(its + offset)}" for offset in (0x44, 0x48, 0x4C, 0x50))
-            out.append(line + f" harms {byte(t + 0x18C)} {word(t + 0x190):x} was {byte(t + 0x172)}{byte(t + 0x173)} calls {byte(t + 0x2D)}")
+            out.append(line + f" harms {byte(t + 0x18C)} {word(t + 0x190):x} was {byte(t + 0x172)}{byte(t + 0x173)} calls {byte(t + 0x2D)} sounds {byte(t + 0x38)}")
             for c in walk(t + 0x1A4):
                 line = f" condition '{guest.text_at(word(c)).decode()}' {byte(c + 0x14):x} '{guest.text_at(word(c + 0x18)).decode()}' " + "".join(str(byte(c + at)) for at in range(0x2C, 0x32))
                 line += f" {w(c + 0x34)} {w(c + 0x38)} {byte(c + 0x110)} does" + "".join(f" '{guest.text_at(word(c + 0x3C + at)).decode()}'" for at in (0x0C, 0x20, 0x38, 0x50, 0x64, 0x78, 0x94, 0xAC))
                 line += " " + "".join(str(byte(c + 0x3C + at)) for at in (0x08, 0x34, 0x4C, 0x90, 0x91, 0x92, 0xA8, 0xA9, 0xAA, 0xC4))
                 out.append(line + f" {w(c + 0xC8)} {word(c + 0xFC):x} " + " ".join(w(c + 0x3C + at) for at in (0xC8, 0xCC, 0xD0)))
         out.append(f"edges {byte(guest.GAME + 0x12E)}")
+        out.append(f"waters {word(guest.GAME + 0x124):x} slowed {word(guest.GAME + 0x128):x} under {byte(guest.GAME + 0x12C)}{byte(guest.GAME + 0x12D)} place {word(self.plays[0] + 0x128):x} {word(self.plays[1] + 0x128):x} sound {sound[0]:x} {sound[1]:x}")
+        out.extend(effects_noted.said())
         for each in self.players:
             out.append(" ".join([said_of(each), "in", *map(said_of, walk(each + 8))]))
         out.append(" ".join(["level", *map(said_of, walk(self.scenario + 0x1A8))]))
@@ -271,7 +325,8 @@ KINDS = (b"SPIKES", b"SPIKES", b"BRAMBLES", b"LAVA", b"POISON", b"HEAT", b"ALL",
 EVENTS = {b"OnEnter": 0x708A18, b"OnExit": 0x708A2C, b"OnAllExit": 0x7089F4, b"OnStay": 0x708A40, b"OnEnable": 0x708A10, b"OnDisable": 0x708A08, b"DeleteAllActivationConditions": 0x708180,
           b"AddActivationCondition": 0x707D5C, b"SetCallEntityLuaCallback": 0x708C9C, b"OnEnterAlways": 0x708A1C, b"OnStayAlways": 0x708A44, b"OnExitAlways": 0x708A30,
           b"OnAllExitAlways": 0x7089F8, b"OnEnableAlways": 0x708A14, b"OnDisableAlways": 0x708A0C}
-CALLS = {0x7049F8: b"", 0x708230: b"", 0x708000: b"Chest Collider", 0x7087EC: b"Listener", 0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708444: b"grapplehang", **{at: text for text, at in EVENTS.items()}}
+CALLS = {0x7049F8: b"", word(0x1BA3EC): b"", 0x708230: b"", 0x708000: b"Chest Collider", 0x7087EC: b"Listener", 0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708444: b"grapplehang", **{at: text for text, at in EVENTS.items()}}
+SUITS, SPEEDS = tuple(map(bits, (0, 0, 0, 0.5, 1, 2))), tuple(map(bits, (0, 20, -20, 100, -200, 450, -900, 899, 900, 2000, -2000)))
 SIZES = tuple(map(bits, (100, 100, 200, 50, 400, 1, 0, -30))) + (NAN,)
 
 
@@ -320,6 +375,9 @@ def requests(rng):
     yield "sounds", *(a((0xFFFFFFFF, 0xFFFFFFFF, 7, 1550)) for _ in range(4))
     for who in (0, 1):
         yield "body", who, int(rng.random() < 0.95), a(NUMBERS), a(NUMBERS), *a_body(rng)
+        for each in ("feet", "chest", "ears"):
+            yield each, who, int(rng.random() < 0.9), a(NUMBERS), a(NUMBERS), *a_body(rng)
+        yield "suit", who, int(rng.random() < 0.9), a(SUITS)
     yield "plays", a((1, 1, 2))
     for i in range(3):
         yield "place", i, a(NUMBERS), a(NUMBERS), a(NUMBERS)
@@ -330,19 +388,33 @@ def requests(rng):
             yield "call", i, *a_call(rng)
     for who in (0, 1):
         yield "comes", who
-    for _ in range(25):
-        what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
-        if what in ("body", "feet"):
+    for _ in range(35):
+        what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("suit", "speed", "speed", "speed", "crossing", "chest", "ears") + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
+        if what in ("body", "feet", "chest", "ears"):
             yield what, who, int(rng.random() < 0.95), a(NUMBERS), a(NUMBERS), *a_body(rng)
             for each in range(3):
                 yield "step", each
+        elif what == "suit":
+            yield what, who, int(rng.random() < 0.95), a(SUITS)
+        elif what == "speed":
+            yield what, who, a(SPEEDS), a(tuple(map(bits, (1, 1, 0.5))))
+        elif what == "crossing":
+            yield what, a((0, 0, 0, 1))
         elif what == "plays":
-            yield what, a((0, 1, 1, 2, 2))
+            to = a((0, 1, 1, 2, 2))
+            for each in range(0 if to else 3):                      # out of all water: a splash without a player reads through null in the original
+                yield "enter", each, 0
+            yield what, to
+            for each in range(0 if to else 3):
+                yield "enter", each, 1
         elif what in ("leaves", "comes", "over"):
             yield what, who
         elif what == "gone":                                        # without having left: the next step notices. The original's other ways read through null
             for each in range(3):
                 yield "state", each, 3
+            yield "plays", who + 1                                  # so that the other is in none any more
+            for each in range(3):
+                yield "step", each
             yield what, who
             for each in range(3):
                 yield "step", each
@@ -429,11 +501,17 @@ def main():
             found.update(each.split(" ")[1] for each in wanted if each.startswith("Trigger"))
             found.update(["touch" for each in wanted if each.startswith("answers 1")])
             found.update(["script" for each in wanted if each.startswith("script")] + ["edges let go" for each in wanted if each == "edges 0"])
+            for each in wanted:
+                if each.startswith("fired"):
+                    found["splash " + each.split("/")[-1].split(".")[0]] += 1
+                elif each.startswith("waters"):
+                    its = each.split(" ")
+                    found.update([name for name, is_so in (("slowed", its[3] != "0"), ("dry in water", its[1] != "0" and its[3] == "0"), ("ears under", its[5] == "11"), ("acts for water", "4" in its[7:9]), ("muffled", its[-1] != "ffffffff")) if is_so])
             found.update(["gone" for each in wanted if "nobody" in each])
             if wanted != got:
                 differs = next(i for i in range(max(len(wanted), len(got))) if wanted[i:i + 1] != got[i:i + 1])
                 raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {asked[-6:]}")
-    for each in ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over"):
+    for each in ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
         if found[each] < 40:
             raise SystemExit(f"hardly any case of {each}: {found}")
     for_everyone()

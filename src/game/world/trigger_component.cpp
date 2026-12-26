@@ -16,8 +16,10 @@
 #include "game/script/script_host.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class.h"
+#include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/player_in_water.h"
 #include "game/world/player_movement.h"
 #include "game/world/scenario.h"
 
@@ -96,8 +98,8 @@ void CTriggerComponent::disable_trigger() { enable(false); }
 
 bool CTriggerComponent::is_player_inside() { return !m_player_inside.empty(); }
 
-// "bsssssbbbbb", then as many as there are of "bbbbs". Left out: the scenario's lists of water (+0x1C0) and heat (+0x1D8), and the look of water,
-// "WATER" (0x001445DC).
+// "bsssssbbbbb", then as many as there are of "bbbbs". Left out, as nothing was found that reads them: the scenario's lists of water (+0x1C0) and of what slows (+0x1D8),
+// and "WATER" in the game's list of texts (0x001445DC).
 void CTriggerComponent::set_scenario_params(MemoryStream& given) {
     CComponent::set_scenario_params(given);
     constexpr Happens kWhen[] = {Happens::kComesIn, Happens::kGoesOut, Happens::kLeftEmpty};
@@ -116,7 +118,7 @@ void CTriggerComponent::set_scenario_params(MemoryStream& given) {
     }
     enable(on);
     if (given.has_more()) read(given, m_for_everyone);
-    for (bool* const kind : {&m_is_water, &m_is_heat}) {
+    for (bool* const kind : {&m_is_water, &m_slows}) {
         if (!given.has_more()) continue;
         read(given, *kind);
         if (*kind) interval = 0;                         // it steps each time
@@ -246,14 +248,39 @@ void CTriggerComponent::step(float) {
         if (each->m_when == Happens::kStays && each->m_interval >= 0 && canonical(each->m_last + each->m_interval) < now) each->m_last = now;
 }
 
-void CTriggerComponent::comes_in(CEntity& who, const Vector3&) {
-    if (!entity->is_going) happens(Happens::kComesIn, who);
+void CTriggerComponent::comes_in(CEntity& who, const Vector3& at) {
+    if (entity->is_going) return;
+    const bool is_player = game_entities().is_a_player(who);
+    if (m_is_water && is_player) go_into_water(&at);
+    if (m_slows && is_player && !has_gravity_suit(who)) ++g_game->m_slowed_by;
+    happens(Happens::kComesIn, who);
 }
 
-void CTriggerComponent::goes_out(CEntity& who, const Vector3*) { happens(Happens::kGoesOut, who); }
+void CTriggerComponent::goes_out(CEntity& who, const Vector3* at) {
+    if (game_entities().is_a_player(who)) {
+        if (m_is_water) come_out_of_water(at);
+        if (m_slows && !has_gravity_suit(who)) g_game->m_slowed_by = std::max(g_game->m_slowed_by - 1, 0);
+        sound(false);
+    }
+    happens(Happens::kGoesOut, who);
+}
 
 void CTriggerComponent::stays(CEntity& who) {
-    if (!who.is_going) happens(Happens::kStays, who);
+    static const StringId kChest("Chest Collider"), kEars("Listener");
+    if (who.is_going) return;
+    happens(Happens::kStays, who);
+    if (!game_entities().is_a_player(who)) return;
+    if (m_slows || m_is_water) {
+        g_game->m_chest_is_under = touches(kChest, nullptr);
+        g_game->m_ears_are_under = g_game->m_chest_is_under && touches(kEars, nullptr);
+    }
+    sound(g_game->m_ears_are_under || dynamic_cast<const CMorphBallMovement*>(who.way(Way::kMovement)));
+}
+
+void CTriggerComponent::sound(bool so) {
+    if (!m_changes_sound || m_sounds_so == so) return;
+    g_sound_there = so ? SoundThere{m_reverb, m_low_pass_filter} : SoundThere{};
+    m_sounds_so = so;
 }
 
 void CTriggerComponent::is_left_empty(CEntity& by) {

@@ -10,6 +10,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "effects_noted.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/engine/game_object.h"
@@ -21,12 +22,18 @@
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/inventory_component.h"
+#include "game/world/player_in_water.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#define private public
+#include "game/world/sub_areas.h"
+#undef private
 #include "game/world/trigger_component.h"
 
 using namespace msr;
@@ -90,11 +97,6 @@ struct Script : CComponent {
     CCharClassComponent its;
 };
 
-struct Moves : CPlayerMovement {
-    void landed() override {}
-    void let_run(bool) override {}
-};
-
 std::unique_ptr<Shape> shape_of(Words& given) {
     const uint32_t kind = given.next();
     float n[4];
@@ -116,8 +118,11 @@ struct Player {
         moves.entity = &entity, plays.entity = &entity;
         kind.name = entity.name, entity.actor_class = &kind;
         colliders.entity = &entity;
-        ColliderRow& row = colliders.m_rows.emplace_back();
-        row.m_name = StringId("Feet"), row.m_placed_at = ~0u, row.m_collider = std::make_unique<Collider>();
+        for (const char* const each : {"Feet", "none", "none"}) {
+            ColliderRow& row = colliders.m_rows.emplace_back();
+            row.m_name = StringId(each), row.m_placed_at = ~0u, row.m_collider = std::make_unique<Collider>();
+        }
+        if (moves.get_class() == &CMorphBallMovement::s_class) entity.ways[size_t(Way::kAnimation)] = &plays;
     }
     ~Player() {
         entity.ways.fill(nullptr);
@@ -135,6 +140,7 @@ struct Player {
     Script script{entity};
     Collider body;
     CCollisionComponent colliders;
+    CInventoryComponent bag;
 };
 
 struct Level {
@@ -152,9 +158,9 @@ struct Level {
     }
     static std::unique_ptr<Player> make(uint32_t i) {
         static CSamusMovement samus;
-        static Moves ball;
+        static CMorphBallMovement ball;
         CPlayerMovement& by = i ? static_cast<CPlayerMovement&>(ball) : samus;
-        by.m_usual = nullptr, by.origin = {0, 0, 0};
+        by.m_usual = nullptr, by.origin = by.real_speed = {0, 0, 0};
         if (!i) samus.m_moves_as = MovesAs::kUsual;
         return std::make_unique<Player>(i ? "Morph" : "Samus", by);
     }
@@ -180,6 +186,20 @@ struct Level {
             its.take(what == "body" ? its.body : *its.colliders.m_rows[0].m_collider, given);
             if (what == "body") its.moves.m_usual = has ? &its.body : nullptr;
             else its.entity.ways[size_t(Way::kCollision)] = has ? &its.colliders : nullptr;
+        } else if (what == "chest" || what == "ears") {
+            Player& its = *players[given.next()];
+            ColliderRow& row = its.colliders.m_rows[what == "chest" ? 1 : 2];
+            row.m_name = StringId(!given.next() ? "none" : what == "chest" ? "Chest Collider" : "Listener");
+            its.take(*row.m_collider, given);
+        } else if (what == "suit") {
+            Player& its = *players[given.next()];
+            its.entity.ways[size_t(Way::kInventory)] = given.next() ? &its.bag : nullptr;
+            its.bag.set(StringId("ITEM_GRAVITY_SUIT"), given.real());
+        } else if (what == "speed") {
+            Player& its = *players[given.next()];
+            its.moves.real_speed.y = given.real(), its.entity.drift_factor = given.real();
+        } else if (what == "crossing") {
+            g_sub_areas->m_crossing = given.next() ? SubAreas::Crossing(1) : SubAreas::Crossing::kNone;
         } else if (what == "gone") {
             const uint32_t who = given.next();
             const bool played = game_entities().m_player.get() == &players[who]->entity;
@@ -257,7 +277,7 @@ struct Level {
     void show() {
         for (int i = 0; i < 3; ++i) {
             Trigger& t = *triggers[i];
-            std::printf("trigger %d %d%d%d%d%d%d%d%d '%s' '%s' %x %x %d %x %d %x %x %x", i, t.is_enabled, t.m_enables_always, t.m_disables_always, t.m_for_everyone, t.m_is_water, t.m_is_heat,
+            std::printf("trigger %d %d%d%d%d%d%d%d%d '%s' '%s' %x %x %d %x %d %x %x %x", i, t.is_enabled, t.m_enables_always, t.m_disables_always, t.m_for_everyone, t.m_is_water, t.m_slows,
                         t.m_is_kept, t.m_changes_sound, t.m_on_enable.c_str(), t.m_on_disable.c_str(), uint32_t(t.m_reverb), uint32_t(t.m_low_pass_filter),
                         int(std::get<bool>(*call(t, "IsPlayerInside"))), bits(t.interval), t.m_player_was_there, bits(t.m_player_place.x), bits(t.m_player_place.y), bits(t.m_player_place.z));
             std::printf(" '%s' in", t.m_player_inside.c_str());
@@ -268,7 +288,7 @@ struct Level {
                 if (const auto* const box = dynamic_cast<const BoxShape*>(its->m_shape.get()))
                     std::printf(" %x %x %x %x", bits(box->m_least.x), bits(box->m_least.y), bits(box->m_most.x), bits(box->m_most.y));
             }
-            std::printf(" harms %d %x was %d%d calls %d\n", t.m_harms, t.m_harms_by, t.m_was_on, t.m_was_off, t.m_calls_entity_script);
+            std::printf(" harms %d %x was %d%d calls %d sounds %d\n", t.m_harms, t.m_harms_by, t.m_was_on, t.m_was_off, t.m_calls_entity_script, t.m_sounds_so);
             for (const auto& c : t.m_conditions) {
                 const TriggeredAction& a = c->m_action;
                 std::printf(" condition '%s' %x '%s' %d%d%d%d%d%d %x %x %d does", c->m_name.c_str(), uint32_t(c->m_when), c->m_who.c_str(), c->m_top, c->m_bottom, c->m_left, c->m_right,
@@ -279,6 +299,9 @@ struct Level {
             }
         }
         std::printf("edges %d\n", g_game->m_edges_hold);
+        std::printf("waters %x slowed %x under %d%d place %x %x sound %x %x\n", uint32_t(g_game->m_waters), uint32_t(g_game->m_slowed_by), g_game->m_chest_is_under, g_game->m_ears_are_under, players[0]->plays.m_place,
+                    players[1]->plays.m_place, uint32_t(g_sound_there.m_reverb), uint32_t(g_sound_there.m_low_pass_filter));
+        say_effects();
         for (const auto& each : players) {
             std::printf("%s in", each->entity.name.c_str());
             for (const CEntity* const trigger : each->entity.triggers_in) std::printf(" %s", trigger->name.c_str());
@@ -302,6 +325,8 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    static SubAreas areas;
+    g_sub_areas = &areas;
     lua::g_state = luaL_newstate();
     add_script("X"), add_script("scenario");
     std::unique_ptr<Level> level;
@@ -312,7 +337,8 @@ int main() {
             level.reset();
             level = std::make_unique<Level>();
             game_entities().m_scenario = &level->scenario;
-            g_game->m_edges_hold = true, g_game->m_game_time = 0;
+            g_game->m_edges_hold = true, g_game->m_game_time = 0, g_game->m_waters = g_game->m_slowed_by = 0, g_game->m_chest_is_under = g_game->m_ears_are_under = false;
+            g_sound_there = {}, g_sub_areas->m_crossing = SubAreas::Crossing::kNone, noted.clear();
         } else {
             level->obey(what, words);
         }

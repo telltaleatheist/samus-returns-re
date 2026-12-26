@@ -6,9 +6,11 @@
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
 #include "game/script/script_host.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/actor_classes.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/player_in_water.h"
 
 namespace msr::game {
 namespace {
@@ -167,18 +169,20 @@ void let_play(EntityLists& lists, CEntity* next) {
         before->sort_parts();
         next->prepare_parts();
     }
-    // Left out: which factor slows the player's time (0x00203D18), and which of its weapons the minimap's screen shows (0x001F452C).
+    // Left out: which of its weapons the minimap's screen shows (0x001F452C).
+    const CTunablePlayerMovement& slowed = CTunablePlayerMovement::s_tunable;
+    set_slowed_time(next == lists.m_first_player.get() ? slowed.slow_down_factor : slowed.slow_down_factor_morph_ball);   // @ 0x001F9428
     for (CComponent* const part : next->parts) part->begins_to_play(before);
 }
 
 void reset_players(EntityLists& lists, Blackboard& kept) {
     CEntity *const first = lists.m_first_player.get(), *const playing = lists.m_player.get();
-    // Left out: what a Gravity Suit in the inventory changes (0x0015CB78, in what the game has at +0x100).
     for (CEntity* const one : {playing, first == playing ? lists.m_second_player.get() : first})
         if (one) {                           // @ 0x00175B9C
             if (auto* const items = dynamic_cast<CInventoryComponent*>(one->way(Way::kInventory))) items->read_section();
             for (CComponent* const part : one->parts) part->player_is_reset(kept);
         }
+    see_what_suit_changes();
     script::call("guicallbacks.OnPlayerReinit");
 }
 

@@ -30,6 +30,7 @@ program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
 program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["dies"], needs=["MSR_DUMP"])
 program("melee_camera_cut_by_level", target="melee_in_play_probe", arguments=["leaves"], needs=["MSR_DUMP"])
 program("near_aim_in_play", target="near_aim_in_play_probe", needs=["MSR_DUMP"])
+program("water_in_play", target="water_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
 program("beams_in_play", target="beams_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
@@ -118,6 +119,7 @@ program("ground_steps", target="enemy_movement_probe", script="tests/world/groun
         files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py"])
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("moves_in_water", **MOVEMENTS, arguments=["water"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("player_changes", **MOVEMENTS, arguments=["changes"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("ball_rolls", **MOVEMENTS, arguments=["ball"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("ball_in_level", **MOVEMENTS, arguments=["ball_level"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
@@ -172,7 +174,7 @@ program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 program("triggers", target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 DOORS = dict(target="doors_probe", script="tests/world/doors.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("doors", **DOORS)
 program("colliders_by_action", **DOORS, arguments=["colliders"])
@@ -188,6 +190,7 @@ program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "M
 
 WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*MOVEMENT_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])
 program("samus_walks", **WALKS, arguments=["drawn"], needs=["MSR_CODE_BIN"])
+program("samus_in_water", **WALKS, arguments=["water"], needs=["MSR_CODE_BIN"])
 program("samus_jumps", **WALKS, arguments=["jumps"], needs=["MSR_CODE_BIN"])
 program("samus_jumps_in_first_level", **WALKS, arguments=["jumps_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_wall_jumps", **WALKS, arguments=["walls"], needs=["MSR_CODE_BIN"])

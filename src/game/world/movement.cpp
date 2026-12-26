@@ -13,6 +13,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/life_component.h"
+#include "game/world/player_in_water.h"
 
 namespace msr::game {
 
@@ -59,7 +60,7 @@ void CMovementComponent::take_step(float delta) {
 
 void CMovementComponent::step(float delta) {
     CComponent::step(delta);
-    // Left out: Samus's own time while the game's is slowed (0x002DD0C0, asked while the game object's +0x128 is above 0).
+    if (is_slowed(*entity)) delta = canonical(delta * g_slowed_time);
     take_step(delta);
     speed = {canonical(speed.x + canonical(added.x * delta)), canonical(speed.y + canonical(added.y * delta)), canonical(speed.z + canonical(added.z * delta))};
     added = more_speed = {0, 0, 0};
@@ -167,7 +168,7 @@ Vector3 CMovementComponent::angles_along(const Vector3& way) {
     return {crt::f32_atan2(-way.y, across), crt::f32_atan2(way.x, way.z), 0};
 }
 
-// Left out: in the slowed time of the game an action of Samus's goes by her own (0x002DD92C), as in step().
+// What the action moves is asked for by the whole time, as own_seconds() slows it.
 void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) {
     new_look = look;
     CAnimationComponent* const its = animation_of(*entity);
@@ -179,7 +180,7 @@ void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw
     const bool waits = tree.m144 && tree.m144->m_playing.m04 != 0;   // @ 0x005B3870
     // Left out: what a player's own movement (+0x14C) says of the place instead of the tree, vtable +0x12C. Samus's says nothing (0x002CAD10).
     const uint32_t parts = waits ? 0 : (tree.m148 ? kMotionPlace : 0u) | (tree.m149 ? kMotionTurn : 0u);
-    if (parts) ahead = its->motion_ahead(delta, true, true, parts), motion = product(motion, *ahead);
+    if (parts) ahead = its->motion_ahead(is_slowed(*entity) ? canonical(g_slowed_time_back * delta) : delta, true, true, parts), motion = product(motion, *ahead);
     if (tree.m144) its->mAC = canonical(tree.m144->m_playing.m10 + delta);   // @ 0x003540EC
     carry(delta, to, kept || ahead ? &motion : nullptr, raw, carried);
     turn_by_action(to, kept ? &*kept : nullptr, parts & kMotionTurn ? &*ahead : nullptr, turn, new_look);

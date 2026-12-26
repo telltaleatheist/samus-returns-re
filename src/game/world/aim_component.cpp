@@ -266,11 +266,12 @@ uint8_t CAimComponent::direction_by_stick(const CSamusMovement& movement) const 
     return was_front && action_has(*entity, "Ignore Aim Blend To Default") ? uint8_t(kAimFront) : checked(kept);
 }
 
-// The stick is pushed ahead. Left out: a number of the game's (+0x124) that isn't known; while it is above 0 it always does.
+// The stick is pushed ahead. In water it always does.
 bool CAimComponent::counts_as_front(const CSamusMovement& movement) const {
     const auto* const gun = dynamic_cast<const CGunComponent*>(entity->way(Way::kGun));
     if (gun && (gun->mC8 || gun->uses_second())) return true;
     if (movement.in_air && !action_has(*entity, "Spin Jump")) return true;
+    if (g_game && g_game->m_waters > 0) return true;
     if (!action_has(*entity, "Ignore Aim Blend To Default") || m_direction == kAimNone) return false;
     if (m_since_shot >= 0 && m_since_shot < settings_of_it().front_after_shot) return true;
     return m_front_seconds > 0 || !m_lets_front_go;
