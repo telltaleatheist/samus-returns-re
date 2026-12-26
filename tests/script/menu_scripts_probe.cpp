@@ -33,6 +33,7 @@
 #include "game/menus/menu_text.h"
 #include "game/menus/sprite.h"
 #include "game/menus/touch_shape.h"
+#include "game/menus/tutorial_window.h"
 #include "game/menus/widget_requests.h"
 #include "game/reflection/class_table.h"
 #include "game/script/report.h"
@@ -445,6 +446,18 @@ void show_answer(CLowerScreenMenu& m, MainMenuMode& mode, const std::vector<int>
     }
 }
 
+void show_window(const TutorialWindow& w) {
+    std::printf("window %d%d%d", w.m_is_there, w.m_is_fading, w.m_fades_in);
+    show(w.m_seconds);
+    std::printf(" %d %d\n", int(w.m_message), int(w.m_waiting));
+    show_placed(w.m_window.get());
+    for (const auto& piece : w.m_pieces) show_placed(piece.get());
+    show_placed(w.m_text.get());
+    std::printf("text");
+    show(w.m_text.get()->m_text);
+    std::printf("\n");
+}
+
 }  // namespace
 
 int main() {
@@ -476,6 +489,7 @@ int main() {
     text::g_texts = new text::Texts(nullptr);
     std::unique_ptr<script::ScriptHost> host;
     MainMenuMode* mode = nullptr;
+    const auto window = std::make_unique<TutorialWindow>();
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> part;
         std::istringstream words(line);
@@ -520,6 +534,18 @@ int main() {
             CDisplayObjectContainer* const box = make_container(StringId(part[1].c_str()), nullptr);
             std::printf("container %s\n", called(box));
             g_menus->m_root->add(*box);
+        } else if (what == "window") {
+            *window = TutorialWindow();
+            window->make(*static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[1].c_str()))));
+            show_window(*window);
+        } else if (what == "window_does") {
+            const uint32_t value = part[1] == "step" ? 0 : uint32_t(std::stoul(part[2]));
+            if (part[1] == "step") window->step(std::stof(part[2]));
+            else if (part[1] == "show") window->show(TutorialMessage(value));
+            else if (part[1] == "drop") window->drop(value != 0);
+            else if (part[1] == "forget") window->forget(value != 0);
+            else window->fit(value);
+            show_window(*window);
         } else if (what == "find") {
             const StringId name(part[1].c_str());
             const auto& root = *g_menus->m_root;

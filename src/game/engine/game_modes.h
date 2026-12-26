@@ -71,7 +71,7 @@ class IngameMode : public GameMode {
     String m34{""};                                     // +0x34
     String m48;                                         // +0x48
     uint32_t m5C = 0;                                   // +0x5C
-    uint32_t m60 = 0;                                   // +0x60
+    ObjectRef m_menu;                                   // +0x60, the big menu, of which only the window with messages is there
     uint32_t m64 = 0;                                   // +0x64
     uint8_t m_end = 0;                                  // +0x68, how far the player's end is, 1 to 6; 0: there is none
     float m_end_seconds = 0.0f;                         // +0x6C, that are left of that

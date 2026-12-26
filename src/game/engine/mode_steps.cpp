@@ -1,10 +1,11 @@
 // What the modes do in a step, on entering and on leaving, and three functions more of theirs; those of the two menus are in
 // menu_modes.cpp, and the enter of MAINMENU in main_menu_mode.cpp. Of all that only the calls that scripts have put off are
-// ported, which five of these make, the entities' step in two, and what INGAME's enter does to the camera; the rest does nothing. Their addresses are in
+// ported, which five of these make, the entities' step in two, and what INGAME's enter and leave do to the camera and the menu; the rest does nothing. Their addresses are in
 // game_modes.h.
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/tutorial_window.h"
 #include "game/script/script_host.h"
 #include "game/world/level_loading_steps.h"
 
@@ -20,13 +21,15 @@ void IngameMode::step(float delta) {
     }
     if (m_end) step_end(delta);
 }
-void IngameMode::enter(const String& previous) {                    // only what it does to the camera
-    if (previous == "LOADING")
-        let_camera_go();
-    else if (!(previous == "INGAME_MENU" || previous == "MAP_MENU" || previous == "CREDITS"))
-        make_main_camera();
+void IngameMode::enter(const String& previous) {                    // only what it does to the camera and the menu
+    if (previous == "LOADING") return let_camera_go();
+    if (previous == "INGAME_MENU" || previous == "MAP_MENU") return;
+    if (!(previous == "CREDITS")) make_main_camera();
+    make_menu_of_play(m_menu);
 }
-void IngameMode::leave(const String&) {}
+void IngameMode::leave(const String& next) {                        // only what it does to the menu
+    if (!(next == "LOADING" || next == "INGAME_MENU" || next == "MAP_MENU")) take_away_menu_of_play(m_menu);
+}
 
 void MainMenuMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());

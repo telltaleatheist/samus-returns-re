@@ -3,7 +3,7 @@
 Three places in the first level teach the player something: to fire a missile, to aim, and to aim while hanging from an edge. Each place is a trigger. Its function is in a script that another actor brings
 along ([lua.md](lua.md), "The scripts of things"), and that function calls `OnEnter` or `OnExit` of the same actor's part. The part does the rest.
 
-Ours: `src/game/world/tutorial_component.h`; what is asked for is kept in `src/game/world/tutorial_message.h`. **Nothing shows a message yet.**
+Ours: `src/game/world/tutorial_component.h`; what is asked for goes through `src/game/world/tutorial_message.h` to the window, `src/game/menus/tutorial_window.h`.
 
 ## The parts
 
@@ -30,7 +30,7 @@ level's actors. So in play both keep the same: who has done one of them and then
 
 ## The message
 
-The lower screen's big menu (the game's +0x17FC) shows it, by its number:
+The big menu of play (`CIngameMenu`, the game's +0x17FC) shows it, by its number, in a window at the bottom of the upper screen:
 
 | what | where | bytes |
 |---|---|---|
@@ -40,17 +40,31 @@ The lower screen's big menu (the game's +0x17FC) shows it, by its number:
 | back to nothing | 0x492430 | 84 |
 | lay it out by how many lines it has | 0x490B90 | 1264 |
 
-These work on widgets that the menu makes at its start (0x44D0C0), and that menu isn't ported. Ours keeps the number that is asked for (`g_tutorial_message`), which all three parts ask for anew at each step.
+All three parts ask for their message anew at each step. `g_tutorial_message` keeps the number that was asked for last.
+
+### The window
+
+It is 14 widgets of the big menu's 430, made in the middle of the function that makes them all (0x45648C, from 0x458530 to 0x459EA4): a container, a frame of twelve pieces, and the text. The frame has an upper and a lower edge and four rows between them,
+each a picture for the left half and the same one the other way around for the right. Ours makes them from a table. **Nothing else of that menu is there.** A widget of our own stands for it in the tree while a level is played: it is made and deleted when the menu is
+(0x251C84, 0x24EFA0), and gives the window its steps.
+
+- **As high as the text:** one to four rows, and the upper edge and the text go up with them. A text of more lines leaves the window as the last one had it.
+- **It fades** in 0.2 seconds each way. One that is asked for while another is there waits until that one is gone. A message that is taken away while it still comes turns around where it is.
+- **Not ported:** the window stands still while the big menu is open (its +0x140 and +0x25B8), and a life that ends takes it away at once (0x30A658). The title's menu isn't taken away yet when play begins, so it is seen in the same view.
+
+**Its place** is the original's, at the bottom in the middle, where it hides neither Samus nor the block in the three places. The player can move it and choose its size: `[messages]` in settings.toml ([config.md](config.md)). Its parts are made that much smaller themselves:
+a widget moved later doesn't take its container's scale again ([menus.md](menus.md), "Place"), and a label's glyphs have no size of their own in the original, so ours has one more number for it.
 
 5 and 6 are the melee's two. They come from scripts (0x2311D0 and 0x23F2D4; taken away by 0x22D478 and 0x23D8B0) and from a boss (0x30A5AC), none of them ported there.
 
-**Buttons.** The texts are the game's, under keys that the menu has for each number. A button is one character in them, drawn by the font: U+262E, U+2635, U+2636, U+2637 and U+26AD. By the messages they are in, they are L, Y, X, the Circle Pad and R; the font's
-pictures weren't looked at. Players here have other controllers, so `actions_taught` says for each number which of the player's actions it is about, whatever the text says. Who shows the message puts the
-player's own button for that action in place of the character.
+**Buttons.** The texts are the game's, under keys that the menu has for each number. A button is one character in them, which the font draws as a small picture of it ([texts.md](texts.md), "Buttons"). Players here have other controllers, so the window puts the name of the
+player's own button in its place, as text. **Pictures of buttons are still missing.** `actions_taught` says for each number which of the player's actions it is about, whatever the text says; `scripts_in_play` checks that the names of their buttons are in the text.
 
 ## Tests
 
 - `tutorials`: the three parts in one level against the original's code: 1,500 levels with drawn requests, 47,000 in all. They are made, begin, are gone into and out of, step, hear of blocks, are told what is kept, and go, while Samus hangs or doesn't, aims or doesn't, and the
-  blackboard is locked or isn't. Compared after each are the message, all that each keeps, who listens, the blackboard and which entities are to go. Stood in for: the message itself, the action's tags, finding and deleting an entity, the blackboard's section.
-- `scripts_in_play`: in the first level Samus is put before each place in turn. She fires a missile at a block, aims freely at one and breaks it, and hangs from an edge for over five seconds and then aims. Each function is called once, each message is asked for and taken away, and as she leaves
+  blackboard is locked or isn't. Compared after each are the message, all that each keeps, who listens, the blackboard and which entities are to go. Stood in for: the window, the action's tags, finding and deleting an entity, the blackboard's section.
+- `tutorial_window`: the 14 widgets as the original's own code makes them, and the five functions, 3,000 calls in a drawn order and each message alone, on made-up pictures and without fonts. The rest of the function that makes the menu is run with its calls left out, so
+  that the registers are what they are there. Left out as well is the word that the label is first given.
+- `scripts_in_play`: in the first level Samus is put before each place in turn. She fires a missile at a block, aims freely at one and breaks it, and hangs from an edge for over five seconds and then aims. Each function is called once, each message is asked for, seen in a window as high as it is, and taken away, and as she leaves
   the trigger and the part's entity are gone, and the blackboard has it. The block in front of the third edge is broken by the test.

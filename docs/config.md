@@ -21,6 +21,8 @@ fails instead of writing among a player's files.
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
 | `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'` |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
+| `[messages] across`, `down` | 0 | how far the window with a message that teaches something is moved from the original's place, to the right and down, in percent of the view, -100 to 100 |
+| `[messages] size` | 100 | how large that window and its text are, in percent, 25 to 200. The middle of its lower edge stays |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
@@ -48,6 +50,9 @@ fails instead of writing among a player's files.
 
 Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
 number and left out of the list. How they become the console's input: docs/input.md.
+
+**In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
+name that is printed on it where SDL knows it, and otherwise its place. The names are rows of the table of texts, `button.…`; a key has SDL's name. No pictures of buttons are there yet.
 
 ## Text
 

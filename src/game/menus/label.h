@@ -72,6 +72,7 @@ class CLabel : public CDisplayObject {
     int32_t m_glyphs = 0;                  // +0x190, in the lines that show
     int32_t m_glyphs_shown = -1;           // +0x194, below 0: all
     bool m_centered = false;               // +0x198, down its own height
+    float m_text_size = 1;                 // ours alone: how large its glyphs are, by their own size
 
  private:
     // What a line draws with, beside its page's.
@@ -88,6 +89,7 @@ class CLabel : public CDisplayObject {
     void place_picture(const text::LabelMark& mark, PictureObject& item, const Line& line, float line_height);   // in 0x005021FC
     void free_pages();                     // @ 0x00503040
     float line_height();                   // in the label's own measure
+    text::StageScale measure();            // its stage's, for glyphs of its size
 
     std::vector<text::LabelPage> m_pages;      // +0x164
     std::vector<std::vector<Line>> m_lines;    // ours alone: each page's, which holds them itself in the original

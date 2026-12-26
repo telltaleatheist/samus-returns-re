@@ -53,7 +53,9 @@ void let_world_move(bool) {}
 bool free_camera_has_controls() { return false; }
 void skip_cutscene() {}
 void make_main_camera() {}
-void let_camera_go() {}                                         // its enter alone does these two
+void let_camera_go() {}
+void make_menu_of_play(ObjectRef&) {}
+void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these four
 bool cutscene_is_playing() { return false; }
 void call_59CD00() {}
 void step_entities(float) {}                                     // after the calls, so not compared

@@ -206,6 +206,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_file_screen.cpp
   src/game/menus/main_menu_files.cpp
   src/game/menus/main_menu_title.cpp
+  src/game/menus/tutorial_window.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/menu_input.cpp
   src/game/menus/menu_touch.cpp
@@ -372,6 +373,7 @@ add_library(msr_platform STATIC
   src/platform/gfx/graphics_card.cpp
   src/platform/gfx/settings_renderer.cpp
   src/platform/gfx/texture_decoder.cpp
+  src/platform/input/button_names.cpp
   src/platform/input/controls.cpp
   src/platform/input/pc_input.cpp
   src/platform/settings/settings.cpp
@@ -419,6 +421,7 @@ add_library(msr_data STATIC
   src/game/graphics/picture_object.cpp
   src/game/graphics/shader_list.cpp
   src/game/graphics/skeleton.cpp
+  src/game/text/button_signs.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
   src/game/menus/label.cpp

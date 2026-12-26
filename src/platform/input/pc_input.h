@@ -55,6 +55,7 @@ public:
     bool start();                                  // SDL's gamepads; false when it has none to give, and the keyboard still works
     void handle_event(const SDL_Event& event);     // keys, gamepads, and gamepads that come and go
     void touch(bool down, float x, float y);       // on the lower screen, 320 by 240: for whoever shows it
+    SDL_Gamepad* playing() const { return m_gamepads.empty() ? nullptr : m_gamepads.front().handle; }   // null: only the keyboard
     void step();                                   // what happened up to now is what the game sees until the next step
 
     bool has_second_stick() override { return true; }       // as a New 3DS

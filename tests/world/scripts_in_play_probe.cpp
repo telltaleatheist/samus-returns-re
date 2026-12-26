@@ -1,6 +1,7 @@
 // The game itself, without a window, in the first level: its actors bring their scripts along, and Samus goes through the three tutorials there. In each place the script's function is called,
 // the tutorial's part asks for its message, she does what it teaches by the stick and the buttons, the message is taken away, and as she leaves the place is gone for good. What scripts ask
-// for that isn't ported is listed. The dump is MSR_DUMP's; saves go into a folder made for this.
+// for that isn't ported is listed. The window with each message is there, as high as its text, with the player's own buttons in it. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, three pictures are saved there, with the buttons of a made-up gamepad: message_1, message_2 and message_4. The argument is the table of texts.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -11,15 +12,23 @@
 #include <string>
 #include <utility>
 
+#include "check.h"
 #include "app/run_game.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_modes.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/draw.h"
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
+#include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
+#include "game/text/button_signs.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
@@ -32,6 +41,8 @@
 #include "game/world/tutorial_component.h"
 #include "game/world/tutorial_message.h"
 #include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+#include "platform/input/button_names.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -60,6 +71,64 @@ void check(bool good, const std::string& what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
     ++(good ? right : wrong);
     if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+struct Told {
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+} keeper;
+const char* const pictures = std::getenv("MSR_PICTURES");
+
+void save(TutorialMessage message) {
+    if (!pictures || message == TutorialMessage::kAimingHeld) return;
+    keeper.told.clear();
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    for (const auto pass : {kPassWorld, kPassTop}) g_frame_drawing->m_scene->m_passes[pass]->draw();
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    const gfx::GraphicsCard::Picture picture = card->make_picture(gfx::SettingsRenderer::kAcross, gfx::SettingsRenderer::kTopLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        for (Told one : keeper.told) one.settings.changed = ~0u, renderer.draw(one.settings, one.draw);
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/message_" + std::to_string(int(message)) + ".png")) check(false, "a picture is saved");
+}
+
+// The window shows it: all of it, as high as its lines, and with the player's button for each action that it teaches.
+void look_at_message(TutorialMessage message) {
+    const TutorialWindow* const its = g_tutorial_window;
+    if (!its || !its->m_text.get() || !its->m_window.get()) return check(false, "there is a window");
+    const auto& there = its->m_window.get()->m_own;
+    const std::u16string& text = its->m_text.get()->m_text;
+    const uint32_t lines = its->m_text.get()->first_page_lines();
+    bool named = std::none_of(text.begin(), text.end(), [](char16_t each) { return each >= 0x2600 && each < 0x2700; });
+    for (const PlayerAction action : actions_taught(message))
+        for (const ButtonLayout::Row& row : layout_in_use().rows)
+            if (row.action == action)
+                for (const uint64_t input : {kInputA, kInputB, kInputX, kInputY, kInputL, kInputR, kInputStickX})
+                    if (row.inputs & input || (input == kInputStickX && row.inputs & (kInputStickXFull | kInputStickYFull))) named &= text.find(text::g_button_name(input)) != text.npos;
+    std::printf("  message %d: %u lines\n", int(message), lines);
+    const std::string which = "message " + std::to_string(int(message));
+    check(its->m_message == message && there.m_enabled && there.m_color.a == 1, which + " is there");
+    check(named, which + " names the player's buttons");
+    constexpr float kTops[] = {0.845832f, 0.787499f, 0.729166f, 0.670833f};
+    const auto is_on = [&](TutorialWindow::Piece piece) { const CSprite* const one = its->m_pieces[piece].get(); return one && one->m_own.m_enabled; };
+    check(lines >= 1 && lines <= 4 && is_on(TutorialWindow::kLeft1) && is_on(TutorialWindow::kLeft2) == (lines > 1) && is_on(TutorialWindow::kRight4) == (lines > 3) &&
+              its->m_pieces[TutorialWindow::kTopLeft].get()->m_own.m_position.y == kTops[lines - 1], which + " has a window as high as it is");
+    save(message);
+}
+
+void look_for_none(const std::string& after) {
+    check(g_tutorial_window && !g_tutorial_window->m_is_there && !g_tutorial_window->m_window.get()->m_own.m_enabled, "after " + after + " the window goes");
 }
 
 // Stands before a script's function, which it goes on with: its name, then the function.
@@ -130,7 +199,12 @@ void next(uint32_t step, CEntity& samus) {
     static EntityHandle its_entity, its_trigger;
     static CTutorialComponent* part;
     static uint32_t hung = 0;
-    if (step == 0) start = samus.place.place(), look_around();
+    if (step == 0) {
+        start = samus.place.place(), look_around();
+        if (pictures) g_renderer = &keeper;
+        // The title's menu stays when the title is left, as that isn't ported.
+        if (auto* const title = static_cast<CDisplayObject*>(static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get())) title->set_enabled(false);
+    }
     const uint32_t which = std::min(step / kEach, 2u), n = step - which * kEach;
     const Tutorial& now = kTutorials[which];
     const std::string table = now.table;
@@ -166,6 +240,9 @@ void next(uint32_t step, CEntity& samus) {
             check(g_tutorial_message == (which == 0 ? TutorialMessage::kMissile : TutorialMessage::kAiming), "it asks for its message");
             check(block->m_state != BlockState::kBroken, "a block is in her way");
         }
+        if (n == (which == 0 ? 31u : 29u)) look_at_message(which == 0 ? TutorialMessage::kMissile : TutorialMessage::kAiming);
+        if (which == 1 && n == 55) look_at_message(TutorialMessage::kAimingHeld);
+        if (n == 99) look_for_none(table);
         if (n > 4 && n < 8) push({kInputStickX}, 1);
         if (which == 0) press(kInputR, 22, 45, n), press(kInputY, 32, 34, n);
         else {
@@ -188,6 +265,8 @@ void next(uint32_t step, CEntity& samus) {
     const uint32_t since = n - hung;
     if (since == 120) check(begun[table + ".OnEnter"] == 1 && part->m_is_inside && hangs && g_tutorial_message == TutorialMessage::kNone, table + ".OnEnter was called once, and nothing is said while she hangs there for a short time");
     if (since == 160) check(hangs && part->m_done == 0 && g_tutorial_message == TutorialMessage::kMissileAiming, "after five seconds it asks for its message");
+    if (since == 164) look_at_message(TutorialMessage::kMissileAiming);
+    if (since == 204) look_for_none(table);
     press(kInputL, 165, 200, since);
     if (since > 166 && since < 200) push({kInputStickX, kInputStickXFull}, -0x1.6a09e6p-1f), push({kInputStickY, kInputStickYFull}, 0x1.6a09e6p-1f);
     if (since == 195) check(hangs, "she still hangs"), is_done("she aimed freely");
@@ -197,6 +276,7 @@ void next(uint32_t step, CEntity& samus) {
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     step_now = frame;
+    keeper.told.clear();
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
         game.ask_for_mode(String("INGAME"));
@@ -212,7 +292,8 @@ void at_step(uint32_t frame) {
 msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
-int main() {
+int main(int count, char** arguments) {
+    if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
@@ -230,12 +311,27 @@ int main() {
         build_classes();
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
+        SDL_VirtualJoystickDesc pad;
+        SDL_INIT_INTERFACE(&pad);
+        pad.type = SDL_JOYSTICK_TYPE_GAMEPAD, pad.naxes = SDL_GAMEPAD_AXIS_COUNT, pad.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        pad.vendor_id = 0x045E, pad.product_id = 0x028E;
+        if (pictures) {
+            SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");   // none of the ones on the desk
+            if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !SDL_AttachVirtualJoystick(&pad) || !input.start()) return 1;
+        }
+        Strings strings;
+        if (count < 2 || !strings.load(arguments[1])) return std::fprintf(stderr, "the table of texts can't be read\n"), 1;
+        text::g_button_name = [&](uint64_t button) {
+            const std::string name = button_name(button, ControlSettings{}, input.playing(), strings);
+            return std::u16string(name.begin(), name.end());
+        };
         MadeUpInput looks{{}};
         run_game(kSteps, input, *files, nullptr, &looks);
     }
     script::on_report = {};
+    text::g_button_name = {};
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 27;
+    constexpr int kChecks = 42;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

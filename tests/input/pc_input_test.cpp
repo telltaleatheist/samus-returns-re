@@ -14,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
+#include "platform/input/button_names.h"
 #include "platform/input/pc_input.h"
 #include "platform/fs/whole_file.h"
 #include "platform/settings/settings.h"
@@ -352,11 +353,53 @@ void the_settings_file(const std::string& folder) {
     CHECK(!load_settings(path, &problems).vsync && problems.empty());
     write_whole_file(path, "[video]\nvsync = 'no'\n", 21);
     CHECK(load_settings(path, &problems).vsync && problems.size() == 1 && problems[0].key == "settings.bad_switch");
+    // [messages]: where the window with messages stands.
+    CHECK(read.messages.across == 0 && read.messages.down == 0 && read.messages.size == 100);
+    problems.clear();
+    std::ofstream(path) << "[messages]\nacross = -20 # left\ndown = 101\nsize = 75\nwide = 3\n";
+    const Settings moved = load_settings(path, &problems);
+    CHECK(moved.messages.across == -20 && moved.messages.down == 0 && moved.messages.size == 75);
+    CHECK(problems.size() == 2 && problems[0].key == "settings.bad_number" && problems[1].key == "settings.unknown_key");
+}
+
+// The names that stand in the game's messages in place of the 3DS's buttons.
+void buttons_have_names(const char* table) {
+    Strings strings;
+    CHECK(strings.load(table));
+    ControlSettings settings;
+    const auto name = [&](uint64_t input, SDL_Gamepad* gamepad) { return button_name(input, settings, gamepad, strings); };
+    CHECK(name(kInputY, nullptr) == "J" && name(kInputR, nullptr) == "E" && name(kInputStickX, nullptr) == "W A S D");
+    PcInput input{settings};
+    CHECK(input.start() && !input.playing());
+    {
+        MadeUpGamepad pad;
+        for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+        SDL_Gamepad* const plays = input.playing();
+        CHECK(plays != nullptr);
+        if (!plays) return;
+        const SDL_GamepadButtonLabel label = SDL_GetGamepadButtonLabel(plays, SDL_GAMEPAD_BUTTON_WEST);
+        CHECK(name(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Left Button"));
+        CHECK(name(kInputL, plays) == "Left Shoulder" && name(kInputZR, plays) == "Right Trigger" && name(kInputStickX, plays) == "Left Stick");
+        settings.circle_pad = "right";
+        settings.buttons[kY] = {"leftstick", "west"};
+        settings.buttons[kX].clear();
+        settings.buttons[kB] = {"paddle1"};
+        CHECK(name(kInputStickX, plays) == "Right Stick" && name(kInputY, plays) == "Left Stick Click");
+        CHECK(name(kInputX, plays) == "I" && name(kInputB, plays) == "paddle1");   // the keyboard's; one without a name of its own
+        settings.keys[kX].clear();
+        CHECK(name(kInputX, plays) == "(no button)");
+    }
+    for (SDL_Event event; SDL_PollEvent(&event);) input.handle_event(event);
+    CHECK(!input.playing() && name(kInputL, nullptr) == "Q");
+    for (const ControlDefault& control : kControls) {        // each of the usual buttons has a row
+        const std::string key = std::string("button.") + control.button;
+        CHECK(!control.button[0] || strings.text({key, {}}) != key);
+    }
 }
 
 }  // namespace
 
-int main() {
+int main(int count, char** arguments) {
     crt::set_game_float_mode();
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");   // only the made-up gamepads: none of the ones on the desk
     SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");
@@ -374,6 +417,7 @@ int main() {
     std::filesystem::create_directories(folder);
     the_settings_file(folder.string());
     std::filesystem::remove_all(folder, error);
+    buttons_have_names(count > 1 ? arguments[1] : "");
     SDL_Quit();
     std::printf("%d checks, %d failed\n", checks, failures);
     return failures != 0;

@@ -238,7 +238,7 @@ void CLabel::lay_out(bool only_if_on) {
     if (settings.m_pictures_end.empty())
         if (const text::Fonts::Named* const named = text::g_fonts->named(m_font_name.c_str())) settings.m_pictures_end = named->other;
     m_page = 0;
-    m_pages = text::lay_out(m_text, settings, scale_of(now.m_stage), FontAndSheets(*m_font));
+    m_pages = text::lay_out(m_text, settings, measure(), FontAndSheets(*m_font));
     make_items();
     m_first_line = 0;
     needs_redraw();
@@ -276,9 +276,15 @@ void CLabel::make_items() {
         }
 }
 
+text::StageScale CLabel::measure() {
+    text::StageScale its = scale_of(on_stage().m_stage);
+    its.m_unit = {its.m_unit.x * m_text_size, its.m_unit.y * m_text_size};
+    return its;
+}
+
 float CLabel::line_height() {
     const int32_t given = m_layout.m_line_height;
-    return size_inside(scale_of(on_stage().m_stage).parts({0, given >= 0 ? float(given) : float(m_font->bottom_of(u' '))})).y;
+    return size_inside(measure().parts({0, given >= 0 ? float(given) : float(m_font->bottom_of(u' '))})).y;
 }
 
 void CLabel::place_items() {
@@ -287,7 +293,7 @@ void CLabel::place_items() {
     bool any = false;
     if (now.m_stage != Placement::kParentsStage && !m_pages.empty()) {
         if (uint32_t(m_page) < m_pages.size()) text::align(m_pages[uint32_t(m_page)], m_layout.m_align, now.m_size.x, now.m_scale.x);
-        const auto lines_shown = uint32_t(text::lines_shown(m_layout, now.m_size.y, scale_of(now.m_stage), FontAndSheets(*m_font)));
+        const auto lines_shown = uint32_t(text::lines_shown(m_layout, now.m_size.y, measure(), FontAndSheets(*m_font)));
         const text::Fonts::Named* const named = text::g_fonts->named(m_font_name.c_str());
         const float height = line_height();
         int32_t left = m_glyphs_shown;
@@ -321,7 +327,7 @@ void CLabel::place_items() {
                     items::set_blending(item, m_blending);
                     const Vector2 at = at_whole_pixels(now.m_stage, {canonical(now.m_position.x + from.m_position.x + from.m_shift),
                                                                      canonical(now.m_position.y + from.m_position.y + up)});
-                    items::set_place(item, in_camera(now.m_stage, {at.x + 0.0f, canonical(at.y + line.m_down)}), now.m_depth, g_menus->m_screen_scale);
+                    items::set_place(item, in_camera(now.m_stage, {at.x + 0.0f, canonical(at.y + line.m_down)}), now.m_depth, measure().m_unit);
                     items::set_color(item, on_screen(now.m_color));
                 }
                 for (size_t k = 0; k < line.m_pictures.size(); ++k)

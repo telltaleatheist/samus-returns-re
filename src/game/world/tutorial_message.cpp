@@ -1,11 +1,20 @@
 #include "game/world/tutorial_message.h"
 
+#include "game/menus/tutorial_window.h"
+
 namespace msr::game {
 
 TutorialMessage g_tutorial_message = TutorialMessage::kNone;
 
-void show_tutorial_message(TutorialMessage message) { g_tutorial_message = message; }
-void drop_tutorial_message() { g_tutorial_message = TutorialMessage::kNone; }
+void show_tutorial_message(TutorialMessage message) {
+    g_tutorial_message = message;
+    if (g_tutorial_window) g_tutorial_window->show(message);
+}
+
+void drop_tutorial_message() {
+    g_tutorial_message = TutorialMessage::kNone;
+    if (g_tutorial_window) g_tutorial_window->drop(true);
+}
 
 std::span<const PlayerAction> actions_taught(TutorialMessage message) {
     using enum PlayerAction;

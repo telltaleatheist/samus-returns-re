@@ -76,3 +76,32 @@ script.load_failed,"In the log. {file} is one of the game's script files, {detai
 script.call_failed,"In the log. {name} is a function in one of the game's scripts, {detail} the script language's own words.","The game's script function {name} stopped with an error: {detail}"
 script.bad_arguments,"In the log. {name} is a function a script wanted to call.","A script asked for {name} with values it can't take, so it wasn't called."
 script.again,"In the log, when one of the lines about the game's scripts comes back. {count} is how often it has come by now, {text} that whole line.","{count} times so far: {text}"
+button.letter_a,"The button with this letter on it, on the player's gamepad. The button.* rows stand inside the game's own messages, like: Press {here} to fire.",A
+button.letter_b,"The button with this letter on it.",B
+button.letter_x,"The button with this letter on it.",X
+button.letter_y,"The button with this letter on it.",Y
+button.cross,"The button with this sign on it, on a PlayStation gamepad.",Cross
+button.circle,"The button with this sign on it, on a PlayStation gamepad.",Circle
+button.square,"The button with this sign on it, on a PlayStation gamepad.",Square
+button.triangle,"The button with this sign on it, on a PlayStation gamepad.",Triangle
+button.south,"The lowest of the four buttons under the right thumb, when nothing says what is printed on it.",Bottom Button
+button.east,"The one on the right of the same four.",Right Button
+button.west,"The one on the left of the same four.",Left Button
+button.north,"The highest of the same four.",Top Button
+button.leftshoulder,"A gamepad's upper button for the left index finger: LB, L1, L.",Left Shoulder
+button.rightshoulder,"A gamepad's upper button for the right index finger: RB, R1, R.",Right Shoulder
+button.lefttrigger,"A gamepad's lower button for the left index finger: LT, L2, ZL.",Left Trigger
+button.righttrigger,"A gamepad's lower button for the right index finger: RT, R2, ZR.",Right Trigger
+button.leftstick,"The left stick pressed in, as a button.",Left Stick Click
+button.rightstick,"The right stick pressed in, as a button.",Right Stick Click
+button.start,"A gamepad's START, Menu or Options button.",Start
+button.back,"A gamepad's SELECT, View or Create button.",Back
+button.guide,"The gamepad's button with its maker's sign.",Guide
+button.dpup,"The D-pad, pushed up.",D-Pad Up
+button.dpdown,"The D-pad, pushed down.",D-Pad Down
+button.dpleft,"The D-pad, pushed to the left.",D-Pad Left
+button.dpright,"The D-pad, pushed to the right.",D-Pad Right
+button.stick_left,"The whole left stick, moved any way.",Left Stick
+button.stick_right,"The whole right stick, moved any way.",Right Stick
+button.four_keys,"Four keys in place of a stick. The places are keys' names, like W, A, S and D.",{up} {left} {down} {right}
+button.none,"In place of a button's name, when the player's settings give it no key and no button.",(no button)

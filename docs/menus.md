@@ -146,7 +146,7 @@ this table, and in the menus' code I found no other write to a widget's +0x80.
 | title and files (0x2AE68C, 0x4B2FA0) | game logo, its flare, copyright line; the gallery's pictures, frames, transitions and label; a black fade | the root, so everything else; one label of the gallery |
 | gallery (0x4AFC08, 0x4B08CC, 0x4B0A00, 0x4B0B34, 0x4DED74) | pictures, padlock, circles, bars, flare | - |
 | another picture of the main menu (0x4C513C) | - | one |
-| in play and pause (0x250CAC, 0x228A10, 0x45648C) | **the message window** (`USM…`, 19 parts with its two buttons), **the tutorial window** (`UST…`, 14 parts), a fade, and `USSEF`, not read | the root, so the map, the HUD (energy, missiles, special energy), the ability buttons, DNA and Metroid counts, all pause screens; "press START to skip"; an elevator effect |
+| in play and pause (0x250CAC, 0x228A10, 0x45648C) | **the message window** (`USM…`, 19 parts with its two buttons), **the tutorial window** (`UST…`, 14 parts, docs/tutorials.md), a fade, and `USSEF`, not read | the root, so the map, the HUD (energy, missiles, special energy), the ability buttons, DNA and Metroid counts, all pause screens; "press START to skip"; an elevator effect |
 | credits (0x262408) | - | background, logo, "press START to skip" |
 | ending (0x263B24) | background, clear time, its labels | - |
 | start-up logos (0x2DA9D4) | all | - |

@@ -15208,7 +15208,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048BF98	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BF9C	52			815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BFD0	52			815	gui	high	file 815: between 0048AE28 and 0048C004			
-0048C004	436	32		815	gui	high	file 815: reads its variable 007952E4			
+0048C004	436	32		815	gui	high	file 815: reads its variable 007952E4	src/game/menus/tutorial_window.cpp TutorialWindow::show	tutorial_window scripts_in_play	
 0048C1B8	104			815	gui	high	file 815: between 0048C004 and 0048C220			
 0048C220	364	40		815	gui	high	file 815: reads its variable 00755560			
 0048C38C	4			815	gui	high	class 00794714: vtable			0048C390
@@ -15225,7 +15225,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048EA6C	12			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EA78	180	4		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EB2C	292	32		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
-0048EC50	416	20		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
+0048EC50	416	20		815	gui	high	file 815: between 0048DFA4 and 0048EE24	src/game/menus/tutorial_window.cpp TutorialWindow::step	tutorial_window scripts_in_play	
 0048EDF0	52			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EE24	308	32		815	gui	high	file 815: reads its variable 007555A8			
 0048EF58	352	4		815	gui	high	file 815: between 0048EE24 and 0048F338			
@@ -15241,7 +15241,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00490544	476	40		815	gui	high	file 815: reads its variable 00755580			
 00490720	436	40		815	gui	high	file 815: reads its variable 00755580			
 004908D4	700	32		815	gui	high	file 815: between 00490720 and 004921A4			
-00490B90	1264	44		815	gui	high	file 815: between 00490720 and 004921A4			
+00490B90	1264	44		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/tutorial_window.cpp TutorialWindow::fit	tutorial_window scripts_in_play	
 00491080	480	4		815	gui	high	file 815: between 00490720 and 004921A4			
 00491260	356	16		815	gui	high	file 815: between 00490720 and 004921A4			
 004913C4	480			815	gui	high	file 815: between 00490720 and 004921A4			
@@ -15249,7 +15249,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004916D4	1156	48		815	gui	high	file 815: between 00490720 and 004921A4			
 00491B58	1612	44		815	gui	high	file 815: between 00490720 and 004921A4			
 004921A4	652	60		815	gui	high	file 815: reads its variable 007951B8			
-00492430	84	4		815	gui	high	file 815: between 004921A4 and 00492484			
+00492430	84	4		815	gui	high	file 815: between 004921A4 and 00492484	src/game/menus/tutorial_window.cpp TutorialWindow::forget	tutorial_window	
 00492484	396	44		815	gui	high	file 815: reads its variable 007555C8			
 00492610	232	8		815	gui	high	file 815: between 00492484 and 004926F8			
 004926F8	212	20		815	gui	high	file 815: reads its variable 00755560			
@@ -15279,7 +15279,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049635C	452	28		815	gui	high	file 815: reads its variable 007555B4			
 00496520	156	20		815	gui	high	file 815: reads its variable 00755560			
 004965BC	156	20		815	gui	high	file 815: reads its variable 00755564			
-00496658	116	8		815	gui	high	file 815: between 004965BC and 004967E4			
+00496658	116	8		815	gui	high	file 815: between 004965BC and 004967E4	src/game/menus/tutorial_window.cpp TutorialWindow::drop	tutorial_window scripts_in_play	
 004966CC	280	8		815	gui	high	file 815: between 004965BC and 004967E4			
 004967E4	2964	108		815	gui	high	file 815: reads its variable 007951CC			
 00497378	1160	32		815	gui	high	file 815: between 004967E4 and 00497800			

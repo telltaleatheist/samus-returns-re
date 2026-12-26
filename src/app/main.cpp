@@ -18,14 +18,17 @@
 #include "app/run_game.h"
 #include "app/script_log.h"
 #include "game/file/pack_manager.h"
+#include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
+#include "game/text/button_signs.h"
 #include "game/text/texts.h"
 #include "game/tunables/balance_file.h"
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/game_window.h"
+#include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
 
@@ -220,6 +223,14 @@ int main(int argc, char** argv) {
         }
         msr::ScriptLog script_log(strings, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
         msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
+        const auto [across, down, size] = settings.messages;
+        msr::game::g_tutorial_window_place = {float(across) / 100, float(down) / 100, float(size) / 100};
+        msr::text::g_button_name = [&](uint64_t button) {
+            std::u16string name;
+            const std::string utf8 = msr::button_name(button, settings.controls, input.playing(), strings);
+            for (const char* at = utf8.c_str(); const Uint32 each = SDL_StepUTF8(&at, nullptr);) name += each < 0x10000 ? char16_t(each) : u'?';
+            return name;
+        };
         const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));

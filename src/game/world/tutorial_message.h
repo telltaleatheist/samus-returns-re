@@ -1,4 +1,4 @@
-// The message that teaches the player something, as it is asked for by its number. Nothing shows it yet. docs/tutorials.md
+// The message that teaches the player something, as it is asked for by its number; menus/tutorial_window.h shows it. docs/tutorials.md
 #pragma once
 #include <cstdint>
 #include <span>
@@ -16,9 +16,9 @@ enum class TutorialMessage : int32_t {
     kMelee = 5,                                      // these two are asked for by scripts and a boss, which aren't ported there
     kMeleeAgain = 6,
 };
-extern TutorialMessage g_tutorial_message;           // ours alone: the one that is to be seen now
+extern TutorialMessage g_tutorial_message;           // ours alone: the one that was asked for last
 
-// Both are asked anew at each step. The lower screen's menu fades one out before the next comes.
+// Both are asked anew at each step. The window fades one out before the next comes.
 void show_tutorial_message(TutorialMessage message);   // asks 0x0048C004
 void drop_tutorial_message();                        // also one that waits. Asks 0x00496658
 

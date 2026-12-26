@@ -1,0 +1,17 @@
+// What the player presses for one of the console's buttons, in words: of the gamepad that plays, or else of the keyboard. docs/config.md, "Controls".
+#pragma once
+#include <SDL3/SDL.h>
+
+#include <cstdint>
+#include <string>
+
+#include "platform/input/controls.h"
+#include "platform/text/strings.h"
+
+namespace msr {
+
+// For an input of game/input/inputs.h: a button, a side of the D-pad, or kInputStickX for the whole Circle Pad. The first that the settings give it.
+// `gamepad`: null when none plays. A gamepad that has nothing for it leaves it to the keyboard.
+std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
+
+}  // namespace msr

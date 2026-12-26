@@ -4,10 +4,12 @@ called by scripts, and then the whole tree of them.
 
     menu_scripts.py made-up    scripts made up here
     menu_scripts.py dump       the scripts of your own dump (MSR_DUMP): what the program starts with, and the main menu
+    menu_scripts.py window     the window with a message that teaches the player something
 
 The original runs in Unicorn with what script_calls.py sets up for it. Run by the test ledger (docs/testing.md)."""
 import os
 from pathlib import Path
+import random
 import struct
 import subprocess
 import sys
@@ -738,7 +740,56 @@ def tree(at=None, depth=0):
             node = word(node + 4)
 
 
-COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
+# The window with messages (docs/tutorials.md, "The window"), in the big menu of play. Only its part of the function that makes that menu is run: up to there each call is left out,
+# and what is between them sets the registers. The word that the label is first given is left out too, as it is in ours.
+PLAY_MENU_FROM, WINDOW_FROM, WINDOW_END, FIRST_WORD = 0x45648C, 0x458530, 0x459EA4, 0x459E3C
+PLAY_MENU, NOTHING = (allocate(0x2700), allocate(0x4000)) if sys.argv[1:] == ["window"] else (0, 0)   # the dump's scripts need all of the heap
+WINDOW_PARTS = range(0x23C4, 0x23FC, 4)
+
+
+def before_window(_uc, address, *_):
+    """Leaves out a call: a branch that keeps the address after it, to a place in the code or in a register."""
+    code = word(address)
+    if code >> 24 == 0xEB or code & 0x0FFFFFF0 == 0x012FFF30:
+        uc.reg_write(sc.R[0], NOTHING)
+        uc.reg_write(sc.PC, address + 4)
+
+
+uc.hook_add(sc.UC_HOOK_CODE, before_window, begin=PLAY_MENU_FROM, end=WINDOW_FROM - 4)
+uc.hook_add(sc.UC_HOOK_CODE, before_window, begin=FIRST_WORD, end=FIRST_WORD)
+uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.reg_write(sc.PC, sc.RETURN), begin=WINDOW_END, end=WINDOW_END)
+
+
+def window(holder):
+    uc.mem_write(PLAY_MENU, bytes(0x2700))
+    uc.mem_write(NOTHING, bytes(0x4000))
+    link = allocate(12)
+    put(link, 0x6E6DC4, 1, find_path(holder))
+    put(PLAY_MENU + 0x2260, link)
+    uc.mem_map(0, 0x1000)                              # the widgets that weren't made
+    call(PLAY_MENU_FROM, PLAY_MENU)
+    uc.mem_unmap(0, 0x1000)
+    window_state()
+
+
+def window_state():
+    flags = uc.mem_read(PLAY_MENU + 0x2638, 3)
+    out.append(f"window {flags[0]}{flags[1]}{flags[2]} {word(PLAY_MENU + 0x263C):08x} {word(PLAY_MENU + 0x2640)} {word(PLAY_MENU + 0x2644)}\n")
+    for o in WINDOW_PARTS:
+        show_part(word(word(PLAY_MENU + o) + 8))
+    out.append(f"text {swapped(wide(word(word(PLAY_MENU + 0x23F8) + 8) + 0xF4))}\n")
+
+
+def window_does(what, value):
+    """One of its five functions. Neither side has fonts, so a text has no lines; scripts_in_play has the game's."""
+    if what == "step":
+        call(0x48EC50, PLAY_MENU, floats=(struct.unpack("<I", struct.pack("<f", value))[0],))
+    else:
+        call({"show": 0x48C004, "drop": 0x496658, "forget": 0x492430, "fit": 0x490B90}[what], PLAY_MENU, value)
+    window_state()
+
+
+COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
@@ -998,6 +1049,34 @@ def of_the_dump():
     yield from the_new_file()
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
     yield from the_story()
+
+
+def the_window():
+    yield ("new",)
+    yield "file", "gui/scripts/guimanager.lc", MANAGER
+    yield ("start",)
+    # The three pictures, of made-up sizes: the frame shows which is which.
+    yield "file", "t.lc", b" ".join(b"GUI.AddSpriteSheetItem('TutorialWindow%s', 'sheet', {TextureWidth = 64, TextureHeight = 32, UPixelScale = %d, VPixelScale = 8})" % each
+                                    for each in ((b"Top", 16), (b"Mid", 24), (b"Bot", 32)))
+    yield "run", "t.lua"
+    yield "container", "Holder"
+    yield "window", "Holder"
+    yield ("tree",)
+    for lines in 1, 2, 3, 4, 3, 2, 1, 4, 0, 5, 2, 0xFFFFFFFF:
+        yield "window_does", "fit", lines
+    # Each message in and out, then one after another, with one that waits and one that is taken away on its way.
+    for message in range(8):
+        yield "window_does", "show", message
+        for what in *(["step"] * 8), "drop", *(["step"] * 8):
+            yield "window_does", what, 1 if what == "drop" else 1 / 30
+    yield ("tree",)
+    rng = random.Random(198)
+    for _ in range(3000):
+        what = rng.choice(("step", "step", "step", "step", "show", "show", "drop", "drop", "fit", "forget" if rng.random() < 0.3 else "step"))
+        value = {"step": rng.choice((1 / 30, 1 / 30, 0.0625, 0.2, 0.0, 0.5, 0.19999999, -0.01)), "show": rng.randrange(8), "drop": rng.randrange(2), "forget": rng.randrange(2),
+                 "fit": rng.randrange(6)}[what]
+        yield "window_does", what, value
+    yield ("tree",)
 
 
 def main_menu_answers():
@@ -1292,7 +1371,7 @@ def title_presses():
 
 def main():
     set_up()
-    lines, theirs, commands = [], [], list({"made-up": made_up, "dump": of_the_dump}[sys.argv[1]]())
+    lines, theirs, commands = [], [], list({"made-up": made_up, "dump": of_the_dump, "window": the_window}[sys.argv[1]]())
     for command in commands:
         out.clear()
         command = (*command, *(COMMANDS[command[0]](*command[1:]) or ()))

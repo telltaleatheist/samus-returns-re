@@ -36,6 +36,21 @@ pairs of a key and a text up to the end. A key is bytes up to a zero, a text 16-
 A script function changes it later (0x234554, 0x2F3B0C). On a PC no console says which. Ours takes the number of a
 console's language (`Texts::start`), from the player's setting (docs/config.md, `[game] language`). Portuguese isn't offered, as its texts are the English ones.
 
+## Buttons
+
+A button of the 3DS is one character in a text, and the font `mlsix14` (which is `digital_medium`) has a picture for each. Looked at in the font's texture:
+
+| | | | |
+|---|---|---|---|
+| U+26AD | R | U+2632 | the D-pad, down |
+| U+262E | L | U+2633 | the D-pad, right |
+| U+262F | A | U+2634 | the D-pad, left |
+| U+2630 | B | U+2635 | Y |
+| U+2631 | the D-pad, up | U+2636 | X |
+| | | U+2637 | the Circle Pad |
+
+The other three fonts of that family stop before these. Ours can put the player's own buttons in their place: `src/game/text/button_signs.h`. Only the window with the tutorials' messages does so far.
+
 ## Keys
 
 `Texts::find` (0x183F70) gives a key's text. For a key without one it gives the key itself between `[!:` and `]`, which

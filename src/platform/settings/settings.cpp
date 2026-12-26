@@ -20,6 +20,7 @@ constexpr const char* kGamepad = "gamepad";
 constexpr const char* kCirclePad = "circle_pad";
 constexpr const char* kVideo = "video";
 constexpr const char* kVsync = "vsync";
+constexpr const char* kMessages = "messages";
 constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
@@ -34,6 +35,10 @@ constexpr const char* kVideoSection =
     "[video]\n"
     "# true: each picture waits for the screen's refresh, so none is torn. false: it is shown at once.\n"
     "vsync = true\n";
+constexpr const char* kMessagesSection =
+    "\n"
+    "# The window at the bottom of the view with a message that teaches you something.\n"
+    "[messages]\n";
 constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
@@ -67,6 +72,18 @@ constexpr NumberSetting kNumbers[] = {
      &ControlSettings::dead_zone, 0, 90},
     {"full_at", "Where a stick counts as pushed all the way, in percent.", &ControlSettings::full_at, 91, 100},
     {"trigger", "How far a trigger must go to count as pressed, in percent.", &ControlSettings::trigger, 1, 100},
+};
+
+struct PlaceSetting {
+    const char* name;
+    const char* comment;
+    int MessagePlace::* value;
+    int least, most;
+};
+constexpr PlaceSetting kPlaces[] = {
+    {"across", "How far it is moved to the right, in percent of the view's width. Below 0: to the left.", &MessagePlace::across, -100, 100},
+    {"down", "How far it is moved down, in percent of the view's height. Below 0: up.", &MessagePlace::down, -100, 100},
+    {"size", "How large it is, in percent. It grows and shrinks about the middle of its lower edge.", &MessagePlace::size, 25, 200},
 };
 
 bool read_file(const std::string& path, std::string* text) {
@@ -134,7 +151,10 @@ std::string control_line(const char* name, const std::string& value) {
 
 std::string default_file() {
     const ControlSettings standard;
-    std::string text = std::string(kGameSection) + kVideoSection + kKeyboardSection;
+    std::string text = std::string(kGameSection) + kVideoSection + kMessagesSection;
+    for (const PlaceSetting& p : kPlaces)
+        text += std::string("# ") + p.comment + "\n" + p.name + " = " + std::to_string(MessagePlace{}.*p.value) + "\n";
+    text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, c.key);
     text += kGamepadSection;
@@ -244,9 +264,23 @@ const NumberSetting* number_named(const std::string& name) {
     return at == std::end(kNumbers) ? nullptr : at;
 }
 
+const PlaceSetting* place_named(const std::string& table, const std::string& name) {
+    const auto at = std::find_if(std::begin(kPlaces), std::end(kPlaces), [&](const PlaceSetting& p) { return name == p.name; });
+    return table != kMessages || at == std::end(kPlaces) ? nullptr : at;
+}
+
 bool is_control_setting(const std::string& table, const std::string& name) {
     return (table == kKeyboard && control_named(name)) ||
            (table == kGamepad && (control_named(name) || number_named(name) || name == kCirclePad));
+}
+
+void read_whole_number(const std::string& line, const Line& read, const std::string& at, const std::string& key, int least, int most, int* out,
+                       std::vector<Message>* problems) {
+    const auto value = read_number(line, read.value);
+    if (value && *value >= least && *value <= most)
+        *out = *value;
+    else
+        problems->push_back({"settings.bad_number", {{"line", at}, {"key", key}, {"least", std::to_string(least)}, {"most", std::to_string(most)}}});
 }
 
 // One line of [keyboard] or [gamepad]. A name in a list that isn't a key or a button is left out of it.
@@ -269,12 +303,7 @@ void read_control(const std::string& line, const Line& read, const std::string& 
                 problems->push_back({keyboard ? "settings.no_such_key" : "settings.no_such_button", {{"line", at}, {"key", key}, {"name", name}}});
         }
     } else if (const NumberSetting* const number = number_named(read.name)) {
-        const auto value = read_number(line, read.value);
-        if (value && *value >= number->least && *value <= number->most)
-            out->*number->value = *value;
-        else
-            problems->push_back({"settings.bad_number", {{"line", at}, {"key", key}, {"least", std::to_string(number->least)},
-                                                         {"most", std::to_string(number->most)}}});
+        read_whole_number(line, read, at, key, number->least, number->most, &(out->*number->value), problems);
     } else if (read.text && (*read.text == "left" || *read.text == "right")) {
         out->circle_pad = *read.text;
     } else {
@@ -327,10 +356,13 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const std::string key = table.empty() ? read.name : table + "." + read.name;
             const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
             const bool language = table == kTable && read.name == kLanguage;
-            if (!dump && !vsync && !language && !is_control_setting(table, read.name))
+            const PlaceSetting* const place = place_named(table, read.name);
+            if (!dump && !vsync && !language && !place && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
+            else if (place)
+                read_whole_number(line, read, at, key, place->least, place->most, &(settings.messages.*place->value), problems);
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
             else if (language)
