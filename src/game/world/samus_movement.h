@@ -167,13 +167,21 @@ class CSamusMovement : public CPlayerMovement {
     float pushes_within = 0.4f;                      // +0xBB0, seconds for the second one
     float push_seconds = 0.4f;                       // +0xBB4, since the first
     bool asks_for_ball = false;                      // +0xBB8, by the second
-    // +0xBBC not kept, 40 bytes: since she was the ball, and what is below
+    // +0xBBC not kept, 4 bytes: since she was the ball
+    bool m_at_low_edge = false;                      // +0xBC0, found in the last step's move
+    Vector3 m_low_edge_from{0, 0, 0};                // +0xBC4, where "borderup" begins
+    Vector3 m_low_edge_look{0, 0, 0};                // +0xBD0, how she looked then
+    // +0xBDC not kept, 8 bytes: what is below
 
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
     void happened(int16_t kind);                                     // its events 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
+
+    // samus_hanging.cpp: an edge that she touches in the air, low enough to step up onto by an action of its own.
+    bool find_low_edge(const MoveState& state);                      // @ 0x002C8EF4
+    bool step_up(StepFrame& frame);                                  // in the step after. @ 0x0036E3D4
 
  private:
     const CAimComponent* aim() const;
@@ -232,6 +240,7 @@ class CSamusMovement : public CPlayerMovement {
     bool take_hold(StepFrame& frame);                                // @ 0x0036EAE8
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
     void step_usual(StepFrame& frame);                               // @ 0x0036E160
+    bool may_step_up() const;                                        // @ 0x005A9B0C, inline in 0x002CAD70
     void step_hanging(StepFrame& frame);                             // @ 0x003BB73C
     void change_state();                                             // @ 0x006A9C94
     void begin_hanging();                                            // @ 0x003BBB80

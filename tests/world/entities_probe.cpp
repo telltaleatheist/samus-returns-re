@@ -314,6 +314,9 @@ void show_store(const ActorClasses& classes) {
         std::printf(" %s:%d", node->key.c_str(), node->value->at_rest);
         for (const EntityStore::Row& row : node->value->rows) std::printf(" %s=%d", row.entity->name.c_str(), row.at_rest);
     }
+    const CEntity* const boss = kept_lists->m_boss.get();
+    const auto at = std::find(every.begin(), every.end(), boss);
+    std::printf("\nboss %d", !boss ? -1 : static_cast<int>(at - every.begin()));
     std::printf("\nclasses");
     for (const auto* node = classes.first(); node; node = node->next) std::printf(" %s:%d", node->key.c_str(), node->value->users);
     std::printf("\n");

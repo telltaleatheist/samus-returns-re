@@ -8228,7 +8228,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C86B4	760	48		739	samus	high	class 00791CE4: vtable			
 002C89AC	1180	48		739	samus	high	file 739: reads its variable 0074EDB0	src/game/world/samus_movement.cpp CSamusMovement::relax_or_run	samus_walks samus_walks_in_first_level	
 002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
-002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384			
+002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_hanging.cpp CSamusMovement::find_low_edge	samus_low_edges samus_low_edges_in_first_level	
 002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
 002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level	
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
@@ -10831,7 +10831,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036EAAC	48			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EADC	8			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAE4	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
-0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level	
+0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level samus_low_edges samus_low_edges_in_first_level	
 0036F408	152	12	create	742	world	high	class 00791E7C: create			
 0036F4A0	608	36		742	world	high	file 742: reads its variable 00791E7C			
 0036F700	4			678	world	high	class 0078F14C: vtable			0036F704
@@ -18628,7 +18628,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9AC4	4			695	samus	high	class 0078FEC8: vtable			
 005A9AC8	12	4	returns constant	695	samus	high	class 0078FEC8: vtable			
 005A9AD4	56	4			samus	weak	related code 0.67, strength 2.0: neighbors	src/game/world/samus_movement.cpp	samus_on_blocks	
-005A9B0C	164	12			samus	likely	related code 1.00, strength 2.5: callers, shared data, neighbors			
+005A9B0C	164	12			samus	likely	related code 1.00, strength 2.5: callers, shared data, neighbors	src/game/world/samus_hanging.cpp CSamusMovement::may_step_up	samus_low_edges samus_low_edges_in_first_level	
 005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005A9C34	36	4			samus	likely	related code 0.87, strength 3.4: callers, shared data, neighbors			
 005A9C58	36	4			samus	weak	related code 0.66, strength 3.5: neighbors, shared data, callers			
@@ -18981,7 +18981,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B353C	72	4			samus	weak	related code 0.61, strength 1.4: callers			
 005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors			
 005B3674	220				samus	weak	related code 0.92, strength 1.8: callers			
-005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers			
+005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::find_moving	samus_low_edges samus_low_edges_in_first_level	
 005B37F8	120				unknown	none	no evidence			
 005B3870	52	4			engine	weak	related code 0.60, strength 0.9: callers	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
 005B38A4	92	4			world	weak	related code 0.75, strength 1.5: callers			

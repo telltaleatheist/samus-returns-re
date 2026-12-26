@@ -146,6 +146,8 @@ program("samus_aims_freely", **WALKS, arguments=["frees"], needs=["MSR_CODE_BIN"
 program("samus_aims_freely_in_first_level", **WALKS, arguments=["frees_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_hangs", **WALKS, arguments=["hangs"], needs=["MSR_CODE_BIN"])
 program("samus_hangs_in_first_level", **WALKS, arguments=["hangs_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("samus_low_edges", **WALKS, arguments=["low_edges"], needs=["MSR_CODE_BIN"])
+program("samus_low_edges_in_first_level", **WALKS, arguments=["low_edges_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_shoots", **WALKS, arguments=["shoots"], needs=["MSR_CODE_BIN"])
 program("samus_shoots_in_first_level", **WALKS, arguments=["shoots_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

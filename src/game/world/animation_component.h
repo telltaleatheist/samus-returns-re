@@ -61,6 +61,8 @@ class CAnimationComponent : public CComponent {
     // The action of that name for that half, or null. With `by_place` one for where it is ("left", "right", "water") goes first.
     // @ 0x001BBCD4, but for its memory of the last one
     const Action* find_action(const StringId& half, const StringId& name, bool by_place) const;
+    // The first of that name, of any half, that moves the creature, or null. @ 0x005B3750
+    const Action* find_moving(const StringId& name) const;
     // The arguments of the tag of the action at play, or null. @ 0x005B33F8
     NamedValues* tag(const StringId& name) const;
     bool tag_number(const StringId& tag, const StringId& argument, float* value) const;   // @ 0x001D849C

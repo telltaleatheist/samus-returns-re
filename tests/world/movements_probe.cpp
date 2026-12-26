@@ -18,6 +18,7 @@
 #include "game/file/pack_manager.h"
 #include "game/file/storage.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
@@ -216,6 +217,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball), said += "\n";
+        said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
@@ -277,6 +279,8 @@ int main() {
     std::unique_ptr<GameObject> game;
     float scale_now = 1;
     bool edges_hold = false;
+    CCharClass boss_class;
+    CEntity boss;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
     CCollisionComponent* colliders = nullptr;
@@ -555,6 +559,41 @@ int main() {
                 auto& samus = dynamic_cast<CSamusMovement&>(*movement);
                 samus.rise = read_one<float>(), samus.other_rise = read_one<float>(), samus.other_rise_seconds = read_one<float>();
                 samus.to_other_rise = read_one<float>(), samus.to_usual_rise = read_one<float>(), samus.through_creatures_seconds = read_one<float>();
+                break;
+            }
+            case 'y': {                                     // the boss who came out of the store, a: there is one; its class
+                const auto name = bytes(step.b);
+                boss_class.name = StringId(reinterpret_cast<const char*>(name.data())), boss_class.users = 2;
+                boss.actor_class = &boss_class;
+                game_entities().m_boss = step.a ? &boss : nullptr;
+                break;
+            }
+            case 'h': case 'i': {                                 // an edge that she touches, a: 1 and which wall, b: 1, one was found before, 2, the wall is someone's, 4, a block's; or the step up from it
+                auto& samus = dynamic_cast<CSamusMovement&>(*movement);
+                const Vector3 way = samus.way, look = samus.look;
+                const float how_much = samus.how_much;
+                StepFrame frame;
+                samus.m_at_low_edge = step.b & 1;
+                if (step.what == 'i') {
+                    samus.m_low_edge_from = read_one<Vector3>(), samus.m_low_edge_look = read_one<Vector3>(), samus.look = read_one<Vector3>();
+                    frame.from = frame.to = entity->place;
+                    frame.m60 = frame.carried = {1, 2, 3}, frame.turn = scale_matrix(2, 2, 2);
+                    said += "steps up", say(samus.step_up(frame)), say_place(frame.from.matrix()), say_place(frame.to.matrix()), say_place(frame.turn), say_all({frame.m60, frame.carried}), said += "\n";
+                } else {
+                    MoveState state;
+                    Collider* const on = step.a ? level->m_walls[step.a - 1].m_collider.get() : nullptr;
+                    const Whose whose = on ? on->m_whose : Whose::kNobodys;
+                    if (on && step.b & 6) on->m_whose = step.b & 2 ? Whose::kEntitys : Whose::kBlocks;
+                    state.m_ground.m_collider = on;
+                    state.m_place = read_one<Vector3>();
+                    auto& at = state.m_ground.m_contact;
+                    at.m_at = read_one<Vector3>(), at.m_toward = read_one<Vector3>(), at.m_normal = read_one<Vector3>();
+                    samus.look = read_one<Vector3>(), samus.way = read_one<Vector3>(), samus.how_much = read_one<float>();
+                    state.m_carried_speed.x = read_one<float>(), state.m_way_speed.x = read_one<float>();
+                    said += "low edge found", say(samus.find_low_edge(state)), said += "\n";
+                    if (on) on->m_whose = whose;
+                }
+                samus.way = way, samus.look = look, samus.how_much = how_much;
                 break;
             }
             case 'm': {                                           // a step, a: option m0C, b: rounds

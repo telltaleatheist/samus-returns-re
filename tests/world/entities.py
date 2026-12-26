@@ -287,6 +287,8 @@ CALLS = ["SetParams", "SetScenarioParams", "SetAABBTriggerScenarioParams", "PreB
 
 
 class Draw(actors.Draw):
+    always = []                        # parts that each actor has, last
+
     def __init__(self, rng):
         super().__init__(rng)
         self.by_way = {name: [c for c in classes if c in actors.components and name in c.upper()] for name in NAMES}
@@ -339,7 +341,7 @@ class Draw(actors.Draw):
     def counted(self, make, most=3):
         if make == self.part:          # few, or more than the sort takes at once
             count = self.rng.choice((0, 1, 3, 8, 14, 15, 16, 17, 18, 25, 40))
-            wanted = self.rng.sample(MOVED, len(MOVED)) if self.rng.random() < 0.4 else []
+            wanted = (self.rng.sample(MOVED, len(MOVED)) if self.rng.random() < 0.4 else []) + self.always
             return struct.pack("<i", count + len(wanted)) + b"".join(make() for _ in range(count)) + b"".join(map(make, wanted))
         return super().counted(make, most)
 

@@ -162,6 +162,7 @@ void CSamusMovement::take_step(float delta) {
     slow_in_air(delta);
     speed.y = !(fastest_down < speed.y) ? fastest_down : !(speed.y < fastest_up) ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
+    m_at_low_edge = false;
     if (moves && !goes_through_all() && !action_has(*entity, "Hang")) move_through_level(frame);   // the last two are vtable +0x80, 0x002C5DC4
     find_ground_height(frame);
     frame.put(*entity);
@@ -184,6 +185,7 @@ void CSamusMovement::stop(bool starts_action) {
     stick_let_go = true;
     push_seconds = pushes_within;
     asks_for_ball = false;
+    m_at_low_edge = false;
 }
 
 void CSamusMovement::input_ends() {
@@ -924,7 +926,7 @@ void CSamusMovement::round_done(const MoveRound& round) {
         if (on_ground) on_ground = false, ground_changed();
         leave_ground();
         kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
-        // Left out: she takes hold of a ledge (0x002C8EF4).
+        if (may_step_up() && find_low_edge(state)) state.m_carried_speed = state.m_way_speed = state.m_speed = {0, 0, 0};
         return;
     }
     const bool last = round.m_options.m_rounds <= state.m_round + 1;

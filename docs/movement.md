@@ -122,7 +122,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), stepping up a low edge (0x2C8EF4), the state of the Grapple Beam, and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), the state of the Grapple Beam, and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
@@ -169,8 +169,9 @@ that is moved onto the top, and nothing in one half as wide beside the wall.
 
 - her action says "Hang", "Grapple" or "Ignore Hang", she is dead or she aims straight down;
 - she let go less than 0.2 seconds ago (+0x2D8);
+- she is in the fight with the Queen ("queen") or Manic Miner Bot ("manicminerbot"): one of them is the last boss that was taken out of the store and is still there ([entities.md](entities.md), "Left out");
 - the wall is a block that gives way under her weight;
-- the game says that edges don't hold (its +0x12E, set by triggers, 0x1F2A60; ours always holds);
+- the game says that edges don't hold (its +0x12E, set by triggers, 0x1F2A60; the triggers aren't ported, so ours always holds);
 - there is a floor within 250 below the corner. That line is tested as a shape (0x5DE218), so it also counts what it begins in.
 
 Her place becomes the wall's side at the corner's height less 63.5, her speed goes, and she counts as on the ground from then on. She plays "hanginit", or "hanginitback" when she looks away from the wall. Her own actions for
@@ -191,8 +192,16 @@ The place where she will stand is kept, and an event of kind 161 puts her there 
 **The jump button** (0x3BB024) goes by where she aims: to the front or up on a slant with the stick over, she jumps off with a spin; with no aim or up, she climbs; else she lets go ("hang2fall"). When she lets go she
 looks to the wall, unless she aims down on a slant.
 
-**Left out by name:** a low edge that she steps up to (0x2C8EF4, 0x36E3D4), the ball's way from an edge ("hangclimb2mb"), the fights in which no edge holds
-her ("queen", "manicminerbot"), and the blocks that she breaks by touching them (0x34CEB4).
+**A low edge** (0x2C8EF4) needs no hanging: in the air, when a move has ended without ground under her, she looks at what she touched last. She steps up if
+
+- it is the level's walls or a block's, upright or level to within 0.1, and she looks toward it. With the stick over she also has to go toward it; and if the way to it is nearly straight down (below -0.9), her carried speed and the speed of her way together must not go toward it;
+- her action doesn't say "Hang", "Climbing" or "Ignore Hang", and she let go 0.2 seconds ago or more;
+- the place from which "borderup" would carry her onto it is no farther from her than half her width, to the side, up and down. With her own files that is 34 beside what she touches and 119 above it, so her feet are 7 below;
+- there is room for "borderup" as for a climb (0x5AA1E0).
+
+Then her speed goes, and in the next step (0x36E3D4) she is put there, turned to the edge, plays "borderup" and counts as landed. The bosses' fights and the triggers' switch don't forbid it.
+
+**Left out by name:** the ball's way from an edge ("hangclimb2mb"), and the blocks that she breaks by touching them (0x34CEB4; 0x5B3070 for a low edge).
 
 ## Samus crouches
 
@@ -424,8 +433,11 @@ After these: the grapple, water, being hit, the ball
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
   that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
 - `samus_hangs`: thrown at the corners of drawn pillars, with a top near the ground, under a ceiling, with something on it, or leaning; from above and below, rising and falling, aiming and with her gun charging. Hanging, she aims
-  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: the share of gravity while she is on the Grapple Beam, and what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: the two boss fights, edges that don't hold.
+  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: the share of gravity while she is on the Grapple Beam, and what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: edges that don't hold.
 - `samus_hangs_in_first_level`: the same at the 326 square corners of the surface of SR388, with her own files.
+- `samus_low_edges`: thrown at the corners of drawn ground in one collider, as a level has it, her feet about as high as they are, in no boss's fight or one of three. Then 0x2C8EF4 and 0x36E3D4 are called by themselves, with numbers near each border and with
+  one that is no number at every compare that one can reach. Replaced in the original: which block is at a touch (0x5B4B04: none).
+- `samus_low_edges_in_first_level`: the same at that level's square corners, with her own files.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what 0x5A7CE8 aims at by itself,
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.

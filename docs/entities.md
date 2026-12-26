@@ -282,7 +282,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 
 - **Of the players:** what a Gravity Suit in the inventory changes in the thing the game has at +0x100 (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
   shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
-- **Of the store:** one with an AI that is taken is noted by the object at `*0x76F228` (0x1A8290), and the time at which one is taken, which nothing found reads.
+- **Of the store:** the time at which one is taken, which nothing found reads. A boss that is taken (its AI is a `CBossAIComponent`, 0x78101C, or one of the ten that derive from it) is noted at +0x90 of the object at `*0x76F228` (0x1A8290); ours keeps that in the lists, and knows them by their names, as none is ported.
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
 - **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), and its sounds stop (0x19B834).

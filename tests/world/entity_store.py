@@ -2,7 +2,7 @@
 """The store of entities made ahead, ours (src/game/world/entity_store.h) against the original's: as many as an actor file says, taken by the maker
 (0x1A8290, with 0x08), put back in place of being deleted (0x14428C, 0x1447DC), and deleted with their actor files. Between two uses each is made
 dirty: put and turned somewhere, its parts turned off, its counts and marks changed, with steps in which parts do things to others. After each
-request: what the parts were told, the entity, the lists, the store in its order, and how many use each actor file.
+request: what the parts were told, the entity, the lists, the store in its order, how many use each actor file, and which boss is noted (+0x90 of the object at *0x76F228).
 
 Without an argument: drawn actor files, some of which need others. With "real": those of the player's dump that are stored. Also a spawn point that
 enters a level and leaves it (0x38AE3C, 0x38AF34). The lists, the parts and what they do are as in entity_steps.py. Run by the test ledger
@@ -16,7 +16,7 @@ import entities  # noqa: E402
 import entity_steps as steps  # noqa: E402
 from entities import GAME, PARTS, R, actors, arm, byte, call, files, name_at, out, put, uc, word  # noqa: E402
 
-STORE, CLOCK, POINT = steps.STORE, 0x76F368, files.SCRATCH + 0x800
+STORE, CLOCK, POINT, BOSSES = steps.STORE, 0x76F368, files.SCRATCH + 0x800, 0x76F228
 lists, made, REAL = steps.lists, steps.made, sys.argv[1:] == ["real"]
 
 
@@ -56,6 +56,8 @@ def show():
     kept = "".join(f" {name_at(node + 4)}:{word(node + 8)}" + "".join(
         f" {name_at(word(row + 8) + 0x3C)}={byte(row)}" for row in range(word(node + 0xC), word(node + 0xC) + 12 * word(node + 0x10), 12)) for node in chain(store + 0x2C, 0x24)) if store else ""
     out.append("store" + kept)
+    noted = word(word(BOSSES) + 0x90)
+    out.append(f"boss {lists.index(word(noted + 8)) if noted else -1}")
     out.append("classes" + "".join(f" {name_at(node)}:{word(word(node + 4) + 0x50)}" for node in chain(word(actors.ACTORS) + 0x44, 8)))
 
 
@@ -141,12 +143,14 @@ needed_by = {}      # of drawn files: which each needs
 
 def drawn(rng):
     draw = entities.Draw(rng)
+    draw.by_way["AI"] += 2 * [name for name in entities.classes if "CBossAIComponent" in draw.line(name) and name in actors.components]
     for run in range(6):
         names = [f"thing{run}_{i}" for i in range(9)]
         things = []
         for i, name in enumerate(names):                 # after those that it needs
             needs = rng.sample(names[:i], min(i, rng.choice((0, 0, 1, 2))))
             needed_by[name] = needs
+            draw.always = ["AI"] if i % 2 else []
             things.append((name, draw.actor(needs)))
         yield things
 
@@ -254,7 +258,10 @@ def main():
     again = sum(line.startswith("used ") and line.split(" ")[1] not in "01" for line in ours)
     if again < 100:
         raise SystemExit(f"only {again} were used again")
-    print(f"the store after {len(asked)} requests as the original's, {again} entities used again, lines compared: {entities.kinds_of(ours)}")
+    noted = len({line for line in ours if line.startswith("boss ")}) - 1
+    if noted < (1 if REAL else 20):
+        raise SystemExit(f"only {noted} bosses noted")
+    print(f"the store after {len(asked)} requests as the original's, {again} entities used again, {noted} bosses noted, lines compared: {entities.kinds_of(ours)}")
 
 
 if __name__ == "__main__":

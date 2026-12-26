@@ -33,8 +33,8 @@ TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationPara
 SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
 # Left out of her step: climbing into a gap, her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
-NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
-            0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
+NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+            0x5B3750, 0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
@@ -433,6 +433,7 @@ class Original(moves.Original):
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
             lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x30D), *words(at + 0x310, 4)))
             lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8)))
+            lines.append("low edge" + bits(byte(at + 0xBC0), *words(at + 0xBC4, 6)))
             if word(at + 0x754) and word(word(at + 0x754) + 8) == 3:
                 hangs = word(at + 0x754)
                 lines.append(f"hangs {name_of(behind(word(hangs + 0x34)))}" + bits(*words(hangs + 0x10, 9), byte(hangs + 0x38), *words(hangs + 0x3C, 3), byte(hangs + 0x48), byte(hangs + 0x49), *words(hangs + 0x4C, 2), *uc.mem_read(hangs + 0x54, 3)))

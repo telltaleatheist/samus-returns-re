@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <limits>
 #include <span>
 #include <utility>
 
@@ -16,6 +17,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -74,6 +76,13 @@ bool is_off_zero(float of) {
     return of - kLeast > 0 || of + kLeast < 0;
 }
 
+// In the fights with the Queen and Manic Miner Bot no edge holds her. From 0x0036EB08 on.
+bool is_boss_without_edges() {
+    static const StringId kQueen("queen"), kMinerBot("manicminerbot");
+    const CEntity* const boss = g_game->m_entities ? g_game->m_entities->m_boss.get() : nullptr;
+    return boss && boss->actor_class && (boss->actor_class->name == kQueen || boss->actor_class->name == kMinerBot);
+}
+
 }  // namespace
 
 bool CSamusMovement::find_edge(const Vector3& point, const Vector3& way, Edge* edge) const {
@@ -106,12 +115,12 @@ bool CSamusMovement::find_edge(const Vector3& point, const Vector3& way, Edge* e
     return true;
 }
 
-// Left out: no edge holds her in the fights with the Queen and Manic Miner Bot (from 0x0036EB08), nor a block that she breaks by touching it (0x0034CEB4).
+// Left out: no block that she breaks by touching it holds her (0x0034CEB4).
 bool CSamusMovement::take_hold(StepFrame& frame) {
     static const StringId kInit("hanginit"), kInitBack("hanginitback");
     if (m_moves_as == MovesAs::kHangs) return false;
     auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
-    if (!hers || !is_off_zero(way.x) || !in_air || !is_off_zero(speed.y) || !(speed.y < 0)) return false;
+    if (!hers || is_boss_without_edges() || !is_off_zero(way.x) || !in_air || !is_off_zero(speed.y) || !(speed.y < 0)) return false;
     if (action_has(*entity, "Hang") || action_has(*entity, "Grapple") || lets_go_seconds > 0 || action_has(*entity, "Ignore Hang")) return false;
     if (const CLifeComponent* const life = life_of(*entity); (life && life->is_dead()) || hers->m_direction == kAimDown) return false;
 
@@ -178,9 +187,74 @@ void CSamusMovement::step_state(StepFrame& frame) {
     }
 }
 
-// Left out: the Grapple Beam's state, and a low edge that she steps up to (0x0036E3D4).
+// Left out: the Grapple Beam's state.
 void CSamusMovement::step_usual(StepFrame& frame) {
     if (take_hold(frame)) m_wanted = MovesAs::kHangs;
+    else step_up(frame);
+}
+
+// --- low edges ---
+
+bool CSamusMovement::may_step_up() const {
+    return !on_ground && in_air && !action_has(*entity, "Hang") && !action_has(*entity, "Climbing") && !(lets_go_seconds > 0) && !action_has(*entity, "Ignore Hang");
+}
+
+// She has to look and move toward it, and what she touches has to be level or upright. Left out: a block that she breaks by touching it is none (0x005B3070).
+bool CSamusMovement::find_low_edge(const MoveState& state) {
+    static const StringId kUp("borderup");
+    constexpr uint32_t kSteep = 0xBF666666;          // -0.9
+    const Touch& on = state.m_ground;
+    const Collider* const what = on.m_collider.get();
+    if (!what) return false;
+    if (what != g_level_shapes->m_walls_in_use && what->m_whose != Whose::kBlocks) return m_at_low_edge;
+    const auto is_none = [](float of) { return canonical(of - 0.1f) <= 0 && canonical(of + 0.1f) >= 0; };
+    const Vector3 &at = on.m_contact.m_at, &toward = on.m_contact.m_toward, &normal = on.m_contact.m_normal;
+    if (crt::le_or_nan(canonical(entity->place.matrix().rows[0][2] * toward.x), 0) || crt::le_or_nan(canonical(look.x * toward.x), 0)) return m_at_low_edge;
+    if ((!is_none(normal.x) && !is_none(normal.y)) || gives_way(on)) return m_at_low_edge;
+    if (how_much > 0) {
+        const float asked = canonical(way.x * toward.x), moves = canonical(state.m_carried_speed.x + state.m_way_speed.x);
+        if (!(0 <= asked)) return m_at_low_edge;
+        if (std::bit_cast<uint32_t>(toward.y) > kSteep && crt::gt_or_nan(canonical(moves * toward.x), 0)) return m_at_low_edge;
+    }
+
+    const CAnimationComponent* const its = animation_of(*entity);
+    const Action* const up = its ? its->find_moving(kUp) : nullptr;   // FIX (A): without an animation part the original reads through null
+    if (!up) return m_at_low_edge;
+    const Matrix moves = its->motion(0, std::numeric_limits<float>::max(), up, false, true, kMotionPlace);
+    const Vector3 by = msr::turned(turn_by(entity->place.angles()), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
+    Collider* const usual = usual_collider();
+    if (!usual || !usual->m_shape) return m_at_low_edge;   // FIX (A): the same
+    const Bounds3 box = usual->m_shape->box(usual->m_shape->m_place);
+    const float wide = box.most.x;
+    const Vector3 from = minus({canonical(at.x + canonical(look.x * wide)), canonical(at.y - box.least.y), at.z}, by), &now = state.m_place;
+    const auto is_near = [wide](float it, float to) { return canonical(it - wide) <= to && canonical(it + wide) >= to; };
+    if (!is_near(from.x, now.x) || !is_near(from.y, now.y) || !is_near(from.z, now.z)) return m_at_low_edge;
+    Vector3 there{0, 0, 0};
+    if (!has_room_after(kUp, usual->m_shape.get(), m1C8, from, &there)) return m_at_low_edge;
+    m_at_low_edge = true;
+    m_low_edge_from = from;
+    m_low_edge_look = look;
+    return true;
+}
+
+bool CSamusMovement::step_up(StepFrame& frame) {
+    static const StringId kUp("borderup");
+    if (!m_at_low_edge || !may_step_up()) return false;
+    const float side = m_low_edge_look.x;
+    if (crt::le_or_nan(canonical(entity->place.matrix().rows[0][2] * side), 0) || crt::le_or_nan(canonical(look.x * side), 0)) return false;
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->play(kUp, 0, 0x40)) return false;
+    for (ObjectPlace* const each : {&frame.from, &frame.to}) {
+        each->put_at(m_low_edge_from);
+        each->take_angles({0, canonical(side * kQuarter), 0});
+    }
+    frame.turn = scale_matrix(1, 1, 1);
+    frame.m60 = frame.carried = kStill;
+    set_speed(kStill);
+    added = kStill;
+    if (in_air) in_air = false, air_changed();
+    if (!on_ground) on_ground = true, ground_changed();
+    return true;
 }
 
 void CSamusMovement::begin_hanging() {

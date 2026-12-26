@@ -72,6 +72,7 @@ class EntityLists {
     EntityHandle m_second_player;        // +0x0F4, the ball
     EntityHandle m_third_player;         // +0x0F8, the one of "samuszerolow"
     EntityHandle m_player;               // +0x0FC, the one that plays now
+    EntityHandle m_boss;                 // the last boss that came out of the store: +0x90 of the object at *0x0076F228
     std::vector<CEntity*> m_going;       // +0x194
     std::vector<EntityHandle> m_leaving; // +0x1D4
     std::vector<CEntity*> m_waiting;     // +0x214

@@ -178,6 +178,13 @@ const Action* CAnimationComponent::find_action(const StringId& half, const Strin
     return set && set->value ? set->value->find(name, by_place ? m_place : 0) : nullptr;
 }
 
+const Action* CAnimationComponent::find_moving(const StringId& name) const {
+    if (name.empty() || !m_actions) return nullptr;
+    for (const auto* set = m_actions->sets.first(); set; set = set->next)
+        if (const Action* const one = find_action(set->key, name, false); one && one->flags & Action::kMovesIt) return one;
+    return nullptr;
+}
+
 NamedValues* CAnimationComponent::tag(const StringId& name) const {
     const ActionCall::Span* const span = m_tree ? m_tree->tag(name) : nullptr;
     return span ? span->arguments.get() : nullptr;

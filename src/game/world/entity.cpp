@@ -1,5 +1,8 @@
 #include "game/world/entity.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include "crt/arm_float.h"
 #include "game/base/sort.h"
 #include "game/lua/script_garbage.h"
@@ -368,9 +371,25 @@ CEntity* make_new(EntityLists& lists, const char* name, CCharClass* of, uint8_t 
     return entity;
 }
 
+bool can_be_made(const StringId& component) {
+    const CClass* const type = class_table().find(component);
+    return !type || type->code->create;
+}
+
+// Whether the part at hand as its AI is a CBossAIComponent (0x0078101C): that or one of those that derive from it. None is ported, so their names say it.
+bool is_a_boss(const CEntity& entity) {
+    static const StringId kAI("AI");
+    static const StringId kBosses[] = {StringId("CBossAIComponent"), StringId("CBaseAlphaAIComponent"), StringId("CAlphaAIComponent"), StringId("CGammaAIComponent"),
+                                       StringId("CZetaAIComponent"), StringId("COmegaAIComponent"), StringId("CArachnusAIComponent"), StringId("CArachnusBallAIComponent"),
+                                       StringId("CManicMinerBotAIComponent"), StringId("CQueenAIComponent"), StringId("CRidleyAIComponent")};
+    bool is_one = false;                             // the last of that name is the one at hand
+    for (const auto& settings : entity.actor_class->parts)
+        if (settings->name == kAI && can_be_made(settings->component)) is_one = std::find(std::begin(kBosses), std::end(kBosses), settings->component) != std::end(kBosses);
+    return is_one;
+}
+
 }  // namespace
 
-// Left out: one with an AI that is taken out of the store is noted by the object at *0x0076F228, at its +0x90.
 CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {
     if (!of) return nullptr;
     CEntity* entity;
@@ -382,6 +401,7 @@ CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8
         }
         entity->m118 = flags & kFlag118;
         entity->waits_for_group = flags & kWaitsForGroup;
+        if (is_a_boss(*entity)) lists.m_boss = entity;
     } else {
         entity = make_new(lists, name, of, flags);
     }
