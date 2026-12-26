@@ -6272,7 +6272,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00258400	24			900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::met	enemy_contacts	
 00258418	184	8		900	enemies	high	file 900: between 00258084 and 002592F8			
 002584D0	4			900	enemies	high	file 900: between 00258084 and 002592F8			002584D4
-002584D4	16	4		900	enemies	high	file 900: between 00258084 and 002592F8			
+002584D4	16	4		900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.h CAIComponent::blocked	melee_hits	
 002584E4	688			900	enemies	high	file 900: between 00258084 and 002592F8			00258794
 00258794	2352	8		900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::order_attacks	attack_choice	
 002590C4	52			900	enemies	high	file 900: between 00258084 and 002592F8			
@@ -9251,13 +9251,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00302D50	4			128	samus	high	file 128: between 00302A44 and 00302DFC			
 00302D54	60			128	sdk	high	Thumb code: only the libraries have any			
 00302D90	108	16		128	sdk	high	Thumb code: only the libraries have any			
-00302DFC	3196	252		128	samus	high	file 128: reads its variable 0077A6FC			
+00302DFC	3196	252		128	samus	high	file 128: reads its variable 0077A6FC	src/game/world/ability_component.cpp CAbilityComponent::strike_one	melee_hits melee_in_play samus_in_play	
 00303A78	560	4		128	sdk	high	same code as A Link Between Worlds 001104E4	src/crt/arm_int.h		
 00303CA8	200	24		128	crt	high	called only by the C library			
 00303D70	40			128	crt	high	called only by the C library			
 00303D98	64			128	sdk	high	Thumb code: only the libraries have any			
 00303DD8	1008	102		128	crt	high	read: the printf engine			
-003041C8	772	16		128	samus	high	file 128: between 00302DFC and 00304884			
+003041C8	772	16		128	samus	high	file 128: between 00302DFC and 00304884	src/game/world/ability_component.cpp CAbilityComponent::hit_thing	melee_hits	
 003044CC	32			128	crt	high	called only by the C library			
 003044EC	444	32		128	samus	high	file 128: between 00302DFC and 00304884			
 003046A8	12			128	samus	high	file 128: between 00302DFC and 00304884			
@@ -9270,7 +9270,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003048D4	40	4			sdk	high	Thumb code: only the libraries have any			
 003048FC	16			115	graphics-engine	high	class 00779FA8: vtable			0030490C
 0030490C	40	4			unknown	none	no evidence			
-00304934	968	28			samus	weak	related code 0.65, strength 5.6: shared data, callers, callees			
+00304934	968	28			samus	weak	related code 0.65, strength 5.6: shared data, callers, callees	src/game/world/ability_component.cpp CAbilityComponent::strike_all	melee_hits melee_in_play samus_in_play	
 00304CFC	36	4			sdk	high	Thumb code: only the libraries have any			
 00304D20	92				sdk	high	same code as A Link Between Worlds 003CDAC0			
 00304D7C	92	18			sdk	high	Thumb code: only the libraries have any			
@@ -9431,7 +9431,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0			
 003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0			
 003092A0	504	28		128	samus	high	file 128: reads its variable 0077A678			
-00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588			
+00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play samus_in_play	
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
 00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
@@ -19151,7 +19151,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BA95C	4			364	enemies	high	class 00783484: vtable			
 005BA960	208	4		364	enemies	high	class 00783484: vtable	src/game/world/ai_component.cpp CCharClassAIComponent::add_states	ai	
 005BAA30	20			364	enemies	high	class 00783484: vtable			
-005BAA44	8			364	enemies	high	class 00783484: vtable			
+005BAA44	8			364	enemies	high	class 00783484: vtable	src/game/world/ai_component.h CCharClassAIComponent::struck	melee_hits	
 005BAA4C	344	12		364	enemies	high	class 00783484: vtable			
 005BABA4	16			364	enemies	high	class 00783484: vtable	src/game/world/ai_component.h CCharClassAIComponent::asks_about	enemy_life	
 005BABB4	8			364	enemies	high	class 00783484: vtable			
@@ -19567,10 +19567,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4DF0	4			442	enemies	high	class 00786340: vtable			
 005C4DF4	80	4		442	enemies	high	class 00786340: vtable			
 005C4E44	12	4	returns constant	442	enemies	high	class 00786340: vtable			
-005C4E50	80	4		446	enemies	high	class 00786570: vtable			
+005C4E50	80	4		446	enemies	high	class 00786570: vtable	src/game/world/gullugg_ai.h CCharClassGulluggAIComponent::struck	melee_hits	
 005C4EA0	12	4	returns constant	446	enemies	high	class 00786570: vtable			
 005C4EAC	4			462	enemies	high	class 00786E38: vtable			
-005C4EB0	80	4		462	enemies	high	class 00786E38: vtable			
+005C4EB0	80	4		462	enemies	high	class 00786E38: vtable	src/game/world/hornoad_ai.h CCharClassHornoadAIComponent::struck	melee_hits melee_in_play samus_in_play	
 005C4F00	12	4	returns constant	462	enemies	high	class 00786E38: vtable			
 005C4F0C	456	16		149	enemies	high	class 0077BD84: vtable			
 005C50D4	728	12		149	enemies	high	file 149: between 005C4F0C and 005C53AC			

@@ -64,6 +64,7 @@ class CCharClassGulluggAIComponent : public CCharClassBehaviorTreeAIComponent {
     void set_defaults() override;                                              // @ 0x00412348
     void add_presets() override { ++m_presets; }     // a CEnemyPreset (0x00783DC8), which holds nothing but whose it is. @ 0x004125C0
     void add_attacks() override;                                               // @ 0x00412364
+    Struck struck(const CEntity& own) const override { return struck_by_action(own); }   // @ 0x005C4E50
 
     CCharClassGulluggDiveAttack m_dive;              // +0x124
 };

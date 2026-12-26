@@ -31,7 +31,7 @@ class CHornoadRabidJumpAttack : public CFinishInLimitsAttack {
     float carries() const override;                                            // @ 0x005BCF8C
 };
 
-// Left out: its +0x3C (0x005C4EB0), which says something of a frozen one. vtable 0x006DCEB8
+// vtable 0x006DCEB8
 class CCharClassHornoadAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1BC;
@@ -42,6 +42,7 @@ class CCharClassHornoadAIComponent : public CCharClassBehaviorTreeAIComponent {
     void set_defaults() override;                                              // @ 0x004126EC
     void add_presets() override { ++m_presets; }     // a CEnemyPreset (0x00783DC8), which holds nothing but whose it is. @ 0x00412960
     void add_attacks() override;                                               // @ 0x0041270C
+    Struck struck(const CEntity& own) const override { return struck_by_action(own); }   // @ 0x005C4EB0
 
     // How far each of its jumps carries it.
     float m_short_jump = 255.0f;                     // +0x124

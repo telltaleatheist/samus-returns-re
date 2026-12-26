@@ -24,6 +24,16 @@ struct Touch;
 // What becomes of a creature that touches the lightning armor.
 enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
 
+// What a blow of Samus's melee does to a creature or a thing.
+enum class Struck : int32_t {
+    kNothing = 0,
+    kPushed = 1,
+    kCrazy = 2,                                      // it was in time against an attack, which throws the creature back
+    kImpact = 3,                                     // it is a hit
+    kBlocked = 4,
+    kHeld = 5,                                       // only some bosses: the two push against each other
+};
+
 // Left out: the attacks' presets by name (+0x34). vtable 0x006D5C08
 class CCharClassAIComponent : public CCharClassComponent {
  public:
@@ -37,6 +47,9 @@ class CCharClassAIComponent : public CCharClassComponent {
     // Of a hit on its creature: whether the AI is asked what it does, and whether it does no harm. Some creatures have their own. vtable +0x30, +0x34. @ 0x005BABA4, 0x005BA7A4
     virtual bool asks_about(const CEntity& /*own*/, const Hit& hit) const { return !(hit.m_kinds & kScrewAttack); }
     virtual bool ignores(const CEntity& /*own*/, const Hit&) const { return false; }
+
+    // What a blow does to its creature. vtable +0x3C. @ 0x005BAA44
+    virtual Struck struck(const CEntity& /*own*/) const { return Struck::kNothing; }
 
     int32_t m_presets = 0;                           // +0x30, how many
 
@@ -73,6 +86,13 @@ class CCharClassAIComponent : public CCharClassComponent {
     StringId m_electrified_node{""};                 // +0xF8
     Vector3 m_electrified_place{0, 0, 0};            // +0xFC
     Vector3 m_electrified_angles{0, 0, 0};           // +0x108
+    // No names in the file for these two, and no class that is ported turns one on.
+    bool m_struck_only_ahead = false;                // +0x114, a blow must come from in front of Samus, not from behind her by a little
+    bool m_struck_only_ahead_hanging = false;        // +0x115, the same while she hangs
+
+ protected:
+    // An action with the tag "Allow Crazy" makes the difference. Left out: a frozen one, to whom it is an impact (+0xC0).
+    static Struck struck_by_action(const CEntity& own);
 };
 
 // vtable 0x006DF5B0
@@ -139,6 +159,7 @@ class CAIComponent : public CComponent {
 
     void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 

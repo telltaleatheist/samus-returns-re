@@ -21,12 +21,31 @@ Each step (0x309840), but not in a cutscene, and not while her input part is ign
 
 The action's own files say how she moves meanwhile: on the ground she stops.
 
+## Whom it strikes
+
+While the action has the tag "Melee Damage" with "CheckCollider", her collider "Melee" is tested each step against what can be hit of enemies (0x304934). Whoever owns a collider that it touches is struck, but once a blow, and only from where she can
+reach (0x309498): ahead of her or above, and not much lower. Of a few whose AI says so (its settings' +0x114 and +0x115), and at a ledge of whoever doesn't fly, none behind her at all.
+
+What comes of it (0x302DFC) is decided by who it is:
+
+- **Nothing** for the dead, and in an action with the tag "Ignore Melee Hit". Such a one can still be struck later in the same blow.
+- **A creature** answers by its AI's settings (vtable +0x3C). The usual one answers nothing (0x5BAA44). The hornoad (0x5C4EB0) and the gullugg (0x5C4E50) are pushed, unless their action has the tag "Allow Crazy", as while they charge: then the blow was
+  **in time**.
+- **A thing** whose life part is open to melee takes a hit with a damage of 1000 (0x3041C8).
+- **One that blocks** (no creature that is ported does) makes her play "meleefail", at a ledge "meleehangfail".
+
+After a blow in time she may strike again at once. If her action has the tag "Melee Success Action" and she isn't in the air, she plays the action that it names, with "back" at its end when the creature is behind her and there is one, and her gun is
+charged in full ([shots.md](shots.md)).
+
 ## Not ported yet
 
-- **Whom the blow hits:** 0x304934, 0x302DFC, 0x3041C8 with 0x309498 and 0x5AD6BC; what it does to the creature: 0x301E04, 0x25BC64; and that a blow in time guards her from an attack: 0x3099DC, 0x5AD58C, 0x308D14.
+- **What becomes of the creature:** that it is thrown back (0x301E04) or pushed (0x25BC64, by its AI's vtable +0xE4), and kept as far away as her collider reaches (0x345CA0, 0x3455F4). A frozen one is hit instead. And that a blow in time guards her from
+  an attack: 0x3099DC, 0x5AD58C, 0x308D14.
+- **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B88, 0x372264).
 - **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370, and the lock on the creature that belongs to it.
-- **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and those of a blow that hits (0x301920, 0x3044EC, 0x30504C, 0x345CA0, 0x3455F4, 0x353E4C). And the sounds.
+- **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and those of a blow that hits (0x301920, 0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
+  "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's lock and laser (0x2A181C, 0x29EB7C).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
@@ -34,4 +53,4 @@ The action's own files say how she moves meanwhile: on the ground she stops.
 - **As the ball on a wall by the Spider Ball** she can't strike (its +0x284 at 2 or 3); the Spider Ball isn't ported.
 - What the tutorial of the melee waits for (0x22DB04).
 
-Checked by `melee`, against the original's whole step, and by `melee_in_play`, in the first level.
+Checked by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, and by `melee_in_play`, in the first level.

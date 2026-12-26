@@ -1,12 +1,16 @@
 // Samus's melee: what strikes when its button is pressed. The original has her Aeion abilities in the same part; none of them is ported. docs/melee.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/string_id.h"
+#include "game/world/ai_component.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
 
 namespace msr::game {
+
+class EightTouches;
 
 // What the actor file says of it. vtable 0x006DB0DC
 class CCharClassAbilityComponent : public CCharClassComponent {
@@ -43,6 +47,10 @@ class CAbilityComponent : public CComponent {
     bool has_any_ability() { return false; }                         // @ 0x00306860
     bool choose_ability(const char*, bool, bool) { return false; }   // @ 0x0030761C
 
+    // What the blow does to those that its collider touches, each once; and to one of them. @ 0x00304934, 0x00302DFC
+    void strike_all(Collider& hers, const EightTouches& touches);
+    Struck strike_one(CEntity& who, Collider& hers, const Touch& touch);
+
     PlayerActionListener m_hears;                    // +0x54, "ABILITY_INPUT"
     // +0x7C not kept, 9 bytes: the abilities' button, how long it is held, and the one that fires
     bool m_is_allowed = true;                        // +0x85, as the game's +0x13CC is
@@ -58,7 +66,8 @@ class CAbilityComponent : public CComponent {
     bool m_electric_costs = true;                    // +0x9B, an electric blow Aeion
     // +0x9C not kept, 12 bytes: how long a tutorial waits, her part "SPECIALENERGY", when an effect was started
     StringId m_block_effect{""};                     // +0xA8
-    // +0xAC not kept, 40 bytes: whom this blow has hit, nine at most, and its settings
+    std::vector<const CEntity*> m_struck;            // +0xAC, whom this blow has struck: only to compare, they may be gone
+    // +0xD0 not kept, 4 bytes: its settings once more
 
     static constexpr float kAgainAtOnce = -0x1.fffffep127f;
 
@@ -69,6 +78,10 @@ class CAbilityComponent : public CComponent {
     bool start_action_of_blow();                                     // @ 0x00305A7C
     void mark(bool begun);                                           // @ 0x003060D0
     void step_blow(float delta);                                     // @ 0x00300E40
+    void strike_touched();                                           // the first part of 0x00304934
+    bool reaches(const CEntity& who, const Vector3& at) const;       // @ 0x005AD6BC, with 0x00309498
+    void hit_thing(CEntity& who, Collider& hers, const Touch& touch);   // @ 0x003041C8
+    void follow_up(const CEntity& who);                              // her own action after a blow in time. In 0x00302DFC
 };
 
 }  // namespace msr::game

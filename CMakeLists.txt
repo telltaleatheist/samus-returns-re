@@ -585,6 +585,8 @@ add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cp
 target_link_libraries(enemy_life_probe PRIVATE msr_game)
 add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
 target_link_libraries(melee_probe PRIVATE msr_game)
+add_executable(melee_hits_probe EXCLUDE_FROM_ALL tests/world/melee_hits_probe.cpp)
+target_link_libraries(melee_hits_probe PRIVATE msr_game)
 add_executable(player_life_probe EXCLUDE_FROM_ALL tests/world/player_life_probe.cpp)
 target_link_libraries(player_life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)

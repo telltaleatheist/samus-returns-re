@@ -140,6 +140,8 @@ template <class Then> void add_two(AIStateMachine& to, CEntity& creature) {
 void CCharClassAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIIdleState>(to, creature); }
 void CCharClassBehaviorTreeAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIBehaviorTreeState>(to, creature); }
 
+Struck CCharClassAIComponent::struck_by_action(const CEntity& own) { return action_has(own, "Allow Crazy") ? Struck::kCrazy : Struck::kPushed; }
+
 void CAIComponent::declare(Declare<CAIComponent>& d) {
     using C = CAIComponent;
     d.function<&C::add_preset_path>("AddPresetLogicPath");
