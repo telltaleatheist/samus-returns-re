@@ -78,7 +78,7 @@ class CEntity : public CTypedObject {
     Vector3 mCC{0, 0, 0};                // +0xCC
     float mD8 = 0;                       // +0xD8
     float mDC = 0;                       // +0xDC
-    // +0xE0 not kept, 4 bytes: a string id, not known
+    StringId made_by;                    // +0xE0, the name of the spawn point that did
     uint32_t mE4 = 0;                    // +0xE4, how often it was taken into use: from 1 on, one that is going can be taken out of the lists
     bool is_new = true;                  // +0xE8, until begin_play()
     bool steps_with_enemies = false;     // +0xE9, not with the others

@@ -114,4 +114,7 @@ class CMovementComponent : public CComponent {
     void turn_by_action(ObjectPlace& to, const Matrix* kept, const Matrix* ahead, Matrix& turn, Vector3& new_look) const;   // @ 0x00345634
 };
 
+// Calls a function of its movement by name, with a number.
+void tell_movement(CEntity& entity, const StringId& function, float value);
+
 }  // namespace msr::game

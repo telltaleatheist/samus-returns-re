@@ -30,16 +30,6 @@ void read_text(MemoryStream& given, String& to) {
     to.set(text);
 }
 
-void tell_movement(CEntity& player, const StringId& function, float value) {
-    static const StringId kMovement("MOVEMENT");
-    FunctionCall call;
-    call.part = kMovement;
-    call.function = function;
-    call.m30 = true;
-    call.arguments.write(&value, sizeof value);
-    player.call(call);
-}
-
 }  // namespace
 
 void CStartPointComponent::set_scenario_params(MemoryStream& given) {

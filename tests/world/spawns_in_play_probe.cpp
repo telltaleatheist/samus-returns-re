@@ -1,0 +1,253 @@
+// The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
+// area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none.
+// With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
+// With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
+#include <filesystem>
+#include <random>
+#include <string>
+#include <vector>
+
+#include "app/run_game.h"
+#include "check.h"
+#include "game/collision/collider.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/reflection/class.h"
+#include "game/script/script_host.h"
+#include "game/tunables/balance_file.h"
+#include "game/world/actor_class.h"
+#include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
+#include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
+#include "game/world/scenario.h"
+#include "game/world/spawn_group.h"
+#include "game/world/spawn_point.h"
+#include "game/world/start_point.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kMeasured = 120;
+constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
+const char* const pictures = std::getenv("MSR_PICTURES");
+bool all_at_once = false;
+int right = 0, wrong = 0;
+std::string wrong_ones;
+
+void check(bool good, const std::string& what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
+    ++(good ? right : wrong);
+    if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+struct Told {
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+} keeper;
+
+// The level alone.
+void save(const std::string& name) {
+    if (!pictures) return;
+    keeper.told.clear();
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        for (Told one : keeper.told) {
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
+}
+
+std::vector<CSpawnGroupComponent*> groups() {
+    static const StringId kGroup("SPAWNGROUP");
+    std::vector<CSpawnGroupComponent*> all;
+    if (const Scenario* const level = static_cast<const Scenario*>(game_entities().m_scenario))
+        for (const EntityHandle& each : level->m_actors)
+            if (CEntity* const one = each.get())
+                if (auto* const its = dynamic_cast<CSpawnGroupComponent*>(one->part(kGroup))) all.push_back(its);
+    return all;
+}
+
+// Whether each of a group's creatures is where its point says and does what it says, in the level, on, with its model.
+bool all_are_right(const CSpawnGroupComponent& group) {
+    for (const EntityHandle& each : group.m_made) {
+        CEntity* const one = each.get();
+        const auto point = std::ranges::find_if(group.m_points, [&](const CSpawnPointComponent* its) { return one && its->entity->name == one->made_by; });
+        if (!one || point == group.m_points.end() || (*point)->m_last.get() != one || (*point)->m_count != 1 || !(one->actor_class->name == (*point)->makes)) return false;
+        const Vector3 wanted = (*point)->m_on_ground ? ground_under(*one, (*point)->entity->place.place()) : (*point)->entity->place.place(), at = one->place.place();
+        const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(one->way(Way::kModelUpdater));
+        if (at.x != wanted.x || std::abs(at.y - wanted.y) > 0.1f || at.z != wanted.z || !one->on || one->group != game_entities().m_scenario || !one->steps_taken || !model || !model->m_held) return false;
+    }
+    return group.m_made.size() == size_t(group.m_there) && group.m_there == group.m_count;
+}
+
+void say(const CSpawnGroupComponent& group) {
+    std::printf("  %s: %s, %s, she is %s, %zu points, made %d, there %d%s\n", group.entity->name.c_str(), group.entity->on ? "on" : "off", group.m_on ? "begun" : "not begun",
+                group.m_player_inside ? "in it" : "outside", group.m_points.size(), group.m_count, group.m_there, group.m_again ? ", one after the other" : "");
+    if (group.m_area) {
+        group.m_area->find_bounds();
+        const Bounds2& b = group.m_area->m_bounds;
+        std::printf("    its area: %.0f %.0f to %.0f %.0f%s\n", double(b.least.x), double(b.least.y), double(b.most.x), double(b.most.y), group.entity->group ? "" : ", not in the level");
+    }
+    for (const EntityHandle& each : group.m_made)
+        if (const CEntity* const one = each.get()) {
+            const Vector3 at = one->place.place();
+            std::printf("    %s at %.1f %.1f, %s, by %s\n", one->name.c_str(), double(at.x), double(at.y), one->on ? "on" : "off", one->made_by.c_str());
+        }
+}
+
+// Behind the place where three creatures come on their own is one of those that come one after the other.
+void looks_at_one(uint32_t frame, CEntity& samus) {
+    constexpr uint32_t kThere = kPut + 60, kMoved = kThere + 2, kStands = kMoved + 3;
+    static const Vector3 start = samus.place.place();
+    static CSpawnPointComponent* point = nullptr;
+    if (frame == kPut) {
+        const auto all = groups();
+        size_t points = 0;
+        for (const CSpawnGroupComponent* const each : all) points += each->m_points.size();
+        std::printf("%zu groups, %zu points\n", all.size(), points);
+        check(all.size() == 37 && std::ranges::all_of(all, [](const auto* each) { return !each->m_points.empty() && each->m_area && each->m_area->m_shape; }), "each group has points, and an area");
+        check(std::ranges::none_of(all, [](const auto* each) { return each->m_player_inside || each->m_count; }), "on her ship she is in none, and none has made anything");
+        check(std::ranges::any_of(all, [](const auto* each) { return each->m_on; }), "but those of the sub-area have begun");
+        samus.put_at({-750, 2100, start.z});
+    }
+    if (frame == kThere) {
+        std::vector<const CSpawnGroupComponent*> in;
+        for (const CSpawnGroupComponent* const each : groups()) {
+            if (each->m_player_inside) in.push_back(each), say(*each);
+            else if (each->m_count) check(false, "a group that she isn't in has made something");
+        }
+        check(in.size() == 2 && all_are_right(*in[0]) && all_are_right(*in[1]), "she is in two areas, and what they made is where its points say");
+        if (in.size() != 2) return;
+        check(!in[0]->m_again && in[0]->m_there == 3 && in[0]->m_points.size() == 3, "one group has a creature from each of its three points");
+        check(in[1]->m_again && in[1]->m_most_at_once == 1 && in[1]->m_there == 1, "the other makes one after the other, and has the one that it may have at once");
+        save("creatures");
+        point = in[0]->m_points[0];
+        CEntity* const hornoad = point->m_last.get();
+        const auto* const model = hornoad ? dynamic_cast<const CModelUpdaterComponent*>(hornoad->way(Way::kModelUpdater)) : nullptr;
+        check(model && !model->is_out_of_view(), "the nearest is in the picture");
+        if (hornoad) point->m_needs_room = true, check(!point->may_make(-1.0f), "a point that needs room makes no other where it stands");
+        if (hornoad) hornoad->put_at({hornoad->place.place().x, hornoad->place.place().y + 1000, 0});
+    }
+    if (!point) return;
+    if (frame == kMoved) {
+        check(point->may_make(-1.0f), "but it would when that is gone");
+        samus.put_at({point->entity->place.place().x, point->entity->place.place().y, start.z});
+    }
+    if (frame == kStands) {
+        point->spawn_group()->m_since_made = 5;
+        check(!point->may_make(-1.0f) && point->spawn_group()->m_since_made == 0, "nor where she stands: then its group begins to count again");
+        point->m_needs_room = false;
+        check(point->may_make(-1.0f), "one that needs no room would");
+    }
+}
+
+double seconds_of_work() { return double(std::clock()) / CLOCKS_PER_SEC; }
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    if (frame == kAsk) {
+        check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
+        game.ask_for_mode(String("INGAME"));
+        game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        game.m_skip_recovery_once = true;       // the game would restart first
+    }
+    CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
+    if (!samus) return;
+    static double began = 0;
+    if (frame == kPut) {
+        g_renderer = &keeper;
+        began = seconds_of_work();
+    }
+    if (all_at_once) {
+        if (frame == kPut + kMeasured) {
+            std::printf("a step takes %.2f ms\n", (seconds_of_work() - began) * 1000 / kMeasured);
+            size_t made = 0;
+            for (CSpawnGroupComponent* const each : groups()) {
+                if (!each->entity->group) game_entities().m_scenario->add(each->entity);
+                each->entity->turn(true);
+                for (CSpawnPointComponent* const point : each->m_points) point->use_file(), point->entity->turn(true);
+                each->begin();
+                each->player_is(true);
+                if (!each->m_count && each->m_again) each->step(1.0f);
+                made += each->m_made.size();
+            }
+            std::printf("%zu groups have made %zu\n", groups().size(), made);
+            for (const CSpawnGroupComponent* const each : groups())
+                for (const CSpawnPointComponent* const point : each->m_points)
+                    if (!point->m_count) std::printf("  none by %s: %s, at rest %d\n", point->entity->name.c_str(), point->makes.c_str(), g_entity_store->has(point->makes) ? int(g_entity_store->kept().find(point->makes)->value->at_rest) : -1);
+        }
+        if (frame == kPut + kMeasured + 30) began = seconds_of_work();
+        if (frame == kPut + 2 * kMeasured + 30) {
+            std::printf("a step takes %.2f ms\n", (seconds_of_work() - began) * 1000 / kMeasured);
+            for (const CSpawnGroupComponent* const each : groups()) say(*each);
+        }
+    } else {
+        looks_at_one(frame, *samus);
+    }
+    keeper.told.clear();
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main(int count, char** given) {
+    all_at_once = count > 1 && std::string(given[1]) == "all";
+    if (pictures && !start_unseen()) return 1;
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-spawns-in-play-" + std::to_string(std::random_device()()));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 70, input, *files, nullptr, &looks);
+    }
+    std::filesystem::remove_all(folder);
+    std::printf("%d right, %d wrong\n", right, wrong);
+    if (all_at_once) return wrong ? 1 : 0;
+    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 12 && !wrong ? 0 : 1;
+}

@@ -1,10 +1,12 @@
 // The files of our sub-areas on the requests of tests/world/sub_area_files.py, which has the original's side. stdin: a command to a line, "-" for an empty
 // name; stdout: what each does and leaves.
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <sstream>
 
+#include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity.h"
@@ -70,6 +72,8 @@ void free_put_off_drawing() { std::puts("drawing"); }
 
 int main() {
     build_classes();
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // whose level a point looks for its group in: none
+    new (&g_game->m_board) Blackboard;                                       // and what is kept of whether it is on: nothing
     Cartridge rom("rom:/"), save("data:/");
     std::unique_ptr<file::Files> files;
     std::unique_ptr<ActorClasses> actors;

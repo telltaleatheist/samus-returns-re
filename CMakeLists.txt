@@ -289,6 +289,7 @@ add_library(msr_game STATIC
   src/game/world/door_life.cpp
   src/game/world/enemy_life.cpp
   src/game/world/life_component.cpp
+  src/game/world/spawn_group.cpp
   src/game/world/spawn_point.cpp
   src/game/world/faded_crossing.cpp
   src/game/world/sub_area_file_steps.cpp
@@ -470,6 +471,11 @@ target_link_libraries(level_in_play_probe PRIVATE msr_data msr_platform)
 add_executable(samus_in_play_probe EXCLUDE_FROM_ALL tests/world/samus_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(samus_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_in_play_probe PRIVATE tests/graphics)
+add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
+target_link_libraries(spawns_probe PRIVATE msr_game)
+add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)

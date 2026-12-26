@@ -23,6 +23,8 @@ IN_PLAY = dict(target="level_in_play_probe", needs=["MSR_DUMP"])
 program("title_in_play", **IN_PLAY)
 program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"])
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
+program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("spawns", target="spawns_probe", script="tests/world/spawns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 
 ACTORS = dict(target="actor_files_probe", script="tests/world/actor_files.py")

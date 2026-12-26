@@ -272,4 +272,14 @@ int32_t CMovementComponent::call(FunctionCall& given) {
     return CComponent::call(given);
 }
 
+void tell_movement(CEntity& entity, const StringId& function, float value) {
+    static const StringId kMovement("MOVEMENT");
+    FunctionCall call;
+    call.part = kMovement;
+    call.function = function;
+    call.m30 = true;
+    call.arguments.write(&value, sizeof value);
+    entity.call(call);
+}
+
 }  // namespace msr::game

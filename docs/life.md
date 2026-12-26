@@ -57,7 +57,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 ## What isn't ported
 
 - **Of the enemies:** their AI, which hears of every hit and takes the dead away; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24); that a `CSideEnemyMovement`'s death has no other action for each side.
-- Spawn points make nothing, so no level has an enemy of its own accord ([sub-areas.md](sub-areas.md)).
+- What a creature's death changes for the spawn point that made it ([spawning.md](spawning.md)).
 
 - What scripts and spawn points hear of an end ("OnDead", 0x20F0F0; 0x38A35C), what a thing drops (0x2B6628) and the effect of its end (0x334ED8).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.

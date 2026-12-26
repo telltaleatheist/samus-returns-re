@@ -98,9 +98,11 @@ bool ScenarioEntities::turn_group(const StringId& name, bool on, const StringId&
         for (size_t i = group ? group->size() : 0; i-- > 0;) {
             CEntity* const entity = (*group)[i].get();
             if (!entity || entity->is_going) continue;
-            const CComponent* const point = entity->part(kSpawnPoint);
-            // The class of the second isn't ported. It goes by its name: in the actor files no other class has it.
-            const bool always = all_that_spawn && ((point && is_a(*point, class_table().find(StringId("CSpawnPointComponent")))) || entity->part(kSpawnGroup));
+            const auto has = [entity](const StringId& name, const char* of) {
+                const CComponent* const part = entity->part(name);
+                return part && is_a(*part, class_table().find(StringId(of)));
+            };
+            const bool always = all_that_spawn && (has(kSpawnPoint, "CSpawnPointComponent") || has(kSpawnGroup, "CSpawnGroupComponent"));
             const CEntity* other = nullptr;
             for (; left && !always; --left) {
                 other = (*others)[left - 1].get();

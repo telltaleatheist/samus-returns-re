@@ -42,6 +42,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
+#include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 #include "game/world/start_point.h"
 
@@ -172,6 +173,7 @@ std::span<CClass* const> all_classes() {
         &game::CCameraFX_RotationShake::s_class,
         &game::CCameraFX_Shake::s_class,
         &game::CTunableTriggerComponent::s_class,
+        &game::CSpawnGroupComponent::s_class,
         &game::CSpawnPointComponent::s_class,
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,
