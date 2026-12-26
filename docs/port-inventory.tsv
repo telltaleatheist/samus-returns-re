@@ -717,7 +717,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00114698	272	4			unknown	none	no evidence			
 001147A8	12	4	returns constant	115	graphics-engine	high	file 115: reads its variable 00779FA8			
 001147B4	12	4	returns constant	938	engine	high	file 938: reads its variable 0079C198			
-001147C0	124	16			unknown	none	no evidence			
+001147C0	124	16			unknown	none	no evidence	src/game/combat/shot_hits.h	shot_hits	
 0011483C	436	4			engine	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/graphics/shared_effects.cpp SharedEffects::step	shared_effects effect_in_level	
 001149F0	784	12			engine	weak	related code 0.65, strength 1.8: callers, neighbors			
 00114D00	12	4	returns constant	159	enemies	high	file 159: reads its variable 0077C2FC			
@@ -755,7 +755,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00117ECC	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_MapMenuMode_00117ECC	
 00117F28	12	4	returns constant	529	bosses	high	file 529: reads its variable 0078975C			
 00117F34	13464	580		27	samus	high	file 27: reads its variable 00770AA0			
-0011B3CC	12104	1152			samus	high	read: loads the beam and missile effects			
+0011B3CC	12104	1152			samus	high	read: loads the beam and missile effects	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
 0011E314	64	8			engine	weak	related code 0.75, strength 1.5: callers			
 0011E354	116	4			engine	weak	related code 0.60, strength 1.5: callers			
 0011E3C8	12	4	returns constant	163	enemies	high	file 163: reads its variable 0077C52C			
@@ -927,7 +927,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011EC9C	12	4	returns constant	775	samus	high	file 775: reads its variable 007931A4			
 0011ECA8	12	4	returns constant	154	enemies	high	file 154: reads its variable 0077C040			
 0011ECB4	196	28			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_CutsceneMode_0011ECB4	
-0011ED78	268	16			unknown	none	no evidence			
+0011ED78	268	16			unknown	none	no evidence	src/game/combat/shot_hits.h	shot_hits	
 0011EE84	192	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_MainMenuMode_0011EE84	
 0011EF44	12	4	returns constant	696	samus	high	file 696: reads its variable 0078FFFC			
 0011EF50	12	4	returns constant	697	samus	high	file 697: reads its variable 00790110			
@@ -1681,10 +1681,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00133844	4			161	enemies	high	class 0077C414: vtable			00133848
 00133848	84	4		863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp ~CTypedObject	script_calls	
 0013389C	272	4			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/file_summary.h FileSummary	menu_scripts_of_the_dump, mode_new_MainMenuMode_0011EE84	
-001339AC	68				samus	weak	related code 0.75, strength 1.5: callers			
-001339F0	12				samus	weak	related code 0.82, strength 1.5: callers			
-001339FC	60				samus	weak	related code 0.86, strength 1.5: callers			
-00133A38	68				samus	weak	related code 0.88, strength 1.5: callers			
+001339AC	68				samus	weak	related code 0.75, strength 1.5: callers	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
+001339F0	12				samus	weak	related code 0.82, strength 1.5: callers	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
+001339FC	60				samus	weak	related code 0.86, strength 1.5: callers	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
+00133A38	68				samus	weak	related code 0.88, strength 1.5: callers	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
 00133A7C	72	8			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMode_00115270	
 00133AC4	80				engine	weak	related code 0.93, strength 1.7: callers, neighbors			
 00133B14	80				engine	weak	related code 0.93, strength 1.8: callers, neighbors			
@@ -6017,9 +6017,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00249F40	72	4		881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp ~CComponent	entities entities_real entity_steps entity_steps_real	
 00249F88	4			919	graphics-engine	high	class 0079B344: vtable			00249F8C
 00249F8C	64	4		881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp ~CComponent	entities entities_real	
-00249FCC	36	4			engine	weak	related code 0.69, strength 1.0: neighbors			
-00249FF0	72	4			unknown	none	no evidence			
-0024A038	68	4			unknown	none	no evidence			
+00249FCC	36	4			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/combat/shot_hits.cpp	shot_hits	
+00249FF0	72	4			unknown	none	no evidence	src/game/combat/shot_hits.cpp ShotHits::begin	shot_hits	
+0024A038	68	4			unknown	none	no evidence	src/game/combat/shot_hits.cpp ShotHits::step	shot_hits	
 0024A07C	224				graphics-engine	weak	related code 0.88, strength 1.8: callers, neighbors			
 0024A15C	116				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop	shared_effects	
 0024A1D0	64	4			unknown	none	no evidence			
@@ -6564,8 +6564,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273E3C	4			531	bosses	high	class 00789874: vtable			00273E40
 00273E40	4			529	bosses	high	class 0078975C: vtable			
 00273E44	80				samus	weak	related code 0.68, strength 2.4: callers	src/game/combat/shots.cpp Shots::take	shots shots_in_levels	
-00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels shot_pictures	
-00274374	180	4			samus	weak	related code 0.72, strength 1.5: callers			
+00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels shot_pictures shot_hits	
+00274374	180	4			samus	weak	related code 0.72, strength 1.5: callers	src/game/combat/shot_hits.cpp ShotHits::begin	shot_hits	
 00274428	172	4			enemies	weak	related code 0.76, strength 1.8: callers, shared data			
 002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data	src/game/world/attack_turns.cpp AttackTurns::give_up	attack_turns attack_choice	
 00274580	76	4			unknown	none	no evidence			
@@ -7800,8 +7800,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A6F44	1036	104			unknown	none	no evidence			
 002A7350	556	68			unknown	none	no evidence			
 002A757C	156	12			unknown	none	no evidence			
-002A7618	420	8			unknown	none	no evidence			
-002A77BC	1052	60			graphics-engine	weak	related code 0.69, strength 1.0: callees			
+002A7618	420	8			unknown	none	no evidence	src/game/combat/shot_hits.cpp	shot_hits	
+002A77BC	1052	60			graphics-engine	weak	related code 0.69, strength 1.0: callees	src/game/combat/shot_hits.cpp ShotHits::show	shot_hits	
 002A7BD8	4				unknown	none	no evidence			
 002A7BDC	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002A7BE0	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
@@ -8707,7 +8707,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/camera_component.cpp CCameraComponent::next	camera_files camera_files_real	
 002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
 002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real	
-002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
+002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/combat/shot_hits.cpp	shot_hits	
 002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
 002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::show_by_name		
 002EA658	128	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8	src/game/camera/camera_component.cpp CCameraComponent::wait_on	camera	
@@ -16975,7 +16975,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005471A0	456	4			samus	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/combat/shots.cpp Shot::hit_entity	shots_hurt	
 00547368	876	52		847	samus	high	file 847: reads its variable 00758358	src/game/combat/shots.cpp Shot::hurt	shots_hurt	
 005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hit_entity	shots_hurt	
-00547920	96	4		847	samus	high	file 847: between 00547368 and 0054800C			
+00547920	96	4		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::show_hit	shot_hits	
 00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hits	shots shots_in_levels shots_into_blocks	
 0054800C	324	20		847	samus	high	file 847: reads its variable 00798DC0	src/game/combat/shots.cpp Shot::hit_wall	shots shots_in_levels	
 00548150	348	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/added_speed.cpp	shots shots_in_levels projectiles	
@@ -16984,7 +16984,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00548528	144			847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_blocks	shots_into_blocks	
 005485B8	908	16		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::begin	shots shots_in_levels	
 00548944	376	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::step	shots shots_in_levels	
-00548ABC	456	16		847	samus	high	file 847: reads its variable 00798DC0			
+00548ABC	456	16		847	samus	high	file 847: reads its variable 00798DC0	src/game/combat/shots.cpp Shot::show_hit_on	shot_hits shots_hurt	
 00548C84	268	8			samus	weak	related code 0.67, strength 1.0: neighbors			
 00548D90	792	12			unknown	none	no evidence	src/game/reflection/declare.h function	registration	
 005490A8	120	4			unknown	none	no evidence	src/game/reflection/declare.h id_of	registrations	
@@ -18558,7 +18558,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8558	12	4	returns constant	775	samus	high	class 007931A4: vtable			
 005A8564	180	4		154	enemies	high	class 0077C040: vtable			
 005A8618	12	4	returns constant	154	enemies	high	class 0077C040: vtable			
-005A8624	116	8			unknown	none	no evidence			
+005A8624	116	8			unknown	none	no evidence	src/game/combat/shot_hits.cpp HitLook::seconds	shot_hits	
 005A8698	20				unknown	none	no evidence			
 005A86AC	36	4			samus	likely	related code 0.90, strength 3.1: callers, neighbors			
 005A86D0	12	4	returns constant	691	samus	high	class 0078FBA0: vtable			

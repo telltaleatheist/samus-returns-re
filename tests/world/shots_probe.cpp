@@ -1,4 +1,4 @@
-// Our shots, told what to do by tests/world/shots.py and shot_pictures.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
+// Our shots, told what to do by tests/world/shots.py, shot_pictures.py and shot_hits.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
 // and a text back, numbers as their bits.
 #include <cstdio>
 #include <algorithm>
@@ -11,6 +11,7 @@
 #include "../collision/say_shapes.h"
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/camera/camera_component.h"
 #include "game/combat/guns.h"
 #include "game/combat/shots.h"
 #include "game/engine/fades.h"
@@ -23,6 +24,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
+#include "effects_noted.h"
 #include "no_actions.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
@@ -79,27 +81,28 @@ template <class T, size_t N> void say_all(const T (&all)[N]) {
 // The shots' own and their glow, for one that isn't charged and one that is.
 HeldBillboards& held(uint32_t which) { return *(which & 1 ? g_shots.m_pictures.m_shown_glows : g_shots.m_pictures.m_shown)[0][which >> 1]; }
 
+void say_item(const HeldBillboards& its) {
+    const BillboardItem& item = *its.m_object.m_item;
+    said += "item", say(uint32_t(its.m_object.m_can_be_unseen), uint32_t(its.m_object.m_on), item.m_room, item.m_piece[0], item.m_piece[1], item.m_times);
+    say_all(item.m_blend), say_all(item.m_color);
+    for (const auto& color : item.m_mix) say_all(color);
+    say(uint32_t(item.m_twice), uint32_t(item.m_turned)), said += "\n";
+    const Material& material = item.m_material;
+    const resource::MaterialState& state = material.m_state;
+    said += "material", say(material.m_cull, state.mAC, state.depth_compare, state.light_strength, state.flags, state.blend), say_all(state.blending);
+    for (const uint8_t on : {state.lit, state.alpha_test, state.depth_test, state.depth_write, state.stencil}) say(uint32_t(on));
+    say(uint32_t(material.m_corner_lights));
+    for (int part = 0; part < 4; ++part)
+        for (const auto& color : material.m_mix_bytes) say(uint32_t(color[part]));
+    const resource::TextureSettings& texture = item.m_texture;
+    say(uint32_t(material.m_textures[0] == &texture), uint32_t(texture.place)), say_all(texture.scale), say(texture.angle), say_all(texture.offset), say(texture.wrap_t, texture.wrap_s, texture.m24[0]), said += "\n";
+    const ObjectNode& node = item.m_node;
+    said += "node", say(uint32_t(node.m_mesh == &item.m_mesh), uint32_t(node.m_material == &material), uint32_t(node.m_id != nullptr), node.m0C, uint32_t(node.m11));
+    for (const auto& row : item.m_mesh.m_parts[0].m_rows[0].rows) say_all(row);
+    said += "\n";
+}
 void say_start() {
-    for (uint32_t i = 0; i < 4; ++i) {
-        const BillboardItem& item = *held(i).m_object.m_item;
-        said += "item", say(uint32_t(held(i).m_object.m_can_be_unseen), uint32_t(held(i).m_object.m_on), item.m_room, item.m_piece[0], item.m_piece[1], item.m_times);
-        say_all(item.m_blend), say_all(item.m_color);
-        for (const auto& color : item.m_mix) say_all(color);
-        say(uint32_t(item.m_twice), uint32_t(item.m_turned)), said += "\n";
-        const Material& material = item.m_material;
-        const resource::MaterialState& state = material.m_state;
-        said += "material", say(material.m_cull, state.mAC, state.depth_compare, state.light_strength, state.flags, state.blend), say_all(state.blending);
-        for (const uint8_t on : {state.lit, state.alpha_test, state.depth_test, state.depth_write, state.stencil}) say(uint32_t(on));
-        say(uint32_t(material.m_corner_lights));
-        for (int part = 0; part < 4; ++part)
-            for (const auto& color : material.m_mix_bytes) say(uint32_t(color[part]));
-        const resource::TextureSettings& texture = item.m_texture;
-        say(uint32_t(material.m_textures[0] == &texture), uint32_t(texture.place)), say_all(texture.scale), say(texture.angle), say_all(texture.offset), say(texture.wrap_t, texture.wrap_s, texture.m24[0]), said += "\n";
-        const ObjectNode& node = item.m_node;
-        said += "node", say(uint32_t(node.m_mesh == &item.m_mesh), uint32_t(node.m_material == &material), uint32_t(node.m_id != nullptr), node.m0C, uint32_t(node.m11));
-        for (const auto& row : item.m_mesh.m_parts[0].m_rows[0].rows) say_all(row);
-        said += "\n";
-    }
+    for (uint32_t i = 0; i < 4; ++i) say_item(held(i));
     for (uint32_t i = 0; i < 2; ++i) {
         const ShotLook& look = g_shots.m_pictures.m_looks[0][i];
         said += "look", say(uint32_t(look.m_parts.size())), say_all(look.m_glow_color), say(look.m_glow_across, look.m_glow_up), said += "\n";
@@ -111,6 +114,41 @@ void say_start() {
     for (const auto& group : g_shots.m_pictures.m_lists)
         for (const auto& list : group)
             for (const Billboard& each : list) said += "begins", say(uint32_t(each.m_column), uint32_t(each.m_row)), said += "\n";
+}
+
+// What is seen of the hits: which of the forty are there, with the pictures that each was given.
+bool hits_on = false;
+template <class Each> void for_hits(Each each) {
+    for (const bool glows : {false, true})
+        for (uint32_t i = 0; i < ShotHits::kBeams * ShotHits::kLooks; ++i) {
+            const uint32_t beam = i / ShotHits::kLooks, look = i % ShotHits::kLooks;
+            each((glows ? g_shots.m_hits.m_shown_glows : g_shots.m_hits.m_shown)[beam][look].get(), (glows ? g_shots.m_hits.m_glow_looks : g_shots.m_hits.m_looks)[beam][look]);
+        }
+}
+void say_hit_looks() {
+    for_hits([](const HeldBillboards* its, const HitLook& look) {
+        said += "look", say(uint32_t(look.m_way), look.m_up, look.m_across, look.m_columns, look.m_rows, uint32_t(look.m_one_row)), said += std::string(" ") + look.m_effect.c_str();
+        say_all(look.m_sizes), say(look.m_sizes_middle);
+        for (const auto& color : look.m_colors) say_all(color);
+        say(look.m_colors_middle, look.m_seconds, uint32_t(its != nullptr)), said += "\n";
+        if (its) say_item(*its);
+    });
+    for (const ShotHit& hit : g_shots.m_hits.m_hits) said += "chance", say(hit.m_chance, hit.m_seconds), said += "\n";
+}
+void say_hits() {
+    for (Noted& each : noted) say_effect(each), said += each.line + "\n";
+    noted.clear();
+    for (const ShotHit& hit : g_shots.m_hits.m_hits)
+        if (hit.m_seen) {
+            said += "hit", say_vector(hit.m_at), say_vector(hit.m_angles);
+            say(uint32_t(hit.m_fired), hit.m_chance, hit.m_seconds, hit.m_since, uint32_t(hit.m_beam), uint32_t(hit.m_look)), said += "\n";
+        }
+    for_hits([](const HeldBillboards* its, const HitLook&) {
+        if (!its) return;
+        const BillboardItem& item = *its->m_object.m_item;
+        said += "given", say(uint32_t(its->m_object.m_on), item.m_count), said += "\n";
+        for (uint32_t i = 0; i < item.m_count; ++i) said += "picture", say_picture(item.m_all[i]), said += "\n";
+    });
 }
 void say_filled(HeldBillboards& of) {
     const BillboardItem& item = *of.m_object.m_item;
@@ -343,6 +381,7 @@ int main() {
                     if (flew[i]) say_shot(i, g_shots.m_shots[i]);
                 for (uint32_t i = 0; i < Shots::kMost && !creatures.empty(); ++i)
                     if (flew[i]) said += "after " + std::to_string(i), say(uint32_t(g_shots.m_shots[i].m_met.size()), g_shots.m_shots[i].m_damage), said += "\n";
+                if (hits_on) say_hits();
                 if (!g_shots.m_pictures.m_shown[0][0]) break;
                 for (uint32_t i = 0; i < Shots::kMost; ++i) {
                     const Shot& shot = g_shots.m_shots[i];
@@ -391,6 +430,23 @@ int main() {
             }
             case 'N': ++g_step_count, laid->moves.step(read_one<float>()), laid->say_all(); break;
             case 'P': crt::seed_random(1), g_shots.m_pictures.start(), say_start(); break;   // the pictures from here on, too
+            case 'X': crt::seed_random(1), g_shots.m_hits.draw_chances(), g_shots.m_hits.start(), hits_on = true, say_hit_looks(); break;   // the hits from here on, too
+            case 'Y': {                                           // a hit; a: the beam's, b: how it looks
+                const Vector3 at = read_one<Vector3>();
+                g_shots.m_hits.begin(Beam(step.a), uint8_t(step.b), at, read_one<Vector3>());
+                continue;
+            }
+            case 'Z': {                                           // the game's camera; a: none, one that isn't moved by an animation, one that is, one that nothing moves
+                static CEntity eye;
+                static CCameraComponent its;
+                static CCameraCtrl moves;
+                eye.ways[size_t(Way::kCamera)] = step.a ? &its : nullptr;
+                moves.m_name = StringId(step.a == 2 ? "ANIMATED" : "PLAYER");
+                its.m_at_play.clear();
+                if (step.a < 3) its.m_at_play.append(&moves);
+                game_entities().m_waiting = {&eye};
+                continue;
+            }
             case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
                 HeldBillboards& of = held(step.which);
                 BillboardItem& item = *of.m_object.m_item;

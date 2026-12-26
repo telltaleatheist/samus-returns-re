@@ -7,6 +7,7 @@
 #include "game/base/handle.h"
 #include "game/collision/contact.h"
 #include "game/combat/hit.h"
+#include "game/combat/shot_hits.h"
 #include "game/combat/shot_pictures.h"
 #include "game/math/vector3.h"
 #include "game/world/entity.h"
@@ -75,8 +76,9 @@ class Shot {                                         // @ 0x00128C28
     bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC, 0x005471A0, 0x005476D4
     HitResult hurt(CEntity& whom);                   // @ 0x00547368
     // What the parts of others would do about it, which aren't ported: each says in docs/shots.md what is left out.
-    void show_hit_on(const CEntity& whom, HitResult result);   // the rest of 0x00548ABC, and what the gun makes of it (its vtable +0x78 to +0x80)
-    void show_hit(const Vector3& at, const Vector3& toward);   // 0x00547920
+    // Left out: that the gun hears of it (its vtable +0x78 to +0x80).
+    void show_hit_on(const CEntity& whom, HitResult result) const;   // the rest of 0x00548ABC
+    void show_hit(bool hurts, float angle) const;    // where it hit. @ 0x00547920
     void tell_gun_of_wall(const Touch& touch);       // the gun's vtable +0x74
 };
 
@@ -98,11 +100,13 @@ class Shots {                                        // @ 0x0010F86C
 
     // One that doesn't fly, and flies from now on; null when all do.
     Shot* take(Beam beam);                           // @ 0x00273E44
-    void step(float delta);                          // @ 0x00273E94, less the pictures of the hits
+    void start();                                    // what is seen of them, in 0x0010F86C
+    void end();                                      // ours alone: before the scene and the resources go
+    void step(float delta);                          // @ 0x00273E94
     void end_all();                                  // @ 0x001A5664, which only a cutscene's start calls (0x00182740)
 
     std::vector<Shot> m_shots{kMost};                // +0x00
-    // +0x18 not kept, 24 bytes: the thirty hits that can be seen at once
+    ShotHits m_hits;                                 // +0x18
     ShotPictures m_pictures;                         // +0x30
 };
 extern Shots g_shots;                                // *0x0076F31C, made once at set-up

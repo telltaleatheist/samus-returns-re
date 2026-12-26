@@ -109,7 +109,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::begin_level_loading(packed_files);
     object->start();
     game::mount_player_pack();
-    game::g_shots.m_pictures.start();   // in 0x0010F86C
+    game::g_shots.start();   // in 0x0010F86C
     object->ask_for_mode(String("MAINMENU"));
     game::Surroundings surroundings;
     game::g_surroundings = &surroundings;
@@ -156,7 +156,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     menus.reset();
     game::g_menus = nullptr;
     game::g_surroundings = nullptr;
-    game::g_shots.m_pictures.end();
+    game::g_shots.end();
     drawing.reset();   // after the stages, which take their cameras out of it
     game::g_frame_drawing = nullptr;
     game::g_renderer = nullptr;

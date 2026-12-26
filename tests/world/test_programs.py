@@ -132,6 +132,7 @@ program("shots_hurt", **SHOTS, arguments=["hurts"], needs=["MSR_CODE_BIN"], file
 PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
+program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, *(f"tests/world/{each}.py" for each in ("shots", "shot_pictures", "effects_noted"))])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
 program("fired_effects", target="fired_effects_probe", script="tests/world/fired_effects.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])

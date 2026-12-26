@@ -190,7 +190,7 @@ bool Shot::hit_wall(const Touch& touch) {
     m_hit_edge = ShapeListener::kNoEdge;
     m_hit = wall_hit(touch, m_shooter.get());
     m_at = m_hit.m_at;
-    show_hit(m_at, m_hit.m_toward);
+    show_hit(true, crt::f32_atan2(m_hit.m_toward.y, m_hit.m_toward.x));
     return true;
 }
 
@@ -259,8 +259,19 @@ HitResult Shot::hurt(CEntity& whom) {
     return result;
 }
 
-void Shot::show_hit(const Vector3&, const Vector3&) {}
-void Shot::show_hit_on(const CEntity&, HitResult) {}
+void Shot::show_hit(bool hurts, float angle) const {
+    const uint8_t look = !hurts ? ShotHits::kNoHarm : m_look == ShotHits::kCharged || m_look == ShotHits::kOneOfThree ? m_look : uint8_t(ShotHits::kPlain);
+    g_shots.m_hits.begin(m_beam, look, m_hit.m_at, {0, 0, angle});
+}
+
+void Shot::show_hit_on(const CEntity& whom, HitResult result) const {
+    const CLifeComponent* const life = life_of(whom);
+    if ((whom.way(Way::kAI) && life && life->is_dead()) || result == HitResult::kFliesOn) return;
+    float angle = canonical(crt::f32_atan2(m_direction.y, m_direction.x) + 0x1.921fb6p+0f);
+    if (angle < 0) angle = canonical(angle + 0x1.921fb6p+2f);
+    show_hit(result != HitResult::kNoHarm && result != HitResult::kCannotBeHurt && result != HitResult::kOpensLater, angle);
+}
+
 void Shot::tell_gun_of_wall(const Touch&) {}
 
 bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind) {
@@ -293,6 +304,18 @@ void Shots::step(float delta) {
         if (shot.m_flies) m_pictures.add(shot);
     }
     m_pictures.show();
+    m_hits.step(delta);
+}
+
+void Shots::start() {
+    m_hits.draw_chances();
+    m_pictures.start();
+    m_hits.start();
+}
+
+void Shots::end() {
+    m_pictures.end();
+    m_hits.end();
 }
 
 void Shots::end_all() {

@@ -113,7 +113,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.
 - That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).
 - That each creature of a swarm counts as met by itself (0x5B4FA0).
-- The picture of a hit, and what the gun hears of it (`show_hit_on`, 0x548ABC).
+- What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 
 ## How it is checked
 

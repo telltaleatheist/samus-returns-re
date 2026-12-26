@@ -54,6 +54,21 @@ A shot has no model. It is a few **small flat pictures out of one texture**, tur
 
 Other beams' pictures also grow or fade with the time (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABAB0), which the power beam's don't: that isn't ported, nor their looks (all but 2 KB of 0x117F34), nor the other way in which 0x5872D8 fills.
 
+## Where a shot hits
+
+A hit is seen for a quarter of a second or a little longer (0x547920, `src/game/combat/shot_hits.h`). It is not an effect of the usual kind but, like the shot, **two small pictures**: a burst that goes through eight pictures of its texture once, and a glow behind which there is only one. Only what is charged, and one of three
+of the power beam or the ice beam, has an effect file instead ([effects.md](effects.md)).
+
+- **Four looks for each of the five beams** (0x68 bytes each, from +0x25C04 on for the burst and +0x26424 for the glow), written out in the set-up (0x11B3CC): plain, charged, one of three, and **no harm**, small and red, which is the same for all beams. The power beam's burst is 30 wide and high, grows to four times that and goes from
+  orange to red; its glow is 240 and grows to twice that. Size and color each go through three values, with the second at a share of the time of its own.
+- **On a wall** it is turned the way the wall faces. **On creatures and things** (0x548ABC) it is turned the way of the shot and a quarter further. "No harm" is for the answers 2, 7 and 9. Nothing is seen for 12, as the shot flies on, nor on a creature that is dead, or dies of this hit.
+- **Thirty hits** at most are seen at once (0x274374); one more isn't seen. Each of the thirty places drew a number once, as the game was started (0x1147C0), and keeps it: by it the hits in that place are always a little smaller or larger, up to a quarter, and 5 to 10 off the point.
+  Where that turns the way to there below 0, the original takes the angle from a whole turn instead of adding it (0x2A7988), so it goes off to another side. Ours does so too.
+- **In front of what was hit** by 50, or by 15 while an animation moves the camera (0x2EA4DC).
+- **After each step** of all shots (0x273E94) the pictures go into the list for their look, and an empty list's thing isn't in the pass.
+
+A gun with a beam other than the power beam isn't ported, but how their hits look is.
+
 ## From the button to the shot
 
 A step of Samus goes through her parts in the order of their priorities in her actor file, the greatest first. Those that a shot meets: her input 4500, aim 4200, movement 4000, gun 3150, animation 3000, model 2500, "FIRE" 2000, colliders 1000. The shots' own step
@@ -84,9 +99,8 @@ speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scr
 
 | function | what the original does there | where |
 |---|---|---|
-| `show_hit_on` | the picture on who was hit, and what the gun makes of it. Who is hurt, and how, is ported: [life.md](life.md) | 0x548ABC, 0x547920, the gun's +0x78, +0x7C, +0x80 |
+| `show_hit_on` | what the gun makes of who was hit. Who is hurt, and how, is ported: [life.md](life.md) | the gun's +0x78, +0x7C, +0x80 |
 | `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on ([blocks.md](blocks.md)). In ours it is all there. | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
-| `show_hit` | the picture of the hit, one of thirty | 0x547920, 0x274374 |
 | `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
 
 The pictures of the shots are the power beam's only.
@@ -181,7 +195,8 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 
 ## How it is checked
 
-`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
+`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
+`draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's and the missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are

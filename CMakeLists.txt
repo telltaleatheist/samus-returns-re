@@ -117,6 +117,7 @@ add_library(msr_game STATIC
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp
   src/game/combat/guns.cpp
+  src/game/combat/shot_hits.cpp
   src/game/combat/shot_pictures.cpp
   src/game/combat/shots.cpp
   src/game/engine/blackboard.cpp

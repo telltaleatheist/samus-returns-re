@@ -25,17 +25,18 @@ void add_number(std::string& to, float value) {
     to += text;
 }
 
+void say_effect(Noted& each) {
+    msr::game::EffectInPass& object = each.held->m_object;
+    const msr::Vector3 scale = object.m_place.scale();
+    const msr::game::Bounds& sphere = object.m_bounds;
+    for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
+    each.line += object.m_can_be_unseen ? " 1" : " 0";
+    for (const float value : {sphere.m_radius, sphere.m_center.x, sphere.m_center.y, sphere.m_center.z}) add_number(each.line, value);
+    for (const float value : each.color) add_number(each.line, value);
+}
+
 void say_effects() {
-    for (Noted& each : noted) {
-        msr::game::EffectInPass& object = each.held->m_object;
-        const msr::Vector3 scale = object.m_place.scale();
-        const msr::game::Bounds& sphere = object.m_bounds;
-        for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
-        each.line += object.m_can_be_unseen ? " 1" : " 0";
-        for (const float value : {sphere.m_radius, sphere.m_center.x, sphere.m_center.y, sphere.m_center.z}) add_number(each.line, value);
-        for (const float value : each.color) add_number(each.line, value);
-        std::puts(each.line.c_str());
-    }
+    for (Noted& each : noted) say_effect(each), std::puts(each.line.c_str());
     noted.clear();
 }
 
