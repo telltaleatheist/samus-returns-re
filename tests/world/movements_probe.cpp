@@ -191,6 +191,7 @@ void say_shots() {
 
 void say_gun(const CGunComponent& gun, const CFireComponent& fires) {
     said += "gun", say(gun.mA6, gun.mA8, gun.mAC, uint32_t(gun.mB0), gun.mC8, gun.mDA, gun.in_use()->m_fired_at), said += "\n";
+    said += "charge", say(gun.m_charge_waits, gun.m_charge_fires_at, gun.m_charge_full_at, gun.m_charge, gun.m_charge_stays, gun.m_charge_given), said += "\n";
     said += "fires", say(fires.waits(), fires.m_second, uint32_t(fires.m_how.m_kind), fires.m_how.m_charged, fires.m_how.m5), said += "\n";
 }
 
@@ -480,7 +481,15 @@ int main() {
                 gun->m_gun = beam.get();
                 gun->m_groups.resize(1), gun->m_groups[0].push_back(std::move(beam));
                 g_shots = Shots();
+                gun->m_gun->m_charges = step.a != 0, bag.set(StringId("ITEM_WEAPON_CHARGE_BEAM"), step.b != 0);
+                entity->ways[static_cast<size_t>(Way::kInventory)] = &bag;
                 gun->prepare();
+                break;
+            }
+            case '9': {                                           // her charge, a: 1, it is full at once, 2, it is another number of seconds
+                const auto seconds = read_one<float>();
+                if (step.a & 2) gun->m_charge = seconds;
+                if (step.a & 1) gun->fill_charge();
                 break;
             }
             case 'g':                                             // what her gun hears, digits of base 4 for each event: a of the fire button, b of the jump's

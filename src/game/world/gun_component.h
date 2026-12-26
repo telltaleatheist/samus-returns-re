@@ -30,7 +30,7 @@ class CGunComponent : public CComponent {
 
     void renew() override;                                           // @ 0x002A945C
     void begins_to_play(CEntity* before) override;                   // @ 0x002A9E9C
-    void left(ScenarioEntities&) override { end_charge(); }          // @ 0x002ABAAC
+    void left(ScenarioEntities&) override { end_charge(false); }          // @ 0x002ABAAC
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002A7CAC, with 0x002AA184
 
     CGun* in_use() const { return m_uses_first ? static_cast<CGun*>(m_gun) : m_second; }   // the one that fires. @ 0x002A8AFC
@@ -40,13 +40,18 @@ class CGunComponent : public CComponent {
     // To the first gun of a group, by its name. False when there is none, she doesn't have it, or it is in use already. @ 0x002AD648
     bool select(const StringId& name);
     bool select_second(const StringId& name);        // the same of the secondary ones
+    CGun* gun_of(const StringId& name) const;        // the last primary one of that name, or the first secondary one. @ 0x006A6194
     bool uses_second() const { return !m_uses_first; }               // @ 0x0020A348
     // A jump begins: what her part "FIRE" would fire next isn't fired. @ 0x002AB1A0
     void fire_nothing();
     bool fires() const { return mA6 || mA8 > 0; }                    // inline at 0x003BA7A8
 
-    // Left out: the charge ends (0x002A7CE4), and a full one would be fired.
-    void end_charge() {}
+    // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects and
+    // sounds (0x002A94F0). @ 0x002A7CE4
+    void end_charge(bool fires);
+    // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
+    // @ 0x002ABAB4
+    bool fill_charge();
 
     // By name, from actor files and scripts. Those that only a gun which isn't ported needs say so in the log.
     void add_primary_gun(MemoryStream& given);                       // @ 0x002A874C, with 0x002A8368
@@ -68,9 +73,16 @@ class CGunComponent : public CComponent {
     bool mA6 = false;                                // +0xA6, the animations are those of a shot's recoil
     float mA8 = 0;                                   // +0xA8, the same while it is above 0
     bool mAC = false;                                // +0xAC, a shot is kept for the next step: her action didn't let her fire. The free aim's animation comes at once, without passing over
+    bool m_charge_waits = false;                     // +0xAD, to be fired once her action lets her
     int32_t mB0 = 1;                                 // +0xB0, how it fires: FireKind; 2 with +0xC8 ends a spin, and with +0xDA keeps her from one
-    bool mC8 = false;                                // +0xC8, with the stick pushed ahead she always aims ahead
-    // +0xD8 not kept, 2 bytes: a charged shot that is forced, and the shot's bit 0x100
+    float m_charge_fires_at = 0.5f;                  // +0xC0, seconds: what can be fired as it is let go
+    float m_charge_full_at = 1.2f;                   // +0xC4, and counts as a charged shot
+    bool mC8 = false;                                // +0xC8, it charges. With the stick pushed ahead she always aims ahead then
+    float m_charge = 0;                              // +0xCC, seconds
+    // +0xD0 not kept, 1 byte: its effects are on
+    bool m_charge_stays = false;                     // +0xD1, whether the button is held or not
+    // +0xD4 not kept, 5 bytes: a time for that which nothing reads, and a switch that nothing turns on
+    bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
     // +0xDB not kept, 105 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
 
@@ -78,11 +90,16 @@ class CGunComponent : public CComponent {
     void hear_input();                               // @ 0x002A7FE0
     void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     void recoil(NamedValues& says);                  // her action says how. @ 0x002A9F5C
+    void recoil_as_action_says();                    // inline at 0x002AC270, 0x002ABEAC
+    bool is_full() const;                            // the same, and at 0x002ABAB4
+    FireKind how() const;                            // inline at 0x002AC270, 0x002ABEAC
     void take(CGun& gun);                            // vtable +0x94, less the displays and the sound. @ 0x002A9680
-    void put_down(CGun* gun);                        // vtable +0x98, less a charge. @ 0x002AA838
+    void put_down(CGun* gun);                        // vtable +0x98. @ 0x002AA838
     void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
-    // Left out: with the button held a charge begins or goes on, when `may` (the last part of 0x002A7FE0, and vtable +0x8C, 0x0034BD28).
-    void hold_charge(bool /*may*/) {}
+    void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0
+    void fire_charge(bool fires);                    // the gun is put away: the charge ends as it is. @ 0x002ABEAC
+    void step_charge(float delta);                   // @ 0x002A8B10
+    void forget_charge();                            // inline
 };
 
 // vtable 0x006D28C0

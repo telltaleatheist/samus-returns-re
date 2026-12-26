@@ -1,5 +1,7 @@
-// The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her.
+// The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her. Then her gun's
+// charge, held by the button and given at once as a good blow gives it.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -9,6 +11,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -29,7 +32,9 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
 #include "game/world/start_point.h"
@@ -41,7 +46,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 700;
+constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 1000;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -100,7 +105,7 @@ void press(CEntity& samus, uint64_t key, uint32_t since, uint32_t last = 2) {
         input->m_listener.take({key, since == 0 ? InputEvent::kPressed : since == last ? InputEvent::kReleased : InputEvent::kHeld, 0.0f, 1.0f});
 }
 
-enum class Leg { kStands, kRuns, kJumps, kDone } leg = Leg::kStands;
+enum class Leg { kStands, kRuns, kJumps, kCharges, kDone } leg = Leg::kStands;
 uint32_t began = kPut;
 
 void next(uint32_t frame) { leg = Leg(int(leg) + 1), began = frame + 1; }
@@ -145,6 +150,28 @@ void jumps(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
     if (step > kStrikes + 40) next(frame);
 }
 
+int flying(bool charged) {
+    return int(std::ranges::count_if(g_shots.m_shots, [charged](const Shot& each) { return each.m_flies && ((each.m_bits & Shot::kCharged) != 0) == charged; }));
+}
+
+// With the Charge Beam the button is held for two seconds and let go; then a charge that nobody holds is fired by the button.
+void charges(uint32_t frame, CEntity& samus) {
+    const uint32_t step = frame - began;
+    auto& gun = *static_cast<CGunComponent*>(samus.way(Way::kGun));
+    constexpr uint32_t kHolds = 60, kLetsGo = kHolds + 60, kGiven = kLetsGo + 60, kFires = kGiven + 60;
+    if (step == 0) static_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(StringId("ITEM_WEAPON_CHARGE_BEAM"), 1);
+    if (step >= kHolds) press(samus, kInputY, step - kHolds, kLetsGo - kHolds);
+    if (step >= kFires) press(samus, kInputY, step - kFires);
+    if (step == kLetsGo - 1) check(gun.mC8 && gun.m_charge == gun.m_charge_full_at, "with the Charge Beam and the button held her gun is charged");
+    static int charged = 0;
+    if (step > kLetsGo && step < kLetsGo + 6) charged = std::max(charged, flying(true));
+    if (step == kLetsGo + 6) check(charged == 1 && !gun.mC8 && gun.m_charge == 0, "let go it fires one charged shot, and the charge is over"), charged = 0;
+    if (step == kGiven) check(gun.fill_charge(), "a charge is given her");
+    if (step == kFires - 1) check(gun.mC8 && gun.m_charge_stays, "which stays without the button");
+    if (step >= kFires && step < kFires + 6) charged = std::max(charged, flying(true));
+    if (step == kFires + 6) check(charged == 1 && !gun.mC8 && !gun.m_charge_stays, "until it is fired"), next(frame);
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -161,6 +188,7 @@ void at_step(uint32_t frame) {
     if (leg == Leg::kStands) stands(frame, *samus, *melee);
     else if (leg == Leg::kRuns) runs(frame, *samus, *melee);
     else if (leg == Leg::kJumps) jumps(frame, *samus, *melee);
+    else if (leg == Leg::kCharges) charges(frame, *samus);
     keeper.told.clear();
 }
 
@@ -190,6 +218,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 6 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 6 && !wrong ? 0 : 1;
+    if (right != 11 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 11 && !wrong ? 0 : 1;
 }

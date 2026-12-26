@@ -123,7 +123,7 @@ void CAbilityComponent::strike() {
     if (!start_action_of_blow()) return;
     m_blow = 1;
     mark(true);
-    if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge();
+    if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     if (const auto* const movement = dynamic_cast<const CSamusMovement*>(entity->way(Way::kSamusMovement))) {
         const float to = movement->look.x;                   // she may still turn: then she has turned
         if (crt::canonical(entity->place.angles().y * to) < 0 && !action_has(*entity, "Hang"))

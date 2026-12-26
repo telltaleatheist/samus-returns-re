@@ -27,7 +27,7 @@ The action's own files say how she moves meanwhile: on the ground she stops.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B88, 0x372264).
 - **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370, and the lock on the creature that belongs to it.
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and those of a blow that hits (0x301920, 0x3044EC, 0x30504C, 0x345CA0, 0x3455F4, 0x353E4C). And the sounds.
-- **That a blow ends other things:** the gun's charge (0x2A7CE4), the Grapple Beam (0x2C8394), the aim's lock and laser (0x2A181C, 0x29EB7C).
+- **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's lock and laser (0x2A181C, 0x29EB7C).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
   there, so none is ever active.

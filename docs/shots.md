@@ -71,9 +71,13 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 6. **The shot** (0x2B07D0, 0x2B0A94) leaves from the joint "DC_Shot" of her model, or from her place without one. Its direction (0x5A63F4) is one of the five that she aims in; with the tag "Use DC_Shot Orientation", as in the free aim, it is the joint's own. While she
    hangs and doesn't climb it is ahead; "Invert Aim" turns it round. Of her speed it takes what goes its way: nothing sideways when she aims up or down, nothing up or down when she aims ahead or on a slant.
 
+7. **The Charge Beam** ("ITEM_WEAPON_CHARGE_BEAM"): while the button is held, and no action's tag "Cant Charge" or "Spin Jump" stands in the way, she charges (0x2A7FE0, 0x2A8B10). Let go after half a second it fires once more, and from 1.2 seconds on that is a
+   charged shot (the two numbers are at 0x768A24). While "Cant Fire" stands in the way it waits. Another gun, a blow of her melee and her death end it; a gun that is put away fires it first, if it may. What a good blow gives her (0x2ABAB4) is a whole charge that
+   stays without the button until it is fired.
+
 ## What isn't ported
 
-**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
+**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the three shots at once (`CPowerBeamGun::fire`), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
 speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -198,9 +202,9 @@ Stood in for in all three: that its collider is found by its name, a life part's
 `bombs`: whether one can be laid, laid by the gun and by itself over drawn places of the ball with and without ground, used again, and its steps at drawn frame lengths until it goes, with its own numbers and with drawn ones, moved and turned as nothing ported does.
 After the bombs come power bombs, with the flash that each asks for. Stood in for: the actor out of the store and how many are at rest, the player's items, the fades, what the blast meets, the effects, the scripts, whether the model is seen, and what deletes it. `ball_in_play` lays them in the first level by the button, and a power bomb with R held, which breaks a block of its kind at the end of a cave.
 
-`samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
+`samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step, with and without the Charge Beam, and the charge is now and then made full or given a drawn length. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils
-too, among the walls of the first level. Stood in for in both: whether she can charge (no), what the aim looks for by itself, and all that "What isn't ported" names. Not in them: her input ignored or missing.
+too, among the walls of the first level. Stood in for in both: the charge's effects and sound, what the aim looks for by itself, and all that "What isn't ported" names. Not in them: her input ignored or missing.
 
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
 

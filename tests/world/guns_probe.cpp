@@ -113,11 +113,12 @@ void show(const CGunComponent& part) {
             if (part.m_groups[g][i].get() == part.m_gun) in_use = std::to_string(g) + " " + std::to_string(i);
     for (size_t i = 0; i < part.m_seconds.size(); ++i)
         if (part.m_seconds[i].get() == part.m_second) in_use += " " + std::to_string(i);
-    std::printf("part %s %d %d %x %d %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA);
+    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
+                part.m_charge_stays, part.m_charge_given);
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
-            std::printf("gun %zu %s %s %x %x %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
-                        std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->m_group, gun->m_rank);
+            std::printf("gun %zu %s %s %x %x %d %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
+                        std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_charges, gun->m_in_use, gun->m_group, gun->m_rank);
     for (const auto& gun : part.m_seconds) {
         if (part.entity) std::printf("second %s %s %s %s %x %x %d %d %x %x\n", gun->m_name.c_str(), gun->m_actor.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), gun->m_left_item.c_str(),
             std::bit_cast<uint32_t>(gun->m_between), std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->can_fire(), std::bit_cast<uint32_t>(gun->left()), std::bit_cast<uint32_t>(gun->most()));
@@ -240,6 +241,15 @@ int main() {
             two->gun.begins_to_play(&two->other);
         } else if (what == "there") {                     // the time, and how many are at rest
             words >> g_game->m_game_time >> store.kept().find(StringId("shot"))->value->at_rest;
+        } else if (what == "charge") {
+            uint32_t seconds = 0;
+            words >> std::hex >> seconds >> two->gun.m_charge_stays >> two->gun.m_charge_given;
+            two->gun.mC8 = true, two->gun.m_charge = std::bit_cast<float>(seconds);
+        } else if (what == "charges") {
+            words >> name;
+            MemoryStream given;
+            for (const std::string& each : {name, std::string("one"), std::string("two"), std::string("three"), std::string("four")}) text(given, each);
+            two->gun.set_charge(given);
         } else if (what == "reset") {
             two->gun.player_is_reset(kept);
         } else if (what == "renew") {

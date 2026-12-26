@@ -30,6 +30,7 @@ class CGun : public CTypedObject {
     // What the fire button does to it. The gun part fires it when the answer is 1.
     virtual int pressed() { return 1; }              // vtable +0x24, as the power beam's. @ 0x0051B1E0
     virtual int let_go() { return 0; }               // vtable +0x28, the same. @ 0x0051B010
+    bool can_charge(int32_t kind) const;             // vtable +0x38, kind: FireKind's. @ 0x005CC460
     virtual bool can_fire() const;                   // vtable +0x14, as the beams'. @ 0x005CC408
     virtual bool fire(const FireKind& how) = 0;      // vtable +0x18. Whether a shot left it, also one that ended at once
     virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
@@ -41,7 +42,9 @@ class CGun : public CTypedObject {
     float m_between = 0;                             // +0x18, the seconds from one shot to the next
     // +0x1C not kept, 4 bytes: for the ability that fires in bursts
     float m_fired_at = 0;                            // +0x20, the game's time
-    // +0x24 not kept, 5508 bytes: its effects and sounds, the charge's too, and whom it tells of a shot
+    // +0x24 not kept, 28 bytes: its effects and sounds
+    bool m_charges = false;                          // +0x40
+    // +0x44 not kept, 5476 bytes: more of these, the charge's too, and whom it tells of a shot
     bool m_in_use = false;                           // +0x15A9
 
  protected:

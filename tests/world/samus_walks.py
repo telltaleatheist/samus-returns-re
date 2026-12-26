@@ -132,7 +132,7 @@ class Original(movements.Original):
         super().__init__(walls, in_use)
         for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
                          (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
-                         (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
+                         (0x707FA8, b"Cant Charge"), (0x708710, b"ITEM_WEAPON_CHARGE_BEAM"), (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance"),
                          (0x708168, b"Default"), (0x708494, b"Hang"), (0x708574, b"Ignore Hang")):
             guest.new_name(at, text)
 
@@ -212,6 +212,7 @@ class Original(movements.Original):
     def fired(self):
         gun, fires, byte = self.real_gun, self.fires, movements.byte
         yield "gun" + movements.bits(byte(gun + 0xA6), word(gun + 0xA8), byte(gun + 0xAC), word(gun + 0xB0), byte(gun + 0xC8), byte(gun + 0xDA), word(self.beam + 0x20))
+        yield "charge" + movements.bits(byte(gun + 0xAD), *guest.words(gun + 0xC0, 2), word(gun + 0xCC), byte(gun + 0xD1), byte(gun + 0xD9))
         yield "fires" + movements.bits(int(word(fires + 0x30) != 0), byte(fires + 0x34), word(fires + 0x38), byte(fires + 0x3C), byte(fires + 0x3D))
         yield from self.shots_now()
 
@@ -228,16 +229,32 @@ class Original(movements.Original):
         part = actions.the["part"]
         if what == "G":
             self.with_gun(more)
+            guest.uc.mem_write(self.beam + 0x40, bytes([a]))            # it can charge, and she has the Charge Beam
+            self.charges = b
+            guest.put(self.entity + 0x18C, self.stick)
+        elif what == "9":                # her charge, a: 1, it is full at once, as her melee makes it, 2, it is another number of seconds
+            if a & 2:
+                guest.uc.mem_write(self.real_gun + 0xCC, more)
+            if a & 1:
+                movements.with_float(-1)
+                guest.call(0x2ABAB4, self.real_gun)
+                found["charges filled at once" if guest.uc.reg_read(guest.R[0]) else "charges not filled"] += 1
         elif what == "g":                # what her gun hears, digits of base 4 for each event: a of the fire button, b of the jump's
             rows = [(bit, digit) for bit, digits in ((4, a), (0x20, b)) for digit in digits_of(digits)]
             guest.uc.mem_write(self.heard + 0x180, b"".join(struct.pack("<HBx5f", bit, digit, 0, 0, 0, 0, 1) for bit, digit in rows))
             guest.put(self.real_gun + 0x60, len(rows), self.heard + 0x180)
         elif what == "Z":
             before = word(self.fires + 0x30), movements.byte(self.real_gun + 0xAC), now_played()
+            charging = movements.byte(self.real_gun + 0xC8)
             movements.with_float(struct.unpack("<f", more)[0])
             guest.call(0x2AC8D4, self.real_gun)
             asked = word(self.fires + 0x30) != 0 and not before[0]
             found["shots asked for"] += asked
+            found["of them charged"] += asked and movements.byte(self.fires + 0x3C)
+            found["of them with a charge given her"] += asked and movements.byte(self.fires + 0x3D)
+            found["charges begun"] += not charging and movements.byte(self.real_gun + 0xC8)
+            found["charges ended"] += charging and not movements.byte(self.real_gun + 0xC8)
+            found["charges that wait to be fired"] += movements.byte(self.real_gun + 0xAD) and movements.byte(self.real_gun + 0xC8)
             found["of them kept from the step before"] += asked and before[1]
             found["of them with an action of their own"] += asked and now_played() != before[2]
             found["shots kept for the next step"] += movements.byte(self.real_gun + 0xAC)
@@ -467,7 +484,7 @@ def digits_of(number):
 def shoots(rng, both, low=False, freely=False):
     """She aims as in `aims`, and the fire button is used as someone does: tapped, again and again, held, held from before, and let go and pressed within a step."""
     aiming = aims(rng, both, low, fires=False, freely=freely)
-    both.do("G", more=floats(*(rng.uniform(0, 9) for _ in range(3))) + struct.pack("<I", rng.getrandbits(12)) + floats(rng.random(), rng.choice((0, 0, -1, 0.1, 0.3)), 90, 120, 140, 125))
+    both.do("G", rng.random() < 0.9, rng.random() < 0.9, more=floats(*(rng.uniform(0, 9) for _ in range(3))) + struct.pack("<I", rng.getrandbits(12)) + floats(rng.random(), rng.choice((0, 0, -1, 0.1, 0.3)), 90, 120, 140, 125))
     left = 0
 
     def change(both, step):
@@ -478,9 +495,11 @@ def shoots(rng, both, low=False, freely=False):
             left -= 1
             says = 2 if left else 3
         elif rng.random() < 0.35:
-            left = rng.choice((1, 1, 2, 2, 3, 12))
+            left = rng.choice((1, 1, 2, 2, 3, 12, 20, 40, 50))
             says = rng.choice((1, 1, 1, 2, 1 | 3 << 2 | 1 << 4, 1 | 2 << 2))
         both.do("g", says, rng.choice((0, 0, 0, 1, 2)))
+        if rng.random() < 0.06:
+            both.do("9", rng.choice((1, 1, 2, 3)), more=floats(rng.choice((math.nan, 0.499, 0.5, 1.1985, 1.1995, 1.2, 1.2015))))
     return change
 
 
@@ -1281,6 +1300,13 @@ def is_a():
     return int((of, its) in ((now.fires, FIRE), (now.level_part, SCENARIO), (now.colliding, COLLIDING), (now.a_block, BLOCKS)) or (its in (SAMUS_NODE, ANIMATED_NODE) and of in actions.nodes()))
 
 
+def no_sound():
+    """0x593378: the gun's step looks at once at what became of its charge's sound. It is hooked twice, and what the second is given is the answer of the first."""
+    if guest.arg(0) and 0x2AC8D4 <= guest.uc.reg_read(guest.arm.UC_ARM_REG_LR) < 0x2AD270:
+        guest.put(guest.arg(0), 0, 0)
+    return 0
+
+
 def with_her_gun():
     with_her_aim()
     guest.CALLED[0x1EB828] = is_a
@@ -1289,9 +1315,12 @@ def with_her_gun():
     guest.uc.mem_write(nothing, bytes(0x2500))
     for each in (0x212C5C, 0x1BD000):                              # where a joint of her model is: in an action, and now
         guest.CALLED[each] = run_there(each)
-    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5CC460, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x5A68C8, 0x5A82F8, 0x5A7C48, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC, 0x2A7CE4), 0)}
+    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5A9388, 0x2A94F0, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x5A68C8, 0x5A82F8, 0x5A7C48, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC), 0)}
     for each, answer in answers.items():
         guest.CALLED[each] = lambda its=answer: its
+    guest.CALLED[0x593378] = no_sound
+    others = guest.CALLED[0x1C895C]
+    guest.CALLED[0x1C895C] = lambda: movements.with_float(movements.current.charges) or 0 if word(guest.arg(1)) == word(0x708710) else others()
     guest.CALLED[0x5A65C0] = lambda: guest.put(guest.arg(1), 0) or 0   # no creature to aim at by itself
     guest.CALLED[0x1147C0] = lambda: guest.uc.mem_write(guest.arg(0), bytes(0x2C)) or 0
     for each in (0x212C5C, 0x1BD000, 0x5A65C0, 0x1147C0, *answers):

@@ -2,14 +2,14 @@
 """The guns of Samus's gun part, ours (src/game/world/gun_component.h, src/game/combat/guns.h) against the original's: made by an actor file's call (0x2A874C,
 0x2A8368), chosen by name (0x2AD8C8, 0x2AD648, 0x2A9680, 0x2AA838), the strongest one that she has after a reset (0x2A7CAC, 0x2AA184, 0x2AC024, 0x5CC004,
 0x27109C), and renewed (0x2A945C). The same of the secondary ones (0x2A91D4, 0x2A8EB0): readied and put away, also by the ball's part (0x2A8C14), when she begins to
-play again (0x2A9E9C), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), and the parts of her model that
+play again (0x2A9E9C), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); a charge that ends as a gun is put away (0x2ABEAC, 0x2A7CE4), and which gun can have one (0x2AA934); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), and the parts of her model that
 show it (0x252CBC, 0x252064, 0x252DB0). Drawn guns, all of the power beam's class and of the missiles', in drawn groups. After each call the groups, the gun in use and the part's fields
 are compared.
 
 The shot that a button asks for is samus_shoots.
 
 Stood in for in the original: the actor out of the store (0x1C8540), whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
-muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), the reserve tank (she has none), and the part of her model that is shown or not (0x553F20), and all of a charge (0x2A7CE4, 0x5CC460). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), the reserve tank (she has none), and the part of her model that is shown or not (0x553F20), whether a charge may begin (0x5CC460: no; samus_shoots has that), its sounds and effects (0x2A94F0, 0x51A8AC), and the tags of her action (none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -30,7 +30,7 @@ CREATE, CREATE_MISSILE, RETURNS_0 = 0x2AF698, 0x2520E0, 0x5CC458
 PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch"
 HERS, OTHERS = 1, 2
 amounts = {}
-asked, found, at_rest, ball_part, shot, firing = [""], collections.Counter(), [0], [0], [0, 0], [False]
+asked, found, at_rest, ball_part, shot, = [""], collections.Counter(), [0], [0], [0, 0]
 NODE, NODES_CLASS = 0x77A1A8, guest.RETURN + 0xA00                # the class of her upper half in the animation tree, and what says that it is of it
 shown = dict.fromkeys(PARTS, 1)
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
@@ -61,7 +61,7 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x20F0F0: lambda: 0, 0x1300C8: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
-                0x2AC270: lambda: 0, 0x2A7CE4: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: int(not firing[0]), NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
+                0x2AC270: lambda: 0, 0x2A94F0: lambda: 0, 0x51A8AC: lambda: 0, 0x6AB71C: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: 0, 0x1ED304: lambda: 0, NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -147,9 +147,7 @@ class Original:
         at = shot[1] = uc.reg_read(guest.R[0])
         guest.put(at + 8, entity)
         guest.put(entity + 0x148, at)
-        firing[0] = True
         guest.call(0x2DC420, word(self.part + 0xA0), room(8))
-        firing[0] = False
         left = uc.reg_read(guest.R[0])
         shooter = word(at + 0x178)
         return [f"fires {left}"] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
@@ -165,7 +163,7 @@ class Original:
                 gun = word(at)
                 if gun == word(part + 0x9C):
                     in_use = f"{g} {i}"
-                out.append(f"gun {g} {guest.said(gun + 0x10)} {guest.said(gun + 0x14) or '-'} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x15A9)} {' '.join(map(str, words(gun + 0x15AC, 2)))}")
+                out.append(f"gun {g} {guest.said(gun + 0x10)} {guest.said(gun + 0x14) or '-'} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x40)} {byte(gun + 0x15A9)} {' '.join(map(str, words(gun + 0x15AC, 2)))}")
         seconds, last = [word(at) for at in guest.rows(part + 0x84, 4)], []
         for i, gun in enumerate(seconds):
             if gun == word(part + 0xA0):
@@ -177,7 +175,7 @@ class Original:
             guest.call(0x2DB884, gun)
             last.append(f"second {guest.said(gun + 0x10)} {guest.said(gun + 8)} {guest.said(gun + 0x14) or '-'} {guest.said(gun + 0x15AC)} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x15A9)} {can} {left:x} {uc.reg_read(guest.arm.UC_ARM_REG_S0):x}")
         out += [*last, "shown " + " ".join(str(shown[each]) for each in PARTS)]
-        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)}", *out]
+        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)}", *out]
 
 
 def main():
@@ -209,7 +207,7 @@ def main():
                               *[("hear", int(rng.random() < 0.1), *[(rng.choice((0x10, 0x10, 4, 0x800)), rng.choice((1, 2, 2, 3))) for _ in range(rng.randrange(4))]) for _ in range(6)],
                               ("begin", rng.randrange(2), rng.randrange(2)), ("there", rng.choice((0, 0.25, 0.375, 9)), rng.choice((0, 1, 2, 2))), ("has", HERS, "left", rng.choice((0, 1, 2, 24))), ("has", HERS, "left_too", rng.choice((0, 1, 3))),
                               ("has", OTHERS, "left", 7), ("has", HERS, "one", 1),("select", rng.choice(names + ["last1", "last2", "nobody"])), ("select", rng.choice(names)), ("has", rng.choice((HERS, OTHERS)), rng.choice(items[1:]), rng.choice((0, 1, -1, 5))),
-                              ("reset",), ("renew",), ("fields",))) for _ in range(60)]
+                              ("reset",), ("renew",), ("fields",), *[("charge", bits(rng.choice((0, 0.499, 0.5, 1.2, math.nan))), int(rng.random() < 0.2), int(rng.random() < 0.2))] * 6, ("charges", rng.choice(names + seconds + ["nobody"])))) for _ in range(90)]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -268,6 +266,15 @@ def main():
             elif what == "has":
                 theirs.has(*given)
                 mine = send("has", *given)
+            elif what == "charge":                       # she charges, for so long; whether it stays, and whether it was given her
+                uc.mem_write(theirs.part + 0xC8, b"\1")
+                guest.put(theirs.part + 0xCC, given[0])
+                uc.mem_write(theirs.part + 0xD1, bytes(given[1:2]))
+                uc.mem_write(theirs.part + 0xD9, bytes(given[2:]))
+                mine = send(what, f"{given[0]:x}", *given[1:])
+            elif what == "charges":
+                theirs.told(0x2AA934, given[0].encode() + b"\0one\0two\0three\0four\0")
+                mine = send(what, given[0])
             elif what == "reset":
                 guest.call(0x2A7CAC, theirs.part)
                 mine = send("reset")

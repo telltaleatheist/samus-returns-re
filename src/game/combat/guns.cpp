@@ -82,6 +82,13 @@ bool CGun::is_owned() const {
     return items && items->amount(m_item) > 0;       // FIX (A): the original reads through null without one
 }
 
+bool CGun::can_charge(int32_t kind) const {
+    if (!m_charges) return false;
+    if (kind == FireKind::kThree) return !action_has(*m_entity, "Cant Fire");
+    const auto* const items = kind == 1 ? static_cast<const CInventoryComponent*>(m_entity->way(Way::kInventory)) : nullptr;
+    return items && items->amount(StringId("ITEM_WEAPON_CHARGE_BEAM")) > 0;
+}
+
 bool CGun::can_fire() const { return m_between <= 0 || m_between <= crt::canonical(g_game->m_game_time - m_fired_at); }
 
 void CGun::fired() { m_fired_at = g_game->m_game_time; }

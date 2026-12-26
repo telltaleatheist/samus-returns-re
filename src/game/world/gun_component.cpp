@@ -56,10 +56,11 @@ void CGunComponent::prepare() {
 }
 
 // Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects), the
-// charge's sound, what displays and scripts hear (+0xDC to +0xDF), and the attacks in a spin (0x0034D41C).
+// charge's sound, that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what displays and scripts hear (+0xDC to +0xDF), and the attacks in a spin (0x0034D41C).
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
     hear_input();
+    step_charge(delta);
     if (mA8 > 0) {
         const float left = crt::canonical(mA8 - delta);
         mA8 = left <= 0 ? 0 : left;
@@ -75,7 +76,8 @@ void CGunComponent::hear_input() {
     const auto* const input = dynamic_cast<const CInputComponent*>(stick);
     if (!stick || (input && input->is_input_ignored())) {
         if (!g_sub_areas || g_sub_areas->crossing() != SubAreas::Crossing::kFaded) use_second(false);   // FIX (A): the original makes the sub-areas
-        end_charge();
+        if (!m_charge_stays && (entity->sleeps || action_has(*entity, "Ignore Input"))) end_charge(false);
+        m_charge_given = false;
         return m_hears.m_messages.clear();
     }
     const bool held = mDA;
@@ -97,7 +99,7 @@ void CGunComponent::hear_input() {
 // Left out: a missile's sound when it can't be fired, the Grapple Beam's part (0x002BFEBC), the second player's gun while one that she controls can't fire
 // ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
 void CGunComponent::shoot(bool first) {
-    static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action"), kFire("Fire Action"), kShot("Fire Action Shot");
+    static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action");
     CGun* const gun = first ? static_cast<CGun*>(m_gun) : m_second;
     CAnimationComponent* const its = animation_of(*entity);
     if (!gun || !its || !its->m_tree) return;        // FIX (A): the original reads through null without an animation
@@ -111,16 +113,31 @@ void CGunComponent::shoot(bool first) {
         return;
     }
     if (!gun->can_fire()) return;
-    const ActionCall::Span* says = entity->way(Way::kSamusMovement) ? its->m_tree->tag(kShot) : nullptr;
-    if (!says) says = its->m_tree->tag(kFire);
-    if (!says) mA8 = 0x1.eb851ep-4f;                 // 0.12 seconds
-    else if (says->arguments) recoil(*says->arguments);
+    recoil_as_action_says();
     auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
     if (mB0 != FireKind::kThree && aim) aim->about_to_fire();
-    if (m_fire) m_fire->ask(gun, !first, {.m_kind = mB0});
-    end_charge();
+    if (m_fire) m_fire->ask(gun, !first, how());
+    if (m_charge_stays) end_charge(false);
+    m_charge_given = false;
     if (aim) aim->gun_fired();
 }
+
+void CGunComponent::recoil_as_action_says() {
+    static const StringId kFire("Fire Action"), kShot("Fire Action Shot");
+    const CAnimationComponent* const its = animation_of(*entity);
+    const AnimationTree* const tree = its ? its->m_tree : nullptr;   // FIX (A): the original reads through null without one
+    const ActionCall::Span* says = tree && entity->way(Way::kSamusMovement) ? tree->tag(kShot) : nullptr;
+    if (tree && !says) says = tree->tag(kFire);
+    if (!says) mA8 = 0x1.eb851ep-4f;                 // 0.12 seconds
+    else if (says->arguments) recoil(*says->arguments);
+}
+
+bool CGunComponent::is_full() const {
+    constexpr float kNear = 0x1.0624dep-10f;         // 0.001
+    return mC8 && !crt::gt_or_nan(crt::canonical(m_charge - kNear), m_charge_full_at) && crt::canonical(m_charge + kNear) >= m_charge_full_at;
+}
+
+FireKind CGunComponent::how() const { return {.m_kind = mB0, .m_charged = is_full(), .m5 = m_charge_given}; }
 
 void CGunComponent::recoil(NamedValues& says) {
     static const StringId kSeconds("BlendTime"), kKeeps("Maintain Frame");
@@ -134,8 +151,78 @@ void CGunComponent::recoil(NamedValues& says) {
 }
 
 void CGunComponent::fire_nothing() {
+    m_charge_given = false;
     if (m_fire && m_fire->waits()) m_fire->ask(nullptr, false, {.m_kind = 1});
-    end_charge();
+    if (m_charge_stays) end_charge(false);
+}
+
+void CGunComponent::forget_charge() {
+    mC8 = m_charge_stays = m_charge_given = false;
+    m_charge = 0;
+}
+
+void CGunComponent::end_charge(bool fires) {
+    if (!m_charge_stays) {
+        if (!mC8) return;
+        m_charge_waits = false;
+        if (fires && mB0 != FireKind::kThree && m_charge_fires_at <= m_charge) {
+            if (action_has(*entity, "Cant Fire")) m_charge_waits = true;
+            else shoot(m_uses_first);
+        }
+        if (m_charge_waits) return;
+    }
+    forget_charge();
+}
+
+namespace {
+// By the kind of FireKind: when a charge can be fired, and when it is full. @ 0x00768A24
+struct ChargeTimes {
+    float fires_at, full_at;
+};
+constexpr ChargeTimes times_of(int32_t kind) { return kind == FireKind::kThree ? ChargeTimes{0, 0} : ChargeTimes{0.5f, 1.2f}; }
+}  // namespace
+
+bool CGunComponent::fill_charge() {
+    if (is_full()) return false;
+    const CGun* const gun = in_use();
+    if (!gun || !gun->m_charges) return false;
+    if (!mC8) {
+        m_charge_waits = false;
+        m_charge_fires_at = times_of(mB0).fires_at, m_charge_full_at = times_of(mB0).full_at;
+        mC8 = m_charge_stays = true;
+    }
+    m_charge_given = true;
+    m_charge = m_charge_full_at;
+    return true;
+}
+
+// Left out: that the Grapple Beam at work forbids it (0x005A9388).
+void CGunComponent::hold_charge(bool may) {
+    if (m_charge_stays) return;
+    const CGun* const gun = in_use();
+    if (!gun || !gun->can_charge(mB0)) return end_charge(true);
+    if (mC8 == may) return;
+    if (!may) return end_charge(true);
+    if (entity->way(Way::kSamusMovement) && action_has(*entity, "Spin Jump")) return;
+    mC8 = true, m_charge = 0, m_charge_waits = false;
+    m_charge_fires_at = times_of(mB0).fires_at, m_charge_full_at = times_of(mB0).full_at;
+}
+
+void CGunComponent::step_charge(float delta) {
+    if (!mC8) return;
+    if (m_charge_waits) return end_charge(true);
+    m_charge = crt::canonical(m_charge + delta);
+    if (m_charge <= 0) m_charge = 0;
+    else if (!crt::lt_or_nan(m_charge, m_charge_full_at)) m_charge = m_charge_full_at;
+}
+
+void CGunComponent::fire_charge(bool fires) {
+    if (!mC8) return;
+    if (fires && m_gun && m_gun->can_fire()) {       // FIX (A): the original reads through null without a gun
+        recoil_as_action_says();
+        if (m_fire) m_fire->ask(m_gun, false, how());
+    }
+    end_charge(false);
 }
 
 // Not kept: its effects, its sounds and their loudness, and whom it tells of a shot.
@@ -198,12 +285,29 @@ void CGunComponent::select_gun(MemoryStream& given) {
     given.move_to(0);
     given.read_text(name);
     given.read(&primary, sizeof primary);
-    end_charge();
+    end_charge(false);
     if (primary) select(StringId(name));
     else select_second(StringId(name));
 }
 
-void CGunComponent::set_charge(MemoryStream&) { left_out("SetGunChargeParams"); }
+// The gun can charge. Not kept: four effects.
+void CGunComponent::set_charge(MemoryStream& given) {
+    Text name;
+    given.move_to(0);
+    given.read_text(name);
+    if (CGun* const gun = gun_of(StringId(name))) gun->m_charges = true;
+}
+
+CGun* CGunComponent::gun_of(const StringId& name) const {
+    CGun* found = nullptr;
+    for (const auto& group : m_groups)
+        for (const auto& each : group)
+            if (each->m_name == name) found = each.get();
+    for (const auto& each : m_seconds)
+        if (!found && each->m_name == name) found = each.get();
+    return found;
+}
+
 void CGunComponent::set_boost(MemoryStream&) { left_out("SetWeaponBoostParams"); }
 void CGunComponent::set_billboards(MemoryStream&) { left_out("SetBillBoardGroupParams"); }
 
@@ -272,7 +376,8 @@ void CGunComponent::put_down(CGun* gun) {
     if (!gun) return;
     if (mC8) mAC = false;
     gun->put_away();
-    end_charge();
+    if (action_has(*entity, "Gun Unpossess Check Cant Fire")) end_charge(!m_charge_given);
+    else fire_charge(!m_charge_given);
 }
 
 void CGunComponent::use_strongest() {
@@ -293,7 +398,8 @@ void CGunComponent::use_strongest() {
 void CGunComponent::renew() {
     CComponent::renew();
     mA8 = 0;
-    mAC = mC8 = mDA = false;
+    mAC = m_charge_waits = mDA = false;
+    forget_charge();
     mB0 = 1;
 }
 
@@ -307,12 +413,13 @@ void CGunComponent::begins_to_play(CEntity* before) {
 
 // Left out: a script hears that the secondary guns changed.
 void CGunComponent::player_is_reset(Blackboard&) {
-    end_charge();
+    end_charge(false);
     m_gun = m_groups.empty() || m_groups[0].empty() ? nullptr : m_groups[0][0].get();   // FIX (A): the original reads through null
     m_second = m_seconds.empty() ? nullptr : m_seconds[0].get();                          // the same
     m_uses_first = m_first_asked = true;
     mA8 = 0;
-    mAC = mC8 = mDA = false;
+    mAC = m_charge_waits = mDA = false;
+    forget_charge();
     if (m_gun) m_gun->show_taken(*this);
     if (m_second) m_second->show_taken(*this);
     use_strongest();

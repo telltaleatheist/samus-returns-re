@@ -5303,7 +5303,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022A19C	80	12			lua	high	in the script function table 006C6BE8			
 0022A1EC	36	4			lua	high	in the script function table 006C6BE8			
 0022A210	28	4			lua	high	in the script function table 006C6BE8			
-0022A22C	24	4			unknown	none	no evidence			
+0022A22C	24	4			unknown	none	no evidence	src/game/world/gun_component.cpp times_of	samus_shoots samus_shoots_in_first_level melee_in_play	
 0022A244	92	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022A2A0	208	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022A370	108				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
@@ -7817,7 +7817,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A7C7C	36				lua	weak	related code 0.75, strength 1.5: callers			
 002A7CA0	12				lua	weak	related code 0.60, strength 1.5: callers			
 002A7CAC	56			691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::player_is_reset	guns	002A7CE4
-002A7CE4	308	12		691	samus	high	file 691: between 002A7CAC and 002A7EF0			
+002A7CE4	308	12		691	samus	high	file 691: between 002A7CAC and 002A7EF0	src/game/world/gun_component.cpp CGunComponent::end_charge	guns samus_shoots samus_shoots_in_first_level melee_in_play	
 002A7E18	216	4		691	samus	high	file 691: between 002A7CAC and 002A7EF0			
 002A7EF0	64		create	691	samus	high	class 0078FBA0: create			
 002A7F30	176			691	samus	high	class 0078FBA0: vtable			
@@ -7827,7 +7827,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A89AC	172	8		691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8A58	164	4		691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8AFC	20			691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.h in_use	guns	
-002A8B10	260	4		691	samus	high	file 691: between 002A874C and 002A91D4			
+002A8B10	260	4		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::step_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002A8C14	388	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::use_second	guns	
 002A8D98	48			691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8DC8	84	8		691	samus	high	file 691: between 002A874C and 002A91D4			
@@ -7847,7 +7847,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AA634	516			691	samus	high	file 691: between 002AA31C and 002AA838			
 002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_down	guns	
 002AA8C8	108	8		691	samus	high	class 0078FBA0: vtable			
-002AA934	228	8		691	samus	high	class 0078FBA0: accessor			
+002AA934	228	8		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::set_charge	guns melee_in_play	
 002AAA18	324	12		691	samus	high	file 691: reads its variable 00749E20			
 002AAB5C	144	8		691	samus	high	class 0078FBA0: accessor			
 002AABEC	1004	8		691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/world/gun_component.cpp CGunComponent::next_gun	guns	
@@ -7857,13 +7857,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AB1A0	136			691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/world/gun_component.cpp CGunComponent::fire_nothing	samus_shoots samus_shoots_in_first_level	
 002AB228	2180	60		691	samus	high	file 691: between 002AAB5C and 002ABAAC			
 002ABAAC	8			691	samus	high	class 0078FBA0: vtable			
-002ABAB4	256	8		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
+002ABAB4	256	8		691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::fill_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002ABBB4	60	48		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABBF0	56	44		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor			
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
-002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270			
+002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns	
 002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns	
 002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270			
 002AC270	1608	108		691	samus	high	file 691: reads its variable 0078FBA0	src/game/world/gun_component.cpp CGunComponent::shoot	samus_shoots samus_shoots_in_first_level	
@@ -19923,7 +19923,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC404	4			692	samus	high	class 0078FC2C: vtable			005CC408
 005CC408	80	8		690	samus	high	class 0078FAA4: vtable	src/game/combat/guns.cpp CGun::can_fire	samus_shoots samus_shoots_in_first_level	
 005CC458	8			690	samus	high	file 690: between 005CC408 and 005CC4DC			
-005CC460	124	12		690	samus	high	file 690: between 005CC408 and 005CC4DC			
+005CC460	124	12		690	samus	high	file 690: between 005CC408 and 005CC4DC	src/game/combat/guns.cpp CGun::can_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 005CC4DC	12	4	returns constant	690	samus	high	class 0078FAA4: vtable			
 005CC4E8	8				samus	weak	related code 1.00, strength 1.0: neighbors			
 005CC4F0	8				unknown	none	no evidence			
@@ -22368,7 +22368,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A5F6C	240	4			gui	likely	related code 0.88, strength 2.5: callers, neighbors			
 006A605C	156	4			gui	likely	related code 1.00, strength 2.1: callers			
 006A60F8	156	4			gui	weak	related code 0.74, strength 2.8: callers, neighbors			
-006A6194	248				samus	likely	related code 1.00, strength 2.3: callers, callees			
+006A6194	248				samus	likely	related code 1.00, strength 2.3: callers, callees	src/game/world/gun_component.cpp CGunComponent::gun_of	guns melee_in_play	
 006A628C	4				samus	weak	related code 1.00, strength 1.5: neighbors			
 006A6290	4				samus	weak	related code 1.00, strength 1.5: neighbors			
 006A6294	244				samus	likely	related code 0.85, strength 2.3: callers, neighbors	src/game/world/aim_component.cpp CAimComponent::to_wanted	samus_aims_freely samus_aims_freely_in_first_level	
