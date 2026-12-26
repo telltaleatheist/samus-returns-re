@@ -81,10 +81,22 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 **Dead at once** (0x385CE0): a trigger or a script can end her without a hit.
 
+**Her death** (0x383D14), at no energy or at once:
+
+1. What every part does (0x2C1CA0). It turns her colliders off only for who is marked to leave the level's space (+0x84).
+2. She stops flashing and plays `m_sDeadAnim`, unless the hit says not to (+0x1C).
+3. Her movement gets a way of its own for the dead (0x2CC310; [movement.md](movement.md), "Samus hangs from an edge"), so no fall begins over that action. She goes on falling and landing.
+4. The scripts' `OnPlayerDead` is called, with her name: that of `guicallbacks`, of `logiccallbacks` and of the level.
+5. In the mode INGAME nothing hurts her from then on.
+
+**Alive again** (0x384094), by any life above 0: her movement goes back to the usual way.
+
 **Not ported of her part**, by what it does:
 
 - Of a hit's look: the camera's shaking (0x26EFC0) and the effect `m_sHardImpactFX` of a hard one (0x1A058C), the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
-- **Dying** (0x383D14) and coming back (0x383F88, part of 0x384094). In ours her part is dead at no energy and the log says so once; she stays in play and can still be moved.
+- Of her death: the end of her abilities (0x3080C0), of the gun's charge (0x2A7CE4) and of the Grapple Beam (0x34C9F8), that who holds her lets go (0x5A991C, 0x2C02BC), an action that the hit names for it (its +0x5C; nothing ported
+  sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists of a boss's checkpoint that are emptied (0x3A3984).
+- That a hit ends the lock on whom she aims at (0x2A1370, in 0x2A1330).
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
 - What her Aeion abilities do to a hit (0x3099DC, 0x5B7620, 0x5ACD34, 0x5AD58C, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
 - What a creature that holds her answers (0x2C02BC), that a frozen one doesn't hurt her (its +0x1B4), and the ball's Spider Boost, which hurts who hits it (her part's +0xE4).

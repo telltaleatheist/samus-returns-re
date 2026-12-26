@@ -42,9 +42,12 @@ uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
 struct Told : CPlayerLifeComponent {
     void lost_all(float before, const Hit&) override { std::printf("lost all of %x\n", bits(before)); }
-    void died(State, const Hit* hit) override { m_alive_for = m_dead_for = 0, std::printf("dies %d\n", hit->m_without_action); }
+    void died(State before, const Hit* hit) override { std::printf("died %d %d %d\n", int(before), !hit->m_by, hit->m_without_action), CPlayerLifeComponent::died(before, hit); }
     void came_alive(State before) override { std::printf("alive %d\n", int(before)), CPlayerLifeComponent::came_alive(before); }
     void play(const StringId& action, float seconds, uint32_t flags) override { std::printf("plays %s %x %x 0\n", action.c_str(), bits(seconds), flags); }
+    void tell_scripts(const char* function) override { std::printf("tells %s s %s\n", function, entity->name.c_str()); }
+    bool plays_in_game() const override { return ingame; }
+    bool ingame = false;
 };
 constexpr const char* kMaterials[] = {"MP_SamusMtl00_00", "MP_SamusMtl00_01", "MP_SamusMtl00_02", "MP_SamusMtl00_11", "MP_SamusMtl00_12", "MP_SamusMtl00_21", "MP_SamusMtl00_22", "MP_SamusMtl00_31"};
 struct Looks : CSamusModelUpdaterComponent {     // a model of her suit's materials
@@ -80,6 +83,8 @@ struct Moves : CSamusMovement {
     void stop(bool starts_action) override { std::printf("stops %d\n", starts_action); }
     void ground_changed() override { std::puts("ground"); }
     void air_changed() override { std::puts("air"); }
+    void lives_again() override { std::puts("lives again"); }
+    void dies() override { std::puts("is dead"); }
     bool keeps_its_angles() const override { return keeps; }
     bool keeps = false;
 };
@@ -124,6 +129,7 @@ int main() {
     numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f;
     const StringId kItems[] = {StringId("ITEM_CURRENT_LIFE"), StringId("ITEM_MAX_LIFE"), StringId("ITEM_VARIA_SUIT"), StringId("ITEM_GRAVITY_SUIT")};
     CEntity entity, other;
+    entity.name = StringId("Samus");
     CCharClassComponent settings;
     Moves moves;
     moves.entity = &entity;
@@ -175,7 +181,8 @@ int main() {
             gun.mAC = true;
             entity.ways[size_t(Way::kModelUpdater)] = how & 8 ? &looks : nullptr;
             other.ways[size_t(Way::kModelUpdater)] = how & 64 ? &others_looks : nullptr;
-            part->m_hurt_action = StringId(how & 16 ? "hurt" : ""), part->m_hard_action = StringId(how & 32 ? "hard" : "");
+            part->m_hurt_action = StringId(how & 16 ? "hurt" : ""), part->m_hard_action = StringId(how & 32 ? "hard" : ""), part->m_death_action = StringId(how & 256 ? "dead" : "");
+            part->ingame = how & 128;
             entity.place.take_angles({0, words.real(), 0});
             box.m_bounds.least.x = words.real(), box.m_bounds.most.x = words.real();
             for (float* const each : {&moves.m_impact_x, &moves.m_impact_y, &moves.m_impact_air_y, &moves.m_hard_impact_x, &moves.m_hard_impact_y, &moves.m_hard_impact_air_y}) *each = words.real();

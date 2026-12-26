@@ -17,7 +17,7 @@ struct Block;
 enum class AimState : uint8_t;
 
 // The ways she can move, each an object with that number in the original. Left out: the Grapple Beam's, 2. docs/movement.md, "Samus hangs from an edge".
-enum class MovesAs : uint32_t { kUsual = 1, kHangs = 3, kNone = 5 };
+enum class MovesAs : uint32_t { kUsual = 1, kHangs = 3, kDead = 4, kNone = 5 };
 
 struct SamusWay {
     static constexpr uint32_t k3dsSize = 0x0C;
@@ -76,6 +76,8 @@ class CSamusMovement : public CPlayerMovement {
     Collider* harmed_collider() override;                            // none while she hangs from an edge. @ 0x005AA458
     void colliders_are_new() override { m_hit_at = StringId(); }     // @ 0x002CA38C
     void turned_on() override;                                       // @ 0x002CCC40
+    void lives_again() override { ask_for(MovesAs::kUsual); }        // @ 0x002CC600
+    void dies() override;                                            // @ 0x002CC310
     void landed() override;                                          // @ 0x002CC62C
     // Left out: what of the aim they set back (+0x2DC to +0x2E7).
     void input_ends() override;                                      // @ 0x002C5E10
@@ -155,7 +157,8 @@ class CSamusMovement : public CPlayerMovement {
     MovesAs m_moves_as = MovesAs::kUsual;            // +0x754, there a pointer to one of them
     // +0x758 not kept, 40 bytes: the one before, and a list of them
     MovesAs m_wanted = MovesAs::kNone;               // +0x780, the next one
-    // +0x784 not kept, 940 bytes: a flag for each of the two times when it doesn't change, while one steps and outside of a step, and the first three
+    bool m_steps_as = false;                         // +0x784, one of them steps now, so the next one waits
+    // +0x785 not kept, 939 bytes: a flag with which it waits outside of a step too, which nothing ported sets, and the first three
     SamusHanging m_hanging{this};                    // +0xB30
     // +0xB88 not kept, 12 bytes: the last
     float jumped_at_y = 0;                           // +0xB94
@@ -243,6 +246,7 @@ class CSamusMovement : public CPlayerMovement {
     void step_usual(StepFrame& frame);                               // @ 0x0036E160
     bool may_step_up() const;                                        // @ 0x005A9B0C, inline in 0x002CAD70
     void step_hanging(StepFrame& frame);                             // @ 0x003BB73C
+    void ask_for(MovesAs next);                                      // at once, or after the step of the one there is. The end of 0x002CC310 and 0x002CC600
     void change_state();                                             // @ 0x006A9C94
     void begin_hanging();                                            // @ 0x003BBB80
     void end_hanging();                                              // @ 0x003BB700, 0x003BAEF8

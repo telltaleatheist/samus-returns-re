@@ -4,11 +4,13 @@ her and who it is from; how life is set and kept in her inventory with her tanks
 0x383424, 0x383624, 0x3832E4, 0x385D90); that she is turned to who hit her and thrown back, with the action for it (0x3B68D8, 0x38493C, 0x383648, 0x2DEB50, 0x3B6950, 0x203F04); how
 she flashes (0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two colors that her suit gets; and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
 compared, with the inventory, the hit, her speed, where she looks, the colors of both players' models and whether a random number was drawn.
+And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
 
 Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
-keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920) and what comes of no
-life (0x383D14, 0x382A18). Left out, as in ours: her abilities (0x3099DC, 0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
-the camera's shaking (0x26EFC0), the effect of a hard hit (0x1A058C), sounds (0x593378), and whoever is told. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), what comes of no
+life (0x382A18), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Left out, as in ours: her abilities (0x3099DC, 0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
+the camera's shaking (0x26EFC0), the effect of a hard hit (0x1A058C), sounds (0x593378), whoever else is told,
+and of her death the gun's charge (0x2A7CE4), what is shown of it (0x24F68C) and a boss's lists (0x3A3984). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -24,7 +26,7 @@ from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x7049F8: b""}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
-STOPS, GROUND, AIR, ALIVE, KEEPS = (guest.RETURN + 0x920 + 4 * i for i in range(5))
+STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD = (guest.RETURN + 0x920 + 4 * i for i in range(6))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
 found = collections.Counter()
 
@@ -34,9 +36,8 @@ def keeps():
     return 0
 
 
-def dies():
-    uc.mem_write(guest.arg(0) + 0x54, bytes(8))
-    return base.say(f"dies {byte(guest.arg(2) + 0x1C)}")
+def tells():
+    return base.say(" ".join(["tells"] + [guest.text_at(guest.arg(i)).decode() for i in range(3)]))
 
 
 def shown():
@@ -55,10 +56,11 @@ def starts():
     return base.say(f"plays {guest.said(guest.arg(1))} {uc.reg_read(base.S0):x} {guest.arg(2):x} {guest.arg(3)}")
 
 
-colors, scene = {}, {"keeps": 0}
-NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x1A058C, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, ALIVE)
+colors, scene = {}, {"keeps": 0, "ingame": 0}
+NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x1A058C, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
-    0x1A9FE0: keeps, 0x383D14: dies, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
+    0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"),
+    0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: lambda: base.say("draws"),
     0x382A18: lambda: base.say(f"lost all of {uc.reg_read(base.S0):x}"), STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
 for at, its in STANDS.items():
@@ -81,10 +83,11 @@ class Original:
         self.entity, self.moves, self.items, self.animation, self.other, self.other_life = (room(size) for size in (0x1C8, 0xC00, 0x64, 0x40, 0x1C8, 0xC0))
         self.part = guest.call(0x382AFC, 0) or uc.reg_read(guest.R[0])
         guest.put(self.part + 8, self.entity)
+        guest.new_name(self.entity + 0x3C, b"Samus")
         guest.put(self.part + 0x28, room(0x60))
         table = room(0x200)
         guest.put(self.moves, table)
-        for offset, at in ((0xCC, STOPS), (0x104, GROUND), (0x88, AIR), (0x14C, ALIVE), (0x164, 0x5A9AD4), (0x148, 0x203F04), (0x94, KEEPS)):
+        for offset, at in ((0xCC, STOPS), (0x104, GROUND), (0x88, AIR), (0x14C, ALIVE), (0x150, DEAD), (0x164, 0x5A9AD4), (0x148, 0x203F04), (0x94, KEEPS)):
             guest.put(table + offset, at)
         guest.put(self.moves + 8, self.entity)
         guest.put(self.entity + 0x15C, self.animation)
@@ -121,7 +124,7 @@ class Original:
         elif what == "scene":
             how, x, y, angle, left, right, *impacts = given
             guest.new_name(word(self.other + 0x5C) + 0x38, b"collidertrigger" if how & 1 else b"other")
-            scene["keeps"] = how >> 1 & 1
+            scene["keeps"], scene["ingame"] = how >> 1 & 1, how >> 7 & 1
             guest.put(entity + 0x1A8, self.gun if how & 4 else 0)            # her aim, of which only the entity is asked
             guest.put(self.gun + 8, entity)
             guest.put(entity + 0x1A4, self.gun if how & 4 else 0)
@@ -130,6 +133,7 @@ class Original:
             guest.put(self.other + 0x160, self.others_looks if how & 64 else 0)
             guest.new_name(part + 0xB4, b"hurt" if how & 16 else b"")
             guest.new_name(part + 0xC4, b"hard" if how & 32 else b"")
+            guest.new_name(part + 0xB8, b"dead" if how & 256 else b"")
             guest.put(self.other + 0x70, x)
             guest.put(self.other + 0x80, y)
             guest.put(entity + 0xA4, 0, angle, 0)
@@ -222,7 +226,7 @@ def requests(rng):
            f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), sum(1 << rng.randrange(6) for _ in range(1)) if rng.random() < 0.35 else 0)
     yield ("poke", f(99, 199, 299), a((bits(99), bits(99), bits(150.5), bits(20), bits(8), 0, NAN)), f(0, 0, 0, 0.5), a((0, 0, 0, 1)), f(0, 0, 0, 0.5), a((0, 0, 0, 0, 1)),
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
-    yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)), f(100, -100, 0, 0.001), f(50, -50, 0),
+    yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
            a((SIDE, SIDE | 1 << 31, 0, NAN)), f(-300, 20), f(290, 310, 50), f(700, 500), f(1700, 1500), f(1200, 0), f(2000, 333.3), f(3400, 2222.2), f(2400, 0.1))
     if rng.random() < 0.5:
         yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
@@ -268,13 +272,13 @@ def main():
         for line in (each for _ in range(4) for each in requests(rng)):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"])
+            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("dies", "alive", "lost", "plays", "draws", "stops", "ground", "air", "hit answers 0", "hit answers 1", "hit answers 7"):
+    for each in ("died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "hit answers 0", "hit answers 1", "hit answers 7"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['dies']} deaths, {found['plays']} actions of being hurt")
+    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")
 
 
 if __name__ == "__main__":

@@ -177,14 +177,24 @@ void CSamusMovement::change_state() {
     if (next == MovesAs::kHangs) begin_hanging();
 }
 
+void CSamusMovement::ask_for(MovesAs next) {
+    m_wanted = next;
+    if (!m_steps_as) change_state();
+}
+
+// The dead one steps as usual, but outside of its step she plays no fall (its +0x18, 0x003CB620). Left out: she lets go of the Grapple Beam first (0x0034C9F8).
+void CSamusMovement::dies() { ask_for(MovesAs::kDead); }
+
 // What was asked for outside of a step, by the jump button, comes only now.
 void CSamusMovement::step_state(StepFrame& frame) {
+    m_steps_as = true;
     if (m_wanted != MovesAs::kNone) change_state();
     for (int left = 10; left; --left) {              // the next one steps at once
         m_moves_as == MovesAs::kHangs ? step_hanging(frame) : step_usual(frame);
         if (m_wanted == MovesAs::kNone) break;
         change_state();
     }
+    m_steps_as = false;
 }
 
 // Left out: the Grapple Beam's state.

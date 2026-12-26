@@ -30,7 +30,8 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     // The way in for all that hurts her. @ 0x00384C94
     HitResult hit(Hit& hit) override;
     Passes lets_through(uint32_t kinds) const override;              // all, while nothing can hurt her. @ 0x003832E4
-    void died(State before, const Hit* hit) override;                // not ported: she stays as she is. @ 0x00383D14
+    void died(State before, const Hit* hit) override;                // @ 0x00383D14
+    void came_alive(State before) override;                          // @ 0x00384094
     // vtable +0x98: she is thrown back and plays an action, the hit's own or that for being hurt. @ 0x0038493C
     virtual void react(Hit& hit);
     virtual void turn_to(Hit& hit, bool always);                     // vtable +0xB0. @ 0x003B68D8
@@ -54,7 +55,10 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     Flash m_flash = Flash::kHurt;                    // +0xF4: first red, or white from the start
 
  protected:
-    virtual void play(const StringId& action, float seconds, uint32_t flags);    // ours alone, for the test
+    // Ours alone, for the test.
+    virtual void play(const StringId& action, float seconds, uint32_t flags);
+    virtual void tell_scripts(const char* function);                 // with her name
+    virtual bool plays_in_game() const;                              // the mode INGAME is there
 
  private:
     void throw_back(const Hit& hit);                                 // @ 0x00383648

@@ -13,6 +13,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
@@ -225,7 +226,8 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
 }
 
 // Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), the effect of a hard hit
-// (0x001A058C), sounds, and what the gun does after a hit with an action of its own (0x002A89AC).
+// (0x001A058C), sounds, and what the gun does after a hit with an action of its own (0x002A89AC),
+// and that the lock on whom she aims at ends too (0x002A1370).
 void CPlayerLifeComponent::react(Hit& hit) {
     if (entity->way(Way::kAim))                                    // @ 0x002A1330
         if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing(), gun->mAC = false;
@@ -292,10 +294,24 @@ void CPlayerLifeComponent::step_flash(float delta) {
 
 Passes CPlayerLifeComponent::lets_through(uint32_t) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
 
-// The original's takes her colliders out, plays her end and lets the player go back to a save.
-void CPlayerLifeComponent::died(State, const Hit*) {
-    m_alive_for = m_dead_for = 0;
-    log_once("Samus has no energy left, but dying isn't ported yet");
+// Left out: her abilities end (0x003080C0), who holds her lets go (0x005A991C, 0x002C02BC), a charge of the gun ends (0x002A7CE4), the hit's own action for it (its +0x5C, which nothing
+// ported sets), the script's "OnPlayerDeadControl" in a room that brings her back on the spot (the game's +0x154), two lists of a boss's checkpoint (0x003A3984), and all that is shown of it (0x0024F68C).
+void CPlayerLifeComponent::died(State before, const Hit* hit) {
+    CCharacterLifeComponent::died(before, hit);
+    end_flash();
+    if (entity->way(Way::kAnimation) && !hit->m_without_action && !m_death_action.empty()) play(m_death_action, -1, kOnlyAfter);
+    if (auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement))) moves->dies();
+    for (const char* const function : {"guicallbacks.OnPlayerDead", "logiccallbacks.OnPlayerDead", "CurrentScenario.OnPlayerDead"}) tell_scripts(function);
+    if (plays_in_game()) m_cannot_be_hurt = true;
 }
+
+void CPlayerLifeComponent::came_alive(State before) {
+    CCharacterLifeComponent::came_alive(before);
+    if (auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement))) moves->lives_again();
+}
+
+void CPlayerLifeComponent::tell_scripts(const char* function) { script::call(function, {entity->name.c_str()}); }
+
+bool CPlayerLifeComponent::plays_in_game() const { return g_game->find_mode(String("INGAME")); }
 
 }  // namespace msr::game

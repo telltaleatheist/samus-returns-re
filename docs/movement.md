@@ -157,7 +157,8 @@ sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54)
 
 ## Samus hangs from an edge
 
-`src/game/world/samus_hanging.cpp`. She has three ways to move, each an object with a number: as usual (1), from the Grapple Beam (2, left out) and hanging (3). One steps in each of her steps, right after
+`src/game/world/samus_hanging.cpp`. She has four ways to move, each an object with a number: as usual (1), from the Grapple Beam (2, left out), hanging (3) and dead (4). The dead's steps as the usual one's,
+but after the step it begins no fall (its table's +0x18, 0x3CB620). One steps in each of her steps, right after
 gravity (0x6A9D88). One that asks for another is left at once and the other steps too, ten times at most; what the jump button asks for between the steps comes at the next one.
 
 **An edge is only a shape** (0x2C4338). She looks at a point 40 ahead of her, by how far the stick is over, and 63.5 above her place, with a circle that is 1.05 times as wide as
