@@ -77,6 +77,7 @@ def graphics():
     loads.resources()
     put(word(loads.MANAGER) + 0x78, 0x153918)
     put(files.VTABLE + 0x30, QUIET)
+    call(0x5FA448)   # how the units and what is asked of them begin
     call(0x1715D8)
     call(0x54AB6C)
     records.clear()
