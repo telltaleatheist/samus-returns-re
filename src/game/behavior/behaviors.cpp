@@ -1,5 +1,7 @@
 #include "game/behavior/behaviors.h"
 
+#include <optional>
+
 #include "crt/arm_float.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -7,6 +9,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
@@ -131,6 +134,108 @@ BehaviorStatus CWaitAction::run(float delta) {
     if (!(m_most > m_waited) && !m_first) return kSuccess;
     m_first = false;
     return kRunning;
+}
+
+namespace {
+// Where the middle of a path of one line is, from left to right.
+std::optional<float> middle_of(const LevelPath* path) {
+    if (!path || path->lines.size() != 1) return std::nullopt;
+    const Bounds3 its = path->bounds(0);
+    return canonical(canonical(its.least.x + its.most.x) * 0.5f);
+}
+}  // namespace
+
+// FIX (A): without a target, or without a navigation, the original reads through null.
+void CFollowPathAction::follow() {
+    CAINavigationComponent* const navigation = navigation_of(*m_entity);
+    if (!navigation) return;
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kFollowPath;
+    order.how_much = m_share;
+    order.follow.path = m_path;
+    order.follow.type = m_type;
+    const CEntity* const target = m_begins_toward_player ? target_of(*m_entity) : nullptr;
+    if (target) {
+        const Vector3 there = target->place.place(), here = m_entity->place.place();
+        order.follow.begins_toward = Vector3{canonical(there.x - here.x), canonical(there.y - here.y), canonical(there.z - here.z)};
+    }
+    order.follow.ignores_collision = m_ignores_collision;
+    navigation->order(order, true);
+}
+
+// When an action has just had it move, it goes on to a path on the side that it looks to, if its own is behind it.
+void CFollowPathAction::begin() {
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (!ai) return;
+    m_time = m_share = 0;
+    m_goes_on = false;
+    m_path = ai->choose_path();
+    const CAINavigationComponent* const navigation = navigation_of(*m_entity);
+    if (navigation && navigation->m_is_held && *navigation->m_joint.c_str()) {
+        if (const std::optional<float> middle = middle_of(m_path)) {
+            const float x = m_entity->place.place().x, angle = m_entity->place.angles().y;
+            if ((angle > 0 && *middle < x) || (angle < 0 && *middle > x)) {
+                if (const LevelPath* const other = ai->path_in_front()) m_path = other, m_goes_on = true;
+            }
+        }
+    }
+    if (m_path) follow();
+}
+
+BehaviorStatus CFollowPathAction::run(float delta) {
+    if (!m_path) return kRunning;
+    if (m_entity && action_has(*m_entity, "Ignore Follow Path Action Speed Interpolation")) {
+        m_share = 1.0f;
+    } else {
+        const float share = canonical(m_share + delta);
+        m_share = share <= 0 ? 0.0f : share >= 1.0f ? 1.0f : share;
+    }
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (CAINavigationComponent* const navigation = ai ? navigation_of(*m_entity) : nullptr) {
+        NavigationOrder order;
+        order.kind = NavigationOrder::Kind::kFollowPath;
+        order.how_much = m_share;
+        navigation->order(order, false);
+    }
+    m_time = canonical(m_time + delta);
+    if (!ai) return kRunning;
+    if (m_goes_on) {                                 // until the one that it would choose is in front of it, or is this one
+        const LevelPath* const better = ai->choose_path();
+        if (better == m_path) {
+            m_goes_on = false;
+        } else {
+            if (const std::optional<float> middle = middle_of(better)) {
+                const float x = m_entity->place.place().x, angle = m_entity->place.angles().y;
+                if ((angle > 0 && *middle > x) || (angle < 0 && *middle < x)) {
+                    m_goes_on = false;
+                    m_path = better;
+                    m_time = 0;
+                    follow();
+                }
+            }
+            if (m_goes_on) return kRunning;
+        }
+    }
+    // Its AI may change paths always, by its vtable's +0x108. @ 0x005A057C
+    if (ai->target_is_over(*m_path) && !(m_time >= m_change_after)) return kRunning;
+    const LevelPath* const better = ai->choose_path();
+    if (better && better != m_path) {
+        m_path = better;
+        m_time = 0;
+        follow();
+    }
+    return kRunning;
+}
+
+void CFollowPathAction::ends(BehaviorStatus) {
+    CAINavigationComponent* const navigation = ai_of(m_entity) ? navigation_of(*m_entity) : nullptr;
+    if (!navigation) return;
+    NavigationOrder stand;
+    stand.kind = NavigationOrder::Kind::kStand;
+    stand.look = Vector3{m_entity->place.angles().y > 0 ? 1.0f : -1.0f, 0, 0};
+    stand.how_much = 0.0f;
+    stand.place = m_entity->place.place();
+    navigation->order(stand, true);
 }
 
 const char* CSetCrazyEndAnimAction::end_action() const {

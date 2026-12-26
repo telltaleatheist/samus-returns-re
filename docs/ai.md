@@ -81,11 +81,19 @@ one whose middle is nearest to the target. If there is none, it is the one whose
 
 ## Along a path
 
-The navigation's mode 2 (`ai_path_following.h`, vtable 0x6DCA84) follows the first line of a path. Nothing gives that order in ours: `CFollowPathAction`, which does, isn't ported.
+The navigation's mode 2 (`ai_path_following.h`, vtable 0x6DCA84) follows the first line of a path. The node `CFollowPathAction` of the creature's tree gives that order.
+
+- **The node takes a path** (0x27F570) as it begins, the one that [Paths](#paths) says. If an action has just had the creature move, and that path is behind it, it goes on to the nearest one that is in front of it (0x5A51CC), until
+  the one that it would choose is in front of it too. The first direction is the one that it looks to, or toward its target if the file says so.
+- **It speeds up** (0x27ED9C): the share of its speed that it asks for grows by 1 a second, from 0. The tag "Ignore Follow Path Action Speed Interpolation" has it ask for all at once.
+- **It changes paths** when another is the better one now, and it has been on its own for as many seconds as the file says, or its target is no longer over or under it (0x5A0424).
+- **When it ends** (0x27F3E8) the creature is told to stand where it is.
+
+Then the navigation:
 
 - **It begins** (0x406184) at the nearest place on the side that it looks to, or to which the order says (0x5C4300), and goes the way whose next place lies more to that side (0x5C4768). On a path of the type "Once" it
   always goes toward the last place.
-- **It goes to a point that runs ahead** (0x406858), at least 120 away as its settings say, and so cuts the corners. At the end of the line "PingPong" turns round and "Loop" goes on at the other end. Any other path ends
+- **It goes to a point that runs ahead** (0x406858), at least as far off as its settings say (60 for a gullugg, 120 if the file says nothing), and so cuts the corners. At the end of the line "PingPong" turns round and "Loop" goes on at the other end. Any other path ends
   there: once the creature is within 25 of the last place, or past it, it forgets its order and stands (0x5C49F4, 0x407458).
 - **How fast** is a share of its speed. It comes to the share that it is told by 1 a second, or as the order says, and four times as fast after an action let it go faster than its own speed; that lasts until it is no longer
   faster than 1 / 0.97 of what it is told (in 0x25B630). The tag "Ignore Follow Path Speed Interpolation" has it change at once, and with "Ignore Follow Path" it stays.
@@ -93,8 +101,10 @@ The navigation's mode 2 (`ai_path_following.h`, vtable 0x6DCA84) follows the fir
 - **Through walls** it goes if the order says so, between two places of the path and while it is less than 20 from the line through them.
 
 **Left out:** the search for a way through the level's polygons (0x2DC8B4, 0x6BF6F0). In the original a creature that begins on a path goes there by such a way if it is far enough from the place: if the square of the
-distance is greater than half the greatest size of its collider, so already a few units away. It goes that way, and looks to the path or to where it goes as the order says. Ours goes straight there, as the original does when it finds no way, and can so be stopped by a wall. For a gullugg that is after a dive, after it was
-pushed, and whenever it takes a path that it isn't on.
+distance is greater than half the greatest size of its collider, so already a few units away. It goes that way, and looks to the path or to where it goes as the order says. Ours goes straight there, as the original does when it finds no way, and can so be stopped by a wall. The node's `fRadiusOffset` and `bLookToInitialPathNode` belong to that search.
+
+For a gullugg that is every time that it takes a path: its collider is 120 by 120, so the search begins beyond 7.75. Its spawn point is farther from its path than that: of the first level's gulluggs, the 23 that were made in a visit to each spawn point
+all take a path, and begin 59 to 562 away from it. All 23 get there straight, without a wall in their way. After a dive, or after it was pushed, it would search too.
 
 ## Its life and its death
 
@@ -103,11 +113,11 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Not ported yet
 
 - **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CCanAttackCondition` (0x283610), `CAttackAction` (0x27AA68, 0x27A83C,
-  0x27A8E8), `CFollowPathAction` (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8), `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
+  0x27A8E8), `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).
-- **Paths:** that a creature takes one ([Paths](#paths) is only which, and [Along a path](#along-a-path) how it goes); whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
+- **Paths:** whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C); and the search for a way to a path (0x2DC8B4, 0x6BF6F0). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).

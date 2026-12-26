@@ -121,6 +121,8 @@ class CAIComponent : public CComponent {
     // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
     // Null without one. @ 0x005A22F8
     const LevelPath* choose_path() const;
+    const LevelPath* path_in_front() const;                          // the one whose middle is nearest, on the side that it looks to. @ 0x005A51CC
+    bool target_is_over(const LevelPath& path) const;                // or under it; false for a path of several lines. @ 0x005A0424
 
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);

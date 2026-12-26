@@ -3621,7 +3621,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BCEF0	32				unknown	none	no evidence			001BCF10
 001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers			
 001BCF98	104				unknown	none	no evidence			
-001BD000	100				unknown	none	no evidence	src/game/world/model_joint.cpp place_of_joint		
+001BD000	100				unknown	none	no evidence	src/game/world/model_joint.cpp place_of_joint	spawns_in_play	
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
 001BD3D0	16				gui	weak	related code 0.83, strength 2.4: callers			
@@ -6848,13 +6848,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027ECBC	108	12		229	enemies	high	class 0077E8F0: sets its vtable			
 0027ED28	52	4		229	enemies	high	class 0077E8F0: vtable			
 0027ED5C	64		create	190	enemies	high	class 0077D3E4: create			
-0027ED9C	752	20		190	enemies	high	file 190: reads its variable 00714DB8			
-0027F08C	8			190	enemies	high	file 190: between 0027ED9C and 0027F0A0			
+0027ED9C	752	20		190	enemies	high	file 190: reads its variable 00714DB8	src/game/behavior/behaviors.cpp CFollowPathAction::run	ai	
+0027F08C	8			190	enemies	high	file 190: between 0027ED9C and 0027F0A0	src/game/behavior/behaviors.h CFollowPathAction::abort	ai	
 0027F094	12			190	enemies	high	file 190: between 0027ED9C and 0027F0A0			
 0027F0A0	516	332	fields	190	enemies	high	class 0077D3E4: fields	src/game/behavior/behaviors.cpp CFollowPathAction::declare	registrations	
-0027F2A4	324	8		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
-0027F3E8	392	16		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
-0027F570	768	24		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
+0027F2A4	324	8		190	enemies	high	file 190: between 0027F0A0 and 0027F870	src/game/behavior/behaviors.cpp CFollowPathAction::follow	ai	
+0027F3E8	392	16		190	enemies	high	file 190: between 0027F0A0 and 0027F870	src/game/behavior/behaviors.cpp CFollowPathAction::ends	ai	
+0027F570	768	24		190	enemies	high	file 190: between 0027F0A0 and 0027F870	src/game/behavior/behaviors.cpp CFollowPathAction::begin	ai	
 0027F870	128	20		190	enemies	high	class 0077D3E4: constructor			
 0027F8F0	116	8		190	enemies	high	class 0077D3E4: vtable			
 0027F964	64		create	193	enemies	high	class 0077D57C: create			
@@ -18273,9 +18273,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A036C	12	4	returns constant	613	bosses	high	class 0078C6EC: vtable			
 005A0378	12	4	returns constant	107	enemies	high	class 00779C10: vtable			
 005A0384	160	4			unknown	none	no evidence			
-005A0424	208	8			unknown	none	no evidence			
+005A0424	208	8			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::target_is_over	ai	
 005A04F4	136				enemies	weak	related code 0.73, strength 2.4: callers, neighbors			
-005A057C	8				unknown	none	no evidence			
+005A057C	8				unknown	none	no evidence	src/game/behavior/behaviors.cpp CFollowPathAction::run	ai	
 005A0584	400	12			enemies	weak	related code 0.65, strength 2.6: shared data, callers, neighbors			
 005A0714	136				enemies	weak	related code 0.72, strength 2.3: callers, neighbors			
 005A079C	36				enemies	weak	related code 0.67, strength 1.7: callers			
@@ -18395,9 +18395,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5154	12	4	returns constant	249	enemies	high	class 0077F398: vtable			
 005A5160	12	4	returns constant	296	enemies	high	class 00780D10: vtable			
 005A516C	12	4	returns constant	229	enemies	high	class 0077E8F0: vtable			
-005A5178	52				enemies	weak	related code 1.00, strength 1.3: neighbors			
-005A51AC	32				enemies	weak	related code 1.00, strength 1.0: neighbors			
-005A51CC	380	16			enemies	weak	related code 1.00, strength 1.3: neighbors			
+005A5178	52				enemies	weak	related code 1.00, strength 1.3: neighbors	src/game/world/ai_component.cpp CAIComponent::target_is_over	ai	
+005A51AC	32				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/ai_component.cpp CAIComponent::choose_path	ai	
+005A51CC	380	16			enemies	weak	related code 1.00, strength 1.3: neighbors	src/game/world/ai_component.cpp CAIComponent::path_in_front	ai	
 005A5348	12	4	returns constant	190	enemies	high	class 0077D3E4: vtable			
 005A5354	12	4	returns constant	193	enemies	high	class 0077D57C: vtable			
 005A5360	12	4	returns constant	199	enemies	high	class 0077D8AC: vtable			

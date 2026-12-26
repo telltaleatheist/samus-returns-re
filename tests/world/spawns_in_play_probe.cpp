@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
 // area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none. Then she goes away and
-// comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made.
+// comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made. At last a gullugg flies along its path.
 // With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -30,11 +30,13 @@
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
@@ -227,6 +229,37 @@ void looks_at_one(uint32_t frame, CEntity& samus) {
     if (frame > kStands) goes_and_comes(frame - kStands, samus, *point->spawn_group(), start);
 }
 
+// She stands below a gullugg of the first level, and it flies along the path that the level's script gave it.
+void sees_one_fly(uint32_t frame, CEntity& samus) {
+    static const StringId kPath("GulluggPath_007"), kGroup("SpawnGroup036");
+    static Vector3 before{0, 0, 0};
+    const auto all = groups();
+    const auto group = std::ranges::find_if(all, [](const auto* each) { return each->entity->name == kGroup; });
+    if (group == all.end()) return;
+    if (frame == 0) {
+        const Vector3 at = (*group)->m_points[0]->entity->place.place();
+        samus.put_at({at.x + 150, at.y - 100, samus.place.place().z});
+    }
+    if (frame != 60 && frame != 90) return;
+    const CEntity* const flies = (*group)->m_points[0]->m_last.get();
+    const auto* const goes = flies ? dynamic_cast<const CAINavigationComponent*>(flies->way(Way::kAINavigation)) : nullptr;
+    const auto* const mode = goes ? dynamic_cast<const FollowingMode*>(goes->mode()) : nullptr;
+    const LevelPath* const path = mode && mode->m_follow.path ? *mode->m_follow.path : nullptr;
+    const Vector3 at = flies ? flies->place.place() : Vector3{0, 0, 0};
+    if (frame == 60) {
+        Vector3 root{0, 0, 0}, none{1, 2, 3};
+        check(path && path->name == kPath, "a gullugg takes its path");
+        check(flies && place_of_joint(*flies, StringId("DC_Root"), &root) && std::abs(root.x - at.x) < 0.1f && std::abs(root.y - at.y) < 0.1f, "the root of its model is where it is");
+        check(flies && !place_of_joint(*flies, StringId("Nobody"), &none) && none.x == 1, "and it has no joint of another name");
+        before = at;
+        save("flies");
+    } else {
+        const float x = at.x - before.x, y = at.y - before.y, far = std::sqrt(x * x + y * y);
+        check(path && mode->m_before >= 0 && far > 250 && far < 310, "a second later it has come on along it, as fast as its settings say");
+        save("flies_on");
+    }
+}
+
 double seconds_of_work() { return double(std::clock()) / CLOCKS_PER_SEC; }
 
 void at_step(uint32_t frame) {
@@ -269,6 +302,7 @@ void at_step(uint32_t frame) {
         }
     } else {
         looks_at_one(frame, *samus);
+        if (frame >= kPut + 620) sees_one_fly(frame - kPut - 620, *samus);
     }
     keeper.told.clear();
 }
@@ -296,11 +330,11 @@ int main(int count, char** given) {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 620, input, *files, nullptr, &looks);
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 715, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 25 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 25 && !wrong ? 0 : 1;
+    if (right != 29 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 29 && !wrong ? 0 : 1;
 }

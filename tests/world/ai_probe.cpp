@@ -120,7 +120,8 @@ void show_tree(const CBehaviorTree& tree) {
             std::printf(" %d %d %d %d %d", its->m_forced, its->m_waits_for_end, its->m_waits_if_frozen, its->m_started, its->m_goes_on_from);
         if (const auto* its = dynamic_cast<const CAttackAction*>(each)) std::printf(" '%s' '%s' %d", its->m_attack.c_str(), its->m_attack_name.c_str(), its->m_ends_it_first);
         if (const auto* its = dynamic_cast<const CFollowPathAction*>(each))
-            std::printf(" %x %x %d %d %d %d", bits(its->m_change_after), bits(its->m_radius), its->m_looks_to_first, int(its->m_type), its->m_begins_toward_player, its->m_ignores_collision);
+            std::printf(" %x %x %d %d %d %d", bits(its->m_change_after), bits(its->m_radius), its->m_looks_to_first, int(its->m_type), its->m_begins_toward_player, its->m_ignores_collision),
+            std::printf(" %s %x %x %d", its->m_path ? its->m_path->name.c_str() : "none", bits(its->m_time), bits(its->m_share), its->m_goes_on);
     }
     std::puts("");
 }
@@ -309,7 +310,8 @@ int main() {
         } else if (what == "goes") {
             navigation->step(real());
         } else if (what == "turned") {
-            navigation->turned({0, real(), 0});
+            const Vector3 angles{0, real(), 0};
+            entity->place.take_angles(angles), navigation->turned(angles);
         } else if (what == "order") {
             NavigationOrder order;
             order.kind = NavigationOrder::Kind(next());

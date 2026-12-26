@@ -278,6 +278,30 @@ const LevelPath* CAIComponent::choose_path() const {
     return level_path(names.begin()[which].c_str());
 }
 
+const LevelPath* CAIComponent::path_in_front() const {
+    const float x = entity->place.place().x, angle = entity->place.angles().y;
+    const LevelPath* nearest = nullptr;
+    float least = 0x1.fffffep127f;
+    for (const String& name : paths_of_preset()) {
+        const LevelPath* const path = level_path(name.c_str());
+        if (!path || path->lines.size() != 1) continue;
+        const Bounds3 its = path->bounds(0);
+        const float middle = canonical(canonical(its.least.x + its.most.x) * 0.5f);
+        if (!((angle > 0 && middle > x) || (angle < 0 && middle < x))) continue;
+        const float away = std::fabs(canonical(middle - x));
+        if (away < least) least = away, nearest = path;
+    }
+    return nearest;
+}
+
+bool CAIComponent::target_is_over(const LevelPath& path) const {
+    const CEntity* const target = target_of(*entity);
+    if (!target || path.lines.size() != 1) return false;
+    const Bounds3 its = path.bounds(0);
+    const float x = target->place.place().x;
+    return its.least.x <= x && its.most.x >= x;
+}
+
 void CAIComponent::add_landmark(const char* name, const char* place) { m_landmarks.append({String(name), String(place)}); }
 
 // Left out: a vector, by a name with "v".

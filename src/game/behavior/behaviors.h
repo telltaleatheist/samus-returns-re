@@ -158,15 +158,18 @@ class CGotoAction : public CBaseAction {
     const CClass* get_class() const override { return &s_class; }
 };
 
-// Goes along its path. vtable 0x006E1704
+// Goes along a path of its preset, and changes to a better one after a time, or once its target isn't over or under it. vtable 0x006E1704
+// Not kept: that its movement asks it whether it may do something (+0x38, 12 bytes, and +0x44); it says yes (0x0027F094).
 class CFollowPathAction : public CGotoAction {
  public:
     static constexpr uint32_t k3dsSize = 0x48;
     static CClass s_class;   // @ 0x0077D3E4
     static void declare(Declare<CFollowPathAction>& d);              // @ 0x0027F0A0
     const CClass* get_class() const override { return &s_class; }
-    // Left out: all that it does (0x0027F570, 0x0027ED9C, 0x0027F08C, 0x0027F3E8).
-    BehaviorStatus run(float) override { return BehaviorStatus::kRunning; }
+    void begin() override;                                           // @ 0x0027F570
+    BehaviorStatus run(float delta) override;                        // @ 0x0027ED9C
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0027F08C
+    void ends(BehaviorStatus how) override;                          // it stands where it is. @ 0x0027F3E8
 
     using PathType = PathOrder::Type;
 
@@ -174,8 +177,15 @@ class CFollowPathAction : public CGotoAction {
     float m_radius = 0;                              // +0x1C
     bool m_looks_to_first = true;                    // +0x20
     PathType m_type = PathType::kLoop;               // +0x24
+    const LevelPath* m_path = nullptr;               // +0x28
+    float m_time = 0;                                // +0x2C, seconds on that path
+    float m_share = 0;                               // +0x30, of its speed
     bool m_begins_toward_player = false;             // +0x34
     bool m_ignores_collision = false;                // +0x35
+    bool m_goes_on = false;                          // +0x36, on a path in front of it, as an action had it move that way
+
+ private:
+    void follow();                                   // vtable +0x4C. @ 0x0027F2A4
 };
 
 }  // namespace msr::game
