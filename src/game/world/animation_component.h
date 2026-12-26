@@ -54,6 +54,14 @@ class CAnimationComponent : public CComponent {
     bool may_play(const StringId& name, uint32_t flags) const;       // some node may. @ 0x003512D0
     void set_default(const StringId& name);                          // @ 0x0035153C
     void set_time(float seconds, bool tells_events);                 // of all that runs. @ 0x00351C10
+    void set_time_in(const char* nodes, float seconds);              // of those that go by that name; no events are told. @ 0x001C8804
+    // What the first of those that go by that name plays, or null, and how far in it is: 0 without one.
+    const Action* action_in(const char* nodes) const;                // @ 0x001D83EC, 0x005B3498
+    float seconds_in(const char* nodes) const;                       // @ 0x001D8414
+    int32_t frame_in(const char* nodes) const;                       // @ 0x001D8444
+    void hold(bool holds);                                           // the actions stay where they are, or go on. @ 0x001E1F48
+    bool is_over() const;                                            // no action that runs has any way to go. @ 0x005B37F8
+    StringId asked_for() const;                                      // the name by which the first that runs was asked for. @ 0x005B3E6C
     bool steps_joints_at_once() const;                              // for the model's step. @ 0x003532D8
     bool steps_hidden() const;                                      // the same: also while it isn't shown. @ 0x00353C24
     void go_on(const Action& ended, const CAnimatedNode& node);      // the action that follows. @ 0x00351244

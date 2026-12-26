@@ -22,6 +22,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/frozen_component.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/level_shapes.h"
 
@@ -137,7 +138,7 @@ int main() {
             const Vector3 here = words.vector(), there = words.vector(), wall = words.vector();
             entity.place.put_at(here), hers.place.put_at(there);
             const float speed = words.real();
-            moves->speed = {speed, speed, speed};
+            moves->speed = moves->real_speed = {speed, speed, speed}, moves->real_speed_length = speed;
             level = how & 32 ? std::make_unique<LevelShapes>() : nullptr;
             g_level_shapes = level.get();
             static std::unique_ptr<Collider> round;
@@ -179,7 +180,9 @@ int main() {
             now->navigation.m_has_order = false;
             if (what == "begins") dive.begins();
             if (what == "step") dive.step(0);
-            if (what == "ends") dive.ends();
+            CFrozenComponent ice;
+            ice.m_state = what == "ends" && words.next() == 2 ? CFrozenComponent::State::kInFrame : CFrozenComponent::State::kNot;
+            if (what == "ends") entity.ways[size_t(Way::kFrozen)] = &ice, dive.ends(), entity.ways[size_t(Way::kFrozen)] = nullptr;
             if (what == "met") dive.met(entity, Touch());
             if (what == "stepped") dive.stepped(StepListener::How(words.next()));
             if (now->navigation.m_has_order) {
@@ -195,7 +198,7 @@ int main() {
             std::printf("phase %d from", dive.m_phase), say(dive.m_from), std::printf(" to"), say(dive.m_to);
             std::printf(" hears %d\nturned", dive.m_moves.get() ? 1 : 0);
             if (entity.was_turned) say(entity.place.angles()); else std::printf(" -");
-            std::printf(" along %d speed", now->gullugg.looks_along), say(moves->speed), std::printf(" air %d\n", moves->in_air);
+            std::printf(" along %d speed", now->gullugg.looks_along), say(moves->speed), std::printf(" real"), say(moves->real_speed), std::printf(" %x air %d\n", bits(moves->real_speed_length), moves->in_air);
         }
         std::puts(".");
         std::fflush(stdout);

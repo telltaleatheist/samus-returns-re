@@ -43,7 +43,7 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CParallel` | all side by side; the first that ends decides, and the others are aborted |
 | `CRepeat` | its child again and again; with `m_bWait` from the next step on |
 | `CRepeatIfFailed` | the same for as long as its child fails; when that succeeds, so does this |
-| `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
+| `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsFrozen`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
 | `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
 | `CStorePosInBlcAction` | keeps where the creature is among its AI's values, as three numbers under the name `m_sPropName`; or where another one is, whose name is in the value `m_sEntityNameBlc` |
 | `CWasImpacted` | asks whether the last hit was less than `m_fTime` seconds ago; with `m_bCheckTargetInTheBack` also whether its target is behind it, and it may turn ([hits](#hits)) |
@@ -51,6 +51,7 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CCheckDamageAndTurnAction` | the same once hits have taken so much energy, or its target could be reached for so long |
 | `CCheckCancelAttackOrderAction` | goes on for good; lets the attack go that the AI chose ahead, once it may not begin any more ([attacks.md](attacks.md), "Taking turns") |
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
+| `CSetAnimAction` | starts an action, with `m_iMinRandSuffix` and `m_iMaxRandSuffix` one of several by a drawn number behind its name. With `m_bWaitAnimEnd` it goes on until that is over, and with `m_bWaitIfFrozen` for as long as the creature is [frozen](freezing.md). `CSetCrazyEndAnimAction` waits the same way |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
 `CCanAttackCondition` and `CAttackAction`: [attacks.md](attacks.md). `CFollowPathAction`: "Along a path" below.
@@ -145,7 +146,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
+- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4 and the settings' +0x30, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
 - **Paths:** whether a target can be reached by one along walls (the settings' +0x99 at 2, in 0x259580; and that the settings' +0x118, which is 0 and which nothing found sets, is added to that height while Samus hangs); a path
   along the ground, for those who walk (0x25A344).

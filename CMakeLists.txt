@@ -324,6 +324,7 @@ add_library(msr_game STATIC
   src/game/world/model_joint.cpp
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
+  src/game/world/frozen_component.cpp
   src/game/world/enemy_movement.cpp
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
@@ -575,6 +576,9 @@ target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)
 add_executable(beams_in_play_probe EXCLUDE_FROM_ALL tests/world/beams_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(beams_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(beams_in_play_probe PRIVATE tests/graphics)
+add_executable(frozen_in_play_probe EXCLUDE_FROM_ALL tests/world/frozen_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(frozen_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(frozen_in_play_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
@@ -599,6 +603,8 @@ add_executable(doors_probe EXCLUDE_FROM_ALL tests/world/doors_probe.cpp)
 target_link_libraries(doors_probe PRIVATE msr_game)
 add_executable(door_shields_probe EXCLUDE_FROM_ALL tests/world/door_shields_probe.cpp)
 target_link_libraries(door_shields_probe PRIVATE msr_game)
+add_executable(frozen_probe EXCLUDE_FROM_ALL tests/world/frozen_probe.cpp)
+target_link_libraries(frozen_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
 target_link_libraries(triggers_probe PRIVATE msr_game)
 add_executable(attack_probe EXCLUDE_FROM_ALL tests/world/attack_probe.cpp)

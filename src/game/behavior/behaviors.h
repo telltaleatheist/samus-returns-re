@@ -1,5 +1,7 @@
 // The nodes of behavior trees that ask how things are, and those that have the creature do something. docs/ai.md.
 #pragma once
+#include <string>
+
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/behavior/base_condition.h"
@@ -26,6 +28,16 @@ class CIsElectrified : public CBaseCondition {
     static void declare(Declare<CIsElectrified>& d);                 // @ 0x0027BC64
     const CClass* get_class() const override { return &s_class; }
     bool holds() const override;                                     // @ 0x0027BC68
+};
+
+// vtable 0x006E40A8
+class CIsFrozen : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0077FC58
+    static void declare(Declare<CIsFrozen>& d);                      // @ 0x0029D684
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0029D688
 };
 
 // vtable 0x006E0F9C
@@ -106,6 +118,32 @@ class CWaitAction : public CBaseAction {
     bool m_first = false;                            // +0x29
 };
 
+// Starts an action, its own or the one that a value names, and may wait for its end. vtable 0x006E12E4
+class CSetAnimAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x34;
+    static CClass s_class;   // @ 0x0077C75C
+    static void declare(Declare<CSetAnimAction>& d);                 // @ 0x0027BE9C
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override;                                           // @ 0x0027C14C
+    BehaviorStatus run(float delta) override;                        // @ 0x0027BD3C
+
+    StringId m_action{""};                           // +0x18
+    StringId m_action_name{""};                      // +0x1C, a value's that is used instead
+    bool m_forced = false;                           // +0x20
+    bool m_updates_model = false;                    // +0x21, at once; it isn't: CAnimationComponent::play
+    bool m_waits_for_end = false;                    // +0x22
+    bool m_waits_if_frozen = true;                   // +0x23, with m_waits_for_end
+    int32_t m_least_suffix = -1;                     // +0x24, a number after the name, drawn from these two; below 0: none
+    int32_t m_most_suffix = -1;                      // +0x28
+    int32_t m_suffix = -1;                           // +0x2C, the last one that was drawn
+    bool m_started = false;                          // +0x30
+    bool m_goes_on_from = false;                     // +0x31, at the frame where the one before it is
+
+ private:
+    std::string asked() const;                       // the action's name, without the number
+};
+
 // Starts the action that ends another. vtable 0x006E186C
 class CSetEndAnimAction : public CBaseAction {
  public:
@@ -113,7 +151,6 @@ class CSetEndAnimAction : public CBaseAction {
     static void declare(Declare<CSetEndAnimAction>& d);              // @ 0x0028107C
     const CClass* get_class() const override { return &s_class; }
     void begin() override { m_started = false; }                     // @ 0x00281198
-    // Left out: to wait for its end (m_waits_for_end, m_waits_if_frozen), and to begin it where the one before it is (m_goes_on_from).
     BehaviorStatus run(float delta) override;                        // @ 0x00280D88
     virtual const char* end_action() const = 0;                      // vtable +0x4C
     virtual const char* allowed_by() const = 0;                      // vtable +0x50: a tag that it waits for, which may name another action

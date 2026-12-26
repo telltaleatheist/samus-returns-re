@@ -147,7 +147,6 @@ The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks th
 
 ## Not ported yet
 
-- In the dive: that one that is frozen stops at once (0x33079C with the entity's +0x1B4).
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
   +0xD88).
 

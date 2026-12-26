@@ -22,7 +22,7 @@ Of two nodes only the settings are compared here, and what they do without an at
 That the movement tells the behavior tree of its steps (0x2BA5B8, 0x2B90FC) is stood in for too.
 CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C).
 Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, effects, a script part, which the entity here doesn't
-have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
+have; a node that waits for the end of its action (`frozen` has it); that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

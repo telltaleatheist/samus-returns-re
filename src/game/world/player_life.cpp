@@ -24,6 +24,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -157,7 +158,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
 }
 
 // Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); her abilities, of which some keep a hit off or answer it (0x005B7620), and the Energy Shield
-// (0x005A4760); that who is frozen doesn't hurt her (its +0x1B4); that in the ball with both ways shut nothing at all counts as with her; that who holds her (+0x184) matters;
+// (0x005A4760); that in the ball with both ways shut nothing at all counts as with her; that who holds her (+0x184) matters;
 // that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what scripts and others hear (0x002C19B8, +0x1750 of the game's object); and what comes of no life with "Ignore Death".
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
@@ -174,6 +175,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (!m_only_reacts && ((!hit.m_whatever && (cannot_be_hurt() || action_has(*entity, "Ignore Impact"))) || is_dead())) return HitResult::kCannotBeHurt;
     const CLifeComponent* const its_life = hit.m_by ? life_of(*hit.m_by) : nullptr;
     if (its_life && its_life->is_dead()) return HitResult::kCannotBeHurt;
+    if (hit.m_by && is_frozen(*hit.m_by)) return HitResult::kCannotBeHurt;
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
 
     constexpr float kLittle = 0.1f;

@@ -63,6 +63,7 @@
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/enemy_life.h"
+#include "game/world/frozen_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
@@ -112,6 +113,7 @@ std::span<CClass* const> all_classes() {
         &game::CAttackPreset::s_class,
         &game::CAttackPreset_Default::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
+        &game::CSetAnimAction::s_class,
         &game::CSetCrazyEndAnimAction::s_class,
         &game::CSetEndAnimAction::s_class,
         &game::CAttackAction::s_class,
@@ -133,6 +135,7 @@ std::span<CClass* const> all_classes() {
         &game::CIsAIIgnored::s_class,
         &game::CIsDead::s_class,
         &game::CIsElectrified::s_class,
+        &game::CIsFrozen::s_class,
         &game::CWasImpacted::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
@@ -186,7 +189,9 @@ std::span<CClass* const> all_classes() {
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,
+        &game::CCharClassFrozenComponent::s_class,
         &game::CTunableFrozenComponent::s_class,
+        &game::CFrozenComponent::s_class,
         &game::CTunableGrappleBeamComponent::s_class,
         &game::CBeamGun::s_class,
         &game::CBombGun::s_class,

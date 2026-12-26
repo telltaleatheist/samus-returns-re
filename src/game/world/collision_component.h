@@ -62,12 +62,13 @@ class CCollisionComponent : public CComponent {
 
     static const file::Registry* s_files;            // ours alone: where their files are read from; set by ActorClasses
 
- private:
-    void place(ColliderRow& row, bool always);                       // @ 0x001EBF04
-    void put_in_space();                                             // @ 0x0035ECA0
     // As its action at play says: on other layers while it has "Modify Collider State", out of the space while it has "Disable Colliders".
     // @ 0x0035F810
     void follow_action();
+
+ private:
+    void place(ColliderRow& row, bool always);                       // @ 0x001EBF04
+    void put_in_space();                                             // @ 0x0035ECA0
     void change_as(NamedValues& arguments, bool from_file);          // of that tag: from the layers they have, or from its file's. @ 0x00360F7C, 0x00360244
     void drop_other_side();                                          // @ 0x0035F99C
 };

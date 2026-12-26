@@ -25,6 +25,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
@@ -213,9 +214,12 @@ int main() {
             begin_draws();
             melee.m_begun = true;                // a blow goes on; it ends when it answers
             other.ways[size_t(Way::kAnimation)] = &animation;
+            CFrozenComponent ice;
+            ice.m_state = how & 1024 ? CFrozenComponent::State::kFrozen : CFrozenComponent::State::kNot;
+            other.ways[size_t(Way::kFrozen)] = how & 512 ? &ice : nullptr;
             const HitResult result = part->hit(hit);
             if (!melee.m_begun) std::puts("strikes back");
-            other.ways[size_t(Way::kAnimation)] = nullptr;
+            other.ways[size_t(Way::kAnimation)] = other.ways[size_t(Way::kFrozen)] = nullptr;
             say_draws();
             say_effects();
             std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);

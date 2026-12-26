@@ -19,6 +19,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/frozen_component.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
@@ -77,6 +78,13 @@ void show_part(const CCharClassComponent& part) {
             std::printf(" %08x", bits(x));
         std::printf(" %d %08x %08x %08x %d %d", p->m_dies_of_power_bombs, bits(p->m_flash_for), bits(p->m_least_between_sounds), bits(p->m_most_between_sounds), p->m_immune_effect,
                     p->m_never_turns);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassFrozenComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_absorbs_ice, p->m_goes_to_pieces, p->m_thaws_by_action, p->m_ice_model, p->m_charged_ice_model, p->m_ice_scale, p->m_keeps_damage, p->m_shakes_for, p->m_shakes_by, p->m_extra_material,
+             p->m_extra_charged_color_r, p->m_extra_charged_color_g, p->m_extra_charged_color_b, p->m_extra_charged_color_a, p->m_extra_color_r, p->m_extra_color_g, p->m_extra_color_b, p->m_extra_color_a,
+             p->m_extra_thaw_color_r, p->m_extra_thaw_color_g, p->m_extra_thaw_color_b, p->m_extra_thaw_color_a, p->m_extra_usual_color_r, p->m_extra_usual_color_g, p->m_extra_usual_color_b,
+             p->m_extra_usual_color_a, p->m_extra_charged_color_acc1, p->m_extra_color_acc1, p->m_extra_thaw_color_acc1, p->m_extra_usual_color_acc1);
     }
     if (const auto* const p = dynamic_cast<const CCharClassAbilityComponent*>(&part)) std::printf(" %d %s %s", p->m_locks_on, p->m_kill_effect.c_str(), p->m_kill_sound.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassWeaponMovement*>(&part))

@@ -3784,7 +3784,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C85CC	228	8			unknown	none	no evidence	src/game/world/trigger_component.cpp let_go	triggers	
 001C86B0	20				unknown	none	no evidence	src/game/world/entity_store.h has		
 001C86C4	320	12			engine	weak	related code 0.90, strength 1.8: callers, neighbors	src/game/world/entity_store.cpp EntityStore::take	entity_store entity_store_real	
-001C8804	60				unknown	none	no evidence			
+001C8804	60				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::set_time_in	frozen	
 001C8840	40				engine	weak	related code 0.64, strength 1.0: neighbors			
 001C8868	152	12		939	engine	high	class 0079C224: constructor	src/game/world/actor_class.h CCharClassComponent	actor_files, actor_files_real	
 001C8900	92	12			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -4032,9 +4032,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D8160	576	36			unknown	none	no evidence	src/game/world/blocks.cpp block_has_room	blocks	
 001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers	src/game/world/blocks.h m_kind	shots_into_blocks	
 001D83B0	60	16		1067	unknown	none	no evidence			
-001D83EC	40				unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
-001D8414	48	4			unknown	none	no evidence			
-001D8444	40				unknown	none	no evidence			
+001D83EC	40				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::action_in	samus_aims_freely samus_aims_freely_in_first_level	
+001D8414	48	4			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::seconds_in	frozen	
+001D8444	40				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::frame_in	frozen	
 001D846C	48				world	weak	related code 0.71, strength 1.7: callers	src/game/world/action_tags.cpp start_action_at_end		
 001D849C	108				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag_number	actions, actions_real	
 001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
@@ -4162,7 +4162,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1E04	204	8			samus	weak	related code 0.62, strength 0.9: callers			
 001E1ED0	104				unknown	none	no evidence			
 001E1F38	16				unknown	none	no evidence	src/game/world/entity.cpp use_class	entities entities_real	
-001E1F48	176	8			unknown	none	no evidence	src/game/world/aim_component.cpp hold	samus_aims_freely samus_aims_freely_in_first_level	
+001E1F48	176	8			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::hold	samus_aims_freely samus_aims_freely_in_first_level frozen	
 001E1FF8	168	8			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::play	actions	
 001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin	spawns spawns_in_play	
@@ -6765,10 +6765,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027BC68	56	4		264	enemies	high	file 264: between 0027BC64 and 0027BCA0	src/game/behavior/behaviors.cpp CIsElectrified::holds	ai	
 0027BCA0	16			264	enemies	high	class 0077FBCC: vtable			
 0027BCB0	140	8	create	167	enemies	high	class 0077C75C: create			
-0027BD3C	344	8		167	enemies	high	file 167: between 0027BCB0 and 0027BE9C			
+0027BD3C	344	8		167	enemies	high	file 167: between 0027BCB0 and 0027BE9C	src/game/behavior/behaviors.cpp CSetAnimAction::run	frozen	
 0027BE94	8			167	enemies	high	file 167: between 0027BCB0 and 0027BE9C			
-0027BE9C	688	432	fields	167	enemies	high	class 0077C75C: fields			
-0027C14C	524	16		167	enemies	high	file 167: between 0027BE9C and 0027C358			
+0027BE9C	688	432	fields	167	enemies	high	class 0077C75C: fields	src/game/behavior/behaviors.cpp CSetAnimAction::declare	registrations	
+0027C14C	524	16		167	enemies	high	file 167: between 0027BE9C and 0027C358	src/game/behavior/behaviors.cpp CSetAnimAction::begin	frozen	
 0027C358	96	8		167	enemies	high	class 0077C75C: sets its vtable			
 0027C3B8	44	4		167	enemies	high	class 0077C75C: vtable			
 0027C3E4	132	12	create	242	enemies	high	class 0077EFD0: create			
@@ -6878,7 +6878,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00280D60	4		fields	246	enemies	high	class 0077F200: fields			
 00280D64	20			246	enemies	high	file 246: between 00280D60 and 00280D78			
 00280D78	16			246	enemies	high	class 0077F200: vtable			
-00280D88	748	20			enemies	weak	related code 0.82, strength 1.5: neighbors	src/game/behavior/behaviors.cpp CSetEndAnimAction::run	ai	
+00280D88	748	20			enemies	weak	related code 0.82, strength 1.5: neighbors	src/game/behavior/behaviors.cpp CSetEndAnimAction::run	ai frozen	
 00281074	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/behaviors.h CBaseAction::abort	ai	
 0028107C	284	164	fields	171	enemies	high	class 0077C98C: fields	src/game/behavior/behaviors.cpp CSetEndAnimAction::declare	registrations	
 00281198	24			171	enemies	high	file 171: between 0028107C and 002811B0	src/game/behavior/behaviors.h CSetEndAnimAction::begin	ai	
@@ -7633,8 +7633,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029D61C	24			293	enemies	high	file 293: between 0029D618 and 0029D634			
 0029D634	16			293	enemies	high	class 00780B90: vtable			
 0029D644	64	4	create	265	enemies	high	class 0077FC58: create			
-0029D684	4		fields	265	enemies	high	class 0077FC58: fields			
-0029D688	44			265	enemies	high	file 265: between 0029D684 and 0029D6B4			
+0029D684	4		fields	265	enemies	high	class 0077FC58: fields	src/game/behavior/behaviors.cpp CIsFrozen::declare	registrations	
+0029D688	44			265	enemies	high	file 265: between 0029D684 and 0029D6B4	src/game/behavior/behaviors.cpp CIsFrozen::holds	frozen	
 0029D6B4	16			265	enemies	high	class 0077FC58: vtable			
 0029D6C4	64	4	create	267	enemies	high	class 0077FD70: create			
 0029D704	4		fields	267	enemies	high	class 0077FD70: fields			
@@ -8067,7 +8067,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BC46C	148	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/ground_walk.cpp GroundWalk::take_angle	ground_walk ground_steps	
 002BC500	4			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC504	336	16		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_round	enemy_contacts ground_steps	
-002BC654	72	4		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
+002BC654	72	4		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::was_frozen	frozen	
 002BC69C	412	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_to_player	ground_steps melee_in_play	
 002BC838	104			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC8A0	248	20		884	enemies	high	class 00799CD4: accessor	src/game/world/enemy_movement.cpp CEnemyMovement::set_state	enemy_movement	
@@ -8765,46 +8765,46 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EECB4	32	4		668	graphics-engine	high	class 0078EAFC: sets its vtable	src/game/camera/death_camera.h CDeathCameraCtrl	registrations samus_dies	
 002EECD4	16			668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.h get_class	registrations	
 002EECE4	64		create	681	enemies	high	class 0078F2FC: create			
-002EED24	2248	316		681	enemies	high	class 0078F2FC: vtable			
+002EED24	2248	316		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.cpp CFrozenComponent::pre_begin_play	frozen frozen_in_play	
 002EF5EC	236	20		681	enemies	high	file 681: reads its variable 00748D50			
 002EF6D8	648	16		681	enemies	high	file 681: between 002EF5EC and 002EF960			
-002EF960	448	24		681	enemies	high	file 681: reads its variable 0078F380			
+002EF960	448	24		681	enemies	high	file 681: reads its variable 0078F380	src/game/world/frozen_component.cpp CFrozenComponent::thaw	frozen frozen_in_play	
 002EFB20	144	8		681	enemies	high	class 0078F2FC: vtable			
-002EFBB0	676	136		681	enemies	high	file 681: between 002EFB20 and 002EFE54			
-002EFE54	104	64	fields	681	enemies	high	class 0078F2FC: fields			
-002EFEBC	32			681	enemies	high	class 0078F2FC: vtable			002EFEDC
+002EFBB0	676	136		681	enemies	high	file 681: between 002EFB20 and 002EFE54	src/game/world/frozen_component.cpp CFrozenComponent::go_to_pieces	frozen frozen_in_play	
+002EFE54	104	64	fields	681	enemies	high	class 0078F2FC: fields	src/game/world/frozen_component.cpp CFrozenComponent::declare	registrations	
+002EFEBC	32			681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.cpp CFrozenComponent::renew	frozen frozen_in_play	002EFEDC
 002EFEDC	292	12		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
-002F0000	328	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
+002F0000	328	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0	src/game/world/frozen_component.cpp CFrozenComponent::freeze	frozen frozen_in_play	
 002F0148	84	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
 002F019C	260	20		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
-002F02A0	300	20		681	enemies	high	file 681: reads its variable 00748D58			
+002F02A0	300	20		681	enemies	high	file 681: reads its variable 00748D58	src/game/world/frozen_component.cpp CFrozenComponent::end_in_frame	frozen frozen_in_play	
 002F03CC	312	16		681	enemies	high	file 681: reads its variable 0078F364			
 002F0504	204	8		681	enemies	high	file 681: between 002F03CC and 002F05D0			
 002F05D0	340	16		681	enemies	high	file 681: reads its variable 0078F354			
 002F0724	280	12		681	enemies	high	file 681: reads its variable 0078F364			
-002F083C	604	24		681	enemies	high	file 681: reads its variable 0078F31C			
+002F083C	604	24		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F0A98	4			681	enemies	high	class 0078F2FC: vtable			
 002F0A9C	76			681	enemies	high	file 681: between 002F0A98 and 002F0C88			
 002F0AE8	416	4		681	enemies	high	file 681: between 002F0A98 and 002F0C88			
-002F0C88	572	24		681	enemies	high	file 681: reads its variable 0078F31C			
-002F0EC4	1400	144		681	enemies	high	file 681: reads its variable 0078F31C			
+002F0C88	572	24		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
+002F0EC4	1400	144		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F143C	8		create	681	enemies	high	class 0078F488: create			
 002F1444	5980	3484	fields	681	enemies	high	class 0078F488: fields	src/game/tunables/enemy_tunables.cpp CTunableFrozenComponent::declare	registrations	
 002F2BA0	16			681	enemies	high	class 0078F488: vtable			
 002F2BB0	4			681	enemies	high	class 0078F488: vtable			
-002F2BB4	196	8		681	enemies	high	file 681: reads its variable 0078F31C			
+002F2BB4	196	8		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::factor	frozen frozen_in_play	
 002F2C78	308	12		681	enemies	high	file 681: reads its variable 0078F354			
-002F2DAC	572	24		681	enemies	high	file 681: reads its variable 0078F31C			
+002F2DAC	572	24		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F2FE8	300	16		681	enemies	high	file 681: reads its variable 0078F364			
-002F3114	532	16		681	enemies	high	file 681: reads its variable 0078F31C			
-002F3328	520	36		681	enemies	high	class 0078F2FC: vtable			
-002F3530	160	4		681	enemies	high	file 681: between 002F3328 and 002F35D0			
-002F35D0	12			681	enemies	high	class 0078F2FC: vtable			002F35DC
-002F35DC	500	76		681	enemies	high	file 681: reads its variable 00748D4C			
+002F3114	532	16		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
+002F3328	520	36		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
+002F3530	160	4		681	enemies	high	file 681: between 002F3328 and 002F35D0	src/game/world/frozen_component.cpp CFrozenComponent::hit	frozen frozen_in_play	
+002F35D0	12			681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.h turned_off	frozen frozen_in_play	002F35DC
+002F35DC	500	76		681	enemies	high	file 681: reads its variable 00748D4C	src/game/world/frozen_component.cpp CFrozenComponent::set_state	frozen frozen_in_play	
 002F37D0	24			681	enemies	high	class 0078F2FC: vtable			
 002F37E8	4			681	enemies	high	class 0078F2FC: vtable			
 002F37EC	4			681	enemies	high	class 0078F2FC: vtable			
-002F37F0	268	32		681	enemies	high	class 0078F2FC: constructor			
+002F37F0	268	32		681	enemies	high	class 0078F2FC: constructor	src/game/world/frozen_component.h CFrozenComponent	frozen frozen_in_play	
 002F38FC	180	8		681	enemies	high	class 0078F2FC: vtable			
 002F39B0	168	8		681	enemies	high	class 0078F2FC: vtable			
 002F3A58	84	4	create	448	enemies	high	class 00786688: create			
@@ -10347,7 +10347,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034DF3C	232	12		729	enemies	high	file 729: between 0034DE4C and 0034E0F8	src/game/world/enemy_movement.cpp CSideEnemyMovement::ask_to_go	enemy_movement	
 0034E024	28			729	enemies	high	file 729: between 0034DE4C and 0034E0F8	src/game/world/enemy_movement.h CSideEnemyMovement::turns_as_it_moves	enemy_movement	
 0034E040	184	4		729	enemies	high	file 729: between 0034DE4C and 0034E0F8			
-0034E0F8	88	8		729	enemies	high	file 729: reads its variable 00791774			
+0034E0F8	88	8		729	enemies	high	file 729: reads its variable 00791774	src/game/world/enemy_movement.cpp CSideEnemyMovement::was_frozen	frozen	
 0034E150	84			729	enemies	high	class 00791754: vtable	src/game/world/enemy_movement.cpp CSideEnemyMovement::begin_play	enemy_movement	
 0034E1A4	24			729	enemies	high	class 00791754: vtable			
 0034E1BC	44			729	enemies	high	file 729: between 0034E1A4 and 0034E318	src/game/world/enemy_movement.cpp CGulluggMovement::set_angles	enemy_movement	0034E1E8
@@ -12517,7 +12517,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D2D54	92	16		680	enemies	high	file 680: between 003D2C98 and 003D2DC8			
 003D2DB0	24			680	enemies	high	file 680: between 003D2C98 and 003D2DC8			
 003D2DC8	156	4		680	enemies	high	class 0078F264: vtable			
-003D2E64	1888	1100	fields	680	enemies	high	class 0078F264: fields			
+003D2E64	1888	1100	fields	680	enemies	high	class 0078F264: fields	src/game/world/frozen_component.cpp CCharClassFrozenComponent::declare	registrations actor_files actor_files_real	
 003D35C4	80	8		680	enemies	high	class 0078F264: vtable			
 003D3614	24			495	enemies	high	class 007882A4: vtable			
 003D362C	840	140		495	enemies	high	class 007882A4: vtable			
@@ -18976,18 +18976,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B33EC	12	4	returns constant	889	graphics-engine	high	class 00799FFC: vtable			
 005B33F8	52				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag		
 005B342C	108				samus	weak	related code 0.79, strength 1.8: callers			
-005B3498	56	4			unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
+005B3498	56	4			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::action_in	samus_aims_freely samus_aims_freely_in_first_level frozen	
 005B34D0	108				unknown	none	no evidence			
 005B353C	72	4			samus	weak	related code 0.61, strength 1.4: callers			
 005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors	src/game/graphics/action_clock.cpp own_seconds	samus_in_water moves_in_water	
 005B3674	220				samus	weak	related code 0.92, strength 1.8: callers			
 005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::find_moving	samus_low_edges samus_low_edges_in_first_level	
-005B37F8	120				unknown	none	no evidence			
+005B37F8	120				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::is_over	frozen	
 005B3870	52	4			engine	weak	related code 0.60, strength 0.9: callers	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
 005B38A4	92	4			world	weak	related code 0.75, strength 1.5: callers			
 005B3900	56	4			samus	weak	related code 0.60, strength 1.5: callers			
 005B3938	1332	84		922	graphics-engine	high	file 922: reads its variable 0079B908	src/game/world/animation_component.cpp CAnimationComponent::motion	actions, actions_real	
-005B3E6C	148	4		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0			
+005B3E6C	148	4		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/animation_component.cpp CAnimationComponent::asked_for	frozen	
 005B3F00	20			922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/enemy_movement.cpp CEnemyMovement::turned_by_action	enemy_contacts	
 005B3F14	356	12		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/animation_component.cpp CAnimationComponent::motion_of	samus_hangs samus_hangs_in_first_level	
 005B4078	188	4		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/animation_component.cpp CAnimationComponent::motion_ahead	actions, actions_real	

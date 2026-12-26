@@ -156,6 +156,54 @@ void CAnimationComponent::set_time(float seconds, bool tells_events) {
         if (node->m_runs) node->m_playing.set_time(seconds, tells_events, true, false);
 }
 
+void CAnimationComponent::set_time_in(const char* nodes, float seconds) {
+    const AnimationTree::Named* const named = m_tree ? m_tree->named(StringId(nodes)) : nullptr;
+    if (!named) return;
+    for (CAnimatedNode* const node : named->nodes) node->m_playing.set_time(seconds, false, true, false);
+}
+
+static const CAnimatedNode* first_of(const AnimationTree* tree, const char* nodes) {
+    const AnimationTree::Named* const named = tree ? tree->named(StringId(nodes)) : nullptr;
+    return named && !named->nodes.empty() ? named->nodes[0] : nullptr;
+}
+
+const Action* CAnimationComponent::action_in(const char* nodes) const {
+    const CAnimatedNode* const first = first_of(m_tree, nodes);
+    return first ? first->m_playing.m28 : nullptr;
+}
+
+float CAnimationComponent::seconds_in(const char* nodes) const {
+    const CAnimatedNode* const first = first_of(m_tree, nodes);
+    return first ? first->m_playing.m10 : 0.0f;
+}
+
+int32_t CAnimationComponent::frame_in(const char* nodes) const {
+    const CAnimatedNode* const first = first_of(m_tree, nodes);
+    return first ? first->m_playing.m14 : 0;
+}
+
+void CAnimationComponent::hold(bool holds) {
+    if (!m_tree) return;
+    for (CAnimatedNode* const node : m_tree->m_animated) node->m_playing.m04 = holds ? -1.0f : 0.0f;
+}
+
+bool CAnimationComponent::is_over() const {
+    if (!m_tree) return true;
+    for (const CAnimatedNode* const node : m_tree->m_animated) {
+        if (!node->m_runs) continue;
+        const Action* const action = node->m_playing.m28;
+        if (!action || action->m04 == Action::kRepeats || action->seconds != node->m_playing.m10) return false;
+    }
+    return true;
+}
+
+StringId CAnimationComponent::asked_for() const {
+    if (m_tree)
+        for (const CAnimatedNode* const node : m_tree->m_animated)
+            if (node->m_runs) return node->m94;
+    return StringId();
+}
+
 // Left out: those that asked to be told that an action ends are told first (0x00353330). Nothing ported asks.
 void CAnimationComponent::go_on(const Action& ended, const CAnimatedNode& node) {
     if (node.m_playing.m28 != &ended || ended.m04 == Action::kStays) return;

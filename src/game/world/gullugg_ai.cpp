@@ -17,6 +17,7 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/level_shapes.h"
 
 namespace msr::game {
@@ -127,11 +128,13 @@ void CGulluggDiveAttack::step(float) {
     m_phase = 1;
 }
 
-// Left out: that one that is frozen stands still at once (its part at +0x1B4), as nothing is frozen without the ice.
 void CGulluggDiveAttack::ends() {
     listen_to(nullptr);
     look_ahead();
-    if (CGulluggMovement* const moves = gullugg_movement_of(*m_entity)) moves->looks_along = false;
+    if (CGulluggMovement* const moves = gullugg_movement_of(*m_entity)) {
+        moves->looks_along = false;
+        if (is_frozen(*m_entity)) moves->real_speed = {0, 0, 0}, moves->real_speed_length = 0;
+    }
     stand_here();
 }
 

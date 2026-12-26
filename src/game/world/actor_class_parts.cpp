@@ -12,6 +12,7 @@
 #include "game/world/attack_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/frozen_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
@@ -55,6 +56,7 @@ constexpr Known kKnown[] = {
     {"CGammaAttackComponent", &CCharClassAttackComponent::s_class},
     {"CGammaElectricPulse", kPlain},
     {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
+    {"CGlowflyFrozenComponent", &CCharClassFrozenComponent::s_class},
     {"CGunComponent", kPlain},
     {"CGunzooMovement", &CCharClassEnemyMovement::s_class},
     {"CHazarousPoolComponent", kPlain},

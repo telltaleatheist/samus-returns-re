@@ -654,6 +654,18 @@ void CSideEnemyMovement::begin_play() {
     first_angles = entity->place.angles();
 }
 
+void CEnemyMovement::was_frozen() {
+    if (!its->moves_when_frozen) return;
+    const Vector3 angles = entity->place.angles();
+    entity->face({0, angles.y, angles.z});
+}
+
+void CSideEnemyMovement::was_frozen() {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (ai && ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kWalls) return;
+    entity->face({0, 0x1.921fb6p+0f, 0});
+}
+
 bool CSideEnemyMovement::keeps_its_angles() const { return !its || !its->along_ground || CEnemyMovement::keeps_its_angles(); }
 
 Vector3 CSideEnemyMovement::angles_on_path() const { return within_half_turn(Vector3{-leans_on_path(), entity->place.angles().y, 0}); }

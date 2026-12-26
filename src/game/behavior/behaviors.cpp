@@ -3,8 +3,10 @@
 #include <bit>
 #include <cmath>
 #include <optional>
+#include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -12,10 +14,12 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/frozen_component.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -25,6 +29,8 @@ using crt::canonical;
 
 constinit CClass CIsDead::s_class = a_class<CIsDead, CBaseCondition>("CIsDead");
 constinit CClass CIsElectrified::s_class = a_class<CIsElectrified, CBaseCondition>("CIsElectrified");
+constinit CClass CIsFrozen::s_class = a_class<CIsFrozen, CBaseCondition>("CIsFrozen");
+constinit CClass CSetAnimAction::s_class = a_class<CSetAnimAction, CBaseAction>("CSetAnimAction");
 constinit CClass CIsAIIgnored::s_class = a_class<CIsAIIgnored, CBaseCondition>("CIsAIIgnored");
 constinit CClass CHasTrackAtCondition::s_class = a_class<CHasTrackAtCondition, CBaseCondition>("CHasTrackAtCondition");
 constinit CClass CCanAttackCondition::s_class = a_class<CCanAttackCondition, CBaseCondition>("CCanAttackCondition");
@@ -95,6 +101,7 @@ bool turn_round(CEntity& own, CEnemyMovement& moves) {
 
 void CIsDead::declare(Declare<CIsDead>&) {}
 void CIsElectrified::declare(Declare<CIsElectrified>&) {}
+void CIsFrozen::declare(Declare<CIsFrozen>&) {}
 void CIsAIIgnored::declare(Declare<CIsAIIgnored>&) {}
 void CHasTrackAtCondition::declare(Declare<CHasTrackAtCondition>& d) { d.field<&CHasTrackAtCondition::m_tag>("m_sTrack", ""); }
 void CCanAttackCondition::declare(Declare<CCanAttackCondition>& d) {
@@ -109,6 +116,18 @@ void CWaitAction::declare(Declare<CWaitAction>& d) {
     d.field<&CWaitAction::m_seconds>("m_fTime", 1.0f);
     d.field<&CWaitAction::m_seconds_name>("m_sTime", "");
     d.field<&CWaitAction::m_at_least_a_step>("m_bWaitTick", false);
+}
+void CSetAnimAction::declare(Declare<CSetAnimAction>& d) {
+    using C = CSetAnimAction;
+    d.field<&C::m_action>("m_sAnim", "");
+    d.field<&C::m_action_name>("m_sAnimProp", "");
+    d.field<&C::m_forced>("m_bForce", false);
+    d.field<&C::m_updates_model>("m_bUpdateModel", false);
+    d.field<&C::m_waits_for_end>("m_bWaitAnimEnd", false);
+    d.field<&C::m_waits_if_frozen>("m_bWaitIfFrozen", true);
+    d.field<&C::m_goes_on_from>("m_bSyncWithCurrent", false);
+    d.field<&C::m_least_suffix>("m_iMinRandSuffix", -1);
+    d.field<&C::m_most_suffix>("m_iMaxRandSuffix", -1);
 }
 void CSetEndAnimAction::declare(Declare<CSetEndAnimAction>& d) {
     d.field<&CSetEndAnimAction::m_forced>("m_bForce", false);
@@ -168,6 +187,8 @@ bool CIsElectrified::holds() const {
     const CAIComponent* const ai = ai_of(m_entity);
     return ai && 0 < ai->m_electrified_for;
 }
+
+bool CIsFrozen::holds() const { return m_entity && is_frozen(*m_entity); }
 
 // Left out: that a boss is while it is a placeholder (0x005A079C).
 bool CIsAIIgnored::holds() const {
@@ -459,19 +480,65 @@ const char* CSetCrazyEndAnimAction::end_action() const {
     return ai && ai->own() ? ai->own()->m_crazy_end_action.c_str() : "";
 }
 
-BehaviorStatus CSetEndAnimAction::run(float) {
-    if (m_started) return kSuccess;
-    StringId action(end_action());
-    if (allowed_by()[0]) {
-        const ActionCall::Span* const allowed = m_entity ? action_tag(*m_entity, allowed_by()) : nullptr;
-        if (!allowed) return kRunning;
-        if (action.empty()) return kFailed;
-        StringId other;
-        if (allowed->arguments && names_action(*allowed->arguments, &other) && !other.empty()) action = other;
+namespace {
+// For a node that started that action: whether it goes on waiting. Inline at 0x0027BD3C and 0x00280D88.
+bool waits_for(const CEntity* entity, const StringId& action, bool if_frozen) {
+    const CAnimationComponent* const its = entity ? animation_of(*entity) : nullptr;
+    return (its && its->asked_for() == action && !its->is_over()) || (if_frozen && entity && is_frozen(*entity));
+}
+}  // namespace
+
+std::string CSetAnimAction::asked() const {
+    String text(m_action.c_str());
+    if (!m_action_name.empty()) find_text(m_entity, m_action_name, &text);
+    return text.length() ? text.c_str() : "";
+}
+
+// FIX (A): without a tree the original reads through null as it asks which frame the last one is at.
+void CSetAnimAction::begin() {
+    m_started = false;
+    std::string action = asked();
+    const CAnimationComponent* const its = m_entity ? animation_of(*m_entity) : nullptr;
+    if (action.empty() || !its) return;
+    if (m_least_suffix >= 0 && m_most_suffix >= 0) {
+        const int32_t end = m_most_suffix + 1;
+        m_suffix = m_least_suffix;
+        if (end != m_least_suffix) m_suffix += (crt::random() & 0x7FFF) % (end - m_least_suffix);
+        action += std::to_string(m_suffix);
     }
+    m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0, m_goes_on_from ? its->frame_in("FullBody") : 0);
+    if (m_started) return;
+    const char* const before = its->m_place == 1 ? "left" : its->m_place == 2 ? "right" : its->m_place == 4 ? "water" : "";
+    m_started = plays_action(*m_entity, (before + action).c_str());
+}
+
+BehaviorStatus CSetAnimAction::run(float) {
+    if (!m_started) return kFailed;
+    if (!m_waits_for_end) return kSuccess;
+    std::string action = asked();
+    if (m_suffix >= 0) action += std::to_string(m_suffix);
+    return waits_for(m_entity, StringId(action.c_str()), m_waits_if_frozen) ? kRunning : kSuccess;
+}
+
+BehaviorStatus CSetEndAnimAction::run(float) {
+    if (!m_started) {
+        StringId action(end_action());
+        if (allowed_by()[0]) {
+            const ActionCall::Span* const allowed = m_entity ? action_tag(*m_entity, allowed_by()) : nullptr;
+            if (!allowed) return kRunning;
+            if (action.empty()) return kFailed;
+            StringId other;
+            if (allowed->arguments && names_action(*allowed->arguments, &other) && !other.empty()) action = other;
+        }
+        if (action.empty()) return kFailed;
+        const CAnimationComponent* const its = animation_of(*m_entity);
+        m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0, m_goes_on_from && its ? its->frame_in("FullBody") : 0) || plays_action(*m_entity, action.c_str());
+        if (!m_started) return kFailed;
+    }
+    if (!m_waits_for_end) return kSuccess;
+    const StringId action(end_action());             // not another that a tag named
     if (action.empty()) return kFailed;
-    m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0) || plays_action(*m_entity, action.c_str());
-    return m_started ? kSuccess : kFailed;
+    return waits_for(m_entity, action, m_waits_if_frozen) ? kRunning : kSuccess;
 }
 
 // FIX (A), as in the next one: without a target none is behind it, where the original reads through null.

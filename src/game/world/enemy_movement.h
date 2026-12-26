@@ -49,6 +49,7 @@ class CEnemyMovement : public CCharacterMovement {
     // One that follows the ground turns to who plays, on its path, and its navigation has it stand. vtable +0x124. @ 0x002BC69C
     virtual void turn_to_player();
     virtual Vector3 angles_on_path() const;                          // for its feet to be on the ground. vtable +0x128. @ 0x005A9138
+    virtual void was_frozen();                                       // it may turn at once, by its settings. vtable +0x12C. @ 0x002BC654
     // Whether it may go from one place to another, and as far as it may: not past the ends of its path, nor the box around Samus. Without `is_limited` nothing is written.
     // vtable +0x138. @ 0x002BA748
     bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
@@ -133,6 +134,7 @@ class CSideEnemyMovement : public CEnemyMovement {
     // It looks where it goes, and `look` counts for nothing. @ 0x0034DF3C
     void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;
     void set_angles(Vector3& angles) const override;                 // @ 0x0034E1E8
+    void was_frozen() override;                                      // it turns to the right, but for one on walls. @ 0x0034E0F8
     bool turns_as_it_moves() const override { return its && its->turns_as_it_moves; }   // @ 0x0034E024
     Vector3 angles_on_path() const override;                         // about y as it is. @ 0x005B31E8
 

@@ -8,6 +8,7 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
@@ -23,6 +24,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
+#include "game/world/frozen_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 
@@ -161,10 +163,15 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     } else if (hit.m_kinds & kChargeBeam && !(hit.m_kinds & kIceBeam) && action_has(*entity, "Crazy")) {
         hit.m_damage = m_life;
     }
+    CFrozenComponent* const ice = frozen_of(*entity);
+    if (ice && g_game->m_ice_first)
+        if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
     if (minds && minds->asks_about(*entity, hit)) {
         if (minds->ignores(*entity, hit)) return HitResult::kNoHarm;
         if (const HitResult answer = ai->met_hit(hit); answer != HitResult::kNothing) return answer;
     }
+    if (ice && !g_game->m_ice_first)
+        if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
     if (hit.m_contact.m_says & Contact::kToward) m_hit_toward = hit.m_contact.m_toward;
     if (is_dead()) return HitResult::kNothing;
@@ -195,7 +202,7 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         ai->m_values.set(CAIComponent::section(), damage_so_far(), canonical(hit.m_damage + so_far));
     }
     flash(hit);
-    if (its && (!(m_since_sound >= 0) || m_since_sound >= m_next_sound)) {
+    if (its && !is_frozen(*entity) && (!(m_since_sound >= 0) || m_since_sound >= m_next_sound)) {
         constexpr float kShare = 0x1.0002p-15f;      // 1 / 32767, at 0x00365590
         m_since_sound = 0;
         const float drawn = static_cast<float>(crt::random() & 0x7FFF);

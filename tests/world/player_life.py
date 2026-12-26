@@ -100,6 +100,7 @@ class Original:
         guest.put(self.melee + 8, self.entity)
         self.held = room(12)
         guest.put(self.held, 0, 100, self.melee)
+        self.ice = room(0xA0)
         self.gun, self.looks, self.others_looks, self.box = room(0x150), room(0x320), room(0x320), room(0x90)
         colors.clear()
         guest.put(self.animation + 0x30, room(0x100))
@@ -170,8 +171,11 @@ class Original:
             guest.put(hit + 0x64, kinds)
             guest.put(hit + 0x74, impact)
             guest.put(self.other + 0x15C, self.animation)
+            guest.put(self.other + 0x1B4, self.ice if how & 512 else 0)
+            uc.mem_write(self.ice + 0x44, bytes([how >> 9 & 2]))
             answer = f"{self.slot(0x8C, hit)} {word(hit + 4):x} {byte(hit + 0x11)}"
             guest.put(self.other + 0x15C, 0)
+            guest.put(self.other + 0x1B4, 0)
         elif what == "trigger":
             time, how, damage, first, seconds, kinds, since = given
             at = self.action
@@ -253,7 +257,7 @@ def requests(rng):
         damage = a((bits(15), bits(15), bits(14), bits(30), bits(500), bits(0.05), bits(0.1), 0, bits(-5), LEAST, LEAST + 1, NAN))
         kinds = sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))})
         if what == "hit":
-            yield (what, a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)) | a((0, 0, 0, 64)) | a((0, 0, 128, 384)), damage, kinds, a((0, 8, 0x38)),
+            yield (what, a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)) | a((0, 0, 0, 64)) | a((0, 0, 128, 384)) | a((0, 0, 0, 512, 1536)), damage, kinds, a((0, 8, 0x38)),
                    f(7, -7), a((0, 0, 1, 2, 3)))
         elif what == "trigger":
             yield (what, f(10, 11, 12.5, 15), a((0, 0, 0, 1)) | a((0, 2)) | a((0, 4)) | a((0, 8)) | a((0, 0, 16)) | a((0, 32, 32)), damage, f(1, 0, 20), a((bits(5), bits(5), bits(0), NAN)), kinds,

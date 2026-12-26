@@ -5,7 +5,7 @@ whether it may dive (0x5B0408, with 0x5E19D4, which `attack_choice` has), the ac
 
 Stood in for: the target (0x19E80C), what a thing is (0x1EB828, 0x1D28A0), which action plays (0x1BECA4, 0x5B3498) and the start of one (0x1E1FF8), the order to its navigation (0x1E2360, which `ai`
 has), who hears of the movement's steps (0x2BA5B8, 0x2B90FC, which `enemy_movement` has), the way through the level's walls (0x5DE638, which `way_tests` and `spaces` have: here one round wall, by
-the test's own reckoning), and for its AI's own part of 0x3685A4 and 0x3685E8 what all AIs do (0x25B630, 0x25C2B4). Not run, as ours leaves it out: that one that is frozen stops at once.
+the test's own reckoning), and for its AI's own part of 0x3685A4 and 0x3685E8 what all AIs do (0x25B630, 0x25C2B4).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -86,6 +86,7 @@ class Original(attack_choice.Original):
         self.dive = self.ai + 0x8D8
         guest.call(0x330F18, self.dive)
         guest.put(self.dive + 8, self.entity)
+        self.ice = room(0xA0)
         self.navigation, self.mode, self.level = room(0x100), room(0x100), room(0x500)
         guest.put(self.entity + 0x19C, self.navigation)
         now["is"] = {self.ai_settings + 0x124: (SETTINGS,), self.ai: (AI,)}
@@ -110,6 +111,7 @@ class Original(attack_choice.Original):
             now["is"][moves] = () if not how & 2 else (MOVES, GULLUGG_MOVES) if how & 4 else (MOVES,)
             uc.mem_write(moves + 0x81, bytes([how >> 3 & 1]))
             guest.put(moves + 0x128, speed, speed, speed)
+            guest.put(moves + 0x90, speed, speed, speed, speed)
             uc.mem_write(ai + 0x920, bytes([how >> 4 & 1]))
             guest.put(guest.GAME + 0x318, self.level if how & 32 else 0)
             guest.put(self.level + 0x4D8, SPACE)
@@ -154,6 +156,8 @@ class Original(attack_choice.Original):
             out.append(f"on its path {byte(ai + 0x920)}")
             guest.put(entity + 0x19C, self.navigation)
         else:
+            guest.put(entity + 0x1B4, self.ice if what == "ends" and given[0] else 0)
+            uc.mem_write(self.ice + 0x44, bytes([5 if what == "ends" and given[0] == 2 else 0]))
             guest.call({"begins": 0x330B9C, "step": 0x330914, "ends": 0x33079C, "met": 0x330544}[what], dive, entity)
         if what in ("begins", "step", "ends", "met", "stepped"):
             w = lambda at, *offsets: " ".join(f"{word(at + offset):x}" for offset in offsets)   # noqa: E731
@@ -161,7 +165,7 @@ class Original(attack_choice.Original):
                 raise SystemExit("another hears of the steps")
             out.append(f"phase {word(dive + 0x30)} from {w(dive, 0x18, 0x1C, 0x20)} to {w(dive, 0x24, 0x28, 0x2C)} hears {len(now['hears'])}")
             angles = w(entity, 0xA4, 0xA8, 0xAC) if byte(entity + 0x108) else "-"
-            out.append(f"turned {angles} along {byte(moves + 0x3F4)} speed {w(moves, 0x128, 0x12C, 0x130)} air {byte(moves + 0x81)}")
+            out.append(f"turned {angles} along {byte(moves + 0x3F4)} speed {w(moves, 0x128, 0x12C, 0x130)} real {w(moves, 0x90, 0x94, 0x98, 0x9C)} air {byte(moves + 0x81)}")
         done = out[:]
         out.clear()
         return done
@@ -206,7 +210,7 @@ def main():
                     yield around(plays)
                     for _ in range(2):
                         yield a((("step",), ("step",), ("step",), ("met",), ("stepped", a((1, 2, 3, 6, 6)))))
-                yield ("ends",)
+                yield "ends", a((0, 1, 2, 2))
             yield "ai", a((3, 3, 3, 1, 0)), a((2, 2, 1)), a((0, 1, 5, 0xFFFFFFFF, 0x80000001))
 
     count = left_out = 0

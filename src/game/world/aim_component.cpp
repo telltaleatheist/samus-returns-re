@@ -23,6 +23,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_joint.h"
@@ -59,17 +60,6 @@ const StringId& free_action(const CEntity& samus) {
     return kFreeActions[action_has(samus, "Hang") ? 1 : action_has(samus, "Crouch") ? 2 : 3];
 }
 
-// What the first of those nodes plays, or null. @ 0x001D83EC, 0x005B3498
-const Action* action_of(const CAnimationComponent& its, const char* nodes) {
-    const AnimationTree::Named* const named = its.m_tree ? its.m_tree->named(StringId(nodes)) : nullptr;
-    return named && !named->nodes.empty() ? named->nodes[0]->m_playing.m28 : nullptr;
-}
-
-// The actions stay where they are, as the angle says that. @ 0x001E1F48
-void hold(CAnimationComponent& its, bool holds) {
-    if (!its.m_tree) return;
-    for (CAnimatedNode* const node : its.m_tree->m_animated) node->m_playing.m04 = holds ? -1.0f : 0.0f;
-}
 bool is_up(float angle) { return bits(angle) - 0x3F96CBE5 < 0x6487ED; }              // from 67.5 to 112.5
 bool is_front_up(float angle) { return bits(angle) - 0x3EC90FDC <= 0xCDBC08; }       // from 22.5 to 67.5
 bool is_front_down(float angle) { return bits(angle) - 0xBEC90FDC <= 0xCDBC08; }
@@ -282,7 +272,7 @@ bool CAimComponent::may_lock() const {
     return life && !crt::gt_or_nan(life->m_dead_for, settings_of_it().lock_after_dead);
 }
 
-// Her stick ends it when it points elsewhere, and so does what it struck once it acts again. Left out: one that is frozen (its part "FROZEN") keeps her.
+// Her stick ends it when it points elsewhere, and so does what it struck once it acts again.
 AimState CAimComponent::wanted_when_locked(bool anew) const {
     constexpr float kLeast = 0x1.99999ap-4f, kFar = 0x1.333334p-2f;
     const float off = m_near.off;
@@ -303,7 +293,7 @@ AimState CAimComponent::wanted_when_locked(bool anew) const {
     const auto* const life = dynamic_cast<const CLifeComponent*>(who->way(Way::kLife));
     if (life && !(life->m_dead_for > settings_of_it().lock_after_dead)) {
         if (life->m_state == CLifeComponent::State::kDead || !who->way(Way::kAnimation)) return AimState::kNone;
-        if (action_has(*who, "Crazy") || action_has(*who, "Can Be Grabbed")) return AimState::kNone;
+        if (action_has(*who, "Crazy") || action_has(*who, "Can Be Grabbed") || is_frozen(*who)) return AimState::kNone;
     }
     return other;
 }
@@ -375,13 +365,13 @@ void CAimComponent::begin_free() {
     const auto* const gun = dynamic_cast<const CGunComponent*>(entity->way(Way::kGun));
     const StringId& action = free_action(*entity);
     if (its && its->play(action, gun && gun->mAC ? 0.0f : -1.0f)) {
-        const Action* const now = action_of(*its, "Top");
+        const Action* const now = its->action_in("Top");
         if (now && action == kFreeActions[1]) {   // hanging: the angles of its frames 45 to 75. FIX (A): the original reads through null
             const float frames = static_cast<float>(static_cast<int32_t>(now->frames));
             m_closed[0] = {canonical(0x1.1abe4cp+8f / frames), canonical(0x1.d73d2ap+8f / frames)};
             m_closed_speed = kTurn;
         }
-        hold(*its, true);
+        its->hold(true);
         if (now) m_laser_waits = canonical(now->m14 + 0x1.111112p-5f);
         m_since_shot = settings_of_it().laser_goes_after;
     }
@@ -403,7 +393,7 @@ void CAimComponent::end_free(bool was_locked) {
     static const StringId kInvert("fallanaloginvert"), kFall("fall"), kHangEnd("hangaimend"), kCrouchEnd("crouchshot"), kRelaxEnd("relaxshot"),
         kCrouchUnlocked("crouchshotend"), kRelaxUnlocked("relaxshotend");
     CAnimationComponent* const its = animation_of(*entity);
-    if (its) hold(*its, false);
+    if (its) its->hold(false);
     hide_laser();
     if (!its) return;
     if (!action_has(*entity, "Analog Aim")) return;
@@ -412,7 +402,7 @@ void CAimComponent::end_free(bool was_locked) {
     look_by_stick(false);
     const float faces = entity->place.angles().y;
     const bool turns = (plane::whole(faces) > 0x3FC00000 && samus->look.x < 0) || (bits(faces) > 0xBFC00000 && samus->look.x > 0);
-    const Action* const now = action_of(*its, "FullBody");
+    const Action* const now = its->action_in("FullBody");
     if (now && now->name == kFreeActions[0] && std::bit_cast<int32_t>(m_free_angle) > 0x3FC90FDB && sign(samus->look.x) != sign(m_side))
         its->play(kInvert, 0, 0x409);
     bool keeps_angles = false;
@@ -480,7 +470,7 @@ void CAimComponent::place_ahead(CEntity& who) {
     constexpr float kLeast = 0x1.99999ap-4f;
     const CAnimationComponent* const its = animation_of(who);
     if (!its || !action_has(who, "Flying")) return;
-    const Action* const now = action_of(*its, "FullBody");
+    const Action* const now = its->action_in("FullBody");
     if (!now || now->m04 == Action::kRepeats) return;
     const float at = its->m_tree->named(StringId("FullBody"))->nodes[0]->m_playing.m10;
     float until = canonical(settings_of_it().lock_on_prediction + at);
@@ -559,7 +549,7 @@ void CAimComponent::turn_to(float angle, float delta) {
     m_free_angle = within_half_turn(m_free_angle);
     if (m_free_angle < 0) m_free_angle = canonical(m_free_angle + kTurn);
     CAnimationComponent* const its = animation_of(*entity);
-    if (const Action* const top = its ? action_of(*its, "Top") : nullptr)   // FIX (A): the original reads through null
+    if (const Action* const top = its ? its->action_in("Top") : nullptr)   // FIX (A): the original reads through null
         its->set_time(canonical(canonical(top->seconds * 0x1.45f306p-3f) * m_free_angle), false);
     look_by_stick(true);
 }

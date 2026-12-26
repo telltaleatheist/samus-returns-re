@@ -27,6 +27,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 
@@ -65,6 +66,10 @@ struct Looks : CComponent {                      // a model of two materials
 };
 template <class Moves> struct ByTag : Moves {       // it keeps its angles as the tag says
     bool keeps_its_angles() const override { return tags.contains("Ignore Rotation"); }
+};
+struct Ice : CFrozenComponent {
+    HitResult hit(Hit&) override { return std::printf("asks the ice\n"), answer; }
+    HitResult answer = HitResult::kNothing;
 };
 struct Minds : CCharClassAIComponent {
     bool harmless = false;
@@ -126,6 +131,7 @@ int main() {
     CFactionComponent side, her_side;
     effects.settings = &effects_settings, unported.settings = &ai_settings;
     Colliders colliders;
+    Ice ice;
     Looks looks;
     ByTag<CCharacterMovement> any_moves;
     ByTag<CSideEnemyMovement> side_moves;
@@ -204,6 +210,9 @@ int main() {
             hers.ways[size_t(Way::kFaction)] = her_side.m_side == Side::kNone ? nullptr : &her_side;
             navigation->m_look.x = words.real(), navigation->m_look.y = words.real(), navigation->m_look.z = words.real();
             entity.was_turned = false;
+        } else if (what == "ice") {
+            entity.ways[size_t(Way::kFrozen)] = words.next() ? &ice : nullptr;
+            ice.m_state = CFrozenComponent::State(words.next()), ice.answer = HitResult(words.next()), g_game->m_ice_first = words.next();
         } else if (what == "poke") {
             CEnemyLifeComponent& p = *part;
             p.m_most = words.real(), p.m_life = words.real(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next(), p.m_state = CLifeComponent::State(words.next());
