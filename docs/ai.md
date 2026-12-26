@@ -1,7 +1,7 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and the paths aren't, so a creature
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and following a path aren't, so a creature
 goes through its tree and is told to stand and where to look, but not to follow a path or to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
@@ -69,6 +69,15 @@ into the store ends it as well (0x256BD8). Nothing that is ported electrifies an
 `AddBlackboardParam` (0x2571C4) puts a value where the behavior tree reads it, in the section `Params` of a blackboard of its own ([blackboards.md](blackboards.md)). The first letter of its name says of
 what kind it is: `i`, `f`, `b`, `s`. `AddLandmark` (0x255A14) names a place, and `SetNavPathPolyGenerationType` (0x259D98) says how paths are made.
 
+## Paths
+
+The level's list has paths, by name ([scenario.md](scenario.md)). The level's script gives them to its creatures. `AddPresetLogicPath` (0x257A54) names one for one of the attack's presets, by number. The
+gulluggs have one preset, 0, and fly along its paths while they don't attack. `AddIdleLogicPath` (0x256898) names one for creatures whose tree has a `CFollowIdlePathAction`, which isn't
+ported. A path that the level doesn't have, or a preset that the creature doesn't have, is passed over. Taking a creature into use anew forgets them all.
+
+**Which one it takes** (0x5A22F8, 0x5A1AFC). Those of its preset are gone through once, beginning at a random one. A path with one line whose left and right ends its target is between comes first; of several, the
+one whose middle is nearest to the target. If there is none, it is the one whose middle is nearest among the others; and if no path has one line, or there is no target, any.
+
 ## Its life and its death
 
 Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
@@ -80,7 +89,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).
-- **Paths:** the level's (0x59D734), which `AddPresetLogicPath` (0x257A54, 0x257AFC) and `AddIdleLogicPath` (0x256898) name; whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
+- **Paths:** that a creature takes one ([below](#paths) is only which); whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 2 to 4, of which 2 follows a path (0x4075F4 with 0x406D08, 0x42C048, 0x4461B8); a function to call once it stands (an order's +0x1C); and that a mode goes on by how fast the joint
   went that the tag "Ignore AI Navigation" names (in 0x3A1C68). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.

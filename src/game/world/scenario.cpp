@@ -96,6 +96,16 @@ Scenario::~Scenario() {
     if (m_lists->m_scenario == this) m_lists->m_scenario = nullptr;
 }
 
+Bounds3 LevelPath::bounds(size_t line) const {
+    constexpr float kMost = 0x1.fffffep127f;
+    Bounds3 its{{kMost, kMost, kMost}, {-kMost, -kMost, -kMost}};
+    for (const Vector3& at : lines[line]) {
+        its.least = {lesser(its.least.x, at.x), lesser(its.least.y, at.y), lesser(its.least.z, at.z)};
+        its.most = {greater(its.most.x, at.x), greater(its.most.y, at.y), greater(its.most.z, at.z)};
+    }
+    return its;
+}
+
 // Left out: it stops before the shapes, after a camera and between two actors when +0x1378 of the game object is set (docs/level-loading.md).
 bool Scenario::read_list(data::Bytes file, ActorClasses& classes) {
     data::FileReader from(file);

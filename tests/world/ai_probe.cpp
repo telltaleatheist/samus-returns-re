@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
@@ -29,6 +30,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
+#include "game/world/scenario.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -129,6 +131,14 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     std::printf(" %d %d %d %d %d %d %d %d %d '%s' %d %d %d %d %d\n", ai.m_may_sleep, ai.m_ignored, ai.m_ignored_for_time, ai.m2C0, ai.m_uses_polygons, ai.m810, ai.m8C0, ai.m_no_attacks, ai.m8C8,
                 ai.m_forced_attack.c_str(), ai.m_forced_preset, ai.m_shows_crazy, entity.sleeps, entity.m38, ai.m_tells_point);
     for (const auto& each : ai.m_landmarks) std::printf("landmark %s %s\n", each.name.c_str(), each.place.c_str());
+    for (const auto& names : ai.m_preset_paths) {
+        std::printf("paths");
+        for (const String& each : names) std::printf(" %s", each.c_str());
+        std::puts("");
+    }
+    std::printf("idle paths");
+    for (const String& each : ai.m_idle_paths) std::printf(" %s", each.c_str());
+    std::puts("");
     if (!ai.m_states) return;
     const auto name = [](const CAIBaseState* state) { return state ? state->m_name.c_str() : "none"; };
     std::printf("states %s after %s\n", name(ai.m_states->m_now.get()), name(ai.m_states->m_before.get()));
@@ -197,6 +207,7 @@ int main() {
     auto* const sent = static_cast<OneFile*>(devices.add(std::make_unique<OneFile>()));
     devices.set_default(StringId("one"));
     std::unique_ptr<BehaviorTreeFiles> files;
+    std::unique_ptr<Scenario> scenario;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -217,6 +228,7 @@ int main() {
             if (navigation) navigation->take_settings(&goes_so, false), navigation->entity = entity.get();
             files.reset(), files = std::make_unique<BehaviorTreeFiles>(devices);
             tree.m_tree = StringId("");
+            tree.m_presets = idle.m_presets = 0;
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
@@ -240,6 +252,23 @@ int main() {
                 for (char& c : text) c = c == '_' ? ' ' : c;
                 tags.insert(text);
             }
+        } else if (what == "level") {            // its paths: how many presets there are, a seed, and for each path a name, how many lines, and for each how many places
+            idle.m_presets = tree.m_presets = next(), crt::seed_random(next());
+            scenario = next() ? std::make_unique<Scenario>(game_entities(), StringId("a"), StringId("b")) : nullptr;
+            game_entities().m_scenario = scenario.get();
+            for (uint32_t left = next(); left--;) {
+                words >> text;
+                LevelPath path{StringId(text.c_str()), std::vector<std::vector<Vector3>>(next())};
+                for (auto& line : path.lines) {
+                    line.resize(next());
+                    for (Vector3& at : line) at.x = real(), at.y = real(), at.z = real();
+                }
+                scenario->m_paths.push_back(std::move(path));
+            }
+        } else if (what == "choose") {
+            ai->m_preset = next();
+            const LevelPath* const path = ai->choose_path();
+            std::printf("chose %s\n", path ? path->name.c_str() : "none");
         } else if (what == "poke") {
             for (float* const each : {&ai->m1A4, &ai->m1A8, &ai->m1AC, &ai->m1B4, &ai->m1B8, &ai->m1D4, &ai->m2C4, &ai->m2C8, &ai->m2CC, &ai->m_since_electrified, &ai->m_electrified_for, &ai->m8C4,
                                       &ai->m8CC, &ai->m_ignored_for})

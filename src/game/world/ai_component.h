@@ -13,10 +13,12 @@
 
 namespace msr::game {
 
+struct LevelPath;
+
 // What becomes of a creature that touches the lightning armor.
 enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
 
-// Its attacks (+0x30) come with them. vtable 0x006D5C08
+// Left out: its attacks and their presets (+0x34). vtable 0x006D5C08
 class CCharClassAIComponent : public CCharClassComponent {
  public:
     static CClass s_class;   // @ 0x00783484
@@ -24,6 +26,9 @@ class CCharClassAIComponent : public CCharClassComponent {
     const CClass* get_class() const override { return &s_class; }
 
     virtual void add_states(AIStateMachine& to, CEntity& creature) const;   // vtable +0x24. @ 0x005BA960
+    virtual void add_presets() {}                    // vtable +0x50, the ways in which it may attack. @ 0x004384C4
+
+    int32_t m_presets = 0;                           // +0x30, how many
 
     float m_short_distance = -1.0f;                  // +0x60
     float m_long_distance = -1.0f;                   // +0x64
@@ -68,13 +73,14 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
     StringId m_tree;                                 // +0x120, the file's path
 };
 
-// Left out: its attack (0x00412364, 0x004125C0). vtable 0x006DCE58
+// Left out: its attack (0x00412364). vtable 0x006DCE58
 class CCharClassGulluggAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1A8;
     static CClass s_class;   // @ 0x00786570
     static void declare(Declare<CCharClassGulluggAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
+    void add_presets() override { ++m_presets; }     // Left out: the preset itself. @ 0x004125C0
 };
 
 // vtable 0x006CC11C
@@ -99,7 +105,7 @@ class CAIComponent : public CComponent {
 
     // What scripts tell it.
     void add_landmark(const char* name, const char* place);          // @ 0x00255A14
-    void add_preset_path(float attack, const char* path);            // @ 0x00257A54
+    void add_preset_path(float preset, const char* path);            // of the level, for one of its attacks' presets. @ 0x00257A54, 0x00257AFC
     void add_idle_path(const char* path);                            // @ 0x00256898
     void add_value(MemoryStream& given);                             // the name's first letter says of what kind. @ 0x002571C4
     void use_polygons(bool on) { m_uses_polygons = on; }             // @ 0x00259D98
@@ -111,6 +117,10 @@ class CAIComponent : public CComponent {
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
     void turned_round() { ++m810; }
+
+    // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
+    // Null without one. @ 0x005A22F8
+    const LevelPath* choose_path() const;
 
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
@@ -126,7 +136,10 @@ class CAIComponent : public CComponent {
     // vtable +0x14 keeps them. @ 0x0025C2B4
     void take_settings(CCharClassComponent* settings, bool its_own) override;
 
+    const List<String>& paths_of_preset() const;                     // vtable +0x100. @ 0x005A0AB8
+
  private:
+    int32_t nearest_path(const List<String>& names) const;           // -1 for none. @ 0x005A1AFC
     // Whether there is a target, and whether it could be reached. vtable +0x168. @ 0x00259580
     virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
     virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
@@ -151,6 +164,7 @@ class CAIComponent : public CComponent {
     float m1B4 = -1.0f;                              // +0x1B4
     float m1B8 = -1.0f;                              // +0x1B8
     AIStateMachine* m_states = nullptr;              // +0x1BC, its own
+    int32_t m_preset = 0;                            // +0x1C0, of the attack it is at
     float m1D4 = 0;                                  // +0x1D4, seconds left
     bool m_may_sleep = false;                        // +0x21C, until its first step
     bool m_ignored = false;                          // +0x21D, it does nothing
@@ -168,6 +182,8 @@ class CAIComponent : public CComponent {
     float m2CC = -1.0f;                              // +0x2CC
     float m_since_electrified = -1.0f;               // +0x2D0
     float m_electrified_for = -1.0f;                 // +0x2D4, seconds left, none at first
+    List<List<String>> m_preset_paths;               // +0x2D8, for each preset names of paths; the original has room for 3 presets with 8 names each
+    List<String> m_idle_paths;                       // +0x4C8, for 8 names
     List<Landmark> m_landmarks;                      // +0x56C, a list with a fixed room in the original
     float m_speed_factor = 1.0f;                     // +0x7F0, of its settings' speed; its vtable +0x8C, 0x005A1AD0, gives it
     float m_on_screen_for = 0;                       // +0x7F4

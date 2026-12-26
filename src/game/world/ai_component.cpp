@@ -1,8 +1,11 @@
 #include "game/world/ai_component.h"
 
+#include <cmath>
 #include <memory>
 
 #include "crt/arm_float.h"
+#include "crt/arm_int.h"
+#include "crt/random.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
@@ -13,6 +16,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
@@ -42,6 +46,12 @@ void count_down(float* seconds, float delta) {
 void add_to_one(bool holds, float* held, float* not_held, float delta) {
     add(holds ? held : not_held, delta);
     *(holds ? not_held : held) = 0;
+}
+
+// Of the level that is loaded, by its name. @ 0x0059D734
+const LevelPath* level_path(const char* name) {
+    const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
+    return scenario && *name ? find(scenario->m_paths, StringId(name)) : nullptr;
 }
 }  // namespace
 
@@ -82,6 +92,7 @@ CCharClassBehaviorTreeAIComponent::~CCharClassBehaviorTreeAIComponent() {
 }
 void CCharClassBehaviorTreeAIComponent::after_reading() {
     if (g_behavior_tree_files && !m_tree.empty()) g_behavior_tree_files->use(m_tree);
+    add_presets();
 }
 void CCharClassGulluggAIComponent::declare(Declare<CCharClassGulluggAIComponent>&) {}
 
@@ -158,7 +169,7 @@ void CBehaviorTreeAIComponent::came_from_point() {
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
 }
 
-// Left out: what goes with its attacks (+0x1C0, +0x1DC, +0x2D8), its paths (+0x4C8, +0x884) and its look as a placeholder (0x00553F20).
+// Left out: what goes with its attacks (+0x1DC), its path along the ground (+0x884) and its look as a placeholder (0x00553F20).
 void CAIComponent::renew() {
     CComponent::renew();
     m_no_attacks = m8C8 = false;
@@ -175,6 +186,9 @@ void CAIComponent::renew() {
     m2C4 = m2C8 = m2CC = m_since_electrified = m2B8 = m2BC = -1.0f;
     m2C0 = false;
     m1A8 = m1AC = m1B0 = m1B4 = m1B8 = -1.0f;
+    m_preset = 0;
+    m_preset_paths.clear();
+    m_idle_paths.clear();
     m_landmarks.clear();
     m_placeholder = true;
     m_forced_attack = StringId("");
@@ -205,9 +219,54 @@ void CAIComponent::electrify(float seconds) {
     start_action(*entity, m_own->m_electrified_end_action.c_str(), kOnlyAfter);
 }
 
-// Left out, both: the paths themselves. They are of the level's shapes (0x0059D734).
-void CAIComponent::add_preset_path(float, const char*) { log_once("A path that its attacks take isn't ported: AddPresetLogicPath"); }
-void CAIComponent::add_idle_path(const char*) { log_once("A path that a creature takes isn't ported: AddIdleLogicPath"); }
+// FIX (A): a preset below 0 is passed over.
+void CAIComponent::add_preset_path(float preset, const char* path) {
+    const int32_t number = crt::to_s32(preset);
+    if (!m_own || number < 0 || number >= m_own->m_presets || !level_path(path)) return;
+    m_preset_paths[uint32_t(number)].append(String(path));
+}
+void CAIComponent::add_idle_path(const char* path) {
+    if (level_path(path)) m_idle_paths.append(String(path));
+}
+
+const List<String>& CAIComponent::paths_of_preset() const {
+    static const List<String> kNone;
+    return m_preset >= 0 && uint32_t(m_preset) < m_preset_paths.size() ? m_preset_paths.begin()[m_preset] : kNone;
+}
+
+int32_t CAIComponent::nearest_path(const List<String>& names) const {
+    constexpr float kFar = 0x1.fffffep127f;
+    const int32_t count = int32_t(names.size());
+    const int32_t start = count ? crt::divide(crt::random() & 0x7FFF, count).remainder : 0;
+    const CEntity* const target = target_of(*entity);
+    int32_t with_target = -1, other = -1;
+    float least_with = kFar, least_other = kFar;
+    for (int32_t i = 0; i < count; ++i) {
+        const int32_t at = (start + i) % count;
+        const LevelPath* const path = level_path(names.begin()[at].c_str());
+        float away = kFar;
+        if (path && target && path->lines.size() == 1) {
+            const Bounds3 its = path->bounds(0);
+            const float x = target->place.place().x;
+            const float half = canonical(canonical(its.most.x - its.least.x) * 0.5f);
+            away = std::fabs(canonical(canonical(its.least.x + half) - x));
+            if (its.least.x <= x && its.most.x >= x) {
+                if (away < least_with) least_with = away, with_target = at;
+                continue;
+            }
+        }
+        if (away < least_other) least_other = away, other = at;
+    }
+    return with_target != -1 ? with_target : other;
+}
+
+const LevelPath* CAIComponent::choose_path() const {
+    const List<String>& names = paths_of_preset();
+    if (names.empty()) return nullptr;
+    int32_t which = nearest_path(names);
+    if (which < 0) which = crt::divide(crt::random() & 0x7FFF, int32_t(names.size())).remainder;
+    return level_path(names.begin()[which].c_str());
+}
 
 void CAIComponent::add_landmark(const char* name, const char* place) { m_landmarks.append({String(name), String(place)}); }
 

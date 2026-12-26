@@ -49,7 +49,7 @@ a letter (as a whole number) and a value: `i`, `f`, `b`, or a text for `s`. With
 
 **Kept by name.** Of two points, paths or cameras with one name the first stays; of two shapes the later is found. A point's angles are kept in radians, each within half a turn. A camera is a
 `CLogicCamera`, 0x5C bytes, whose names in the file are those above (0x2733DC); the class itself registers none (0x2733D8). **The polygon shapes are made solid** (their +0x8C, 0x167658): what is wholly inside touches them too, which no other
-file's shapes do. Nothing ported asks for any of the four yet.
+file's shapes do. Creatures take the paths ([ai.md](ai.md#paths)).
 
 **The groups** (0x168078, 0x19CEB0). Each name is looked for among the actors (0x1BB540). One that none of them has is passed over, without a word. A group's name that is there already takes the
 place of the old group. Then the script's garbage collector takes a step (0x15C2D4).
