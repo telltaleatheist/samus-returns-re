@@ -174,7 +174,10 @@ void goes_and_comes(uint32_t frame, CEntity& samus, CSpawnGroupComponent& group,
         const CLifeComponent* const life = point.m_last.get() ? life_of(*point.m_last.get()) : nullptr;
         check(life && !life->is_dead() && life->life() == life->most(), "with all its life");
         save("returned");
+        samus.put_at(start);
     }
+    if (back && frame == back + 40)
+        check(!group.entity->group && !group.m_player_inside && group.m_made.empty(), "moved to another sub-area, too fast for the group to look, she leaves it all the same");
 }
 
 // Behind the place where three creatures come on their own is one of those that come one after the other.
@@ -293,11 +296,11 @@ int main(int count, char** given) {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 600, input, *files, nullptr, &looks);
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 620, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 23 && !wrong ? 0 : 1;
+    if (right != 24 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 24 && !wrong ? 0 : 1;
 }

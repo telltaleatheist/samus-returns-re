@@ -33,6 +33,7 @@ class CSpawnGroupComponent : public CComponent {
     int32_t call(FunctionCall& given) override;                      // @ 0x00388D64
     void step(float delta) override;                                 // @ 0x00388BC0
     void turned_on() override;                                       // @ 0x00388D24
+    void turned_off() override { player_is(false); }                 // or its sub-area is left. @ 0x003881D8
 
     void add(CSpawnPointComponent& point);                           // @ 0x003872A8
     void forget(const CSpawnPointComponent& point);                  // ours alone: that one goes

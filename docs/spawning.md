@@ -41,7 +41,7 @@ A point's actor file is in use while the point's sub-area is; its group sees to 
 ## Going away, coming back and dying
 
 **When she leaves the area** (0x3881E0, 0x387E98) its creatures are deleted, or go back in the store. The living don't count as made any more, neither by the group (+0xA8) nor by their
-points (+0x94), so they are there again the moment she returns. Everything looks at the area only when the group's part steps, every quarter of a second or so.
+points (+0x94), so they are there again the moment she returns. Everything looks at the area only when the group's part steps, every quarter of a second or so. When its sub-area is left before that, or it is turned off, she counts as gone at once (0x3881D8, told by 0x1B9D10).
 
 **One that dies** (0x38A35C, 0x386C7C) isn't there any more (+0xB4), but still counts as made. In a group that makes all at once its point has a mark (+0x90) and makes no other
 until the group's pause has passed **since Samus last left the area** (+0xA0), 10 seconds for the first level's hornoads. Leaving again starts it anew. In a group that makes one after the other

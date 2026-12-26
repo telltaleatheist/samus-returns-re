@@ -11174,7 +11174,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::take_away	spawns spawns_in_play	
 00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play	
 00387FE0	504	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is_reset	spawns spawns_in_play	
-003881D8	8			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns spawns_in_play	003881E0
+003881D8	8			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.h CSpawnGroupComponent::turned_off	spawns spawns_in_play	003881E0
 003881E0	696	20		903	world	high	file 903: between 003881D8 and 003885B4	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns spawns_in_play	
 00388498	96			903	world	high	file 903: between 003881D8 and 003885B4			
 003884F8	96			903	world	high	file 903: between 003881D8 and 003885B4			
