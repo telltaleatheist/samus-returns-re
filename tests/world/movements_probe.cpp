@@ -238,7 +238,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     }
     if (const auto* b = dynamic_cast<const CMorphBallMovement*>(&m)) {
         said += "ball", say_all({b->m_way}), say(b->m_way_much, b->m_stick_x, b->m_stick_y, b->stick_taken.x, b->stick_taken.y, b->stick_last.x, b->stick_last.y);
-        say(b->since_x, b->since_y, b->takes_stick, b->pushed_y, b->slides_seconds, b->no_stick_seconds, uint32_t(b->asks_for_samus), b->before_samus_seconds, b->rises_off_wall);
+        say(b->since_x, b->since_y, b->takes_stick, b->pushed_y, b->slides_seconds, b->no_stick_seconds, uint32_t(b->asks_for_samus), b->before_samus_seconds, b->rises_off_wall, b->jumps, b->holds_jump);
         say(b->falling_seconds, b->through_creatures_seconds, b->through_creatures, wants(PlayerChange::kToSamus));
         if (const auto* const its = dynamic_cast<const CInputComponent*>(entity.way(Way::kInput)))
             say(its->m_ignored_seconds, uint32_t(its->m_ignored.actions), its->m_ignored.to_right, its->m_ignored.to_left, uint32_t(its->m_hearers.size()));
@@ -288,10 +288,10 @@ void with_ball(std::unique_ptr<GameObject>& game) {
     game_entities().m_second_player = &ball, game_entities().m_player_is_stepping = true;
 }
 
-// What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball.
+// What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball.
 void fill(CInventoryComponent& bag, uint32_t has) {
     uint32_t bit = 1;
-    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
+    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL", "ITEM_SPRING_BALL"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
 }
 
 }  // namespace
@@ -441,7 +441,7 @@ int main() {
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
             case 'I':
-                fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
+                fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball
             case 'Y': {                                           // she has an aim and a gun, with five of the aim's settings
                 its_aim = std::make_unique<CCharClassAimComponent>();
                 its_aim->name = StringId("AIM"), its_gun.name = StringId("GUN");

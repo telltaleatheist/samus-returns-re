@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level, with the Morph Ball in Samus's bag. All by the stick and the button that a player has: before a passage too low to walk
 // into she crouches, shoots the blocks in it, pushes the stick down once more and is the ball, rolls through, can't stand up in there, falls down a step at its end, is stopped by a wall and stands up.
-// She becomes the ball in a jump too. Elsewhere it falls through a gap in the floor. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
+// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball. Elsewhere it falls through a gap in the floor. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -134,7 +134,11 @@ void send_stick() {
     send({kInputStickY, kInputStickYFull}, stick.y, before.y);
     before = std::exchange(stick, {0, 0});
 }
-void jump(uint32_t since) { dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputB, since ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, 1.0f}); }
+void jump(uint32_t since) {
+    InputListener& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
+    if (!since) to.take({kInputB, InputEvent::kPressed, 0.0f, 1.0f});
+    to.take({kInputB, InputEvent::kHeld, 0.0f, 1.0f});
+}
 void twice_down(uint32_t since) {
     if (since < 4 || (since >= 8 && since < 12)) push(0, -1);
 }
@@ -161,7 +165,7 @@ struct Part {
 constexpr float kStands = 126.6f, kLies = 42;         // Samus's place above the floor, and the ball's
 constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kFarWall = 11600, kBelow = -4600;   // where the first level has the Morph Ball: a passage 100 high, and a step of 500 behind it
 constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500;     // another passage, with a shaft 115 wide down to a third one
-bool stood_in_passage = false;
+bool stood_in_passage = false, jumped_without = false;
 float energy = 0;
 
 const Part kParts[] = {
@@ -238,6 +242,24 @@ const Part kParts[] = {
         }
         if (since < 100) return false;
         check(is_ball() && !moves().in_air, "and it lands as the ball");
+        return true;
+    }},
+    {"the jump button", 30, [](uint32_t since) {
+        if (since < 12) jump(since);
+        jumped_without |= moves().in_air || !is_ball();
+        if (since < 25) return false;
+        check(!jumped_without, "without the Spring Ball the ball doesn't jump");
+        script::call("Game.SetItemAmount", {"morphball", "ITEM_SPRING_BALL", 1.0f});   // who plays has the items
+        return true;
+    }},
+    {"the Spring Ball", 60, [](uint32_t since) {
+        static float highest = -10000;
+        if (since < 14) jump(since);
+        highest = std::max(highest, at().y);
+        if (since % 3 == 0) save(1900 + since);
+        if (since < 45) return false;
+        std::printf("the ball jumps %.1f high\n", double(highest - kFloor - kLies));
+        check(is_ball() && !moves().in_air && highest - kFloor - kLies > 250, "with it the ball jumps, and lands as the ball");
         return true;
     }},
     {"a script", 90, [](uint32_t since) {
@@ -337,6 +359,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 21 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 21 && !wrong ? 0 : 1;
+    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 23 && !wrong ? 0 : 1;
 }

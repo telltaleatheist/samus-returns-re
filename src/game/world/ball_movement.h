@@ -8,7 +8,7 @@
 
 namespace msr::game {
 
-// vtable 0x006D2208. Left out: the Spider Ball and its boost (+0x284 is 2 to 5), the Spring Ball's jump, what holds the ball inside the queen (+0x4A8),
+// vtable 0x006D2208. Left out: the Spider Ball and its boost (+0x284 is 2 to 5), what holds the ball inside the queen (+0x4A8),
 // sounds and effects. Most of the class's own functions branch by +0x284; what is here is the way of 1, that it rolls.
 class CMorphBallMovement : public CPlayerMovement {
  public:
@@ -63,12 +63,15 @@ class CMorphBallMovement : public CPlayerMovement {
     CInputComponent* m_heard = nullptr;              // +0x2AC, whom it hears; its movement itself there
     Vector3 m_way{0, 0, 0};                          // +0x2B0, what the stick asked for last
     float m_way_much = 0;                            // +0x2BC
-    // +0x2C0 not kept, 52 bytes: a sound, whether it may run, and the jump
+    // +0x2C0 not kept, 41 bytes: a sound, and whether it may run
+    bool jumps = false;                              // +0x2E9, by itself, until it is on the ground again. vtable +0x124: 0x0034320C
+    bool holds_jump = false;                         // +0x2EA, since it jumped
+    // +0x2EB not kept, 9 bytes: padding, and two numbers that stay 0
     float slides_seconds = 0;                        // +0x2F4, that are left in which nothing slows it, after a hit
     // +0x2F8 not kept, 4 bytes: the same for the stick, of the Spider Ball
     float friction = 6;                              // +0x2FC, the share of its speed that it loses in a second
     float no_stick_seconds = -1;                     // +0x300, that are left after a hit
-    // +0x304 not kept, 168 bytes: +0x306 to +0x308, that nothing slows it, are the boost's; two lists of actions; the jump; the Spider Ball
+    // +0x304 not kept, 168 bytes: +0x306 to +0x308, that nothing slows it, are the boost's; two lists of actions; where and when it jumped, and how far it came, which nothing of its own reads; the Spider Ball
     bool takes_stick = false;                        // +0x3AC, in the next step, however little it moved
     // +0x3AD not kept, 16 bytes: the same for the Spider Ball's button, the way along the floor, and that the stick was pushed to a side
     bool pushed_y = false;                           // +0x3BD, the stick was pushed up or down, and it wasn't taken yet
@@ -122,6 +125,9 @@ class CMorphBallMovement : public CPlayerMovement {
     void go_faster(const Vector3& along, float delta);               // @ 0x003376E8
     void slow_down(const Vector3& along, float delta);               // @ 0x0033B0D4
     void add_its_gravity(const Vector3& along);                      // @ 0x00339420
+    bool may_jump();                                                 // with the Spring Ball, from a floor that holds it. @ 0x00342FD0
+    void jump();                                                     // vtable +0x128. @ 0x00342B48
+    void jump_began();                                               // @ 0x00342E78
     Vector3 turned_by_rolling(const Vector3& angles, float to_x) const;   // @ 0x00340100
 };
 

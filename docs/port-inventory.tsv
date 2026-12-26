@@ -10168,14 +10168,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00342864	272	24			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
 00342974	300	36			samus	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/ball_movement.cpp fall_into_gap	ball_in_level	
 00342AA0	168	8			samus	likely	related code 1.00, strength 3.3: callers, neighbors, callees	src/game/world/ball_movement.cpp roll	ball_in_level	
-00342B48	680	52		887	samus	high	file 887: reads its variable 00799E98			
+00342B48	680	52		887	samus	high	file 887: reads its variable 00799E98	src/game/world/ball_movement.cpp CMorphBallMovement::jump	ball_rolls ball_in_level ball_in_play	
 00342DF0	136	12			samus	likely	related code 1.00, strength 2.1: neighbors, callees	src/game/world/ball_movement.cpp CMorphBallMovement::dies	ball_rolls ball_in_level ball_in_play	
-00342E78	344	40		725	samus	high	file 725: reads its variable 0074D564			
-00342FD0	384	32		725	samus	high	file 725: between 00342E78 and 00343180			
+00342E78	344	40		725	samus	high	file 725: reads its variable 0074D564	src/game/world/ball_movement.cpp CMorphBallMovement::jump_began	ball_rolls ball_in_level ball_in_play	
+00342FD0	384	32		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp CMorphBallMovement::may_jump	ball_rolls ball_in_level ball_in_play	
 00343150	48	4		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp landed	ball_in_level	
 00343180	36			725	samus	high	class 00791458: vtable			003431A4
 003431A4	104			725	samus	high	file 725: between 00343180 and 00343218			
-0034320C	12			725	samus	high	file 725: between 00343180 and 00343218			
+0034320C	12			725	samus	high	file 725: between 00343180 and 00343218	src/game/world/ball_movement.h	ball_rolls ball_in_level ball_in_play	
 00343218	148	8		725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp turned_on	ball_rolls player_changes	
 003432AC	604	12		725	samus	high	file 725: between 00343218 and 00343508			
 00343508	1284	116		725	samus	high	class 00791458: constructor	src/game/world/ball_movement.cpp CMorphBallMovement	ball_rolls player_changes	

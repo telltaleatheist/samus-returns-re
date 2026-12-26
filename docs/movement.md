@@ -284,12 +284,12 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 
 ### What the ball needs
 
-Ported is the way there and back, below, and the ball while it rolls. Not ported: the Spring Ball, the Spider Ball, bombs, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
+Ported is the way there and back, below, and the ball while it rolls. Not ported: the Spider Ball, bombs, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
   the action, nothing left of a short wait (+0xBBC), no faded crossing under way, and a ball that isn't already the player (0x5A46E4).
-- **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4; while she hangs 0x3BAE5C hears it). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
+- **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4, whatever state she is in). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
   Left out of 0x2CA734, which starts the action: her gun is lowered (0x2AAA18), she turns round into the free aim (0x2A1A94), a sound ends (0x1C5C40).
 - **The change of players**, 4.6 KB. She becomes the ball: 0x2CA734 (220) starts the action, 0x1F2074 (232) asks for the change. The ball becomes Samus: 0x1A52D8 (228). Asked for in the player's own step it waits until that is over
   (+0x1858 of the game's object). Then 0x1E12AC (452) does it: to the ball 0x1E0E34 (644), to Samus 0x1E09B8 (1,148) if 0x1EB4AC (892) finds room for her standing. 0x1FAA80 (224) and 0x1FAB60
@@ -355,7 +355,7 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 | | how |
 |---|---|
 | the stick pushed up as the ball (0x33EF2C), at least 0.65 of the way, freshly | after the step, if there is room; she crouches |
-| the ball's last energy is gone (0x342DF0) | at once, room or not, so that she plays her end |
+| the ball's last energy is gone (0x342DF0) | at once, room or not, so that she plays her end. Left out: what holds the ball, the queen, lets go of it (0x306D4C) |
 | the way back to the checkpoint, before the players are taken out of the level (0x27023C), and a level that begins (`start_player_at`) | at once, room or not |
 | the scripts' `Game.ForceConvertToSamus` (0x2353F4) | |
 
@@ -370,19 +370,22 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 2. **Times** (0x33C40C): how long it has been falling, how long nothing slows it after a hit.
 3. **Faster** (0x3376E8): by 2000 a second along the floor or, in the air, along x, to 700 at most in the cartridge's files, however far the stick is pushed. Against its way it stops first and begins from 0 on the ground,
    and from 0.75 of its speed the other way in the air.
-4. **Gravity** (0x339420): 3700, the same as Samus's. On a floor what pulls along it is taken off, so **the ball doesn't roll down a slope by itself**.
+4. **Gravity** (0x339420): 3700, the same as Samus's. On a floor what pulls along it is taken off, so **the ball doesn't roll down a slope by itself**. Once the button of a jump is let go, 2.5 times as much on the way up.
 5. **Slower** (0x33B0D4): without the stick it loses 6 times its speed in a second, on the ground and in the air alike.
 6. **The mover** (0x33D7C4) with two rounds, as for Samus, but the ground counts to the end. What the ball touches takes the speed into it (0x337A2C, as for any character: no corners apart, as for her). A block that gives way under weight lets it fall.
-7. **A gap** (0x342AA0): as it leaves the ground, Samus's own search (0x2DE6F4) looks for more ground across, as high. If the ball would fit in between, it falls (0x342974): at 0.6 of its speed but at least 70 to the side, at 500 down or more, and for 0.6 seconds nobody steers.
+7. **A gap** (0x342AA0): as it leaves the ground, Samus's own search (0x2DE6F4) looks for more ground across, as high. If the ball would fit in between, it falls (0x342974): at 0.6 of its speed but at least 70 to the side, at 500 down or more, and for 0.6 seconds nobody steers. Not in a jump of its own, but for the moment when its speed up is 0.
    In that step it goes only half of its way.
 8. It **turns** (0x340100) by as much as something as wide as the entity would roll on its way, also when a wall stops it, and in the air.
 
 After each round (0x341EC8) and at the end (0x341AE0) the ground is looked for: 20 below what it touches, or 40 below when it touches nothing and was on the ground, so **it follows a slope or a low step down instead of flying off**. As it lands, the speed that it had
 along x goes along the floor.
 
+**The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
+a block that gives way under it. Left out: 0.72 of the speed while the player is slowed (the game's +0x128 is above 0, which a trigger's +0x175 counts up), and the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
+
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, the Spring Ball's jump (0x342FD0, 0x342B48), being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
+**Left out:** the Spider Ball and its boost, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
 the game is slowed (0x2DD0C0), sounds and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 
@@ -524,7 +527,7 @@ After these: the grapple, water, being hit, the ball
   again and again in one spin.
 - `samus_wall_jumps_in_first_level`: the same with her own files, beside that level's walls. None of those it draws is too near another.
 - `ball_in_play`: the game itself in the first level, headless. By the stick and the buttons Samus crouches, shoots the three blocks out of the passage behind the Morph Ball's place, becomes the ball and rolls through; the stick up does nothing in there; it falls down
-  a step along a wall, comes to rest, and she is Samus again and stands up. The ball in a jump, through a gap 115 wide, thrown by spikes, and dying. Ours alone: nothing of the original runs. In the poison down there it is put by the test.
+  a step along a wall, comes to rest, and she is Samus again and stands up. The ball in a jump, its own jump without and with the Spring Ball, through a gap 115 wide, thrown by spikes, and dying. Ours alone: nothing of the original runs. In the poison down there it is put by the test.
 - `samus_crouches`: the stick down, up and to the sides, tapped twice, held from before, just inside and outside the angle, with jumps, shots and ways asked for while she crouches; half of the places have ceilings from lower than she
   crouches to a little higher than she stands. With and without the Morph Ball's item; when she asks for the ball, by the action's event or at once, is compared. The change itself is `player_changes`'.
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.

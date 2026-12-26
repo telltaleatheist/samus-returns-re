@@ -16,6 +16,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
+#include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/samus_movement.h"
 
@@ -148,6 +149,7 @@ void CMorphBallMovement::input_begins() {
 
 void CMorphBallMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
+    jumps = holds_jump = false;
     falling_seconds = 0;
 }
 
@@ -213,7 +215,7 @@ void CMorphBallMovement::hear_forced_stick() {
     }
 }
 
-// Left out: the jump (0x00342FD0, 0x00342B48), and the Spider Ball's button and the free aim's stick, which it goes by.
+// Left out: the Spider Ball's button and the free aim's stick, which it goes by.
 void CMorphBallMovement::hear(float delta) {
     const auto* const input = dynamic_cast<const CInputComponent*>(entity->way(Way::kInput));
     if (!input || input->m_is_deaf) {
@@ -223,11 +225,15 @@ void CMorphBallMovement::hear(float delta) {
         since_y = canonical(since_y + delta);
     }
     if (m_stick_is_forced) hear_forced_stick();
-    bool asked = false;
+    bool asked = false, held = false;
     for (const PlayerActionMessage& message : std::exchange(m_hears.m_messages, {})) {
         const float value = message.value;
         const bool to_side = message.action == PlayerAction::kMove;
         if (message.action == PlayerAction::kLoosingInputs && message.event == InputEvent::kPressed) input_ends();
+        if (message.action == PlayerAction::kJump) {
+            if (message.event == InputEvent::kPressed && may_jump()) jump();
+            if (message.event == InputEvent::kHeld) held = true;
+        }
         if (!to_side && message.action != PlayerAction::kLook) continue;
         switch (message.event) {
             case InputEvent::kPressed:
@@ -253,6 +259,7 @@ void CMorphBallMovement::hear(float delta) {
         }
     }
     takes_stick = false;
+    if (!held) holds_jump = false;
     if (!asked) {
         m_stick_x = m_stick_y = 0;
         return;
@@ -264,6 +271,34 @@ void CMorphBallMovement::hear(float delta) {
     constexpr float kFresh = 0.2f;
     m_stick_x = whole(since_x) < whole(kFresh) ? stick_taken.x : 0;
     m_stick_y = whole(since_y) < whole(kFresh) ? stick_taken.y : 0;
+}
+
+bool CMorphBallMovement::may_jump() {
+    static const StringId kSpringBall("ITEM_SPRING_BALL");
+    auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
+    if (!items || items->whole_amount(kSpringBall) < 1 || in_air) return false;
+    if (kept_touch.m_collider) return std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) <= 0xBF7AE148 || !gives_way(kept_touch);   // -0.98: a floor that is nearly level
+    Touch found;
+    const Collider* const its = collider();
+    if (!g_level_shapes || !its) return false;       // FIX (A): the original reads through null
+    return find_ground(g_level_shapes->m_space, stopping_too, *its, entity->place.place(), {kDown, 20, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &found) && !gives_way(found);
+}
+
+// Left out: 0.72 of either speed while the player is slowed, by the game's +0x128 (CTunablePlayerMovement's slow_down_impulse_factor).
+void CMorphBallMovement::jump() {
+    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
+    if (!on_ground && crt::gt_or_nan(seconds_in_air, late_jump)) return;
+    auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
+    speed.y = items && items->whole_amount(kBoots) >= 1 ? high_jump_y : jump_y;
+    jump_began();
+}
+
+// Left out: one of two sounds, by chance (0x00593378).
+void CMorphBallMovement::jump_began() {
+    if (!in_air) in_air = true, air_changed();
+    jumps = holds_jump = true;
+    falling_seconds = m220 = 0;
+    speed.z = 0;
 }
 
 void CMorphBallMovement::ask_to_go(const Vector3& to, const Vector3* to_look, float much) {
@@ -290,6 +325,7 @@ void CMorphBallMovement::count(float delta) {
     runs_out(slides_seconds);
     runs_out(through_creatures_seconds);
     if (!in_air) {
+        jumps = holds_jump = false;
         falling_seconds = 0;
         rises_off_wall = false;
         return;
@@ -323,11 +359,11 @@ void CMorphBallMovement::slow_down(const Vector3& along, float delta) {
     speed = plus(speed, times(along, canonical(left - goes)));
 }
 
-// Left out: more of it on the way up of a jump whose button was let go, by usual_rise.
+// More of it on the way up of a jump whose button was let go.
 void CMorphBallMovement::add_its_gravity(const Vector3& along) {
     constexpr float kPull = 3700;                    // from 0x00339574
     if (!falls()) return;
-    Vector3 down = times(kDown, kPull);
+    Vector3 down = times(kDown, !holds_jump && jumps && speed.y > 0 ? canonical(usual_rise * kPull) : kPull);
     if (stands()) down = plus(down, times(along, -dot(along, down)));
     added = plus(added, down);
 }
@@ -449,6 +485,7 @@ void CMorphBallMovement::thrown(const Vector3& by) {
     takes_stick = true;
 }
 
+// Left out: what holds the ball, the queen, lets go of it (0x00306D4C).
 void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false); }
 
 // Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4).
@@ -470,7 +507,7 @@ void CMorphBallMovement::roll(float delta) {
     speed.y = speed.y <= kFastestDown ? kFastestDown : speed.y >= fastest_up ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
     if (!goes_through_all()) move_through_level(frame);
-    if (is_over_gap()) {                             // Left out: not in a jump of its own (vtable +0x124) that still rises
+    if (!(jumps && speed.y != 0) && is_over_gap()) {
         fall_into_gap();
         const Vector3 there = frame.to.place(), here = frame.from.place();
         frame.to.put_at(times(plus(there, here), 0.5f));

@@ -62,7 +62,7 @@ for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x344EFC, as_she_looks),
 def amount_of():
     """0x186F58, of the item whose name is asked for."""
     asked = word(guest.arg(1))
-    return sum(bit for bit, at in ((1, 0x7086D0), (2, 0x7086EC)) if current.items & bit and asked == word(at))
+    return sum(bit for bit, at in ((1, 0x7086D0), (2, 0x7086EC), (8, 0x708704)) if current.items & bit and asked == word(at))
 
 
 def has_ball():
@@ -179,7 +179,7 @@ class Original(moves.Original):
         guest.put(0x791D04, 0, 0, 0)
         global current
         current = self
-        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
+        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x708704, b"ITEM_SPRING_BALL"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
                          (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708DA8, b"spinfall"), (0x70854C, b"Ignore Crouch"), (0x74EDA0, b"spinfall2mb"), (0x74EDA4, b"Ignore Morphball"),
                          (0x74ED98, b"Need Smallest Hittable"), (0x74ED9C, b"To Morph Collider"),
                          (0x74EDA8, b"Ignore Crouch End"), (0x74EDAC, b"Instant Morphball Conversion"), (0x7086DC, b"ITEM_MORPH_BALL"), (0x7080E4, b"crouch2relax"), (0x7080E8, b"crouch2relaxshot"),
@@ -358,7 +358,7 @@ class Original(moves.Original):
             guest.call(0x34093C, self.moving, self.vector, 0)
         elif what in "67":
             guest.call({"6": 0x342DF0, "7": 0x33D17C}[what], self.moving)
-        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
+        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball
             self.items = a
             guest.put(self.entity + 0x18C, self.stick)
         elif what == "r":
@@ -585,7 +585,7 @@ class Original(moves.Original):
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
         if self.player == BALL:
             lines.append("ball" + bits(*words(at + 0x2B0, 4), *words(at + 0x1F4, 2), *words(at + 0x3C0, 4), *words(at + 0x3DC, 2), byte(at + 0x3AC), byte(at + 0x3BD), word(at + 0x2F4), word(at + 0x300),
-                                       word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), word(at + 0x4D8), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
+                                       word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), byte(at + 0x2E9), byte(at + 0x2EA), word(at + 0x4D8), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
             self.wants_samus = 0
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
@@ -798,7 +798,7 @@ def lets_play(_uc, _address, _size, _data):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
 
-BALLS_LOOK = 0x33E830, 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840   # its effects and sounds
+BALLS_LOOK = 0x33E830, 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840, 0x103580   # its effects and sounds, and the chance that chooses one
 
 
 def without_model(*_):
@@ -873,11 +873,16 @@ def changes(rng):
     return summary()
 
 
+def begins_jump(*_):
+    found["jumps"] += 1
+
+
 def roll_about(both, rng, steps, through):
     """What the ball hears and what is done to it before each step. `through`: 2, nothing stops it."""
     move, look, pressed, held, released = 1, 2, 1, 2, 3
     pushes = (-1, 1, 0.05, -0.1, 0.1001, 0.3, -0.31, 0.5, 0.7, -0.71, 0.75, -0.75, 0.9, 0)
-    now = {move: 0, look: 0}
+    now, button = {move: 0, look: 0}, False
+    both.do("I", rng.choice((8, 8, 9, 9, 1)))
     for step in range(steps):
         what = rng.random()
         said = []
@@ -896,6 +901,14 @@ def roll_about(both, rng, steps, through):
             elif now[action]:
                 now[action] = rng.choice(pushes) if rng.random() < 0.2 else now[action]
                 said.append((action, held, now[action]))
+        if button and rng.random() < 0.15:
+            button = False
+            said.insert(rng.randrange(len(said) + 1), (0x20, released, 0))
+        elif button:
+            said.insert(rng.randrange(len(said) + 1), (0x20, held, 1))
+        elif rng.random() < 0.12:
+            button = True
+            said += [(0x20, pressed, 1)] + [(0x20, held, 1)] * (rng.random() < 0.9)
         if rng.random() < 0.02:
             said.insert(rng.randrange(len(said) + 1), (0x4000, pressed, 0))
         if said and rng.random() < 0.95:
@@ -923,7 +936,8 @@ def roll_about(both, rng, steps, through):
 def rolls(rng):
     """The ball on floors and slopes and in the air, by all that its stick may say, where nothing stops it."""
     samus_wanted()
-    answers_nothing(0x342FD0, *BALLS_LOOK)                      # its jump
+    answers_nothing(*BALLS_LOOK)
+    uc.hook_add(guest.UC_HOOK_CODE, begins_jump, begin=0x342E78, end=0x342E78)
     for turn in range(60):
         rise = rng.choice((0, 0, 20, -90, 300, -300, 900))
         ground = a_floor((-9000, -900), (-9000, 100 + abs(rise)), (-300, 100 + abs(rise)), (300, 100 + abs(rise) + rise), (9000, 100 + abs(rise) + rise), (9000, -900))
@@ -939,9 +953,10 @@ def rolls(rng):
             moving = both.original.moving
             found["steps with the stick to a side"] += real(moving + 0x2BC) > 0
             found["steps at full speed"] += abs(real(moving + 0x128)) >= 560
+            found["steps on the way up without the button"] += byte(moving + 0x2E9) and not byte(moving + 0x2EA) and real(moving + 0x12C) > 0
             found["steps in which it rises off a wall"] += byte(moving + 0x4D0)
             found["balls on slopes"] += bool(step == 0 and byte(moving + 0x1B0) and rise and turn % 3)
-    if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "on ground", "in the air", "balls on slopes", "throws", "times it was to be Samus")) < 5:
+    if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "on ground", "in the air", "balls on slopes", "throws", "jumps", "steps on the way up without the button", "times it was to be Samus")) < 5:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 
@@ -949,7 +964,8 @@ def rolls(rng):
 def rolls_in_level(rng):
     """The ball between walls, up and down steps and slopes, under low ceilings, through what only it fits through, along creatures, and over blocks that give way."""
     samus_wanted()
-    answers_nothing(0x342FD0, *BALLS_LOOK)
+    answers_nothing(*BALLS_LOOK)
+    uc.hook_add(guest.UC_HOOK_CODE, begins_jump, begin=0x342E78, end=0x342E78)
     blocks = with_blocks()
 
     def comes_by(what):
@@ -987,7 +1003,7 @@ def rolls_in_level(rng):
             if turn % 8 == 7 and step % 17 == 16:
                 both.do("R")
             both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
-    if min(found[each] for each in (*paths.values(), "on ground", "in the air", "crushing", "throws", "times it was to be Samus")) < 5:
+    if min(found[each] for each in (*paths.values(), "on ground", "in the air", "crushing", "throws", "jumps", "times it was to be Samus")) < 5:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 
