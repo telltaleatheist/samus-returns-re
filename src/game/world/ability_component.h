@@ -89,7 +89,7 @@ class CAbilityComponent : public CComponent {
     void throw_back(CEntity& who);                                   // a blow in time does. @ 0x00301E04
     void keep_away(CEntity& who, bool in_time);                      // as far as her collider reaches, with the blow's effect. In 0x00302DFC
     void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
-    void follow_up(const CEntity& who);                              // her own action after a blow in time. In 0x00302DFC
+    void follow_up(CEntity& who);                                    // her own action after a blow in time. In 0x00302DFC
 };
 
 }  // namespace msr::game

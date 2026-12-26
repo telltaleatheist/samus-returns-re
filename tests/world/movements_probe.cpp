@@ -31,6 +31,7 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
@@ -40,6 +41,7 @@
 #include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_movement.h"
@@ -102,6 +104,20 @@ struct TestStick : PlayerStick {
     StickNow stick() const override { return now; }
 };
 
+// The same as her input part, for what asks for that.
+struct TestInput : CInputComponent {
+    const TestStick* of = nullptr;
+    StickNow stick() const override { return of->now; }
+};
+
+// What she is locked on. It plays what she plays, and its joints are hers.
+struct Locked {
+    CEntity entity;
+    struct Life : CLifeComponent { HitResult hit(Hit&) override { return HitResult::kNothing; } } life;
+    CAIComponent ai;
+    CCharClassAIComponent own;
+};
+
 struct ModelPart : CComponent {
     DrawnModel* drawn_model() override { return &thing; }
     DrawnModel thing;
@@ -161,7 +177,10 @@ void say_aim(const CAimComponent& aim, const CAnimationComponent& part) {
     said += "aim", say(aim.m_x, aim.m_y, aim.m_length, aim.m_angle, aim.m_free_x, aim.m_free_y, aim.m_smooth_x, aim.m_smooth_y, aim.m_last_x, aim.m_last_y);
     say(aim.m_direction, aim.m_let_go_at, aim.m_holds, aim.m_since_shot, aim.m_front_seconds, aim.m_lets_front_go, aim.m_laser_waits);
     say(static_cast<uint32_t>(aim.m_state), aim.m_free_angle, aim.m_side, aim.m_closed[0].from, aim.m_closed[0].to, aim.m_closed[1].from, aim.m_closed[1].to, aim.m_closed_speed,
-        aim.m_free_speed, aim.m_asked_angle), said += "\n";
+        aim.m_free_speed, aim.m_asked_angle);
+    say(aim.m_off, aim.m_locked_for, aim.m_shots, bool(aim.m_locked_on));
+    if (aim.m_state == AimState::kLocked) say(aim.m_target_at.x, aim.m_target_at.y, aim.m_target_at.z);
+    said += "\n";
     for (const CAnimatedNode* const node : part.m_tree->m_animated) {
         const auto& its = dynamic_cast<const CSamusBaseAnimationNode&>(*node);
         std::string file = "none";
@@ -313,6 +332,8 @@ int main() {
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<Acting> acting;
     TestStick test_stick;
+    static TestInput test_input;
+    static Locked locked;
     static CInputComponent balls_input;
     CInventoryComponent bag;
     std::unique_ptr<CCharClassAimComponent> its_aim;
@@ -442,7 +463,7 @@ int main() {
             }
             case '6': dynamic_cast<CMorphBallMovement&>(*movement).dies(); break;
             case '7': movement->prepare(); break;
-            case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
+            case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(), test_input.m_x = test_stick.now.x, test_input.m_y = test_stick.now.y; break;
             case 'B':                                             // the jump button's messages, a: a digit of base 4 for each
                 for (uint32_t left = step.a; left; left /= 4)
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
@@ -513,6 +534,23 @@ int main() {
                 if (step.a & 1) hears(PlayerAction::kAimX, x);
                 if (step.a & 2) hears(PlayerAction::kAimY, y);
                 if (step.a & 4) hears(PlayerAction::kAim, 1);
+                break;
+            }
+            case '*': {                                           // whom she may be locked on, a: 1, it has life, 2, actions, 4, a joint to aim at, 8, a model, 16, she is from now on, 32, no longer, 64, it is gone, 128, an action of hers says so; b: its state
+                test_input.of = &test_stick, entity->ways[static_cast<size_t>(Way::kInput)] = &test_input;
+                const float x = read_one<float>(), y = read_one<float>(), z = read_one<float>();
+                locked.entity.place.put_at({x, y, z}), locked.entity.place.take_angles({0, read_one<float>(), 0});
+                locked.life.m_dead_for = read_one<float>(), locked.life.m_state = static_cast<CLifeComponent::State>(step.b);
+                its_aim->lock_on_interp = read_one<float>(), its_aim->lock_on_prediction = read_one<float>(), its_aim->lock_after_dead = read_one<float>();
+                locked.own.m_lock_node = StringId(step.a & 4 ? "joint1" : ""), locked.ai.m_own = &locked.own;
+                const auto part = [&](Way way, uint32_t bit, CComponent* its) { locked.entity.ways[static_cast<size_t>(way)] = step.a & bit ? its : nullptr; };
+                part(Way::kLife, 1, &locked.life), part(Way::kAnimation, 2, &acting->part), part(Way::kModelUpdater, 8, &acting->model), part(Way::kAI, ~0u, &locked.ai);
+                if (auto& names = acting->part.m_tree->m_named; names.size() == 2)      // the upper half goes by "FullBody" too, which that one is asked for
+                    names.push_back(std::make_unique<AnimationTree::Named>(names[0]->nodes, StringId("FullBody")));
+                if (step.a & 16) aim->lock_on(&locked.entity);
+                if (step.a & 32) aim->let_go_when_hurt();
+                if (step.a & 64) locked.entity.m_link.renew();
+                if (step.a & 128) aim->happened(111, nullptr);
                 break;
             }
             case 'V': {

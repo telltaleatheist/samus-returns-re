@@ -505,8 +505,9 @@ void CSamusMovement::look_for_wall(float delta) {
     else if (upright >= 2) at_wall = true, at_wall_seconds = canonical(at_wall_seconds + delta), at_wall_angles = angles;
 }
 
-// Left out: the lock ends (0x002A1370), and the sound.
+// Left out: the sound.
 void CSamusMovement::jump_began() {
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(nullptr);
     if (auto* const hers = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) hers->fire_nothing();
     if (!in_air) in_air = true, air_changed();
     jumps_off_wall = turned_by_wall = false;

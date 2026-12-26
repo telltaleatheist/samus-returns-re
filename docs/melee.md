@@ -35,7 +35,7 @@ What comes of it (0x302DFC) is decided by who it is:
 - **One that blocks** (no creature that is ported does) makes her play "meleefail", at a ledge "meleehangfail". Only while she has the part that aims (her +0x1A8).
 
 After a blow in time she may strike again at once. If her action has the tag "Melee Success Action" and she isn't in the air, she plays the action that it names, with "back" at its end when the creature is behind her and there is one, and her gun is
-charged in full ([shots.md](shots.md)).
+charged in full ([shots.md](shots.md)). Her aim is locked on that creature then ([movement.md](movement.md), "She is locked on a creature"); while it is, a blow that is blocked shows nothing (0x3030C0).
 
 ## What becomes of the creature
 
@@ -60,14 +60,13 @@ nothing helps (`Hit::m_whatever`) goes through.
 
 ## Not ported yet
 
-- **Whom her aim is locked on** (that part's +0x254): while there is one, a blow that is blocked shows nothing (0x3030C0).
 - **A frozen creature** is hit instead of pushed (its AI's vtable +0xE8, 0x2560EC, 0x255E08, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B78, 0x307B88, 0x372264). And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
-- **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370, and the lock on the creature that belongs to it.
+- **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370.
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
-- **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's lock and laser (0x2A181C, 0x29EB7C).
+- **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's laser (0x29EB7C).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
   there, so none is ever active.

@@ -215,10 +215,9 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
 }
 
 // Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,
-// what the gun does after a hit with an action of its own (0x002A89AC), and that the lock on whom she aims at ends too (0x002A1370).
+// and what the gun does after a hit with an action of its own (0x002A89AC).
 void CPlayerLifeComponent::react(Hit& hit) {
-    if (entity->way(Way::kAim))                                    // @ 0x002A1330
-        if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing(), gun->mAC = false;
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->let_go_when_hurt();
     if (hit.m_kinds & kLaser) crt::random();                       // which of two sounds
     const CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;

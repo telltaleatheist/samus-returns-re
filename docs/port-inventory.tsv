@@ -7671,7 +7671,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029EB78	4			138	samus	high	class 0077B75C: vtable			
 0029EB7C	4			138	samus	high	file 138: between 0029EB78 and 0029EB80			0029EB80
 0029EB80	136	4		138	samus	high	file 138: reads its variable 0070F380			
-0029EC08	32			138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level	
+0029EC08	32			138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 0029EC28	128	4		138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::step_free	samus_aims_freely samus_aims_freely_in_first_level	
 0029ECA8	64		create	138	samus	high	class 0077B694: create	src/game/world/aim_component.cpp CAimComponent::CAimComponent	registrations	
 0029ECE8	96	4		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::gun_fired	samus_shoots samus_shoots_in_first_level	
@@ -7681,28 +7681,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029F0AC	140			138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029F138	240	36		138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029F228	28			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
-0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level	
+0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4			
 002A0458	4			138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	002A045C
 002A045C	540	56		138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	
 002A0678	436	4		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::prepare	samus_in_play	
-002A082C	276	4		138	samus	high	file 138: between 002A0678 and 002A0B80			
-002A0940	224	12		138	samus	high	file 138: between 002A0678 and 002A0B80			
+002A082C	276	4		138	samus	high	file 138: between 002A0678 and 002A0B80	src/game/world/aim_component.cpp CAimComponent::end_locked	samus_locks samus_locks_in_first_level melee_in_play	
+002A0940	224	12		138	samus	high	file 138: between 002A0678 and 002A0B80	src/game/world/aim_component.cpp CAimComponent::step_locked	samus_locks samus_locks_in_first_level melee_in_play	
 002A0A20	144	44		138	samus	high	file 138: between 002A0678 and 002A0B80	src/game/world/aim_component.cpp CAimComponent::direct_shot	samus_shoots samus_shoots_in_first_level	
-002A0AB0	208	8		138	samus	high	file 138: between 002A0678 and 002A0B80			
+002A0AB0	208	8		138	samus	high	file 138: between 002A0678 and 002A0B80	src/game/world/aim_component.cpp CAimComponent::begin_locked	samus_locks samus_locks_in_first_level melee_in_play	
 002A0B80	4			138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::forget	samus_aims samus_aims_in_first_level	
 002A0B84	460	240	fields	138	samus	high	class 0077B694: fields	src/game/world/aim_component.cpp CAimComponent::declare	registrations	
-002A0D50	1000	24		138	samus	high	file 138: between 002A0B84 and 002A1138			
+002A0D50	1000	24		138	samus	high	file 138: between 002A0B84 and 002A1138	src/game/world/aim_component.cpp CAimComponent::aim_at_locked	samus_locks samus_locks_in_first_level melee_in_play	
 002A1138	324	8		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::happened	samus_aims samus_aims_in_first_level	
 002A127C	180	4		138	samus	high	file 138: reads its variable 0070F388	src/game/world/aim_component.cpp CAimComponent::find_direction	samus_aims samus_aims_in_first_level	
-002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370	src/game/world/player_life.cpp CPlayerLifeComponent::react	player_life	002A1370
+002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370	src/game/world/aim_component.cpp CAimComponent::let_go_when_hurt	player_life samus_locks samus_locks_in_first_level	002A1370
 002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0			
-002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858			
-002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level	
+002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858	src/game/world/aim_component.h CAimComponent::lock_on	melee_hits melee_in_play	
+002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level samus_locks samus_locks_in_first_level	
 002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC			
 002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::turn_to	samus_aims_freely samus_aims_freely_in_first_level	
 002A200C	4			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	002A2010
-002A2010	256			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
+002A2010	256			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 002A2110	24			138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::renew	samus_in_play	002A2128
 002A2128	140	8		138	samus	high	file 138: between 002A2110 and 002A21B4	src/game/world/aim_component.cpp CAimComponent::forget	samus_aims samus_aims_in_first_level	
 002A21B4	204	8		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::step	samus_aims samus_aims_in_first_level	
@@ -18541,12 +18541,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A63F4	460	24		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/aim_component.cpp CAimComponent::direct_shot	samus_shoots samus_shoots_in_first_level	
 005A65C0	776	24		138	samus	high	file 138: between 005A63E8 and 005A72A8			
 005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8			
-005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390	src/game/world/aim_component.cpp CAimComponent::wanted_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
+005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390	src/game/world/aim_component.cpp CAimComponent::wanted_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 005A7724	1112	68		138	samus	high	file 138: reads its variable 0070F38C	src/game/world/aim_component.cpp CAimComponent::direction	samus_aims samus_aims_in_first_level	
 005A7B7C	204	8		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::out_of_closed	samus_aims_freely samus_aims_freely_in_first_level	
-005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8			
+005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::turn_off	samus_locks samus_locks_in_first_level melee_in_play	
 005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level	
-005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C			
+005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C	src/game/world/aim_component.cpp CAimComponent::off_to_target	samus_locks samus_locks_in_first_level melee_in_play	
 005A84CC	12	4	returns constant	138	samus	high	class 0077B694: vtable			
 005A84D8	12	4	returns constant	114	graphics-engine	high	class 00779F28: vtable			
 005A84E4	12	4	returns constant	109	graphics-engine	high	class 00779CB0: vtable			

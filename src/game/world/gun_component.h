@@ -81,7 +81,7 @@ class CGunComponent : public CComponent {
     float m_charge = 0;                              // +0xCC, seconds
     // +0xD0 not kept, 1 byte: its effects are on
     bool m_charge_stays = false;                     // +0xD1, whether the button is held or not
-    // +0xD4 not kept, 5 bytes: a time for that which nothing reads, and a switch that nothing turns on
+    // +0xD4 not kept, 5 bytes: a time that the locked aim asks for (0x002A0944), and a switch that nothing turns on
     bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
     // +0xDB not kept, 105 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes

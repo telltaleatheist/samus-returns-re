@@ -154,7 +154,7 @@ bool CSamusMovement::take_hold(StepFrame& frame) {
         looks_away = std::bit_cast<uint32_t>(angle) > std::bit_cast<uint32_t>(-1.5f);
     }
     if (CAnimationComponent* const its = animation_of(*entity)) its->play(looks_away ? kInitBack : kInit, freely && !looks_away ? 0.0f : -1.0f, 0x40 | kOnlyAfter);
-    if (freely) hers->end_free(AimState::kUsual);
+    if (freely) hers->end_free();
     const float side = away.x > 0 ? 1.0f : -1.0f;
     frame.to.take_angles({0, looks_away ? side * kQuarter : -side * kQuarter, 0});
     look = {side, 0, 0};

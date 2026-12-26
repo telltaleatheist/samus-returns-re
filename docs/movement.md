@@ -218,7 +218,7 @@ Then her speed goes, and in the next step (0x36E3D4) she is put there, turned to
 
 ## Where she aims
 
-Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM") in its usual state and the free aim ("She aims freely" below), and which animation her body takes for it (`CSamusBaseAnimationNode::choose`, 0x3BA7A8).
+Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM") in its usual state, the free aim and the lock ("She aims freely" and "She is locked on a creature" below), and which animation her body takes for it (`CSamusBaseAnimationNode::choose`, 0x3BA7A8).
 
 - **Five directions and none** (+0x174): 1 up, 2 up on a slant, 3 ahead, 4 down on a slant, 5 down; 0 is none. An action has an animation for most of them, by the names "up", "frontup", "front", "frontdown" and "down", and "Default" for
   none. When it lacks the one for where she aims, it plays "Default" and her body says 0.
@@ -228,7 +228,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 - **Ahead** she aims with the stick all the way out to the side, but on the ground only with a gun of the second kind in use, or in an action that says "Ignore Aim Blend To Default" and when she aimed somewhere before. After a slant that
   holds for 0.45 seconds more, unless the actor file says another time.
 - **An action can say it** ("Force Aim Direction", with a number), and an action's events can: kind 3 holds ahead for a time, kind 179 lets go of it (0x2A1138).
-- **Four states** (+0x38): 1 usual; 2 aiming freely, while L is held; 3 locked on a creature that she has struck back, set by the melee counter (0x302DFC, 0x307B88); 4 off. The first two are ported, and off, which only waits.
+- **Four states** (+0x38): 1 usual; 2 aiming freely, while L is held; 3 locked on a creature that she has struck back; 4 off, which only waits.
 
 **Her gun** (`gun_component.h`, "GUN", entity +0x1A4) fires the power beam, and tells the aim before and after a shot, whose recoil then plays: [shots.md](shots.md), "From the button to the shot".
 
@@ -237,8 +237,8 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | what | functions | bytes |
 |---|---|---|
 | the laser | 0x29F608 | 3,664 |
-| aiming by itself at what is near | 0x5A68C8, 0x5A65C0, 0x5A82F8, 0x5A7C48 | 3,932 |
-| the lock after a counter | 0x2A1370, 0x2A1858 for its part, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
+| aiming by itself at what is near | 0x5A68C8, 0x5A65C0 | 3,368 |
+| of the lock: the camera "MELEE" and what a script sets | the rest of 0x2A1370, 0x2F4010, 0x2F3FEC, 0x22DB04 | 1,196 for the first, with its ported part |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
 
@@ -256,7 +256,7 @@ about, so a spin goes on until she lands or does something else.
 | turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
 | a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
-| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | the gun is told; sounds and lock aren't ported |
+| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done, but for the sound |
 | landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | none of these is ported |
 | her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
@@ -277,10 +277,28 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 - **Hanging, a stretch of the turn is closed** (+0x108, 0x5A7B7C): that of frames 45 to 75 of the action. It comes out at the nearer end.
 - **Leaving** (0x29F244): "fall", "hangaimend", "crouchshot" or "relaxshot", or a turn round when she points behind her. After "hangaimend" and a turn she keeps her angles. When she lets go in the air pointing up past
   straight up, on the side she has turned from, "fallanaloginvert" (0x70F3AC) is asked for first.
-- **The tag "Crazy"** (0x70F390) is read in one place, 0x5A756C: the lock's end in 0x5A72A8, which is left out.
+- **The tag "Crazy"** (0x70F390) is read in one place, 0x5A756C: the lock's end in 0x5A72A8, below.
 - **She lowers the gun by herself.** In the player's own file "relaxshot" and "crouchshot" have an event of kind 182 on their last frame, 35. It reaches her movement through the callbacks part (0x357CA8), and the start of "relaxshotend" or "crouchshotend"
   is its answer (0x2C86B4), unless the gun's +0xC8 is set.
 - **L first, then the stick:** a push up that comes before L makes her stand up from crouching, as in the original.
+
+### She is locked on a creature
+
+After a blow in time ([melee.md](melee.md)) she aims at what she threw back without L, and follows it (state 3, `wanted_when_locked`, `begin_locked`, `step_locked`, `end_locked` and `aim_at_locked`):
+
+- **Who** (+0x254) is set by the blow (0x302DFC, by 0x2A1370) when her ability part's settings say so. It lasts until she strikes again (0x2A181C), jumps (0x2CC388), is hit (0x2A1330), an action's event says so (kind 111), or the lock ends.
+- **It begins** (0x5A72A8) as soon as her action lets the free aim's action play, or at once out of the free aim, if that one is alive or not dead for longer than "m_fAutoAimLockAfterDeadTime" of the actor file. A lock that would end in the same step isn't begun.
+- **Her body** takes the four actions of the free aim, and their time is the angle again. The angle goes to the target by "m_fAutoAimLockOnInterp" (0x5A7C48), and never waits in the stretch that is closed while she hangs.
+- **Where to** (0x2A0D50, 0x5A82F8): to that one's place, or a joint that its AI names, from a point near her that each of the four actions has. As she fires she turns there at once, and to where a creature whose action says "Flying" will be a little later
+  ("m_fAutoAimLockOnPredictionTime"), as far as its action still goes.
+- **It ends** when the stick points more than 0.3 away from there (into the free aim with L held, else at any push), when the creature has neither the tag "Crazy" nor "Can Be Grabbed" any more, or when it is gone. With L held the free aim follows, but not
+  while she points behind herself. Without L she lowers the gun with "crouchshotend" or "relaxshotend".
+- **The charge that the blow gave her** goes when she hasn't fired after 0.4 seconds, and in any case when the lock ends.
+
+Left out: the camera "MELEE" (the rest of 0x2A1370; 0x2F4010; a shot tells it, 0x2F3FEC), the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
+tutorial's script sets in place of the 0.4 seconds (0x22DB04, the gun's +0xD4), and the bosses that lock her aim by themselves (0x307B78, 0x307B88).
+
+Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.
 
 ### What the ball needs
 

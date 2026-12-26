@@ -5,6 +5,7 @@
 #include "game/base/string_id.h"
 #include "game/world/actor_class.h"
 #include "game/world/component.h"
+#include "game/world/entity.h"
 #include "game/world/input_component.h"
 
 namespace msr { class NamedValues; }
@@ -49,7 +50,7 @@ struct AimStretch {
     float to = -1;     // +0x4
 };
 
-// vtable 0x006CC87C. Its usual state and the free aim are ported; docs/movement.md, "Where she aims" and "She aims freely", names the rest.
+// vtable 0x006CC87C. docs/movement.md, "Where she aims", "She aims freely" and "She is locked on a creature", names what isn't ported.
 class CAimComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x270;
@@ -73,7 +74,10 @@ class CAimComponent : public CComponent {
     void direct_shot(uint8_t aims, Vector3* direction) const;        // where a shot goes when her upper half aims there. @ 0x005A63F4
 
     void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
-    void end_free(AimState next);                                    // @ 0x0029EC08, 0x0029F244
+    void end_free(bool was_locked = false);                          // @ 0x0029F244
+    // From now on she aims at that one, or, with null, at none. Another state comes at the next step. @ 0x002A1370, 0x002A181C
+    void lock_on(CEntity* who) { m_locked_on = EntityHandle(who); }
+    void let_go_when_hurt();                                         // @ 0x002A1330
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
     // +0x3C not kept, 40 bytes: the state before, and a list of the four
@@ -110,9 +114,15 @@ class CAimComponent : public CComponent {
     bool m_auto_aim = true;                          // +0x1A8
     float m_auto_aim_width = 0;                      // +0x1AC, now
     float m_auto_aim_cone_length = 0;                // +0x1B0
-    // +0x1B4 not kept, 8 bytes: how far off the stick's angle what it aims at by itself is
+    float m_off = 0;                                 // +0x1B4, of what she aims at from where she would aim without it. While she is locked that is ahead
+    float m_off_to = 0;                              // +0x1B8, where that goes
     float m_asked_angle = 0;                         // +0x1BC, where the stick wants the free aim
-    // +0x1C0 not kept, 160 bytes: what it aims at by itself or is locked to
+    // +0x1C0 not kept, 24 bytes: of what it aims at by itself
+    Vector3 m_target_at;                             // +0x1D8, where what she aims at is
+    // +0x1E4 not kept, 112 bytes: of what it aims at by itself, and the laser's
+    EntityHandle m_locked_on;                        // +0x254
+    float m_locked_for = 0;                          // +0x258, seconds
+    int32_t m_shots = 0;                             // +0x25C, since then
     bool m_lock_on_sound = true;                     // +0x260
     // +0x264 not kept, 12 bytes: the lock's
 
@@ -123,13 +133,25 @@ class CAimComponent : public CComponent {
     uint8_t direction_by_stick(const CSamusMovement& movement) const;
     bool counts_as_front(const CSamusMovement& movement) const;
 
-    AimState wanted_state() const;                                   // kNone: this one. @ 0x005A72A8
+    // kNone: this one. `in`: as if it were that one; `anew`: it only begins. @ 0x005A72A8
+    AimState wanted_state(AimState in, bool anew) const;
+    bool may_lock() const;                                           // there is one to be locked on, alive or not dead for long. Inline there, twice
+    AimState wanted_when_locked(bool anew) const;                    // the first half of it
     void ask_for_state();                                            // @ 0x002A2010
     void to_wanted();                                                // @ 0x006A6294
     void step_state(float delta);                                    // @ 0x006A6388
     void begin_free();                                               // @ 0x002A045C
     void step_free(float delta);                                     // @ 0x0029EC28
     float side_of_motion() const;                                    // 1 or -1, by an action's motion that was cut short. @ 0x0034598C
+    void begin_locked(AimState before);                              // @ 0x002A0AB4
+    void end_locked(AimState next);                                  // @ 0x002A0830
+    void step_locked(float delta);                                   // @ 0x002A0944
+    // Turns to it, at once with a `delta` below 0. `ahead`: to where one that flies soon is. @ 0x002A0D50
+    void aim_at_locked(float delta, bool ahead);
+    void place_ahead(CEntity& who);                                  // the last part of that
+    float off_to_target() const;                                     // @ 0x005A82F8
+    void turn_off(float delta, float speed);                         // m_off toward m_off_to. @ 0x005A7C48
+    float stick_angle(bool at_once) const;                           // most of 0x005A7CE8
     float asked_angle(bool at_once = false);                         // `at_once`: by the stick as it is, not by m_smooth_x. @ 0x005A7CE8
     float out_of_closed(float angle) const;                          // @ 0x005A7B7C
     void turn_to(float angle, float delta);                          // @ 0x002A1C5C

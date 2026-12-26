@@ -98,7 +98,6 @@ This is the way out of spikes. In the test in the first level she drifts against
 - Of a hit's look: the camera's shaking (0x26EFC0), the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
 - Of her death: the end of her abilities (0x3080C0) and of the Grapple Beam (0x34C9F8), that who holds her lets go (0x5A991C, 0x2C02BC), an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists of a boss's checkpoint that are emptied (0x3A3984).
-- That a hit ends the lock on whom she aims at (0x2A1370, in 0x2A1330).
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
 - What her Aeion abilities do to a hit (0x5B7620, 0x5ACD34, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
 - What a creature that holds her answers (0x2C02BC), that a frozen one doesn't hurt her (its +0x1B4), and the ball's Spider Boost, which hurts who hits it (her part's +0xE4).

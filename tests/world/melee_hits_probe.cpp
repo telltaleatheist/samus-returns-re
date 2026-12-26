@@ -39,7 +39,7 @@ using namespace msr::game;
 
 namespace {
 
-enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256 };
+enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256, kLocked = 512 };
 enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192 };
 const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
 enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
@@ -168,6 +168,7 @@ int main() {
     CGunComponent gun;
     CPowerBeamGun beam;
     CAimComponent aim;
+    CEntity another;                                 // whom she is locked on already
     CModelUpdaterComponent model;
     CCollisionComponent colliders;
     ColliderRow& row = colliders.m_rows.emplace_back();
@@ -200,6 +201,7 @@ int main() {
             entity.place.put_at(three());
             entity.place.take_angles({0, real(), 0});
             entity.ways[size_t(Way::kAim)] = scene & kNoAim ? nullptr : &aim;
+            aim.entity = &entity, aim.lock_on(scene & kLocked ? &another : nullptr);
             model.m_floor = real();
             blow.m_bounds.least = {0, 0}, blow.m_bounds.most.x = real(), blow.m_bounds.most.y = real();
             entity.ways[size_t(Way::kSamusMovement)] = scene & kNoSamus ? nullptr : &moves;
@@ -257,6 +259,8 @@ int main() {
                 if (keeps) part->answer(hit);
             }
             if (gun.m_charge_given) std::puts("a full charge");
+            for (int i = 0; i < 4; ++i)
+                if (aim.m_locked_on.get() == &theirs[size_t(i)]->entity) std::printf("locks on %d\n", i);
             std::printf("struck");
             for (const CEntity* const who : part->m_struck) std::printf(" %d", int(std::ranges::find_if(theirs, [who](const auto& each) { return &each->entity == who; }) - theirs.begin()));
             std::printf("%s at %x blocked", part->m_struck.empty() ? " " : "", bits(part->m_struck_at));

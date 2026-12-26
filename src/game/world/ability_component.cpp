@@ -20,6 +20,7 @@
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
@@ -125,8 +126,8 @@ bool CAbilityComponent::may_strike() {
     return false;
 }
 
-// Left out: an electric blow, which one of the abilities makes of it, with its script "OnElectricMeleeStart"; that the Grapple Beam lets go (0x002C8394), that
-// a locked aim does (0x002A181C) and the end of the aim's effect (0x0029EB7C).
+// Left out: an electric blow, which one of the abilities makes of it, with its script "OnElectricMeleeStart"; that the Grapple Beam lets go (0x002C8394), and
+// the end of the aim's effect (0x0029EB7C).
 void CAbilityComponent::strike() {
     if (!plays_samus()) {
         ask_for_samus(*g_game, true, false, StandsUp::kUpright, StringId(), true);
@@ -143,6 +144,7 @@ void CAbilityComponent::strike() {
         if (crt::canonical(entity->place.angles().y * to) < 0 && !action_has(*entity, "Hang"))
             entity->place.take_angles({0, float(int(to > 0) - int(to < 0)) * (std::numbers::pi_v<float> / 2), 0});
     }
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(nullptr);
     m_struck_angle = entity->place.angles().y;
     m_struck_at = g_game->m_game_time;
     m_struck.clear();
@@ -233,7 +235,7 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
 }
 
 // FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: bosses
-// (0x005ACD34, 0x00307B88), frozen ones, swarms, an electric blow, the scripts that sound (0x0020F0F0), and the lock (0x002A1370) with what it forbids.
+// (0x005ACD34, 0x00307B88), frozen ones, swarms, an electric blow, and the scripts that sound (0x0020F0F0).
 Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") || action_has(who, "Attack Fail Action")) return Struck::kNothing;
@@ -254,7 +256,7 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& 
             break;
         case Struck::kImpact: hit_thing(who, hers, touch); break;
         case Struck::kBlocked:
-            if (!entity->way(Way::kAim)) break;
+            if (const auto* const aim = dynamic_cast<const CAimComponent*>(entity->way(Way::kAim)); !aim || aim->m_locked_on) break;
             start_action(*entity, action_has(*entity, "Hang") ? "meleehangfail" : "meleefail", kOnlyAfter);
             if (ai) ai->blocked(*entity);
             break;
@@ -331,8 +333,8 @@ void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
     shared_effects().fire(in_time ? kHitInTime : kHit, at, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
 }
 
-// With a full charge for her gun at once.
-void CAbilityComponent::follow_up(const CEntity& who) {
+// She aims at it from now on, with a full charge for her gun at once.
+void CAbilityComponent::follow_up(CEntity& who) {
     const ActionCall::Span* const tag = action_tag(*entity, "Melee Success Action");
     const auto* const movement = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
     if (!tag || (movement && movement->in_air)) return;
@@ -346,6 +348,7 @@ void CAbilityComponent::follow_up(const CEntity& who) {
     }
     const auto* const its = dynamic_cast<const CCharClassAbilityComponent*>(settings);
     if (!its || !its->m_locks_on) return;
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(&who);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && gun->mB0 != FireKind::kThree) gun->fill_charge();
 }
 

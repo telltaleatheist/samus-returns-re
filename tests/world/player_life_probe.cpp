@@ -143,6 +143,7 @@ int main() {
     static Looks looks, others_looks;
     static CAnimationComponent animation;
     static CAimComponent aim;
+    aim.entity = &entity;
     static CGunComponent gun;
     Collider box;
     box.m_bounds_are_old = false;

@@ -15,9 +15,12 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
+#include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/gun_component.h"
+#include "game/world/life_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -39,6 +42,10 @@ float sign(float x) { return static_cast<float>((x > 0) - (x < 0)); }
 
 // In the air, hanging, crouching and standing. In each its time is the angle, a whole turn from its start to its end.
 const StringId kFreeActions[] = {StringId("fallanalog"), StringId("hanganalog"), StringId("crouchanalogwide"), StringId("relaxanalogwide")};
+
+// From where she aims in each at what she is locked on, as she looks to the right. @ 0x0077B7E8, not in this order
+constexpr Vector3 kGunAt[] = {{-0x1.fef1aap+4f, 0x1.14b02p+4f, 0x1.438106p+4f}, {0x1.258938p+5f, 0x1.a4f5c2p+3f, -0x1.61b646p+4f}, {-0x1.636042p+4f, -0x1.39d0e6p+5f, 0x1.e5e354p+0f},
+    {-0x1.c3999ap+4f, 0x1.5c6666p+4f, -0x1.bd581p+3f}};
 
 const StringId& free_action(const CEntity& samus) {
     const auto* const movement = dynamic_cast<const CMovementComponent*>(samus.way(Way::kMovement));
@@ -136,7 +143,6 @@ void CAimComponent::renew() {
     forget();
 }
 
-// Left out: the target that it aims at by itself.
 void CAimComponent::forget() {
     m_x = m_y = m_length = m_angle = 0;
     m_free_x = m_free_y = m_smooth_x = m_smooth_y = m_last_x = m_last_y = 0;
@@ -146,6 +152,8 @@ void CAimComponent::forget() {
     m_front_seconds = 0;
     m_lets_front_go = false;
     m_laser_waits = 0;
+    m_off = m_off_to = 0;
+    m_locked_for = 0;
     m_wanted = AimState::kUsual;
     if (!m_steps) to_wanted();
 }
@@ -195,10 +203,10 @@ void CAimComponent::hear_input(float delta) {
     if (held && !m_holds && g_game) m_let_go_at = g_game->m_game_time;
 }
 
-// Left out: kind 111, which lets go of a locked target.
 void CAimComponent::happened(int16_t kind, NamedValues* arguments) {
     static const StringId kTime("Time");
     if (kind == 179) m_lets_front_go = true;
+    if (kind == 111 && m_state != AimState::kLocked && m_locked_on) let_go_when_hurt();
     if (kind != 3) return;
     if (arguments) arguments->get(kTime.hash(), &m_front_seconds);
     if (m_front_seconds > 0 && m_direction == kAimNone) m_direction = kAimFront;
@@ -263,30 +271,76 @@ bool CAimComponent::counts_as_front(const CSamusMovement& movement) const {
     return m_front_seconds > 0 || !m_lets_front_go;
 }
 
-// The state that comes next, or none for the one there is. An action may say "Ignore Aim". Left out: a creature that she is locked on, which only a melee
-// counter gives, and the locked state's own end.
-AimState CAimComponent::wanted_state() const {
-    if (m_state == AimState::kOff) return AimState::kNone;
+bool CAimComponent::may_lock() const {
+    const auto* const life = m_locked_on ? dynamic_cast<const CLifeComponent*>(m_locked_on->way(Way::kLife)) : nullptr;
+    return life && !crt::gt_or_nan(life->m_dead_for, settings_of_it().lock_after_dead);
+}
+
+// Her stick ends it when it points elsewhere, and so does what it struck once it acts again. Left out: one that is frozen (its part "FROZEN") keeps her.
+AimState CAimComponent::wanted_when_locked(bool anew) const {
+    constexpr float kLeast = 0x1.99999ap-4f, kFar = 0x1.333334p-2f;
+    const float off = m_off;
+    const AimState other = m_holds && (plane::whole(off) <= 0x3FC90FDB || plane::whole(off) >= 0x4096CBE4) ? AimState::kFree : AimState::kUsual;
+    if (!anew && !action_has(*entity, "Analog Aim")) return AimState::kUsual;
+    const CEntity* const who = m_locked_on.get();
+    if (!who) return other;
+    const auto* const input = dynamic_cast<const CInputComponent*>(entity->way(Way::kInput));
+    const auto pushed = [](float to) { return crt::gt_or_nan(canonical(to - kLeast), 0) || crt::lt_or_nan(canonical(to + kLeast), 0); };
+    if (input && (pushed(input->m_x) || pushed(input->m_y))) {
+        if (!m_holds) return AimState::kUsual;
+        float asked = stick_angle(true);
+        if (asked < 0) asked = canonical(asked + kTurn);
+        asked = nearest_turn(asked, m_free_angle);
+        if (crt::gt_or_nan(canonical(asked - kFar), m_free_angle) || crt::lt_or_nan(canonical(asked + kFar), m_free_angle)) return AimState::kFree;
+    }
+    const auto* const life = dynamic_cast<const CLifeComponent*>(who->way(Way::kLife));
+    if (life && !(life->m_dead_for > settings_of_it().lock_after_dead)) {
+        if (life->m_state == CLifeComponent::State::kDead || !who->way(Way::kAnimation)) return AimState::kNone;
+        if (action_has(*who, "Crazy") || action_has(*who, "Can Be Grabbed")) return AimState::kNone;
+    }
+    return other;
+}
+
+// The state that comes next, or none for the one there is. An action may say "Ignore Aim".
+AimState CAimComponent::wanted_state(AimState in, bool anew) const {
+    if (in == AimState::kOff) return AimState::kNone;
     const CAnimationComponent* const its = animation_of(*entity);
     if (!its) return AimState::kNone;
-    if (action_has(*entity, "Ignore Aim") || !m_holds) return AimState::kUsual;
-    if (m_state == AimState::kFree) return action_has(*entity, "Analog Aim") ? AimState::kNone : AimState::kUsual;
+    if (action_has(*entity, "Ignore Aim")) return AimState::kUsual;
+    if (in == AimState::kLocked) return wanted_when_locked(anew);
+    if (may_lock() && (in == AimState::kFree || its->may_play(free_action(*entity), 0))) return AimState::kLocked;
+    if (!m_holds) return AimState::kUsual;
+    if (in == AimState::kFree) return action_has(*entity, "Analog Aim") ? AimState::kNone : AimState::kUsual;
     return its->may_play(free_action(*entity), 0) ? AimState::kFree : AimState::kUsual;
 }
 
+// A lock that wouldn't last isn't begun, or ends again at once.
 void CAimComponent::ask_for_state() {
-    const AimState to = wanted_state();
+    const AimState to = wanted_state(m_state, false);
     if (to == AimState::kNone || to == m_state) return;
     m_wanted = to;
     if (!m_steps) to_wanted();
+    if (to != AimState::kLocked) return;
+    const AimState then = wanted_state(AimState::kLocked, true);
+    if (then == AimState::kNone || then == m_state) return;
+    let_go_when_hurt();
+    m_wanted = then;
+    if (!m_steps) to_wanted();
+}
+
+void CAimComponent::let_go_when_hurt() {
+    if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing(), gun->mAC = false;
+    lock_on(nullptr);
 }
 
 void CAimComponent::to_wanted() {
     const AimState to = m_wanted, before = m_state;
     if (to != AimState::kNone && to != before) {
-        if (before == AimState::kFree) end_free(to);
+        if (before == AimState::kFree && to != AimState::kLocked) end_free();   // 0x0029EC08
+        if (before == AimState::kLocked) end_locked(to);
         m_state = to;
         if (to == AimState::kFree) begin_free();
+        if (to == AimState::kLocked) begin_locked(before);
     }
     m_wanted = AimState::kNone;
 }
@@ -298,6 +352,7 @@ void CAimComponent::step_state(float delta) {
     for (int i = 0; i < 10; ++i) {
         if (m_state == AimState::kUsual) find_direction(), ask_for_state();   // 0x0029F228
         else if (m_state == AimState::kFree) step_free(delta);
+        else if (m_state == AimState::kLocked) step_locked(delta);
         else ask_for_state();                                                  // 0x002A200C
         if (m_wanted == AimState::kNone) break;
         to_wanted();
@@ -306,6 +361,7 @@ void CAimComponent::step_state(float delta) {
 }
 
 void CAimComponent::begin_free() {
+    m_off = 0;
     m_closed[0] = m_closed[1] = {};
     m_closed_speed = 0x1.921fb6p+0f;
     CAnimationComponent* const its = animation_of(*entity);
@@ -336,9 +392,9 @@ void CAimComponent::step_free(float delta) {
 }
 
 // Her body goes back to what it does without. Left out: that the laser goes (0x0029EB80).
-void CAimComponent::end_free(AimState next) {
-    static const StringId kInvert("fallanaloginvert"), kFall("fall"), kHangEnd("hangaimend"), kCrouchEnd("crouchshot"), kRelaxEnd("relaxshot");
-    if (next == AimState::kLocked) return;
+void CAimComponent::end_free(bool was_locked) {
+    static const StringId kInvert("fallanaloginvert"), kFall("fall"), kHangEnd("hangaimend"), kCrouchEnd("crouchshot"), kRelaxEnd("relaxshot"),
+        kCrouchUnlocked("crouchshotend"), kRelaxUnlocked("relaxshotend");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its) return;
     hold(*its, false);
@@ -355,7 +411,8 @@ void CAimComponent::end_free(AimState next) {
     if (samus->in_air) its->play(kFall, -1, kOnlyAfter);
     else if (action_has(*entity, "Hang")) keeps_angles = its->play(kHangEnd, -1, kOnlyAfter);
     else if (turns) keeps_angles = samus->start_turn(true);
-    else its->play(action_has(*entity, "Crouch") ? kCrouchEnd : kRelaxEnd, -1, kOnlyAfter);
+    else if (action_has(*entity, "Crouch")) its->play(was_locked ? kCrouchUnlocked : kCrouchEnd, -1, kOnlyAfter);
+    else its->play(was_locked ? kRelaxUnlocked : kRelaxEnd, -1, kOnlyAfter);
     if (keeps_angles) return entity->face(entity->place.angles());
     entity->face({0, samus->look.x > 0 ? kQuarter : -kQuarter, 0});
 }
@@ -366,8 +423,95 @@ float CAimComponent::side_of_motion() const {
     return crt::lt_or_nan(product(entity->place.matrix(), its->m_motion).rows[0][2], 0) ? -1.0f : 1.0f;
 }
 
-// Where the stick points, from the side she faces; ahead while it is less than a third of the way out. Left out: what it aims at by itself (0x005A65C0).
-float CAimComponent::asked_angle(bool at_once) {
+// Left out: her laser changes, here and at its end, and is drawn in its step (0x0029F608).
+void CAimComponent::begin_locked(AimState before) {
+    m_locked_for = 0, m_shots = 0;
+    if (before != AimState::kFree) begin_free();
+    aim_at_locked(-1.0f, false);
+}
+
+void CAimComponent::end_locked(AimState next) {
+    lock_on(nullptr);
+    if (next != AimState::kFree) end_free(true);
+    if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing();
+    m_locked_for = 0, m_shots = 0;
+}
+
+// The charge that her blow gave her goes when she doesn't fire it. Left out: a gun's own time for that (its +0xD4), which only a tutorial's script sets (0x0022DB04), and its +0xD8.
+void CAimComponent::step_locked(float delta) {
+    m_locked_for = canonical(m_locked_for + delta);
+    auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
+    if (m_shots == 0 && m_locked_for > 0x1.99999ap-2f && gun && gun->m_charge_stays) gun->fire_nothing();
+    find_direction();
+    m_free_speed = canonical(m_free_speed + canonical(delta * kTurn));
+    if (settings_of_it().analog_interp < m_free_speed) m_free_speed = settings_of_it().analog_interp;
+    aim_at_locked(delta, false);
+    ask_for_state();
+}
+
+void CAimComponent::aim_at_locked(float delta, bool ahead) {
+    CEntity* const who = m_locked_on.get();
+    if (!who) return;
+    m_target_at = who->place.place();
+    const auto* const ai = dynamic_cast<const CAIComponent*>(who->way(Way::kAI));
+    if (ai && ai->own() && !ai->own()->m_lock_node.empty()) place_of_joint(*who, ai->own()->m_lock_node, &m_target_at);
+    if (ahead) place_ahead(*who);
+    m_off_to = off_to_target();
+    if (crt::lt_or_nan(delta, 0)) m_off = m_off_to;
+    else turn_off(delta, settings_of_it().lock_on_interp);
+    m_asked_angle = out_of_closed(canonical(m_off + 0.0f));
+    turn_to(m_asked_angle, delta);
+}
+
+// As far as its action still goes, unless that one repeats.
+void CAimComponent::place_ahead(CEntity& who) {
+    constexpr float kLeast = 0x1.99999ap-4f;
+    const CAnimationComponent* const its = animation_of(who);
+    if (!its || !action_has(who, "Flying")) return;
+    const Action* const now = action_of(*its, "FullBody");
+    if (!now || now->m04 == Action::kRepeats) return;
+    const float at = its->m_tree->named(StringId("FullBody"))->nodes[0]->m_playing.m10;
+    float until = canonical(settings_of_it().lock_on_prediction + at);
+    if (until > now->seconds) until = now->seconds;
+    const float more = canonical(until - at);
+    if (!crt::gt_or_nan(canonical(more - kLeast), 0) && !crt::lt_or_nan(canonical(more + kLeast), 0)) return;
+    const Matrix moves = its->motion(at, more, now, true, true, kMotionPlace);
+    const Vector3 by = msr::turned(turn_by(who.place.angles()), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
+    m_target_at = {canonical(m_target_at.x + by.x), canonical(m_target_at.y + by.y), canonical(m_target_at.z + by.z)};
+}
+
+// From her place in an action that isn't one of the free aim's.
+float CAimComponent::off_to_target() const {
+    Vector3 gun{0, 0, 0};
+    for (const int i : {0, 3, 2, 1})
+        if (plays_action(*entity, kFreeActions[i].c_str())) { gun = kGunAt[i]; break; }
+    const bool left = entity->place.angles().y < 0;
+    const Vector3 from = entity->place.place();
+    const auto part = [](float to, float at, float more) { return canonical(to - canonical(at + more)); };
+    const Vector3 way{part(m_target_at.x, from.x, left ? -gun.x : gun.x), part(m_target_at.y, from.y, gun.y), part(m_target_at.z, from.z, gun.z)};
+    const float squared = canonical(canonical(canonical(way.x * way.x) + canonical(way.y * way.y)) + canonical(way.z * way.z));
+    const float share = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
+    const float x = canonical(way.x * share), y = canonical(way.y * share);
+    float angle = crt::f32_atan2(y, left ? -x : x);
+    if (angle < 0) angle = canonical(angle + kTurn);
+    return within_half_turn(canonical(angle - 0.0f));
+}
+
+// The way up is the shorter one when it is down by more than half a turn; the other way it isn't looked at.
+void CAimComponent::turn_off(float delta, float speed) {
+    float to = m_off_to;
+    if (delta < 0) m_off = to;
+    else {
+        if (plane::whole(canonical(to - m_off)) > 0x40490FDB) to = canonical(to - kTurn);
+        const float by = canonical(speed * delta);
+        if (m_off < to) m_off = canonical(m_off + by), m_off = m_off > to ? to : m_off;
+        else if (m_off > to) m_off = canonical(m_off - by), m_off = m_off > to ? m_off : to;
+    }
+    m_off = within_half_turn(m_off);
+}
+
+// Where the stick points, from the side she faces; ahead while it is less than a third of the way out.
+float CAimComponent::stick_angle(bool at_once) const {
     const float across = at_once ? m_free_x : m_smooth_x, up = at_once ? m_free_y : m_smooth_y;
     const float squared = canonical(canonical(across * across) + canonical(up * up));
     float angle = 0;
@@ -377,8 +521,11 @@ float CAimComponent::asked_angle(bool at_once) {
         angle = crt::f32_acos(m_side >= 0 ? x : -x);
         if (y < 0) angle = canonical(kTurn - angle);
     }
-    return m_asked_angle = out_of_closed(angle);
+    return out_of_closed(angle);
 }
+
+// Left out: what it aims at by itself (0x005A68C8).
+float CAimComponent::asked_angle(bool at_once) { return m_asked_angle = stick_angle(at_once); }
 
 // An angle in a closed stretch goes to the end that is nearer.
 float CAimComponent::out_of_closed(float angle) const {
@@ -421,15 +568,17 @@ void CAimComponent::turn_to(float angle, float delta) {
     look_by_stick(true);
 }
 
-// Left out: the locked state, whose creature is told of the shot.
+// Left out: while she is locked, the camera "MELEE" hears of it (0x002F3FEC).
 void CAimComponent::about_to_fire() {
-    if (!m_auto_aim || m_state != AimState::kFree) return;
-    turn_to(asked_angle(true), -1.0f);
+    if (!m_auto_aim) return;
+    if (m_state == AimState::kFree) turn_to(asked_angle(true), -1.0f);
+    if (m_state == AimState::kLocked) aim_at_locked(-1.0f, true);
 }
 
-// Left out: the laser goes (0x0029EB80), and the locked state counts the shots.
+// Left out: the laser goes (0x0029EB80).
 void CAimComponent::gun_fired() {
     m_since_shot = 0;
+    if (m_state == AimState::kLocked) ++m_shots;
     if (m_direction == kAimNone) m_direction = kAimFront;
 }
 

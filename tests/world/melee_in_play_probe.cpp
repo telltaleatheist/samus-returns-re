@@ -31,6 +31,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/actor_class.h"
 #include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/entity_lists.h"
@@ -278,6 +279,13 @@ void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee)
         check(melee.m_struck_at == CAbilityComponent::kAgainAtOnce && gun->mC8 && gun->m_charge_stays, "a blow against its jump is in time and fills her charge"), save("in_time");
     }
     if (struck && step == struck + 4) save("thrown");
+    static uint32_t locked = 0;
+    const auto* const aim = static_cast<const CAimComponent*>(samus.way(Way::kAim));
+    if (struck && it && !locked && aim->m_state == AimState::kLocked) {
+        locked = step;
+        std::printf("  locked on it %u steps after the blow, at %.2f, \"%s\"\n", step - struck, double(aim->m_free_angle), actions_of(samus).c_str());
+        check(aim->m_locked_on.get() == it, "without L she aims at what she threw back"), save("locked");
+    }
     if (struck && step == struck + 10) {
         std::printf("  thrown %.1f\n", double(it ? it->place.place().x - from : 0));
         check(it && it->place.place().x - from > 100 && action_has(*it, "Crazy"), "and throws it back");
@@ -285,6 +293,7 @@ void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee)
     if (struck && step >= struck + 12) press(samus, kInputY, step - struck - 12);
     if (struck && !dies && dead) dies = step, check(step > struck + 12, "the charged shot kills it"), save("dies"), std::printf("  dead %u steps after the blow\n", step - struck);
     if (step < 700 && !(dies && step > dies + 5)) return;
+    check(locked && locked < dies, "she aims at it before it dies");
     if (!dies) check(false, "the charged shot kills it");
     next(frame);
 }
@@ -338,6 +347,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 20 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 20 && !wrong ? 0 : 1;
+    if (right != 22 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 22 && !wrong ? 0 : 1;
 }
