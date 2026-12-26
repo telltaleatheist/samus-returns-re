@@ -711,6 +711,33 @@ void hunts(uint32_t frame, CEntity& samus) {
     if (hit_at && its->is_dead() && (frame == hit_at + 15 || frame == hit_at + 30)) save(frame);
 }
 
+// On her way she runs into two creatures, and each hurts her. A third is in her way, a moheek on the wall that she climbs: that one is turned off, as it would throw her down.
+void is_touched(uint32_t frame, const CEntity& samus) {
+    static float life = -1;
+    static uint32_t times = 0;
+    const auto* const hers = dynamic_cast<const CPlayerLifeComponent*>(samus.way(Way::kLife));
+    if (!hers || frame >= kHurts) return;
+    const Vector3 at = samus.place.place();
+    if (life >= 0 && hers->m_life != life) {
+        const CEntity* by = nullptr;                 // the nearest that can hurt her
+        const auto far = [&at](const CEntity& each) {
+            const float x = each.place.place().x - at.x, y = each.place.place().y - at.y;
+            return std::sqrt(x * x + y * y);
+        };
+        for (const CEntity* const each : game_entities().m_enemies)
+            if (each->on && each->way(Way::kAttack) && (!by || far(*each) < far(*by))) by = each;
+        std::printf("%u: %s takes her from %.2f to %.2f at %.1f %.1f, from %.1f away\n", frame, by ? by->name.c_str() : "nobody", double(life), double(hers->m_life), double(at.x), double(at.y),
+                    by ? double(far(*by)) : 0.0);
+        check(by && far(*by) < 250 && hers->m_life < life && hers->m_not_hurt_for > 0, "a creature that she runs into hurts her");
+        ++times, save(frame);
+    }
+    life = hers->m_life;
+    if (frame >= kCliff)                             // it is only there once she comes near
+        for (CEntity* const each : game_entities().m_enemies)
+            if (each->on && each->actor_class && each->actor_class->name == StringId("moheekwall")) each->turn(false);
+    if (frame == kHurts - 1) check(times == 2, "two have done so");
+}
+
 // She is put between the walls of a shaft that have spikes, where she can't get on foot, and drifts into those on the left. Nothing is pressed.
 void is_hurt(uint32_t frame, CEntity& samus) {
     struct Open : CTriggerComponent {
@@ -718,7 +745,7 @@ void is_hurt(uint32_t frame, CEntity& samus) {
     };
     constexpr uint32_t kBack = 45, kEnds = 60;
     static const Vector3 came_from = samus.place.place();
-    static float life = 0, most = 0;
+    static float life = 0, most = 0, had = 0;
     static uint32_t hurt_at = 0, out_at = 0, times = 0;
     static Vector3 where{};
     const uint32_t step = frame - kHurts;
@@ -737,8 +764,8 @@ void is_hurt(uint32_t frame, CEntity& samus) {
         });
     };
     if (step == 0) {
-        life = hers->m_life, most = hers->m_most;
-        check(life > 0 && life == most && items->amount(StringId("ITEM_CURRENT_LIFE")) == life, "she has all her life until something hurts her");
+        life = had = hers->m_life, most = hers->m_most;
+        check(life > 0 && life < most && items->amount(StringId("ITEM_CURRENT_LIFE")) == life, "she has the life that they left her, and her items say the same");
         const Vector2 middle = (trigger->*(&Open::middle))();
         put_in = frame, samus.put_at({middle.x, middle.y, came_from.z});
     }
@@ -761,7 +788,7 @@ void is_hurt(uint32_t frame, CEntity& samus) {
         check(times == 1 && out_at && out_at <= hurt_at + 3 && at.x > where.x + 100, "that takes her out of them, and they hurt her no second time");
         put_in = frame, samus.put_at(came_from);
     }
-    if (step == kEnds) check(hers->m_life == most - harm, "she keeps the life that she has left");
+    if (step == kEnds) check(hers->m_life == had - harm, "she keeps the life that she has left");
 }
 
 // The triggers that she goes into and out of, with the level's function that each calls for it, each said once.
@@ -1038,6 +1065,7 @@ void at_step(uint32_t frame) {
         }
         if (frame >= kGone + 5 && frame <= kGone + 40) save(frame, true);
     }
+    if (frame >= kPut) is_touched(frame, *samus);
     if (frame >= kShoots) shoots(frame, *samus);
     if (frame >= kStepsOn && frame < kSteppedOn) steps_on(frame, *samus, *movement);
     if (frame >= kDoors && frame < kFoe) doors(frame, *samus, *movement);
@@ -1115,6 +1143,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 164 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 164 && !wrong ? 0 : 1;
+    if (right != 167 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 167 && !wrong ? 0 : 1;
 }
