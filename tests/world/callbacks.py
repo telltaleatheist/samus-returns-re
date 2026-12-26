@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound and the five
-that the model part takes (0x3A8B74), on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
-random number, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
+"""What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
+that the model part takes (0x3A8B74) and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+random number, whether the entity goes and in how long, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
 others on the first model that their own file names. Run by the test ledger, which sets MSR_PROGRAM.
 
-Written here in place of the original: what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), and what model_component.py names."""
+Written here in place of the original: what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), the list of those to delete (0x18002C), and what model_component.py names."""
 import os
 from pathlib import Path
 import struct
@@ -19,7 +19,7 @@ import model_component as models  # noqa: E402
 from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, out, put, uc, word, zeros  # noqa: E402
 
 CUTSCENES, PLAYER_OF = 0x76F320, 0x1A5654
-SOUNDS, OF_MODEL = (0, 45), (77, 78, 162, 163, 224)
+SOUNDS, OF_MODEL, GOES = (0, 45), (77, 78, 162, 163, 224), 60
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 SIZES = {"b": 1, "f": 4, "i": 4, "u": 4, "v": 12}
@@ -47,7 +47,12 @@ def stopped():
     return 0
 
 
-for address, answer in {0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
+def goes():
+    out.append("goes")
+    return 0
+
+
+for address, answer in {0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
     files.CALLED[address] = answer
     uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -76,7 +81,7 @@ def rows_of(data):
         where += size
 
 
-def happens(kind, given):
+def happens(kind, given, left="bf800000"):
     stream, data = at["values"] + 0x30, b""
     for i, (name, letter, value) in enumerate(rows_of(bytes.fromhex(given))):
         put(at["entries"] + 0xC * i, name, len(data), letter[0])
@@ -92,7 +97,11 @@ def happens(kind, given):
         files.give_back(buffer)
     uc.mem_write(at["event"] + 4, struct.pack("<h", kind))
     put(at["event"] + 8, at["values"])
+    if kind == GOES:
+        put(at["entity"] + 0xF4, int(left, 16))
     call(0x357854, at["callbacks"], at["event"], 0)
+    if kind == GOES:
+        out.append(f"in {word(at['entity'] + 0xF4):08x}")
     out.append(f"random {models.rand()}")
     if held := word(at["part"] + 0x30):
         out.append(f"can {byte(held + 0x10 + 0xCF)}")
@@ -202,6 +211,8 @@ def drawn(rng):
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
         kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
+            yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
         yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in OF_MODEL else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
@@ -219,10 +230,12 @@ def real():
     place of the original, a model needs."""
     import packs
     read = subprocess.run([sys.executable, Path(__file__).with_name("action_events.py")], capture_output=True, text=True, check=True).stdout
-    heard, by_model = {}, {}
+    heard, leaves, by_model = {}, {}, {}
     for kind, given, model in map(str.split, read.splitlines()):
         if int(kind) in SOUNDS:
             heard[int(kind), given] = None
+        elif int(kind) == GOES:
+            leaves[int(kind), given] = None
         elif int(kind) in OF_MODEL and model != "-":
             by_model.setdefault(model, {})[int(kind), given] = None
     wanted = {zlib.crc32(model.encode()) ^ 0xFFFFFFFF: model for model in by_model}
@@ -231,8 +244,8 @@ def real():
         if path.endswith(".pkg"):
             pack = rom.read(path)
             found.update({wanted[key]: bytes(pack[start:end]) for key, start, end in packs.read_pack(pack) if key in wanted})
-    heard = list(heard)
-    print(f"{len(heard)} sounds, {sum(map(len, by_model.values()))} others for {len(by_model)} models, {len(found)} of them there")
+    heard = [*heard, *leaves]
+    print(f"{len(heard) - len(leaves)} sounds, {len(leaves)} ways to go, {sum(map(len, by_model.values()))} others for {len(by_model)} models, {len(found)} of them there")
     return [(None, heard[i:i + 400]) for i in range(0, len(heard), 400)] + [(found[name], list(events)) for name, events in by_model.items() if name in found]
 
 

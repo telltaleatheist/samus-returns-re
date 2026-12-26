@@ -350,7 +350,13 @@ int main() {
             data::FileReader from(data);
             NamedValues values;
             values.read(from, false);
+            std::string left;
+            if (kind == 60) there->entity.seconds_left = std::bit_cast<float>((words >> left) ? uint32_t(std::stoul(left, nullptr, 16)) : 0xBF800000);
             there->callbacks.happened(kind, &values, there->node);
+            if (kind == 60) {
+                if (there->entity.is_going) std::puts("goes"), there->entity.is_going = false, game_entities().m_going.clear();
+                std::printf("in %08x\n", std::bit_cast<uint32_t>(there->entity.seconds_left));
+            }
             std::printf("random %d\n", crt::random());
             if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);
             continue;

@@ -4011,7 +4011,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D6808	504				unknown	none	no evidence	src/game/world/entity.cpp sort_parts	entities entities_real	
 001D6A00	2000	104			unknown	none	no evidence	src/game/world/entity.cpp find_ways	entities entities_real	
 001D71D0	28				unknown	none	no evidence			001D71EC
-001D71EC	20	4			unknown	none	no evidence			
+001D71EC	20	4			unknown	none	no evidence	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
 001D7200	468	16			unknown	none	no evidence	src/game/world/entity.cpp face	entities entities_real	
 001D73D4	12				unknown	none	no evidence			001D73E0
 001D73E0	304	12			unknown	none	no evidence	src/game/world/entity.cpp put_at	entities entities_real	
@@ -18021,7 +18021,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00593044	132			839	engine	high	class 00798904: accessor			
 005930C8	116			839	engine	high	file 839: between 00593044 and 0059313C			
 0059313C	68	8		839	engine	high	class 00798904: accessor			
-00593180	28	4		839	engine	high	file 839: between 0059313C and 0059319C			
+00593180	28	4		839	engine	high	file 839: between 0059313C and 0059319C	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
 0059319C	132			839	engine	high	class 00798904: accessor			
 00593220	344	8		839	engine	high	file 839: between 0059319C and 005933B0			
 00593378	56	4		839	engine	high	file 839: between 0059319C and 005933B0			

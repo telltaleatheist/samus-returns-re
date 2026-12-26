@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
@@ -111,6 +112,15 @@ void CCallbacksComponent::ask(const SoundAsked& asked, float stop_in, float fade
     if (which && stop_in >= 0.0f) sounds->stop_later(which, fade_out, stop_in);
 }
 
+// How the dead go: the action of their death says when. FIX (A): at once when no time is said, where the original takes what its stack holds.
+void CCallbacksComponent::goes_in(NamedValues& given) {
+    static const uint32_t kTime = name_hash("Time To Delete");
+    float seconds = 0;
+    given.get(kTime, &seconds);
+    if (seconds == 0) game_entities().delete_later(*entity);
+    else if (entity->seconds_left < 0) entity->seconds_left = seconds;   // 0x00593180
+}
+
 void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimatedNode&) {
     if (uint16_t(kind) >= 0xF9) return;
     switch (kind) {   // the table at 0x00357878
@@ -120,6 +130,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 45:
             if (!cutscene_holds_fades()) play_sound(*arguments);
             return;
+        case 60: goes_in(*arguments); return;
         case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
             if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
             return;

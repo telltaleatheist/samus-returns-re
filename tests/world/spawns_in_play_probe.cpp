@@ -162,7 +162,7 @@ void goes_and_comes(uint32_t frame, CEntity& samus, CSpawnGroupComponent& group,
     }
     if (frame == kGoneAgain) {
         check(group.m_there == 2, "while she stays there is no other");
-        if (dead.get()) game_entities().delete_later(*dead.get());                 // which its AI does; that isn't ported
+        check(!dead.get(), "the action of its death took it away");
         samus.put_at(away);
     }
     if (frame == kSoon) check(!group.m_player_inside && group.m_made.empty() && group.m_count == 1, "she leaves, and only the dead one still counts"), samus.put_at(near);
@@ -301,6 +301,6 @@ int main(int count, char** given) {
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 24 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 24 && !wrong ? 0 : 1;
+    if (right != 25 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 25 && !wrong ? 0 : 1;
 }
