@@ -8,6 +8,7 @@
 #include "game/data/file_reader.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/item_life.h"
@@ -47,6 +48,7 @@ constexpr Known kKnown[] = {
     {"CFakePhysicsMovement", &CCharClassMovementComponent::s_class},
     {"CFireComponent", kPlain},
     {"CFleechSwarmEffectsComponent", kPlain},
+    {"CFleechSwarmNavigationComponent", &CCharClassAINavigationComponent::s_class},
     {"CFleechSwarmSpawnPointComponent", kPlain},
     {"CFloorShockWaveComponent", kPlain},
     {"CGammaElectricPulse", kPlain},
