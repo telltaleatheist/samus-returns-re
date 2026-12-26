@@ -189,6 +189,12 @@ Collider* CCollisionComponent::find_kind(const StringId& kind) {
     return found->m_collider.get();
 }
 
+const StringId& CCollisionComponent::kind_of(const Collider& which) const {
+    static const StringId kNone("");
+    const auto found = std::ranges::find_if(m_rows, [&which](const ColliderRow& row) { return row.m_collider.get() == &which; });
+    return found == m_rows.end() ? kNone : found->m_kind;
+}
+
 Collider* CCollisionComponent::find_marked(uint32_t layers) {
     const auto found = std::ranges::find_if(m_rows, [layers](const ColliderRow& row) { return row.m_collider->m8A && row.m_collider->m_layers & layers; });
     if (found == m_rows.end()) return nullptr;
@@ -244,12 +250,7 @@ void CCollisionComponent::place(ColliderRow& row, bool always) {
 // A collider named for the side that the entity doesn't face is on no layer any more, and out of the space.
 void CCollisionComponent::drop_other_side() {
     static const StringId kLeft("Left"), kRight("Right");
-    const Vector3& angles = entity->place.angles();
-    constexpr float kTurns = 40.743664f;                 // 256 / (2 pi)
-    float sine_y, cosine_y, sine_x, cosine_x;
-    table_sin_cos(angles.y * kTurns, sine_y, cosine_y);
-    table_sin_cos(angles.x * kTurns, sine_x, cosine_x);
-    const float faces = sine_y * cosine_x;               // 0, 0, 1 turned by the angles: its x. 0x00247FC8
+    const float faces = looks_to_x(entity->place.angles());
     if (!(faces > 0.5f || faces < -0.5f)) return;
     const StringId& other = faces > 0 ? kLeft : kRight;
     for (ColliderRow& row : m_rows) {

@@ -27,8 +27,9 @@ NAVIGATION_FIELDS = [("f", at) for at in range(0x30, 0x44, 4)]
 PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassAnimationComponent", "CCharClassFXComponent", "CCharClassCollisionComponent",
           "CCharClassMenuAnimationChangeComponent", "CCharClassMovementComponent", "CCharClassAimComponent", "CCharClassItemLifeComponent",
           "CCharClassEnemyLifeComponent", "CCharClassAIComponent", "CCharClassBehaviorTreeAIComponent", "CCharClassGulluggAIComponent",
-          "CCharClassWeaponMovement", "CCharClassProjectileMovement", "CCharClassEnemyMovement", "CCharClassAINavigationComponent"]
-AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
+          "CCharClassWeaponMovement", "CCharClassProjectileMovement", "CCharClassEnemyMovement", "CCharClassAINavigationComponent",
+          "CCharClassAttackComponent"]
+AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
                ("s", 0x68), ("s", 0x6C), ("s", 0x70), ("s", 0x74), ("f", 0x78), ("f", 0x7C), ("f", 0x80), ("b", 0x84), ("f", 0x88), ("s", 0x8C), ("s", 0x90), ("s", 0x94),
@@ -163,6 +164,9 @@ def show_part(part):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind == PORTED[14]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
+    elif kind == PORTED[17]:
+        says += f" {text_at(word(part + 0x30))} {text_at(word(part + 0x44))}{hexed(part + 0x58, 1)} {' '.join(str(byte(part + at)) for at in (0x5C, 0x5D, 0x64, 0x65))} {word(part + 0x60)}"
+        says += "".join(" " + text_at(word(part + at)) for at in (0x68, 0x7C, 0x90, 0xA4))
     elif kind in PORTED[10:]:
         for letter, at in MOVE_FIELDS if kind == PORTED[15] else NAVIGATION_FIELDS if kind == PORTED[16] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3)}[letter]()

@@ -9,6 +9,7 @@
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/item_life.h"
@@ -28,6 +29,7 @@ constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
     {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
     {"CADNScannerUserComponent", kPlain},
+    {"CAIAttackComponent", &CCharClassAttackComponent::s_class},
     {"CArachnusBallMovement", &CCharClassEnemyMovement::s_class},
     {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CAudioComponent", kPlain},
@@ -51,6 +53,7 @@ constexpr Known kKnown[] = {
     {"CFleechSwarmNavigationComponent", &CCharClassAINavigationComponent::s_class},
     {"CFleechSwarmSpawnPointComponent", kPlain},
     {"CFloorShockWaveComponent", kPlain},
+    {"CGammaAttackComponent", &CCharClassAttackComponent::s_class},
     {"CGammaElectricPulse", kPlain},
     {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
     {"CGunComponent", kPlain},
@@ -61,8 +64,11 @@ constexpr Known kKnown[] = {
     {"CInterpolationComponent", kPlain},
     {"CInventoryComponent", kPlain},
     {"CLarvaMetroidLifeComponent", &CCharClassEnemyLifeComponent::s_class},
+    {"CManicMinerBotAttackComponent", &CCharClassAttackComponent::s_class},
+    {"CMoheekAttackComponent", &CCharClassAttackComponent::s_class},
     {"CMorphBallMovement", &CCharClassMovementComponent::s_class},
     {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
+    {"COmegaAttackComponent", &CCharClassAttackComponent::s_class},
     {"CPhaseDisplacementComponent", kPlain},
     {"CPickableItemComponent", kPlain},
     {"CPickableSpringBallComponent", kPlain},
@@ -71,9 +77,12 @@ constexpr Known kKnown[] = {
     {"CPowerBombMovement", &CCharClassWeaponMovement::s_class},
     {"CPowerBombQueenMovement", &CCharClassWeaponMovement::s_class},
     {"CPowerUpLifeComponent", &CCharClassItemLifeComponent::s_class},
+    {"CQueenAttackComponent", &CCharClassAttackComponent::s_class},
+    {"CQueenPlasmaArcAttackComponent", &CCharClassAttackComponent::s_class},
     {"CQueenPlasmaArcCollision", &CCharClassCollisionComponent::s_class},
     {"CQueenPlasmaArcComponent", kPlain},
     {"CReturnAreaSmartObjectComponent", kPlain},
+    {"CRidleyAttackComponent", &CCharClassAttackComponent::s_class},
     {"CRidleyStormComponent", kPlain},
     {"CRockIcicleMovement", &CCharClassEnemyMovement::s_class},
     {"CSamusGunComponent", kPlain},
@@ -91,6 +100,7 @@ constexpr Known kKnown[] = {
     {"CTutorialAimingComponent", kPlain},
     {"CTutorialMissileAimingComponent", kPlain},
     {"CTutorialMissileComponent", kPlain},
+    {"CWallfireFlameAttackComponent", &CCharClassAttackComponent::s_class},
     {"CWeightActivatedPlatformSmartObjectComponent", kPlain},
 };
 

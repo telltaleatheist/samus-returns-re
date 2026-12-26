@@ -106,6 +106,12 @@ void CCharClassBehaviorTreeAIComponent::after_reading() {
 }
 void CCharClassGulluggAIComponent::declare(Declare<CCharClassGulluggAIComponent>&) {}
 
+// Left out: +0x5C, which is set too and which nothing ported asks.
+void CCharClassGulluggAIComponent::set_defaults() {
+    CCharClassBehaviorTreeAIComponent::set_defaults();
+    m_same_from_both_sides = true;
+}
+
 namespace {
 // The state that is begun with, and `then` after it.
 template <class Then> void add_two(AIStateMachine& to, CEntity& creature) {

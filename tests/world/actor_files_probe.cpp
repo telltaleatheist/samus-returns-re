@@ -13,6 +13,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
@@ -87,11 +88,14 @@ void show_part(const CCharClassComponent& part) {
              p->walk_down_blend, p->corner_from, p->corner_until, p->corner_by_distance, p->walk_up_goes_on, p->walk_down_goes_on, p->along_ground, p->on_two_legs,
              p->moves_when_frozen, p->collision_rounds, p->stops_in_last_round, p->only_its_scenery, p->ground_tolerance);
     }
+    if (const auto* const p = dynamic_cast<const CCharClassAttackComponent*>(&part))
+        std::printf(" %s %s %08x %d %d %d %d %d %s %s %s %s", p->m_damage.c_str(), p->source(), p->m_source.kinds, p->m_without_turn, p->m_turns_to_collider, p->m_without_reaction, p->m_always_reacts,
+                    int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
         const auto real = [](float x) { std::printf(" %08x", bits(x)); };
         const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };
         real(p->m_short_distance), real(p->m_long_distance);
-        std::printf(" %d %s %s", p->m_sleeps_out_of_view, p->m_life.c_str(), p->m_defeated_class.c_str());
+        std::printf(" %d %d %s %s", p->m_sleeps_out_of_view, p->m_same_from_both_sides, p->m_life.c_str(), p->m_defeated_class.c_str());
         real(p->m_least_chase), real(p->m_most_chase);
         std::printf(" %d %08x %d %d %d", p->m_electric_area, bits(p->m_electric_area_most), p->m_uses_target_place, p->m_melee_height, p->m_melee_camera);
         real(p->m_melee_camera_z), real(p->m_melee_camera_for), real(p->m_counter_camera_z);

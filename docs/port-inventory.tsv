@@ -8618,27 +8618,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E42B8	112				graphics-engine	likely	related code 0.91, strength 2.5: callers, neighbors			
 002E4328	648				graphics-engine	likely	related code 0.88, strength 2.5: callers, neighbors			
 002E45B0	28				graphics-engine	weak	related code 0.83, strength 2.5: callers, neighbors			
-002E45CC	148	8			unknown	none	no evidence			
-002E4660	64		create	906	enemies	high	class 0079A9BC: create			
-002E46A0	1688	68		906	enemies	high	file 906: reads its variable 0075D538			
-002E4D38	16			906	enemies	high	file 906: between 002E46A0 and 002E4D50			
+002E45CC	148	8			unknown	none	no evidence	src/game/world/attack_component.cpp CAttackComponent::may_start	attack	
+002E4660	64		create	906	enemies	high	class 0079A9BC: create	src/game/world/attack_component.h CAttackComponent	registrations	
+002E46A0	1688	68		906	enemies	high	file 906: reads its variable 0075D538	src/game/world/attack_component.cpp CAttackComponent::has_hurt	attack	
+002E4D38	16			906	enemies	high	file 906: between 002E46A0 and 002E4D50	src/game/world/attack_component.h CAttackComponent::ends	attack	
 002E4D48	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50			
-002E4D4C	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50			
-002E4D50	48			906	enemies	high	class 0079A9BC: vtable			
-002E4D80	1376	40		906	enemies	high	file 906: reads its variable 0075D534			
-002E52E0	212	112	fields	906	enemies	high	class 0079A9BC: fields			
+002E4D4C	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50	src/game/world/attack_component.h CAttackComponent::begins	attack	
+002E4D50	48			906	enemies	high	class 0079A9BC: vtable	src/game/world/attack_component.cpp CAttackComponent::renew	attack	
+002E4D80	1376	40		906	enemies	high	file 906: reads its variable 0075D534	src/game/world/attack_component.cpp CAttackComponent::action_says	attack	
+002E52E0	212	112	fields	906	enemies	high	class 0079A9BC: fields	src/game/world/attack_component.cpp CAttackComponent::declare	registrations	
 002E53B4	516			906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E55B8	4			906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E55BC	400			906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E574C	376	12		906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E58C4	2868	8		906	enemies	high	file 906: between 002E52E0 and 002E63F8			
-002E63F8	852	36		906	enemies	high	file 906: reads its variable 0075D540			
-002E674C	188			906	enemies	high	file 906: between 002E63F8 and 002E6808			
-002E6808	24			906	enemies	high	class 0079A9BC: vtable			
+002E63F8	852	36		906	enemies	high	file 906: reads its variable 0075D540	src/game/world/attack_component.cpp CAttackComponent::touched	attack	
+002E674C	188			906	enemies	high	file 906: between 002E63F8 and 002E6808	src/game/world/attack_component.cpp CAttackComponent::start_attack	attack	
+002E6808	24			906	enemies	high	class 0079A9BC: vtable	src/game/world/attack_component.cpp CAttackComponent::take_settings	attack	
 002E6820	120	8		906	enemies	high	file 906: between 002E6808 and 002E6898			
-002E6898	100	8		906	enemies	high	class 0079A9BC: vtable			
+002E6898	100	8		906	enemies	high	class 0079A9BC: vtable	src/game/world/attack_component.cpp CAttackComponent::call	attack	
 002E68FC	4			906	enemies	high	class 0079A9BC: vtable			
-002E6900	236	12		906	enemies	high	class 0079A9BC: constructor			
+002E6900	236	12		906	enemies	high	class 0079A9BC: constructor	src/game/world/attack_component.h CAttackComponent	attack registrations	
 002E69EC	72	4		906	enemies	high	class 0079A9BC: vtable			
 002E6A34	68	4		906	enemies	high	class 0079A9BC: vtable			
 002E6A78	484	16		302	bosses	high	file 302: reads its variable 0071F264			
@@ -12493,17 +12493,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CEDA0	24			362	enemies	high	class 00783340: vtable			
 003CEDB8	332	20		362	enemies	high	file 362: reads its variable 00725D7C			
 003CEF04	16			362	enemies	high	class 00783340: vtable			
-003CEF14	172	8	create	662	enemies	high	class 0078E48C: create			
-003CEFC0	932	564	fields	662	enemies	high	class 0078E48C: fields			
-003CF364	1700	156		662	enemies	high	class 0078E48C: accessor			
+003CEF14	172	8	create	662	enemies	high	class 0078E48C: create	src/game/world/attack_component.h CCharClassAttackComponent	registrations	
+003CEFC0	932	564	fields	662	enemies	high	class 0078E48C: fields	src/game/world/attack_component.cpp CCharClassAttackComponent::declare	registrations	
+003CF364	1700	156		662	enemies	high	class 0078E48C: accessor	src/game/world/attack_component.h CCharClassAttackComponent::set_source	attack	
 003CFA08	8		create	662	enemies	high	class 0078E7C0: create			
 003CFA10	10304	5208	fields	662	enemies	high	class 0078E7C0: fields	src/game/tunables/enemy_tunables.cpp CTunableCharClassAttackComponent::declare	registrations	
 003D2250	16			662	enemies	high	class 0078E7C0: vtable			
 003D2260	4			662	enemies	high	class 0078E7C0: vtable			
-003D2264	44	8		662	enemies	high	file 662: between 003D2260 and 003D22BC			
+003D2264	44	8		662	enemies	high	file 662: between 003D2260 and 003D22BC	src/game/world/attack_component.cpp attack_damage	attack	
 003D2290	44	8		662	enemies	high	file 662: between 003D2260 and 003D22BC			
-003D22BC	128	8		662	enemies	high	class 0078E48C: constructor			
-003D233C	76	4		662	enemies	high	class 0078E48C: vtable			
+003D22BC	128	8		662	enemies	high	class 0078E48C: constructor	src/game/world/attack_component.h CCharClassAttackComponent	registrations	
+003D233C	76	4		662	enemies	high	class 0078E48C: vtable	src/game/world/attack_component.h CCharClassAttackComponent		
 003D2388	72	4		662	enemies	high	class 0078E48C: vtable			
 003D23D0	4			332	bosses	high	class 00782290: vtable			003D23D4
 003D23D4	40			366	bosses	high	class 007836C4: vtable			
@@ -13419,7 +13419,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004122D4	48	4		442	enemies	high	class 00786340: constructor			
 00412304	36	4		442	enemies	high	class 00786340: vtable			
 00412328	32	4		442	enemies	high	class 00786340: vtable			
-00412348	28			446	enemies	high	class 00786570: vtable			
+00412348	28			446	enemies	high	class 00786570: vtable	src/game/world/ai_component.cpp CCharClassGulluggAIComponent::set_defaults	registrations	
 00412364	604	48		446	enemies	high	class 00786570: vtable			
 004125C0	164			446	enemies	high	class 00786570: vtable			
 00412664	96	4	create	446	enemies	high	class 00786570: create			
@@ -18301,7 +18301,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A2BE8	1108	16		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A303C	20			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
-005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
 005A3058	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
@@ -19011,7 +19011,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4BA8	12	4	returns constant	896	graphics-engine	high	class 0079A3DC: vtable			
 005B4BB4	12	4	returns constant	939	engine	high	class 0079C224: vtable			
 005B4BC0	12	4	returns constant	150	enemies	high	class 0077BE10: vtable			
-005B4BCC	80	4			unknown	none	no evidence			
+005B4BCC	80	4			unknown	none	no evidence	src/game/world/collision_component.cpp CCollisionComponent::kind_of	attack	
 005B4C1C	800	24			samus	weak	related code 0.79, strength 1.8: callers			
 005B4F3C	100				unknown	none	no evidence	src/game/world/collision_component.cpp CCollisionComponent::find_kind	enemy_contacts	
 005B4FA0	64				unknown	none	no evidence			
@@ -20609,9 +20609,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E6CEC	132	16		712	world	high	class 00790CB8: accessor			
 005E6D70	12			354	enemies	high	class 00782EC0: accessor			
 005E6D7C	12			354	enemies	high	class 00782EC0: accessor			
-005E6D88	92	24		662	enemies	high	class 0078E48C: accessor			
-005E6DE4	156	20		662	enemies	high	class 0078E48C: accessor			
-005E6E80	20	4		662	enemies	high	class 0078E48C: accessor			
+005E6D88	92	24		662	enemies	high	class 0078E48C: accessor	src/game/world/attack_component.cpp CCharClassAttackComponent::declare	registrations	
+005E6DE4	156	20		662	enemies	high	class 0078E48C: accessor	src/game/world/attack_component.cpp CCharClassAttackComponent::declare	registrations	
+005E6E80	20	4		662	enemies	high	class 0078E48C: accessor	src/game/world/attack_component.h CCharClassAttackComponent::source	registrations	
 005E6E94	8			662	enemies	high	class 0078E48C: accessor			
 005E6E9C	8			662	enemies	high	class 0078E48C: accessor			
 005E6EA4	8			662	enemies	high	class 0078E48C: accessor			

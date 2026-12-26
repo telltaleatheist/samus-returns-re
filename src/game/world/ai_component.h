@@ -33,6 +33,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     float m_short_distance = -1.0f;                  // +0x60
     float m_long_distance = -1.0f;                   // +0x64
     bool m_sleeps_out_of_view = true;                // +0x69, until it is in view for the first time
+    bool m_same_from_both_sides = false;             // +0x8C, what it plays goes by left and right, whichever way it looks
     StringId m_life{""};                             // +0x90, a tunable number's name
     StringId m_defeated_class{""};                   // +0x94
     float m_least_chase = 150.0f;                    // +0x9C
@@ -80,6 +81,7 @@ class CCharClassGulluggAIComponent : public CCharClassBehaviorTreeAIComponent {
     static CClass s_class;   // @ 0x00786570
     static void declare(Declare<CCharClassGulluggAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
+    void set_defaults() override;                                              // @ 0x00412348
     void add_presets() override { ++m_presets; }     // Left out: the preset itself. @ 0x004125C0
 };
 
@@ -114,6 +116,8 @@ class CAIComponent : public CComponent {
 
     // Its movement stands on the ground. vtable +0x14C. Left out: its path is new (+0x880). @ 0x0025BC54
     virtual void on_ground_again() { m49 = true; }
+
+    virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
     void turned_round() { ++m810; }

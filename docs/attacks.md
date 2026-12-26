@@ -1,0 +1,50 @@
+# Attacks: how a creature hurts who touches it
+
+A creature hurts Samus by touching her. Two parts are needed for that. Hers finds who touches her (`CDamageComponent`, step 0x2EDFC8, not ported yet) and asks the toucher's attack part. That one, `CAttackComponent`
+(`attack_component.h`), knows how much it hurts, makes a [hit](life.md) of it, and gives that to her life part. The entity keeps the attack part at +0x180.
+
+| class | made from | where it is |
+|---|---|---|
+| `CAttackComponent` | `CComponent` | `attack_component.h` (0x79A9BC, vtable 0x6CEF98, 0xA0 bytes) |
+| `CAIAttackComponent` | `CAttackComponent` | not ported (0x79A930, vtable 0x6D110C, 0x1EC bytes; the entity keeps it at +0x190 as well): creatures with an AI, which choose among attacks |
+| `CTsumuriAttackComponent`, `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
+
+Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
+
+## What a touch does (0x2E63F8)
+
+Nothing, when the toucher's action has the tag "Melee Hit Reaction" and the other's "Ignore Melee Hit Reaction Damage", or when the other has no life or is dead. Else a hit is made:
+
+- **The damage** is a tunable number (`CTunableCharClassAttackComponent`), by its name: `m_sDefaultDamageID` of the settings, or what the action says.
+- **What kind of hit it is** comes from the settings: `m_sDamageSource` (the kinds, as of weapons), `m_eDamageType` (electric, fire, blood, steam: what is seen of it), whether she reacts (`m_bIgnoreReaction`,
+  `m_bForceReaction`) and whether she turns to it (`m_bIgnoreRotateToInstigator`, `m_bRotateToInstigatorHitCollider`).
+- **From where:** as the touch says, or, when it has no direction, from the one's place to the other's.
+
+An action says more with the tag "Modify Damage" (0x2E4D80): "Damage ID" names another tunable number, "DamageStrength" (from 1 to 4) how hard it hits, and "Colliders" which of the creature's colliders do it, names with "," between
+them. If the one that touched isn't among them, nothing of the tag counts, and it hurts as the settings say.
+
+Then the life part says what comes of the hit (0x2E58C4). An AI may say that its creature hurts nobody now (its vtable +0x144); the ones that are ported never do.
+
+## After it has hurt someone (0x2E46A0)
+
+The creature plays an action, if the one at play has the tag "Attack". Which one goes by where its target is, which is the player, whoever was hurt:
+
+1. One that is "Crazy" plays its AI settings' `m_sCrazyEndAnim`, or the action that the tag "Allow Crazy End" names.
+2. If the target is over or below it, no farther to a side than the entity's +0xC0: the one for up or down.
+3. If that has no name, or the target is at a side: the one for the front or the back. For creatures whose AI's settings have +0x8C on, as the gullugg's, front is left and back is right, whichever way they look.
+
+The names are in the settings (`m_sSuccessUpDefaultAnim` and so on), and the tag "Modify Bumped Action" can name others; an empty name there counts, too. If the action that was at play has the tag "Turn", the creature then
+looks to its target's side. With `m_bRotateToDamagedEntity` it leans toward it, within the two angles.
+
+## An attack's begin and end
+
+`start_attack` (0x2E674C) plays an action unless the one at play has the tag "Ignore Add Attack", and the part is at an attack until `end_attack` (0x2E6820). Scripts may ask whether the attack has hurt anyone,
+"AnyEntityHittedOnCurrentCombo"; nothing that is ported sets that.
+
+## Not ported yet
+
+- **Samus's counter:** in 0x2E58C4, at a melee attack or a counter her gun part is asked first (0x34BF3C), and may stop the attack.
+- Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
+- At an attack's end: that it no longer waits for its turn (0x15D4F0) and that its AI lets go of the attack (0x256B58).
+- That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
+- `CAIAttackComponent`: 0x325124, 0x3252CC, 0x325634, 0x325DD8, 0x326470.

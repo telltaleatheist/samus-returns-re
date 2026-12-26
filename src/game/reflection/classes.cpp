@@ -31,6 +31,7 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
@@ -142,6 +143,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableSwarmDamage::s_class,
         &game::CCameraBoundaryCtrl::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
+        &game::CCharClassAttackComponent::s_class,
         &game::CCharClassFXComponent::s_class,
         &game::CCharClassModelUpdaterComponent::s_class,
         &game::CColliderTriggerComponent::s_class,
@@ -230,6 +232,7 @@ std::span<CClass* const> all_classes() {
         &game::CAIState::s_class,
         &game::CSpawnGroupComponent::s_class,
         &game::CSpawnPointComponent::s_class,
+        &game::CAttackComponent::s_class,
         &game::CFactionComponent::s_class,
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,

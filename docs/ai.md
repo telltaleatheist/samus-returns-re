@@ -1,8 +1,8 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and following a path aren't, so a creature
-goes through its tree and is told to stand and where to look, but not to follow a path or to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md).
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The choice of an attack isn't, so a creature
+goes through its tree and is told to stand, where to look and to follow a path, but not to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
 ## A step (0x25B630)
@@ -45,7 +45,7 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
-`CCanAttackCondition`, `CAttackAction` and `CFollowPathAction` have their fields only: the first says no, the second fails, the third goes on and does nothing.
+`CCanAttackCondition` and `CAttackAction` have their fields only: the first says no, the second fails. `CFollowPathAction`: "Along a path" below.
 
 ## Where it goes
 

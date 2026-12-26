@@ -1,5 +1,7 @@
 // Two floats: a place on a screen, a size.
 #pragma once
+#include "game/math/vector3.h"
+
 namespace msr {
 
 struct Vector2 {
@@ -13,5 +15,8 @@ void table_sin_cos(float steps, float& sine, float& cosine);
 
 // Turned by an angle in radians, from the first axis to the second. @ 0x0020153C
 Vector2 turned(const Vector2& v, float angle);
+
+// 0, 0, 1 turned by such angles: its x. Of 0x00247FC8
+float looks_to_x(const Vector3& angles);
 
 }  // namespace msr
