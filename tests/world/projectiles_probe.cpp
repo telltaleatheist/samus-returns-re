@@ -16,6 +16,7 @@
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/scene.h"
 #include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
 #include "game/world/projectile_movement.h"
 #include "no_actions.h"
 
@@ -91,6 +92,21 @@ int main() {
         std::istringstream words(line);
         std::string what;
         words >> what >> std::hex;
+        if (what == "side") {                        // names as the bytes of their text
+            CFactionComponent part;
+            for (std::string name; words >> name;) {
+                MemoryStream stream;
+                for (size_t i = 0; name != "-" && i < name.size(); i += 2) {
+                    const auto each = static_cast<char>(std::stoi(name.substr(i, 2), nullptr, 16));
+                    stream.write(&each, 1);
+                }
+                stream.write("", 1);
+                part.set_params(stream);
+            }
+            std::printf("side %x %s\n", static_cast<unsigned>(part.m_side), part.m_name.c_str());
+            std::fflush(stdout);
+            continue;
+        }
         std::vector<uint32_t> given;
         for (uint32_t each; words >> each;) given.push_back(each);
         const auto number = [&](size_t i) { return std::bit_cast<float>(given.at(i)); };

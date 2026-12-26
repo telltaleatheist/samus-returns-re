@@ -53,7 +53,8 @@ bool tail_is_on_screen(const Shot& shot) {
     return on.x >= 0 && on.x <= 400 && on.y >= 0 && on.y <= 240;
 }
 
-// How far behind the muzzle a shot is tried from, and whether a wall there counts. @ 0x005CC070
+}  // namespace
+
 float room_behind(const CEntity* shooter, bool& looks) {
     const CTunableGun& numbers = CTunableGun::s_tunable;
     looks = true;
@@ -65,6 +66,18 @@ float room_behind(const CEntity* shooter, bool& looks) {
     looks = false;
     return numbers.check_back_default_distance;
 }
+
+Contact wall_hit(const Touch& touch, const CEntity* shooter) {
+    constexpr int32_t kSteep = 0x3F333333;           // 0.7
+    Vector3 at = touch.m_contact.m_at;
+    const Vector3& normal = touch.m_contact.m_normal;
+    if (bits(std::fabs(normal.x * 0.0f + normal.y + normal.z * 0.0f)) > kSteep)
+        if (const CMovementComponent* const its = movement(shooter))
+            at = {canonical(at.x + its->real_speed.x * 0.1f), canonical(at.y + 0.0f), canonical(at.z + its->real_speed.z * 0.1f)};
+    return {at, normal, {0, 0, 0}, 0, Contact::kAt | Contact::kToward};
+}
+
+namespace {
 
 // What three shots at once do to that creature, by a tunable number with its name; 1 for one without. @ 0x00328900
 float boost_factor(const StringId& who) {
@@ -167,16 +180,10 @@ bool Shot::hits(const Vector3& from, const Vector3& to) {
 }
 
 bool Shot::hit_wall(const Touch& touch) {
-    constexpr int32_t kSteep = 0x3F333333;           // 0.7
-    Vector3 at = touch.m_contact.m_at;
-    const Vector3& normal = touch.m_contact.m_normal;
-    if (bits(std::fabs(normal.x * 0.0f + normal.y + normal.z * 0.0f)) > kSteep)
-        if (const CMovementComponent* const its = movement(m_shooter.get()))
-            at = {canonical(at.x + its->real_speed.x * 0.1f), canonical(at.y + 0.0f), canonical(at.z + its->real_speed.z * 0.1f)};
     m_hit_edge = ShapeListener::kNoEdge;
-    m_hit = {at, normal, {0, 0, 0}, 0, Contact::kAt | Contact::kToward};
-    m_at = at;
-    show_hit(at, normal);
+    m_hit = wall_hit(touch, m_shooter.get());
+    m_at = m_hit.m_at;
+    show_hit(m_at, m_hit.m_toward);
     return true;
 }
 

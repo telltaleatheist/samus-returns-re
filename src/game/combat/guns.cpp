@@ -1,7 +1,11 @@
 #include "game/combat/guns.h"
 
 #include "crt/arm_float.h"
+#include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/space.h"
 #include "game/combat/added_speed.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
@@ -10,13 +14,16 @@
 #include "game/graphics/model_object.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/level_shapes.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
 
@@ -134,7 +141,33 @@ bool CMissileBaseGun::fire(const FireKind&) {
     flies->m_hit.m6C = heat();
     flies->m_hit.m70 = 0;
     flies->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
+    if (auto* const missile = dynamic_cast<CProjectileMovement*>(flies); missile && ends_in_gun(*shot, *missile, its.muzzle, its.direction))
+        game_entities().delete_later(*shot);
     return true;
+}
+
+bool CMissileBaseGun::ends_in_gun(const CEntity& shot, CProjectileMovement& flies, const Vector3& muzzle, const Vector3& direction) const {
+    static constexpr char kBreaksByHazard[] = "breakhazard";
+    using crt::canonical;
+    bool looks = false;
+    const float room = canonical(room_behind(m_entity, looks) + 15.0f);
+    Vector3 from{canonical(muzzle.x - canonical(direction.x * room)), canonical(muzzle.y - canonical(direction.y * room)), canonical(muzzle.z - canonical(direction.z * room))};
+    if (looks) {
+        auto* const shapes = static_cast<CCollisionComponent*>(shot.way(Way::kCollision));
+        if (!g_level_shapes || flies.m_collider_name.empty() || !shapes) return false;
+        NearestTouch wall({muzzle.x, muzzle.y, 0});
+        const Line back{{muzzle.x, muzzle.y}, {from.x, from.y}, {canonical(from.x - muzzle.x), canonical(from.y - muzzle.y)}};
+        if (g_level_shapes->m_space.test_line(kGeneric | kHittableProp, back, &wall)) {
+            const Vector3& at = wall.m_touch.m_contact.m_at;
+            from = {canonical(at.x - direction.x), canonical(at.y - direction.y), canonical(at.z - direction.z)};
+            if (Collider* const its = shapes->find(flies.m_collider_name)) {
+                if (its->m_bounds_are_old) its->find_bounds();
+                const float half = canonical(canonical(its->m_bounds.most.x - its->m_bounds.least.x) * 0.5f);
+                from = {canonical(from.x + canonical(direction.x * half)), canonical(from.y + canonical(direction.y * half)), canonical(from.z + canonical(direction.z * half))};
+            }
+        }
+    }
+    return flies.hits(from, muzzle, looks, false) && shot.way(Way::kAnimation) && !plays_action(shot, kBreaksByHazard);
 }
 
 void CMissileGun::put_away() {

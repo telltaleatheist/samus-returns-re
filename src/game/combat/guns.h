@@ -9,6 +9,7 @@
 namespace msr::game {
 
 class CEntity;
+class CProjectileMovement;
 class CGunComponent;
 
 // vtable 0x006E0600
@@ -121,7 +122,7 @@ class CMissileBaseGun : public CSecondaryGun {
     bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
     float left() const override;                     // of who plays. @ 0x002DB8A8
     float most() const override;                     // @ 0x002DB884
-    // Left out: that it ends at once when it leaves the gun within a wall (0x002DC0A8), whom it tells (0x0020F0F0), and the Grapple Beam as in added_speed().
+    // Left out: whom it tells (0x0020F0F0), and the Grapple Beam as in added_speed().
     bool fire(const FireKind& how) override;         // @ 0x002DC420
 
     virtual void count_one() = 0;                    // vtable +0xA8, she has one less
@@ -132,6 +133,10 @@ class CMissileBaseGun : public CSecondaryGun {
 
  protected:
     CMissileBaseGun() = default;                     // @ 0x002DC88C
+
+ public:
+    // It leaves the gun: not from inside or behind a wall that she stands at. True when it ends there at once. @ 0x002DC0A8
+    bool ends_in_gun(const CEntity& shot, CProjectileMovement& flies, const Vector3& muzzle, const Vector3& direction) const;
 };
 
 // vtable 0x006CBDF4

@@ -11,7 +11,10 @@
 #include "../collision/say_shapes.h"
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/combat/guns.h"
 #include "game/combat/shots.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/engine/game_clock.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
@@ -22,10 +25,13 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
+#include "game/world/projectile_movement.h"
 
 using namespace said_shapes;
 
@@ -146,6 +152,36 @@ struct Shooter {
 };
 
 std::unique_ptr<Shooter> shooter;
+
+// A missile, or the plain one that it derives from, with a collider of its own that is in no space.
+struct Flying {
+    CEntity entity;
+    CCharClassProjectileMovement settings;
+    CFactionComponent faction;
+    CCollisionComponent shapes;
+    CCharClassCollisionComponent shapes_settings;
+    CComponent plays;
+    std::unique_ptr<CProjectileMovement> moves;
+    Flying(bool missile, const Collider* like) {
+        if (missile) moves = std::make_unique<CMissileMovement>(); else moves = std::make_unique<CProjectileMovement>();
+        moves->take_settings(&settings, false);
+        moves->entity = shapes.entity = &entity;
+        shapes.settings = &shapes_settings;
+        entity.ways[size_t(Way::kMovement)] = moves.get(), entity.ways[size_t(Way::kFaction)] = &faction;
+        entity.ways[size_t(Way::kCollision)] = &shapes, entity.ways[size_t(Way::kAnimation)] = &plays;
+        if (!like) return;
+        moves->m_collider_name = StringId("missile");
+        ColliderRow& row = shapes.m_rows.emplace_back();
+        row.m_name = StringId("missile"), row.m_collider = std::make_unique<Collider>();
+        row.m_collider->m_shape = like->m_shape->copy(), row.m_collider->m_place = like->m_place;
+    }
+    void say_all() const {
+        const CProjectileMovement& m = *moves;
+        said += "missile", say(uint32_t(entity.is_going)), say_vector(entity.place.place()), say_vector(m.m_velocity), say_vector(m.m_added_speed), say(m.m_hit.m_edge);
+        say_vector(m.m_hit.m_contact.m_at), say_vector(m.m_hit.m_contact.m_toward), say_vector(m.m_hit.m_contact.m_normal), say(m.m_hit.m_contact.m_share, m.m_hit.m_contact.m_says), said += "\n";
+    }
+};
+std::unique_ptr<Flying> flying;
 std::vector<Collider*> all;
 
 HitResult Creature::told(Hit& hit) {
@@ -180,6 +216,7 @@ int main() {
     std::unique_ptr<Blocks> blocks;
     GameClock clock{};
     g_clock = &clock;
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     std::map<uint32_t, std::unique_ptr<Creature>> creatures;
     std::vector<Billboard> pictures;
     auto& boosts = CTunableAbilityEnergyWave::s_tunable;             // 1 for each name but one, as in shots.py
@@ -214,6 +251,7 @@ int main() {
                 if (!level->read_walls(bytes(step.a)) || !level->read_cameras(bytes(step.b))) return 1;
                 for (ColliderRow& row : level->m_walls) all.push_back(row.m_collider.get());
                 g_shots = Shots();
+                game_entities().m_going.clear(), flying.reset();
                 shooter.reset();
                 continue;
             case 'k': bytes(step.a), level->use_walls(StringId("collision")); continue;   // which reading the files does in the original
@@ -284,6 +322,26 @@ int main() {
                 break;
             }
             case 'E': g_shots.end_all(); continue;
+            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile, looks before, whose side it is on
+                const Vector3 muzzle = read_one<Vector3>(), direction = read_one<Vector3>(), added = read_one<Vector3>();
+                const uint32_t kinds = read_one<uint32_t>(), breaks = read_one<uint32_t>();
+                game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
+                flying = std::make_unique<Flying>(step.b & 1, c);
+                CProjectileMovement& moves = *flying->moves;
+                flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2);
+                moves.m_layers = uint16_t(step.a), moves.how_much = 2750, moves.m_usual_hit.m_kinds = kinds, moves.m_breaks = breaks, moves.m_farthest = 1400;
+                if (auto* const missile = dynamic_cast<CMissileMovement*>(&moves)) missile->m_slow = 1000;
+                flying->entity.put_at(muzzle);
+                moves.renew(), moves.way = direction, moves.m_added_speed = added;
+                moves.set_shooter(shooter ? &shooter->entity : nullptr);
+                CMissileGun gun;
+                gun.m_entity = shooter ? &shooter->entity : nullptr;
+                const bool ends = gun.ends_in_gun(flying->entity, moves, muzzle, direction);
+                moves.begin_play();
+                said = "ends", say(ends), said += "\n", flying->say_all();
+                break;
+            }
+            case 'M': ++g_step_count, flying->moves->step(read_one<float>()), flying->say_all(); break;
             case 'P': crt::seed_random(1), g_shots.m_pictures.start(), say_start(); break;   // the pictures from here on, too
             case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
                 HeldBillboards& of = held(step.which);

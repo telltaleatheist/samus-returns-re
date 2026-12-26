@@ -32,6 +32,7 @@
 #include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
+#include "game/world/faction_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
@@ -181,6 +182,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableTriggerComponent::s_class,
         &game::CSpawnGroupComponent::s_class,
         &game::CSpawnPointComponent::s_class,
+        &game::CFactionComponent::s_class,
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,
         &game::CCharacterLifeComponent::s_class,

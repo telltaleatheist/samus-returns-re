@@ -80,6 +80,11 @@ class Shot {                                         // @ 0x00128C28
     void tell_gun_of_wall(const Touch& touch);       // the gun's vtable +0x74
 };
 
+// How far behind the muzzle what is fired is tried from, and whether a wall there counts first. @ 0x005CC070
+float room_behind(const CEntity* shooter, bool& looks);
+// Where it hits a wall. A floor or a ceiling is hit a little further on when the shooter moves: by a tenth of a second of that. In 0x0054800C and 0x0036BA68
+Contact wall_hit(const Touch& touch, const CEntity* shooter);
+
 // A shot leaves a gun: not from inside or behind a wall that she stands at. True when it ends there at once. @ 0x00594C6C
 bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind);
 

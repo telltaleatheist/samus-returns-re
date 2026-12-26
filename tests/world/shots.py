@@ -5,7 +5,9 @@ screen (0x5DECBC, 0x1D9BD0, 0x1F8584). "hurts": what they do to creatures and th
 the other. After each shot and each step all that is kept of a shot is compared bit by bit.
 
 Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature does
-about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "drawn": shots among shapes, and the
+about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "missiles", "missiles_into_blocks": what flies as an actor of its own (src/game/world/projectile_movement.h) and its way through the same shapes and
+blocks: out of the gun (0x2DC0A8), then its steps with its own collider or without one (0x36B2B0, 0x36BC28, 0x36BA68, 0x36C320, 0x2E3234, 0x2F4738, 0x36C374), on each side.
+"drawn": shots among shapes, and the
 cases by themselves; no block is there. "real": the same through the walls of the cartridge's levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
 stood in for there is also what blocks.py names, but its pool: the blocks have no models. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -429,7 +431,7 @@ def real(rng):
             both.do("E")
 
 
-def into_blocks(rng):
+def into_blocks(rng, missiles=False):
     import blocks
     tags = lambda: int(guest.arg(1) == TAGS[tag_now])  # noqa: E731
     whose = lambda: CLASSES[BLOCKS] if guest.arg(0) in blocks.groups() else word(guest.arg(0) + 0x80)  # noqa: E731
@@ -473,6 +475,8 @@ def into_blocks(rng):
             return None
 
     space.Original = WithBlocks
+    if missiles:
+        with_missiles()
     states = collections.Counter()
     for turn in range(24):
         both = walls(rng, (9000, 0, 10, 10))
@@ -495,6 +499,16 @@ def into_blocks(rng):
             x, y = x - along[0] * away, y - along[1] * away
             camera(rng, both, x, y)
             shooter(both, (x, y, 0))
+            if missiles:                                     # by a line, as here it has no collider
+                breaks = rng.choice((1 << blocks.KINDS.index(b"missile"), 0, rng.getrandbits(9)))
+                missile(both, NO_COLLIDER, (x, y, 0), along, weapon=rng.choice((8, 8, 1, 2, 0x4000, 0x400000)), breaks=breaks)
+                for _ in range(20):
+                    gone = both.do("M", more=floats(1 / 30))[0].split()[1] == "1"
+                    both.do("b")
+                    both.do("T", more=floats(rng.choice(STEPS)))
+                    if gone:
+                        break
+                continue
             both.do("F", 0, rng.randrange(5), rng.choice((0, 0, CHARGED, BEHIND)), floats(x, y, 0, *along, 0, 0, 0))
             for each in both.original.flying():
                 if rng.random() < 0.7:
@@ -510,13 +524,154 @@ def into_blocks(rng):
                 states[blocks.KINDS[(kind & 0x3FF) >> 5], one[14] & 0xFF] += 1
         both.do("E")
         both.do("b")
+    if missiles:
+        if min(states[kind, 2] for kind in blocks.KINDS[:9]) == 0:
+            raise SystemExit(f"a kind never broke: {states}")
+        return
     if any(states[kind, 2] for kind in blocks.KINDS[2:9]):
         raise SystemExit(f"a block of another kind broke: {states}")
     if min(states[kind, 2] for kind in blocks.KINDS[:2]) == 0 or not found["held by", "blocks"]:
         raise SystemExit(f"too little happened: {states}")
 
 
+MISSILE, FLIES_PLAIN = 0x2F405C, 0x36A780
+MISSILES, SIDES, NO_COLLIDER = 1, (0, 1, 2, 4), 9999
+
+
+def with_missiles():
+    """The original's missile, in place of what its actor file gives it. Its collider is one of the walls' file that is in no space."""
+    def deleted():
+        uc.mem_write(guest.arg(0) + 0x40, b"\1")
+        return 0
+
+    def collider():
+        """Found by its name, it is put where the missile is."""
+        if at := space.now.its_collider:
+            for i in range(3):
+                guest.put(at + 0x40 + 0x10 * i, word(space.now.missile + 0x70 + 0x10 * i))
+            uc.mem_write(at + 0x8E, b"\1")
+        return at
+    for at, its in {0x19DEA4: collider, 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x2E305C: lambda: 0, 0x36AF6C: lambda: 0, 0x19E888: lambda: 0, 0x1D71EC: deleted,
+                    0x1733B0: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0}.items():
+        guest.CALLED[at] = its
+        if at not in guest.HOOKS:
+            guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+    class WithMissiles(space.Original):
+        its_collider = 0
+
+        def line(self):
+            at, entity, hit = self.flies, self.missile, self.flies + 0x204
+            return "missile" + bits(byte(entity + 0x40), *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(at + 0x2D4, 3), *words(at + 0x17C, 3), word(hit + 0x24), *words(hit + 0x28, 11))
+
+        def do(self, what, which, a, b, more):
+            if what not in "mM":
+                return super().do(what, which, a, b, more)
+            if what == "M":
+                uc.reg_write(guest.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
+                guest.call(word(word(self.flies) + 0x54), self.flies)
+                now = self.line()
+                found["missile", "flies on" if now.split()[1] == "0" else "ends"] += 1
+                return [now]
+            space.now = self
+            self.its_collider = self.colliders[which] if which < len(self.colliders) else 0
+            entity, settings, faction = self.room(0x1C8), self.room(0x74), self.room(0x48)
+            guest.put(entity + 0xBC, 7)
+            for i in range(3):
+                guest.put(entity + 0x64 + 0x14 * i, 0x3F800000)
+                guest.put(entity + 0xB0 + 4 * i, 0x3F800000)
+            guest.call(MISSILE if b & 1 else FLIES_PLAIN, 0)
+            at = uc.reg_read(guest.R[0])
+            self.missile, self.flies = entity, at
+            guest.call(0x2E3454, at, settings, 0)
+            guest.put(at + 8, entity)
+            guest.put(at + 0x344, settings)
+            guest.put(entity + 0x160, updater := self.room(0x100))
+            guest.put(updater + 0x30, self.room(0x100))
+            uc.mem_write(settings + 0x70, bytes([bool(b & 2)]))
+            uc.mem_write(faction + 0x44, bytes([b >> 2]))
+            guest.put(entity + 0x148, at)
+            guest.put(entity + 0x188, faction)
+            guest.put(entity + 0x15C, self.room(0x140))
+            guest.put(entity + 0x1A0, self.room(0x94))
+            if self.its_collider:
+                guest.new_name(at + 0x2CC, b"missile")
+            guest.put(at + 0x60, *struct.unpack("<I", floats(2750)))
+            uc.mem_write(at + 0x2AC, floats(1400))
+            if b & 1:
+                uc.mem_write(at + 0x360, floats(1000))
+            guest.put(at + 0x280, a)
+            guest.put(at + 0x1EC, struct.unpack("<I", more[36:40])[0])
+            guest.put(at + 0x284, struct.unpack("<I", more[40:])[0])
+            uc.mem_write(self.given, more[:24])
+            for i in range(3):
+                uc.mem_write(entity + 0x70 + 0x10 * i, more[4 * i:4 * i + 4])
+            guest.call(word(word(at) + 0x34), at)                 # renewed
+            uc.mem_write(at + 0x30, more[12:24])
+            uc.mem_write(at + 0x17C, more[24:36])
+            guest.call(word(word(at) + 0xF0), at, getattr(self, "shooter", 0), 0)
+            guest.put(self.gun + 0xC, getattr(self, "shooter", 0))
+            guest.put(guest.STACK_TOP - 64, at)
+            guest.call(0x2DC0A8, self.gun, self.given, self.given + 12, entity)
+            ends = uc.reg_read(guest.R[0])
+            found["missile", "ends in the gun" if ends else "leaves the gun"] += 1
+            guest.call(word(word(at) + 0x30), at)
+            return ["ends" + bits(ends), self.line()]
+
+    space.Original = WithMissiles
+
+
+def missile(both, collider, at, along, added=(0, 0, 0), kind=MISSILES, side=1, layers=1, weapon=8, breaks=0):
+    return both.do("m", collider, layers, kind | side << 2, floats(*at, *along, *added) + struct.pack("<2I", weapon, breaks))
+
+
+def missiles(rng):
+    with_missiles()
+    for _ in range(16):
+        own = [shapes.PLAIN[i % 3] for i in range(6)]            # the first are the missiles' own, in no space; the last are rock
+        kinds = own + [shapes.POLYGONS if i % 2 else shapes.PLAIN[i // 2 % 3] for i in range(8)] + [b"AABOX2D"] * 6
+        made = [shapes.shape(rng, kind) for kind in kinds[:-6]]
+        for w, h in ((rng.randrange(4, 20), rng.randrange(4, 20)) for _ in range(6)):
+            made.append((floats(0, 0, 0, w, h), [(x * w / 2, y * h / 2) for x in (-1, 0, 1) for y in (-1, 0, 1)]))
+        layers = [rng.choice((b"GENERIC", b"GENERIC", b"HITTABLE_ENEMY", b"HITTABLE_PROP", b"HITTABLE_PLAYER", b"PLAYER_COLLISIONS")) for _ in kinds[:-6]] + [b"GENERIC"] * 6
+        file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(kinds)) + b"".join(
+            b"thing_%d\0\0\0" % i + layer + b"\0\1" + kind + b"\0" + data for i, (kind, layer, (data, _)) in enumerate(zip(kinds, layers, made)))
+        both = space.Both(file, space.file_of([], []))
+        spots = []
+        for i, (_, points) in enumerate(made):
+            if i < len(own):
+                both.do("c", i, more=floats(rng.choice((0.5, 1, 3))))
+                continue
+            x, y, size = rng.randrange(-500, 500), rng.randrange(-300, 300), rng.choice((4, 16))
+            both.do("c", i, more=floats(size))
+            both.do("p", i, more=shapes.at_place(x, y, rng.choice((0, 25))))
+            both.do("t", i, rng.random() < 0.6)
+            both.do("W", i, rng.choice((ENTITYS, LEVELS, LEVELS, LEVELS, BLOCKS)), 0)
+            both.do("a", i, 0)
+            spots += [(a * size + x, b * size + y) for a, b in points]
+        both.do("s")
+        camera(rng, both, 0, 0)
+        for _ in range(60):
+            to = rng.choice(spots)
+            x, y = (v + rng.choice((rng.uniform(-150, 150), rng.uniform(-20, 20))) for v in to)
+            speed = rng.choice(((0, 0, 0), (600, 0, 0), (-600, 0, 0), (300, -900, 40)))
+            shooter(both, (x, y, 0), speed, rng.choice((7, 7, 7, 3, 1)), rng.choice((0, 0, 1, 2, 3)))
+            away = math.hypot(to[0] - x, to[1] - y) or 1
+            straight = ((to[0] - x) / away, (to[1] - y) / away, 0)      # mostly at that spot
+            along = rng.choice((straight, straight, straight, direction(rng), direction(rng), (0, 0, 0)))
+            added = tuple(v if v * d > 0 else 0 for v, d in zip(speed, along))
+            missile(both, rng.choice((*range(6), *range(6), NO_COLLIDER)), (x, y, rng.choice((0, -36))), along, added,
+                    rng.choice((MISSILES, MISSILES, 0, 2, 3, 3)), rng.choice(SIDES), rng.choice((1, 1, 1, 0)))
+            for _ in range(rng.randrange(1, 14)):
+                x, y = x + speed[0] / 30, y + speed[1] / 30
+                shooter(both, (x, y, 0), speed)
+                if both.do("M", more=floats(rng.choice((1 / 30, 1 / 30, 1 / 60, 0))))[0].split()[1] == "1":
+                    break
+    if min(found["missile", each] for each in ("ends in the gun", "leaves the gun", "flies on", "ends")) < 50:
+        raise SystemExit(f"too little happened: {found}")
+
+
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts, "missiles": missiles, "missiles_into_blocks": lambda rng: into_blocks(rng, True)}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))

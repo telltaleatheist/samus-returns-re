@@ -7,7 +7,7 @@ by bit.
 
 Stood in for in the original: the action's tags (0x1ED38C), the hit test (0x2F4738, 0x36C374), the effects (0x1C5C40, 0x26A488), its model and animation (0x1733B0,
 0x173384, 0x163DE0), and what deletes it (0x1D71EC), which here
-only says so. It has no collider. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+only says so. It has no collider; tests/world/shots.py ("missiles") has what it hits. And whose side it is on (0x0030F95C, 0x0030F854), with the strings kept as where their text is. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -162,6 +162,29 @@ class Original:
         return [*out, line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3)), line("going", byte(entity + 0x40))]
 
 
+def side(texts):
+    """What a faction part keeps after it was given those names, one after the other."""
+    usual = guest.CALLED[0x1912A8]
+    mine = {0x1912A8: lambda: guest.put(guest.arg(0), guest.arg(1), len(guest.text_at(guest.arg(1)))) or guest.arg(0), 0x1D0180: lambda: kept.__setitem__(0, guest.text_at(word(guest.arg(1)))) or 0, 0x1B28E8: lambda: 0}
+    guest.begin()
+    kept = [b""]
+    guest.CALLED.update(mine)
+    for at in mine:
+        if at not in guest.HOOKS:
+            guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    guest.call(0x30F95C, part := room(0x48))
+    for text in texts:
+        guest.call(0x1D13D4, stream := room(0x24))
+        uc.mem_write(filled := room(len(text) + 2), text + b"\0")
+        guest.call(0x1D1378, stream, filled, len(text) + 1, 1)
+        guest.call(0x30F854, part, stream)
+    guest.CALLED[0x1912A8] = usual
+    for at in (0x1D0180, 0x1B28E8):
+        uc.hook_del(guest.HOOKS.pop(at))
+    its = kept[0]
+    return f"side {byte(part + 0x44):x} {its.decode() if isinstance(its, bytes) else its}"
+
+
 def way(rng):
     if rng.random() < 0.6:
         return rng.choice(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (1, 1e-7, 0), (-1, 0, 0)))
@@ -183,6 +206,13 @@ def main():
             out.append(its.rstrip("\n"))
         return out
 
+    names = [b"Players", b"Neutral", b"Enemies", b"", b"players", b"Player", b"Players2"]
+    for texts in [[name] for name in names] + [[rng.choice(names) for _ in range(3)] for _ in range(300)]:
+        said = side(texts)
+        print("side", *(text.hex() or "-" for text in texts), file=ours.stdin, flush=True)
+        if (mine := ours.stdout.readline().rstrip("\n")) != said:
+            sys.exit(f"{texts}: theirs {said!r}, ours {mine!r}")
+        found[said.split()[1] + " as a side"] += 1
     floats = lambda *values: [bits(value) for value in values]
     for turn in range(160):
         missile = turn % 4 != 3

@@ -8465,7 +8465,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DBCBC	412	108		693	samus	high	class 0078FD38: vtable			
 002DBE58	588	148		693	samus	high	class 0078FD38: vtable			
 002DC0A4	4		fields	693	samus	high	class 0078FD38: fields	src/game/combat/guns.h	registrations	
-002DC0A8	888	40		690	samus	high	file 690: reads its variable 0078FAC4			
+002DC0A8	888	40		690	samus	high	file 690: reads its variable 0078FAC4	src/game/combat/guns.cpp CMissileBaseGun::ends_in_gun	missiles_among_shapes missiles_into_blocks	
 002DC420	1132	64		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::fire	guns	
 002DC88C	24	4		693	samus	high	class 0078FD38: constructor	src/game/combat/guns.h	guns	
 002DC8A4	16			693	samus	high	class 0078FD38: vtable			
@@ -8564,7 +8564,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E2F64	196			775	samus	high	class 007931A4: vtable			002E3028
 002E3028	52	4		810	samus	high	class 007944DC: vtable			
 002E305C	472	16		810	samus	high	file 810: between 002E3028 and 002E3450			
-002E3234	276	8		810	samus	high	file 810: between 002E3028 and 002E3450			
+002E3234	276	8		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::hit_block_of	missiles_into_blocks	
 002E3348	12			810	samus	high	file 810: between 002E3028 and 002E3450			
 002E3354	252	4		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::set_shooter	projectiles	
 002E3450	4			810	samus	high	class 007944DC: vtable			
@@ -8831,7 +8831,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F4540	188	84	fields	791	samus	high	class 00793A68: fields	src/game/world/projectile_movement.cpp CMissileMovement::declare	registrations	
 002F45FC	120			791	samus	high	class 00793A68: vtable			
 002F4674	196			791	samus	high	class 00793A68: vtable			
-002F4738	88			791	samus	high	file 791: between 002F4674 and 002F47E4			
+002F4738	88			791	samus	high	file 791: between 002F4674 and 002F47E4	src/game/world/projectile_movement.cpp CMissileMovement::meet	missiles_among_shapes missiles_into_blocks	
 002F4790	84			791	samus	high	file 791: between 002F4674 and 002F47E4			
 002F47E4	20			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.cpp CMissileMovement::step	projectiles	
 002F47F8	56			791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.h	projectiles	
@@ -9499,14 +9499,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030F2D0	4		fields	303	enemies	high	class 00781104: fields			
 0030F2D4	16			303	enemies	high	class 00781104: vtable			
 0030F2E4	388	16		907	engine	high	class 0079AA48: vtable			
-0030F468	236	24		907	engine	high	file 907: between 0030F2E4 and 0030F554			
-0030F554	92	8	create	907	engine	high	class 0079AA48: create			
-0030F5B0	4		fields	907	engine	high	class 0079AA48: fields			
+0030F468	236	24		907	engine	high	file 907: between 0030F2E4 and 0030F554	src/game/world/faction_component.cpp CFactionComponent::set_params	projectiles	
+0030F554	92	8	create	907	engine	high	class 0079AA48: create	src/game/world/faction_component.cpp	registrations	
+0030F5B0	4		fields	907	engine	high	class 0079AA48: fields	src/game/world/faction_component.h CFactionComponent::declare	registrations	
 0030F5B4	56	16		907	engine	high	file 907: reads its variable 0079AB28			
 0030F5EC	612	16		907	engine	high	class 0079AA48: vtable			
 0030F850	4			907	engine	high	class 0079AA48: vtable			
-0030F854	264	16		907	engine	high	class 0079AA48: vtable			
-0030F95C	48	8		907	engine	high	class 0079AA48: sets its vtable			
+0030F854	264	16		907	engine	high	class 0079AA48: vtable	src/game/world/faction_component.cpp CFactionComponent::set_params	projectiles	
+0030F95C	48	8		907	engine	high	class 0079AA48: sets its vtable	src/game/world/faction_component.h CFactionComponent	projectiles	
 0030F98C	192	20		907	engine	high	class 0079AA48: vtable			
 0030FA4C	484	32		422	bosses	high	class 00785828: vtable			
 0030FC30	148			422	bosses	high	file 422: between 0030FA4C and 0030FCD0			
@@ -10771,15 +10771,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036AD98	468	28		795	enemies	high	file 795: reads its variable 00793CAC			
 0036AF6C	168	8		795	enemies	high	file 795: between 0036AD98 and 0036B014			
 0036B014	668	388	fields	795	enemies	high	class 00793C8C: fields	src/game/world/projectile_movement.cpp CProjectileMovement::declare	registrations	
-0036B2B0	1876	32		795	enemies	high	file 795: between 0036B014 and 0036BA68			
+0036B2B0	1876	32		795	enemies	high	file 795: between 0036B014 and 0036BA68	src/game/world/projectile_movement.cpp CProjectileMovement::hits	missiles_among_shapes missiles_into_blocks	
 0036BA04	4			795	enemies	high	file 795: between 0036B014 and 0036BA68			0036BA08
 0036BA08	96			795	enemies	high	file 795: between 0036B014 and 0036BA68	src/game/world/projectile_movement.cpp CProjectileMovement::remember_place	projectiles	
-0036BA68	448	32		795	enemies	high	file 795: reads its variable 00793CC4			
-0036BC28	1172	12		795	enemies	high	file 795: between 0036BA68 and 0036C5AC			
+0036BA68	448	32		795	enemies	high	file 795: reads its variable 00793CC4	src/game/world/projectile_movement.cpp CProjectileMovement::hit_wall	missiles_among_shapes missiles_into_blocks	
+0036BC28	1172	12		795	enemies	high	file 795: between 0036BA68 and 0036C5AC	src/game/world/projectile_movement.cpp CProjectileMovement::ends_at	missiles_among_shapes missiles_into_blocks	
 0036C0BC	368	8		795	enemies	high	file 795: between 0036BA68 and 0036C5AC	src/game/combat/added_speed.cpp	projectiles	
 0036C22C	244	4		795	enemies	high	file 795: between 0036BA68 and 0036C5AC	src/game/world/projectile_movement.cpp CProjectileMovement::is_over	projectiles	
-0036C320	84			795	enemies	high	file 795: between 0036BA68 and 0036C5AC			
-0036C374	76			795	enemies	high	file 795: between 0036BA68 and 0036C5AC			
+0036C320	84			795	enemies	high	file 795: between 0036BA68 and 0036C5AC	src/game/world/projectile_movement.cpp CProjectileMovement::hit_blocks	missiles_among_shapes missiles_into_blocks	
+0036C374	76			795	enemies	high	file 795: between 0036BA68 and 0036C5AC	src/game/world/projectile_movement.cpp CProjectileMovement::meet	missiles_among_shapes	
 0036C3C0	124	32		795	enemies	high	file 795: between 0036BA68 and 0036C5AC			
 0036C43C	128	36		795	enemies	high	file 795: between 0036BA68 and 0036C5AC			
 0036C4BC	4			795	enemies	high	file 795: between 0036BA68 and 0036C5AC			

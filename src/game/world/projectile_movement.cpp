@@ -1,13 +1,18 @@
 #include "game/world/projectile_movement.h"
 
+#include <bit>
+#include <cmath>
 #include <string>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/space.h"
 #include "game/combat/added_speed.h"
 #include "game/combat/damage_source.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
@@ -16,6 +21,8 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
+#include "game/world/level_shapes.h"
 
 namespace msr::game {
 
@@ -40,6 +47,8 @@ constexpr Choices<Strength> kStrength{kStrengthNames, Strength::kNone};
 
 Vector3 along(const Vector3& way, float speed) { return {canonical(way.x * speed), canonical(way.y * speed), canonical(way.z * speed)}; }
 void add(Vector3& to, const Vector3& more) { to = {canonical(to.x + more.x), canonical(to.y + more.y), canonical(to.z + more.z)}; }
+
+Matrix placed_at(float x, float y, float z) { return {{{1, 0, 0, x}, {0, 1, 0, y}, {0, 0, 1, z}, {0, 0, 0, 1}}}; }
 
 float take_number(MemoryStream& from) {
     float value = 0;
@@ -109,6 +118,12 @@ void CWeaponMovement::set_speed_params(MemoryStream& given) {
     how_much = take_number(given);
 }
 
+void CWeaponMovement::hit_block_of(const Touch& touch) {
+    constexpr uint32_t kAlways = 1u << static_cast<uint32_t>(BlockKind::kUndefined) | 1u << static_cast<uint32_t>(BlockKind::kPowerBeam);
+    if (g_block_rules.m_hits_are_locked) return;
+    if (Block* const block = find_block(touch)) hit_block(*block, m_breaks | kAlways, m_usual_hit.m_kinds);
+}
+
 void CWeaponMovement::set_collision_params(const char* layers) { m_layers = layers_of(layers ? layers : ""); }
 
 constinit CClass CProjectileMovement::s_class = a_class<CProjectileMovement, CWeaponMovement>("CProjectileMovement");
@@ -162,6 +177,7 @@ void CProjectileMovement::take_step(float delta) {
     if (m_follows_shooter) grow_added_speed(m_added_speed, m_shooter.get(), m_shooter_was_at, way, delta);
     Vector3 to = origin;
     go_on(delta, to);
+    meet(to);
     if (action_has(*entity, kStays)) return;         // what it met may have started another
     entity->place.put_at(to);
     entity->was_placed = true;
@@ -185,6 +201,95 @@ void CProjectileMovement::go_on(float delta, Vector3& to) {
     if (!(m_push_lost > 0)) return;
     const float share = canonical(m_push_lost * delta);
     m_push_speed = canonical(m_push_speed - canonical(m_push_speed * (share > 1.0f ? 1.0f : share)));
+}
+
+void CProjectileMovement::meet(const Vector3& to) {
+    if (!entity->is_going && hits(origin, to, false, true)) game_entities().delete_later(*entity);
+}
+
+uint16_t CProjectileMovement::layers() const {
+    switch (side_of(*entity)) {
+        case Side::kPlayers: return m_layers | kHittableEnemy | kHittableProp | kHittableEnemyNoAutoaim;
+        case Side::kEnemies: return m_layers | kHittablePlayer | kHittableProp;
+        case Side::kNeutral: return m_layers | kHittableEnemy | kHittablePlayer | kHittableEnemyNoAutoaim;
+        case Side::kNone: break;
+    }
+    return m_layers;
+}
+
+bool CProjectileMovement::hits(const Vector3& from, const Vector3& to, bool looks, bool by_collider) {
+    if (!g_level_shapes) return false;
+    Space& space = g_level_shapes->m_space;
+    const Vector2 way_there{canonical(to.x - from.x), canonical(to.y - from.y)};
+    Vector2 along = way_there;
+    if (const float length = canonical(std::sqrt(canonical(canonical(along.x * along.x) + canonical(along.y * along.y)))); length != 0)
+        along = {canonical(along.x / length), canonical(along.y / length)};
+    NearestTouches all({from.x, from.y, canonical(canonical(from.z + to.z) * 0.5f)});
+    const float depth = all.m_from.z;
+    Collider* const its = by_collider && !m_collider_name.empty() ? m_collider.get() : nullptr;
+    if (!its || !its->m_shape) {                     // FIX (A): the original reads through null for a collider without a shape
+        const Vector2 end{canonical(canonical(to.x + to.x) - from.x), canonical(canonical(to.y + to.y) - from.y)};
+        const Line line{{from.x, from.y}, end, {canonical(end.x - from.x), canonical(end.y - from.y)}};
+        return space.test_line(layers(), line, &all) && ends_at(all, false, along);
+    }
+    Shape& shape = *its->m_shape;
+    const bool stands = way_there.x == 0 && way_there.y == 0;
+    if (!stands) {                                   // the contacts are kept by how near they are to the middle of its shape
+        const Bounds3 box = shape.box(shape.m_place);
+        all.m_from.x = canonical(all.m_from.x + canonical(canonical(box.least.x + box.most.x) * 0.5f));
+        all.m_from.y = canonical(all.m_from.y + canonical(canonical(box.least.y + box.most.y) * 0.5f));
+        all.m_from.z = canonical(all.m_from.z + canonical(canonical(box.least.z + box.most.z) * 0.5f));
+    }
+    const auto* const how = settings && is_a(*settings, &CCharClassProjectileMovement::s_class) ? static_cast<const CCharClassProjectileMovement*>(settings) : nullptr;
+    if (stands || looks || (how && how->m_looks_before)) {
+        if (space.test_shape(layers(), shape, placed_at(from.x, from.y, 0), &all) && ends_at(all, true, along)) return true;
+        all.m_count = 0;
+        if (stands) return false;
+    }
+    Matrix place = its->m_place;
+    place.rows[0][3] = from.x, place.rows[1][3] = from.y, place.rows[2][3] = depth;
+    const Vector2 twice{canonical(way_there.x * 2.0f), canonical(way_there.y * 2.0f)};
+    return space.test_way(layers(), shape, place, twice, &all) && ends_at(all, false, along);
+}
+
+bool CProjectileMovement::ends_at(const NearestTouches& all, bool inside, const Vector2& along) {
+    constexpr int32_t kAcross = 0x3F666666;          // 0.9
+    constexpr float kHardly = 0.001f;
+    for (uint32_t i = 0; i < all.m_count; ++i) {
+        Touch touch = all.m_touches[i];
+        const Collider* const its = touch.m_collider.get();
+        if (!its) continue;                          // FIX (A): the original reads through null
+        if (its->m_shape && its->m_shape->kind() == ShapeKind::kPolygons) touch.m_contact.m_at.z = entity->place.place().z;
+        const Vector3& normal = touch.m_contact.m_normal;
+        const float against = canonical(canonical(normal.x * along.x) + canonical(normal.y * along.y));
+        if (inside && (!(touch.m_contact.m_says & Contact::kNormal) || !(canonical(against + kHardly) < 0 || std::isnan(against)))) continue;
+        switch (its->m_whose) {
+            case Whose::kNobodys:
+            case Whose::kEntitys: break;             // left out: a creature or a thing (vtable +0x11C)
+            case Whose::kBlocks:
+                if (hit_blocks(touch)) return true;
+                break;
+            case Whose::kLevels:
+                if (const CEntity* const shooter = m_shooter.get(); shooter && shooter->way(Way::kMovement) && std::bit_cast<int32_t>(against) > kAcross) break;
+                if (hit_wall(touch)) return true;
+                break;
+        }
+    }
+    return false;
+}
+
+bool CProjectileMovement::hit_blocks(const Touch& touch) {
+    hit_block_of(touch);
+    return hit_wall(touch);
+}
+
+// Left out: the effect (vtable +0x124), and that the gun makes a sound and scripts hear of it.
+bool CProjectileMovement::hit_wall(const Touch& touch) {
+    m_hit.m_edge = ShapeListener::kNoEdge;
+    m_hit.m_contact = wall_hit(touch, m_shooter.get());
+    entity->place.put_at(m_hit.m_contact.m_at);
+    entity->was_placed = true;
+    return true;
 }
 
 Vector3 CProjectileMovement::flying_angles() const { return angles_along({m_velocity.x == 0 ? 1e-5f : m_velocity.x, m_velocity.y, 0}); }
@@ -246,6 +351,10 @@ void CMissileMovement::set_speed_params(MemoryStream& given) {
 
 void CMissileMovement::step(float delta) {
     if (!m_has_ended) CProjectileMovement::step(delta);
+}
+
+void CMissileMovement::meet(const Vector3& to) {
+    if (!entity->is_going && hits(origin, to, false, true) && !m_has_ended) game_entities().delete_later(*entity);
 }
 
 void CMissileMovement::take_step(float delta) {

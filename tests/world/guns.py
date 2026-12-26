@@ -8,9 +8,10 @@ are compared.
 
 The shot that a button asks for is samus_shoots.
 
-Stood in for in the original: the actor out of the store (0x1C8540), where her aim is (0x5A63F4: ahead) and whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
+Stood in for in the original: the actor out of the store (0x1C8540), whether she stands at a wall (0x2DC0A8: no); the search for a class by its name, the inventory's amounts, the ability at play (none), the scripts that are told, a beam's effects (0x2AF76C, 0x2AF958), the effect at the
 muzzle (0x51A7C0, 0x51B248), how many missiles are at rest in the store (0x3300CC), the reserve tank (she has none), and the part of her model that is shown or not (0x553F20), and all of a charge (0x2A7CE4, 0x5CC460). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
+import math
 import os
 from pathlib import Path
 import random
@@ -29,7 +30,8 @@ CREATE, CREATE_MISSILE, RETURNS_0 = 0x2AF698, 0x2520E0, 0x5CC458
 PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch"
 HERS, OTHERS = 1, 2
 amounts = {}
-asked, found, at_rest, ball_part, shot = [""], collections.Counter(), [0], [0], [0, 0]
+asked, found, at_rest, ball_part, shot, firing = [""], collections.Counter(), [0], [0], [0, 0], [False]
+NODE, NODES_CLASS = 0x77A1A8, guest.RETURN + 0xA00                # the class of her upper half in the animation tree, and what says that it is of it
 shown = dict.fromkeys(PARTS, 1)
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
 byte = lambda at: uc.mem_read(at, 1)[0]
@@ -58,8 +60,8 @@ for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda
                 0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0]}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: 0,
                 0x20F0F0: lambda: 0, 0x1300C8: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
-                0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x5A63F4: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
-                0x2AC270: lambda: 0, 0x2A7CE4: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: 1, 0x5A9388: lambda: 0,
+                0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
+                0x2AC270: lambda: 0, 0x2A7CE4: lambda: 0, 0x5CC460: lambda: 0, 0x1ED38C: lambda: int(not firing[0]), NODES_CLASS: lambda: NODE, 0x5A9388: lambda: 0,
                 0x2AF76C: lambda: 0, 0x2AF958: lambda: 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -94,7 +96,16 @@ class Original:
         self.input = room(0xC40)
         guest.put(self.entity + 0x13C, self.input)
         guest.put(self.entity + 0x15C, plays := room(0x140))
-        guest.put(plays + 0x30, room(0x100))             # a tree without any part: she aims nowhere, which is ahead
+        guest.put(plays + 0x30, tree := room(0x100))     # a tree with her upper half alone, which says where she aims
+        guest.new_name(0x708EB0, b"Top")
+        guest.put(self_table := room(0x100), *[NODES_CLASS] * 0x40)
+        self.top = room(0x180)
+        guest.put(self.top, self_table)
+        guest.put(row := room(0x14), word(0x708EB0), self.top)
+        guest.put(rows := room(4), row)
+        guest.put(tree + 0x7C, rows, 1, 1)
+        guest.put(self.entity + 0x1A8, aim := room(0x200))
+        guest.put(aim + 8, self.entity)
         guest.put(self.entity + 0x148, moves := room(0x200))
         self.moves = moves
         for record, parent in zip(FLYING, FLYING[1:]):
@@ -127,13 +138,18 @@ class Original:
         guest.put(self.moves + 0x90, *given[3:6])
         guest.put(NUMBERS + 0x38, *given[6:8])
         guest.put(NUMBERS + 0x54, given[8])
+        uc.mem_write(self.top + 0xA9, bytes([given[9]]))
+        guest.put(self.entity + 0xA4, 0, given[10], 0)
+        guest.put(self.entity + 0xBC, 1)
         entity = shot[0] = room(0x1C8)
         guest.put(entity + 0xBC, 7)
         guest.call(0x2F405C, 0)
         at = shot[1] = uc.reg_read(guest.R[0])
         guest.put(at + 8, entity)
         guest.put(entity + 0x148, at)
+        firing[0] = True
         guest.call(0x2DC420, word(self.part + 0xA0), room(8))
+        firing[0] = False
         left = uc.reg_read(guest.R[0])
         shooter = word(at + 0x178)
         return [f"fires {left}"] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
@@ -189,7 +205,7 @@ def main():
             steps.append(("add", f"last{g}", "CPowerBeamGun", "", 0, g, 0))      # and at a group without any
         seconds = [f"missile{i}" for i in range(rng.choice((1, 2, 3)))]
         steps += [("add2", name, "CMissileGun", rng.choice(items), rng.choice(("left", "left too")).replace(" ", "_"), rng.choice((0, 0.25, 0.5))) for name in seconds] + [("add2", "none", "CPowerBeamGun", "", "left", 0)]
-        steps += [("reset",)] + [rng.choice((("use", 0, 1), ("use", 0, 1), ("use", 0, 0), ("use", 1, rng.randrange(2)), ("next", 0), ("next", 1), ("select2", rng.choice(seconds + ["nobody"])), ("count",), *[("fire", *(bits(rng.uniform(-900, 900)) for _ in range(2)), 0, bits(rng.choice((0, 300, -300))), bits(rng.choice((0, 200))), 0, bits(rng.choice((30, 45))), rng.randrange(1, 512), bits(4))] * 3, ("step",), ("step",),
+        steps += [("reset",)] + [rng.choice((("use", 0, 1), ("use", 0, 1), ("use", 0, 0), ("use", 1, rng.randrange(2)), ("next", 0), ("next", 1), ("select2", rng.choice(seconds + ["nobody"])), ("count",), *[("fire", *(bits(rng.uniform(-900, 900)) for _ in range(2)), 0, bits(rng.choice((0, 300, -300))), bits(rng.choice((0, 200, -200))), 0, bits(rng.choice((30, 45))), rng.randrange(1, 512), bits(4), rng.randrange(7), bits(rng.choice((-1, 1)) * math.pi / 2)) for _ in range(6)], ("step",), ("step",),
                               *[("hear", int(rng.random() < 0.1), *[(rng.choice((0x10, 0x10, 4, 0x800)), rng.choice((1, 2, 2, 3))) for _ in range(rng.randrange(4))]) for _ in range(6)],
                               ("begin", rng.randrange(2), rng.randrange(2)), ("there", rng.choice((0, 0.25, 0.375, 9)), rng.choice((0, 1, 2, 2))), ("has", HERS, "left", rng.choice((0, 1, 2, 24))), ("has", HERS, "left_too", rng.choice((0, 1, 3))),
                               ("has", OTHERS, "left", 7), ("has", HERS, "one", 1),("select", rng.choice(names + ["last1", "last2", "nobody"])), ("select", rng.choice(names)), ("has", rng.choice((HERS, OTHERS)), rng.choice(items[1:]), rng.choice((0, 1, -1, 5))),
@@ -224,7 +240,7 @@ def main():
             elif what == "fire":
                 flew = theirs.fire(given)
                 mine = send(what, *(f"{each:x}" for each in given))
-                found["missiles that leave"] += len(flew) - 1
+                found["missiles that leave", ("ahead", "up", "on a slant up", "ahead", "on a slant down", "down", "nowhere")[given[9]]] += len(flew) - 1
             elif what == "hear":
                 deaf, *messages = given
                 uc.mem_write(theirs.input + 0xC33, bytes([deaf]))
@@ -277,7 +293,7 @@ def main():
             found["other guns made the first of their group"] += what == "reset" and [each.split()[2] for each in said[1:]] != [each.split()[2] for each in before[1:]]
     if min(found.values()) < 3:
         sys.exit(f"too few of a kind: {dict(found)}")
-    print(", ".join(f"{count} {what}" for what, count in found.items()))
+    print(", ".join(f"{count} {what}" for what, count in ((" ".join(each) if isinstance(each, tuple) else each, count) for each, count in found.items())))
 
 
 main()

@@ -19,9 +19,14 @@
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/world/actor_classes.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
@@ -138,6 +143,13 @@ int main() {
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
     CCharClass& stored = *classes.load(StringId("shot"), "memory:shot");
     store.make(stored, false);
+    const AnimationTreeFile no_file{StringId("made up")};
+    AnimationTree& tree = *new AnimationTree(no_file);   // these stay to the end, too
+    CSamusBaseAnimationNode& top = *new CSamusBaseAnimationNode;   // her upper half, which says where she aims
+    CAnimationComponent& plays = *new CAnimationComponent;
+    plays.m_tree = &tree;
+    CAimComponent& aim = *new CAimComponent;
+    tree.m_by_name.add(StringId("Top"), &top);
     std::unique_ptr<Two> two;
     Blackboard kept;
     for (std::string line; std::getline(std::cin, line);) {
@@ -188,8 +200,8 @@ int main() {
             what == "use" ? part.use_second(second) : part.next_gun();
         } else if (what == "count") {
             static_cast<CMissileGun*>(two->gun.m_second)->count_one();
-        } else if (what == "fire") {                      // where she is and how she moves, and the missile's three numbers
-            std::array<uint32_t, 9> given{};
+        } else if (what == "fire") {                      // where she is and how she moves, the missile's three numbers, where she aims, and her turn
+            std::array<uint32_t, 11> given{};
             for (uint32_t& each : given) words >> std::hex >> each;
             const auto number = [&](size_t i) { return std::bit_cast<float>(given[i]); };
             two->her.place.put_at({number(0), number(1), number(2)}), two->moves.real_speed = {number(3), number(4), number(5)};
@@ -197,9 +209,14 @@ int main() {
             numbers.damage = number(6), numbers.source.kinds = given[7], numbers.heat = number(8);
             auto& kept_ones = *store.kept().find(StringId("shot"))->value;
             const int32_t at_rest = kept_ones.at_rest;
+            two->her.place.take_angles({0, number(10), 0});
+            top.m_aims = uint8_t(given[9]);
+            aim.entity = &two->her;
+            two->her.ways[static_cast<size_t>(Way::kAnimation)] = &plays, two->her.ways[static_cast<size_t>(Way::kAim)] = &aim;
             two->model.has_joints = false;
             const bool left = two->gun.m_second->fire({});
             two->model.has_joints = true;
+            two->her.ways[static_cast<size_t>(Way::kAnimation)] = two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
             std::printf("fires %d\n", left);
             CEntity& shot = *kept_ones.rows[0].entity;
             if (left) {

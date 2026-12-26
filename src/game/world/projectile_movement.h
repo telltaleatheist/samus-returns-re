@@ -12,6 +12,7 @@
 namespace msr::game {
 
 class Collider;
+class NearestTouches;
 
 // vtable 0x006D92EC
 class CCharClassWeaponMovement : public CCharClassComponent {
@@ -65,6 +66,9 @@ class CWeaponMovement : public CMovementComponent {
     virtual void set_speed_params(MemoryStream& given);              // vtable +0xF4, the speed along its way. @ 0x002E271C
     void set_collision_params(const char* layers);                   // @ 0x002E2ED8
 
+    // It meets one of a level's blocks: breaks it, or uncovers it, as a shot does. @ 0x002E3234
+    void hit_block_of(const Touch& touch);
+
     // Left out: the scenario's list of them (its +0x544), which they enter and leave (0x002E2F28, 0x002E3028) and which nothing ported goes through.
 
     EntityHandle m_shooter;                          // +0x178
@@ -78,7 +82,7 @@ class CWeaponMovement : public CMovementComponent {
     // +0x2A8 not kept, 4 bytes: its settings once more
 };
 
-// vtable 0x006D4028. What it does about what it meets isn't ported (vtable +0x120, 0x0036C374): it flies through everything.
+// vtable 0x006D4028. What it does about a creature or a thing isn't ported (vtable +0x11C, 0x0036AF6C): it flies through them.
 class CProjectileMovement : public CWeaponMovement {
  public:
     static constexpr uint32_t k3dsSize = 0x348;
@@ -99,6 +103,16 @@ class CProjectileMovement : public CWeaponMovement {
     virtual Vector3 flying_angles() const;                           // vtable +0x110, along its way. @ 0x0036A730
     virtual bool is_over(float delta);                               // vtable +0x12C, its time, or too far and out of sight. @ 0x0036C22C
 
+    // vtable +0x120, on its way to that place: it ends at what is there. @ 0x0036C374
+    virtual void meet(const Vector3& to);
+    // vtable +0x114, +0x118. Both end it.
+    virtual bool hit_blocks(const Touch& touch);                     // @ 0x0036C320
+    virtual bool hit_wall(const Touch& touch);                       // it stands there from now on. @ 0x0036BA68
+    // Whether something ends it on the way from one place to the other. By its collider, or, without one or when that isn't asked for, by a line twice as
+    // long. `looks`: what its collider touches where it begins counts too, if it goes into that; its settings may say so as well. @ 0x0036B2B0
+    // Left out: a push with a length of its own (+0x304 to +0x334) and layers for where it begins (+0x33E, +0x340), which only what enemies fire is given.
+    bool hits(const Vector3& from, const Vector3& to, bool looks, bool by_collider);
+
     float m_farthest = -1.0f;                        // +0x2AC, from the shooter; below 0: any
     float m_seconds = -1.0f;                         // +0x2B0, that it lasts; from 0 down: as long as it likes
     StringId m_hit_effect{""};                       // +0x2B4; nothing ported plays the three
@@ -118,17 +132,20 @@ class CProjectileMovement : public CWeaponMovement {
     // +0x31C not kept, 4 bytes: 0 in each flight, not known
     float m_push_speed = 0;                          // +0x320
     float m_push_lost = 0;                           // +0x324, the share of it lost in a second
-    // +0x328 not kept, 16 bytes: 0 in each flight, not known
+    // +0x328 not kept, 16 bytes: 0 in each flight. +0x334: how far its push goes, for what hits() leaves out
     float m_left = -1.0f;                            // +0x338, of its seconds
     bool m_follows_shooter = true;                   // +0x33C, its speed is added in each step
     bool m_faces_way = true;                         // +0x33D
-    // +0x33E not kept, 10 bytes: not known
+    // +0x33E not kept, 10 bytes: whether it has layers of its own for where it begins, and those (+0x340), which only what enemies fire is given; the rest not known
 
  protected:
     void fly_with(float speed);                      // along its way
 
  private:
     void find_collider();
+    // Of the contacts the first that ends it. `inside`: where it is, so that only what it goes into counts. @ 0x0036BC28
+    bool ends_at(const NearestTouches& all, bool inside, const Vector2& along);
+    uint16_t layers() const;                         // with those of whoever is on another side. Inline in 0x0036B2B0
 };
 
 // vtable 0x006CF674. It leaves the gun slowly, and then its own drive takes it to full speed.
@@ -145,6 +162,7 @@ class CMissileMovement : public CProjectileMovement {
     void renew() override;                                           // @ 0x002F437C
     void step(float delta) override;                                 // @ 0x002F47E4
     void take_step(float delta) override;                            // @ 0x002F41CC
+    void meet(const Vector3& to) override;                           // @ 0x002F4738
     // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
     void set_speed_params(MemoryStream& given) override;
 
