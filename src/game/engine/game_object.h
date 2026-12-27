@@ -196,7 +196,7 @@ class GameObject {
     StringId m17F4;                            // +0x17F4
     StringId m17F8;                            // +0x17F8
     ObjectRef m_menu_of_play;                  // +0x17FC, a CIngameMenu. 0x001A4D30
-    bool m1800 = false;                        // +0x1800
+    bool m1800 = false;                        // +0x1800, the level that is there was asked for as a reload
     bool m1801 = false;                        // +0x1801
     bool m1802 = false;                        // +0x1802
     bool m1803 = false;                        // +0x1803

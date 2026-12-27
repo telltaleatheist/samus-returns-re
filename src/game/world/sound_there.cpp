@@ -2,9 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <limits>
+#include <string>
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
+#include "game/file/devices.h"
 
 namespace msr::game {
 namespace {
@@ -15,10 +20,25 @@ void note(AreaSoundAsked what) {
     if (g_area_sounds.size() > kMost) g_area_sounds.pop_front();
 }
 
+// How long a sound's file (CWAV) is: what it has of samples by how many of them are played in a second. 0 for one that can't be read.
+float seconds_of(file::Bytes sound) {
+    const auto word = [sound](size_t at) {
+        uint32_t value = 0;
+        if (at <= sound.size() && sound.size() - at >= sizeof value) std::memcpy(&value, sound.data() + at, sizeof value);
+        return value;
+    };
+    const size_t info = word(0x18);
+    if (word(0) != 0x56415743 || word(info) != 0x4F464E49 || !word(info + 0x0C)) return 0;   // "CWAV", "INFO"
+    if (word(info + 0x08) >> 8 & 0xFF) return std::numeric_limits<float>::infinity();        // it repeats
+    return float(double(word(info + 0x14)) / word(info + 0x0C));
+}
+
 }  // namespace
 
 SoundThere g_sound_there;
 AreaMusic g_area_music;
+MusicStream g_music_stream;
+const file::Registry* g_sound_files = nullptr;
 std::vector<AreaSound> g_area_loops;
 std::deque<AreaSoundAsked> g_area_sounds;
 Vector3 g_ear{0, 0, 0};
@@ -28,6 +48,20 @@ void begin_area_music(const String& preset, MusicChange change) {
 }
 
 void end_area_music() { g_area_music = {}; }
+
+// The scripts' names end in .wav, the files' in .bcwav (0x001EC650).
+void play_music_stream(const char* path) {
+    const std::string name(path);
+    file::FilePtr sound;
+    if (!g_clock || !g_sound_files || !name.ends_with(".wav") || !g_sound_files->open_file("rom:sounds/" + name.substr(0, name.size() - 4) + ".bcwav", &sound)) return;
+    g_music_stream = {String(path), g_clock->m_total + seconds_of(sound->bytes())};
+}
+
+void end_music_stream() { g_music_stream = {}; }
+
+bool music_stream_is_there(const char* path) { return g_clock && *path && g_music_stream.m_path == path && g_clock->m_total < g_music_stream.m_ends_at; }
+
+bool waits_for_arrival_music(float has_waited) { return music_stream_is_there("streams/music/matad_jintojo_32728k.wav") && has_waited < 10; }
 
 uint32_t begin_area_sound(AreaSound sound) {
     static uint32_t last = 0;

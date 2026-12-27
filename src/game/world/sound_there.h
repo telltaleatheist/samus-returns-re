@@ -8,6 +8,8 @@
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
 
+namespace msr::file { class Registry; }
+
 namespace msr::game {
 
 // The room and the filter that a trigger asks for. -1: as elsewhere.
@@ -27,6 +29,20 @@ struct AreaMusic {
 extern AreaMusic g_area_music;                       // ours alone
 void begin_area_music(const String& preset, MusicChange change);   // instead of another area's. Nothing by an empty one. Asks 0x001B5CB0
 void end_area_music();                               // whichever area's it is. Asks 0x00172CA4
+
+// A piece of music that a script lets play by itself, such as the one as Samus is back in a level.
+struct MusicStream {
+    String m_path;                                   // empty: none
+    float m_ends_at = 0;                             // by the game's clock; one that repeats never does
+};
+extern MusicStream g_music_stream;                   // ours alone: the last one
+extern const file::Registry* g_sound_files;          // ours alone: where the sounds are; null: a piece has no length
+void play_music_stream(const char* path);            // asks 0x001E7F4C
+void end_music_stream();                             // and the level's own is there again, which nothing plays yet. 0x00365CF4
+// Whether that piece still plays. FIX (A): as nothing plays it, it is there for as long as its file says.
+bool music_stream_is_there(const char* path);        // @ 0x001B21C0
+// Samus stays where she came into a level while that music plays, for 10 seconds at the most. In 0x003B0570, 0x00405750
+bool waits_for_arrival_music(float has_waited);
 
 // A sound in a place.
 struct AreaSound {

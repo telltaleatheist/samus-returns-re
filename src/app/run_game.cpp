@@ -35,6 +35,7 @@
 #include "game/text/texts.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/shared_animations.h"
+#include "game/world/sound_there.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 
@@ -104,6 +105,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_shader_list->read_materials();
     auto texts = std::make_unique<text::Texts>(&files);
     text::g_texts = texts.get();
+    game::g_sound_files = &files;
     auto fonts = std::make_unique<text::Fonts>(resources.get());
     text::g_fonts = fonts.get();
     auto object = std::make_unique<game::GameObject>();
@@ -147,6 +149,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     text::g_fonts = nullptr;
     fonts.reset();   // while the resources are there
     text::g_texts = nullptr;
+    game::g_sound_files = nullptr;
+    game::end_music_stream();
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;
     game::g_prompt = nullptr;

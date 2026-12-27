@@ -55,6 +55,7 @@ class CFXComponent : public CComponent {
     HeldEffect* effect(const StringId& name) { return kept(name) ? kept(name)->m_effect : nullptr; }   // null: none of that name. @ 0x0026A488
     void enable(const StringId& name, bool on, bool restarts);       // on only while it is in play. @ 0x001C5C40
     void switch_on(HeldEffect& effect, bool on, bool restarts);      // also while the part isn't in play; and it goes where it belongs at once. @ 0x001E0858
+    void enable_all(bool on, bool restarts);                         // each, as the one before. @ 0x001F1F4C
     void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
     // The one that it keeps by that name, or a new one that goes along with the joint; its particles are born. As at 0x002EF5EC
     void show_at_joint(const StringId& name, const StringId& path, const char* joint);

@@ -2,11 +2,12 @@
 """The part of a thing that the player uses, ours (src/game/world/usable_component.h) against the original's (0x2FB60C, vtable 0x6CFC44): its settings are drawn, it is given its states (0x2F941C) and
 is found, prepared, used, asked, left and stopped (0x2FB17C, 0x2F95F4, 0x2FB350, 0x2F9BF0, 0x2F9F7C, 0x2F9F94, 0x2FAA6C, 0x2FB0EC, 0x2FAF00, 0x2FAFB0, 0x2FB560), turned on and off (0x2FB090), told what
 is kept of the game (0x2FAB98), made anew (0x2F9E20) and stepped (0x2FB07C, 0x6A65F8, 0x6A6504, 0x6A676C, with the states' own functions), while the player is there or not, can do some of the actions,
-and actions play or are over. The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC). Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
+and actions play or are over. The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC),
+and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
 
-Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074), after which the
+Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
-blackboard's section (0x1C5428). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) and what the lower screen is told (0x480BD8) isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+blackboard's section (0x1C5428). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) and what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8) isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -18,18 +19,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
 
+MUSIC = "streams/music/matad_jintojo_32728k.wav"
 NAMES = {0x708748: b"ITEM_RESERVE_TANK_LIFE_ACTIVE", 0x70874C: b"ITEM_RESERVE_TANK_LIFE_FULL", 0x708750: b"ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE",
          0x708754: b"ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", 0x708758: b"ITEM_RESERVE_TANK_MISSILE_ACTIVE", 0x70875C: b"ITEM_RESERVE_TANK_MISSILE_FULL", 0x70839C: b"GAME",
          0x708720: b"ITEM_WEAPON_MISSILE_MAX", 0x70871C: b"ITEM_WEAPON_MISSILE_CURRENT", 0x708738: b"ITEM_WEAPON_SUPER_MISSILE_MAX", 0x708734: b"ITEM_WEAPON_SUPER_MISSILE_CURRENT",
          0x70872C: b"ITEM_WEAPON_POWER_BOMB_MAX", 0x708728: b"ITEM_WEAPON_POWER_BOMB_CURRENT", 0x708D8C: b"SPECIALENERGY", 0x7082E0: b"GUN",
-         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b""}
-KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220)}
+         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x707CD4: b"Legend", 0x707CBC: b"savestation"}
+KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220)}
 ITEMS = [NAMES[at].decode() for at in (0x708720, 0x70871C, 0x708738, 0x708734, 0x70872C, 0x708728)]
 TANKS = [NAMES[at].decode() for at in range(0x708748, 0x708760, 4)]
 SET_LIFE = guest.RETURN + 0x950
 TEXTS, ACTIONS = (0x30, 0x44, 0x58), tuple(range(0x6C, 0x98, 4))
 KNOWN = ("", "a", "b", "c", "d", "e", "leftuseinit", "rightuseinit", "waiting", "useend", "relax")
 FOUND = guest.RETURN + 0x940
+SWITCHED, RESTARTED = guest.RETURN + 0x960, guest.RETURN + 0x970
+EFFECTS = ("x", "e")
 CALLS = {"accepted": 0xDC, "declined": 0xE0, "refused": 0xE4, "told": 0xE8, "find": 0x94, "may": 0x8C, "can": 0x90}
 now, found = {}, collections.Counter()
 
@@ -63,7 +67,7 @@ def calls_any_script():
 
 
 def section():
-    return now["tanks"] if word(guest.arg(1)) == guest.hash_of(b"GAME") else now["section"]
+    return {guest.hash_of(b"GAME"): now["tanks"], guest.hash_of(b"Legend"): now["legend"]}.get(word(guest.arg(1)), now["section"])
 
 
 def set_item():
@@ -80,6 +84,26 @@ def ignores():
 
 def saves():
     found["saves"] += 1
+    now["saved"] = f" saves {guest.text_at(word(guest.arg(1))).decode()} {guest.text_at(word(guest.arg(2))).decode()}"
+    return 0
+
+
+def music_is_there():
+    assert guest.text_at(guest.arg(1)).decode() == MUSIC and not guest.arg(2)
+    found["waits for the music"] += now["music"]
+    return now["music"]
+
+
+def own_music():
+    now["music"] = 0
+    return 0
+
+
+def switches():
+    at, on = guest.arg(0), guest.arg(1)
+    if byte(at + 0xE5) != on:
+        say(f"effect {now['effects'][at]} {on}")
+        uc.mem_write(at + 0xE5, bytes([on]))
     return 0
 
 
@@ -100,7 +124,7 @@ def part_of():
 
 for at, its in {0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["can"]), 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
-                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: lambda: 0, 0x26F074: saves, 0x1A4D30: lambda: now["screen"],
+                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x26F074: saves, 0x1A4D30: lambda: now["screen"],
                 0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
                 0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x480BD8: lambda: 0, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
@@ -131,13 +155,13 @@ class Original:
         self.part, self.thing, self.player, its = room(size), room(0x1C8), room(0x1C8), room(0xD0)
         self.kind = kind
         guest.call(create, self.part)
-        if kind == "ship":                             # it makes itself, and leaves some fields as it finds them
+        if kind != "usable":                           # it makes itself, and leaves some fields as it finds them
             self.part = uc.reg_read(guest.R[0])
-            for at, count in ((0xA4, 0x10), (0xBC, 8), (0x205, 1)):
+            for at, count in ((0xA4, 0x10), (0xBC, 8), *([(0x205, 1)] if kind == "ship" else [])):
                 uc.mem_write(self.part + at, bytes(count))
         self.movement, self.aim, self.aims, self.animation, gun, smart, own = room(0xA0), room(0x40), room(0xC), room(0x140), room(8), room(8), room(0x100)
         now.update(animation=self.animation, tree=room(0x150), its_animation=room(0x140), its_tree=room(0x150), script=room(8), smart=smart, camera=room(8), section=room(0x5C), can=set(), plays=(set(), set()), whole=set(), may=1,
-                   there=0, tanks=room(0x5C), screen=room(0x3000), energy=room(0x40), gun=0, items={})
+                   there=0, tanks=room(0x5C), screen=room(0x3000), energy=room(0x40), gun=0, items={}, legend=room(0x5C), music=0, saved="", effects={})
         guest.put(now["energy"] + 0x30, bits(-1), bits(-1))
         self.life, self.input, table = room(0x40), room(0xC40), room(0xA0)
         guest.put(table + 0x80, SET_LIFE)
@@ -168,14 +192,29 @@ class Original:
         guest.put(self.aim + 0x38, self.aims)
         name, texts, actions, seconds = settings
         guest.new_name(self.thing + 0x3C, name.encode())
-        for at, text in zip((*TEXTS, 0xA0, 0xB4), texts):
+        for at, text in zip((*TEXTS, 0xA0, 0xB4) if kind == "ship" else TEXTS, texts):
             string(its + at, text)
+        if kind == "station":
+            guest.new_name(its + 0xA0, texts[3].encode())
+        self.effects, kept, names, table = room(0x108), room(24), room(8), room(0x90)
+        guest.put(table + 0x20, SWITCHED)
+        guest.put(table + 0x84, RESTARTED)
+        guest.put(self.effects + 8, self.thing)
+        guest.put(self.effects + 0x3C, kept, names, len(EFFECTS))
+        for i, name_of in enumerate(EFFECTS):
+            guest.put(kept + 12 * i, one := room(0x100))
+            guest.put(one, table)
+            guest.new_name(names + 4 * i, name_of.encode())
+            now["effects"][one] = name_of
+        self.kept_effects = kept
+        guest.put(self.thing + 0x194, self.effects)
+        self.shown(1, 1)
         for at, action in zip(ACTIONS, actions):
             guest.new_name(its + at, action.encode())
         guest.put(its + 0x9C, seconds)
         self.slot(0x14, its, 0)
         guest.put(self.part + 8, self.thing)
-        for section in (now["section"], now["tanks"]):
+        for section in (now["section"], now["tanks"], now["legend"]):
             for at, size in ((4, 0xC), (0x1C, 4)):
                 guest.put(section + at, room(8 * size), 0, 8, 10, 0x0F01, guest.ALLOCATOR)
             guest.call(0x1D13D4, section + 0x34)
@@ -183,6 +222,10 @@ class Original:
     def slot(self, offset, *arguments):
         guest.call(word(word(self.part) + offset), self.part, *arguments)
         return uc.reg_read(guest.R[0])
+
+    def shown(self, is_enabled, on):
+        uc.mem_write(self.effects + 0x18, bytes([is_enabled]))
+        uc.mem_write(self.thing + 0x1C4, bytes([on]))
 
     def around(self, there, script, belongs, may, can, plays, its_plays, free, angle, look, turn, x, z, whole):
         now.update(there=self.player if there & 1 else 0, may=may, can={each for i, each in enumerate(KNOWN) if can >> i & 1},
@@ -215,7 +258,11 @@ class Original:
             now["gun"] = now["energy"] if gun else 0
             guest.put(now["energy"] + 0x30, bits(1000), given[14])
         elif what == "saved":
-            uc.mem_write(self.part + 0x206, b"\1")
+            uc.mem_write(self.part + (0x206 if self.kind == "ship" else 0x20C), b"\1")
+        elif what == "music":
+            now["music"] = given[0]
+        elif what == "effects":
+            self.shown(*given)
         elif what == "begin":
             self.slot(0x2C)
         elif what == "renew":
@@ -259,6 +306,10 @@ class Original:
         return lines
 
     def more(self):
+        if self.kind == "station":
+            saves, now["saved"] = now["saved"], ""
+            return (f" saved {byte(self.part + 0x20C)} {word(self.part + 0x210):x} music {now['music']} sign {self.kept('legend', b'savestation', 'i', 4)} effects "
+                    + " ".join(f"{byte(word(self.kept_effects + 12 * i) + 0xE5)} {byte(self.kept_effects + 12 * i + 4)}" for i in range(len(EFFECTS))) + saves)
         if self.kind != "ship":
             return ""
         return f" asked {byte(self.part + 0x204)} waits {byte(self.part + 0x205)} saved {byte(self.part + 0x206)} {word(self.part + 0x208):x} deaf {byte(self.input + 0xC33)} tanks {self.kept_tanks()} items " + " ".join(f"{now['items'].get(each, 0):x}" for each in ITEMS) + f" Aeion {word(now['energy'] + 0x34):x}"
@@ -295,23 +346,23 @@ class Original:
             uc.mem_write(guest.STACK_TOP - 64, bytes(16))
             guest.call(0x1D1378, section + 0x34, at, 1, 1)
 
-    def kept(self):
-        at, count = guest.words(now["section"] + 4, 2)
+    def kept(self, section="section", name=b"", kind="b", size=1):
+        at, count = guest.words(now[section] + 4, 2)
         if not count:
             return "-"
-        assert count == 1 and word(at) == guest.hash_of(b"") and word(at + 8) & 0xFF == ord("b")
-        guest.call(0x1D1240, now["section"] + 0x34, word(at + 4), 0)
-        guest.call(0x1D1230, now["section"] + 0x34, value := room(4), 1)
-        return byte(value)
+        assert count == 1 and word(at) == guest.hash_of(name) and word(at + 8) & 0xFF == ord(kind)
+        guest.call(0x1D1240, now[section] + 0x34, word(at + 4), 0)
+        guest.call(0x1D1230, now[section] + 0x34, value := room(4), size)
+        return word(value)
 
 
-SECONDS = (bits(1 / 30), bits(1 / 30), bits(0.25), bits(0.5), bits(1), bits(3), 0, NAN)
+SECONDS = (bits(1 / 30), bits(1 / 30), bits(0.25), bits(0.5), bits(1), bits(3), bits(10), 0, NAN)
 
 
-def settings(rng):
+def settings(rng, kind):
     text = lambda: rng.choice(("", "", "x", "yes"))                                                         # noqa: E731
     actions = [rng.choice((each, each, *KNOWN[:6])) for each in ("leftuseinit", "rightuseinit", "a", "", "b", "c", "d", "", "e", "", "waiting")]
-    return rng.choice(("LE_SamusShip", "door")), [text() for _ in range(5)], actions, rng.choice((0, 0, bits(0.5), bits(2), bits(0.001), bits(0.0011), bits(-0.0005), bits(-1), NAN))
+    return rng.choice(("LE_SaveStation_001", "a_b_c") if kind == "station" else ("LE_SamusShip", "door")), [text() for _ in range(3)] + ([rng.choice(("", "x", "x", "e")), ""] if kind == "station" else [text(), text()]), actions, rng.choice((0, 0, bits(0.5), bits(2), bits(0.001), bits(0.0011), bits(-0.0005), bits(-1), NAN))
 
 
 def an_around(rng):
@@ -331,18 +382,24 @@ def goods(rng):
             a((0, 0, bits(0.005), bits(0.0051), bits(-0.0051), bits(-300), NAN)), a((1, 1, 1, 0)), a((0, 1)), a((0, 1)), *items, a((bits(1000),) * 6 + (bits(240), 0)))
 
 
-def requests(rng, ship):
+def requests(rng, kind):
     a = rng.choice
+    ship = kind == "ship"
+    others = kind != "usable"
     yield an_around(rng)
     if ship:
         yield goods(rng)
     yield ("begin",)
     for _ in range(rng.randrange(12, 30)):
-        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can") + ("goods", "goods", "saved", "accepted", "refused") * ship)
+        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can") + ("goods", "goods", "accepted", "refused") * ship + ("saved", "music") * others + ("effects", "saved", "saved") * (kind == "station"))
         if what == "around":
             yield an_around(rng)
         elif what == "goods":
             yield goods(rng)
+        elif what == "music":
+            yield what, a((0, 1, 1))
+        elif what == "effects":
+            yield what, a((0, 1, 1, 1)), a((0, 1, 1, 1))
         elif what == "step":
             yield what, a(SECONDS)
         elif what == "prepare":
@@ -353,7 +410,7 @@ def requests(rng, ship):
             yield what, int(rng.random() < 0.9)
         elif what == "leave":
             yield what, int(rng.random() < 0.9), a(("", "s020"))
-            for _ in range(ship * rng.randrange(4)):
+            for _ in range(others * rng.randrange(4)):
                 yield "step", a(SECONDS)
         elif what in ("reset", "activate"):
             yield what, a((0, 1, 2))
@@ -376,11 +433,11 @@ def main(kind="usable", also=()):
 
     count = 0
     for _ in range(1500):
-        drawn = settings(rng)
+        drawn = settings(rng, kind)
         theirs, asked = Original(kind, drawn), []
         name, texts, actions, seconds = drawn
         wanted, got = theirs.do("nothing"), send("new", kind, name, *(f"'{each}" for each in (*texts, *actions)), seconds)
-        for line in requests(rng, kind == "ship"):
+        for line in requests(rng, kind):
             if wanted != got:
                 break
             if kind == "ship" and line[0] == "step" and wanted[-2].startswith("state 6") and "player 0" in wanted[-2]:
@@ -397,7 +454,7 @@ def main(kind="usable", also=()):
             raise SystemExit(f"{drawn}, request {count}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in (*(f"state {i}" for i in range(1, 8)), "script ShowDialogCanNotUse", "script ShowDialogChoice", "script ShowDialogUseSuccess", "script Scenario.OnLevelChangeUse", "the thing", "play player",
                  "play thing", "answer 1", "answer 0", *also):
-        if found[each] < 20 and each != {"usable": "script ShowDialogCanNotUse", "ship": "script Scenario.OnLevelChangeUse"}[kind]:
+        if found[each] < 20 and each not in {"usable": ("script ShowDialogCanNotUse",), "ship": ("script Scenario.OnLevelChangeUse",), "station": ("script Scenario.OnLevelChangeUse", "script ShowDialogCanNotUse")}[kind]:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")
 
@@ -405,4 +462,6 @@ def main(kind="usable", also=()):
 if __name__ == "__main__":
     main()
     found.clear()
-    main("ship", ("life", "item", "script guicallbacks.OnPlayerSecondaryGunsFire", "script OnLevelChangeUse", "script OnLevelChangeUseEnd", "ignores 1", "ignores 0", "saves"))
+    main("ship", ("life", "item", "script guicallbacks.OnPlayerSecondaryGunsFire", "script OnLevelChangeUse", "script OnLevelChangeUseEnd", "ignores 1", "ignores 0", "saves", "waits for the music"))
+    found.clear()
+    main("station", ("script OnLevelChangeUse", "script OnLevelChangeUseEnd", "saves", "waits for the music", "effect x", "effect e"))

@@ -1,9 +1,9 @@
 # Smart objects
 
-A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship and one more actor), and the one that takes
+A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship and the save stations), and the one that takes
 the player back to an area. A third class, for unlocking an area, is in no actor file.
 
-Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, and the ship's own class in `src/game/world/ship_recharge_component.h`; the other classes made from it aren't ported.
+Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, the ship's own class in `src/game/world/ship_recharge_component.h` and a save station's in `src/game/world/save_station_component.h`; the other classes made from it aren't ported.
 
 | | record, table | size |
 |---|---|---:|
@@ -13,6 +13,8 @@ Ours: `src/game/world/smart_object.h`, with the base class whole but for what is
 | `CCharClassUsableComponent`, its settings | 0x79269C, 0x6DA220 | 0xA0 |
 | `CShipRechargeComponent` | 0x792C0C, 0x6D7940 | 0x214 |
 | `CCharClassShipRechargeComponent`, its settings | 0x792B8C, 0x6DEB7C | 0xC8 |
+| `CSaveStationUsableComponent` | 0x792B00, 0x6DC910 | 0x214 |
+| `CCharClassSaveStationUsableComponent`, its settings | 0x792A80, 0x6DFFA0 | 0xA4 |
 
 - **The level tells it** (0x39FB0C): whether it is on; three script functions, of which only the first is used (+0x34); the usable entity's name (+0x70; the ship names itself); the player's action as the use begins (+0x74) and as it ends early (+0x78). An empty text leaves what was
   there. Of each action it makes two more names, with "left" and "right" before it. A truth value and a number may follow, which are read and not used.
@@ -67,13 +69,27 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 - **Then it asks whether to save** (0x3B0410, 0x3B04EC), once in a use, when the player has read either message. Accepted, the game is saved under the start point "ST_SamusShip" (0x26F074), and the use ends once that is done; declined, it ends at once.
 - **On the way to another level** (0x3AFF80) its script's `OnLevelChangeUse` is called. As its actions are over the player's input is off, and once a piece of music has ended, or after 10 seconds, `OnLevelChangeUseEnd` is called and the input is on again (0x3B0570). The part is idle once the player walks.
 
-**Left out:** its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424).
+**Left out:** its two sounds, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424).
 
 Its script shows each message, and asks, by `GUI.LaunchMessage`: [menus.md](menus.md), "The window that asks".
+
+## A save station
+
+The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE_Platform_SaveStation_...`.
+
+- **It asks first**, as its settings name a question, and saves as its use begins (0x4051A0): by 0x26F074, under its own name and with the start point "ST" and what its name has from the first "_" on. An effect that the settings name is on for as long. The use ends with the message once the save is there (0x405740, 0x4053E0).
+- **When Samus comes into a level at one** (0x405480), by the station's own script as play begins, the platform is down at once, its effects go off, and the script's `OnLevelChangeUse` is called. Only after Continue at the title does that play a piece of music and turn on one more effect. She stays there until the music has ended, or
+  for 10 seconds (0x405750); then `OnLevelChangeUseEnd` is called and the use ends. After a death there is no music, so nothing is waited for.
+- **The sign for save stations is in the map's legend** from the first time that one could be used (0x5C3FB4): "savestation" in the blackboard's section "Legend" becomes 2 (0x1E472C). Ours keeps that; nothing shows it until the map is ported.
+- **As the use ends the HUD is there again** (0x470424).
+
+**The music isn't played yet.** Ours waits all the same, for as long as the file in the player's copy lasts: its samples by its rate, by the game's clock (`music_stream_is_there` in `src/game/world/sound_there.cpp`). The ship waits by the same function.
+
+**Left out:** its sound (0x593378, 0x5933E0), what the lower screen's menu is told (0x480BD8, 0x49ADC8), and that the level's own music begins after the wait (0x365CF4).
 
 ## Left out of the smart objects
 
 - of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); events 37 and 89, which reach the usable part (0x3A0520, 0x3A0578, 0x519C00, 0x519C94); the ship's makes nothing of them.
 
-**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part and the ship's with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
-not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again.
+**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's and a save station's with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there.

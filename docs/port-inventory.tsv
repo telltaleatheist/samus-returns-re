@@ -4457,7 +4457,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F15C0	2096	16			unknown	none	no evidence	src/game/graphics/animation_tree_file.cpp AnimationTreeFile::read	animation_trees, animation_trees_real	
 001F1DF0	240	8			unknown	none	no evidence	src/game/graphics/animation_tree_file.h AnimationTreeFile	animation_trees, animation_trees_real	
 001F1EE0	108				graphics-engine	weak	related code 0.62, strength 1.7: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::kept	fx_component	
-001F1F4C	180				unknown	none	no evidence			
+001F1F4C	180				unknown	none	no evidence	src/game/world/fx_component.cpp	usables	
 001F2000	116	8			lua	weak	related code 0.75, strength 1.9: callers			
 001F2074	232	12			samus	weak	related code 0.63, strength 1.9: callers	src/game/world/player_change.cpp ask_for_ball	player_changes	
 001F215C	28	4			graphics-engine	likely	related code 0.92, strength 2.7: callers, neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeNode::clear	tree_steps, tree_steps_real	
@@ -5402,7 +5402,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022DBFC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DC04	264	28			lua	high	in the script function table 006C6BE8			
 0022DD0C	504	40			lua	high	in the script function table 006C6BE8			
-0022DF04	492	40			lua	high	in the script function table 006C6BE8			
+0022DF04	492	40			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	new_game_in_play	
 0022E0F0	192	16			lua	high	in the script function table 006C6BE8			
 0022E1B0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022E1B8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5556,7 +5556,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00235580	764	20			lua	high	in the script function table 006C6BE8			
 0023587C	104	12			lua	high	in the script function table 006C6BE8			
 002358E4	68	8			lua	high	in the script function table 006C6BE8			
-00235928	60	8			lua	high	in the script function table 006C6BE8			
+00235928	60	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	new_game_in_play	
 00235964	32	4			lua	high	in the script function table 006C6BE8			
 00235984	36	4			lua	high	in the script function table 006C6BE8			
 002359A8	84	8			lua	high	in the script function table 006C6BE8			
@@ -5641,7 +5641,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023AC3C	128	12			lua	high	in the script function table 006C6BE8			
 0023ACBC	188	20			lua	high	in the script function table 006C6BE8			
 0023AD78	100	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp take_all_drops		
-0023ADDC	32	8			lua	high	in the script function table 006C6BE8			
+0023ADDC	32	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	new_game_in_play	
 0023ADFC	120	12			lua	high	in the script function table 006C6BE8			
 0023AE74	140	12			lua	high	in the script function table 006C6BE8			
 0023AF00	56	8			lua	high	in the script function table 006C6BE8			
@@ -13286,18 +13286,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00404EB4	456	16		724	samus	high	file 724: between 00404EA4 and 0040507C			
 0040507C	256	12		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.cpp call	samus_model	
 0040517C	36	4		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
-004051A0	576	44		763	world	high	file 763: reads its variable 00751100			
-004053E0	32			763	world	high	file 763: between 004051A0 and 00405400			
-00405400	96	8	create	763	world	high	class 00792B00: create			
-00405460	32	4		763	world	high	file 763: between 00405400 and 0040573C			
-00405480	700	40		763	world	high	file 763: between 00405400 and 0040573C			
-0040573C	4		fields	763	world	high	class 00792B00: fields			
-00405740	16			763	world	high	file 763: between 0040573C and 00405990			
-00405750	296	84		763	world	high	file 763: between 0040573C and 00405990			
+004051A0	576	44		763	world	high	file 763: reads its variable 00751100	src/game/world/save_station_component.cpp	usables, new_game_in_play	
+004053E0	32			763	world	high	file 763: between 004051A0 and 00405400	src/game/world/save_station_component.cpp	usables, new_game_in_play	
+00405400	96	8	create	763	world	high	class 00792B00: create	src/game/world/save_station_component.cpp	usables	
+00405460	32	4		763	world	high	file 763: between 00405400 and 0040573C	src/game/world/save_station_component.cpp	usables	
+00405480	700	40		763	world	high	file 763: between 00405400 and 0040573C	src/game/world/save_station_component.cpp	usables, new_game_in_play	
+0040573C	4		fields	763	world	high	class 00792B00: fields	src/game/world/save_station_component.cpp	usables	
+00405740	16			763	world	high	file 763: between 0040573C and 00405990	src/game/world/save_station_component.cpp	new_game_in_play	
+00405750	296	84		763	world	high	file 763: between 0040573C and 00405990	src/game/world/save_station_component.cpp	usables, new_game_in_play	
 00405878	44	4		763	world	high	file 763: between 0040573C and 00405990			
-004058A4	76	4		763	world	high	file 763: between 0040573C and 00405990			
-004058F0	160	8		763	world	high	file 763: between 0040573C and 00405990			
-00405990	40	4		763	world	high	class 00792B00: vtable			
+004058A4	76	4		763	world	high	file 763: between 0040573C and 00405990	src/game/world/save_station_component.cpp	usables	
+004058F0	160	8		763	world	high	file 763: between 0040573C and 00405990	src/game/world/save_station_component.cpp	usables, new_game_in_play	
+00405990	40	4		763	world	high	class 00792B00: vtable	src/game/world/save_station_component.cpp	usables	
 004059B8	432				world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_to	ai	
 00405B68	448	4			unknown	none	no evidence			
 00405D28	588	20			bosses	weak	related code 0.84, strength 1.7: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::released	ai	
@@ -14801,8 +14801,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00446854	96	4	create	463	enemies	high	class 00786EC4: create			
 004468B4	4		fields	463	enemies	high	class 00786EC4: fields			
 004468B8	36	4		463	enemies	high	class 00786EC4: vtable			
-004468DC	76	4	create	762	world	high	class 00792A80: create			
-00446928	68	28	fields	762	world	high	class 00792A80: fields			
+004468DC	76	4	create	762	world	high	class 00792A80: create	src/game/world/save_station_component.cpp	usables	
+00446928	68	28	fields	762	world	high	class 00792A80: fields	src/game/world/save_station_component.cpp	actor_files	
 0044696C	36	4		762	world	high	class 00792A80: vtable			
 00446990	64		create	476	bosses	high	class 00787644: create			
 004469D0	4		fields	476	bosses	high	class 00787644: fields			
@@ -19532,8 +19532,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3F90	12	4	returns constant	723	graphics-engine	high	class 00791340: vtable			
 005C3F9C	12	4	returns constant	134	samus	high	class 0077B344: vtable			
 005C3FA8	12	4	returns constant	724	samus	high	class 007913CC: vtable			
-005C3FB4	84	8			unknown	none	no evidence			
-005C4008	12	4	returns constant	763	world	high	class 00792B00: vtable			
+005C3FB4	84	8			unknown	none	no evidence	src/game/world/save_station_component.cpp	usables	
+005C4008	12	4	returns constant	763	world	high	class 00792B00: vtable	src/game/world/save_station_component.cpp	usables	
 005C4014	104				unknown	none	no evidence			
 005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::place_of	ai	
 005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::following	ai	

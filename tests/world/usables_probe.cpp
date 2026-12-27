@@ -1,4 +1,4 @@
-// The part of a thing that the player uses, and the one of Samus's ship, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
+// The part of a thing that the player uses, and those of Samus's ship and of a save station, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
 // keeps, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -13,9 +13,13 @@
 
 #include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
+#include "game/file/storage.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/world/action_tags.h"
@@ -23,14 +27,17 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
+#include "game/world/save_station_component.h"
 #include "game/world/script_component.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/sound_there.h"
 #include "game/world/special_energy_component.h"
 #include "game/world/usable_component.h"
 
@@ -43,6 +50,8 @@ constexpr const char* kKnown[] = {"", "a", "b", "c", "d", "e", "leftuseinit", "r
 constexpr const char* kItems[] = {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSILE_CURRENT", "ITEM_WEAPON_SUPER_MISSILE_MAX", "ITEM_WEAPON_SUPER_MISSILE_CURRENT", "ITEM_WEAPON_POWER_BOMB_MAX", "ITEM_WEAPON_POWER_BOMB_CURRENT"};
 constexpr const char* kTanks[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_LIFE_FULL", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", "ITEM_RESERVE_TANK_MISSILE_ACTIVE",
                                   "ITEM_RESERVE_TANK_MISSILE_FULL"};
+constexpr const char* kMusic = "streams/music/matad_jintojo_32728k.wav";
+const StringId kEffects[] = {StringId("x"), StringId("e")};
 std::set<std::string> g_can, g_plays, g_its_plays, g_whole;
 const CEntity* g_samus;
 bool g_may;
@@ -55,6 +64,23 @@ std::set<std::string> some(uint32_t which) {
         if (which >> i & 1) out.insert(kKnown[i]);
     return out;
 }
+
+// The game may be saved here, and nothing is written: a request is dropped as soon as it was seen.
+struct Nowhere : file::Storage {
+    file::Status read(const std::string&, std::vector<uint8_t>*) override { return file::Status::NotFound; }
+    file::Status size(const std::string&, uint64_t*) override { return file::Status::NotFound; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+} nowhere;
+
+struct Effect : EffectInPass {
+    explicit Effect(const char* its_name) : name(its_name) {}
+    void set_on(bool on) override {
+        std::printf("effect %s %d\n", name, on);
+        m_on = on;
+    }
+    void restart() override { std::printf("effect %s begins again\n", name); }
+    const char* name;
+};
 
 // The state's own functions are asked for from outside, as the original's table is.
 struct Open {
@@ -69,12 +95,24 @@ struct OpenUsable : Of, Open {
         else if (what == "declined") this->was_declined();
         else if (what == "refused") this->was_refused();
         else if (what == "told") this->was_told();
-        else if constexpr (std::is_same_v<Of, CShipRechargeComponent>) this->m_has_saved = true;
+        else if constexpr (!std::is_same_v<Of, CUsableComponent>) this->m_has_saved = true;
     }
     void show() const override {
         std::printf("state %u moves %d %x %x %x %x %x player %d timed %d %x found %d active %d", this->state(), this->m_moves_player, bits(this->m_move_seconds), bits(this->m_moved_for), bits(this->m_moves_from.x), bits(this->m_moves_from.y),
                     bits(this->m_moves_from.z), bool(this->m_player), this->m_is_timed, bits(this->m_seconds_left), this->m_was_found, this->m_is_active);
         if constexpr (std::is_same_v<Of, CShipRechargeComponent>) std::printf(" asked %d waits %d saved %d %x", this->m_asked_to_save, this->m_only_waits, this->m_has_saved, bits(this->m_leaves_for));
+        if constexpr (std::is_same_v<Of, CSaveStationUsableComponent>) {
+            int32_t sign = 0;
+            const bool is_there = g_game->m_board.get(StringId("Legend").hash(), StringId("savestation"), &sign);
+            std::printf(" saved %d %x music %d sign %s effects", this->m_has_saved, bits(this->m_leaves_for), music_stream_is_there(kMusic), is_there ? std::to_string(sign).c_str() : "-");
+            for (const auto& each : static_cast<CFXComponent*>(this->entity->way(Way::kFX))->m_kept) std::printf(" %d %d", each.m_effect->m_object.m_on, each.m_was_on);
+            if (saving().is_going_on()) {
+                String key(""), start("");
+                g_game->m_saved_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &key), g_game->m_saved_board.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start);
+                std::printf(" saves %s %s", key.c_str(), start.c_str());
+                saving().keep_in(&nowhere);
+            }
+        }
     }
 };
 
@@ -88,13 +126,26 @@ struct Life : CLifeComponent {
 };
 
 struct Level {
-    explicit Level(const std::vector<std::string>& given) : is_ship(given[1] == "ship"), kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : std::make_unique<OpenUsable<CUsableComponent>>()), part(*kept_part) {
+    explicit Level(const std::vector<std::string>& given)
+        : is_ship(given[1] == "ship"), is_station(given[1] == "station"), kept_its(is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
+          kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : std::make_unique<OpenUsable<CUsableComponent>>()),
+          part(*kept_part) {
+        saving().keep_in(is_station ? &nowhere : nullptr);
+        end_music_stream();
+        thing.ways[size_t(Way::kFX)] = &effects, effects.entity = &thing;
+        thing.on = true, thing.waits_for_group = false;
+        for (const StringId& each : kEffects) {
+            auto* const one = held.emplace_back(std::make_unique<HeldEffect>(std::make_unique<Effect>(each.c_str()), HeldEffect::kOfParticles)).get();
+            one->m_object.m_on = false;
+            effects.m_kept.push_back({.m_effect = one, .m_name = each});
+        }
         gun_its.name = StringId("GUN"), gun.settings = &gun_its;
         aeion_its.name = StringId("SPECIALENERGY"), aeion.settings = &aeion_its, aeion.entity = &player;
         player.name = StringId("Samus"), input.entity = &player;
         player.ways[size_t(Way::kLife)] = &life, player.ways[size_t(Way::kInventory)] = &items;
         for (const char* const each : kTanks) g_game->m_board.set(StringId("GAME").hash(), StringId(each), false);
-        its.m_save_success.set(given[6].c_str() + 1), its.m_save_question.set(given[7].c_str() + 1);
+        if (auto* const ship = dynamic_cast<CCharClassShipRechargeComponent*>(&its)) ship->m_save_success.set(given[6].c_str() + 1), ship->m_save_question.set(given[7].c_str() + 1);
+        if (auto* const station = dynamic_cast<CCharClassSaveStationUsableComponent*>(&its)) station->m_save_effect = StringId(given[6].c_str() + 1);
         part.entity = &thing, smart.entity = &thing, script.entity = &thing;
         script.m_name.set("S");
         thing.name = StringId(given[2].c_str());
@@ -116,6 +167,7 @@ struct Level {
         g_samus = &player;
     }
     ~Level() {
+        effects.m_kept.clear();
         thing.parts.clear(), player.parts.clear(), player.ways.fill(nullptr), thing.ways.fill(nullptr);
         game_entities().m_player = {}, game_entities().m_first_player = {};
     }
@@ -126,21 +178,28 @@ struct Level {
     CAimComponent aim;
     CScriptComponent script;
     Smart smart;
-    CCharClassShipRechargeComponent its;
+    std::vector<std::unique_ptr<HeldEffect>> held;
+    CFXComponent effects;
     CCharClassComponent smart_its, gun_its, aeion_its;
     Life life;
     CInventoryComponent items;
     CInputComponent input;
     CGunComponent gun;
     CSpecialEnergyComponent aeion;
-    bool is_ship;
+    bool is_ship, is_station;
+    std::unique_ptr<CCharClassUsableComponent> kept_its;
+    CCharClassUsableComponent& its;
     std::unique_ptr<CUsableComponent> kept_part;
     CUsableComponent& part;
 };
 
-void keep(uint32_t value) {
-    NamedValues& kept = g_game->m_board.section(StringId().hash()).values;
+void forget(const char* section) {
+    NamedValues& kept = g_game->m_board.section(StringId(section).hash()).values;
     kept.~NamedValues(), new (&kept) NamedValues;
+}
+
+void keep(uint32_t value) {
+    forget("");
     if (value < 2) g_game->m_board.set(StringId().hash(), StringId(), value == 1);
 }
 
@@ -172,7 +231,9 @@ void obey(Level& level, const std::vector<std::string>& given) {
         player.parts.clear();
         player.parts.append(&level.aeion), level.aeion.m_most = 1000, level.aeion.m_amount = real(15);
         if (number(8)) player.parts.append(&level.gun);
-    } else if (what == "begin") part.pre_begin_play();
+    } else if (what == "music") g_music_stream = {String(kMusic), number(1) ? 1.0f : 0.0f};
+    else if (what == "effects") level.effects.is_enabled = number(1), level.thing.on = number(2);
+    else if (what == "begin") part.pre_begin_play();
     else if (what == "renew") part.renew();
     else if (what == "reset") keep(number(1)), part.player_is_reset(g_game->m_board);
     else if (what == "step") part.step(real(1));
@@ -231,6 +292,9 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
+    g_game->m_profile = String("p");
+    static GameClock clock;
+    g_clock = &clock;
     lua::g_state = lua::new_state();
     add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess", "OnLevelChangeUse", "OnLevelChangeUseEnd"});
     add_calls(lua::g_state, "guicallbacks", {"OnPlayerSecondaryGunsFire"});
@@ -240,7 +304,7 @@ int main() {
         std::vector<std::string> given;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
-        if (given[0] == "new") keep(2), level.reset(), level = std::make_unique<Level>(given);
+        if (given[0] == "new") keep(2), forget("Legend"), level.reset(), level = std::make_unique<Level>(given);
         else obey(*level, given);
         dynamic_cast<Open&>(level->part).show();
         if (level->is_ship) {

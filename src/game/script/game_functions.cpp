@@ -16,6 +16,7 @@
 #include "game/world/flying_drops.h"
 #include "game/world/husks.h"
 #include "game/world/input_component.h"
+#include "game/world/sound_there.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::script {
@@ -48,6 +49,15 @@ int play_camera_animation(lua_State* L) {
     Properties options;
     if (camera && read_arguments(L, "t", &options))
         camera->play_file(options, StringId(options.get(kFile, std::string()).c_str()));
+    return 0;
+}
+
+// Its group and how it is played, which is given too, count for nothing until something plays it.
+int play_music_stream(lua_State* L) {
+    int32_t numbers[5];
+    float reals[2];
+    const char* path = nullptr;
+    if (read_arguments(L, "isiiiffi", &numbers[0], &path, &numbers[1], &numbers[2], &numbers[3], &reals[0], &reals[1], &numbers[4]) && path && *path) game::play_music_stream(path);
     return 0;
 }
 
@@ -138,6 +148,16 @@ int load_scenario(lua_State* L) {
     if (!game.m_mode || !(game.m_mode->m_name == "INGAME")) game.ask_for_mode(String("INGAME"));
     game.ask_for_scenario(String(level), String(scenario), String(start_point), StringId(player), uint8_t(fade_in), String(""), String(""));
     return 0;
+}
+
+int previous_load_was_reload(lua_State* L) {
+    lua_pushboolean(L, game::g_game->m1800);
+    return 1;
+}
+
+int previous_game_mode(lua_State* L) {
+    lua_pushstring(L, game::g_game->m_previous_mode.c_str());
+    return 1;
 }
 
 int reset_total_play_time(lua_State*) {

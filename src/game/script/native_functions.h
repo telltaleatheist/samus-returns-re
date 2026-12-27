@@ -29,6 +29,7 @@ int call_at_slow_motion_end_with(lua_State* L);   // @ 0x0024296C
 int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
 int play_camera_fx_preset(lua_State* L);             // @ 0x002340B8
 int play_directional_camera_fx_preset(lua_State* L); // @ 0x00243D84
+int play_music_stream(lua_State* L);                 // @ 0x0022DF04
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
 int set_current_environment_preset(lua_State* L);             // @ 0x002424AC
 int set_collision_camera_locked(lua_State* L);                // @ 0x0023EC88
@@ -52,6 +53,8 @@ int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 int save_game(lua_State* L);                         // @ 0x002239EC
 int save_new_game(lua_State* L);                     // @ 0x00228314
 int load_scenario(lua_State* L);                     // @ 0x00229AB0
+int previous_load_was_reload(lua_State* L);          // @ 0x0023ADDC
+int previous_game_mode(lua_State* L);                // @ 0x00235928
 int reset_total_play_time(lua_State* L);             // @ 0x002343C0
 int get_from_game_blackboard_section(lua_State* L);  // @ 0x00242DE0
 int launch_cutscene(lua_State* L);                   // @ 0x0022C964

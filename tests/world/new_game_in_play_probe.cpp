@@ -1,9 +1,10 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
 // passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles,
 // and asks whether to save: A says yes. The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
-// program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that. At a third start a new game is begun over it: the title asks twice, and
+// program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that, on a save station, which lets her go once the music of her arrival would be over.
+// She walks off it and back on, and it saves. A third start leads there again, with what she had then. At a fourth a new game is begun over it: the title asks twice, and
 // the old save is set aside. The dump is MSR_DUMP's; the folder is made for this.
-// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, and ship_asks.
+// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, ship_asks, gone_on, as she waits on the station, and station_saves.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -17,6 +18,7 @@
 
 #include "check.h"
 #include "app/run_game.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -38,11 +40,14 @@
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
+#include "game/world/save_station_component.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/sound_there.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
+#include "platform/system/close_request.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -67,8 +72,8 @@ bool stood_still = true;
 const char* const pictures = std::getenv("MSR_PICTURES");
 std::filesystem::path folder;           // the saves'
 std::string later_place;                // the start point of the last save
-bool goes_on = false, starts_over = false;   // the second start of the program, and the third
-constexpr float kEnergy = 57, kMissiles = 11;
+bool goes_on = false, again = false, starts_over = false;   // the second start of the program, the third and the fourth
+constexpr float kEnergy = 57, kMissiles = 11, kEnergyAtStation = 41, kMissilesAtStation = 7;
 const StringId kMissilesNow("ITEM_WEAPON_MISSILE_CURRENT"), kMorphBall("ITEM_MORPH_BALL");
 
 void check(bool good, const std::string& what) {
@@ -258,7 +263,68 @@ void at_step(uint32_t frame) {
     SDL_UpdateJoysticks();
 }
 
-// The program's second start: A alone, until she is there.
+// From when she stands on the save station: it lets her go, she walks to the right off it, back onto it, waits until it has saved, and walks off.
+void use_station(const CEntity& samus, uint32_t since) {
+    enum Stage { kWaits, kWalksOff, kComesBack, kSaves, kLeaves, kIsOff };
+    static Stage stage = kWaits;
+    static float music_ends = 0, music_lasts = 0;
+    static uint32_t stage_since = 0;
+    static const std::string number = later_place.substr(later_place.find('_'));
+    const CEntity* const station = game_entities().m_scenario->find(StringId(("LE" + number).c_str()));
+    const CEntity* const platform = game_entities().m_scenario->find(StringId(("LE_Platform" + number).c_str()));
+    const auto* const usable = station ? dynamic_cast<const CSaveStationUsableComponent*>(station->part(StringId("USABLE"))) : nullptr;
+    const auto* const top = platform ? dynamic_cast<const CWeightActivatedPlatformSmartObjectComponent*>(platform->part(StringId("SMARTOBJECT"))) : nullptr;
+    if (!usable || !top) return check(false, "the station and its platform are there");
+    const float x = samus.place.place().x, to = station->place.place().x;
+    const auto go_to = [since](Stage next) { std::printf("  %u steps in the level: stage %d of the station\n", since, next), stage = next, stage_since = since; };
+    float stick = 0;
+    if (again && since >= kSettles / 2) stick = 1;
+    if (again && since == kSettles) check(std::fabs(x - to) < 1, "until then the stick doesn't move her");
+    if (stage == kWaits) {
+        if (music_ends == 0 && g_music_stream.m_ends_at > 0) music_ends = g_music_stream.m_ends_at, music_lasts = music_ends - g_clock->m_total;
+        if (since == kSettles) check(usable->state() == CUsableComponent::kLeaves && top->state() == top->kIsDown && music_ends > g_clock->m_total, "the platform is down, and the station keeps her while the music would play");
+        static bool lets_go = false;
+        if (since > kSettles && !lets_go && usable->state() != CUsableComponent::kLeaves) {
+            lets_go = true;
+            std::printf("  the music would have ended at %.2f, and it is %.2f; it lasts %.2f seconds\n", double(music_ends), double(g_clock->m_total), double(music_lasts));
+            check(music_lasts > 5 && music_lasts < 10 && std::fabs(g_clock->m_total - music_ends) < 0.2f, "it lets her go as the music would end");
+        }
+        if (lets_go && usable->state() == CUsableComponent::kIdle) {
+            life_of(samus)->set_life(kEnergyAtStation, true);
+            dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(kMissilesNow, kMissilesAtStation);
+            go_to(kWalksOff);
+        }
+    } else if (stage == kWalksOff) {
+        stick = 1;
+        if (x > to + 200 && top->state() == top->kIsUp) go_to(kComesBack);
+    } else if (stage == kComesBack) {
+        static bool is_there = false;
+        is_there |= x < to + 40;
+        stick = is_there ? 0 : -1;
+        used.insert(usable->state());
+        if (usable->state() == CUsableComponent::kIsUsed) {
+            check(top->state() == top->kIsDown && std::fabs(x - to) < 1 && saving().is_going_on(), "it goes down under her, and saves as she stands in its middle");
+            go_to(kSaves);
+        }
+    } else if (stage == kSaves) {
+        used.insert(usable->state());
+        if (since == stage_since + 20) save("station_saves");
+        if (usable->state() == CUsableComponent::kIdle) {
+            check(!saving().is_going_on() && used.contains(CUsableComponent::kEnds), "the use ends once the game is saved");
+            go_to(kLeaves);
+        }
+    } else if (stage == kLeaves) {
+        stick = 1;
+        if (x > to + 200 && top->state() == top->kIsUp) go_to(kIsOff), check(true, "she walks off, and it comes up");
+    }
+    const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), menu && menu->m_message.m_is_open && since % (2 * kEvery) == 0);
+    SDL_UpdateJoysticks();
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, stick > 0 ? SDL_JOYSTICK_AXIS_MAX : stick < 0 ? SDL_JOYSTICK_AXIS_MIN : 0);
+    if (since - stage_since == 400 && stage != kIsOff) std::printf("  stuck in stage %d: she is %.1f from it, it is in state %u, and the platform in %u\n", stage, double(x - to), usable->state(), uint32_t(top->state()));
+}
+
+// The program's second start: A alone, until she is there. And its third.
 void at_later_step(uint32_t frame) {
     const GameObject& game = *g_game;
     const bool in_level = game.m_mode && game.m_mode->m_name == "INGAME";
@@ -278,17 +344,21 @@ void at_later_step(uint32_t frame) {
         const CEntity* const start = game_entities().m_scenario->find(StringId(later_place.c_str()));
         check(start && std::hypot(place.x - start->place.place().x, place.y - start->place.place().y) < 100, "she stands where she was saved");
     }
+    keeper.told.clear();
+    if (frame == level_since + kSettles - 1 && pictures) g_renderer = &keeper;
+    use_station(*samus, frame - level_since);
     if (frame != level_since + kSettles) return;
+    if (again) request_close();
     std::printf("  energy %g, missiles %g, ball %g\n", double(life_of(*samus)->life()), double(items->amount(kMissilesNow)), double(items->amount(kMorphBall)));
-    check(life_of(*samus)->life() == kEnergy && items->amount(kMissilesNow) == kMissiles && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
+    check(life_of(*samus)->life() == (again ? kEnergyAtStation : kEnergy) && items->amount(kMissilesNow) == (again ? kMissilesAtStation : kMissiles) && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
     check(!cutscene_is_playing(), "and no cutscene plays");
     // So the save station's script and the energy cloud's, which ask an entity for its name, ran to their ends.
     check(fell_over == std::set<std::string>{"CurrentScenario.OnGenericCrawler_Generated", "CurrentScenario.OnGravittBuried_Generated"}, "only what two creatures' scripts ask of their AI is missing");
     x_before = place.x;
-    save("gone_on");
+    save(again ? "gone_on_again" : "gone_on");
 }
 
-// The program's third start: the file's second button, and Yes to both questions, until the new game is saved.
+// The program's fourth start: the file's second button, and Yes to both questions, until the new game is saved.
 void at_new_start(uint32_t frame) {
     const GameObject& game = *g_game;
     const bool in_level = game.m_mode && game.m_mode->m_name == "INGAME";
@@ -319,7 +389,7 @@ msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { starts_over ? at_new_start(frame) : goes_on ? at_later_step(frame) : at_step(frame); }
 
 int main(int argc, char** argv) {
-    goes_on = argc > 2, starts_over = argc > 3;
+    goes_on = argc > 2, again = argc == 4, starts_over = argc > 4;
     if (goes_on) later_place = argv[2];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
@@ -357,11 +427,14 @@ int main(int argc, char** argv) {
             Kept now, old, before;
             read_kept("profile0", now), read_kept("profile0.erased-1", old), read_kept("profile0.erased-1.before", before);
             check(now.is_whole && now.is_game && now.start == "StartPoint0" && now.shown.m_energy == 99, "the file has the new game");
-            check(old.is_whole && old.start == later_place && old.shown.m_energy == kEnergy && before.is_whole && before.start == "ST_SamusShip", "the old one is set aside, with the one before it");
+            check(old.is_whole && old.start == later_place && old.shown.m_energy == kEnergyAtStation && before.is_whole && before.start == later_place && before.shown.m_energy == kEnergy, "the old one is set aside, with the one before it");
             check(old.shown.m_music_unlocked && old.shown.m_has_energy_tank && now.shown.m_music_unlocked && !now.shown.m_has_energy_tank, "what was won stays with the file, and the reserve tank doesn't");
             check(std::distance(std::filesystem::directory_iterator(folder), {}) == 3, "and nothing else is there");
         } else if (goes_on) {
             check(level_since > 0, "she is there");
+            Kept last;
+            read_kept("profile0", last);
+            check(last.is_whole && last.start == later_place && last.shown.m_energy == kEnergyAtStation, "and the last save is the station's");
         } else {
             Kept last, before;
             int32_t version = 0;
@@ -377,13 +450,13 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : goes_on ? 7 : 22;
+    const int checks = starts_over ? 7 : again ? 10 : goes_on ? 13 : 22;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;
     if (good && !starts_over) {
         std::fflush(stdout);
-        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), goes_on ? "over" : nullptr, nullptr);   // comes back only if it can't
+        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), goes_on ? "again" : nullptr, again ? "over" : nullptr, nullptr);   // comes back only if it can't
         std::fprintf(stderr, "the program can't be started afresh\n");
     }
     std::filesystem::remove_all(folder);

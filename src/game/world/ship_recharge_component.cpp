@@ -10,6 +10,7 @@
 #include "game/world/input_component.h"
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
+#include "game/world/sound_there.h"
 
 namespace msr::game {
 
@@ -88,7 +89,6 @@ bool CShipRechargeComponent::leave(CEntity* player, const String& to) {
     return true;
 }
 
-// Left out: with a piece of music that is still to be there it waits up to 10 seconds (0x001B21C0).
 void CShipRechargeComponent::leave_steps(float delta) {
     CEntity* const player = m_player.get();
     if (!m_only_waits) {
@@ -96,7 +96,7 @@ void CShipRechargeComponent::leave_steps(float delta) {
         const bool are_over = actions_are_over();
         auto* const input = player ? dynamic_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr;
         if (are_over && plays_action(*player, use_action(kLeaves).c_str()) && start_actions(kIdle) && input) input->ignore_all(true, false);
-        if (CScriptComponent* const script = script_of(*entity); are_over && input && input->is_input_ignored() && script) {
+        if (CScriptComponent* const script = script_of(*entity); are_over && !waits_for_arrival_music(m_leaves_for) && input && input->is_input_ignored() && script) {
             script->call_own("OnLevelChangeUseEnd", {player->name.c_str()});
             input->ignore_all(false, false);
         }

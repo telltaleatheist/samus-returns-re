@@ -6,7 +6,7 @@ How the game is written into the player's file, and how that file is kept whole.
 ## When
 
 - **A new game** (`Game.SaveNewGame`, 0x228314, by 0x26C330) is saved once its first level is there. So the title shows a new game as a game from its first moments on, though it was never saved at a ship: at `StartPoint0`, with 99 energy. Going on with it is beginning again.
-- **At the ship** ([smart-objects.md](smart-objects.md)), at a save station (0x4051A0, not ported), and by the scripts' `Game.SaveGame("savedata", key, start point, same too)`: all by 0x26F074.
+- **At the ship** ([smart-objects.md](smart-objects.md)), at a save station (0x4051A0), and by the scripts' `Game.SaveGame("savedata", key, start point, same too)`: all by 0x26F074.
 
 0x26F074 makes a checkpoint first ([checkpoints.md](checkpoints.md)) and ends a save that is still going on. It copies the sections that changed from the checkpoint to the last save, and seven values from the save's section `GAME` to
 the profile's `SETTINGS`: for each of the three reserve tanks whether it is on and full, and whether the menu for amiibo is there. Then both boards are asked to be written (0x270D14, 0x2F722C), and the script function
@@ -81,7 +81,7 @@ Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation
 | `CurrentScenario.OnGravittBuried_Generated` | `AddBlackboardParam` of `CGravittAIComponent` | the gravitts have no behavior at all yet; from this call they get the action they come out of the ground with |
 | `CurrentScenario.OnGenericCrawler_Generated` | the same of `CMoheekAIComponent` | the moheeks have none either; from this call they get two offsets for turning at edges, by their names |
 
-The station's own part, `CSaveStationUsableComponent`, isn't ported, so she can't save there. Its script does tell the platform that it is used, but the platform asks that part, so it doesn't go down.
+The station holds her at first, with its platform down, for as long as the music of her arrival would play: [smart-objects.md](smart-objects.md), "A save station".
 
 ## Not ported
 

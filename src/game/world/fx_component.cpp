@@ -203,6 +203,14 @@ void CFXComponent::enable(const StringId& name, bool on, bool restarts) {
     if (restarts) its->m_effect->m_object.restart();
 }
 
+void CFXComponent::enable_all(bool on, bool restarts) {
+    const bool in_play = enabled();
+    for (Kept& each : m_kept) {
+        switch_on(*each.m_effect, on && in_play, restarts && in_play);
+        if (!in_play) each.m_was_on = on;
+    }
+}
+
 void CFXComponent::activate(const StringId& name, bool on, bool then_off) {
     Kept* const its = kept(name);
     if (!its) return;
