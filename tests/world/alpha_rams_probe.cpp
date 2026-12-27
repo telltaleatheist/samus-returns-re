@@ -1,6 +1,6 @@
 // The game itself, without a window, with the first Metroid's ram, and all that Samus does comes from the keyboard. She is put before the passage to it and given the Morph Ball. She breaks the block in the passage with a
 // missile, goes through as the ball, and the fight begins. It warns, rams her as she stands there, and takes her energy; as she runs from it and jumps, it misses. Then she stands still with little energy left until it kills
-// her, and is back at the start point before the fight. She goes in again, jumps over its rams, kills it with the missiles that she fires at it, and goes out through its door, which she shoots open.
+// her, and is back at the start point before the fight. She goes in again, jumps over its rams, kills it with the missiles that she fires at it, and goes out through its door, which she shoots open. The first fight is told to use the ram alone; in the second one its mines come too.
 #include "alpha_by_keys.h"
 
 #include "game/world/player_life.h"
@@ -9,7 +9,8 @@ namespace {
 
 const Part kParts[] = {
     {"she comes to it", 400, she_comes_to_it},
-    {"it rams her", 600, [](uint32_t) {
+    {"it rams her", 600, [](uint32_t since) {
+        if (since == 0) alpha().ai->m_forced_attack = StringId("RAMMING");   // its mines may come instead; in the second fight they do
         static uint32_t warned = 0, rammed = 0;
         static float fastest = 0, before = 0;
         const Alpha it = alpha();
@@ -96,4 +97,4 @@ const std::span<const Part> parts = kParts;
 
 }  // namespace
 
-int main() { return play(2300, 11); }
+int main() { return play(3000, 11); }

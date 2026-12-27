@@ -24,6 +24,7 @@
 #include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/attack_component.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -98,11 +99,15 @@ void CWeaponMovement::declare(Declare<CWeaponMovement>& d) {
     d.function<&CWeaponMovement::set_collision_params>("SetCollisionParams");
 }
 
-// Left out: the damage of a name in the table of 0x003D2264, and what of the settings no Hit here keeps.
 void CWeaponMovement::take_settings(CCharClassComponent* given, bool its_own) {
     CMovementComponent::take_settings(given, its_own);
     if (const auto* const its = given && is_a(*given, &CCharClassWeaponMovement::s_class) ? static_cast<const CCharClassWeaponMovement*>(given) : nullptr) {
-        if (its->m_damage_name.c_str()[0]) log_once(std::string("A weapon's damage by its name isn't ported: ") + its->m_damage_name.c_str());
+        if (its->m_damage_name.c_str()[0]) {
+            m_usual_hit.m_damage = attack_damage(its->m_damage_name.c_str());
+            m_usual_hit.m_damage_name = StringId(its->m_damage_name.c_str());
+        }
+        m_usual_hit.m_effect = static_cast<HitEffect>(its->m_type);
+        m_usual_hit.m_strength = static_cast<int32_t>(its->m_strength);
         m_usual_hit.m_kinds = its->m_kinds;          // FIX (A): without settings of that class the original reads what the memory holds
     }
     m_hit = m_usual_hit;
@@ -282,8 +287,8 @@ bool CProjectileMovement::hits(const Vector3& from, const Vector3& to, bool look
         all.m_from.z = canonical(all.m_from.z + canonical(canonical(box.least.z + box.most.z) * 0.5f));
     }
     const auto* const how = settings && is_a(*settings, &CCharClassProjectileMovement::s_class) ? static_cast<const CCharClassProjectileMovement*>(settings) : nullptr;
-    if (stands || looks || (how && how->m_looks_before)) {
-        if (space.test_shape(layers(), shape, placed_at(from.x, from.y, 0), &all) && ends_at(all, true, along)) return true;
+    if (stands || looks || m_begins_on || (how && how->m_looks_before)) {
+        if (space.test_shape(!stands && m_begins_on ? m_begins_on : layers(), shape, placed_at(from.x, from.y, 0), &all) && ends_at(all, true, along)) return true;
         all.m_count = 0;
         if (stands) return false;
     }

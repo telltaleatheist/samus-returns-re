@@ -57,8 +57,8 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 |---|---|
 | `CAlphaAIComponent`, `CBaseAlphaAIComponent`, `CBossAIComponent` (0x781A60, 0x78101C), in part ported | 16.9, 4.0, 12.6 |
 | `CBossLifeComponent` 0x79091C, ported | 0.7 |
-| its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack`, both ported, and `CAlphaTripleAerialRammingAttack` | 10.2, 1.1, 1.5 |
-| its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack`, `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`; `CAlphaElectricMineMovement`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.1, 3.3; 2.0, 3.7 |
+| its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack` and `CAlphaTripleAerialRammingAttack`, ported; the first Metroid never does the last | 10.2, 1.1, 1.5 |
+| its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack` and `CAlphaElectricMineMovement`, ported, as `CAlphaSingleElectricMinesAttack` is; not ported, as only the oldest Alphas use them: `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.0; 2.1, 3.3, 3.7 |
 | a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C, ported | 3.5 |
 

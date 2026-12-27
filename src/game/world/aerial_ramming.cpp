@@ -41,6 +41,8 @@ using plane::xy;
 constinit CClass CCharClassAerialRammingAttack::s_class = a_class<CCharClassAerialRammingAttack, CCharClassAttack>("CCharClassAerialRammingAttack");
 constinit CClass CAerialRammingAttack::s_class = a_class<CAerialRammingAttack, CAttack>("CAerialRammingAttack");
 constinit CClass CAlphaAerialRammingAttack::s_class = a_class<CAlphaAerialRammingAttack, CAerialRammingAttack>("CAlphaAerialRammingAttack");
+constinit CClass CCharClassAlphaTripleAerialRammingAttack::s_class = a_class<CCharClassAlphaTripleAerialRammingAttack, CCharClassAerialRammingAttack>("CCharClassAlphaTripleAerialRammingAttack");
+constinit CClass CAlphaTripleAerialRammingAttack::s_class = a_class<CAlphaTripleAerialRammingAttack, CAlphaAerialRammingAttack>("CAlphaTripleAerialRammingAttack");
 
 namespace {
 
@@ -148,7 +150,11 @@ void CAerialRammingAttack::step(float delta) {
 
 void CAerialRammingAttack::ends() {
     go_to(State::kOver);
-    NavigationOrder order = to_stand();              // @ 0x005B871C
+    stand_here();
+}
+
+void CAerialRammingAttack::stand_here() {
+    NavigationOrder order = to_stand();
     order.how_much = 0.0f;
     order.place = m_entity->place.place();
     order.look = Vector3{ahead(*m_entity), 0, 0};
@@ -203,16 +209,16 @@ Vector3 CAerialRammingAttack::after_action(bool to_left) const {
     return plus(here, turned(turn_by(angles), {moved.rows[0][3], moved.rows[1][3], moved.rows[2][3]}));
 }
 
-Vector3 CAerialRammingAttack::from_there() const {
+Vector3 CAerialRammingAttack::from_there(bool slows) const {
     const CEntity* const her = target_of(*m_entity);
     const float her_x = her ? her->place.place().x : 0;
     Vector3 out = her && m_entity->way(Way::kAnimation) ? after_action(!(her_x > m_entity->place.place().x)) : m_entity->place.place();
     const CMovementComponent* const moves = movement_of(*m_entity);
-    if (!moves || !her || !is_behind(her_x)) return out;   // FIX (A): the original asks for the place of nobody
+    if (!slows || !moves || !her || !is_behind(her_x)) return out;   // FIX (A): the original asks for the place of nobody
     constexpr float kTurnsFor = 0x1.aaaaaap-1f;      // 0.83333
     const float share = share_of_speed(moves, 0), speed = moves->CMovementComponent::motion_speed();
-    const float slows = canonical(canonical(canonical(speed * -0.6f) * kTurnsFor) * kTurnsFor);
-    const float far = canonical(slows + canonical(canonical(speed * share) * kTurnsFor));
+    const float less = canonical(canonical(canonical(speed * -0.6f) * kTurnsFor) * kTurnsFor);
+    const float far = canonical(less + canonical(canonical(speed * share) * kTurnsFor));
     return plus(out, times(direction(moves->real_speed), far));
 }
 
@@ -489,6 +495,29 @@ void CAerialRammingAttack::glide(float delta, NavigationOrder& order) {
         }
     }
     order.how_much = much;
+}
+
+// Three in a row.
+
+void CAlphaTripleAerialRammingAttack::begins() {
+    CAlphaAerialRammingAttack::begins();
+    m_rams = 1;
+}
+
+bool CAlphaTripleAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    const auto* const ai = m_entity ? dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI)) : nullptr;
+    const auto* const its = ai ? static_cast<const CCharClassAlphaAIComponent*>(ai->own()) : nullptr;
+    if (its && ai->m_forced_attack.empty() && its->m_type == CCharClassAlphaAIComponent::Type::kNewborn) return false;
+    return CAlphaAerialRammingAttack::may_be_chosen(asked, number);
+}
+
+void CAlphaTripleAerialRammingAttack::event_142() {
+    const Vector3 from = from_there(false);
+    if (!is_free(m_entity, &from) || m_rams >= 3) return;
+    stand_here();
+    if (m_its) start_action(*m_entity, m_its->m_action.c_str(), kOnlyAfter);
+    go_to(State::kWarns);
+    ++m_rams;
 }
 
 }  // namespace msr::game

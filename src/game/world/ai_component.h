@@ -213,6 +213,7 @@ class CAIComponent : public CComponent {
     // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
     // Null without one. @ 0x005A22F8
     const LevelPath* choose_path() const;
+    const LevelPath* choose_of(const List<String>& names) const;     // the same of any paths. @ 0x005A0984
     const LevelPath* choose_idle_path() const;                       // any of those; null without one. In 0x005A54CC
     // Where its path along the ground ends to that side; none for one that doesn't walk along the ground, or without a path. @ 0x005A04F4, 0x005A0714
     std::optional<float> path_end(bool to_left) const;

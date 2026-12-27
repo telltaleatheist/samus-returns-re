@@ -1,5 +1,6 @@
 // The AI of an Alpha Metroid, and of the newborn, the first that Samus meets. docs/alpha.md.
 #pragma once
+#include <array>
 #include <cstdint>
 
 #include "game/base/list.h"
@@ -9,6 +10,7 @@
 #include "game/math/matrix.h"
 #include "game/world/aerial_ramming.h"
 #include "game/world/boss_ai.h"
+#include "game/world/electric_mines.h"
 
 namespace msr::game {
 
@@ -33,7 +35,7 @@ class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
     float m_ram_slope_distance = 150.0f;             // +0x1BC
 };
 
-// Left out: its attacks but the ram. vtable 0x006DB100
+// Left out: the giant mine's settings (0x003E6200), which is for an Evolved one alone. vtable 0x006DB100
 class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5B8;
@@ -44,7 +46,7 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     void set_defaults() override;                                    // in the constructor. @ 0x003E7648
     void after_reading() override;                                   // @ 0x003E56DC
     void add_presets() override { m_presets += 3; }                  // @ 0x003E5654
-    void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04
+    void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04, 0x003E6C44 and 0x003E60B0
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E5654
     Bounds3 fight_box(const CEntity& own) const override;            // @ 0x005C1C54
     Struck struck(const CEntity& own) const override;                // @ 0x005C1C20
@@ -70,10 +72,13 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     StringId m_missile_plasma_effect{""};            // +0x208
     float m_mines_after = 2.5f;                      // +0x20C, seconds since its last attack
     CCharClassAerialRammingAttack m_ram;             // +0x210
-    // +0x2FC not kept, 700 bytes: its other attacks' settings
+    CCharClassAlphaTripleAerialRammingAttack m_triple_ram;   // +0x2FC
+    CCharClassAlphaElectricMinesAttack m_mines_attack;   // +0x3F0
+    // +0x48C not kept, 160 bytes: the giant mine
+    CCharClassAlphaSingleElectricMinesAttack m_single_mines;   // +0x52C
 };
 
-// Left out: its electric mines (0x003909E0, 0x0039158C), and what the water does. vtable 0x006D5A08
+// Left out: what the water does. vtable 0x006D5A08
 class CBaseAlphaAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xCC4;
@@ -88,14 +93,35 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void add_mine_path(float preset, const char* path);              // of the level, where it leaves mines. @ 0x0039144C
     CAerialRammingAttack::She where_she_is() const;                  // she hangs, or she stands on a slope or near to a wall. @ 0x003916E4
 
-    // +0xA84 not kept, 60 bytes: the mines that it is about to leave
+    // The mines that it leaves while one of its attacks has it do so: up to three close together, then the next ones after a time or a way. docs/alpha.md, "The mines"
+    void start_mines(int32_t first);                                 // `first`: so many of the three are passed over; below 0: by chance. @ 0x003913FC
+    void stop_mines();                                               // @ 0x00390DD8
+    void step_mines(float delta);                                    // in 0x00391AC0
+    const List<String>& mine_paths() const;                          // its preset's. vtable +0x1B8. @ 0x005BA5B8, 0x005AD8C8
+
+    float m_mine_distance = 260.0f;                  // +0xA84, from the last mine, for the next ones
+    float m_mines_charge_for = 0.3f;                 // +0xA88, seconds that it shows that it will leave some
+    bool m_leaves_mines = false;                     // +0xA8C
+    float m_since_mine = 0;                          // +0xA90, seconds
+    float m_mine_in = 0;                             // +0xA94, seconds left
+    int32_t m_mine = 0;                              // +0xA98, which of the three comes next
+    int32_t m_mine_first = -1;                       // +0xA9C, that start_mines asked for
+    int32_t m_mine_first_before = 0;                 // +0xAA0, which was the first the last time
+    Vector3 m_mine_at{0, 0, 0};                      // +0xAA4, where the last one came out
+    uint32_t m_mines_left = 0;                       // +0xAB0, how many of these there are
+    std::array<EntityHandle, 3> m_mines;             // +0xAB4, of this time
     List<List<String>> m_mine_paths;                 // +0xAC0, for each preset; the original has room for 3 presets with 8 names each
     // +0xCB0 not kept, 12 bytes: the water
     CAerialRammingAttack::She m_she = CAerialRammingAttack::She::kInTheOpen;   // +0xCBC, where Samus is, for its ram
     // +0xCC0 not kept, 4 bytes: its settings once more
+
+ private:
+    const CCharClassBaseAlphaAIComponent& settings() const { return *static_cast<const CCharClassBaseAlphaAIComponent*>(own()); }
+    void plan_mine(float seconds, bool the_first);                   // @ 0x0039158C
+    void leave_mine();                                               // it falls from there. @ 0x003909E0
 };
 
-// Left out: its attacks but the ram, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
+// Left out: the giant mine, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
 // Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), and the edges
 // of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
@@ -129,11 +155,16 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     Touch m_ground;                                  // +0xCD4, under it, however far down
     // +0xD0C not kept, 28 bytes: how fast a hit has it go, and its spawn group's edges
     bool m_uses_group_edges = true;                  // +0xD28
-    // +0xD2C not kept, 1064 bytes: how long a Super Missile holds it, its colors, and the arenas of several layers
+    // +0xD2C not kept, 24 bytes: how long a Super Missile holds it, and its colors
+    bool m_attacks_now = false;                      // +0xD44, once the one that it is at has ended
+    // +0xD48 not kept, 1036 bytes: the arenas of several layers
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
     bool m_was_countered = false;                    // +0x1155
     CAlphaAerialRammingAttack m_ram;                 // +0x1158
-    // +0x12D0 not kept, 484 bytes: its other attacks
+    CAlphaTripleAerialRammingAttack m_triple_ram;    // +0x12D0
+    CAlphaElectricMinesAttack m_mines_attack;        // +0x1450
+    // +0x1470 not kept, 36 bytes: the giant mine
+    CAlphaSingleElectricMinesAttack m_single_mines;  // +0x1494
 
  private:
     bool is_newborn() const;

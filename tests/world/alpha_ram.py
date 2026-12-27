@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """An Alpha's ram, ours (src/game/world/aerial_ramming.h, alpha_ai.h) against the original's: its settings (0x3E6AD0 with 0x3E5E04, 0x41D3F8), where Samus is for it (0x3916E4), whether it may ram
 (0x5B7974 with 0x5B7A10, 0x5B7D78, 0x5B82C8, 0x5B804C and 0x5B87DC), with which action it begins (0x5B7CC0), and all that it does then: its begin, steps and end (0x37C62C, 0x37C578, 0x5B86E0, 0x5B871C),
-as it goes (0x37C228), as something is in its way (0x37BC38), as it is past her (0x37BA64), with its six states. Compared are those states, the way that it flies, what it asks its navigation for and
+as it goes (0x37C228), the triple ram's own (0x3E6C44, 0x5C8558, 0x42EFDC, 0x42EE20 with 0x5B804C told not to slow down), as something is in its way (0x37BC38), as it is past her (0x37BA64), with its six states. Compared are those states, the way that it flies, what it asks its navigation for and
 which actions it starts. The level around it is made up: floors with steps and slopes, whose spaces are the original's own.
 
 Stood in for: the target (0x19E80C), what a thing is (0x1EB828), the actions' tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8) and which plays (0x1BECA4), the action before the ram and how it
@@ -25,9 +25,10 @@ import alpha_ai  # noqa: E402
 from alpha_ai import attack_choice, bits, byte, guest, now, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
 
-RAM, SETTINGS, PRESET, S0 = 0x1158, 0x210, 0x77C4A0, attack_choice.S0
+RAM, SETTINGS, TRIPLE, TRIPLES, PRESET, S0 = 0x1158, 0x210, 0x12D0, 0x2FC, 0x77C4A0, attack_choice.S0
 TURN, WARN, RAMS, END, IMPACT = (b"attackaerialramming" + each for each in (b"turn", b"init", b"", b"end", b"impact"))
 found = collections.Counter()
+named = lambda name, triple: name.decode().replace("aerial", "tripleaerial" if triple else "aerial")            # noqa: E731
 
 
 class All:
@@ -81,7 +82,7 @@ def moves_so():
 
 
 def finds():
-    if guest.said(guest.arg(1)) != "FullBody" or guest.said(guest.arg(2)) != WARN.decode():
+    if guest.said(guest.arg(1)) != "FullBody" or guest.said(guest.arg(2)) != named(WARN, Original.now.triple):
         raise SystemExit("another action is looked for")
     return now["action"]
 
@@ -124,7 +125,8 @@ OF_THE_RAM = {each: guest.CALLED[each] for each in guest.HOOKS}
 class Original(alpha_ai.Original):
     now = None
 
-    def __init__(self, walls):
+    def __init__(self, walls, triple=False):
+        self.triple = triple
         now["is"] = {}
         only(OF_SPACES)
         shapes = space.Original(walls, b"MSCD" + bytes(8))
@@ -143,7 +145,7 @@ class Original(alpha_ai.Original):
                          (0x70F784, b"blockingattackend"), (0x707D7C, b"a way")):
             guest.new_name(at, text)
         guest.put(guest.GAME + 0x318, shapes.at)
-        self.ram, self.ram_settings = self.alpha + RAM, self.settings + SETTINGS
+        self.ram, self.ram_settings = self.alpha + (TRIPLE if triple else RAM), self.settings + (TRIPLES if triple else SETTINGS)
         self.its_part = room(0x200)
         guest.call(0x17F8D0, self.its_part + 0x190, guest.name(b"its way"), 4)
         self.moving_settings, self.her_part, self.her_model = room(0x200), room(0x10), room(0x40)
@@ -206,7 +208,8 @@ class Original(alpha_ai.Original):
             guest.put(PRESET + 8, 0x390094)          # what makes a preset
             guest.call(0x3E6AD0, self.settings)
             only(OF_THE_RAM)
-            guest.call(0x37C6B0, ram, its)
+            guest.call(0x42EFF4 if self.triple else 0x37C6B0, ram, its)
+            guest.new_name(self.alpha + 0x8B8, b"")
             out.append(" ".join(f"'{guest.said(its + each)}'" for each in (0x24, 0x20, 0x84, 0x88, 0x8C, 0xA4, 0xE0, 0xE4)) + f" {byte(its + 0x28)} {byte(its + 0x29)}")
             out.append("numbers " + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, *range(0x90, 0xA4, 4), *range(0xA8, 0xB4, 4), *range(0xB8, 0xE0, 4), 0xE8)))
             for preset in guest.words(word(its + 8), word(its + 0xC)):
@@ -216,7 +219,7 @@ class Original(alpha_ai.Original):
             guest.put(self.settings + 0x1B8, *given[1:3])
             for offset, value in zip((0x90, 0x94, 0x98, 0x9C, 0xC4, 0xC8, 0xCC, 0xD0, 0xD4, 0xD8), given[3:13], strict=True):
                 guest.put(self.ram_settings + offset, value)
-            guest.new_name(self.ram_settings + 0x84, TURN if given[13] else b"")
+            guest.new_name(self.ram_settings + 0x84, named(TURN, self.triple).encode() if given[13] else b"")
         elif what == "around":
             how, edge, turn, share, floor_below, spins, *places = given
             here, her, foot, normal, speed, dropped = (places[i:i + 3] for i in range(0, 18, 3))
@@ -224,7 +227,7 @@ class Original(alpha_ai.Original):
             now["target"] = self.hers if how & 1 else 0
             now["tags"] = tags(1, "Turn", "Attack"), tags(3, "Hang", "Grapple")
             now["crazy"] = how >> 5 & 1
-            now["may"] = tags(6, *(each.decode() for each in (END, IMPACT)), "relaxes")
+            now["may"] = tags(6, *(named(each, self.triple) for each in (END, IMPACT)), "relaxes")
             plays, other = (self.ball, self.samus) if how >> 9 & 1 else (self.samus, self.ball)
             now["her"], now["dropped"] = tuple(her), dropped
             guest.put(self.hers + 0x148, plays)
@@ -255,7 +258,7 @@ class Original(alpha_ai.Original):
             out.append(f"she {word(self.alpha + 0xCBC)}")
         elif what == "may":
             guest.call(0x2E3E90, asked := room(0x30), entity, self.alpha + 0x1DC)
-            guest.call(0x5B7974, ram, asked, 0)
+            guest.call(0x5C8558 if self.triple else 0x5B7974, ram, asked, 0)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "action":
             guest.call(0x5B7CC0, ram, entity)
@@ -270,8 +273,10 @@ class Original(alpha_ai.Original):
         elif what == "ends":
             guest.call(0x5B86E0, ram)
         else:
-            guest.call({"begins": 0x37C62C, "goes": 0x37C228, "past": 0x37BA64}[what], ram, entity)
-        if what in ("begins", "goes", "past", "met", "step", "ends"):
+            guest.call({"begins": 0x42EFDC if self.triple else 0x37C62C, "goes": 0x37C228, "past": 0x37BA64, "again": 0x42EE20}[what], ram, entity)
+            if self.triple:
+                out.append(f"rams {word(ram + 0x17C)}")
+        if what in ("begins", "again", "goes", "past", "met", "step", "ends"):
             self.show()
         done = out[:]
         out.clear()
@@ -300,7 +305,7 @@ def level(rng):
         one(b"her", b"HITTABLE_PLAYER", b"CIRCLE", at(0, 0, 0, a((40, 60)))) + one(b"its", b"CHARACTER_ENEMY", b"CIRCLE", at(0, 0, 0, a((60, 75))))
 
 
-def requests(rng, corners):
+def requests(rng, corners, triple):
     a = rng.choice
     yield "settings", a((1, 2, 3))
     edges = [(i, corners[i], corners[i + 1]) for i in range(len(corners) - 3)]
@@ -357,6 +362,11 @@ def requests(rng, corners):
             yield "step", bits(a((1 / 30, 0.2, 0.3)))
             if rng.random() < 0.3:
                 yield "met", *map(bits, (a((-1, 1)), a((-1, 1)), 0, a((1, -1)), 0, 0))
+        for _ in range(4 if triple else 0):          # each of the next ones, if the way is free
+            yield around()
+            yield ("she",)
+            yield ("again",)
+            yield "step", bits(1 / 30)
         yield ("ends",)
 
 
@@ -375,11 +385,12 @@ def main():
     for _ in range(int(os.environ.get("ROUNDS", 150))):
         corners, walls = level(rng)
         motion = [rng.uniform(-200, 200) for _ in range(3)]
-        now["motion"] = [int(each, 16) for each in send("new", walls.hex(), *map(bits, motion))[0].split()]
-        theirs = Original(walls)
+        triple = _ % 3 == 2
+        now["motion"] = [int(each, 16) for each in send("new", int(triple), walls.hex(), *map(bits, motion))[0].split()]
+        theirs = Original(walls, triple)
         guest.put(now["action"] + 0x10, bits(1))
         last = None
-        for line in requests(rng, corners):
+        for line in requests(rng, corners, triple):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found.update(" ".join(each.split()[:2]) for each in wanted if each[:2] != "tu")
@@ -387,7 +398,7 @@ def main():
                 raise SystemExit(f"request {count}: {line} after {last}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
             last = line if line[0] == "around" else last
     for case in ("she 1", "she 2", "she 3", "may 0", "may 1", "action 'attackaerialrammingturn'", "action 'attackaerialramminginit'", *(f"state {i}" for i in range(1, 7)), "starts 'attackaerialrammingend'",
-                 "starts 'attackaerialrammingimpact'", "starts 'relaxes'", "starts 'aircrazyend'", "starts 'attackaerialrammingendloopend'", "goes 1", "goes 2"):
+                 "starts 'attackaerialrammingimpact'", "starts 'relaxes'", "starts 'aircrazyend'", "starts 'attackaerialrammingendloopend'", "goes 1", "goes 2", "starts 'attacktripleaerialramminginit'", "rams 1", "rams 2", "rams 3"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['may 1']} times it may ram and {found['may 0']} times not; {found['state 4']} times it rams, {found['state 5'] + found['state 6']} it comes out of it")

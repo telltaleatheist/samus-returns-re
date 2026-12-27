@@ -6,7 +6,7 @@ the other. After each shot and each step all that is kept of a shot is compared 
 
 Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature does
 about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "missiles", "missiles_into_blocks": what flies as an actor of its own (src/game/world/projectile_movement.h) and its way through the same shapes and
-blocks: out of the gun (0x2DC0A8), then its steps with its own collider or without one (0x36B2B0, 0x36BC28, 0x36BA68, 0x36C320, 0x2E3234, 0x2F4738, 0x36C374), on each side.
+blocks: out of the gun (0x2DC0A8; an Alpha's electric mine as well, as it goes off: 0x3E5104, 0x3E5158, 0x3E516C, 0x3E5180), then its steps with its own collider or without one (0x36B2B0, 0x36BC28, 0x36BA68, 0x36C320, 0x2E3234, 0x2F4738, 0x36C374), on each side.
 "bombs_hurt", "bombs_into_blocks": the blast of the Morph Ball's bomb (src/game/world/bomb_movement.h) as it grows (0x2A4C24, 0x2A5554, 0x6BA36C) into creatures and things
 (0x2A58FC, 0x2A5100, 0x2E254C, 0x2E2980) and into blocks (0x2A57C0, 0x5B4364, 0x5A8538), and the power bomb's (0x347718, 0x347AF4, 0x347DA0, 0x33FFEC, 0x5B2858).
 "drawn": shots among shapes, and the
@@ -552,8 +552,8 @@ def into_blocks(rng, missiles=False, bombs=False):
         raise SystemExit(f"too little happened: {states}")
 
 
-MISSILE, FLIES_PLAIN = 0x2F405C, 0x36A780
-MISSILES, SIDES, NO_COLLIDER, BOUNCES, TO_THE_LEFT = 1, (0, 1, 2, 4), 9999, 32, 64
+MISSILE, FLIES_PLAIN, MINE_MADE = 0x2F405C, 0x36A780, 0x3E4F78
+MISSILES, SIDES, NO_COLLIDER, BOUNCES, TO_THE_LEFT, MINE = 1, (0, 1, 2, 4), 9999, 32, 64, 128
 started = [False, False]                                         # whether its action starts, and whether it did
 
 
@@ -609,7 +609,7 @@ def with_missiles():
                 return said
             space.now = self
             self.its_collider = self.colliders[which] if which < len(self.colliders) else 0
-            entity, settings, faction = self.room(0x1C8), self.room(0x74), self.room(0x48)
+            entity, settings, faction = self.room(0x1C8), self.room(0x78), self.room(0x48)
             started[:] = [bool(b & BOUNCES), False]
             self.is_missile = bool(b & 1)
             guest.put(entity + 0xBC, 7)
@@ -617,10 +617,13 @@ def with_missiles():
             for i in range(3):
                 guest.put(entity + 0x64 + 0x14 * i, 0x3F800000)
                 guest.put(entity + 0xB0 + 4 * i, 0x3F800000)
-            guest.call(MISSILE if b & 1 else FLIES_PLAIN, 0)
+            guest.call(MISSILE if b & 1 else MINE_MADE if b & MINE else FLIES_PLAIN, 0)
             at = uc.reg_read(guest.R[0])
             self.missile, self.flies = entity, at
             guest.call(0x2E3454, at, settings, 0)
+            if b & MINE:
+                guest.put(at + 0x348, settings)
+                uc.mem_write(settings + 0x74, floats(100))
             guest.put(at + 8, entity)
             guest.put(at + 0x344, settings)
             guest.put(entity + 0x160, updater := self.room(0x100))
@@ -651,6 +654,7 @@ def with_missiles():
             guest.put(at + 0x2EC, handle := self.room(0xC))
             guest.put(handle, 0, 1, self.gun)
             guest.put(0x76F300, self.room(0x20))                 # nothing rumbles
+            guest.put(word(0x5A99A0), self.room(0xD00))          # nor does anything keep all from being hurt
             guest.new_name(0x754FD8, b"queendoor")
             guest.put(self.gun + 0xC, getattr(self, "shooter", 0))
             guest.put(guest.STACK_TOP - 64, at)
@@ -792,7 +796,7 @@ def missiles_hurt(rng):
             x = rng.choice((0, 0, 0, 100, 700))
             along = (1 if x < 700 else -1, 0, 0)
             shooter(both, (x, 0, 0), how=rng.choice((THERE | MOVES | PLAYER, 0)))
-            kind = rng.choice((MISSILES, MISSILES, MISSILES, 0)) | rng.choice((0, BOUNCES)) | (TO_THE_LEFT if x == 700 else 0)
+            kind = rng.choice((MISSILES, MISSILES, MISSILES, 0, MINE, MINE)) | rng.choice((0, BOUNCES)) | (TO_THE_LEFT if x == 700 else 0)
             said = missile(both, NO_COLLIDER, (x, rng.uniform(-90, 90), 0), along, kind=kind, side=rng.choice(SIDES), weapon=rng.choice((4, 4, 4, 8, 1, 2, 0x2000, 0x8000)))
             for _ in range(30):
                 if said[-2] == "ends 1" or said[-1].split()[1] == "1":
@@ -826,7 +830,7 @@ def missiles(rng):
             both.do("t", i, rng.random() < 0.6)
             both.do("W", i, rng.choice((ENTITYS, LEVELS, LEVELS, LEVELS, BLOCKS)), 0)
             both.do("a", i, 0)
-            spots += [(a * size + x, b * size + y) for a, b in points]
+            spots += [(a * size + x, b * size + y) for a, b in points if abs(a) + abs(b) < 1e6]
         both.do("s")
         camera(rng, both, 0, 0)
         for _ in range(60):
@@ -839,7 +843,7 @@ def missiles(rng):
             along = rng.choice((straight, straight, straight, direction(rng), direction(rng), (0, 0, 0)))
             added = tuple(v if v * d > 0 else 0 for v, d in zip(speed, along))
             missile(both, rng.choice((*range(6), *range(6), NO_COLLIDER)), (x, y, rng.choice((0, -36))), along, added,
-                    rng.choice((MISSILES, MISSILES, 0, 2, 3, 3)), rng.choice(SIDES), rng.choice((1, 1, 1, 0)))
+                    rng.choice((MISSILES, MISSILES, 0, 2, 3, 3, MINE, MINE)), rng.choice(SIDES), rng.choice((1, 1, 1, 0)))
             for _ in range(rng.randrange(1, 14)):
                 x, y = x + speed[0] / 30, y + speed[1] / 30
                 shooter(both, (x, y, 0), speed)

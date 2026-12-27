@@ -532,8 +532,9 @@ int32_t CAIComponent::nearest_path(const List<String>& names) const {
     return with_target != -1 ? with_target : other;
 }
 
-const LevelPath* CAIComponent::choose_path() const {
-    const List<String>& names = paths_of_preset();
+const LevelPath* CAIComponent::choose_path() const { return choose_of(paths_of_preset()); }
+
+const LevelPath* CAIComponent::choose_of(const List<String>& names) const {
     if (names.empty()) return nullptr;
     int32_t which = nearest_path(names);
     if (which < 0) which = crt::divide(crt::random() & 0x7FFF, int32_t(names.size())).remainder;

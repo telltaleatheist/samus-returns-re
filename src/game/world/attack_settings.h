@@ -62,8 +62,7 @@ class CAttackPreset_Default : public CAttackPreset {
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
 };
 
-// Left out: a line that must be free from it to its target (+0x30 to +0x44, with 0x005A39D4), and that a boss must be at its
-// attacks for some (+0x68). vtable 0x006CF294
+// Left out: a line that must be free from it to its target (+0x30 to +0x44, with 0x005A39D4). vtable 0x006CF294
 class CCharClassAttack : public CTypedObject {
  public:
     static constexpr uint32_t k3dsSize = 0x84;
@@ -101,6 +100,7 @@ class CCharClassAttack : public CTypedObject {
     float m_after_2C8 = -1.0f;                       // +0x5C, the same for m2C8
     float m_after_2CC = -1.0f;                       // +0x60, and for m2CC, at any distance
     float m_electrified_for = -1.0f;                 // +0x64, not with less left of being electrified
+    float m_after_fight_began = -1.0f;               // +0x68, of a boss, seconds of its fight
     // +0x6C not kept, 8 bytes: a number and a name that nothing ported reads
     float m_most_height = -1.0f;                     // +0x74, how far above it the target may be; below 0 for any
     float m_least_distance = -1.0f;                  // +0x78

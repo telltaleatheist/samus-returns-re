@@ -72,7 +72,7 @@ class CItemLifeComponent : public CLifeComponent {
     bool lets_all_by() const;                                        // inline at 0x00335164 and 0x00547658
 
     uint32_t m_open_to = 0;                          // +0xB4, a DamageSource for each
-    BreakRule* m_rule = nullptr;                     // +0xB8; nothing ported sets it
+    BreakRule* m_rule = nullptr;                     // +0xB8
     // +0xBC not kept, 4 bytes: the rule's function
     // +0xC0 not kept, 4 bytes: its settings once more
     StringId m_end_effect;                           // +0xC4

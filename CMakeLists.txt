@@ -390,6 +390,9 @@ add_library(msr_game STATIC
   src/game/world/boss_checkpoints.cpp
   src/game/world/aerial_ramming.cpp
   src/game/world/alpha_ai.cpp
+  src/game/world/alpha_mines.cpp
+  src/game/world/electric_mine_movement.cpp
+  src/game/world/electric_mines.cpp
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
   src/game/world/ground_path.cpp
@@ -656,7 +659,11 @@ target_link_libraries(camera_around_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(camera_around_in_play_probe PRIVATE tests/graphics)
 add_executable(alpha_grip_probe EXCLUDE_FROM_ALL tests/world/alpha_grip_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_grip_probe PRIVATE msr_data msr_platform)
+add_executable(alpha_mines_in_play_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(alpha_mines_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_grip_probe PRIVATE tests/graphics)
+target_include_directories(alpha_mines_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(alpha_mines_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(alpha_dies_probe EXCLUDE_FROM_ALL tests/world/alpha_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_dies_probe PRIVATE tests/graphics)
@@ -769,6 +776,8 @@ add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)
 target_link_libraries(alpha_ai_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)
 target_link_libraries(alpha_ram_probe PRIVATE msr_game)
+add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.cpp)
+target_link_libraries(alpha_mines_probe PRIVATE msr_game)
 add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)
 target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)

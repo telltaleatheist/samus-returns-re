@@ -117,8 +117,12 @@ template <class T> void say(const char* name, const std::optional<T>& what) {
     else std::printf(" 1");
 }
 
-void show(const Creature& of) {
-    const CAerialRammingAttack& a = of.ai.m_ram;
+bool triple;                                         // it is the triple ram's turn
+CAerialRammingAttack& ram_of(CAlphaAIComponent& ai) { return triple ? static_cast<CAerialRammingAttack&>(ai.m_triple_ram) : ai.m_ram; }
+CCharClassAerialRammingAttack& ram_of(CCharClassAlphaAIComponent& its) { return triple ? static_cast<CCharClassAerialRammingAttack&>(its.m_triple_ram) : its.m_ram; }
+
+void show(Creature& of) {
+    const CAerialRammingAttack& a = ram_of(of.ai);
     std::printf("state %d %d %d%d to", int(a.m_state), int(a.m_she), a.m_to_left, a.m_stopped), say(a.m_to), std::printf(" from"), say(a.m_from), std::printf(" much %x stopped", bits(a.m_how_much));
     say(a.m_stopped_at), std::printf(" for %x %x %x turns %x\nway ", bits(a.m_rams_for), bits(a.m_braked_for), bits(a.m_glided_for), bits(a.m_turns_with));
     const char* between = "";
@@ -181,6 +185,7 @@ int main() {
         const std::string what = words.text();
         bool shows = false;
         if (what == "new") {
+            triple = words.next();
             const std::string hex = words.text();
             std::vector<uint8_t> walls(hex.size() / 2);
             for (size_t i = 0; i < walls.size(); ++i) walls[i] = uint8_t(std::stoul(hex.substr(2 * i, 2), nullptr, 16));
@@ -199,14 +204,14 @@ int main() {
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->navigation), static_cast<CComponent*>(&now->part), static_cast<CComponent*>(&now->moves)}) each->entity = &entity;
             now->samus.entity = now->ball.entity = &hers;
             now->navigation.pre_begin_play();
-            now->ai.m_ram.m_entity = &entity;
+            now->ai.m_ram.m_entity = now->ai.m_triple_ram.m_entity = &entity;
             entity.ways[size_t(Way::kMovement)] = entity.ways[size_t(Way::kEnemyMovement)] = &now->moves, entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAIAttack)] = &now->part;
             entity.ways[size_t(Way::kAINavigation)] = &now->navigation, entity.ways[size_t(Way::kAnimation)] = &animation;
             hers.ways[size_t(Way::kAnimation)] = &her_animation, hers.ways[size_t(Way::kModelUpdater)] = &model;
             auto& actions = *new ActionGroup(StringId("Default"));
             auto* const set = new ActionSet(StringId("FullBody"), 1, &actions);
             auto* const warns = new Action(1);
-            warns->set = set, warns->name = StringId("attackaerialramminginit"), warns->seconds = 1, warns->frames = 30, warns->m04 = Action::kStays;
+            warns->set = set, warns->name = StringId(triple ? "attacktripleaerialramminginit" : "attackaerialramminginit"), warns->seconds = 1, warns->frames = 30, warns->m04 = Action::kStays;
             warns->events.resize(31);
             warns->animations.add(StringId("Default"), {moving_by(words.vector()), StringId("")});
             set->actions.add(warns->name, warns), actions.sets.add(set->name, set);
@@ -218,7 +223,7 @@ int main() {
             now->settings.add_attacks();
             now->ai.take_settings(&now->settings, false);
             now->ai.entity = &entity;
-            const CCharClassAerialRammingAttack& its = now->settings.m_ram;
+            const CCharClassAerialRammingAttack& its = ram_of(now->settings);
             for (const StringId* const each : {&its.m_name, &its.m_action, &its.m_turn, &its.m_end, &its.m_impact, &its.m_thrown, &its.m_crazy_end, &its.m_loop_end}) std::printf("'%s' ", each->c_str());
             std::printf("%d %d\nnumbers", int(its.m_flying), its.m_on_screen);
             for (const float each : {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height, its.m_least_distance, its.m_most_distance,
@@ -234,13 +239,13 @@ int main() {
                 std::printf(" %d %d %d\n", preset.m_enabled, preset.m_looks_to_target, int(preset.m_player_is));
             }
         } else if (what == "numbers") {
-            CCharClassAerialRammingAttack& its = now->settings.m_ram;
+            CCharClassAerialRammingAttack& its = ram_of(now->settings);
             now->moving_settings.motion_speed = words.real();
             now->settings.m_ram_wall_distance = words.real(), now->settings.m_ram_slope_distance = words.real();
             for (float* const each : {&its.m_least_above, &its.m_most_above, &its.m_least_aside, &its.m_most_aside, &its.m_glides_for, &its.m_ends_after, &its.m_ends_after_impact, &its.m_ground_within, &its.m_bounce.x,
                                       &its.m_bounce.y})
                 *each = words.real();
-            its.m_turn = StringId(words.next() ? "attackaerialrammingturn" : "");
+            its.m_turn = StringId(!words.next() ? "" : triple ? "attacktripleaerialrammingturn" : "attackaerialrammingturn");
         } else if (what == "around") {
             const uint32_t how = words.next(), edge = words.next();
             const float turn = words.real(), share = words.real();
@@ -252,7 +257,7 @@ int main() {
                 for (const char* const name : names)
                     if (how >> bit++ & 1) into.insert(name);
             };
-            tags(its_tags, 1, {"Turn", "Attack"}), tags(her_tags, 3, {"Hang", "Grapple"}), tags(may_start, 6, {"attackaerialrammingend", "attackaerialrammingimpact", "relaxes"});
+            tags(its_tags, 1, {"Turn", "Attack"}), tags(her_tags, 3, {"Hang", "Grapple"}), triple ? tags(may_start, 6, {"attacktripleaerialrammingend", "attacktripleaerialrammingimpact", "relaxes"}) : tags(may_start, 6, {"attackaerialrammingend", "attackaerialrammingimpact", "relaxes"});
             game_entities().m_player = EntityHandle(how & 1 ? &hers : nullptr);
             playing.name = StringId(how >> 5 & 1 ? "crazy" : "other");
             const bool is_ball = how >> 9 & 1;
@@ -280,13 +285,13 @@ int main() {
         } else if (what == "may") {
             const CCharClassAttack none;             // that all attacks ask for is asked in vain
             now->ai.m_on_screen_for = 5;
-            now->ai.m_ram.m_its = &none;
-            std::printf("may %d\n", now->ai.m_ram.may_be_chosen({.m_own = &entity, .m_done = &now->ai.m_done}, 0));
-            now->ai.m_ram.m_its = &now->settings.m_ram;
+            ram_of(now->ai).m_its = &none;
+            std::printf("may %d\n", ram_of(now->ai).may_be_chosen({.m_own = &entity, .m_done = &now->ai.m_done}, 0));
+            ram_of(now->ai).m_its = &ram_of(now->settings);
         } else if (what == "action") {
-            std::printf("action '%s'\n", now->ai.m_ram.action(entity).c_str());
+            std::printf("action '%s'\n", ram_of(now->ai).action(entity).c_str());
         } else {
-            CAerialRammingAttack& ram = now->ai.m_ram;
+            CAerialRammingAttack& ram = ram_of(now->ai);
             shows = true;
             if (what == "begins") ram.begins();
             if (what == "goes") ram.event_148();
@@ -298,6 +303,8 @@ int main() {
                 ram.met(entity, touch);
             }
             if (what == "past") ram.past_her(entity);
+            if (what == "again") ram.event_142();
+            if (triple && (what == "begins" || what == "goes" || what == "past" || what == "again")) std::printf("rams %d\n", now->ai.m_triple_ram.m_rams);
         }
         if (shows) {
             show(*now);

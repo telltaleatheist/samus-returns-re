@@ -1,7 +1,7 @@
 # The first Metroid, and bosses
 
 The first Metroid is an `alphanewborn`, the smallest of three kinds of Alpha: `CCharClassAlphaAIComponent`'s `m_eType` is `Newborn`, `Normal` or `Evolved`. Its code: `src/game/world/boss_ai.h`, `alpha_ai.h` and
-`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus, and it dies and leaves its DNA, which Samus takes. Its other attacks aren't there yet, nor is the scene that the original shows of its death.** Where it comes in the game: [first-hour.md](first-hour.md).
+`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus and leaves electric mines, and it dies and leaves its DNA, which Samus takes. The scene that the original shows of its death isn't there yet, nor is the giant mine of the oldest Alphas.** Where it comes in the game: [first-hour.md](first-hour.md).
 
 | class | base | what it is |
 |---|---|---|
@@ -89,7 +89,16 @@ seconds in, the script is told that it was explained, and the seal is found: fro
 
 ## Its attacks
 
-The first is ported, the others are only read. Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. A newborn begins three of them: the triple ram refuses it (0x5C8558), and the giant mine is for the Evolved alone (0x5C5844). Its ram has six times the weight of either kind of
+All but the last are ported. Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. Which of them each kind uses:
+
+| | newborn | normal | Evolved |
+|---|---|---|---|
+| the ram | yes | yes | yes |
+| three rams in a row | no (0x5C8558) | yes | yes |
+| mines, in flight and over her | yes | yes | no |
+| the giant mine | no | no | yes (0x5C5844) |
+
+A newborn's ram has six times the weight of either kind of
 mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAttackToForceMinesAttacks`). A super missile that hits staggers it (in 0x30CA44).
 
 ## The ram
@@ -105,6 +114,20 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 - **It ends** at the end of its path (0x37BA64), when she leaves its place (0x37C4AC), or when something stops it (0x37BC38): she herself, or a wall that is straight ahead. The floor along which it glides doesn't.
 - **It brakes** for 0.6 seconds to a fifth of its speed, and that is gone at 0.35 more; when it was stopped, at once.
 
+**Three rams in a row** (`CAlphaTripleAerialRammingAttack`, 0x5C8348) are the same ram. When it is over and the way that it would brake along is free, it stands, flashes and rams again, up to three times (its count +0xA8). A newborn never does it.
+
+## The mines
+
+Both attacks have it fly loops along a path for mines, one of those that the script named for its preset ([electric_mines.h](../src/game/world/electric_mines.h)). It takes another when Samus isn't over the one that it follows. It leaves the mines by itself (`alpha_mines.cpp`, 0x391AC0), at each step after its AI's own.
+
+- **When:** neither in the first two seconds of a fight (0x5E19D4, the settings' +0x68), nor within two seconds of its having been after her, nor soon after the last mines (`m_fTimeSinceLastAttackToForceMinesAttacks`). An Evolved never does. While she hangs the first kind isn't begun.
+- **`MINES`** (0x41CF80, 0x3CC6FC) goes on for six seconds, and then until no mine is on its way. After half of that it may go over to a ram at once, by a chance that its settings give. It rests ten seconds after it.
+- **`SINGLEMINES`** (0x390E94) waits until she is ahead of it and near, leaves mines once and is over half a second later. If its path turns round before that, or she isn't near in time, or she begins a space jump, it gives up and attacks another way at once.
+- **A burst:** it glows (`lightningcharge`) for a while and leaves a mine, and more after 0.15 seconds each (0x39158C, 0x3909E0). What it draws is the number of the first of three; it is never the same twice in a row. So one, two or three mines come. Over a Samus who hangs it is always three.
+- **The next burst** begins when it is far enough from the last mine, by a distance drawn between two of its settings, or after `m_fElectricMinesMaxTimeBetween`. It waits while it is too near to a mine of the same burst.
+- **A mine** (`CAlphaElectricMineMovement`, `electric_mine_movement.cpp`) falls. It goes off at the ground, at blocks, and at anyone with a life part but the one that left it (0x3E5180). That hurts everyone within 100, other creatures too: 21 for a newborn's, 60 for a grown Alpha's (`fDamageAlphaNewbornElectricMine`, `fDamageAlphaElectricMine`).
+- **It can be shot:** its life is 10 and its part asks its movement what a hit does (0x3E5020). Then it is gone without hurting anyone.
+
 ## Held after a counter
 
 Its ram has the tag that lets a blow in time end it, and so has one more of its actions, from frame 23 on ([melee.md](melee.md), "A counter against a boss"). Then she can hold it by a shot ([smart-objects.md](smart-objects.md), "The melee's hold on a Metroid"): both play `grabsamusalpha`, about 80 steps.
@@ -116,19 +139,22 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 ## Not ported
 
-- **The fight:** its attacks but the ram: the triple ram (settings +0x2FC on), the mines, single mines and the giant mine; and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
+- **The fight:** the giant mine (0x3E6200; settings +0x48C), which only an Evolved uses, and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
 - **Of its death:** its scene, for which the camera plays a file and Samus and the creature are put where there is room (0x3BE2E0, 0x3BFA68, 0x5BE8D4, 0x5BDC30, 0x3C1274, 0x3C201C); that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and the lower screen's map, with a sound, while the seal is shown (0x51053C, 0x510704, 0x478138, 0x16B900, 0x18C940); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
-  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
+  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the edges of its spawn group (+0xD20).
+- **Of the mines:** that water keeps them off (in 0x391AC0, +0xCB0 on). **Of three rams:** that it does nothing while it is frozen (in 0x5C8558).
 - **Of the ram:** that who is hit is thrown (0x257D00), which an Alpha's settings don't ask for; that in an arena of several layers she must be on its own (0x3CC5B0, 0x30BD28); and that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests
 
-`alpha_ai`: its settings, what a hit and a blow do, held or not, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
+`alpha_ai`: its settings, what a hit and a blow do, held or not, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, three in a row as well, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
 `ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, its DNA until Samus has it, what is counted and when, the seal that she is shown, the checkpoint, the door, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
 `dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.
-`alpha_rams`: all by the player's keys: the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.
+`alpha_rams`: all by the player's keys: (in the first fight it is told to use the ram alone; in the second its mines come too) the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.
+`alpha_mines`: both attacks with mines: when they may come, what each step orders, each mine that is left and where, and whether a path turns round within a distance, against the original; not that a ram follows at once. How a mine flies and goes off is in `missiles_among_shapes` and its kin.
+`alpha_mines_in_play`: the game itself: the newborn is told to leave mines, which fall, hurt Samus and are shot; then it attacks by chance.
 `alpha_grip`: by the keys too: she counters its ram and lets it go by, counters it again, holds it, shoots it, and it fights on. Its factors for the other weapons are compared by `alpha_ai` alone.

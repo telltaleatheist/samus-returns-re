@@ -18,6 +18,7 @@
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
@@ -88,30 +89,61 @@ void CCharClassAlphaAIComponent::after_reading() {
     m_chooses_ahead = true;
 }
 
-// The parts of its life have the same preset. A newborn rams more often than the others, by the weights.
-void CCharClassAlphaAIComponent::add_attacks() {
-    const bool newborn = m_type == Type::kNewborn;
-    m_ram.m_name = StringId("RAMMING");
-    m_ram.m_action = StringId("attackaerialramminginit");
-    m_ram.m_turn = StringId("attackaerialrammingturn");
-    m_ram.m_end = StringId("attackaerialrammingend");
-    m_ram.m_impact = StringId("attackaerialrammingimpact");
-    m_ram.m_flying = CCharClassAttack::Flying::kOnly;
-    m_ram.m_on_screen_for = 0.01f;
-    m_ram.m_after_2C8 = 3.0f;
-    m_ram.m_speed = 3300.0f, m_ram.m_speeds_up = 4.0f;
-    m_ram.m_least_above = 0.0f, m_ram.m_most_above = 1000.0f;
-    m_ram.m_least_aside = 300.0f, m_ram.m_most_aside = 1200.0f;
-    if (!newborn) m_ram.m_after_hold = 50.0f;
-    m_ram.m_brakes_for = 0.6f, m_ram.m_glides = 0.2f, m_ram.m_glides_for = 0.35f;
+namespace {
+// The parts of its life have the same preset.
+void add_presets_to(CCharClassAttack& attack, float weight, float again_after = 0) {
     for (int i = 0; i < 3; ++i) {
         auto preset = std::make_unique<CAttackPreset_Default>();
         preset->set_defaults();
         preset->m_least_pause = 0.5f, preset->m_most_pause = 0.7f;
+        preset->m_again_after = again_after;
         preset->m_looks_to_target = false;
-        preset->m_near = preset->m_medium = preset->m_far = newborn ? 6.0f : 1.0f;
-        m_ram.add_preset(std::move(preset));
+        preset->m_near = preset->m_medium = preset->m_far = weight;
+        attack.add_preset(std::move(preset));
     }
+}
+
+void set_ram(CCharClassAerialRammingAttack& ram, const char* name, const std::string& action, float speed, float speeds_up) {
+    ram.m_name = StringId(name);
+    ram.m_action = StringId((action + "init").c_str());
+    ram.m_turn = StringId((action + "turn").c_str());
+    ram.m_end = StringId((action + "end").c_str());
+    ram.m_impact = StringId((action + "impact").c_str());
+    ram.m_flying = CCharClassAttack::Flying::kOnly;
+    ram.m_on_screen_for = 0.01f;
+    ram.m_after_2C8 = 3.0f;
+    ram.m_speed = speed, ram.m_speeds_up = speeds_up;
+    ram.m_least_above = 0.0f, ram.m_most_above = 1000.0f;
+    ram.m_least_aside = 300.0f, ram.m_most_aside = 1200.0f;
+    ram.m_brakes_for = 0.6f, ram.m_glides = 0.2f, ram.m_glides_for = 0.35f;
+}
+}  // namespace
+
+// A newborn rams more often than the others, by the weights.
+void CCharClassAlphaAIComponent::add_attacks() {
+    const bool newborn = m_type == Type::kNewborn;
+    set_ram(m_ram, "RAMMING", "attackaerialramming", 3300.0f, 4.0f);
+    if (!newborn) m_ram.m_after_hold = 50.0f;
+    add_presets_to(m_ram, newborn ? 6.0f : 1.0f);
+
+    set_ram(m_triple_ram, "TRIPLERAMMING", "attacktripleaerialramming", 2800.0f, 2.0f);
+    add_presets_to(m_triple_ram, 1.0f);
+
+    m_mines_attack.m_name = StringId("MINES");
+    m_mines_attack.m_action = StringId("attackelectricmines");
+    m_mines_attack.m_flying = CCharClassAttack::Flying::kOnly;
+    m_mines_attack.m_on_screen_for = 0.01f;
+    m_mines_attack.m_after_fight_began = 2.0f;
+    m_mines_attack.m_lasts = 6.0f, m_mines_attack.m_pause_chance = 1.0f;
+    m_mines_attack.m_again_after = 10.0f, m_mines_attack.m_again_if_pushed = 3.0f;
+    add_presets_to(m_mines_attack, 1.0f);
+
+    m_single_mines.m_name = StringId("SINGLEMINES");
+    m_single_mines.m_action = StringId("attacksingleelectricminesrelax");
+    m_single_mines.m_flying = CCharClassAttack::Flying::kOnly;
+    m_single_mines.m_on_screen_for = 0.01f;
+    m_single_mines.m_after_fight_began = 2.0f;
+    add_presets_to(m_single_mines, 1.0f, 6.0f);
 }
 
 Struck CCharClassAlphaAIComponent::struck(const CEntity& own) const { return action_has(own, "Alpha Allow Push") ? Struck::kPushed : Struck::kBlocked; }
@@ -132,6 +164,8 @@ void CBaseAlphaAIComponent::declare(Declare<CBaseAlphaAIComponent>& d) { d.funct
 
 void CBaseAlphaAIComponent::renew() {
     CBossAIComponent::renew();
+    m_mine_first_before = 0;
+    m_mine_first = -1;
     m_mine_paths.clear();
 }
 
@@ -176,6 +210,7 @@ CAerialRammingAttack::She CBaseAlphaAIComponent::where_she_is() const {
 
 void CBaseAlphaAIComponent::step(float delta) {
     m_she = where_she_is();
+    if (!is_dead(entity)) step_mines(delta);
     CBossAIComponent::step(delta);
 }
 
@@ -207,16 +242,19 @@ void CAlphaAIComponent::add_layer_idle_path(float, const char*) { not_there("Add
 
 void CAlphaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBaseAlphaAIComponent::take_settings(its, its_own);
-    m_attacks.append(&m_ram);
+    for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_triple_ram), static_cast<CAttack*>(&m_mines_attack), static_cast<CAttack*>(&m_single_mines)}) m_attacks.append(each);
     const auto* const own = dynamic_cast<const CCharClassAlphaAIComponent*>(its);
     m_ram.take_settings(own ? &own->m_ram : nullptr);
+    m_triple_ram.take_settings(own ? &own->m_triple_ram : nullptr);
+    m_mines_attack.take_settings(own ? &own->m_mines_attack : nullptr);
+    m_single_mines.take_settings(own ? &own->m_single_mines : nullptr);
 }
 
 void CAlphaAIComponent::renew() {
     CBaseAlphaAIComponent::renew();
     m_uses_group_edges = true;
     m_ground.m_collider = {};
-    m_was_countered = false;
+    m_was_countered = m_attacks_now = false;
 }
 
 bool CAlphaAIComponent::goes_by_motion_speed() const {
@@ -311,6 +349,16 @@ void CAlphaAIComponent::died(const Hit& hit) {
 
 void CAlphaAIComponent::step(float delta) {
     constexpr float kDown = 5000.0f;                 // 0x0030C2D4
+    if (auto* const part = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack)); m_attacks_now && !is_dead(entity) && part && !part->m_attacks) {
+        m_attacks_now = false;
+        if (!m_chosen) {
+            m1A4 = 0;
+            AttackAsked asked;
+            asked.m_own = entity;
+            asked.m_done = &m_done;
+            if (CAttack* const next = choose_attack(asked, false)) part->begin(-1.0f, next, 0, StringId(""), 0);
+        }
+    }
     if (g_level_shapes && !is_dead(entity)) {
         const Vector3 at = entity->place.place();
         const Vector2 from{at.x, at.y}, to{at.x, canonical(at.y - kDown)};

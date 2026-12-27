@@ -42,6 +42,8 @@
 #include "game/world/fake_physics_movement.h"
 #include "game/world/finish_in_limits_attack.h"
 #include "game/world/alpha_ai.h"
+#include "game/world/electric_mine_movement.h"
+#include "game/world/electric_mines.h"
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
@@ -186,6 +188,14 @@ std::span<CClass* const> all_classes() {
         &game::CBehaviorTree::s_class,
         &game::CBossAIComponent::s_class,
         &game::CAlphaAerialRammingAttack::s_class,
+        &game::CAlphaElectricMinesAttack::s_class,
+        &game::CAlphaSingleElectricMinesAttack::s_class,
+        &game::CBaseAlphaElectricMinesAttack::s_class,
+        &game::CAlphaTripleAerialRammingAttack::s_class,
+        &game::CCharClassAlphaElectricMinesAttack::s_class,
+        &game::CCharClassAlphaSingleElectricMinesAttack::s_class,
+        &game::CCharClassAlphaTripleAerialRammingAttack::s_class,
+        &game::CCharClassBaseAlphaElectricMinesAttack::s_class,
         &game::CAlphaCheckMultiLayerChangeAction::s_class,
         &game::CAlphaHasMultiLayerArenaCondition::s_class,
         &game::CAlphaAIComponent::s_class,
@@ -323,6 +333,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassShipRechargeComponent::s_class,
         &game::CShipRechargeComponent::s_class,
         &game::CUsableComponent::s_class,
+        &game::CAlphaElectricMineMovement::s_class,
+        &game::CCharClassAlphaElectricMineMovement::s_class,
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,

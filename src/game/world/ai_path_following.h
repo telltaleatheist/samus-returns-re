@@ -23,6 +23,9 @@ class FollowingMode : public NavigationMode {
     // The share of its speed that it is told to come to, if any. @ 0x005C4A98
     const std::optional<float>& wanted() const { return m_wanted; }
 
+    // Whether its path turns back, to the left or to the right, no farther ahead than that. @ 0x005C4574
+    bool turns_round_within(float far) const;
+
     static constexpr int32_t kNowhere = -0x7FFFFFFF;
 
     int32_t m_at = kNowhere;                         // +0x64, the place of the path that it goes to, or below 0 of the way there
@@ -49,7 +52,7 @@ class FollowingMode : public NavigationMode {
     bool find_way_there(const Vector2& from);
     int32_t nearest() const;                         // @ 0x005C4300
     int32_t way_from(int32_t place) const;           // @ 0x005C4768
-    const Vector3* following(int32_t place, int32_t way) const;      // @ 0x005C4170
+    const Vector3* following(int32_t place, int32_t way, int32_t* number = nullptr) const;   // and which that is. @ 0x005C4170
     bool go_to(int32_t place);                       // false without that place. @ 0x004059B8
     void go_ahead(const Vector2& here);              // the point runs on. @ 0x00406858
     bool is_there() const;                           // or has passed it. @ 0x005C49F4

@@ -35,6 +35,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/ball_movement.h"
+#include "game/world/electric_mine_movement.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -234,14 +235,14 @@ template <class T> void read_numbers(T& its) {           // as beam_guns.py send
 // A missile, or the plain one that it derives from, with a collider of its own that is in no space.
 struct Flying {
     CEntity entity;
-    CCharClassProjectileMovement settings;
+    CCharClassAlphaElectricMineMovement settings;
     CFactionComponent faction;
     CCollisionComponent shapes;
     CCharClassCollisionComponent shapes_settings;
     CComponent plays;
     std::unique_ptr<CProjectileMovement> moves;
-    Flying(bool missile, const Collider* like) {
-        if (missile) moves = std::make_unique<CMissileMovement>(); else moves = std::make_unique<CProjectileMovement>();
+    Flying(bool missile, bool mine, const Collider* like) {
+        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else moves = std::make_unique<CProjectileMovement>();
         moves->take_settings(&settings, false);
         moves->entity = shapes.entity = &entity;
         shapes.settings = &shapes_settings;
@@ -459,11 +460,11 @@ int main() {
                 break;
             }
             case 'E': g_shots.end_all(); continue;
-            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile, looks before, whose side it is on
+            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine), looks before, whose side it is on
                 const Vector3 muzzle = read_one<Vector3>(), direction = read_one<Vector3>(), added = read_one<Vector3>();
                 const uint32_t kinds = read_one<uint32_t>(), breaks = read_one<uint32_t>();
                 game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
-                flying = std::make_unique<Flying>(step.b & 1, c);
+                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, c);
                 CProjectileMovement& moves = *flying->moves;
                 flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2 & 7);
                 actions_start = step.b & 32, started_action.clear();

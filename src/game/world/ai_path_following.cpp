@@ -57,20 +57,54 @@ const Vector3* FollowingMode::place_of(int32_t number) const {
     return number < places_of(path) ? &path->lines[0][size_t(number)] : nullptr;
 }
 
-const Vector3* FollowingMode::following(int32_t place, int32_t way) const {
+const Vector3* FollowingMode::following(int32_t place, int32_t way, int32_t* number) const {
+    const auto its = [&](int32_t which) {
+        if (number) *number = which;
+        return place_of(which);
+    };
     const int32_t count = places_of(m_follow.path.value_or(nullptr));
     int32_t next = place + way;
     if (place < 0) {
         next = place + 1;
-        if (const Vector3* const its = next < 0 ? place_of(next) : nullptr) return its;
+        if (const Vector3* const there = next < 0 ? its(next) : nullptr) return there;
         if (next == 0) next = m_first;
     }
     if (count > 0 && (next < 0 || next >= count)) {
-        if (m_follow.type == PathOrder::Type::kPingPong) return place_of(place - way);
-        if (m_follow.type == PathOrder::Type::kLoop) return place_of(way > 0 ? 0 : count - 1);
+        if (m_follow.type == PathOrder::Type::kPingPong) return its(place - way);
+        if (m_follow.type == PathOrder::Type::kLoop) return its(way > 0 ? 0 : count - 1);
         return nullptr;
     }
-    return place_of(next);
+    return its(next);
+}
+
+// FIX (A): the original never ends on a path without an end whose places are all one.
+bool FollowingMode::turns_round_within(float far) const {
+    if (!places_of(m_follow.path.value_or(nullptr))) return false;
+    const auto minus = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; };
+    const auto goes_left = [](const Vector3& from, const Vector3& to) { return 0 <= canonical(from.x - to.x); };
+    int32_t at = m_at;
+    const Vector3* next = place_of(at);
+    if (!next) return false;                         // FIX (A): the original reads through null
+    const Vector3 here = m_entity->place.place();
+    const bool begins_left = goes_left(here, *next);
+    Vector3 from = here;
+    float gone = 0;
+    for (int32_t idle = 0; next && !(far < gone) && idle <= places_of(*m_follow.path);) {
+        Vector3 to = *next;
+        const Vector3 way = minus(to, from);
+        const float part = canonical(std::sqrt(canonical(canonical(canonical(way.x * way.x) + canonical(way.y * way.y)) + canonical(way.z * way.z))));
+        idle = part > 0 ? 0 : idle + 1;
+        gone = canonical(gone + part);
+        if (far < gone) {                            // only as much of it as is that near
+            const float one = canonical(1.0f / part), much = canonical(part - canonical(gone - far));
+            const auto along = [&](float begin, float its) { return canonical(begin + canonical(canonical(its * one) * much)); };
+            to = {along(from.x, way.x), along(from.y, way.y), along(from.z, way.z)};
+        }
+        if (goes_left(from, to) != begins_left) return true;
+        from = to;
+        next = following(at, m_way, &at);
+    }
+    return false;
 }
 
 // The nearest of those on the side that it looks to, or that the order says; if it looks to neither, the nearest on the side whose nearest is farther.

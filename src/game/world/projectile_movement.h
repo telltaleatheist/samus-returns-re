@@ -32,10 +32,10 @@ class CCharClassWeaponMovement : public CCharClassComponent {
     enum class LightningReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAnimation, kInhibits };
     enum class Strength : int32_t { kDefault, kMedium, kHard, kSuperHard, kNone };
 
-    String m_damage_name;                            // +0x34, of a number in a table (0x003D2264); the missiles name none
+    String m_damage_name;                            // +0x34, of a tunable number; the missiles name none
     String m_source_names;                           // +0x48
     uint32_t m_kinds = 0;                            // +0x5C, a DamageSource for each
-    DamageType m_type = DamageType::kUnknown;        // +0x60; nothing ported looks at it, nor at the next two
+    DamageType m_type = DamageType::kUnknown;        // +0x60; nothing ported looks at the next
     LightningReaction m_lightning = LightningReaction::kInhibits;   // +0x64
     Strength m_strength = Strength::kDefault;        // +0x68
 };
@@ -123,7 +123,7 @@ class CProjectileMovement : public CWeaponMovement {
     virtual bool hit_wall(const Touch& touch);                       // it stands there from now on. @ 0x0036BA68
     // Whether something ends it on the way from one place to the other. By its collider, or, without one or when that isn't asked for, by a line twice as
     // long. `looks`: what its collider touches where it begins counts too, if it goes into that; its settings may say so as well. @ 0x0036B2B0
-    // Left out: a push with a length of its own (+0x304 to +0x334) and layers for where it begins (+0x33E, +0x340), which only what enemies fire is given.
+    // Left out: a push with a length of its own (+0x304 to +0x334), which only what enemies fire is given.
     bool hits(const Vector3& from, const Vector3& to, bool looks, bool by_collider);
 
     float m_farthest = -1.0f;                        // +0x2AC, from the shooter; below 0: any
@@ -149,16 +149,18 @@ class CProjectileMovement : public CWeaponMovement {
     float m_left = -1.0f;                            // +0x338, of its seconds
     bool m_follows_shooter = true;                   // +0x33C, its speed is added in each step
     bool m_faces_way = true;                         // +0x33D
-    // +0x33E not kept, 10 bytes: whether it has layers of its own for where it begins, and those (+0x340), which only what enemies fire is given; the rest not known
+    // +0x33E not kept, 2 bytes: whether it has the next
+    uint16_t m_begins_on = 0;                        // +0x340, the layers that count where each step begins, whatever its settings say; 0: it has none of its own
+    // +0x344 not kept, 4 bytes: its settings once more
 
  protected:
     void fly_with(float speed);                      // along its way
+    uint16_t layers() const;                         // with those of whoever is on another side. @ 0x005B6DCC, and inline in 0x0036B2B0
 
  private:
     void find_collider();
     // Of the contacts the first that ends it. `inside`: where it is, so that only what it goes into counts. @ 0x0036BC28
     bool ends_at(const NearestTouches& all, bool inside, const Vector2& along);
-    uint16_t layers() const;                         // with those of whoever is on another side. Inline in 0x0036B2B0
 };
 
 // vtable 0x006CF674. It leaves the gun slowly, and then its own drive takes it to full speed.

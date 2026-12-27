@@ -91,8 +91,14 @@ class CAerialRammingAttack : public CAttack {
     float m_away = 0;                                // +0x170, from her in the last step
     const CCharClassAerialRammingAttack* m_its_own = nullptr;   // +0x174, its settings, if they are such
 
- private:
+ protected:
     void go_to(State next);                          // at once, but for a step. As at 0x0037B580
+    void stand_here();                               // @ 0x005B871C
+    // Where the action before the ram leads to from here, and with `slows` as it slows down when she is behind it. @ 0x005B804C, with 0 for that
+    Vector3 from_there(bool slows = true) const;
+    bool is_free(const CEntity* own, const Vector3* from) const;   // from there, or for null from_there(). @ 0x005B7A10
+
+ private:
     void change();                                   // @ 0x006A729C
     void enter(State now, State before);
     void step_state(float delta, NavigationOrder& order);   // that of its state, which says how it goes on
@@ -114,9 +120,7 @@ class CAerialRammingAttack : public CAttack {
     She where_she_is() const;                        // as its AI has it; kInTheOpen without one of an Alpha or a Gamma
     Vector3 to_her() const;                          // the place that it aims at, above the floor she is on; 0 without her. @ 0x005B87DC
     Vector3 after_action(bool to_left) const;        // where the action before the ram leads to from here. In 0x005B804C and 0x0037AC6C
-    Vector3 from_there() const;                      // the same as it is now, and as it slows down when she is behind it. @ 0x005B804C, with 0
     void find_way(const Vector3& from, const Vector3& to, She she, LevelPath& out) const;   // @ 0x005B82C8
-    bool is_free(const CEntity* own, const Vector3* from) const;   // from there, or for null from_there(). @ 0x005B7A10
     // Whether its shape can go there, or her's is what stops it: `hers`. Else how far it can. @ 0x005B7D78
     bool goes(const CEntity& own, const Vector3& from, const Vector3& to, Vector3* out, bool* hers) const;
 };
@@ -130,6 +134,36 @@ class CAlphaAerialRammingAttack : public CAerialRammingAttack {
     const CClass* get_class() const override { return &s_class; }
 
     CAlphaAerialRammingAttack() = default;           // @ 0x003CC680
+};
+
+// vtable 0x006E02F4
+class CCharClassAlphaTripleAerialRammingAttack : public CCharClassAerialRammingAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0xF4;
+    static CClass s_class;   // @ 0x00781708
+    static void declare(Declare<CCharClassAlphaTripleAerialRammingAttack>&) {}
+    const CClass* get_class() const override { return &s_class; }
+
+    CCharClassAlphaTripleAerialRammingAttack() = default;            // @ 0x0051713C
+
+    // +0xEC not kept, 8 bytes: 1.32 and 4, which nothing found reads
+};
+
+// Up to three rams, one right after the other; not for a newborn. Left out: as before, and while it is frozen by a Super Missile (0x005C8558). vtable 0x006DE864
+class CAlphaTripleAerialRammingAttack : public CAlphaAerialRammingAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x180;
+    static CClass s_class;   // @ 0x0078144C
+    static void declare(Declare<CAlphaTripleAerialRammingAttack>&) {}
+    const CClass* get_class() const override { return &s_class; }
+
+    CAlphaTripleAerialRammingAttack() = default;     // @ 0x0042F02C
+    void begins() override;                          // @ 0x0042EFDC
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005C8558
+    void event_142() override;                       // the next one, if the way is free. @ 0x0042EE20
+
+    // +0x178 not kept, 4 bytes: its settings once more
+    int32_t m_rams = 0;                              // +0x17C
 };
 
 }  // namespace msr::game

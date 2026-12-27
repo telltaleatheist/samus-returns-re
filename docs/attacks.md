@@ -157,11 +157,11 @@ The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks th
 - Of `CAIAttackComponent`: that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
-- In 0x5E19D4: a boss's attacks (+0x68), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
+- In 0x5E19D4: a free line to the target (+0x30, 0x5A39D4), Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), which way one looks that goes along walls (0x5A8FDC), or whose movement is a `CSideEnemyMovement` or a kind of it (0x5B30E8: by the step of its path, turned
   round by bits of its animation part's +0x128, or by its angles). Ours takes the movement's +0x48 for all. That is right for a `CEnemyMovement`, as the hornoad's; the gullugg's is a side one, but its preset has `m_bCheckViewDirection` off. And places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but the first Metroid's ram ([alpha.md](alpha.md)): its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)): its list is empty, and no attack begins.

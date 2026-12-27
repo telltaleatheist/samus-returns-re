@@ -8,6 +8,7 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/boss_ai.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
@@ -118,6 +119,7 @@ bool CAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     if (asked.m_class && asked.m_class != get_class()) return false;
     const auto* const moves = dynamic_cast<const CMovementComponent*>(asked.m_own->way(Way::kMovement));
     if (moves && m_its->m_flying != CCharClassAttack::Flying::kEither && moves->is_flying() != (m_its->m_flying == CCharClassAttack::Flying::kOnly)) return false;
+    if (const auto* const boss = dynamic_cast<const CBossAIComponent*>(m_entity->way(Way::kAI)); boss && 0 < m_its->m_after_fight_began && boss->m_fights_for < m_its->m_after_fight_began) return false;
     if (!distance_is_right(asked)) return false;
     const CEntity* const target = target_of(*asked.m_own);
     if (target && m_its->m_most_height >= 0 && m_its->m_most_height < canonical(target->place.place().y - m_entity->place.place().y)) return false;
