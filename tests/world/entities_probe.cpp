@@ -26,6 +26,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
 #include "game/world/scenario.h"
@@ -329,7 +330,7 @@ void act(const std::string& what) {
     size_t which = 0;
     int more = 0;
     words >> name >> which >> more;
-    CEntity* const one = every.at(which);
+    CEntity* const one = which < handles.size() ? handles[which].get() : every.at(which);   // one deleted in this same step is gone
     if (!one) return;
     if (name == "add") kept_lists->add(one);
     if (name == "remove") kept_lists->remove(one);
@@ -356,7 +357,8 @@ const ClassTable& class_table() { return reading_files ? without_doubles : table
 int main() {
     for (CClass* const own : std::initializer_list<CClass*>{
              &CCharClassComponent::s_class, &CCharClassModelUpdaterComponent::s_class, &CCharClassAnimationComponent::s_class, &CCharClassFXComponent::s_class,
-             &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class, &CComponent::s_class}) {
+             &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class,
+             &CCharClassGrabComponent::s_class, &CComponent::s_class}) {
         own->build();
         table.add(own);
         without_doubles.add(own);

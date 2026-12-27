@@ -269,7 +269,7 @@ def requests(rng, things):
                 groups.append(name)
             by_hash = sorted(there(), key=lambda i: word(word(made[i] + 0x3C) + 0x10))      # as the level's own groups are
             for name, count in (("some", 12), ("others", 14)):
-                chosen = set(rng.sample(there(), count))
+                chosen = set(rng.sample(there(), min(count, len(there()))))
                 yield "group_of", name, *(str(i) for i in by_hash if i in chosen)
                 groups.append(name)
         kind = rng.random()

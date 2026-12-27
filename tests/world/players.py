@@ -6,6 +6,7 @@ set back (0x144938) and when the level changes (0x156BB8); and how they go (0x13
 Without an argument: drawn actor files, in which some calls are kept until an entity is taken into use. With "real": the player's own three and what they need; the
 colliders are then each side's own. The parts are otherwise as in entities.py, the lists as in entity_steps.py. Left out of the original: the store of
 entities made ahead, the inventory, what the minimap's screen shows. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+from collections import Counter
 import os
 from pathlib import Path
 import random
@@ -23,7 +24,7 @@ FOLDERS = ["weapons", "characters", "props", "logic", "items", "spawnpoints", "e
 PACKS = [f"packs/players/{suit}{fusion}.pkg" for fusion in ("", "_fusion") for suit in ("common", "power", "varia", "gravity")] + \
     ["packs/players/samus.pkg", "packs/players/samus_discardables.pkg"]
 COLLISION = "CCollisionComponent"
-mounted, waiting, given = set(), [], {}
+mounted, waiting, given = Counter(), [], {}     # how often each pack is mounted: it goes with the last
 
 
 def ready():
@@ -48,8 +49,8 @@ def at(address):
 
 # The pack manager, as pack_manager.h has it, which has a test of its own.
 at(0x16CC84)(lambda _, name, *more: waiting.append(name_at(name)))
-at(0x16D2AC)(lambda _, name, *more: mounted.discard(name_at(name)))
-at(0x19024C)(lambda _, name, *more: int(name_at(name) in mounted))
+at(0x16D2AC)(lambda _, name, *more: mounted.subtract([name_at(name)] if mounted[name_at(name)] else []))
+at(0x19024C)(lambda _, name, *more: int(mounted[name_at(name)] > 0))
 
 
 @at(0x151670)
@@ -112,7 +113,7 @@ def show():
                 out.append("layers" + "".join(f" {name_at(row)}={word(word(row + 0x18) + 0x88) & 0xFFFF:x}" for row in rows))
     there = actors.actors()
     out.append("files" + "".join(f" {name}:{word(there[name] + 0x50)}" for name in NAMES if name in there))
-    out.append("packs" + "".join(f" {pack[14:-4]}" for pack in PACKS if pack in mounted))
+    out.append("packs" + "".join(f" {pack[14:-4]}" for pack in PACKS if mounted[pack]))
 
 
 def players(what, *more):
