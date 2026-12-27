@@ -5,12 +5,14 @@
 #include "crt/arm_float.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/movement.h"
 
 namespace msr::game {
 
-// Left out: that she has none while the Grapple Beam holds her (0x005A991C).
+// None while one holds the other.
 Vector3 added_speed(const CEntity& shooter, const Vector3& direction, uint8_t aims) {
+    if (const CGrabComponent* const holds = grab_of(shooter); holds && holds->is_in_grab()) return {0, 0, 0};
     const auto* const movement = static_cast<const CMovementComponent*>(shooter.way(Way::kMovement));
     Vector3 more = movement ? movement->real_speed : Vector3{0, 0, 0};
     if (aims == kAimUp) more.x = 0, more.y = more.y > 0 ? more.y : 0;

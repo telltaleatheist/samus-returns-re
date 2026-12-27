@@ -5,13 +5,16 @@
 
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_component.h"
 #include "game/world/all_ai.h"
 #include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
@@ -20,6 +23,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
 
@@ -66,10 +70,10 @@ void CCharClassGrabComponent::read_settings(data::FileReader& from) {
         kind.m_target_class = StringId(from.text());
         kind.m_action = StringId(from.text());
         kind.m_seconds = from.take<float>();
-        for (bool* const each : {&kind.m14, &kind.m15, &kind.m_ends_shots, &kind.m18}) *each = from.flag();
+        for (bool* const each : {&kind.m_level_with, &kind.m_not_by_melee, &kind.m_ends_shots, &kind.m18}) *each = from.flag();
         for (Grab::Range* const range : {&kind.m_begins, &kind.m_holds}) {
-            for (float* const each : {&range->m_least.x, &range->m_least.y, &range->m_least.z, &range->m_most.x, &range->m_most.y, &range->m_most.z, &range->m18, &range->m1C}) *each = from.take<float>();
-            range->m20 = from.flag(), range->m24 = from.flag();
+            for (float* const each : {&range->m_least.x, &range->m_least.y, &range->m_least.z, &range->m_most.x, &range->m_most.y, &range->m_most.z, &range->m_most_above_ground, &range->m_its_most_above_ground}) *each = from.take<float>();
+            range->m_on_ground = from.flag(), range->m_its_on_ground = from.flag();
         }
         if (from.good()) m_kinds.push_back(kind);
     }
@@ -103,8 +107,93 @@ bool CGrabComponent::can_be_held() const {
     return entity->seconds_left < 0 && !(g_entity_store && g_entity_store->rests(*entity)) && !(life && life->is_dead()) && !is_in_grab();
 }
 
+bool CGrabComponent::is_in_reach(const Grab& kind, const Grab::Range& range, CEntity& her) const {
+    if (kind.m_not_by_melee) return false;
+    if (!crt::lt_or_nan(canonical(her.place.matrix().rows[0][2] * entity->place.matrix().rows[0][2]), 0)) return false;   // they look at each other, or both away
+    if (const CAnimationComponent* const its = animation_of(*entity)) {
+        Matrix joint_at = scale_matrix(1, 1, 1);
+        const StringId& action = kind.m_target_action.empty() ? kind.m_action : kind.m_target_action;
+        if (Matrix at; its->joint_in(0, its->find_for_joint(action, joint()), joint(), &at)) joint_at = at;
+        const Vector3 way_to_her = way({joint_at.rows[0][3], joint_at.rows[1][3], joint_at.rows[2][3]}, her.place.place());
+        const auto within = [](float value, float least, float most) { return !crt::lt_or_nan(value, least) && !crt::gt_or_nan(value, most); };
+        if (!within(way_to_her.x, range.m_least.x, range.m_most.x) || !within(way_to_her.y, range.m_least.y, range.m_most.y) || !within(way_to_her.z, range.m_least.z, range.m_most.z)) return false;
+    }
+    const auto in_air = [](const CEntity& who) { const auto* const moves = dynamic_cast<const CMovementComponent*>(who.way(Way::kMovement)); return moves && moves->in_air; };
+    return !(range.m_on_ground && in_air(her)) && !(range.m_its_on_ground && in_air(*entity));
+}
+
+const Grab* CGrabComponent::kind_for(CEntity& her) const {
+    const CGrabComponent* const hers = grab_of(her);
+    const auto* const its = dynamic_cast<const CCharClassGrabComponent*>(settings);
+    if (!hers || !hers->can_be_held() || !its || !her.actor_class) return nullptr;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    for (const Grab& kind : its->m_kinds)
+        if (kind.m_target_class == her.actor_class->name && !kind.m_not_by_melee && (!ai || ai->may_be_held(kind, her)) && is_in_reach(kind, kind.m_begins, her)) return &kind;
+    return nullptr;
+}
+
+const Grab* CGrabComponent::kind_after(CEntity& her) const {
+    const CGrabComponent* const hers = grab_of(her);
+    const auto* const its = dynamic_cast<const CCharClassGrabComponent*>(settings);
+    if (!m_is_ready || !hers || !hers->can_be_held() || !its || !her.actor_class) return nullptr;
+    if (!(entity->seconds_left < 0) || (g_entity_store && g_entity_store->rests(*entity)) || !may_have(*entity, "Can Be Grabbed")) return nullptr;
+    if (her.way(Way::kSamusMovement) && action_has(her, "Hang")) return nullptr;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    for (const Grab& kind : its->m_kinds)
+        if (kind.m_target_class == her.actor_class->name && !kind.m_not_by_melee && (!ai || ai->may_be_held(kind, her)) && is_in_reach(kind, kind.m_begins, her) && is_in_reach(kind, kind.m_holds, her)) return &kind;
+    return nullptr;
+}
+
+namespace {
+CEntity* who_hits(const Hit& hit) {
+    const auto* const flies = hit.m_by ? dynamic_cast<const CWeaponMovement*>(hit.m_by->way(Way::kMovement)) : nullptr;
+    return flies ? flies->m_shooter.get() : hit.m_by;
+}
+}  // namespace
+
+void CGrabComponent::was_hit(const Hit& hit) {
+    CEntity* const her = who_hits(hit);
+    if (const Grab* const kind = her ? kind_after(*her) : nullptr) grab_of(*her)->ask(*kind, *entity);
+}
+
+void CGrabComponent::died_of(const Hit& hit) {
+    CEntity* const her = who_hits(hit);
+    if (!her || !kind_after(*her)) return;
+    CGrabComponent& hers = *grab_of(*her);
+    if (hers.m_state == State::kIsAsked && hers.m_asked.get() == entity) hers.m_state = State::kNone, hers.m_asked = {};
+}
+
+void CGrabComponent::shake_by_shot(int32_t kind) const {
+    constexpr float kLittle = 0.0001f;
+    const CEntity* const other = m_holder ? m_holder.get() : m_target.get();
+    const CGrabComponent* const theirs = kind != 2 && other ? grab_of(*other) : nullptr;
+    const auto* const its = theirs ? dynamic_cast<const CCharClassGrabComponent*>(theirs->settings) : nullptr;
+    if (!its || its->m_camera_effect.empty()) return;
+    const Vector3 to = way(entity->place.place(), other->place.place());
+    const float square = canonical(canonical(canonical(to.x * to.x) + canonical(to.y * to.y)) + canonical(to.z * to.z));
+    const float one = canonical(1.0f / canonical(canonical(std::sqrt(square)) + kLittle));
+    shake_camera(its->m_camera_effect, {canonical(to.x * one), canonical(to.y * one), canonical(to.z * one)});
+}
+
+void CGrabComponent::be_ready_for(CEntity& her) {
+    m_ready_for = EntityHandle(&her);
+    m_is_ready = true;
+}
+
+void CGrabComponent::end_ready() {
+    m_is_ready = false;
+    if (plays_action(*entity, "attacksynchrofail")) start_action(*entity, "attacksynchronograbfail", kOnlyAfter | kKeepsSeconds);
+    m_ready_for = {};
+}
+
+void CGrabComponent::step_ready() {
+    CEntity* const her = m_ready_for.get();
+    if (m_is_ready && !(her && may_have(*entity, "Can Be Grabbed") && kind_for(*her))) end_ready();
+}
+
 void CGrabComponent::step(float delta) {
     CComponent::step(delta);
+    step_ready();
     if (!is_in_grab()) {
         m_free_seconds = canonical(m_free_seconds + delta);
         if (m_state == State::kIsAsked && m_asked) {
@@ -122,6 +211,11 @@ void CGrabComponent::tell(CEntity& other, const char* own, const char* others) c
     if (theirs) theirs->call_own(others);
 }
 
+void CGrabComponent::tell_minds(const CEntity& other, bool holds) const {
+    for (const CEntity* const each : {static_cast<const CEntity*>(entity), &other})
+        if (auto* const ai = dynamic_cast<CAIComponent*>(each->way(Way::kAI))) holds ? ai->hold_begins() : ai->hold_ends();
+}
+
 void CGrabComponent::begin() {
     CEntity* const target = m_asked.get();
     CGrabComponent* const theirs = target ? grab_of(*target) : nullptr;
@@ -129,6 +223,7 @@ void CGrabComponent::begin() {
         m_state = State::kNone, m_asked = {};
         return;
     }
+    if (m_is_ready) end_ready();
     m_state = theirs->m_state = State::kIsHeld;
     m_target = EntityHandle(target);
     theirs->m_holder = theirs->m_asked = EntityHandle(entity);
@@ -167,6 +262,7 @@ void CGrabComponent::begin() {
         own->forget_motion();
         m_joins = Joins::kIsThere;
     }
+    tell_minds(*target, true);
     tell(*target, "OnStartGrab", "OnGrabbedBy");
 }
 
@@ -327,7 +423,7 @@ void CGrabComponent::let_go() {
     }
     turn_part(*entity, Way::kInterpolation, true);
     turn_ai_on();
-    if (target) tell(*target, "OnEndGrab", "OnEndGrabbedBy");
+    if (target) tell_minds(*target, false), tell(*target, "OnEndGrab", "OnEndGrabbedBy");
 }
 
 }  // namespace msr::game

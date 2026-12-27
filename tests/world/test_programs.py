@@ -30,6 +30,7 @@ program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
 program("camera_around_in_play", target="camera_around_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
+program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("drops_in_play", target="drops_in_play_probe", needs=["MSR_DUMP"])
 program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
 program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["dies"], needs=["MSR_DUMP"])
@@ -209,6 +210,8 @@ program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.
 program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("countered", target="countered_probe", script="tests/world/countered.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("special_energy", target="special_energy_probe", script="tests/world/special_energy.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

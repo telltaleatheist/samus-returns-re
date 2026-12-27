@@ -96,7 +96,7 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
 };
 
 // Left out: its attacks but the ram, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
-// Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), the message that teaches the player to strike a newborn back (0x0030A5AC), and the edges
+// Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), and the edges
 // of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
  public:
@@ -111,7 +111,11 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
     HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
-    void died(const Hit& hit) override;                              // it is thrown away from her. Left out: a newborn's message (0x00496658), and its ice (0x00309F34). @ 0x0030BE64
+    void died(const Hit& hit) override;                              // it is thrown away from her. A newborn's message goes. Left out: its ice (0x00309F34). @ 0x0030BE64
+    void countered(CEntity& by) override;                            // the message of a newborn goes, and its ram counts as over. @ 0x0030A10C
+    bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AD90C, 0x005AD920
+    void hold_ends() override;                                       // it is turned around. @ 0x0030D8BC
+    void fight_changed() override;                                   // a newborn's teaches the player to strike back, until that was done. @ 0x0030A5AC
     void was_hurt(const Hit& hit) override;                          // a missile throws it back, where its action lets it. @ 0x0030C4D0
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914
@@ -127,10 +131,12 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     bool m_uses_group_edges = true;                  // +0xD28
     // +0xD2C not kept, 1064 bytes: how long a Super Missile holds it, its colors, and the arenas of several layers
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
+    bool m_was_countered = false;                    // +0x1155
     CAlphaAerialRammingAttack m_ram;                 // +0x1158
     // +0x12D0 not kept, 484 bytes: its other attacks
 
  private:
+    bool is_newborn() const;
     float factor(const Hit& hit, bool in_head) const;                // of the damage
 };
 

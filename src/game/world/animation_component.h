@@ -71,6 +71,8 @@ class CAnimationComponent : public CComponent {
     const Action* find_action(const StringId& half, const StringId& name, bool by_place) const;
     // The first of that name, of any half, that moves the creature, or null. @ 0x005B3750
     const Action* find_moving(const StringId& name) const;
+    // That of the half that moves a joint, or of the last half that was looked at; null without one. @ 0x00212D08
+    const Action* find_for_joint(const StringId& name, const StringId& joint) const;
     // The arguments of the tag of the action at play, or null. @ 0x005B33F8
     NamedValues* tag(const StringId& name) const;
     bool tag_number(const StringId& tag, const StringId& argument, float* value) const;   // @ 0x001D849C

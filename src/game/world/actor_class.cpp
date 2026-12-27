@@ -89,7 +89,7 @@ bool CCharClass::read(data::Bytes file) {
     m115 = from.flag();
     m116 = from.flag();
     not_enemy = std::strcmp(from.text(), "Enemies") != 0;
-    m11C = from.flag();
+    m_ai_goes_on = from.flag();
     read_names(from, &needs);
     read_names(from, &m9C);
     const auto count = from.take<int32_t>();

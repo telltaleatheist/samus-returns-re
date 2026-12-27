@@ -25,6 +25,9 @@ class CAIAttackComponent : public CAttackComponent {
     void end_attack() override;                                      // @ 0x00326660
     HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // @ 0x00326564
     HitResult touched(CEntity& who, const Touch& touch, Collider* theirs, bool whatever) override;   // @ 0x003265F4
+    // Its action says what it plays then: one for when the player may take hold of it, and that is `kind`, another for when she may not. It is put level with her, or at least upright.
+    // Left out: how often that was (+0x18C), which nothing found reads. @ 0x00325634
+    void countered(CEntity& by, const Grab* kind) override;
     void begins() override;                                          // @ 0x00325378
     void ends() override;                                            // @ 0x00325340
 
@@ -50,10 +53,10 @@ class CAIAttackComponent : public CAttackComponent {
     bool m_met = false;                              // +0x189, within a step
     bool m_met_wall = false;                         // +0x18A
     // +0x18B not kept, 1 byte: that its AI was stopped; nothing found sets it
-    // +0x18C not kept, 4 bytes: of a counter (0x00325634)
+    // +0x18C not kept, 4 bytes: how often it was countered
     LevelPath m_way;                                 // +0x190, that an attack goes along: its own, not one of the level's
     bool m_touched = false;                          // +0x1C0
-    uint32_t m_countered_by = 0;                     // +0x1C4, which blow countered it, as CAbilityComponent::m_blow; nothing ported sets it (0x00325634)
+    uint32_t m_countered_by = 0;                     // +0x1C4, which blow countered it, as CAbilityComponent::m_blow
     String m_bumped{""};                             // +0x1C8, what its action ended with: NONE or WALL, and empty before the first
     // +0x1DC not kept, 16 bytes: how it hears of the ends of its movement's steps (0x003253D0, 0x00325560)
 

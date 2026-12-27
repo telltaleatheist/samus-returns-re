@@ -12,6 +12,7 @@
 
 namespace msr::game {
 
+struct Grab;
 // vtable 0x006DA070
 class CCharClassAttackComponent : public CCharClassComponent {
  public:
@@ -60,6 +61,7 @@ class CAttackComponent : public CComponent {
     virtual HitResult touched(CEntity& who, const Touch& touch, Collider* theirs, bool whatever);
     // It has hurt someone: the action after that, by where its target is, and it may turn to them. Whether it plays one. vtable +0x9C. @ 0x002E46A0
     virtual bool has_hurt();
+    virtual void countered(CEntity& /*by*/, const Grab* /*kind*/) {}   // by a blow of the player's. vtable +0x90. @ 0x002E4D48
     virtual void begins() {}                                         // vtable +0xA0. @ 0x002E4D4C
     virtual void ends() { m_attacks = m_has_hurt = false; }          // vtable +0xA4. @ 0x002E4D38
 

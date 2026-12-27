@@ -18,6 +18,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
 #include "game/world/sub_areas.h"
@@ -123,6 +124,7 @@ void CGunComponent::shoot(bool first) {
     if (m_fire) m_fire->ask(gun, !first, how());
     if (m_charge_stays) end_charge(false);
     m_charge_given = false;
+    if (const CGrabComponent* const holds = grab_of(*entity)) holds->shake_by_shot(mB0);
     if (aim) aim->gun_fired();
 }
 

@@ -25,6 +25,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -159,7 +160,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
 }
 
 // Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); her abilities, of which some keep a hit off or answer it (0x005B7620), and the Energy Shield
-// (0x005A4760); that in the ball with both ways shut nothing at all counts as with her; that who holds her (+0x184) matters;
+// (0x005A4760); that in the ball with both ways shut nothing at all counts as with her;
 // that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what scripts and others hear (0x002C19B8, +0x1750 of the game's object); and what comes of no life with "Ignore Death".
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
@@ -187,22 +188,25 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     static const StringId kAbility("ABILITY");
     auto* const melee = dynamic_cast<CAbilityComponent*>(entity->part(kAbility));
     HitResult result = HitResult::kNothing;
-    if (!m_only_reacts) result = melee && melee->keeps_off(hit) ? HitResult::kBlocked : lose_to(hit);
+    if (!m_only_reacts) result = melee ? melee->keeps_off(hit) : HitResult::kNothing;
+    if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {
         if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds
         if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);
     }
 
-    const bool reacts = (!hit.m_without_reaction && !(m44 > 0) && !action_has(*entity, "Ignore Reaction") && result != HitResult::kCannotBeHurt && result != HitResult::kBlocked) || hit.m_always_reacts;
-    const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");   // @ 0x005A9AD4
-    if (hit.m_by && result != HitResult::kBlocked && !climbs && !hit.m_without_turn && !action_has(*entity, "Ignore Rotate To Damage") && (reacts || m_life <= 0)) turn_to(hit, false);
+    const CGrabComponent* const holds = grab_of(*entity);
+    const bool reacts = (!hit.m_without_reaction && !(m44 > 0) && !action_has(*entity, "Ignore Reaction") && result != HitResult::kCannotBeHurt && result != HitResult::kBlocked && result != HitResult::kCountered) || (hit.m_always_reacts && !(holds && holds->is_in_grab()));
+    const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing"), counters = result == HitResult::kCountered;   // @ 0x005A9AD4
+    if (hit.m_by && result != HitResult::kBlocked && !climbs && (counters || (!hit.m_without_turn && !action_has(*entity, "Ignore Rotate To Damage") && (reacts || m_life <= 0)))) turn_to(hit, counters);
 
     if (!(m_life > 0)) {
         if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
         return result;
     }
     if (reacts) react(hit);
+    if (counters) return melee->counter(*hit.m_by), result;
     if (result == HitResult::kBlocked) return melee->answer(hit), result;
     if (result != HitResult::kNoHarm && !hit.m_without_reaction && is_safe_then) {
         m_not_hurt_for = m_safe_for;
@@ -220,9 +224,10 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 
-// Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,
+// Left out: the script's "OnBeforeDamage" (0x0020F0F0), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,
 // and what the gun does after a hit with an action of its own (0x002A89AC).
 void CPlayerLifeComponent::react(Hit& hit) {
+    if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
     if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->let_go_when_hurt();
     if (hit.m_kinds & kLaser) crt::random();                       // which of two sounds
     const CAnimationComponent* const animation = animation_of(*entity);
@@ -290,12 +295,13 @@ void CPlayerLifeComponent::step_flash(float delta) {
 
 Passes CPlayerLifeComponent::lets_through(uint32_t, const Collider*) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
 
-// Left out: her abilities end (0x003080C0), who holds her lets go (0x005A991C, 0x002C02BC), the hit's own action for it (its +0x5C, which nothing
+// Left out: her abilities end (0x003080C0), the hit's own action for it (its +0x5C, which nothing
 // ported sets), the script's "OnPlayerDeadControl" in a room that brings her back on the spot (the game's +0x154), two lists of a boss's checkpoint (0x003A3984),
 // and that a script of hers hears of it.
 void CPlayerLifeComponent::died(State before, const Hit* hit) {
     CCharacterLifeComponent::died(before, hit);
     end_flash();
+    if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
     if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     if (entity->way(Way::kAnimation) && !hit->m_without_action && !m_death_action.empty()) play(m_death_action, -1, kOnlyAfter);
     if (auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement))) moves->dies();

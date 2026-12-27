@@ -180,7 +180,7 @@ A blow in time ([melee.md](melee.md)) gives the camera to MELEE (`melee_camera.c
 - **At its end** time goes at its own speed at once, and all creatures act again (0x41BB54, 0x26CDA8). It ends that way too when she dies, as "death" ranks higher, and when another level comes. Then METROID has the camera again and eases back.
 
 Meanwhile the preset "MELEE" shakes the camera, and "MELEE_COUNTER" at the shot ([game-object.md](game-object.md), "The camera's presets").
-Left out: that the Grapple Beam doesn't shake it so (in 0x2A1858); a switch of the gun that nothing turns on (its +0xD8); and the bosses' counters, which ask for the camera themselves (0x307B88).
+Left out: that the Grapple Beam doesn't shake it so (in 0x2A1858); and a switch of the gun that nothing turns on (its +0xD8).
 
 Checked by `melee_camera` against the original, and in the first level by `melee_in_play`, `melee_camera_cut_by_death` and `melee_camera_cut_by_level`.
 
@@ -199,7 +199,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
   name, and the functions named by "StartCallback" and "EndCallback". The loading of a level stops it (0x1344BC).
 - **Meanwhile the parts of the sub-area** that is entered stay as they are (0x1A6D74).
 
-**Around somebody:** `PlayRelativeCameraAnimation` (0x240E04) gives the name of an entity before the table, "Entity" in the table names one too, and so does the seal (0x2FA4A0, `camera_around.cpp`).
+**Around somebody:** `PlayRelativeCameraAnimation` (0x240E04) gives the name of an entity before the table, "Entity" in the table names one too, so does the seal (0x2FA4A0, `camera_around.cpp`), and event 117 of an action has it played around whose action it is (0x358E9C, `camera_by_action.cpp`), with the same names for the options.
 
 - **Which camera of the file:** the one that "AnimID" names; else "CameraLeft" when the entity looks to the left, and "CameraRight" when it looks to the right, or the other way round with "InvertSide". Without that camera in
   the file it is the first (0x1BE2F4).
@@ -209,7 +209,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
 - **Its time** goes as fast as the entity's action does (the tag "Anim Speed"), and back when that goes back. With "UseRelativeAnimTime" it is that action's own.
 - **It keeps to the region** of the camera that Samus is in, unless "UseBoundaries" is false (0x3509C0, 0x35C85C). A file played around nobody never does.
 
-`camera_around` compares it with the original, with a drawn creature. `camera_around_in_play` has the first level's script show the seal, and Samus give it her DNA.
+`camera_around` compares it with the original, with a drawn creature. `camera_around_in_play` has the first level's script show the seal, and Samus give it her DNA. `alpha_grip` has the one of an action, which isn't compared with the original.
 
 **Not ported:** what the game's own code gives beside the table: functions to call (0x13FFB4, 0x1BA3F4). What "SoundListener" is for wasn't looked for.
 

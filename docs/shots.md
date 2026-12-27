@@ -101,8 +101,8 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
-speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
+**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), and
+what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
 

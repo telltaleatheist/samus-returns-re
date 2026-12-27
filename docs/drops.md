@@ -130,7 +130,6 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 
 ## Left out
 
-- **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
 - **Its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.
 - `m_fSpringBallProbability` and `m_fProbabilityMultiplierForSEWhenDieInCrazy` are read from the file; nothing found uses them.

@@ -62,7 +62,7 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 | a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C, ported | 3.5 |
 
-68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, of which what holds two together is there ([smart-objects.md](smart-objects.md), "Held by a thing"), and `CADNScannerUserComponent` (19.9 KB). The second takes in the DNA; it is ported but for the scene of the death. Which of the attacks a newborn uses: [alpha.md](alpha.md), "Its attacks".
+68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, ported ([smart-objects.md](smart-objects.md), "Held by a thing"), and `CADNScannerUserComponent` (19.9 KB). The second takes in the DNA; it is ported but for the scene of the death. Which of the attacks a newborn uses: [alpha.md](alpha.md), "Its attacks".
 
 ## The seal
 

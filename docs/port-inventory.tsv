@@ -4812,7 +4812,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00212BB4	144	4			graphics-engine	likely	related code 0.95, strength 2.4: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverInPass::set_on	cover_in_pass	
 00212C44	24				graphics-engine	likely	related code 0.91, strength 2.6: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::lay_on	cover_in_pass	
 00212C5C	172	12			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::joint_in	samus_shoots samus_shoots_in_first_level	
-00212D08	248				graphics-engine	weak	related code 0.75, strength 1.6: callers, neighbors, callees	src/game/world/animation_component.cpp CAnimationComponent::motion_of	samus_hangs samus_hangs_in_first_level	
+00212D08	248				graphics-engine	weak	related code 0.75, strength 1.6: callers, neighbors, callees	src/game/world/animation_component.cpp CAnimationComponent::find_for_joint	samus_hangs samus_hangs_in_first_level countered	
 00212E00	156	12			gui	weak	related code 0.73, strength 1.8: callers	src/game/menus/placement.cpp	placement_place_of_00212E00	
 00212E9C	48	4			collision	weak	related code 0.67, strength 1.5: callers, neighbors	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 00212ECC	48	4			collision	weak	related code 0.74, strength 2.0: callers, neighbors	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
@@ -6224,8 +6224,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255894	384	28		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_off	ai	
 00255A14	164	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_landmark	ai	
 00255AB8	12				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::attack_ended	ai_attack	
-00255AC4	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
-00255AC8	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
+00255AC4	4				enemies	weak	related code 1.00, strength 0.8: neighbors	src/game/world/ai_component.h CAIComponent::hold_begins		
+00255AC8	4				enemies	weak	related code 1.00, strength 0.8: neighbors	src/game/world/ai_component.h CAIComponent::countered		
 00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees	src/game/world/ai_component.cpp CAIComponent::thrown_back	melee_hits melee_in_play	
 00255B64	4			382	enemies	high	class 00783F6C: vtable			00255B68
 00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
@@ -6283,7 +6283,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002594DC	12			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594E8	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594EC	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
-002594F0	116	4		900	enemies	high	file 900: between 002592F8 and 00259D98			
+002594F0	116	4		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::enable	alpha_grip	
 00259564	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259568	24			900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::met_wall	enemy_contacts	
 00259580	1408	16		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::look_for_target	ai attack_choice	
@@ -6309,7 +6309,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025C1AC	264	24		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::begin_play	attack_turns	
 0025C2B4	100	8		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::take_settings		
 0025C318	228	12		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_on	attack_turns	
-0025C3FC	4			900	enemies	high	file 900: between 0025C318 and 0025C400			
+0025C3FC	4			900	enemies	high	file 900: between 0025C318 and 0025C400	src/game/world/ai_component.h CAIComponent::hold_ends		
 0025C400	256	16		900	enemies	high	file 900: reads its variable 0075CA60			
 0025C500	4			900	enemies	high	class 0079A674: vtable			
 0025C504	900	44		900	enemies	high	class 0079A674: constructor	src/game/world/ai_component.h CAIComponent::CAIComponent	ai	
@@ -7638,7 +7638,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029D6B4	16			265	enemies	high	class 0077FC58: vtable			
 0029D6C4	64	4	create	267	enemies	high	class 0077FD70: create			
 0029D704	4		fields	267	enemies	high	class 0077FD70: fields			
-0029D708	48			267	enemies	high	file 267: between 0029D704 and 0029D738			
+0029D708	48			267	enemies	high	file 267: between 0029D704 and 0029D738	src/game/behavior/boss_behaviors.cpp CIsInGrab::holds	alpha_grip	
 0029D738	16			267	enemies	high	class 0077FD70: vtable			
 0029D748	64		create	298	enemies	high	class 00780E10: create			
 0029D788	652			298	enemies	high	file 298: between 0029D748 and 0029DA14	src/game/behavior/composites.cpp CParallel::run	ai	
@@ -8116,12 +8116,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BFAFC	608	28		910	enemies	high	file 910: reads its variable 0079ACEC	src/game/world/grab_component.cpp CGrabComponent::collide	holds	
 002BFD5C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060			
 002BFD6C	16	4		910	enemies	high	file 910: between 002BFAFC and 002C0060			
-002BFD7C	140	12		910	enemies	high	file 910: between 002BFAFC and 002C0060			
-002BFE08	180			910	enemies	high	file 910: between 002BFAFC and 002C0060			
-002BFEBC	420	16		910	enemies	high	file 910: between 002BFAFC and 002C0060			
-002C0060	604	20		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::step	holds elevator_in_play	
-002C02BC	1508	60		910	enemies	high	file 910: between 002C0060 and 002C093C	src/game/world/grab_component.cpp CGrabComponent::let_go	holds elevator_in_play	
-002C08A0	156			910	enemies	high	file 910: between 002C0060 and 002C093C			
+002BFD7C	140	12		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::end_ready	alpha_grip	
+002BFE08	180			910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::died_of		
+002BFEBC	420	16		910	enemies	high	file 910: between 002BFAFC and 002C0060	src/game/world/grab_component.cpp CGrabComponent::shake_by_shot	alpha_grip	
+002C0060	604	20		910	enemies	high	class 0079ACEC: vtable	src/game/world/grab_component.cpp CGrabComponent::step	holds elevator_in_play alpha_grip	
+002C02BC	1508	60		910	enemies	high	file 910: between 002C0060 and 002C093C	src/game/world/grab_component.cpp CGrabComponent::let_go	holds elevator_in_play alpha_grip	
+002C08A0	156			910	enemies	high	file 910: between 002C0060 and 002C093C	src/game/world/grab_component.cpp CGrabComponent::was_hit	alpha_grip	
 002C093C	24			910	enemies	high	class 0079ACEC: vtable			
 002C0954	196	12		910	enemies	high	class 0079ACEC: vtable			
 002C0A18	752	56		910	enemies	high	class 0079ACEC: constructor	src/game/world/grab_component.h	holds	
@@ -8622,7 +8622,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E4660	64		create	906	enemies	high	class 0079A9BC: create	src/game/world/attack_component.h CAttackComponent	registrations	
 002E46A0	1688	68		906	enemies	high	file 906: reads its variable 0075D538	src/game/world/attack_component.cpp CAttackComponent::has_hurt	attack	
 002E4D38	16			906	enemies	high	file 906: between 002E46A0 and 002E4D50	src/game/world/attack_component.h CAttackComponent::ends	attack	
-002E4D48	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50			
+002E4D48	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50	src/game/world/attack_component.h CAttackComponent::countered		
 002E4D4C	4			906	enemies	high	file 906: between 002E46A0 and 002E4D50	src/game/world/attack_component.h CAttackComponent::begins	attack	
 002E4D50	48			906	enemies	high	class 0079A9BC: vtable	src/game/world/attack_component.cpp CAttackComponent::renew	attack	
 002E4D80	1376	40		906	enemies	high	file 906: reads its variable 0075D534	src/game/world/attack_component.cpp CAttackComponent::action_says	attack	
@@ -9379,8 +9379,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00307A68	260	12		128	samus	high	file 128: reads its variable 0077A678			
 00307B6C	6			128	sdk	high	Thumb code: only the libraries have any			
 00307B72	6			128	sdk	high	Thumb code: only the libraries have any			
-00307B78	16			128	samus	high	file 128: between 00307A68 and 003080C0			00307B88
-00307B88	1068	72		128	samus	high	file 128: between 00307A68 and 003080C0			
+00307B78	16			128	samus	high	file 128: between 00307A68 and 003080C0	src/game/world/ability_component.cpp CAbilityComponent::counter	countered alpha_grip	00307B88
+00307B88	1068	72		128	samus	high	file 128: between 00307A68 and 003080C0	src/game/world/ability_component.cpp CAbilityComponent::counter	alpha_grip	
 00307FB4	20			128	sdk	high	Thumb code: only the libraries have any			
 00307FC8	16	2		128	sdk	high	Thumb code: only the libraries have any			
 00307FD8	76			128	samus	high	file 128: between 00307A68 and 003080C0			
@@ -9435,7 +9435,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
 00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
-003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play	
+003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play alpha_grip	
 00309B60	32	4		128	samus	high	class 0077A658: vtable			
 00309B80	24			128	samus	high	class 0077A658: vtable			
 00309B98	4			128	samus	high	class 0077A658: vtable			
@@ -9444,16 +9444,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309D8C	16			128	samus	high	class 0077A658: vtable			
 00309D9C	408	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::~CAbilityComponent	melee melee_in_play samus_in_play	
 00309F34	472	64		319	bosses	high	file 319: reads its variable 00721124			
-0030A10C	100	8		319	bosses	high	file 319: between 00309F34 and 0030A170			
+0030A10C	100	8		319	bosses	high	file 319: between 00309F34 and 0030A170	src/game/world/alpha_ai.cpp CAlphaAIComponent::countered	alpha_grip	
 0030A170	68	4	create	319	bosses	high	class 007819C4: create			
 0030A1B4	640	52		319	bosses	high	file 319: reads its variable 00721124			
 0030A434	376	28		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::renew	alpha_ai	
-0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658			
+0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658	src/game/world/alpha_ai.cpp CAlphaAIComponent::fight_changed	alpha_grip	
 0030A658	196	8		319	bosses	high	class 007819C4: vtable			
 0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4			
 0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10			
 0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	registrations	
-0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::factor	alpha_ai	
+0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::factor	alpha_ai alpha_grip	
 0030B7FC	24			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
 0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
 0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
@@ -9469,10 +9469,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_ai.cpp CAlphaAIComponent::died	boss_fight	
 0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai	
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight	
-0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai	
+0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai alpha_grip	
 0030D5C0	448	20		319	bosses	high	class 007819C4: vtable			
 0030D780	316			319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::take_settings	alpha_ram	
-0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C			
+0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C	src/game/world/alpha_ai.cpp CAlphaAIComponent::hold_ends	alpha_grip	
 0030D97C	360	12		319	bosses	high	class 007819C4: constructor	src/game/world/alpha_ai.h CAlphaAIComponent	alpha_ai	
 0030DAE4	16			319	bosses	high	class 007819C4: vtable			
 0030DAF4	212	4		319	bosses	high	class 007819C4: vtable			
@@ -9780,7 +9780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032553C	32			905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.h CAIAttackComponent::put_away	ai_attack	
 0032555C	108			905	enemies	high	file 905: between 0032553C and 003255C8			
 003255C8	108	76	fields	905	enemies	high	class 0079A930: fields	src/game/world/ai_attack_component.cpp CAIAttackComponent::declare	registrations	
-00325634	1620	80		905	enemies	high	file 905: reads its variable 0079A998			
+00325634	1620	80		905	enemies	high	file 905: reads its variable 0079A998	src/game/world/ai_attack_component.cpp CAIAttackComponent::countered	countered alpha_grip	
 00325C88	92			905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::happened	ai_attack	
 00325CE4	48			905	enemies	high	file 905: between 00325C88 and 00326470	src/game/world/ai_attack_component.cpp CAIAttackComponent::met	ai_attack enemy_contacts	
 00325D14	196	12		905	enemies	high	file 905: between 00325C88 and 00326470			
@@ -18297,12 +18297,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A22F8	192	4			enemies	weak	related code 0.81, strength 2.9: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::choose_path	ai	
 005A23B8	144	4			enemies	weak	related code 1.00, strength 1.2: neighbors			
 005A2448	1832	64		900	enemies	high	file 900: reads its variable 0075CA5C			
-005A2B70	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A2B70	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
 005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 005A2BE8	1108	16		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A303C	20			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
-005A3058	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A3058	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
 005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A3ED4	160			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
@@ -18607,10 +18607,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A92A8	16				unknown	none	no evidence	src/game/world/fire_component.h	samus_shoots samus_shoots_in_first_level	
 005A92B8	12	4	returns constant	688	graphics-engine	high	class 0078F92C: vtable			
 005A92C4	12	4	returns constant	424	bosses	high	class 00785960: vtable			
-005A92D0	184				unknown	none	no evidence			
+005A92D0	184				unknown	none	no evidence	src/game/world/grab_component.cpp CGrabComponent::kind_for	countered alpha_grip	
 005A9388	80				samus	weak	related code 0.73, strength 1.8: callers			
-005A93D8	688	20			unknown	none	no evidence			
-005A9688	472	12			enemies	weak	related code 0.78, strength 2.7: callers, shared data, neighbors			
+005A93D8	688	20			unknown	none	no evidence	src/game/world/grab_component.cpp CGrabComponent::is_in_reach	countered alpha_grip	
+005A9688	472	12			enemies	weak	related code 0.78, strength 2.7: callers, shared data, neighbors	src/game/world/grab_component.cpp CGrabComponent::kind_after	countered alpha_grip	
 005A9860	188	8			enemies	weak	related code 0.66, strength 1.2: callers, neighbors	src/game/world/grab_component.cpp CGrabComponent::can_be_held	holds	
 005A991C	56				unknown	none	no evidence	src/game/world/grab_component.h	holds	
 005A9954	12	4	returns constant	910	enemies	high	class 0079ACEC: vtable			
@@ -18795,13 +18795,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ACC54	80	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
 005ACCA4	12	4	returns constant	632	bosses	high	class 0078D328: vtable			
 005ACCB0	132	4			unknown	none	no evidence			
-005ACD34	1720	52		128	samus	high	file 128: reads its variable 0077A678			
+005ACD34	1720	52		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::counters	countered alpha_grip	
 005AD3EC	24	4		128	samus	high	file 128: between 005ACD34 and 005AD4BC			
 005AD404	92			128	samus	high	file 128: between 005ACD34 and 005AD4BC			
 005AD460	92			128	samus	high	file 128: between 005ACD34 and 005AD4BC			
 005AD4BC	12	4	returns constant	128	samus	high	class 0077A6DC: vtable			
 005AD4C8	196	8		128	samus	high	file 128: between 005AD4BC and 005AD790			
-005AD58C	304	16		128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play	
+005AD58C	304	16		128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::blocks	melee_hits player_life melee_in_play	
 005AD6BC	212			128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play	
 005AD790	12	4	returns constant	128	samus	high	class 0077A658: vtable			
 005AD79C	8				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/world/alpha_ai.h CAlphaAIComponent::can_be_blocked		

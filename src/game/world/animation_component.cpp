@@ -348,9 +348,8 @@ Matrix CAnimationComponent::motion_left(uint32_t parts) const {
     return motion(at, canonical(action->seconds - at), action, false, true, parts);
 }
 
-bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
-    static const StringId kJoint("DC_RootMotion");
-    const Action* action = nullptr;                  // of the half that moves that joint, or the last that was looked at. @ 0x00212D08
+const Action* CAnimationComponent::find_for_joint(const StringId& name, const StringId& joint) const {
+    const Action* action = nullptr;
     if (m_tree && m_actions)
         for (const auto* set = m_actions->sets.first(); set; set = set->next) {
             const auto* const node = dynamic_cast<const CAnimatedNode*>(m_tree->node(set->key));
@@ -358,8 +357,14 @@ bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
             action = find_action(set->key, name, false);
             if (!action || !node->m_animation) continue;
             const std::vector<uint32_t>& only = node->m_animation->m_only;
-            if (only.empty() || std::find(only.begin(), only.end(), kJoint.hash()) != only.end()) break;
+            if (only.empty() || std::find(only.begin(), only.end(), joint.hash()) != only.end()) break;
         }
+    return action;
+}
+
+bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
+    static const StringId kJoint("DC_RootMotion");
+    const Action* const action = find_for_joint(name, kJoint);
     Matrix first = scale_matrix(1, 1, 1), last = first;
     if (!action || !joint_in(0, action, kJoint, &first, false) || !joint_in(action->seconds, action, kJoint, &last, false)) return false;
     *out = product(inverse(first), last);            // FIX (A): without an inverse the original goes on with what its stack held

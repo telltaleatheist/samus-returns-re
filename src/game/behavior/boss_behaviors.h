@@ -25,14 +25,14 @@ class CIsInCombatCondition : public CBaseCondition {
     bool holds() const override;                                     // @ 0x0028A900
 };
 
-// Samus's melee holds it, or it her. Left out, as its part for that (CGrabComponent) isn't ported: it never does (0x005A991C). vtable 0x006E4104
+// The player holds it, or it her. vtable 0x006E4104
 class CIsInGrab : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x1C;
     static CClass s_class;   // @ 0x0077FD70
     static void declare(Declare<CIsInGrab>&) {}                      // @ 0x0029D704
     const CClass* get_class() const override { return &s_class; }
-    bool holds() const override { return false; }                    // @ 0x0029D708
+    bool holds() const override ;                                     // @ 0x0029D708
 };
 
 // Along one of the paths that it has for when it doesn't fight, any of them. vtable 0x006E2040

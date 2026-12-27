@@ -138,7 +138,7 @@ void show(Level& level) {
         const CGrabComponent& part = one.grab;
         const Grab& its = part.m_grab;
         std::printf("part %u %s %s %s %u '%s' '%s' %x %d %d %d %d %d %u %x %x %x %x %x %x\n", unsigned(part.m_state), who(level, part.m_holder).c_str(), who(level, part.m_target).c_str(), who(level, part.m_asked).c_str(), unsigned(its.m_leads),
-                    its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m14, its.m15, its.m_turns, its.m_ends_shots, its.m18, unsigned(part.m_joins), bits(part.m_joins_seconds), bits(part.m_joins_from.x),
+                    its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m_level_with, its.m_not_by_melee, its.m_turns, its.m_ends_shots, its.m18, unsigned(part.m_joins), bits(part.m_joins_seconds), bits(part.m_joins_from.x),
                     bits(part.m_joins_from.y), bits(part.m_joins_from.z), bits(part.m_joins_lasts), bits(part.m_free_seconds));
         const auto& playing = one.animation.m_tree->m_animated[0]->m_playing;
         std::printf("plays %s %x %d\n", playing.m28 ? playing.m28->name.c_str() : "-", bits(playing.m10), playing.m04 < 0);

@@ -18,6 +18,7 @@
 
 namespace msr::game {
 
+struct Grab;
 struct LevelPath;
 struct Touch;
 
@@ -31,7 +32,7 @@ enum class Struck : int32_t {
     kCrazy = 2,                                      // it was in time against an attack, which throws the creature back
     kImpact = 3,                                     // it is a hit
     kBlocked = 4,
-    kHeld = 5,                                       // only some bosses: the two push against each other
+    kCountered = 5,                                  // a boss: its attack is over, and she may take hold of it
 };
 
 // Left out: the attacks' presets by name (+0x34). vtable 0x006D5C08
@@ -180,6 +181,13 @@ class CAIComponent : public CComponent {
     virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0; }
     const char* side_away_from(const Vector2& toward) const;         // "left" or "right"; for one on walls as it stands there. @ 0x005A0584
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
+    virtual void countered(CEntity& /*by*/) {}                       // a blow ended its attack. vtable +0x13C. @ 0x00255AC8
+    // Whether the player may take hold of it in that way, once it is countered. vtable +0xD4, and +0xD0, which is asked too when she shoots at it. @ 0x005A2B70, 0x005A3058
+    virtual bool may_be_held(const Grab& /*kind*/, const CEntity& /*by*/) const { return false; }
+    void enable(bool on) override;                                   // while the player holds one, some of them can't be turned off. @ 0x002594F0
+    // The player has hold of it from now on, or no more, or it of her. vtable +0xD8, +0xDC. @ 0x00255AC4, 0x0025C3FC
+    virtual void hold_begins() {}
+    virtual void hold_ends() {}
     void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 

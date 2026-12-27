@@ -66,7 +66,7 @@ class CComponent : public CTypedObject {
     virtual DrawnModel* drawn_model() { return nullptr; }
 
     bool enabled() const;                                            // and its entity is in play. @ 0x005E3C98
-    void enable(bool on);                                            // @ 0x005E3CE4
+    virtual void enable(bool on);                                    // vtable +0x15C of an AI. @ 0x005E3CE4
 
     CEntity* entity = nullptr;                                       // +0x08
     int32_t order = 0;                                               // +0x0C, the greatest is first in its entity

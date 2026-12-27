@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <string_view>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
@@ -22,12 +23,16 @@
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
@@ -237,11 +242,15 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
     return !only_ahead || !crt::lt_or_nan(crt::canonical(to.x * (left ? -1.0f : 1.0f) + to.y * 0 + to.z * 0), 0);
 }
 
-// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: bosses
-// (0x005ACD34, 0x00307B88), swarms, an electric blow, and the scripts that sound (0x0020F0F0).
+// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: swarms, an electric blow, and the scripts that sound (0x0020F0F0).
 Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
-    if ((action_has(who, "Ignore Melee Hit") && !is_frozen(who)) || action_has(who, "Attack Fail Action")) return Struck::kNothing;
+    if (action_has(who, "Ignore Melee Hit") && !is_frozen(who)) return Struck::kNothing;
+    if (action_has(who, "Attack Fail Action")) {
+        if (!counters(who, touch.m_collider.get())) return Struck::kNothing;
+        counter(who);
+        return Struck::kCountered;
+    }
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
     Struck does = ai && ai->own() ? ai->own()->struck(who) : Struck::kNothing;
     if (does == Struck::kNothing)
@@ -264,7 +273,7 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& 
             if (ai) ai->blocked(*entity);
             break;
         case Struck::kNothing:
-        case Struck::kHeld: break;
+        case Struck::kCountered: break;
     }
     return does;
 }
@@ -336,7 +345,6 @@ void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
     shared_effects().fire(in_time ? kHitInTime : kHit, at, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
 }
 
-// She aims at it from now on, with a full charge for her gun at once.
 void CAbilityComponent::follow_up(CEntity& who) {
     const ActionCall::Span* const tag = action_tag(*entity, "Melee Success Action");
     const auto* const movement = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
@@ -349,6 +357,10 @@ void CAbilityComponent::follow_up(CEntity& who) {
         const bool behind = (look > 0 && its < own) || (look < 0 && its > own);
         start_action(*entity, behind && has_action(*entity, back.c_str()) ? back.c_str() : name.c_str(), keeps ? kOnlyAfter | kKeepsSeconds : kOnlyAfter);
     }
+    aim_at(who);
+}
+
+void CAbilityComponent::aim_at(CEntity& who) {
     const auto* const its = dynamic_cast<const CCharClassAbilityComponent*>(settings);
     if (!its || !its->m_locks_on) return;
     if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(&who, true);
@@ -371,9 +383,60 @@ void CAbilityComponent::hit_thing(CEntity& who, Collider* hers, const Touch& tou
     its->hit(hit);
 }
 
-// Left out, docs/melee.md has them: a boss whose attack any blow ends (0x005ACD34), and what the abilities keep off (0x005B7588, 0x0037A508).
-bool CAbilityComponent::keeps_off(const Hit& hit) const {
-    if (hit.m_whatever || !hit.m_by) return false;
+// It is early enough for a time that the action gives, or that of her own numbers. The action may say which of the creature's colliders she has to meet.
+bool CAbilityComponent::counters(CEntity& who, const Collider* its) const {
+    const float hers = entity->place.angles().y, theirs = who.place.angles().y;
+    if (!(theirs >= 0 && hers <= 0) && !(theirs <= 0 && hers >= 0)) return false;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(who.way(Way::kAI));
+    if (!m_begun || !ai || !dynamic_cast<const CCharClassBossAIComponent*>(ai->own())) return false;
+    const ActionCall::Span* const says = action_tag(who, "Attack Fail Action");
+    String text;
+    if (!says || !says->arguments || !says->arguments->get(name_hash("SyncBlockAction"), &text) || !text.length()) return false;
+    float seconds = -1;
+    says->arguments->get_number(StringId("SyncBlockWindowTime"), &seconds);
+    if (!(seconds >= 0)) seconds = CTunableAbilityComponent::s_tunable.synchronized_block_time;
+    if (crt::gt_or_nan(m_seconds, seconds)) return false;
+    String kinds;
+    if (!says->arguments->get(name_hash("Collider"), &kinds) || !kinds.length()) return true;
+    const auto* const colliders = dynamic_cast<const CCollisionComponent*>(who.way(Way::kCollision));
+    if (!its || !colliders) return false;
+    const std::string_view all = kinds.c_str(), kind = colliders->kind_of(*its).c_str();
+    for (size_t at = 0; at < all.size();) {
+        const size_t end = std::min(all.find(',', at), all.size());
+        if (all.substr(at, end - at) == kind) return true;
+        at = end + 1;
+    }
+    return false;
+}
+
+// Left out: what the Energy Shield does besides (0x00372264), and the script that sounds ("OnShieldSynchronizedBlock"). For one that isn't a boss the original has time go slower; none comes here.
+void CAbilityComponent::counter(CEntity& who) {
+    static const StringId kInTime("blocksync");
+    CGrabComponent* const its = grab_of(who);
+    const Grab* const kind = its ? its->kind_for(*entity) : nullptr;
+    if (kind) its->be_ready_for(*entity);
+    const auto* const moves = dynamic_cast<const CPlayerMovement*>(entity->way(Way::kPlayerMovement));
+    const bool hangs = dynamic_cast<const CSamusMovement*>(moves) && action_has(*entity, "Hang");
+    if (hangs || (moves && !moves->in_air)) start_action(*entity, hangs ? "blockhang" : "block", kOnlyAfter);
+    if (auto* const attacks = dynamic_cast<CAttackComponent*>(who.way(Way::kAttack))) attacks->countered(*entity, kind);
+    if (const auto* const any = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement)); !any || !any->in_air) aim_at(who);
+    if (const float now = g_game->m_game_time; plane::whole(crt::canonical(now - m_shown_at)) > 0x3E800000) {   // 0.25
+        if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->play_to_end(m_block_effect);
+        m_shown_at = now;
+    }
+    if (CLifeComponent* const life = life_of(*entity)) life->m_not_hurt_for = 0.03f;
+    if (auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI))) ai->countered(*entity);
+    mark(false);
+}
+
+// Left out, docs/melee.md has them: what the abilities keep off (0x005B7588, 0x0037A508).
+HitResult CAbilityComponent::keeps_off(const Hit& hit) const {
+    if (hit.m_whatever || !hit.m_by) return HitResult::kNothing;
+    if (counters(*hit.m_by, hit.m_by_collider)) return HitResult::kCountered;
+    return blocks(hit) ? HitResult::kBlocked : HitResult::kNothing;
+}
+
+bool CAbilityComponent::blocks(const Hit& hit) const {
     const CEntity& who = *hit.m_by;
     const bool strikes = action_has(*entity, "Melee Damage");
     if ((!strikes && !action_has(*entity, "Melee")) || !reaches(who, who.place.place())) return false;

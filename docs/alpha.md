@@ -105,6 +105,15 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 - **It ends** at the end of its path (0x37BA64), when she leaves its place (0x37C4AC), or when something stops it (0x37BC38): she herself, or a wall that is straight ahead. The floor along which it glides doesn't.
 - **It brakes** for 0.6 seconds to a fifth of its speed, and that is gone at 0.35 more; when it was stopped, at once.
 
+## Held after a counter
+
+Its ram has the tag that lets a blow in time end it, and so has one more of its actions, from frame 23 on ([melee.md](melee.md), "A counter against a boss"). Then she can hold it by a shot ([smart-objects.md](smart-objects.md), "The melee's hold on a Metroid"): both play `grabsamusalpha`, about 80 steps.
+
+- **What hurts it then:** anything that hits it anywhere, by the third set of factors, `fGrab...` (0x30B218). A missile takes 100 from the first one, of its 700. Nothing staggers it.
+- **The camera** goes around it for as long, near and to the side, by the file `grabsamusalpha.bccam` that the action names.
+- **Afterwards** it is turned around (0x30D8BC). One that isn't a newborn doesn't ram for 50 seconds after it (its settings' +0x80 of the ram).
+- **A newborn teaches it:** as the fight begins it has the message for the counter shown (0x30A5AC), and takes it away once it was countered (0x30A10C), was staggered or is dead. The ram's rest begins anew then.
+
 ## Not ported
 
 - **The fight:** its attacks but the ram: the triple ram (settings +0x2FC on), the mines, single mines and the giant mine; and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
@@ -112,13 +121,14 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
-  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the message that teaches to strike it back (0x30A5AC); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
+  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
 - **Of the ram:** that who is hit is thrown (0x257D00), which an Alpha's settings don't ask for; that in an arena of several layers she must be on its own (0x3CC5B0, 0x30BD28); and that an interpolation part turns it (0x5E2F40).
-- **The grip after a counter** (`CGrabComponent`, 0x5A991C): nobody holds it, so `CIsInGrab` always says no.
+- **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests
 
-`alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
+`alpha_ai`: its settings, what a hit and a blow do, held or not, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
 `ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, its DNA until Samus has it, what is counted and when, the seal that she is shown, the checkpoint, the door, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
 `dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.
 `alpha_rams`: all by the player's keys: the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.
+`alpha_grip`: by the keys too: she counters its ram and lets it go by, counters it again, holds it, shoots it, and it fights on. Its factors for the other weapons are compared by `alpha_ai` alone.

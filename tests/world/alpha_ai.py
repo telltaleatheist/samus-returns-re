@@ -194,10 +194,14 @@ class Original(attack_choice.Original):
         elif what == "factors":
             guest.put(self.settings + 0x1C0, given[0])
             guest.put(0x70EBF8, given[1])
-            for whole, first in ((0x781B0C, 2), (0x781BBC, 22)):
-                guest.put(whole + 0x38, *given[first:first + 20])
+            for whole, first in ((0x781B0C, 2), (0x781BBC, 32)):
+                guest.put(whole + 0x38, *given[first:first + 30])
         elif what == "hit":
-            part, fights, sleeps, kinds, touched, damage = given
+            part, fights, sleeps, kinds, touched, damage, held = given
+            guest.put(entity + 0x184, holds := room(0xFC) if held else 0)
+            if held > 1:                             # a hold of its own, from one side or the other
+                guest.put(holds + 0x38 + 4 * (held - 2), handle := room(0xC))
+                guest.put(handle + 8, entity)
             guest.put(entity + 0x1A0, self.colliders if part != "-" else 0)
             guest.new_name(self.row + 4, part.encode())
             guest.put(self.row + 0x18, self.body if part != "other" else self.body + 4)
@@ -281,9 +285,9 @@ def requests(rng):
             if rng.random() < 0.2:
                 yield ("attacked",)
             yield ("asks",)
-            yield "factors", a((1, 2, 3)), bits(a((1, 1, 0.5))), *(bits(rng.uniform(0, 3)) for _ in range(40))
+            yield "factors", a((1, 2, 3)), bits(a((1, 1, 0.5))), *(bits(rng.uniform(0, 3)) for _ in range(60))
             for _ in range(6):
-                yield "hit", a(("core", "core", "head", "head", "shell", "other", "-")), a((0, 1)), a((0, 0, 1)), a((0, 1 << rng.randrange(25), 1 << rng.randrange(9) | 1 << rng.randrange(9), 2, 0x402, 4, 8, 0x1000001)) | a((0, 0, 0x80, 0x2080, 0x4080, 0x8080, 0xE080)), a((0, 1, 1)), bits(a((30, 100)))
+                yield "hit", a(("core", "core", "head", "head", "shell", "other", "-")), a((0, 1)), a((0, 0, 1)), a((0, 1 << rng.randrange(25), 1 << rng.randrange(9) | 1 << rng.randrange(9), 2, 0x402, 4, 8, 0x1000001)) | a((0, 0, 0x80, 0x2080, 0x4080, 0x8080, 0xE080)), a((0, 1, 1)), bits(a((30, 100))), a((0, 0, 1, 2, 3))
             if rng.random() < 0.6:
                 yield "mines", bits(a((0, 0, 1, 2, 2, 3, 7, 1.75))), a(PATHS), a((0, 1, 1, 1))
         floors = [value for _ in range(a((0, 1, 2, 3))) for value in (rng.uniform(-300, 300), rng.uniform(-5500, -300), rng.uniform(200, 500))]

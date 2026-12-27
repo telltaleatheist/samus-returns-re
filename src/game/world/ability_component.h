@@ -11,6 +11,7 @@
 namespace msr::game {
 
 struct Hit;
+enum class HitResult : int32_t;
 
 class EightTouches;
 
@@ -53,9 +54,12 @@ class CAbilityComponent : public CComponent {
     void strike_all(Collider& hers, const EightTouches& touches);
     Struck strike_one(CEntity& who, Collider* hers, const Touch& touch);
 
-    // A hit of hers comes while she strikes: whether the blow keeps it off her, and then it strikes who hits. @ 0x003099DC with 0x005AD58C, 0x00308D14
-    bool keeps_off(const Hit& hit) const;
+    // A hit of hers comes while she strikes: whether the blow counters it (kCountered) or keeps it off her (kBlocked), else kNothing. After the second it strikes who hits. @ 0x003099DC, 0x00308D14
+    HitResult keeps_off(const Hit& hit) const;
     void answer(const Hit& hit);
+    // A blow in time against an attack that says "Attack Fail Action": whether this one is, and what comes of it. @ 0x005ACD34; 0x00307B88, for a hit by way of 0x00307B78
+    bool counters(CEntity& who, const Collider* its) const;
+    void counter(CEntity& who);
 
     PlayerActionListener m_hears;                    // +0x54, "ABILITY_INPUT"
     // +0x7C not kept, 9 bytes: the abilities' button, how long it is held, and the one that fires
@@ -70,7 +74,8 @@ class CAbilityComponent : public CComponent {
     // +0x99 not kept, 1 byte: the abilities'
     bool m_accurate_aiming = false;                  // +0x9A
     bool m_electric_costs = true;                    // +0x9B, an electric blow Aeion
-    // +0x9C not kept, 12 bytes: how long a tutorial waits, her part "SPECIALENERGY", when an effect was started
+    // +0x9C not kept, 8 bytes: how long a tutorial waits, her part "SPECIALENERGY"
+    float m_shown_at = 0;                            // +0xA4, the effect of a counter, the game's time
     StringId m_block_effect{""};                     // +0xA8
     std::vector<const CEntity*> m_struck;            // +0xAC, whom this blow has struck: only to compare, they may be gone
     // +0xD0 not kept, 4 bytes: its settings once more
@@ -89,6 +94,8 @@ class CAbilityComponent : public CComponent {
     void throw_back(CEntity& who);                                   // a blow in time does. @ 0x00301E04
     void keep_away(CEntity& who, bool in_time);                      // as far as her collider reaches, with the blow's effect. In 0x00302DFC
     void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
+    bool blocks(const Hit& hit) const;                               // @ 0x005AD58C
+    void aim_at(CEntity& who);                                       // from now on, with a full charge for her gun at once
     void follow_up(CEntity& who);                                    // her own action after a blow in time. In 0x00302DFC
 };
 

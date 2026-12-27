@@ -111,6 +111,7 @@ add_library(msr_game STATIC
   src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
   src/game/camera/camera_around.cpp
+  src/game/camera/camera_by_action.cpp
   src/game/camera/camera_component.cpp
   src/game/camera/camera_controller.cpp
   src/game/camera/camera_fx.cpp
@@ -653,6 +654,9 @@ target_include_directories(alpha_rams_probe PRIVATE tests/graphics)
 add_executable(camera_around_in_play_probe EXCLUDE_FROM_ALL tests/world/camera_around_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(camera_around_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(camera_around_in_play_probe PRIVATE tests/graphics)
+add_executable(alpha_grip_probe EXCLUDE_FROM_ALL tests/world/alpha_grip_probe.cpp src/app/run_game.cpp)
+target_link_libraries(alpha_grip_probe PRIVATE msr_data msr_platform)
+target_include_directories(alpha_grip_probe PRIVATE tests/graphics)
 add_executable(alpha_dies_probe EXCLUDE_FROM_ALL tests/world/alpha_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_dies_probe PRIVATE tests/graphics)
@@ -773,6 +777,8 @@ add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
 target_link_libraries(melee_probe PRIVATE msr_game)
 add_executable(melee_hits_probe EXCLUDE_FROM_ALL tests/world/melee_hits_probe.cpp)
 target_link_libraries(melee_hits_probe PRIVATE msr_game)
+add_executable(countered_probe EXCLUDE_FROM_ALL tests/world/countered_probe.cpp)
+target_link_libraries(countered_probe PRIVATE msr_game)
 add_executable(special_energy_probe EXCLUDE_FROM_ALL tests/world/special_energy_probe.cpp)
 target_link_libraries(special_energy_probe PRIVATE msr_game)
 add_executable(player_life_probe EXCLUDE_FROM_ALL tests/world/player_life_probe.cpp)

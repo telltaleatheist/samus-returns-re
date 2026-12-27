@@ -54,7 +54,7 @@ each a picture for the left half and the same one the other way around for the r
 **Its place** is the original's, at the bottom in the middle, where it hides neither Samus nor the block in the three places. The player can move it and choose its size: `[messages]` in settings.toml ([config.md](config.md)). Its parts are made that much smaller themselves:
 a widget moved later doesn't take its container's scale again ([menus.md](menus.md), "Place"), and a label's glyphs have no size of their own in the original, so ours has one more number for it.
 
-5 and 6 are the melee's two. They come from scripts (0x2311D0 and 0x23F2D4; taken away by 0x22D478 and 0x23D8B0) and from a boss (0x30A5AC), none of them ported there.
+5 and 6 are the melee's two. They come from scripts (0x2311D0 and 0x23F2D4; taken away by 0x22D478 and 0x23D8B0) which aren't ported there, and from the first Metroid (0x30A5AC; [alpha.md](alpha.md), "Held after a counter").
 
 **Buttons.** The texts are the game's, under keys that the menu has for each number. A button is one character in them, which the font draws as a small picture of it ([texts.md](texts.md), "Buttons"). Players here have other controllers, so the window puts the name of the
 player's own button in its place, as text. `actions_taught` says for each number which of the player's actions it is about, whatever the text says; `scripts_in_play` checks that the names of their buttons are in the text.

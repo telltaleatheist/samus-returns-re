@@ -19,6 +19,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/texture_folders.h"
 
 namespace msr::game {
@@ -122,7 +123,8 @@ void CModelUpdaterComponent::step(float delta) {
     m_held->set_place(moved(at, m_place_offset));
     m_held->set_angles(moved(angles, m_angle_offset));
     const CAnimationComponent* const its = animation_of(*entity);
-    if (m_steps_at_once || m_held->m_attachment.m_first || g_drawer->m_in_cutscene || (its && its->steps_joints_at_once())) m_held->step_at_once(delta, its && its->steps_hidden());
+    const CGrabComponent* const holds = grab_of(*entity);
+    if (m_steps_at_once || m_held->m_attachment.m_first || (holds && holds->is_in_grab()) || g_drawer->m_in_cutscene || (its && its->steps_joints_at_once())) m_held->step_at_once(delta, its && its->steps_hidden());
     m_held->m_attachment.set_carries(true);
     m_in_view = !m_held->m_object.m_unseen;
     if (m_in_view) m_seen_at = g_clock->seconds_since_start();

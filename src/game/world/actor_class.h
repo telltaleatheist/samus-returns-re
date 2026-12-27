@@ -105,7 +105,7 @@ class CCharClass : public CTypedObject {
     bool m115 = false;                 // +0x115
     bool m116 = false;                 // +0x116
     bool not_enemy = true;             // +0x118, 4 bytes: the file's word isn't "Enemies"
-    bool m11C = false;                 // +0x11C
+    bool m_ai_goes_on = false;         // +0x11C, while the player holds a creature
 };
 
 }  // namespace msr::game

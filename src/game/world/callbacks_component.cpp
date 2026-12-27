@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_around.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_attack_component.h"
@@ -160,6 +161,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
+        case 117: play_camera_around(*entity, *arguments); return;
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);
             return;

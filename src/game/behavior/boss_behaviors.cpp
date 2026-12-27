@@ -3,6 +3,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/boss_ai.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 
 namespace msr::game {
 
@@ -26,6 +27,11 @@ bool CIsInsideSpawnPointShapeCondition::holds() const {
 bool CIsInCombatCondition::holds() const {
     const auto* const boss = dynamic_cast<const CBossAIComponent*>(ai_of(m_entity));
     return boss && boss->m_fights;
+}
+
+bool CIsInGrab::holds() const {
+    const CGrabComponent* const its = m_entity ? grab_of(*m_entity) : nullptr;
+    return its && its->is_in_grab();
 }
 
 const LevelPath* CFollowIdlePathAction::choose_path() const {

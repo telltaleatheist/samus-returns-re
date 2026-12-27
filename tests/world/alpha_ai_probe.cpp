@@ -22,6 +22,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -201,7 +202,7 @@ int main() {
             g_time_speed = words.real();
             for (MetroidFactors* const all : {static_cast<MetroidFactors*>(&CTunableCharClassAlphaAIComponent::s_tunable), static_cast<MetroidFactors*>(&CTunableCharClassAlphaEvolvedAIComponent::s_tunable)}) {
                 float* const first = &all->core_wave_beam_boost;
-                for (uint32_t i = 0; i < 20; ++i) first[i] = words.real();
+                for (uint32_t i = 0; i < 30; ++i) first[i] = words.real();
             }
         } else if (what == "hit") {
             const std::string part = words.text();
@@ -214,7 +215,12 @@ int main() {
             hit.m_kinds = words.next();
             hit.m_touched = !words.next() ? nullptr : part == "other" ? body.get() : colliders.m_rows[0].m_collider.get();
             hit.m_damage = words.real();
+            CGrabComponent grab;
+            const uint32_t held = words.next();      // it may have that part, and one of the two may hold the other
+            if (held) entity.ways[size_t(Way::kGrab)] = &grab;
+            if (held > 1) (held == 2 ? grab.m_holder : grab.m_target) = EntityHandle(&entity);
             const HitResult answer = now->ai.met_hit(hit);
+            entity.ways[size_t(Way::kGrab)] = nullptr;
             std::printf("hit %d %x %d %d %d\n", int(answer), bits(hit.m_damage), now->ai.m_was_impacted, entity.sleeps, now->ai.m_may_sleep);
         } else if (what == "mines") {
             const float preset = words.real();

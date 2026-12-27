@@ -9,6 +9,7 @@
 
 namespace msr::game {
 
+struct Hit;
 struct StepFrame;
 
 // What is asked of the part, and what an actor file says of each kind of creature that can be held.
@@ -16,14 +17,14 @@ struct Grab {
     static constexpr uint32_t k3dsSize = 0x6C;
     enum class Leads : uint8_t { kNeither = 0, kTarget = 1, kOwn = 2, kTargetOnce = 3 };   // "Default", "Grabber" and "Grabbed" in a file: who is taken along by whom
 
-    struct Range {                                   // where the target has to be, for the melee
+    struct Range {                                   // where the player has to be, from the creature's joint
         static constexpr uint32_t k3dsSize = 0x28;
         Vector3 m_least{-kFar, -kFar, -kFar};        // +0x00
         Vector3 m_most{kFar, kFar, kFar};            // +0x0C
-        float m18 = 0;                               // +0x18, not known
-        float m1C = 0;                               // +0x1C, not known
-        bool m20 = false;                            // +0x20, bit 2 there; not known
-        bool m24 = false;                            // +0x24, the same
+        float m_most_above_ground = 0;               // +0x18, she; below 0: any, as in every file
+        float m_its_most_above_ground = 0;           // +0x1C, the creature
+        bool m_on_ground = false;                    // +0x20, bit 2 there: she has to stand. Bit 1, that she has to be in the air, is never set
+        bool m_its_on_ground = false;                // +0x24, the same of the creature
     };
     static constexpr float kFar = 0x1.fffffep+127f;
 
@@ -32,8 +33,8 @@ struct Grab {
     StringId m_action{""};                           // +0x08, of the one that holds
     StringId m_target_action;                        // +0x0C, empty: the same
     float m_seconds = 0;                             // +0x10, until the one that is taken along is at its place; 0: at once
-    bool m14 = false;                                // +0x14, not known
-    bool m15 = false;                                // +0x15, of a file's: the melee passes it over
+    bool m_level_with = false;                       // +0x14, of a file's: a counter brings the creature to her height
+    bool m_not_by_melee = false;                     // +0x15, of a file's: the melee passes it over
     bool m_turns = true;                             // +0x16, the holder looks by its angles afterwards
     bool m_ends_shots = true;                        // +0x17, the holder's gun lets its charge go, and some of its abilities end
     bool m18 = true;                                 // +0x18, with that, which ones; its charge stays then
@@ -54,9 +55,8 @@ class CCharClassGrabComponent : public CCharClassComponent {
     StringId m_camera_effect{""};                    // +0x48, as it fires at what it holds
 };
 
-// Left out, as only the melee's hold on a creature needs it: who comes into its reach and out of it (0x002C08A0, 0x002BFE08, 0x005A92D0, 0x005A9688, 0x005A93D8), its readiness and what shows that
-// (+0x40, +0x44, 0x002BFD7C), a push that an action's event 88 gives both (+0xD8 to +0xF0, 0x002BE538 and in 0x002BEC74), the camera as it fires (0x002BFEBC), which creatures' AIs are told of it (their
-// vtable +0xD8 and +0xDC, as at 0x002BFA98), the Metroid's camera (0x00337338), the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
+// Left out of a hold on a creature: a push that an action's event 88 gives both (+0xD8 to +0xF0, 0x002BE538 and in 0x002BEC74), which is only for a boss that leads, the Metroid's camera (0x00337338),
+// the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
 // Of all: the abilities that end (+0xF8, at 0x002BF558 and 0x002C04C8), and a number of the renderer's that is -1 meanwhile (+0x30, 0x0019B320).
 // vtable 0x006CDA80
 class CGrabComponent : public CComponent {
@@ -77,6 +77,17 @@ class CGrabComponent : public CComponent {
     void let_go();                                                   // from either side. @ 0x002C02BC
     bool is_in_grab() const { return m_holder || m_target; }         // @ 0x005A991C
 
+    // Of a creature, once a blow has countered it: how the player may take hold of it from where she is, or null; and from then on that she may, until she can't any more or its action is over.
+    // @ 0x005A92D0, 0x002BFD7C
+    const Grab* kind_for(CEntity& her) const;
+    void be_ready_for(CEntity& her);
+    // It is hit: while that lasts, the player's part is asked to take hold of it. @ 0x002C08A0, and how @ 0x005A9688
+    void was_hit(const Hit& hit);
+    const Grab* kind_after(CEntity& her) const;
+    void died_of(const Hit& hit);                    // that hold isn't to be, if it hasn't begun. @ 0x002BFE08
+    // Its gun fires while one holds the other: the camera shakes toward the other, as the other's settings say. Not for a shot of three. @ 0x002BFEBC
+    void shake_by_shot(int32_t kind) const;
+
     enum class State : uint8_t { kNone = 0, kIsAsked = 1, kIsHeld = 2 };
     // How the one that is taken along stands: its middle at the other's joint "DC_Grab", or its feet where the other is.
     enum class Link : int32_t { kNone = 0, kToJoint = 1, kFeetToPlace = 2 };
@@ -84,6 +95,8 @@ class CGrabComponent : public CComponent {
     Link m_link = Link::kToJoint;                    // +0x34, of the one that leads
     EntityHandle m_holder;                           // +0x38, who holds it
     EntityHandle m_target;                           // +0x3C, whom it holds
+    EntityHandle m_ready_for;                        // +0x40, who may take hold of it
+    bool m_is_ready = false;                         // +0x44
     State m_state = State::kNone;                    // +0x48
     EntityHandle m_asked;                            // +0x4C, whom
     Grab m_grab;                                     // +0x50
@@ -96,6 +109,9 @@ class CGrabComponent : public CComponent {
 
  private:
     bool can_be_held() const;                        // @ 0x005A9860
+    bool is_in_reach(const Grab& kind, const Grab::Range& range, CEntity& her) const;   // Left out: the heights above the ground (0x005B24AC), which no file gives. @ 0x005A93D8
+    void end_ready();                                // @ 0x002BFD7C
+    void step_ready();                               // in 0x002C0060
     void begin();                                    // @ 0x002BF120
     void hold(float delta);                          // @ 0x002BDFD0
     void lead(float delta, CEntity& who);            // as its action moves it. @ 0x002BEC74
@@ -105,6 +121,7 @@ class CGrabComponent : public CComponent {
     Matrix place_at(CEntity& leads, bool begins) const;
     static void collide(float delta, StepFrame& frame, CEntity& who);                      // with the level. @ 0x002BFAFC
     void free(CEntity& who, bool turns);             // it moves by itself again. In 0x002C02BC
+    void tell_minds(const CEntity& other, bool holds) const;          // both AIs
     void tell(CEntity& other, const char* own, const char* others) const;
 };
 

@@ -10,6 +10,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -55,6 +56,8 @@ bool CAttack::ai_lets(const AttackAsked& asked) const {
     const bool near = 0 < m_its->m_near_enough && asked.m_near < canonical(outside + m_its->m_near_enough);
     if (!near && !(is_long_enough(ai.m2C4, m_its->m_after_2C4) && is_long_enough(ai.m2C8, m_its->m_after_2C8))) return false;
     if (!is_long_enough(ai.m2CC, m_its->m_after_2CC) || !is_long_enough(ai.m_electrified_for, m_its->m_electrified_for)) return false;
+    if (const CGrabComponent* const holds = grab_of(*asked.m_own); holds && 0 < m_its->m_after_hold && ai.m_forced_attack.empty())
+        if ((holds->is_in_grab() ? 0.0f : holds->m_free_seconds) < m_its->m_after_hold) return false;
     if (0 < m_its->m_after_begin && ai.m_done.empty() && !(ai.m198 > m_its->m_after_begin)) return false;
     return !m_its->m_on_screen || ai.m_on_screen_for >= m_its->m_on_screen_for;
 }

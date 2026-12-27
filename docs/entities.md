@@ -211,7 +211,7 @@ takes the pointer, or empties it.
 - **It steps in the scene.** Its joints also step with the entity, before that (0x1D42CC), so that what asks for a joint gets this step's, when any of these is so (0x3AB160 to 0x3AB1D0):
   - `SetSynchronousUpdate` was called for it (+0x2E0);
   - something hangs on it (the held model's +0xF8; [effects.md](effects.md), "What hangs on a model")
-  - the grab part has hold of something (+0x184, 0x5A991C). *Not ported.*
+  - the grab part has hold of something (+0x184, 0x5A991C)
   - **a cutscene plays or is made ready:** the drawer's +0xCEB0, for the whole scene. 0x1B972C sets it, for: the start of a cutscene (0x162A1C, 0x1BA3F4), its loading (0x1761BC, off again at the end), and its end
     (0x13FFB4, 0x2ED96C: off). The script function `SetCinematicMode` (0x2301D4) does too, but none of the cartridge's 1,143 script files names it. Ours asks for it; cutscenes aren't ported, so nothing sets it yet.
   - the **animation part** says so (+0x15C, 0x3532D8): one of its tree's animated nodes (the tree's +0xB4) plays an action with flag 0x20 (its +0x1C). `CAnimationComponent::steps_joints_at_once`.

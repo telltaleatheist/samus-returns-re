@@ -361,7 +361,7 @@ int main() {
         std::printf("at %x %x %x kept %s\n", bits(at.x), bits(at.y), bits(at.z), !g_game->m_board.get(StringId().hash(), StringId(), &value) ? "-" : value ? "1" : "0");
         const CGrabComponent& holds = level->holds;
         const Grab& its = holds.m_grab;
-        std::printf("holds %u %d %u '%s' '%s' %x %d %d %d %d %d\n.\n", unsigned(holds.m_state), holds.m_asked.get() == &level->thing, unsigned(its.m_leads), its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m14, its.m15,
+        std::printf("holds %u %d %u '%s' '%s' %x %d %d %d %d %d\n.\n", unsigned(holds.m_state), holds.m_asked.get() == &level->thing, unsigned(its.m_leads), its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m_level_with, its.m_not_by_melee,
                     its.m_turns, its.m_ends_shots, its.m18);
         std::fflush(stdout);
     }

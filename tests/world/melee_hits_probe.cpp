@@ -266,7 +266,7 @@ int main() {
                 Hit hit;
                 hit.m_by = by < 4 ? &theirs[by]->entity : nullptr, hit.m_whatever = whatever;
                 hit.m_edge = touches.m_touches[0].m_edge, hit.m_contact = touches.m_touches[0].m_contact;
-                const bool keeps = part->keeps_off(hit);
+                const bool keeps = part->keeps_off(hit) == HitResult::kBlocked;
                 std::printf("keeps %d\n", keeps ? 4 : 0);
                 if (keeps) part->answer(hit);
             }

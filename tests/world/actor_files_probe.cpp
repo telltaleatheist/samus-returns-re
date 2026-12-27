@@ -81,10 +81,10 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassGrabComponent*>(&part)) {
         std::printf(" %s", p->m_camera_effect.c_str());
         for (const Grab& one : p->m_kinds) {
-            std::printf(" %d %s %s %08x %d %d %d %d %d", int(one.m_leads), one.m_target_class.c_str(), one.m_action.c_str(), bits(one.m_seconds), one.m14, one.m15, one.m_turns, one.m_ends_shots, one.m18);
+            std::printf(" %d %s %s %08x %d %d %d %d %d", int(one.m_leads), one.m_target_class.c_str(), one.m_action.c_str(), bits(one.m_seconds), one.m_level_with, one.m_not_by_melee, one.m_turns, one.m_ends_shots, one.m18);
             for (const Grab::Range* const range : {&one.m_begins, &one.m_holds}) {
-                for (const float each : {range->m_least.x, range->m_least.y, range->m_least.z, range->m_most.x, range->m_most.y, range->m_most.z, range->m18, range->m1C}) std::printf(" %08x", bits(each));
-                std::printf(" %d %d", range->m20, range->m24);
+                for (const float each : {range->m_least.x, range->m_least.y, range->m_least.z, range->m_most.x, range->m_most.y, range->m_most.z, range->m_most_above_ground, range->m_its_most_above_ground}) std::printf(" %08x", bits(each));
+                std::printf(" %d %d", range->m_on_ground, range->m_its_on_ground);
             }
         }
     }
@@ -222,7 +222,7 @@ void show(const std::string& name, const CCharClass& one) {
     std::printf("actor %s %s %s %d", name.c_str(), one.name.c_str(), one.model.c_str(), one.users);
     std::printf(" %d %08x %08x %08x %08x %08x %08x %08x %08x %08x", one.mE4, bits(one.mE8), bits(one.mEC), bits(one.mF0), bits(one.scale), bits(one.mF8),
                 bits(one.mFC.x), bits(one.mFC.y), bits(one.mFC.z), bits(one.m108));
-    std::printf(" %d %d %d %d %d %d %d needs", one.stored, one.m110, one.is_stored, one.m115, one.m116, one.not_enemy, one.m11C);
+    std::printf(" %d %d %d %d %d %d %d needs", one.stored, one.m110, one.is_stored, one.m115, one.m116, one.not_enemy, one.m_ai_goes_on);
     for (const StringId& needed : one.needs) std::printf(" %s", needed.c_str());
     std::printf(" and");
     for (const StringId& needed : one.m9C) std::printf(" %s", needed.c_str());

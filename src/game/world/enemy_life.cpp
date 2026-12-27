@@ -26,6 +26,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/frozen_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/player_info.h"
@@ -144,7 +145,7 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
     navigation->order(back, false);
 }
 
-// Left out, as those parts aren't ported: what its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
+// Left out, as those parts aren't ported: what its shield and its ice answer, that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
 // ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most), the sound and the spark of a hit that does
 // nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
@@ -169,6 +170,8 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     const bool hears = !ai || !ai->shown_placeholder();
     if (hears && ice && player_info().m_ice_first)
         if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
+    CGrabComponent* const holds = grab_of(*entity);
+    if (holds && hit.m_by) holds->was_hit(hit);
     if (hears && minds && minds->asks_about(*entity, hit)) {
         if (minds->ignores(*entity, hit)) return HitResult::kNoHarm;
         if (const HitResult answer = ai->met_hit(hit); answer != HitResult::kNothing) return answer;
@@ -193,7 +196,10 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     const HitResult result = lose_to(hit);
     if (ai) ai->next_preset();
     if (m_life <= 0) {
-        if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
+        if (!action_has(*entity, "Ignore Death")) {
+            if (holds) holds->died_of(hit);
+            set_state(State::kDead, &hit);
+        }
     } else if (reacts) {
         react(hit);
     }

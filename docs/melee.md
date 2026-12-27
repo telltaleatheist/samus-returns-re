@@ -59,11 +59,20 @@ A hit that comes from someone while she strikes asks the blow first (0x3099DC, f
 Then she loses no energy, isn't thrown back and doesn't turn, and nothing keeps the next hit off her. The blow ends, and strikes who hit her as if it had touched them (0x308D14): a hornoad that jumps into it is thrown back. A hit against which
 nothing helps (`Hit::m_whatever`) goes through.
 
+## A counter against a boss
+
+A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", and a blow in time ends that (0x5ACD34 says whether, 0x307B88 does it). It comes to the same whether the blow touches it or it touches her while she strikes.
+
+- **In time** is within the tag's `SyncBlockWindowTime` from where the blow began, or 0.34 seconds without one (`m_fSynchronizedBlockTime`). It and she must look to different sides, it must be a boss by its settings, and the tag has to name an action (`SyncBlockAction`). With `Collider` in the tag, it has to be one of those of its colliders.
+- **She** turns to it, plays "block", or "blockhang" as she hangs, loses nothing, can't be hurt for 0.03 seconds, and shows the effect of her part once in a quarter of a second. Unless she is in the air, she aims at it with a full charge.
+- **It** (0x325634) begins `SyncBlockAction` when she can take hold of it, else `SyncBlockNoGrabAction`. For the first it turns square to her and comes to where its joint `DC_Grab` is level with her, if the file asks for that; a wall in the way stops it at nine tenths of the way there. For the other it only straightens up.
+- Then she may shoot it, which begins the hold: [smart-objects.md](smart-objects.md), "The melee's hold on a Metroid".
+
 ## Not ported yet
 
 - **A creature that isn't frozen and takes a hit** instead of being pushed (its AI's vtable +0xE8, 0x255E08 with 0x2560EC, and +0xF4, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
-- **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B78, 0x307B88, 0x372264). And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
+- **Of a counter against a boss:** what the Energy Shield does besides (0x372264), and the script "OnShieldSynchronizedBlock". And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394).
@@ -73,4 +82,4 @@ nothing helps (`Hit::m_whatever`) goes through.
 - **As the ball on a wall by the Spider Ball** she can't strike (its +0x284 at 2 or 3); the Spider Ball isn't ported.
 - What the tutorial of the melee waits for (0x22DB04).
 
-Checked by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, and by `melee_in_play`, in the first level.
+Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, and by `melee_in_play`, in the first level.

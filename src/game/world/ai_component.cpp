@@ -29,6 +29,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
@@ -429,6 +430,15 @@ void CBehaviorTreeAIComponent::came_from_point() {
 }
 
 // Left out: its path along the ground (+0x884) and its look as a placeholder (0x00553F20).
+void CAIComponent::enable(bool on) {
+    if (!on && entity && entity->actor_class && entity->actor_class->m_ai_goes_on) {
+        const CEntity* const her = game_entities().m_player.get();
+        const CGrabComponent* const holds = her ? grab_of(*her) : nullptr;
+        if (holds && holds->is_in_grab()) return;
+    }
+    CComponent::enable(on);
+}
+
 void CAIComponent::renew() {
     CComponent::renew();
     m_no_attacks = m8C8 = false;

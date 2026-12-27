@@ -127,15 +127,26 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 - **In each step** the thing moves as its action does (0x2BEC74), her action is set to the same name and moment as the thing's (0x2BE13C), and she is put where it holds her (0x2BE84C): at the joint `DC_Grab` of its model, or on its place, as `m_eLinkModeAsGrabber` in its actor file says (0x2BE2C8). Who asks may give that a time, in which she comes there little by little; a usable part gives none. An action can say "Ignore Grab Movement" or "Ignore Collision".
 - **It ends** as either action is over or has another tag (0x2C02BC). She is put on the ground when there is some close below (0x2C5660, 0x345F14), and all that was off is on again.
 
-**Left out**, as only the melee's hold on a creature needs it:
+### The melee's hold on a Metroid
+
+A counter ([melee.md](melee.md), "A counter against a boss") only makes the creature ready. A shot that hits it then begins the hold.
+
+- **Which hold** (0x5A92D0): its actor file has a list, each with whom it is for, the actions and two ranges. The first that fits is taken: for her class, let by its AI (vtable +0xD4; an Alpha's always does), and with her in reach.
+- **In reach** (0x5A93D8): they look at each other, or both away; she is within the range's box around the joint `DC_Grab`, where that is as the action begins; and neither is in the air when the range says so.
+- **Ready** (+0x40, +0x44) is looked at anew in each step (the beginning of 0x2C0060), and ends (0x2BFD7C) when she is out of reach or the creature's action has no longer the tag "Can Be Grabbed". From "attacksynchrofail" it goes on in "attacksynchronograbfail" at the same moment.
+- **What hits it** (0x2C08A0, 0x5A9688) begins the hold: also a shot of hers, whose shooter counts. She must be within both ranges, and may not hang. When that same hit kills it, the hold is taken back (0x2BFE08).
+- **The camera** goes around the creature by a file that event 117 of its action names ([scene.md](scene.md), "A file that moves the camera").
+- **Meanwhile** she can fire: each shot but those of kind 2 shakes the camera toward the other, with the effect that the creature's file names (0x2BFEBC). A hit anywhere on it counts, with factors of its own ([alpha.md](alpha.md), "Held after a counter").
+- **It ends early** when she is hurt so that she plays an action for it, or dies (0x38493C, 0x383D14). The AIs are told of the beginning and the end (vtable +0xD8, +0xDC).
+
+**Left out:**
 
 | what | where |
 |---|---|
-| whether a creature is within reach, and may be held | 0x2C08A0, 0x2BFE08, 0x5A92D0, 0x5A9688, 0x5A93D8 |
-| that she is ready for it, and her actions as it fails, "attacksynchrofail" and "attacksynchronograbfail" | +0x40, +0x44; 0x2BFD7C, and the beginning of 0x2C0060 |
-| the push that event 88 of an action gives them | 0x2BE538, +0xD8 to +0xF0 |
-| the camera: its effect as she fires, and the Metroid's own | 0x2BFEBC, 0x337338 |
-| what the two AIs are told | their vtables' +0xD8 and +0xDC |
+| the push that event 88 of an action gives them; only for a creature that leads, which an Alpha doesn't | 0x2BE538, +0xD8 to +0xF0 |
+| that the camera METROID is told of the hold | 0x337338 |
+| the call of a script by event 79 of the action | 0x3592F0 |
+| how far above the ground each may be, as no file of the game's says | 0x5B24AC |
 | the list of all these parts, and a script's "GrabbedCharClass" | 0x2BEBC4, 0x2C0954 |
 
 What its settings say of each kind of creature (0x3B5FD4) is read already. Left out of every hold: that her abilities end (0x3084C0, 0x308480, 0x306054, 0x307340), as there are none yet, and a number of the renderer's (0x19B320).
@@ -144,5 +155,5 @@ What its settings say of each kind of creature (0x3B5FD4) is read already. Left 
 
 - of the base: the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474).
 
-**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's, an elevator's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
+**Tests:** `holds` has the part's steps, and `countered` who can be held and when, against the original; `alpha_grip` the melee's hold in play. `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's, an elevator's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
 not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off. `elevator_in_play` has the whole ride, by the pad: no, walking off and on again, yes, down to `s010_area1`, off and on again there, back up, a save and Continue. It takes the pool away that hurts her there, which in play the seal drains. Event 89 itself is only tried there, not compared. It also has that Samus is where the elevator holds her in each step that it moves, both ways; `new_game_in_play` that the ship and both places hold her, and that a save station doesn't. `holds` compares the hold with the original's: two entities that ask, step, are renewed and left behind, on drawn places, actions, movements and AIs, in a level without walls; the animation parts are stood in for by a clock with tags, and no model has the joint. `stands` compares how she is put on the ground.

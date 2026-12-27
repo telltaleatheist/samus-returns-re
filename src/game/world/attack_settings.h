@@ -62,7 +62,7 @@ class CAttackPreset_Default : public CAttackPreset {
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
 };
 
-// Left out: a line that must be free from it to its target (+0x30 to +0x44, with 0x005A39D4), and that a target must be let go for some time (+0x80, with 0x005A991C) and a boss be at its
+// Left out: a line that must be free from it to its target (+0x30 to +0x44, with 0x005A39D4), and that a boss must be at its
 // attacks for some (+0x68). vtable 0x006CF294
 class CCharClassAttack : public CTypedObject {
  public:
@@ -105,6 +105,7 @@ class CCharClassAttack : public CTypedObject {
     float m_most_height = -1.0f;                     // +0x74, how far above it the target may be; below 0 for any
     float m_least_distance = -1.0f;                  // +0x78
     float m_most_distance = -1.0f;                   // +0x7C
+    float m_after_hold = -1.0f;                      // +0x80, not sooner after the player let go of it, nor while she holds it
 };
 
 }  // namespace msr::game

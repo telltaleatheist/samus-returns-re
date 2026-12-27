@@ -14,14 +14,17 @@
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
+#include "game/world/tutorial_message.h"
 
 namespace msr::game {
 
@@ -99,6 +102,7 @@ void CCharClassAlphaAIComponent::add_attacks() {
     m_ram.m_speed = 3300.0f, m_ram.m_speeds_up = 4.0f;
     m_ram.m_least_above = 0.0f, m_ram.m_most_above = 1000.0f;
     m_ram.m_least_aside = 300.0f, m_ram.m_most_aside = 1200.0f;
+    if (!newborn) m_ram.m_after_hold = 50.0f;
     m_ram.m_brakes_for = 0.6f, m_ram.m_glides = 0.2f, m_ram.m_glides_for = 0.35f;
     for (int i = 0; i < 3; ++i) {
         auto preset = std::make_unique<CAttackPreset_Default>();
@@ -212,6 +216,7 @@ void CAlphaAIComponent::renew() {
     CBaseAlphaAIComponent::renew();
     m_uses_group_edges = true;
     m_ground.m_collider = {};
+    m_was_countered = false;
 }
 
 bool CAlphaAIComponent::goes_by_motion_speed() const {
@@ -219,22 +224,24 @@ bool CAlphaAIComponent::goes_by_motion_speed() const {
     return moves && moves->is_flying();
 }
 
-// By the weapon, for a part of it that can be hurt. Left out, as that isn't ported: the factors while Samus's melee holds it (0x005A991C). @ 0x0030B218
+// By the weapon, for a part of it that can be hurt; while Samus holds it, for any. @ 0x0030B218
 float CAlphaAIComponent::factor(const Hit& hit, bool in_head) const {
+    const CGrabComponent* const holds = grab_of(*entity);
+    const bool is_held = holds && holds->is_in_grab();
     const MetroidFactors& all = static_cast<const CCharClassAlphaAIComponent*>(own())->m_type == CCharClassAlphaAIComponent::Type::kEvolved ? static_cast<const MetroidFactors&>(CTunableCharClassAlphaEvolvedAIComponent::s_tunable)
                                                                                             : CTunableCharClassAlphaAIComponent::s_tunable;
-    const auto of = [&all, in_head](float MetroidFactors::* core, float MetroidFactors::* head) { return all.*(in_head ? head : core); };
+    const auto of = [&](float MetroidFactors::* core, float MetroidFactors::* head, float MetroidFactors::* held) { return all.*(is_held ? held : in_head ? head : core); };
     using F = MetroidFactors;
     const bool usual = g_time_speed == 1.0f;
     if (hit.m_kinds & kWeaponBoost) {
-        if (hit.m_kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase);
-        if (hit.m_kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase);
-        if (hit.m_kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase);
+        if (hit.m_kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost, &F::grab_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase, &F::grab_plasma_beam_boost_phase);
+        if (hit.m_kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost, &F::grab_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase, &F::grab_spazer_beam_boost_phase);
+        if (hit.m_kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost, &F::grab_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase, &F::grab_wave_beam_boost_phase);
         return 1.0f;
     }
-    if (hit.m_kinds & kIceBeam) return hit.m_kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam);
-    if (hit.m_kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile);
-    return hit.m_kinds & kMissile ? of(&F::core_missile, &F::mouth_missile) : 1.0f;
+    if (hit.m_kinds & kIceBeam) return hit.m_kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
+    if (hit.m_kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
+    return hit.m_kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
 }
 
 // Only its core and its head can be hurt, and there beams do nothing without ice, a missile or a boost of Samus's in them.
@@ -244,17 +251,41 @@ HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
     const StringId part = colliders && hit.m_touched ? colliders->kind_of(*hit.m_touched) : StringId("");
     const bool in_core = part == kCore, in_head = part == kHead;
-    if (in_core || in_head) hit.m_damage = canonical(hit.m_damage * factor(hit, in_head));
+    const CGrabComponent* const holds = grab_of(*entity);
+    if (in_core || in_head || (hit.m_touched && colliders && holds && holds->is_in_grab())) hit.m_damage = canonical(hit.m_damage * factor(hit, in_head));
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
     if (!in_core && !in_head) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
     return hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
 }
 
+bool CAlphaAIComponent::is_newborn() const { return static_cast<const CCharClassAlphaAIComponent*>(own())->m_type == CCharClassAlphaAIComponent::Type::kNewborn; }
+
+void CAlphaAIComponent::countered(CEntity&) {
+    m_was_countered = true;
+    if (!is_newborn()) return;
+    drop_tutorial_message();
+    remember(m_ram);
+}
+
+void CAlphaAIComponent::hold_ends() {
+    const Vector3 angles = entity->place.angles();
+    entity->place.take_angles({angles.x, canonical(angles.y * -1.0f), angles.z});
+    entity->was_turned = true;
+}
+
+void CAlphaAIComponent::fight_changed() {
+    CBaseAlphaAIComponent::fight_changed();
+    if (!is_newborn() || m_was_countered || cutscene_is_playing()) return;
+    if (m_fights) show_tutorial_message(TutorialMessage::kMeleeAgain);
+    else drop_tutorial_message();
+}
+
 void CAlphaAIComponent::was_hurt(const Hit& hit) {
     CBaseAlphaAIComponent::was_hurt(hit);
     auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
-    if (!moves || !moves->is_flying() || is_dead(entity) || !(hit.m_kinds & kMissile) || !action_has(*entity, "Alpha Allow Missile Stagger")) return;
+    const CGrabComponent* const holds = grab_of(*entity);
+    if (!holds || holds->is_in_grab() || !moves || !moves->is_flying() || is_dead(entity) || !(hit.m_kinds & kMissile) || !action_has(*entity, "Alpha Allow Missile Stagger")) return;
     if (!start_action(*entity, "stagger", 2)) return;
     const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_stagger;
     moves->set_speed({canonical(hit.m_contact.m_toward.x * fast), canonical(hit.m_contact.m_toward.y * fast), 0});
@@ -262,6 +293,7 @@ void CAlphaAIComponent::was_hurt(const Hit& hit) {
 
 void CAlphaAIComponent::died(const Hit& hit) {
     CBaseAlphaAIComponent::died(hit);
+    if (is_newborn()) drop_tutorial_message();
     auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
     if (!moves) return;
     float x = 0, y = 0;
