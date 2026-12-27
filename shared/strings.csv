@@ -106,3 +106,48 @@ button.stick_right,"The whole right stick, moved any way.",Right Stick
 button.four_keys,"Four keys in place of a stick. The places are keys' names, like W, A, S and D.",{up} {left} {down} {right}
 button.none,"In place of a button's name, when the player's settings give it no key and no button.",(no button)
 menu.damaged_save,"On a file's button at the title, in place of New File, when its save is there but damaged. There is room for about 15 letters.",Damaged save
+button.short.south,"The button.short.* and button.key.* rows stand in the place of a small picture of a button: three narrow letters or two wide ones, or what comes after is cut off. This is the lowest of the four buttons under the right thumb, when nothing says what is printed on it.",Low
+button.short.east,"The one on the right of the same four.",Rgt
+button.short.west,"The one on the left of the same four.",Lft
+button.short.north,"The highest of the same four.",Top
+button.short.cross,"The button with this sign on it, on a PlayStation gamepad. So are the next three.",Crs
+button.short.circle,,Cir
+button.short.square,,Sq
+button.short.triangle,,Tri
+button.short.leftshoulder,"A gamepad's upper button for the left index finger, as most have it printed.",L
+button.short.rightshoulder,"The same for the right index finger.",R
+button.short.lefttrigger,"A gamepad's lower button for the left index finger.",ZL
+button.short.righttrigger,"The same for the right index finger.",ZR
+button.short.leftshoulder.xbox,"As it is printed on an Xbox gamepad. So are the next three.",LB
+button.short.rightshoulder.xbox,,RB
+button.short.lefttrigger.xbox,,LT
+button.short.righttrigger.xbox,,RT
+button.short.leftshoulder.playstation,"As it is printed on a PlayStation gamepad. So are the next three.",L1
+button.short.rightshoulder.playstation,,R1
+button.short.lefttrigger.playstation,,L2
+button.short.righttrigger.playstation,,R2
+button.short.leftstick,"The left stick pressed in, as a button.",L3
+button.short.rightstick,"The right stick pressed in, as a button.",R3
+button.short.stick_right,"The whole right stick, moved any way.",RS
+button.short.none,"When the player's settings give it no key and no button.",-
+button.key.letter,"A key with one letter or sign on it.",[{key}]
+button.key.keypad,"A key of the keypad. {key} is what is on it, like 8.",N{key}
+button.key.Left Shift,"A key, as short as people still know it. So are the rest.",LS
+button.key.Right Shift,,RS
+button.key.Left Ctrl,,LC
+button.key.Right Ctrl,,RC
+button.key.Left Alt,,LA
+button.key.Right Alt,,RA
+button.key.Backspace,,Bs
+button.key.Return,,Ent
+button.key.Escape,,Esc
+button.key.Space,,Spc
+button.key.CapsLock,,Cap
+button.key.Delete,,Del
+button.key.Insert,,Ins
+button.key.PageUp,,PgU
+button.key.PageDown,,PgD
+button.key.Up,The arrow keys.,Up
+button.key.Down,,Dn
+button.key.Left,,Lft
+button.key.Right,,Rgt

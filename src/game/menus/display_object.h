@@ -93,6 +93,7 @@ class CDisplayObject : public CTypedObject {
     // the first. `passed_on` isn't read here. +0xF4 @ 0x004A8194
     virtual CDisplayObject* widget_at(int32_t stage, const Vector2& point, bool any, bool last, uint32_t passed_on);
 
+    virtual void buttons_changed() {}                    // ours alone: the player has other buttons than before. FIX (A)
     virtual void v100();                                 // +0x100, once it is set up
 
     // Makes it ready, for the first time or anew, with these values if any are given. @ 0x0018CE4C

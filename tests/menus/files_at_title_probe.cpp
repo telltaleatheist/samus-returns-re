@@ -21,8 +21,10 @@
 #include "game/menus/file_summary.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
+#include "game/menus/sprite.h"
 #include "game/reflection/class.h"
 #include "game/tunables/balance_file.h"
+#include "game/text/button_signs.h"
 #include "platform/fs/storages.h"
 
 using namespace msr;
@@ -33,6 +35,7 @@ namespace {
 constexpr uint32_t kSteps = 2400, kEvery = 8, kTries = 40;
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
+SDL_JoystickID pad_id = 0;
 std::map<int32_t, int> visits;   // how often the menu came to rest in each state
 std::map<std::string, std::string> before;   // what is in the folder
 bool looked = false, failed = false, erased = false;
@@ -244,10 +247,35 @@ void at_step(uint32_t frame, PcInput& input) {
     }
 }
 
+// The gamepad has the letters of an Xbox's; without it the keyboard plays.
+std::u16string sign_of(uint64_t input, bool with_pad) {
+    if (!with_pad) return u"[" + std::u16string(1, input == kInputA ? u'L' : u'K') + u"]";
+    return input == kInputA ? u"B" : input == kInputB ? u"A" : input == kInputX ? u"Y" : input == kInputY ? u"X" : u"";
+}
+
+// What stands in the place of the pictures of buttons, before the gamepad goes and after.
+void look_at_signs(uint32_t frame) {
+    if (frame != kSteps - 6 && frame != kSteps - 3) return;
+    auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")));
+    const auto* const menu = mode ? static_cast<const CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
+    if (!menu) return;
+    const auto shows = [](const CDisplayObject* widget, const char* name) {
+        const auto* const sprite = static_cast<const CSprite*>(widget);
+        if (!sprite || !sprite->m_button) return false;
+        const SpriteItem* const other = sprite->m_button->other_picture();
+        return *name ? other && other->m_name == name && !sprite->m_button->is_text() : !other && sprite->m_button->is_text();
+    };
+    const bool with_pad = frame == kSteps - 6;
+    const char* const names[] = {with_pad ? "B" : "", with_pad ? "A" : "", with_pad ? "Y" : "", with_pad ? "X" : ""};
+    check(shows(menu->m_accept.m_icon, names[0]) && shows(menu->m_back.m_icon, names[1]), with_pad ? "yes and back have the gamepad's own letters" : "without the gamepad they have the keys");
+    check(shows(menu->m_copy.m_icon_b, names[2]) && shows(menu->m_erase.m_icon_b, names[3]), with_pad ? "so have copying and erasing" : "so have these two");
+    if (with_pad) SDL_DetachVirtualJoystick(pad_id);
+}
+
 }  // namespace
 
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { at_step(frame, input); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { at_step(frame, input), look_at_signs(frame); }
 
 int main() {
     const char* const dump = std::getenv("MSR_DUMP");
@@ -277,19 +305,20 @@ int main() {
         SDL_INIT_INTERFACE(&what);
         what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
         if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !input.start()) return std::fprintf(stderr, "SDL has no gamepads: %s\n", SDL_GetError()), 1;
-        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
-        pad = id ? SDL_OpenJoystick(id) : nullptr;
+        pad_id = SDL_AttachVirtualJoystick(&what);
+        pad = pad_id ? SDL_OpenJoystick(pad_id) : nullptr;
         if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
+        text::g_button_sign = [&](uint64_t each) { return sign_of(each, input.playing()); };
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
         check(copies == 3 && came_back == 2 && !visits.contains(34) && !visits.contains(14), "Continue led back to the files twice, all was copied, and no game started");
         saving().keep_in(nullptr);
         SDL_CloseJoystick(pad);
-        SDL_DetachVirtualJoystick(id);
+        text::g_button_sign = {};
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 23;
+    constexpr int kChecks = 27;
     std::printf("%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
 }

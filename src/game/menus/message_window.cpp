@@ -145,7 +145,6 @@ void MessageWindow::ask(const String& text, const String& yes, const String& no)
     }
     if (CLabel* const label = m_text.get()) {
         label->set_text(text);
-        if (text::g_button_name) label->set_text(text::with_button_names(label->m_text));   // FIX (A): the player has other buttons
         label->show_now(false);
         lay_out(label->first_page_size());
     }
@@ -199,6 +198,7 @@ bool MessageWindow::step(float seconds) {
 
 void MessageWindow::step_buttons(float seconds) {
     if (!m_is_open) return;
+    if (const CLabel* const text = m_text.get(); text && text::g_button_name && text->first_page_lines()) lay_out(text->first_page_size());   // FIX (A): other buttons may take other lines
     if (!m_yes.m_is_on) m_yes.step(seconds);
     if (!m_no.m_is_on) m_no.step(seconds);
 }

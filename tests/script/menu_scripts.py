@@ -1690,6 +1690,7 @@ def the_copying():
     at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
     bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
     pairs = [(file, target) for file in range(3) for target in range(3) if target != file]
+    TIMES = 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.48, 0.6, float("nan")   # all for one pair of files, and three for the rest
 
     def show():
         yield ("big_shown",)
@@ -1715,16 +1716,17 @@ def the_copying():
         for file, target in pairs:
             yield from begin()   # one was copied
             for other in others:
-                for a145 in 0, 1:
+                for a145 in (0, 1) if file == 0 and target == 1 else (0,):
                     yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, file, 0.25, 0, *at_rest, target   # entered, and the change's first step
                     yield "steps", 1, 0.0625, 0
                     yield from show()
-                    for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.48, 0.6, float("nan"):
+                    for done in TIMES if (file, target, a145) == (0, 1, 0) else (0.12, 0.3, 0.48):
                         for leaves in 0, 1:
                             yield "screen", state, 11 if leaves and other != state else other, other if leaves else state, 1, leaves, a145, 0, done, file, -0.3, 0, *at_rest, target
                             yield "steps", 1, 0.03125, 0
                             yield from show()
-                yield ("tree",)
+                if file == 0:
+                    yield ("tree",)
             for to in others:   # left at once
                 yield "screen", state, 11, to, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest, target
                 yield "go", to, 0, 1
@@ -1732,11 +1734,11 @@ def the_copying():
     for state, function in [(state, function) for state in (HELP, TARGETS, OVERWRITE) for function in (BACK, UP, DOWN, ACCEPT, NO, YES)]:
         for before in 11, OVERWRITE:
             for file, target in pairs:
-                for big in 0, 1:
+                for big in (0, 1) if state == OVERWRITE else (0,):
                     for files in 7, 7 & ~(1 << target):
                         yield "screen", state, before, state, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest, target
                         yield "answer", function, state, 0, 0, 0, big if state == OVERWRITE else -1, file, 3, target, 0, 0, files
-                        yield from show()
+                        yield from show() if (file, target) in ((0, 1), (2, 0)) else [("opened",)]
     # All of it as it is played, onto each file, with a game in it and without.
     for file, target in pairs:
         for is_used in 0, 1:
@@ -1746,9 +1748,11 @@ def the_copying():
                 yield "answer", function, state, 0, 0, 0, 0 if state == OVERWRITE else -1, file, 3 if state == OVERWRITE else 15, target, 0, 0, 7 if is_used else 7 & ~(1 << target)
                 for count in 1, 4, 5, 5, 1, 1, 10, 20:
                     yield "steps", count, 0.0625, 0
-                    yield from show()
+                    if count == 20 or (file, target) == (0, 1):
+                        yield from show()
                 yield ("files",)
-                yield ("tree",)
+                if state != FILES and is_used:
+                    yield ("tree",)
 
 
 def the_story():

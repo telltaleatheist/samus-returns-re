@@ -92,6 +92,10 @@ void CDisplayObjectContainer::v3C(const void* what) {
     for (const WidgetNode* node = m_children.m_first; node; node = node->m_next) node->m_widget->v3C(what);
 }
 
+void CDisplayObjectContainer::buttons_changed() {
+    for (const WidgetNode* node = m_children.m_first; node; node = node->m_next) node->m_widget->buttons_changed();
+}
+
 void CDisplayObjectContainer::stage_changed() {
     CDisplayObject::stage_changed();
     for (const WidgetNode* node = m_children.m_first; node; node = node->m_next) node->m_widget->stage_changed();

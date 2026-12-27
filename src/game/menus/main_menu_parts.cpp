@@ -1,6 +1,7 @@
 // The main menu's parts: its screen made by the script, what the code adds to it, and each part that the menu needs later,
 // found by name. docs/menus.md, "How the main menu is made".
 #include <string>
+#include <tuple>
 #include <utility>
 
 #include "game/input/inputs.h"
@@ -191,35 +192,21 @@ void CLowerScreenMenu::find_bottom() {
     find_button<CSprite>(m_down, bottom, "ButtonSelectDown", kUpDown);
 }
 
-// FIX (A): what the player presses for copying and erasing stands beside their pictures, with the same colors.
+// FIX (A): the buttons for copying and erasing stand beside their pictures, with the same colors.
 void CLowerScreenMenu::make_key_signs() {
-    if (!text::g_button_name || !m_bottom.get()) return;
-    for (auto [button, name] : {std::pair{&m_copy, "ButtonSelectCopyKey"}, std::pair{&m_erase, "ButtonSelectEraseKey"}}) {
+    constexpr float kGap = 0.0125f;
+    constexpr Vector2 kSize{0.046875f, 0.0625f};
+    if (!text::g_button_sign || !m_bottom.get()) return;
+    for (auto [button, name, picture] : {std::tuple{&m_copy, "ButtonSelectCopyKey", "X"}, std::tuple{&m_erase, "ButtonSelectEraseKey", "Y"}}) {
         if (!button->m_icon) continue;
-        auto* const text = new CLabel;
-        start_widget(*text, StringId(name), nullptr);
-        text->set_stage(kStageDown);
-        text->set_font(String("digital_medium"));
-        text->set_focusable(false);
-        text->set_focus_number(-1);
-        m_bottom.get()->add(*text);
-        button->m_icon_b = text;
-    }
-}
-
-// A name that is too long for the place beside the picture is left out.
-void CLowerScreenMenu::name_keys() {
-    constexpr float kGap = 0.0125f, kRoom = 0.09f;
-    for (auto [button, input] : {std::pair{&m_copy, kInputX}, std::pair{&m_erase, kInputY}}) {
-        auto* const text = static_cast<CLabel*>(button->m_icon_b);
-        if (!text) continue;
-        text->set_text(text::g_button_name(input));
-        text->show_now(false);
-        const Vector2 size = text->first_page_size();
-        if (size.x > kRoom) text->set_text(std::u16string());
         const Vector2 middle = button->m_icon->m_own.place_of_edge(Edge::kNear, Edge::kMiddle);
-        text->set_size(size);
-        text->set_position({middle.x - kGap - size.x, middle.y - size.y * 0.5f}, Edge::kNear, Edge::kNear);
+        CSprite* const sign = make_sprite(StringId(name), String(picture));
+        if (!sign) continue;
+        sign->set_blending(CSprite::Blending::kAdditive);
+        sign->set_size(kSize);
+        sign->set_position({middle.x - kGap - kSize.x, middle.y - kSize.y * 0.5f}, Edge::kNear, Edge::kNear);
+        m_bottom.get()->add(*sign);
+        button->m_icon_b = sign;
     }
 }
 

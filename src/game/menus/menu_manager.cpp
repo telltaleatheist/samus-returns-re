@@ -179,6 +179,10 @@ void MenuManager::screen_changed() {
     bring_up_to_date(true);
 }
 
+void MenuManager::buttons_changed() {
+    if (m_root) m_root->buttons_changed();
+}
+
 void MenuManager::bring_up_to_date(bool anew) {
     if (!m_root) return;
     if (anew) m_root->stage_changed();

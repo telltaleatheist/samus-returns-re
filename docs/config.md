@@ -52,7 +52,7 @@ Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's
 number and left out of the list. How they become the console's input: docs/input.md.
 
 **In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
-name that is printed on it where SDL knows it, and otherwise its place. The names are rows of the table of texts, `button.…`; a key has SDL's name. No pictures of buttons are there yet.
+name that is printed on it where SDL knows it, and otherwise its place. The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
 
 ## Text
 

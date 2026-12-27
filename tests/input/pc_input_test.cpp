@@ -369,6 +369,11 @@ void buttons_have_names(const char* table) {
     ControlSettings settings;
     const auto name = [&](uint64_t input, SDL_Gamepad* gamepad) { return button_name(input, settings, gamepad, strings); };
     CHECK(name(kInputY, nullptr) == "J" && name(kInputR, nullptr) == "E" && name(kInputStickX, nullptr) == "W A S D");
+    const auto sign = [&](uint64_t input, SDL_Gamepad* gamepad) { return button_sign(input, settings, gamepad, strings); };
+    CHECK(sign(kInputA, nullptr) == "[L]" && sign(kInputL, nullptr) == "[Q]" && sign(kInputLeft, nullptr) == "Lft" && sign(kInputStickX, nullptr) == "WASD");
+    settings.keys[kA] = {"Right Shift"}, settings.keys[kB] = {"B"}, settings.keys[kX] = {"Keypad 8"}, settings.keys[kY] = {"F10"};
+    CHECK(sign(kInputA, nullptr) == "RS" && sign(kInputB, nullptr).empty() && sign(kInputX, nullptr) == "N8" && sign(kInputY, nullptr) == "F10");
+    settings = {};
     PcInput input{settings};
     CHECK(input.start() && !input.playing());
     {
@@ -380,11 +385,14 @@ void buttons_have_names(const char* table) {
         const SDL_GamepadButtonLabel label = SDL_GetGamepadButtonLabel(plays, SDL_GAMEPAD_BUTTON_WEST);
         CHECK(name(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Left Button"));
         CHECK(name(kInputL, plays) == "Left Shoulder" && name(kInputZR, plays) == "Right Trigger" && name(kInputStickX, plays) == "Left Stick");
+        CHECK(sign(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Lft") && sign(kInputLeft, plays).empty() && sign(kInputStickX, plays).empty());
+        CHECK(sign(kInputL, plays) == (SDL_GetGamepadType(plays) == SDL_GAMEPAD_TYPE_XBOX360 ? "LB" : ""));
         settings.circle_pad = "right";
         settings.buttons[kY] = {"leftstick", "west"};
         settings.buttons[kX].clear();
         settings.buttons[kB] = {"paddle1"};
         CHECK(name(kInputStickX, plays) == "Right Stick" && name(kInputY, plays) == "Left Stick Click");
+        CHECK(sign(kInputStickX, plays) == "RS" && sign(kInputY, plays) == "L3" && sign(kInputB, plays) == "paddle1");
         CHECK(name(kInputX, plays) == "I" && name(kInputB, plays) == "paddle1");   // the keyboard's; one without a name of its own
         settings.keys[kX].clear();
         CHECK(name(kInputX, plays) == "(no button)");

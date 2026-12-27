@@ -125,11 +125,16 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
 
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
+    SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     game::run_main_loop(game::run_frame, [&] {
         wait_for_step(pacer, host);
         if (made_up)
             made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
         take_events(input);
+        if (const SDL_JoystickID now = SDL_GetGamepadID(input.playing()); now != playing) {
+            playing = now;
+            menus->buttons_changed();
+        }
         if (pacer.steps_taken() == frames)
             request_close();
     });

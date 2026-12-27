@@ -384,7 +384,6 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void touch_erase();                                   // @ 0x004D1708
     bool is_at_game_file() const;
     void make_key_signs();
-    void name_keys();
     void scroll_text(bool down);                          // @ 0x004AF668, 0x004C1004
     void do_kept_input();
     // The states' own, in main_menu_title.cpp.

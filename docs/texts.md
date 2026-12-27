@@ -49,7 +49,7 @@ A button of the 3DS is one character in a text, and the font `mlsix14` (which is
 | U+2631 | the D-pad, up | U+2636 | X |
 | | | U+2637 | the Circle Pad |
 
-The other three fonts of that family stop before these. Ours can put the player's own buttons in their place: `src/game/text/button_signs.h`. Only the window with the tutorials' messages does so far.
+The other three fonts of that family stop before these. Ours puts the name of the player's own button in their place (`src/game/text/button_signs.h`) as a label lays its text out: 23 of the English texts have such signs, among them those that say what an ability does. A sign stays when the player's button has that letter. Pictures of buttons: [menus.md](menus.md), "Buttons".
 
 ## Keys
 

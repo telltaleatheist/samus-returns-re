@@ -9,6 +9,11 @@ namespace msr::text {
 // The name of what the player presses for that input (game/input/inputs.h), kInputStickX for the whole Circle Pad. Not set: the signs stay.
 extern std::function<std::u16string(uint64_t input)> g_button_name;
 
+// The same as short as can be, to stand in the place of a picture. Empty: the 3DS's own picture says it right.
+extern std::function<std::u16string(uint64_t input)> g_button_sign;
+
+bool has_button_signs(const std::u16string& text);
+// A letter that the player's button has too stays as the font draws it.
 std::u16string with_button_names(const std::u16string& text);
 
 }  // namespace msr::text

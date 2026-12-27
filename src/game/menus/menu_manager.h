@@ -75,6 +75,7 @@ class MenuManager {
     MenuStage* stage(const StringId& name);                // @ 0x0044C880, null when there is none
     MenuStage* stage(int32_t number);                      // @ 0x0018C730, the first with that number
     // Measures the upper screen, and has every widget drawn anew.
+    void buttons_changed();                                // ours alone: a controller came or went. FIX (A)
     void screen_changed();                                 // @ 0x00126CDC
 
     PairList<StringId, MenuStage> m_stages{10};            // +0x00

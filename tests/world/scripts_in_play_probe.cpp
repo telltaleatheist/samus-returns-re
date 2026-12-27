@@ -111,7 +111,7 @@ void look_at_message(TutorialMessage message) {
     const TutorialWindow* const its = g_tutorial_window;
     if (!its || !its->m_text.get() || !its->m_window.get()) return check(false, "there is a window");
     const auto& there = its->m_window.get()->m_own;
-    const std::u16string& text = its->m_text.get()->m_text;
+    const std::u16string text = its->m_text.get()->laid_out();
     const uint32_t lines = its->m_text.get()->first_page_lines();
     bool named = std::none_of(text.begin(), text.end(), [](char16_t each) { return each >= 0x2600 && each < 0x2700; });
     for (const PlayerAction action : actions_taught(message))

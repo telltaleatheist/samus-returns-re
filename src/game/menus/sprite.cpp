@@ -53,6 +53,7 @@ void CSprite::on_take_apart() { stop_drawing(); }
 void CSprite::stop_drawing() {
     if (m_drawn) take_off(m_drawn, items::stage_of(*m_drawn));
     m_drawn = nullptr;
+    if (m_button) m_button->hide();
 }
 
 void CSprite::redraw() {
@@ -65,7 +66,7 @@ void CSprite::show() {
     if (now.m_enabled && now.m_in_tree) {
         if (!m_drawn || m_picture_changes & kTextureChanged) make_drawn();
         if (m_drawn) {
-            items::set_shown(*m_drawn, now.m_enabled && now.m_visible && now.m_color.a > 0.0f);
+            items::set_shown(*m_drawn, now.m_enabled && now.m_visible && now.m_color.a > 0.0f && !(m_button && m_button->is_text()));
             if (m_autosize && (m_changes & kSizeChanged || m_picture_changes & kFrameChanged)) {
                 fit_size();
                 bring_up_to_date();   // which is what `now` stands for
@@ -76,6 +77,7 @@ void CSprite::show() {
                 items::set_color(*m_drawn, m_second_color ? on_screen(c) : Color{unit(c.r), unit(c.g), unit(c.b), unit(c.a)});
             }
             if (m_changes & (kSizeChanged | kScaleChanged) || m_picture_changes & kFrameChanged) show_frame(now);
+            if (m_button) m_button->show(now, m_order == 0x7FFFFFFF ? m_order_in_tree : m_order);
         }
         order_is_known();
     } else {
@@ -133,11 +135,13 @@ void cut(CSprite::Fit fit, float whole, float ratio, float& from, float& size) {
 }  // namespace
 
 void CSprite::show_frame(const Placement& now) {
-    SpriteFrame part = m_frame;
+    const SpriteItem* const other = m_button ? m_button->other_picture() : nullptr;
+    const SpriteFrame whole = other ? *other->m_frames.begin() : m_frame;
+    SpriteFrame part = whole;
     if (m_fit_across != Fit::kScale || m_fit_down != Fit::kScale) {
         const Vector2 picture = picture_size(now.m_stage);
-        cut(m_fit_across, m_frame.width, canonical(now.m_size.x * now.m_scale.x / picture.x), part.u, part.width);
-        cut(m_fit_down, m_frame.height, canonical(now.m_size.y * now.m_scale.y / picture.y), part.v, part.height);
+        cut(m_fit_across, whole.width, canonical(now.m_size.x * now.m_scale.x / picture.x), part.u, part.width);
+        cut(m_fit_down, whole.height, canonical(now.m_size.y * now.m_scale.y / picture.y), part.v, part.height);
     }
     if (m_scale_repeats) {
         part.width = canonical(part.width * m_own.m_scale.x);
@@ -145,12 +149,12 @@ void CSprite::show_frame(const Placement& now) {
     }
     // A flipped picture is always the whole frame, whatever was cut or repeated.
     if (m_flipped_across) {
-        part.u = canonical(m_frame.u + m_frame.width);
-        part.width = -m_frame.width;
+        part.u = canonical(whole.u + whole.width);
+        part.width = -whole.width;
     }
     if (m_flipped_down) {
-        part.v = canonical(m_frame.v + m_frame.height);
-        part.height = -m_frame.height;
+        part.v = canonical(whole.v + whole.height);
+        part.height = -whole.height;
     }
     items::set_frame(*m_drawn, part);
 }
@@ -176,6 +180,12 @@ void CSprite::redrawn() {
     m_picture_changes = 0;
 }
 
+void CSprite::buttons_changed() {
+    if (!m_button) return;
+    m_button->read();
+    picture_changed(kFrameChanged);
+}
+
 void CSprite::fit_size() { set_size(picture_size(on_stage().m_stage)); }
 
 // FIX (A): a picture that was taken off its sheet stays until no sprite has it. The original keeps the pointer to it.
@@ -187,6 +197,7 @@ void CSprite::hold(SpriteItem* picture) {
 
 void CSprite::set_picture(SpriteItem* picture) {
     hold(picture);
+    m_button = picture ? button_sign(picture->m_name) : nullptr;   // FIX (A): the player has other buttons
     if (!picture) {
         m_picture_name.clear();
         stop_drawing();

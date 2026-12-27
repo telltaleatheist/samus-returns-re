@@ -545,6 +545,21 @@ code: every single store with an immediate offset of 0xFC between 0x44A000 and 0
 a run of registers there; none of those was seen to be about a sprite, by their class or file. The six functions above are called from the sprite alone. **Not checked:** a
 store through a computed offset.
 
+### Buttons
+
+**The game shows a button in 31 places as a picture of its own**, all sprites of two sheets: 12 in the title's menu, 17 in the pause menu, 2 in the window that asks. They are A, B, X, Y, L, R, the Circle Pad (`LS`), two sides of the D-pad, and `A_01` and
+`B_01`. Seven in each menu belong to its list of the controls. The sheets have three more that no script or function names: the D-pad's other two sides and START. A button in a text is a sign of the font: [texts.md](texts.md), "Buttons".
+
+**Ours shows the player's own button there** (`button_sign.h`), in the picture's place and color, once the program has told the signs (`text::g_button_sign`). Without that, as in the comparisons, the sprite is the original's in all.
+
+- The original's picture stays when the player's button has the same on it: all of them with a Nintendo controller.
+- Another of the four letters is another picture of the same sheet: with an Xbox controller B stands where A was. It comes from the player's own copy.
+- Anything else is a text: LB, L1, [L] for a key with one letter. Letters smaller than the font's can't be read on this few pixels, so a name is short instead, "RS" for the right Shift, by the rows `button.short.…` and `button.key.…` of `shared/strings.csv`. One
+  that still has no room is cut. A PlayStation controller's four signs are short words, as the font has no such shapes.
+- When a controller comes or goes, `run_game` tells the menus (`buttons_changed`): each such sprite reads its button anew, and each label with a sign is laid out anew.
+
+What the pause menu and the lists of the controls show was looked at with their parts turned on by hand, as neither can be opened yet.
+
 ### Shapes
 
 `src/game/menus/touch_shape.h`. A shape is a closed line of points on a stage, with a name; a widget takes one by `ClickableAreaShapeID` in place of its own box.
@@ -862,8 +877,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The gallery's eleven images** (0x3FA034): nine areas', one for all of them, and the last. Each has 0 to 4 quarters, by the area's steps from the save's section `GAME_PROGRESS`. The last one is there once the tenth is whole and was seen whole.
 - **Go on** (0x4E0EA8) takes a second (0x4DD578): the bars and the circle go first, then the logo's background comes, and state 34 starts the game.
 - **Copy and erase have no button in the original:** they are only touched (0x4CB5A0, 0x4D1708), and the menu's functions for X and Y do nothing. **In ours X copies and Y erases,** by the player's own buttons for those two, and only on this screen. What to press
-  stands beside each picture (`name_keys`), if it is short enough; a touch does the same as before.
-  X and Y are the 3DS's names: by their places an Xbox controller's Y copies and its X erases, and so its signs say.
+  stands beside each picture (`make_key_signs`); a touch does the same as before. X and Y are the 3DS's names: by their places an Xbox controller's Y copies and its X erases, and so its signs say.
 - **A damaged file** in ours: its text says so on the large button, there are no three buttons, and only erase and B do anything ([fixes.md](fixes.md)).
 - **Not ported:** where the other buttons lead, states 23 (the options) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the

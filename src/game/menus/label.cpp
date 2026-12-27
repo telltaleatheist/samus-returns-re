@@ -6,6 +6,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite_sheet.h"
 #include "game/reflection/declare.h"
+#include "game/text/button_signs.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 
@@ -116,6 +117,10 @@ void CLabel::look_up_again() {
     stage_changed();
 }
 
+void CLabel::buttons_changed() {
+    if (text::has_button_signs(m_text)) stage_changed();
+}
+
 void CLabel::stage_changed() {
     CDisplayObject::stage_changed();
     m_needs_layout = true;
@@ -211,6 +216,13 @@ Vector2 CLabel::first_page_size() const { return m_pages.empty() ? Vector2{0, 0}
 
 uint32_t CLabel::first_page_lines() const { return m_pages.empty() ? 0 : uint32_t(m_pages[0].m_lines.size()); }
 
+std::u16string CLabel::laid_out() const {
+    std::u16string all;
+    for (const text::LabelPage& page : m_pages)
+        for (const text::LabelLine& line : page.m_lines) all += (all.empty() ? u"" : u" ") + line.m_text;
+    return all;
+}
+
 void CLabel::free_pages() {
     for (const auto& page : m_lines)
         for (const Line& line : page) {
@@ -238,7 +250,8 @@ void CLabel::lay_out(bool only_if_on) {
     if (settings.m_pictures_end.empty())
         if (const text::Fonts::Named* const named = text::g_fonts->named(m_font_name.c_str())) settings.m_pictures_end = named->other;
     m_page = 0;
-    m_pages = text::lay_out(m_text, settings, measure(), FontAndSheets(*m_font));
+    // FIX (A): the player has other buttons.
+    m_pages = text::lay_out(text::with_button_names(m_text), settings, measure(), FontAndSheets(*m_font));
     make_items();
     m_first_line = 0;
     needs_redraw();

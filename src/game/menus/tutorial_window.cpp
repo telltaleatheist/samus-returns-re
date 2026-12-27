@@ -103,7 +103,6 @@ void TutorialWindow::show(TutorialMessage message) {
     if (!text) return;
     if (message >= TutorialMessage::kMissile && message <= TutorialMessage::kMeleeAgain) {
         text->set_text(String(kTexts[int32_t(message)]));
-        if (text::g_button_name) text->set_text(text::with_button_names(text->m_text));   // FIX (A): the player has other buttons
     }
     text->show_now(false);
     fit(text->first_page_lines());
@@ -123,6 +122,7 @@ void TutorialWindow::forget(bool hide) {
 
 void TutorialWindow::step(float seconds) {
     CDisplayObjectContainer* const window = m_window.get();
+    if (const CLabel* const text = m_text.get(); text && m_is_there && text::g_button_name) fit(text->first_page_lines());   // FIX (A): other buttons may take other lines
     if (!m_is_there || !m_is_fading || !window) return;
     if (!window->m_own.m_enabled) window->set_enabled(true);
     m_seconds += seconds;

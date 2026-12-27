@@ -1,5 +1,7 @@
 #include "platform/input/button_names.h"
 
+#include <string_view>
+
 #include "game/input/inputs.h"
 #include "platform/input/pc_input.h"
 
@@ -9,10 +11,11 @@ namespace {
 struct InputControl {
     uint64_t input;
     Control control;
+    const char* sign;   // what is on the console's own, or the D-pad's side as SDL names it
 };
-constexpr InputControl kButtons[] = {{game::kInputA, kA}, {game::kInputB, kB}, {game::kInputX, kX}, {game::kInputY, kY}, {game::kInputL, kL}, {game::kInputR, kR},
-                                     {game::kInputZL, kZL}, {game::kInputZR, kZR}, {game::kInputStart, kStart}, {game::kInputSelect, kSelect},
-                                     {game::kInputUp, kUp}, {game::kInputDown, kDown}, {game::kInputLeft, kLeft}, {game::kInputRight, kRight}};
+constexpr InputControl kButtons[] = {{game::kInputA, kA, "A"}, {game::kInputB, kB, "B"}, {game::kInputX, kX, "X"}, {game::kInputY, kY, "Y"}, {game::kInputL, kL, "L"}, {game::kInputR, kR, "R"},
+                                     {game::kInputZL, kZL, "ZL"}, {game::kInputZR, kZR, "ZR"}, {game::kInputStart, kStart, "START"}, {game::kInputSelect, kSelect, "SELECT"},
+                                     {game::kInputUp, kUp, "dpup"}, {game::kInputDown, kDown, "dpdown"}, {game::kInputLeft, kLeft, "dpleft"}, {game::kInputRight, kRight, "dpright"}};
 
 // A face button by what is printed on it, where SDL knows that.
 const char* label_of(SDL_Gamepad* gamepad, int source) {
@@ -29,6 +32,12 @@ const char* label_of(SDL_Gamepad* gamepad, int source) {
     }
 }
 
+// The row's text, or nothing when there is no such row.
+std::string row(const Strings& strings, const std::string& key, const std::string& name = {}) {
+    std::string text = strings.text({key, {{"key", name}}});
+    return text == key ? std::string() : text;
+}
+
 std::string name_on(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings) {
     const int source = gamepad_source(button);
     if (const char* const label = label_of(gamepad, source)) return strings.text({label, {}});
@@ -36,6 +45,43 @@ std::string name_on(SDL_Gamepad* gamepad, const std::string& button, const Strin
         if (gamepad_source(place) == source) return strings.text({std::string("button.") + place, {}});
     const std::string key = "button." + button, name = strings.text({key, {}});
     return name == key ? button : name;   // SDL knows more buttons than have a row
+}
+
+const char* maker_of(SDL_Gamepad* gamepad) {
+    switch (SDL_GetGamepadType(gamepad)) {
+        case SDL_GAMEPAD_TYPE_XBOX360:
+        case SDL_GAMEPAD_TYPE_XBOXONE: return ".xbox";
+        case SDL_GAMEPAD_TYPE_PS3:
+        case SDL_GAMEPAD_TYPE_PS4:
+        case SDL_GAMEPAD_TYPE_PS5: return ".playstation";
+        default: return "";
+    }
+}
+
+std::string short_name_on(SDL_Gamepad* gamepad, const std::string& button, const Strings& strings) {
+    const int source = gamepad_source(button);
+    if (const char* const label = label_of(gamepad, source)) {
+        const std::string found = row(strings, std::string(label).replace(0, 6, "button.short"));
+        return found.empty() ? strings.text({label, {}}) : found;
+    }
+    const std::string key = "button.short." + button;
+    for (const std::string& each : {key + maker_of(gamepad), key})
+        if (const std::string found = row(strings, each); !found.empty()) return found;
+    return name_on(gamepad, button, strings);
+}
+
+std::string short_key(const std::string& key, const Strings& strings) {
+    if (const std::string found = row(strings, "button.key." + key); !found.empty()) return found;
+    const std::string_view keypad = "Keypad ";
+    if (key.starts_with(keypad)) return strings.text({"button.key.keypad", {{"key", key.substr(keypad.size())}}});
+    return key;
+}
+
+std::string short_stick(const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) {
+    if (gamepad) return settings.circle_pad == "left" ? std::string() : strings.text({"button.short.stick_right", {}});
+    std::string all;
+    for (const Control side : {kCircleUp, kCircleLeft, kCircleDown, kCircleRight}) all += settings.keys[side].empty() ? "-" : short_key(settings.keys[side].front(), strings);
+    return all;
 }
 
 }  // namespace
@@ -52,6 +98,24 @@ std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gam
         if (!settings.keys[each.control].empty()) return settings.keys[each.control].front();
     }
     return strings.text({"button.none", {}});
+}
+
+std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) {
+    if (input == game::kInputStickX) return short_stick(settings, gamepad, strings);
+    for (const InputControl& each : kButtons) {
+        if (each.input != input) continue;
+        std::string sign;
+        if (gamepad && !settings.buttons[each.control].empty()) {
+            const std::string& button = settings.buttons[each.control].front();
+            if (button == each.sign) return {};
+            sign = short_name_on(gamepad, button, strings);
+        } else if (!settings.keys[each.control].empty()) {
+            const std::string& key = settings.keys[each.control].front();
+            sign = key.size() == 1 && key != each.sign ? strings.text({"button.key.letter", {{"key", key}}}) : short_key(key, strings);
+        }
+        if (!sign.empty()) return sign == each.sign ? std::string() : sign;
+    }
+    return strings.text({"button.short.none", {}});
 }
 
 }  // namespace msr

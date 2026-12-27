@@ -1,8 +1,10 @@
 // The widget that shows one picture from a sheet. docs/menus.md, "Sprites".
 #pragma once
 #include <cstdint>
+#include <memory>
 
 #include "game/base/string.h"
+#include "game/menus/button_sign.h"
 #include "game/menus/display_object.h"
 #include "game/menus/effect.h"
 #include "game/menus/sprite_sheet.h"
@@ -66,6 +68,7 @@ class CSprite : public CDisplayObject {
     void stage_changed() override;                       // @ 0x00504FA8
     void redrawn() override;                             // @ 0x0050656C
     void fit_size() override;                            // @ 0x00504E6C
+    void buttons_changed() override;
 
     void set_picture(SpriteItem* picture);               // null: none. @ 0x001E4598
     void set_picture(const String& name);                // the one there is, none for a name no sheet has. @ 0x001E46BC
@@ -101,6 +104,7 @@ class CSprite : public CDisplayObject {
     bool m_smooth = false;                   // +0x15F
     bool m_per_eye = false;                  // +0x160
     bool m_second_color = true;              // +0x161, what is drawn uses its second constant color
+    std::unique_ptr<ButtonSign> m_button;    // ours alone: for a picture of a button
 
  private:
     void hold(SpriteItem* picture);

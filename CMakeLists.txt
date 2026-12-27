@@ -453,6 +453,7 @@ add_library(msr_data STATIC
   src/game/text/button_signs.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
+  src/game/menus/button_sign.cpp
   src/game/menus/label.cpp
   src/game/menus/label_items.cpp
   src/game/menus/label_properties.cpp

@@ -49,6 +49,7 @@ class CDisplayObjectContainer : public CDisplayObject {
     void order_is_known() override;                          // @ 0x004F0100
     void set_order(int32_t order, bool children_too) override;   // @ 0x004F0D2C: each child one less than the one before
     void v3C(const void*) override;                             // @ 0x004F0E9C
+    void buttons_changed() override;
     CallAnswer call(uint32_t name, const CallArguments* arguments) override;   // @ 0x004F0854
     void stage_changed() override;                           // @ 0x004F0234
     void take_place_in_order(int32_t& next) override;        // @ 0x004F0E5C

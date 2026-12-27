@@ -221,7 +221,6 @@ void CLowerScreenMenu::enter_file_screen() {
     enable(true, m_back);
     enable(true, m_accept);
     enable(false, m_button_ornament, m_info_big);
-    name_keys();
     enable(true, m_copy);
     enable(true, m_erase);
     enable(true, m_bottom_ornament_left, m_bottom_ornament_right);

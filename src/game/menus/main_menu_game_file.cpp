@@ -52,7 +52,6 @@ void CLowerScreenMenu::enter_game_file() {
     if (has_new_option(file)) put_badge(m_big_buttons[2], true);
     enable(false, m_fade);
     enable(true, m_samus_icon);
-    name_keys();
     start_button_lines();
     if (from_files || from_later) {
         enable(true, m_top, m_top_info, m_top_title);

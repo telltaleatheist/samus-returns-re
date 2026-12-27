@@ -30,6 +30,7 @@ class CLabel : public CDisplayObject {
     void order_is_known() override;                      // @ 0x00501D58
     void v3C(const void*) override;                      // @ 0x005037C0
     virtual void look_up_again();                        // +0x40 @ 0x005037E0: its keys, after another language was chosen
+    void buttons_changed() override;
     void stage_changed() override;                       // @ 0x0050219C, and whenever the text has to be laid out again
     // Its properties and calls by name, in label_properties.cpp.
     bool set_property(uint32_t name, bool value) override;            // @ 0x00501F80
@@ -57,6 +58,7 @@ class CLabel : public CDisplayObject {
     void show_now(bool only_if_on);                      // @ 0x005021C8
     Vector2 first_page_size() const;                     // @ 0x005033BC
     uint32_t first_page_lines() const;                   // @ 0x00503420
+    std::u16string laid_out() const;                     // ours alone: the lines as they show, a space between two
 
     std::u16string m_text;                 // +0xF4, its keys replaced
     std::u16string m_given;                // +0x108
