@@ -66,11 +66,16 @@ int scenario_blackboard_section(lua_State* L) {
     return 1;
 }
 
-int varia_suit_on(lua_State* L) {
+namespace {
+int push_amount(lua_State* L, const char* item) {
     const game::CEntity* const its = game::game_entities().m_player.get();
     const auto* const has = its ? dynamic_cast<const game::CInventoryComponent*>(its->way(game::Way::kInventory)) : nullptr;
-    return push_values(L, {has ? has->amount(StringId("ITEM_VARIA_SUIT")) : 0.0f});
+    return push_values(L, {has ? has->amount(StringId(item)) : 0.0f});
 }
+}  // namespace
+
+int varia_suit_on(lua_State* L) { return push_amount(L, "ITEM_VARIA_SUIT"); }
+int gravity_suit_on(lua_State* L) { return push_amount(L, "ITEM_GRAVITY_SUIT"); }
 
 // --- a level's entities ---
 

@@ -111,6 +111,7 @@
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
+#include "game/world/scene_model_animation.h"
 #include "game/world/teleporter_component.h"
 #include "game/world/trigger_component.h"
 #include "game/world/trail_attack.h"
@@ -391,6 +392,8 @@ std::span<CClass* const> all_classes() {
         &game::CPickableComponent::s_class,
         &game::CPickableItemComponent::s_class,
         &game::CSamusMovement::s_class,
+        &game::CCharClassSceneModelAnimationComponent::s_class,
+        &game::CSceneModelAnimationComponent::s_class,
         &game::CSmartObjectComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CWeightActivatedPlatformSmartObjectComponent::s_class,

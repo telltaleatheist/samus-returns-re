@@ -91,7 +91,11 @@ void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {
 
 namespace {
 
-void not_there(const char* what) { log_once(std::string("The camera of a boss's fight has no floor and no ceiling here, so a script asks for this in vain: ") + what); }
+// @ 0x0059D3D8. Null when the level has none of that name.
+const LevelPoint* point_of_level(const char* name) {
+    const auto* const here = static_cast<const Scenario*>(game_entities().m_scenario);
+    return here ? find(here->m_points, StringId(name)) : nullptr;
+}
 
 CDoorLifeComponent* door_of(const EntityHandle& door) { return door.get() ? dynamic_cast<CDoorLifeComponent*>(life_of(*door.get())) : nullptr; }
 
@@ -112,8 +116,8 @@ void leave_fight_camera() {
 }  // namespace
 
 void CBossAIComponent::add_camera(const char* name) { m_camera = String(name); }
-void CBossAIComponent::add_floor(const char*) { not_there("AddBossCameraFloorLandmark"); }
-void CBossAIComponent::add_ceiling(const char*) { not_there("AddBossCameraCeilingLandmark"); }
+void CBossAIComponent::add_floor(const char* name) { m_floor = point_of_level(name); }
+void CBossAIComponent::add_ceiling(const char* name) { m_ceiling = point_of_level(name); }
 void CBossAIComponent::add_door(const char* name) { keep_door(name, false); }
 void CBossAIComponent::add_door_until_death(const char* name) { keep_door(name, true); }
 

@@ -27,6 +27,7 @@
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
 #include "game/world/gravitt_ai.h"
+#include "game/world/scene_model_animation.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
 #include "game/world/hornoad_ai.h"
@@ -74,6 +75,10 @@ void show_part(const CCharClassComponent& part) {
         for (const StringId& file : p->brings) std::printf(" %s", file.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassFXComponent*>(&part))
         for (const auto& effect : p->effects) std::printf(" %s,%d,%d", effect.name.c_str(), effect.m04, effect.kind);
+    if (const auto* const p = dynamic_cast<const CCharClassSceneModelAnimationComponent*>(&part)) {
+        std::printf(" %s", p->m_at_play.c_str());
+        for (const auto& row : p->m_rows) std::printf(" %s,%s", row.m_model.c_str(), row.m_name.c_str());
+    }
     if (const auto* const p = dynamic_cast<const CCharClassMovementComponent*>(&part)) std::printf(" %08x %08x", bits(p->motion_speed), bits(p->friction));
     if (const auto* const p = dynamic_cast<const CCharClassDummyMovement*>(&part)) std::printf(" %d", p->m_can_fall);
     if (const auto* const p = dynamic_cast<const CCharClassBombFanComponent*>(&part)) std::printf(" %08x", bits(p->m_length));

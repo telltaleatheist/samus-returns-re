@@ -562,6 +562,10 @@ void set_light_strength(uint32_t name, float strength) {
     if (level->scenery) level->scenery->set_light_strength(name, strength);
 }
 
+void animate_scenery(const StringId& model, const LoadedAnimation& by) {
+    if (level && level->scenery) level->scenery->animate(model, by);
+}
+
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying) {
     if (!staying) return level->scenario->turn_group(name, on);
     return level->scenario->turn_group(name, on, *staying, g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded);

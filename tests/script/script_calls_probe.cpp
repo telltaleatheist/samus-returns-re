@@ -448,6 +448,11 @@ struct Thing {
 
 // What entity_scripts.py does with an entity that scripts know as "thing". Its three parts say what they are told.
 game::ScreenPoint on_screen_now{0, 0};
+// The made-up model below is no model's part, so the pool can't show it or hide it.
+struct Pool : game::CHazarousPoolComponent {
+    void turned_on() override {}
+    void turned_off() override {}
+};
 struct Scripted {
     struct Part : game::CComponent {
         void turned_on() override { say("turned on"); }
@@ -502,7 +507,7 @@ struct Scripted {
             if (part[2] == "TRIGGER") extra = std::make_unique<game::CColliderTriggerComponent>();
             else if (part[2] == "SPAWNGROUP") extra = std::make_unique<game::CSpawnGroupComponent>();
             else if (part[2] == "SPAWNPOINT") extra = std::make_unique<game::CSpawnPointComponent>();
-            else if (part[2] == "HAZAROUSPOOL") extra = std::make_unique<game::CHazarousPoolComponent>();
+            else if (part[2] == "HAZAROUSPOOL") extra = std::make_unique<Pool>();
             else extra = std::make_unique<game::CComponent>();
             extra_settings.name = StringId(part[1].c_str());
             extra->entity = &entity, extra->settings = &extra_settings, extra->is_enabled = on;

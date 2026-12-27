@@ -105,7 +105,7 @@ def a_line(rng, has_audio):
     four = ", ".join(n() for _ in range(4))
     key, section = a(("'one'", "'two'", "'THREE'")), a(("''", "'other'", "'GAME'"))
     line = a((
-        f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", "print(Game.GetVariaSuitOn())", f"Game.SetItemAmount('samus', 'ITEM_VARIA_SUIT', {n()})",
+        f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", f"print(Game.{a(('GetVariaSuitOn', 'GetGravitySuitOn'))}())", f"Game.SetItemAmount('samus', {a(('ITEM_VARIA_SUIT', 'ITEM_GRAVITY_SUIT'))!r}, {n()})",
         f"print(Game.EnableEntity({a(('thing', 'thing', 'samus', 'nobody'))!r}))", *(f"print(Game.{each}({of}))" for each in ("EnableTrigger", "DisableTrigger", "SaturateSpawnGroup", "DesaturateSpawnGroup", "IsPoolActivated")),
         f"local e = Game.GetEntityFromSpawnPoint({of}) print(e and e.sName)", f"print(Game.PlayEntitySound({sound}, {of}, {four}))", f"Game.PlayEntitySound({sound}, {of}, {four}, {a(('MUSIC', 'OTHER'))!r})",
         f"print(Game.PlayEntitySoundContinueOnDead({sound}, {of}, {four}))", f"Game.PlayEntityLoop({sound}, {of}, {four}, {flag()})", f"Game.PlayEntityGUISound({sound}, {of}, {n()}, {n()})",
@@ -180,7 +180,7 @@ call(0x5F8BF8)                              # the class of the player's info, an
 call(0x13CACC, 0x798F84)
 call(0x115B40, word(GAME) + 0x100)
 call(0x115674, word(GAME) + 0x100)
-for at, name in {0x708708: b"ITEM_VARIA_SUIT", 0x708EC8: b"TRIGGER", 0x708D70: b"SPAWNGROUP", 0x708D7C: b"SPAWNPOINT", 0x7084D4: b"HAZAROUSPOOL", 0x70839C: b"GAME", 0x707A00: b"AMIIBO_MENU_UNLOCKED", 0x707C10: b"spenergycloud",
+for at, name in {0x708708: b"ITEM_VARIA_SUIT", 0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708EC8: b"TRIGGER", 0x708D70: b"SPAWNGROUP", 0x708D7C: b"SPAWNPOINT", 0x7084D4: b"HAZAROUSPOOL", 0x70839C: b"GAME", 0x707A00: b"AMIIBO_MENU_UNLOCKED", 0x707C10: b"spenergycloud",
                  0x707C7C: b"spenergybestowalstatue", 0x707CD4: b"Legend"}.items():   # as its initializers do (0x603998, 0x603B8C)
     call(0x1B2D94, at, text_in(SCRATCH, name))
 host.START = host.keep()

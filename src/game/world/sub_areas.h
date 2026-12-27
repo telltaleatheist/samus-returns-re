@@ -16,6 +16,7 @@ class ActorClasses;
 class Blackboard;
 class CCharClass;
 class ScenarioEntities;
+struct LoadedAnimation;
 
 // What of a sub-area is turned on and off by itself, by number. 0x00147FAC
 enum SubAreaPart : uint32_t { kWallsPart, kAreaLightsPart, kLightsPart, kAreaActorsPart, kSetupActorsPart, kSceneryPart, kActorsPart, kBlocksPart, kSubAreaPartCount };
@@ -305,6 +306,7 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);
 // The lights that one of the two groups has and the other hasn't, `of_second`: the second.
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names);   // 0x0017AC94
 void set_light_strength(uint32_t name, float strength);      // 0x00156AE4
+void animate_scenery(const StringId& model, const LoadedAnimation& by);            // @ 0x00581DE0
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4
 bool turn_block_group(const StringId& name, bool on, const StringId* staying);     // 0x00188D74, 0x00166038
 // In the change of files, in its order.

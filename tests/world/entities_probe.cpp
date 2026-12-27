@@ -30,6 +30,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
 #include "game/world/scenario.h"
+#include "game/world/scene_model_animation.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 #include "../collision/say_shapes.h"
@@ -358,7 +359,7 @@ int main() {
     for (CClass* const own : std::initializer_list<CClass*>{
              &CCharClassComponent::s_class, &CCharClassModelUpdaterComponent::s_class, &CCharClassAnimationComponent::s_class, &CCharClassFXComponent::s_class,
              &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class,
-             &CCharClassGrabComponent::s_class, &CComponent::s_class}) {
+             &CCharClassGrabComponent::s_class, &CCharClassSceneModelAnimationComponent::s_class, &CComponent::s_class}) {
         own->build();
         table.add(own);
         without_doubles.add(own);

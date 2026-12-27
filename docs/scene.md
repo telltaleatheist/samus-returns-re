@@ -161,7 +161,9 @@ BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](a
 - **It goes there** by the square of the distance, slowly at first and then faster with each step (0x2D36A8).
 - **When the boss dies** the preset "METROID_KNOCK_BACK" shakes the camera, and it goes up to the boss, slower and slower.
 
-**Not ported:** a boss that wants other room above and below her, and the floor and the ceiling that a script can name.
+- **An arena can have a floor and a ceiling** for it, landmarks that the boss's script names (`AddBossCameraFloorLandmark` 0x2E8D20, `AddBossCameraCeilingLandmark` 0x2E8E60): the box reaches at least that far. Two Metroids of Area 1 have a floor.
+
+**Not ported:** a boss that wants other room above and below her (its AI's vtable +0x170), and the floor of an arena of several layers (0x5BA564).
 
 ### When a blow strikes back
 

@@ -358,6 +358,7 @@ add_library(msr_game STATIC
   src/game/world/save_station_component.cpp
   src/game/world/recharge_components.cpp
   src/game/world/elevator_component.cpp
+  src/game/world/scene_model_animation.cpp
   src/game/world/teleporter_component.cpp
   src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
@@ -687,6 +688,10 @@ target_compile_definitions(teleporter_in_play_probe PRIVATE SDL_GetTicksNS=msr_t
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(plants_in_play_probe EXCLUDE_FROM_ALL tests/world/plants_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(plants_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(plants_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(plants_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(drivel_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drivel_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)

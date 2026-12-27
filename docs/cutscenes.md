@@ -68,5 +68,5 @@ takes, `introteleporterarea0101`) and for the first level's seal (`introdnastatu
 
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
-- `teleporter_in_play`: the seal is found by its cutscene, which is passed over.
+- `teleporter_in_play`: the seal is found by its cutscene, which is passed over. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

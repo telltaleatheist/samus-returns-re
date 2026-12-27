@@ -112,7 +112,7 @@ const std::vector<Native> kGameNatives = {
     {"OnPrimaryGunsPropertiesChanged", 0x2445DC},
     {"GetPlayerAbilityStatus", 0x23C7F0},
     {"GetVariaSuitOn", 0x22C6D0, varia_suit_on},
-    {"GetGravitySuitOn", 0x22FBD4},
+    {"GetGravitySuitOn", 0x22FBD4, gravity_suit_on},
     {"SelectAnAvailableAbility", 0x23EC28},
     {"GetPlayerBlackboardSectionName", 0x2444B8, player_section_name},
     {"GetTarget", 0x224D44},

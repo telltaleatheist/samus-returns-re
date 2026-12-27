@@ -42,6 +42,14 @@ dark purple with faint folds. Where no lamp is near only the light that lies on 
 
 **At once** (0x1D4D24 with its last argument 1): what waits is finished first, then the whole group is turned in the same call. The covers of blocks that break ask for it ([blocks.md](blocks.md)).
 
+## Models that a script moves
+
+A part of an actor, `SCENEANIM` (`CSceneModelAnimationComponent`, 0x791DFC), changes how models of the scenery move, and so in all the places where these stand. Its settings have for each model animations under names (0x449040), and `sModelAnim` plays those of one name from their beginning (0x5E7EEC, 0x5CB0BC, 0x582050), unless that was the last one too. All actors of one file share that memory.
+
+Only the plants that hurt have it, `damageplants`: when Samus comes among them their script asks for `default`, and for `damageblocked` while the Lightning Armor keeps them off. Until she has been there they move by their models' own animations.
+
+`plants_in_play` has it in Area 1; the Lightning Armor isn't ported, so there the second name is asked for by the test. The settings are compared with the original's by `actor_files`, the rest was only read.
+
 ## The lights
 
 They are in the level's `.bclgt` (MLTG, 0x1B749C, 0x54E0D4), a list of lights. Each has a name, a kind (1 from one direction, 2 a spot, 3 a point; others are passed over), the two distances between which it falls off, two angles, a strength, its place,

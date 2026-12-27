@@ -114,7 +114,6 @@ constexpr Layout kLayouts[] = {
     {"CFlockingSwarmControllerComponent", "[s][s][s]"},
     {"CSwarmControllerComponent", "[s][s][s]"},
     {"CBillboardComponent", "s[siiibiif]s[sb[iii]]"},            // 0x004100B4
-    {"CSceneModelAnimationComponent", "[s[ss]]"},                // 0x00449040
 };
 
 const char* closing_bracket(const char* at) {

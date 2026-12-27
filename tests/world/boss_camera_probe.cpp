@@ -66,6 +66,7 @@ int main() {
     g_game->m_first_fade.m_rectangle = static_cast<FadeRectangle*>(std::calloc(1, sizeof(FadeRectangle)));
 
     CEntity player, boss;
+    LevelPoint ends[2];                                // its arena's floor and ceiling
     CSamusMovement walks;
     CMorphBallMovement rolls;
     walks.entity = rolls.entity = &player;
@@ -132,6 +133,7 @@ int main() {
         camera.m_object.set_place(vector());
         const float ax = number(), ay = number();
         camera.m_object.m_view->m_ahead = {ax, ay, -1};
+        ends[0].at.y = number(), ends[1].at.y = number();
         camera.m_object.m_view->m_field = 45, camera.m_object.m_view->m_roll = 0, camera.m_object.m_view->m44 = 1;
         const bool ball = whole(), moves = whole();
         player.ways[size_t(Way::kMovement)] = !moves ? nullptr : ball ? static_cast<CComponent*>(&rolls) : &walks;
@@ -143,6 +145,7 @@ int main() {
         one->m_level_camera = whole() ? ObjectRef(&shown) : ObjectRef();
         one->m_enabled = whole();
         const bool jumps = whole();
+        ai.m_floor = whole() ? &ends[0] : nullptr, ai.m_ceiling = whole() ? &ends[1] : nullptr;
         asked.clear();
         one->watch(watched ? &boss : nullptr);
         switch (whole()) {

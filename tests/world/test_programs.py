@@ -25,6 +25,7 @@ program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"]
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("plants_in_play", target="plants_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])

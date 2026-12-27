@@ -12,6 +12,7 @@
 
 namespace msr::game {
 
+struct LevelPoint;
 // The cameras of its death.
 struct DeathCameras {
     static constexpr uint32_t k3dsSize = 0x30;
@@ -69,7 +70,7 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
-// Left out: the floor and the ceiling of the camera (0x002E8D20, 0x002E8E60, named in the log when a script asks for one), that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries
+// Left out: that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries
 // at missiles, where its arena ends (0x005A0384), that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
@@ -105,7 +106,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     float m_arena_margin = 0;                        // +0x924
     // +0x928 not kept, 36 bytes: those two places, and for how long it is near one
     String m_camera;                                 // +0x94C, the level's camera for the fight
-    // +0x960 not kept, 8 bytes: its floor and ceiling
+    const LevelPoint* m_floor = nullptr;             // +0x960, the camera's, while it has the fight
+    const LevelPoint* m_ceiling = nullptr;           // +0x964
     bool m_is_inside = false;                        // +0x968, the shape of its spawn point
     float m_inside_for = 0;                          // +0x96C, seconds
     float m_outside_for = 0;                         // +0x970

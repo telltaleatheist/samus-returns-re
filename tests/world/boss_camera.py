@@ -5,7 +5,7 @@ Samus and a drawn boss go through drawn regions and through those of the first l
 the controller has is compared bit by bit, with the shaking that it asks for.
 
 Given: where the two are and how large they are, Samus's speed, whether she is the ball, whether the boss has a boss's AI, and its action's tag (0x1ED38C). How much around the boss is
-to be seen is the original's too (0x5BAA4C, 0x5C1C54). Without a player or a level the original reads through null. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+to be seen is the original's too (0x5BAA4C, 0x5C1C54), and so is that its arena has a floor and a ceiling (0x5BA564, 0x5ABCA8), whose places are given. Without a player or a level the original reads through null. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import random
@@ -18,8 +18,8 @@ from boundary_camera import at, bits, guest, handle, uc, word, words, zeros  # n
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 STATICS = {0x78E388: (0.5, 0.25, 1), 0x78E3D0: (-1, 0, 0), 0x78E3C4: (1, 0, 0), 0x78E394: (0, 0, 0), 0x78E3E8: (0, 0, -1), 0x78E3DC: (0, 0, 1), 0x78E438: (0, 1, 0)}
-FLOATS = ("x", "y", "z", "vy", "wide", "tall", "lifted", "bx", "by", "bz", "bwide", "btall", "blifted", "boxx", "boxy", "delta", "nearest", "farthest", "cx", "cy", "cz", "ax", "ay")
-WHOLE = ("ball", "moves", "state", "ai", "watched", "tag", "level camera", "enabled", "jumps", "what")
+FLOATS = ("x", "y", "z", "vy", "wide", "tall", "lifted", "bx", "by", "bz", "bwide", "btall", "blifted", "boxx", "boxy", "delta", "nearest", "farthest", "cx", "cy", "cz", "ax", "ay", "floor", "ceiling")
+WHOLE = ("ball", "moves", "state", "ai", "watched", "tag", "level camera", "enabled", "jumps", "has floor", "has ceiling", "what")
 now, asked = {}, []
 
 
@@ -59,7 +59,7 @@ class Original(boundary.Original):
             guest.put(p + where, bits(value))
         for where, value in STATICS.items():
             guest.put(where, *map(bits, value))
-        at.update(movement=zeros(0x400), shown=zeros(0x5C), boss=zeros(0x1D0), life=zeros(0xF4), ai=zeros(0x14B4), settings=zeros(0x5B8), animation=zeros(0x180), sounds=zeros(0x4F0))
+        at.update(movement=zeros(0x400), shown=zeros(0x5C), boss=zeros(0x1D0), life=zeros(0xF4), ai=zeros(0x14B4), settings=zeros(0x5B8), animation=zeros(0x180), floor=zeros(0x24), ceiling=zeros(0x24), sounds=zeros(0x4F0))
         guest.put(at["animation"] + 0x30, zeros(0x14C))
         guest.put(at["ai"], 0x6D0000)
         guest.put(at["settings"], 0x6DB100)
@@ -94,6 +94,9 @@ class Original(boundary.Original):
         guest.put(boss + 0xCC, given["bwide"], given["btall"], given["bwide"], given["blifted"])
         guest.put(boss + 0x12C, at["life"])
         guest.put(boss + 0x16C, at["ai"] if given["ai"] != 2 else 0)
+        for where, name in ((0x960, "floor"), (0x964, "ceiling")):   # the landmarks that a script named (0x2E8D20, 0x2E8E60)
+            guest.put(at[name] + 0x18, given[name])
+            guest.put(at["ai"] + where, at[name] if given["has " + name] else 0)
         uc.mem_write(at["life"] + 0x51, bytes([given["state"]]))
         guest.put(at["settings"] + 0x1E0, given["boxx"], given["boxy"], 0)
         guest.put(at["shown"] + 0x50, given["nearest"], given["farthest"])
@@ -135,6 +138,8 @@ def walk(rng, file, regions, steps, seen):
     nearest, farthest = rng.choice(((1665.8, 2500), (1200, 1900), (400, 5000), (1665.8, 1700)))
     sizes = dict(wide=rng.uniform(50, 120), tall=rng.uniform(80, 180), lifted=rng.choice((0, 40)), bwide=rng.uniform(80, 400), btall=rng.uniform(80, 400), blifted=rng.choice((0, 90)),
                  boxx=rng.choice((150, 0, 700)), boxy=rng.choice((150, 0, 700)))
+    ends = {"floor": place[1] + rng.uniform(-900, 0), "ceiling": place[1] + rng.uniform(0, 900)}
+    has_ends = {"has " + name: rng.random() < 0.4 for name in ends}
     ball, ai, shown, watched = 0, rng.choice((1, 1, 1, 0, 2)), 1, 1
     for i in range(steps):
         left -= 1
@@ -151,9 +156,9 @@ def walk(rng, file, regions, steps, seen):
             if abs(place[axis] - (low_x, low_y)[axis]) > 4000:
                 speed[axis] = -speed[axis]
         numbers = sizes | dict(x=place[0], y=place[1], z=rng.choice((0, 0, -30)), vy=speed[1], bx=other[0], by=other[1], bz=0, delta=delta, nearest=nearest, farthest=farthest, cx=place[0] + rng.uniform(-300, 300),
-                               cy=place[1] + rng.uniform(-200, 200), cz=rng.choice((1665.8, 1200, 499, 2999, 15000)), ax=rng.choice((0, 0, 0.2)), ay=rng.choice((0, 0, -0.2)))
+                               cy=place[1] + rng.uniform(-200, 200), cz=rng.choice((1665.8, 1200, 499, 2999, 15000)), ax=rng.choice((0, 0, 0.2)), ay=rng.choice((0, 0, -0.2))) | ends
         whole = dict(ball=ball, moves=rng.random() < 0.97, state=2 if dead else 1, ai=ai, watched=watched and rng.random() < 0.98, tag=rng.random() < 0.3, enabled=rng.random() < 0.97, jumps=rng.random() < 0.03,
-                     what=1 if i == 0 else rng.choice((1, 2, 3, 4)) if rng.random() < 0.05 else 0) | {"level camera": shown and rng.random() < 0.98}
+                     what=1 if i == 0 else rng.choice((1, 2, 3, 4)) if rng.random() < 0.05 else 0) | has_ends | {"level camera": shown and rng.random() < 0.98}
         given = {name: bits(numbers[name]) for name in FLOATS} | {name: int(whole[name]) for name in WHOLE}
         print("step", *(f"{given[name]:08x}" for name in FLOATS), *(given[name] for name in WHOLE), file=ours.stdin, flush=True)
         wanted, got = original.step(given).split(), ours.stdout.readline().split()
@@ -164,7 +169,8 @@ def walk(rng, file, regions, steps, seen):
         value = lambda name: boundary.struct.unpack("<f", bytes.fromhex(has[name])[::-1])[0]  # noqa: E731
         for name, is_so in (("a dead one", has["dead"] == "1"), ("shakes", "shakes" in wanted), ("stops shaking", "stops" in wanted), ("over", has["over"] == "1"), ("the ball", ball), ("no boss's AI", ai != 1),
                             ("as near as it gets", has["wants distance"] == f"{bits(nearest):08x}"), ("as far as it gets", has["wants distance"] == f"{bits(farthest):08x}"),
-                            ("a region beside her", value("left") < 250 or value("right") < 250), ("slower", 0 < value("goes") < value("goes less") * 2), ("jumps", whole["jumps"]),
+                            ("a region beside her", value("left") < 250 or value("right") < 250), ("slower", 0 < value("goes") < value("goes less") * 2), ("jumps", whole["jumps"]), ("down to its floor", has_ends["has floor"] and has["least.y"] == f"{bits(ends['floor']):08x}"),
+                            ("up to its ceiling", has_ends["has ceiling"] and has["most.y"] == f"{bits(ends['ceiling']):08x}"),
                             ("in between", nearest < value("wants distance") < farthest)):
             seen[name] = seen.get(name, 0) + bool(is_so)
     return steps

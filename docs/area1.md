@@ -24,7 +24,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 6 | beside the way: `Door009` and `Door010`, a hot room with lava, `LE_Item_001`, `HiddenPowerup002` and the three **tsumuri** | the Varia Suit; "The tsumuri" | the tsumuri go along their walls and leave their trail. The way leads over this room |
 | 7 | `LE_SaveStation001`, a tunnel for the ball under water, blocks for the Power Beam | [blocks.md](blocks.md), [movement.md](movement.md) | played |
 | 8 | **the Bomb**: `Door004` behind `LE_DoorShieldMissile`, the **drivels** 001 and 002, `LE_PowerUp_Bomb`, its cloud; out by blocks for bombs | [items.md](items.md), [shots.md](shots.md); "The drivel" | played: a missile and a shot open the door, the sphere breaks, she takes the item, the message comes, two bombs open the way. The first drivel flies along its path, comes over her and drops acid on her |
-| 9 | up a shaft with gulluggs and weight blocks to `LE_SaveStation`; `TG_Event_01` with `LE_Event_01a` to `c`; the cloud `TG_SpecialEnergyCloud_001` | [blocks.md](blocks.md) | half played, see above; the event and the cloud: things there, not looked at |
+| 9 | up a shaft with gulluggs and weight blocks to `LE_SaveStation`; `TG_Event_01` with `LE_Event_01a` to `c`; the cloud `TG_SpecialEnergyCloud_001` | [blocks.md](blocks.md), "The event and the cloud" below | half played, see above. The event does it; the cloud stays dark, as no ability of Aeion is there yet |
 | 10 | **Metroid**, `Alpha_003`, behind `Door015`. It asks for no item, so it can come before row 8 | [alpha.md](alpha.md) | tried: it fights |
 | 11 | `LE_EnergyCharge001`; **Metroid**, `Alpha_002`, behind `Door014`, past blocks for bombs | as 10 | tried: it fights |
 | 12 | **Metroid**, `Alpha_001`, which comes out by `TG_Alpha_001_Intro`; blocks for missiles, bombs and weight | as 10 | tried: the trigger brings it, it fights |
@@ -72,21 +72,25 @@ Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbi
 |---|---|---|---|
 | `fan`, five of them: it does nothing to her, but draws her bombs in and swallows them | 0x78E23C, 0x78E2E8 | | ported, [shots.md](shots.md), "The fans"; not heard |
 | `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | ported |
-| `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | 0.9, 2.3 | don't move |
+| `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | | ported, [scenery.md](scenery.md), "Models that a script moves" |
 | `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | stands there; the beam comes in a later area. Her own state for it isn't counted here |
-| the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | 1.3 | left out, named in the log |
+| the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | | ported, [scene.md](scene.md), "How it follows a fight" |
 | `CInterpolationComponent`, on most creatures and shots | 0x79B344 | 4.3 | does nothing |
 
 Sounds and music aren't there anywhere: [audio.md](audio.md).
 
+### The event and the cloud
+
+- **The event is a bug that flies by.** `TG_Event_01`, in the shaft, calls `LaunchSpecialEvent01`, which gives `LE_Event_01a`, `b` and `c` the actions `eventa`, `eventb` and `eventc`. All three are the same bug (`eventprop01`), whose file has only `eventc`. So one flies off, and the other two stay where they are. Seen in ours with Samus put there.
+- **The cloud** (`specialenergyorb`) fills up Aeion as those of the first level do, by the same script. Its script turns it off while Samus has no ability of Aeion (`IsAnyAbilityUnlocked`, 0x306860), and none is ported.
+
 ## What the level's scripts call
 
-44 scripts call 51 functions of the tables `Game` and `GUI`. Nine aren't ported:
+44 scripts call 51 functions of the tables `Game` and `GUI`. Seven aren't ported:
 
 | functions | hang on |
 |---|---|
 | `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station: ours passes it over |
-| `Game.GetGravitySuitOn` 0x22FBD4 (0.1 KB) | the lava, as she goes in and out. Without an answer she counts as having no Gravity Suit, which is right here |
 | `Game.LockAeionReserveTank` 0x237714 | the Scan Pulse's script, which comes with every level |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | sounds, and the picture while a level loads |
 
@@ -113,6 +117,5 @@ Each is one story. None was found that stops the way, so the order is hers alone
 | | what | KB | after |
 |---|---|---|---|
 | 4 | the sounds of the Spider Ball | 3 | sound |
-| 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-7.6 KB in all. The Grapple Beam belongs to the area that gives it.
+3 KB in all. The Grapple Beam belongs to the area that gives it.

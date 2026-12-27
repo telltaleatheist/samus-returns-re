@@ -118,7 +118,7 @@ void CBossCameraCtrl::find_boss(const CEntity& its) {
     m_boss_at = {middle(box.least.x, box.most.x), middle(box.least.y, box.most.y), middle(box.least.z, box.most.z)};
 }
 
-// Beside Samus as much as 250, or as far as a line goes until it meets one of the camera's regions. Left out: a boss with other room above and below her (its AI's vtable +0x170), or with a floor and a ceiling (+0x178, +0x17C).
+// Beside Samus as much as 250, or as far as a line goes until it meets one of the camera's regions. A boss with a floor or a ceiling (its AI's vtable +0x178, +0x17C) has these in view too. Left out: one with other room above and below her (+0x170).
 CBossCameraCtrl::Room CBossCameraCtrl::find_space() {
     const float half = m_samus_size.x * 0.5f;
     const auto room = [&](float to) {
@@ -136,6 +136,10 @@ CBossCameraCtrl::Room CBossCameraCtrl::find_space() {
     m_most.y = std::max(canonical(m_samus_at.y + canonical(its.above + half_up)), canonical(m_boss_at.y + up));
     m_least.x = std::min(canonical(canonical(m_samus_at.x - half) - its.left), canonical(m_boss_at.x - across));
     m_least.y = std::min(canonical(canonical(m_samus_at.y - half_up) - its.below), canonical(m_boss_at.y - up));
+    if (const CBossAIComponent* const ai = boss_ai(boss())) {
+        if (ai->m_floor) m_least.y = std::min(m_least.y, ai->m_floor->at.y);
+        if (ai->m_ceiling) m_most.y = std::max(m_most.y, ai->m_ceiling->at.y);
+    }
     return its;
 }
 

@@ -7,6 +7,7 @@
 
 #include "game/graphics/light_file.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_motion.h"
 #include "game/graphics/shader_list.h"
 #include "game/math/matrix.h"
 #include "game/resource/graphics_resource.h"
@@ -163,6 +164,18 @@ void Scenery::set_light_strength(uint32_t name, float strength) {
             if (light->m_item->light()) light->m_item->light()->m_strength = strength;   // FIX (A): the original writes through null. docs/fixes.md
             return;
         }
+}
+
+void Scenery::animate(const StringId& model, const LoadedAnimation& by) {
+    for (const Named& one : m_names) {
+        const auto* const its = one.name == model.hash() ? dynamic_cast<const ModelInPass*>(one.thing) : nullptr;
+        if (!its) continue;
+        AnimationPlayer* const player = its->m_item->m_motion ? its->m_item->m_motion->m_player : nullptr;
+        if (!player) return;                         // FIX (A): the original reads through null for one whose file has no animation
+        if (player->m_main && by.m_resource) player->m_main->play(0.0f, by.m_object.get());
+        player->m_starts_over = true;
+        return;
+    }
 }
 
 Scenery::Turned Scenery::turn(const Group* group, bool on, const Group* staying) {   // @ 0x001E8648
