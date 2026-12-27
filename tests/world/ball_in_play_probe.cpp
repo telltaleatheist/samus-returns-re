@@ -15,6 +15,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -30,6 +31,8 @@
 #include "game/graphics/scene.h"
 #include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/widget_event.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -54,7 +57,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2230;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2430;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -445,7 +448,7 @@ const Part kParts[] = {
         check(thrown && is_ball(), "it stays the ball");
         return true;
     }},
-    {"the end", 300, [](uint32_t since) {
+    {"the end", 500, [](uint32_t since) {
         auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
         static uint32_t died = 0;
         if (!since) hers.set_life(5, true), who().put_at(middle_of("TG_SP_Spikes_003")), moves().set_speed({0, 0, 0});
@@ -454,6 +457,12 @@ const Part kParts[] = {
         if (died && since == died + 3) {
             std::printf("dies after %u steps, \"%s\"\n", died, actions_of(who()).c_str());
             check(!is_ball() && who().on && actions_of(who()).find(hers.m_death_action.c_str()) != std::string::npos, "as the ball loses its last energy it is Samus who plays her end");
+        }
+        // The menu asks whether to go on, with yes chosen; samus_dies has the button's way to it.
+        auto* const menu = static_cast<CIngameMenu*>(static_cast<const IngameMode*>(g_game->find_mode(String("INGAME")))->m_menu.get());
+        if (menu && menu->m_state == CIngameMenu::kAfterDeath && !menu->m_is_changing) {
+            WidgetEvent yes;
+            menu->on_activated(yes);
         }
         if (!died || hers.is_dead() || since < died + 170) return false;
         check(!is_ball() && who().on && actions_of(who()).find("relax") != std::string::npos, "she stands at the checkpoint again");
