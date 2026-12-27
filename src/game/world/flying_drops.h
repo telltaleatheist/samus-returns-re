@@ -33,7 +33,7 @@ void fly_out(const DropAsked& asked);
 // Nothing ported calls it. @ 0x00546738, 0x0054654C
 void fly_out_from(const DropAsked& asked, const Vector3& place, const Vector3& angles = {0, 0, 0});
 
-// Which of the eight directions are open to what falls. Left out: that the ground shuts some, and that a side may be asked for: all are open. @ 0x002B3FB4
+// Which of the eight directions are open to what falls: not those into the ground, nor those that lead away from the side that is asked for. @ 0x002B3FB4
 DropDirections open_directions(const CEntity& from, const Drops& how);
 
 // One of the places for a drop. vtable 0x006E0AA4

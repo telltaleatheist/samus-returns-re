@@ -7,6 +7,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/combat/damage_source.h"
@@ -17,6 +18,7 @@
 #include "game/tunables/world_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement.h"
@@ -93,6 +95,32 @@ DropSide side_named(const String& name) {
     for (const char* const each : kNames)
         if (++which; name == each) return DropSide{which};
     return DropSide::kNone;
+}
+
+// Where the player is from there. "Back" is wider than "front" as the original has it, and up or down behind it is only "back". FIX (A): without a player it stays the player's side; the original reads through null.
+DropSide side_of_player(const CEntity& from) {
+    constexpr float kNearFront = 0x1.d906bcp-1f, kFrontAtAll = 0x1.87de2ap-2f;   // the cosines of 22.5 and 67.5 degrees
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return DropSide::kPlayer;
+    const auto less = [](float a, float b) { return canonical(a - b); };
+    const auto dot = [](const Vector3& a, const Vector3& b) { return canonical(canonical(canonical(a.x * b.x) + canonical(a.y * b.y)) + canonical(a.z * b.z)); };
+    const auto as_whole = [](float x) { return std::bit_cast<int32_t>(x); };
+    ObjectPlace its = from.place;
+    const Vector3 to = player->place.place(), at = its.place(), far{less(to.x, at.x), less(to.y, at.y), less(to.z, at.z)};
+    const float unit = canonical(1.0f / canonical(canonical(std::sqrt(dot(far, far))) + 0x1.a36e2ep-14f));
+    const Vector3 way{canonical(far.x * unit), canonical(far.y * unit), canonical(far.z * unit)};
+    const float ahead = dot(way, {its.angles().y < 0 ? -1.0f : 1.0f, 0, 0});
+    if (as_whole(ahead) >= as_whole(kNearFront)) return DropSide::kFront;
+    if (ahead <= -kFrontAtAll) return DropSide::kBack;
+    const bool is_up = dot(way, {0, 1, 0}) > 0;
+    if (as_whole(ahead) > as_whole(kFrontAtAll)) return is_up ? DropSide::kFrontUp : DropSide::kFrontDown;
+    return is_up ? DropSide::kUp : DropSide::kDown;
+}
+
+void take_aeion(NamedValues& with, Drops& how) {
+    static const StringId kLeast("Min Special Energy"), kMost("Max Special Energy"), kLeastBig("Min Special Energy Big"), kMostBig("Max Special Energy Big");
+    with.get(kLeast.hash(), &how.m_least_aeion), with.get(kMost.hash(), &how.m_most_aeion);
+    with.get(kLeastBig.hash(), &how.m_least_big_aeion), with.get(kMostBig.hash(), &how.m_most_big_aeion);
 }
 
 // Whether the player has one of the abilities that use Aeion. @ 0x00270C60, 0x005AD404
@@ -338,25 +366,107 @@ void CDropComponent::fall_from_thing(const Hit& last) {
     else aeion_falls(m_usual, to);
 }
 
-// Left out: the kinds 29, 241 and 248.
-void CDropComponent::happened(int16_t kind, NamedValues*) {
-    if (kind != 87) return log_once("What an action sets off with number " + std::to_string(kind) + " isn't ported");
+// FIX (A): nothing without settings, which the original reads through null.
+void CDropComponent::happened(int16_t kind, NamedValues* arguments) {
     const CCharClassDropComponent* const its = own();
-    if (!its) return;                                // FIX (A): the original reads through null
+    if (!its) return;
+    NamedValues none;
+    NamedValues& with = arguments ? *arguments : none;
+    if (kind == 29) fall_thrown_back(*its, with);
+    if (kind == 87) fall_at_end(*its);
+    if (kind == 241) fall_as_asked(*its, with);
+    if (kind == 248) fall_by_chance(*its, with);
+}
+
+void CDropComponent::fall_at_end(const CCharClassDropComponent& its) {
     const CTunableDropComponent& numbers = CTunableDropComponent::s_tunable;
     Drops how = m_usual;
     how.m_aeion_without_abilities = numbers.drop_energy_when_no_abilities_mode == 2;
-    how.m_least_of_kind = its->m_least_of_kind, how.m_most_of_kind = its->m_most_of_kind;
+    how.m_least_of_kind = its.m_least_of_kind, how.m_most_of_kind = its.m_most_of_kind;
     const CEnemyLifeComponent* const life = enemy_life(*entity);
     if (numbers.use_crazy_weapon_boost && life && life->m_died_charging && life->m_died_of & kWeaponBoost) {
-        if (its->m_least_boosted_aeion >= 0 && its->m_most_boosted_aeion >= 0 && its->m_least_boosted_big_aeion >= 0 && its->m_most_boosted_big_aeion >= 0) {
-            how.m_least_big_aeion = its->m_least_boosted_big_aeion, how.m_most_big_aeion = its->m_most_boosted_big_aeion;
-            how.m_least_aeion = its->m_least_boosted_aeion, how.m_most_aeion = its->m_most_boosted_aeion;
+        if (its.m_least_boosted_aeion >= 0 && its.m_most_boosted_aeion >= 0 && its.m_least_boosted_big_aeion >= 0 && its.m_most_boosted_big_aeion >= 0) {
+            how.m_least_big_aeion = its.m_least_boosted_big_aeion, how.m_most_big_aeion = its.m_most_boosted_big_aeion;
+            how.m_least_aeion = its.m_least_boosted_aeion, how.m_most_aeion = its.m_most_boosted_aeion;
         } else {                                     // all of it is big
             how.m_least_big_aeion += how.m_least_aeion, how.m_most_big_aeion += how.m_most_aeion;
             how.m_least_aeion = how.m_most_aeion = 0;
         }
     }
+    fall(how);
+}
+
+// Aeion alone, once in its life, if a plain blow threw it back; with "Force" always.
+void CDropComponent::fall_thrown_back(const CCharClassDropComponent& its, NamedValues& with) {
+    constexpr uint32_t kPlainBlow = 1;
+    static const StringId kForce("Force");
+    bool always = false;
+    with.get(kForce.hash(), &always);
+    const auto* const ai = static_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (!always && (m_times_charging != 0 || !ai || ai->m_thrown_by != kPlainBlow)) return;
+    const CTunableDropComponent& numbers = CTunableDropComponent::s_tunable;
+    Drops how = m_usual;
+    how.m_least_of_kind = its.m_least_of_kind, how.m_most_of_kind = its.m_most_of_kind;
+    how.m_out = 2;
+    how.m_least_aeion = how.m_most_aeion = how.m_least_big_aeion = how.m_most_big_aeion = -1;
+    how.m_count = 0;
+    take_aeion(with, how);
+    if (how.m_least_aeion < 0) how.m_least_aeion = numbers.crazy_min_energy;
+    if (how.m_most_aeion < 0) how.m_most_aeion = numbers.crazy_max_energy;
+    if (how.m_least_big_aeion < 0) how.m_least_big_aeion = numbers.crazy_min_big_energy;
+    if (how.m_most_big_aeion < 0) how.m_most_big_aeion = numbers.crazy_max_big_energy;
+    how.m_aeion_without_abilities = numbers.drop_energy_when_no_abilities_mode > 0;
+    fall(how);
+    ++m_times_charging;
+}
+
+// FIX (A): one without a part for its attacks wasn't countered; the original reads through null.
+bool CDropComponent::take_asked(NamedValues& with, Drops& how) const {
+    static const StringId kJoint("Node"), kX("Offset X"), kY("Offset Y"), kZ("Offset Z"), kSide("Direction"), kOnly("Strict Direction"), kLeast("Min Distance"), kMost("Max Distance"), kCount("Num Of Dropped Items"),
+        kNotByBlow("Do not drop with normal melee"), kNotByElectric("Do not drop with electric melee"), kAttract("Force Attract"), kRawX("Raw Offset X"), kRawY("Raw Offset Y"), kRawZ("Raw Offset Z");
+    if (String joint; with.get(kJoint.hash(), &joint)) how.m_joint = StringId(joint.c_str());
+    with.get_number(kX, &how.m_offset.x), with.get_number(kY, &how.m_offset.y), with.get_number(kZ, &how.m_offset.z);
+    String side;
+    with.get(kSide.hash(), &side);
+    how.m_side = side_named(side);
+    with.get(kOnly.hash(), &how.m_only_that_side);
+    with.get_number(kLeast, &how.m_least_distance), with.get_number(kMost, &how.m_most_distance);
+    with.get(kCount.hash(), &how.m_count);
+    take_aeion(with, how);
+    bool not_by_blow = false, not_by_electric = false;
+    with.get(kNotByBlow.hash(), &not_by_blow), with.get(kNotByElectric.hash(), &not_by_electric);
+    how.m_attracted = false, how.m_raw_offset = {0, 0, 0};
+    with.get(kAttract.hash(), &how.m_attracted);
+    with.get_number(kRawX, &how.m_raw_offset.x), with.get_number(kRawY, &how.m_raw_offset.y), with.get_number(kRawZ, &how.m_raw_offset.z);
+    const auto* const attacks = static_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    const uint32_t blow = attacks ? attacks->m_countered_by : 0;
+    return !(not_by_blow && blow == 1) && !(not_by_electric && blow == 2);
+}
+
+void CDropComponent::fall_as_asked(const CCharClassDropComponent& its, NamedValues& with) {
+    Drops how = m_usual;
+    how.m_least_of_kind = its.m_least_of_kind, how.m_most_of_kind = its.m_most_of_kind;
+    if (!take_asked(with, how)) return;
+    if (how.m_side == DropSide::kPlayer) how.m_side = side_of_player(*entity);
+    how.m_aeion_without_abilities = CTunableDropComponent::s_tunable.drop_energy_when_no_abilities_mode == 2;
+    fall(how);
+}
+
+void CDropComponent::fall_by_chance(const CCharClassDropComponent& its, NamedValues& with) {
+    static const StringId kNothing("Nothing Probability"), kLeastOfKind("Max Item Type Min"), kMostOfKind("Max Item Type Max"), kLife("Life Probability"), kBigLife("Life Big Probability"), kMissile("Missile Probability"),
+        kSuperMissile("Super Missile Probability"), kPowerBomb("Power Bomb Probability");
+    float nothing = 0;
+    with.get_number(kNothing, &nothing);
+    if (!crt::lt_or_nan(nothing, share())) return;
+    Drops how = m_usual;
+    how.m_least_of_kind = its.m_least_of_kind, how.m_most_of_kind = its.m_most_of_kind;
+    with.get(kLeastOfKind.hash(), &how.m_least_of_kind), with.get(kMostOfKind.hash(), &how.m_most_of_kind);
+    const bool may_fall = take_asked(with, how);
+    with.get_number(kLife, &how.m_life), with.get_number(kBigLife, &how.m_big_life), with.get_number(kMissile, &how.m_missile);
+    with.get_number(kSuperMissile, &how.m_super_missile), with.get_number(kPowerBomb, &how.m_power_bomb);
+    if (!may_fall) return;
+    if (how.m_side == DropSide::kPlayer) how.m_side = side_of_player(*entity);
+    how.m_aeion_without_abilities = CTunableDropComponent::s_tunable.drop_energy_when_no_abilities_mode == 2;
     fall(how);
 }
 

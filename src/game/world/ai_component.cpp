@@ -154,8 +154,9 @@ const char* CAIComponent::side_away_from(const Vector2& toward) const {
     return crt::lt_or_nan(canonical(canonical(-stands.rows[1][1] * toward.x) + canonical(stands.rows[0][1] * toward.y)), 0) ? "left" : "right";
 }
 
-void CAIComponent::thrown_back(CEntity&) {
+void CAIComponent::thrown_back(CEntity&, uint32_t blow) {
     m2C4 = 0;
+    m_thrown_by = blow;
     if (auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement))) movement->turn_to_player();
 }
 

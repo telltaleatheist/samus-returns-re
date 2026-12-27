@@ -162,9 +162,9 @@ class CAIComponent : public CComponent {
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
-    // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418), and which
-    // blow it was (+0x8D0). @ 0x00255ACC, 0x00255E28
-    virtual void thrown_back(CEntity& by);
+    // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418).
+    // @ 0x00255ACC, 0x00255E28
+    virtual void thrown_back(CEntity& by, uint32_t blow);
     virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0; }
     const char* side_away_from(const Vector2& toward) const;         // "left" or "right"; for one on walls as it stands there. @ 0x005A0584
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
@@ -285,6 +285,7 @@ class CAIComponent : public CComponent {
     float m8CC = -1.0f;                              // +0x8CC, seconds since that ended
     bool m_path_is_old = false;                      // +0x880, it is made anew at the next step
     bool m_keeps_path = false;                       // +0x881, or not: nothing ported says so
+    uint32_t m_thrown_by = 0;                        // +0x8D0, the last blow that threw it back, as CAbilityComponent::m_blow
     bool m_shows_crazy = false;                      // +0x8D4, its effect is there
 };
 

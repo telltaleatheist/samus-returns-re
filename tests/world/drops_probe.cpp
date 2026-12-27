@@ -9,6 +9,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/combat/hit.h"
@@ -19,6 +20,7 @@
 #include "game/tunables/world_tunables.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
@@ -53,6 +55,7 @@ struct Dropper {
     CDropComponent* part = nullptr;
     CEnemyLifeComponent life;
     CAIComponent minds;
+    CAIAttackComponent attacks;
     Moves moves;
     Collider collider;
     Dropper() {
@@ -61,7 +64,7 @@ struct Dropper {
         settings.name = StringId("DROP");
         entity.add(std::move(its));
         life.entity = minds.entity = moves.entity = &entity;
-        entity.ways[size_t(Way::kLife)] = &life;
+        entity.ways[size_t(Way::kLife)] = &life, entity.ways[size_t(Way::kAIAttack)] = &attacks;
     }
 };
 
@@ -86,7 +89,10 @@ void show(const Dropper& of) {
 int32_t msr::crt::random() { return static_cast<int32_t>(seed = (seed * 1103515245u + 12345u) & 0x7FFFFFFFu); }
 void msr::crt::seed_random(uint32_t) {}
 bool msr::game::action_has(const CEntity&, const char* tag) { return crazy && std::string(tag) == "Crazy"; }
-DropDirections msr::game::open_directions(const CEntity&, const Drops&) { return opened; }
+DropDirections msr::game::open_directions(const CEntity&, const Drops& how) {
+    std::printf("leaves by %x %x\n", uint32_t(how.m_side), how.m_only_that_side);
+    return opened;
+}
 void msr::game::fly_out(const DropAsked& asked) {
     std::printf("flies %d %s", int(asked.kind), asked.joint.c_str());
     say(asked.toward), std::printf(" %x %x", bits(asked.distance), bits(asked.seconds)), say(asked.offset), say(asked.raw_offset);
@@ -168,6 +174,26 @@ int main() {
             seed = next();
         } else if (what == "action") {
             dropper->part->happened(87, nullptr);
+        } else if (what == "asks") {
+            const int16_t kind = int16_t(next());
+            dropper->minds.m_thrown_by = next(), dropper->attacks.m_countered_by = next();
+            auto& numbers = CTunableDropComponent::s_tunable;
+            numbers.crazy_min_energy = int32_t(next()), numbers.crazy_max_energy = int32_t(next()), numbers.crazy_min_big_energy = int32_t(next()), numbers.crazy_max_big_energy = int32_t(next());
+            const float turn = real(), x = real(), y = real(), z = real();
+            dropper->entity.place.take_angles({0, turn, 0}), dropper->entity.place.put_at({x, y, z});
+            const float to_x = real(), to_y = real(), to_z = real();
+            player.place.put_at({to_x, to_y, to_z});
+            NamedValues with;
+            for (std::string name, type, value; words >> name >> type >> value;) {
+                for (char& each : name) each = each == '_' ? ' ' : each;
+                const StringId id(name.c_str());
+                const uint32_t whole = type == "s" ? 0 : uint32_t(std::stoul(value, nullptr, 16));
+                if (type == "s") with.set(id, value.c_str());
+                if (type == "b") with.set(id, whole != 0);
+                if (type == "i") with.set(id, int32_t(whole));
+                if (type == "f") with.set(id, std::bit_cast<float>(whole));
+            }
+            dropper->part->happened(kind, &with);
         } else if (what == "falls") {
             dropper->part->fall(dropper->part->m_usual);
         } else if (what == "thing") {

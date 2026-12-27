@@ -121,7 +121,7 @@ class CDropComponent : public CComponent {
     void start() override;                                           // what its settings say. @ 0x002B36E0, 0x002B5F84
     void begin_play() override;                                      // how wide its creature is. @ 0x002B6700
     void renew() override;                                           // @ 0x002B5F64
-    void happened(int16_t kind, NamedValues* arguments);             // of an action. vtable +0x74. @ 0x002B4BF4
+    void happened(int16_t kind, NamedValues* arguments);             // of an action: 29, 87, 241 or 248. vtable +0x74. @ 0x002B4BF4
 
     void fall(Drops& how);                                           // all of it. @ 0x002B6278
     void fall_from_thing(const Hit& last);                           // a thing went by that hit. @ 0x002B6628
@@ -133,6 +133,11 @@ class CDropComponent : public CComponent {
 
  private:
     const CCharClassDropComponent* own() const;
+    void fall_at_end(const CCharClassDropComponent& its);            // the four kinds of 0x002B4BF4: 87,
+    void fall_thrown_back(const CCharClassDropComponent& its, NamedValues& with);   // 29,
+    void fall_as_asked(const CCharClassDropComponent& its, NamedValues& with);      // 241,
+    void fall_by_chance(const CCharClassDropComponent& its, NamedValues& with);     // and 248
+    bool take_asked(NamedValues& with, Drops& how) const;            // what 241 and 248 say. False: nothing is to fall
     bool may() const;                                                // not of one that the Energy Shield killed. @ 0x002B36F0
     void draw_limits(const Drops& how) const;                        // how many of each kind fall at most. @ 0x002B4740
     void items_fall(Drops& how, DropDirections& to);                 // all but Aeion: the first part of 0x002B6278

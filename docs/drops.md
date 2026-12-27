@@ -13,11 +13,20 @@ What sets it off:
 
 | What | Where |
 |---|---|
-| kind 87 of an action: a creature's end | 0x2B4BF4 |
+| an action, by four kinds of what it sets off (below) | 0x2B4BF4 |
 | a creature that goes to pieces of ice | 0x2EFBB0 |
 | a thing that a hit breaks, by seven switches of its settings: whether melee, electric melee or anything else did it | 0x2B6628 |
 
 A creature that the Energy Shield killed (`ENERGY_SHIELD`, 0x200) drops nothing (0x2B36F0).
+
+| Kind | What falls |
+|---|---|
+| 87 | a creature's end: what the settings say |
+| 29 | Aeion alone, as a blow in time throws the creature back (the AI's +0x8D0 is 1, the plain blow; not the electric one). Once until it is used anew; with `Force` always. How much the action says, or else the balance file (`iCrazy...`). It is out sooner than others |
+| 241 | what the settings say, except where the action says otherwise: from which joint, to which side, how far, how many, how much Aeion, and whether it comes to her at once. Nothing if the attack was countered by a blow that the action rules out |
+| 248 | the same, but first by chance nothing (`Nothing Probability`), and the action may give the kinds' weights and limits too |
+
+`Direction` may be `Player`: then it is one of the sides, by where she is from the creature (in 0x2B4BF4): ahead within 22.5 degrees is `Front`, more than 112.5 degrees off is `Back`, and between those it is up or down, with `Front` for as long as she isn't 67.5 degrees off. `BackUp` and `BackDown` never come out of it.
 
 ## What falls (0x2B6278)
 
@@ -39,6 +48,13 @@ Killed by the Beam Burst (0x80) as it charged, a creature gives other numbers of
 
 There are eight directions, 45 degrees apart. One is drawn; if it is shut, or was used more often than another, the next one that is better is taken. In it the angle is drawn within 45 degrees, and the depth between `-m_fMaxZDisp` and `m_fMaxZDisp`. The distance is drawn between `m_fMinDistance` and `m_fMaxDistance`,
 and half of the creature's smaller side is added (0x2B6700; 50 for one without a creature's movement).
+
+**Shut** (0x2B3FB4, `drop_directions.cpp`) is a direction
+
+- within 45 degrees of the way into the ground, unless `m_bRestrictFloorSectors` is off: for a creature that walks along the ground against the normal of its line, for another toward what it touched last;
+- that leads away from the side that is asked for, as the creature stands: all more than 84 degrees off, or with `m_bStrictDir` all more than 37. A door's shield has its front along another axis (x, not z).
+
+When all are shut, the one that was drawn is taken.
 
 ## It flies out (0x546D20)
 
@@ -88,8 +104,7 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 
 ## Left out
 
-- **Which directions are shut** (0x2B3FB4): by the ground (`m_bRestrictFloorSectors`) and by the side that the settings ask for. In ours all are open.
-- **The other kinds of an action:** 29, 241 and 248 (in 0x2B4BF4).
+- **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
 - **Aeion gives nothing** (0x141E80, 0x144C58, 0x168714): the part "SPECIALENERGY" that has hers isn't ported.
 - **Its pictures** (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264), with the random numbers that they draw, **and its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
 - That the drops don't get older while +0x3310 is 0, which only the camera sets.
@@ -99,7 +114,9 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 
 ## Tests
 
-`drops`: drawn settings, hits, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered, as ours has none. `actor_files_real`: the settings of the player's own files.
+`drops`: drawn settings, hits, arguments of an action, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered, as ours has none. `actor_files_real`: the settings of the player's own files.
+
+`drop_directions`: drawn creatures against the original's: which directions are shut. Not covered: NaN in its angles, with which the original never ends.
 
 `flying_drops`: drawn places, turns, joints and colliders against the original's, until all 40 places are used: what each keeps, and how many the group counts. Not covered: NaN in a joint's matrix.
 

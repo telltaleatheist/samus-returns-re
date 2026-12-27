@@ -51,7 +51,7 @@ class CAIAttackComponent : public CAttackComponent {
     // +0x18B not kept, 1 byte: that its AI was stopped; nothing found sets it
     // +0x18C not kept, 52 bytes: of a counter (0x00325634)
     bool m_touched = false;                          // +0x1C0
-    // +0x1C4 not kept, 4 bytes: of a counter
+    uint32_t m_countered_by = 0;                     // +0x1C4, which blow countered it, as CAbilityComponent::m_blow; nothing ported sets it (0x00325634)
     String m_bumped{""};                             // +0x1C8, what its action ended with: NONE or WALL, and empty before the first
     // +0x1DC not kept, 16 bytes: how it hears of the ends of its movement's steps (0x003253D0, 0x00325560)
 

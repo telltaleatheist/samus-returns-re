@@ -3638,7 +3638,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BDCCC	796				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/program_choice.cpp	choose_shader_001750BC	001BDFE8
 001BDFE8	48				graphics-engine	weak	related code 0.84, strength 1.4: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
 001BE018	104	4			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
-001BE080	140				unknown	none	no evidence			
+001BE080	140				unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::get	drops	
 001BE10C	80				unknown	none	no evidence	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
 001BE15C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
 001BE184	12				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	001BE190
@@ -7985,12 +7985,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B3B84	512	36		677	world	high	file 677: reads its variable 0078F048	src/game/world/drop_component.cpp way_out	drops	
 002B3D84	556	16		845	world	high	file 845: reads its variable 00798BD4			
 002B3FB0	4			677	world	high	class 0078F048: vtable			
-002B3FB4	1932	64		677	world	high	file 677: reads its variable 0078F048			
+002B3FB4	1932	64		677	world	high	file 677: reads its variable 0078F048	src/game/world/drop_directions.cpp open_directions	drop_directions	
 002B4740	300	12		677	world	high	file 677: reads its variable 0078F048	src/game/world/drop_component.cpp CDropComponent::draw_limits	drops	
 002B486C	740	32		677	world	high	file 677: between 002B4740 and 002B4BF0	src/game/world/drop_component.cpp CDropComponent::aeion_falls	drops	
 002B4B50	160	12		677	world	high	file 677: between 002B4740 and 002B4BF0	src/game/world/drop_component.cpp CDropComponent::fall_from_thing	drops	
 002B4BF0	4		fields	677	world	high	class 0078F048: fields	src/game/world/drop_component.h	registrations	
-002B4BF4	3840	188		677	world	high	class 0078F048: vtable			
+002B4BF4	3840	188		677	world	high	class 0078F048: vtable	src/game/world/drop_component.cpp CDropComponent::happened	drops	
 002B5AF4	8		create	677	world	high	class 0078F0C0: create			
 002B5AFC	1092	292	fields	677	world	high	class 0078F0C0: fields	src/game/tunables/world_tunables.cpp CTunableDropComponent::declare	registrations	
 002B5F40	16			677	world	high	class 0078F0C0: vtable			
@@ -16745,7 +16745,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors			
 00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234 ways ways_real	
 00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
-00522F78	20				unknown	none	no evidence			
+00522F78	20				unknown	none	no evidence	src/game/world/drop_directions.cpp	drop_directions	
 00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers	src/game/world/ball_movement.cpp over_length	ball_rolls	
 00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00523034	52				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -18594,7 +18594,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8F3C	12	4	returns constant	677	world	high	class 0078F0C0: vtable			
 005A8F48	12	4	returns constant	677	world	high	class 0078F048: vtable			
 005A8F54	12	4	returns constant	883	engine	high	class 00799C48: vtable			
-005A8F60	12				unknown	none	no evidence			
+005A8F60	12				unknown	none	no evidence	src/game/world/drop_directions.cpp way_into_ground	drop_directions	
 005A8F6C	112	8			enemies	weak	related code 0.66, strength 1.4: callers			
 005A8FDC	60				unknown	none	no evidence			
 005A9018	288	4			unknown	none	no evidence		ground_walk ground_steps	
@@ -20131,7 +20131,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DFF10	668	16			unknown	none	no evidence			
 005E01AC	20	4			lua	weak	related code 0.72, strength 1.5: callers			
 005E01C0	120				unknown	none	no evidence			
-005E0238	140				unknown	none	no evidence			
+005E0238	140				unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::get	drops	
 005E02C4	148				unknown	none	no evidence			
 005E0358	60	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/text/font.cpp	font_requests	
 005E0394	132	4			gui	likely	related code 1.00, strength 2.3: callers	src/game/text/font.cpp	font_requests	
@@ -20244,7 +20244,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E30C4	152	12			enemies	weak	related code 0.86, strength 1.5: callers			
 005E315C	52	8			unknown	none	no evidence	src/game/world/entity.cpp time_factor	entity_steps entity_steps_real	
 005E3190	64				unknown	none	no evidence			
-005E31D0	232				unknown	none	no evidence			
+005E31D0	232				unknown	none	no evidence	src/game/graphics/object_place.cpp ObjectPlace::matrix	drop_directions	
 005E32B8	12	4	returns constant	839	engine	high	class 00798904: vtable			
 005E32C4	12				enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
 005E32D0	12	4	returns constant	902	enemies	high	class 0079A78C: vtable			

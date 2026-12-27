@@ -285,7 +285,7 @@ void CAbilityComponent::throw_back(CEntity& who) {
         if (!has_action(who, name.c_str())) return;
     }
     start_action(who, name.c_str(), kOnlyAfter);
-    if (ai) ai->thrown_back(*entity);
+    if (ai) ai->thrown_back(*entity, m_blow);
     auto* const movement = dynamic_cast<CEnemyMovement*>(who.way(Way::kEnemyMovement));
     if (!movement) return;
     movement->set_speed({0, 0, 0});

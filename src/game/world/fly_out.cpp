@@ -71,6 +71,4 @@ void fly_out_from(const DropAsked& asked, const Vector3& place, const Vector3& a
     flying_drops().start(how, at, group_of(*asked.from));
 }
 
-DropDirections open_directions(const CEntity&, const Drops&) { return {}; }
-
 }  // namespace msr::game
