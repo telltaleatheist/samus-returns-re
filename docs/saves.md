@@ -74,12 +74,11 @@ In the original each file is read by the thread, and what follows is called when
 
 ### What stops working at the place
 
-Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation_001` of the first level two functions of the scripts stop with an error, each at something that isn't ported:
+Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation_001` of the first level one function of the scripts stops with an error, at something that isn't ported:
 
 | the script's function | what it needs | what is missing in play |
 |---|---|---|
 | `CurrentScenario.OnGravittBuried_Generated` | `AddBlackboardParam` of `CGravittAIComponent` | the gravitts have no behavior at all yet; from this call they get the action they come out of the ground with |
-| `CurrentScenario.OnGenericCrawler_Generated` | the same of `CMoheekAIComponent` | the moheeks have none either; from this call they get two offsets for turning at edges, by their names |
 
 The station holds her at first, with its platform down, for as long as the music of her arrival would play: [smart-objects.md](smart-objects.md), "A save station".
 

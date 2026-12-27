@@ -405,6 +405,12 @@ int main() {
             const Vector3* const to_look = given & 2 ? &look : nullptr;
             if (what == "ask_for") its->ask_for(to, to_look, given & 4 ? &much : nullptr);
             else its->ask_to_go(to, to_look, given & 4 ? &much : nullptr);
+        } else if (what == "on_walls") {         // it begins as one that walks on walls
+            ai_settings.m_follows = CCharClassAIComponent::Follows::kWalls;
+            its->begin_play();
+            ai_settings.m_follows = CCharClassAIComponent::Follows::kNothing;
+            const GroundWalk& on = its->walk;
+            std::printf("stands %x %x %x %x %d %d\n", bits(on.m_at.x), bits(on.m_at.y), bits(on.m_normal.x), bits(on.m_normal.y), on.m_on_curve, its->looks_for_ground);
         } else if (what == "calls") {            // "SetState", with what an actor file or a script gives it
             FunctionCall call;
             words >> text;

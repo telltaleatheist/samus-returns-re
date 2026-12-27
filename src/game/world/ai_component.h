@@ -18,6 +18,7 @@
 
 namespace msr::game {
 
+class CMovementComponent;
 struct Grab;
 struct LevelPath;
 struct Touch;
@@ -220,6 +221,14 @@ class CAIComponent : public CComponent {
     const LevelPath* path_in_front() const;                          // the one whose middle is nearest, on the side that it looks to. @ 0x005A51CC
     bool target_is_over(const LevelPath& path) const;                // or under it; false for a path of several lines. @ 0x005A0424
 
+    // How far its target is along its path, below 0 behind it, whichever way is shorter; `only_ahead`: only that way. The greatest number when that doesn't get there, or when it isn't within reach,
+    // but for `unreached_too`. vtable +0xC8, +0xCC. @ 0x005A23B8, 0x005A1714
+    float path_distance(bool only_ahead, bool unreached_too) const;
+    Vector3 looks_along(const CMovementComponent& movement) const;   // on walls the way that it stands; the movement's own, vtable +0xD8. @ 0x005A8FDC; left out: a CSideEnemyMovement's, 0x005B30E8
+    void limit_path(float after, float before);      // how long its path is at most, which is made anew. @ 0x002590C4
+    bool sees(Sight how) const;                      // its target. vtable +0x11C. @ 0x005A39D4
+    virtual void thawed() {}                         // vtable +0x138. @ 0x0025C1A4
+
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
 
@@ -241,7 +250,8 @@ class CAIComponent : public CComponent {
     const List<String>& paths_of_preset() const;                     // vtable +0x100. @ 0x005A0AB8
 
     // Whether there is a target, and whether it could be reached; for one that goes along the ground, whether it is above a line of its path, and
-    // no higher than the two are tall, with that line's number. Left out: one that goes along walls. vtable +0x168. @ 0x00259580
+    // no higher than the two are tall, with that line's number. For one that goes along walls the nearest line counts, and there the target must be in front of it, not past the path's ends.
+    // Left out: that a target on walls may be farther off, by the settings' +0x118, which is 0 in all that are ported (with 0x001EB9D4). vtable +0x168. @ 0x00259580
     virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
 
  protected:
@@ -289,7 +299,7 @@ class CAIComponent : public CComponent {
     Blackboard m_values;                             // +0x238
     float m_most_after = -1.0f;                      // +0x2B8, how long its path is at most, as GroundAsked has it
     float m_most_before = -1.0f;                     // +0x2BC
-    bool m2C0 = false;                               // +0x2C0
+    bool m_path_is_limited = false;                  // +0x2C0, by its tree
     float m2C4 = -1.0f;                              // +0x2C4, seconds since a blow threw it back, as m_since_hurt
     float m2C8 = -1.0f;                              // +0x2C8, since one pushed it
     float m2CC = -1.0f;                              // +0x2CC

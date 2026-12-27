@@ -129,6 +129,7 @@ TABLES = {"CTypedObject": (0x7994B0, None, 0, 0), "CCharClassComponent": (0x79C2
           "CIdleAction": (0x77DADC, "CBaseAction", 0x279B5C, 0x279D8C), "CWaitAction": (0x77E97C, "CBaseAction", 0x27A034, 0x27A0F4),
           "CSetCrazyEndAnimAction": (0x77C874, "CSetEndAnimAction", 0x28D358, 0x28D3E0), "CAttackAction": (0x77CA98, "CBaseAction", 0x27A7D0, 0x27A95C),
           "CFollowPathAction": (0x77D3E4, "CGotoAction", 0x27ED5C, 0x27F0A0), "CFollowIdlePathAction": (0x77D2CC, "CFollowPathAction", 0x28ACC4, 0x28AD04)}
+MORE = {}                                     # what other tests add of their nodes: what each keeps beyond its base
 REPEATS, FOLLOWS = ("CRepeat", "CRepeatIfFailed", "CRepeatIfSuccess"), ("CFollowPathAction", "CFollowIdlePathAction")
 BY_HASH = {guest.hash_of(each.encode()): its[0] for each, its in TABLES.items()}
 NAME_AT = {its[0]: each for each, its in TABLES.items()}
@@ -208,7 +209,7 @@ class Original:
                 first, count = guest.words(at + 0x18, 2)
                 for i in range(count):
                     yield from below(word(first + 4 * i))
-            elif kind in REPEATS:
+            elif kind in REPEATS or kind == "CSuppressDecorator":
                 yield from below(word(at + 0x18))
         return list(below(word(tree + 0x4C)))
 
@@ -232,6 +233,8 @@ class Original:
                     active = word(active + 4)
             elif kind in ("CSelector", "CSequence"):
                 its = [str(signed(at + 0x30)), *b(0x34)]
+            elif kind in MORE:
+                its += MORE[kind](at, b, text)
             elif kind in REPEATS:
                 its = b(0x1C, 0x1D, 0x1E)
             elif kind == "CHasTrackAtCondition":

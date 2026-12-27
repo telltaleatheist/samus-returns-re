@@ -106,7 +106,9 @@ add_library(msr_game STATIC
   src/game/behavior/behaviors.cpp
   src/game/behavior/boss_behaviors.cpp
   src/game/behavior/composites.cpp
+  src/game/behavior/path_behaviors.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/behavior/value_behaviors.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
@@ -386,6 +388,7 @@ add_library(msr_game STATIC
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
   src/game/world/hornoad_ai.cpp
+  src/game/world/moheek_ai.cpp
   src/game/world/boss_ai.cpp
   src/game/world/boss_checkpoints.cpp
   src/game/world/aerial_ramming.cpp
@@ -648,6 +651,9 @@ target_include_directories(elevator_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(moheek_in_play_probe EXCLUDE_FROM_ALL tests/world/moheek_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(moheek_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(moheek_in_play_probe PRIVATE tests/graphics)
 add_executable(alpha_in_play_probe EXCLUDE_FROM_ALL tests/world/alpha_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_in_play_probe PRIVATE tests/graphics)
@@ -768,6 +774,8 @@ add_executable(attack_turns_probe EXCLUDE_FROM_ALL tests/world/attack_turns_prob
 target_link_libraries(attack_turns_probe PRIVATE msr_game)
 add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_probe.cpp)
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
+add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
+target_link_libraries(moheek_ram_probe PRIVATE msr_game)
 add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)
 target_link_libraries(boss_checkpoints_probe PRIVATE msr_game)
 add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cpp)

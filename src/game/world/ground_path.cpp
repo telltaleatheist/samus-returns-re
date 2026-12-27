@@ -14,7 +14,7 @@ namespace {
 using plane::canonical, plane::dot, plane::minus, plane::over_length, plane::plus, plane::times, plane::xy;
 
 constexpr float kReach = 10.0f;                      // of the line through the ground, to each side
-constexpr float kSame = 0.1f, kNear = 0.001f;
+constexpr float kSame = 0.1f, kNear = 0.001f, kFarthest = std::numeric_limits<float>::max();
 constexpr uint32_t kMostPolygons = 128;              // that a path may go by
 constexpr uint32_t kMostTried = 1024;                // ours alone, for damaged files
 
@@ -162,21 +162,52 @@ uint32_t GroundPath::next(uint32_t number, bool onward) const {
     return (number == 0 ? lines() : number) - 1;
 }
 
-int32_t GroundPath::nearest(const Vector2& to, float* share, Vector2* at) const {
+int32_t GroundPath::nearest(const Vector2& to, float* share, Vector2* at, OnLine* other) const {
     int32_t found = -1;
     *share = 0;
-    float best = std::numeric_limits<float>::max();
+    if (other) *other = {};
+    float best = kFarthest;
     for (uint32_t i = 0; i < lines(); ++i) {
         const Line its = line(i);
         Vector2 there;
-        const float far = std::sqrt(square_to_line(its, to, there));
+        const float far = canonical(std::sqrt(square_to_line(its, to, there)));
+        const auto share_of = [&] {
+            const Vector2 whole = minus(its.to, its.from), part = minus(there, its.from);
+            const float length = canonical(std::sqrt(dot(whole, whole)));   // 0x005CDBFC
+            return plane::whole(length) <= 0x34000000 ? 0.0f : canonical(std::sqrt(dot(part, part)) / length);
+        };
+        if (other && !(best < canonical(far - kSame)) && !(canonical(far + kSame) < best)) {
+            *other = {int32_t(i), share_of()};
+            continue;
+        }
         if (!(far < best)) continue;
-        best = far, found = int32_t(i), *at = there;
-        const Vector2 whole = minus(its.to, its.from), part = minus(there, its.from);
-        const float length = canonical(std::sqrt(dot(whole, whole)));   // 0x005CDBFC
-        *share = plane::whole(length) <= 0x34000000 ? 0.0f : canonical(std::sqrt(dot(part, part)) / length);
+        best = far, found = int32_t(i), *at = there, *share = share_of();
+        if (other) *other = {};
     }
     return found;
+}
+
+// FIX (A): the greatest number too for a line that isn't there, where the original goes round forever.
+float GroundPath::along(const OnLine& from, const Vector2& from_at, const OnLine& to, const Vector2& to_at, bool onward) const {
+    const auto straight = [](const Vector2& a, const Vector2& b) { const Vector2 way = minus(b, a); return canonical(std::sqrt(dot(way, way))); };
+    if (from.line < 0 || to.line < 0 || uint32_t(from.line) >= lines() || uint32_t(to.line) >= lines()) return kFarthest;
+    if (from.line == to.line) {
+        if (!(to.share < canonical(from.share - kNear)) && !(canonical(from.share + kNear) < to.share)) return 0;
+        if (!m_closed) return (onward ? to.share < from.share : from.share < to.share) ? kFarthest : straight(from_at, to_at);
+        const Line its = line(uint32_t(from.line));
+        const Vector2 way = onward ? minus(to_at, from_at) : minus(from_at, to_at);
+        if (0 < dot(minus(its.to, its.from), way)) return straight(from_at, to_at);
+        float all = 0;
+        for (uint32_t i = 0; i < lines(); ++i) all = canonical(length(i) + all);
+        return all;
+    }
+    if (!m_closed && (onward ? to.line < from.line : from.line < to.line)) return kFarthest;
+    const auto corner = [&](uint32_t number) { const Line its = line(number); return onward ? its.from : its.to; };
+    const uint32_t last = uint32_t(to.line);
+    uint32_t now = next(uint32_t(from.line), onward);
+    float gone = straight(from_at, corner(now));
+    for (; now != last; now = next(now, onward)) gone = canonical(length(now) + gone);
+    return canonical(straight(corner(last), to_at) + gone);
 }
 
 float GroundPath::distance(uint32_t number, const Vector2& from) const {

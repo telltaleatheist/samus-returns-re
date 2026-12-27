@@ -4,6 +4,8 @@
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/boss_behaviors.h"
+#include "game/behavior/path_behaviors.h"
+#include "game/behavior/value_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
@@ -47,6 +49,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
+#include "game/world/moheek_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
@@ -145,7 +148,9 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAerialRammingAttack::s_class,
         &game::CCharClassAttack::s_class,
         &game::CCharClassFinishInLimitsAttack::s_class,
+        &game::CCharClassRamAttack::s_class,
         &game::CFinishInLimitsAttack::s_class,
+        &game::CRamAttack::s_class,
         &game::CAttackPreset::s_class,
         &game::CAttackPreset_Default::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
@@ -153,13 +158,18 @@ std::span<CClass* const> all_classes() {
         &game::CSetCrazyEndAnimAction::s_class,
         &game::CSetEndAnimAction::s_class,
         &game::CAttackAction::s_class,
+        &game::CMultiplyBlackboardValueAction::s_class,
         &game::CStorePosInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
+        &game::CSetFXAction::s_class,
         &game::CFollowIdlePathAction::s_class,
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
+        &game::CGotoSideAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
         &game::CIdleAction::s_class,
+        &game::CSetPathLimitAction::s_class,
+        &game::CTurnAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
@@ -169,6 +179,8 @@ std::span<CClass* const> all_classes() {
         &game::CComposite::s_class,
         &game::CHasTrackAtCondition::s_class,
         &game::CCanAttackCondition::s_class,
+        &game::CBoolCondition::s_class,
+        &game::CFloatCondition::s_class,
         &game::CIsInCombatCondition::s_class,
         &game::CIsInsideSpawnPointShapeCondition::s_class,
         &game::CIsAIIgnored::s_class,
@@ -176,12 +188,17 @@ std::span<CClass* const> all_classes() {
         &game::CIsElectrified::s_class,
         &game::CIsFrozen::s_class,
         &game::CIsInGrab::s_class,
+        &game::CTimeBetweenImpactsGreaterThan::s_class,
         &game::CWasImpacted::s_class,
+        &game::CStringEqualsCondition::s_class,
+        &game::CIsTargetInFront::s_class,
+        &game::CIsTargetReachableCondition::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
         &game::CRepeat::s_class,
         &game::CRepeatIfFailed::s_class,
         &game::CRepeatIfSuccess::s_class,
+        &game::CSuppressDecorator::s_class,
         &game::CParallel::s_class,
         &game::CSelector::s_class,
         &game::CSequence::s_class,
@@ -224,6 +241,8 @@ std::span<CClass* const> all_classes() {
         &game::CTunableManicMinerBotHiddenMovement::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,
+        &game::CCharClassMoheekAIComponent::s_class,
+        &game::CMoheekAIComponent::s_class,
         &game::CTunableCharClassOmegaAIComponent::s_class,
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,

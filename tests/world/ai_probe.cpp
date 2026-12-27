@@ -1,4 +1,4 @@
-// The AI part on the requests of tests/world/ai.py and patrol.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
+// The AI part on the requests of tests/world/ai.py, patrol.py and crawl.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
 // what it keeps, and a line with a dot.
 #include <algorithm>
 #include <bit>
@@ -19,6 +19,8 @@
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
+#include "game/behavior/path_behaviors.h"
+#include "game/behavior/value_behaviors.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
@@ -32,7 +34,9 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/moheek_ai.h"
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/scenario.h"
@@ -69,7 +73,8 @@ struct Walks : CEnemyMovement {
 };
 // An AI that goes by its actions alone, or by its settings' speed.
 struct Gullugg : CGulluggAIComponent {
-    bool by_speed = false;
+    bool by_speed = false, says_path = false;
+    void find_path_along_ground() override { if (says_path) std::puts("path anew"); else CGulluggAIComponent::find_path_along_ground(); }
     bool goes_by_motion_speed() const override { return by_speed; }
 };
 
@@ -127,6 +132,22 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CRepeat*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CRepeatIfFailed*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CRepeatIfSuccess*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CSuppressDecorator*>(each)) std::printf(" %d %d", int(its->m_status), its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CStringEqualsCondition*>(each)) std::printf(" '%s' '%s'", its->m_text.c_str(), its->m_value.c_str());
+        if (const auto* its = dynamic_cast<const CFloatCondition*>(each)) std::printf(" %x '%s' %x '%s' %d", bits(its->m_a), its->m_a_name.c_str(), bits(its->m_b), its->m_b_name.c_str(), int(its->m_compare));
+        if (const auto* its = dynamic_cast<const CBoolCondition*>(each)) std::printf(" %d '%s'", its->m_usual, its->m_value.c_str());
+        if (const auto* its = dynamic_cast<const CMultiplyBlackboardValueAction*>(each)) std::printf(" '%s' %x", its->m_value.c_str(), bits(its->m_by));
+        if (const auto* its = dynamic_cast<const CTimeBetweenImpactsGreaterThan*>(each)) std::printf(" %x '%s'", bits(its->m_seconds), its->m_seconds_name.c_str());
+        if (const auto* its = dynamic_cast<const CTurnAction*>(each)) std::printf(" %d %d", its->m_turns, its->m_waits);
+        if (const auto* its = dynamic_cast<const CGotoSideAction*>(each))
+            std::printf(" %d %x %x '%s' %d %d", its->m_looks_along, bits(its->m_goes), bits(its->m_side), its->m_side_name.c_str(), its->m_by_path, its->m_stopped);
+        if (const auto* its = dynamic_cast<const CSetPathLimitAction*>(each))
+            std::printf(" %x '%s' '%s' %x '%s' '%s'", bits(its->m_after), its->m_after_name.c_str(), its->m_after_place.c_str(), bits(its->m_before), its->m_before_name.c_str(), its->m_before_place.c_str());
+        if (const auto* its = dynamic_cast<const CIsTargetInFront*>(each)) std::printf(" %d %d %d", its->m_by_distance, its->m_by_navigation, its->m_by_path);
+        if (const auto* its = dynamic_cast<const CIsTargetReachableCondition*>(each))
+            std::printf(" %x '%s' %x '%s' %d %d %d %d", bits(its->m_seconds), its->m_seconds_name.c_str(), bits(its->m_most_distance), its->m_most_distance_name.c_str(), its->m_only_ahead, its->m_in_front, its->m_behind,
+                        int(its->m_sight));
+        if (const auto* its = dynamic_cast<const CSetFXAction*>(each)) std::printf(" '%s' %d %d %d", its->m_effect.c_str(), its->m_on, its->m_ends, its->m_done);
         if (const auto* its = dynamic_cast<const CStorePosInBlcAction*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());
         if (const auto* its = dynamic_cast<const CWasImpacted*>(each)) std::printf(" %x %d", bits(its->m_within), its->m_from_behind);
         if (const auto* its = dynamic_cast<const CTurnWhenImpacted*>(each)) std::printf(" %x", bits(its->m_within));
@@ -161,7 +182,7 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     for (const float each : {ai.m_since_hurt, ai.m_since_impact, ai.m_before_impact, ai.m1B4, ai.m1B8, ai.m1D4, ai.m_ignored_for, ai.m228, ai.m_began_at.x, ai.m_began_at.y, ai.m_began_at.z, ai.m_most_after, ai.m_most_before, ai.m2C4,
                              ai.m2C8, ai.m2CC, ai.m_since_electrified, ai.m_electrified_for, ai.m_on_screen_for, ai.m_off_screen_for, ai.m8C4, ai.m8CC})
         std::printf(" %x", bits(each));
-    std::printf(" %d %d %d %d %d %d %d %d %d '%s' %d %d %d %d %d\n", ai.m_may_sleep, ai.m_ignored, ai.m_ignored_for_time, ai.m2C0, ai.m_uses_polygons, ai.m810, ai.m8C0, ai.m_no_attacks, ai.m8C8,
+    std::printf(" %d %d %d %d %d %d %d %d %d '%s' %d %d %d %d %d\n", ai.m_may_sleep, ai.m_ignored, ai.m_ignored_for_time, ai.m_path_is_limited, ai.m_uses_polygons, ai.m810, ai.m8C0, ai.m_no_attacks, ai.m8C8,
                 ai.m_forced_attack.c_str(), ai.m_forced_preset, ai.m_shows_crazy, entity.sleeps, entity.m38, ai.m_tells_point);
     for (const auto& each : ai.m_landmarks) std::printf("landmark %s %s\n", each.name.c_str(), each.place.c_str());
     for (const auto& names : ai.m_preset_paths) {
@@ -258,6 +279,13 @@ int main() {
     std::unique_ptr<Scenario> scenario;
     Collider body;
     std::unique_ptr<NavMesh> ways;
+    LevelShapes level;                               // for crawl.py: one wall in it, and the boxes of the creature and its target
+    Collider wall, own_box, her_box;
+    CEnemyMovement her_moves;
+    for (Collider* const each : {&wall, &own_box, &her_box}) each->m_shape = std::make_unique<BoxShape>();
+    const auto box = [](Collider& of, const Vector2& least, const Vector2& most) { auto& its = static_cast<BoxShape&>(*of.m_shape); its.m_least = least, its.m_most = most, of.m_bounds_are_old = true; };
+    wall.m8A = true;
+    level.m_space.add(wall);
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -284,7 +312,7 @@ int main() {
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
-            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fAccumulatedDamage", "fEnough", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight"};
+            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fAccumulatedDamage", "fEnough", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight", "fDirX"};
             tags.clear(), joint_now = {0, 0, 0};
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();
@@ -345,6 +373,40 @@ int main() {
             if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
             tree.m_follows = CCharClassAIComponent::Follows::kNothing;
             std::printf("looks %x %d\n", bits(entity->place.angles().y), entity->was_turned);
+        } else if (what == "crawl") {            // all that goes by its path: what its settings, its AI, its movement and its target's keep, the boxes, the wall between them, and the path
+            g_level_shapes = &level, ai->says_path = true;
+            tree.m_follows = CCharClassAIComponent::Follows(next()), walks_so.along_ground = next();
+            ai->m_reached = next(), ai->m_reached_for = real(), ai->m_target_side = int32_t(next()), ai->m_path_is_limited = next(), ai->m_before_impact = real();
+            walks->walk.m_line = int32_t(next()), walks->walk.m_onward = next(), walks->walk.m_goes_back = next(), walks->look = {real(), real(), real()};
+            her_moves.kept_touch.m_collider = next() ? Handle<Collider>(&her_box) : Handle<Collider>();
+            her_moves.kept_touch.m_contact.m_at.x = real(), her_moves.kept_touch.m_contact.m_at.y = real();
+            hers->ways[size_t(Way::kMovement)] = hers->ways[size_t(Way::kPlayerMovement)] = &her_moves, her_moves.entity = hers.get();
+            const float half = real(), high = real(), her_half = real(), her_high = real();
+            box(own_box, {-half, 0}, {half, high}), box(her_box, {-her_half, 0}, {her_half, her_high});
+            walks->m_usual = &own_box, her_moves.m_usual = &her_box;
+            const float left = real(), down = real(), right = real(), up = real();
+            box(wall, {left, down}, {right, up}), wall.find_bounds();
+            level.m_space.sort();
+            ai->m_path.clear();
+            ai->m_path.m_closed = next();
+            for (uint32_t each = next(); each--;) {
+                const float x = real(), y = real();
+                ai->m_path.m_points.append({{x, y}, GroundPath::Of::kWall});
+            }
+            for (uint32_t each = next(); each--;) ai->m_path.m_lengths.append(real());
+        } else if (what == "crawls") {           // its tree alone
+            if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
+            std::printf("looks %x %d\n", bits(entity->place.angles().y), entity->was_turned);
+        } else if (what == "side") {             // a moheek is pushed
+            keep_side(*ai);
+        } else if (what == "asks") {             // how far off its target is along the path, whether it sees it, and whether that is there
+            for (const bool only_ahead : {false, true})
+                for (const bool unreached : {false, true}) std::printf("distance %x\n", bits(ai->path_distance(only_ahead, unreached)));
+            std::printf("sees %d %d\n", ai->sees(Sight::kPosition), ai->sees(Sight::kFrontAndBack));
+            bool reached = false, is_there = false;
+            int32_t side = 0;
+            ai->look_for_target(&reached, &is_there, &side);
+            std::printf("target %d %d %d\n", reached, is_there, side);
         } else if (what == "was_hit") {          // seconds since then, and those in which its target could be reached
             ai->m_since_impact = real(), ai->m_reached_for = real();
         } else if (what == "hears") {            // of a step of its movement

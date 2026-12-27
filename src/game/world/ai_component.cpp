@@ -30,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
+#include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
@@ -455,7 +456,7 @@ void CAIComponent::renew() {
     m_began_at = entity->place.place();
     m2C4 = m2C8 = m2CC = m_since_electrified = m_most_after = m_most_before = -1.0f;
     m_path_is_old = m_keeps_path = false;
-    m2C0 = false;
+    m_path_is_limited = false;
     m_since_hurt = m_since_impact = m_before_impact = m1B4 = m1B8 = -1.0f;
     m_preset = 0;
     m_preset_paths.clear();
@@ -594,14 +595,13 @@ HitResult CAIComponent::met_hit(Hit&) {
     return HitResult::kNothing;
 }
 
-// Left out: the path that it has to keep to, without which every target can be reached.
 void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) const {
+    using Follows = CCharClassAIComponent::Follows;
     const CEntity* const target = target_of(*entity);
     *reached = *there = target != nullptr;
     *on_side = -1;
-    if (!target || !m_own || m_own->m_follows != CCharClassAIComponent::Follows::kGround || m_path.lines() == 0) return;
-    const Vector3 its_place = target->place.place();
-    const Vector2 at{its_place.x, its_place.y};
+    if (!target || !m_own || m_own->m_follows == Follows::kNothing || m_path.lines() == 0) return;
+    const Vector2 at = plane::xy(target->place.place());
     float aside = 0, high = 0;                       // the target is over a line also with a part of its width or the creature's
     const Shape *const own = shape_of(*entity, Way::kMovement), *const hers = shape_of(*target, Way::kPlayerMovement);
     if (own && hers) {
@@ -610,17 +610,91 @@ void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side)
         high = canonical(mine.y + canonical(its.y * 0.5f));
     }
     float nearest = 0x1.fffffep127f;
-    for (uint32_t i = 0; i < m_path.lines(); ++i) {
-        const GroundPath::Line line = m_path.line(i);
-        const Vector2 up = plane::left_of(plane::minus(line.to, line.from)), from = plane::minus(at, line.from);
-        const float far_off = canonical(std::sqrt(plane::dot(from, from)));
-        const Vector2 way = far_off == 0 ? from : plane::times(from, canonical(1.0f / far_off));
-        if (!(plane::dot(up, way) > 0) || !(line.from.x <= canonical(at.x + aside)) || !(canonical(at.x - aside) <= line.to.x)) continue;
-        *on_side = int32_t(i);
-        if (const float far = m_path.distance(i, at); !crt::le_or_nan(nearest, far)) nearest = far;
+    if (m_own->m_follows == Follows::kWalls) {
+        const auto same = [](const Vector2& a, const Vector2& b) { return plane::near(a.x, b.x, 0.001f) && plane::near(a.y, b.y, 0.001f); };   // @ 0x00522ED0
+        float share;
+        Vector2 on_path{0, 0};
+        *on_side = m_path.nearest(at, &share, &on_path);
+        *there = *on_side >= 0;                      // FIX (A): the original reads before the path for a place that is a NaN
+        if (*there && !m_path.m_closed) {
+            const GroundPath::Line line = m_path.line(uint32_t(*on_side));
+            *there = !same(m_path.line(m_path.lines() - 1).to, on_path) && !same(m_path.line(0).from, on_path)
+                     && 0 < plane::dot(plane::minus(at, on_path), plane::left_of(plane::minus(line.to, line.from)));
+        }
+        if (*there) nearest = m_path.distance(uint32_t(*on_side), at);
+    } else {
+        for (uint32_t i = 0; i < m_path.lines(); ++i) {
+            const GroundPath::Line line = m_path.line(i);
+            const Vector2 up = plane::left_of(plane::minus(line.to, line.from)), from = plane::minus(at, line.from);
+            const float far_off = canonical(std::sqrt(plane::dot(from, from)));
+            const Vector2 way = far_off == 0 ? from : plane::times(from, canonical(1.0f / far_off));
+            if (!(plane::dot(up, way) > 0) || !(line.from.x <= canonical(at.x + aside)) || !(canonical(at.x - aside) <= line.to.x)) continue;
+            *on_side = int32_t(i);
+            if (const float far = m_path.distance(i, at); !crt::le_or_nan(nearest, far)) nearest = far;
+        }
+        *there = *on_side >= 0;
     }
-    *there = *on_side >= 0;
     *reached = *there && crt::le_or_nan(nearest, high);
+}
+
+float CAIComponent::path_distance(bool only_ahead, bool unreached_too) const {
+    constexpr float kFarthest = 0x1.fffffep127f, kHardly = 0.001f;
+    const CEntity* const target = target_of(*entity);
+    const auto* const movement = dynamic_cast<const CEnemyMovement*>(entity->way(Way::kEnemyMovement));   // FIX (A): of another one the original takes what lies there
+    if (!target || (!m_reached && !unreached_too) || !movement || m_path.lines() == 0) return kFarthest;
+    Vector2 there = plane::xy(target->place.place());
+    if (const auto* const hers = dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement)); hers && hers->kept_touch.m_collider) there = plane::xy(hers->kept_touch.m_contact.m_at);
+    const Vector2 middle = plane::xy(entity->place.place());
+    GroundPath::OnLine to, from, other;
+    Vector2 to_at{0, 0}, from_at = middle;
+    to.line = m_path.nearest(there, &to.share, &to_at);
+    from.line = m_path.nearest(middle, &from.share, &from_at, &other);
+    if (from.line >= 0 && other.line >= 0) {         // at a corner: the line that it looks along
+        Vector3 looks = looks_along(*movement);
+        if (std::fabs(looks.x) < kHardly && std::fabs(looks.y) < kHardly && std::fabs(looks.z) < kHardly) looks = msr::turned(turn_by(entity->place.angles()), {0, 0, 1});
+        const Vector2 way = plane::over_length(plane::xy(looks));
+        const auto across = [&](int32_t number) {
+            const GroundPath::Line line = m_path.line(uint32_t(number));
+            return std::fabs(plane::dot(way, plane::left_of(plane::minus(line.to, line.from))));
+        };
+        if (across(other.line) < across(from.line)) from = other;
+    }
+    const float ahead = m_path.along(from, from_at, to, to_at, movement->walk.m_onward);
+    if (only_ahead) return ahead;
+    const float behind = m_path.along(from, from_at, to, to_at, !movement->walk.m_onward);
+    return behind < ahead ? -behind : ahead;
+}
+
+Vector3 CAIComponent::looks_along(const CMovementComponent& movement) const {
+    if (!m_own || m_own->m_follows != CCharClassAIComponent::Follows::kWalls) return movement.look;
+    const Matrix& stands = entity->place.matrix();
+    return {stands.rows[0][2], stands.rows[1][2], stands.rows[2][2]};
+}
+
+void CAIComponent::limit_path(float after, float before) {
+    if (!m_own || m_own->m_follows == CCharClassAIComponent::Follows::kNothing) return;
+    m_most_after = after, m_most_before = before;
+    m_path_is_limited = true;
+    find_path_along_ground();
+}
+
+bool CAIComponent::sees(Sight how) const {
+    const CEntity* const target = target_of(*entity);
+    auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement));
+    if (!target || !g_level_shapes || !movement) return false;   // FIX (A): without a movement of a creature's the original reads through null
+    const Vector2 to = plane::xy(target->place.place());
+    const auto free_from = [&](const Vector3& place) {
+        const Vector2 from = plane::xy(place);
+        return !g_level_shapes->m_space.test_line(movement->stopping, {from, to, plane::minus(to, from)}, nullptr);
+    };
+    const Vector3 middle = entity->place.place();
+    if (how == Sight::kPosition) return free_from(middle);
+    const Shape* const own = how == Sight::kFrontAndBack ? shape_of(*entity, Way::kMovement) : nullptr;
+    if (!own) return false;
+    const float half = canonical(size_of(*own).x * 0.5f);
+    const Vector3 ahead = msr::turned(turn_by(entity->place.angles()), {0, 0, 1});
+    const auto aside = [&](float by) { return Vector3{canonical(middle.x + ahead.x * by), canonical(middle.y + ahead.y * by), canonical(middle.z + ahead.z * by)}; };
+    return free_from(aside(half)) && free_from(aside(-half));
 }
 
 bool CAIComponent::next_preset() {

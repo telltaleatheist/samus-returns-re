@@ -118,7 +118,7 @@ l+@-80+y* 40
 right x>7320 9
 none ground 40
 right+y* x>7750 60
-none 8
+none 14
 left x<7250 60
 none y<-2700 60
 left x<6560 60
@@ -293,14 +293,11 @@ up stands 10
 none 3
 left 80
 none 3
-down 6
-y+r* 12
-up 6
+r+y* 6
 left x<-2450 30
 left+b 14
 left x<-2720 20
-none 4
-l+@170+y* clear<900 60
+none 64
 left x<-2795 20
 none 4
 down 6
@@ -461,8 +458,8 @@ none 25
 mark door5
 right x>1700 60
 none 4
-r+y* 12
-l+r+@52+y* 14
+l+@36+y* 30
+none+y* clear<900 300
 none 6
 right x>1950 60
 right+b 10
@@ -552,6 +549,8 @@ up stands 10
 none 6
 right 14
 none 4
+l+@163+y* 60
+none 6
 left+b 14
 left 6
 up 16

@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "game/behavior/behavior_tree.h"
+#include "game/behavior/status_names.h"
 #include "game/reflection/declare.h"
 
 namespace msr::game {
@@ -17,6 +18,7 @@ constinit CClass CDecorator::s_class = an_abstract_class<CDecorator, CBehavior>(
 constinit CClass CRepeat::s_class = a_class<CRepeat, CDecorator>("CRepeat");
 constinit CClass CRepeatIfFailed::s_class = a_class<CRepeatIfFailed, CDecorator>("CRepeatIfFailed");
 constinit CClass CRepeatIfSuccess::s_class = a_class<CRepeatIfSuccess, CDecorator>("CRepeatIfSuccess");
+constinit CClass CSuppressDecorator::s_class = a_class<CSuppressDecorator, CDecorator>("CSuppressDecorator");
 
 void CComposite::declare(Declare<CComposite>&) {}
 void CParallel::declare(Declare<CParallel>&) {}
@@ -26,6 +28,7 @@ void CDecorator::declare(Declare<CDecorator>&) {}
 void CRepeat::declare(Declare<CRepeat>& d) { d.field<&CRepeat::m_waits>("m_bWait", false); }
 void CRepeatIfFailed::declare(Declare<CRepeatIfFailed>& d) { d.field<&CRepeatIfFailed::m_waits>("m_bWait", false); }
 void CRepeatIfSuccess::declare(Declare<CRepeatIfSuccess>& d) { d.field<&CRepeatIfSuccess::m_waits>("m_bWait", false); }
+void CSuppressDecorator::declare(Declare<CSuppressDecorator>& d) { d.choice<&CSuppressDecorator::m_status, kStatusChoices>("m_eReturnStatus", "Success"); }
 
 CComposite::~CComposite() {
     for (CBehavior* const child : m_children) delete child;
@@ -263,5 +266,21 @@ BehaviorStatus CRepeatIfSuccess::run(float) {
 }
 
 BehaviorStatus CRepeatIfSuccess::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
+
+void CSuppressDecorator::child_ended(CBehavior&, BehaviorStatus) { m_tree->go_on(*this, m_status); }
+
+void CSuppressDecorator::child_aborted(CBehavior&) {
+    m_child_runs = false;
+    m_tree->go_on(*this, kAborting);
+}
+
+BehaviorStatus CSuppressDecorator::run(float) {
+    if (!m_child) return kFailed;
+    m_tree->begin(m_child);
+    m_child_runs = true;
+    return kSuspended;
+}
+
+BehaviorStatus CSuppressDecorator::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
 
 }  // namespace msr::game

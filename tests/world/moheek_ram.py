@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""The ram of a moheek that goes along walls, ours (src/game/world/moheek_ai.h) against the original's: the settings (0x3FF15C, 0x35E108), that its AI has the attack (0x337620 with 0x24AE74),
+whether it may ram (0x59F5C0 with 0x5E19D4, which `attack_choice` draws, and the way along its path, 0x5A23B8, which `crawl` does), and where it goes on to while it does (0x24ACBC). Places, paths with corners of all kinds, and the settings are drawn, NaN among them.
+
+Stood in for: what `hornoad_jump` names, how far the action carries it (0x59FA60: a drawn number; ours is tried in play), and whether it sees its target (0x5A39D4), which `crawl` does.
+Not in it: its other attack, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8). Ours leaves out both.
+Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import collections
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hornoad_jump  # noqa: E402
+from hornoad_jump import NAN, PRESET, S0, attack_choice, bits, byte, guest, now, out, room, uc, word  # noqa: E402
+
+NAMES = {0x7082D8: b"fDirX", 0x708A64: b"Params", 0x708354: b"FullBody"}
+MOVES, SIDE, AI, RAM = 0x799CD4, 0x791754, 0x787FE8, 0x77BE10
+found = collections.Counter()
+
+
+def carries():
+    uc.reg_write(S0, now["carries"])
+    return 0
+
+
+for each, its in {0x59FA60: carries, 0x5A39D4: lambda: now["sees"]}.items():
+    guest.CALLED[each] = its
+    guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+
+
+class Original(attack_choice.Original):
+    def __init__(self):
+        super().__init__()
+        for at, text in NAMES.items():
+            guest.new_name(at, text)
+        guest.put(PRESET + 8, 0x390094)
+        self.settings = its = room(0x264)
+        uc.mem_write(its, bytes(uc.mem_read(self.ai_settings, 0x124)))
+        guest.put(its, 0x6DC378)
+        guest.call(0x2EC3FC, its + 0x124)
+        guest.call(0x35E108, its + 0x1B8)
+        uc.mem_write(its + 0x99, b"\2")                # as 0x3FF364 has it after that
+        guest.put(self.ai + 0x818, 0)
+        guest.put(self.ai + 0x28, its)
+        guest.put(self.ai + 0x814, its)
+        self.ram = self.ai + 0x8F0
+        guest.put(self.ai + 0x8DC, 0x6E0704)           # its other attack: only a base's
+        guest.call(0x24AEAC, self.ram)
+        guest.put(self.ram + 8, self.entity)
+        self.navigation = room(0x100)
+        now["is"] = {its + 0x1B8: (RAM, attack_choice.SETTINGS), self.ai: (AI, 0x79A674), self.moves: (MOVES, 0x7915EC)}
+        guest.call(0x3FF15C, its)
+        guest.call(0x337620, self.ai)
+        self.usual = guest.words(its + 0x250, 5)
+
+    def begun(self):
+        its, ai, ram = self.settings + 0x1B8, self.ai, self.ram
+        preset = word(word(its + 8))
+        now["is"][preset] = (PRESET,)
+        return [f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' {byte(its + 0x28)} {byte(its + 0x29)} {byte(its + 0x50)} {byte(its + 0x51)} {word(its + 0x4C)} {word(its + 0x30)}",
+                "numbers " + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, 0x9C, 0xA0, 0xA8)) + f" {byte(its + 0x98)} {byte(its + 0xA4)} {byte(its + 0xA5)}",
+                "preset " + " ".join(f"{word(preset + at):x}" for at in (0x18, 0x1C, 0x20, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C))
+                + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {word(preset + 0x44)} {byte(preset + 0x4C)}",
+                f"{word(its + 0xC)} {int(word(ai + 0x81C) == ram)} {int(word(ram + 0xC) == its)} {int(word(ram + 0x10) == its)} follows {byte(self.settings + 0x99)}"]
+
+    def do(self, what, *given):
+        ai, ram, entity, moves, hers = self.ai, self.ram, self.entity, self.moves, self.hers
+        if what == "around":
+            how, *numbers = given
+            here, there, angles, look, (carried, reached_for), limits, (line, count), points = numbers[:3], numbers[3:6], numbers[6:9], numbers[9:12], numbers[12:14], numbers[14:17], numbers[17:19], numbers[19:]
+            now["carries"], now["sees"] = carried, how >> 1 & 1
+            for offset, thing in ((0x148, moves), (0x158, moves), (0x16C, ai), (0x19C, self.navigation), (0x15C, self.animations[0])):
+                guest.put(entity + offset, thing if how & 4 or thing != self.navigation else 0)
+            guest.put(moves, 0x6D2968 if how & 1 else 0x6CD730)
+            now["is"][moves] = (MOVES, 0x7915EC) + ((SIDE,) if how & 1 else ())
+            guest.put(moves + 0x28, self.walks if hasattr(self, "walks") else self.new_walks())
+            guest.put(moves + 0x3E0, self.walks)
+            uc.mem_write(moves + 0x25C, bytes([how >> 3 & 1]))
+            uc.mem_write(moves + 0x2E8, bytes([how >> 4 & 1]))
+            uc.mem_write(ai + 0x2E, bytes([how >> 5 & 1]))
+            now["target"] = hers
+            guest.put(ai + 0x30, reached_for)
+            guest.put(ai + 0x7F4, bits(5))               # it is on the screen for so long
+            uc.mem_write(ai + 0x1A0, b"\1")
+            guest.put(ai + 0x198, bits(1))
+            ram_settings = self.settings + 0x1B8
+            uc.mem_write(ram_settings + 0x98, bytes([how >> 6 & 1]))
+            uc.mem_write(ram_settings + 0xA4, bytes([how >> 7 & 1, how >> 8 & 1]))
+            guest.put(ram_settings + 0x9C, *limits[:2])
+            guest.put(ram_settings + 0xA8, limits[2])
+            for whose, at in ((entity, here), (hers, there)):
+                for offset, value in zip((0x70, 0x80, 0x90), at):
+                    guest.put(whose + offset, value)
+                guest.put(whose + 0xBC, 7)                 # its angles and how it stands are both known
+            guest.put(entity + 0xA4, *angles)
+            guest.put(moves + 0x48, *look)
+            for row, value in enumerate(look):           # and it stands so
+                guest.put(entity + 0x64 + 0x10 * row + 8, value)
+            guest.put(moves + 0x274, line)
+            guest.put(ai + 0x4C, first := room(4 + 12 * count), count)
+            uc.mem_write(ai + 0x68, bytes([how >> 9 & 1]))
+            lengths = []
+            for i in range(count):
+                guest.put(first + 12 * i, *points[2 * i:2 * i + 2], 1)
+            lengths = points[2 * count + 1:]
+            guest.put(ai + 0x7C, at := room(4 * len(lengths) + 4), len(lengths))
+            guest.put(at, *lengths)
+        elif what == "may":
+            asked = room(0x30)
+            guest.call(0x2E3E90, asked, entity, ai + 0x1DC)
+            guest.put(asked + 4, given[0], given[0])
+            uc.mem_write(asked + 0x11, bytes([given[1]]))
+            guest.call(0x59F5C0, ram, asked, 0)
+            out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
+        elif what == "step":
+            guest.call(0x24ACBC, ram, entity)
+        done = out[:]
+        out.clear()
+        return done
+
+    def new_walks(self):
+        self.walks = room(0xEC)
+        uc.mem_write(self.walks + 0xDB, b"\1")
+        return self.walks
+
+
+def main():
+    rng = random.Random("moheek_ram")
+    a = rng.choice
+    ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def send(*line):
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        said = []
+        while (its := ours.stdout.readline()) not in (".\n", ""):
+            said.append(its.rstrip("\n"))
+        return said
+
+    def requests():
+        for _ in range(12):
+            odd = rng.random() < 0.15
+            f = lambda value: NAN if odd and rng.random() < 0.2 else bits(value)     # noqa: E731
+            points, at, way = [], [0.0, 0.0], a((0, 1, 2, 3))
+            for _ in range(a((1, 2, 3, 3, 4, 5))):
+                points.append(tuple(at))
+                angle, far = way * math.pi / 2 + a((0, 0, 0.3, 0.9, 1.0)), a((30, 100, 200))
+                at = [at[0] + far * math.cos(angle), at[1] + far * math.sin(angle)]
+                way += a((0, 1, -1))
+            lines = len(points) - 1
+            closed = len(points) > 2 and rng.random() < 0.2
+            count = len(points) if closed else lines
+            lengths = [math.dist(points[i], points[(i + 1) % len(points)]) for i in range(count)]
+            for _ in range(3):
+                def beside():
+                    if not lines:
+                        return 0.0, 0.0
+                    i = rng.randrange(lines)
+                    share = a((0.0, 1.0, rng.uniform(0, 1), rng.uniform(0, 1), min(1, 36 / lengths[i]), min(1, 38 / lengths[i])))
+                    (x, y), (to_x, to_y) = points[i], points[i + 1]
+                    return x + share * (to_x - x), y + share * (to_y - y)
+                here, there = beside(), beside()
+                look = a(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)))
+                how = a((0, 1)) | 2 * (rng.random() < 0.9) | 4 * (rng.random() < 0.95) | 8 * a((0, 1)) | 16 * (rng.random() < 0.2) | 32 * (rng.random() < 0.93) | 64 * a((1, 1, 0)) | 128 * a((0, 1)) | 256 * a((0, 1)) | 512 * closed
+                yield ("around", how, *(bits(each) for each in here), 0, *(bits(each) for each in there), 0, 0, bits(a((math.pi / 2, -math.pi / 2, 0.5))), 0, *map(bits, look), f(a((0, 150, 400))), f(a((0, 1, 5))),
+                       f(a((-1, -1, 0, 100))), f(a((-1, -1, 0, 150))), f(a((-1, -1, 0.5))), rng.randrange(lines) if lines else 0, len(points), *(bits(each) for at in points for each in at), count, *map(bits, lengths))
+                if not how & 1:
+                    yield "may", bits(math.dist(here, there)), a((1, 1, 0))
+                yield ("step",)
+
+    count = 0
+    for _ in range(80):
+        theirs = Original()
+        got, wanted = send("new"), theirs.begun()
+        if got != wanted:
+            raise SystemExit(f"the settings\n  original {wanted}\n  ours     {got}")
+        for line in requests():
+            wanted, got = theirs.do(*line), send(*line)
+            count += 1
+            found.update([line[0]] + [each[:9] if each[:5] == "order" else each for each in wanted])
+            if wanted != got:
+                raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
+    for case in ("may 0", "may 1", "order 1 a"):
+        if found[case] < 100:
+            raise SystemExit(f"hardly any case of {case}: {found}")
+    print(f"{count} requests alike, {found['may 1']} of {found['may']} may ram, {found['order 1 a']} times on its way")
+
+
+if __name__ == "__main__":
+    main()

@@ -25,6 +25,7 @@ program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"]
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("moheek_in_play", target="moheek_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
 program("camera_around_in_play", target="camera_around_in_play_probe", needs=["MSR_DUMP"])
@@ -48,6 +49,8 @@ program("frozen_in_play", target="frozen_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py"])
+program("crawl", target="ai_probe", script="tests/world/crawl.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
@@ -196,6 +199,9 @@ program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
 program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad_jump.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/hornoad_jump.py"])
 program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py", needs=["MSR_CODE_BIN"],

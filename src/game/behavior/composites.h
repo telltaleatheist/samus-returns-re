@@ -160,4 +160,22 @@ class CRepeatIfSuccess : public CDecorator {
     bool m_child_runs = false;                       // +0x1E
 };
 
+// Its child once; it ends in its own way, however that does. vtable 0x006E1B1C
+class CSuppressDecorator : public CDecorator {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x00780D90
+    static void declare(Declare<CSuppressDecorator>& d);              // @ 0x002833EC
+    const CClass* get_class() const override { return &s_class; }
+
+    void child_ended(CBehavior& child, BehaviorStatus how) override;   // @ 0x002833D8
+    void child_aborted(CBehavior& child) override;                   // @ 0x0028338C
+    void begin() override { m_child_runs = false; }                  // @ 0x00283454
+    BehaviorStatus run(float delta) override;                        // @ 0x0028335C
+    BehaviorStatus abort() override;                                 // @ 0x002833A8
+
+    BehaviorStatus m_status = BehaviorStatus::kSuccess;   // +0x1C
+    bool m_child_runs = false;                       // +0x1D
+};
+
 }  // namespace msr::game

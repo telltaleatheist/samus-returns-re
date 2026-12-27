@@ -27,8 +27,11 @@ struct GroundPath {
     uint32_t next(uint32_t number, bool onward) const;
     float distance(uint32_t number, const Vector2& from) const;   // of a place from that line. @ 0x005CDBE8
     // The line nearest to a place, how far along it that is, 0 to 1, and the place there. -1 without a line, or for a NaN.
-    // Left out: the second nearest, for others that ask. @ 0x006BE890
-    int32_t nearest(const Vector2& to, float* share, Vector2* at) const;
+    // `other`: a later line that is as near, if there is one, or -1. @ 0x006BE890
+    struct OnLine { int32_t line = -1; float share = 0; };
+    int32_t nearest(const Vector2& to, float* share, Vector2* at, OnLine* other = nullptr) const;
+    // Along it from one place on it to another, that way round; the greatest number where it ends before. @ 0x005A2BE8
+    float along(const OnLine& from, const Vector2& from_at, const OnLine& to, const Vector2& to_at, bool onward) const;
 
     void clear();                                    // @ 0x0038D43C
     void add(const Vector2& at, Of of);              // @ 0x0038D4C4

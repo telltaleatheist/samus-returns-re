@@ -6,6 +6,7 @@
 #include "game/base/list.h"
 #include "game/base/string_id.h"
 #include "game/reflection/class.h"
+#include "game/world/attack.h"
 
 namespace msr::game {
 
@@ -62,7 +63,7 @@ class CAttackPreset_Default : public CAttackPreset {
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
 };
 
-// Left out: a line that must be free from it to its target (+0x30 to +0x44, with 0x005A39D4). vtable 0x006CF294
+// Left out: where the line to its target begins and ends, when that isn't their places (+0x34 to +0x44). vtable 0x006CF294
 class CCharClassAttack : public CTypedObject {
  public:
     static constexpr uint32_t k3dsSize = 0x84;
@@ -91,6 +92,7 @@ class CCharClassAttack : public CTypedObject {
     Flying m_flying = Flying::kEither;               // +0x28, what the creature must be
     bool m_on_screen = true;                         // +0x29, only after it was on the screen for
     float m_on_screen_for = 0.4f;                    // +0x2C, so many seconds
+    Sight m_sight = Sight::kNone;                    // +0x30, there four bytes: what must see the target
     float m_after_begin = -1.0f;                     // +0x48, seconds of its life without an attack until this may be the first
     uint32_t m_target_is = 0;                        // +0x4C, of Target
     bool m_after_pause = true;                       // +0x50, not while it pauses after another

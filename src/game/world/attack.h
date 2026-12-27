@@ -15,6 +15,9 @@ class CEntity;
 struct Hit;
 struct Touch;
 
+// What must not stand between a creature and its target. Left out: a curve in a number of pieces (3, in 0x005A39D4), which nothing ported asks for.
+enum class Sight : uint8_t { kNone = 0, kPosition = 1, kFrontAndBack = 2, kParabolic = 3 };
+
 // One that is over.
 struct AttackDone {
     static constexpr uint32_t k3dsSize = 0x18;

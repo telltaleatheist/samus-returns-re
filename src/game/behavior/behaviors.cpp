@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/behavior/node_values.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -54,29 +55,6 @@ constexpr Choices<CFollowPathAction::PathType>::Choice kPathTypeNames[] = {
     {"Once", CFollowPathAction::PathType::kOnce}, {"PingPong", CFollowPathAction::PathType::kPingPong}, {"Loop", CFollowPathAction::PathType::kLoop},
 };
 constexpr Choices<CFollowPathAction::PathType> kPathTypes{kPathTypeNames, CFollowPathAction::PathType::kNone, true};
-
-CAIComponent* ai_of(const CEntity* entity) { return entity ? dynamic_cast<CAIComponent*>(entity->way(Way::kAI)) : nullptr; }
-
-// What has that name: a value of its AI, or else a setting. `out` stays without either. @ 0x005A6094, 0x005A6194, 0x005A5F88, 0x005A5E88, with 0x005A4CDC, 0x005A4BCC, 0x005A4B44
-template <class Setting, class V>
-bool find_value(const CEntity* entity, const StringId& name, V* out) {
-    CAIComponent* const ai = ai_of(entity);
-    if (!ai) return false;
-    if (ai->m_values.get(CAIComponent::section(), name, out)) return true;
-    const Field* const field = ai->settings ? ai->settings->get_class()->field(name) : nullptr;
-    if (!field) return false;
-    const Value value = field->get(*ai->settings);
-    const Setting* const its = std::get_if<Setting>(&value);
-    if (its) *out = V(*its);
-    return its != nullptr;
-}
-
-bool find_flag(const CEntity* entity, const StringId& name, bool* yes) { return find_value<bool>(entity, name, yes); }
-bool find_number(const CEntity* entity, const StringId& name, float* number) { return find_value<float>(entity, name, number); }
-bool find_text(const CEntity* entity, const StringId& name, String* text) { return find_value<const char*>(entity, name, text); }
-bool find_place(const CEntity* entity, const StringId& name, Vector3* place) { return find_value<Vector3>(entity, name, place); }
-
-CEnemyMovement* enemy_movement_of(const CEntity* entity) { return entity ? static_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement)) : nullptr; }
 
 CAIAttackComponent* attacks_of(const CEntity* entity) { return entity ? dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack)) : nullptr; }
 

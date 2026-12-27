@@ -97,6 +97,7 @@ class CEnemyMovement : public CCharacterMovement {
     void ask_next(const Vector3* way, const Vector3* look, const float* how_much);   // what isn't given stays as in this step
 
  private:
+    void stand_on_wall();                                            // of one that walks on walls, as it begins. In 0x002BC998, with 0x002B71E4
     void change_state(State to);                                     // @ 0x006A9920
     void find_line(const GroundPath& path);                          // @ 0x002BB8B0
     void find_radius();                                              // for a walker without one. In 0x002B9BAC, 0x002BB8B0

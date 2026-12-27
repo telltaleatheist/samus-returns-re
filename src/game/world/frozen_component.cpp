@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/drop_component.h"
@@ -243,13 +244,14 @@ void CFrozenComponent::set_state(State to, bool again) {
     if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
 }
 
-// Left out: what its AI does then (vtable +0x138), of a Metroid (0x0036A5F0) and a moheek (0x003374F0).
+// Left out: what a Metroid's AI does then (0x0036A5F0).
 void CFrozenComponent::thaw() {
     if (CComponent* const moves = entity->way(Way::kMovement)) moves->enable(true);
-    const CLifeComponent* const life = life_of(*entity);
-    if (!m_restores_action || !life || life->is_dead()) return;
-    play(*entity, m_action_before.c_str());
-    if (CAnimationComponent* const its = animation_of(*entity)) its->set_time_in(kFullBody, m_seconds_before);
+    if (const CLifeComponent* const life = life_of(*entity); m_restores_action && life && !life->is_dead()) {
+        play(*entity, m_action_before.c_str());
+        if (CAnimationComponent* const its = animation_of(*entity)) its->set_time_in(kFullBody, m_seconds_before);
+    }
+    if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->thawed();
 }
 
 // Left out: the pieces themselves (0x0026D768), the sound, and what it drops (0x002B6278).

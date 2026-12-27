@@ -3,6 +3,7 @@
 with the mover's two goes, against the player and against the level (0x2B80C4, 0x5B4F3C, 0x5A9960), what it does with each contact and each round (0x2B705C, 0x2BC08C, 0x2B9584), where
 it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0), that it turns round (0x2BC504, 0x25B61C), what it shows where it is stopped (0x2B8050), and the shape of the point that made it (0x38AC48). Creatures of drawn
 boxes fly, fall and land among drawn boxes and circles, with a player about. All that ours keeps is compared after each step, bit by bit. Then boxes fall on a floor: none is under it afterwards.
+And those that walk on walls begin among such boxes and circles: which one they stand on then, and how (0x2BC998 with 0x2B71E4, 0x1F2B28, 0x5A9138).
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64, 0x1BBCD4) and whether it plays (0x19E888), the action at the end of a fall (0x353AF8), what
 being seen from the side shows (0x371FBC). Not in it: one that walks on a path, which `ground_steps` has. That its attack part hears of contacts (0x258400, 0x259568) is compared after each step.
@@ -144,6 +145,13 @@ class Original(alone.Original):
             uc.mem_write(m + 0x21D, bytes([limited]))
             guest.put(m + 0x150, *numbers[:3])
             guest.put(m + 0x134, *numbers[3:])
+        elif what == "on_walls":
+            guest.put(e + 0x16C, self.ai)
+            uc.mem_write(self.ai_settings + 0x99, b"\2")
+            guest.call(0x34E150 if self.kind else 0x2BC998, m)
+            uc.mem_write(self.ai_settings + 0x99, b"\0")
+            said.append(f"stands {word(m + 0x260):x} {word(m + 0x264):x} {word(m + 0x2C0):x} {word(m + 0x2C4):x} {byte(m + 0x278)} {byte(m + 0x35C)}")
+            return said + list(self.state())
         else:
             if what == "step" and word(e + 0x190):
                 uc.mem_write(word(e + 0x190) + 0x189, b"\0\0")
@@ -244,6 +252,23 @@ def falling(rng):
         yield "step", STEP
 
 
+def on_walls(rng):
+    """One that walks on walls begins beside some, near enough on one side or more, or on none."""
+    a, u = rng.choice, rng.uniform
+    wide, high = a((40, 80)), a((40, 80, 120))
+    reach = lambda half: half + a((u(-10, 49), u(-10, 49), u(51, 90)))               # noqa: E731
+    walls = [box(b"under", b"GENERIC", u(100, 300), 100, u(-40, 40), -50 - reach(high / 2)), box(b"over", b"AI", u(100, 300), 100, u(-40, 40), 50 + reach(high / 2)),
+             box(b"right", b"GENERIC", 100, u(100, 300), 50 + reach(high / 2), u(-40, 40)), circle(b"left", b"GENERIC", 100, -100 - reach(high / 2), u(-40, 40)), box(b"far", b"GENERIC", 100, 100, 5000, 0)]
+    yield "level", file_of(*(each for each in walls if rng.random() < 0.5 or each is walls[-1])).hex()
+    yield new(a((0, 0, 1)), a((0, 2)))
+    yield there()
+    yield ("body", file_of(box(b"Character", b"CHARACTER_ENEMY", wide, high)).hex(), 0, 1, 0, 1, bits(65))
+    yield "within", "-"
+    yield ("pre_begin_play",)
+    yield poke(a((0, u(-9, 9))), a((0, u(-9, 9))), air=a((0, 1)), ground=a((0, 1)))
+    yield ("on_walls",)
+
+
 def main():
     rng = random.Random("enemy contacts")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -269,6 +294,13 @@ def main():
 
     for _ in range(700):
         go(requests(rng))
+    for _ in range(400):
+        go(on_walls(rng))
+        m = theirs.its
+        kept = word(m + 0xA0)
+        found["on the wall " + (space.said(word(kept + 8) + 0x28) if kept and word(kept + 8) else "none")] += 1
+    if min(found[f"on the wall {each}"] for each in ("under", "over", "right", "left", "none")) < 10:
+        raise SystemExit(f"hardly any of something: {found}")
     for _ in range(24):
         go(falling(rng))
         height = struct.unpack("<f", uc.mem_read(theirs.entity + 0x80, 4))[0]

@@ -36,8 +36,8 @@ The cartridge has 17, with 255 to 1124 polygons. A polygon has up to 36 corners.
 
 ## The path along the ground
 
-A creature that walks keeps to a path that is made for it from the walls of the polygons (`find_ground_path`, `ground_path.h`; 0x5A0AD4), when its AI asks (`CAIComponent::find_path_along_ground`, 0x2590FC); how it gets onto it is in [enemy-movement.md](enemy-movement.md). No
-class of creature that walks is ported, so none asks in play.
+A creature that walks keeps to a path that is made for it from the walls of the polygons (`find_ground_path`, `ground_path.h`; 0x5A0AD4), when its AI asks (`CAIComponent::find_path_along_ground`, 0x2590FC); how it gets onto it is in [enemy-movement.md](enemy-movement.md). The
+hornoads and the moheeks ask in play.
 
 1. A line of 20 through the place where it touches the ground, away from its own place, goes into a wall (0x5AB07C). If it meets none there is no path.
 2. From there the walls are followed to both sides (0x5AAA88), around corners and from polygon to polygon (0x5DB818, 0x5DB92C). What a block fills is a wall while it is closed.

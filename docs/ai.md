@@ -1,7 +1,7 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's and the hornoad's have. So are the
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's, the hornoad's and the moheek's have. So are the
 attacks of these two; no other creature has one. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature, and the hornoad's (`CHornoadAIComponent`, `hornoad_ai.h`), which goes along the ground.
 
@@ -94,6 +94,19 @@ Two nodes turn a creature round to its target behind it, by its action for that 
 far has come to `m_fDamage`, looked at only in a step in which it was hurt, or when its target could be reached for `m_fTimeToTurn` seconds; both can be the name of a value or a setting. On a path along the ground it doesn't for a target past the path's ends. Once the action plays the damage is 0 again.
 Neither turns a creature whose action keeps its angles. No creature whose tree has them is ported yet, so nothing in play does this.
 
+## Along walls
+
+A creature whose settings' +0x99 is 2 goes along walls and ceilings as well as floors: in the first level the moheek (`moheekwall`). How it stands and walks there is in [enemy-movement.md](enemy-movement.md). Its AI differs in these:
+
+- **Its target is there** (0x259580) if the nearest place of its path is neither end of it and the target is on the open side of the wall there. It is within reach if that place is no farther from it than the creature is high and half of what the target is.
+- **How far off the target is** (0x5A23B8, 0x5A1714) is measured along the path, from the nearest place to the creature to the nearest place to the target; behind it, the number is below 0. Round a closed path the shorter way counts.
+  At a corner the creature is on the line that it looks along. Samus counts by what she touches, if she touches something.
+- **Whether it sees the target** (0x5A39D4) is a line from its middle to the target's place that no wall is in, or two, from half its width before and behind it.
+- **The path is cut** (0x2590C4) by the node `CSetPathLimitAction`: so far to either side of the place where the creature is then. The level's script names the lengths for some; the others have those of the tree.
+
+The nodes of the moheek's tree are in `path_behaviors.h` and `value_behaviors.h`. It walks to the end of its path, turns (`CTurnAction`, the action "turn180") and walks back. If Samus has been within reach for 0.8 seconds, no more than 550 off along the path, and nothing is between them, it turns to her
+and comes. When it can it rams her: [attacks.md](attacks.md), "The moheek's ram". A hit makes it look to her, if none came in the 1.5 seconds before; it follows her then for a time.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -146,9 +159,9 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
-- **Attacks:** 0x5BABF4 and the settings' +0x30, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
-- **Paths:** whether a target can be reached by one along walls (the settings' +0x99 at 2, in 0x259580; and that the settings' +0x118, which is 0 and which nothing found sets, is added to that height while Samus hangs); a path
+- **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
+- **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
+- **Paths:** that the settings' +0x118, which is 0 and which nothing found sets, is added to the height within which a target can be reached while Samus hangs; the sight along a curve (0x5A39D4 with 3); how one that is seen from the side looks along its path (0x5B30E8); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
@@ -160,5 +173,5 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall, rams Samus, freezes and thaws, and dies. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.

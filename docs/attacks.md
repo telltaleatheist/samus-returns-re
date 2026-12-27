@@ -145,6 +145,18 @@ While it jumps its navigation is told in each step to go on to where it looks (0
 
 The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks that must end on the path; other creatures have such too.
 
+## The moheek's ram (0x77C2FC)
+
+The moheek of the walls has one attack that it uses, `RAM`, with one preset (0x3FF15C): it runs along its path at Samus, by the action "attackram", which moves it. It may (0x59F5C0) when what holds for all attacks does, and:
+
+- she is within reach ([ai.md](ai.md), "Along walls"), and nothing is between them;
+- she is ahead of it along the path, and no farther off than the action carries it (0x59FA60);
+- it isn't within 37 of a corner where its path turns by more than about 53 degrees.
+
+It waits for 0.3 seconds between two, and the first comes no sooner than 0.33 seconds after it came to life. While it rams its navigation is told in each step to go on to where it looks (0x24ACBC). It doesn't stop at her, but at its path's end.
+
+Its settings have a second attack, by electricity along its path (`ELECTRIFYING`), which its tree never asks for. The moheek of level ground has it, in Area 1.
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
@@ -157,11 +169,12 @@ The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks th
 - Of `CAIAttackComponent`: that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
-- In 0x5E19D4: a free line to the target (+0x30, 0x5A39D4), Samus as a ball
+- In 0x5E19D4: Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), which way one looks that goes along walls (0x5A8FDC), or whose movement is a `CSideEnemyMovement` or a kind of it (0x5B30E8: by the step of its path, turned
   round by bits of its animation part's +0x128, or by its angles). Ours takes the movement's +0x48 for all. That is right for a `CEnemyMovement`, as the hornoad's; the gullugg's is a side one, but its preset has `m_bCheckViewDirection` off. And places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)): its list is empty, and no attack begins.
+- The moheek's attack by electricity, and what the lightning armor does to it (0x5C3C5C, 0x3374D4).
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)) and the moheek's ram: its list is empty, and no attack begins.

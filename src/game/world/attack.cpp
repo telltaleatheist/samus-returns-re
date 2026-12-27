@@ -125,7 +125,8 @@ bool CAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     if (target && m_its->m_most_height >= 0 && m_its->m_most_height < canonical(target->place.place().y - m_entity->place.place().y)) return false;
     // When it is forced the original asks all presets, but it gets the forced one each time.
     const CAttackPreset* const its = preset(number);
-    return (!its || its->allows(asked, *m_its)) && target_is_right();
+    if ((its && !its->allows(asked, *m_its)) || !target_is_right()) return false;
+    return m_its->m_sight == Sight::kNone || !target || ai_of(*asked.m_own)->sees(m_its->m_sight);
 }
 
 }  // namespace msr::game

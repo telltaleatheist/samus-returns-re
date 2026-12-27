@@ -80,6 +80,11 @@ says (+0x58), if that class forbids it (+0x54 off) and its action doesn't have t
 
 In a closed room that is narrower than the creature itself 0x2B76DC goes round without an end. Ours ends after 1024 corners.
 
+## On walls (0x2B71E4)
+
+One that goes along walls looks for one as it comes into play, in this order: below, above, to the right, to the left, each no more than 50 away. It takes the first and stands on it, turned so that the wall is below it. From then on it goes by its path as all others do.
+As it thaws it finds its place on its path again (0x3374F0).
+
 ## Who hears of a step
 
 After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
@@ -95,12 +100,12 @@ A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
-- **The creatures that walk on walls** (0x2B71E4), and how one that is seen from the side means to look on a path (0x5B30E8). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
+- How one that is seen from the side means to look on a path (0x5B30E8). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
 - What being seen from the side shows (0x371FBC), and which action the side state shows first (in 0x3721E0).
 
 ## Tests
 
-`enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end.
+`enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end. Those that go along walls begin beside some: which one they take.
 
 `ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
 

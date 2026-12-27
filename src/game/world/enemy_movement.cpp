@@ -85,18 +85,38 @@ void CEnemyMovement::take_settings(CCharClassComponent* given, bool its_own) {
     its = dynamic_cast<const CCharClassEnemyMovement*>(given);
 }
 
-// Left out: one that walks on walls, by its AI's settings (+0x99 is 2), which looks for them on all four sides (0x002B71E4).
 void CEnemyMovement::begin_play() {
     if (!its) return;
     const State first = its->initial_state;
     if (first != State::kNone && first != State::kIdle) change_state(first);
     if (first == State::kNone) change_state(is_flying() ? State::kFlying : is_a(*this, &CSideEnemyMovement::s_class) ? State::kSide : State::kWalking);
     shows_fall = false;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (ai && ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kWalls) return stand_on_wall();
     walk.m_onward = 0 < look.x;
     if (!in_air) in_air = true, air_changed();
     air_changed();
     if (on_ground) on_ground = false, ground_changed();
     ground_changed();
+}
+
+// It stands on the wall that is beside it: under it, over it, to the right or to the left. Without one it is as if there were one at 0, 0.
+void CEnemyMovement::stand_on_wall() {
+    constexpr float kReach = 50.0f;                      // from 0x002B725C
+    Touch wall;
+    const Collider* const own = usual_collider();
+    if (own && g_level_shapes)                           // FIX (A): without them the original reads through null
+        for (const Vector3& down : {Vector3{0, -1, 0}, Vector3{0, 1, 0}, Vector3{1, 0, 0}, Vector3{-1, 0, 0}})
+            if (find_ground(g_level_shapes->m_space, m1C8, *own, entity->place.place(), {down, kReach, std::numeric_limits<float>::max(), 0, 1.0f}, nullptr, &wall)) break;
+    looks_for_ground = false;
+    keep_touch(wall);
+    if (in_air) in_air = false, air_changed();
+    air_changed();
+    if (!on_ground) on_ground = true, ground_changed();
+    ground_changed();
+    walk.m_at = plane::xy(wall.m_contact.m_at), walk.m_normal = plane::xy(wall.m_contact.m_normal);
+    walk.m_on_curve = false;
+    if (!keeps_its_angles()) entity->face(angles_on_path());
 }
 
 void CEnemyMovement::renew() {

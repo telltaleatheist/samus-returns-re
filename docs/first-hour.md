@@ -10,7 +10,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 1 | the arrival; a new game's cutscene | cutscenes | passed over, [cutscenes.md](cutscenes.md) |
 | 2 | the three tutorials: `LE_TutorialMissile`, `LE_TutorialAiming`, `LE_TutorialMissileAiming`; blocks for the Power Beam and for missiles | [tutorials.md](tutorials.md), [blocks.md](blocks.md) | does it |
 | 3 | hornoads, gulluggs | [ai.md](ai.md) | does it |
-| 4 | moheeks (`moheekwall`), and further on gravitts | `CMoheekAIComponent` 0x787FE8 (1.4 KB), `CMoheekAttackComponent` 0x788100 (0.8), `CGravittAIComponent` (1.3), `CBehaviorTreeAIComponent` 0x77C6D0 (0.7) | half: they are there and stand still |
+| 4 | moheeks (`moheekwall`), and further on gravitts | [ai.md](ai.md), "Along walls"; `CGravittAIComponent` (1.3 KB) | the moheeks do it; the gravitts are there and do nothing |
 | 5 | `Door001`; behind it the lesson of the counter, a cutscene with a button to press | `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `Game.OnMeleeTutorial` 0x22DB04, `ChangeCutscene` 0x22C400, the reminder 0x23F2D4, 0x23D8B0, 0x242830 | the door opens; the lesson is passed over |
 | 6 | `LE_AmmoRecharge_002`, a place that fills up missiles | [smart-objects.md](smart-objects.md) | does it |
 | 7 | `LE_MissileShield_Door_002` on `Door002` | [doors.md](doors.md) | does it |
@@ -28,7 +28,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it; with the plain shot they stay shut |
 | 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | does it: she is shown it after the fight, it takes the DNA and drains the pool ([seal.md](seal.md)) |
 | 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains by the seal, and is gone; `Door011` wants a charged shot too |
-| 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops |
+| 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops. The script that switches the drained pool's things (`Scenario.EnableHazarous`) stops at it with an error, as it can't be activated |
 | 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (back only tried) |
 
 Beside the way there are tanks (`item_missiletank`, `item_energytank` and others): [items.md](items.md).
