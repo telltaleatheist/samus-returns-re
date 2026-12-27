@@ -1,6 +1,6 @@
 # From the elevator to the second one: Area 1
 
-What `s010_area1` asks of Samus from the elevator that brings her to the one that takes her further down, in order, and which of the original's code does it. The page before this one is [first-hour.md](first-hour.md).
+What `s010_area1` asks of Samus from the elevator that brings her to the one that takes her further down, in order, and which of the original's code does it. The page before this one is [first-hour.md](first-hour.md), the one after it [area2.md](area2.md).
 
 - **Played:** by buttons alone, in one go from a new game (`first_level_probe`, [testing.md](testing.md)). That went from the elevator to the Bomb, and with two bombs out of its room (rows 1 to 8, but for the side ways). It ended in the shaft to `LE_SaveStation`, where the made-up player didn't find the way up; nothing of the game was seen to be missing there.
 - **Tried:** ours ran without a window with Samus put there and given what she would have.

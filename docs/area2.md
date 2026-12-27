@@ -1,0 +1,245 @@
+# From the second elevator to the third: Area 2
+
+What Area 2 asks of Samus from the elevator that brings her out of Area 1 to the one that takes her down to `s030_area3`, in order, and which of the original's code does it. The page before this one is [area1.md](area1.md).
+
+The area is three levels: `s028_area2c`, with both elevators and the seal; `s020_area2`, the great hall and the shafts under it; `s025_area2b`, the hot caves. She goes through them in that order, and back to the first one's seal.
+
+- **Tried:** ours ran without a window with Samus put there and given what she would have.
+- **Read:** taken from the levels' files, their scripts and the map of what is solid. Nobody walked it. Every row that doesn't say "tried" is only read.
+- **Not played:** no part of this area was played from one end to the other. That a way is open "by the map" says nothing about whether she can jump that high.
+
+Sizes are of the original's code, in KB; one of a class is that of its whole file. "Left" is what isn't ported of it.
+
+## In short
+
+**Two things stop the way for good:**
+
+1. **The Gamma Metroid** of `s025_area2b`. Nothing of its own is ported: it stands there and does nothing. The seal wants eight DNA, one of every Metroid here, so without this one the pool stays full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
+2. **The Varia Suit.** Its sphere breaks, but the suit can't be taken (tried). Without it the hot caves before the Gamma take all of 99 energy in some four seconds (tried), and `Alpha_005` lies in heat too. It is a small piece of work, so it comes first.
+
+**One may lock her in: Arachnus.** By the scripts `Door004` shuts behind her, and `Door014` opens when he is beaten. He isn't ported. A block for bombs seems to lead out all the same; not tried. Nothing on the way was found to need his Spring Ball, so for now she can stay out.
+
+All the rest makes the area poorer, but doesn't stop her. The black wallfires at the door to the Varia Suit let her by (tried), and all three elevators ride (tried).
+
+## The way
+
+### `s028_area2c`, from the elevator to the hall
+
+| | what she meets | what it hangs on | ours |
+|---|---|---|---|
+| 1 | the elevator; `SaveStation002`; the seal, `LE_ChozoUnlockAreaDNA`, and its pool `LE_HazarousPool` | [smart-objects.md](smart-objects.md), [seal.md](seal.md) | the seal wants eight DNA |
+| 2 | `Door006`, which opens from its left side, and `Door007`, for a charged shot; a great cave with water, gulluggs, moheeks and the first **motos**; the Teleport Station `02_01`; a cutscene, `area2cam01`, by `TG_Area2Cam` | [doors.md](doors.md), [ai.md](ai.md); "The moto" | the moto stands still (tried) |
+| 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | "The fleech swarm" | the swarm isn't there |
+| 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
+| 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
+| 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | tried: she takes the item; it can't be used |
+| 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides (tried); the parabites do nothing |
+
+### `s020_area2`, the hall and the shafts
+
+| | what she meets | what it hangs on | ours |
+|---|---|---|---|
+| 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md); "The rock icicle" | the elevator rides (tried); the icicles don't fall (tried) |
+| 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
+| 10 | **Arachnus**, behind `Door004` with a shield for missiles; first as a ball, then on his feet; he leaves **the Spring Ball**; out by `Door014` | "Arachnus" | he stands there; the Spring Ball can't be taken (tried) |
+| 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it comes. No fight was seen in 200 steps, she stood apart |
+| 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
+| 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | the puzzle doesn't move (tried) |
+| 14 | **Metroid**, `Alpha_003`, behind `Door021`, by `TG_Alpha_003_Intro` | [alpha.md](alpha.md) | tried: it comes and rams, the door shuts |
+| 15 | **Metroid**, `Alpha_007`, by `TG_Alpha_007_Intro`, past blocks for bombs and `LE_Fan_011` | as 14 | tried: it comes, lays its mines and hurts her |
+| 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | tried: it comes. No fight was seen in 200 steps, she stood apart |
+| 17 | `Door011`, blocks for the Power Beam, **heat**, the Teleport Station `02_03`; a **blocking plant** by `HiddenPowerup001`; a tunnel with four fans and a block for missiles | the Varia Suit; "The blocking plant" | the plant doesn't move (tried) |
+| 18 | **Metroid**, `Alpha_005`, an Evolved one, behind `Door022`, by `TG_Alpha_005_Intro` | "The Evolved Alphas" | tried: it comes and rams, the door shuts |
+
+By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its door to `Door011` and on to rows 17 and 18, which need the Varia Suit for their heat.
+
+### `s025_area2b`, the hot caves
+
+| | what she meets | what it hangs on | ours |
+|---|---|---|---|
+| 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | the elevator rides (tried) |
+| 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires do nothing and let her by; the suit can't be taken |
+| 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | the Varia Suit | tried: the heat kills her |
+| 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | "The Gamma" | tried: it stands there, both doors stay shut |
+| 23 | blocks for missiles, weight and bombs, black wallfires, a long shaft up, a block for the Power Beam, `LE_AmmoCharge` | [blocks.md](blocks.md) | |
+| 24 | **the Wave Beam**, behind `Door009` with a shield for missiles | [items.md](items.md), [shots.md](shots.md) | tried: she takes it |
+| 25 | with it `Door008` back to the start, and `Door019`; from here row 16 | [doors.md](doors.md) | |
+| 26 | `Door012`, `LE_EnergyCharge`, blocks for the Power Beam, the Teleport Station `02_04`; a shaft with three events and three black wallfires | | |
+| 27 | **the High Jump Boots**, behind `Door013` with a shield for missiles | [items.md](items.md), [movement.md](movement.md) | tried: she takes them |
+| 28 | beside the way: `LE_Item_001`, an energy tank; `LE_Item_002`; `Door016`, for the Wave Beam, with the second fleech swarm | | |
+
+### `s028_area2c` again
+
+| | what she meets | what it hangs on | ours |
+|---|---|---|---|
+| 29 | **the seal**, with eight DNA; the pool drains | [seal.md](seal.md) | not tried with eight |
+| 30 | the drained pool's way: `Parabite_002`, a fan, brambles, blocks for bombs, weight and the Power Beam; `LE_Item_005` | [blocks.md](blocks.md) | |
+| 31 | **the elevator down** | [smart-objects.md](smart-objects.md) | tried: she rides, and stands in `s030_area3` |
+
+**The Metroids** are eight: `Alpha_002` in the first level, `Alpha_001` and `Alpha_003` to `Alpha_007` in the second, `Gamma_001` in the third. 001, 002 and 005 are Evolved. By the map 006, 001, 003 and 007 need nothing that Area 1 didn't give; 005 and the Gamma need the Varia Suit, 004 the Wave Beam. Each has a husk.
+
+**For later, with what she finds in other areas:** in `s020_area2` `Door012` (Super Missile), `LE_Grapple_Hang` with `LE_Item_001`, `HiddenPowerup002`; in `s025_area2b` `Door015` (Power Bomb), `Door017` (a `doorcreature`, for the Plasma Beam), `LE_Grapple_Hang_001` with `LE_Item_006`, short ways with blocks for the Screw Attack; in `s028_area2c` `LE_Grapple_002`, `HiddenPowerup001`. The two hidden tanks lie behind baby blocks, which need what she gets last.
+
+**Tanks:** ten for missiles, two for Aeion, one for energy, three for Super Missiles, two for Power Bombs. All are of kinds that [items.md](items.md) has; none was taken in the tries.
+
+## The Varia Suit
+
+- **Taking it:** `CPickableSuitComponent` (record 0x791A9C, 1.0 left). It is the ordinary item's part, but for what happens as it is taken (0x3ADF48). Its script plays the cutscene `variasuit01`, which ours will pass over.
+- **What it does** is there: with the item given to her, the heat of rows 17 and 21 takes nothing (tried), and her harm is counted with the suit ([life.md](life.md)).
+- The seven script functions that only `s025_area2b` calls (below) are for the most part this cutscene's. What of them she still needs when it is passed over isn't known.
+
+**The Spring Ball** (`CPickableSpringBallComponent`, 0x791A10, 1.2 left) is as small: it follows the place where Arachnus was beaten, and moves its sign on the map with it (0x41A930).
+
+**What stays taken:** `CPersistenceComponent` keeps an ability's item away once she has it ([entities.md](entities.md)). Of the items here only the Lightning Armor's has it.
+
+## The creatures
+
+| what | where | record | KB left | ours |
+|---|---|---|---|---|
+| hornoad, gullugg, `moheek`, `moheekwall`, gravitt, drivel, tsumuri, chute leech | | | | ported, [ai.md](ai.md) |
+| the normal Alpha | five | | | ported, [alpha.md](alpha.md) |
+| Evolved Alphas | three | below | 12.8 | fight without their giant mine |
+| moto | 9 in 02c, 18 in 02 | 0x788330; settings 0x7882A4 | 3.4 | stands still |
+| rock icicle | 11 in 02, 10 in 02b | 0x78B4E4, 0x78B5FC; settings 0x78B458 | 4.0 | stays up |
+| parabites | 2 in 02c, 1 in 02b | below | 45.5 | nothing |
+| fleech swarm | 1 in 02c, 1 in 02b | below | 14.9 | nothing |
+| wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
+| blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
+| glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
+| Arachnus | 02 | below | 53.5 | stands there |
+| the Gamma | 02b | below | 101.9 | stands there |
+
+02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
+
+### The moto
+
+A walker with a behavior file, `CMotoAIComponent`. The stronger one (0x788218, 0x78818C, 3.5) isn't in this area.
+
+### The rock icicle
+
+Not the first level's icicle: it has an AI with a behavior file, `CRockIcicleAIComponent`, and a movement of its own, `CRockIcicleMovement`.
+
+### The parabites
+
+A swarm drawn as many small pictures, not as models. It is the largest of the small creatures, for nothing under it is ported:
+
+| what | record | KB left |
+|---|---|---|
+| the pictures: `CBillboardComponent`, its settings | 0x78DB6C, 0x78DD10 | 6.3, 4.7 |
+| what of them can be hit, and their life: `CBillboardCollisionComponent`, `CBillboardLifeComponent` | 0x78DAE0, 0x78DBF8 | 2.8, 1.6 |
+| the swarm: `CSwarmControllerComponent`, its settings | 0x78E144, 0x78DEA8 | 15.1, 2.6 |
+| how it flocks: `CFlockingSwarmControllerComponent`, its settings | 0x78DF34, 0x78DD9C | 9.0, 1.5 |
+| its harm: `CSwarmAttackComponent`, its settings | 0x78E0B8, 0x78DE28 | 1.3, 0.6 |
+
+The first, second and third rows serve other swarms of the game as well, the bees' (`CBeeSwarmControllerComponent`, 0x78DA54) among them.
+
+### The fleech swarm
+
+`CFleechSwarmAIComponent` 0x783F6C with its sound 0x783FEC (2.1), its effects 0x784078 with their sound 0x784134 (4.5), its movement 0x7841C0 (1.6), its way 0x78424C (2.0), its spawn point 0x78F1D8 (1.5), what it does to her 0x77E634 (1.4), settings 0x783E54 and 0x783EE0 (0.9 each). The spawn point makes nothing until its class is there ([spawning.md](spawning.md)).
+
+### The wallfires
+
+Here only the kind with a flame, and the black one, which comes of it; the one that throws a ball of fire isn't in the area.
+
+- **Both:** `CWallfireFlameAIComponent` 0x78C174 (1.6), over `CWallfireAIComponent` 0x78C0E8 (0.9) and `CRobotAIComponent` 0x78B570 (1.8); settings 0x78C05C (2.2) and 0x7837D0 (1.0); the attack 0x78BF44 (1.8), over `CTimedAttack` 0x77C52C (0.7), its settings 0x78BE2C (0.9), `CWallfireFlameAttackComponent` 0x78C200 (0.9).
+- **The black one:** 0x78BD14 and 0x78BBFC (0.7 each).
+- **A shield round an enemy:** `CEnemyShieldComponent` 0x790DD0 (2.9). Which of them has it wasn't looked up.
+
+### The blocking plant
+
+`CBlockingPlantAIComponent` 0x783340. It stands in a passage by the Teleport Station `02_03`. Whether ours can be passed as it stands isn't known.
+
+### The glowfly
+
+The puzzle is a creature of its own, `CGlowflyPuzzleAIComponent` 0x786084 (2.9), over `CGlowflyAIComponent` 0x785E60 (5.9; settings 0x785D48, 2.3). With them its movement 0x785FF8 and settings 0x785DD4 (1.2, 0.9), its animation 0x785EEC (0.8), its freezing 0x785F6C (0.8), how it bursts 0x785CA8 and 0x785C1C (3.7, 0.8), and a condition 0x77F6E0 (0.8). It only guards a missile tank.
+
+### The Evolved Alphas
+
+Everything that a normal Alpha has works for them. Missing is what [alpha.md](alpha.md) lists:
+
+- **The giant mine**, 11.1: the attack 0x7812A8 over 0x7814D8 (3.2, 2.0), its movement 0x792F00 (3.6), settings 0x7815F0, 0x781820, 0x792F8C (0.8, 0.9, 0.6).
+- **An arena of several layers**, 1.7: the action 0x7818AC and the condition 0x781938 (0.9, 0.8), and of `CBaseAlphaAIComponent` (0x781A60) the rest, 1.1, among it perhaps what the scripts hand over. `Alpha_001` and `Alpha_004` have such an arena. For them the scripts call `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath`, `AddMultiLayerArenaElectricMinesLogicPath` and `AddMultiLayerArenaIdleLogicPath`, which do nothing in ours; it says so in the log.
+
+## Arachnus
+
+Two creatures, one after the other. Before them stands `statuearachnus`.
+
+- **As a ball**, 22.8: `CArachnusBallAIComponent` 0x782178 (4.9; settings 0x782290, 2.9), its movement 0x782204 (1.6), the chase 0x7820EC (1.9), three attacks: a jump 0x781DA4 (3.1), a ram 0x781E30 (4.6), a stomp 0x781EBC (1.3), with settings 0x781F48, 0x781FD4, 0x782060 (0.9, 0.9, 0.7).
+- **On his feet**, 29.4: `CArachnusAIComponent` 0x7826F0 (7.7; settings 0x78277C, 3.9), the chase 0x782664 (1.8), three attacks: a wave 0x78231C (1.8), fire 0x7823A8 (2.5), a stomp 0x782434 (2.9), with settings 0x7824C0, 0x78254C, 0x7825D8 (0.9, 1.0, 0.9); how the wave moves 0x79300C (1.4), the fire on the ground 0x793098 (3.7; settings 0x793124, 0.9).
+- **The wave in the floor**, `CFloorShockWaveComponent` 0x78F14C (1.3).
+
+## The Gamma
+
+Over the ported `CBossAIComponent`. All of it is its own:
+
+| what | record | KB left |
+|---|---|---|
+| its AI, `CGammaAIComponent`; settings | 0x785828; 0x785570 | 30.7; 14.6 |
+| its movement; settings; its attacks' part | 0x785960; 0x78579C; 0x7858D4 | 3.2; 2.3; 1.0 |
+| actions and conditions: the chase, fleeing, thawing | 0x78519C, 0x785228, 0x785340; 0x7853CC, 0x785458 | 1.6, 3.6, 0.9; 0.8, 0.8 |
+| attacks with its body: the base, the ram, climbing, two stings, taking off, landing; settings | 0x7849F4, 0x784A80, 0x784B0C, 0x784FF8, 0x785110, 0x785084, 0x784F6C; 0x7842D8, 0x784364, 0x784850, 0x784968, 0x7848DC, 0x7847C4 | 14.9 in all |
+| attacks with lightning: three discharges, mines, the pulse, the electric floor, the giant mine; settings | 0x784B98, 0x784C24, 0x784CB0, 0x784D3C, 0x784DC8, 0x784E54, 0x784EE0; 0x7843F0, 0x78447C, 0x784508, 0x784594, 0x784620, 0x7846AC, 0x784738 | 18.4 in all |
+| the pulse that goes out, `CGammaElectricPulse` | 0x7936B8 | 3.1 |
+| going into a valve | 0x7852B4, 0x7854E4; 0x78D698, 0x78D60C | 5.9 |
+
+The valve comes only from Area 3 on: this level has none. Which of the attacks this one uses, its first, wasn't looked up: its behavior file should be read before the attacks are shared out.
+
+**The least that opens the way** is a Gamma that is there, can be killed, and leaves its DNA.
+
+## The Lightning Armor
+
+The first ability of Aeion that she needs a button for, if the Scan Pulse isn't made before.
+
+- **For every ability:** `CAbility` 0x77A5CC (3.6) and `CAbilityComponent` 0x77A658 (21.5; settings 0x77B2C4, 0.6): which one is chosen, what it costs, the button.
+- **Its own:** `CAbilityEnergyShield` 0x77A768 (10.4).
+- **The statue** is that of the Scan Pulse, `CReturnAreaSmartObjectComponent` ([smart-objects.md](smart-objects.md)), which glows only when it is used.
+
+## What the levels' scripts call
+
+| | scripts | functions of `Game` and `GUI` | not ported |
+|---|---|---|---|
+| `s028_area2c` | 31 | 48 | 8 |
+| `s020_area2` | 44 | 43 | 7 |
+| `s025_area2b` | 42 | 56 | 15 |
+
+| functions | where | hang on |
+|---|---|---|
+| `Game.LockAeionReserveTank` 0x237714; `PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | all three | as in Area 1 |
+| `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 | all three | the lower screen goes off for a ride inside the area. The ride works without it |
+| `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
+| `Game.PlayPosSound` 0x229CD4 | 02 | a sound at a place |
+| `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
+| `Game.OnSuitCutsceneLaunched` 0x23CDCC, `SetGameModeStartButtonForbidden` 0x244C68, `SetSubAreaEnvironmentLocked` 0x242588, `TeleportEntityToLandmark` 0x23EF34, `TogglePause` 0x2285E8 | 02b | the Varia Suit's cutscene |
+| `Game.SetEntitySoundPitch` 0x2361A0 | 02b | sound |
+
+Four cutscenes are passed over: `area2cam01`, `energyshield01` (tried), `introgamma01`, `variasuit01`.
+
+Sounds and music aren't there anywhere: [audio.md](audio.md).
+
+## What is missing, in the order for making it
+
+Each row is one hand-in. The first four open the way.
+
+| | what | KB | after |
+|---|---|---|---|
+| 1 | **stops the way:** the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
+| 2 | **stops the way:** the Gamma, first part: it moves, chases and flees, can be hurt and killed, leaves its DNA; its doors | 30 | |
+| 3 | **stops the way:** the Gamma, second part: the rest of its AI and its settings | 30 | 2 |
+| 4 | **stops the way until known otherwise:** the Gamma's attacks with its body | 15 | 3 |
+| 5 | the Gamma's attacks with lightning and its pulse | 22 | 3 |
+| 6 | the moto and the rock icicle, both of them all over the hall | 7 | |
+| 7 | the wallfires and the enemy's shield | 16 | |
+| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | |
+| 9 | Arachnus as a ball | 23 | |
+| 10 | Arachnus on his feet; the wave in the floor; the Spring Ball where he was beaten | 31 | 1, 9 |
+| 11 | the blocking plant | 4 | |
+| 12 | the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
+| 13 | the Lightning Armor | 10 | 12 |
+| 14 | the fleech swarm | 15 | |
+| 15 | swarms: the pictures, their life, what of them can be hit | 15 | |
+| 16 | the parabites: the swarm, how it flocks, its harm | 30 | 15 |
+| 17 | the glowfly's puzzle | 20 | |
+
+Some 310 KB in all; the Gamma alone is 96 of it. The Gamma's valve (5.9) belongs to Area 3, the Grapple Beam and the Super Missile to the areas that give them.
+
+Before row 4 ends, a try on foot from the elevator to the seal would show what only the map says now: the climbs, and whether the blocking plant can be passed.
