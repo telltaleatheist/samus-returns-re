@@ -1,5 +1,6 @@
 // The map of the lower screen as its files have it: which levels share a map, its squares, and the signs in them. docs/minimap.md.
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -18,6 +19,7 @@ namespace msr::game {
 // What a square shows besides its walls: an elevator, a door, an item, ...
 struct MinimapSign {
     static constexpr uint32_t k3dsSize = 0x5C;
+    // For an elevator kDoorOnRight says that it goes down.
     enum : uint32_t { kItem = 1, kItemSphere = 2, kElevator = 4, kDoorWithShield = 8, kDoorForCharge = 0x10, kDoor = 0x20, kDoorOnRight = 0x40, kTeleporter = 0x80, kMetroid = 0x100, kSeal = 0x200 };
 
     // +0x00 not kept, 4 bytes: its map
@@ -28,19 +30,29 @@ struct MinimapSign {
     StringId m_level;                     // +0x3C
     uint32_t m_is = 0;                    // +0x40, by its kind
     StringId m_text;                      // +0x44
-    // +0x48 not kept, 20 bytes: how it is shown
+    StringId m_picture;                   // +0x48, by its kind and what is beside it. Without one, and for a husk, nothing of it is drawn as the others are
+    // +0x4C not kept, 8 bytes: where on the screen
+    int32_t m_layer = 0;                  // +0x54, elevators -1, doors 0, all else 1
+    // ours alone: what the original has in its picture on the screen (+0x58), and only for the map that is there
+    StringId m_shows;                     // ours alone: what is drawn now
+    bool m_is_shown = false;              // ours alone: whether it is
+    bool m_is_dim = false;                // ours alone: half as bright
+    bool m_has_picture = false;           // ours alone: whether it had one as the map was shown
 };
 
 struct MinimapSquare {
     static constexpr uint32_t k3dsSize = 0x1C;
     Vector2 m_low{0, 0};                  // +0x00, where it lies in the level
     Vector2 m_high{0, 0};                 // +0x08
-    // +0x10 not kept, 4 bytes: its picture
+    // +0x10 not kept, 4 bytes: its picture for the ways in the upper half of m_walls
     std::vector<MinimapSign> m_signs;     // +0x14
     uint8_t m_walls = 0;                  // +0x18, bits: docs/minimap.md, "Walls"
     uint8_t m_column = 0;                 // +0x19
     uint8_t m_row = 0;                    // +0x1A
-    uint8_t m_looks = 1;                  // +0x1B, which picture
+    uint8_t m_looks = 1;                  // +0x1B, which picture: 1 usual, 2 hot, 4 and 8 poisoned
+    uint8_t m_ways = 0;                   // ours alone: which of them are drawn as open, 8 to the right, 4 to the left, 2 down, 1 up
+
+    bool has_a(uint32_t kind) const { return std::ranges::any_of(m_signs, [kind](const MinimapSign& sign) { return sign.m_is & kind; }); }
 };
 
 // One map. Up to three levels share it.

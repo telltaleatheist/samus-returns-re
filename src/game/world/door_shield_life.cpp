@@ -8,6 +8,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/collision_component.h"
@@ -99,7 +100,7 @@ void CDoorShieldLifeComponent::keep_broken() {
     if (g_game) g_game->m_board.set(section_of_level(), m_was_broken, true);
 }
 
-// Left out: that its hum ends (0x005933E0), and that the map shows the door without it (0x001AE614, 0x001CEE98, 0x001F5AEC, 0x0051030C).
+// Left out: that its hum ends (0x005933E0).
 HitResult CDoorShieldLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt) return HitResult::kNothing;
     if (hit.m_kinds & kPowerBomb) hit.m_damage = m_life;
@@ -109,7 +110,10 @@ HitResult CDoorShieldLifeComponent::hit(Hit& hit) {
         return HitResult::kNoHarm;
     }
     const bool hurt = breaks(hit);
-    if (is_broken()) keep_broken();
+    if (is_broken()) {
+        keep_broken();
+        if (g_minimap) g_minimap->cover_breaks(entity->place.place(), hit.m_contact.m_at.x, true);
+    }
     return hurt ? HitResult::kHurt : HitResult::kNothing;
 }
 
@@ -159,7 +163,6 @@ void CDoorSpazerBeamLifeComponent::step(float delta) {
     }
 }
 
-// Left out: what the map shows, as for a shield.
 HitResult CDoorSpazerBeamLifeComponent::hit(Hit& hit) {
     static const StringId kEyes[] = {StringId("eye1"), StringId("eye2"), StringId("eye3")};
     constexpr float kShut = 0x1.333334p-3f;          // 0.15
@@ -183,7 +186,10 @@ HitResult CDoorSpazerBeamLifeComponent::hit(Hit& hit) {
     }
     if (!(hit.m_kinds & (kSpazerBeam | kPowerBomb)) || !(m_shut_for[0] > 0) || !(m_shut_for[1] > 0) || !(m_shut_for[2] > 0)) return result;
     breaks(hit);
-    if (is_broken()) keep_broken();
+    if (is_broken()) {
+        keep_broken();
+        if (g_minimap) g_minimap->cover_breaks(entity->place.place(), hit.m_contact.m_at.x, false);
+    }
     return result;
 }
 

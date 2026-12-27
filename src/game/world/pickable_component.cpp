@@ -13,6 +13,7 @@
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/ingame_menu.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/blocks.h"
@@ -200,6 +201,7 @@ void CPickableItemComponent::stop_hiding() {
 
 void CPickableItemComponent::uncover() {
     if (g_game) g_game->m_board.set(section_of_level(), StringId((std::string(entity->name.c_str()) + "_unveiled").c_str()), true);
+    if (g_minimap) g_minimap->item_is_uncovered(entity->place.place());
     entity->show(true);
     entity->turn(true);
 }
@@ -244,7 +246,7 @@ bool CPickableItemComponent::player_has_it() const {
 }
 
 // Of an item that isn't there yet the amount counts whatever is known of it: a negative one is what she can't use yet.
-// Left out: that an Aeion ability is chosen when she has none in use (0x00308ED4), and that the menu shows which came last (0x0048EA6C) and the map that it was taken (0x001F5AEC).
+// Left out: that an Aeion ability is chosen when she has none in use (0x00308ED4), and that the menu shows which came last (0x0048EA6C).
 void CPickableItemComponent::give() {
     static const StringId kGame("GAME"), kProgress("GAME_PROGRESS");
     m_was_given = true;
@@ -281,6 +283,7 @@ void CPickableItemComponent::give() {
         if (now > most) board.set(kProgress.hash(), steps, now);
     }
     if (!is_kept_by_having_it()) board.set(section_of_level(), m_kept_as, true);
+    if (g_minimap) g_minimap->item_is_taken(entity->place.place());
     if (m_is_ability) g_game->keep(String("AfterNewAbilityAcquired"), String(""), {});
 }
 

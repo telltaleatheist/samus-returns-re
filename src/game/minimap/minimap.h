@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "game/minimap/map_files.h"
@@ -15,7 +16,7 @@ class Blackboard;
 struct MinimapCell {
     static constexpr uint32_t k3dsSize = 8;
     enum : uint8_t { kBeenThere = 1, kScanned = 2 };
-    const MinimapSquare* m_square = nullptr;   // +0x00
+    MinimapSquare* m_square = nullptr;         // +0x00
     uint8_t m_state = 0;                       // +0x04, those bits. From 4 on it lights up after the Scan Pulse: 4 to 7, then 8 to 11, each with the same two bits below
 
     bool been_there() const { return m_state & kBeenThere; }
@@ -28,6 +29,7 @@ class MinimapScenario {
     MinimapScenario(MinimapScenario&&) = default;              // the squares stay where they are
 
     MinimapCell* cell(int32_t column, int32_t row);            // null outside. @ 0x001F68A4
+    MinimapSquare* square_at(int32_t column, int32_t row);     // null also where there is none
     // Been there or not. @ 0x00204B2C
     void set_seen(MinimapCell& cell, bool seen);
     void visit_all();                                          // @ 0x004E6494, inline in 0x004E6C6C
@@ -35,6 +37,17 @@ class MinimapScenario {
     // Into its section of the board, if anything has changed, and back. What isn't there, or is of another size, is as at the start of a game. @ 0x0018D56C, 0x0018D72C
     void keep(Blackboard& board);
     void take_back(Blackboard& board);
+
+    // The signs, of the map on the screen alone. docs/minimap.md, "Signs"
+    void make_pictures();                                      // @ 0x0016A954
+    void update(MinimapCell& cell);                            // each shows what became of it, if she has been there or it was scanned. @ 0x001F5AEC
+    void update_items(MinimapCell& cell);                      // @ 0x001CCF2C
+    void open_way(MinimapSquare& square, uint8_t way);         // @ 0x001AFF74
+    void open_way_between(int32_t column, int32_t row);        // from there to the right. @ 0x004E67F0
+    void find_metroid(const StringId& entity);                 // @ 0x001F6750
+    void see_or_update(MinimapCell& cell);
+    MinimapCell* cell_with(uint32_t kind, const StringId& entity);
+    std::pair<uint32_t, uint32_t> count_items() const;         // all, and those taken. @ 0x005CB974
 
     MinimapData m_data;                                        // +0x134
     bool m_cells_changed = true;                               // +0x138
@@ -48,6 +61,23 @@ class MinimapScenario {
     uint32_t m_level = 0;                                      // +0x20C, which of its levels she is in
 
  private:
+    static bool has_sign_of(const MinimapCell& cell, const StringId& entity);
+    void find_pictures();                                      // @ 0x001CBC24
+    void find_picture(const MinimapSquare& square, MinimapSign& sign);
+    const StringId& look_of(const MinimapSquare& square, bool is_taken) const;
+    bool is_on_screen() const;
+    // What a sign of each kind shows, and whether it is there.
+    bool update_sphere(const MinimapCell& cell, MinimapSign& sign);
+    void update_item(const MinimapCell& cell, MinimapSign& sign);
+    bool update_door(const MinimapSquare& square, const MinimapSign& sign);
+    bool update_shield(const MinimapCell& cell, MinimapSign& sign);
+    bool update_metroid(MinimapSign& sign);
+    void update_seal(MinimapSign& sign);
+    void update_elevator(const MinimapCell& cell, MinimapSign& sign);
+    void update_teleporter(MinimapSign& sign);
+    void know_what_it_is(const MinimapSign& sign);
+    void open_ways(MinimapSquare& square);
+
     size_t grid() const { return static_cast<size_t>(m_data.m_columns) * static_cast<size_t>(m_data.m_rows); }
 };
 
@@ -75,6 +105,20 @@ class Minimap {
     void follow_camera(float seconds);                         // it shows where the camera is, once it has gone there. @ 0x0051053C
     void go_back_to_her(float seconds);                        // @ 0x00510704
 
+    // The legend: which signs she knows.
+    static void know(const StringId& sign, bool known, bool if_it_was_seen = false, bool if_it_was_used = false);   // @ 0x001E472C
+    static void use(const StringId& sign);                     // @ 0x00508B60
+    static void know_doors(const MinimapCell& cell);           // @ 0x0051030C
+    MinimapCell* cell_at(Vector2 place);                       // where that is in the level, or null. @ 0x001CEE98
+    void find_poison(const StringId* drained);                 // in which squares the pool's poison is; `drained`: it goes down just now. @ 0x0016BF5C
+    // What happens in play.
+    void door_opens(const Vector3& middle, bool for_charge, bool stays_open);
+    void cover_breaks(const Vector3& place, float hit_at, bool both_sides);
+    void item_is_taken(const Vector3& place);
+    void item_is_uncovered(const Vector3& place);
+    void way_is_open(const Vector2& place);
+    void seal_has_changed();
+
     String m_group{""};                                        // +0x134
     const MinimapSquare* m_last = nullptr;                     // +0x184, where she was
     int32_t m_last_column = kNowhere;                          // +0x188
@@ -88,12 +132,15 @@ class Minimap {
     EntityHandle m_instead;                                    // +0x278, whom it shows in her place for one step
     float m_moves_for = 0;                                     // +0x284, in seconds
     bool m_stays_there = false;                                // +0x28C, with the camera
+    bool m_first_poison = false;                               // +0x2B4, squares that look 4 are poisoned
+    bool m_second_poison = false;                              // +0x2B5, and those that look 8
 
  private:
     void look_around(const CEntity& player, float seconds, uint32_t level);
     void see_between(int32_t column, int32_t row);
     void see_corner(int32_t column, int32_t row);
     void see(int32_t column, int32_t row);
+    bool update_if_seen(MinimapCell& cell);
 };
 
 // The pause menu's, or null. @ 0x001AE614, 0x001AE62C

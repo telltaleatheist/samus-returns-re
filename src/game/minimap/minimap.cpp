@@ -42,6 +42,8 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     if (!its) return;                                // FIX (A): the original numbers the level first, by null
     its->m_level = its->m_data.number_of(level);
     keep_as_known(its->m_data.m_name, its->m_data.m_levels[0]);
+    find_poison(nullptr);
+    its->make_pictures();
 }
 
 void Minimap::put_away() {

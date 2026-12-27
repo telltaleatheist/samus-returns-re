@@ -15,11 +15,12 @@ const StringId kCells("CellsState"), kMarkers("MarkersState");
 }  // namespace
 
 MinimapScenario::MinimapScenario(MinimapData&& data) : m_data(std::move(data)), m_cells(grid()) {
-    for (const MinimapSquare& each : m_data.m_squares) {
+    for (MinimapSquare& each : m_data.m_squares) {
         const size_t at = static_cast<size_t>(each.m_row) * static_cast<size_t>(m_data.m_columns) + each.m_column;
         if (at >= m_cells.size()) m_cells.resize(at + 1);
         m_cells[at].m_square = &each;
     }
+    find_pictures();
 }
 
 MinimapCell* MinimapScenario::cell(int32_t column, int32_t row) {
@@ -27,25 +28,33 @@ MinimapCell* MinimapScenario::cell(int32_t column, int32_t row) {
     return &m_cells[static_cast<size_t>(row) * static_cast<size_t>(m_data.m_columns) + static_cast<size_t>(column)];
 }
 
-// Left out: that it lights up (0x0020FAA0), and its signs (0x0020FA84).
+MinimapSquare* MinimapScenario::square_at(int32_t column, int32_t row) {
+    MinimapCell* const its = cell(column, row);
+    return its ? its->m_square : nullptr;
+}
+
+// Left out: that it lights up (0x0020FAA0).
 void MinimapScenario::set_seen(MinimapCell& cell, bool seen) {
     if (!cell.m_square || cell.been_there() == seen) return;
     cell.m_state = static_cast<uint8_t>(seen ? cell.m_state + 1 : cell.m_state - 1);
+    update(cell);
     m_cells_changed = true;
 }
 
 void MinimapScenario::visit_all() {
-    for (size_t i = 0; i < grid(); ++i) set_seen(m_cells[i], true);
+    for (int32_t column = 0; column < m_data.m_columns; ++column)
+        for (int32_t row = 0; row < m_data.m_rows; ++row) set_seen(*cell(column, row), true);
     keep_as_known(m_data.m_name, m_data.m_levels[0]);
 }
 
 // One that isn't shown isn't kept for this alone, as in the original.
 void MinimapScenario::visit_and_scan_all(bool is_shown) {
-    for (size_t i = 0; i < grid(); ++i) {
-        MinimapCell& each = m_cells[i];
-        each.m_state = each.m_square ? MinimapCell::kBeenThere | MinimapCell::kScanned : MinimapCell::kScanned;
-        if (each.m_square && is_shown) m_cells_changed = true;
-    }
+    for (int32_t column = 0; column < m_data.m_columns; ++column)
+        for (int32_t row = 0; row < m_data.m_rows; ++row) {
+            MinimapCell& each = *cell(column, row);
+            each.m_state = each.m_square ? MinimapCell::kBeenThere | MinimapCell::kScanned : MinimapCell::kScanned;
+            if (each.m_square && is_shown) update(each), m_cells_changed = true;
+        }
     keep_as_known(m_data.m_name, m_data.m_levels[0]);
 }
 
@@ -73,7 +82,7 @@ void MinimapScenario::take_back(Blackboard& board) {
     const uint32_t section = m_data.m_name.hash();
     std::vector<uint8_t> kept;
     if (board.get(section, kCells, &kept) && kept.size() == m_cells.size()) {
-        for (size_t i = 0; i < kept.size(); ++i) m_cells[i].m_state = kept[i];
+        for (size_t i = 0; i < kept.size(); ++i) m_cells[i].m_state = kept[i], update(m_cells[i]);
     } else {
         for (MinimapCell& each : m_cells) each.m_state = 0;
         m_cells_changed = true;

@@ -343,7 +343,7 @@ void Blocks::drop_shared_cover(const StringId& name) {
 
 void Blocks::set_state(Block& block, BlockState state, bool quiet) {
     const BlockState from = block.m_state;
-    if (from == state) return;                       // for one that stands the original tells the lower screen's map again (0x001BCE0C)
+    if (from == state) return;                       // for one that stands the original does 0x001BCE0C again, which isn't ported
     const bool on = block.m_group->m_on;
     if (from != BlockState::kBroken && on) {
         if (from == BlockState::kCovered && !block.m_cover.empty()) turn_scenery_at_once(block.m_cover, false);

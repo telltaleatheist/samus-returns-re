@@ -50,7 +50,7 @@ def section_with(opened):
 
 def is_kept():
     if guest.said(guest.arg(2)).endswith("_dead"):                # for the map
-        return 0
+        return base.say(f"keeps {guest.said(guest.arg(2))} {byte(guest.arg(3))}")
     now["opened"] = byte(guest.arg(3))
     return base.say(f"keeps {guest.said(guest.arg(2))} {now['opened']}")
 
@@ -337,7 +337,7 @@ def main():
         if wanted != got:
             raise SystemExit(f"{kind}, request {count}: {requests}\n  original {wanted}\n  ours     {got}")
     if kind == "door":
-        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her"):
+        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her", "keeps entity_Door001_dead 1"):
             if found[each] < 20:
                 raise SystemExit(f"hardly any case of {each}: {found}")
         print(f"{count} requests alike, {found['answers 8']} hits open a door, {found['answers 2']} don't, {found['answers 9']} won't before it is charged, {found['starts close 0']} times it closes")

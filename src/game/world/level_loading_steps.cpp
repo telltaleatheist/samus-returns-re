@@ -573,6 +573,7 @@ PoolItem* show_block(BlockKind kind, const Matrix& place) {
 void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, item); }
 
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
+    if (g_minimap && block.m39 && from != BlockState::kBroken && block.m_state != BlockState::kCovered) g_minimap->way_is_open({block.m_at.x + 50, block.m_at.y + 50});
     if (block.m_state == BlockState::kBroken && game_entities().m_scenario)
         for (CPickableItemComponent* const item : game_entities().m_scenario->m_hidden_items)
             if (item->m_block == &block) {

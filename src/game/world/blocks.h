@@ -59,7 +59,7 @@ struct Block {                                       // @ 0x00181ABC
     Vector2 m_at{0, 0};                              // +0x2C, its lower left corner
     BlockGroup* m_group = nullptr;                   // +0x34
     BlockState m_state = BlockState::kStanding;      // +0x38
-    bool m39 = false;                                // +0x39, the file's
+    bool m39 = false;                                // +0x39, the file's: it hides a way that the map then shows
     float m_gives_in = -1.0f;                        // +0x3C, a weight's block that someone stands on while time is slow: the seconds left, below 0: no one
     float m_gives_after = 0.1f;                      // +0x40
     PoolItem* m_item = nullptr;                      // +0x44, what is seen of it

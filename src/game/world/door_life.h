@@ -58,7 +58,7 @@ class CDoorLifeComponent : public CItemLifeComponent {
     uint32_t m_later_from_right = 0;                 // +0x1A4
     // +0x1A8 not kept, 8 bytes: which of its two sides is hot
     StringId m_was_opened;                           // +0x1B0, the name of that on the blackboard
-    // +0x1B4 not kept, 4 bytes: another, for the map
+    StringId m_was_broken;                           // +0x1B4, the same for the map: that a charged shot opened it
     Vector3 m_middle{0, 0, 0};                       // +0x1B8
     Vector2 m_size{0, 0};                            // +0x1C4
     bool m_locks_after_her = false;                  // +0x1CC, once she is out of it

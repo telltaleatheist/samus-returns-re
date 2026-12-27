@@ -1,4 +1,5 @@
 // Our side of tests/world/minimap.py. stdin: what to do, a line each; stdout: what came of it, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -16,9 +17,11 @@
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
 #include "game/minimap/minimap.h"
+#include "game/script/native_functions.h"
 #include "game/graphics/scene_layers.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/inventory_component.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -68,8 +71,8 @@ file::FilePtr ask_for(const char* path) {
 
 const char* or_dash(const StringId& name) { return *name.c_str() ? name.c_str() : "-"; }
 
-void dump(const MinimapScenario& map) {
-    const MinimapData& its = map.m_data;
+// What the files say, before the map adds to its signs, and the map's grid.
+void dump(const MinimapData& its, const MinimapScenario& map) {
     std::printf("map %s", its.m_name.c_str());
     for (const StringId& each : its.m_levels) std::printf(" %s", or_dash(each));
     const auto two = [](const Vector2& at) { std::printf(" %x %x", std::bit_cast<uint32_t>(at.x), std::bit_cast<uint32_t>(at.y)); };
@@ -89,7 +92,7 @@ void dump(const MinimapScenario& map) {
         }
     }
     std::printf("grid");
-    for (const MinimapCell& each : map.m_cells) std::printf(" %d", each.m_square ? static_cast<int>(each.m_square - its.m_squares.data()) : -1);
+    for (const MinimapCell& each : map.m_cells) std::printf(" %d", each.m_square ? static_cast<int>(each.m_square - map.m_data.m_squares.data()) : -1);
     std::puts("");
 }
 
@@ -107,6 +110,44 @@ std::string kept_in(Blackboard& board, const MinimapScenario& map, const char* w
 }
 
 struct View : CCameraCtrl {};
+
+// All of the signs of the map that is shown, the ways between its squares, and what the board has in those sections.
+void dump_signs(Minimap& map, const std::vector<std::string>& sections) {
+    std::printf("states %s poison %d %d\n", hex_of(states_of(*map.m_shown)).c_str(), map.m_first_poison, map.m_second_poison);
+    int number = 0;
+    for (const MinimapSquare& square : map.m_shown->m_data.m_squares) {
+        std::printf("%d ways %x", number++, square.m_walls >> 4 ? square.m_ways : 0);
+        for (const MinimapSign& sign : square.m_signs)
+            std::printf(" | %s %x %d %s %d %d", or_dash(sign.m_picture), sign.m_is, sign.m_layer, sign.m_has_picture ? or_dash(sign.m_shows) : "none", sign.m_is_shown, sign.m_is_dim);
+        std::puts("");
+    }
+    for (const std::string& each : sections) {
+        const uint32_t id = StringId(each.c_str()).hash();
+        std::vector<std::string> lines;
+        for (const NamedValues::Entry& entry : g_game->m_board.section(id).values.entries()) {
+            NamedValues& values = g_game->m_board.section(id).values;
+            char line[400];
+            if (entry.kind == 'b') {
+                bool its = false;
+                values.get(entry.id, &its);
+                std::snprintf(line, sizeof line, "%08x b %d", entry.id, its);
+            } else if (entry.kind == 'i') {
+                int32_t its = 0;
+                values.get(entry.id, &its);
+                std::snprintf(line, sizeof line, "%08x i %d", entry.id, its);
+            } else if (entry.kind == 's') {
+                String its("");
+                values.get(entry.id, &its);
+                std::snprintf(line, sizeof line, "%08x s %s", entry.id, its.c_str());
+            } else {
+                continue;
+            }
+            lines.push_back(line);
+        }
+        std::ranges::sort(lines);
+        for (const std::string& line : lines) std::printf("%s %s\n", each.c_str(), line.c_str());
+    }
+}
 
 }  // namespace
 
@@ -129,14 +170,21 @@ int main() {
     view->m_part = &camera;
     camera.m_at_play.append(view);
     auto& map = *new Minimap;
+    g_minimap = &map;
+    auto* const items = new CInventoryComponent;
+    items->entity = &samus, samus.ways[size_t(Way::kInventory)] = items;
+    lua_State* const L = luaL_newstate();
+    std::vector<std::string> sections;
+    GameObject::s_blackboard_sections.emplace_back(StringId("s110_surfaceb"), StringId("s000_surface"));
 
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
         const std::string what = words.text();
         if (what == "read") {
             map.m_maps.clear(), map.m_shown = nullptr;
-            for (MinimapData& each : read_minimaps(words.text().c_str(), ask_for)) map.m_maps.emplace_back(std::move(each));
-            for (const MinimapScenario& each : map.m_maps) dump(each);
+            const std::vector<MinimapData> read = read_minimaps(words.text().c_str(), ask_for);
+            for (const MinimapData& each : read) map.m_maps.emplace_back(MinimapData(each));
+            for (size_t i = 0; i < read.size(); ++i) dump(read[i], map.m_maps[i]);
         } else if (what == "walk") {
             map.m_shown = &map.m_maps.at(words.next());
             map.m_shown->m_level = words.next();
@@ -189,6 +237,100 @@ int main() {
             if (scans) its.visit_and_scan_all(true);
             else its.visit_all();
             std::puts(hex_of(states_of(its)).c_str());
+        }
+        else if (what == "sections") {
+            sections.clear();
+            for (std::string each; !(each = words.text()).empty();) sections.push_back(each);
+            g_game->m_board.clear();
+        } else if (what == "set") {
+            const std::string section = words.text(), name = words.text(), kind = words.text();
+            const uint32_t id = StringId(section.c_str()).hash();
+            if (kind == "b") g_game->m_board.set(id, StringId(name.c_str()), words.next() != 0);
+            if (kind == "i") g_game->m_board.set(id, StringId(name.c_str()), static_cast<int32_t>(words.next()));
+            if (kind == "s") g_game->m_board.set(id, StringId(name.c_str()), String(words.text().c_str()));
+        } else if (what == "has") {
+            const std::string item = words.text();
+            items->set(StringId(item.c_str()), words.real());
+        } else if (what == "show") {
+            map.m_shown = &map.m_maps.at(words.next());
+            map.m_shown->m_level = words.next();
+            g_game->m_scenario = StringId(map.m_shown->m_data.m_levels[map.m_shown->m_level].c_str());
+            game_entities().m_player = words.next() ? &samus : nullptr;
+            set_states(*map.m_shown, bytes_of(words.text()));
+            map.m_last_column = static_cast<int32_t>(words.next()), map.m_last_row = static_cast<int32_t>(words.next());
+            map.find_poison(nullptr);
+            map.m_shown->make_pictures();
+            dump_signs(map, sections);
+        } else if (what == "do") {
+            const std::string which = words.text();
+            MinimapScenario& its = *map.m_shown;
+            Blackboard& board = g_game->m_board;
+            const auto script = [&](int (*function)(lua_State*)) {
+                lua_settop(L, 0);
+                lua_pushnumber(L, static_cast<float>(static_cast<int32_t>(words.next())));
+                lua_pushnumber(L, static_cast<float>(static_cast<int32_t>(words.next())));
+                function(L);
+            };
+            const uint32_t section = GameObject::blackboard_section_of(g_game->m_scenario).hash();
+            if (which == "update") its.update(its.m_cells.at(words.next()));
+            if (which == "items") its.update_items(its.m_cells.at(words.next()));
+            if (which == "see") {
+                MinimapCell& cell = its.m_cells.at(words.next());
+                its.set_seen(cell, words.next());
+            }
+            if (which == "metroid") its.find_metroid(StringId(words.text().c_str()));
+            if (which == "poison") {
+                const StringId name(words.text().c_str());
+                map.find_poison(&name);
+            }
+            if (which == "know") {
+                const StringId sign(words.text().c_str());
+                const bool a = words.next(), b = words.next(), c = words.next();
+                Minimap::know(sign, a, b, c);
+            }
+            if (which == "use") Minimap::use(StringId(words.text().c_str()));
+            if (which == "doors") Minimap::know_doors(its.m_cells.at(words.next()));
+            if (which == "cell") {
+                const Vector3 at = words.vector();
+                const MinimapCell* const cell = map.cell_at({at.x, at.y});
+                std::printf("cell %d\n", cell ? static_cast<int>(cell - its.m_cells.data()) : -1);
+            }
+            if (which == "door") {
+                const Vector3 middle = words.vector();
+                const bool for_charge = words.next(), stays_open = words.next();
+                board.set(section, StringId("a_door_open"), true);
+                if (for_charge) board.set(section, StringId("a_door_dead"), true);
+                map.door_opens(middle, for_charge, stays_open);
+            }
+            if (which == "cover") {
+                const Vector3 place = words.vector();
+                const float hit_at = words.real();
+                map.cover_breaks(place, hit_at, words.next());
+            }
+            if (which == "uncovered") {
+                const Vector3 place = words.vector();
+                board.set(section, StringId((words.text() + "_unveiled").c_str()), true);
+                map.item_is_uncovered(place);
+            }
+            if (which == "taken") map.item_is_taken(words.vector());
+            if (which == "way") {
+                const Vector3 place = words.vector();
+                map.way_is_open({place.x, place.y});
+            }
+            if (which == "seal") map.seal_has_changed();
+            if (which == "progress") {
+                lua_settop(L, 0);
+                lua_pushstring(L, its.m_data.m_name.c_str());
+                std::printf("progress %.9g\n", script::progress_on_map(L) ? lua_tonumber(L, -1) : -1.0);
+            }
+            if (which == "243714") script(script::update_items_on_map);
+            if (which == "24490C") script(script::update_items_on_map_at);
+            if (which == "244F38") script(script::update_signs_on_map);
+            if (which == "2451AC") script(script::update_signs_on_map_at);
+            if (which == "245704") script(script::open_way_on_map_to_right);
+            if (which == "245680") script(script::open_way_on_map_to_left);
+            if (which == "240F60") script(script::show_all_of_maps);
+            dump_signs(map, sections);
         }
         std::puts(".");
         std::fflush(stdout);

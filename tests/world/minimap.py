@@ -26,6 +26,7 @@ NAMES = {0x708C04: "s000_surface", 0x708C08: "s010_area1", 0x708C0C: "s020_area2
 LEVELS = [NAMES[0x708C04 + 4 * i] for i in range(16)] + ["another"]
 KINDS = ["elevator", "itemsphere", "itemspherehspec", "itemenabled", "itemenabledheat", "item_missile", "an item_", "teleporter", "Metroid_A", "Metroid_B", "systemmechdna", "husk", "elevator2", "",
          "door_left", "doorright", "chargedoorleft", "door_charge_right", "door", "opendoorf"]
+ENTITIES, TEXTS, LOOKS = ("LE_Door", "LE_Shield_1", "", "x"), ("", "#A_NAME"), (0, 1, 7, 256)
 NOWHERE = 0x80000001
 found = collections.Counter()
 files, opened, there = {}, [], {}
@@ -118,7 +119,7 @@ STANDS = {0x190668: lambda: put(arg(0), arg(1)) or arg(0), 0x1B267C: lambda: put
           0x1EC200: lambda: there["elsewhere"], 0x1AF310: lambda: 0, 0x1DB19C: write_known}
 for address, does in STANDS.items():
     if address not in CALLED:
-        uc.hook_add(UC_HOOK_CODE, guest.at_call, begin=address, end=address)
+        guest.HOOKS[address] = uc.hook_add(UC_HOOK_CODE, guest.at_call, begin=address, end=address)
 CALLED.update(STANDS)
 
 
@@ -248,8 +249,8 @@ def made_level(rng, level, columns, rows):
             walls = a((0, 1 << rng.randrange(8), 1 << rng.randrange(8) | 1 << rng.randrange(8))) if is_plain else a((0, 0, 0xF0, 0x0F, rng.randrange(256), 300))
             signs = []
             for _ in range(a((0, 0, 0, 1, 2))):
-                signs.append(text(a(("LE_Door", "LE_Shield_1", "", "x"))) + text(a(("", "#A_NAME"))) + text(a(KINDS)) + struct.pack("<ifff", rng.randrange(-3, 9), u(-900, 900), u(-900, 900), 0))
-            squares.append(struct.pack("<iiffffiii", column, row, x, y, x + wide * size[0], y + high * size[1], walls, a((0, 1, 7, 256)), len(signs)) + b"".join(signs))
+                signs.append(text(a(ENTITIES)) + text(a(TEXTS)) + text(a(KINDS)) + struct.pack("<ifff", rng.randrange(-3, 9), u(-900, 900), u(-900, 900), 0))
+            squares.append(struct.pack("<iiffffiii", column, row, x, y, x + wide * size[0], y + high * size[1], walls, a(LOOKS), len(signs)) + b"".join(signs))
     if rng.random() < 0.3 and squares:
         squares.append(a(squares))      # the same place again
     rng.shuffle(squares)

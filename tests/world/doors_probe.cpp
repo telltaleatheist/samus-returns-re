@@ -149,6 +149,7 @@ class Door {
             hit.m_by->place.put_at(before);
         }
         if (bool now; !asks && board.get(section_of_level(), kOpened, &now)) std::printf("keeps entity_Door001_open %d\n", now), m_was_opened = now;
+        if (bool now; !asks && board.get(section_of_level(), StringId("entity_Door001_dead"), &now)) std::printf("keeps entity_Door001_dead %d\n", now);
     }
     void show() const {
         const CDoorLifeComponent& p = m_part;

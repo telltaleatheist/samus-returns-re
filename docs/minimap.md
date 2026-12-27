@@ -3,8 +3,8 @@
 What the original's map is made of, how it knows where Samus has been, and what of it ours has ([src/game/minimap/](../src/game/minimap/)). Addresses are
 the USA release's. All of it was read in the code; what `minimap` and `minimap_real` compare is said at the end.
 
-Ported: its files, where Samus is on it, which squares she sees, and that a save and a checkpoint keep that. **It isn't drawn yet**, and its signs are read
-but do nothing.
+Ported: its files, where Samus is on it, which squares she sees, and that a save and a checkpoint keep that. So are its signs, its legend and its hidden
+ways. **It isn't drawn yet.**
 
 ## The parts
 
@@ -81,7 +81,8 @@ The map stands still while it is locked (+0x274), as an elevator opens and until
 | left and up | 0x66 | 0x99 |
 | left and down | 0x55 | 0xAA |
 
-Any of them stops her. Which bit is which side: not checked, as nothing else that is ported reads them.
+Any of them stops her. The four sides of a square are 8 right, 4 left, 1 up and 2 down: in the lower half of the byte a wall, and in the upper half a way through there
+("Hidden ways").
 
 ## What is kept
 
@@ -93,29 +94,82 @@ written only if something has changed (+0x138, +0x139; 0x18D56C). What isn't the
 - They are read back as the maps of a group are read (0x16B604), and as the game goes back to a checkpoint or a save (0x5106AC).
 - `<first level>_discovered` in the same section is what the map of the whole world goes by; it is set as the map is first shown (0x150980).
 
+## Signs
+
+A sign is of one entity. What it is comes from its kind (above); this is what it shows, and when. The original keeps that in its pictures on the screen, ours beside each sign (`m_shows`,
+`m_is_shown`, `m_is_dim`), so that whoever draws the map only has to look.
+
+**The picture that it begins with** (0x1CBC24, once, as the maps are read) is its kind, but:
+
+- an elevator's is `elevatorfull` if there is a square two above it (below it, if its entity's name doesn't end in "up"), else `elevatorfulllength`; as the map is shown both show the first;
+- a half of a door that is neither closed nor asks for a weapon has that of the half across from it, mirrored, if that one asks for a weapon. At the edge of the map it has none.
+
+There, four signs are added that no file has: three for the ball that Arachnus leaves, as it lies where he was beaten, and one for a power bomb in `s070_area7`.
+
+**It changes only on the map that is shown**, and only in a square where she has been or that was scanned (0x1F5AEC): all of them as the map is shown (0x16A954), and one square's as she comes into it,
+as what is in it changes, or as a script says so. In a square that was only scanned, doors aren't shown. By kind:
+
+| What | It shows | It isn't shown |
+|---|---|---|
+| a tank (0x1CD118) | `itemdisabled` once taken. Before: `itemenabled` until she was in the square, then its kind; one behind a block (number 5) only once that broke | |
+| an ability (0x1CD418) | its kind; once she has it `itemdisabled`, or `spenergycloud` for one that is told from the others (`itemspherehspec`) and gave her the first Aeion ability | Space Jump before the chase is over, the power bomb before the boss of `s070_area7` is beaten, the stolen one after the theft, the ball but where it lies |
+| a door with a cover, or for a charged shot (0x1CAA80) | its kind; a plain door once the blackboard has its `_dead`, with the half across | |
+| any door with a text (0x1E3FCC) | | once the level's section has that text as true; with it goes the half across |
+| an elevator | dim until she has been there, or at its other end | |
+| a teleporter | `teleporter` once two are known, before that `teleporteroff` | |
+| a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which the radar will do (0x1F6750) |
+| a seal (0x1CB700) | `systemmechdna` for the one that she needs DNA for, else `systemmechdnaoff` | |
+
+The two looks of an item have two more each, `...heat` and `...poison`, for a square in the heat (looks 2) and one in a pool's poison (4, and 8 for a level's second pool). Which pool is there is found
+as the map is shown and as one goes down (0x16BF5C). One that isn't shown yet for want of a player stays as it was.
+
+**Who says that something changed:** a door that opens (0x32C99C, 100 to each side of its middle and 100 above), a cover that breaks (0x3C6E08; first the side of the hit, and if she has been there only that;
+0x413FD4 only that), an item that is taken (0x3AC77C) or uncovered (0x1ABD74), a seal that begins or ends (0x47813C).
+
+## The legend
+
+The blackboard's section `Legend` has a number for each sign: 1 once it was on the map, 2 once she knows what it is, -1 if she used it before it was on the map (0x508B60, plain doors only).
+0x1E472C sets them: items are known once taken, doors once opened, stations once used. Doors are there by their right half alone. A door that opens where she hasn't been is known only if it was on the map (0x51030C).
+
+## Hidden ways
+
+A way that a block hides has the bit of its side in both halves of its square's walls. A square with any bit in the upper half has one of sixteen pictures, by which of its ways are open (`m_ways`).
+
+- **Without a wall** a way is open once she was in one of the two squares.
+- **With one** it opens as a block breaks that says so (its +0x39; 0x180FC4), as a door opens that stays open, or by a script (0x4E67F0). That is kept in the map's section, `secretX<column>Y<row>ID<walls>`, a number (0x1AFF74).
+
+The original mistakes up for down in the first of these: for a way without a wall that goes up it opens the one in the square below, and the other way around. Ours does the same. In the game's own maps the wrong square never has a picture for it.
+
 ## What scripts can do
 
 Ported: `LockSamusOnMinimap`, `UnlockSamusOnMinimap`, `MinimapOnLevelStartUsingElevator`, `CurrentMinimapVisitAllCells`, `SpecifiedMinimapVisitAllCells`,
-`CurrentMinimapVisitAndScanAllCells`. The last marks a map that isn't shown without keeping it, as the original does.
+`CurrentMinimapVisitAndScanAllCells`, `UpdateCurrentMinimapCellIcon`, `UpdateSpecifiedMinimapCellIcon` (a square's items), the same two with `State` (all its signs), `MinimapUncoverSpecifiedCellSecretRight`
+and `Left`, `GetMinimapAreaGameProgress` (how many of a map's tanks were taken, from 0 to 1; no script of the game calls it), and `ScanVisitDiscoverEverything`, which only the menus for testing call. `CurrentMinimapVisitAndScanAllCells` marks a map that isn't shown without keeping it, as the original does.
 
 ## What is left
 
-About 111 KB in all, by the functions' sizes; about 25 of them are what is described above.
+About 111 KB in all, by the functions' sizes; about half of them are what is described above.
 
 | What | KB | Where |
 |---|---|---|
-| **The signs:** what they show and when they change | 23 | 0x1F5AEC, 0x1AFF74, 0x1CBC24, 0x1E472C, 0x1CCF2C, 0x51030C, 0x508B60; the scripts for them (0x243714, 0x24490C, 0x244F38, 0x2451AC, 0x23FC7C with 0x5CB974, 0x240F60, 0x245B90) |
 | **Drawing it:** the squares' pictures, where it stands, how it moves and lights up | 16 | the rest of 0x506F30, 0x18E534, 0x18DE44, 0x1AF714, 0x20FAA0 |
 | **The map in the pause menu**, with the player's marks | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
 | **The Scan Pulse's wave** over it | 17 | 0x4E9B5C, 0x4E802C, 0x4EB870 |
-| **The radar** | 9 | 0x1F4978, 0x1E2FD0 |
+| **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
+| **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
-Also left out: a square that the HUD has the map show (+0x22B; 0x51002C, 0x51019C), and the scripts' call `minimap.SetScenarioSelected`.
+Also left out: a square that the HUD has the map show (+0x22B; 0x51002C, 0x51019C), the scripts' calls
+`minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C), and what happens to a teleporter's sign as it is switched on (0x3FACBC)
+and to the ball's as Arachnus is beaten (0x37DBAC): neither is ported.
 
 ## How it was compared
 
 - **`minimap`:** 300 made-up groups of maps, read by both; then ways across them, step by step, with the ball, the camera, elevators, locks and jumps; what is kept and what
   comes of it; and all squares seen at once. Damaged files only ours is given.
 - **`minimap_real`:** the same with the nine maps of the player's dump.
-- **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each.
+- **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
+  every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
+- **`doors`** has what a door for a charged shot keeps for the map.
+- **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each. So were the 162 things of that way that change signs, with the blackboard of
+  that moment: all signs were the same after each.
 - **`elevator_in_play`:** a ride locks the map, the other level has its own, and a save brings back what both know.

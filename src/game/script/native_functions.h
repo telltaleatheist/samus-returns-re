@@ -68,6 +68,14 @@ int show_elevator_on_map(lua_State* L);              // @ 0x00244E84
 int visit_all_of_map(lua_State* L);                  // @ 0x00240A88
 int visit_all_of_map_with(lua_State* L);             // @ 0x002443E0
 int visit_and_scan_all_of_map(lua_State* L);         // @ 0x00244FB8
+int update_items_on_map(lua_State* L);               // @ 0x00243714
+int update_items_on_map_at(lua_State* L);            // @ 0x0024490C
+int update_signs_on_map(lua_State* L);               // @ 0x00244F38
+int update_signs_on_map_at(lua_State* L);            // @ 0x002451AC
+int open_way_on_map_to_right(lua_State* L);          // @ 0x00245704
+int open_way_on_map_to_left(lua_State* L);           // @ 0x00245680
+int progress_on_map(lua_State* L);                   // @ 0x0023FC7C
+int show_all_of_maps(lua_State* L);                  // @ 0x00240F60
 
 int entity(lua_State* L);                            // @ 0x00224C84
 int set_player_input_enabled(lua_State* L);          // @ 0x0023AF9C

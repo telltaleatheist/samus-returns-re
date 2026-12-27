@@ -386,7 +386,7 @@ void CADNScannerUserComponent::begin_seeing_seal() {
     if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
 }
 
-// Left out: what the lower screen's map shows of the seal (0x001E472C); the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
+// Left out: the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
 void CADNScannerUserComponent::step_seeing_seal(float delta) {
     const auto& settings = CTunableADNScannerUserComponent::s_tunable;
     const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;
@@ -396,7 +396,11 @@ void CADNScannerUserComponent::step_seeing_seal(float delta) {
         if (!(canonical(dark + canonical(stays_dark * 0.5f)) < m_seal_for)) return;
         script::call("FirstTimeDNAStatueHint.OnEnterWithDNA");
         m_seal_step = 1;
-        if (g_minimap) g_minimap->follow_camera(kMapGoes);
+        if (g_minimap) {
+            static const StringId kOtherSeals("systemmechdnaoff");
+            g_minimap->follow_camera(kMapGoes);
+            Minimap::know(kOtherSeals, true);
+        }
         const CCameraComponent* const camera = game_camera(game_entities());
         const auto* const file = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
         if (file && file->m_animation) m_seal_seconds = file->m_animation->m_seconds, m_seal_for = 0;   // FIX (A): the original reads through null without a file

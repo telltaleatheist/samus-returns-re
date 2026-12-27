@@ -223,6 +223,9 @@ program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_min
 program("death_scene", target="death_scene_probe", script="tests/world/death_scene.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("minimap", target="minimap_probe", script="tests/world/minimap.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("minimap_real", target="minimap_probe", script="tests/world/minimap.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])
+program("minimap_signs", target="minimap_probe", script="tests/world/minimap_signs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py"])
+program("minimap_signs_real", target="minimap_probe", script="tests/world/minimap_signs.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tools/packs.py"])
 program("boss_checkpoints", target="boss_checkpoints_probe", script="tests/world/boss_checkpoints.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_fight", target="boss_fight_probe", script="tests/world/boss_fight.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])

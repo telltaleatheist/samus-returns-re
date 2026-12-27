@@ -98,9 +98,9 @@ Both rules outlast a level: nothing sets them back.
 - **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
 - **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
-- **Sounds** of a change (0x180FC4), and what the lower screen's map is told of it. The effects are ported: [effects.md](effects.md), "Fired once".
+- **Sounds** of a change (0x180FC4). What the lower screen's map is told of it is ported: [minimap.md](minimap.md), "Hidden ways". The effects are ported: [effects.md](effects.md), "Fired once".
 - **Saves** (0x14C6A8, written by 0x1AB1F8): they keep a bit for each block of super missiles and power bombs, which are there broken when it is clear, and one for each shared cover. Until then every block is there and all covers are on.
-- **The lower screen's map** of blocks (0x1BCE0C).
+- **What 0x1BCE0C is told** of each block that stands again: an object of its own at the game object's +0x1464, not the lower screen's map.
 - **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.
 
 **Tests:** `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `missiles_into_blocks` (the same for what flies as an actor of its own, through 0x2E3234), `bombs_into_blocks` (the blast of bombs, through 0x2A5554), `blocks_real` (the player's 17 files, each group turned on and off),

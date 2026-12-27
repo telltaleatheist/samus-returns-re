@@ -11,6 +11,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_by_name.h"
 #include "game/world/action_tags.h"
@@ -349,6 +350,7 @@ bool approach_seal(const char* seal, int32_t wants) {
         board.set(game_section().hash(), kSeal, String(seal));
         board.set(game_section().hash(), kLevel, String(g_game->m_scenario.c_str()));
         board.set(game_section().hash(), kWants, wants);
+        if (g_minimap) g_minimap->seal_has_changed();
     }
     const CEntity* const its = game_entities().find(StringId(seal), EntityLists::kAsScripts);
     if (auto* const part = its ? dynamic_cast<CMetroidDNAUsableComponent*>(its->part(kUsable)) : nullptr; part && !part->was_found()) part->find();

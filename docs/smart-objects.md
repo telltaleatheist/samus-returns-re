@@ -87,7 +87,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 - **When Samus comes into a level at one** (0x405480), by the station's own script as play begins, the platform is down at once, its effects go off, and the script's `OnLevelChangeUse` is called. Only after Continue at the title does that play a piece of music and turn on one more effect. She stays there until the music has ended, or
   for 10 seconds (0x405750); then `OnLevelChangeUseEnd` is called and the use ends. After a death there is no music, so that wait is over at once (0x0023ADDC says so to the script). She is still
   on the platform then, as the start point's script begins the same (0x14C0C0, whether the level is loaded again or not), and can only go once the action that ends every use, `useplatformend`, is over: about 75 steps.
-- **The sign for save stations is in the map's legend** from the first time that one could be used (0x5C3FB4): "savestation" in the blackboard's section "Legend" becomes 2 (0x1E472C). Ours keeps that; nothing shows it until the map is ported.
+- **The sign for save stations is in the map's legend** from the first time that one could be used (0x5C3FB4): "savestation" in the blackboard's section "Legend" becomes 2 (0x1E472C). Ours keeps that ([minimap.md](minimap.md), "The legend"); nothing shows it until the map is drawn.
 - **As the use ends the HUD is there again** (0x470424).
 
 **The music isn't played yet.** Ours waits all the same, for as long as the file in the player's copy lasts: its samples by its rate, by the game's clock (`music_stream_is_there` in `src/game/world/sound_there.cpp`). The ship waits by the same function.

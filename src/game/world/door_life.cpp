@@ -10,6 +10,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/action_tags.h"
@@ -77,6 +78,7 @@ void CDoorLifeComponent::set_interaction_params(MemoryStream& given) {
 void CDoorLifeComponent::pre_begin_play() {
     CItemLifeComponent::pre_begin_play();
     m_was_opened = StringId((std::string("entity_") + entity->name.c_str() + "_open").c_str());
+    m_was_broken = StringId((std::string("entity_") + entity->name.c_str() + "_dead").c_str());
     want(State::kClosed);
 }
 
@@ -158,13 +160,16 @@ void CDoorLifeComponent::change() {
     m_wanted = State::kNone;
 }
 
-// Left out: its sound (0x00593378), and that the map shows it open (0x0051030C, 0x00508B60 and what is between).
+// Left out: its sound (0x00593378).
 void CDoorLifeComponent::open_starts() {
     if (plays_action(*entity, kOpen) || plays_action(*entity, kOpened)) return;
     m_open_for = 0;
     // One that is closing opens from as far as it is.
     start_action(*entity, m_overcharged ? kOpenBroken : kOpen, plays_action(*entity, kClose) ? kKeepsPlace | kMirrors : 0);
+    const bool for_charge = (m_opens_from_left | m_opens_from_right) & kChargeBeam;
     if (g_game) g_game->m_board.set(section_of_level(), m_was_opened, true);
+    if (g_game && for_charge) g_game->m_board.set(section_of_level(), m_was_broken, true);
+    if (g_minimap) g_minimap->door_opens(m_middle, for_charge, m_overcharged);
     forget_charge();
 }
 
