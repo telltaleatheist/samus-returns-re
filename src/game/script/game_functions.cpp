@@ -11,8 +11,11 @@
 #include "game/text/texts.h"
 #include "game/world/blocks.h"
 #include "game/world/component.h"
+#include "game/world/cutscene.h"
+#include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/husks.h"
+#include "game/world/input_component.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::script {
@@ -139,6 +142,32 @@ int load_scenario(lua_State* L) {
 
 int reset_total_play_time(lua_State*) {
     game::g_game->m_time_played = 0;
+    return 0;
+}
+
+// A truth value, and false for one that isn't there.
+int get_from_game_blackboard_section(lua_State* L) {
+    const char *section = nullptr, *name = nullptr;
+    if (!read_arguments(L, "ss", &section, &name)) return 0;
+    bool value = false;
+    game::g_game->m_board.get(StringId(section).hash(), StringId(name), &value);
+    return push_values(L, {value});
+}
+
+// Left out: the sound that waits for this ends (0x0037FEE8).
+int launch_cutscene(lua_State* L) {
+    const char* name = nullptr;
+    if (read_arguments(L, "s", &name)) game::g_cutscenes.launch(String(name));
+    return 0;
+}
+
+int is_cutscene_playing(lua_State* L) { return push_values(L, {game::cutscene_is_playing()}); }
+
+int set_player_input_enabled(lua_State* L) {
+    bool on = false, stops = false;
+    if (!read_arguments(L, "bb", &on, &stops)) return 0;
+    const game::CEntity* const player = game::game_entities().m_player.get();
+    if (auto* const its = player ? static_cast<game::CInputComponent*>(player->way(game::Way::kInput)) : nullptr) its->ignore_all(!on, stops);
     return 0;
 }
 

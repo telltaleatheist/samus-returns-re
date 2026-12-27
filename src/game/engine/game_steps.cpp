@@ -12,6 +12,7 @@
 #include "game/text/texts.h"
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
+#include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
@@ -36,7 +37,7 @@ void unload_all(unsigned) {
     flying_drops().forget();                         // in 0x001329FC
     unload_players();
 }
-void end_cutscenes() {}
+void end_cutscenes() { g_cutscenes.end(); }
 void end_item_drops() {}
 void close_menus() {}
 void drop_entities() {
@@ -48,7 +49,8 @@ bool cutscene_is_loading() { return false; }
 void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
 void tell_renderer_of_pause(bool) {}
-bool cutscene_is_playing() { return false; }
+bool cutscene_is_playing() { return g_cutscenes.plays(); }
+void step_played_cutscene(float) { g_cutscenes.step(); }
 void set_motion_blur(float) {}
 bool free_camera_has_controls() { return false; }
 void step_free_camera(float) {}

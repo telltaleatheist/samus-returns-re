@@ -284,6 +284,7 @@ add_library(msr_game STATIC
   src/game/world/blocks.cpp
   src/game/world/entity_lists.cpp
   src/game/world/entity_store.cpp
+  src/game/world/cutscene.cpp
   src/game/world/husks.cpp
   src/game/world/input_component.cpp
   src/game/world/level_loading.cpp
@@ -303,6 +304,7 @@ add_library(msr_game STATIC
   src/game/world/bomb_movement.cpp
   src/game/world/fake_physics_movement.cpp
   src/game/world/flying_pieces.cpp
+  src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp

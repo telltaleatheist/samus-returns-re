@@ -142,7 +142,7 @@ template <class C> class Declare {
         }});
     }
 
-    // One that reads what an actor file has for it by itself (Function::told). Its letters don't fit that, so a call with values does nothing.
+    // One that reads what an actor file or a script has for it by itself (Function::told).
     template <auto F> void told(const char* name, const char* letters) {
         const StringId id(name);
         if (table_.function(id)) return;

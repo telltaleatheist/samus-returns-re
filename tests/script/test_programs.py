@@ -7,6 +7,8 @@ program("script_items", target="script_calls_probe", script="tests/script/script
         files=["tests/harness/original.py", "tests/script/script_calls.py"], needs=["MSR_CODE_BIN"])
 program("thing_scripts", target="script_calls_probe", script="tests/script/thing_scripts.py",
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py"], needs=["MSR_CODE_BIN"])
+program("level_start", target="script_calls_probe", script="tests/script/level_start.py",
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py"], needs=["MSR_CODE_BIN"])
 program("menu_scripts", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["made-up"],
         files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"], x86_64=True)
 program("menu_scripts_of_the_dump", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["dump"],

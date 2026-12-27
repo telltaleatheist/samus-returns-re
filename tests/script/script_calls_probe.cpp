@@ -1,4 +1,4 @@
-// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py and thing_scripts.py, which have the original's side.
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py, thing_scripts.py and level_start.py, which have the original's side.
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
@@ -28,12 +28,17 @@
 #include "game/script/report.h"
 #include "game/script/script_host.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
+#include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
 #include "game/world/scenario.h"
+#include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
+#include "game/world/smart_object.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -254,6 +259,95 @@ bool items_command(game::CInventoryComponent& has, const std::vector<std::string
     return true;
 }
 
+// What level_start.py does: the ship with its part in a level, the player's input and life, and cutscenes. False for something else.
+struct Start {
+    explicit Start(game::CEntity& of) : samus(of) {
+        game::g_cutscenes.start([this](const String& name, game::Take& take) {
+            const auto its = takes.find(name.c_str());
+            if (its == takes.end()) return false;
+            take = its->second;
+            return true;
+        });
+    }
+    ~Start() {
+        game::g_cutscenes.end();
+        for (const game::Way way : {game::Way::kInput, game::Way::kLife}) samus.ways[static_cast<size_t>(way)] = nullptr;
+        ship.parts.clear();
+        level.m_actors.clear();
+    }
+    void show() const {
+        const auto& p = *part;
+        std::printf("thing %d %08x '%s' '%s' '%s'", p.is_enabled, bits(p.m_interpolation_time), p.m_script.c_str(), p.m48.c_str(), p.m5C.c_str());
+        for (const StringId* const each : {&p.m_usable_name, &p.m_begin_action, &p.m_abort_action, &p.m_begin_left, &p.m_abort_left, &p.m_begin_right, &p.m_abort_right}) std::printf(" '%s'", each->c_str());
+        std::printf(" uses '%s'\n", p.m_usable ? p.m_usable->name.c_str() : "-");
+    }
+    bool obey(lua_State* L, const std::vector<std::string>& given) {
+        const std::string& what = given[0];
+        if (what == "smart") {
+            if (given[1] == "plain") part = std::make_unique<game::CSmartObjectComponent>();
+            else part = std::make_unique<game::CWeightActivatedPlatformSmartObjectComponent>();
+            ship.name = StringId("ship"), ship.group = &level, part->entity = &ship;
+            level.m_actors.push_back(&ship);
+            for (size_t i = 2; i < given.size(); ++i) {
+                others.push_back(std::make_unique<game::CEntity>());
+                others.back()->name = StringId(given[i].c_str());
+                level.m_actors.push_back(others.back().get());
+            }
+            push_object(L, ship), lua_setfield(L, LUA_GLOBALSINDEX, "ship");
+            push_object(L, samus), lua_setfield(L, LUA_GLOBALSINDEX, "samus");
+            push_object(L, *part), lua_setfield(L, LUA_GLOBALSINDEX, "part");
+            show();
+        } else if (what == "values") {
+            const std::string data = from_hex(given[1]);
+            MemoryStream values;
+            values.write(data.data(), static_cast<uint32_t>(data.size()));
+            part->set_scenario_params(values);
+            show();
+        } else if (what == "starts") {
+            part->CSmartObjectComponent::begin_play();
+            show();
+        } else if (what == "tellall") {
+            part->tell_script_of_all();
+            show();
+        } else if (what == "going") {
+            for (const auto& each : level.m_actors)
+                if (each->name == StringId(given[1].c_str())) each->is_going = true;
+        } else if (what == "hasinput") {
+            if (given[1] == "1") input = std::make_unique<game::CInputComponent>(), input->entity = &samus;
+            samus.ways[static_cast<size_t>(game::Way::kInput)] = given[1] == "1" ? input.get() : nullptr;
+        } else if (what == "input") {
+            std::printf("input %d %08x\n", input->m_ignores_all, bits(input->m_deaf_seconds));
+        } else if (what == "life") {
+            life.m_life = std::bit_cast<float>(static_cast<uint32_t>(std::stoul(given[1], nullptr, 16)));
+            samus.ways[static_cast<size_t>(game::Way::kLife)] = &life;
+        } else if (what == "take") {
+            game::Take take;
+            take.m_can_be_skipped = true;
+            String* const to[] = {&take.m_name, &take.m_next, &take.m_start_script, &take.m_end_script, &take.m_skip_script, &take.m_last_script};
+            for (size_t i = 0; i < 6; ++i) to[i]->set(from_hex(given[1 + i]).c_str());
+            takes[take.m_name.c_str()] = take;
+        } else if (what == "cutscenes") {
+        } else if (what == "passes") {
+            game::g_cutscenes.step();
+            std::printf("plays %d\n", game::g_cutscenes.plays());
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    game::CEntity& samus;
+    game::ScenarioEntities level{game::game_entities()};
+    std::vector<std::unique_ptr<game::CEntity>> others;
+    game::CEntity ship;
+    std::unique_ptr<game::CSmartObjectComponent> part;
+    std::unique_ptr<game::CInputComponent> input;
+    struct : game::CLifeComponent {
+        game::HitResult hit(game::Hit&) override { return {}; }
+    } life;
+    std::map<std::string, game::Take> takes;
+};
+
 // What thing_scripts.py does with the script that she brings along. False for something else.
 struct Node : game::CAnimatedNode {
     void play(float, const game::Action&, uint32_t) override {}
@@ -345,6 +439,7 @@ int main() {
     game::CCharClassComponent has_settings;
     std::unique_ptr<game::CInventoryComponent> has;
     std::unique_ptr<Thing> thing;               // of thing_scripts.py
+    std::unique_ptr<Start> level_start;         // of level_start.py
     const auto stop = [&] {
         delayed.reset();
         if (lua::g_state)
@@ -377,7 +472,7 @@ int main() {
             continue;
         }
         if (what == "new") {
-            thing.reset();
+            thing.reset(), level_start.reset();
             stop();
             forget_samus();
             objects.clear();
@@ -531,6 +626,7 @@ int main() {
             lists.m_waiting.push_back(waits.get());
             lists.m_first_player = game::EntityHandle(samus.get());
             if (part[1] == "1") lists.m_player = game::EntityHandle(samus.get());
+            level_start = std::make_unique<Start>(*samus);
         } else if (has && items_command(*has, part)) {
         } else if (what == "thing") {
             thing = std::make_unique<Thing>(*samus);
@@ -538,6 +634,7 @@ int main() {
         } else if (what == "gone") {
             thing.reset();
         } else if (thing && thing->obey(part)) {
+        } else if (level_start && level_start->obey(L, part)) {
         } else if (what == "destroy") {
             objects.erase(part[1]);
         } else {
@@ -549,7 +646,7 @@ int main() {
             std::printf(" %s:%d", script.name.c_str(), script.loads);
         std::printf("\n");
     }
-    thing.reset();
+    thing.reset(), level_start.reset();
     forget_samus();
     stop();
     return 0;

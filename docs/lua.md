@@ -231,6 +231,7 @@ error's text goes to a local buffer that 0x18406C ignores, so **script errors ar
   field (0x234B7C) looks for a reflected property and then a reflected function, by name; a name that is neither is an
   error. Setting one (0x234EE0, 0x276A54) takes the value's type from the first letter of the field's name (`i b f v s e`),
   and does nothing when that isn't the field's type. `==` on an object that is gone is an error.
+  Calling a function (0x234FD0) writes the values one after another, as an actor file has them, and the function reads what it needs. A part's functions that an actor file calls too get just that in ours.
 - **Display object** (`__DisplayObjectType`, methods at 0x6C6BA4). The same for a widget of the menus and HUD (`src/game/script/widget_type.cpp`).
   Reading a field (0x238EBC) asks the widget for a property of that name and then for a function, and a name that is neither is an
   error. The function (0x239C68) is called with what the script gives: yes or no, numbers, texts, widgets, and a vector as three

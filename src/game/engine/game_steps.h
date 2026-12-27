@@ -31,6 +31,7 @@ void step_cutscenes(float delta);              // 0x00120140
 void load_cutscenes_asked_for();               // 0x001496D4 for each text in +0x18AC, then the list is emptied
 void tell_renderer_of_pause(bool paused);      // the renderer's +0x23D; its +0x20C gets the 1 at 0x0070EBF8
 bool cutscene_is_playing();                    // the object at 0x0076F320: one with +0xF4 set, or a text at +0x04
+void step_played_cutscene(float delta);        // 0x002EDC8C, once in the world's step, while one plays
 void set_motion_blur(float strength);          // 0x0013D93C, "MOTION_BLUR_LEVEL"
 bool free_camera_has_controls();               // 0x00144CE8 (0x001802CC for INGAME), 0x001826E8, 0x0011F074
 void step_free_camera(float delta);            // 0x0019B850

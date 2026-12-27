@@ -57,6 +57,7 @@ void let_camera_go() {}
 void make_menu_of_play(ObjectRef&) {}
 void take_away_menu_of_play(ObjectRef&) {}                       // its enter and leave alone do these four
 bool cutscene_is_playing() { return false; }
+void step_played_cutscene(float) {}
 void call_59CD00() {}
 void step_entities(float) {}                                     // after the calls, so not compared
 void step_shots(float) {}

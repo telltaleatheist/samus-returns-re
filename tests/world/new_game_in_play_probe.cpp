@@ -1,4 +1,5 @@
-// A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, and the stick has Samus walk there.
+// A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
+// passed over; then the stick has Samus walk there.
 // Nothing is asked for by the test. Nothing is written into the folder for saves, either. The dump is MSR_DUMP's; that folder is made for this.
 // With MSR_PICTURES, a folder, a picture is saved there as the first level is there: new_game.
 #include <algorithm>
@@ -23,7 +24,9 @@
 #include "game/menus/main_menu.h"
 #include "game/reflection/class.h"
 #include "game/tunables/balance_file.h"
+#include "game/script/report.h"
 #include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
 #include "game/world/scenario.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
@@ -40,6 +43,7 @@ SDL_Joystick* pad = nullptr;
 std::set<int32_t> seen;                 // the menu's states
 std::set<int32_t> pages;                // the story's
 uint32_t level_since = 0;
+int failed = 0, waits_for_cutscene = 0;    // scripts' calls that ended with an error or weren't made; steps in the level while a cutscene plays
 float x_before = 0;
 const char* const pictures = std::getenv("MSR_PICTURES");
 
@@ -98,8 +102,15 @@ void at_step(uint32_t frame) {
     }
     const uint32_t since = frame - level_since;
     if (since == kSettles - 1 && pictures) g_renderer = &keeper;
+    waits_for_cutscene += cutscene_is_playing();
     if (since == kSettles) {
         save("new_game");
+        const auto* const input = static_cast<const CInputComponent*>(samus->way(Way::kInput));
+        const auto& marks = g_game->m_board.section(StringId("PlayedCutscenes").hash()).values.entries();
+        const auto played = std::count_if(marks.begin(), marks.end(), [](const auto& each) { return each.kind == 'b'; });   // its own id is there too
+        check(!cutscene_is_playing() && waits_for_cutscene <= 1 && played == 4, "the cutscene's four takes are passed over at once: " + std::to_string(waits_for_cutscene) + " steps, " + std::to_string(played));
+        check(input && !input->m_ignores_all && !input->m_is_deaf, "her input is on again");
+        check(!failed, "each function of a script ended without an error");
         x_before = samus->place.place().x;
         std::printf("  Samus is at %.1f %.1f\n", double(x_before), double(samus->place.place().y));
     }
@@ -141,14 +152,20 @@ int main() {
         pad = id ? SDL_OpenJoystick(id) : nullptr;
         if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
+        script::on_report = [](const script::Report& report) {
+            if (report.kind != script::Report::kCallFailed && report.kind != script::Report::kBadArguments) return;
+            ++failed;
+            std::printf("  a script failed: %s %s\n", report.name.c_str(), report.detail.c_str());
+        };
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
+        script::on_report = {};
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
     check(std::filesystem::is_empty(folder), "nothing is written for a save");
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 5;
+    constexpr int kChecks = 8;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

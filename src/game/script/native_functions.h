@@ -53,8 +53,12 @@ int save_game(lua_State* L);                         // @ 0x002239EC
 int save_new_game(lua_State* L);                     // @ 0x00228314
 int load_scenario(lua_State* L);                     // @ 0x00229AB0
 int reset_total_play_time(lua_State* L);             // @ 0x002343C0
+int get_from_game_blackboard_section(lua_State* L);  // @ 0x00242DE0
+int launch_cutscene(lua_State* L);                   // @ 0x0022C964
+int is_cutscene_playing(lua_State* L);               // @ 0x00232AF8
 
 int entity(lua_State* L);                            // @ 0x00224C84
+int set_player_input_enabled(lua_State* L);          // @ 0x0023AF9C
 int set_entity_action(lua_State* L);                 // @ 0x0022E49C
 int disable_entity(lua_State* L);                    // @ 0x0022B7E4
 int create_logic_camera(lua_State* L);               // @ 0x00231E6C

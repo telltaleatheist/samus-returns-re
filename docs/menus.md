@@ -844,9 +844,9 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **0x26C11C** (532) empties the boards and has a thread read the profile's file. **0x116CB0** (4,460) is no step of a new game: it returns at once unless a save or a load has just ended (+0x3B4 on, +0x3B5 off), and then tells the scripts and MAINMENU what came of it. By its kind (+0x3DC): 2 read,
   3 saved, 4 deleted, 5 the three files' summary, which is most of it.
 - **Nothing is written by the start of a game itself:** 0x26D13C writes the file (0x26C330) only when its last argument isn't 0, and here it is. `Game.SaveNewGame` does have the original write (0x26C330 with 2). Ours writes no file yet.
-- **What the first level's own script then asks for and ours hasn't:** its cutscene (`Game.LaunchCutscene`, 0x22C964), and that the player can't steer meanwhile (`Game.SetPlayerInputEnabled`, 0x23AF9C). `OnShipStartPointTeleport` stops with an error, as the ship's part that can be used isn't ported. So Samus stands on the ship at once.
+- **What the first level's own script then asks for:** its cutscene, which ours passes over ([cutscenes.md](cutscenes.md)), so Samus stands on the ship at once; that the player can't steer meanwhile (`Game.SetPlayerInputEnabled`, 0x23AF9C); and the ship's part ([smart-objects.md](smart-objects.md)).
 - **Checked:** `menu_scripts_of_the_dump` starts a game for each file, with each difficulty and in three modes, by two script functions made up for it, and compares the boards byte by byte, the request, the mode, the profile's name and the time played; and LoadScenario with six sets of arguments in each mode. Stood in for: the sound,
-  and the wait for a save that is being written (0x11FB00). `new_game_in_play` goes by a gamepad's A alone from the title into the first level, with the game's own scripts, and Samus walks.
+  and the wait for a save that is being written (0x11FB00). `new_game_in_play` goes by a gamepad's A alone from the title into the first level, with the game's own scripts, of which none fails, and Samus walks.
 - **An existing file** goes to state 18 instead: ten functions, 12,020 bytes (enter alone 8,224), from there to 34, 39, 29 or 23. Its helpers besides those above: 0x4D810C 96, 0x1D0200 32.
   Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
 

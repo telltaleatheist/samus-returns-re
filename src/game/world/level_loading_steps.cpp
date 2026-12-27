@@ -1,5 +1,6 @@
 #include "game/world/level_loading_steps.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <limits>
@@ -7,6 +8,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
@@ -32,6 +34,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
+#include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/flying_drops.h"
@@ -87,6 +90,29 @@ template <class Read> void read_file(const char* path, Read read) {
     if (const file::FilePtr file = open(path); file && !read(file->bytes())) std::fprintf(stderr, "A level's file is damaged: %s\n", path);
 }
 
+// The pack of a take: named as its file, or as the cutscene that it is of, which is the file's name without its number or without that and a letter. @ 0x0019C5C8, where the pack must be
+// mounted. One that a sub-area keeps locked is opened for this alone.
+bool read_take(const String& name, Take& take) {
+    file::PackDevice& packs = *files->packs;
+    std::string stem(name.c_str());
+    stem.erase(0, stem.rfind('/') + 1);
+    stem.resize(std::min(stem.find('.'), stem.size()));
+    for (const size_t shorter : {0, 2, 3}) {
+        if (stem.size() <= shorter) break;
+        const StringId pack(("packs/cutscenes/" + stem.substr(0, stem.size() - shorter) + ".pkg").c_str());
+        const bool was_there = packs.find_pack(pack);
+        if (!was_there && !files->manager->mount(pack)) continue;
+        file::Pack& its = *packs.find_pack(pack);
+        const bool was_locked = std::exchange(its.locked, false);
+        bool good = false;
+        if (const file::FilePtr file = open(name.c_str())) good = take.read(file->bytes());
+        its.locked = was_locked;
+        if (!was_there) files->manager->unmount(pack, false);
+        return good;
+    }
+    return false;
+}
+
 void drop_level() {
     if (!level) return;
     level->scenario.reset();
@@ -115,9 +141,11 @@ void begin_level_loading(file::Files& of_program) {
     store = std::make_unique<EntityStore>(game_entities(), *classes);
     sub_areas = std::make_unique<SubAreas>();
     g_sub_areas = sub_areas.get();
+    g_cutscenes.start(read_take);
 }
 
 void end_level_loading() {
+    g_cutscenes.end();
     drop_level();
     g_sub_areas = nullptr;
     sub_areas.reset();

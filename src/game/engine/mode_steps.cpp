@@ -16,6 +16,7 @@ void IngameMode::step(float delta) {
     if (is_paused()) return;
     if (m_end < 2) {                                               // then the world stands still
         step_attack_turns(delta);
+        if (cutscene_is_playing()) step_played_cutscene(delta);
         if (!cutscene_is_playing()) step_entities(delta);
         step_shots(delta);
         step_pooled_pictures(delta);
@@ -34,11 +35,15 @@ void IngameMode::leave(const String& next) {                        // only what
 
 void MainMenuMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
+    if (cutscene_is_playing()) step_played_cutscene(delta);
     if (!cutscene_is_playing()) step_entities(delta);
 }
 void MainMenuMode::v44() {}
 
-void CutsceneMode::step(float delta) { script::make_delayed_calls(delta, is_paused()); }
+void CutsceneMode::step(float delta) {
+    script::make_delayed_calls(delta, is_paused());
+    if (cutscene_is_playing()) step_played_cutscene(delta);
+}
 void CutsceneMode::enter(const String&) {}
 void CutsceneMode::leave(const String&) {}
 

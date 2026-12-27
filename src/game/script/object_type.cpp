@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 
+#include "game/base/memory_stream.h"
 #include "game/reflection/class.h"
 #include "game/script/arguments.h"
 #include "game/script/object_types.h"
@@ -45,8 +46,16 @@ void push_value(lua_State* L, const Value& value) {
         lua_pushstring(L, std::get<const char*>(value) ? std::get<const char*>(value) : "");
 }
 
+// A truth value takes a byte, a number four, a text its length and one more. In 0x00228618
+void write_value(MemoryStream& to, const Value& value) {
+    if (const auto* const on = std::get_if<bool>(&value)) to.fill(*on, 1);
+    else if (const auto* const text = std::get_if<const char*>(&value)) to.write(*text, uint32_t(std::strlen(*text)) + 1);
+    else if (const auto* const number = std::get_if<float>(&value)) to.write(number, sizeof *number);
+}
+
 // Calls a function of the object. The original writes the arguments to a stream that the function reads as it likes
-// (0x00228618); ours has them by type, so here they must be what the function was registered with, or more. @ 0x00234FD0
+// (0x00228618). Ours does so for a component's functions that read an actor file's values too; the others have them by type, so for
+// those they must be what the function was registered with, or more. @ 0x00234FD0
 int call_function(lua_State* L) {
     constexpr int kMost = 16;
     const char* name = luaL_checkstring(L, lua_upvalueindex(1));
@@ -76,6 +85,12 @@ int call_function(lua_State* L) {
     const Function* const function = own ? own->function(StringId(name)) : nullptr;
     if (!function)
         return 0;
+    if (function->told && !objects) {
+        MemoryStream values;
+        for (const Value& each : given) write_value(values, each);
+        function->told(*object, values);
+        return 0;
+    }
     const size_t wanted = std::strlen(function->letters);
     bool fit = !objects && given.size() >= wanted;
     for (size_t i = 0; fit && i < wanted; ++i)
