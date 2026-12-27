@@ -6,6 +6,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/picture_pool.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
@@ -68,6 +69,7 @@ bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen(bool) {}
 void step_attack_turns(float delta) { attack_turns().step(delta); }
 void step_shots(float delta) { g_shots.step(delta); }
+void step_pooled_pictures(float delta) { picture_pool().step(delta); }
 
 // Left out: a camera of a file's (CAnimatedCamera) that has the ear where it is, or where it looks (0x002EA6D8).
 static void place_the_ear(const CEntity& camera, const CEntity& player) {

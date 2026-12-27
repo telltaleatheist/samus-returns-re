@@ -275,7 +275,7 @@ So the map and the pause menu are the game paused, in a mode that steps all the 
 
 **INGAME.** Step: whether the world's objects step (0x19B2E4; not in a pause, unless the free camera is on; they are drawn either way); the scripts' timers (0x3E0F28), told whether it is
 paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then the creatures' turns to attack (0x27498C), the cutscene if there is
-one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too: Samus's end, begun by
+one, else the entities (0x26DBD4), then the [shots](shots.md) (0x273E94) and the pool of [pictures](pictures.md) (0x3A8108). When byte +0x68 is above 0, 0x24FD90 runs too: Samus's end, begun by
 her death, and from its second part on the entities and shots stand still ([checkpoints.md](checkpoints.md), "After her death").
 Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and
 the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to INGAME_MENU and MAP_MENU it unloads nothing; to CREDITS it drops the HUD; to
@@ -426,7 +426,7 @@ Calls of script functions go to the script host (`src/game/script`).
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
-0x1255F8 is ported ([drops](drops.md)). The smaller of 0x1211E8 (0.3), 0x273E94 (5.9) and 0x3A8108 (0.1) go with sound and graphics.
+0x1255F8 is ported ([drops](drops.md)). So are 0x273E94 ([shots](shots.md)) and 0x3A8108 ([pictures](pictures.md)). 0x1211E8 (0.3) goes with sound.
 
 ## Not checked
 

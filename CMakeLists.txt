@@ -403,6 +403,7 @@ add_library(msr_data STATIC
   src/game/graphics/animation_tree_file.cpp
   src/game/graphics/drawing_start.cpp
   src/game/graphics/held_billboards.cpp
+  src/game/graphics/picture_pool.cpp
   src/game/graphics/held_model.cpp
   src/game/graphics/large_items.cpp
   src/game/graphics/material.cpp
@@ -621,6 +622,8 @@ add_executable(drops_probe EXCLUDE_FROM_ALL tests/world/drops_probe.cpp)
 target_link_libraries(drops_probe PRIVATE msr_game)
 add_executable(drop_directions_probe EXCLUDE_FROM_ALL tests/world/drop_directions_probe.cpp)
 target_link_libraries(drop_directions_probe PRIVATE msr_game)
+add_executable(picture_pool_probe EXCLUDE_FROM_ALL tests/world/picture_pool_probe.cpp)
+target_link_libraries(picture_pool_probe PRIVATE msr_game)
 add_executable(flying_drops_probe EXCLUDE_FROM_ALL tests/world/flying_drops_probe.cpp)
 target_link_libraries(flying_drops_probe PRIVATE msr_game)
 add_executable(pieces_probe EXCLUDE_FROM_ALL tests/world/pieces_probe.cpp)

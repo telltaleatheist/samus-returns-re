@@ -49,6 +49,7 @@ void show_loading_screen(bool shown);          // 0x001362DC
 void step_entities(float delta);               // 0x0026DBD4, with 1
 void step_attack_turns(float delta);           // 0x0027498C, of world/attack_turns.h
 void step_shots(float delta);                  // 0x00273E94, of combat/shots.h
+void step_pooled_pictures(float delta);        // 0x003A8108, of graphics/picture_pool.h
 void add_and_delete_entities();                // 0x00116338
 void step_save_thread(float delta);            // 0x0011FC88
 void finish_save_or_load();                    // 0x00116CB0

@@ -62,7 +62,7 @@ void BillboardItem::make_material() {
     resource::MaterialState& state = m_material.m_state;
     state.depth_compare = 5;
     state.depth_write = 0;
-    state.depth_test = 1;   // the item's +0x2F5, which nothing ported clears
+    state.depth_test = 1;
     state.blend = 1;
     m_material.m_cull = 2;
     set_adds(false);

@@ -106,7 +106,7 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 
 - **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
 - **Aeion gives nothing** (0x141E80, 0x144C58, 0x168714): the part "SPECIALENERGY" that has hers isn't ported.
-- **Its pictures** (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264), with the random numbers that they draw, **and its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
+- **Its pictures** (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264; the [pool](pictures.md) they are in is ported), with the random numbers that they draw, **and its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
 - That the drops don't get older while +0x3310 is 0, which only the camera sets.
 - **DNA**, which is an actor of its own (0x5469C8, 0x546590).
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.

@@ -51,6 +51,7 @@ struct BillboardItem : DrawnItem {      // @ 0x001B9708
 
     void set_room(uint32_t count) { m_room = count < kMost ? count : kMost; }   // @ 0x00155810
     void set_adds(bool adds);                          // @ 0x001729D4, its light is added to what is behind it, or covers it
+    void set_depth_test(bool on) { m_material.m_state.depth_test = on; }   // @ 0x00174A18, the item's +0x2F5 too
     void set_mix_color(uint32_t which, const float (&color)[4]);   // 0x001BE018 and before it
     // They stay the caller's until the next step. @ 0x0013E1FC
     void give(const Billboard* all, uint32_t count);

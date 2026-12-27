@@ -57,7 +57,7 @@ struct Material {
     // Made at its first draw. The original has finished commands for the graphics chip, 8 bytes for each of these.
     std::unique_ptr<DrawState> m_kept_state;      // +0xA8, without depth
     std::unique_ptr<TextureStates> m_kept_textures;   // +0xB0
-    // +0xBD not kept, 1 byte: whether the fog falls on it. It does on all that are ported
+    // +0xBD not kept, 1 byte: whether the fog falls on it. It does on all that are ported (draw_billboards)
     bool m_corner_lights = true;                  // +0xBE, not in the file: the points that light corners fall on it
 };
 

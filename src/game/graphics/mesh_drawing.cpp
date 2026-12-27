@@ -229,7 +229,8 @@ void draw_particles(Drawer& drawer, const ObjectNode& node) {
     draw_node(drawer, node, false, true);
 }
 
-// Left out: a material that the fog doesn't fall on, which no such pictures have.
+// Left out: a material that the fog doesn't fall on (its +0xBD). For those drawn once a switch that nothing sets (0x0070AE53) has it fall on them all the same;
+// none that is drawn twice has one.
 void draw_billboards(Drawer& drawer, const ObjectNode& node, bool twice) {
     Material* const material = node.m_material;
     if (!shows(node) || !material || !(material->m_state.flags & drawer.m_drawn_flags)) return;

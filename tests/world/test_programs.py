@@ -156,6 +156,7 @@ program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_C
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops", target="drops_probe", script="tests/world/drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drop_directions", target="drop_directions_probe", script="tests/world/drop_directions.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("picture_pool", target="picture_pool_probe", script="tests/world/picture_pool.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("flying_drops", target="flying_drops_probe", script="tests/world/flying_drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops_taken", target="flying_drops_probe", script="tests/world/drops_taken.py", needs=["MSR_CODE_BIN"], files=["tests/world/flying_drops.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])

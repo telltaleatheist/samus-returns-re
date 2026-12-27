@@ -18,6 +18,7 @@ void IngameMode::step(float delta) {
         step_attack_turns(delta);
         if (!cutscene_is_playing()) step_entities(delta);
         step_shots(delta);
+        step_pooled_pictures(delta);
     }
     if (m_end) step_end(delta);
 }

@@ -17,6 +17,7 @@
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/picture_pool.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/surroundings.h"
 #include "game/input/input_devices.h"
@@ -157,6 +158,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_menus = nullptr;
     game::g_surroundings = nullptr;
     game::g_shots.end();
+    game::picture_pool().end();
     drawing.reset();   // after the stages, which take their cameras out of it
     game::g_frame_drawing = nullptr;
     game::g_renderer = nullptr;
