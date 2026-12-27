@@ -16,6 +16,9 @@ class MemoryStream {
     MemoryStream& operator=(const MemoryStream&) = delete;
 
     uint32_t size() const { return size_; }                  // @ 0x00538710
+    uint32_t place() const { return place_; }
+    const uint8_t* data() const { return data_; }
+    uint32_t left() const { return place_ < size_ ? size_ - place_ : 0; }
     bool has_more() const { return int32_t(place_) < int32_t(size_); }   // inline at 0x003AB674
     // Moves to a place from the start. Past the end it goes to the end and answers false; so it does at the end itself.
     bool move_to(uint32_t place);                            // @ 0x001D1240

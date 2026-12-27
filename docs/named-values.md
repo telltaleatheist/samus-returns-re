@@ -33,6 +33,8 @@ I saw `u` and `c` only where blackboards and saves use them, and `v` only in the
 A count, then for each value the name's hash, the letter and the value; a text ends with a 0. The caller says what happens to a name that is there already: its value is replaced, as
 a blackboard wants it, or stays and the file's is passed over, as an actor file wants it. In the second way a text takes only its own length, not 256.
 
+**Written** (in 0x24BA84) it is the same: only a text's own length, and of `c` its count and its bytes.
+
 ## Quirks, kept
 
 - **A value that is there keeps its kind and its place, whatever is written.** Setting a number where there was a yes or no writes 4

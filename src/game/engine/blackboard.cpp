@@ -2,7 +2,11 @@
 
 #include <bit>
 #include <cmath>
+#include <memory>
+#include <utility>
 #include <vector>
+
+#include "game/data/file_reader.h"
 
 namespace msr::game {
 namespace {
@@ -169,6 +173,40 @@ void Blackboard::set_unchanged() {
 
 void Blackboard::set_changed() {
     for (uint32_t i = 0; i < sections_.size(); ++i) sections_.value(i)->set_changed();
+}
+
+void Section::write(MemoryStream& to) {
+    values.write(to);
+    changed = false;
+}
+
+void Blackboard::write(SectionPackage* package, MemoryStream& to) {
+    PairList<uint32_t, Section*>& sections = package ? package->sections : sections_;
+    to.move_to(0);
+    const uint32_t count = sections.size();
+    to.write(&count, 4);
+    for (uint32_t i = 0; i < count; ++i) sections.value(i)->write(to);
+    if (package) package->changed = false;
+}
+
+// What a section is known by is among its values: a number, or its name. FIX (A): the original doesn't notice a file that is cut off or
+// damaged, and adds what it makes of it.
+bool Blackboard::read(data::FileReader& from) {
+    std::vector<std::pair<uint32_t, std::unique_ptr<Section>>> made;
+    const auto count = from.take<uint32_t>();
+    for (uint32_t i = 0; i < count && from.good(); ++i) {
+        auto section = std::make_unique<Section>();
+        if (!section->values.read(from, true)) return false;
+        const uint32_t name = Section::s_id_name.hash();
+        uint32_t id = StringId().hash();
+        String text;
+        if (section->values.get(name, &text)) id = text.hash();
+        section->values.get_hash(name, &id);
+        if (id != StringId().hash()) made.emplace_back(id, std::move(section));
+    }
+    if (!from.good()) return false;
+    for (auto& [id, section] : made) add(id, section.release());
+    return true;
 }
 
 SectionPackage& Blackboard::make_package(const StringId& name) {

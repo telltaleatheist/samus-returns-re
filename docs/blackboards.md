@@ -69,13 +69,28 @@ they differ in the board they take and in nothing that shows: `SetProp` measures
 and the volatile `GetProp` takes the ids twice (0x23B168). The lists differ: only `Blackboard` has `AddPackage`, `SetDefaultPackage`, `DeleteSection` and
 `CopyCurrentToCheckPointAndSaveData`, and `VolatileBlackboard` has neither `Load` nor `ResetWithExceptionList`.
 
+## In a file
+
+A file has the sections of one package, or all of a blackboard without packages (0x24B964, `Blackboard::write`): their count, then each section as its count
+of values and the values ([named-values.md](named-values.md)). There is no sum to check it by, no version and no name of what it is.
+
+- **Written,** the sections and the package count as unchanged. The stream it is written to is used from its start again, so a file is as long as the stream's place, not its size.
+- **Read** (0x24C0F4, `Blackboard::read`), each section is added under the id that its value `ID` has: a number, `u`, or a text, `s`, whose hash it is then. One without
+  such a value is dropped. Nothing is taken out before, and one that is there already stays the one that is found.
+- **The names are lost,** as they are when a section is copied: only their hashes are in the file.
+- **A damaged file:** the original notices nothing. It takes one that is cut off as if it were whole, with the last bytes read over and over, and asks for as much memory as a count
+  says. Ours refuses it and leaves the blackboard as it was. A changed byte that still makes sense, such as another number, neither notices.
+
 ## Not ported
 
-Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C), with the scripts' `Load` (0x225E60, 0x2335C4), and writing one, which come with the saves.
+Finding the files by name (0x24B744), with the scripts' `Load` (0x225E60, 0x2335C4), and the files themselves (0x3F9ACC, 0x3F9938), which come with the saves.
 
 ## Tests
 
 `tests/engine/test_blackboard.py` runs each function beside the original's, on blackboards of 0 to 11 sections with 0 to 3 packages, with and without a
 default one. The getters for a yes or no and for a whole number are only inline in the original; ours are the table's own, which the table's tests reach.
+
+`tests/engine/test_saved_boards.py` compares the writing and the reading with the original's, with sections of 0 to 40 values of every kind. Both are held against the same made-up files, so what
+one side writes the other reads. `saved_boards` is ours alone: long texts, and files that are cut off or damaged.
 
 `script_calls` ([lua.md](lua.md)) calls the scripts' functions from made-up scripts and compares what they give back, and what the blackboards then hold.

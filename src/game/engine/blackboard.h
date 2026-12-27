@@ -9,6 +9,8 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 
+namespace msr::data { class FileReader; }
+
 namespace msr::game {
 
 class Blackboard;
@@ -34,6 +36,7 @@ struct Section {
     explicit Section(const Section& other);         // @ 0x001C5A30: in no package, and without the names (docs/blackboards.md)
 
     void set_changed();                             // inline at 0x001C5428
+    void write(MemoryStream& to);                   // @ 0x0024BA84, and marks it as unchanged
     // Sets the text unless it is there already.
     void set_text(const StringId& name, const String& text);   // @ 0x001C5710
 
@@ -87,6 +90,11 @@ class Blackboard {
     void take_from(const Blackboard* other, Take what);                   // @ 0x001A494C
     void set_changed();                             // @ 0x0024B544
     void set_unchanged();                           // each section and package. @ 0x001A4704
+    // The sections of one package, or all of them when there are no packages, written from the stream's start: up to its place are
+    // the bytes of a file. docs/blackboards.md, "In a file".
+    void write(SectionPackage* package, MemoryStream& to);                // @ 0x0024B964
+    // Adds the sections of such a file. False for one that is cut off or damaged, and then none is added.
+    bool read(data::FileReader& from);              // @ 0x0024C0F4
     void lock(bool locked) { locked_ = locked; }    // inline at 0x00143A1C, 0x0013081C
 
     // A package is made anew each time, also when there is one of that name.

@@ -46,6 +46,7 @@ class NamedValues {
     bool get(uint32_t id, float* value);
     bool get(uint32_t id, String* value);
     bool get(uint32_t id, Vector3* value);                    // inline at 0x005A5E88
+    bool get_hash(uint32_t id, uint32_t* value);              // inline at 0x0024C0F4
     bool get_number(const StringId& name, float* value);      // @ 0x001D988C: a float, or an int made one
 
     // Copies the other's values into this one, which has none, but not its names.
@@ -54,6 +55,9 @@ class NamedValues {
     // Adds what a file holds. A name that is there already keeps its value, unless `replace`. False, with those before it added,
     // at a kind there isn't; so at the file's end, which spoils the reader.
     bool read(data::FileReader& from, bool replace);          // @ 0x00211D4C
+
+    // Adds them all to `to`, as `read` takes them.
+    void write(MemoryStream& to);                             // inline at 0x0024BA84
 
     const List<Entry>& entries() const { return entries_; }
     const List<StringId>& names() const { return names_; }    // of those set by a StringId
@@ -74,6 +78,7 @@ class NamedValues {
     }
 
  private:
+    void write_value(const Entry& entry, uint32_t size, MemoryStream& to);
     template <class V, class T>
     bool hand_over(uint32_t id, T& to) {
         V value{};

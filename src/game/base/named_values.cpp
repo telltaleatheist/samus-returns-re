@@ -1,5 +1,6 @@
 #include "game/base/named_values.h"
 
+#include <algorithm>
 #include <cstring>
 
 #include "game/data/file_reader.h"
@@ -120,6 +121,10 @@ bool NamedValues::get(uint32_t id, int32_t* value) {
     return go_to_value(id, 'i') && (values_.read(value, 4), true);
 }
 
+bool NamedValues::get_hash(uint32_t id, uint32_t* value) {
+    return go_to_value(id, 'u') && (values_.read(value, 4), true);
+}
+
 bool NamedValues::get(uint32_t id, float* value) {
     return go_to_value(id, 'f') && (values_.read(value, 4), true);
 }
@@ -179,6 +184,43 @@ bool NamedValues::read(data::FileReader& from, bool replace) {
         if (kind == 's' && replace && size < MemoryStream::kText) values_.fill(0, MemoryStream::kText - size);   // else as long as it is
     }
     return true;
+}
+
+// As for asking by name: the first of that name, and nothing but zeros if it has another kind.
+void NamedValues::write_value(const Entry& entry, uint32_t size, MemoryStream& to) {
+    uint8_t bytes[12] = {};
+    if (go_to_value(entry.id, entry.kind)) values_.read(bytes, size);
+    to.write(bytes, size);
+}
+
+void NamedValues::write(MemoryStream& to) {
+    const uint32_t count = entries_.size();
+    to.write(&count, 4);
+    for (const Entry& entry : entries_) {
+        to.write(&entry.id, 4);
+        to.write(&entry.kind, 1);
+        switch (entry.kind) {
+            case 'b': write_value(entry, 1, to); break;
+            case 'f': case 'i': case 'u': write_value(entry, 4, to); break;
+            case 'v': write_value(entry, 12, to); break;
+            case 's': {
+                char text[MemoryStream::kText + 1] = "";
+                if (go_to_value(entry.id, 's')) values_.read_text(text);
+                text[data::FileReader::kLongestText] = 0;   // FIX (A): as much as can be read again; docs/fixes.md
+                to.write(text, static_cast<uint32_t>(std::strlen(text)) + 1);
+                break;
+            }
+            case 'c': {
+                uint32_t size = 0;
+                if (go_to_value(entry.id, 'c')) values_.read(&size, 4);
+                size = std::min(size, values_.left());      // FIX (A): the original writes what lies behind the values
+                to.write(&size, 4);
+                to.write(values_.data() + values_.place(), size);
+                values_.move_to(values_.place() + size);
+                break;
+            }
+        }
+    }
 }
 
 }  // namespace msr
