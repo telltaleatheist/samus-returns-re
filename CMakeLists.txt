@@ -394,6 +394,7 @@ add_library(msr_game STATIC
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
   src/game/world/hornoad_ai.cpp
+  src/game/world/electric_area.cpp
   src/game/world/gravitt_ai.cpp
   src/game/world/moheek_ai.cpp
   src/game/world/boss_ai.cpp
@@ -479,6 +480,7 @@ add_library(msr_data STATIC
   src/game/graphics/cover_in_pass.cpp
   src/game/graphics/held_effect.cpp
   src/game/graphics/attachment.cpp
+  src/game/graphics/electric_ground.cpp
   src/game/graphics/shared_effects.cpp
   src/game/graphics/particle_corners.cpp
   src/game/graphics/particle_rules.cpp
@@ -661,6 +663,9 @@ target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
 add_executable(gravitt_in_play_probe EXCLUDE_FROM_ALL tests/world/gravitt_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gravitt_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
+add_executable(moheek_electric_in_play_probe EXCLUDE_FROM_ALL tests/world/moheek_electric_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(moheek_electric_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(moheek_electric_in_play_probe PRIVATE tests/graphics)
 add_executable(moheek_in_play_probe EXCLUDE_FROM_ALL tests/world/moheek_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(moheek_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(moheek_in_play_probe PRIVATE tests/graphics)
@@ -737,6 +742,8 @@ add_executable(drop_directions_probe EXCLUDE_FROM_ALL tests/world/drop_direction
 target_link_libraries(drop_directions_probe PRIVATE msr_game)
 add_executable(picture_pool_probe EXCLUDE_FROM_ALL tests/world/picture_pool_probe.cpp)
 target_link_libraries(picture_pool_probe PRIVATE msr_game)
+add_executable(electric_ground_probe EXCLUDE_FROM_ALL tests/world/electric_ground_probe.cpp)
+target_link_libraries(electric_ground_probe PRIVATE msr_game)
 add_executable(flying_drops_probe EXCLUDE_FROM_ALL tests/world/flying_drops_probe.cpp)
 target_link_libraries(flying_drops_probe PRIVATE msr_game)
 add_executable(pieces_probe EXCLUDE_FROM_ALL tests/world/pieces_probe.cpp)

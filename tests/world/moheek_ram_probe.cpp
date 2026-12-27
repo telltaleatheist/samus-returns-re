@@ -1,4 +1,4 @@
-// The ram of a moheek, on the requests of tests/world/moheek_ram.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+// The attacks of a moheek, on the requests of tests/world/moheek_ram.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -10,6 +10,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/shared_effects.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
@@ -50,6 +51,19 @@ struct Creature {                                    // the settings belong to i
     CSideEnemyMovement side;
 };
 
+void say_settings(const CCharClassAttack& its, const CCharClassRamAttack* ram) {
+    std::printf("'%s' '%s' %d %d %d %d %d %d\nnumbers", its.m_name.c_str(), its.m_action.c_str(), int(its.m_flying), its.m_on_screen, its.m_after_pause, its.m_reaches_target, int(its.m_target_is), int(its.m_sight));
+    for (const float each : {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height, its.m_least_distance, its.m_most_distance}) std::printf(" %x", bits(each));
+    if (ram) {
+        for (const float each : {ram->m_least, ram->m_most, ram->m_reached_for}) std::printf(" %x", bits(each));
+        std::printf(" %d %d %d", ram->m_only_as_far, ram->m_only_ahead, ram->m_not_at_corners);
+    }
+    std::printf("\npreset");
+    const auto& preset = *dynamic_cast<const CAttackPreset_Default*>(its.preset(0));
+    for (const float each : {preset.m_least_pause, preset.m_most_pause, preset.m_again_after, preset.m_near, preset.m_medium, preset.m_far, preset.m_abused_near, preset.m_abused_medium, preset.m_abused_far}) std::printf(" %x", bits(each));
+    std::printf(" %d %d %d %d %d\n", preset.m_enabled, preset.m_looks_to_target, preset.m_looks_away, int(preset.m_player_is), preset.m_minds_distance);
+}
+
 }  // namespace
 
 // In place of the game's, which would need the actions of a file.
@@ -82,21 +96,15 @@ int main() {
             now->ai.take_settings(&now->settings, false);
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->navigation), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->side)}) each->entity = &entity;
             now->navigation.pre_begin_play();
-            now->ram.m_entity = &entity, now->ram.take_settings(&now->settings.m_ram);
+            now->ai.m_electricity.m_entity = now->ram.m_entity = &entity, now->ram.take_settings(&now->settings.m_ram);
             now->moves.its = now->side.its = &walks;
             const CCharClassRamAttack& its = now->settings.m_ram;
-            std::printf("'%s' '%s' %d %d %d %d %d %d\n", its.m_name.c_str(), its.m_action.c_str(), int(its.m_flying), its.m_on_screen, its.m_after_pause, its.m_reaches_target, int(its.m_target_is), int(its.m_sight));
-            const float numbers[] = {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height,
-                                     its.m_least_distance, its.m_most_distance, its.m_least, its.m_most, its.m_reached_for};
-            std::printf("numbers");
-            for (const float each : numbers) std::printf(" %x", bits(each));
-            std::printf(" %d %d %d\npreset", its.m_only_as_far, its.m_only_ahead, its.m_not_at_corners);
-            const auto& preset = *dynamic_cast<const CAttackPreset_Default*>(its.preset(0));
-            const float more[] = {preset.m_least_pause, preset.m_most_pause, preset.m_again_after, preset.m_near, preset.m_medium, preset.m_far, preset.m_abused_near, preset.m_abused_medium, preset.m_abused_far};
-            for (const float each : more) std::printf(" %x", bits(each));
-            std::printf(" %d %d %d %d %d\n", preset.m_enabled, preset.m_looks_to_target, preset.m_looks_away, int(preset.m_player_is), preset.m_minds_distance);
+            const CCharClassElectrifyFloorAttack& other = now->settings.m_electricity;
+            say_settings(its, &its), say_settings(other, nullptr);
             const CRamAttack& ram = now->ai.m_ram;
             std::printf("%u %d %d %d follows %d\n", its.m_presets.size(), now->ai.m_attacks.begin()[0] == &ram, ram.m_its == &its, ram.m_its_ram == &its, int(now->settings.m_follows));
+            const CMoheekElectricAttack& electric = now->ai.m_electricity;
+            std::printf("%u %u %d %d %d\n", other.m_presets.size(), now->ai.m_attacks.size(), now->ai.m_attacks.begin()[1] == &electric, electric.m_its == &other, electric.m_its_electric == &other);
         } else if (what == "around") {
             const uint32_t how = words.next();
             const Vector3 here = words.vector(), there = words.vector(), angles = words.vector(), look = words.vector();
@@ -114,7 +122,7 @@ int main() {
             game_entities().m_player = EntityHandle(&hers);
             g_level_shapes = how & 2 ? &level : nullptr;
             moves.look = look, moves.walk.m_onward = how & 8, moves.walk.m_goes_back = how & 16;
-            now->ai.m_reached = how & 32, now->ai.m_on_screen_for = 5, now->ai.m198 = 1;
+            now->ai.m_reached = how & 32, now->ai.m_on_screen_for = 5, now->ai.m198 = 2;
             CCharClassRamAttack& its = now->settings.m_ram;
             its.m_only_as_far = how & 64, its.m_only_ahead = how & 128, its.m_not_at_corners = how & 256;
             carried = words.real(), now->ai.m_reached_for = words.real();
@@ -132,6 +140,13 @@ int main() {
             asked.m_far = asked.m_near = words.real();
             asked.m_minds_look = words.next();
             std::printf("may %d\n", now->ram.may_be_chosen(asked, 0));
+        } else if (what == "electrifies") {
+            AttackAsked asked{.m_own = &entity, .m_done = &now->ai.m_done};
+            asked.m_far = asked.m_near = words.real();
+            asked.m_minds_look = words.next();
+            shared_effects().m_electric_ground.m_taken = words.next();
+            now->settings.m_electricity.m_sight = Sight::kPosition;   // it has no shape here whose sides could be asked
+            std::printf("electrifies %d\n", now->ai.m_electricity.may_be_chosen(asked, 0));
         } else if (what == "step") {
             now->navigation.m_has_order = false;
             now->ram.step(0);

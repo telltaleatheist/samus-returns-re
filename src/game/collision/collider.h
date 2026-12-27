@@ -75,7 +75,7 @@ struct ColliderRow {
     StringId m_name;                                 // +0x00
     StringId m_kind;                                 // +0x04, "damage" for example
     StringId m_bone;                                 // +0x08, of the entity's model, that it goes with; often empty: with the entity
-    // +0x0C not kept, 4 bytes: 1, always
+    bool m_goes_along = true;                        // +0x0C, with the entity; off: it stays where it was put
     uint32_t m_placed_at = 0;                        // +0x10, the game's step in which an entity's collider was last put where that is
     uint16_t m_layers = 0;                           // +0x14
     std::unique_ptr<Collider> m_collider;            // +0x18

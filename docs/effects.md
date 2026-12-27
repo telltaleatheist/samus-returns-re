@@ -186,6 +186,14 @@ It gets a place, angles, a scale, and a speed that it goes by when the scene's c
 
 **Colored** (0x1B1694): each material's first mix color goes toward the color given, as far as the fourth number of its third mix color says. All materials of an effect share the color that is set, and no other effect has it.
 
+### Electrified ground
+
+The same object has the sparks over ground that a creature electrifies ([attacks.md](attacks.md), "The moheek's electricity"; `src/game/graphics/electric_ground.h`, its +0x160). There is one set, so one creature has them at a time.
+
+- **Made** as the first creature with such an attack comes, and let go with the last (0x24A3CC, 0x24A70C): small pictures for up to 400 places, `clipray.bctex` with its 8 pictures, and over them the same places once more with `glow.bctex`, as faint light.
+- **Where** (0x24A778): at each corner of the ground's line and every 35 units between.
+- **Each** has a size of its own, up to three times the smallest, and is turned by chance (0x24A210). With each step it takes the next of its pictures (0x11483C).
+
 ### What an action sets off
 
 An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Eight are ported: these three, and five for effects that are [kept by name](#kept-by-name).

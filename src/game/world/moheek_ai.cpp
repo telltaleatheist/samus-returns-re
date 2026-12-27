@@ -3,13 +3,17 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/collision/plane.h"
+#include "game/graphics/shared_effects.h"
+#include "game/math/unit.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 
@@ -19,8 +23,65 @@ using crt::canonical;
 
 constinit CClass CCharClassRamAttack::s_class = a_class<CCharClassRamAttack, CCharClassAttack>("CCharClassRamAttack");
 constinit CClass CRamAttack::s_class = a_class<CRamAttack, CAttack>("CRamAttack");
+constinit CClass CCharClassElectrifyFloorAttack::s_class = a_class<CCharClassElectrifyFloorAttack, CCharClassAttack>("CCharClassElectrifyFloorAttack");
+constinit CClass CElectrifyFloorAttack::s_class = a_class<CElectrifyFloorAttack, CAttack>("CElectrifyFloorAttack");
+constinit CClass CMoheekElectricAttack::s_class = a_class<CMoheekElectricAttack, CElectrifyFloorAttack>("CMoheekElectricAttack");
+constinit CClass CMoheekAttackComponent::s_class = a_class<CMoheekAttackComponent, CAIAttackComponent>("CMoheekAttackComponent");
 constinit CClass CCharClassMoheekAIComponent::s_class = a_class<CCharClassMoheekAIComponent, CCharClassBehaviorTreeAIComponent>("CCharClassMoheekAIComponent");
 constinit CClass CMoheekAIComponent::s_class = a_class<CMoheekAIComponent, CBehaviorTreeAIComponent>("CMoheekAIComponent");
+
+namespace {
+
+const StringId& electric() {
+    static const StringId kElectric("electrify");
+    return kElectric;
+}
+
+void let_electric_hurt(const CEntity& own, bool on) {
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(own.way(Way::kCollision));
+    if (Collider* const its = colliders ? colliders->find(electric()) : nullptr) its->m8A = on;
+}
+
+}  // namespace
+
+void CCharClassElectrifyFloorAttack::declare(Declare<CCharClassElectrifyFloorAttack>& d) {
+    d.field<&CCharClassElectrifyFloorAttack::m_scale>("m_fScale", 0.5f);
+    d.field<&CCharClassElectrifyFloorAttack::m_color>("m_vColor", {0.4f, 0.7f, 1.0f});
+}
+
+void CElectrifyFloorAttack::take_settings(const CCharClassAttack* its) {
+    CAttack::take_settings(its);
+    if (its) m_its_electric = dynamic_cast<const CCharClassElectrifyFloorAttack*>(its);
+}
+
+void CElectrifyFloorAttack::begins() { shared_effects().m_electric_ground.m_taken = true; }
+
+void CElectrifyFloorAttack::ends() {
+    shared_effects().m_electric_ground.hide();
+    shared_effects().m_electric_ground.m_taken = false;
+    if (m_entity) let_electric_hurt(*m_entity, false);
+}
+
+bool CElectrifyFloorAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    return !shared_effects().m_electric_ground.m_taken && CAttack::may_be_chosen(asked, number);
+}
+
+void CElectrifyFloorAttack::event_148() {
+    const auto* const ai = m_entity ? dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI)) : nullptr;
+    if (!ai || !ai->own() || !m_entity->way(Way::kMovement) || !m_entity->way(Way::kCollision) || !m_its_electric) return;   // FIX (A): without settings of its kind the original reads through null
+    std::vector<Vector2> line;
+    for (uint32_t i = 0; i < ai->m_electric.m_surface; ++i) line.push_back(ai->m_electric.m_outline.m_corners.begin()[i].at);
+    std::vector<Vector3> places;
+    add_places(m_entity->place.place().z, 1.0f, line.data(), uint32_t(line.size()), places);
+    const Vector3& color = m_its_electric->m_color;
+    shared_effects().m_electric_ground.show(m_its_electric->m_scale, places, {unit(color.x), unit(color.y), unit(color.z), 1.0f});
+    let_electric_hurt(*m_entity, true);
+}
+
+HitResult CMoheekAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
+    if (hit.m_by_collider && hit.m_by_collider->m_name == electric()) hit.m_kinds |= kAntiScrewAttack;
+    return CAIAttackComponent::hurt(who, hit, theirs);
+}
 
 void CRamAttack::take_settings(const CCharClassAttack* its) {
     CAttack::take_settings(its);
@@ -94,6 +155,16 @@ float CRamAttack::carries() const {
 }
 
 void CCharClassMoheekAIComponent::add_attacks() {
+    m_electricity.m_name = StringId("ELECTRIFYING");
+    m_electricity.m_action = StringId("attackspecialinit");
+    m_electricity.m_flying = CCharClassAttack::Flying::kNot;
+    m_electricity.m_after_begin = 1.0f;
+    m_electricity.m_sight = Sight::kFrontAndBack;
+    m_electricity.m_most_distance = 600.0f;
+    auto rests = std::make_unique<CAttackPreset_Default>();
+    rests->set_defaults();
+    rests->m_least_pause = 3.0f, rests->m_most_pause = 4.0f;
+    m_electricity.add_preset(std::move(rests));
     m_ram.m_name = StringId("RAM");
     m_ram.m_action = StringId("attackram");
     m_ram.m_flying = CCharClassAttack::Flying::kNot;
@@ -112,6 +183,8 @@ void CMoheekAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     m_attacks.append(&m_ram);
     const auto* const own = dynamic_cast<const CCharClassMoheekAIComponent*>(its);
     m_ram.take_settings(own ? &own->m_ram : nullptr);
+    m_attacks.append(&m_electricity);
+    m_electricity.take_settings(own ? &own->m_electricity : nullptr);
 }
 
 void keep_side(CAIComponent& ai) {

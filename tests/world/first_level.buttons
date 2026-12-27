@@ -312,7 +312,7 @@ left x<-3600 80
 none ground 40
 left x<-3900 60
 none 3
-l+@175+y* clear<1500 90
+l+@45+y* clear<1500 90
 left x<-5000 90
 left 5
 none ground 60

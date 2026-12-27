@@ -155,7 +155,23 @@ The moheek of the walls has one attack that it uses, `RAM`, with one preset (0x3
 
 It waits for 0.3 seconds between two, and the first comes no sooner than 0.33 seconds after it came to life. While it rams its navigation is told in each step to go on to where it looks (0x24ACBC). It doesn't stop at her, but at its path's end.
 
-Its settings have a second attack, by electricity along its path (`ELECTRIFYING`), which its tree never asks for. The moheek of level ground has it, in Area 1.
+Its settings have a second attack, by electricity along its path (`ELECTRIFYING`), which its tree never asks for. The moheek of level ground does.
+
+## The moheek's electricity (0x77C0CC)
+
+A moheek of Area 1 goes round its platform or along its ledge, and at times its ground is electric, as far as its path goes. The attack is `ELECTRIFYING`, with one preset (0x3FF15C):
+
+- **It may** (0x5BACF0) when what holds for all attacks does, she is no farther off than 600, nothing is between her and its front and back, and **no other creature is at it**: only one at a time electrifies its ground.
+- **It begins** with the action "attackspecialinit" and stops where it is. At first nothing happens, for about half a second.
+- **The next action** sets off the event 148 (0x395E80): sparks stand along the ground ([effects.md](effects.md), "Electrified ground"), and the collider named "electrify", which lies there all along, hurts who is in it.
+- **It ends** with the action, or when anything stops it (0x395FF0): the sparks are gone and the collider does nothing. Then it waits for 3 to 4 seconds.
+
+**Where it hurts** (0x5A3060, `src/game/world/electric_area.h`): from the path up to 65 above it, turned at corners as the path is. A path with ends is longer at each by half of what the creature is wide. It is made as the creature finds its path (0x2590FC), if its settings say `m_bElectricArea`.
+They can also ask for a shorter piece of the path around the creature, which counts only where that piece closes on itself.
+
+**The hit** is marked as one that the Screw Attack doesn't stop (0x3ABEDC), as only few are.
+
+`electric_ground` compares the area, the sparks and the attack's steps with the original's code, `moheek_ram` its settings and when it may. `moheek_electric_in_play`: the game itself with the first one of Area 1 that goes round a platform.
 
 ## The gravitt's claws (0x786228)
 
@@ -187,5 +203,5 @@ It waits for 0.2 seconds between two, and the first comes no sooner than 0.33 se
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- The moheek's attack by electricity, and what the lightning armor does to it (0x5C3C5C, 0x3374D4).
+- What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
 - Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram and the gravitt's claws: its list is empty, and no attack begins.

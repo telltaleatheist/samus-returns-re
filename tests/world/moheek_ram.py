@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The ram of a moheek that goes along walls, ours (src/game/world/moheek_ai.h) against the original's: the settings (0x3FF15C, 0x35E108), that its AI has the attack (0x337620 with 0x24AE74),
-whether it may ram (0x59F5C0 with 0x5E19D4, which `attack_choice` draws, and the way along its path, 0x5A23B8, which `crawl` does), and where it goes on to while it does (0x24ACBC). Places, paths with corners of all kinds, and the settings are drawn, NaN among them.
+"""The attacks of a moheek, ours (src/game/world/moheek_ai.h) against the original's: the settings (0x3FF15C, 0x35E108), that its AI has them (0x337620 with 0x24AE74 and 0x3960E8), whether it may
+electrify its ground (0x5BACF0: not while another is at it), whether it may ram (0x59F5C0 with 0x5E19D4, which `attack_choice` draws, and the way along its path, 0x5A23B8, which `crawl` does), and where it goes on to while it does (0x24ACBC). Places, paths with corners of all kinds, and the settings are drawn, NaN among them.
 
 Stood in for: what `hornoad_jump` names, how far the action carries it (0x59FA60: a drawn number; ours is tried in play), and whether it sees its target (0x5A39D4), which `crawl` does.
-Not in it: its other attack, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8), which `side_steps` has.
+Not in it: what the electric attack does, which `electric_ground` has, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8), which `side_steps` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -18,7 +18,7 @@ import hornoad_jump  # noqa: E402
 from hornoad_jump import NAN, PRESET, S0, attack_choice, bits, byte, guest, now, out, room, uc, word  # noqa: E402
 
 NAMES = {0x7082D8: b"fDirX", 0x708A64: b"Params", 0x708354: b"FullBody"}
-MOVES, SIDE, AI, RAM = 0x799CD4, 0x791754, 0x787FE8, 0x77BE10
+MOVES, SIDE, AI, RAM, ELECTRIC, SHARED = 0x799CD4, 0x791754, 0x787FE8, 0x77BE10, 0x77BBE0, 0x76F218
 found = collections.Counter()
 
 
@@ -48,24 +48,32 @@ class Original(attack_choice.Original):
         guest.put(self.ai + 0x28, its)
         guest.put(self.ai + 0x814, its)
         self.ram = self.ai + 0x8F0
-        guest.put(self.ai + 0x8DC, 0x6E0704)           # its other attack: only a base's
+        self.electric = self.ai + 0x8DC
+        guest.put(self.electric, 0x6D611C)
+        guest.put(self.electric + 8, self.entity)
+        guest.put(SHARED, room(0x71F4))
         guest.call(0x24AEAC, self.ram)
         guest.put(self.ram + 8, self.entity)
         self.navigation = room(0x100)
-        now["is"] = {its + 0x1B8: (RAM, attack_choice.SETTINGS), self.ai: (AI, 0x79A674), self.moves: (MOVES, 0x7915EC)}
+        now["is"] = {its + 0x124: (ELECTRIC, attack_choice.SETTINGS), its + 0x1B8: (RAM, attack_choice.SETTINGS), self.ai: (AI, 0x79A674), self.moves: (MOVES, 0x7915EC)}
         guest.call(0x3FF15C, its)
         guest.call(0x337620, self.ai)
         self.usual = guest.words(its + 0x250, 5)
 
     def begun(self):
         its, ai, ram = self.settings + 0x1B8, self.ai, self.ram
+        return [*self.said(its), *self.said(self.settings + 0x124),
+                f"{word(its + 0xC)} {int(word(ai + 0x81C) == ram)} {int(word(ram + 0xC) == its)} {int(word(ram + 0x10) == its)} follows {byte(self.settings + 0x99)}",
+                f"{word(self.settings + 0x130)} {word(ai + 0x818)} {int(word(ai + 0x820) == self.electric)} {int(word(self.electric + 0xC) == self.settings + 0x124)} {int(word(self.electric + 0x10) == self.settings + 0x124)}"]
+
+    def said(self, its):
         preset = word(word(its + 8))
         now["is"][preset] = (PRESET,)
+        rams = its == self.settings + 0x1B8
         return [f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' {byte(its + 0x28)} {byte(its + 0x29)} {byte(its + 0x50)} {byte(its + 0x51)} {word(its + 0x4C)} {word(its + 0x30)}",
-                "numbers " + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, 0x9C, 0xA0, 0xA8)) + f" {byte(its + 0x98)} {byte(its + 0xA4)} {byte(its + 0xA5)}",
+                "numbers " + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C, *((0x9C, 0xA0, 0xA8) if rams else ()))) + (f" {byte(its + 0x98)} {byte(its + 0xA4)} {byte(its + 0xA5)}" if rams else ""),
                 "preset " + " ".join(f"{word(preset + at):x}" for at in (0x18, 0x1C, 0x20, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C))
-                + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {word(preset + 0x44)} {byte(preset + 0x4C)}",
-                f"{word(its + 0xC)} {int(word(ai + 0x81C) == ram)} {int(word(ram + 0xC) == its)} {int(word(ram + 0x10) == its)} follows {byte(self.settings + 0x99)}"]
+                + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {word(preset + 0x44)} {byte(preset + 0x4C)}"]
 
     def do(self, what, *given):
         ai, ram, entity, moves, hers = self.ai, self.ram, self.entity, self.moves, self.hers
@@ -86,7 +94,7 @@ class Original(attack_choice.Original):
             guest.put(ai + 0x30, reached_for)
             guest.put(ai + 0x7F4, bits(5))               # it is on the screen for so long
             uc.mem_write(ai + 0x1A0, b"\1")
-            guest.put(ai + 0x198, bits(1))
+            guest.put(ai + 0x198, bits(2))
             ram_settings = self.settings + 0x1B8
             uc.mem_write(ram_settings + 0x98, bytes([how >> 6 & 1]))
             uc.mem_write(ram_settings + 0xA4, bytes([how >> 7 & 1, how >> 8 & 1]))
@@ -116,6 +124,14 @@ class Original(attack_choice.Original):
             uc.mem_write(asked + 0x11, bytes([given[1]]))
             guest.call(0x59F5C0, ram, asked, 0)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
+        elif what == "electrifies":
+            asked = room(0x30)
+            guest.call(0x2E3E90, asked, entity, ai + 0x1DC)
+            guest.put(asked + 4, given[0], given[0])
+            uc.mem_write(asked + 0x11, bytes([given[1]]))
+            uc.mem_write(word(SHARED) + 0x164, bytes([given[2]]))
+            guest.call(0x5BACF0, self.electric, asked, 0)
+            out.append(f"electrifies {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "step":
             guest.call(0x24ACBC, ram, entity)
         done = out[:]
@@ -169,6 +185,8 @@ def main():
                        f(a((-1, -1, 0, 100))), f(a((-1, -1, 0, 150))), f(a((-1, -1, 0.5))), rng.randrange(lines) if lines else 0, len(points), *(bits(each) for at in points for each in at), count, *map(bits, lengths))
                 if not how & 1:
                     yield "may", bits(math.dist(here, there)), a((1, 1, 0))
+                if rng.random() < 0.5:
+                    yield "electrifies", bits(a((math.dist(here, there), 100, 599, 601))), a((1, 1, 0)), int(rng.random() < 0.3)
                 yield ("step",)
 
     count = 0
@@ -183,10 +201,10 @@ def main():
             found.update([line[0]] + [each[:9] if each[:5] == "order" else each for each in wanted])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("may 0", "may 1", "order 1 a"):
+    for case in ("may 0", "may 1", "order 1 a", "electrifies 0", "electrifies 1"):
         if found[case] < 100:
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {found['may 1']} of {found['may']} may ram, {found['order 1 a']} times on its way")
+    print(f"{count} requests alike, {found['may 1']} of {found['may']} may ram, {found['order 1 a']} times on its way, {found['electrifies 1']} of {found['electrifies']} may electrify")
 
 
 if __name__ == "__main__":

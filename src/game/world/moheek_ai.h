@@ -1,7 +1,8 @@
-// The AI of a moheek, and the attack of the one that goes along walls: it rams Samus. docs/attacks.md, "The moheek's ram".
+// The AI of a moheek, and its attacks: the one that goes along walls rams Samus, the one on level ground electrifies it. docs/attacks.md, "The moheek's ram" and "The moheek's electricity".
 #pragma once
 #include <cstdint>
 
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/attack.h"
 #include "game/world/attack_settings.h"
@@ -45,8 +46,55 @@ class CRamAttack : public CAttack {
     bool is_at_corner(const GroundPath& path) const;                 // in 0x0059F5C0
 };
 
-// Left out: the settings of its other attack, by electricity along its path, which only one on level ground uses (+0x124, set at 0x003FF15C), and what becomes of it
-// when it touches the lightning armor (its vtable +0x40, 0x005C3C5C). vtable 0x006DC378
+// vtable 0x006DE2FC
+class CCharClassElectrifyFloorAttack : public CCharClassAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x94;
+    static CClass s_class;   // @ 0x0077BBE0
+    static void declare(Declare<CCharClassElectrifyFloorAttack>& d);   // @ 0x0042C688
+    const CClass* get_class() const override { return &s_class; }
+
+    float m_scale = 0.5f;                            // +0x84, of what is seen
+    Vector3 m_color{0.4f, 0.7f, 1.0f};               // +0x88
+};
+
+// The ground along its path is electric from when its action says so until the attack is over. One creature at a time does it. vtable 0x006D5D74
+class CElectrifyFloorAttack : public CAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x14;
+    static CClass s_class;   // @ 0x0077C0CC
+    static void declare(Declare<CElectrifyFloorAttack>&) {}          // @ 0x00395E7C
+    const CClass* get_class() const override { return &s_class; }
+
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x003960E8
+    void begins() override;                                          // @ 0x003960A0
+    void ends() override;                                            // @ 0x00395FF0, 0x0039AF84
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005BACF0
+    void event_148() override;                                       // @ 0x00395E80
+
+    const CCharClassElectrifyFloorAttack* m_its_electric = nullptr;  // +0x10
+};
+
+// vtable 0x006D611C
+class CMoheekElectricAttack : public CElectrifyFloorAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x14;
+    static CClass s_class;   // @ 0x00788074
+    static void declare(Declare<CMoheekElectricAttack>&) {}          // @ 0x0039AF80
+    const CClass* get_class() const override { return &s_class; }
+};
+
+// vtable 0x006D739C
+class CMoheekAttackComponent : public CAIAttackComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1EC;
+    static CClass s_class;   // @ 0x00788100
+    static void declare(Declare<CMoheekAttackComponent>&) {}         // @ 0x003ABED8
+    const CClass* get_class() const override { return &s_class; }
+    HitResult hurt(CEntity& who, Hit& hit, Collider* theirs) override;   // its electricity gets through the Screw Attack too. @ 0x003ABEDC
+};
+
+// Left out: what becomes of it when it touches the lightning armor (its vtable +0x40, 0x005C3C5C). vtable 0x006DC378
 class CCharClassMoheekAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x264;
@@ -58,10 +106,11 @@ class CCharClassMoheekAIComponent : public CCharClassBehaviorTreeAIComponent {
     void add_attacks() override;                                     // @ 0x003FF15C
     Struck struck(const CEntity& own) const override { return struck_by_action(own); }   // @ 0x005C3C0C
 
+    CCharClassElectrifyFloorAttack m_electricity;    // +0x124
     CCharClassRamAttack m_ram;                       // +0x1B8
 };
 
-// Left out: the attack by electricity (+0x8DC), and that it turns as the lightning armor pushes it (its vtable +0xF0, 0x003374D4). vtable 0x006D2094
+// Left out: that it turns as the lightning armor pushes it (its vtable +0xF0, 0x003374D4). vtable 0x006D2094
 class CMoheekAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x904;
@@ -74,6 +123,7 @@ class CMoheekAIComponent : public CBehaviorTreeAIComponent {
 
     // +0x8D5 not kept, 1 byte: whether its tree says that it is on level ground, which nothing found reads. @ 0x0033752C
     // +0x8D8 not kept, 4 bytes: its settings once more
+    CMoheekElectricAttack m_electricity;             // +0x8DC
     CRamAttack m_ram;                                // +0x8F0
 };
 

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/base/string_id.h"
+#include "game/graphics/electric_ground.h"
 #include "game/math/vector3.h"
 
 namespace msr::game {
@@ -66,12 +67,13 @@ class SharedEffects {                                  // @ 0x001A3BEC
     void end_all();                                    // @ 0x0014322C
     void end_following(const HeldEffect& effect) { std::erase_if(m_followers, [&](const auto& each) { return each->m_effect == &effect; }); }   // @ 0x0024A07C
 
-    // Left out: the damage numbers (its +0x0C to +0x34 and from +0x168 on).
+    // Left out: the damage numbers (its +0x0C to +0x34).
     std::vector<std::unique_ptr<EffectFollower>> m_followers;  // +0x04, the last one made first
     HeldEffect* m_hurt = nullptr;                      // +0x40, made when first asked for; the original makes it and six more, not used yet, at once
     std::map<uint32_t, std::unique_ptr<EffectPool>> m_pools;   // +0x5C, by the names' hashes
     std::vector<HeldEffect*> m_fired;                  // +0xB4, in order
     std::vector<uint32_t> m_unused;                    // +0x124, pools that nobody asks for any more and that got their last one back
+    ElectricGround m_electric_ground;                  // +0x160
 
  private:
     void drop_pool(uint32_t name);                     // @ 0x0017F604

@@ -6022,11 +6022,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024A038	68	4			unknown	none	no evidence	src/game/combat/shot_hits.cpp ShotHits::step	shot_hits	
 0024A07C	224				graphics-engine	weak	related code 0.88, strength 1.8: callers, neighbors	src/game/graphics/shared_effects.h SharedEffects::end_following	fx_component	
 0024A15C	116				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop	shared_effects	
-0024A1D0	64	4			unknown	none	no evidence			
-0024A210	444	28			unknown	none	no evidence			
-0024A3CC	832	36		937	graphics-engine	high	file 937: reads its variable 00760C98			
-0024A70C	108	8			enemies	weak	related code 0.64, strength 1.8: callers, neighbors			
-0024A778	560	8			unknown	none	no evidence			
+0024A1D0	64	4			unknown	none	no evidence	src/game/graphics/electric_ground.cpp ElectricGround::hide	electric_ground moheek_electric_in_play	
+0024A210	444	28			unknown	none	no evidence	src/game/graphics/electric_ground.cpp ElectricGround::show	electric_ground moheek_electric_in_play	
+0024A3CC	832	36		937	graphics-engine	high	file 937: reads its variable 00760C98	src/game/graphics/electric_ground.cpp ElectricGround::use	electric_ground moheek_electric_in_play	
+0024A70C	108	8			enemies	weak	related code 0.64, strength 1.8: callers, neighbors	src/game/graphics/electric_ground.cpp ElectricGround::drop	electric_ground moheek_electric_in_play	
+0024A778	560	8			unknown	none	no evidence	src/game/graphics/electric_ground.cpp add_places	electric_ground moheek_electric_in_play	
 0024A9A8	420				graphics-engine	weak	related code 0.79, strength 1.8: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::put	fx_component	
 0024AB4C	292				unknown	none	no evidence			
 0024AC70	64	4	create	159	enemies	high	class 0077C2FC: create			
@@ -10560,7 +10560,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035E1A0	720	20		704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035E470	64		create	704	collision	high	class 00790778: create			
 0035E4B0	4			704	collision	high	class 00790778: vtable			
-0035E4B4	1396	48		704	collision	high	file 704: between 0035E4B0 and 0035EA28	src/game/world/collision_component.cpp	movements movements_real level_real	
+0035E4B4	1396	48		704	collision	high	file 704: between 0035E4B0 and 0035EA28	src/game/world/collision_component.cpp	movements movements_real level_real moheek_electric_in_play	
 0035EA28	324	12		704	collision	high	class 00790778: accessor	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035EB6C	308	16		704	collision	high	file 704: between 0035EA28 and 0035EE08			
 0035ECA0	360	4		704	collision	high	file 704: between 0035EA28 and 0035EE08	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -10570,7 +10570,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035F2C8	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.h put_away		
 0035F2CC	156	48	fields	704	collision	high	class 00790778: fields			
 0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
-0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
+0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent::remove	moheek_electric_in_play	
 0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035FFD0	32			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp renew	players_real	0035FFF0
@@ -11381,16 +11381,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00395DFC	32	4		376	enemies	high	class 00783C24: sets its vtable			
 00395E1C	16			376	enemies	high	class 00783C24: vtable			
 00395E2C	4			376	enemies	high	class 00783C24: vtable			
-00395E30	76	4	create	155	enemies	high	class 0077C0CC: create			
-00395E7C	4		fields	155	enemies	high	class 0077C0CC: fields			
-00395E80	364	16		155	enemies	high	class 0077C0CC: vtable			
+00395E30	76	4	create	155	enemies	high	class 0077C0CC: create	src/game/world/moheek_ai.h	moheek_ram registrations	
+00395E7C	4		fields	155	enemies	high	class 0077C0CC: fields	src/game/world/moheek_ai.h	electric_ground moheek_ram moheek_electric_in_play	
+00395E80	364	16		155	enemies	high	class 0077C0CC: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::event_148	electric_ground moheek_ram moheek_electric_in_play	
 00395FEC	4			407	bosses	high	class 00784E54: vtable			00395FF0
-00395FF0	168	12		155	enemies	high	class 0077C0CC: vtable			
+00395FF0	168	12		155	enemies	high	class 0077C0CC: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::ends	electric_ground moheek_ram moheek_electric_in_play	
 00396098	4			491	enemies	high	class 00788074: vtable			0039609C
 0039609C	4			155	enemies	high	class 0077C0CC: vtable			
-003960A0	4			491	enemies	high	class 00788074: vtable			003960A4
+003960A0	4			491	enemies	high	class 00788074: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::begins	electric_ground moheek_ram moheek_electric_in_play	003960A4
 003960A4	68	8		155	enemies	high	class 0077C0CC: vtable			
-003960E8	56			155	enemies	high	class 0077C0CC: vtable			
+003960E8	56			155	enemies	high	class 0077C0CC: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::take_settings	electric_ground moheek_ram moheek_electric_in_play	
 00396120	32	4		155	enemies	high	class 0077C0CC: constructor			
 00396140	16			155	enemies	high	class 0077C0CC: vtable			
 00396150	4			407	bosses	high	class 00784E54: vtable			00396154
@@ -11488,9 +11488,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039AD04	16			684	samus	high	class 0078F620: vtable			
 0039AD14	432	16		684	samus	high	class 0078F620: vtable			
 0039AEC4	124	12		24	world	high	file 24: reads its variable 00705350			
-0039AF40	64	4	create	491	enemies	high	class 00788074: create			
-0039AF80	4		fields	491	enemies	high	class 00788074: fields			
-0039AF84	4			491	enemies	high	class 00788074: vtable			
+0039AF40	64	4	create	491	enemies	high	class 00788074: create	src/game/world/moheek_ai.h	moheek_ram registrations	
+0039AF80	4		fields	491	enemies	high	class 00788074: fields	src/game/world/moheek_ai.h	electric_ground moheek_ram moheek_electric_in_play	
+0039AF84	4			491	enemies	high	class 00788074: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::ends	electric_ground moheek_ram moheek_electric_in_play	
 0039AF88	24	4		491	enemies	high	class 00788074: sets its vtable			
 0039AFA0	16			491	enemies	high	class 00788074: vtable			
 0039AFB0	4			491	enemies	high	class 00788074: vtable			
@@ -11792,9 +11792,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003ABB00	540	32		921	graphics-engine	high	class 0079B45C: constructor	src/game/world/model_component.h CModelUpdaterComponent	model_component model_component_real	
 003ABD1C	16			921	graphics-engine	high	class 0079B45C: vtable			
 003ABD2C	364	16		921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.h CModelUpdaterComponent	model_component model_component_real	
-003ABE98	64	4	create	492	enemies	high	class 00788100: create			
-003ABED8	4		fields	492	enemies	high	class 00788100: fields			
-003ABEDC	68	4		492	enemies	high	file 492: between 003ABED8 and 003ABF20			
+003ABE98	64	4	create	492	enemies	high	class 00788100: create	src/game/world/moheek_ai.h	electric_ground registrations	
+003ABED8	4		fields	492	enemies	high	class 00788100: fields	src/game/world/moheek_ai.h	electric_ground moheek_ram moheek_electric_in_play	
+003ABEDC	68	4		492	enemies	high	file 492: between 003ABED8 and 003ABF20	src/game/world/moheek_ai.cpp CMoheekAttackComponent::hurt	electric_ground moheek_ram moheek_electric_in_play	
 003ABF20	16			492	enemies	high	class 00788100: vtable			
 003ABF30	104	8	create	510	bosses	high	class 00788AD8: create			
 003ABF98	4		fields	510	bosses	high	class 00788AD8: fields			
@@ -14121,8 +14121,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042C578	88	28		375	enemies	high	class 00783B98: sets its vtable			
 0042C5D0	36	4		375	enemies	high	class 00783B98: vtable			
 0042C5F4	32	4		375	enemies	high	class 00783B98: vtable			
-0042C614	116	20	create	146	enemies	high	class 0077BBE0: create			
-0042C688	116	44	fields	146	enemies	high	class 0077BBE0: fields			
+0042C614	116	20	create	146	enemies	high	class 0077BBE0: create	src/game/world/moheek_ai.h	moheek_ram registrations	
+0042C688	116	44	fields	146	enemies	high	class 0077BBE0: fields	src/game/world/moheek_ai.cpp CCharClassElectrifyFloorAttack::declare	moheek_ram registrations	
 0042C6FC	76	20		146	enemies	high	class 0077BBE0: constructor			
 0042C748	16			146	enemies	high	class 0077BBE0: vtable			
 0042C758	4			146	enemies	high	class 0077BBE0: vtable			
@@ -18303,7 +18303,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A303C	20			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
 005A3058	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
-005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/electric_area.cpp find_electric_area	electric_ground moheek_electric_in_play	
 005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::sees	crawl	
 005A3ED4	160			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A3F74	116			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::attack_named	attack_choice	
@@ -19167,7 +19167,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BAC4C	12	4	returns constant	152	enemies	high	class 0077BF28: vtable			
 005BAC58	140	4		376	enemies	high	class 00783C24: vtable			
 005BACE4	12	4	returns constant	376	enemies	high	class 00783C24: vtable			
-005BACF0	104	8		155	enemies	high	class 0077C0CC: vtable			
+005BACF0	104	8		155	enemies	high	class 0077C0CC: vtable	src/game/world/moheek_ai.cpp CElectrifyFloorAttack::may_be_chosen	electric_ground moheek_ram moheek_electric_in_play	
 005BAD58	12	4	returns constant	155	enemies	high	class 0077C0CC: vtable			
 005BAD64	12	4	returns constant	714	enemies	high	class 00790E44: vtable			
 005BAD70	12	4	returns constant	714	enemies	high	class 00790DD0: vtable			

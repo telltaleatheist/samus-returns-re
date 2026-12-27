@@ -34,6 +34,9 @@ class CCollisionComponent : public CComponent {
     // One more, as an actor file's call "CreateCollider" says: five texts (name, kind, bone, layers, shape), the shape's numbers. With
     // anything after them it is kept in the space's tree (Collider::m_in_tree). @ 0x0035EA28, 0x0035E4B4
     void create_collider(MemoryStream& given);
+    // One more, of that kind and shape, which doesn't go along with the entity: where it is its shape says. @ 0x0035E4B4
+    Collider& add(const StringId& name, const StringId& kind, uint16_t layers, const char* shape);
+    void remove(const StringId& name);               // the first of that name. @ 0x0035F6B4
     // The first collider of that name, put where the entity is now, or null. @ 0x0019DEA4
     Collider* find(const StringId& name);
     Collider* find_kind(const StringId& kind);                       // the same for the first of that kind. @ 0x005B4F3C

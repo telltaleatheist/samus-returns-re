@@ -17,6 +17,7 @@
 #include "game/collision/shape_tests.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
@@ -25,6 +26,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
+#include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -217,12 +219,15 @@ CEntity* target_of(const CEntity& entity) {
     return player == &entity ? nullptr : player;
 }
 
-// Left out, here and in take_settings(): the effect of an electric area (0x0024A70C, 0x0024A3CC).
-CAIComponent::~CAIComponent() { delete m_states; }
+CAIComponent::~CAIComponent() {
+    delete m_states;
+    if (m_uses_electric_ground) shared_effects().m_electric_ground.drop();
+}
 
 void CAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CComponent::take_settings(its, its_own);
     m_own = dynamic_cast<const CCharClassAIComponent*>(its);
+    if (m_own && m_own->m_electric_area && !m_uses_electric_ground) m_uses_electric_ground = true, shared_effects().m_electric_ground.use();
 }
 
 void CAIComponent::start() {
@@ -397,6 +402,7 @@ bool CAIComponent::is_inside_spawn_shape(const CEntity& who, bool whole) const {
 void CAIComponent::find_path_along_ground() {
     using Follows = CCharClassAIComponent::Follows;
     constexpr float kLeastUp = 0x1.666666p-1f;       // from 0x002592DC
+    static const StringId kElectric("electrify");
     m_path_is_old = true;
     if (m_keeps_path || action_has(*entity, "Ignore Generate Navigable Path")) return;
     m_path.clear();
@@ -420,6 +426,17 @@ void CAIComponent::find_path_along_ground() {
     if (!find_ground_path(*g_nav_mesh, asked, m_path, after, before)) return;
     m_path_is_old = false;
     m1B8 = 0;
+    if (auto* const colliders = m_own->m_electric_area ? dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision)) : nullptr) {
+        colliders->remove(kElectric);
+        GroundPath near;                             // no farther than its settings say, which counts only where that is all round
+        asked.least_up = -1.0f, asked.most_after = asked.most_before = m_own->m_electric_area_most;
+        const bool all_round = 0 < m_own->m_electric_area_most && find_ground_path(*g_nav_mesh, asked, near, after, before) && after == PathEnd::kAllRound;
+        find_electric_area(all_round ? near : m_path, movement->half_side(), m_electric);
+        Collider& its = colliders->add(kElectric, kElectric, kDamage, "POLYCOLLECTION2D");
+        static_cast<PolygonsShape&>(*its.m_shape).m_polygons.append(m_electric.m_outline);
+        its.m_bounds_are_old = true;
+        its.m8A = false;                             // it does nothing yet
+    }
     movement->take_path(m_path);
 }
 
@@ -430,7 +447,7 @@ void CBehaviorTreeAIComponent::came_from_point() {
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
 }
 
-// Left out: its path along the ground (+0x884) and its look as a placeholder (0x00553F20).
+// Left out: its look as a placeholder (0x00553F20).
 void CAIComponent::enable(bool on) {
     if (!on && entity && entity->actor_class && entity->actor_class->m_ai_goes_on) {
         const CEntity* const her = game_entities().m_player.get();

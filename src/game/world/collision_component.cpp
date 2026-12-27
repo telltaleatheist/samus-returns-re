@@ -176,17 +176,41 @@ void CCollisionComponent::create_collider(MemoryStream& given) {
     if (enabled() && m_in_space && g_level_shapes) g_level_shapes->m_space.add(collider);
 }
 
+Collider& CCollisionComponent::add(const StringId& name, const StringId& kind, uint16_t layers, const char* shape) {
+    ColliderRow row{.m_name = name, .m_kind = kind, .m_goes_along = false, .m_layers = layers, .m_collider = std::make_unique<Collider>()};
+    Collider& collider = *row.m_collider;
+    collider.m_part = this, collider.m_whose = Whose::kEntitys;
+    collider.m_name = name;
+    collider.m_shape = new_shape(shape);
+    collider.m_in_tree = settings && is_a(*settings, &CCharClassCollisionComponent::s_class) && static_cast<const CCharClassCollisionComponent&>(*settings).m45;
+    collider.m8A = true;
+    collider.set_layers(layers);
+    m_rows.push_back(std::move(row));
+    if (enabled() && m_in_space && g_level_shapes) g_level_shapes->m_space.add(collider);
+    return collider;
+}
+
+void CCollisionComponent::remove(const StringId& name) {
+    const auto found = std::ranges::find(m_rows, name, &ColliderRow::m_name);
+    if (found == m_rows.end()) return;
+    if (found->m_collider->m_space) {
+        take_out(*found->m_collider);
+        found->m_collider->tell_of_change();
+    }
+    m_rows.erase(found);
+}
+
 Collider* CCollisionComponent::find(const StringId& name) {
     const auto found = std::ranges::find(m_rows, name, &ColliderRow::m_name);
     if (found == m_rows.end()) return nullptr;
-    place(*found, false);
+    if (found->m_goes_along) place(*found, false);
     return found->m_collider.get();
 }
 
 Collider* CCollisionComponent::find_kind(const StringId& kind) {
     const auto found = std::ranges::find(m_rows, kind, &ColliderRow::m_kind);
     if (found == m_rows.end()) return nullptr;
-    place(*found, false);
+    if (found->m_goes_along) place(*found, false);
     return found->m_collider.get();
 }
 
@@ -199,7 +223,7 @@ const StringId& CCollisionComponent::kind_of(const Collider& which) const {
 Collider* CCollisionComponent::find_marked(uint32_t layers) {
     const auto found = std::ranges::find_if(m_rows, [layers](const ColliderRow& row) { return row.m_collider->m8A && row.m_collider->m_layers & layers; });
     if (found == m_rows.end()) return nullptr;
-    place(*found, false);
+    if (found->m_goes_along) place(*found, false);
     return found->m_collider.get();
 }
 
@@ -207,7 +231,7 @@ std::vector<Collider*> CCollisionComponent::all_marked(uint32_t layers) {
     std::vector<Collider*> found;
     for (ColliderRow& row : m_rows) {
         if (!row.m_collider->m8A || !(row.m_collider->m_layers & layers)) continue;
-        place(row, false);
+        if (row.m_goes_along) place(row, false);
         found.push_back(row.m_collider.get());
     }
     return found;
@@ -234,7 +258,7 @@ void CCollisionComponent::place(const Collider& which, bool always) {
 void CCollisionComponent::place_all(bool always) {
     if (!m_in_space || !(m_follows || always)) return;
     for (ColliderRow& row : m_rows)
-        if (row.m_collider->m_layers) place(row, always);
+        if (row.m_goes_along && row.m_collider->m_layers) place(row, always);
 }
 
 void CCollisionComponent::follow(bool on) {

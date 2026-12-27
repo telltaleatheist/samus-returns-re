@@ -165,6 +165,7 @@ void SharedEffects::step() {
         m_fired.erase(m_fired.begin() + ptrdiff_t(i));
         give_back(each);
     }
+    m_electric_ground.step();
     drop_unused();
 }
 

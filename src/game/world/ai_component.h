@@ -14,6 +14,7 @@
 #include "game/world/ai_states.h"
 #include "game/world/attack.h"
 #include "game/world/component.h"
+#include "game/world/electric_area.h"
 #include "game/world/ground_path.h"
 
 namespace msr::game {
@@ -154,7 +155,7 @@ class CAIComponent : public CComponent {
     // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
     virtual void on_ground_again() { m49 = m_path_is_old = true; }
     // The path along the ground where it stands, and its movement onto that. Without one the path stays old. vtable +0x10C.
-    // Left out: paths along the edges of polygons (0x00259DC0, 0x0025A344), and what gets electric along it (0x005A3060). @ 0x002590FC
+    // Left out: paths along the edges of polygons (0x00259DC0, 0x0025A344). @ 0x002590FC
     virtual void find_path_along_ground();
 
     // What it stands on: its movement's, or null without one. vtable +0x114. @ 0x005A303C
@@ -324,6 +325,8 @@ class CAIComponent : public CComponent {
     float m8CC = -1.0f;                              // +0x8CC, seconds since that ended
     bool m_path_is_old = false;                      // +0x880, it is made anew at the next step
     bool m_keeps_path = false;                       // +0x881, or not: nothing ported says so
+    bool m_uses_electric_ground = false;             // ours alone: its settings may go before it does
+    ElectricArea m_electric;                         // +0x884, for a creature that electrifies its path
     uint32_t m_thrown_by = 0;                        // +0x8D0, the last blow that threw it back, as CAbilityComponent::m_blow
     bool m_shows_crazy = false;                      // +0x8D4, its effect is there
 };
