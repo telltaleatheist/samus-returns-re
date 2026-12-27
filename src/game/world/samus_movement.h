@@ -69,6 +69,7 @@ class CSamusMovement : public CPlayerMovement {
     void take_step(float delta) override;                            // @ 0x002C6478
     void stop(bool starts_action) override;                          // @ 0x002C4E7C
     void air_changed() override;                                     // @ 0x002C7110
+    void stand_at(const Vector3& place) override;                    // she doesn't fall then. @ 0x002C5660
     void ground_changed() override;                                  // in the air she has a shorter collider. @ 0x002CA39C
     ActionAsked fall_end() const override;                           // she runs on, or she spun. @ 0x002CA3FC
     void fall_ended() override;                                      // @ 0x002C8E48

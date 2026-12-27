@@ -114,7 +114,6 @@ constexpr Layout kLayouts[] = {
     {"CFlockingSwarmControllerComponent", "[s][s][s]"},
     {"CSwarmControllerComponent", "[s][s][s]"},
     {"CBillboardComponent", "s[siiibiif]s[sb[iii]]"},            // 0x004100B4
-    {"CGrabComponent", "[sssfbbbbffffffffbbffffffffbb]"},        // 0x003B5FD4
     {"CSceneModelAnimationComponent", "[s[ss]]"},                // 0x00449040
 };
 

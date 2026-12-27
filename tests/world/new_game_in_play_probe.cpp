@@ -47,6 +47,7 @@
 #include "game/world/recharge_components.h"
 #include "game/world/save_station_component.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/grab_component.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/sound_there.h"
@@ -85,6 +86,12 @@ void check(bool good, const std::string& what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
     ++(good ? right : wrong);
     if (!good) std::fprintf(stderr, "WRONG: %s\n", what.c_str());
+}
+
+// Whether a thing holds her now, and she it.
+bool is_held(const CEntity& samus, const CEntity& by) {
+    const CGrabComponent *const hers = grab_of(samus), *const its = grab_of(by);
+    return hers && its && hers->is_in_grab() && its->is_in_grab() && hers->m_target.get() == &by;
 }
 
 struct Told {
@@ -200,6 +207,8 @@ void use_ship(const CEntity& samus, uint32_t since) {
     if (since == 1) life->set_life(30, true), items->set(kNow, 3);
     const float x = samus.place.place().x, to = ship->place.place().x;
     used.insert(usable->state());
+    static uint32_t held = 0;
+    held += is_held(samus, *ship);
     const bool is_full = life->life() == life->most() && items->amount(kNow) == items->amount(kMost);
     if (!filled_since && is_full) {
         filled_since = since;
@@ -211,6 +220,7 @@ void use_ship(const CEntity& samus, uint32_t since) {
         over_since = since;
         check(is_full && used.contains(CUsableComponent::kPrepares) && used.contains(CUsableComponent::kBegins) && used.contains(CUsableComponent::kEnds), "the use goes from its beginning to its end");
         std::printf("  over after %u steps\n", since);
+        check(held > 20 && !grab_of(samus)->is_in_grab(), "the ship holds her as the use ends, for " + std::to_string(held) + " steps, and lets her go");
         check(windows.size() == 3 && windows[0].empty() && !windows[1].empty() && windows[2].empty() && !saves_before, "the ship says that she is filled up, asks whether to save, and saves once A says yes");
         check(stood_still, "while its windows are there play stands still, and its time too");
     }
@@ -281,6 +291,8 @@ void use_station(const CEntity& samus, uint32_t since) {
     const auto* const top = platform ? dynamic_cast<const CWeightActivatedPlatformSmartObjectComponent*>(platform->part(StringId("SMARTOBJECT"))) : nullptr;
     if (!usable || !top) return check(false, "the station and its platform are there");
     const float x = samus.place.place().x, to = station->place.place().x;
+    static bool was_held = false;
+    was_held |= grab_of(samus)->is_in_grab();
     const auto go_to = [since](Stage next) { std::printf("  %u steps in the level: stage %d of the station\n", since, next), stage = next, stage_since = since; };
     float stick = 0;
     if (again && since >= kSettles / 2) stick = 1;
@@ -320,7 +332,7 @@ void use_station(const CEntity& samus, uint32_t since) {
         }
     } else if (stage == kLeaves) {
         stick = 1;
-        if (x > to + 200 && top->state() == top->kIsUp) go_to(kIsOff), check(true, "she walks off, and it comes up");
+        if (x > to + 200 && top->state() == top->kIsUp) go_to(kIsOff), check(!was_held, "she walks off, and it comes up; it never held her");
     }
     const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), menu && menu->m_message.m_is_open && since % (2 * kEvery) == 0);
@@ -337,6 +349,7 @@ void use_refills(CEntity& samus, uint32_t since) {
     static Stage stage = kFalls;
     static uint32_t stage_since = 0;
     static bool shines = false, was_told = false;
+    static uint32_t held = 0;
     if (place == std::size(kPlaces)) return request_close();
     const ScenarioEntities& level = *game_entities().m_scenario;
     const CEntity* const thing = level.find(StringId((std::string("LE_") + kPlaces[place]).c_str()));
@@ -352,7 +365,7 @@ void use_refills(CEntity& samus, uint32_t since) {
     const float most = items->amount(StringId("ITEM_WEAPON_MISSILE_MAX"));
     const auto* const effects = dynamic_cast<const CFXComponent*>(thing->way(Way::kFX));
     if (stage_since == 0) {
-        stage_since = since, shines = was_told = false;
+        stage_since = since, shines = was_told = false, held = 0;
         life_of(samus)->set_life(kEnergy, true), items->set(kMissilesNow, kMissiles);
         used.clear();
     }
@@ -364,6 +377,7 @@ void use_refills(CEntity& samus, uint32_t since) {
     used.insert(usable->state());
     if (effects) shines |= std::ranges::count_if(effects->m_kept, [](const auto& each) { return each.m_effect->m_object.m_on; }) == 3;
     was_told |= menu->m_message.m_is_open;
+    held += is_held(samus, *thing);
     float stick = 0;
     if (stage == kFalls && since == stage_since + 40) go_to(kComes);
     if (stage == kComes) {
@@ -383,7 +397,7 @@ void use_refills(CEntity& samus, uint32_t since) {
         }
     } else if (stage == kLeaves) {
         stick = 1;
-        if (x > to + 200 && top->state() == top->kIsUp) check(true, "she walks off, and the platform comes up"), stage = kFalls, stage_since = 0, ++place;
+        if (x > to + 200 && top->state() == top->kIsUp) check(held > 10 && !grab_of(samus)->is_in_grab(), "it held her for " + std::to_string(held) + " steps; she walks off, and the platform comes up"), stage = kFalls, stage_since = 0, ++place;
     }
     if (stage_since && since == stage_since + 400) std::printf("  stuck: she is %.1f from it at a height of %.1f, it is in state %u, and the platform in %u\n", double(x - to), double(samus.place.place().y - platform->place.place().y), usable->state(), uint32_t(top->state()));
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), menu->m_message.m_is_open && since % (2 * kEvery) == 0);
@@ -520,7 +534,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 22;
+    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 23;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

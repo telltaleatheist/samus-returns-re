@@ -5,7 +5,7 @@
 movement holds, its place and its colliders are compared after each step.
 
 The original's three classes can't be made alone. Here their table's empty entries are filled: a step is taken apart into the functions above, in the
-order in which Samus's (0x2C6478) calls them. No action has a tag. "drawn": boxes among boxes. "real": characters of the cartridge among the walls of
+order in which Samus's (0x2C6478) calls them. No action has a tag. "drawn": boxes among boxes. "stands": they are put on the ground (0x329F50, 0x2C5660, 0x345F14). "real": characters of the cartridge among the walls of
 five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -396,6 +396,16 @@ class Original(moves.Original):
             has_room = uc.reg_read(guest.R[0])
             found[("no room", "room")[has_room] + (", moved" if has_room and bytes(uc.mem_read(self.vector, 12)) != more else "")] += 1
             return [*self.lines(), "room" + bits(has_room, *words(self.vector, 3))]
+        elif what == "=":                # it is put on the ground there
+            put_floats(self.vector, *numbers[:3])
+            guest.put(self.entity + 0x160, model := self.room("model", 0x40))
+            put_floats(model + 0x38, numbers[3])
+            guest.put(self.entity + 0x38, 1)
+            before = byte(self.moving + 0x1B0)
+            self.its(0xA8, self.vector)
+            guest.put(self.entity + 0x160, 0)
+            found["put on the ground"] += real(self.entity + 0x80) != numbers[1]
+            found["stands then"] += byte(self.moving + 0x1B0) > before
         elif what == "d":
             put_floats(self.vector, *numbers[:3])
             guest.call(0x1E527C, self.vector + 32)
@@ -748,6 +758,25 @@ def drawn(rng):
     odd(rng)
     called(rng)
     created(rng)
+    return summary()
+
+
+def stands(rng):
+    """Put down at a place: a little above ground, in it or over nothing."""
+    walls = [a_box(b"floor", b"GENERIC", 9000, 200)] + [a_box(b"step_%d" % i, rng.choice((b"GENERIC", b"GENERIC", b"CHARACTER_ENEMY", b"PLAYER_COLLISIONS")), rng.uniform(100, 500), rng.uniform(30, 300), rng.uniform(-2000, 2000), rng.uniform(80, 500))
+                                                        for i in range(24)]
+    character = a_file(a_box(b"Character", b"NONE", 90, 170, 0, 5), a_box(b"CharacterNotSupported", b"NONE", 90, 120, 0, 20))
+    for turn in range(75):
+        both = Both(a_file(*walls), False)
+        both.make(character, player=turn % 3, scale=rng.choice((1, 1, 1.25)))
+        start(both, rng, (rng.uniform(-2000, 2000), rng.uniform(150, 700), 0), rng.choice((-1, 1)))
+        for _ in range(12):
+            both.do("=", more=floats(rng.uniform(-2300, 2300), rng.choice((rng.uniform(100, 800), rng.uniform(150, 230), 200)), rng.choice((0, 0, 12.5)), rng.choice((80, 85, 134, 0, 300))))
+            for _ in range(rng.randrange(3)):
+                both.do("k", rng.randrange(2)) if turn % 3 == SAMUS else both.move()       # her own step needs walls with edges
+    for each in ("put on the ground", "stands then"):
+        if found[each] < 20:
+            raise SystemExit(f"hardly any case of {each}: {found}")
     return summary()
 
 
@@ -1406,4 +1435,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water}[sys.argv[1]](random.Random(sys.argv[1])))

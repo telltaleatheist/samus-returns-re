@@ -8,6 +8,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 
 namespace msr::game {
 
@@ -135,7 +136,7 @@ class CUsableComponent : public CComponent {
     bool actions_are_over() const;                   // those of the state it is in. @ 0x002F9E5C
     const CCharClassUsableComponent& its() const;
 
-    // +0x30 not kept, 108 bytes: what it asks of the player's part for being held (0x002BDBEC), which isn't ported
+    Grab m_hold;                                     // +0x30, what it asks of the player's part for being held
     bool m_moves_player = false;                     // +0x9C
     float m_move_seconds = 1;                        // +0xA0; nothing found sets it
     float m_moved_for = 0;                           // +0xA4

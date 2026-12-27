@@ -516,6 +516,15 @@ int main() {
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }
+            case '=': {                                           // it is put on the ground there; how deep its model's middle is above that
+                const auto place = read_one<Vector3>();
+                CModelUpdaterComponent model;
+                model.m_floor = read_one<float>();
+                entity->ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+                movement->stand_at(place);
+                entity->ways[static_cast<size_t>(Way::kModelUpdater)] = nullptr;
+                break;
+            }
             case 'A': acting = std::make_unique<Acting>(*files, *entity, scale_now); break;
             case 'P': {                                           // an action by its name, a: flags
                 const auto name = bytes(step.b);

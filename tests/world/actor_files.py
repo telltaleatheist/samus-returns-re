@@ -30,7 +30,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassWeaponMovement", "CCharClassProjectileMovement", "CCharClassEnemyMovement", "CCharClassAINavigationComponent",
           "CCharClassAttackComponent", "CCharClassHornoadAIComponent", "CCharClassAbilityComponent", "CCharClassDoorShieldLifeComponent", "CCharClassFrozenComponent",
           "CCharClassDropComponent", "CCharClassShipRechargeComponent", "CCharClassSaveStationUsableComponent", "CCharClassUsableComponent",
-          "CCharClassAlphaAIComponent", "CCharClassElevatorUsableComponent"]
+          "CCharClassAlphaAIComponent", "CCharClassElevatorUsableComponent", "CCharClassGrabComponent"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
@@ -186,6 +186,13 @@ def show_part(part):
             says += " " + name_at(part + 0xA0)
         if kind == PORTED[27]:
             says += names_in(part + 0xA0, 4)
+    elif kind == PORTED[28]:
+        says += " " + name_at(part + 0x48)
+        one = word(part + 0x38)
+        for _ in range(word(part + 0x34)):               # the creatures that it can hold
+            says += f" {byte(one)} {name_at(one + 4)} {name_at(one + 8)}{hexed(one + 0x10, 1)} {' '.join(str(byte(one + at)) for at in range(0x14, 0x19))}"
+            says += "".join(hexed(one + at, 8) + f" {word(one + at + 0x20) >> 2 & 1} {word(one + at + 0x24) >> 2 & 1}" for at in (0x1C, 0x44))
+            one = word(one + 0x6C)
     elif kind in PORTED[10:]:
         for letter, at in MOVE_FIELDS if kind == PORTED[15] else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind == PORTED[18] else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3), "t": lambda: " " + text_at(word(part + at))}[letter]()
@@ -345,13 +352,13 @@ class Draw:
         if component == "CBillboardComponent":
             return self.text() + self.counted(lambda: self.rows("siiibiif")) + self.text() + self.counted(lambda: self.rows("sb") + self.counted(lambda: self.rows("iii")))
         if component == "CGrabComponent":
-            return self.counted(lambda: self.rows("sssfbbbb" + 2 * "ffffffffbb"))
+            return self.counted(lambda: self.rng.choice(("Default", "Grabber", "Grabbed", "other")).encode() + b"\0" + self.rows("ssfbbbb" + 2 * "ffffffffbb"))
         if component == "CSceneModelAnimationComponent":
             return self.counted(lambda: self.text() + self.counted(lambda: self.rows("ss")))
         return b""
 
     def part(self):
-        component = self.rng.choice((self.rng.choice(components), self.rng.choice(PLAIN + BY_ANCESTOR), "CModelUpdaterComponent", "CAnimationComponent", "CFXComponent",
+        component = self.rng.choice((self.rng.choice(components), self.rng.choice(PLAIN + BY_ANCESTOR), "CModelUpdaterComponent", "CAnimationComponent", "CFXComponent", "CGrabComponent",
                                      "CCollisionComponent"))
         calls = self.counted(lambda: self.rows("sbb") + self.values())
         return self.text() + component.encode() + b"\0" + self.rows("if") + calls + self.settings() + self.after_settings(component)

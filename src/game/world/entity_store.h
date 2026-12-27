@@ -31,6 +31,7 @@ class EntityStore {
     int32_t at_rest(const StringId& name) const { const auto* const node = m_kept.find(name); return node ? node->value->at_rest : 0; }   // @ 0x003300CC
     // One that is at rest begins anew, and comes into the lists and the scenario. Null when all are in use. @ 0x001C86C4
     CEntity* take(const StringId& name);
+    bool rests(const CEntity& entity) const;                       // it is one of these at rest. @ 0x0032FFA4
     // In place of deleting it. False for one that isn't of the store. @ 0x00163814
     bool put_back(CEntity& entity);
 

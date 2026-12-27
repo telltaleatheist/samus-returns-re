@@ -30,6 +30,7 @@ class CFXComponent : public CComponent {
     void turned_on() override;                                       // @ 0x0026A49C
     void turned_off() override;                                      // @ 0x002651D8
     void set_visible(bool visible) override;                         // @ 0x00265544
+    void end_hurt();                                                 // @ 0x001E07F0
     void step(float delta) override;                                 // @ 0x002691B4
     int32_t call(FunctionCall& given) override;                      // @ 0x0026A5E8
     void happened(int16_t kind, NamedValues& with);                  // vtable +0x74. @ 0x00267B7C
@@ -114,7 +115,6 @@ class CFXComponent : public CComponent {
     void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8
     void init_hurt(MemoryStream& given);                             // in 0x0026A5E8
     void end_dissolving();                                           // @ 0x00266EB8
-    void end_hurt();                                                 // @ 0x001E07F0
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8
     void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC
     void put_on_floor(HeldEffect& effect, Where where);            // @ 0x00269F7C

@@ -27,6 +27,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "game/world/player_change.h"
 #include "game/world/player_in_water.h"
 #include "game/world/inventory_component.h"
@@ -987,6 +988,14 @@ void CSamusMovement::air_changed() {
     if (!in_air || !on_ground) return;
     on_ground = false;
     ground_changed();
+}
+
+void CSamusMovement::stand_at(const Vector3& place) {
+    CPlayerMovement::stand_at(place);
+    const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    if (Vector3 at; !model || !find_ground_below(entity->place.place(), model->m_floor, &at)) return;   // FIX (A): the original reads through null
+    if (in_air) fall_ended();
+    if (!on_ground) on_ground = true, ground_changed();
 }
 
 void CSamusMovement::ground_changed() {

@@ -53,6 +53,11 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
     // The depth of the ground that it is on, or far below it while it flies. vtable +0x98. @ 0x00329E08
     virtual void find_ground_height(StepFrame& frame);
 
+    // Puts it there: on the ground when there is some just below, at that ground's depth. vtable +0xA8. @ 0x00329F50
+    virtual void stand_at(const Vector3& place);
+    // The ground straight below, from a little above down to so far under the place; it is kept as a contact. @ 0x00345F14
+    bool find_ground_below(const Vector3& place, float depth, Vector3* at);
+
     // Its collider, put where it is now. @ 0x001EB9FC
     Collider* collider();
     float half_side() const;                                         // the greater side's of that; 0 without one. @ 0x005AFD78

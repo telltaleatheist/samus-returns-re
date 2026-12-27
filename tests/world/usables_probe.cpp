@@ -22,6 +22,7 @@
 #include "game/graphics/held_effect.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
+#include "game/world/action_by_name.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -54,7 +55,7 @@ constexpr const char* kTanks[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE
                                   "ITEM_RESERVE_TANK_MISSILE_FULL"};
 constexpr const char* kMusic = "streams/music/matad_jintojo_32728k.wav";
 const std::vector<StringId> kEffects{StringId("x"), StringId("e")}, kEffectsOfPlace{StringId("eyeglowl"), StringId("eyeglowr"), StringId("recharge")};
-std::set<std::string> g_can, g_plays, g_its_plays, g_whole;
+std::set<std::string> g_can, g_plays, g_its_plays, g_whole, g_takes_hold;
 const CEntity* g_samus;
 bool g_may;
 
@@ -180,10 +181,12 @@ struct Level {
             animation->entity = entity;
         }
         player.ways[size_t(Way::kMovement)] = &movement;
+        g_takes_hold.clear();
         g_samus = &player;
     }
     ~Level() {
         effects.m_kept.clear();
+        holds.m_asked = {};
         thing.parts.clear(), player.parts.clear(), player.ways.fill(nullptr), thing.ways.fill(nullptr);
         game_entities().m_player = {}, game_entities().m_first_player = {};
     }
@@ -201,6 +204,7 @@ struct Level {
     CInventoryComponent items;
     CInputComponent input;
     CGunComponent gun;
+    CGrabComponent holds;
     CSpecialEnergyComponent aeion;
     bool is_ship, is_station, is_elevator, fills;
     std::unique_ptr<CCharClassUsableComponent> kept_its;
@@ -247,6 +251,11 @@ void obey(Level& level, const std::vector<std::string>& given) {
         player.parts.clear();
         player.parts.append(&level.aeion), level.aeion.m_most = 1000, level.aeion.m_amount = real(15);
         if (number(8)) player.parts.append(&level.gun);
+    } else if (what == "holds") {
+        player.ways[size_t(Way::kGrab)] = number(1) ? &level.holds : nullptr;
+        g_takes_hold = some(number(2));
+        level.holds.m_state = CGrabComponent::State(number(3));
+        level.holds.m_asked = number(4) ? EntityHandle(&level.thing) : EntityHandle();
     } else if (what == "music") g_music_stream = {String(kMusic), number(1) ? 1.0f : 0.0f};
     else if (what == "effects") level.effects.is_enabled = number(1), level.thing.on = number(2);
     else if (what == "rides") part.ride_begins();
@@ -301,6 +310,7 @@ bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32
     return g_may;
 }
 bool has_action(const CEntity&, const char* name) { return g_can.contains(name); }
+bool action_may_have(const CEntity&, const char* name, const char*) { return g_takes_hold.contains(name); }
 void start_action_at_end(const CEntity&, const char*) {}
 bool names_action(NamedValues&, StringId*) { return false; }
 }  // namespace msr::game
@@ -348,7 +358,11 @@ int main() {
         std::puts("");
         const Vector3 at = level->player.place.place();
         bool value = false;
-        std::printf("at %x %x %x kept %s\n.\n", bits(at.x), bits(at.y), bits(at.z), !g_game->m_board.get(StringId().hash(), StringId(), &value) ? "-" : value ? "1" : "0");
+        std::printf("at %x %x %x kept %s\n", bits(at.x), bits(at.y), bits(at.z), !g_game->m_board.get(StringId().hash(), StringId(), &value) ? "-" : value ? "1" : "0");
+        const CGrabComponent& holds = level->holds;
+        const Grab& its = holds.m_grab;
+        std::printf("holds %u %d %u '%s' '%s' %x %d %d %d %d %d\n.\n", unsigned(holds.m_state), holds.m_asked.get() == &level->thing, unsigned(its.m_leads), its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m14, its.m15,
+                    its.m_turns, its.m_ends_shots, its.m18);
         std::fflush(stdout);
     }
 }

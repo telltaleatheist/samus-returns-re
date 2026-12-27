@@ -7,6 +7,7 @@
 #include "game/base/string_id.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
+#include "game/world/grab_component.h"
 
 namespace msr::game {
 
@@ -44,7 +45,7 @@ class CSmartObjectComponent : public CComponent {
     bool find_usable();                              // whether it is there; looked for only while it isn't. @ 0x0039FEBC
     void tell_script_of_all();                       // the function in m_script gets the usable entity too. @ 0x003A03CC
 
-    float m_interpolation_time = 1.0f;               // +0x30, seconds; for the player's interpolation part
+    float m_interpolation_time = 1.0f;               // +0x30, seconds, until the player is in place
     String m_script;                                 // +0x34, a script's function, called as the use begins
     String m48;                                      // +0x48, from the level; nothing ported asks
     String m5C;                                      // +0x5C, the same
@@ -59,7 +60,7 @@ class CSmartObjectComponent : public CComponent {
     // +0x90 not kept, 4 bytes: the same
     EntityHandle m_usable;                           // +0x94
     // +0x98 not kept, 4 bytes: a handle to its usable part, which is asked for each time here
-    // +0x9C not kept, 108 bytes: what it asks of the player's interpolation part, which isn't ported
+    Grab m_hold;                                     // +0x9C, what it asks of the player's part for being held
 
  protected:
     virtual void use(const StringId& action);        // vtable +0x80; the player begins to use it. @ 0x0039F540

@@ -70,6 +70,11 @@ CEntity* EntityStore::take(const StringId& name) {
     return &entity;
 }
 
+bool EntityStore::rests(const CEntity& entity) const {
+    const auto* const node = entity.actor_class ? m_kept.find(entity.actor_class->name) : nullptr;
+    return node && std::ranges::any_of(node->value->rows, [&entity](const Row& row) { return row.at_rest && row.entity == &entity; });
+}
+
 bool EntityStore::put_back(CEntity& entity) {
     auto* const node = entity.actor_class ? m_kept.find(entity.actor_class->name) : nullptr;
     if (!node) return false;

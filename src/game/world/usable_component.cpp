@@ -10,6 +10,7 @@
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/world/action_by_name.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -137,11 +138,17 @@ bool CUsableComponent::show_dialog(const char* function, const String& text) {
     return true;
 }
 
-// Left out: the player's part for being held, which takes the player there and starts both actions, when the player's says "Grabber Track" (0x002BDBEC). Ours starts them as the original does without that part.
 bool CUsableComponent::start_actions(uint32_t state) {
     const CEntity* const player = game_entities().m_player.get();
     const StringId action = use_action(state), other = usable_action(state);
     if (!player || action.empty() || !has_action(*player, action.c_str())) return false;
+    if (CGrabComponent* const holds = grab_of(*player); holds && action_may_have(*player, action.c_str(), "Grabber Track")) {
+        m_hold.m_seconds = 0;
+        m_hold.m_action = action, m_hold.m_target_action = other;
+        m_hold.m_turns = m_hold.m_ends_shots = false;
+        holds->ask(m_hold, *entity);
+        return true;
+    }
     start_action(*player, action.c_str(), 2);
     start_action(*entity, other.empty() ? action.c_str() : other.c_str(), 2);
     return true;
@@ -149,7 +156,10 @@ bool CUsableComponent::start_actions(uint32_t state) {
 
 bool CUsableComponent::actions_are_over() const {
     const CEntity* const player = m_player.get();
-    return player && !action_goes_on(*player, use_action(state())) && !action_goes_on(*entity, usable_action(state()));
+    if (!player) return false;
+    const CGrabComponent* const holds = grab_of(*player);
+    if (holds && holds->m_state == CGrabComponent::State::kIsAsked && holds->m_asked) return false;   // they begin with the hold
+    return !action_goes_on(*player, use_action(state())) && !action_goes_on(*entity, usable_action(state()));
 }
 
 namespace {

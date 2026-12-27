@@ -214,6 +214,33 @@ void CCharacterMovement::find_ground_height(StepFrame& frame) {
     frame.to.put_at(place);
 }
 
+bool CCharacterMovement::find_ground_below(const Vector3& place, float depth, Vector3* at) {
+    constexpr float kAbove = 40.0f;
+    constexpr uint32_t kSteepest = 0xBE4CCCCD;       // -0.2
+    if (!g_level_shapes) return false;
+    const Vector2 from{canonical(place.x + 0.0f), canonical(place.y + kAbove)}, to{canonical(place.x - 0.0f), canonical(place.y - canonical(depth + kAbove))};
+    SoonestTouch below;
+    if (!g_level_shapes->m_space.test_line(entity->m38 & 0xFFFF, {from, to, {canonical(to.x - from.x), canonical(to.y - from.y)}}, &below)) return false;
+    if (std::bit_cast<uint32_t>(below.m_touch.m_contact.m_toward.y) <= kSteepest) return false;
+    keep_touch(below.m_touch);
+    *at = {place.x, below.m_touch.m_contact.m_at.y, place.z};
+    return true;
+}
+
+void CCharacterMovement::stand_at(const Vector3& place) {
+    const bool falls = !action_has(*entity, "Ignore Gravity");
+    StepFrame frame;
+    frame.to.put_at(place);
+    find_collider();
+    const Collider* const usual = usual_collider();
+    if (usual && usual->m_shape) {
+        const float under = usual->m_shape->box(usual->m_shape->m_place).least.y;
+        if (Vector3 at; falls && !is_flying() && find_ground_below(place, -under, &at)) frame.to.put_at({at.x, canonical(at.y - under), at.z});
+    }
+    if (!action_has(*entity, "Ignore Rail")) find_ground_height(frame);
+    entity->put_at(frame.to.place());
+}
+
 ActionAsked CCharacterMovement::to_run(bool only_after) const {
     static const StringId kToRun("To Run");
     const CAnimationComponent* const its = animation_of(*entity);

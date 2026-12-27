@@ -63,7 +63,9 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 - **It asks first** when the settings name a question: its own script shows the text, and calls back with the answer (`OnDialogAccepted`, `OnDialogDeclined`, `OnCanNotUseAccepted`, `OnUseSuccessAccepted`). Declined, the use stops at once.
 - **It has to be found** when the class says where the game keeps that (0x2FAB98): then it can't be used until `Discover` is called.
 
-**Left out** of it: the player's part for being held, with which the player is taken along by the thing (0x2BDBEC, about 10 KB); what the lower screen's menu is told (0x2FAED4); that the grapple beam lets go (0x2C8638).
+**It may hold the player** as both actions play, so that Samus goes along with it: "Held by a thing", below.
+
+**Left out** of it: what the lower screen's menu is told (0x2FAED4); that the grapple beam lets go (0x2C8638).
 
 ## The ship
 
@@ -112,11 +114,33 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 **Left out:** the music and the level's sounds (0x172CA4, 0x365CF4), what the map of the level is told (0x508660, 0x50885C), which blocks are broken (0x270EA8), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
 
-**Seen in ours, and not as it should be:** the part that holds the player to a thing (`CGrabComponent`, 0x2BDBEC, 0x2BF120) isn't ported. So Samus doesn't go with the platform as it leaves and comes: her action plays beside it, and her place stays on it.
+**The ride itself** is about 800 to 900 units long, down or up, before the other level comes, and as long again there. Samus goes along with it all the way, as it holds her.
+
+## Held by a thing
+
+[grab_component.h](../src/game/world/grab_component.h), `CGrabComponent`. One entity holds another: each has the part, one leads and the other goes along. It is the same part by which the melee has hold of a Metroid after a counter.
+
+- **The player's action says whether.** When it has the tag "Grabber Track" the usable part asks for a hold (0x2F9FDC, 0x2BDBEC) in place of starting the actions. So the elevator holds her as it goes (`useelevator`), and the ship and the places that fill her up do as the use ends (`usechargeend`). **A save station never does:** its actions haven't got the tag, and she stands on its platform like on any ground.
+- **It begins in her next step** (0x2C0060, 0x2BF120), unless one of the two is held already, or she is dead or about to go (0x5A9860). Both actions start; both movements, her input and every other AI are off (0x26CE84). The other's action has to have the tag "Grabbed Track".
+- **In each step** the thing moves as its action does (0x2BEC74), her action is set to the same name and moment as the thing's (0x2BE13C), and she is put where it holds her (0x2BE84C): at the joint `DC_Grab` of its model, or on its place, as `m_eLinkModeAsGrabber` in its actor file says (0x2BE2C8). Who asks may give that a time, in which she comes there little by little; a usable part gives none. An action can say "Ignore Grab Movement" or "Ignore Collision".
+- **It ends** as either action is over or has another tag (0x2C02BC). She is put on the ground when there is some close below (0x2C5660, 0x345F14), and all that was off is on again.
+
+**Left out**, as only the melee's hold on a creature needs it:
+
+| what | where |
+|---|---|
+| whether a creature is within reach, and may be held | 0x2C08A0, 0x2BFE08, 0x5A92D0, 0x5A9688, 0x5A93D8 |
+| that she is ready for it, and her actions as it fails, "attacksynchrofail" and "attacksynchronograbfail" | +0x40, +0x44; 0x2BFD7C, and the beginning of 0x2C0060 |
+| the push that event 88 of an action gives them | 0x2BE538, +0xD8 to +0xF0 |
+| the camera: its effect as she fires, and the Metroid's own | 0x2BFEBC, 0x337338 |
+| what the two AIs are told | their vtables' +0xD8 and +0xDC |
+| the list of all these parts, and a script's "GrabbedCharClass" | 0x2BEBC4, 0x2C0954 |
+
+What its settings say of each kind of creature (0x3B5FD4) is read already. Left out of every hold: that her abilities end (0x3084C0, 0x308480, 0x306054, 0x307340), as there are none yet, and a number of the renderer's (0x19B320).
 
 ## Left out of the smart objects
 
-- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474).
+- of the base: the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474).
 
 **Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's, an elevator's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
-not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off. `elevator_in_play` has the whole ride, by the pad: no, walking off and on again, yes, down to `s010_area1`, off and on again there, back up, a save and Continue. It takes the pool away that hurts her there, which in play the seal drains. Event 89 itself is only tried there, not compared.
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off. `elevator_in_play` has the whole ride, by the pad: no, walking off and on again, yes, down to `s010_area1`, off and on again there, back up, a save and Continue. It takes the pool away that hurts her there, which in play the seal drains. Event 89 itself is only tried there, not compared. It also has that Samus is where the elevator holds her in each step that it moves, both ways; `new_game_in_play` that the ship and both places hold her, and that a save station doesn't. `holds` compares the hold with the original's: two entities that ask, step, are renewed and left behind, on drawn places, actions, movements and AIs, in a level without walls; the animation parts are stood in for by a clock with tags, and no model has the joint. `stands` compares how she is put on the ground.

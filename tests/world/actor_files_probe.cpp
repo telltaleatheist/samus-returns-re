@@ -21,6 +21,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/frozen_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
@@ -76,6 +77,16 @@ void show_part(const CCharClassComponent& part) {
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})
             std::printf(" %08x", bits(x));
     if (const auto* const p = dynamic_cast<const CCharClassDoorShieldLifeComponent*>(&part)) std::printf(" %d %08x", p->m_by_material, bits(p->m_goes_after));
+    if (const auto* const p = dynamic_cast<const CCharClassGrabComponent*>(&part)) {
+        std::printf(" %s", p->m_camera_effect.c_str());
+        for (const Grab& one : p->m_kinds) {
+            std::printf(" %d %s %s %08x %d %d %d %d %d", int(one.m_leads), one.m_target_class.c_str(), one.m_action.c_str(), bits(one.m_seconds), one.m14, one.m15, one.m_turns, one.m_ends_shots, one.m18);
+            for (const Grab::Range* const range : {&one.m_begins, &one.m_holds}) {
+                for (const float each : {range->m_least.x, range->m_least.y, range->m_least.z, range->m_most.x, range->m_most.y, range->m_most.z, range->m18, range->m1C}) std::printf(" %08x", bits(each));
+                std::printf(" %d %d", range->m20, range->m24);
+            }
+        }
+    }
     if (const auto* const p = dynamic_cast<const CCharClassUsableComponent*>(&part)) {
         for (const String* const text : {&p->m_question, &p->m_can_not_use, &p->m_success}) std::printf(" '%s'", text->c_str());
         if (const auto* const ship = dynamic_cast<const CCharClassShipRechargeComponent*>(p)) std::printf(" '%s' '%s'", ship->m_save_success.c_str(), ship->m_save_question.c_str());

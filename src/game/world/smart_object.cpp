@@ -123,11 +123,18 @@ void CSmartObjectComponent::tell_script_of_all() {
     if (CEntity* const player = game_entities().m_player.get()) tell_script(*player, true);
 }
 
-// Left out: the player is moved to the usable entity with that action, by the interpolation part (0x002BDBEC).
 void CSmartObjectComponent::use(const StringId& action) {
     if (action.hash() == 0) return;                  // no text's, not even the empty one's
-    if (CEntity* const player = game_entities().m_player.get()) tell_script(*player, false);
+    CEntity* const player = game_entities().m_player.get();
+    if (player) tell_script(*player, false);
     find_usable();
+    CEntity* const other = m_usable.get();
+    CGrabComponent* const holds = player && other && animation_of(*player) ? grab_of(*player) : nullptr;
+    if (!holds) return;
+    m_hold.m_seconds = m_interpolation_time;
+    m_hold.m_action = action;
+    m_hold.m_ends_shots = false;
+    holds->ask(m_hold, *other);
 }
 
 void CSmartObjectComponent::set_use_state(MemoryStream& given) {

@@ -280,6 +280,7 @@ add_library(msr_game STATIC
   src/game/collision/shape_tests.cpp
   src/game/graphics/object_place.cpp
   src/game/world/action_goes_on.cpp
+  src/game/world/action_by_name.cpp
   src/game/world/action_tags.cpp
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
@@ -371,6 +372,8 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
+  src/game/world/grab_component.cpp
+  src/game/world/all_ai.cpp
   src/game/world/frozen_look.cpp
   src/game/world/enemy_movement.cpp
   src/game/world/finish_in_limits_attack.cpp
@@ -711,6 +714,8 @@ add_executable(frozen_probe EXCLUDE_FROM_ALL tests/world/frozen_probe.cpp)
 target_link_libraries(frozen_probe PRIVATE msr_game)
 add_executable(tutorials_probe EXCLUDE_FROM_ALL tests/world/tutorials_probe.cpp)
 target_link_libraries(tutorials_probe PRIVATE msr_game)
+add_executable(holds_probe EXCLUDE_FROM_ALL tests/world/holds_probe.cpp)
+target_link_libraries(holds_probe PRIVATE msr_game)
 add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
 target_link_libraries(usables_probe PRIVATE msr_game)
 add_executable(items_probe EXCLUDE_FROM_ALL tests/world/items_probe.cpp)

@@ -28,6 +28,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
@@ -40,6 +41,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/elevator_component.h"
 #include "game/world/input_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
@@ -219,20 +221,48 @@ void look_at_ride() {
     ride.was_seen &= is_seen(light) && is_seen(elevator) && is_seen(its.m_samus_on_map.get()) && its.m_area && its.m_area->m_base->m_own.m_enabled;
 }
 
+// Where the elevator holds her, while it does and moves: the joint of its model that she goes along with.
+struct Hold {
+    uint32_t steps = 0;
+    float off = 0, y = 0;
+} hold;
+
+void look_at_hold(const Elevator& which) {
+    const CGrabComponent* const hers = grab_of(who());
+    CEntity* const its = one_called(which.usable);
+    CComponent* const model = its ? its->way(Way::kModelUpdater) : nullptr;
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    if (!hers || hers->m_state != CGrabComponent::State::kIsHeld || !drawn || !grab_of(*its)->is_in_grab()) return;
+    Matrix joint;
+    drawn->joint_place(StringId("DC_Grab"), joint);
+    const float y = joint.rows[1][3];
+    if (std::exchange(hold.y, y) == y) return;           // it isn't moved while it is out of view
+    ++hold.steps;
+    hold.off = std::max(hold.off, std::hypot(joint.rows[0][3] - at().x, joint.rows[1][3] - at().y));
+}
+
+void check_hold(uint32_t least) {
+    check(hold.steps > least && hold.off < 1, "she goes along with it for " + std::to_string(hold.steps) + " steps, at most " + std::to_string(hold.off) + " away from where it holds her");
+}
+
 // From yes until she stands in the other level.
 bool rides(uint32_t since, const Elevator& from, const Elevator& to, const char* picture) {
     static bool deaf = false;
     static float y = 0, moved = 0;
     static uint32_t there = 0;
-    if (!since) ride = {}, deaf = false, y = at().y, moved = 0, there = 0;
+    if (!since) hold = {}, ride = {}, deaf = false, y = at().y, moved = 0, there = 0;
     press_a(since < 40 && since % 8 == 0 && menu().m_message.m_is_open);
     look_at_ride();
     if (is_in(from) && usable_of(from)->state() == CUsableComponent::kIsUsed) deaf |= dynamic_cast<CInputComponent*>(who().way(Way::kInput))->is_input_ignored();
+    if (is_in(from)) look_at_hold(from);
     if (is_in(from)) moved = std::max(moved, std::fabs(at().y - y));
     if (since == 60 && picture) save(picture);
+    if (since == 110 && picture) save((std::string(picture) + "_moves").c_str());
     if (!is_in(to)) return false;
     if (!there) there = since, std::printf("  the other level is there after %u steps; she had moved %.0f\n", since, double(moved));
     if (since < there + 2) return false;
+    check_hold(60);
+    check(moved > 600, "that is far out of sight");
     check(deaf && ride.steps > 30 && ride.was_seen, "she can't leave it, and the map of the world shows it: " + std::to_string(ride.steps) + " steps");
     check(&from == &kUpper ? ride.down > ride.up * 5 : ride.up > ride.down * 5, "the light runs the way the elevator goes: " + std::to_string(ride.down) + " steps down, " + std::to_string(ride.up) + " up");
     return true;
@@ -243,14 +273,21 @@ bool arrives(uint32_t since, const Elevator& where, const char* picture) {
     static bool showed_map = false;
     if (!since) {
         showed_map = false;
+        hold = {};
+        look_at_hold(where);                             // where its model is before it moves
+        hold.steps = 0, hold.off = 0;
         const CEntity* const its = one_called(where.usable);
         std::printf("  she is at %.0f %.0f, the elevator at %.0f %.0f, in state %u\n", double(at().x), double(at().y), double(its->place.place().x), double(its->place.place().y), usable_of(where)->state());
         check(std::fabs(at().x - its->place.place().x) < 30 && usable_of(where)->state() == CUsableComponent::kLeaves && platform_of(where)->state() == CWeightActivatedPlatformSmartObjectComponent::kIsDown, "she arrives on the elevator there");
         check(has_all(), "with the energy, the missiles and the items that she had");
     }
+    if (since) look_at_hold(where);
     showed_map |= menu().m_state == CIngameMenu::kRide;
     if (since == 60 && picture) save(picture);
     if (usable_of(where)->state() != CUsableComponent::kIdle || menu().m_state != CIngameMenu::kPlay || menu().m_is_changing || dynamic_cast<CInputComponent*>(who().way(Way::kInput))->is_input_ignored()) return false;
+    check_hold(40);
+    const float above = at().y - one_called(where.usable)->place.place().y;
+    check(grab_of(who())->m_state == CGrabComponent::State::kNone && above > 100 && above < 200, "it lets her go, and she stands on it, " + std::to_string(above) + " above its place");
     check(showed_map, "the map of the world is there once more, then the HUD, and she can go after " + std::to_string(since) + " steps");
     check(kept_start() == where.start, "a checkpoint is kept there: " + kept_start());
     return true;
@@ -390,6 +427,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 21 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 21 && !wrong ? 0 : 1;
+    if (right != 29 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 29 && !wrong ? 0 : 1;
 }

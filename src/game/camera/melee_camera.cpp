@@ -14,7 +14,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
-#include "game/world/attack_turns.h"
+#include "game/world/all_ai.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
@@ -26,17 +26,6 @@ using crt::canonical;
 
 constexpr float kPi = 0x1.921fb6p+1f, kHalfTurnInverse = 0x1.6c16c2p-8f, kPiInverse = 0x1.45f306p-2f;
 constexpr float kWidthByHeight = 1.6666666f;         // @ 0x001B2650
-
-// Every creature acts again, but one whose model is out of play; and those without a turn choose. Left out: that nobody acts any more. @ 0x0026CDA8
-void turn_ai_on() {
-    g_game->m_ai_is_on = true;
-    for (CEntity* const each : game_entities().m_stepped.m_entities) {
-        const CComponent* const model = each->way(Way::kModelUpdater);
-        if (model && !model->enabled()) continue;
-        if (CComponent* const ai = each->way(Way::kAI)) ai->enable(true);
-    }
-    attack_turns().choose();
-}
 
 // What the two take up along one axis.
 struct Extent {
