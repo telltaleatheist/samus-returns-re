@@ -8,6 +8,7 @@
 #include "game/base/string_id.h"
 #include "game/menus/display_container.h"
 #include "game/menus/file_summary.h"
+#include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
 
 namespace msr::resource {
@@ -19,50 +20,6 @@ namespace msr::game {
 class CLabel;
 class CLowerScreenMenu;
 class CSprite;
-
-struct ButtonColors {
-    const Color* m_first = nullptr;    // +0x00, each three colors (on, off, pressed); the original has a pointer for each color
-    const Color* m_second = nullptr;   // +0x0C
-    const Color* m_third = nullptr;    // +0x18
-};
-
-// A button of the script's widgets: what is chosen or touched, and one or two pictures on it. The widgets are the menu's, as
-// are those of a BigMenuButton. The original's constructor and copy: 0x004C1440, 0x004C1364
-struct MenuButton {
-    CDisplayObject* m_base = nullptr;     // +0x00
-    CDisplayObject* m_icon = nullptr;     // +0x04
-    CDisplayObject* m_icon_b = nullptr;   // +0x08
-    bool m_is_on = false;                 // +0x0C
-    bool m_is_pressed = false;            // +0x0D, flashes on the way
-    float m_seconds_left = -1;            // +0x10, until it has its new colors; below 0 none are on the way
-    Color m_from[6];                      // +0x14, the parts' colors as that began, then those that a pressed one flashes to
-    ButtonColors m_colors;                // +0x74
-
-    // In main_menu_input.cpp. All leave out a part that isn't there: FIX (A), docs/fixes.md, `main_menu_parts.cpp`.
-    void press(bool on);                  // flashes, then has the colors of one that is on or off. @ 0x004D73C4
-    void turn_on(bool at_once);           // @ 0x004DA80C
-    void turn_off(bool at_once);          // @ 0x004CF964
-    void step(float seconds);             // @ 0x004D0E28
-
- private:
-    void keep_colors();
-    void paint(int look);                 // 0 on, 1 off, 2 pressed
-    void mix(int look, const Color* with, float share);
-};
-
-// One of the four large ones, with a text and a mark for what is new. 0x004C8558, 0x004C84B0, 0x004C8600
-struct BigMenuButton {
-    CSprite* m_base = nullptr;            // +0x00
-    CSprite* m_badge = nullptr;           // +0x04
-    CLabel* m_label = nullptr;            // +0x08
-    Vector2 m_badge_at{0, 0};             // +0x0C, from the corner of its base
-    float m_fading = -1;                  // +0x14, from 1 to 0 once another was chosen
-    Color m_from[2];                      // +0x18, its base's and texts' colors as its look began to change
-    const Color* m_colors = nullptr;      // +0x38, ten; the original has a pointer for each
-    const char* m_selected_picture = "Button_Selected";   // +0x60, @ 0x00795E14
-    const char* m_normal_picture = "Button_Normal";       // +0x64, @ 0x00795E28
-    bool m_badge_is_on = false;           // +0x68
-};
 
 // One of the three files' buttons. An empty one: 0x0018CF34 with 0x001B09D8; copied and destroyed: 0x001B05DC, 0x001B0B54
 struct FileSlot {
@@ -439,7 +396,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void change_file_screen_and_title(float seconds);
     void change_file_screen(float seconds);
     // In main_menu_big_buttons.cpp.
-    void choose_big_button(BigMenuButton& button, bool at_once, bool accepted);   // @ 0x004D6F38
+    BigMenuButtons big_buttons();
+    MenuLines lines();
+    bool has_narrow_buttons() const;
     void step_big_button_screen(float seconds);
     // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
@@ -461,7 +420,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void fade_story(float shown, float black);
     void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC
     void step_slot(FileSlot& slot, float seconds);        // @ 0x004AA7FC
-    void place_lines(const CDisplayObject& around, const Vector2& from_top, float apart, bool with_icon);
+    void place_icon(const CDisplayObject& around);
     void show_other_slots(float shown);
 };
 

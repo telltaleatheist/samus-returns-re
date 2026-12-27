@@ -19,52 +19,22 @@ namespace {
 constexpr Color kWhite{1, 1, 1, 1};
 constexpr float kTall = 1 / 240.0f;   // a pixel of the upper screen
 
-// Three sets of three for each button. That they go with its three widgets in their order isn't checked.
-constexpr Color kBase[3] = {{1, 1, 1, 0}, {1, 1.1f, 1.15f, 1.2f}, {1, 1.25f, 1.5f, 3}};   // @ 0x00795C94
-constexpr Color kIcon[3] = {{0.2f, 0.2f, 0.2f, 1}, {0.66f, 0.66f, 0.66f, 1}, {1, 1, 1, 1}};   // @ 0x00795CC4
 constexpr Color kArrowIcon[3] = {{0.2f, 0.2f, 0.2f, 1}, {0.66f, 0.66f, 0.66f, 1}, {1, 1, 1, 1}};   // @ 0x00795CF4
 constexpr Color kPopUpBase[3] = {{1, 1, 1, 0}, {1, 1, 1, 2}, {2, 2, 2, 2}};   // @ 0x00795D24
 constexpr Color kPopUpIcon[3] = {{0, 0, 0, 0}, {0.85f, 0.925f, 1, 1}, {1, 1, 1, 1}};   // @ 0x00795D54
 constexpr Color kGalleryHighlight[3] = {{0.75f, 0.75f, 0.75f, 0}, {0.75f, 0.75f, 0.75f, 0}, {0.75f, 0.75f, 0.75f, 1}};   // @ 0x00795D84
 constexpr Color kGalleryBase[3] = {{0.6f, 0.9f, 1, 1}, {0.6f, 0.9f, 1, 1}, {0.6f, 0.9f, 1, 1}};   // @ 0x00795DB4
-constexpr ButtonColors kButton{kBase, kIcon, kIcon}, kUpDown{kBase, kBase, kArrowIcon}, kPopUp{kPopUpBase, kPopUpIcon, kPopUpIcon},
-    kGalleryArrow{kGalleryBase, kIcon, kGalleryHighlight};
+constexpr ButtonColors kUpDown{kHintBase, kHintBase, kArrowIcon}, kPopUp{kPopUpBase, kPopUpIcon, kPopUpIcon},
+    kGalleryArrow{kGalleryBase, kHintIcon, kGalleryHighlight};
 
 constexpr Color kSlotText{0.7f, 0.85f, 1, 1}, kTank{0.84999907f, 0.84999907f, 0.84999907f, 1}, kHugeButton{0.5f, 1.1f, 2.2f, 1};
 
-// In the order of the original's record.
-constexpr Color kBigButton[10] = {
-    {0.26f, 0.33f, 0.35f, 1},    // @ 0x00795B84
-    {1, 1.3f, 1.6f, 1},          // @ 0x00795B64
-    {0.275f, 0.345f, 0.43f, 1},  // @ 0x00795B54
-    {0.5f, 1.1f, 2.2f, 1},       // @ 0x00795B74
-    {0.4f, 0.7f, 1.4f, 1},       // @ 0x00795B94
-    {1, 2, 3.6f, 1},             // @ 0x00795BA4
-    {0.29f, 0.4f, 0.51f, 1},     // @ 0x00795BB4
-    {0.7f, 0.85f, 1, 1},         // @ 0x00795BC4
-    {0.4f, 0.7f, 1, 1},          // @ 0x00795BE4
-    {1, 1, 1, 1},                // @ 0x00795BF4
-};
-
 // The same, with one more in the middle.
 constexpr Color kSlot[11] = {
-    kBigButton[0], kBigButton[1], kBigButton[2], kBigButton[3], kBigButton[4], kBigButton[5],
+    kBigButtonColors[0], kBigButtonColors[1], kBigButtonColors[2], kBigButtonColors[3], kBigButtonColors[4], kBigButtonColors[5],
     {0.22f, 0.31f, 0.36f, 1},    // @ 0x00795BD4
-    kBigButton[6], kBigButton[7], kBigButton[8], kBigButton[9],
+    kBigButtonColors[6], kBigButtonColors[7], kBigButtonColors[8], kBigButtonColors[9],
 };
-
-// FIX (A), here and wherever a part is asked whether it is there: the original sets a part that the script didn't make through null.
-template <class T>
-T* part_of(const CDisplayObjectContainer* in, const std::string& name) {
-    return in ? find_part<T>(*in, StringId(name.c_str())) : nullptr;
-}
-
-template <class T>
-T* keep_part(PartRef<T>& kept, const CDisplayObjectContainer* in, const std::string& name) {
-    T* const part = part_of<T>(in, name);
-    kept = part;
-    return part;
-}
 
 void color(CDisplayObject* part, const Color& color) {
     if (part) part->set_color(color);
@@ -76,19 +46,6 @@ void center(CLabel* label) {
 
 void one_color(CSprite* sprite) {
     if (sprite) sprite->set_second_color(false);
-}
-
-// A button of a few widgets of the script's: the one that is chosen or touched, and one or two pictures on it.
-template <class T>
-void find_button(MenuButton& button, const CDisplayObjectContainer* in, const std::string& base, const std::string& icon, const std::string& icon_b,
-                 const ButtonColors& colors) {
-    button = {.m_base = part_of<T>(in, base), .m_icon = part_of<T>(in, icon), .m_icon_b = icon_b.empty() ? nullptr : part_of<T>(in, icon_b), .m_colors = colors};
-    if (button.m_base) button.m_base->set_focusable(true);
-}
-
-template <class T>
-void find_button(MenuButton& button, const CDisplayObjectContainer* in, const std::string& name, const ButtonColors& colors = kButton) {
-    find_button<T>(button, in, name + "Base", name + "IconA", name + "IconB", colors);
 }
 
 void set_touch(const MenuButton& button, uint32_t shape) {
@@ -216,10 +173,10 @@ void CLowerScreenMenu::find_bottom() {
     keep_part(m_button_ornament, bottom, "ButtonOrnament");
     if (CLabel* const info = keep_part(m_info_big, bottom, "LabelInfoBig")) info->set_focusable(true);
     keep_part(m_text_indicator, bottom, "MenuTextIndicator");
-    find_button<CDisplayObject>(m_copy, bottom, "ButtonSelectCopyBase", "ButtonSelectCopyIcon", "", kButton);
+    find_button<CDisplayObject>(m_copy, bottom, "ButtonSelectCopyBase", "ButtonSelectCopyIcon", "", kHintButton);
     set_touch(m_copy, "ButtonFooterOptionsShape"_name);
     leave_out_of_order(m_copy);
-    find_button<CDisplayObject>(m_erase, bottom, "ButtonSelectEraseBase", "ButtonSelectEraseIcon", "", kButton);
+    find_button<CDisplayObject>(m_erase, bottom, "ButtonSelectEraseBase", "ButtonSelectEraseIcon", "", kHintButton);
     set_touch(m_erase, "ButtonFooterExtrasShape"_name);
     leave_out_of_order(m_erase);
     keep_part(m_bottom_ornament_left, bottom, "StandardOrnamentBL");
@@ -245,7 +202,7 @@ void CLowerScreenMenu::find_middle() {
         if (buttons && badge) buttons->add(*badge);
         CLabel* const label = part_of<CLabel>(buttons, "ButtonMenuBig" + number + "Label");
         CSprite* const base = part_of<CSprite>(buttons, "ButtonMenuBig" + number + "Base");
-        button = {.m_base = base, .m_badge = badge, .m_label = label, .m_badge_at = {0.540625f, 0.025f}, .m_colors = kBigButton};
+        button = {.m_base = base, .m_badge = badge, .m_label = label, .m_badge_at = {0.540625f, 0.025f}, .m_colors = kBigButtonColors};
         if (base) base->set_focusable(true);
         // FIX (A): the original switches it off only if a byte of the record isn't 0 that it never set.
         if (badge) badge->set_enabled(false);

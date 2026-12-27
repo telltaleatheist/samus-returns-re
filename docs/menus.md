@@ -801,7 +801,7 @@ Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters 
 
 ### The large buttons
 
-**Ported** (`main_menu_big_buttons.cpp`): one is chosen or accepted (0x4C41B8, 0x4D6F38), glows (0x4D74F4) and is placed with its text and mark (0x4C840C). There are four, each a base, a text and a mark for what
+**Ported** (`menu_buttons.cpp`, which the pause menu shares, and `main_menu_big_buttons.cpp`): one is chosen or accepted (0x4C41B8, 0x4D6F38), glows (0x4D74F4) and is placed with its text and mark (0x4C840C). There are four, each a base, a text and a mark for what
 is new. Most screens after the files use them.
 
 - **They behave as the files do**, with the same times: another one chosen has the lines go in an eighth of a second and come at the new one in another, while both change color over a quarter; an accepted one flashes and

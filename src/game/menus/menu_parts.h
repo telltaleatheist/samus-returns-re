@@ -1,6 +1,8 @@
 // What the game's own code does again and again when it builds a menu: finds a part by name, and makes one that isn't in a
 // container yet. docs/menus.md, "How the main menu is made".
 #pragma once
+#include <string>
+
 #include "game/menus/display_container.h"
 #include "game/menus/sprite.h"
 
@@ -27,6 +29,19 @@ class PartRef {
  private:
     ObjectRef m_ref;   // +0x00
 };
+
+// FIX (A), here and wherever a part is asked whether it is there: the original sets a part that the script didn't make through null.
+template <class T>
+T* part_of(const CDisplayObjectContainer* in, const std::string& name) {
+    return in ? find_part<T>(*in, StringId(name.c_str())) : nullptr;
+}
+
+template <class T>
+T* keep_part(PartRef<T>& kept, const CDisplayObjectContainer* in, const std::string& name) {
+    T* const part = part_of<T>(in, name);
+    kept = part;
+    return part;
+}
 
 // How the main menu starts a part that it makes on the upper screen: its size its own, and no focus.
 struct PartPlace {

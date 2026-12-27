@@ -81,21 +81,7 @@ void place_slot(const FileSlot& slot, uint32_t number, float across) { place(slo
 
 }  // namespace
 
-// The upper screen's two corners make room for a wide title.
-void CLowerScreenMenu::place_top_corners(float width) {
-    constexpr float kNarrow = 0.3125f, kWide = 0.625f, kDown = 0.016666f;
-    float left = 0, right = 0.515625f;
-    if (crt::gt_or_nan(width, kWide)) {
-        left = -0.16875f;
-        right = 0.684375f;
-    } else if (width >= kNarrow) {
-        const float share = (width - kNarrow) * 3.2f;
-        left = interpolate(0, -0.16875f, share);
-        right = interpolate(0.515625f, 0.684375f, share);
-    }
-    place(m_top_left.get(), {left, kDown});
-    place(m_top_right.get(), {right, kDown});
-}
+void CLowerScreenMenu::place_top_corners(float width) { msr::game::place_top_corners(m_top_left.get(), m_top_right.get(), width); }
 
 void CLowerScreenMenu::choose_slot(FileSlot& slot) {
     m_state_seconds = 0;
@@ -104,7 +90,7 @@ void CLowerScreenMenu::choose_slot(FileSlot& slot) {
     wear_at_once(slot, true);
     m_lines_alpha = 1;
     m_lines_width = 1.05f;
-    if (slot.m_container) place_lines(*slot.m_container, {0, -0.020833f}, 0.229166f, true);
+    if (slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
     step_lines(false, true, nullptr);
     for (FileSlot& other : m_slots)
         if (other.m_container && other.m_container->m_own.m_enabled && &other != m_chosen_slot) wear_at_once(other, false);
@@ -119,7 +105,7 @@ void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) {
     else from = 0.65f, to = 1, width_from = 1, width_to = 1.05f, share = pulse(m_state_seconds);
     m_lines_alpha = interpolate(from, to, share);
     m_lines_width = interpolate(width_from, width_to, share);
-    if (accepted && slot.m_container) place_lines(*slot.m_container, {0, -0.020833f}, 0.229166f, true);
+    if (accepted && slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
     m_state_seconds = accepted ? 0.6f : 0.25f;
     m_state_flag = accepted;
     if (m_chosen_slot) {
@@ -147,64 +133,23 @@ void CLowerScreenMenu::accept_file() {
     touch_slot(nullptr);
 }
 
-// The lines above and below the chosen file or large button, and Samus's picture beside the file. After another was chosen they
-// first go from the old one, then come at the new one.
+MenuLines CLowerScreenMenu::lines() {
+    return {m_highlight_top.get(), m_highlight_bottom.get(), m_state_seconds, m_state_flag, m_lines_alpha, m_lines_width};
+}
+
+// Around a file Samus's picture is beside it, too.
 void CLowerScreenMenu::step_lines(bool around_big_button, bool with_icon, const FileSlot* slot) {
-    constexpr float kHalf = 0.125f;
-    struct Lines {
-        float narrow, rest, wide, across, above, apart;   // three widths, and where: its middle, over the top, one from the other
-    } at{0.95f, 1, 1.05f, 0, 0.020833f, 0.229166f};
+    if (around_big_button) return big_buttons().step_lines();
     if (!slot) slot = m_chosen_slot;
-    const CDisplayObject* around = nullptr;
-    if (around_big_button) {
-        if (!m_chosen_big_button) return;
-        around = m_chosen_big_button->m_base;
-        with_icon = false;
-        switch (m_state) {   // where the buttons are narrower
-            case 14: case 18: case 22: case 38: case 40: case 41: case 42: case 44: case 46: at = {0.75f, 0.8f, 0.85f, 0.049999997f, 0.025f, 0.147f}; break;
-            default: at = {0.9f, 0.95f, 1, 0, 0.025f, 0.147f};
-        }
-    } else {
-        if (!slot) return;
-        around = slot->m_container;
-    }
-    float alpha, width;
-    if (m_state_flag) {
-        const float share = (m_state_seconds + 0.05f) * 4.0f;
-        alpha = interpolate(1, m_lines_alpha, share);
-        width = interpolate(at.wide, m_lines_width, share);
-    } else if (crt::gt_or_nan(m_state_seconds, kHalf)) {
-        const float share = (m_state_seconds - kHalf) * 8.0f;
-        alpha = interpolate(0, m_lines_alpha, share);
-        width = interpolate(at.narrow, m_lines_width, share);
-    } else if (m_state_seconds > 0) {
-        const float share = m_state_seconds * 8.0f;
-        alpha = interpolate(1, 0, share);
-        width = interpolate(at.wide, at.narrow, share);
-        if (around) place_lines(*around, {at.across, -at.above}, at.apart, with_icon);
-    } else {
-        const float share = ease(pulse(m_state_seconds));
-        alpha = interpolate(0.65f, 1, share);
-        width = interpolate(at.rest, at.wide, share);
-    }
-    // Both get the upper one's color and height.
-    if (const CSprite* const top = m_highlight_top.get()) {
-        const Color color{top->m_own.m_color.r, top->m_own.m_color.g, top->m_own.m_color.b, alpha};
-        const Vector2 size{width, top->m_own.m_size.y};
-        for (CSprite* const line : {m_highlight_top.get(), m_highlight_bottom.get()}) {
-            paint(line, color);
-            if (line) line->set_size(size);
-        }
-    }
+    if (!slot) return;
+    const CDisplayObject* const around = slot->m_container;
+    if (with_icon && around && lines().are_placed_now()) place_icon(*around);
+    const float alpha = lines().step(around, kSlotLines);
     if (with_icon) set_alpha(m_samus_icon.get(), 0.333f + alpha * 0.666f);
 }
 
-// Inline in 0x004B24CC and 0x004DA958
-void CLowerScreenMenu::place_lines(const CDisplayObject& around, const Vector2& from_top, float apart, bool with_icon) {
-    const float down = around.m_own.place_of_edge(Edge::kNear, Edge::kNear).y, top = down + from_top.y;
-    if (with_icon) place(m_samus_icon.get(), {0.00625f, down + 0.066666f});
-    place(m_highlight_top.get(), {from_top.x, top}, Edge::kMiddle, Edge::kNear);
-    place(m_highlight_bottom.get(), {from_top.x, top + apart}, Edge::kMiddle, Edge::kNear);
+void CLowerScreenMenu::place_icon(const CDisplayObject& around) {
+    place(m_samus_icon.get(), {0.00625f, around.m_own.place_of_edge(Edge::kNear, Edge::kNear).y + 0.066666f});
 }
 
 void CLowerScreenMenu::step_slot(FileSlot& slot, float seconds) {
