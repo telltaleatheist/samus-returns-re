@@ -254,18 +254,26 @@ void fill_tank(const char* tank) {                   // @ 0x005AC4E8
 }  // namespace
 
 // FIX (A): without the player's items the original reads through null.
-bool CUsableComponent::is_all_full() const {
+bool CUsableComponent::is_ammunition_full() const {
     const CEntity* const player = m_player.get();
-    const CLifeComponent* const life = player ? life_of(*player) : nullptr;
-    if (!life || !(life->most() <= life->life()) || !tank_is_full("LIFE")) return false;
-    const auto* const items = dynamic_cast<const CInventoryComponent*>(player->way(Way::kInventory));
+    const auto* const items = player ? dynamic_cast<const CInventoryComponent*>(player->way(Way::kInventory)) : nullptr;
     if (!items) return false;
     for (const Ammunition& each : ammunition()) {
         const float most = items->amount(each.most);
         if (most != items->amount(each.now) && (&each == ammunition() || !(most < 0))) return false;
     }
-    if (!tank_is_full("MISSILE")) return false;
-    const CSpecialEnergyComponent* const aeion = aeion_of(*player);
+    return tank_is_full("MISSILE");
+}
+
+bool CUsableComponent::is_life_full() const {
+    const CEntity* const player = m_player.get();
+    const CLifeComponent* const life = player ? life_of(*player) : nullptr;
+    return life && life->most() <= life->life() && tank_is_full("LIFE");
+}
+
+bool CUsableComponent::is_all_full() const {
+    if (!is_life_full() || !is_ammunition_full()) return false;
+    const CSpecialEnergyComponent* const aeion = aeion_of(*m_player.get());
     return aeion && aeion->most() <= aeion->amount() && tank_is_full("SPECIAL_ENERGY");
 }
 

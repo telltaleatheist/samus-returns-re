@@ -96,11 +96,15 @@ void CPlayerMovement::stand_on(const Collider* which) {
     static_cast<CSmartObjectComponent*>(part)->stood_on(*which);
 }
 
-// Left out: event 37, which goes on to the usable part and is nothing to the ship's, and the rest of the original's (0x00344918).
+// Left out: event 89, which none of the parts that are ported does anything with, and the rest of the original's (0x00344918).
 void CPlayerMovement::happened(int16_t kind) {
     static const StringId kSmartObject("SMARTOBJECT");
+    if (kind != 33 && kind != 37) return;
     const CEntity* const whose = m_uses.get();
-    if (CComponent* const part = kind == 33 && whose ? whose->part(kSmartObject) : nullptr; part && is_a(*part, &CSmartObjectComponent::s_class)) static_cast<CSmartObjectComponent*>(part)->player_is_ready();
+    CComponent* const part = whose ? whose->part(kSmartObject) : nullptr;
+    if (!part || !is_a(*part, &CSmartObjectComponent::s_class)) return;
+    auto& object = static_cast<CSmartObjectComponent&>(*part);
+    kind == 33 ? object.player_is_ready() : object.player_uses_it();
 }
 
 // Left out: its interpolation part is told (+0x50).

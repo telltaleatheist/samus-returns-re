@@ -1,9 +1,9 @@
 # Smart objects
 
-A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship and the save stations), and the one that takes
+A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship, the save stations and the places that fill Samus up), and the one that takes
 the player back to an area. A third class, for unlocking an area, is in no actor file.
 
-Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, the ship's own class in `src/game/world/ship_recharge_component.h` and a save station's in `src/game/world/save_station_component.h`; the other classes made from it aren't ported.
+Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, the ship's own class in `src/game/world/ship_recharge_component.h`, a save station's in `src/game/world/save_station_component.h` and those of the places that fill up missiles or energy in `src/game/world/recharge_components.h`; the other classes made from it aren't ported.
 
 | | record, table | size |
 |---|---|---:|
@@ -15,6 +15,8 @@ Ours: `src/game/world/smart_object.h`, with the base class whole but for what is
 | `CCharClassShipRechargeComponent`, its settings | 0x792B8C, 0x6DEB7C | 0xC8 |
 | `CSaveStationUsableComponent` | 0x792B00, 0x6DC910 | 0x214 |
 | `CCharClassSaveStationUsableComponent`, its settings | 0x792A80, 0x6DFFA0 | 0xA4 |
+| `CAmmoRechargeComponent`, with the shared settings | 0x792610, 0x6D6AE4 | 0x210 |
+| `CLifeRechargeComponent`, the same | 0x792828, 0x6D71A0 | 0x210 |
 
 - **The level tells it** (0x39FB0C): whether it is on; three script functions, of which only the first is used (+0x34); the usable entity's name (+0x70; the ship names itself); the player's action as the use begins (+0x74) and as it ends early (+0x78). An empty text leaves what was
   there. Of each action it makes two more names, with "left" and "right" before it. A truth value and a number may follow, which are read and not used.
@@ -88,9 +90,20 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 **Left out:** its sound (0x593378, 0x5933E0), what the lower screen's menu is told (0x480BD8, 0x49ADC8), and that the level's own music begins after the wait (0x365CF4).
 
+## The places that fill up missiles or energy
+
+`LE_AmmoRecharge...` and `LE_EnergyRecharge...`, each with a platform of its own, `LE_Platform_...`. Its place is about 150 below the floor there.
+
+- **It fills up one thing, all at once, as its use begins:** missiles, super missiles, power bombs and the reserve tank for missiles (0x2F99F8), or energy and the reserve tank for energy (0x2F9B8C).
+- **With all of that full it says so instead**, and nothing is used (0x5BBBB4 with 0x5AC5A8, 0x5BC214 with 0x5AC6C8).
+- **Its sign is in the map's legend** from the first time that Samus tried it, as a save station's: "ammorecharge" or "energyrecharge" becomes 2.
+- **An event of Samus's action, 37, lights it up** (0x2DD5A8, then the platform's 0x519C94): three effects of its own shine once, two at the eyes and one around it (0x3A2434, 0x3A7C84). Their names are fields of the class, "eyeglowr", "eyeglowl" and "recharge".
+
+**Left out:** the sounds that go with them (0x593378; `props/ammorecharge/ammo_recharge.wav`, `props/energyrecharge/energy_recharge.wav`), and what the lower screen's menu is told (0x480BD8, by 0x3A2404 and 0x3A7C54).
+
 ## Left out of the smart objects
 
-- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); events 37 and 89, which reach the usable part (0x3A0520, 0x3A0578, 0x519C00, 0x519C94); the ship's makes nothing of them.
+- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); event 89, which reaches the usable part (0x3A0520, 0x519C00): none of those that are ported does anything with it.
 
-**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's and a save station's with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
-not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there.
+**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off.

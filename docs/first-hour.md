@@ -12,7 +12,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 3 | hornoads, gulluggs | [ai.md](ai.md) | does it |
 | 4 | moheeks (`moheekwall`), and further on gravitts | `CMoheekAIComponent` 0x787FE8 (1.4 KB), `CMoheekAttackComponent` 0x788100 (0.8), `CGravittAIComponent` (1.3), `CBehaviorTreeAIComponent` 0x77C6D0 (0.7) | half: they are there and stand still |
 | 5 | `Door001`; behind it the lesson of the counter, a cutscene with a button to press | `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `Game.OnMeleeTutorial` 0x22DB04, `ChangeCutscene` 0x22C400, the reminder 0x23F2D4, 0x23D8B0, 0x242830 | the door opens; the lesson is passed over |
-| 6 | `LE_AmmoRecharge_002`, a place that fills up missiles | `CAmmoRechargeComponent` (1.4 KB); its platform is there | stops: without that part the platform doesn't go down |
+| 6 | `LE_AmmoRecharge_002`, a place that fills up missiles | [smart-objects.md](smart-objects.md) | does it |
 | 7 | `LE_MissileShield_Door_002` on `Door002` | [doors.md](doors.md) | does it |
 | 8 | **`LE_PowerUP_Morphball`**, a sphere to shoot open; the way on is a tunnel for the ball | [items.md](items.md) | does it |
 | 9 | `LE_SaveStation_001` | [smart-objects.md](smart-objects.md) | does it |
@@ -20,10 +20,10 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball | does it, once she has the ball |
 | 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the cloud is there; its item has the part that is taken now (not tried), but gives nothing to use yet |
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over, nothing is told |
-| 14 | `LE_EnergyRecharge` | `CLifeRechargeComponent` (1.4 KB) | stops: as 6 |
+| 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
 | 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **stops: it is made, but does nothing and has no life; the door isn't kept shut** |
-| 17 | `LE_AmmoRecharge` | as 6 | stops: as 6 |
+| 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
 | 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | **stops: its part isn't there, so its platform does nothing** |

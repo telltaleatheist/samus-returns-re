@@ -2,9 +2,10 @@
 // passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles,
 // and asks whether to save: A says yes. The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
 // program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that, on a save station, which lets her go once the music of her arrival would be over.
-// She walks off it and back on, and it saves. A third start leads there again, with what she had then. At a fourth a new game is begun over it: the title asks twice, and
+// She walks off it and back on, and it saves. A third start leads there again, with what she had then; the test puts her beside a place that fills up
+// missiles, and beside one that fills up energy, and she uses both. At a fourth a new game is begun over it: the title asks twice, and
 // the old save is set aside. The dump is MSR_DUMP's; the folder is made for this.
-// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, ship_asks, gone_on, as she waits on the station, and station_saves.
+// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, ship_asks, gone_on, as she waits on the station, station_saves, and refill_0 and refill_1, as each place fills her up.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -29,6 +30,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/menus/file_summary.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
@@ -40,6 +42,9 @@
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
+#include "game/world/fx_component.h"
+#include "game/world/movement.h"
+#include "game/world/recharge_components.h"
 #include "game/world/save_station_component.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/ship_recharge_component.h"
@@ -324,6 +329,68 @@ void use_station(const CEntity& samus, uint32_t since) {
     if (since - stage_since == 400 && stage != kIsOff) std::printf("  stuck in stage %d: she is %.1f from it, it is in state %u, and the platform in %u\n", stage, double(x - to), usable->state(), uint32_t(top->state()));
 }
 
+// She walks onto each of the two places from beside it, with too little of what it fills up, and off again.
+void use_refills(CEntity& samus, uint32_t since) {
+    enum Stage { kFalls, kComes, kIsFilled, kLeaves };
+    static constexpr const char* kPlaces[] = {"AmmoRecharge_002", "EnergyRecharge"};
+    static size_t place = 0;
+    static Stage stage = kFalls;
+    static uint32_t stage_since = 0;
+    static bool shines = false, was_told = false;
+    if (place == std::size(kPlaces)) return request_close();
+    const ScenarioEntities& level = *game_entities().m_scenario;
+    const CEntity* const thing = level.find(StringId((std::string("LE_") + kPlaces[place]).c_str()));
+    const CEntity* const platform = level.find(StringId((std::string("LE_Platform_") + kPlaces[place]).c_str()));
+    const auto* const usable = thing ? dynamic_cast<const CUsableComponent*>(thing->part(StringId("USABLE"))) : nullptr;
+    const auto* const top = platform ? dynamic_cast<const CWeightActivatedPlatformSmartObjectComponent*>(platform->part(StringId("SMARTOBJECT"))) : nullptr;
+    auto* const items = dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory));
+    const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
+    if (!usable || !top || !items || !menu) return check(false, "the place, its platform and the HUD are there"), request_close();
+    const auto go_to = [since](Stage next) { std::printf("  %u steps in the level: stage %d of a place that fills her up\n", since, next), stage = next, stage_since = since; };
+    const float x = samus.place.place().x, to = thing->place.place().x;
+    const bool of_ammo = is_a(*usable, &CAmmoRechargeComponent::s_class);
+    const float most = items->amount(StringId("ITEM_WEAPON_MISSILE_MAX"));
+    const auto* const effects = dynamic_cast<const CFXComponent*>(thing->way(Way::kFX));
+    if (stage_since == 0) {
+        stage_since = since, shines = was_told = false;
+        life_of(samus)->set_life(kEnergy, true), items->set(kMissilesNow, kMissiles);
+        used.clear();
+    }
+    if (stage == kFalls && since < stage_since + 20) {   // held there until that part of the level is on; the floor is about 150 above the place
+        Vector3 beside = platform->place.place();
+        beside.x += 150, beside.y += 220, beside.z = samus.place.place().z;
+        samus.put_at(beside), dynamic_cast<CMovementComponent*>(samus.way(Way::kMovement))->speed = {};
+    }
+    used.insert(usable->state());
+    if (effects) shines |= std::ranges::count_if(effects->m_kept, [](const auto& each) { return each.m_effect->m_object.m_on; }) == 3;
+    was_told |= menu->m_message.m_is_open;
+    float stick = 0;
+    if (stage == kFalls && since == stage_since + 40) go_to(kComes);
+    if (stage == kComes) {
+        stick = std::fabs(x - to) < 40 ? 0 : x < to ? 1 : -1;
+        if (usable->state() == CUsableComponent::kIsUsed) {
+            check(std::fabs(x - to) < 1 && top->state() == top->kIsDown, std::string("the platform goes down under her: ") + kPlaces[place]);
+            check(items->amount(kMissilesNow) == (of_ammo ? most : kMissiles) && life_of(samus)->life() == (of_ammo ? kEnergy : life_of(samus)->most()), "she is filled up with what the place has, and with nothing else");
+            go_to(kIsFilled);
+        }
+    } else if (stage == kIsFilled) {
+        if (since == stage_since + 25) save("refill_" + std::to_string(place));
+        if (usable->state() == CUsableComponent::kIdle) {
+            check(shines && was_told && used.contains(CUsableComponent::kEnds), "its three effects shine, and it says what it did");
+            const float shown = of_ammo ? menu->m_ammo[0].m_shown : menu->m_energy.m_shown;
+            check(shown == (of_ammo ? most : life_of(samus)->most()), "the HUD shows " + std::to_string(int(shown)));
+            go_to(kLeaves);
+        }
+    } else if (stage == kLeaves) {
+        stick = 1;
+        if (x > to + 200 && top->state() == top->kIsUp) check(true, "she walks off, and the platform comes up"), stage = kFalls, stage_since = 0, ++place;
+    }
+    if (stage_since && since == stage_since + 400) std::printf("  stuck: she is %.1f from it at a height of %.1f, it is in state %u, and the platform in %u\n", double(x - to), double(samus.place.place().y - platform->place.place().y), usable->state(), uint32_t(top->state()));
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), menu->m_message.m_is_open && since % (2 * kEvery) == 0);
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, stick > 0 ? SDL_JOYSTICK_AXIS_MAX : stick < 0 ? SDL_JOYSTICK_AXIS_MIN : 0);
+    SDL_UpdateJoysticks();
+}
+
 // The program's second start: A alone, until she is there. And its third.
 void at_later_step(uint32_t frame) {
     const GameObject& game = *g_game;
@@ -346,9 +413,12 @@ void at_later_step(uint32_t frame) {
     }
     keeper.told.clear();
     if (frame == level_since + kSettles - 1 && pictures) g_renderer = &keeper;
-    use_station(*samus, frame - level_since);
+    static bool has_left = false;
+    const auto* const station = again ? game_entities().m_scenario->find(StringId(("LE" + later_place.substr(later_place.find('_'))).c_str())) : nullptr;
+    const auto* const its = station ? dynamic_cast<const CUsableComponent*>(station->part(StringId("USABLE"))) : nullptr;
+    has_left |= frame > level_since + kSettles && its && its->state() == CUsableComponent::kIdle;
+    has_left ? use_refills(*game_entities().m_player.get(), frame - level_since) : use_station(*samus, frame - level_since);
     if (frame != level_since + kSettles) return;
-    if (again) request_close();
     std::printf("  energy %g, missiles %g, ball %g\n", double(life_of(*samus)->life()), double(items->amount(kMissilesNow)), double(items->amount(kMorphBall)));
     check(life_of(*samus)->life() == (again ? kEnergyAtStation : kEnergy) && items->amount(kMissilesNow) == (again ? kMissilesAtStation : kMissiles) && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
     check(!cutscene_is_playing(), "and no cutscene plays");
@@ -450,7 +520,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : again ? 10 : goes_on ? 13 : 22;
+    const int checks = starts_over ? 7 : again ? 21 : goes_on ? 13 : 22;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

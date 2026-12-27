@@ -1,4 +1,4 @@
-// The part of a thing that the player uses, and those of Samus's ship and of a save station, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
+// The part of a thing that the player uses, and those of Samus's ship, of a save station and of the places that fill her up, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
 // keeps, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -33,6 +33,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
+#include "game/world/recharge_components.h"
 #include "game/world/save_station_component.h"
 #include "game/world/script_component.h"
 #include "game/world/ship_recharge_component.h"
@@ -51,7 +52,7 @@ constexpr const char* kItems[] = {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSIL
 constexpr const char* kTanks[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_LIFE_FULL", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", "ITEM_RESERVE_TANK_MISSILE_ACTIVE",
                                   "ITEM_RESERVE_TANK_MISSILE_FULL"};
 constexpr const char* kMusic = "streams/music/matad_jintojo_32728k.wav";
-const StringId kEffects[] = {StringId("x"), StringId("e")};
+const std::vector<StringId> kEffects{StringId("x"), StringId("e")}, kEffectsOfPlace{StringId("eyeglowl"), StringId("eyeglowr"), StringId("recharge")};
 std::set<std::string> g_can, g_plays, g_its_plays, g_whole;
 const CEntity* g_samus;
 bool g_may;
@@ -82,6 +83,12 @@ struct Effect : EffectInPass {
     const char* name;
 };
 
+// What the map's legend has under that name.
+std::string sign(const char* name) {
+    int32_t value = 0;
+    return g_game->m_board.get(StringId("Legend").hash(), StringId(name), &value) ? std::to_string(value) : "-";
+}
+
 // The state's own functions are asked for from outside, as the original's table is.
 struct Open {
     virtual ~Open() = default;
@@ -95,16 +102,14 @@ struct OpenUsable : Of, Open {
         else if (what == "declined") this->was_declined();
         else if (what == "refused") this->was_refused();
         else if (what == "told") this->was_told();
-        else if constexpr (!std::is_same_v<Of, CUsableComponent>) this->m_has_saved = true;
+        else if constexpr (requires { this->m_has_saved; }) this->m_has_saved = true;
     }
     void show() const override {
         std::printf("state %u moves %d %x %x %x %x %x player %d timed %d %x found %d active %d", this->state(), this->m_moves_player, bits(this->m_move_seconds), bits(this->m_moved_for), bits(this->m_moves_from.x), bits(this->m_moves_from.y),
                     bits(this->m_moves_from.z), bool(this->m_player), this->m_is_timed, bits(this->m_seconds_left), this->m_was_found, this->m_is_active);
         if constexpr (std::is_same_v<Of, CShipRechargeComponent>) std::printf(" asked %d waits %d saved %d %x", this->m_asked_to_save, this->m_only_waits, this->m_has_saved, bits(this->m_leaves_for));
         if constexpr (std::is_same_v<Of, CSaveStationUsableComponent>) {
-            int32_t sign = 0;
-            const bool is_there = g_game->m_board.get(StringId("Legend").hash(), StringId("savestation"), &sign);
-            std::printf(" saved %d %x music %d sign %s effects", this->m_has_saved, bits(this->m_leaves_for), music_stream_is_there(kMusic), is_there ? std::to_string(sign).c_str() : "-");
+            std::printf(" saved %d %x music %d sign %s effects", this->m_has_saved, bits(this->m_leaves_for), music_stream_is_there(kMusic), sign("savestation").c_str());
             for (const auto& each : static_cast<CFXComponent*>(this->entity->way(Way::kFX))->m_kept) std::printf(" %d %d", each.m_effect->m_object.m_on, each.m_was_on);
             if (saving().is_going_on()) {
                 String key(""), start("");
@@ -112,6 +117,10 @@ struct OpenUsable : Of, Open {
                 std::printf(" saves %s %s", key.c_str(), start.c_str());
                 saving().keep_in(&nowhere);
             }
+        }
+        if constexpr (requires { this->m_recharge_effect; }) {
+            std::printf(" sign %s effects", sign(std::is_same_v<Of, CLifeRechargeComponent> ? "energyrecharge" : "ammorecharge").c_str());
+            for (const auto& each : static_cast<CFXComponent*>(this->entity->way(Way::kFX))->m_kept) std::printf(" %d %d", each.m_effect->m_object.m_on, static_cast<const EffectInPass&>(each.m_effect->m_object).m_off_at_end);
         }
     }
 };
@@ -127,14 +136,15 @@ struct Life : CLifeComponent {
 
 struct Level {
     explicit Level(const std::vector<std::string>& given)
-        : is_ship(given[1] == "ship"), is_station(given[1] == "station"), kept_its(is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
-          kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : std::make_unique<OpenUsable<CUsableComponent>>()),
+        : is_ship(given[1] == "ship"), is_station(given[1] == "station"), fills(is_ship || given[1] == "ammo" || given[1] == "life"), kept_its(is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
+          kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : given[1] == "ammo" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CAmmoRechargeComponent>) : given[1] == "life" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CLifeRechargeComponent>)
+                                                                                                                                                                                                          : std::make_unique<OpenUsable<CUsableComponent>>()),
           part(*kept_part) {
         saving().keep_in(is_station ? &nowhere : nullptr);
         end_music_stream();
         thing.ways[size_t(Way::kFX)] = &effects, effects.entity = &thing;
         thing.on = true, thing.waits_for_group = false;
-        for (const StringId& each : kEffects) {
+        for (const StringId& each : fills && !is_ship ? kEffectsOfPlace : kEffects) {
             auto* const one = held.emplace_back(std::make_unique<HeldEffect>(std::make_unique<Effect>(each.c_str()), HeldEffect::kOfParticles)).get();
             one->m_object.m_on = false;
             effects.m_kept.push_back({.m_effect = one, .m_name = each});
@@ -186,7 +196,7 @@ struct Level {
     CInputComponent input;
     CGunComponent gun;
     CSpecialEnergyComponent aeion;
-    bool is_ship, is_station;
+    bool is_ship, is_station, fills;
     std::unique_ptr<CCharClassUsableComponent> kept_its;
     CCharClassUsableComponent& its;
     std::unique_ptr<CUsableComponent> kept_part;
@@ -233,6 +243,7 @@ void obey(Level& level, const std::vector<std::string>& given) {
         if (number(8)) player.parts.append(&level.gun);
     } else if (what == "music") g_music_stream = {String(kMusic), number(1) ? 1.0f : 0.0f};
     else if (what == "effects") level.effects.is_enabled = number(1), level.thing.on = number(2);
+    else if (what == "shows") part.player_uses_it();
     else if (what == "begin") part.pre_begin_play();
     else if (what == "renew") part.renew();
     else if (what == "reset") keep(number(1)), part.player_is_reset(g_game->m_board);
@@ -307,7 +318,7 @@ int main() {
         if (given[0] == "new") keep(2), forget("Legend"), level.reset(), level = std::make_unique<Level>(given);
         else obey(*level, given);
         dynamic_cast<Open&>(level->part).show();
-        if (level->is_ship) {
+        if (level->fills) {
             uint32_t tanks = 0;
             for (size_t i = 0; i < 6; ++i)
                 if (bool on = false; g_game->m_board.get(StringId("GAME").hash(), StringId(kTanks[i]), &on)) tanks |= uint32_t(on) << i;

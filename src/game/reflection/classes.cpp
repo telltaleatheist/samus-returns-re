@@ -64,6 +64,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/power_up_life.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/recharge_components.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/save_station_component.h"
@@ -276,7 +277,9 @@ std::span<CClass* const> all_classes() {
         &game::CTutorialComponent::s_class,
         &game::CTutorialMissileAimingComponent::s_class,
         &game::CTutorialMissileComponent::s_class,
+        &game::CAmmoRechargeComponent::s_class,
         &game::CCharClassUsableComponent::s_class,
+        &game::CLifeRechargeComponent::s_class,
         &game::CCharClassSaveStationUsableComponent::s_class,
         &game::CSaveStationUsableComponent::s_class,
         &game::CCharClassShipRechargeComponent::s_class,

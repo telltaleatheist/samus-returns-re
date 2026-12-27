@@ -3,7 +3,7 @@
 is found, prepared, used, asked, left and stopped (0x2FB17C, 0x2F95F4, 0x2FB350, 0x2F9BF0, 0x2F9F7C, 0x2F9F94, 0x2FAA6C, 0x2FB0EC, 0x2FAF00, 0x2FAFB0, 0x2FB560), turned on and off (0x2FB090), told what
 is kept of the game (0x2FAB98), made anew (0x2F9E20) and stepped (0x2FB07C, 0x6A65F8, 0x6A6504, 0x6A676C, with the states' own functions), while the player is there or not, can do some of the actions,
 and actions play or are over. The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC),
-and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
+for the two places that fill up only her ammunition or only her energy (0x3A22EC and 0x3A7B3C, vtables 0x6D6AE4 and 0x6D71A0; 0x5AC5A8, 0x5AC6C8, and their effects by 0x3A2434 and 0x3A7C84), and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
 
 Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
@@ -18,14 +18,18 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
+from unicorn import UcError  # noqa: E402
 
 MUSIC = "streams/music/matad_jintojo_32728k.wav"
 NAMES = {0x708748: b"ITEM_RESERVE_TANK_LIFE_ACTIVE", 0x70874C: b"ITEM_RESERVE_TANK_LIFE_FULL", 0x708750: b"ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE",
          0x708754: b"ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", 0x708758: b"ITEM_RESERVE_TANK_MISSILE_ACTIVE", 0x70875C: b"ITEM_RESERVE_TANK_MISSILE_FULL", 0x70839C: b"GAME",
          0x708720: b"ITEM_WEAPON_MISSILE_MAX", 0x70871C: b"ITEM_WEAPON_MISSILE_CURRENT", 0x708738: b"ITEM_WEAPON_SUPER_MISSILE_MAX", 0x708734: b"ITEM_WEAPON_SUPER_MISSILE_CURRENT",
          0x70872C: b"ITEM_WEAPON_POWER_BOMB_MAX", 0x708728: b"ITEM_WEAPON_POWER_BOMB_CURRENT", 0x708D8C: b"SPECIALENERGY", 0x7082E0: b"GUN",
-         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x707CD4: b"Legend", 0x707CBC: b"savestation"}
-KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220)}
+         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x707CD4: b"Legend", 0x707CBC: b"savestation", 0x707CC4: b"ammorecharge", 0x707CC0: b"energyrecharge"}
+KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220), "ammo": (0x3A22EC, 0x220), "life": (0x3A7B3C, 0x220)}
+SIGNS = {"station": b"savestation", "ammo": b"ammorecharge", "life": b"energyrecharge"}
+PLACES = ("ammo", "life")
+EFFECTS_OF = dict.fromkeys(PLACES, ("eyeglowl", "eyeglowr", "recharge"))
 ITEMS = [NAMES[at].decode() for at in (0x708720, 0x70871C, 0x708738, 0x708734, 0x70872C, 0x708728)]
 TANKS = [NAMES[at].decode() for at in range(0x708748, 0x708760, 4)]
 SET_LIFE = guest.RETURN + 0x950
@@ -124,7 +128,7 @@ def part_of():
 
 for at, its in {0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["can"]), 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
-                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x26F074: saves, 0x1A4D30: lambda: now["screen"],
+                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1A4D30: lambda: now["screen"],
                 0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
                 0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x480BD8: lambda: 0, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
@@ -196,16 +200,19 @@ class Original:
             string(its + at, text)
         if kind == "station":
             guest.new_name(its + 0xA0, texts[3].encode())
-        self.effects, kept, names, table = room(0x108), room(24), room(8), room(0x90)
+        effects = EFFECTS_OF.get(kind, EFFECTS)
+        self.effects, kept, names, table = room(0x108), room(36), room(12), room(0x90)
         guest.put(table + 0x20, SWITCHED)
         guest.put(table + 0x84, RESTARTED)
         guest.put(self.effects + 8, self.thing)
-        guest.put(self.effects + 0x3C, kept, names, len(EFFECTS))
-        for i, name_of in enumerate(EFFECTS):
-            guest.put(kept + 12 * i, one := room(0x100))
+        guest.put(self.effects + 0x3C, kept, names, len(effects))
+        for i, name_of in enumerate(effects):
+            guest.put(kept + 12 * i, one := room(0x118))
             guest.put(one, table)
             guest.new_name(names + 4 * i, name_of.encode())
             now["effects"][one] = name_of
+            if kind in PLACES:                         # as its class's defaults are, which registrations compares
+                guest.new_name(self.part + 0x204 + 4 * i, name_of.encode())
         self.kept_effects = kept
         guest.put(self.thing + 0x194, self.effects)
         self.shown(1, 1)
@@ -257,6 +264,8 @@ class Original:
             uc.mem_write(self.input + 0xC33, bytes([deaf]))
             now["gun"] = now["energy"] if gun else 0
             guest.put(now["energy"] + 0x30, bits(1000), given[14])
+        elif what == "shows":
+            self.slot(0xD0)
         elif what == "saved":
             uc.mem_write(self.part + (0x206 if self.kind == "ship" else 0x20C), b"\1")
         elif what == "music":
@@ -310,9 +319,13 @@ class Original:
             saves, now["saved"] = now["saved"], ""
             return (f" saved {byte(self.part + 0x20C)} {word(self.part + 0x210):x} music {now['music']} sign {self.kept('legend', b'savestation', 'i', 4)} effects "
                     + " ".join(f"{byte(word(self.kept_effects + 12 * i) + 0xE5)} {byte(self.kept_effects + 12 * i + 4)}" for i in range(len(EFFECTS))) + saves)
-        if self.kind != "ship":
+        if self.kind == "usable":
             return ""
-        return f" asked {byte(self.part + 0x204)} waits {byte(self.part + 0x205)} saved {byte(self.part + 0x206)} {word(self.part + 0x208):x} deaf {byte(self.input + 0xC33)} tanks {self.kept_tanks()} items " + " ".join(f"{now['items'].get(each, 0):x}" for each in ITEMS) + f" Aeion {word(now['energy'] + 0x34):x}"
+        goods = f" deaf {byte(self.input + 0xC33)} tanks {self.kept_tanks()} items " + " ".join(f"{now['items'].get(each, 0):x}" for each in ITEMS) + f" Aeion {word(now['energy'] + 0x34):x}"
+        if self.kind in PLACES:
+            ones = [word(self.kept_effects + 12 * i) for i in range(3)]
+            return f" sign {self.kept('legend', SIGNS[self.kind], 'i', 4)} effects " + " ".join(f"{byte(one + 0xE5)} {byte(one + 0x112)}" for one in ones) + goods
+        return f" asked {byte(self.part + 0x204)} waits {byte(self.part + 0x205)} saved {byte(self.part + 0x206)} {word(self.part + 0x208):x}" + goods
 
     def keep_tanks(self, value):
         section = now["tanks"]
@@ -385,13 +398,14 @@ def goods(rng):
 def requests(rng, kind):
     a = rng.choice
     ship = kind == "ship"
-    others = kind != "usable"
+    others = kind in ("ship", "station")
+    place = kind in PLACES
     yield an_around(rng)
-    if ship:
+    if ship or place:
         yield goods(rng)
     yield ("begin",)
     for _ in range(rng.randrange(12, 30)):
-        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can") + ("goods", "goods", "accepted", "refused") * ship + ("saved", "music") * others + ("effects", "saved", "saved") * (kind == "station"))
+        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can") + ("goods", "goods", "accepted", "refused") * ship + ("goods", "goods", "shows", "shows") * place + ("saved", "music") * others + ("effects", "saved", "saved") * (kind == "station"))
         if what == "around":
             yield an_around(rng)
         elif what == "goods":
@@ -444,7 +458,13 @@ def main(kind="usable", also=()):
                 continue                               # the original reads through null
             asked.append(line)
             before = wanted
-            wanted, got = theirs.do(*line), send(*line)
+            try:
+                wanted = theirs.do(*line)
+            except UcError:                      # it reads through null as it fills nobody up: 0x2F9A1C, 0x2F9BA0
+                assert kind in PLACES and not word(theirs.part + 0xB8) and uc.reg_read(guest.arm.UC_ARM_REG_PC) in (0x2F9A1C, 0x2F9BA0)
+                found["nobody to fill up"] += 1
+                break
+            got = send(*line)
             count += 1
             state = wanted[-2].split()[1]
             if before[-2].split()[1] != state:
@@ -454,7 +474,7 @@ def main(kind="usable", also=()):
             raise SystemExit(f"{drawn}, request {count}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in (*(f"state {i}" for i in range(1, 8)), "script ShowDialogCanNotUse", "script ShowDialogChoice", "script ShowDialogUseSuccess", "script Scenario.OnLevelChangeUse", "the thing", "play player",
                  "play thing", "answer 1", "answer 0", *also):
-        if found[each] < 20 and each not in {"usable": ("script ShowDialogCanNotUse",), "ship": ("script Scenario.OnLevelChangeUse",), "station": ("script Scenario.OnLevelChangeUse", "script ShowDialogCanNotUse")}[kind]:
+        if found[each] < 20 and each not in {"usable": ("script ShowDialogCanNotUse",), "ship": ("script Scenario.OnLevelChangeUse",), "station": ("script Scenario.OnLevelChangeUse", "script ShowDialogCanNotUse"), "ammo": (), "life": ()}[kind]:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")
 
@@ -465,3 +485,6 @@ if __name__ == "__main__":
     main("ship", ("life", "item", "script guicallbacks.OnPlayerSecondaryGunsFire", "script OnLevelChangeUse", "script OnLevelChangeUseEnd", "ignores 1", "ignores 0", "saves", "waits for the music"))
     found.clear()
     main("station", ("script OnLevelChangeUse", "script OnLevelChangeUseEnd", "saves", "waits for the music", "effect x", "effect e"))
+    for its, also in (("ammo", ("item", "script guicallbacks.OnPlayerSecondaryGunsFire")), ("life", ("life",))):
+        found.clear()
+        main(its, (*also, "effect eyeglowl", "effect eyeglowr", "effect recharge"))

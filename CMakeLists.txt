@@ -325,6 +325,7 @@ add_library(msr_game STATIC
   src/game/world/flying_pieces.cpp
   src/game/world/ship_recharge_component.cpp
   src/game/world/save_station_component.cpp
+  src/game/world/recharge_components.cpp
   src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp

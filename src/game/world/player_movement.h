@@ -31,7 +31,7 @@ class CPlayerMovement : public CCharacterMovement {
     void use_collider(Collider* to) override;                        // takes the layers of a player's from the one before. @ 0x002DD97C
     void ground_changed() override;                                  // @ 0x002DEB20
 
-    void happened(int16_t kind);                                     // an action's event 33. @ 0x002DD5A8
+    void happened(int16_t kind);                                     // an action's events 33 and 37. @ 0x002DD5A8
 
     virtual void let_run(bool on) = 0;                               // vtable +0x120
     virtual Collider* harmed_collider() { return collider(); }       // vtable +0x15C, for a trigger that harms; null: it doesn't. @ 0x001EB9F8

@@ -67,6 +67,7 @@ class CUsableComponent : public CComponent {
     virtual bool may_be_used() const { return m_is_active && m_was_found && state() == kIdle; }   // vtable +0x8C. @ 0x005AC944
     virtual bool can_be_used() const { return true; }        // vtable +0x90. @ 0x005ACA30
     virtual void find();                             // vtable +0x94. @ 0x002FB17C
+    virtual void player_uses_it() {}                 // vtable +0xD0, by an event of the player's action. @ 0x002FB08C
 
     // Called by name, by its script.
     void activate(MemoryStream& given);              // @ 0x002FB090
@@ -120,6 +121,8 @@ class CUsableComponent : public CComponent {
 
     // What a thing that fills the player up does: all that the one who uses it can have. Left out in all: what the upper screen shows of it.
     bool is_all_full() const;                        // @ 0x005AC738
+    bool is_life_full() const;                       // @ 0x005AC6C8
+    bool is_ammunition_full() const;                 // @ 0x005AC5A8
     void fill_life();                                // @ 0x002F9B90
     void fill_special_energy();                      // @ 0x002FAD44
     void fill_ammunition();                          // @ 0x002F99FC
