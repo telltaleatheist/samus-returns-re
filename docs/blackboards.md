@@ -83,7 +83,7 @@ of values and the values ([named-values.md](named-values.md)). There is no sum t
 
 ## Not ported
 
-Finding the files by name (0x24B744), with the scripts' `Load` (0x225E60, 0x2335C4), and the files themselves (0x3F9ACC, 0x3F9938), which come with the saves.
+Finding the files by name (0x24B744), with the scripts' `Load` (0x225E60, 0x2335C4). Where the files are and how they are written: [saves.md](saves.md).
 
 ## Tests
 

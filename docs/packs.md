@@ -219,7 +219,7 @@ devices and `src/game/file/pack_manager.h` mounting by request and the order boo
 `src/game/file/storage.h`: `src/platform/fs/storages.h` puts the player's dump behind `rom` and the `save` folder in their
 write folder behind `savedata`. A save is written beside the old one and moved over it.
 
-Not ported: listing a folder and deleting (0x5207C8, 0x52040C), and the loader thread and the locks that go with it.
+Not ported: listing a folder and deleting (0x5207C8, 0x52040C; what ours needs for the saves is in [saves.md](saves.md)), and the loader thread and the locks that go with it.
 
 **Three switches are left out, because I found nothing that turns them on.** Each makes its object refuse everything:
 

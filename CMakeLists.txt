@@ -137,6 +137,7 @@ add_library(msr_game STATIC
   src/game/engine/mode_steps.cpp
   src/game/engine/checkpoint.cpp
   src/game/engine/player_end.cpp
+  src/game/engine/saving.cpp
   src/game/engine/scenario_request.cpp
   src/game/engine/system_steps.cpp
   src/game/graphics/billboards.cpp
@@ -401,6 +402,7 @@ add_library(msr_data STATIC
   src/game/data/pack_files.cpp
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
+  src/game/file/save_keeper.cpp
   src/game/resource/graphics_resource.cpp
   src/game/resource/model.cpp
   src/game/resource/model_file.cpp
@@ -491,6 +493,8 @@ add_executable(event_handlers_test EXCLUDE_FROM_ALL tests/menus/event_handlers_t
 target_link_libraries(event_handlers_test PRIVATE msr_data)
 add_executable(saved_boards_test EXCLUDE_FROM_ALL tests/engine/saved_boards_test.cpp)
 target_link_libraries(saved_boards_test PRIVATE msr_game)
+add_executable(saves_test EXCLUDE_FROM_ALL tests/engine/saves_test.cpp)
+target_link_libraries(saves_test PRIVATE msr_data msr_platform)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)

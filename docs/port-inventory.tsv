@@ -748,7 +748,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00116200	312	24			unknown	none	no evidence	src/game/world/players.cpp unmount_player_packs	players players_real	
 00116338	280	8			unknown	none	no evidence	src/game/world/entity_lists.cpp settle	entity_steps entity_steps_real level_real	
 00116450	2144	200			world	high	read: loads a scenario	src/game/world/level_loading.cpp load_scenario	level_loading_00116450	
-00116CB0	4460	260		59	engine	high	file 59: reads its variable 00709518			
+00116CB0	4460	260		59	engine	high	file 59: reads its variable 00709518	src/game/engine/saving.cpp Saving::tell	saves	
 00117E1C	12	4	returns constant	399	bosses	high	file 399: reads its variable 007849F4			
 00117E28	12	4	returns constant	786	enemies	high	file 786: reads its variable 007937C4			
 00117E34	152	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_LoadingMode_00117E34	
@@ -976,11 +976,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011FACC	12	4	returns constant	513	bosses	high	file 513: reads its variable 00788C7C			
 0011FAD8	12	4	returns constant	534	bosses	high	file 534: reads its variable 00789A18			
 0011FAE4	12	4	returns constant	852	samus	high	file 852: reads its variable 00799010			
-0011FAF0	16				engine	weak	related code 0.60, strength 1.5: callers			0011FB00
-0011FB00	56				unknown	none	no evidence			
+0011FAF0	16				engine	weak	related code 0.60, strength 1.5: callers	src/game/engine/system_steps.cpp	saves	0011FB00
+0011FB00	56				unknown	none	no evidence	src/game/engine/saving.cpp Saving::finish	saves	
 0011FB38	208	4			unknown	none	no evidence			
 0011FC08	128	20			unknown	none	no evidence			
-0011FC88	28				engine	weak	related code 0.74, strength 1.5: callers			
+0011FC88	28				engine	weak	related code 0.74, strength 1.5: callers	src/game/engine/game_steps.cpp	saves	
 0011FCA4	116				unknown	none	no evidence			
 0011FD18	584	12			unknown	none	no evidence			
 0011FF60	12	4	returns constant	702	samus	high	file 702: reads its variable 00790548			
@@ -1699,7 +1699,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00134588	84	4			unknown	none	no evidence			
 001345DC	748	20			unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
 001348C8	40	4		852	samus	high	class 00799010: vtable			
-001348F0	16				unknown	none	no evidence			
+001348F0	16				unknown	none	no evidence	src/game/engine/saving.h	saves	
 00134900	336	4			unknown	none	no evidence			
 00134A50	100				unknown	none	no evidence			
 00134AB4	52				unknown	none	no evidence			
@@ -6423,7 +6423,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/game_object.cpp	game_keep_speed_0026BEE0	
 0026BF10	524	20			gui	weak	related code 0.75, strength 1.5: callers			
 0026C11C	532	20			unknown	none	no evidence			
-0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers			
+0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers	src/game/engine/checkpoint.cpp GameObject::keep_new_game	new_game_in_play	
 0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
 0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
@@ -6451,10 +6451,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026E684	528	8			unknown	none	no evidence	src/game/camera/camera_component.cpp delete_script_camera	script_items	
 0026E894	124				graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/engine/game_object.cpp	game_set_free_camera_stops_time_0026E894	
 0026E910	72				lua	weak	related code 0.92, strength 1.8: callers	src/game/engine/game_object.cpp	game_call_at_slow_motion_end_0026E910 script_calls	
-0026E958	216	28			unknown	none	no evidence			
+0026E958	216	28			unknown	none	no evidence	src/game/engine/game_steps.cpp read_profile	new_game_in_play	
 0026EA30	1424	96			lua	weak	related code 0.71, strength 1.8: callers			
 0026EFC0	180				unknown	none	no evidence	src/game/camera/camera_presets.cpp shake_camera	camera_shakes melee_in_play	
-0026F074	852	40			unknown	none	no evidence			
+0026F074	852	40			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::save	save_0026F074	
 0026F3C8	144				unknown	none	no evidence	src/game/camera/camera_presets.cpp stop_shaking_camera	camera_shakes melee_in_play	
 0026F458	8		create	23	game-sound	high	class 007708BC: create			
 0026F460	692	84	fields	23	game-sound	high	class 007708BC: fields	src/game/tunables/world_tunables.cpp CTunableMusicVolume::declare	registrations	
@@ -6481,7 +6481,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270C3C	36				unknown	none	no evidence			
 00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
 00270CB8	92	36			unknown	none	no evidence			
-00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors			
+00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/checkpoint.cpp GameObject::write_save	save_0026F074, new_game_in_play	
 00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees			
 00270F78	156				lua	weak	related code 0.60, strength 1.5: callers			
 00271014	136	8			samus	weak	related code 0.65, strength 2.8: callers, shared data, callees			
@@ -8888,7 +8888,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F71AC	44	4		852	samus	high	class 00799010: vtable			
 002F71D8	16				samus	weak	related code 0.69, strength 1.0: neighbors			
 002F71E8	68				unknown	none	no evidence			
-002F722C	368	24			unknown	none	no evidence			
+002F722C	368	24			unknown	none	no evidence	src/game/engine/saving.cpp Saving::ask	saves	
 002F739C	16				lua	weak	related code 0.86, strength 1.5: callers			
 002F73AC	16				lua	weak	related code 0.88, strength 1.5: callers			
 002F73BC	224				unknown	none	no evidence			
@@ -11889,10 +11889,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AFF58	40			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
 003AFF80	520	44		765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
 003B0188	88			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
-003B01E0	512	108		765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003B01E0	512	108		765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables, new_game_in_play	
 003B03E0	28			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
 003B03FC	4		fields	765	world	high	class 00792C0C: fields	src/game/world/ship_recharge_component.cpp	usables	
-003B0400	16			765	world	high	file 765: between 003B03FC and 003B0834			
+003B0400	16			765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	new_game_in_play	
 003B0410	132	24		765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
 003B0494	88			765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
 003B04EC	132	24		765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
@@ -13056,8 +13056,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F8A04	404	40		857	engine	high	file 857: reads its variable 0079931C			
 003F8B98	3068	284		857	engine	high	file 857: between 003F8A04 and 003F9794			
 003F9794	420	8		857	engine	high	file 857: reads its variable 0079931C			
-003F9938	404	8		857	engine	high	file 857: reads its variable 0079931C			
-003F9ACC	336	8		857	engine	high	file 857: reads its variable 0079931C			
+003F9938	404	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::read	saves	
+003F9ACC	336	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::write	saves, new_game_in_play	
 003F9C1C	1048	64		857	engine	high	file 857: reads its variable 0079931C			
 003FA034	440	24		857	engine	high	file 857: between 003F9C1C and 003FA1EC			
 003FA1EC	220	12		857	engine	high	file 857: reads its variable 0079931C			
@@ -18239,8 +18239,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059FB94	8				enemies	likely	related code 0.92, strength 2.3: vtable, neighbors			
 0059FB9C	476	8			enemies	likely	related code 0.90, strength 2.2: callers, neighbors			
 0059FD78	8				enemies	likely	related code 0.86, strength 2.1: vtable, neighbors			
-0059FD80	84	4			unknown	none	no evidence			
-0059FDD4	112	4			unknown	none	no evidence			
+0059FD80	84	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	saves	
+0059FDD4	112	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	new_game_in_play	
 0059FE44	8			890	graphics-engine	high	class 0079A088: vtable			
 0059FE4C	12	4	returns constant	890	graphics-engine	high	class 0079A088: vtable			
 0059FE58	24				unknown	none	no evidence			

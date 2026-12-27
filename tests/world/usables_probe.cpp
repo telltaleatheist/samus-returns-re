@@ -226,7 +226,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
-    new (&g_game->m_board) Blackboard;
+    for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
     lua::g_state = lua::new_state();
     add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess", "OnLevelChangeUse", "OnLevelChangeUseEnd"});
     add_calls(lua::g_state, "guicallbacks", {"OnPlayerSecondaryGunsFire"});

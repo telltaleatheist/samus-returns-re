@@ -115,13 +115,13 @@ int add_blackboard_package(lua_State* L) {
     return 0;
 }
 
-// "checkpoint", or "savedata" for the player's file, which isn't ported.
+// "checkpoint", or "savedata" for the player's file, too.
 int save_game(lua_State* L) {
     const char *where = nullptr, *key = nullptr, *start_point = nullptr;
     bool same_too = false;
     if (!read_arguments(L, "sssb", &where, &key, &start_point, &same_too)) return 0;
     if (std::string_view(where) == "checkpoint") game::g_game->keep(String(key), String(start_point), {.same_too = same_too});
-    else if (std::string_view(where) == "savedata") game::log_once("A save into the player's file does nothing yet, as that isn't ported");
+    else if (std::string_view(where) == "savedata") game::g_game->save(String(key), String(start_point), same_too, {});
     return 0;
 }
 

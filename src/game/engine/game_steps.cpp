@@ -5,6 +5,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
+#include "game/engine/saving.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/picture_pool.h"
 #include "game/graphics/shared_effects.h"
@@ -82,8 +83,8 @@ void step_entities(float delta) {
     game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing, [] { change_player(*g_game, game_entities()); }, place_the_ear);
 }
 void add_and_delete_entities() { game_entities().settle(); }
-void step_save_thread(float) {}
-void finish_save_or_load() {}
+void step_save_thread(float) { saving().step(); }
+void finish_save_or_load() { saving().tell(); }
 float sound_volume(SoundGroup) { return 1.0f; }
 void set_sound_volume(SoundGroup, float, float) {}
 void pause_sound_group(SoundGroup) {}
@@ -122,7 +123,13 @@ void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {}
 void call_39AEC4() {}
 void call_51D388(bool) {}
-void read_profile() {}
+// Left out: who is told of the slots (0x00271AC4).
+void read_profile() {
+    g_game->m_saved_board.set_file(String("game"), String(".bmssv"));
+    g_game->m_profile_board.set_file(String("pkprfl"), String(".bmssv"));
+    saving().finish();
+    saving().tell();
+}
 void read_save_summaries() {
     if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC
 }

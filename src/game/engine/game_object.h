@@ -3,6 +3,7 @@
 // understood.
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -83,6 +84,9 @@ class GameObject {
     // A file's profile without anything in it: every board is emptied, and the settings are the script's. @ 0x0026D13C, with 1 and 0
     void begin_profile(const String& name);
     void keep_new_game();                                            // @ 0x00228314, 0x0026C330 with 2
+    // As keep, and then into the player's file. `finished` is told in a later step; false: nothing is written. @ 0x0026F074
+    bool save(const String& key, const String& start_point, bool same_too, std::function<void(bool)> finished);
+    bool write_save(std::function<void(bool)> finished);             // the last save and the profile, all of both
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
     // Each scenario's section in the blackboards. The original has two arrays at +0x728.
@@ -132,7 +136,7 @@ class GameObject {
     String m_slow_end_kinds{""};               // +0x398, a letter for each argument
     script::SlowMotionValues* m_slow_end_values = nullptr;   // +0x3AC, that function's arguments
     float m_time_played = 0.0f;                // +0x3B0
-    // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
+    // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0: in saving.h
     // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8: in m_entities
     String m_profile{""};                      // +0x414
     Blackboard m_profile_board;                // +0x428

@@ -1,6 +1,6 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
 // passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles.
-// Nothing is asked for by the test. Nothing is written into the folder for saves, either. The dump is MSR_DUMP's; that folder is made for this.
+// Nothing is asked for by the test. The new game is saved, and again at the ship, into a folder of the test's own. The dump is MSR_DUMP's; that folder is made for this.
 // With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, and ship_use, as the ship fills her up.
 #include <algorithm>
 #include <cmath>
@@ -16,6 +16,8 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/data/file_reader.h"
+#include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/drawer.h"
@@ -90,12 +92,18 @@ void save(const std::string& name) {
     if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
 }
 
+// The answer to the ship's question, as the message menu that asks it isn't ported.
+struct Answers : CShipRechargeComponent {
+    static constexpr auto kAsks = &Answers::ask_to_save;
+    static constexpr auto kYes = &Answers::was_accepted;
+};
+
 // With too little of all she walks back onto the ship, is brought to its middle and filled up, and walks off again. The stick is let go there, and nothing else is pressed.
 void use_ship(const CEntity& samus, uint32_t since) {
     static const StringId kMost("ITEM_WEAPON_MISSILE_MAX"), kNow("ITEM_WEAPON_MISSILE_CURRENT");
     CEntity* const ship = game_entities().m_scenario->find(StringId("LE_SamusShip"));
     const auto* const top = ship ? dynamic_cast<const CWeightActivatedPlatformSmartObjectComponent*>(ship->part(StringId("SMARTOBJECT"))) : nullptr;
-    const auto* const usable = ship ? dynamic_cast<const CShipRechargeComponent*>(ship->part(StringId("USABLE"))) : nullptr;
+    auto* const usable = ship ? dynamic_cast<CShipRechargeComponent*>(ship->part(StringId("USABLE"))) : nullptr;
     auto* const life = life_of(samus);
     auto* const items = dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory));
     if (!top || !usable || !life || !items) return check(false, "the ship and all of hers is there");
@@ -109,6 +117,10 @@ void use_ship(const CEntity& samus, uint32_t since) {
         check(usable->state() == CUsableComponent::kIsUsed && top->state() == top->kIsDown && std::fabs(x - to) < 1, "the ship fills her up as she stands in its middle, on the top that went down");
     }
     if (filled_since && since == filled_since + 20) save("ship_use");
+    if (filled_since && since == filled_since + 25) {
+        (usable->*Answers::kAsks)(), (usable->*Answers::kYes)();
+        check(saving().is_going_on() && usable->state() == CUsableComponent::kIsUsed, "the ship is told to save, and she waits in it");
+    }
     if (filled_since && !over_since && usable->state() == CUsableComponent::kIdle) {
         over_since = since;
         check(is_full && used.contains(CUsableComponent::kPrepares) && used.contains(CUsableComponent::kBegins) && used.contains(CUsableComponent::kEnds), "the use goes from its beginning to its end");
@@ -198,15 +210,34 @@ int main() {
             ++failed;
             std::printf("  a script failed: %s %s\n", report.name.c_str(), report.detail.c_str());
         };
+        saving().keep_in(saves.get());
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
         script::on_report = {};
+        {
+            Blackboard kept;
+            const auto read = [&kept](const std::vector<uint8_t>& bytes) {
+                data::FileReader from(bytes);
+                return kept.read(from);
+            };
+            std::vector<std::string> names;
+            for (const auto& each : std::filesystem::directory_iterator(folder / "profile0"))
+                if (each.path().filename() != file::SaveKeeper::kProof) names.push_back(each.path().filename().string());
+            file::SaveKeeper::Files written;
+            bool damaged = false;
+            int32_t version = 0;
+            check(file::SaveKeeper(*saves, read).read("profile0", names, &written, &damaged) == file::SaveKeeper::Which::kLast && written.size() > 1, "the game is saved, and can be read");
+            check(kept.has_section(StringId("PLAYER").hash()) && kept.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her and of the game");
+            check(std::filesystem::is_directory(folder / "profile0.before") && std::distance(std::filesystem::directory_iterator(folder), {}) == 2, "the save at the ship and the new game's are there, and nothing beside them");
+            String start("");
+            check(kept.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start) && start == "ST_SamusShip", "the last is the ship's");
+        }
+        saving().keep_in(nullptr);
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    check(std::filesystem::is_empty(folder), "nothing is written for a save");
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 12;
+    constexpr int kChecks = 16;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

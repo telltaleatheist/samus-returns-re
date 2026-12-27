@@ -27,7 +27,7 @@ A checkpoint is the board of the game now, copied. So it has what Samus owns and
 4. Takes the marks of a change off the board now (0x1A4704).
 
 **A new game** (`Game.SaveNewGame`, 0x228314) empties the checkpoint and the save, makes a checkpoint without a key, and copies all of it to the save. The game's script calls it after it has filled the board and before
-it loads the level. So there is always a checkpoint to go back to.
+it loads the level, and it is written into the player's file ([saves.md](saves.md)). So there is always a checkpoint to go back to.
 
 ## After her death
 
@@ -76,7 +76,6 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
 - **What a checkpoint doesn't keep yet:** which blocks are broken (written at 0x1AB1F8, read at 0x14C6A8), which husks were found (0x1A89C8), the minimap (written at 0x18F934, read at 0x5106AC), and the line of text that a save is shown with (0x1A4F4C).
   So after her death all blocks are whole again, where the original reads which stay broken.
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.
-- **The player's file:** `SaveGame("savedata", ...)` (0x26F074) and the writing of a new game's save do nothing.
 - That a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
 - **Back on the spot**, without a level loaded: the game does that while its +0x154 is set.
 

@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "game/base/small_letters.h"
 #include "game/data/file_reader.h"
 
 namespace msr::game {
@@ -173,6 +174,14 @@ void Blackboard::set_unchanged() {
 
 void Blackboard::set_changed() {
     for (uint32_t i = 0; i < sections_.size(); ++i) sections_.value(i)->set_changed();
+}
+
+std::vector<std::pair<std::string, SectionPackage*>> Blackboard::files() const {
+    std::vector<std::pair<std::string, SectionPackage*>> all;
+    const auto named = [this](const char* name) { return in_small_letters(std::string(name) + ending_.c_str()); };
+    for (const auto* node = packages_.first(); node; node = node->next) all.emplace_back(named(node->value->name.c_str()), node->value);   // 0x0059FDD4
+    if (all.empty()) all.emplace_back(named(file_.c_str()), nullptr);                                                                      // 0x0059FD80
+    return all;
 }
 
 void Section::write(MemoryStream& to) {

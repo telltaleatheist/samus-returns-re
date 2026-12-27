@@ -2,6 +2,9 @@
 #pragma once
 #include <cstdint>
 #include <span>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "game/base/named_values.h"
 #include "game/base/ordered_table.h"
@@ -90,6 +93,10 @@ class Blackboard {
     void take_from(const Blackboard* other, Take what);                   // @ 0x001A494C
     void set_changed();                             // @ 0x0024B544
     void set_unchanged();                           // each section and package. @ 0x001A4704
+    // Where it is saved when it has no packages, and the ending of all its files.
+    void set_file(const String& name, const String& ending) { file_ = name, ending_ = ending; }
+    // The names of its files, in small letters, each with its package: null for the one file without packages. @ 0x002F769C, 0x002F7614
+    std::vector<std::pair<std::string, SectionPackage*>> files() const;
     // The sections of one package, or all of them when there are no packages, written from the stream's start: up to its place are
     // the bytes of a file. docs/blackboards.md, "In a file".
     void write(SectionPackage* package, MemoryStream& to);                // @ 0x0024B964

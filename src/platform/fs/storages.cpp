@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <utility>
+#include <vector>
 
 #include "platform/fs/whole_file.h"
 #include "rekit/ds_dump.h"
@@ -90,6 +91,36 @@ class SaveFiles : public file::Storage {
         if (!SDL_CreateDirectory(whole.substr(0, whole.find_last_of('/')).c_str()))
             return Status::Failed;
         return write_whole_file(whole, data, size) ? Status::Ok : Status::NoSize;
+    }
+    bool has_folder(const std::string& folder) override {
+        SDL_PathInfo info;
+        return stays_inside(folder) && SDL_GetPathInfo((folder_ + folder).c_str(), &info);   // a file of that name is in the way as well
+    }
+    Status move(const std::string& folder, const std::string& to) override {
+        if (!stays_inside(folder) || !stays_inside(to) || has_folder(to))
+            return Status::NoSize;
+        return SDL_RenamePath((folder_ + folder).c_str(), (folder_ + to).c_str()) ? Status::Ok : Status::NoSize;
+    }
+    // A folder inside it stays, and so does the folder then.
+    Status remove_folder(const std::string& folder, const std::string& last) override {
+        if (!stays_inside(folder))
+            return Status::NoSize;
+        const std::string whole = folder_ + folder + "/";
+        std::vector<std::string> names;
+        const auto note = [](void* to, const char*, const char* name) {
+            static_cast<std::vector<std::string>*>(to)->push_back(name);
+            return SDL_ENUM_CONTINUE;
+        };
+        if (!SDL_EnumerateDirectory(whole.c_str(), note, &names))
+            return Status::NoSize;
+        std::erase(names, last);
+        names.push_back(last);
+        for (const std::string& name : names) {
+            SDL_PathInfo info;
+            if (SDL_GetPathInfo((whole + name).c_str(), &info) && (info.type != SDL_PATHTYPE_FILE || !SDL_RemovePath((whole + name).c_str())))
+                return Status::NoSize;
+        }
+        return SDL_RemovePath(whole.substr(0, whole.size() - 1).c_str()) ? Status::Ok : Status::NoSize;
     }
 
  private:

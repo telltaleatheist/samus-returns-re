@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_object.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/input_component.h"
@@ -41,11 +42,17 @@ void CShipRechargeComponent::ask_to_save() {
     show_dialog("ShowDialogChoice", question());
 }
 
-// Left out: the game is saved (0x0026F074), which would say so by m_has_saved. As nothing is saved, the use ends as if the player had declined, without the message.
+// FIX (A): where the save fails, the use ends as if the player had declined; the original's goes on for good. And the ship may be gone by the time it is told.
 void CShipRechargeComponent::was_accepted() {
     go_on_using();
-    log_once("The game isn't saved at the ship: saving isn't ported");
-    end_use(false);
+    const auto finished = [ship = EntityHandle(entity)](bool good) {     // @ 0x003B0400
+        CEntity* const its = ship.get();
+        auto* const part = its ? dynamic_cast<CShipRechargeComponent*>(its->part(StringId("USABLE"))) : nullptr;
+        if (!part) return;
+        if (good) part->m_has_saved = true;
+        else if (part->state() == kIsUsed) part->end_use(false);
+    };
+    if (!g_game->save(String(entity->name.c_str()), String("ST_SamusShip"), true, finished)) end_use(false);
 }
 
 void CShipRechargeComponent::use_begins() {

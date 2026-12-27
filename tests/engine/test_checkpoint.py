@@ -7,7 +7,7 @@ from base.named_values import hashed, stream
 from engine.boards import board, padded, pairs
 from engine.calls import PAGE, Calls
 from engine.game_object_calls import game, text
-from harness.differential import Array, Case, Global, Object, differential
+from harness.differential import Array, Block, Case, Global, Object, differential
 from harness.heap import Heap
 from harness.memory import NO_NAME
 from harness.names import Names
@@ -23,7 +23,10 @@ STAYS = "[MANTAIN]"
 
 # The original's own names, which the program's static constructors make; ours has its own.
 IDS = {0x708AAC: "PLAYER", 0x70839C: "GAME", 0x707FF8: "CheckPointKey", 0x708DD8: "StartPoint", 0x708EB8: "TotalPlayTime", 0x705140: "ModifiedBuildVersionNumber",
-       0x7086C4: "ITEM_CURRENT_LIFE", 0x7086D4: "ITEM_MAX_LIFE", 0x7086E8: "ITEM_SECONDARY_WEAPON_AMMUNITION", 0x7087CC: "LevelID", 0x708C70: "ScenarioID", 0x705114: "samus"}
+       0x7086C4: "ITEM_CURRENT_LIFE", 0x7086D4: "ITEM_MAX_LIFE", 0x7086E8: "ITEM_SECONDARY_WEAPON_AMMUNITION", 0x7087CC: "LevelID", 0x708C70: "ScenarioID", 0x705114: "samus",
+       0x708748: "ITEM_RESERVE_TANK_LIFE_ACTIVE", 0x70874C: "ITEM_RESERVE_TANK_LIFE_FULL", 0x708750: "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE",
+       0x708754: "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", 0x708758: "ITEM_RESERVE_TANK_MISSILE_ACTIVE", 0x70875C: "ITEM_RESERVE_TANK_MISSILE_FULL",
+       0x707A00: "AMIIBO_MENU_UNLOCKED", 0x708CF4: "SETTINGS"}
 
 
 class ProgramNames(Names):
@@ -72,6 +75,8 @@ static GameObject* tested;
 void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
 void told_reset() { note("reset_player"); }
 void told_statue(const Blackboard* from) { note("first statue %d", from == &tested->m_board); }
+void told_saving(const char* what) { note("%s", what); }
+const GameObject& its_game() { return *tested; }
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both) { note("to Samus %d %d %d %d %d", to_place, forced, how, no_action, both); }
 static void begin(GameObject* object) {
     tested = object;
@@ -137,7 +142,27 @@ def keep_checkpoint_001802E0(rng):
                             m_saved_board=drawn_board(rng)), Object("String", **text(key)), Object("String", **text(start)), *way, uses=[ID])
 
 
-BACK = {0x11FB00: (None, ""), 0x116CB0: (None, ""), 0x1A52D8: to_samus, 0x57A988: (None, ""), 0x2B67E4: lambda calls: calls.note("first statue 1"),
+SAVING = {0x11FB00: lambda calls: calls.note("waits for a save"), 0x116CB0: lambda calls: calls.note("tells of it")}
+SHARED = [f"ITEM_RESERVE_TANK_{which}_{what}" for which in ("LIFE", "SPECIAL_ENERGY", "MISSILE") for what in ("ACTIVE", "FULL")] + ["AMIIBO_MENU_UNLOCKED"]
+
+
+@differential(0x0026F074, takes=["pointer", "pointer", "pointer", "u32", "u32", "pointer"], returns="void", **USED,
+              additions=[Calls({**KEEP, **SAVING, 0x270D14: lambda calls: calls.note("asks")}, at=0x0026F074, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" void ours(GameObject* g, const String* key, const String* start, uint32_t same_too, uint32_t, const void*) {
+    begin(g);
+    g->save(*key, *start, same_too != 0, {});
+}""")
+def save_0026F074(rng):
+    for key, same_too, known in itertools.product(KEYS, (0, 1), (None, "CP_1", "CP_2")):
+        for _ in range(4):
+            tanks = [(name, "b", rng.random() < 0.6) for name in SHARED if rng.random() < 0.7]
+            yield Case(game(m_time_played=10.0, m_board=drawn_board(rng, PLAYER=None if known is None else [("CheckPointKey", "s", known)], GAME=rng.choice((None, tanks))),
+                            m_checkpoint_board=drawn_board(rng, PLAYER=rng.choice((None, [("CheckPointKey", "s", "CP_1")]))),
+                            m_saved_board=drawn_board(rng, GAME=rng.choice((None, tanks[:2]))), m_profile_board=drawn_board(rng, SETTINGS=rng.choice((None, [("Sound", "f", 1.0)])))),
+                       Object("String", **text(key)), Object("String", **text("ST_A")), same_too, 1, Block(bytes(8)), uses=[ID])
+
+
+BACK = {**SAVING, 0x1A52D8: to_samus, 0x57A988: (None, ""), 0x2B67E4: lambda calls: calls.note("first statue 1"),
         0x146058: lambda calls: calls.note(f"start_sub_areas {int(calls.reg('r1') == calls.object + 0x528)}"),
         0x144938: lambda calls: calls.note("reset_player"), 0x143918: ask}
 

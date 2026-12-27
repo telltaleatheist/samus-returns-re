@@ -24,6 +24,10 @@ class Storage {
     // The names of the files right in a folder, in the order it holds them.
     virtual std::vector<std::string> files(const std::string& /*folder*/) { return {}; }
     virtual Status write(const std::string& path, const uint8_t* data, size_t size) = 0;   // 0x520E0C
+    // Ours, for the saves (save_keeper.h). A folder's new name must be free. Removed are a folder's files, `last` as the last, and the folder.
+    virtual bool has_folder(const std::string& /*folder*/) { return false; }
+    virtual Status move(const std::string& /*folder*/, const std::string& /*to*/) { return Status::NoSize; }
+    virtual Status remove_folder(const std::string& /*folder*/, const std::string& /*last*/) { return Status::NoSize; }
 };
 
 }  // namespace msr::file

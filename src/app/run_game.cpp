@@ -134,6 +134,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     const auto* const main_menu = static_cast<const game::MainMenuMode*>(object->find_mode(String("MAINMENU")));
     const auto* const menu = main_menu ? static_cast<const game::CLowerScreenMenu*>(main_menu->m_menu.get()) : nullptr;
     const int menu_state = menu ? menu->m_state : 0;
+    game::wait_for_save();
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);
     game::end_level_loading();

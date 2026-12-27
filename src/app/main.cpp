@@ -17,6 +17,7 @@
 
 #include "app/run_game.h"
 #include "app/script_log.h"
+#include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
 #include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
@@ -177,6 +178,7 @@ int main(int argc, char** argv) {
     }
     const auto saves = msr::open_save_files(folder + "save/");
     const auto files = msr::file::start_files(rom.get(), saves.get());
+    msr::game::saving().keep_in(saves.get());
     if (!files->table_read || !files->system_mounted || !files->sets_read) {
         say(stderr, {"files.missing", {{"file", dump}}});
         return 1;

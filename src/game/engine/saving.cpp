@@ -1,0 +1,118 @@
+#include "game/engine/saving.h"
+
+#include <algorithm>
+#include <cstdio>
+
+#include "game/base/small_letters.h"
+#include "game/data/file_reader.h"
+#include "game/engine/blackboard.h"
+#include "game/menus/menu_calls.h"
+#include "game/script/script_host.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+namespace {
+
+using file::SaveKeeper;
+
+bool can_be_read(const SaveKeeper::Bytes& bytes) {
+    Blackboard scratch;
+    data::FileReader from(bytes);
+    return scratch.read(from);
+}
+
+void say(const char* what, const std::string& profile) { std::fprintf(stderr, what, profile.c_str()); }
+
+}  // namespace
+
+Saving& saving() {
+    static Saving its;
+    return its;
+}
+
+void Saving::keep_in(file::Storage* storage) {
+    waits_ = is_done_ = false;
+    finished_ = {};
+    keeper_ = storage ? std::make_unique<SaveKeeper>(*storage, can_be_read) : nullptr;
+}
+
+bool save_is_going_on() { return saving().is_going_on(); }
+
+bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished finished) {
+    if (!keeper_ || !*profile.c_str()) {
+        log_once("The game isn't saved: there is no folder for saves, or no file was chosen");
+        return false;
+    }
+    finish();
+    tell();
+    profile_ = profile.c_str();
+    boards_.assign(boards.begin(), boards.end());
+    finished_ = std::move(finished);
+    waits_ = is_new_ = true;
+    return true;
+}
+
+// The original writes only the packages that changed, over the files that are there. Ours writes them all, as the save before stays as it is.
+void Saving::write() {
+    SaveKeeper::Files files;
+    for (Blackboard* const board : boards_)
+        for (const auto& [name, package] : board->files()) {
+            MemoryStream bytes;
+            board->write(package, bytes);
+            SaveKeeper::Bytes held(bytes.data(), bytes.data() + bytes.place());
+            const auto same = std::find_if(files.begin(), files.end(), [&](const auto& each) { return each.first == name; });
+            if (same != files.end()) same->second = std::move(held);
+            else files.emplace_back(name, std::move(held));
+        }
+    waits_ = false;
+    good_ = keeper_->write(profile_, files);
+    is_done_ = true;
+}
+
+void Saving::step() {
+    if (waits_ && !is_new_) write();
+    is_new_ = false;
+}
+
+void Saving::finish() {
+    if (waits_) write();
+}
+
+// Left out: what is done with the devices after an error, and what follows a load. FIX (A): whoever asked is told of an error too; the original says
+// nothing to them, and they wait for good.
+void Saving::tell() {
+    if (!is_done_) return;
+    is_done_ = false;
+    if (!good_) {
+        say("The game could not be saved in \"%s\". The save before it is still there.\n", profile_);
+        constexpr int32_t kWrites = 1, kFailed = 5;
+        script::call("guicallbacks.OnASyncOpIOError", {kWrites, kFailed});
+    }
+    if (const Finished finished = std::move(finished_)) finished(good_);
+}
+
+bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
+    for (Blackboard* const board : boards) board->clear();
+    if (!keeper_ || !*profile.c_str()) return false;
+    std::vector<std::string> names;
+    for (Blackboard* const board : boards)
+        for (const auto& [name, package] : board->files())
+            if (std::find(names.begin(), names.end(), name) == names.end()) names.push_back(name);
+    SaveKeeper::Files files;
+    bool damaged = false;
+    const auto which = keeper_->read(profile.c_str(), names, &files, &damaged);
+    if (damaged) say(which == SaveKeeper::Which::kNone ? "The save \"%s\" is damaged, and there is none before it that is whole. Nothing was changed.\n"
+                                                      : "The save \"%s\" is damaged, so the one before it is used. The damaged one is still there.\n", profile.c_str());
+    else if (which == SaveKeeper::Which::kUnfinished || which == SaveKeeper::Which::kBefore) say("The last save of \"%s\" was cut off, so the newest one that is whole is used.\n", profile.c_str());
+    if (which == SaveKeeper::Which::kNone) return false;
+    for (Blackboard* const board : boards)
+        for (const auto& [name, package] : board->files())
+            for (const auto& [held, bytes] : files)
+                if (held == name) {
+                    data::FileReader from(bytes);
+                    board->read(from);
+                }
+    return true;
+}
+
+}  // namespace msr::game

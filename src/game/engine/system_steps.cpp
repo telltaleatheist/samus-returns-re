@@ -1,5 +1,7 @@
 #include "game/engine/system_steps.h"
 
+#include "game/engine/saving.h"
+
 namespace msr::game {
 
 bool sleep_is_asked() { return false; }
@@ -17,7 +19,7 @@ bool gpu_commands_are_running() { return false; }
 void finish_gpu_commands() {}
 void wait_for_both_screens() {}
 
-void wait_for_save() {}
+void wait_for_save() { saving().finish(); }
 
 void stop_player() {}
 void close_graphics() {}

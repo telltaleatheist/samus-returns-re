@@ -5,6 +5,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
@@ -24,6 +25,11 @@ using crt::canonical;
 const StringId kPlayer("PLAYER"), kGame("GAME"), kKey("CheckPointKey"), kStartPoint("StartPoint"), kPlayTime("TotalPlayTime"), kVersion("ModifiedBuildVersionNumber"), kFirstVersion("CreatedBuildVersionNumber"), kLife("ITEM_CURRENT_LIFE");
 constexpr const char* kStays = "[MANTAIN]";
 constexpr int32_t kOurVersion = 773604;              // @ 0x006C5238
+
+const StringId kSettings("SETTINGS");
+const StringId kShared[] = {StringId("ITEM_RESERVE_TANK_LIFE_ACTIVE"), StringId("ITEM_RESERVE_TANK_LIFE_FULL"), StringId("ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE"),
+                            StringId("ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL"), StringId("ITEM_RESERVE_TANK_MISSILE_ACTIVE"), StringId("ITEM_RESERVE_TANK_MISSILE_FULL"),
+                            StringId("AMIIBO_MENU_UNLOCKED")};
 
 }  // namespace
 
@@ -63,8 +69,10 @@ bool GameObject::keep(const String& key, const String& start_point, const Keepin
     return true;
 }
 
-// Left out: that it waits for a save or load that isn't done (0x0011FB00, 0x00116CB0). With a last argument other than 0 the original writes the file, too (0x0026C330): the start of a game gives 0.
+// With a last argument other than 0 the original writes the file, too (0x0026C330): the start of a game gives 0.
 void GameObject::begin_profile(const String& name) {
+    saving().finish();
+    saving().tell();
     m_profile = name;
     for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
     script::call("Init.InitDefaultSettings");
@@ -74,18 +82,43 @@ void GameObject::begin_profile(const String& name) {
     m_board.copy_from(&m_checkpoint_board);
 }
 
-// Left out: that the last save is written to the player's file.
 void GameObject::keep_new_game() {
+    saving().finish();
+    saving().tell();
     m_saved_board.clear();
     m_checkpoint_board.clear();
     m_board.set(kGame.hash(), StringId("UserID"), int32_t{0});
     keep(String(""), String(kStays), {});
     m_saved_board.take_from(&m_checkpoint_board, Blackboard::Take::kAll);
     m_checkpoint_board.set_unchanged();
+    write_save({});
 }
 
-// Left out: that it waits for a save that is being written (0x0011FB00, 0x00116CB0).
+// @ 0x0026F074. The game now becomes the checkpoint and the last save, and the settings take over what the main menu shows of the reserve tanks.
+bool GameObject::save(const String& key, const String& start_point, bool same_too, std::function<void(bool)> finished) {
+    keep(key, start_point, {.same_too = same_too});
+    saving().finish();
+    saving().tell();
+    m_saved_board.take_from(&m_checkpoint_board, Blackboard::Take::kChangedAndMissing);
+    m_checkpoint_board.set_unchanged();
+    for (const StringId& each : kShared) {
+        bool value = false;
+        m_saved_board.get(kGame.hash(), each, &value);
+        m_profile_board.set(kSettings.hash(), each, value);
+    }
+    const bool asked = write_save(std::move(finished));       // from here on 0x00270D14
+    script::call("slots.SetDirtyByProfileID", {m_profile.c_str()});
+    return asked;
+}
+
+bool GameObject::write_save(std::function<void(bool)> finished) {
+    Blackboard* const boards[] = {&m_saved_board, &m_profile_board};
+    return saving().ask(m_profile, boards, std::move(finished));
+}
+
 void GameObject::go_back_to_checkpoint() {
+    saving().finish();
+    saving().tell();
     const CEntity* const player = game_entities().m_player.get();
     if (const auto* const items = player ? static_cast<const CInventoryComponent*>(player->way(Way::kInventory)) : nullptr) {
         float life = 0;                              // so there is a number from then on. She comes back with what she had there

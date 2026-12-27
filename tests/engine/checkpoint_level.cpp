@@ -9,6 +9,7 @@
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
@@ -22,6 +23,8 @@
 void told_sub_areas(const msr::game::Blackboard* from);   // the glue's
 void told_reset();
 void told_statue(const msr::game::Blackboard* from);
+void told_saving(const char* what);
+const msr::game::GameObject& its_game();
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both);
 
 namespace {
@@ -53,6 +56,19 @@ void ask_for_samus(GameObject&, bool to_place, bool forced, StandsUp how, const 
 void SubAreas::start(Blackboard& from, uint32_t) { told_sub_areas(&from); }
 void reset_player() { told_reset(); }
 void read_first_statue(Blackboard& of_game) { told_statue(&of_game); }
+
+Saving& saving() {
+    static Saving its;
+    return its;
+}
+void Saving::finish() { told_saving("waits for a save"); }
+void Saving::tell() { told_saving("tells of it"); }
+bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished) {
+    const GameObject& game = its_game();
+    const bool are_they = boards.size() == 2 && boards[0] == &game.m_saved_board && boards[1] == &game.m_profile_board && &profile == &game.m_profile;
+    told_saving(are_they ? "asks" : "asks for others");
+    return true;
+}
 }
 
 namespace msr::script {

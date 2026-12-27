@@ -67,7 +67,7 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 - **Then it asks whether to save** (0x3B0410, 0x3B04EC), once in a use, when the player has read either message. Accepted, the game is saved under the start point "ST_SamusShip" (0x26F074), and the use ends once that is done; declined, it ends at once.
 - **On the way to another level** (0x3AFF80) its script's `OnLevelChangeUse` is called. As its actions are over the player's input is off, and once a piece of music has ended, or after 10 seconds, `OnLevelChangeUseEnd` is called and the input is on again (0x3B0570). The part is idle once the player walks.
 
-**Left out:** that it saves: accepted, the use ends as if declined; its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424); the special energy, whose part of the player isn't ported. Its script shows the messages by `GUI.LaunchMessage`
+**Left out:** its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424); the special energy, whose part of the player isn't ported. Its script shows the messages by `GUI.LaunchMessage`
 (0x2290DC), which isn't ported either: so in play nothing is asked, and the use goes through to its end.
 
 ## Left out of the smart objects
