@@ -79,6 +79,7 @@
 #include "game/world/save_station_component.h"
 #include "game/world/scenario.h"
 #include "game/world/script_component.h"
+#include "game/world/dna_seal.h"
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/drop_component.h"
@@ -315,6 +316,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassElevatorUsableComponent::s_class,
         &game::CElevatorUsableComponent::s_class,
         &game::CLifeRechargeComponent::s_class,
+        &game::CCharClassMetroidDNAUsableComponent::s_class,
+        &game::CMetroidDNAUsableComponent::s_class,
         &game::CCharClassSaveStationUsableComponent::s_class,
         &game::CSaveStationUsableComponent::s_class,
         &game::CCharClassShipRechargeComponent::s_class,

@@ -110,17 +110,18 @@ class CUsableComponent : public CComponent {
     virtual StringId found_name() const { return {}; }
 
     virtual bool use_is_over(float delta);           // vtable +0x114. @ 0x002FAA08
-    void found_begins();                             // vtable +0x118. @ 0x002FA8C0
-    void found_steps(float) { ask(kIdle); }          // vtable +0x11C. @ 0x002FAA84
+    virtual void found_begins();                     // vtable +0x118. @ 0x002FA8C0
+    virtual void found_steps(float) { ask(kIdle); }  // vtable +0x11C. @ 0x002FAA84
     virtual void idle_begins();                      // vtable +0x124. @ 0x002F9364
     void prepare_steps(float delta);                 // vtable +0x134: the player is brought to it. @ 0x002FA920
+    virtual void begin_begins() {}                   // vtable +0x13C. @ 0x002F9E1C
     void begin_steps(float delta);                   // vtable +0x140. @ 0x002F9FB0
     virtual void use_begins() {}                     // vtable +0x148. @ 0x002F92FC
     virtual void use_steps(float delta);             // vtable +0x14C. @ 0x002F939C
     virtual void use_ends() {}                       // vtable +0x150. @ 0x002FB608
     virtual void leave_steps(float delta);           // vtable +0x158. @ 0x002FADD4
     virtual void leave_ends() {}                     // vtable +0x15C. @ 0x002FAB8C
-    void end_steps(float delta);                     // vtable +0x164. @ 0x002F9DB0
+    virtual void end_steps(float delta);             // vtable +0x164. @ 0x002F9DB0
     virtual void end_ends() { m_player = {}; }       // vtable +0x168. @ 0x002F93DC
 
     // What a thing that fills the player up does: all that the one who uses it can have. Left out in all: what the upper screen shows of it.

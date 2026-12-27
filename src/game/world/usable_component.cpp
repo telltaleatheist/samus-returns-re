@@ -67,15 +67,14 @@ const CCharClassUsableComponent& CUsableComponent::its() const {
     return settings && is_a(*settings, &CCharClassUsableComponent::s_class) ? static_cast<const CCharClassUsableComponent&>(*settings) : kNothing;
 }
 
-// Three of the states have more that begins or ends, which does nothing in any class: vtable +0x120, +0x128, +0x12C, +0x130, +0x138, +0x144, +0x154. What +0x13C and +0x160 do is only for a statue that takes DNA and a teleporter, neither of
-// which is ported.
+// Three of the states have more that begins or ends, which does nothing in any class: vtable +0x120, +0x128, +0x12C, +0x130, +0x138, +0x144, +0x154. What +0x160 does is only for a teleporter, which isn't ported.
 void CUsableComponent::pre_begin_play() {
     using C = CUsableComponent;
     for (const States::State& each : {
              States::State{kIsFound, &C::found_begins, nullptr, &C::found_steps},
              States::State{kIdle, &C::idle_begins, nullptr, nullptr},
              States::State{kPrepares, nullptr, nullptr, &C::prepare_steps},
-             States::State{kBegins, nullptr, nullptr, &C::begin_steps},
+             States::State{kBegins, &C::begin_begins, nullptr, &C::begin_steps},
              States::State{kIsUsed, &C::use_begins, &C::use_ends, &C::use_steps},
              States::State{kLeaves, nullptr, &C::leave_ends, &C::leave_steps},
              States::State{kEnds, nullptr, &C::end_ends, &C::end_steps}})

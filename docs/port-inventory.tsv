@@ -1268,7 +1268,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125D58	12	4	returns constant	439	enemies	high	file 439: reads its variable 0078619C			
 00125D64	12	4	returns constant	716	bosses	high	file 716: reads its variable 00790F5C			
 00125D70	12	4	returns constant	790	bosses	high	file 790: reads its variable 007939DC			
-00125D7C	12	4	returns constant	761	world	high	file 761: reads its variable 00792934			
+00125D7C	12	4	returns constant	761	world	high	file 761: reads its variable 00792934	src/game/world/dna_seal.h	seal seal_in_play	
 00125D88	12	4	returns constant	512	bosses	high	file 512: reads its variable 00788BF0			
 00125D94	88	4			unknown	none	no evidence			
 00125DEC	12	4	returns constant	766	world	high	file 766: reads its variable 00792CC8			
@@ -1460,7 +1460,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001269C0	12	4	returns constant	373	enemies	high	file 373: reads its variable 00783A80			
 001269CC	12	4	returns constant	438	enemies	high	file 438: reads its variable 00786110			
 001269D8	12	4	returns constant	789	bosses	high	file 789: reads its variable 0079395C			
-001269E4	12	4	returns constant	760	world	high	file 760: reads its variable 007928B4			
+001269E4	12	4	returns constant	760	world	high	file 760: reads its variable 007928B4	src/game/world/dna_seal.h	actor_files	
 001269F0	12	4	returns constant	503	bosses	high	file 503: reads its variable 00788704			
 001269FC	12	4	returns constant	609	bosses	high	file 609: reads its variable 0078C4BC			
 00126A08	12	4	returns constant	425	enemies	high	file 425: reads its variable 007859EC			
@@ -5561,7 +5561,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00235984	36	4			lua	high	in the script function table 006C6BE8			
 002359A8	84	8			lua	high	in the script function table 006C6BE8			
 002359FC	124	12			lua	high	in the script function table 006C6BE8			
-00235A78	884	60			lua	high	in the script function table 006C6BE8			
+00235A78	884	60			lua	high	in the script function table 006C6BE8	src/game/world/dna_seal.cpp approach_seal	seal seal_in_play	
 00235DEC	68	8			lua	high	in the script function table 006C6BE8			
 00235E30	272	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_camera_animation	title_in_play	
 00235F40	320	24			lua	high	in the script function table 006C6BE8			
@@ -8950,7 +8950,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F9BF0	444	44		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::leave	usables	
 002F9DAC	4			767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.h CUsableComponent	usables	
 002F9DB0	108	4		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::end_steps	usables	
-002F9E1C	4			767	world	high	file 767: between 002F941C and 002F9E20			
+002F9E1C	4			767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.h	usables	
 002F9E20	24			767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::renew	usables	
 002F9E38	36	4		767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::question	usables	
 002F9E5C	288			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::actions_are_over	usables	
@@ -12991,28 +12991,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F3DA8	44	4		790	bosses	high	class 007939DC: vtable			
 003F3DD4	24			790	bosses	high	class 007939DC: vtable			
 003F3DEC	16			790	bosses	high	class 007939DC: vtable			
-003F3DFC	24	4			unknown	none	no evidence			
-003F3E14	188	12	create	761	world	high	class 00792934: create			
-003F3ED0	128	8		761	world	high	class 00792934: vtable			
-003F3F50	212	12		761	world	high	file 761: between 003F3ED0 and 003F4024			
-003F4024	2152	176		761	world	high	file 761: reads its variable 00792A04			
-003F488C	476	24		761	world	high	file 761: between 003F4024 and 003F4AB0			
-003F4A68	72	4		761	world	high	file 761: between 003F4024 and 003F4AB0			
-003F4AB0	44	4		761	world	high	class 00792934: vtable			
-003F4ADC	584	328	fields	761	world	high	class 00792934: fields			
-003F4D24	216	8		761	world	high	class 00792934: vtable			
-003F4DFC	372	16		761	world	high	file 761: between 003F4D24 and 003F5878			
-003F4F70	64	8		761	world	high	file 761: between 003F4D24 and 003F5878			
-003F4FB0	2248	140		761	world	high	file 761: between 003F4D24 and 003F5878			
-003F5878	460	8		761	world	high	class 00792934: vtable			
-003F5A44	432	120		761	world	high	class 00792934: accessor			
+003F3DFC	24	4			unknown	none	no evidence	src/game/world/dna_seal.h	seal seal_in_play	
+003F3E14	188	12	create	761	world	high	class 00792934: create	src/game/world/dna_seal.h	seal seal_in_play	
+003F3ED0	128	8		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp pre_begin_play	seal seal_in_play	
+003F3F50	212	12		761	world	high	file 761: between 003F3ED0 and 003F4024	src/game/world/dna_seal.cpp glow	seal seal_in_play	
+003F4024	2152	176		761	world	high	file 761: reads its variable 00792A04	src/game/world/dna_seal.cpp use_steps	seal seal_in_play	
+003F488C	476	24		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp end_steps	seal seal_in_play	
+003F4A68	72	4		761	world	high	file 761: between 003F4024 and 003F4AB0	src/game/world/dna_seal.cpp begin_begins	seal seal_in_play	
+003F4AB0	44	4		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp renew	seal seal_in_play	
+003F4ADC	584	328	fields	761	world	high	class 00792934: fields	src/game/world/dna_seal.cpp declare	registrations	
+003F4D24	216	8		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp set_scenario_params	seal seal_in_play	
+003F4DFC	372	16		761	world	high	file 761: between 003F4D24 and 003F5878	src/game/world/dna_seal.cpp drain_pool	seal seal_in_play	
+003F4F70	64	8		761	world	high	file 761: between 003F4D24 and 003F5878	src/game/world/dna_seal.cpp found_begins	seal seal_in_play	
+003F4FB0	2248	140		761	world	high	file 761: between 003F4D24 and 003F5878	src/game/world/dna_seal.cpp found_steps	seal seal_in_play	
+003F5878	460	8		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp player_is_reset	seal seal_in_play	
+003F5A44	432	120		761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp explained	seal seal_in_play	
 003F5BF4	44	4		761	world	high	file 761: between 003F5A44 and 003F5F4C			
-003F5C20	132	20		761	world	high	file 761: between 003F5A44 and 003F5F4C			
-003F5CA4	680	128		761	world	high	file 761: between 003F5A44 and 003F5F4C			
-003F5F4C	648	36		761	world	high	class 00792934: vtable			
-003F61D4	24			761	world	high	class 00792934: vtable			
-003F61EC	144	12		761	world	high	class 00792934: sets its vtable			
-003F627C	108	4		761	world	high	class 00792934: vtable			
+003F5C20	132	20		761	world	high	file 761: between 003F5A44 and 003F5F4C	src/game/world/dna_seal.cpp pre_begin_play		
+003F5CA4	680	128		761	world	high	file 761: between 003F5A44 and 003F5F4C	src/game/world/dna_seal.cpp player_uses_it	seal seal_in_play	
+003F5F4C	648	36		761	world	high	class 00792934: vtable	src/game/world/dna_seal.cpp begin_play	seal seal_in_play	
+003F61D4	24			761	world	high	class 00792934: vtable	src/game/world/dna_seal.h	seal seal_in_play	
+003F61EC	144	12		761	world	high	class 00792934: sets its vtable	src/game/world/dna_seal.h	seal seal_in_play	
+003F627C	108	4		761	world	high	class 00792934: vtable	src/game/world/dna_seal.h	seal seal_in_play	
 003F62E8	100	8	create	512	bosses	high	class 00788BF0: create			
 003F634C	4		fields	512	bosses	high	class 00788BF0: fields			
 003F6350	56	4		512	bosses	high	class 00788BF0: vtable			
@@ -14766,10 +14766,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004443C4	188	108	fields	789	bosses	high	class 0079395C: fields			
 00444480	60	12		789	bosses	high	class 0079395C: sets its vtable			
 004444BC	36	4		789	bosses	high	class 0079395C: vtable			
-004444E0	180	8	create	760	world	high	class 007928B4: create			
-00444594	792	520	fields	760	world	high	class 007928B4: fields			
-004448AC	136	8		760	world	high	class 007928B4: sets its vtable			
-00444934	100	4		760	world	high	class 007928B4: vtable			
+004444E0	180	8	create	760	world	high	class 007928B4: create	src/game/world/dna_seal.h	actor_files seal_in_play	
+00444594	792	520	fields	760	world	high	class 007928B4: fields	src/game/world/dna_seal.cpp declare	registrations actor_files	
+004448AC	136	8		760	world	high	class 007928B4: sets its vtable	src/game/world/dna_seal.h	actor_files seal_in_play	
+00444934	100	4		760	world	high	class 007928B4: vtable	src/game/world/dna_seal.h	actor_files	
 00444998	112	16	create	503	bosses	high	class 00788704: create			
 00444A08	4		fields	503	bosses	high	class 00788704: fields			
 00444A0C	68	16		503	bosses	high	class 00788704: constructor			
@@ -17204,7 +17204,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00553394	4				unknown	none	no evidence			
 00553398	104				unknown	none	no evidence			
 00553400	2716	12			unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
-00553E9C	132				unknown	none	no evidence			
+00553E9C	132				unknown	none	no evidence	src/game/world/dna_seal.cpp shows_part	seal seal_in_play	
 00553F20	124				unknown	none	no evidence	src/game/graphics/held_model.cpp show_part	model_component model_component_real cover_in_pass	
 00553F9C	36				unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
 00553FC0	96				unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover::begin	cover_in_pass	
@@ -19227,7 +19227,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BC28C	12	4	returns constant	759	world	high	class 00792828: vtable	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 005BC298	164				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::movement	drop_looks	
 005BC33C	100				gui	weak	related code 0.69, strength 1.5: callers			
-005BC3A0	48				world	weak	related code 0.90, strength 1.8: callers, neighbors			
+005BC3A0	48				world	weak	related code 0.90, strength 1.8: callers, neighbors	src/game/world/dna_seal.cpp shows_part	seal seal_in_play	
 005BC3D0	32	4			game-sound	weak	related code 0.75, strength 1.5: callers			
 005BC3F0	32				game-sound	weak	related code 0.74, strength 1.5: callers			
 005BC410	16				unknown	none	no evidence	src/game/world/model_component.h CModelUpdaterComponent::pass	frozen_in_play	
@@ -19471,13 +19471,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C2B10	12	4	returns constant	439	enemies	high	class 0078619C: vtable			
 005C2B1C	12	4	returns constant	716	bosses	high	class 00790F5C: vtable			
 005C2B28	12	4	returns constant	790	bosses	high	class 007939DC: vtable			
-005C2B34	60				bosses	weak	related code 0.86, strength 1.0: neighbors			
-005C2B70	28				unknown	none	no evidence			
-005C2B8C	28				unknown	none	no evidence			
-005C2BA8	136	4			unknown	none	no evidence			
-005C2C30	288	20			world	weak	related code 0.70, strength 1.6: shared data, neighbors			
-005C2D50	80	12			world	weak	related code 0.63, strength 1.1: neighbors, shared data			
-005C2DA0	12	4	returns constant	761	world	high	class 00792934: vtable			
+005C2B34	60				bosses	weak	related code 0.86, strength 1.0: neighbors	src/game/world/dna_seal.h	seal seal_in_play	
+005C2B70	28				unknown	none	no evidence	src/game/world/dna_seal.cpp use_action	seal seal_in_play	
+005C2B8C	28				unknown	none	no evidence	src/game/world/dna_seal.cpp use_action	seal seal_in_play	
+005C2BA8	136	4			unknown	none	no evidence	src/game/world/dna_seal.cpp found_name	seal seal_in_play	
+005C2C30	288	20			world	weak	related code 0.70, strength 1.6: shared data, neighbors	src/game/world/dna_seal.cpp should_be_explained	seal	
+005C2D50	80	12			world	weak	related code 0.63, strength 1.1: neighbors, shared data	src/game/world/dna_seal.cpp can_be_used	seal seal_in_play	
+005C2DA0	12	4	returns constant	761	world	high	class 00792934: vtable	src/game/world/dna_seal.h	registrations	
 005C2DAC	68			512	bosses	high	class 00788BF0: vtable			
 005C2DF0	2016	108		512	bosses	high	file 512: reads its variable 00736774			
 005C35D0	12	4	returns constant	512	bosses	high	class 00788BF0: vtable			
@@ -19819,7 +19819,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CAD38	80	4		438	enemies	high	class 00786110: vtable			
 005CAD88	12	4	returns constant	438	enemies	high	class 00786110: vtable			
 005CAD94	12	4	returns constant	789	bosses	high	class 0079395C: vtable			
-005CADA0	12	4	returns constant	760	world	high	class 007928B4: vtable			
+005CADA0	12	4	returns constant	760	world	high	class 007928B4: vtable	src/game/world/dna_seal.h	registrations	
 005CADAC	12	4	returns constant	503	bosses	high	class 00788704: vtable			
 005CADB8	12	4	returns constant	609	bosses	high	class 0078C4BC: vtable			
 005CADC4	12	4	returns constant	425	enemies	high	class 007859EC: vtable			
@@ -20814,8 +20814,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7704	12			539	bosses	high	class 00789CE8: accessor			
 005E7710	8			799	bosses	high	class 00793EC8: accessor			
 005E7718	48			799	bosses	high	class 00793EC8: accessor			
-005E7748	12			761	world	high	class 00792934: accessor			
-005E7754	12			761	world	high	class 00792934: accessor			
+005E7748	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
+005E7754	12			761	world	high	class 00792934: accessor	src/game/world/dna_seal.cpp declare		
 005E7760	8			427	enemies	high	class 00785B04: accessor			
 005E7768	8			427	enemies	high	class 00785B04: accessor			
 005E7770	8			427	enemies	high	class 00785B04: accessor			

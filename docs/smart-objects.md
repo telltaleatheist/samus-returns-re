@@ -17,6 +17,8 @@ Ours: `src/game/world/smart_object.h`, with the base class whole but for what is
 | `CCharClassSaveStationUsableComponent`, its settings | 0x792A80, 0x6DFFA0 | 0xA4 |
 | `CAmmoRechargeComponent`, with the shared settings | 0x792610, 0x6D6AE4 | 0x210 |
 | `CLifeRechargeComponent`, the same | 0x792828, 0x6D71A0 | 0x210 |
+| `CMetroidDNAUsableComponent`: [seal.md](seal.md) | 0x792934, 0x6DBA7C | 0x270 |
+| `CCharClassMetroidDNAUsableComponent`, its settings | 0x7928B4, 0x6DFE6C | 0xCC |
 
 - **The level tells it** (0x39FB0C): whether it is on; three script functions, of which only the first is used (+0x34); the usable entity's name (+0x70; the ship names itself); the player's action as the use begins (+0x74) and as it ends early (+0x78). An empty text leaves what was
   there. Of each action it makes two more names, with "left" and "right" before it. A truth value and a number may follow, which are read and not used.

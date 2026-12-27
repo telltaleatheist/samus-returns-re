@@ -8,6 +8,7 @@
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/dna_seal.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -102,6 +103,11 @@ int is_pool_activated(lua_State* L) {
     if (!read_arguments(L, "s", &entity)) return 1;
     const auto* const its = part_of<game::CHazarousPoolComponent>(entity, "HAZAROUSPOOL");
     return its ? push_values(L, {its->m_is_there}) : 1;
+}
+int on_dna_mech_approached(lua_State* L) {
+    const char* seal = nullptr;
+    int32_t wants = 0;
+    return read_arguments(L, "si", &seal, &wants) && !game::approach_seal(seal, wants) ? 1 : 0;
 }
 int saturate_spawn_group(lua_State* L) {
     return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = true; });

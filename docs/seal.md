@@ -17,8 +17,26 @@ Its actor (`hazarouspool_surface` in the first level, one of its own in most are
 
 **Left out:** what the lower screen's map shows of it, beforehand and while it goes down (0x16BF5C, and 0x509054 with 27 KB of the map's squares), what that screen's menu is told (0x480BD8, 0x478138), and its sound, `generic/drenaje_adn.wav` (0x16C948). The part names a second one, `m_sFanfareSound`, that nothing plays.
 
+## The seal
+
+`LE_ChozoUnlockAreaDNA`, on a platform of its own, `LE_Platform_ChozoUnlockAreaDNA`, as a save station has ([smart-objects.md](smart-objects.md)). `CMetroidDNAUsableComponent` (record 0x792934, table 0x6DBA7C, 0x270 bytes) and its settings, `CCharClassMetroidDNAUsableComponent` (0x7928B4, 0x6DFE6C, 0xCC bytes). Ours: `src/game/world/dna_seal.h`.
+
+- **The level tells it** (0x3F4D24) how much DNA it wants, and three texts that may be left out: the pool that it drains, a camera's file, and a second pool that fills up instead. In the first level it wants one and has no text; then the pool is `LE_HazarousPool`.
+- **It is of no use until Samus was shown what it is for** (0x5C2B34): "DNAMechIntroDone" in the blackboard's section "GAME", which `SetHintUseDNAExecuted` sets (0x3F5A44), with a checkpoint, `AfterDNAStatueEnable`. In play that is done by what leads her there, which isn't ported.
+- **It is found** by `Game.OnDNAMechApproached` (0x235A78, `approach_seal`). If no other seal is in use and this one has no DNA yet, "GAME" now says which one it is and how much it wants. Then the places for as much DNA as it wants light up, one each fifth of a second, each with a flash (0x3F4FB0). Its model has ten.
+- **She can use it with at least one DNA**, the item `ITEM_ADN` (0x5C2D50).
+- **It takes one after another** (0x3F4024): the first 0.65 seconds into the use, each further one 1.55 seconds after, until she has none left or it has all that it wants. How much it has is kept in the level's section, as `entity_<name>_usedDNA`.
+- **While it wants more** she lets go again 1.8 seconds later, and comes back with more.
+- **With the last one** it opens, and stays open. 1.4 seconds later the pool begins to drain, the platform stays down for good, and Samus gets all her energy, missiles and special energy back, with the reserve tanks (0x3F4DFC). 4.6 seconds after the last one it is over.
+- **After a save or a checkpoint** its model shows what it has (0x3F5F4C).
+
+**Left out:** the cameras that go around her meanwhile (0x2FA4A0); its sounds and music (0x593378, 0x5933E0, 0x1B5CB0, 0x1CF684); what the lower screen shows of it (0x478138, 0x480BD8, 0x50FF88, and 0x3F5BF4 as she comes); and that one that wants more shows her where the next Metroid is (0x335BF4, 0x335B40, 0x179E9C, 0x499B74), without which it does as the original where there is none to show. That one ends on the lower screen, with a checkpoint (0x480128). The same function has a second kind of end, which the scanner's part begins (0x3C046C) and which tells that part that it is over (0x3C2004); no seal does that.
+
 ## Tests
+
+- `seal` compares the seal's part with the original's: told, found, explained, used with too little and with enough DNA, and shown as play begins.
 
 - `pool` compares the pool's part with the original's: kept or not, turned on and off, drained, filled and stepped.
 - `level_functions` has `Game.IsPoolActivated`.
-- `seal_in_play` plays the first level: the pool hurts her, more and more, drains, and is gone, also after a save.
+- `seal_in_play` plays the first level: the pool hurts her, more and more; she steps onto the seal's platform, it takes her DNA, fills her up and drains the pool, which is gone, also after a save. The test puts the DNA in her inventory, and calls what leads her to the seal.
+- `elevator_in_play` has the pool drained before she goes to the elevator.

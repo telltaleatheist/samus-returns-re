@@ -1,11 +1,12 @@
 // The game itself, without a window: Samus rides the elevator of the first level. She walks onto it, it goes down under her and asks; at no she walks off, at yes it takes her along, the map of the world shows
-// where she is and how the elevator goes, and the next level comes. There she stands on its elevator with what she had, walks off, and rides back. The pool that is above the elevator until the seal has drained it is taken away. After the first ride a checkpoint was kept, and a save goes on from there.
+// where she is and how the elevator goes, and the next level comes. There she stands on its elevator with what she had, walks off, and rides back. The pool above the elevator is drained first, and stays away. After the first ride a checkpoint was kept, and a save goes on from there.
 // Its pictures: asks, ride, arrival and rides_back.
 #include "used_in_play.h"
 
 #include "game/menus/widget_event.h"
 #include "game/world/elevator_component.h"
 #include "game/world/grab_component.h"
+#include "game/world/hazardous_pool.h"
 
 namespace {
 
@@ -141,6 +142,15 @@ bool walks_off(uint32_t since, const Elevator& which, float way) {
 }
 
 const std::vector<Part> kParts = {
+    {"the pool drains", 300, [](uint32_t since) {
+        auto* const pool = dynamic_cast<CHazarousPoolComponent*>(one_called("LE_HazarousPool")->part(StringId("HAZAROUSPOOL")));
+        if (!since) {                                // beside the seal, as what is far from her doesn't step
+            const Vector3 seal = one_called("LE_Platform_ChozoUnlockAreaDNA")->place.place();
+            put({seal.x + 400, seal.y + 200, 0});
+        }
+        if (since == 60) pool->drain();              // by then the rooms around it are in play
+        return pool->m_is_drained;
+    }},
     {"beside it", 60, [](uint32_t since) {
         if (since) return since > 30;
         auto* const items = static_cast<CInventoryComponent*>(who().way(Way::kInventory));
@@ -194,10 +204,7 @@ const std::vector<Part> kParts = {
     }},
 };
 
-// In play the seal has drained it by then, which isn't ported.
-void each_step() {
-    if (CEntity* const pool = one_called("LE_HazarousPool")) game_entities().delete_later(*pool);
-}
+void each_step() {}
 
 const std::vector<Part>& parts() { return kParts; }
 

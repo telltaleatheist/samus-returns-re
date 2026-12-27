@@ -80,6 +80,7 @@ int delete_entity(lua_State* L);                     // @ 0x002291F8
 int enable_trigger(lua_State* L);                    // @ 0x0022B8C8
 int disable_trigger(lua_State* L);                   // @ 0x0022C580
 int is_pool_activated(lua_State* L);                 // @ 0x0022D938
+int on_dna_mech_approached(lua_State* L);   // @ 0x00235A78
 int saturate_spawn_group(lua_State* L);              // @ 0x002343E0
 int desaturate_spawn_group(lua_State* L);            // @ 0x00236FF4
 int entity_from_spawn_point(lua_State* L);           // @ 0x0023DB50

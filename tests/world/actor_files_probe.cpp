@@ -15,6 +15,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_component.h"
+#include "game/world/dna_seal.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/aim_component.h"
 #include "game/world/drop_component.h"
@@ -94,6 +95,8 @@ void show_part(const CCharClassComponent& part) {
             std::printf(" %s", name->c_str());
         std::printf(" %08x %08x", bits(p->m_grab_seconds), bits(p->m_use_seconds));
         if (const auto* const station = dynamic_cast<const CCharClassSaveStationUsableComponent*>(p)) std::printf(" %s", station->m_save_effect.c_str());
+        if (const auto* const seal = dynamic_cast<const CCharClassMetroidDNAUsableComponent*>(p))
+            for (const StringId* const name : {&seal->m_ends_with_all, &seal->m_all_camera, &seal->m_all_camera_id, &seal->m_end_camera, &seal->m_end_camera_id, &seal->m_checking, &seal->m_checking_camera, &seal->m_checking_camera_id, &seal->m_waits_after}) std::printf(" %s", name->c_str());
         if (const auto* const elevator = dynamic_cast<const CCharClassElevatorUsableComponent*>(p))
             for (const StringId* const name : {&elevator->m_usable_up, &elevator->m_usable_down, &elevator->m_usable_arrives_up, &elevator->m_usable_arrives_down}) std::printf(" %s", name->c_str());
     }

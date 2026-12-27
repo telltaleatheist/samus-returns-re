@@ -356,6 +356,7 @@ add_library(msr_game STATIC
   src/game/world/scenery_file.cpp
   src/game/world/script_component.cpp
   src/game/world/item_life.cpp
+  src/game/world/dna_seal.cpp
   src/game/world/door_life.cpp
   src/game/world/dna_movement.cpp
   src/game/world/dna_taking.cpp
@@ -726,6 +727,8 @@ add_executable(holds_probe EXCLUDE_FROM_ALL tests/world/holds_probe.cpp)
 target_link_libraries(holds_probe PRIVATE msr_game)
 add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
 target_link_libraries(usables_probe PRIVATE msr_game)
+add_executable(seal_probe EXCLUDE_FROM_ALL tests/world/seal_probe.cpp)
+target_link_libraries(seal_probe PRIVATE msr_game)
 add_executable(pool_probe EXCLUDE_FROM_ALL tests/world/pool_probe.cpp)
 target_link_libraries(pool_probe PRIVATE msr_game)
 add_executable(items_probe EXCLUDE_FROM_ALL tests/world/items_probe.cpp)

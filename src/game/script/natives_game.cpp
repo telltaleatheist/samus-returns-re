@@ -242,7 +242,7 @@ const std::vector<Native> kGameNatives = {
     {"DisableTrigger", 0x22C580, disable_trigger},
     {"GetEntitiesInsideTrigger", 0x23E554},
     {"IsEntityInsideTrigger", 0x23A8D8},
-    {"OnDNAMechApproached", 0x235A78},
+    {"OnDNAMechApproached", 0x235A78, on_dna_mech_approached},
     {"OnTeleportApproached", 0x237778},
     {"SpawnEntity", 0x2284F8},
     {"GetSpawnGroupSpawnPointsInfo", 0x243014},
