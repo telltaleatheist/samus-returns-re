@@ -36,6 +36,7 @@ KINDS = {
                                                                                                                 *several(at, 0x2C, 0x30, 0x34), name(text, at + 0x38), *b(0x3C)]),
     "CDoNothingAction": (0x6E14A0, 0x77D09C, "CBaseAction", 0x27D2B4, 0x27D324, lambda at, b, text: b(0x18, 0x19, 0x1A)),
     "CIsTargetOnLeftCondition": (0x6E2CB0, 0x78073C, "CBaseCondition", 0x29122C, 0x29126C, lambda at, b, text: []),
+    "CSetRotationAction": (0x6E1AC8, 0x77DF24, "CBaseAction", 0x283018, 0x283154, lambda at, b, text: []),
 }
 for its, (table, record, base, makes, declares, keeps) in KINDS.items():
     ai.TABLES[its], ai.VTABLES[its], ai.BY_HASH[guest.hash_of(its.encode())], ai.NAME_AT[record], ai.MORE[its] = (record, base, makes, declares), table, record, its, keeps
@@ -66,7 +67,7 @@ class Original(crawl.Original):
             guest.put(self.hers + 0x16C, self.ai)
             guest.put(self.hers + 0x158, self.movement)
         else:
-            said.append(f"speed {word(self.ai + 0x7F0):x}")
+            said.append(f"speed {word(self.ai + 0x7F0):x} turned {' '.join(f'{each:x}' for each in guest.words(self.entity + 0xA4, 3))}")
         return said + list(self.state()) + list(self.goes()) + sorted(self.kept())
 
 
@@ -99,6 +100,7 @@ def some_node(rng, depth=0):
         "CStoreBoolInBlcAction": lambda: [("sPropName", a(("bYes", "bDamaged")))] + some(("bValue", a((0, 1)))),
         "CDebugAttackAction": lambda: some(("sAttack", "some")),
         "CIsTargetOnLeftCondition": asks,
+        "CSetRotationAction": lambda: some(*((name, a((0, 1))) for name in ("bSetX", "bSetY", "bSetZ")), *((name, a((-1.57, 0.5, nan))) for name in ("fXValue", "fYValue", "fZValue"))),
         "CDoNothingAction": lambda: some(("bWait", a((0, 1))), ("bWaitForever", a((0, 0, 1)))),
         "CTargetDistanceBoxCondition": lambda: asks() + [("fWidth", a((300.0, 900.0, 3000.0, number()))), ("fHeight", a((300.0, 900.0, 3000.0, number())))] + some(("vOffset", place()), ("sWidth", a(NUMBERS))) + ([] if rng.random() < 0.6 else some(("sHeight", a(NUMBERS)),
                                                              ("sOffset", a(PLACES)))) + some(("eMode", a(("IN", "OUT")))),
@@ -140,7 +142,7 @@ def main():
             count += 1
             for each in wanted:
                 if each[:5] in ("plays", "speed"):
-                    found["plays" if each[0] == "p" else "at its speed" if each == "speed 3f800000" else "at another speed"] += 1
+                    found["plays" if each[0] == "p" else "at its speed" if each.startswith("speed 3f800000 ") else "at another speed"] += 1
             if wanted != got:
                 pairs = [(a, b) for a, b in zip(wanted, got) if a != b] or [(wanted, got)]
                 raise SystemExit(f"request {count}: {past[-3:]}\n  original {pairs[0][0]}\n  ours     {pairs[0][1]}")

@@ -362,4 +362,9 @@ void CCharacterMovement::find_crushing(const MoveState& state) {
     }
 }
 
+const Shape* CCharacterMovement::shape() const {
+    const Collider* const used = m_by_action ? m_by_action : m_usual;
+    return used ? used->m_shape.get() : nullptr;
+}
+
 }  // namespace msr::game

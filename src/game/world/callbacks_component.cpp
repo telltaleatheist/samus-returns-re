@@ -165,6 +165,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);
             return;
+        case 147:   // 0x00357DD0. Left out: the other kinds that come there
+            if (CAnimationComponent* const its = animation_of(*entity)) its->happened(kind, *arguments);
+            return;
         case 182:   // 0x00357CA8, and 161 and 169 below. Left out: the other kinds that her movement hears
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
             return;

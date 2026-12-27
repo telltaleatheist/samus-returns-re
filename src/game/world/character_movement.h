@@ -98,6 +98,8 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
     uint16_t m1C8 = 1;                               // +0x1C8
     std::vector<Crushing> crushed_by;                // +0x1DC
 
+    const Shape* shape() const;                      // of the collider that counts; null without one. In 0x00371684
+
  protected:
     CCollisionComponent* colliders() const;          // entity +0x1A0, or null
     // For a contact with an enemy, or in the air something frozen, below it or beside it: that can crush it. @ 0x005AFDFC

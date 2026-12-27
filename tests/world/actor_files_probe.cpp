@@ -27,6 +27,7 @@
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
 #include "game/world/gravitt_ai.h"
+#include "game/world/tsumuri_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
@@ -163,6 +164,8 @@ void show_part(const CCharClassComponent& part) {
     }
     if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassGravittAIComponent*>(&part)) std::printf(" %08x", bits(p->m_attack_distance));
+    if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))
+        for (const float each : {p->m_trail_length, p->m_trail_between, p->m_trail_lasts, p->m_trail_goes_at, p->m_sight_x, p->m_sight_y}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;

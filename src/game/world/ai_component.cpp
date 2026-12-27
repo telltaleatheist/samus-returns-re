@@ -71,8 +71,7 @@ void add_to_one(bool holds, float* held, float* not_held, float delta) {
 // The shape that counts of what moves so, and how wide and high the box around it is.
 const Shape* shape_of(const CEntity& entity, Way way) {
     const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity.way(way));
-    const Collider* const used = !moves ? nullptr : moves->m_by_action ? moves->m_by_action : moves->m_usual;
-    return used ? used->m_shape.get() : nullptr;
+    return moves ? moves->shape() : nullptr;
 }
 Vector2 size_of(const Shape& shape) {
     const Bounds3 box = const_cast<Shape&>(shape).box(shape.m_place);

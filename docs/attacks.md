@@ -12,7 +12,7 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CCharClassAttack` | `CTypedObject` | `attack_settings.h` (0x77BAC8, vtable 0x6CF294, 0x84 bytes): the settings of one attack |
 | `CAttackPreset_Default` | `CAttackPreset`, `CTypedObject` | `attack_settings.h` (0x77C4A0, vtable 0x6D59E0, 0xA0 bytes): one of the presets in them |
 | `CGulluggDiveAttack` | `CAttack` | `gullugg_ai.h` (0x7864E4, vtable 0x6D1AF8, 0x44 bytes): the gullugg's one attack. Its settings are a `CCharClassGulluggDiveAttack` (0x786458, vtable 0x6DC1F4) |
-| `CTsumuriAttackComponent`, `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
+| `CTsumuriAttackComponent` (of the trail that a tsumuri leaves), `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
 
 Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
 
@@ -194,6 +194,10 @@ pushed it.
 It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 1800 a second and with a gravity of 1400.
 
 `drivel_bomb` compares all that with the original's code. A drop along the joint isn't in it.
+
+## The tsumuri's trail
+
+Not ported but for its settings, `trail_attack.h`: how long the trail may get, how long it lasts and how fast it goes. The tsumuri has them twice: once for when it is hit, and once for when its target has been within its reach for 1.5 seconds, when it looks away from it.
 
 ## Not ported yet
 

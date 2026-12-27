@@ -7,6 +7,7 @@
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
+#include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
@@ -111,6 +112,8 @@
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
 #include "game/world/trigger_component.h"
+#include "game/world/trail_attack.h"
+#include "game/world/tsumuri_ai.h"
 #include "game/world/tutorial_component.h"
 #include "game/world/usable_component.h"
 
@@ -158,6 +161,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassElectrifyFloorAttack::s_class,
         &game::CCharClassFinishInLimitsAttack::s_class,
         &game::CCharClassRamAttack::s_class,
+        &game::CCharClassTrailAttack::s_class,
         &game::CElectrifyFloorAttack::s_class,
         &game::CFinishInLimitsAttack::s_class,
         &game::CRamAttack::s_class,
@@ -191,6 +195,7 @@ std::span<CClass* const> all_classes() {
         &game::CLogAction::s_class,
         &game::CTurnAction::s_class,
         &game::CRotateToPlayer::s_class,
+        &game::CSetRotationAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
@@ -206,6 +211,8 @@ std::span<CClass* const> all_classes() {
         &game::CIsInsideSpawnPointShapeCondition::s_class,
         &game::CPosOnPathCondition::s_class,
         &game::CRandomCondition::s_class,
+        &game::CCanDoAcidDroolCondition::s_class,
+        &game::CIsAcidDroolInsidePathCondition::s_class,
         &game::CIsNewHomeEstablished::s_class,
         &game::CIsAIIgnored::s_class,
         &game::CIsDead::s_class,
@@ -288,6 +295,10 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,
         &game::CTunableCharClassRidleyAIComponent::s_class,
+        &game::CCharClassTsumuriAcidDroolAttack::s_class,
+        &game::CTsumuriRamAttack::s_class,
+        &game::CCharClassTsumuriAIComponent::s_class,
+        &game::CTsumuriAIComponent::s_class,
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,

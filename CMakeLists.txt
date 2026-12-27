@@ -110,6 +110,7 @@ add_library(msr_game STATIC
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/behavior/tsumuri_behaviors.cpp
   src/game/behavior/value_behaviors.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boss_camera.cpp
@@ -410,6 +411,8 @@ add_library(msr_game STATIC
   src/game/world/hornoad_ai.cpp
   src/game/world/electric_area.cpp
   src/game/world/gravitt_ai.cpp
+  src/game/world/trail_attack.cpp
+  src/game/world/tsumuri_ai.cpp
   src/game/world/moheek_ai.cpp
   src/game/world/boss_ai.cpp
   src/game/world/boss_checkpoints.cpp
@@ -685,6 +688,9 @@ target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
 add_executable(chute_leech_in_play_probe EXCLUDE_FROM_ALL tests/world/chute_leech_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(chute_leech_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(chute_leech_in_play_probe PRIVATE tests/graphics)
+add_executable(tsumuri_in_play_probe EXCLUDE_FROM_ALL tests/world/tsumuri_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(tsumuri_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(tsumuri_in_play_probe PRIVATE tests/graphics)
 add_executable(spider_ball_in_play_probe EXCLUDE_FROM_ALL tests/world/spider_ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spider_ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spider_ball_in_play_probe PRIVATE tests/graphics)
@@ -827,6 +833,8 @@ add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.
 target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
+add_executable(tsumuri_probe EXCLUDE_FROM_ALL tests/world/tsumuri_probe.cpp)
+target_link_libraries(tsumuri_probe PRIVATE msr_game)
 add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)
 target_link_libraries(boss_checkpoints_probe PRIVATE msr_game)
 add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cpp)

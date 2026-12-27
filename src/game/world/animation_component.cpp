@@ -122,6 +122,17 @@ void CAnimationComponent::set_default_loop(MemoryStream& given) {
     set_default(StringId(name));
 }
 
+void CAnimationComponent::happened(int16_t kind, NamedValues& arguments) {
+    static const StringId kRaw("Raw");               // all its parts know of it at once
+    if (kind != 147) return;
+    bool raw = false;
+    arguments.get(kRaw.hash(), &raw);
+    const Vector3 is = entity->place.angles(), other{-is.x, -is.y, -is.z};
+    if (raw) return entity->face(other);
+    entity->place.take_angles(other);
+    entity->was_turned = true;
+}
+
 bool CAnimationComponent::has_track(const char* name) { return action_has(*entity, name); }
 
 // --- what plays --------------------------------------------------------------------------------------------------------------

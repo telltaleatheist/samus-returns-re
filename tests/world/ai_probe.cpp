@@ -23,6 +23,7 @@
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/target_distance_condition.h"
+#include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -479,7 +480,8 @@ int main() {
             if (next()) order.within.place = Vector3{x, y, z};
             navigation->order(order, every);
         } else if (what == "speed") {
-            std::printf("speed %x\n", bits(ai->m_speed_factor));
+            const Vector3& turned = entity->place.angles();
+            std::printf("speed %x turned %x %x %x\n", bits(ai->m_speed_factor), bits(turned.x), bits(turned.y), bits(turned.z));
         } else if (what == "side") {             // a moheek is pushed
             keep_side(*ai);
         } else if (what == "asks") {             // how far off its target is along the path, whether it sees it, and whether that is there

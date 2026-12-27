@@ -42,6 +42,10 @@ class CAnimationComponent : public CComponent {
     void turned(const Vector3& angles) override;                     // what was left of a motion is gone. Inline at 0x001D73A0
     int32_t call(FunctionCall& given) override;                      // @ 0x003542C4
 
+    // What an action sets off with number 147: it is turned to its other side, by angles that are the same but for their signs. Left out: the other numbers that come here, which turn it to Samus or by angles
+    // that they name, change how fast its actions play and how joints look at her. @ 0x00351C7C, with 0x00354200
+    void happened(int16_t kind, NamedValues& arguments);
+
     void set_action(MemoryStream& given);                            // "SetAction". @ 0x00354504
     void set_default_loop(MemoryStream& given);                      // "SetDefaultLoop". @ 0x0035156C
     bool has_track(const char* name);                                // "HasTrack". @ 0x0035419C

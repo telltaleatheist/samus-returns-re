@@ -153,6 +153,19 @@ The nodes that it has besides are in `level_path_behaviors.h`:
 | `CRotateToPlayer` | turns it to its target and tilts it, the more the farther that is, by the settings with which it also turns as it flies |
 | `CSpeedModifierAction` | sets how many times as fast as its settings say it goes |
 
+## The tsumuri
+
+A snail that goes along its wall, round every corner, to the end of its path (`CGotoSideAction`), turns and goes back. `src/game/world/tsumuri_ai.h`, `src/game/behavior/tsumuri_behaviors.h`.
+
+- **Its turn** is not in its animation: "turn180" only shows it. As the action ends it sets off number 147, by which the creature has the same angles with the other signs (0x351C7C), and so it looks and goes the other way. Without that it would step on the spot at the end.
+- **Its shell** (the collider "protection") keeps a hit off (0x3717A8), unless it is frozen, or the hit is one of these: a missile, a Super Missile, a bomb, a Power Bomb, the Plasma Beam, the Beam Burst or the Lightning Armor; or it is a
+charged shot while the creature is at its craziest. A hit that comes from below goes in as well: one whose surface looks more than 108 degrees away from the shell's top. The other colliders keep nothing off.
+- **A hit that hurts it** has it turn round, at most every 1.5 seconds, or leave its trail.
+- **How far off she is** it finds along its path from two places, and takes the nearer (0x5B7170): where she stands and her top; or, in the air, her place and her middle.
+- **It never rams.** The AI has two rams built in, but 0x371968 doesn't put them among its attacks. The ram's one own function is ported (0x324910).
+
+Left out: the trail and the two attacks that leave it, so the two nodes that ask for them say no; that it turns when the Lightning Armor pushes it (0x37166C); that who touches the electric ground of a hit one is hurt (0x5C547C).
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -226,5 +239,5 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
 `within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
-ground; missiles kill it. `gotos`: the nodes of the gravitt's and the chute leech's trees, as `crawl`. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
