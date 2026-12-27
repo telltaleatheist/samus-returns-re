@@ -113,6 +113,13 @@ void CMorphBallMovement::move_as(BallWay to, Looks how) {
     if (how != Looks::kStays) look_like_spider(false, how == Looks::kFlashes);
 }
 
+void CMorphBallMovement::shaken_off() {
+    if (moves_as != BallWay::kHolds) return;
+    move_as(BallWay::kRolls, Looks::kChanges);
+    no_hold_seconds = 1.0f;
+    holds_what_is_new = false;
+}
+
 void CMorphBallMovement::begin_moving_as(BallWay to, Looks how) {
     const BallWay before = std::exchange(moves_as, to);
     if (how != Looks::kStays) look_like_spider(is_on_surface(), how == Looks::kFlashes);

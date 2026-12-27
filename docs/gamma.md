@@ -1,8 +1,8 @@
 # The Gamma Metroid
 
-The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai` compares with the original, `gamma_in_play` is the fight in the game.
+The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai` and `gamma_attacks` compare with the original, `gamma_in_play` and `gamma_attacks_in_play` are the fight in the game.
 
-So far it is there, flies, lands, chases Samus along the ground and over walls, takes off again, can be frozen and can be killed. Nothing that it does hurts her yet.
+So far it is there, flies, lands, chases Samus along the ground and over walls, takes off again, can be frozen and can be killed. It rams, stings and makes the floor electric. Its discharges, pulses and mines aren't there yet.
 
 ## The fight
 
@@ -60,9 +60,26 @@ When it has thawed it flies off or stays on the ground, one as often as the othe
 
 On the ground its action for that is "turn180" once Samus has the High Jump Boots, and "turn180back" before (0x5C1DF4), with "frozen" before each when it is frozen. In the air it has none.
 
+## Four of its attacks
+
+Each takes 90 of her energy, as the balance file has it. All four play one action as a warning first.
+
+| attack | when | what it does |
+|---|---|---|
+| `AERIALRAMMING` | in the air, with free way to her | an Alpha's ram ([alpha.md](alpha.md)) at 4500 a second. Where a wall stops it the camera shakes, with "GAMMA_WALL_COLLISON", and the Spider Ball lets go for a second, wherever Samus is (0x257D00) |
+| `STING` | on the ground, to within 320, looking at her, with her over the same floor; frozen too; not until 50 seconds after she held it | strikes with its tail. She can counter it |
+| `STINGUNBLOCKABLE` | the same, but not frozen, and without the 50 seconds | the same movement by other actions. She can't counter it |
+| `ELECTRIFY` | from 4 seconds after it came to the ground, with her where the lightning would be | the floor around it is electric for as long as its file says, 0.7 seconds |
+
+None begins while it is about to land, to take off or to thaw. In its file one action alone has the tag "Attack Fail Action", the sting's, so that is the only one of the four that a counter ends ([melee.md](melee.md)).
+
+**The sting warns in three ways,** for different times: usual, longer, shorter. It never takes the same twice running: it draws between the other two, evenly (0x5C2074). At first it takes each for a third.
+
+**Which comes next** (0x5A1DA8): see [attacks.md](attacks.md), "One that varies". The electric floor comes first already when it isn't among the last 3, the others when they aren't among the last 4.
+
 ## Left out
 
-- **All its attacks that hurt** (0x3E90C4), and that none may come twice in a row (0x5A1DA8); and with them the lightning on its mouth and its shell (0x311EC4, 0x312074).
+- **Its other attacks** (in 0x3E90C4): four discharges, two pulses and the mines; and with them the lightning on its mouth and its shell (0x311EC4, 0x312074), and that its core is protected for a time by one of them (0x311DBC).
 - **What a Super Missile does** (in 0x3141A8), and that it dodges one. She has none before a later area.
 - **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
 - **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.

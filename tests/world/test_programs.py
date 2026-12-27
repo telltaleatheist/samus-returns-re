@@ -39,6 +39,7 @@ program("camera_around_in_play", target="camera_around_in_play_probe", needs=["M
 program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
 program("alpha_dies_near", target="alpha_dies_probe", arguments=["near"], needs=["MSR_DUMP"])
 program("gamma_in_play", target="gamma_in_play_probe", needs=["MSR_DUMP"])
+program("gamma_attacks_in_play", target="gamma_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
@@ -241,6 +242,8 @@ program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", n
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gamma_ai", target="gamma_ai_probe", script="tests/world/gamma_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
+program("gamma_attacks", target="gamma_attacks_probe", script="tests/world/gamma_attacks.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
 program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])

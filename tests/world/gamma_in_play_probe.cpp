@@ -4,54 +4,20 @@
 #include <cmath>
 #include <cstring>
 
-#include "alpha_in_play.h"
+#include "gamma_in_play.h"
 
 #include "game/camera/animated_camera.h"
 #include "game/world/action_tags.h"
 #include "game/world/death_scene.h"
 #include "game/world/dna_taking.h"
-#include "game/world/gamma_ai.h"
-#include "game/world/gamma_movement.h"
 #include "game/world/inventory_component.h"
-
-namespace { uint64_t now_ns = 0; }
-extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
-extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
 
 namespace {
 
-using Door = CDoorLifeComponent::State;
 using Taking = CADNScannerUserComponent::State;
 
-CEntity& her() { return *game_entities().m_player.get(); }
 CADNScannerUserComponent& takes() { return *dna_taking_of(*game_entities().m_first_player.get()); }
 float amount(const char* item) { return items_of_player()->amount(StringId(item)); }
-
-struct Gamma {
-    CEntity* own = nullptr;
-    CGammaAIComponent* ai = nullptr;
-    CGammaMovement* moves = nullptr;
-    CLifeComponent* life = nullptr;
-    explicit operator bool() const { return ai && moves && life; }
-    Vector3 at() const { return own->place.place(); }
-};
-
-Gamma gamma() {
-    for (const CSpawnGroupComponent* const group : groups())
-        for (const CSpawnPointComponent* const each : group->m_points)
-            if (each->entity->name == StringId("SP_Gamma_001"))
-                if (CEntity* const one = each->m_last.get()) return {one, dynamic_cast<CGammaAIComponent*>(one->way(Way::kAI)), dynamic_cast<CGammaMovement*>(one->way(Way::kMovement)), life_of(*one)};
-    return {};
-}
-
-bool doors_are(Door state) {
-    for (const char* const each : {"Door010", "Door018"}) {
-        const CEntity* const door = thing(each);
-        const auto* const life = door ? dynamic_cast<const CDoorLifeComponent*>(door->way(Way::kLife)) : nullptr;
-        if (!life || life->state() != state) return false;
-    }
-    return true;
-}
 
 float takes_from(const Gamma& it, uint32_t kinds, const char* part) {
     const float before = it.life->life();
@@ -71,21 +37,14 @@ const char* death_camera() {
     return its && std::strstr(its->m_file.c_str(), "death") ? its->m_file.c_str() : nullptr;
 }
 
-struct Part {
-    const char* name;
-    uint32_t most;                                   // steps
-    bool (*step)(uint32_t since);
-};
 StringId its_class;
 std::string camera_shown;
 bool dna_came = false, early = false;
 
 const Part kParts[] = {
     {"the fight begins", 400, [](uint32_t since) {
-        if (since == 0) stands_at(her(), -6027, -4300);   // TG_SetCheckpoint_001_Gamma_001
-        if (since == 60) stands_at(her(), -5300, -4400);
+        if (!goes_to_it(since)) return false;
         const Gamma it = gamma();
-        if (since < 90 || !it || !it.ai->m_fights) return false;
         check(doors_are(Door::kLocked) && fight_camera() && fight_camera()->boss() == it.own, "the fight is on: both doors are locked, and the camera is the fight's");
         check(it.ai->own()->m_presets == 3 && it.life->life() == it.life->most() && it.life->life() > 0, "it has three ways to fight, and all its life");
         std::printf("  life %.0f\n", double(it.life->life()));
@@ -146,8 +105,9 @@ const Part kParts[] = {
         if (since == 20) save("gamma_frozen");
         return since == 30;
     }},
-    {"it thaws", 1200, [](uint32_t) {
+    {"it thaws", 1200, [](uint32_t since) {
         const Gamma it = gamma();
+        if (since == 0) stands_at(her(), it.at().x + (it.at().x < -4800 ? 450.0f : -450.0f), -4600);   // out of its way: it doesn't thaw while it touches her
         if (it.ai->m_is_frozen) return false;
         check(it.ai->m_core_is_protected && (it.moves->is_flying() ? it.ai->m_protects_core || it.ai->m_core_protected_for > 0 : it.ai->m_core_protected_for > 0), "it thaws, and its core is protected for a moment");
         return true;
@@ -200,28 +160,7 @@ const Part kParts[] = {
         return true;
     }},
 };
-
-void at_step(uint32_t frame) {
-    GameObject& game = *g_game;
-    if (frame == kAsk) {
-        game.begin_profile(String("profile0"));
-        check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
-        game.ask_for_mode(String("INGAME"));
-        game.ask_for_scenario(String("c10_samus"), String("s025_area2b"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
-        game.m_skip_recovery_once = true;            // the game would restart first
-    }
-    if (frame == kPut) g_renderer = &keeper;
-    static size_t now = 0;
-    static uint32_t began = kPut;
-    keeper.told.clear();
-    if (frame < kPut || !game_entities().m_player.get() || now == std::size(kParts)) return;
-    const Part& part = kParts[now];
-    const bool late = frame - began >= part.most;
-    if (late) check(false, std::string(part.name) + ": it takes too long");
-    if (!late && !part.step(frame - began)) return;
-    std::printf("-- %s: %u steps\n", part.name, frame - began);
-    ++now, began = frame + 1;
-}
+const std::span<const Part> parts = kParts;
 
 }  // namespace
 

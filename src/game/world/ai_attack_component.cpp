@@ -45,15 +45,17 @@ bool CAIAttackComponent::is_held() const {
     return moves && moves->in_air && moves->its && moves->its->along_ground;   // FIX (A): the original reads settings through null
 }
 
-// Left out: that its AI has it wait for the next one's turn (0x00255EA8).
+// Left out: that its AI has it wait for the next one's turn (0x00255EA8). Its AI hears of one without an action too, which doesn't begin.
 bool CAIAttackComponent::begin(float seconds, CAttack* attack, uint32_t flags, const StringId& action, int32_t frame) {
     if (!attack || !may_begin(*attack, flags)) return false;
     const StringId plays = action.empty() ? attack->action(*entity) : action;
-    if (plays.empty()) return true;
-    if (!start_attack(seconds, plays, flags, false, frame)) return false;
-    m_attack = attack;
-    m_attack_hurt = false;
-    attack->begins();
+    if (!plays.empty()) {
+        if (!start_attack(seconds, plays, flags, false, frame)) return false;
+        m_attack = attack;
+        m_attack_hurt = false;
+        attack->begins();
+    }
+    if (CAIComponent* const ai = ai_of(*entity)) ai->attack_begun(*attack);
     return true;
 }
 

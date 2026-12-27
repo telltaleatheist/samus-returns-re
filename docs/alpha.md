@@ -167,7 +167,7 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
   0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the edges of its spawn group (+0xD20).
 - **Of the mines:** that water keeps them off (in 0x391AC0, +0xCB0 on). **Of three rams:** that it does nothing while it is frozen (in 0x5C8558).
-- **Of the ram:** that who is hit is thrown (0x257D00), which an Alpha's settings don't ask for; that in an arena of several layers she must be on its own (0x3CC5B0, 0x30BD28); and that an interpolation part turns it (0x5E2F40).
+- **Of the ram:** that in an arena of several layers she must be on its own (0x3CC5B0, 0x30BD28); and that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests

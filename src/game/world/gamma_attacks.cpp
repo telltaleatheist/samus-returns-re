@@ -4,6 +4,7 @@
 #include <numbers>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
@@ -17,10 +18,13 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/gamma_ai.h"
+#include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_movement.h"
 
 namespace msr::game {
 
@@ -30,10 +34,17 @@ constinit CClass CCharClassGammaAttack::s_class = a_class<CCharClassGammaAttack,
 constinit CClass CCharClassGammaClimbAttack::s_class = a_class<CCharClassGammaClimbAttack, CCharClassGammaAttack>("CCharClassGammaClimbAttack");
 constinit CClass CCharClassGammaLandingAttack::s_class = a_class<CCharClassGammaLandingAttack, CCharClassGammaAttack>("CCharClassGammaLandingAttack");
 constinit CClass CCharClassGammaTakeOffAttack::s_class = a_class<CCharClassGammaTakeOffAttack, CCharClassGammaAttack>("CCharClassGammaTakeOffAttack");
+constinit CClass CCharClassGammaStingAttack::s_class = a_class<CCharClassGammaStingAttack, CCharClassGammaAttack>("CCharClassGammaStingAttack");
+constinit CClass CCharClassGammaUnblockeableStingAttack::s_class = a_class<CCharClassGammaUnblockeableStingAttack, CCharClassGammaAttack>("CCharClassGammaUnblockeableStingAttack");
+constinit CClass CCharClassGammaElectrifyAttack::s_class = a_class<CCharClassGammaElectrifyAttack, CCharClassElectrifyFloorAttack>("CCharClassGammaElectrifyAttack");
 constinit CClass CGammaAttack::s_class = a_class<CGammaAttack, CAttack>("CGammaAttack");
 constinit CClass CGammaClimbAttack::s_class = a_class<CGammaClimbAttack, CGammaAttack>("CGammaClimbAttack");
 constinit CClass CGammaLandingAttack::s_class = a_class<CGammaLandingAttack, CGammaAttack>("CGammaLandingAttack");
 constinit CClass CGammaTakeOffAttack::s_class = a_class<CGammaTakeOffAttack, CGammaAttack>("CGammaTakeOffAttack");
+constinit CClass CGammaAerialRammingAttack::s_class = a_class<CGammaAerialRammingAttack, CAerialRammingAttack>("CGammaAerialRammingAttack");
+constinit CClass CGammaStingAttack::s_class = a_class<CGammaStingAttack, CGammaAttack>("CGammaStingAttack");
+constinit CClass CGammaUnblockeableStingAttack::s_class = a_class<CGammaUnblockeableStingAttack, CGammaAttack>("CGammaUnblockeableStingAttack");
+constinit CClass CGammaElectrifyAttack::s_class = a_class<CGammaElectrifyAttack, CElectrifyFloorAttack>("CGammaElectrifyAttack");
 
 namespace {
 
@@ -48,6 +59,9 @@ float between(const Vector3& a, const Vector3& b) {
 }
 
 CGammaAIComponent* gamma_of(const CEntity& entity) { return dynamic_cast<CGammaAIComponent*>(entity.way(Way::kAI)); }
+
+// It wants to land or to take off and nothing else is asked of it, or its ice begins to break.
+bool is_about_to_change(const CGammaAIComponent& ai) { return ai.m_begins_to_thaw || (ai.m_forced_attack.empty() && (ai.m_wants_to_land || ai.m_wants_to_take_off)); }
 
 Collider* collider_of(const CEntity& entity) {
     auto* const moves = dynamic_cast<CCharacterMovement*>(entity.way(Way::kMovement));
@@ -186,6 +200,77 @@ bool CGammaTakeOffAttack::may_be_chosen(const AttackAsked& asked, int32_t number
     const CGammaAIComponent* const ai = m_entity ? gamma_of(*m_entity) : nullptr;
     if (ai && ai->m_forced_attack.empty() && !ai->m_wants_to_take_off) return false;
     return CGammaAttack::may_be_chosen(asked, number);
+}
+
+bool CGammaAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    const CGammaAIComponent* const ai = m_entity ? gamma_of(*m_entity) : nullptr;
+    return !(ai && is_about_to_change(*ai)) && CAerialRammingAttack::may_be_chosen(asked, number);
+}
+
+StringId CCharClassGammaStingAttack::action(const CEntity& own) const {
+    const CGammaAIComponent* const ai = gamma_of(own);
+    if (!ai) return m_action;
+    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    const StringId& last = ai->m_last_sting;
+    const bool as_shorter = last == m_shorter, as_longer = !as_shorter && last == m_longer, as_usual = !as_shorter && !as_longer && last == m_action;
+    if (as_shorter) return share < 0.5f && !m_longer.empty() ? m_longer : m_action;
+    if (as_longer) return share < 0.5f && !m_shorter.empty() ? m_shorter : m_action;
+    if (share < (as_usual ? 0.5f : 0.33f) && !m_shorter.empty()) return m_shorter;
+    return (as_usual || share < 0.66f) && !m_longer.empty() ? m_longer : m_action;
+}
+
+void CGammaStingAttack::take_settings(const CCharClassAttack* its) {
+    CGammaAttack::take_settings(its);
+    if (its) m_its_own = dynamic_cast<const CCharClassGammaStingAttack*>(its);
+}
+
+bool CGammaStingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    const CGammaAIComponent* const ai = m_entity ? gamma_of(*m_entity) : nullptr;
+    const CGrabComponent* const holds = ai && !ai->m_is_frozen && asked.m_own ? grab_of(*asked.m_own) : nullptr;
+    if (holds && m_its_own && 0 < m_its_own->m_not_after_hold && (holds->is_in_grab() ? 0.0f : holds->m_free_seconds) < m_its_own->m_not_after_hold) return false;
+    return CGammaAttack::may_be_chosen(asked, number);
+}
+
+void CGammaElectrifyAttack::take_settings(const CCharClassAttack* its) {
+    CElectrifyFloorAttack::take_settings(its);
+    if (its) m_its_own = dynamic_cast<const CCharClassGammaElectrifyAttack*>(its);
+}
+
+void CGammaElectrifyAttack::begins() {
+    CElectrifyFloorAttack::begins();
+    m_is_on = false;
+    m_on_for = 0;
+}
+
+void CGammaElectrifyAttack::event_148() {
+    CElectrifyFloorAttack::event_148();
+    m_is_on = true;
+}
+
+void CGammaElectrifyAttack::step(float delta) {
+    const CGammaAIComponent* const ai = m_entity ? gamma_of(*m_entity) : nullptr;
+    if (!ai || !m_its_own) return;
+    if (!ai->m_is_frozen) {
+        if (!m_is_on) return;
+        m_on_for = canonical(m_on_for + delta);
+        if (m_on_for <= m_its_own->m_lasts) return;
+    }
+    if (m_entity->way(Way::kAnimation)) start_action(*m_entity, m_its_own->m_end.c_str());
+}
+
+bool CGammaElectrifyAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    static const StringId kElectrify("electrify");
+    if (!CElectrifyFloorAttack::may_be_chosen(asked, number) || !m_its_own) return false;
+    const CGammaAIComponent* const ai = gamma_of(*m_entity);
+    const CEntity* const her = target_of(*m_entity);
+    if (!ai || ai->m_is_frozen || is_about_to_change(*ai)) return false;
+    if (ai->m_target_over_floor && asked.m_minds_look && her && !looks_to(*asked.m_own, *her)) return false;
+    const auto* const moves = dynamic_cast<const CEnemyMovement*>(asked.m_own->way(Way::kEnemyMovement));
+    if (moves && moves->seconds_not_flying < m_its_own->m_not_before) return false;
+    const auto* const hers = her ? dynamic_cast<const CPlayerMovement*>(her->way(Way::kPlayerMovement)) : nullptr;
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(m_entity->way(Way::kCollision));
+    const Collider* const floor = colliders ? colliders->find(kElectrify) : nullptr;
+    return floor && hers && hers->m_hittable && shapes_touch(*hers->m_hittable, *floor, 0);
 }
 
 }  // namespace msr::game

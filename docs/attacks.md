@@ -102,6 +102,9 @@ When several attacks may begin, chance decides (`CAIComponent::choose_attack`). 
 creature "abuses" an attack, which is when it waits too long to make the one it chose (`m_fAbuseTime`, 0x256930). The distance isn't the one now, but the one that was last taken by the object at `*0x76F228`
 (`AttackTurns`), where all who may attack are (0x274AB8, 0x180B24); for one that isn't there it is the most there is.
 
+**One that varies** (0x5A1DA8) is asked instead by a Gamma (0x312BE8). With fewer than two that may begin nothing changes. Else one is drawn as above, then the attack made last is taken out for good, and the first in the list that wasn't among
+the last 4 goes to the front; an attack's settings may have another number than 4 (+0x6C), and those with the same name at +0x70 count as one. So the one that was drawn comes only when it hasn't been made lately, or when they all have.
+
 The gullugg has one attack, which its tree names, so nothing is chosen in play. `CCanAttackCondition` with `m_bUseSuitableAttack` asks for the choice when there is no attack of its name.
 
 ## Taking turns (`*0x76F228`)
@@ -229,7 +232,7 @@ Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while i
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
-- Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
+- Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, which asks 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram, the gravitt's claws, the drivel's acid and the tsumuri's trail: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid and the tsumuri's trail: its list is empty, and no attack begins.

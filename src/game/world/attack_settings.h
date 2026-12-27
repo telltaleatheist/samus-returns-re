@@ -103,13 +103,16 @@ class CCharClassAttack : public CTypedObject {
     float m_after_2CC = -1.0f;                       // +0x60, and for m2CC, at any distance
     float m_electrified_for = -1.0f;                 // +0x64, not with less left of being electrified
     float m_after_fight_began = -1.0f;               // +0x68, of a boss, seconds of its fight
-    // +0x6C not kept, 8 bytes: a number and a name that nothing ported reads
+    int32_t m_left_out = -1;                         // +0x6C, it comes first once it isn't among so many of the last ones; 0 or less: 4
+    StringId m_alike{""};                            // +0x70, those with the same one count for it there
     float m_most_height = -1.0f;                     // +0x74, how far above it the target may be; below 0 for any
     float m_least_distance = -1.0f;                  // +0x78
     float m_most_distance = -1.0f;                   // +0x7C
-    float m_after_hold = -1.0f;                      // +0x80, not sooner after the player let go of it, nor while she holds it
+    float m_after_hold = 0.0f;                       // +0x80, not sooner after the player let go of it, nor while she holds it
 };
 
+// It looks to its target, or away from it while it turns; what stands straight above or below counts either way. In 0x005B9784, 0x005BB040
+bool looks_to(const CEntity& own, const CEntity& target);
 bool is_turning(const CEntity& entity);              // an action plays that has turned it round if it is cut short. @ 0x00354068
 
 }  // namespace msr::game

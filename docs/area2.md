@@ -12,7 +12,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 ## In short
 
-**The Gamma Metroid** of `s025_area2b` stopped the way for good. Now it flies about, can be killed and leaves its DNA ([gamma.md](gamma.md)); it doesn't attack yet. The seal wants eight DNA, one of every Metroid here, so without this one the pool would stay full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
+**The Gamma Metroid** of `s025_area2b` stopped the way for good. Now it flies about, can be killed and leaves its DNA ([gamma.md](gamma.md)), and has the attacks with its body. The seal wants eight DNA, one of every Metroid here, so without this one the pool would stay full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
 
 The Varia Suit can be taken, and the hot caves before the Gamma do nothing to her in it (tried).
 
@@ -107,7 +107,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
 | Arachnus | 02 | below | 53.5 | stands there |
-| the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, doesn't attack |
+| the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, rams, stings, makes the floor electric; no lightning beside that |
 
 02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
 
@@ -225,7 +225,7 @@ Each row is one hand-in. The first four open the way.
 | 1 | done: the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
 | 2 | done: the Gamma, first part: it flies, can be hurt and killed, leaves its DNA; its doors | 12 | |
 | 3 | the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
-| 4 | the Gamma's attacks with its body | 15 | 3 |
+| 4 | done: the Gamma's attacks with its body, and its electric floor | 15 | 3 |
 | 5 | the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |

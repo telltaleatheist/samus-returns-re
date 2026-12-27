@@ -29,7 +29,7 @@ class CCharClassAerialRammingAttack : public CCharClassAttack {
     float m_least_aside = -1.0f;                     // +0x98
     float m_most_aside = -1.0f;                      // +0x9C
     float m_brakes_for = 0.9f;                       // +0xA0, seconds until only m_glides is left of its speed
-    StringId m_thrown{""};                           // +0xA4, how who is hit is thrown
+    StringId m_shake{""};                            // +0xA4, how the camera shakes when something stops it, with which the Spider Ball lets go
     Vector3 m_warns_look{1, -1, 0};                  // +0xA8, where it looks before it, to the right
     // +0xB4 not kept, 4 bytes: 400, which nothing found reads
     float m_speed = 3000.0f;                         // +0xB8, in a second
@@ -62,7 +62,7 @@ class CAerialRammingAttack : public CAttack {
     // Not while she is too near, too far or above it a little, nor when a wall is on the way. Left out: that an interpolation part still turns it (0x005E2F40). @ 0x005B7974
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
     void event_148() override;                                                 // it goes. @ 0x0037C228
-    // Left out: that who is hit is thrown (m_thrown, 0x00257D00), which an Alpha's settings don't ask for. @ 0x0037BC38
+    // @ 0x0037BC38
     void met(CEntity& own, const Touch& touch) override;
     void past_her(CEntity& own) { if (m_its_own) end_with(own, m_its_own->m_end); }   // at the end of its path, as its order says. @ 0x0037BA64, by way of 0x006B78E0
     StringId action(CEntity& own) const override;                              // it turns first when she is behind it. @ 0x005B7CC0
@@ -123,6 +123,16 @@ class CAerialRammingAttack : public CAttack {
     void find_way(const Vector3& from, const Vector3& to, She she, LevelPath& out) const;   // @ 0x005B82C8
     // Whether its shape can go there, or her's is what stops it: `hers`. Else how far it can. @ 0x005B7D78
     bool goes(const CEntity& own, const Vector3& from, const Vector3& to, Vector3* out, bool* hers) const;
+};
+
+// Not while it wants to land or to take off, nor while its ice begins to break. vtable 0x006DA48C
+class CGammaAerialRammingAttack : public CAerialRammingAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x178;
+    static CClass s_class;   // @ 0x00784A80
+    static void declare(Declare<CGammaAerialRammingAttack>&) {}      // @ 0x003D8050
+    const CClass* get_class() const override { return &s_class; }
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005C0934
 };
 
 // Left out: that in an arena of several layers she must be on its own (0x003CC5B0, 0x0030BD28), as those aren't ported. vtable 0x006D9C58

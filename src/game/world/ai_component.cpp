@@ -317,21 +317,15 @@ bool CAIComponent::find_attacks(AttackAsked& asked, int32_t preset) const {
     return !asked.m_may.empty();
 }
 
-// The attack that it made last isn't drawn, but goes to the end if its preset has a chance. The one that is drawn goes to the front; but then each of its last attacks, from the oldest on, goes to the end every
-// second time, so that one may, too.
-void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
-    if (!asked.m_own) return;
+namespace {
+
+float share() { return canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f); }
+
+// Of those that may begin only the ones with such a preset stay, and one is drawn by their chances, which goes to the front. Those without a chance that come before it go too.
+void draw_first(AttackAsked& asked, int32_t preset) {
     List<CAttack*>& may = asked.m_may;
-    const auto share = [] { return canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f); };
-    const auto chance = [&](const CAttack* each) { return each->preset(preset)->chance(asked); };
-    const auto last_done = [&](uint32_t i) { return const_cast<CAttack*>(asked.m_done->begin()[i].m_attack); };
-    const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
-
-    CAttack* last = done ? last_done(done - 1) : nullptr;
-    if (CAttack** const at = std::find(may.begin(), may.end(), last); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
-    else last = nullptr;
-
     may.resize(uint32_t(std::remove_if(may.begin(), may.end(), [&](const CAttack* each) { return !each->preset(preset); }) - may.begin()));
+    const auto chance = [&](const CAttack* each) { return each->preset(preset)->chance(asked); };
     float all = 0, so_far = 0;
     for (const CAttack* const each : may) all = canonical(all + chance(each));
     const float drawn = canonical(share() * all);
@@ -348,6 +342,24 @@ void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_dis
         }
         ++i;
     }
+}
+
+}  // namespace
+
+// The attack that it made last isn't drawn, but goes to the end if its preset has a chance. The one that is drawn goes to the front; but then each of its last attacks, from the oldest on, goes to the end every
+// second time, so that one may, too.
+void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
+    if (!asked.m_own) return;
+    List<CAttack*>& may = asked.m_may;
+    const auto chance = [&](const CAttack* each) { return each->preset(preset)->chance(asked); };
+    const auto last_done = [&](uint32_t i) { return const_cast<CAttack*>(asked.m_done->begin()[i].m_attack); };
+    const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
+
+    CAttack* last = done ? last_done(done - 1) : nullptr;
+    if (CAttack** const at = std::find(may.begin(), may.end(), last); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
+    else last = nullptr;
+
+    draw_first(asked, preset);
     for (uint32_t i = 0; i < done; ++i) {
         CAttack** const at = std::find(may.begin(), may.end(), last_done(i));
         if (at != may.end() && share() > 0.5f) std::rotate(at, at + 1, may.end());
@@ -365,6 +377,29 @@ void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_dis
         });
     }
     if (last && last->preset(preset) && chance(last) > 0) may.append(last);
+}
+
+// FIX (A): an attack without settings counts as one with nothing in them; the original reads through null.
+void CAIComponent::order_varied(AttackAsked& asked, int32_t preset) const {
+    constexpr uint32_t kLeftOut = 4;
+    List<CAttack*>& may = asked.m_may;
+    if (!asked.m_own || may.size() < 2) return;
+    draw_first(asked, preset);
+    const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
+    const auto made = [&](uint32_t ago) { return asked.m_done->begin()[done - 1 - ago].m_attack; };
+    if (done)
+        if (CAttack** const at = std::find(may.begin(), may.end(), made(0)); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
+    for (CAttack** each = may.begin(); each != may.end(); ++each) {
+        const CCharClassAttack* const its = (*each)->m_its;
+        uint32_t ago = 0;
+        for (; ago < done; ++ago) {
+            const CAttack* const other = made(ago);
+            if (other == *each || (its && other->m_its && !other->m_its->m_alike.empty() && other->m_its->m_alike == its->m_alike)) break;
+        }
+        if (ago < (its && its->m_left_out > 0 ? uint32_t(its->m_left_out) : kLeftOut)) continue;
+        std::rotate(may.begin(), each, each + 1);
+        return;
+    }
 }
 
 CAttack* CAIComponent::choose_attack(AttackAsked& asked, bool by_distance) const {

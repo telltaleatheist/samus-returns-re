@@ -175,6 +175,7 @@ class CAIComponent : public CComponent {
     // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
     virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
 
+    virtual void attack_begun(const CAttack& /*attack*/) {}          // vtable +0xAC. @ 0x00255EA8
     virtual void attack_ended(const CAttack* /*attack*/) { m810 = 0; }   // vtable +0xB0. @ 0x00255AB8
     virtual void movement_changed() {}                               // its movement is in another state. vtable +0x154. @ 0x002594E8
     virtual float speed_factor() const { return m_speed_factor; }    // of its settings' speed. vtable +0x8C. @ 0x005A1AD0
@@ -204,6 +205,8 @@ class CAIComponent : public CComponent {
     // Puts first the one that comes next, by chance; by_distance: then those last whose distance is wrong. vtable +0x124.
     // Left out: a boss's own, which prefers one attack to others (0x002584E4, in the vtable at 0x006D0758). @ 0x00258794
     virtual void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const;
+    // Another order: by chance alone, without the one that it made last; and first the one that it didn't make for the longest time, by its settings. @ 0x005A1DA8, there with 1 and 4 for these numbers
+    void order_varied(AttackAsked& asked, int32_t preset) const;
     CAttack* choose_attack(AttackAsked& asked, bool by_distance) const;   // of those that may begin; null without one. @ 0x00256CC4
     // The attack that it chose isn't to come any more. vtable +0x98. @ 0x00256B58
     virtual void let_attack_go();

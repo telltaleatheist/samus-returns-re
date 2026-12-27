@@ -11,7 +11,7 @@
 
 namespace msr::game {
 
-// Left out: its other attacks (in 0x003E90C4). vtable 0x006DB1EC
+// Left out: its attacks with lightning but the electric floor (in 0x003E90C4). vtable 0x006DB1EC
 class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xC38;
@@ -23,7 +23,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     void after_reading() override;                                   // @ 0x003E7A10
     void name_death_cameras() override;                              // @ 0x003E8D84
     void add_presets() override { m_presets += 3; }                  // @ 0x003E7988
-    void add_attacks() override;                                     // @ 0x003E90C4, with 0x003E8AB0 and 0x003E8FAC
+    void add_attacks() override;                                     // @ 0x003E90C4, with 0x003E941C, 0x003E8BE0, 0x003E9E0C, 0x003E9258, 0x003E8AB0 and 0x003E8FAC
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E7988
     Bounds3 fight_box(const CEntity& own) const override { return with_margin(CCharClassBaseAlphaAIComponent::fight_box(own), own, m_fight_box); }   // @ 0x005C1EA4
     const DeathCameras& death_cameras(const CEntity& own) const override;   // @ 0x005C2008
@@ -88,7 +88,14 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     StringId m_missile_plasma_effect{""};            // +0x308
     float m_stagger_damage = 300.0f;                 // +0x30C, on the ground
     float m_stagger_pause = 8.0f;                    // +0x310, seconds
-    // +0x314 not kept, 1904 bytes: two numbers that nothing found reads, and its other attacks
+    // +0x314 not kept, 8 bytes: two numbers that nothing found reads
+    CCharClassAerialRammingAttack m_ram;             // +0x31C
+    // +0x408 not kept, 296 bytes: two attacks with lightning
+    CCharClassGammaStingAttack m_sting;              // +0x530
+    CCharClassGammaUnblockeableStingAttack m_unblockable_sting;   // +0x5C8
+    // +0x654 not kept, 308 bytes: two more of those
+    CCharClassGammaElectrifyAttack m_electrify;      // +0x788
+    // +0x828 not kept, 604 bytes: and the rest
     CCharClassGammaClimbAttack m_climb_attack;       // +0xA84
     CCharClassGammaLandingAttack m_landing;          // +0xB10
     CCharClassGammaTakeOffAttack m_takeoff;          // +0xBAC
@@ -118,10 +125,11 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00315498
     void was_hurt(const Hit& hit) override;                          // an ice beam may freeze it, and enough of all has it stagger on the ground. @ 0x00314004
     void hold_ends() override;                                       // it flies off, or flees and thaws. @ 0x00315800
+    void attack_begun(const CAttack& attack) override;               // @ 0x00310C78
     void attack_ended(const CAttack* attack) override;               // @ 0x0030FC30
     void movement_changed() override;                                // @ 0x003130E8
     float speed_factor() const override { return m_speed * m_speed_factor; }   // @ 0x005AE788
-    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others. @ 0x00312BE8
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others, and none of them twice in a row. @ 0x00312BE8
     const Touch* ground_touch() const override;                      // while it flies what is under it. @ 0x005AE7A8
 
     void add_valve(const char*) {}                                   // one that it can hide in: not yet. @ 0x00313FC8
@@ -197,6 +205,11 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_stagger_damage = 0;                      // +0xE0C
     float m_since_stagger = -1.0f;                   // +0xE10, seconds; below 0: never
     float m_arena_life = -1.0f;                      // +0xE14, it leaves its arena with that much; nothing ported asks
+    StringId m_last_sting{""};                       // +0xE18, the action with which its last one began
+    CGammaAerialRammingAttack m_ram;                 // +0xE30
+    CGammaStingAttack m_sting;                       // +0xFE4
+    CGammaUnblockeableStingAttack m_unblockable_sting;   // +0xFFC
+    CGammaElectrifyAttack m_electrify;               // +0x1058
     CGammaClimbAttack m_climb_attack;                // +0x10D8
     CGammaLandingAttack m_landing;                   // +0x10F0
     CGammaTakeOffAttack m_takeoff;                   // +0x110C

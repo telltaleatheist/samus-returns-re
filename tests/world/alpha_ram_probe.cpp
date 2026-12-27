@@ -17,6 +17,9 @@
 #include "game/collision/shape.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/camera/camera_presets.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
@@ -84,6 +87,10 @@ struct Creature {
     Samus samus;
     Ball ball;
     LevelShapes level;
+};
+
+struct Shake : CCameraFX {
+    void start() override { std::printf("shakes '%s'", id.c_str()), say(direction), std::puts(""); }
 };
 
 std::set<std::string> its_tags, her_tags, may_start;
@@ -179,6 +186,11 @@ int main() {
     whole->nodes.push_back(&node), whole->name = StringId("FullBody");
     tree.m_named.push_back(std::move(whole));
     animation.m_tree = &tree;
+    CEntity& camera = *new CEntity;
+    camera.ways[size_t(Way::kCamera)] = new CCameraComponent;
+    game_entities().m_waiting.push_back(&camera);
+    g_camera_presets.push_back(new Shake);
+    g_camera_presets.back()->id = StringId("a shake");
     std::unique_ptr<Creature> now;
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -224,7 +236,7 @@ int main() {
             now->ai.take_settings(&now->settings, false);
             now->ai.entity = &entity;
             const CCharClassAerialRammingAttack& its = ram_of(now->settings);
-            for (const StringId* const each : {&its.m_name, &its.m_action, &its.m_turn, &its.m_end, &its.m_impact, &its.m_thrown, &its.m_crazy_end, &its.m_loop_end}) std::printf("'%s' ", each->c_str());
+            for (const StringId* const each : {&its.m_name, &its.m_action, &its.m_turn, &its.m_end, &its.m_impact, &its.m_shake, &its.m_crazy_end, &its.m_loop_end}) std::printf("'%s' ", each->c_str());
             std::printf("%d %d\nnumbers", int(its.m_flying), its.m_on_screen);
             for (const float each : {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height, its.m_least_distance, its.m_most_distance,
                                      its.m_least_above, its.m_most_above, its.m_least_aside, its.m_most_aside, its.m_brakes_for, its.m_warns_look.x, its.m_warns_look.y, its.m_warns_look.z, its.m_speed, its.m_speeds_up,
@@ -246,6 +258,7 @@ int main() {
                                       &its.m_bounce.y})
                 *each = words.real();
             its.m_turn = StringId(!words.next() ? "" : triple ? "attacktripleaerialrammingturn" : "attackaerialrammingturn");
+            its.m_shake = StringId(words.next() ? "a shake" : "");
         } else if (what == "around") {
             const uint32_t how = words.next(), edge = words.next();
             const float turn = words.real(), share = words.real();
@@ -300,7 +313,10 @@ int main() {
             if (what == "met") {
                 Touch touch;
                 touch.m_contact.m_toward = words.vector(), touch.m_contact.m_normal = words.vector();
+                now->ball.moves_as = BallWay::kHolds, now->ball.no_hold_seconds = 0, now->ball.holds_what_is_new = true;
                 ram.met(entity, touch);
+                std::printf("ball %d %x %d\n", int(now->ball.moves_as), bits(now->ball.no_hold_seconds), now->ball.holds_what_is_new);
+                now->ball.moves_as = BallWay::kRolls;
             }
             if (what == "past") ram.past_her(entity);
             if (what == "again") ram.event_142();

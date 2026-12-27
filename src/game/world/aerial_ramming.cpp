@@ -6,12 +6,14 @@
 #include <numbers>
 
 #include "crt/arm_float.h"
+#include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
 #include "game/engine/easing.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
 #include "game/math/directions.h"
 #include "game/math/vector2.h"
@@ -21,10 +23,12 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/alpha_ai.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
@@ -434,12 +438,21 @@ bool CAerialRammingAttack::end_with(CEntity& own, const StringId& action) {
 }
 
 // The floor that it glides along as it comes in doesn't stop it. Then: it hardly moves, she isn't where it flies to any more, it was stopped here before, or what is in its way is straight ahead.
+// The camera shakes the way that the creature looks, and the Spider Ball lets go for a second, wherever it is. @ 0x00257D00
+static void shake(CEntity& own, const StringId& name) {
+    shake_camera(name, {own.place.angles().y > 0 ? 1.0f : -1.0f, 0, 0});
+    const CEntity* const player = game_entities().m_player.get();
+    auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMovement)) : nullptr;
+    if (ball) ball->shaken_off();
+}
+
 void CAerialRammingAttack::met(CEntity& own, const Touch& touch) {
     const CMovementComponent* const own_moves = movement_of(*m_entity);
     if (!own_moves || !m_its_own) return;
     const Contact& contact = touch.m_contact;
     const int32_t fast = whole(own_moves->real_speed_length);
     if (whole(contact.m_normal.y) >= 0x3F4CCCCD && dot(contact.m_toward, own_moves->real_speed) > 0 && fast >= plane::kOne) return;   // 0.8
+    const bool was_stopped = m_stopped;
     if (m_state == State::kRams) {
         const CEntity* const her = target_of(own);
         if (whole(m_rams_for) > 0x3E4CCCCD && her) { // 0.2
@@ -454,7 +467,9 @@ void CAerialRammingAttack::met(CEntity& own, const Touch& touch) {
     } else if (m_state == State::kBrakes && !m_stopped) {
         if (!(canonical(m_its_own->m_brakes_for * 0.7f) > m_braked_for) || start_action(own, m_its_own->m_impact.c_str())) m_stopped = true;
     }
-    if (m_stopped) look_ahead(*m_entity);
+    if (!m_stopped) return;
+    if (!was_stopped && !m_its_own->m_shake.empty() && own.way(Way::kAI)) shake(*m_entity, m_its_own->m_shake);
+    look_ahead(*m_entity);
 }
 
 void CAerialRammingAttack::brake(float delta, NavigationOrder& order) {

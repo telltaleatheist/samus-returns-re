@@ -10,6 +10,7 @@
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/easing.h"
+#include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
@@ -159,6 +160,43 @@ void call_script(const CEntity& own, const char* function) {
 
 void CCharClassGammaAIComponent::add_attacks() {
     using Flying = CCharClassAttack::Flying;
+    m_ram.m_name = StringId("AERIALRAMMING");
+    m_ram.m_action = StringId("attackaerialramminginit");
+    m_ram.m_turn = StringId("attackaerialrammingturn"), m_ram.m_end = StringId("attackaerialrammingend"), m_ram.m_impact = StringId("attackaerialrammingimpact");
+    m_ram.m_flying = Flying::kOnly;
+    m_ram.m_on_screen_for = 0.01f;
+    m_ram.m_least_above = 0, m_ram.m_most_above = 1000.0f, m_ram.m_least_aside = 200.0f, m_ram.m_most_aside = 1200.0f;
+    m_ram.m_speed = m_ram_speed, m_ram.m_speeds_up = m_ram_speeds_up;
+    m_ram.m_brakes_for = 0.6f, m_ram.m_glides = 0.2f, m_ram.m_glides_for = 2.0f;
+    m_ram.m_ends_after = m_ram_crazy_for, m_ram.m_ends_after_impact = m_ram_crazy_of_wall_for;
+    m_ram.m_ground_within = 375.0f, m_ram.m_bounce = {0, 125.0f, 0};
+    m_ram.m_shake = StringId("GAMMA_WALL_COLLISON");
+    add_presets_to(m_ram, m_least_pause_flying, m_most_pause_flying, 0, false);
+
+    m_sting.m_name = StringId("STING");
+    m_sting.m_action = StringId("attackstinginit"), m_sting.m_longer = StringId("attackstinginitlonger"), m_sting.m_shorter = StringId("attackstinginitshorter");
+    m_sting.m_minds_ice = false;
+    m_unblockable_sting.m_name = StringId("STINGUNBLOCKABLE");
+    m_unblockable_sting.m_action = StringId("attackstingunblockeableinit");
+    m_unblockable_sting.m_frozen = false;
+    for (CCharClassGammaAttack* const each : {static_cast<CCharClassGammaAttack*>(&m_sting), static_cast<CCharClassGammaAttack*>(&m_unblockable_sting)}) {
+        each->m_flying = Flying::kNot;
+        each->m_on_screen_for = 0.01f;
+        each->m_reaches_target = each->m_target_on_floor = true;
+        each->m_most_distance = 320.0f;
+        add_presets_to(*each, m_least_pause, m_most_pause, 0, true);
+    }
+
+    m_electrify.m_name = StringId("ELECTRIFY");
+    m_electrify.m_action = StringId("attackelectrifyinit"), m_electrify.m_end = StringId("attackelectrifyend");
+    m_electrify.m_flying = Flying::kNot;
+    m_electrify.m_on_screen_for = 0.01f;
+    m_electrify.m_left_out = 3;
+    m_electrify.m_lasts = m_electrifies_for, m_electrify.m_not_before = 4.0f;
+    m_electrify.m_scale = 1.0f;
+    if (m_is_evolved) m_electrify.m_color = {1.0f, 0.3f, 0};
+    add_presets_to(m_electrify, m_least_pause, m_most_pause, 3.0f, false);
+
     m_climb_attack.m_name = StringId("CLIMB");
     m_climb_attack.m_action = StringId("attackclimb");
     m_climb_attack.m_flying = Flying::kNot;
@@ -209,8 +247,13 @@ void CGammaAIComponent::declare(Declare<CGammaAIComponent>& d) {
 
 void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBaseAlphaAIComponent::take_settings(its, its_own);
+    for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_sting), static_cast<CAttack*>(&m_unblockable_sting), static_cast<CAttack*>(&m_electrify)}) m_attacks.append(each);
     for (CAttack* const each : {static_cast<CAttack*>(&m_climb_attack), static_cast<CAttack*>(&m_landing), static_cast<CAttack*>(&m_takeoff)}) m_attacks.append(each);
     const auto* const own = dynamic_cast<const CCharClassGammaAIComponent*>(its);
+    m_ram.take_settings(own ? &own->m_ram : nullptr);
+    m_sting.take_settings(own ? &own->m_sting : nullptr);
+    m_unblockable_sting.take_settings(own ? &own->m_unblockable_sting : nullptr);
+    m_electrify.take_settings(own ? &own->m_electrify : nullptr);
     m_climb_attack.take_settings(own ? &own->m_climb_attack : nullptr);
     m_landing.take_settings(own ? &own->m_landing : nullptr);
     m_takeoff.take_settings(own ? &own->m_takeoff : nullptr);
@@ -241,6 +284,7 @@ void CGammaAIComponent::renew() {
     m_lair_tile = {0, 0, 0};
     m_lair_callback = StringId("");
     m_arena_life = -1.0f;
+    m_last_sting = StringId("");
 }
 
 void CGammaAIComponent::turned_off() {
@@ -579,6 +623,12 @@ void CGammaAIComponent::hold_ends() {
     if (auto* const part = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) part->begin(-1.0f, &m_takeoff, 1, StringId(""), 0);
 }
 
+void CGammaAIComponent::attack_begun(const CAttack& attack) {
+    CBaseAlphaAIComponent::attack_begun(attack);
+    const CAnimationComponent* const animation = &attack == &m_sting ? animation_of(*entity) : nullptr;
+    if (const Action* const plays = animation ? animation->action_in("FullBody") : nullptr) m_last_sting = StringId(plays->name.c_str());
+}
+
 void CGammaAIComponent::attack_ended(const CAttack* attack) {
     using State = CEnemyMovement::State;
     using Flying = CCharClassAttack::Flying;
@@ -589,14 +639,14 @@ void CGammaAIComponent::attack_ended(const CAttack* attack) {
     if (moves->state == State::kFlying && attack->m_its->m_flying == Flying::kOnly) ++m_air_attacks;
 }
 
-// Left out: that two of its other attacks come before the rest, and that none of the others may begin twice in a row (0x005A1DA8).
-void CGammaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
+// Left out: that two of its attacks with lightning come before the rest.
+void CGammaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
     if (asked.m_may.size() > 1) {
         const auto has = [&asked](const CAttack& attack) { return std::find(asked.m_may.begin(), asked.m_may.end(), &attack) != asked.m_may.end(); };
         const CAttack* const first = has(m_landing) ? static_cast<const CAttack*>(&m_landing) : has(m_takeoff) ? &m_takeoff : nullptr;
         if (first) asked.m_may.clear(), asked.m_may.append(const_cast<CAttack*>(first));
     }
-    CBaseAlphaAIComponent::order_attacks(asked, preset, by_distance);
+    order_varied(asked, preset);
 }
 
 HitResult CGammaAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {

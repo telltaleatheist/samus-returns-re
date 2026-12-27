@@ -157,6 +157,8 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     float falling_seconds = 0;                       // +0x4D8
     // +0x4DC not kept, 16 bytes: sounds, and what holds it inside the queen
 
+    void shaken_off();                               // the Spider Ball lets go, and can't hold on for a second. In 0x00257D00
+
  private:
     enum class Looks : uint8_t { kStays, kChanges, kFlashes };       // whether it looks like the Spider Ball, or no longer, as it changes its way
     // To another way of going about.

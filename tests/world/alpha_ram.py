@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """An Alpha's ram, ours (src/game/world/aerial_ramming.h, alpha_ai.h) against the original's: its settings (0x3E6AD0 with 0x3E5E04, 0x41D3F8), where Samus is for it (0x3916E4), whether it may ram
 (0x5B7974 with 0x5B7A10, 0x5B7D78, 0x5B82C8, 0x5B804C and 0x5B87DC), with which action it begins (0x5B7CC0), and all that it does then: its begin, steps and end (0x37C62C, 0x37C578, 0x5B86E0, 0x5B871C),
-as it goes (0x37C228), the triple ram's own (0x3E6C44, 0x5C8558, 0x42EFDC, 0x42EE20 with 0x5B804C told not to slow down), as something is in its way (0x37BC38), as it is past her (0x37BA64), with its six states. Compared are those states, the way that it flies, what it asks its navigation for and
+as it goes (0x37C228), the triple ram's own (0x3E6C44, 0x5C8558, 0x42EFDC, 0x42EE20 with 0x5B804C told not to slow down), as something is in its way (0x37BC38, with the shake of 0x257D00, at which the Spider Ball lets go), as it is past her (0x37BA64), with its six states. Compared are those states, the way that it flies, what it asks its navigation for and
 which actions it starts. The level around it is made up: floors with steps and slopes, whose spaces are the original's own.
 
 Stood in for: the target (0x19E80C), what a thing is (0x1EB828), the actions' tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8) and which plays (0x1BECA4), the action before the ram and how it
 moves (0x1BBCD4, 0x5B3938: the test of the animations has them; here ours says how), how Samus's collider drops to the ground (vtable +0x9C, which `movements` has), its navigation (0x1E2360: only what an
-order leaves in it), and what all attacks ask for before they are chosen (0x5E19D4, which `attack_choice` has). It has no effects, so that it glows near to her isn't compared.
+order leaves in it), and what all attacks ask for before they are chosen (0x5E19D4, which `attack_choice` has), the camera (0x26EFC0) and what else the ball does as it lets go (0x3431A4). It has no effects, so that it glows near to her isn't compared.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -95,8 +95,20 @@ def drops():
     return 0
 
 
+def shakes():
+    out.append(f"shakes '{guest.said(guest.arg(1))}' " + " ".join(f"{each:x}" for each in guest.words(guest.arg(2), 3)))
+    return 1
+
+
+def goes_over():
+    if (guest.arg(1), guest.arg(2), guest.arg(3)) != (1, 1, 1):
+        raise SystemExit("the ball is told to move otherwise")
+    uc.mem_write(guest.arg(0) + 0x284, b"\1")
+    return 0
+
+
 DROPS = 0x7230
-STANDS = {0x1E2360: order, 0x1E1FF8: starts, 0x5B3938: moves_so, 0x1BBCD4: finds, DROPS: drops, 0x5B33F8: lambda: 0, 0x5E19D4: lambda: 1,
+STANDS = {0x1E2360: order, 0x1E1FF8: starts, 0x5B3938: moves_so, 0x1BBCD4: finds, DROPS: drops, 0x5B33F8: lambda: 0, 0x5E19D4: lambda: 1, 0x1A5654: lambda: now["target"], 0x26EFC0: shakes, 0x3431A4: goes_over,
           0x1BECA4: lambda: int(now["crazy"] and guest.said(guest.arg(1)) == "crazy")}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -220,6 +232,7 @@ class Original(alpha_ai.Original):
             for offset, value in zip((0x90, 0x94, 0x98, 0x9C, 0xC4, 0xC8, 0xCC, 0xD0, 0xD4, 0xD8), given[3:13], strict=True):
                 guest.put(self.ram_settings + offset, value)
             guest.new_name(self.ram_settings + 0x84, named(TURN, self.triple).encode() if given[13] else b"")
+            guest.new_name(self.ram_settings + 0xA4, b"a shake" if given[14] else b"")
         elif what == "around":
             how, edge, turn, share, floor_below, spins, *places = given
             here, her, foot, normal, speed, dropped = (places[i:i + 3] for i in range(0, 18, 3))
@@ -266,7 +279,11 @@ class Original(alpha_ai.Original):
         elif what == "met":
             touch = room(0x38)
             guest.put(touch + 0x14, *given)
+            uc.mem_write(self.ball + 0x284, b"\2")   # the Spider Ball holds on
+            guest.put(self.ball + 0x434, 0)
+            uc.mem_write(self.ball + 0x440, b"\1")
             guest.call(0x37BC38, ram, entity, touch)
+            out.append(f"ball {byte(self.ball + 0x284)} {word(self.ball + 0x434):x} {byte(self.ball + 0x440)}")
         elif what == "step":
             uc.reg_write(S0, given[0])
             guest.call(0x37C578, ram)
@@ -312,7 +329,7 @@ def requests(rng, corners, triple):
     for _ in range(5):
         wild = rng.random() < 0.3
         yield ("numbers", bits(a((750, 750, 500, 0))), bits(a((150, 400))), bits(a((100, 300))), *(bits(each) for each in ((a((0, 30, -1)), a((1000, 300, 0)), a((300, 100, 0)), a((1200, 700))) if wild else (0, 1000, 300, 1200))),
-               *(bits(each) for each in ((a((0, 0.35)), a((0, 0.2)), a((0, 0.1)), a((0, 200)), 30.0, 400.0) if wild else (0.35, 0, 0, 0, 0, 0))), int(rng.random() < 0.9))
+               *(bits(each) for each in ((a((0, 0.35)), a((0, 0.2)), a((0, 0.1)), a((0, 200)), 30.0, 400.0) if wild else (0.35, 0, 0, 0, 0, 0))), int(rng.random() < 0.9), int(rng.random() < 0.7))
         which, begin, end = a(edges)
         share = a((0, 1, 0.5, rng.random(), rng.random()))
         foot = [begin[0] + (end[0] - begin[0]) * share, begin[1] + (end[1] - begin[1]) * share, 0.0]
@@ -398,7 +415,7 @@ def main():
                 raise SystemExit(f"request {count}: {line} after {last}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
             last = line if line[0] == "around" else last
     for case in ("she 1", "she 2", "she 3", "may 0", "may 1", "action 'attackaerialrammingturn'", "action 'attackaerialramminginit'", *(f"state {i}" for i in range(1, 7)), "starts 'attackaerialrammingend'",
-                 "starts 'attackaerialrammingimpact'", "starts 'relaxes'", "starts 'aircrazyend'", "starts 'attackaerialrammingendloopend'", "goes 1", "goes 2", "starts 'attacktripleaerialramminginit'", "rams 1", "rams 2", "rams 3"):
+                 "starts 'attackaerialrammingimpact'", "starts 'relaxes'", "starts 'aircrazyend'", "starts 'attackaerialrammingendloopend'", "goes 1", "goes 2", "shakes 'a", "ball 1", "ball 2", "starts 'attacktripleaerialramminginit'", "rams 1", "rams 2", "rams 3"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['may 1']} times it may ram and {found['may 0']} times not; {found['state 4']} times it rams, {found['state 5'] + found['state 6']} it comes out of it")

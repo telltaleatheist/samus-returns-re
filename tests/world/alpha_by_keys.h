@@ -1,48 +1,16 @@
 // The first Metroid's fight with all that Samus does done by keys: what `alpha_rams` and `alpha_grip` share. She is put before the passage to it and given the Morph Ball. The test says its parts.
 #pragma once
-#include "alpha_in_play.h"
-
-#include <map>
-#include <span>
-#include <utility>
+#include "by_keys.h"
 
 #include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
-#include "game/world/player_movement.h"
 
 namespace {
 
 using State = CAerialRammingAttack::State;
 constexpr float kPassageEnds = -4400, kInside = -3900;
 
-CEntity& her() { return *game_entities().m_player.get(); }
-Vector3 here() { return her().place.place(); }
-[[maybe_unused]] float energy() { return life_of(her())->life(); }
-CPlayerMovement& movement() { return dynamic_cast<CPlayerMovement&>(*her().way(Way::kMovement)); }
-bool is_ball() { return &her() == game_entities().m_second_player.get(); }
-[[maybe_unused]] bool is_ignored() { return dynamic_cast<const CInputComponent*>(her().way(Way::kInput))->is_input_ignored(); }
 [[maybe_unused]] CIngameMenu* play_menu() { return static_cast<CIngameMenu*>(static_cast<IngameMode*>(g_game->find_mode(String("INGAME")))->m_menu.get()); }
-
-// The keys as the game has them from the start: these are down in this step, and all the others up.
-constexpr SDL_Scancode kUp = SDL_SCANCODE_W, kDown = SDL_SCANCODE_S, kLeft = SDL_SCANCODE_A, kRight = SDL_SCANCODE_D, kFreely = SDL_SCANCODE_Q, kMissiles = SDL_SCANCODE_E, kFires = SDL_SCANCODE_J, kJumps = SDL_SCANCODE_K, kStrikes = SDL_SCANCODE_I;
-void press(const std::vector<SDL_Scancode>& keys) {
-    static std::map<SDL_Scancode, bool> is_down;
-    for (const SDL_Scancode each : {kUp, kDown, kLeft, kRight, kFreely, kMissiles, kFires, kJumps, kStrikes}) {
-        const bool down = std::find(keys.begin(), keys.end(), each) != keys.end();
-        if (std::exchange(is_down[each], down) == down) continue;
-        SDL_Event event{};
-        event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-        event.key.scancode = each, event.key.down = down;
-        keyboard->handle_event(event);
-    }
-}
-
-// One after another; each is over when it says so.
-struct Part {
-    const char* name;
-    uint32_t most;                                   // steps
-    bool (*step)(uint32_t since);
-};
 
 // To the passage before its place, through that as the ball, and on to where it is.
 bool goes_in(uint32_t since, const std::string& when) {
@@ -66,8 +34,6 @@ bool goes_in(uint32_t since, const std::string& when) {
     else press({});
     return false;
 }
-
-extern const std::span<const Part> parts;             // the test's own
 
 bool she_comes_to_it(uint32_t since) {
     if (since == 0) her().put_at(ground_under(her(), thing("TG_SetCheckpoint_001_Alpha_001")->place.place()));

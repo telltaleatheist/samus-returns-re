@@ -97,7 +97,9 @@ bool player_is_right(uint32_t wanted, const CEntity* target) {
     return wanted & CAttackPreset_Default::kInAir ? moves->in_air : right;
 }
 
-// It looks to its target, or away from it while it turns; what stands straight above or below counts either way. Compared as bits.
+}  // namespace
+
+// Compared as bits.
 bool looks_to(const CEntity& own, const CEntity& target) {
     const auto* const moves = dynamic_cast<const CMovementComponent*>(own.way(Way::kMovement));
     if (!moves) return true;
@@ -106,6 +108,8 @@ bool looks_to(const CEntity& own, const CEntity& target) {
     const float along = canonical(canonical(look.x * canonical(there.x - here.x)) + canonical(look.y * canonical(there.y - here.y)));
     return is_turning(own) ? std::bit_cast<int32_t>(along) <= 0x33FFFFFF : std::bit_cast<uint32_t>(along) <= 0xB3FFFFFF;
 }
+
+namespace {
 
 // It looks away from its target. One whose turn about y is between the two ways looks to both, unless it only goes to a side.
 bool looks_away(const CEntity& own, const CEntity& target) {
