@@ -26,7 +26,7 @@ set another with `SetState` (0x2BC8A0). The gulluggs, drivels, halzyns, gawrons 
    where it looks. A name that the settings don't have is that of staying. When it changes, it blends for `m_fFlyingStateChangeBlendTime` seconds.
 4. Gravity, unless the action has the tag "Flying" or "Ignore Gravity"; then the place where it would be if nothing were there.
 5. **It turns round** (0x2BC504) when its action turned it from one side to the other in this step, by the setting `m_eTurn180`: about x, about y, or by the way it faces. Then it starts "turn180", if it has
-   one, and keeps the angles it had. One that is seen from the side keeps its angles in the air, so this isn't for it.
+   one (its AI's settings give the name, vtable +0x38; only the Gamma, the Zeta, the Omega and Ridley have others), and keeps the angles it had. One that is seen from the side keeps its angles in the air, so this isn't for it.
 6. **What stops it**, below; then where it may not go; then the place.
 7. **Its angles** (0x34E1E8), for one seen from the side that turns as it moves: from a least to a full speed it turns and leans more and more to the side it goes to.
 

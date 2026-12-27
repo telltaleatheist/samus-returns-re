@@ -46,7 +46,9 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
     bool asks_about(const CEntity&, const Hit&) const override { return true; }   // @ 0x005C00F4
     virtual Bounds3 fight_box(const CEntity& own) const;             // of that creature, what the fight's camera keeps in view. vtable +0x2C. @ 0x005BAA4C
 
-    DeathCameras m_death_cameras;                    // +0x124. @ 0x005C00EC
+    virtual const DeathCameras& death_cameras(const CEntity& /*own*/) const { return m_death_cameras; }   // for how it dies. vtable +0x58. @ 0x005C00EC
+
+    DeathCameras m_death_cameras;                    // +0x124
     bool m_camera_in_view = true;                    // +0x154, the fight's camera only begins with it in view
     float m_missiles = 0;                            // +0x158, what it gives when it dies: so many
     float m_super_missiles = 0;                      // +0x15C

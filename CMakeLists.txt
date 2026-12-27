@@ -106,6 +106,7 @@ add_library(msr_game STATIC
   src/game/behavior/behaviors.cpp
   src/game/behavior/boss_behaviors.cpp
   src/game/behavior/composites.cpp
+  src/game/behavior/gamma_behaviors.cpp
   src/game/behavior/goto_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
@@ -407,6 +408,8 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
+  src/game/world/gamma_ai.cpp
+  src/game/world/gamma_movement.cpp
   src/game/world/grab_component.cpp
   src/game/world/all_ai.cpp
   src/game/world/frozen_look.cpp
@@ -739,6 +742,10 @@ add_executable(alpha_dies_probe EXCLUDE_FROM_ALL tests/world/alpha_dies_probe.cp
 target_link_libraries(alpha_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_dies_probe PRIVATE tests/graphics)
 target_compile_definitions(alpha_dies_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(gamma_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gamma_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gamma_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(gamma_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
@@ -870,6 +877,8 @@ add_executable(death_scene_probe EXCLUDE_FROM_ALL tests/world/death_scene_probe.
 target_link_libraries(death_scene_probe PRIVATE msr_game)
 add_executable(minimap_probe EXCLUDE_FROM_ALL tests/world/minimap_probe.cpp)
 target_link_libraries(minimap_probe PRIVATE msr_game)
+add_executable(gamma_ai_probe EXCLUDE_FROM_ALL tests/world/gamma_ai_probe.cpp)
+target_link_libraries(gamma_ai_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)
 target_link_libraries(alpha_ram_probe PRIVATE msr_game)
 add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.cpp)

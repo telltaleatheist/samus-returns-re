@@ -14,6 +14,8 @@
 
 namespace msr::game {
 
+class MetroidFactors;
+
 // What Alphas and Gammas share. vtable 0x006DE26C
 class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
  public:
@@ -33,6 +35,9 @@ class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
     float m_mines_apart = 80.0f;                     // +0x1B4, of the same throw
     float m_ram_wall_distance = 300.0f;              // +0x1B8
     float m_ram_slope_distance = 150.0f;             // +0x1BC
+
+ protected:
+    static Bounds3 with_margin(Bounds3 box, const CEntity& own, const Vector3& margin);   // so much around its place is in it too. In 0x005C1C54, 0x005C1EA4
 };
 
 // Left out: the giant mine's settings (0x003E6200), which is for an Evolved one alone. vtable 0x006DB100
@@ -116,6 +121,12 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     CAerialRammingAttack::She m_she = CAerialRammingAttack::She::kInTheOpen;   // +0xCBC, where Samus is, for its ram
     // +0xCC0 not kept, 4 bytes: its settings once more
 
+ protected:
+    void find_ground(Touch& ground, float down);     // under it, on the layer of the level's walls, and its path along that when it is another. In 0x0030BF84, 0x00313A94
+    void throw_away(const Hit& hit, float fast);     // the way the shot flew, or away from its target. In 0x0030BE64, 0x003138FC
+    // Of the damage, by the weapon, for a part of it that can be hurt; while Samus holds it, for any. @ 0x0030B218, 0x00312728
+    float factor(const MetroidFactors& all, const Hit& hit, bool in_mouth) const;
+
  private:
     const CCharClassBaseAlphaAIComponent& settings() const { return *static_cast<const CCharClassBaseAlphaAIComponent*>(own()); }
     void plan_mine(float seconds, bool the_first);                   // @ 0x0039158C
@@ -169,7 +180,6 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
  private:
     bool is_newborn() const;
-    float factor(const Hit& hit, bool in_head) const;                // of the damage
 };
 
 }  // namespace msr::game

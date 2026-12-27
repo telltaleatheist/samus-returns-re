@@ -58,7 +58,7 @@ def shapes_touch():
 def line():
     space, layers, way, listener = (guest.arg(i) for i in range(4))
     x, y, to_x, to_y, along, up = (real(word(way + 4 * i)) for i in range(6))
-    if space != LEVEL_SPACE or layers != 1 or to_x != x or along or abs(up - to_y + y) > 1e-3 or abs(to_y - y + 5000) > 1e-3:
+    if space != LEVEL_SPACE or layers != 1 or to_x != x or along or abs(up - to_y + y) > 1e-3 or abs(to_y - y + now.get("down", 5000)) > 1e-3:
         raise SystemExit("the ground is looked for otherwise")
     tops = [(at[1] + math.sqrt(at[2] ** 2 - (x - at[0]) ** 2), which) for which, at in enumerate(now["floors"]) if abs(x - at[0]) < at[2]]
     below = [each for each in tops if to_y <= each[0] <= y]

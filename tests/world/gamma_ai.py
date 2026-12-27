@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""The AI of a Gamma Metroid and how it moves, ours (src/game/world/gamma_ai.h, gamma_movement.h) against the original's: its settings as they are made and after their file (0x3EB270, 0x3E7A10) with the
+cameras of its death (0x3E8D84), which of them counts (0x5C2008), the action that turns it round (0x5C1DF4), what a hit comes to (0x3141A8 with 0x312728), whether it goes as fast as its action
+moves and which ground is under it (0x5AE75C, 0x5AE7A8), how far under it that is looked for (0x313A94), what it plays when it meets something as it falls (0x2BD204), which contacts of its front count
+(0x2BD4F0), and that its lightning goes through the Screw Attack (0x396EC0). Hits, numbers, places and what its action says are drawn.
+
+Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have.
+Not run, as ours leaves it out: that it dodges, staggers in the air or falls for a bomb: its action is never open to those here.
+Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import alpha_ai  # noqa: E402
+from alpha_ai import BODY, BOSS, MOVES, attack_choice, bits, byte, found, guest, now, out, real, room, told, uc, word  # noqa: E402
+
+GAMMA, ORDINARY, EVOLVED = 0x785828, 0x785590, 0x785640
+NAMES = {0x72C6C0: b"Gamma Ignore Damage", 0x72C670: b"core", 0x72C674: b"mouth", 0x72C678: b"neck", 0x72C67C: b"chin", 0x72C680: b"back", 0x72C69C: b"Gamma FX Mouth", 0x72C66C: b"Gamma Ignore Super Missile Reaction",
+         0x7083B4: b"Gamma Bomb Vulnerable", 0x72C664: b"Gamma In Lair", 0x708010: b"Climbing", 0x7082B8: b"Fall", 0x7082C0: b"Fall Init", 0x72CAA0: b"fallinitfront", 0x72CAA4: b"fallfront", 0x72CA98: b"fallinitdown",
+         0x72CA9C: b"falldown", 0x708230: b"", 0x7086D0: b"ITEM_HIGH_JUMP_BOOTS", 0x708ED8: b"turn180", 0x72C8BC: b"electricdischarge", 0x72C8C0: b"electricdischargetargeted"}
+TAGS = ("Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init")
+WORDS = (*range(0x1C4, 0x23C, 4), 0x26C, 0x270, 0x274, 0x278, 0x2B8, 0x2BC, 0x2C8, 0x2CC, 0x2D0, *range(0x2E0, 0x2F4, 4), 0x2F8, 0x30C, 0x310)
+TEXTS = (0x2D4, 0x2D8, 0x2DC, 0x2F4, 0x2FC, 0x300, 0x304, 0x308)
+now.update(boots=0, down=2000)
+
+
+def start():
+    out.append(f"plays {guest.said(guest.arg(1))} {guest.arg(2)}")
+    return 1
+
+
+STANDS = {0x186F58: lambda: now["boots"], 0x1E1FF8: start, 0x2B705C: lambda: out.append("met") or now["stops"], 0x326564: lambda: out.append(f"kinds {word(guest.arg(2) + 0x64):x}") or 1,
+          **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x313468, 0x311B98, 0x312E3C, 0x313794, 0x3135B0, 0x311AC4, 0x310578)}}
+for each, its in STANDS.items():
+    if each in guest.HOOKS:
+        uc.hook_del(guest.HOOKS.pop(each))
+    guest.CALLED[each] = its
+    guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+
+
+class Original(alpha_ai.Original):
+    def __init__(self):
+        super().__init__()
+        for at, text in NAMES.items():
+            guest.new_name(at, text)
+        self.settings, self.gamma = room(0xC38), room(0x1124)
+        guest.call(0x3EB270, self.settings)
+        guest.call(0x31589C, self.gamma)
+        for offset in (0x28, 0x814, 0xA80, 0xCC0, 0xCC4):
+            guest.put(self.gamma + offset, self.settings)
+        guest.put(self.gamma + 8, self.entity)
+        guest.put(own := room(0x240), *guest.words(word(self.gamma), 0x90))
+        guest.put(own + 0x10C, alpha_ai.PATH)
+        guest.put(self.gamma, own)
+        guest.put(own := room(0x140), *guest.words(word(self.its_moves), 0x50))
+        guest.put(own + 0xF4, 0x2B705C)
+        guest.put(self.its_moves, own)
+        self.part = room(0x1EC)
+        guest.put(self.part + 8, self.entity)
+        now["is"] = {self.gamma: (BOSS, GAMMA), self.its_moves: (MOVES,)}
+        guest.put(self.entity + 0x16C, self.gamma)
+        for offset in (0x148, 0x158):
+            guest.put(self.entity + offset, self.its_moves)
+        self.target = room(0x200)
+        guest.put(self.target + 0x18C, 1)
+
+    def place_of(self, handle):
+        return now["handles"].index(handle) if handle else "none"
+
+    def do(self, what, *given):
+        a, its, entity, moves = self.gamma, self.settings, self.entity, self.its_moves
+        if what == "settings":
+            out.append("words " + " ".join(f"{word(its + each):x}" for each in WORDS) + f" {byte(its + 0x1C0)}")
+            out.append("texts " + " ".join(f"'{guest.said(its + each)}'" for each in TEXTS))
+            guest.put(its + 0x16C, *given)
+            guest.call(0x3E7A10, its)
+            guest.call(0x3E8D84, its)
+            out.append(f"read {byte(its + 0x11C)} {byte(its + 0x54)} {word(its + 0x58):x}")
+            for at in (its + 0x124, its + 0x288):
+                rows = " ".join(f"{word(each):x} {byte(each + 4)} {word(each + 8):x} {word(each + 12):x} {guest.said(each + 16)}" for each in (at + 8, at + 0x1C))
+                out.append(f"cameras {byte(at)} {byte(at + 1)} {byte(at + 2)} {word(at + 4):x} {rows}")
+        elif what == "around":
+            tags, frozen, in_air, boots, x, y = given
+            now["tags"][0].clear()
+            now["tags"][0].update({each for i, each in enumerate(TAGS) if tags >> i & 1} | {"Gamma Ignore Super Missile Reaction"})
+            now.update(boots=boots, target=self.target)
+            uc.mem_write(a + 0xCCC, bytes([frozen]))
+            uc.mem_write(moves + 0x81, bytes([in_air]))
+            for offset, value in ((0x70, x), (0x80, y), (0x90, 0)):
+                guest.put(entity + offset, value)
+            guest.call(0x5C1DF4, its, entity)
+            out.append(f"turns '{guest.said(uc.reg_read(guest.R[0]))}'")
+            guest.call(0x5C2008, its, entity)
+            out.append(f"in the air {int(uc.reg_read(guest.R[0]) == its + 0x288)}")
+            guest.call(0x5AE75C, a)
+            out.append(f"flies {uc.reg_read(guest.R[0])}")
+            guest.call(0x5AE7A8, a)
+            out.append(f"own ground {int(uc.reg_read(guest.R[0]) == a + 0xDAC)}")
+        elif what == "factors":
+            guest.put(0x70EBF8, given[1])
+            uc.mem_write(its + 0x1C0, bytes([given[0]]))
+            for whole, first in ((ORDINARY, 2), (EVOLVED, 32)):
+                guest.put(whole + 0x38, *given[first:first + 30])
+        elif what == "hit":
+            part, fights, protected, kinds, touched, damage, held = given
+            guest.put(entity + 0x184, holds := room(0xFC) if held else 0)
+            if held > 1:
+                guest.put(holds + 0x38 + 4 * (held - 2), handle := room(0xC))
+                guest.put(handle + 8, entity)
+            guest.put(entity + 0x1A0, self.colliders if part != "-" else 0)
+            guest.new_name(self.row + 4, part.encode())
+            guest.put(self.row + 0x18, self.body if part != "other" else self.body + 4)
+            for at, value in ((a + 0xA5C, fights), (a + 0xD84, protected), (entity + 0x1C5, 0), (a + 0x48, 0)):
+                uc.mem_write(at, bytes([value]))
+            hit = room(0x80)
+            guest.put(hit + 4, damage)
+            guest.put(hit + 0x20, self.body if touched else 0)
+            guest.put(hit + 0x64, kinds)
+            guest.call(0x3141A8, a, hit)
+            out.append(f"hit {uc.reg_read(guest.R[0])} {word(hit + 4):x} {byte(a + 0x48)}")
+        elif what == "hurts":
+            part, kinds, given_one = given
+            guest.put(entity + 0x1A0, self.colliders)
+            guest.new_name(self.row + 4, part.encode())
+            guest.put(self.row + 0x18, self.body)
+            hit = room(0x80)
+            guest.put(hit + 0x54, self.body if given_one else 0)
+            guest.put(hit + 0x64, kinds)
+            guest.call(0x396EC0, self.part, self.target, hit, 0)
+        elif what == "meets":
+            speed, toward_x, toward_y, up, stops = given
+            guest.put(moves + 0x90, speed)
+            now["stops"] = stops
+            guest.put(touch := room(0x40), 0)
+            guest.put(touch + 0x14, toward_x, toward_y, 0, bits(math.sqrt(max(0, 1 - real(up) ** 2))), up, 0)
+            guest.call(0x2BD204, moves, touch, 0, 0)
+            guest.call(0x2BD4F0, moves, touch, 0, 0)
+            out.append(f"front {uc.reg_read(guest.R[0])}")
+        elif what == "floors":
+            now["handles"], keeps = [], now["handles"]
+            super().do(what, *given)
+            guest.put(a + 0xDAC, 0)
+        elif what == "falls":
+            guest.put(entity + 0x12C, 0)
+            uc.reg_write(attack_choice.S0, given[0])
+            guest.call(0x313A94, a)
+            if "path" not in out:
+                out.append("no path")
+            out.append(f"ground {self.place_of(word(a + 0xDAC))}")
+        done = out[:]
+        out.clear()
+        return done
+
+
+def requests(rng):
+    a = rng.choice
+    yield "settings", a((0, 30, 0xFFFFFFFF)), bits(rng.uniform(0, 3)), bits(rng.uniform(0, 3))
+    for _ in range(12):
+        x, y = rng.uniform(-300, 300), rng.uniform(300, 900)
+        flies = a((0, 1, 1))
+        yield "around", flies | rng.randrange(16) << 1 & a((0, 0x1F, 0x1C)), a((0, 0, 1)), a((0, 1)), a((0, 1)), bits(x), bits(y)
+        yield "factors", a((0, 1)), bits(a((1, 1, 0.5))), *(bits(rng.uniform(0, 3)) for _ in range(60))
+        for _ in range(8):
+            kinds = a((1 << rng.randrange(25), 1 << rng.randrange(9) | 1 << rng.randrange(9), 2, 0x402, 4, 8, 0x10, 0x1000001)) | a((0, 0, 0, 0x80, 0x8080, 0x4080, 0x2080))
+            yield "hit", a(("core", "core", "core", "mouth", "neck", "chin", "back", "shell", "other", "-")), a((0, 1, 1)), a((0, 0, 1)), kinds, a((0, 1, 1, 1)), bits(rng.uniform(1, 200)), a((0, 1, 2, 3))
+        yield "hurts", a(("electricdischarge", "electricdischargetargeted", "core")), a((0, 1, 1 << 20)), a((0, 1, 1))
+        for _ in range(4):
+            yield "meets", bits(a((0, rng.uniform(-900, 900)))), bits(a((0, rng.uniform(-1, 1)))), bits(a((0, rng.uniform(-1, 1), rng.uniform(-1, 0)))), bits(a((rng.uniform(-1, 1), rng.uniform(0.9, 1), 1))), a((0, 1))
+        floors = [value for _ in range(a((0, 1, 2))) for value in (rng.uniform(-300, 300), rng.uniform(-2300, -300), rng.uniform(200, 500))]
+        circles = [floors[i:i + 3] for i in range(0, len(floors), 3)]
+        tops = [at[1] + math.sqrt(at[2] ** 2 - (x - at[0]) ** 2) for at in circles if abs(x - at[0]) < at[2]]
+        if any(abs(abs(x - at[0]) - at[2]) < 0.5 or at[1] - at[2] < y - 2000 < at[1] + at[2] for at in circles) or any(each > y - 1 for each in tops) or len(tops) == 2 and abs(tops[0] - tops[1]) < 1:
+            continue
+        yield "floors", *map(bits, floors)
+        yield "falls", bits(1 / 60)
+        yield "falls", bits(1 / 60)
+
+
+def main():
+    rng = random.Random("gamma_ai")
+    ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def send(*line):
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        said = []
+        while (its := ours.stdout.readline()) not in (".\n", ""):
+            said.append(its.rstrip("\n"))
+        return said
+
+    count = 0
+    for _ in range(100):
+        theirs = Original()
+        send("new")
+        for line in requests(rng):
+            wanted, got = theirs.do(*line), send(*line)
+            count += 1
+            found.update(each[:5] if each[:3] == "hit" else each for each in wanted if line[0] != "settings")
+            if wanted != got:
+                raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
+    for case in ("hit 0", "hit 1", "hit 7", "turns ''", "turns 'turn180'", "turns 'turn180back'", "turns 'frozenturn180'", "turns 'frozenturn180back'", "in the air 0", "in the air 1", "flies 0", "flies 1", "own ground 1",
+                 "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
+        if found[case] < 20:
+            raise SystemExit(f"hardly any case of {case}: {found}")
+    print(f"{count} requests alike, {found['hit 0']} hits that may hurt, {found['hit 7']} that can't, {found['path']} times other ground")
+
+
+if __name__ == "__main__":
+    main()

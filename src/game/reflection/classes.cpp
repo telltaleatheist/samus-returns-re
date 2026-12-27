@@ -4,6 +4,7 @@
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/boss_behaviors.h"
+#include "game/behavior/gamma_behaviors.h"
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
@@ -100,6 +101,8 @@
 #include "game/world/elevator_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
+#include "game/world/gamma_ai.h"
+#include "game/world/gamma_movement.h"
 #include "game/world/grab_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -185,6 +188,7 @@ std::span<CClass* const> all_classes() {
         &game::CCheckCancelAttackOrderAction::s_class,
         &game::CDoNothingAction::s_class,
         &game::CSetFXAction::s_class,
+        &game::CChaseTargetAction::s_class,
         &game::CFollowIdlePathAction::s_class,
         &game::CFollowInPathAction::s_class,
         &game::CFollowPathAction::s_class,
@@ -199,6 +203,7 @@ std::span<CClass* const> all_classes() {
         &game::CSetPathLimitAction::s_class,
         &game::CLogAction::s_class,
         &game::CTurnAction::s_class,
+        &game::CGenerateNavigablePathAction::s_class,
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
@@ -274,8 +279,20 @@ std::span<CClass* const> all_classes() {
         &game::CDrivelAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
+        &game::CGammaChaseTargetAction::s_class,
+        &game::CGammaFleeAction::s_class,
+        &game::CGammaGotoValveAction::s_class,
+        &game::CGammaWantsUnfrozenAction::s_class,
+        &game::CGammaIsFrozenCondition::s_class,
+        &game::CGammaWantsFleeCondition::s_class,
+        &game::CGammaWantsGotoValveCondition::s_class,
+        &game::CCharClassGammaAIComponent::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
         &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
+        &game::CCharClassGammaMovement::s_class,
+        &game::CGammaAIComponent::s_class,
+        &game::CGammaAttackComponent::s_class,
+        &game::CGammaMovement::s_class,
         &game::CCharClassGravittClawAttack::s_class,
         &game::CGravittClawAttack::s_class,
         &game::CCharClassGravittAIComponent::s_class,

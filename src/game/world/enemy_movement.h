@@ -98,6 +98,10 @@ class CEnemyMovement : public CCharacterMovement {
 
  protected:
     float leans_on_path() const;                                     // with the ground, but not on two legs
+    Motion motion_of(StepFrame& frame) const;                        // for the mover, with the speeds that it has now
+    void take_moved(const Moved& moved, StepFrame& frame);
+    // Other parts of it than the one that it moves with, before that one; what they meet changes its speed. vtable +0x13C. @ 0x002BC500
+    virtual void move_front(StepFrame& /*frame*/, MoveState& /*state*/) {}
     void ask_next(const Vector3* way, const Vector3* look, const float* how_much);   // what isn't given stays as in this step
 
  private:

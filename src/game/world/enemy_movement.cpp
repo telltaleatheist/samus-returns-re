@@ -557,34 +557,39 @@ bool CEnemyMovement::is_turned(StepFrame& frame) const {
 }
 
 bool CEnemyMovement::turn_round(bool only_after) {
-    static const StringId kTurn("turn180");              // its AI's settings say it: vtable +0x38. @ 0x005BA794
     auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
-    if (!ai || !ai->own() || !has_action(*entity, kTurn.c_str())) return false;
+    if (!ai || !ai->own()) return false;
+    const StringId action = ai->own()->turn_action(*entity);
+    if (!has_action(*entity, action.c_str())) return false;
     ActionAsked asked;
-    asked.name = kTurn;
+    asked.name = action;
     asked.only_after = only_after;
     if (!action_has(*entity, "Ignore Turn") && !turned_by_action() && start_action(*entity, asked)) since_turn = 0, ai->turned_round();
     if (its->along_ground && !action_has(*entity, "Ignore Turn")) walk.turn_round(ai->m_path);
     return true;
 }
 
+Motion CEnemyMovement::motion_of(StepFrame& frame) const {
+    Motion motion;
+    motion.m_seconds = frame.seconds;
+    motion.m_place = frame.from.place(), motion.m_angles = frame.from.angles();
+    motion.m_more_speed = more_speed, motion.m_speed = speed, motion.m_added = added;
+    motion.m40 = motion.m_carried = scaled(scaled(frame.carried, canonical(1.0f / frame.seconds)), frame.seconds);
+    motion.m_flattest = kFlattest;
+    return motion;
+}
+
+void CEnemyMovement::take_moved(const Moved& moved, StepFrame& frame) {
+    frame.to.put_at(moved.m_place);
+    speed = moved.m_speed, added = moved.m_added;
+}
+
 // First against the player, who only stops what goes at her, then against the level: that goes on with the speeds and the contacts of the first.
 void CEnemyMovement::move_through_level(StepFrame& frame) {
-    const float seconds = frame.seconds;
     MoveState move_state;
     MoveOptions options;
     options.m_leaves_ground = true;
-    Motion motion;
-    motion.m_seconds = seconds;
-    motion.m_place = frame.from.place(), motion.m_angles = frame.from.angles();
-    motion.m40 = motion.m_carried = scaled(scaled(frame.carried, canonical(1.0f / seconds)), seconds);
-    motion.m_flattest = kFlattest;
-    const auto go = [&] {
-        motion.m_more_speed = more_speed, motion.m_speed = speed, motion.m_added = added;
-        const Moved moved = move(options, motion, &move_state, this);
-        frame.to.put_at(moved.m_place);
-        speed = moved.m_speed, added = moved.m_added;
-    };
+    const auto go = [&] { take_moved(move(options, motion_of(frame), &move_state, this), frame); };
     static const StringId kAgainstPlayer("CharacterPlayerCollision");   // what kind of collider it is
     if (player_to_hurt() && !action_has(*entity, "Ignore Character Player Collision")) {
         CCollisionComponent* const its_colliders = colliders();
@@ -593,6 +598,7 @@ void CEnemyMovement::move_through_level(StepFrame& frame) {
         options.m_pushing_last = stopping;
         if (options.m_thing) go();
     }
+    move_front(frame, move_state);
     options.m_thing = collider();
     if (!options.m_thing) return;
     options.m_rounds = static_cast<uint32_t>(its->collision_rounds);

@@ -311,11 +311,12 @@ const DeathCameras::Camera* next_death_camera(const CEntity& creature, const Dea
     const CCameraComponent* const camera = game_camera(game_entities());
     if (!its || !camera) return nullptr;
     if (const auto* const plays = dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()); plays && std::strstr(plays->m_file.c_str(), "death")) return nullptr;
-    return places.m_from_afar ? &its->m_death_cameras.m_from_afar : &its->m_death_cameras.m_close;
+    const DeathCameras& cameras = its->death_cameras(creature);
+    return places.m_from_afar ? &cameras.m_from_afar : &cameras.m_close;
 }
 
 script::Properties death_camera_options(const CEntity& creature, const DeathCameras::Camera& which) {
-    const DeathCameras& cameras = settings_of(creature)->m_death_cameras;
+    const DeathCameras& cameras = settings_of(creature)->death_cameras(creature);
     int32_t frame = which.m_frame;
     bool other_side = cameras.m_other_side;
     if (frame == -1) {                               // as far as its action is

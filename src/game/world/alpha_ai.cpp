@@ -157,17 +157,18 @@ void CCharClassAlphaAIComponent::add_attacks() {
 
 Struck CCharClassAlphaAIComponent::struck(const CEntity& own) const { return action_has(own, "Alpha Allow Push") ? Struck::kPushed : Struck::kBlocked; }
 
-Bounds3 CCharClassAlphaAIComponent::fight_box(const CEntity& own) const {
-    Bounds3 box = CCharClassBaseAlphaAIComponent::fight_box(own);
+Bounds3 CCharClassBaseAlphaAIComponent::with_margin(Bounds3 box, const CEntity& own, const Vector3& margin) {
     const auto& rows = own.place.m_matrix.rows;
     const auto take_in = [](float& least, float& most, float at, float around) {
         for (const float end : {canonical(at + around), canonical(at - around)}) least = std::min(least, end), most = std::max(most, end);
     };
-    take_in(box.least.x, box.most.x, rows[0][3], m_fight_box.x);
-    take_in(box.least.y, box.most.y, rows[1][3], m_fight_box.y);
-    take_in(box.least.z, box.most.z, rows[2][3], m_fight_box.z);
+    take_in(box.least.x, box.most.x, rows[0][3], margin.x);
+    take_in(box.least.y, box.most.y, rows[1][3], margin.y);
+    take_in(box.least.z, box.most.z, rows[2][3], margin.z);
     return box;
 }
+
+Bounds3 CCharClassAlphaAIComponent::fight_box(const CEntity& own) const { return with_margin(CCharClassBaseAlphaAIComponent::fight_box(own), own, m_fight_box); }
 
 void CBaseAlphaAIComponent::declare(Declare<CBaseAlphaAIComponent>& d) { d.function<&CBaseAlphaAIComponent::add_mine_path>("AddElectricMinesLogicPath"); }
 
@@ -230,6 +231,49 @@ void CBaseAlphaAIComponent::add_mine_path(float preset, const char* path) {
     m_mine_paths[uint32_t(number)].append(String(path));
 }
 
+void CBaseAlphaAIComponent::find_ground(Touch& ground, float down) {
+    if (!g_level_shapes) return;
+    const Vector3 at = entity->place.place();
+    const Vector2 from{at.x, at.y}, to{at.x, canonical(at.y - down)};
+    NearestTouch below(at);
+    const bool any = g_level_shapes->m_space.test_line(kGeneric, {from, to, {canonical(to.x - from.x), canonical(to.y - from.y)}}, &below);
+    if (!any || (ground.m_collider.get() == below.m_touch.m_collider.get() && ground.m_edge == below.m_touch.m_edge)) return;
+    ground = below.m_touch;
+    find_path_along_ground();
+}
+
+void CBaseAlphaAIComponent::throw_away(const Hit& hit, float fast) {
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves) return;
+    float x = 0, y = 0;
+    if (hit.m_contact.m_says & Contact::kToward) {
+        x = hit.m_contact.m_toward.x, y = hit.m_contact.m_toward.y;
+    } else if (const CEntity* const target = target_of(*entity)) {   // FIX (A): the original reads through null without one
+        const Vector3 own = entity->place.place(), its = target->place.place();
+        x = canonical(own.x - its.x), y = canonical(own.y - its.y);
+        const float one = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y)))) + 0.0001f));
+        x = canonical(x * one), y = canonical(y * one);
+    }
+    moves->set_speed({canonical(x * fast), canonical(y * fast), 0});
+}
+
+float CBaseAlphaAIComponent::factor(const MetroidFactors& all, const Hit& hit, bool in_head) const {
+    const CGrabComponent* const holds = grab_of(*entity);
+    const bool is_held = holds && holds->is_in_grab();
+    const auto of = [&](float MetroidFactors::* core, float MetroidFactors::* head, float MetroidFactors::* held) { return all.*(is_held ? held : in_head ? head : core); };
+    using F = MetroidFactors;
+    const bool usual = g_time_speed == 1.0f;
+    if (hit.m_kinds & kWeaponBoost) {
+        if (hit.m_kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost, &F::grab_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase, &F::grab_plasma_beam_boost_phase);
+        if (hit.m_kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost, &F::grab_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase, &F::grab_spazer_beam_boost_phase);
+        if (hit.m_kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost, &F::grab_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase, &F::grab_wave_beam_boost_phase);
+        return 1.0f;
+    }
+    if (hit.m_kinds & kIceBeam) return hit.m_kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
+    if (hit.m_kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
+    return hit.m_kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
+}
+
 void CAlphaAIComponent::declare(Declare<CAlphaAIComponent>& d) {
     using C = CAlphaAIComponent;
     d.property<&C::m_uses_group_edges>("m_bUseSpawnGroupEdges", true);
@@ -271,35 +315,17 @@ bool CAlphaAIComponent::goes_by_motion_speed() const {
     return moves && moves->is_flying();
 }
 
-// By the weapon, for a part of it that can be hurt; while Samus holds it, for any. @ 0x0030B218
-float CAlphaAIComponent::factor(const Hit& hit, bool in_head) const {
-    const CGrabComponent* const holds = grab_of(*entity);
-    const bool is_held = holds && holds->is_in_grab();
-    const MetroidFactors& all = static_cast<const CCharClassAlphaAIComponent*>(own())->m_type == CCharClassAlphaAIComponent::Type::kEvolved ? static_cast<const MetroidFactors&>(CTunableCharClassAlphaEvolvedAIComponent::s_tunable)
-                                                                                            : CTunableCharClassAlphaAIComponent::s_tunable;
-    const auto of = [&](float MetroidFactors::* core, float MetroidFactors::* head, float MetroidFactors::* held) { return all.*(is_held ? held : in_head ? head : core); };
-    using F = MetroidFactors;
-    const bool usual = g_time_speed == 1.0f;
-    if (hit.m_kinds & kWeaponBoost) {
-        if (hit.m_kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost, &F::grab_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase, &F::grab_plasma_beam_boost_phase);
-        if (hit.m_kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost, &F::grab_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase, &F::grab_spazer_beam_boost_phase);
-        if (hit.m_kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost, &F::grab_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase, &F::grab_wave_beam_boost_phase);
-        return 1.0f;
-    }
-    if (hit.m_kinds & kIceBeam) return hit.m_kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
-    if (hit.m_kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
-    return hit.m_kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
-}
-
 // Only its core and its head can be hurt, and there beams do nothing without ice, a missile or a boost of Samus's in them.
 HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     static const StringId kCore("core"), kHead("head");
+    const MetroidFactors& all = static_cast<const CCharClassAlphaAIComponent*>(own())->m_type == CCharClassAlphaAIComponent::Type::kEvolved ? static_cast<const MetroidFactors&>(CTunableCharClassAlphaEvolvedAIComponent::s_tunable)
+                                                                                                                                            : CTunableCharClassAlphaAIComponent::s_tunable;
     if (entity->sleeps) entity->sleeps = m_may_sleep = false;
     const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
     const StringId part = colliders && hit.m_touched ? colliders->kind_of(*hit.m_touched) : StringId("");
     const bool in_core = part == kCore, in_head = part == kHead;
     const CGrabComponent* const holds = grab_of(*entity);
-    if (in_core || in_head || (hit.m_touched && colliders && holds && holds->is_in_grab())) hit.m_damage = canonical(hit.m_damage * factor(hit, in_head));
+    if (in_core || in_head || (hit.m_touched && colliders && holds && holds->is_in_grab())) hit.m_damage = canonical(hit.m_damage * factor(all, hit, in_head));
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
     if (!in_core && !in_head) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
@@ -341,19 +367,7 @@ void CAlphaAIComponent::was_hurt(const Hit& hit) {
 void CAlphaAIComponent::died(const Hit& hit) {
     CBaseAlphaAIComponent::died(hit);
     if (is_newborn()) drop_tutorial_message();
-    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
-    if (!moves) return;
-    float x = 0, y = 0;
-    if (hit.m_contact.m_says & Contact::kToward) {
-        x = hit.m_contact.m_toward.x, y = hit.m_contact.m_toward.y;
-    } else if (const CEntity* const target = target_of(*entity)) {   // FIX (A): the original reads through null without one
-        const Vector3 own = entity->place.place(), its = target->place.place();
-        x = canonical(own.x - its.x), y = canonical(own.y - its.y);
-        const float one = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y)))) + 0.0001f));
-        x = canonical(x * one), y = canonical(y * one);
-    }
-    const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_death_impulse;
-    moves->set_speed({canonical(x * fast), canonical(y * fast), 0});
+    throw_away(hit, static_cast<const CCharClassAlphaAIComponent*>(own())->m_death_impulse);
 }
 
 void CAlphaAIComponent::step(float delta) {
@@ -368,16 +382,7 @@ void CAlphaAIComponent::step(float delta) {
             if (CAttack* const next = choose_attack(asked, false)) part->begin(-1.0f, next, 0, StringId(""), 0);
         }
     }
-    if (g_level_shapes && !is_dead(entity)) {
-        const Vector3 at = entity->place.place();
-        const Vector2 from{at.x, at.y}, to{at.x, canonical(at.y - kDown)};
-        NearestTouch below(at);
-        const bool any = g_level_shapes->m_space.test_line(kGeneric, {from, to, {canonical(to.x - from.x), canonical(to.y - from.y)}}, &below);
-        if (any && (m_ground.m_collider.get() != below.m_touch.m_collider.get() || m_ground.m_edge != below.m_touch.m_edge)) {
-            m_ground = below.m_touch;
-            find_path_along_ground();
-        }
-    }
+    if (!is_dead(entity)) find_ground(m_ground, kDown);
     CBaseAlphaAIComponent::step(delta);
 }
 

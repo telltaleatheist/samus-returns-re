@@ -12,7 +12,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 ## In short
 
-**One thing stops the way for good: the Gamma Metroid** of `s025_area2b`. Nothing of its own is ported: it stands there and does nothing. The seal wants eight DNA, one of every Metroid here, so without this one the pool stays full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
+**The Gamma Metroid** of `s025_area2b` stopped the way for good. Now it flies about, can be killed and leaves its DNA ([gamma.md](gamma.md)); it doesn't attack yet. The seal wants eight DNA, one of every Metroid here, so without this one the pool would stay full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
 
 The Varia Suit can be taken, and the hot caves before the Gamma do nothing to her in it (tried).
 
@@ -59,7 +59,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | the elevator rides (tried) |
 | 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires do nothing and let her by; the suit can be taken |
 | 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | | tried: with the Varia Suit the heat does nothing; without it, it kills her in some four seconds |
-| 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | "The Gamma" | tried: it stands there, both doors stay shut |
+| 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | [gamma.md](gamma.md) | tried: it flies, both doors are locked until it is dead, and she gets its DNA |
 | 23 | blocks for missiles, weight and bombs, black wallfires, a long shaft up, a block for the Power Beam, `LE_AmmoCharge` | [blocks.md](blocks.md) | |
 | 24 | **the Wave Beam**, behind `Door009` with a shield for missiles | [items.md](items.md), [shots.md](shots.md) | tried: she takes it |
 | 25 | with it `Door008` back to the start, and `Door019`; from here row 16 | [doors.md](doors.md) | |
@@ -107,7 +107,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
 | Arachnus | 02 | below | 53.5 | stands there |
-| the Gamma | 02b | below | 101.9 | stands there |
+| the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, doesn't attack |
 
 02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
 
@@ -184,7 +184,7 @@ Over the ported `CBossAIComponent`. All of it is its own:
 
 The valve comes only from Area 3 on: this level has none. Which of the attacks this one uses, its first, wasn't looked up: its behavior file should be read before the attacks are shared out.
 
-**The least that opens the way** is a Gamma that is there, can be killed, and leaves its DNA.
+**The least that opens the way**, a Gamma that is there, can be killed and leaves its DNA, is ported: [gamma.md](gamma.md) says what of it is left out.
 
 ## The Lightning Armor
 
@@ -223,9 +223,9 @@ Each row is one hand-in. The first four open the way.
 | | what | KB | after |
 |---|---|---|---|
 | 1 | done: the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
-| 2 | **stops the way:** the Gamma, first part: it moves, chases and flees, can be hurt and killed, leaves its DNA; its doors | 30 | |
-| 3 | **stops the way:** the Gamma, second part: the rest of its AI and its settings | 30 | 2 |
-| 4 | **stops the way until known otherwise:** the Gamma's attacks with its body | 15 | 3 |
+| 2 | done: the Gamma, first part: it flies, can be hurt and killed, leaves its DNA; its doors | 12 | |
+| 3 | the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
+| 4 | the Gamma's attacks with its body | 15 | 3 |
 | 5 | the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |

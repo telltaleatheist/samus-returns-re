@@ -45,6 +45,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     const CClass* get_class() const override { return &s_class; }
 
     virtual void add_states(AIStateMachine& to, CEntity& creature) const;   // vtable +0x24. @ 0x005BA960
+    virtual StringId turn_action(const CEntity& /*own*/) const { return StringId("turn180"); }   // that turns it round. vtable +0x38. @ 0x005BA794
     virtual void add_presets() {}                    // vtable +0x50, the ways in which it may attack. @ 0x004384C4
     virtual void add_attacks() {}                    // vtable +0x54, the settings of its attacks. @ 0x004384C0
     // Of a hit on its creature: whether the AI is asked what it does, and whether it does no harm. Some creatures have their own. vtable +0x30, +0x34. @ 0x005BABA4, 0x005BA7A4
