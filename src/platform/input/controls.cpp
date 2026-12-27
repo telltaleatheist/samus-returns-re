@@ -10,10 +10,11 @@ namespace msr {
 const std::array<ControlDefault, kControlCount> kControls = {{
     {"a", "L", "east"}, {"b", "K", "south"}, {"x", "I", "north"}, {"y", "J", "west"},
     {"l", "Q", "leftshoulder"}, {"r", "E", "rightshoulder"}, {"zl", "U", "lefttrigger"}, {"zr", "O", "righttrigger"},
-    {"start", "Return", "start"}, {"select", "Backspace", "back"},
+    {"start", "Return", "start"}, {"select", "Backspace", ""},
     {"up", "Up", "dpup"}, {"down", "Down", "dpdown"}, {"left", "Left", "dpleft"}, {"right", "Right", "dpright"},
     {"circle_up", "W", ""}, {"circle_down", "S", ""}, {"circle_left", "A", ""}, {"circle_right", "D", ""},
     {"second_up", "Keypad 8", ""}, {"second_down", "Keypad 2", ""}, {"second_left", "Keypad 4", ""}, {"second_right", "Keypad 6", ""},
+    {"map", "M", "back"},
 }};
 
 ControlSettings::ControlSettings() {

@@ -322,6 +322,7 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_drawing.cpp
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
+  src/upgrades/map_view.cpp
   src/game/world/input_component.cpp
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp

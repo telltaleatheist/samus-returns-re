@@ -1,0 +1,327 @@
+# The map over the view, in the first level: the small one while she plays, the whole one on its button, and when neither is there. The way is first_level.buttons's, whose head says how this is written, up to
+# a door after the first save station. `map` is the map's button; sees: which of the two is over the view, small, whole or nothing, else the run fails. While the whole one is there the game's steps don't count, only the lines'.
+
+# The title, an empty file, the story and the landing; right, past the first creature
+a* free 3000
+none 22
+sees small
+# It opens, she stays where she is whatever is pressed, and B closes it
+map 1
+none 2
+sees whole
+right 30
+sees whole
+none 2
+b 3
+sees small
+none x<-9340 1
+# And by its own button, which only opens it once however long it is held
+map 20
+sees whole
+none 2
+map 2
+none 2
+sees small
+right 100
+right+b* x>-1900 300
+right+y* 20
+right+y* 1
+none+y* clear<1700 400
+none 10
+right+y* x>-700 60
+right 5
+right+b* x>-280 60
+right+b* x>200 90
+right x>450 60
+none 10
+right+r+y* 60
+left x<1780
+none 5
+right 1
+l+@46 8
+l+@46+y* 16
+right x>2130 40
+none 4
+b 10
+right+b 12
+up 40
+left+b 14
+left 6
+right+b 14
+right 10
+right x>2560 60
+right 4
+right x>2950 60
+left 13
+none ground 40
+right x>3300 60
+none 5
+l+@52 8
+l+r+@52+y* 24
+none 20
+right x>3620 40
+none 4
+b 11
+right+b 14
+none 6
+left+b 6
+right+b 10
+right 10
+up 40
+right+y* 100
+left x<5000 40
+none y<2560 60
+right y<2350 60
+none ground 40
+right 6
+left 2
+down 6
+none+y* clear<900 150
+left+y* x<4100 60
+left x<3700 60
+left x<3450 60
+none 10
+left+y* 60
+left 22
+left y<1000 40
+none 5
+right 1
+right+y* x>1500 60
+right+y* y<700 60
+none ground 60
+left 1
+left+y* 26
+none 6
+left+up+y* clear<900 90
+left+y* x<900 90
+left y<-300 90
+right 1
+none ground 90
+right 2
+none+y* clear<900 90
+right+y* x>2050 120
+b 6
+b+y* 14
+right+y* 30
+none+y* 20
+down 8
+none+y* 12
+up 6
+right 40
+right 10
+right+b 10
+right x>4120 40
+none 4
+down 6
+r+y* 24
+up 6
+right x>5150 90
+right+b 12
+right x>5850 40
+right 1
+down 6
+r+y* 12
+up 6
+right x>6300 40
+l+@5+y* clear<1200 60
+right 40
+right y<-700 60
+left 6
+none ground 60
+l+@-80+y* 40
+right x>7320 9
+none ground 40
+right+y* x>7750 60
+none 14
+left x<7250 60
+none y<-2700 60
+left x<6560 60
+# A station takes her: neither
+none 60
+sees nothing
+map 2
+none 2
+sees nothing
+none message 300
+sees nothing
+map 2
+none 2
+sees nothing
+none 20
+a* free 200
+none 4
+right+y* x>8250 120
+right x>8900 90
+sees small
+none 6
+r+y* 16
+none 16
+# B closes it without a jump, even as she could jump
+map 1
+none 2
+sees whole
+b 3
+sees small
+none 2
+none ground 1
+# Through a door that makes the picture black: the small one stays, the whole one waits
+right x>9457 100
+sees small
+right+map 2
+right 4
+sees small
+right x>9900 100
+right+b 14
+right x>10560 30
+none 6
+y* 20
+down 6
+y* 20
+up 6
+
+# The Morph Ball's sphere
+right 20
+none message 200
+sees nothing
+map 2
+none 2
+sees nothing
+
+# Back, and by the ball's tunnel down to the save station
+none 20
+a* free 200
+none 4
+left x<10000 60
+left 8
+right 20
+none 6
+down 6
+r+y* 14
+none 4
+y* 10
+r+y* 30
+up 4
+none 4
+down 6
+none 4
+down 6
+right x>11540 120
+right 30
+right 30
+up 8
+none 10
+left x<12210 30
+none message 200
+sees nothing
+
+# Past the seal, and up from an edge as the ball around Door004
+none 30
+a* free 300
+left+y* 60
+left+y* x<8500 120
+left+b 14
+left x<7900 40
+left x<7460 40
+none 10
+left x<6770 60
+left+b 14
+left x<6200 60
+none 4
+l+@172+y* 8
+l+@165+y* clear<1200 90
+left x<6000 60
+left+b 14
+left x<5450 60
+none 6
+left x<4960 40
+none 5
+right 1
+b 11
+right+b 14
+up ball 60
+right 30
+up 10
+none 5
+b 12
+# Another such door, where the black stays a little after she is through
+left+b* 60
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small
+left 1
+sees small

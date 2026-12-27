@@ -53,6 +53,9 @@ struct Game {
         for (SDL_Event event; SDL_PollEvent(&event);)
             input.handle_event(event);
         input.step();
+        hear();
+    }
+    void hear() {
         listener.m_count = 0;
         step_input(1.0f / 30.0f);
     }
@@ -200,6 +203,52 @@ struct MadeUpGamepad {
 
 bool near(float a, float b) { return SDL_fabsf(a - b) < 0.015f; }
 
+// The map lies over the game, which waits: the game isn't stepped then, only the buttons are.
+void the_map_takes_the_buttons() {
+    for (const bool by_gamepad : {true, false}) {
+        Game game;
+        CHECK(game.input.start());
+        MadeUpGamepad pad;
+        const auto map = [&](bool down) { by_gamepad ? pad.button(SDL_GAMEPAD_BUTTON_BACK, down) : key(SDL_SCANCODE_M, down); };
+        const auto wait = [&] {
+            for (SDL_Event event; SDL_PollEvent(&event);) game.input.handle_event(event);
+            game.input.step();
+        };
+        key(SDL_SCANCODE_J, true);        // Y and L are held as it opens
+        key(SDL_SCANCODE_Q, true);
+        game.step();
+        CHECK(game.held(kInputY) && game.held(kInputL) && !game.input.map_pressed() && !game.input.cancel_pressed());
+        map(true);
+        key(SDL_SCANCODE_I, true);        // and X is pressed in the same step
+        wait();
+        CHECK(game.input.map_pressed());
+        game.input.game_waits();
+        wait();
+        CHECK(!game.input.map_pressed());   // still held
+        map(false);
+        key(SDL_SCANCODE_Q, false);
+        wait();
+        key(SDL_SCANCODE_Q, true);        // L was let go in between
+        key(SDL_SCANCODE_D, true);
+        key(SDL_SCANCODE_K, true);
+        wait();
+        CHECK(game.input.cancel_pressed() && !game.input.map_pressed());
+        game.input.game_goes_on();
+        game.hear();
+        CHECK(game.held(kInputY) && !game.pressed(kInputY));                                  // goes on
+        CHECK(!game.held(kInputB) && !game.held(kInputX) && !game.held(kInputL) && game.value(kInputStickX) == 1.0f);
+        game.step();
+        CHECK(!game.held(kInputB) && !game.held(kInputX) && !game.held(kInputL));             // for as long as they are held
+        key(SDL_SCANCODE_K, false);
+        game.step();
+        key(SDL_SCANCODE_K, true);
+        game.step();
+        CHECK(game.pressed(kInputB) && !game.held(kInputX));                                  // pressed anew it counts
+        for (const SDL_Scancode each : {SDL_SCANCODE_J, SDL_SCANCODE_Q, SDL_SCANCODE_I, SDL_SCANCODE_D, SDL_SCANCODE_K}) key(each, false);
+        game.step();
+    }
+}
+
 void the_next_gamepad_takes_over() {
     Game game;
     CHECK(game.input.start());
@@ -226,7 +275,7 @@ void a_gamepad_plays() {
         const struct { SDL_GamepadButton button; uint64_t input; } all[] = {
             {SDL_GAMEPAD_BUTTON_EAST, kInputA}, {SDL_GAMEPAD_BUTTON_SOUTH, kInputB}, {SDL_GAMEPAD_BUTTON_NORTH, kInputX},
             {SDL_GAMEPAD_BUTTON_WEST, kInputY}, {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, kInputL}, {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, kInputR},
-            {SDL_GAMEPAD_BUTTON_START, kInputStart}, {SDL_GAMEPAD_BUTTON_BACK, kInputStart}, {SDL_GAMEPAD_BUTTON_DPAD_UP, kInputUp},
+            {SDL_GAMEPAD_BUTTON_START, kInputStart}, {SDL_GAMEPAD_BUTTON_DPAD_UP, kInputUp},
             {SDL_GAMEPAD_BUTTON_DPAD_DOWN, kInputDown}, {SDL_GAMEPAD_BUTTON_DPAD_LEFT, kInputLeft}, {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kInputRight}};
         for (const auto& b : all) {
             pad.button(b.button, true);
@@ -319,6 +368,15 @@ void the_settings_file(const std::string& folder) {
     CHECK(problems.empty() && std::filesystem::exists(path));
     CHECK(read.controls.keys == standard.keys && read.controls.buttons == standard.buttons && read.controls.circle_pad == "left");
     CHECK(read.controls.dead_zone == standard.dead_zone && read.controls.full_at == standard.full_at && read.controls.trigger == standard.trigger);
+
+    CHECK(read.map.small && read.map.small_width == 22 && read.map.small_height == 24 && read.map.small_across == 2 && read.map.small_down == 3 && read.map.small_zoom == 80);
+    CHECK(read.map.small_ground == 55 && read.map.whole_width == 92 && read.map.whole_height == 90 && read.map.whole_zoom == 160 && read.map.whole_ground == 88);
+    std::ofstream(path) << "[map]\nsmall = false\nsmall_width = 30\nwhole_ground = 0\nsmall_zoom = 401\nsmall_across = 95\nwide = 3\n[keyboard]\nmap = ['N']\n[gamepad]\nmap = ['start']\n";
+    const Settings with_map = load_settings(path, &problems);
+    CHECK(!with_map.map.small && with_map.map.small_width == 30 && with_map.map.whole_ground == 0 && with_map.map.small_zoom == 80 && with_map.map.small_across == 95);
+    CHECK((with_map.controls.keys[kMap] == std::vector<std::string>{"N"}) && (with_map.controls.buttons[kMap] == std::vector<std::string>{"start"}));
+    CHECK(problems.size() == 2 && problems[0].key == "settings.bad_number" && problems[1].key == "settings.unknown_key");
+    problems.clear();
 
     std::ofstream(path) << "[keyboard]\na = ['Space', \"'\"] # two\nb = 'K'\nx = []\ny = ['J'\nl = ['Nokey', 'Q']\nr = 5\n"
                            "[gamepad]\na = ['south', 'righttrigger',]\nb = ['bottom']\ncircle_pad = 'right'\ndead_zone = 25\nfull_at = 90\ntrigger = lots\n";
@@ -418,6 +476,7 @@ int main(int count, char** arguments) {
     keys_press_what_they_are_bound_to();
     no_press_is_lost_between_steps();
     a_gamepad_plays();
+    the_map_takes_the_buttons();
     the_next_gamepad_takes_over();
     settings_choose_the_controls();
     std::error_code error;

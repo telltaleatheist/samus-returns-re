@@ -38,6 +38,7 @@
 #include "game/world/sound_there.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
+#include "upgrades/map_view.h"
 
 namespace msr {
 
@@ -55,7 +56,7 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -123,24 +124,39 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
 
+    auto map_view = std::make_unique<MapView>(map);
+    if (window)
+        window->draw_over = [&map_view](gfx::Renderer& renderer, const gfx::Rect& view, int height) { map_view->draw(renderer, {view.x, view.y, view.width, view.height}, height); };
+
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     game::run_main_loop(game::run_frame, [&] {
-        wait_for_step(pacer, host);
-        if (made_up)
-            made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
-        take_events(input);
+        do {   // the whole map holds the game still: its next frame comes once it is closed
+            wait_for_step(pacer, host);
+            if (made_up)
+                made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
+            take_events(input);
+            const bool was_open = map_view->is_open();
+            map_view->step(input.map_pressed(), input.cancel_pressed());
+            if (!was_open && map_view->is_open())
+                input.game_waits();
+            if (was_open && !map_view->is_open())
+                input.game_goes_on();   // what closes the map is no jump and no shot
+            if (pacer.steps_taken() == frames)
+                request_close();
+        } while (map_view->is_open() && !close_requested());
         if (const SDL_JoystickID now = SDL_GetGamepadID(input.playing()); now != playing) {
             playing = now;
             menus->buttons_changed();
         }
-        if (pacer.steps_taken() == frames)
-            request_close();
     });
     const auto* const main_menu = static_cast<const game::MainMenuMode*>(object->find_mode(String("MAINMENU")));
     const auto* const menu = main_menu ? static_cast<const game::CLowerScreenMenu*>(main_menu->m_menu.get()) : nullptr;
     const int menu_state = menu ? menu->m_state : 0;
+    if (window)
+        window->draw_over = nullptr;
+    map_view.reset();
     game::wait_for_save();
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);

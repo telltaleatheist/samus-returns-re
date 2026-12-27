@@ -11,6 +11,7 @@ enum Control {
     kA, kB, kX, kY, kL, kR, kZL, kZR, kStart, kSelect, kUp, kDown, kLeft, kRight,
     kCircleUp, kCircleDown, kCircleLeft, kCircleRight,     // the Circle Pad, pushed all the way
     kSecondUp, kSecondDown, kSecondLeft, kSecondRight,     // the second stick, the same
+    kMap,                                                  // ours: the game doesn't hear of it
     kControlCount
 };
 

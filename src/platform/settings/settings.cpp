@@ -39,6 +39,14 @@ constexpr const char* kMessagesSection =
     "\n"
     "# The window at the bottom of the view with a message that teaches you something.\n"
     "[messages]\n";
+constexpr const char* kMapTable = "map";
+constexpr const char* kSmall = "small";
+constexpr const char* kMapSection =
+    "\n"
+    "# The map over the view: a small one in the upper right corner while you play, and the whole one on the map's button.\n"
+    "[map]\n"
+    "# true: the small one is there. false: it isn't.\n"
+    "small = true\n";
 constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
@@ -84,6 +92,25 @@ constexpr PlaceSetting kPlaces[] = {
     {"across", "How far it is moved to the right, in percent of the view's width. Below 0: to the left.", &MessagePlace::across, -100, 100},
     {"down", "How far it is moved down, in percent of the view's height. Below 0: up.", &MessagePlace::down, -100, 100},
     {"size", "How large it is, in percent. It grows and shrinks about the middle of its lower edge.", &MessagePlace::size, 25, 200},
+};
+
+struct MapSetting {
+    const char* name;
+    const char* comment;
+    int MapSettings::* value;
+    int least, most;
+};
+constexpr MapSetting kMapNumbers[] = {
+    {"small_width", "How wide the small one is, in percent of the view's width.", &MapSettings::small_width, 5, 100},
+    {"small_height", "How high it is, in percent of the view's height.", &MapSettings::small_height, 5, 100},
+    {"small_across", "How far it is from the view's right edge, in percent of its width.", &MapSettings::small_across, 0, 95},
+    {"small_down", "How far it is from the view's upper edge, in percent of its height.", &MapSettings::small_down, 0, 95},
+    {"small_zoom", "How large its squares are, in percent of those on the 3DS.", &MapSettings::small_zoom, 25, 400},
+    {"small_ground", "How much its background hides of the game, in percent.", &MapSettings::small_ground, 0, 100},
+    {"whole_width", "The same for the whole one, which is in the middle of the view.", &MapSettings::whole_width, 20, 100},
+    {"whole_height", "", &MapSettings::whole_height, 20, 100},
+    {"whole_zoom", "How large its squares get at most, to fill it.", &MapSettings::whole_zoom, 25, 400},
+    {"whole_ground", "", &MapSettings::whole_ground, 0, 100},
 };
 
 bool read_file(const std::string& path, std::string* text) {
@@ -154,6 +181,9 @@ std::string default_file() {
     std::string text = std::string(kGameSection) + kVideoSection + kMessagesSection;
     for (const PlaceSetting& p : kPlaces)
         text += std::string("# ") + p.comment + "\n" + p.name + " = " + std::to_string(MessagePlace{}.*p.value) + "\n";
+    text += kMapSection;
+    for (const MapSetting& m : kMapNumbers)
+        text += (*m.comment ? std::string("# ") + m.comment + "\n" : "") + m.name + " = " + std::to_string(MapSettings{}.*m.value) + "\n";
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, c.key);
@@ -269,6 +299,11 @@ const PlaceSetting* place_named(const std::string& table, const std::string& nam
     return table != kMessages || at == std::end(kPlaces) ? nullptr : at;
 }
 
+const MapSetting* map_named(const std::string& table, const std::string& name) {
+    const auto at = std::find_if(std::begin(kMapNumbers), std::end(kMapNumbers), [&](const MapSetting& m) { return name == m.name; });
+    return table != kMapTable || at == std::end(kMapNumbers) ? nullptr : at;
+}
+
 bool is_control_setting(const std::string& table, const std::string& name) {
     return (table == kKeyboard && control_named(name)) ||
            (table == kGamepad && (control_named(name) || number_named(name) || name == kCirclePad));
@@ -357,12 +392,18 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
             const bool language = table == kTable && read.name == kLanguage;
             const PlaceSetting* const place = place_named(table, read.name);
-            if (!dump && !vsync && !language && !place && !is_control_setting(table, read.name))
+            const MapSetting* const map = map_named(table, read.name);
+            const bool small = table == kMapTable && read.name == kSmall;
+            if (!dump && !vsync && !language && !place && !map && !small && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
             else if (place)
                 read_whole_number(line, read, at, key, place->least, place->most, &(settings.messages.*place->value), problems);
+            else if (map)
+                read_whole_number(line, read, at, key, map->least, map->most, &(settings.map.*map->value), problems);
+            else if (small)
+                read_switch(line, read, at, key, &settings.map.small, problems);
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
             else if (language)

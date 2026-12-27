@@ -1,0 +1,40 @@
+// Ours: the game's map over its view, for one screen: a small one in a corner while playing, and the whole one on a button, while the game stands still. docs/map-view.md.
+#pragma once
+#include "platform/gfx/draw_settings.h"
+#include "platform/settings/settings.h"
+
+namespace msr::resource {
+class Resource;
+}
+
+namespace msr {
+
+struct ViewRect {
+    int x, y, width, height;   // in pixels, from the upper left corner
+};
+
+class MapView {
+public:
+    explicit MapView(const MapSettings& settings);
+    ~MapView();   // while the game's textures are there
+    MapView(const MapView&) = delete;
+    MapView& operator=(const MapView&) = delete;
+
+    // Once a step. `pressed`: the map's button went down; `cancelled`: the one that goes back in a menu.
+    void step(bool pressed, bool cancelled = false);
+    bool shows_small() const { return shows_small_; }
+    bool is_open() const { return is_open_; }   // the whole one is there: the game stands still
+    // Over what is there: `view` is where the game's view lies in a picture of that height.
+    void draw(gfx::Renderer& renderer, const ViewRect& view, int height);
+
+private:
+    MapSettings settings_;
+    bool is_open_ = false, shows_small_ = false;
+    bool goes_through_door_ = false;   // through one with the picture black meanwhile, until it is light again
+    float seconds_ = 0;      // her mark's time
+    resource::Resource* file_ = nullptr;
+};
+
+extern const MapView* g_map_view;   // the one of the game that runs, or null
+
+}  // namespace msr

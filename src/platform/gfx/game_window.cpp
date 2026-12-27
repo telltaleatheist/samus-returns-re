@@ -28,6 +28,8 @@ DrawSettings stood_up(const void* texels, int across, int length, const Rect& to
     s.textures[0].texels = texels;
     s.textures[0].width = uint16_t(across);
     s.textures[0].height = uint16_t(length);
+    s.textures[0].magnify_linear = true;
+    s.textures[0].minify = 3;
     for (Stage& stage : s.stages)
         stage.color_sources[0] = stage.alpha_sources[0] = 15;   // the stage before
     s.stages[0].color_sources[0] = 3;                           // the texture
@@ -46,7 +48,7 @@ DrawSettings stood_up(const void* texels, int across, int length, const Rect& to
 
 std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char* title, std::string* why, const ScreenLayout& layout) {
     std::unique_ptr<GameWindow> made(new GameWindow);
-    made->layout_ = layout;
+    made->first_ = made->layout_ = layout;
     made->vsync_ = vsync;
     GraphicsCard::Failure failure;
     made->card_ = GraphicsCard::open(&failure);
@@ -98,11 +100,32 @@ bool GameWindow::put_together() {
     const uint64_t failed = together_->failed();
     const Draw draw = {kIndices, 6, false};
     together_->draw(stood_up(&top_, SettingsRenderer::kAcross, SettingsRenderer::kTopLength, layout_.top, layout_.height), draw);
-    together_->draw(stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, layout_.touch, layout_.height), draw);
+    if (layout_.touch.width)
+        together_->draw(stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, layout_.touch, layout_.height), draw);
+    if (draw_over)
+        draw_over(*together_, layout_.top, layout_.height);
     return together_->failed() == failed;
 }
 
-bool GameWindow::show() { return window_ && put_together() && card_->show(whole_) && vsync_; }
+void GameWindow::fit(int width, int height) {
+    if (width < 1 || height < 1) return;   // as small as an icon
+    const Rect to = fitted(first_.width, first_.height, width, height);
+    if (to.width < 1 || to.height < 1 || (to.width == layout_.width && to.height == layout_.height)) return;
+    if (!card_->resize_picture(whole_, to.width, to.height)) return;   // the one before stays, and is stretched
+    const auto scaled = [&](const Rect& r) {
+        const auto x = [&](int at) { return int(int64_t(at) * to.width / first_.width); };
+        const auto y = [&](int at) { return int(int64_t(at) * to.height / first_.height); };
+        return Rect{x(r.x), y(r.y), x(r.x + r.width) - x(r.x), y(r.y + r.height) - y(r.y)};
+    };
+    layout_ = {to.width, to.height, scaled(first_.top), scaled(first_.touch)};
+}
+
+bool GameWindow::show() {
+    if (!window_) return false;
+    int width = 0, height = 0;
+    if (SDL_GetWindowSizeInPixels(window_, &width, &height)) fit(width, height);
+    return put_together() && card_->show(whole_) && vsync_;
+}
 
 bool GameWindow::read(Image* out) { return put_together() && card_->read(whole_, out); }
 

@@ -52,6 +52,7 @@
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 #include "platform/system/close_request.h"
+#include "upgrades/map_view.h"
 
 // The time that run_game goes by: each step is due at once.
 namespace { uint64_t now_ns = 0; }
@@ -267,6 +268,8 @@ bool read_controls(const std::string& text, Command& to) {
         else if (one[0] == '@') {
             const float angle = std::strtof(one.c_str() + 1, nullptr) * 0.017453292f;
             to.x = std::cos(angle), to.y = std::sin(angle);
+        } else if (one == "map") {
+            to.buttons.push_back({gamepad_source(kControls[kMap].button), again});
         } else {
             const auto its = std::find_if(kControls.begin(), kControls.begin() + kCircleUp, [&](const ControlDefault& each) { return one == each.name || one == "d" + std::string(each.name); });
             if (its == kControls.begin() + kCircleUp) return false;
@@ -323,6 +326,14 @@ void expect(std::istringstream& words) {
     what == "area" || what == "light" ? std::printf("ok: step %u: %s\n", step_now, what == "area" ? "another level" : "the picture isn't dark") : std::printf("ok: step %u: at least %.0f of %s\n", step_now, double(least), what.c_str());
 }
 
+const char* map_seen() { return !g_map_view ? "nothing" : g_map_view->is_open() ? "whole" : g_map_view->shows_small() ? "small" : "nothing"; }
+
+// Which of the maps is over the view.
+void sees(const std::string& which) {
+    if (which != map_seen()) return fail("step " + std::to_string(step_now) + ": of the map " + map_seen() + " is seen, not " + which);
+    std::printf("ok: step %u: of the map %s is seen\n", step_now, which.c_str());
+}
+
 // Words that take no step. False for one that isn't known.
 bool obeys(const std::string& line) {
     std::istringstream words(line);
@@ -333,6 +344,7 @@ bool obeys(const std::string& line) {
         std::printf("-- %s: ", name.c_str()), tell_state(), save(name), done.push_back(line);
         return true;
     }
+    if (what == "sees") return words >> name, sees(name), done.push_back(line), true;
     if (what == "expect") return expect(words), done.push_back(line), true;
     if (!asks) return false;
     float across = 2000, up = 900, wide = 50;

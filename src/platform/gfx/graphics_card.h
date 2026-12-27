@@ -61,6 +61,7 @@ public:
     Picture make_picture(int width, int height);   // black, with depths of its own
     // With more `sizes` than one, each is half the one before, and `rgba` has them one after the other.
     Texture make_texture(int width, int height, const uint8_t* rgba, int sizes = 1);
+    bool resize_picture(Picture picture, int width, int height);   // black again
     void forget_texture(Texture texture);   // let go once what was asked for with it is done
     int height(Picture picture) const { return pictures_.at(size_t(picture)).height; }
     bool clear(Picture picture, const Clear& what);
@@ -96,6 +97,8 @@ private:
         SDL_GPUTexture *color, *depth;
         int width, height;
     };
+    bool make_parts(int width, int height, PictureParts* out);
+    bool blacken(Picture picture);
     struct PipelineKept {
         Program program;
         bool by_distance;

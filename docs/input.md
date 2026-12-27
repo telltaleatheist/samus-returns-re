@@ -69,6 +69,8 @@ Two menus also ask which console it is (0x004507F8, 0x00453754, 0x004AC898, 0x00
 
 **Ours always says New 3DS,** so a gamepad's right stick moves the map.
 
+The control `map` is ours alone and the game doesn't hear of it: [map-view.md](map-view.md).
+
 ## What a button does
 
 Samus's input part (`CInputComponent`, `src/game/world/input_component.h`) listens for all inputs. In its step (0x2D911C) it makes *actions* of them by a layout

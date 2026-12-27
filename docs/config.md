@@ -23,7 +23,15 @@ fails instead of writing among a player's files.
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[messages] across`, `down` | 0 | how far the window with a message that teaches something is moved from the original's place, to the right and down, in percent of the view, -100 to 100 |
 | `[messages] size` | 100 | how large that window and its text are, in percent, 25 to 200. The middle of its lower edge stays |
-| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
+| `[map] small` | `true` | the small map in the upper right corner while you play is there ([map-view.md](map-view.md)) |
+| `[map] small_width`, `small_height` | 22, 24 | how large it is, in percent of the view's width and height, 5 to 100 |
+| `[map] small_across`, `small_down` | 2, 3 | how far it is from the view's right and upper edges, in percent, 0 to 95 |
+| `[map] small_zoom` | 80 | how large its squares are, in percent of those on the 3DS, 25 to 400 |
+| `[map] small_ground` | 55 | how much its background hides of the game, in percent, 0 to 100 |
+| `[map] whole_width`, `whole_height` | 92, 90 | how large the whole map is, in percent of the view, 20 to 100 |
+| `[map] whole_zoom` | 160 | how large its squares get at most, to fill it, in percent of those on the 3DS, 25 to 400 |
+| `[map] whole_ground` | 88 | how much its background hides of the game, in percent, 0 to 100 |
+| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
 | `[gamepad] full_at` | 95 | percent of it that counts as all the way, 91 to 100 |
@@ -43,7 +51,8 @@ fails instead of writing among a player's files.
 | A, B, X, Y | L, K, I, J | the right, bottom, top and left face button, by place and not by letter |
 | L, R | Q, E | the shoulder buttons |
 | ZL, ZR | U, O | the triggers |
-| START, SELECT | Return, Backspace | start, back |
+| START, SELECT | Return, Backspace | start, none: SELECT does what START does |
+| the whole map, which the 3DS has no button for | M | back |
 | D-pad | the arrow keys | the D-pad |
 | Circle Pad | W, A, S, D | the left stick |
 | the second stick | keypad 8, 4, 2, 6 | the right stick |

@@ -1,5 +1,6 @@
 // The game's two screens in one picture, and that picture in a window. docs/renderer.md, "The window".
 #pragma once
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -24,8 +25,12 @@ public:
     GameWindow& operator=(const GameWindow&) = delete;
 
     SettingsRenderer& renderer() { return *renderer_; }   // what the game draws with
+    // Asked each time the screens have been put together: draws over them. Where the top one lies, and the picture's height, in pixels.
+    std::function<void(Renderer& renderer, const Rect& top, int height)> draw_over;
     // Shows what the game drew last. True when it waited for the screen's refresh; false without `vsync`, or when nothing was shown.
     bool show();
+    // The picture gets as many pixels as it takes in a window of that size. `show` asks for its own.
+    void fit(int width, int height);
     // The same picture, read back.
     bool read(Image* out);
     const std::string& problem() const { return card_->problem(); }
@@ -34,7 +39,8 @@ private:
     GameWindow() = default;
     bool put_together();
 
-    ScreenLayout layout_;
+    ScreenLayout first_;    // as it was asked for
+    ScreenLayout layout_;   // and in the picture's pixels now
     SDL_Window* window_ = nullptr;
     bool vsync_ = false;
     std::unique_ptr<GraphicsCard> card_;

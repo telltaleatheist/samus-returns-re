@@ -188,20 +188,43 @@ SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUs
     return SDL_CreateGPUTexture(device_, &t);
 }
 
-GraphicsCard::Picture GraphicsCard::make_picture(int width, int height) {
+bool GraphicsCard::make_parts(int width, int height, PictureParts* out) {
     PictureParts p = {make(kColorFormat, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height), nullptr, width, height};
     if (p.color)
         p.depth = make(depth_format_, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
     if (!p.depth) {
         fail("no room for a picture");
         SDL_ReleaseGPUTexture(device_, p.color);
-        return -1;
+        return false;
     }
-    pictures_.push_back(p);
-    Clear all;   // a new one holds whatever was in its memory
+    *out = p;
+    return true;
+}
+
+bool GraphicsCard::blacken(Picture picture) {   // a new one holds whatever was in its memory
+    Clear all;
     all.color = all.depth = true;
+    return clear(picture, all);
+}
+
+GraphicsCard::Picture GraphicsCard::make_picture(int width, int height) {
+    PictureParts p;
+    if (!make_parts(width, height, &p))
+        return -1;
+    pictures_.push_back(p);
     const Picture made = int(pictures_.size()) - 1;
-    return clear(made, all) ? made : -1;
+    return blacken(made) ? made : -1;
+}
+
+bool GraphicsCard::resize_picture(Picture picture, int width, int height) {
+    PictureParts p;
+    if (!make_parts(width, height, &p))
+        return false;
+    PictureParts& its = pictures_.at(size_t(picture));
+    SDL_ReleaseGPUTexture(device_, its.color);   // the card lets go of them once it is done with them
+    SDL_ReleaseGPUTexture(device_, its.depth);
+    its = p;
+    return blacken(picture);
 }
 
 GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba, int sizes) {

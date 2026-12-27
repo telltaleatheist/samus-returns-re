@@ -546,6 +546,21 @@ void one_above_the_other() {
     int number = 0;
     for (const auto& p : points)
         expect("the screens together", number++, got, p.x, p.y, p.wanted, 0);
+    // In a window twice as wide as that and three times as high: all twice as large, and what is drawn over it knows where the top screen is.
+    window->draw_over = [](Renderer& renderer, const Rect& top, int height) {
+        CHECK(top.x == 20 && top.y == 40 && top.width == 800 && top.height == 480 && height == 1200);
+        renderer.clear({false, true, false, {0, 0, 0, 1}, 1});
+    };
+    window->fit(1000, 1800);
+    CHECK(window->read(&got) && got.width == 1000 && got.height == 1200);
+    window->draw_over = nullptr;
+    CHECK(window->read(&got) && got.width == 1000 && got.height == 1200);
+    number = 0;
+    for (const auto& p : points)
+        if (p.x != 209 && p.x != 210 && p.x != 139 && p.x != 140 && p.y != 139 && p.y != 140 && p.y != 359 && p.y != 360)   // where colors run together
+            expect("the screens together, larger", number++, got, p.x * 2, p.y * 2, p.wanted, 0);
+    window->fit(0, 0);
+    CHECK(window->read(&got) && got.width == 1000);
 }
 
 // Many frames that are neither shown nor read: the card gets its work all the same, and what was drawn before and after stays.

@@ -6,6 +6,7 @@
 #include "game/file/pack_manager.h"
 #include "platform/gfx/game_window.h"
 #include "platform/input/pc_input.h"
+#include "platform/settings/settings.h"
 
 namespace msr {
 
@@ -17,7 +18,8 @@ struct RunResult {
 
 // Runs the main loop for `frames` frames (0: until the player closes it), at the speed the game runs, on the calling thread, which
 // must be the program's first (SDL's events come there). The game's scripts and pictures come out of `files`. Without a
-// `window` nothing is drawn. `made_up` presses buttons as the run goes, if given.
-RunResult run_game(uint32_t frames, PcInput& input, file::Files& files, gfx::GameWindow* window, MadeUpInput* made_up = nullptr);
+// `window` nothing is drawn. `map`: how the map lies over the view. `made_up` presses buttons as the run goes, if given.
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& files, gfx::GameWindow* window, MadeUpInput* made_up = nullptr,
+                   const MapSettings& map = {});
 
 }  // namespace msr

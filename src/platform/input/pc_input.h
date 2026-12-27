@@ -58,6 +58,13 @@ public:
     SDL_Gamepad* playing() const { return m_gamepads.empty() ? nullptr : m_gamepads.front().handle; }   // null: only the keyboard
     void step();                                   // what happened up to now is what the game sees until the next step
 
+    bool map_pressed() const { return m_map_pressed; }      // the map's button went down since the step before
+    bool cancel_pressed() const { return m_cancel_pressed; }   // the same of B
+    // While something of ours is over the game and the game waits. What was pressed meanwhile isn't shown to it until it is let go; what it knew as held, and
+    // still is, goes on.
+    void game_waits();
+    void game_goes_on();
+
     bool has_second_stick() override { return true; }       // as a New 3DS
     bool second_stick_answers() override { return true; }
     bool newest_pad(game::PadSample* sample) override;
@@ -70,6 +77,7 @@ private:
     void close(SDL_JoystickID id);
     void read_gamepad();     // the playing one's buttons and sticks as they are now
     void refresh();          // the controls, from the keys and the buttons
+    void show();             // the controls that aren't withheld, as the console's
 
     struct Gamepad {
         SDL_JoystickID id;
@@ -89,6 +97,8 @@ private:
     game::TouchSample m_touch;
     uint16_t m_pen_x = 0, m_pen_y = 0;
     bool m_started = false;
+    std::array<bool, kControlCount> m_held{}, m_shown{}, m_shown_before{}, m_kept{}, m_withheld{};
+    bool m_map_pressed = false, m_cancel_pressed = false;
 };
 
 }  // namespace msr

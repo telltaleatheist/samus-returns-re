@@ -148,6 +148,8 @@ and `Left`, `GetMinimapAreaGameProgress` (how many of a map's tanks were taken, 
 
 ## How it is drawn
 
+Where ours shows it, and when: [map-view.md](map-view.md).
+
 `map_pictures` ([minimap_drawing.h](../src/game/minimap/minimap_drawing.h)) gives all of the map that is shown as a list of pictures, in the order they lie on each other. All are on one texture, `texturehud`, 512 by 256.
 Places and sizes are parts of the lower screen, as the original counts them, from the map's upper left corner; whoever draws the list may put it anywhere, in any size.
 

@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, settings.controls, input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, settings.controls, input.playing(), strings)); };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get());
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

@@ -176,9 +176,35 @@ void PcInput::touch(bool down, float x, float y) {
 
 // FIX (B): the original looks at the console's newest reading only, and misses a press shorter than a step.
 void PcInput::step() {
-    std::array<bool, kControlCount> held;
+    const std::array<bool, kControlCount> before = m_held;
+    m_shown_before = m_shown;
+    for (int i = 0; i < kControlCount; ++i) {
+        m_held[i] = m_controls[i].step();
+        m_withheld[i] = m_withheld[i] && m_held[i];
+        m_kept[i] = m_kept[i] && m_held[i];
+    }
+    m_map_pressed = m_held[kMap] && !before[kMap];
+    m_cancel_pressed = m_held[kB] && !before[kB];
+    show();
+    const bool touched = m_pen.step();
+    m_touch = touched ? TouchSample{m_pen_x, m_pen_y, true} : TouchSample{};
+}
+
+void PcInput::game_waits() {
     for (int i = 0; i < kControlCount; ++i)
-        held[i] = m_controls[i].step();
+        m_kept[i] = m_shown_before[i] && m_held[i];
+}
+
+void PcInput::game_goes_on() {
+    for (int i = 0; i <= kRight; ++i)   // the sticks may go on at once
+        m_withheld[i] = m_held[i] && !m_kept[i];
+    show();
+}
+
+void PcInput::show() {
+    for (int i = 0; i < kControlCount; ++i)
+        m_shown[i] = m_held[i] && !m_withheld[i];
+    const std::array<bool, kControlCount>& held = m_shown;
     m_pad = {.connected = true};
     for (size_t i = 0; i < std::size(kButtons); ++i)
         m_pad.held |= held[i] ? kButtons[i] : 0;
@@ -187,8 +213,6 @@ void PcInput::step() {
         scale_stick(m_axes[circle], -m_axes[circle + 1], m_settings, &m_pad.x, &m_pad.y);
     if (!pushed(held[kSecondUp], held[kSecondDown], held[kSecondLeft], held[kSecondRight], &m_pad.second_x, &m_pad.second_y))
         scale_stick(m_axes[second], -m_axes[second + 1], m_settings, &m_pad.second_x, &m_pad.second_y);
-    const bool touched = m_pen.step();
-    m_touch = touched ? TouchSample{m_pen_x, m_pen_y, true} : TouchSample{};
 }
 
 bool PcInput::newest_pad(PadSample* sample) {
