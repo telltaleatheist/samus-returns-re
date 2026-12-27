@@ -67,7 +67,7 @@ const std::vector<Native> kGuiNatives = {
     {"AreAcceptCancelButtonsInverted", 0x243980},
     {"LogDisplayObjects", 0x22ED6C},
     {"LaunchMessageSequence", 0x236C40},
-    {"LaunchMessage", 0x2290DC},
+    {"LaunchMessage", 0x2290DC, launch_message},
     {"LaunchMessageItemAdquired", 0x23DF28},
     {"LaunchMessagePowerUpAdquired", 0x240798},
     {"LaunchMessageAbilityAdquired", 0x240690},

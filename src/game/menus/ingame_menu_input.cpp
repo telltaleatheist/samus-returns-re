@@ -19,6 +19,12 @@ void CIngameMenu::go_back() {
     if (!keeps(kKeptBack)) (this->*now().m_back)();
 }
 
+void CIngameMenu::answer_message(bool yes) {
+    if (!m_message.m_is_open) return;
+    if (!m_message.m_is_moving) return m_message.answer(yes);
+    if (m_message.m_comes) m_kept_input = yes ? kKeptAccept : kKeptBack;
+}
+
 // To the first that is there of those that the original asks for, from each button in its own order. Which of two sounds: some ways
 // around the end have that of the other way.
 void CIngameMenu::go_along(bool down) {

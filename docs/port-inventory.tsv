@@ -5277,7 +5277,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00228A10	1444	72			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	ingame_menu_of_the_dump	
 00228FB4	260	12			lua	high	in the script function table 006C7E18			
 002290B8	36	12			lua	high	in the script function table 006C7E18			
-002290DC	180	12			lua	high	in the script function table 006C7E18			
+002290DC	180	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message	message_window_of_the_dump new_game_in_play	
 00229190	104	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002291F8	132	12			lua	high	in the script function table 006C6BE8			
 0022927C	136	12			lua	high	in the script function table 006C6BE8			
@@ -14955,8 +14955,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044F48C	760	80		815	gui	high	file 815: between 0044F338 and 0044F854			
 0044F784	4			815	gui	high	file 815: between 0044F338 and 0044F854			
 0044F788	156	20		815	gui	high	file 815: between 0044F338 and 0044F854	src/game/menus/ingame_menu_play.cpp CIngameMenu::set_energy	hud_of_the_dump	
-0044F824	48			815	gui	high	file 815: between 0044F338 and 0044F854			
-0044F854	184	28		815	gui	high	file 815: reads its variable 00755564			
+0044F824	48			815	gui	high	file 815: between 0044F338 and 0044F854	src/game/menus/ingame_menu.h decline_message	message_window_of_the_dump	
+0044F854	184	28		815	gui	high	file 815: reads its variable 00755564	src/game/menus/message_window.cpp MessageWindow::answer	message_window_of_the_dump	
 0044F90C	240	8		815	gui	high	file 815: between 0044F854 and 0044FA4C	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_play	hud_of_the_dump, ingame_menu_of_the_dump	
 0044F9FC	80	8		815	gui	high	file 815: between 0044F854 and 0044FA4C			
 0044FA4C	608	36		815	gui	high	file 815: reads its variable 00755560			
@@ -14990,7 +14990,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00453ED0	240	12		815	gui	high	file 815: reads its variable 007952F8			
 00453FC0	312	36		815	gui	high	file 815: between 00453ED0 and 00454150	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 004540F8	88	4		815	gui	high	file 815: between 00453ED0 and 00454150			
-00454150	996	68		815	gui	high	file 815: reads its variable 007951F4			
+00454150	996	68		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::ask	message_window_of_the_dump new_game_in_play	
 00454534	76			815	gui	high	file 815: between 00454150 and 00454580			
 00454580	532	24		815	gui	high	file 815: reads its variable 00755560			
 00454794	144	20		815	gui	high	file 815: reads its variable 00755564			
@@ -15046,9 +15046,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004711A8	824	20		815	gui	high	file 815: between 00470CF8 and 004714E0			
 004714E0	144	20		815	gui	high	file 815: reads its variable 00755564			
 00471570	260	20		815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
-00471674	56			815	gui	high	file 815: between 004714E0 and 004716DC			
-004716AC	48			815	gui	high	file 815: between 004714E0 and 004716DC			
-004716DC	184	28		815	gui	high	file 815: reads its variable 00755564			
+00471674	56			815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu.h accept_message		
+004716AC	48			815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu.h decline_message		
+004716DC	184	28		815	gui	high	file 815: reads its variable 00755564	src/game/menus/message_window.cpp MessageWindow::answer		
 00471794	4			815	gui	high	file 815: between 004716DC and 00471904			
 00471798	312	32		815	gui	high	file 815: between 004716DC and 00471904			
 004718D0	52			815	gui	high	file 815: between 004716DC and 00471904			00471904
@@ -15109,8 +15109,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004796E0	4			815	gui	high	class 00794714: vtable			004796E4
 004796E4	1120	20		815	gui	high	file 815: reads its variable 00755578			
 00479B44	44	4		815	gui	high	file 815: between 004796E4 and 00479BA8			
-00479B70	56			815	gui	high	file 815: between 004796E4 and 00479BA8			00479BA8
-00479BA8	352	56		815	gui	high	file 815: reads its variable 00755560			
+00479B70	56			815	gui	high	file 815: between 004796E4 and 00479BA8	src/game/menus/ingame_menu.h accept_message	message_window_of_the_dump new_game_in_play	00479BA8
+00479BA8	352	56		815	gui	high	file 815: reads its variable 00755560	src/game/menus/message_window.cpp MessageWindow::answer	message_window_of_the_dump new_game_in_play	
 00479D08	304	20		815	gui	high	file 815: reads its variable 0075558C			
 00479E38	764	32		815	gui	high	file 815: between 00479D08 and 0047A188			
 0047A134	84			815	gui	high	file 815: between 00479D08 and 0047A188			
@@ -15198,7 +15198,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00489F44	264	28		815	gui	high	file 815: reads its variable 007951B8			
 0048A04C	980	28		815	gui	high	file 815: reads its variable 00755588			
 0048A420	484	32		852	samus	high	file 852: reads its variable 00799030			
-0048A604	1724	120		815	gui	high	file 815: reads its variable 007951F4			
+0048A604	1724	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::step	message_window_of_the_dump new_game_in_play	
 0048ACC0	360	16		815	gui	high	file 815: between 0048A604 and 0048AE28			
 0048AE28	3808	52		815	gui	high	file 815: reads its variable 00795320			
 0048BD08	644	24		815	gui	high	file 815: between 0048AE28 and 0048C004			
@@ -15220,14 +15220,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048D670	156	20		815	gui	high	file 815: reads its variable 00755560			
 0048D70C	156	20		815	gui	high	file 815: reads its variable 00755560			
 0048D7A8	156	20		815	gui	high	file 815: reads its variable 00755560			
-0048D844	1888	96		815	gui	high	file 815: between 0048D7A8 and 0048DFA4			
+0048D844	1888	96		815	gui	high	file 815: between 0048D7A8 and 0048DFA4	src/game/menus/message_window.cpp MessageWindow::lay_out	message_window_of_the_dump	
 0048DFA4	2760	104		815	gui	high	file 815: reads its variable 007951CC			
 0048EA6C	12			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EA78	180	4		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EB2C	292	32		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EC50	416	20		815	gui	high	file 815: between 0048DFA4 and 0048EE24	src/game/menus/tutorial_window.cpp TutorialWindow::step	tutorial_window scripts_in_play	
 0048EDF0	52			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
-0048EE24	308	32		815	gui	high	file 815: reads its variable 007555A8			
+0048EE24	308	32		815	gui	high	file 815: reads its variable 007555A8	src/game/menus/message_window.cpp MessageWindow::end	message_window_of_the_dump new_game_in_play	
 0048EF58	352	4		815	gui	high	file 815: between 0048EE24 and 0048F338			
 0048F0B8	640	32		815	gui	high	file 815: between 0048EE24 and 0048F338			
 0048F338	320	28		815	gui	high	file 815: reads its variable 00755564			
@@ -15256,10 +15256,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004927CC	700	32		815	gui	high	file 815: between 004926F8 and 00492A88			
 00492A88	164	20		815	gui	high	file 815: reads its variable 00755560			
 00492B2C	156	20		815	gui	high	file 815: reads its variable 00755564			
-00492BC8	268	8		815	gui	high	file 815: between 00492B2C and 00492CE4			
+00492BC8	268	8		815	gui	high	file 815: between 00492B2C and 00492CE4	src/game/menus/message_window.cpp MessageWindow::go	message_window_of_the_dump	
 00492CD4	16			815	gui	high	file 815: between 00492B2C and 00492CE4			
 00492CE4	144	20		815	gui	high	file 815: reads its variable 00755564			
-00492D74	188	8		815	gui	high	file 815: between 00492CE4 and 00493374			
+00492D74	188	8		815	gui	high	file 815: between 00492CE4 and 00493374	src/game/menus/menu_buttons.cpp MenuButton::turn_on	message_window_of_the_dump	
 00492E30	68	4		815	gui	high	file 815: between 00492CE4 and 00493374			
 00492E74	104			815	gui	high	file 815: between 00492CE4 and 00493374			00492EDC
 00492EDC	1176	48		815	gui	high	file 815: between 00492CE4 and 00493374	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	

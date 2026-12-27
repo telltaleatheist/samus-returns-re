@@ -59,7 +59,7 @@ void take_away_menu_of_play(ObjectRef&) {}                       // its enter an
 bool cutscene_is_playing() { return false; }
 void step_played_cutscene(float) {}
 void call_59CD00() {}
-void count_time_played() {}                                      // after the calls too: tests/world/new_game_in_play_probe.cpp
+void count_time_played() {}                                      // after the calls too: tests/script/message_window.py
 void step_entities(float) {}                                     // after the calls, so not compared
 void step_shots(float) {}
 void step_pooled_pictures(float) {}

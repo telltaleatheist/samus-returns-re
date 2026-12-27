@@ -146,7 +146,7 @@ this table, and in the menus' code I found no other write to a widget's +0x80.
 | title and files (0x2AE68C, 0x4B2FA0) | game logo, its flare, copyright line; the gallery's pictures, frames, transitions and label; a black fade | the root, so everything else; one label of the gallery |
 | gallery (0x4AFC08, 0x4B08CC, 0x4B0A00, 0x4B0B34, 0x4DED74) | pictures, padlock, circles, bars, flare | - |
 | another picture of the main menu (0x4C513C) | - | one |
-| in play and pause (0x250CAC, 0x228A10, 0x45648C) | **the message window** (`USM…`, 19 parts with its two buttons), **the tutorial window** (`UST…`, 14 parts, docs/tutorials.md), a fade, and `USSEF`, not read | the root, so the map, the HUD (energy, missiles, special energy), the ability buttons, DNA and Metroid counts, all pause screens; "press START to skip"; an elevator effect |
+| in play and pause (0x250CAC, 0x228A10, 0x45648C) | **the message window** (`USM…`, 18 parts with its two buttons), **the tutorial window** (`UST…`, 14 parts, docs/tutorials.md), `USSEF`, which holds both, and a fade | the root, so the map, the HUD (energy, missiles, special energy), the ability buttons, DNA and Metroid counts, all pause screens; "press START to skip"; an elevator effect |
 | credits (0x262408) | - | background, logo, "press START to skip" |
 | ending (0x263B24) | background, clear time, its labels | - |
 | start-up logos (0x2DA9D4) | all | - |
@@ -881,7 +881,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what the questions need**, the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
@@ -948,10 +948,26 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
 - the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;
-- the signs over the map for what was found (0x480128, 0x48A604, 0x47BB30, 0x48ACC0); what a new item is for, with its A and B (0x479B70, 0x44F824); and the way to and from the opened pause menu (0x46FEAC).
+- the signs over the map for what was found (0x480128, 0x47BB30, 0x48ACC0); and the way to and from the opened pause menu (0x46FEAC).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
+
+### The window that asks
+
+`GUI.LaunchMessage` (0x2290DC, 0x454150) shows a text in the middle of the upper screen: a message, or a question with a button for yes, one for no, or both. The ship and all else that is used shows its messages so. Ours: `message_window.h`, a part of the menu.
+
+- **It is given three texts**: what it says, and the names of the scripts' functions for yes and for no. An empty name means that there is no such button. Without either the player can't close the window; whether a script does so: not checked.
+- **Its size goes by the text** (0x48D844), in whole steps of two pixels, and never below 82 by 16 for the text. Nine pictures make the frame. The corner at the bottom left is another one when there is no button for no.
+- **It comes in a quarter of a second and goes in another** (0x48A604). A and B do nothing but in between; one that is pressed while it comes is kept until it is there.
+- **Play stands still from its first step to its last** (+0xEE0 of the menus' manager), and the time played doesn't count (+0x25D4). The function of the answer is called once it has gone (0x48EE24), and may show the next one at once: so the ship says that
+  it is done, then asks, then says that the game is saved.
+- It has its steps in state 2 alone. Its buttons listen to a touch, as all do, but the upper screen has none.
+
+**Not ported:** the same window saying what a new item or ability is for (0x495264, 0x49A388, 0x487470, with 0x4887A8 and most of 0x492BC8), so `GUI.LaunchMessageItemAdquired` and its three sisters do nothing; that the counter of Metroid DNA lights up and blinks
+for one text, "#GUI_USEDNA_CANNOTUSE"; and that the window goes at once as the pause menu's states 11 and 12 come (0x49E3F4).
+
+`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask.
 
 ### The question after Samus's death
 

@@ -22,12 +22,12 @@ CIngameMenu::~CIngameMenu() {
     if (CDisplayObject* const made = m_composition.get()) delete_widget(*made);
 }
 
-// Left out: of state 2 the change that the opened pause menu begins and ends with (0x0046FEAC), and what A and B do while it says what a new item is for (0x00479B70, 0x0044F824).
+// Left out: of state 2 the change that the opened pause menu begins and ends with (0x0046FEAC).
 const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     using M = CIngameMenu;
     static constexpr IngameMenuState play{&M::enter_play, &M::leave_play, &M::step_play, &M::change_play_a, &M::change_play_b,
                                           &M::ignore, &M::ignore};
-    static constexpr IngameMenuState hud{&M::enter_hud, &M::leave_hud, &M::step_hud, &M::change_hud, &M::change_hud, &M::ignore, &M::ignore};
+    static constexpr IngameMenuState hud{&M::enter_hud, &M::leave_hud, &M::step_hud, &M::change_hud, &M::change_hud, &M::decline_message, &M::accept_message};
     static constexpr IngameMenuState sure_to_leave{&M::enter_sure_to_leave, &M::leave_sure_to_leave, &M::step_sure_to_leave, &M::change_sure_to_leave_a,
                                                    &M::change_sure_to_leave_b, &M::go_back_sure_to_leave, &M::accept_sure_to_leave};
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
@@ -111,7 +111,7 @@ void CIngameMenu::hide_rest() {
     if (!m_rests_unseen || !screen) return;
     const bool asks = m_state != kResting && m_state != kPlay;
     for (const WidgetNode* n = screen->m_children.m_first; n; n = n->m_next)
-        if (n->m_widget != m_top_fade.get()) n->m_widget->set_visible(n->m_widget == m_of_play[0].get() || (asks && n->m_widget->m_name.hash() != "IngameMinimap"_name));
+        if (n->m_widget != m_top_fade.get() && n->m_widget != m_windows.get()) n->m_widget->set_visible(n->m_widget == m_of_play[0].get() || (asks && n->m_widget->m_name.hash() != "IngameMinimap"_name));
 }
 
 void CIngameMenu::hide_parts_of_hud() {

@@ -9,6 +9,7 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
+#include "game/menus/message_window.h"
 #include "game/menus/tutorial_window.h"
 
 namespace msr::game {
@@ -122,6 +123,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_circle;                            // +0x21A0
     PartRef<CSprite> m_background_logo;                   // +0x21A4
     PartRef<CSprite> m_top_fade;                          // +0x21A8, over the whole upper screen
+    PartRef<CDisplayObjectContainer> m_windows;           // +0x2260, over the whole upper screen: the two below
+    MessageWindow m_message;                              // +0x2264
     TutorialWindow m_tutorial;                            // +0x23C4
     float m_state_seconds = 0;                            // +0x23FC
     bool m_accepted = false;                              // +0x2400
@@ -154,8 +157,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void go_back();
     void go_along(bool down);
     void do_kept_input();                                 // @ 0x00471904
+    void answer_message(bool yes);                        // once the window that asks is there
+    void accept_message() { answer_message(true); }       // @ 0x00479B70
+    void decline_message() { answer_message(false); }     // @ 0x0044F824
     // The parts of on_start, in ingame_menu_parts.cpp.
     void make_screen();
+    void make_windows();
     void find_top();
     void find_bottom();
     void find_middle();

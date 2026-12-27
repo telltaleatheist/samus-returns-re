@@ -1,9 +1,9 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
-// passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles.
-// The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
+// passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles,
+// and asks whether to save: A says yes. The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
 // program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that. At a third start a new game is begun over it: the title asks twice, and
 // the old save is set aside. The dump is MSR_DUMP's; the folder is made for this.
-// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, and ship_use, as the ship fills her up.
+// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, ship_use, as the ship fills her up, and ship_asks.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -49,7 +49,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kSteps = 1400, kEvery = 8, kSettles = 60, kWalks = 18, kUses = 400;
+constexpr uint32_t kSteps = 1400, kEvery = 8, kSettles = 60, kWalks = 18, kUses = 450;
 
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
@@ -60,6 +60,9 @@ int failed = 0, waits_for_cutscene = 0;    // scripts' calls that ended with an 
 float x_before = 0;
 std::set<uint32_t> used;                // the states that the ship's usable part was in since she came back
 uint32_t filled_since = 0, over_since = 0;
+std::vector<std::string> windows;       // the function for no of each that the ship brought
+int saves_before = 0;                   // that began before the question was answered
+bool stood_still = true;
 const char* const pictures = std::getenv("MSR_PICTURES");
 std::filesystem::path folder;           // the saves'
 std::string later_place;                // the start point of the last save
@@ -153,11 +156,26 @@ void save_far_away(const CEntity& samus) {
     check(most > 3000 && g_game->save(String("far away"), String(later_place.c_str()), true, {}), "she is saved far from the ship");
 }
 
-// The answer to the ship's question, as the message menu that asks it isn't ported.
-struct Answers : CShipRechargeComponent {
-    static constexpr auto kAsks = &Answers::ask_to_save;
-    static constexpr auto kYes = &Answers::was_accepted;
-};
+// The windows that the ship brings: that she is filled up, the question, that the game is saved. A answers each, and play stands still until it has gone.
+void answer_ship(uint32_t frame) {
+    const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
+    if (!menu) return;
+    const MessageWindow& window = menu->m_message;
+    static bool was_open = false;
+    static float played = 0, x = 0;
+    static uint32_t since = 0;
+    const CEntity* const samus = game_entities().m_player.get();
+    const std::string asks = window.m_no_function.c_str();
+    if (window.m_is_open && (!was_open || windows.back() != asks)) {
+        windows.push_back(asks), since = frame;
+        if (!was_open) played = g_game->m_time_played, x = samus->place.place().x;
+        saves_before += windows.size() < 3 && saving().is_going_on();
+    }
+    if (window.m_is_open) stood_still &= frame == since || (g_game->is_paused() && g_game->m_time_played == played && samus->place.place().x == x);
+    if (window.m_is_open && frame == since + 15 && !asks.empty()) save("ship_asks");
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), window.m_is_open && frame > since + 15 && frame % kEvery == 0);
+    was_open = window.m_is_open;
+}
 
 // With too little of all she walks back onto the ship, is brought to its middle and filled up, and walks off again. The stick is let go there, and nothing else is pressed.
 void use_ship(const CEntity& samus, uint32_t since) {
@@ -178,14 +196,12 @@ void use_ship(const CEntity& samus, uint32_t since) {
         check(usable->state() == CUsableComponent::kIsUsed && top->state() == top->kIsDown && std::fabs(x - to) < 1, "the ship fills her up as she stands in its middle, on the top that went down");
     }
     if (filled_since && since == filled_since + 20) save("ship_use");
-    if (filled_since && since == filled_since + 25) {
-        (usable->*Answers::kAsks)(), (usable->*Answers::kYes)();
-        check(saving().is_going_on() && usable->state() == CUsableComponent::kIsUsed, "the ship is told to save, and she waits in it");
-    }
     if (filled_since && !over_since && usable->state() == CUsableComponent::kIdle) {
         over_since = since;
         check(is_full && used.contains(CUsableComponent::kPrepares) && used.contains(CUsableComponent::kBegins) && used.contains(CUsableComponent::kEnds), "the use goes from its beginning to its end");
         std::printf("  over after %u steps\n", since);
+        check(windows.size() == 3 && windows[0].empty() && !windows[1].empty() && windows[2].empty() && !saves_before, "the ship says that she is filled up, asks whether to save, and saves once A says yes");
+        check(stood_still, "while its windows are there play stands still, and its time too");
     }
     static bool is_there = false;
     is_there |= std::fabs(x - to) < 60;
@@ -236,7 +252,7 @@ void at_step(uint32_t frame) {
         const auto* const menu = static_cast<const CIngameMenu*>(game.m_menu_of_play.get());
         check(menu && menu->m_state == CIngameMenu::kPlay && menu->m_energy.m_shown == 99, "and the HUD has come, with her energy");
     }
-    if (since > kSettles + kWalks && since <= kSettles + kWalks + kUses) use_ship(*samus, since - kSettles - kWalks);
+    if (since > kSettles + kWalks && since <= kSettles + kWalks + kUses) use_ship(*samus, since - kSettles - kWalks), answer_ship(frame);
     if (since == kSettles + kWalks + kUses + 1) save_far_away(*samus);
     SDL_UpdateJoysticks();
 }
@@ -358,7 +374,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : goes_on ? 6 : 21;
+    const int checks = starts_over ? 7 : goes_on ? 6 : 22;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

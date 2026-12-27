@@ -144,7 +144,7 @@ int add_font(lua_State* L) {
     return 0;
 }
 
-// FIX (A): of these four, the original reads through null when there is no such menu.
+// FIX (A): of these five, the original reads through null when there is no such menu.
 int leave_hud(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->rest();
     return 0;
@@ -162,6 +162,14 @@ int let_hud_follow(lua_State*) {
 
 int keep_hud_away(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->let_play_follow(false);
+    return 0;
+}
+
+// A text or a question, and the functions for yes and no, "" for none.
+int launch_message(lua_State* L) {
+    const char *text = "", *yes = "", *no = "";
+    read_arguments(L, "sss", &text, &yes, &no);
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->m_message.ask(String(text), String(yes), String(no));
     return 0;
 }
 

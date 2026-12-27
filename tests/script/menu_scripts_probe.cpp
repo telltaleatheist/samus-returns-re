@@ -41,6 +41,7 @@
 #include "game/menus/widget_requests.h"
 #include "game/reflection/class_table.h"
 #include "game/script/report.h"
+#include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
@@ -589,6 +590,22 @@ void show_ingame_part(const std::string& path) {
     std::printf("\n");
 }
 
+// The window that asks, on the requests of message_window.py.
+void show_message(const CIngameMenu& menu) {
+    for (const char* const part : {"", ".USMComposition"}) show_ingame_part(std::string("USSEF") + part);
+    for (const char* const part : {"TL", "TR", "BL", "BR", "T", "B", "L", "R", "M", "ABase", "AIconA", "AIconB", "BBase", "BIconA", "BIconB", "LH", "LM"})
+        show_ingame_part(std::string("USSEF.USMComposition.USM") + part);
+    const MessageWindow& m = menu.m_message;
+    std::printf("message %d%d%d", m.m_is_open, m.m_is_moving, m.m_comes);
+    show(m.m_seconds);
+    std::printf(" %x %d %d '%s' '%s'\n", m.m_said_yes | m.m_said_no << 8, menu.m_kept_input, g_menus->m_pauses_game, m.m_yes_function.c_str(), m.m_no_function.c_str());
+    for (const MenuButton* const button : {&m.m_yes, &m.m_no}) {
+        std::printf("button %x", button->m_is_on | button->m_is_pressed << 8);
+        show(button->m_seconds_left);
+        std::printf("\n");
+    }
+}
+
 void show_ingame_kept(const CIngameMenu& m) {
     std::printf("menu %d %d %d %d %d %d%d%d%d%d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_kept_input, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving,
                 m.m_waits_longer, m.m_accepted);
@@ -994,7 +1011,7 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             set_cutscene(true);                      // so that the menu rests
-        } else if (what == "hud") {
+        } else if (what == "hud" || what == "message_hud") {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             hud_of(ingame_menu(ingame)).m_menu = &ingame_menu(ingame);
@@ -1024,6 +1041,25 @@ int main() {
             light.is_fading();                           // makes the effect
             light.m_effects[0]->step(0.0625f);
             show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
+        } else if (what == "message") {
+            show_message(ingame_menu(ingame));
+        } else if (what == "message_steps") {
+            for (int i = std::stoi(part[1]); i > 0; --i) ingame_menu(ingame).step(0.0625f), show_message(ingame_menu(ingame));
+        } else if (what == "message_counts") {
+            set_cutscene(part[2] == "1");
+            script::DelayedCalls none;
+            script::g_delayed_calls = &none;
+            IngameMode playing;
+            playing.m_menu = ingame;
+            playing.m_paused = true;
+            g_clock->m_elapsed = std::stoull(part[1]);
+            g_game->m_time_played = 12;
+            playing.step(0.0625f);
+            script::g_delayed_calls = nullptr;
+            std::printf("played %08x\n", std::bit_cast<uint32_t>(g_game->m_time_played));
+        } else if (what == "message_fit") {
+            ingame_menu(ingame).m_message.lay_out({std::stof(part[1]), std::stof(part[2])});
+            show_message(ingame_menu(ingame));
         } else if (what == "hud_steps") {
             step_hud(ingame_menu(ingame), std::stoi(part[1]));
         } else if (what == "ingame_go") {

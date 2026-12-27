@@ -23,6 +23,7 @@ void one_color(CSprite* sprite, const Color& color) {
 void CIngameMenu::on_start() {
     CDisplayObjectContainer::on_start();
     make_screen();
+    make_windows();
     find_top();
     find_bottom();
     find_middle();
@@ -31,8 +32,6 @@ void CIngameMenu::on_start() {
     find_others();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
-    m_tutorial.make(*this);                               // in the original in one more container, over the whole upper screen
-    g_tutorial_window = &m_tutorial;
 }
 
 void CIngameMenu::make_screen() {
@@ -43,6 +42,18 @@ void CIngameMenu::make_screen() {
     screen->set_focusable(false);
     screen->set_focus_number(-1);
     add(*screen);
+}
+
+// FIX (A): without the script's widget they are the menu's own.
+void CIngameMenu::make_windows() {
+    CDisplayObjectContainer* const windows = make_container(StringId("USSEF"), nullptr);
+    m_windows = windows;
+    place_on_top(windows, {.m_position = {0, 0}, .m_size = {1, 1}});
+    CDisplayObjectContainer* const screen = m_composition.get();
+    (screen ? screen : this)->add(*windows);
+    m_message.make(*windows);
+    m_tutorial.make(*windows);
+    g_tutorial_window = &m_tutorial;
 }
 
 void CIngameMenu::find_top() {

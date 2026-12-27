@@ -67,12 +67,13 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 - **Then it asks whether to save** (0x3B0410, 0x3B04EC), once in a use, when the player has read either message. Accepted, the game is saved under the start point "ST_SamusShip" (0x26F074), and the use ends once that is done; declined, it ends at once.
 - **On the way to another level** (0x3AFF80) its script's `OnLevelChangeUse` is called. As its actions are over the player's input is off, and once a piece of music has ended, or after 10 seconds, `OnLevelChangeUseEnd` is called and the input is on again (0x3B0570). The part is idle once the player walks.
 
-**Left out:** its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424). Its script shows the messages by `GUI.LaunchMessage`
-(0x2290DC), which isn't ported either: so in play nothing is asked, and the use goes through to its end.
+**Left out:** its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424).
+
+Its script shows each message, and asks, by `GUI.LaunchMessage`: [menus.md](menus.md), "The window that asks".
 
 ## Left out of the smart objects
 
 - of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); events 37 and 89, which reach the usable part (0x3A0520, 0x3A0578, 0x519C00, 0x519C94); the ship's makes nothing of them.
 
 **Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part and the ship's with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
-not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, and walks off again.
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again.

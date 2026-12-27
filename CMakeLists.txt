@@ -219,6 +219,7 @@ add_library(msr_game STATIC
   src/game/menus/file_summary.cpp
   src/game/menus/main_menu_files.cpp
   src/game/menus/main_menu_title.cpp
+  src/game/menus/message_window.cpp
   src/game/menus/tutorial_window.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/menu_input.cpp
