@@ -333,6 +333,7 @@ add_library(msr_game STATIC
   src/game/world/save_station_component.cpp
   src/game/world/recharge_components.cpp
   src/game/world/elevator_component.cpp
+  src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
@@ -628,6 +629,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(items_in_play_probe EXCLUDE_FROM_ALL tests/world/items_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(items_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(items_in_play_probe PRIVATE tests/graphics)
+add_executable(seal_in_play_probe EXCLUDE_FROM_ALL tests/world/seal_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(seal_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(seal_in_play_probe PRIVATE tests/graphics)
 add_executable(elevator_in_play_probe EXCLUDE_FROM_ALL tests/world/elevator_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(elevator_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(elevator_in_play_probe PRIVATE tests/graphics)
@@ -718,6 +722,8 @@ add_executable(holds_probe EXCLUDE_FROM_ALL tests/world/holds_probe.cpp)
 target_link_libraries(holds_probe PRIVATE msr_game)
 add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
 target_link_libraries(usables_probe PRIVATE msr_game)
+add_executable(pool_probe EXCLUDE_FROM_ALL tests/world/pool_probe.cpp)
+target_link_libraries(pool_probe PRIVATE msr_game)
 add_executable(items_probe EXCLUDE_FROM_ALL tests/world/items_probe.cpp)
 target_link_libraries(items_probe PRIVATE msr_game)
 add_executable(platforms_probe EXCLUDE_FROM_ALL tests/world/platforms_probe.cpp)

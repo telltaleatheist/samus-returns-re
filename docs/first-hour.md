@@ -27,7 +27,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
 | 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | **stops: its part isn't there, so its platform does nothing** |
-| 21 | `Door011`, the drained pool's way | the pool hurts while it is full | it hurts: from full energy she is dead in seconds (tried) |
+| 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains when it is told to, and is gone (tried); nothing tells it to yet, as that is the seal's part |
 | 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops |
 | 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (tried, with the pool of 20 taken away) |
 
@@ -66,10 +66,7 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 
 ## The seal
 
-`CMetroidDNAUsableComponent` (11.5 KB) is used from a platform, as a save station is. With enough DNA it plays her giving it and has the pool drained. `CHazarousPoolComponent` (4.7 KB) lowers the pool, and
-`Game.SetSubAreaCurrentSetup` (0x23D268, ported) changes the rooms around it.
-
-The pool already hurts, by its trigger, and its script counts her in and out.
+`CMetroidDNAUsableComponent` (11.5 KB) is used from a platform, as a save station is. With enough DNA it plays her giving it and has the pool drained. `CHazarousPoolComponent` lowers the pool and is ported: [seal.md](seal.md).
 
 ## What the level's scripts call
 

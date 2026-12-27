@@ -32,6 +32,7 @@
 #include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/hazardous_pool.h"
 #include "game/world/husks.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -501,10 +502,12 @@ struct Scripted {
             if (part[2] == "TRIGGER") extra = std::make_unique<game::CColliderTriggerComponent>();
             else if (part[2] == "SPAWNGROUP") extra = std::make_unique<game::CSpawnGroupComponent>();
             else if (part[2] == "SPAWNPOINT") extra = std::make_unique<game::CSpawnPointComponent>();
+            else if (part[2] == "HAZAROUSPOOL") extra = std::make_unique<game::CHazarousPoolComponent>();
             else extra = std::make_unique<game::CComponent>();
             extra_settings.name = StringId(part[1].c_str());
             extra->entity = &entity, extra->settings = &extra_settings, extra->is_enabled = on;
             if (auto* const its = dynamic_cast<game::CSpawnGroupComponent*>(extra.get())) its->m_makes_none = on;
+            if (auto* const its = dynamic_cast<game::CHazarousPoolComponent*>(extra.get())) its->m_is_there = on;
             if (auto* const its = dynamic_cast<game::CSpawnPointComponent*>(extra.get()); its && on) its->m_last = game::EntityHandle(&entity);
             entity.parts.append(extra.get());
             show_part();
@@ -519,8 +522,9 @@ struct Scripted {
     }
     void show_part() const {
         const auto* const group = dynamic_cast<const game::CSpawnGroupComponent*>(extra.get());
-        const bool is_trigger = dynamic_cast<const game::CTriggerComponent*>(extra.get());
-        std::printf("part %s crossing %d\n", group ? group->m_makes_none ? "1" : "0" : !is_trigger ? "-" : extra->is_enabled ? "1" : "0", int(game::g_sub_areas->preferred()));
+        const auto* const pool = dynamic_cast<const game::CHazarousPoolComponent*>(extra.get());
+        const char* const said = group ? group->m_makes_none ? "1" : "0" : pool ? pool->m_is_there ? "1" : "0" : !dynamic_cast<const game::CTriggerComponent*>(extra.get()) ? "-" : extra->is_enabled ? "1" : "0";
+        std::printf("part %s crossing %d\n", said, int(game::g_sub_areas->preferred()));
     }
     game::CEntity entity;
     std::unique_ptr<game::CComponent> extra;

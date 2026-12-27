@@ -236,7 +236,7 @@ const std::vector<Native> kGameNatives = {
     {"SetArenaDefaultSpawnGroup", 0x23F610},
     {"SetArenaSelectedSpawnGroup", 0x2401E0},
     {"SetArenaNewRandomSelectedSpawnGroup", 0x245144},
-    {"IsPoolActivated", 0x22D938},
+    {"IsPoolActivated", 0x22D938, is_pool_activated},
     {"SetCheckpointTriggersEnabled", 0x2433F4},
     {"EnableTrigger", 0x22B8C8, enable_trigger},
     {"DisableTrigger", 0x22C580, disable_trigger},

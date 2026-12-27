@@ -117,6 +117,7 @@ program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
 program("ball_in_play", target="ball_in_play_probe", needs=["MSR_DUMP"])
 program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
+program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])
 program("elevator_in_play", target="elevator_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
@@ -219,6 +220,7 @@ program("frozen", target="frozen_probe", script="tests/world/frozen.py", needs=[
 program("tutorials", target="tutorials_probe", script="tests/world/tutorials.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("usables", target="usables_probe", script="tests/world/usables.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("holds", target="holds_probe", script="tests/world/holds.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("pool", target="pool_probe", script="tests/world/pool.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("items", target="items_probe", script="tests/world/items.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("platforms", target="platforms_probe", script="tests/world/platforms.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("door_shields", target="door_shields_probe", script="tests/world/door_shields.py", needs=["MSR_CODE_BIN"],

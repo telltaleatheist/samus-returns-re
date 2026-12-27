@@ -1148,7 +1148,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00122FB8	12	4	returns constant	370	enemies	high	file 370: reads its variable 007838DC			
 00122FC4	12	4	returns constant	844	engine	high	file 844: reads its variable 00798B40			
 00122FD0	12	4	returns constant	685	samus	high	file 685: reads its variable 0078F710			
-00122FDC	12	4	returns constant	705	world	high	file 705: reads its variable 00790804			
+00122FDC	12	4	returns constant	705	world	high	file 705: reads its variable 00790804	src/game/world/hazardous_pool.h	level_functions	
 00122FE8	12	4	returns constant	759	world	high	file 759: reads its variable 00792828			
 00122FF4	12	4	returns constant	492	enemies	high	file 492: reads its variable 00788100			
 00123000	12	4	returns constant	510	bosses	high	file 510: reads its variable 00788AD8			
@@ -2546,7 +2546,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00172EA8	68	4			unknown	none	no evidence			
 00172EEC	968				unknown	none	no evidence			
 001732B4	44	4			unknown	none	no evidence			
-001732E0	52			705	world	high	class 00790804: vtable			00173314
+001732E0	52			705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp turned_off	pool seal_in_play	00173314
 00173314	56				unknown	none	no evidence	src/game/graphics/held_model.h set_on	model_component model_component_real	
 0017334C	56				unknown	none	no evidence	src/game/graphics/held_model.h set_shown	model_component model_component_real	
 00173384	44				unknown	none	no evidence	src/game/graphics/held_model.h set_angles	model_component model_component_real	
@@ -5392,7 +5392,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D8AC	56	8			lua	high	in the script function table 006C6BE8			
 0022D8E4	48	8			lua	high	in the script function table 006C6BE8			
 0022D914	36	4			lua	high	in the script function table 006C6BE8			
-0022D938	204	20			lua	high	in the script function table 006C6BE8			
+0022D938	204	20			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp is_pool_activated	level_functions	
 0022DA04	48	8			lua	high	in the script function table 006C6BE8			
 0022DA34	128	4			lua	high	in the script function table 006C6BE8			
 0022DAB4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -11733,20 +11733,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A6AB0	24			685	samus	high	class 0078F710: vtable			
 003A6AC8	124			685	samus	high	file 685: between 003A6AB0 and 003A6B44			
 003A6B44	84	4		685	samus	high	class 0078F710: vtable			
-003A6B98	168	8	create	705	world	high	class 00790804: create			
-003A6C40	120	8		705	world	high	class 00790804: vtable			
-003A6CB8	668	376	fields	705	world	high	class 00790804: fields			
-003A6F54	292	32		705	world	high	class 00790804: vtable			
-003A7078	424			705	world	high	file 705: between 003A6F54 and 003A755C			
-003A7220	132	20		705	world	high	file 705: between 003A6F54 and 003A755C			
-003A72A4	156	4		705	world	high	file 705: between 003A6F54 and 003A755C			
-003A7340	540	28		705	world	high	file 705: between 003A6F54 and 003A755C			
-003A755C	1104	84		705	world	high	class 00790804: vtable			
-003A79AC	64	4		705	world	high	class 00790804: accessor			
-003A79EC	136	36		705	world	high	file 705: between 003A79AC and 003A7A74			
-003A7A74	32	4		705	world	high	class 00790804: vtable			
-003A7A94	52			705	world	high	class 00790804: vtable			
-003A7AC8	116	4		705	world	high	class 00790804: vtable			
+003A6B98	168	8	create	705	world	high	class 00790804: create	src/game/world/hazardous_pool.h	pool seal_in_play	
+003A6C40	120	8		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp pre_begin_play	pool seal_in_play	
+003A6CB8	668	376	fields	705	world	high	class 00790804: fields	src/game/world/hazardous_pool.cpp declare	registrations	
+003A6F54	292	32		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp player_is_reset	pool seal_in_play	
+003A7078	424			705	world	high	file 705: between 003A6F54 and 003A755C	src/game/world/hazardous_pool.cpp keep	pool seal_in_play	
+003A7220	132	20		705	world	high	file 705: between 003A6F54 and 003A755C	src/game/world/hazardous_pool.cpp pre_begin_play		
+003A72A4	156	4		705	world	high	file 705: between 003A6F54 and 003A755C	src/game/world/hazardous_pool.cpp fill	pool	
+003A7340	540	28		705	world	high	file 705: between 003A6F54 and 003A755C	src/game/world/hazardous_pool.cpp drain	pool seal_in_play	
+003A755C	1104	84		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp step	pool seal_in_play	
+003A79AC	64	4		705	world	high	class 00790804: accessor	src/game/world/hazardous_pool.cpp activate	pool	
+003A79EC	136	36		705	world	high	file 705: between 003A79AC and 003A7A74	src/game/world/hazardous_pool.cpp set_there	pool seal_in_play	
+003A7A74	32	4		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp begin_play	pool seal_in_play	
+003A7A94	52			705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp turned_on	pool seal_in_play	
+003A7AC8	116	4		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.h	pool	
 003A7B3C	92	4	create	759	world	high	class 00792828: create	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 003A7B98	188	84	fields	759	world	high	class 00792828: fields	src/game/world/recharge_components.cpp	registrations	
 003A7C54	48	4		759	world	high	file 759: between 003A7B98 and 003A7DEC			
@@ -19222,7 +19222,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBED4	132	12			samus	weak	related code 0.82, strength 2.9: callers, neighbors			
 005BBF58	676	28			samus	likely	related code 0.88, strength 2.5: callers, neighbors			
 005BC1FC	12	4	returns constant	685	samus	high	class 0078F710: vtable			
-005BC208	12	4	returns constant	705	world	high	class 00790804: vtable			
+005BC208	12	4	returns constant	705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.h	registrations	
 005BC214	120	8			world	weak	related code 0.80, strength 2.0: neighbors	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 005BC28C	12	4	returns constant	759	world	high	class 00792828: vtable	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 005BC298	164				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::movement	drop_looks	

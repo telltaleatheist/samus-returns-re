@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The functions that a level's scripts call for who plays, for its entities and their sounds and for what the blackboard keeps of it, ours (src/game/script/level_functions.cpp) against the
 original's: scripts call them for the "thing" of entity_scripts.py, for Samus and for one who isn't there, now and then with a wrong argument, and what they give back is printed; what the sounds
-are told, what the entity and its fourth part keep and what the blackboard has are compared too. That part is a trigger, a spawn group, a spawn point or none of them, by the name that the script
+are told, what the entity and its fourth part keep and what the blackboard has are compared too. That part is a trigger, a spawn group, a spawn point, a pool or none of them, by the name that the script
 looks for. The scripts are made up. Stood in for in the original: how a trigger turns on and off (0x3219A0, 0x321B64; triggers.py has it) and the classes of the parts; the player's info is without its
 reserve tanks. What the functions of the
 sub-areas hand on is checked in the original alone, as it is written here (0x2DF470, 0x2DF08C, 0x161E08's kin; sub_area_parts.py has what they do), but for the preferred crossing.
@@ -18,8 +18,8 @@ import script_calls as host  # noqa: E402
 import script_items as items  # noqa: E402
 from script_calls import GAME, GOES, SCRATCH, SUB_AREAS, UC_HOOK_CODE, allocate, arg, call, out, put, text_at, text_in, uc, word  # noqa: E402
 
-KINDS = ("TRIGGER", "SPAWNGROUP", "SPAWNPOINT")
-CLASSES = dict(zip(KINDS, (0x1A88E8, 0x1F3370, 0x188A38)))
+KINDS = ("TRIGGER", "SPAWNGROUP", "SPAWNPOINT", "HAZAROUSPOOL")
+CLASSES = dict(zip(KINDS, (0x1A88E8, 0x1F3370, 0x188A38, 0x122FDC)))
 NUMBERS = ("0", "1", "0.3", "-1", "300", "1200.5")
 NAMES, SECTION = ("'thing'", "'thing'", "'thing'", "'thing'", "'samus'", "'nobody'"), ""       # without a level it is the nameless one
 handed, special, found = [], {}, things.found
@@ -67,6 +67,7 @@ def part(name, kind, on):
     put(its + 0x28, settings)
     uc.mem_write(its + 0x18, bytes([on]))
     uc.mem_write(its + 0x7D, bytes([on]))
+    uc.mem_write(its + 0x78, bytes([on]))
     if kind == "SPAWNPOINT" and on:
         handle = allocate(12)
         put(handle, 0, 0, entity)
@@ -79,7 +80,7 @@ def part(name, kind, on):
 
 
 def shows():
-    state = {"TRIGGER": 0x18, "SPAWNGROUP": 0x7D}.get(special.get("kind"))
+    state = {"TRIGGER": 0x18, "SPAWNGROUP": 0x7D, "HAZAROUSPOOL": 0x78}.get(special.get("kind"))
     areas = word(SUB_AREAS)
     out.append(f"part {uc.mem_read(special['part'] + state, 1)[0] if state else '-'} crossing {word(areas) if areas else 0}\n")
 
@@ -105,7 +106,7 @@ def a_line(rng, has_audio):
     key, section = a(("'one'", "'two'", "'THREE'")), a(("''", "'other'", "'GAME'"))
     line = a((
         f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", "print(Game.GetVariaSuitOn())", f"Game.SetItemAmount('samus', 'ITEM_VARIA_SUIT', {n()})",
-        f"print(Game.EnableEntity({a(('thing', 'thing', 'samus', 'nobody'))!r}))", *(f"print(Game.{each}({of}))" for each in ("EnableTrigger", "DisableTrigger", "SaturateSpawnGroup", "DesaturateSpawnGroup")),
+        f"print(Game.EnableEntity({a(('thing', 'thing', 'samus', 'nobody'))!r}))", *(f"print(Game.{each}({of}))" for each in ("EnableTrigger", "DisableTrigger", "SaturateSpawnGroup", "DesaturateSpawnGroup", "IsPoolActivated")),
         f"local e = Game.GetEntityFromSpawnPoint({of}) print(e and e.sName)", f"print(Game.PlayEntitySound({sound}, {of}, {four}))", f"Game.PlayEntitySound({sound}, {of}, {four}, {a(('MUSIC', 'OTHER'))!r})",
         f"print(Game.PlayEntitySoundContinueOnDead({sound}, {of}, {four}))", f"Game.PlayEntityLoop({sound}, {of}, {four}, {flag()})", f"Game.PlayEntityGUISound({sound}, {of}, {n()}, {n()})",
         f"Game.PlayEntityGUILoop({sound}, {of}, {n()}, {n()}, {flag()})", f"Game.StopEntitySound({of if has_audio and 'samus' not in of else repr('nobody')}, {sound}, {n()})",
@@ -179,7 +180,7 @@ call(0x5F8BF8)                              # the class of the player's info, an
 call(0x13CACC, 0x798F84)
 call(0x115B40, word(GAME) + 0x100)
 call(0x115674, word(GAME) + 0x100)
-for at, name in {0x708708: b"ITEM_VARIA_SUIT", 0x708EC8: b"TRIGGER", 0x708D70: b"SPAWNGROUP", 0x708D7C: b"SPAWNPOINT", 0x70839C: b"GAME", 0x707A00: b"AMIIBO_MENU_UNLOCKED", 0x707C10: b"spenergycloud",
+for at, name in {0x708708: b"ITEM_VARIA_SUIT", 0x708EC8: b"TRIGGER", 0x708D70: b"SPAWNGROUP", 0x708D7C: b"SPAWNPOINT", 0x7084D4: b"HAZAROUSPOOL", 0x70839C: b"GAME", 0x707A00: b"AMIIBO_MENU_UNLOCKED", 0x707C10: b"spenergycloud",
                  0x707C7C: b"spenergybestowalstatue", 0x707CD4: b"Legend"}.items():   # as its initializers do (0x603998, 0x603B8C)
     call(0x1B2D94, at, text_in(SCRATCH, name))
 host.START = host.keep()

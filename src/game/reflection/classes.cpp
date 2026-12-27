@@ -57,6 +57,7 @@
 #include "game/world/component.h"
 #include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
+#include "game/world/hazardous_pool.h"
 #include "game/world/input_component.h"
 #include "game/world/faction_component.h"
 #include "game/world/fx_component.h"
@@ -266,6 +267,7 @@ std::span<CClass* const> all_classes() {
         &game::CWaveBeamGun::s_class,
         &game::CTunableWaveBeam::s_class,
         &game::CCollisionComponent::s_class,
+        &game::CHazarousPoolComponent::s_class,
         &game::CInputComponent::s_class,
         &game::CBossLifeComponent::s_class,
         &game::CCharClassDoorShieldLifeComponent::s_class,

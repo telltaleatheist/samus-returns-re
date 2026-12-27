@@ -11,6 +11,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/hazardous_pool.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/player_info.h"
@@ -94,6 +95,13 @@ int enable_trigger(lua_State* L) {
 }
 int disable_trigger(lua_State* L) {
     return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.disable_trigger(); });
+}
+
+int is_pool_activated(lua_State* L) {
+    const char* entity = nullptr;
+    if (!read_arguments(L, "s", &entity)) return 1;
+    const auto* const its = part_of<game::CHazarousPoolComponent>(entity, "HAZAROUSPOOL");
+    return its ? push_values(L, {its->m_is_there}) : 1;
 }
 int saturate_spawn_group(lua_State* L) {
     return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = true; });
