@@ -764,8 +764,7 @@ another file is chosen (0x4AA400), one is accepted (0x4CB9E0, 0x4CBA04), and B l
 - **When another file is chosen,** the lines go in an eighth of a second and come at the new one in another, while both files' colors change over a quarter. An accepted file flashes: in a tenth of a second
   to the brightest look, in another down again, then to its faintest. The lines start from
   where they are, but by the plain share of the way and not by the curve, so they jump a little. Going down has the sound "hud_up", going up "hud_down" (0x4AA764 to 0x4AA7E0). The two marks of a completed game don't join in: at each of these borders they jump.
-- **An accepted file** leads to state 18 when there is a game in it, to state 14 when not (0x4CBBEC). State 18 isn't ported, so `can_go_to` keeps the menu where it is: ours then only has the button for A flash, and leaves
-  out the file's flash, which ends faint, the sound, the music, the camera's way in and the baby's animation.
+- **An accepted file** leads to state 18 when there is a game in it, to state 14 when not (0x4CBBEC).
 - **The lower buttons** (0x4D0E28) take a quarter of a second to their colors. A pressed one flashes first. As the screen comes, the ones to copy and to erase have the "on" colors.
 - **The corners of the upper bar** (0x4E1D30) move apart for a wide title: from 0.3125 to 0.625 of the screen's width.
 
@@ -841,15 +840,31 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
   - **Without a game, and Play was pressed** (+0xF9C). Ported, about 0.6 KB of the 3.8. The profile gets its name, `profile0` to `profile2` (0x26CD54), and is begun (0x26D13C): the five boards are emptied, the script `Init.InitDefaultSettings` fills the settings, and the
     version goes into the profile's GAME as `CreatedBuildVersionNumber`. Then the script `Init.CreateAndInitNewGame` gets the difficulty. It calls `Game.SaveNewGame` and `Game.ResetTotalPlayTime`, and `Game.LoadScenario` (0x229AB0), which asks for INGAME, unless that is on, and for the level.
   - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. Not ported. What leads there: not checked.
-  - **With a game:** its "ProfileID", 0x26C11C, the mode INGAME, then 0x26FA3C (108). Not ported.
+  - **With a game:** its "ProfileID", 0x26C11C, the mode INGAME, then 0x26FA3C (108). Ported: [saves.md](saves.md), "Going on". Not ported: the same for a file that is chosen without a game.
 - **0x26C11C** (532) empties the boards and has a thread read the profile's file. **0x116CB0** (4,460) is no step of a new game: it returns at once unless a save or a load has just ended (+0x3B4 on, +0x3B5 off), and then tells the scripts and MAINMENU what came of it. By its kind (+0x3DC): 2 read,
   3 saved, 4 deleted, 5 the three files' summary, which is most of it.
-- **Nothing is written by the start of a game itself:** 0x26D13C writes the file (0x26C330) only when its last argument isn't 0, and here it is. `Game.SaveNewGame` does have the original write (0x26C330 with 2). Ours writes no file yet.
+- **Nothing is written by the start of a game itself:** 0x26D13C writes the file (0x26C330) only when its last argument isn't 0, and here it is. `Game.SaveNewGame` does have the original write (0x26C330 with 2). Ours too: [saves.md](saves.md).
 - **What the first level's own script then asks for:** its cutscene, which ours passes over ([cutscenes.md](cutscenes.md)), so Samus stands on the ship at once; that the player can't steer meanwhile (`Game.SetPlayerInputEnabled`, 0x23AF9C); and the ship's part ([smart-objects.md](smart-objects.md)).
 - **Checked:** `menu_scripts_of_the_dump` starts a game for each file, with each difficulty and in three modes, by two script functions made up for it, and compares the boards byte by byte, the request, the mode, the profile's name and the time played; and LoadScenario with six sets of arguments in each mode. Stood in for: the sound,
   and the wait for a save that is being written (0x11FB00). `new_game_in_play` goes by a gamepad's A alone from the title into the first level, with the game's own scripts, of which none fails, and Samus walks.
-- **An existing file** goes to state 18 instead: ten functions, 12,020 bytes (enter alone 8,224), from there to 34, 39, 29 or 23. Its helpers besides those above: 0x4D810C 96, 0x1D0200 32.
+- **An existing file** goes to state 18 instead: the next part.
   Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
+
+### A file with a game
+
+**Ported** (`main_menu_game_file.cpp`): state 18, twelve functions, 13,484 bytes (enter alone 8,224).
+
+- **The screen comes like an empty file's** (0x4DDF60, by 0x4D42D0): half a second, the file's button up to the first one's place and open downward. It shows all that the small one did. The change isn't over before the profile's file
+  is read (+0x155). Ours reads it at once.
+- **Three large buttons:** go on ("#GUI_CONTINUE"), a new game in this file ("#GUI_NEW_GAME"), and the options. B leads back to the files; the lower screen's two others copy the file and erase it.
+- **A mark on "new game"** (0x4CC6CC): the game was completed, and Hard Mode, or Fusion Mode once that is unlocked, wasn't looked at yet.
+- **A mark on the options:** the menu for amiibo is unlocked and wasn't opened, one of the gallery's images has more than was seen of it (0x4D810C), or the game was completed and the credits weren't opened. For an image the options first show a message
+  (14 in state 29), once while the program runs (+0x157).
+- **The gallery's eleven images** (0x3FA034): nine areas', one for all of them, and the last. Each has 0 to 4 quarters, by the area's steps from the save's section `GAME_PROGRESS`. The last one is there once the tenth is whole and was seen whole.
+- **Go on** (0x4E0EA8) takes a second (0x4DD578): the bars and the circle go first, then the logo's background comes, and state 34 starts the game.
+- **Not ported:** where the other buttons lead, states 39 (a new game), 23 (the options), 36 (copy), 22 (erase) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
+- **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
+  profile, which `new_game_in_play` has.
 
 ## 13. The pause menu
 

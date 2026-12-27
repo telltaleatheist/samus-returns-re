@@ -199,7 +199,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     int32_t m_change_wait = 0;    // +0x14C, 2: the old state is done, 1: the next step enters the new one
     int32_t m_kept_input = kKeptNone;   // +0x150
     uint8_t m154 = 0;             // +0x154, a file's number
-    bool m155 = false;            // +0x155
+    bool m155 = false;            // +0x155, the chosen file's profile is being read
     bool m157 = false;            // +0x157
     bool m158 = false;            // +0x158
     bool m159 = false;            // +0x159
@@ -401,6 +401,24 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     MenuLines lines();
     bool has_narrow_buttons() const;
     void step_big_button_screen(float seconds);
+    // A file's large button, for the states 14 and 18, in main_menu_new_game.cpp.
+    const char* letter_of(const FileSlot& slot);
+    String profile_of(const FileSlot& slot);
+    void start_button_lines();
+    void place_open_file(bool open);
+    bool open_file(float seconds, bool with_icon, bool with_game);
+    // State 18, in main_menu_game_file.cpp.
+    void enter_game_file();
+    void show_file_on_top(bool all_reserves);
+    void leave_game_file();
+    void step_game_file(float seconds);
+    void open_game_file(float seconds);
+    void change_game_file(float seconds);
+    void leave_game_file_for_files();
+    void accept_game_file();
+    void press_continue();
+    void press_new_game();
+    void press_options();
     // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
     void leave_new_file();

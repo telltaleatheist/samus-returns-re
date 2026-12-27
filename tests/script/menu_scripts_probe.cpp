@@ -385,6 +385,33 @@ void show_placed(const CDisplayObject* w) {
     std::printf("\n");
 }
 
+// See seen() and opened() in menu_scripts.py.
+void put_seen(CLowerScreenMenu& m, FileSummary& f, const std::vector<std::string>& part) {
+    bool* const flags[] = {&f.m_credits_seen, &f.m_hard_seen, &f.m_fusion_seen, &f.m_fusion_unlocked, &f.m_amiibo_unlocked, &f.m_amiibo_seen};
+    for (size_t i = 0; i < std::size(flags); ++i) *flags[i] = part[2][i] == '1';
+    for (size_t i = 0; i < 11; ++i) f.m_quarters_won[i] = int8_t(part[3][i] - '0'), f.m_quarters_seen[i] = int8_t(part[4][i] - '0');
+    m.m157 = part[5] == "1";
+}
+
+void show_opened(const CLowerScreenMenu& m) {
+    std::printf("opened %d %d ", m.m157, m.m_message);
+    for (const BigMenuButton& b : m.m_big_buttons) std::printf("%d", b.m_badge_is_on);
+    std::printf("\n");
+    const auto show_one = [](const auto& part) {
+        const CDisplayObject& w = *part.get();
+        std::printf("%d", w.m_own.m_enabled);
+        if (const auto* const sprite = dynamic_cast<const CSprite*>(&w)) std::printf(" '%s'", sprite->m_picture_name.c_str());
+        if (const auto* const label = dynamic_cast<const CLabel*>(&w)) show(label->m_given);
+        std::printf("\n");
+    };
+    const auto show_all = [&](const auto&... part) { (show_one(part), ...); };
+    show_all(m.m_slot_number, m.m_slot_energy);
+    for (const auto& tank : m.m_slot_tanks) show_one(tank);
+    show_all(m.m_slot_reserve_energy, m.m_slot_reserve_special, m.m_slot_reserve_missiles, m.m_slot_icon, m.m_slot_metroids, m.m_slot_difficulty, m.m_slot_completion,
+             m.m_slot_time, m.m_slot_new_game, m.m_slot_federation, m.m_slot_weave);
+    show_placed(m.m_middle.get()), show_placed(m.m_fade.get()), show_placed(m.m_circle.get()), show_placed(m.m_background_logo.get());
+}
+
 // See to_big() and big_shown() in menu_scripts.py.
 void put_big_button(CLowerScreenMenu& m, const std::vector<std::string>& part) {
     const auto whole = [&](size_t i) { return std::stoi(part[i]); };
@@ -785,6 +812,10 @@ int main() {
             float* const numbers[] = {&f.m_energy, &f.m_most_energy, &f.m_metroids_left, &f.m_seconds, &f.m_percent};
             for (size_t i = 0; i < std::size(numbers); ++i) *numbers[i] = number(3 + i);
             f.m_difficulty = std::stoi(part[8]);
+        } else if (what == "seen") {
+            put_seen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), mode->m_files[std::stoul(part[1])], part);
+        } else if (what == "opened") {
+            show_opened(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "corners") {
             static_cast<CLowerScreenMenu*>(mode->m_menu.get())->place_top_corners(std::stof(part[1]));
         } else if (what == "lines") {

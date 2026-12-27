@@ -53,6 +53,16 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4DD4F4: return [](Menu& m, float) { m.leave_new_file_for_files(); };
         case 0x4E30A8: return [](Menu& m, float) { m.accept_new_file(); };
         case 0x4E30C8: return [](Menu& m, float) { m.press_play(); };
+        case 0x4CC6CC: return [](Menu& m, float) { m.enter_game_file(); };
+        case 0x4CA0DC: return [](Menu& m, float) { m.leave_game_file(); };
+        case 0x4D1D54: return [](Menu& m, float seconds) { m.step_game_file(seconds); };
+        case 0x4DDF60: return [](Menu& m, float seconds) { m.open_game_file(seconds); };
+        case 0x4DD578: return [](Menu& m, float seconds) { m.change_game_file(seconds); };
+        case 0x4D4108: return [](Menu& m, float) { m.leave_game_file_for_files(); };
+        case 0x4D3E94: return [](Menu& m, float) { m.accept_game_file(); };
+        case 0x4E0EA8: return [](Menu& m, float) { m.press_continue(); };
+        case 0x4E0F90: return [](Menu& m, float) { m.press_new_game(); };
+        case 0x4E1058: return [](Menu& m, float) { m.press_options(); };
         case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };

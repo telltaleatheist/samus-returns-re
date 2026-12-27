@@ -1,6 +1,7 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
 // passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles.
-// Nothing is asked for by the test. The new game is saved, and again at the ship, into a folder of the test's own. The dump is MSR_DUMP's; that folder is made for this.
+// The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
+// program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that. The dump is MSR_DUMP's; the folder is made for this.
 // With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, and ship_use, as the ship fills her up.
 #include <algorithm>
 #include <cmath>
@@ -10,6 +11,8 @@
 #include <random>
 #include <set>
 #include <string>
+
+#include <unistd.h>
 
 #include "check.h"
 #include "app/run_game.h"
@@ -57,6 +60,11 @@ float x_before = 0;
 std::set<uint32_t> used;                // the states that the ship's usable part was in since she came back
 uint32_t filled_since = 0, over_since = 0;
 const char* const pictures = std::getenv("MSR_PICTURES");
+std::filesystem::path folder;           // the saves'
+std::string later_place;                // the start point of the last save
+bool goes_on = false;                   // the second start of the program
+constexpr float kEnergy = 57, kMissiles = 11;
+const StringId kMissilesNow("ITEM_WEAPON_MISSILE_CURRENT"), kMorphBall("ITEM_MORPH_BALL");
 
 void check(bool good, const std::string& what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
@@ -91,6 +99,55 @@ void save(const std::string& name) {
     }
     gfx::Image out;
     if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
+}
+
+struct Kept {
+    Blackboard all, profile;            // what the save has, and what the file has of the game
+    std::string start;
+    FileSummary shown;
+    bool is_whole = false, is_game = false;
+};
+
+// The save in one of the folders, as the title would read it.
+void read_kept(const std::string& name, Kept& kept) {
+    const auto saves = open_save_files(folder.string() + "/");
+    const auto read = [](const std::vector<uint8_t>& bytes) {
+        Blackboard scratch;
+        data::FileReader from(bytes);
+        return scratch.read(from);
+    };
+    std::vector<std::string> names;
+    for (const auto& each : std::filesystem::directory_iterator(folder / name))
+        if (each.path().filename() != file::SaveKeeper::kProof) names.push_back(each.path().filename().string());
+    file::SaveKeeper::Files written;
+    bool damaged = false;
+    kept.is_whole = file::SaveKeeper(*saves, read).read(name, names, &written, &damaged) == file::SaveKeeper::Which::kLast && written.size() > 1 && !damaged;
+    for (const auto& [file, bytes] : written) {
+        data::FileReader from(bytes);
+        (file == "pkprfl.bmssv" ? kept.profile : kept.all).read(from);
+    }
+    String start("");
+    kept.all.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start);
+    kept.start = start.c_str();
+    kept.is_game = summarize(kept.profile, kept.all, kept.shown);
+}
+
+// She is saved at the start point farthest from the ship, with energy and items that she has nowhere else.
+void save_far_away(const CEntity& samus) {
+    const ScenarioEntities& level = *game_entities().m_scenario;
+    const CEntity* const ship = level.find(StringId("LE_SamusShip"));
+    float most = 0;
+    for (const auto& each : level.m_actors) {
+        const CEntity* const one = each.get();
+        if (!one || std::string(one->name.c_str()).rfind("ST_", 0) != 0) continue;
+        const float away = std::hypot(one->place.place().x - ship->place.place().x, one->place.place().y - ship->place.place().y);
+        if (away > most) most = away, later_place = one->name.c_str();
+    }
+    life_of(samus)->set_life(kEnergy, true);
+    auto* const items = dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory));
+    items->set(kMissilesNow, kMissiles), items->set(kMorphBall, 1);
+    std::printf("  saved at %s, %.0f from the ship\n", later_place.c_str(), double(most));
+    check(most > 3000 && g_game->save(String("far away"), String(later_place.c_str()), true, {}), "she is saved far from the ship");
 }
 
 // The answer to the ship's question, as the message menu that asks it isn't ported.
@@ -161,6 +218,10 @@ void at_step(uint32_t frame) {
         const auto played = std::count_if(marks.begin(), marks.end(), [](const auto& each) { return each.kind == 'b'; });   // its own id is there too
         check(!cutscene_is_playing() && waits_for_cutscene <= 1 && played == 4, "the cutscene's four takes are passed over at once: " + std::to_string(waits_for_cutscene) + " steps, " + std::to_string(played));
         check(input && !input->m_ignores_all && !input->m_is_deaf, "her input is on again");
+        static Kept first;
+        read_kept("profile0", first);
+        check(first.is_whole && !std::filesystem::exists(folder / "profile0.before"), "the new game is saved once");
+        check(first.is_game && first.start == "StartPoint0" && first.shown.m_energy == 99, "and the title shows that save as a game, at its first start point");
         check(!failed, "each function of a script ended without an error");
         x_before = samus->place.place().x;
         std::printf("  Samus is at %.1f %.1f\n", double(x_before), double(samus->place.place().y));
@@ -173,22 +234,53 @@ void at_step(uint32_t frame) {
         check(menu && menu->m_state == CIngameMenu::kPlay && menu->m_energy.m_shown == 99, "and the HUD has come, with her energy");
     }
     if (since > kSettles + kWalks && since <= kSettles + kWalks + kUses) use_ship(*samus, since - kSettles - kWalks);
+    if (since == kSettles + kWalks + kUses + 1) save_far_away(*samus);
     SDL_UpdateJoysticks();
+}
+
+// The program's second start: A alone, until she is there.
+void at_later_step(uint32_t frame) {
+    const GameObject& game = *g_game;
+    const bool in_level = game.m_mode && game.m_mode->m_name == "INGAME";
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), !in_level && frame % kEvery == 0);
+    SDL_UpdateJoysticks();
+    if (const auto* const menu = static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get()))
+        if (seen.insert(menu->m_state).second) std::printf("  step %u: the menu is in state %d\n", frame, menu->m_state);
+    const CEntity* const samus = in_level && !game.m_scenario_is_loading ? game_entities().m_player.get() : nullptr;
+    if (!samus) return;
+    const auto place = samus->place.place();
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(samus->way(Way::kInventory));
+    if (!level_since) {
+        level_since = frame;
+        std::printf("  step %u: in the level, at %.1f %.1f\n", frame, double(place.x), double(place.y));
+        check(seen.contains(13) && seen.contains(18) && !seen.contains(14) && !seen.contains(35), "A leads from the title to the files and on with the first");
+        check(std::string(game.m_level.c_str()) == "c10_samus" && std::string(game.m_scenario.c_str()) == "s000_surface" && std::string(game.m_profile.c_str()) == "profile0", "the save's level is there");
+        const CEntity* const start = game_entities().m_scenario->find(StringId(later_place.c_str()));
+        check(start && std::hypot(place.x - start->place.place().x, place.y - start->place.place().y) < 100, "she stands where she was saved");
+    }
+    if (frame != level_since + kSettles) return;
+    std::printf("  energy %g, missiles %g, ball %g\n", double(life_of(*samus)->life()), double(items->amount(kMissilesNow)), double(items->amount(kMorphBall)));
+    check(life_of(*samus)->life() == kEnergy && items->amount(kMissilesNow) == kMissiles && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
+    check(!cutscene_is_playing(), "and no cutscene plays");
+    x_before = place.x;
+    save("gone_on");
 }
 
 }  // namespace
 
 // The run asks this one each step what is pressed: here it presses by what it sees.
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { goes_on ? at_later_step(frame) : at_step(frame); }
 
-int main() {
+int main(int argc, char** argv) {
+    goes_on = argc > 2;
+    if (goes_on) later_place = argv[2];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
     if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
-    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-new-game-" + std::to_string(std::random_device()()));
+    folder = goes_on ? std::filesystem::path(argv[1]) : std::filesystem::temp_directory_path() / ("msr-new-game-" + std::to_string(std::random_device()()));
     std::filesystem::create_directories(folder);
     {
         const auto saves = open_save_files(folder.string() + "/");
@@ -215,38 +307,31 @@ int main() {
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
         script::on_report = {};
-        {
-            Blackboard kept, of_profile;
-            const auto read = [](const std::vector<uint8_t>& bytes) {
-                Blackboard scratch;
-                data::FileReader from(bytes);
-                return scratch.read(from);
-            };
-            std::vector<std::string> names;
-            for (const auto& each : std::filesystem::directory_iterator(folder / "profile0"))
-                if (each.path().filename() != file::SaveKeeper::kProof) names.push_back(each.path().filename().string());
-            file::SaveKeeper::Files written;
-            bool damaged = false;
+        if (goes_on) {
+            check(level_since > 0, "she is there");
+        } else {
+            Kept last, before;
             int32_t version = 0;
-            check(file::SaveKeeper(*saves, read).read("profile0", names, &written, &damaged) == file::SaveKeeper::Which::kLast && written.size() > 1, "the game is saved, and can be read");
-            for (const auto& [name, bytes] : written) {
-                data::FileReader from(bytes);
-                (name == "pkprfl.bmssv" ? of_profile : kept).read(from);
-            }
-            check(kept.has_section(StringId("PLAYER").hash()) && of_profile.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her, and the profile what is kept of the game");
-            FileSummary shown;
-            check(summarize(of_profile, kept, shown) && shown.m_energy > 0, "the title would show it");
-            check(std::filesystem::is_directory(folder / "profile0.before") && std::distance(std::filesystem::directory_iterator(folder), {}) == 2, "the save at the ship and the new game's are there, and nothing beside them");
-            String start("");
-            check(kept.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start) && start == "ST_SamusShip", "the last is the ship's");
+            read_kept("profile0", last), read_kept("profile0.before", before);
+            check(last.is_whole && before.is_whole, "the game is saved, and can be read");
+            check(last.all.has_section(StringId("PLAYER").hash()) && last.profile.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her, and the profile what is kept of the game");
+            check(last.is_game && last.shown.m_energy == kEnergy, "the title would show it");
+            check(std::distance(std::filesystem::directory_iterator(folder), {}) == 2, "the last save and the one before are there, and nothing beside them");
+            check(before.start == "ST_SamusShip" && last.start == later_place, "the one before is the ship's");
         }
         saving().keep_in(nullptr);
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    std::filesystem::remove_all(folder);
-    constexpr int kChecks = 17;
+    const int checks = goes_on ? 6 : 20;
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
-    return right == kChecks && !wrong ? 0 : 1;
+    if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
+    const bool good = right == checks && !wrong;
+    if (good && !goes_on) {
+        std::fflush(stdout);
+        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), nullptr);   // comes back only if it can't
+        std::fprintf(stderr, "the program can't be started afresh\n");
+    }
+    std::filesystem::remove_all(folder);
+    return good && goes_on ? 0 : 1;
 }

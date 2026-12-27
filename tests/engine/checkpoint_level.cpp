@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <string>
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -63,6 +64,7 @@ Saving& saving() {
 }
 void Saving::finish() { told_saving("waits for a save"); }
 void Saving::tell() { told_saving("tells of it"); }
+bool Saving::read(const String&, std::span<Blackboard* const>) { std::abort(); }
 bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished) {
     const GameObject& game = its_game();
     const bool are_they = boards.size() == 2 && boards[0] == &game.m_saved_board && boards[1] == &game.m_profile_board && &profile == &game.m_profile;
@@ -72,5 +74,9 @@ bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Fin
 }
 
 namespace msr::script {
-bool call(const char*, std::initializer_list<ScriptValue>) { return true; }   // the start of a profile alone calls one: tests/script/menu_scripts.py
+// The start of a profile and a save call others: tests/script/menu_scripts.py, tests/world/new_game_in_play_probe.cpp.
+bool call(const char* name, std::initializer_list<ScriptValue>) {
+    if (!std::strncmp(name, "Scenario.", 9)) told_saving((std::string("script ") + name).c_str());
+    return true;
+}
 }

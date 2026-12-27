@@ -5,7 +5,7 @@ How the game is written into the player's file, and how that file is kept whole.
 
 ## When
 
-- **A new game** (`Game.SaveNewGame`, 0x228314, by 0x26C330) is saved at once.
+- **A new game** (`Game.SaveNewGame`, 0x228314, by 0x26C330) is saved once its first level is there. So the title shows a new game as a game from its first moments on, though it was never saved at a ship: at `StartPoint0`, with 99 energy. Going on with it is beginning again.
 - **At the ship** ([smart-objects.md](smart-objects.md)), at a save station (0x4051A0, not ported), and by the scripts' `Game.SaveGame("savedata", key, start point, same too)`: all by 0x26F074.
 
 0x26F074 makes a checkpoint first ([checkpoints.md](checkpoints.md)) and ends a save that is still going on. It copies the sections that changed from the checkpoint to the last save, and seven values from the save's section `GAME` to
@@ -47,10 +47,22 @@ begins over it. In ours a file with a save of which none is whole says "Damaged 
 
 **If it fails,** the log says so, the script function is called as in the original, and the ship lets her go without the message that it has saved.
 
+## Going on
+
+In the original each file is read by the thread, and what follows is called when it is done. Ours reads at once.
+
+- **As the title's file is opened** (0x26C11C, then 0x26FFB4) all five boards are emptied, and the profile's is read from its package. If that fails, no profile is chosen.
+- **As the game starts** (state 34 of the menu) the same is done again, then the mode INGAME is asked for and the last save read (0x26FA3C, 0x270928).
+- **With the save** (0x271264): the seven values of the reserve tanks and amiibo go back from the profile's `SETTINGS` to the save's `GAME`, false where there is none. The save becomes the checkpoint, and the script function
+  `Scenario.OnLoadGameFromSaveData` is called. Then (0x27067C) Samus is taken out of the level, the checkpoint becomes the game now, and the rest is what happens after her death too: the checkpoint's level is asked for ([checkpoints.md](checkpoints.md)).
+- **If a file is gone or damaged by then,** because someone changed the folder since the title: the original asks for the mode even so and waits for good. Ours says so in the log and doesn't start the game: nothing more happens until the program is started again (read, not tried).
+
 ## Not ported
 
-- Going on with a save from the title, copying one and erasing one (0x26C11C, 0x4AA350).
-- Of what the title reads of a file (0x3F8B98): the gallery's numbers (0x3FA034), what of the menu was seen, and the amiibo's. Nothing in ours shows them yet.
+
+- Copying a save and erasing one (0x4AA350), and a new game in a file that has one.
+- The other use of 0x26C11C, a script's (0x228208), which reads the last save along with the profile.
+- Of what the title reads of a file (0x3F8B98): whether the amiibo's tutorial was played, and how many suits are unlocked. Nothing in ours shows them yet.
 - The scripts' `slots.SetDirtyByProfileID` is called, but no script with that table is in the game's files.
 - What the original does with its devices after an error (from 0x116D88 on), and with the title of the save for the console.
 - What a checkpoint doesn't keep, a save doesn't either: see [checkpoints.md](checkpoints.md).
@@ -60,4 +72,5 @@ Not checked: how long the original takes for a save on the console, and so how l
 ## Tests
 
 `save_0026F074` compares the request with the original's: all boards, and the order of what is called. `saves` is ours alone: a write is stopped after each of its steps, each byte of a save is changed and each length cut, and the same runs once on
-the disk. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title, and presses A on the damaged one. `new_game_in_play` has a new game saved, and saved again at the ship, on the disk.
+the disk. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title, and presses A on the damaged one. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
+away with energy and items of its own. Then the program is started afresh, and by A alone she stands at that place with all of it.

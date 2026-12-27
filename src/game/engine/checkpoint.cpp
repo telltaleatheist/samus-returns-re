@@ -111,6 +111,45 @@ bool GameObject::save(const String& key, const String& start_point, bool same_to
     return asked;
 }
 
+// For a script (0x00228208) it reads the last save too, which isn't ported. A file that can't be read leaves no profile. @ 0x0026C11C, 0x0026FFB4
+bool GameObject::read_profile_file(const String& name) {
+    saving().finish();
+    saving().tell();
+    m_profile = name;
+    for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
+    Blackboard* const boards[] = {&m_profile_board};
+    if (saving().read(name, boards)) return true;
+    m_profile = String("");
+    m_profile_board.clear();
+    return false;
+}
+
+// @ 0x0026FA3C, 0x00270928
+bool GameObject::go_on_from_save() {
+    saving().finish();
+    saving().tell();
+    Blackboard* const boards[] = {&m_saved_board};
+    if (!saving().read(m_profile, boards)) return false;
+    go_on_from_saved_board();
+    return true;
+}
+
+// It becomes the checkpoint and the game now, with what the settings know of the reserve tanks. @ 0x00271264
+void GameObject::go_on_from_saved_board() {
+    for (const StringId& each : kShared) {
+        bool value = false;
+        m_profile_board.get(kSettings.hash(), each, &value);
+        m_saved_board.set(kGame.hash(), each, value);
+    }
+    m_checkpoint_board.copy_from(&m_saved_board);
+    script::call("Scenario.OnLoadGameFromSaveData");
+    take_players_out_of_scenario();       // from here on 0x0027067C
+    saving().finish();
+    saving().tell();
+    m_board.copy_from(&m_checkpoint_board);
+    go_back_to(Kept::kCheckpoint);
+}
+
 bool GameObject::write_save(std::function<void(bool)> finished) {
     Blackboard* const boards[] = {&m_saved_board, &m_profile_board};
     return saving().ask(m_profile, boards, std::move(finished));

@@ -1,4 +1,4 @@
-"""The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138).
+"""The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138) or on with a save (0x00271264).
 Without a level, so not compared: the nearest start point (0x001BB25C) and the level's own section, which tests/world/samus_dies_probe.cpp has."""
 import itertools
 
@@ -151,3 +151,17 @@ def go_back_to_checkpoint_00270138(rng):
                                                          (None, wheres, wheres[1:], wheres[:1] + wheres[2:], wheres[:2]), (None, 55.5)):
         kept = drawn_board(rng, PLAYER=where, ITEMS=life, GAME=None if played is None else [("TotalPlayTime", "f", played)])
         yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_board=drawn_board(rng, PLAYER=wheres[:1]), m_checkpoint_board=kept, m_saved_board=drawn_board(rng)), answers={"player": [player]}, uses=[ID])
+
+
+@differential(0x00271264, takes=["pointer", "pointer"], returns="void", **USED,
+              additions=[Calls({**BACK, 0x18406C: lambda calls: calls.note(f"script {calls.text(calls.reg('r0'))}")}, at=0x00271264, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" void ours(GameObject* g, const void*) {
+    begin(g);
+    g->go_on_from_saved_board();
+}""")
+def go_on_with_save_00271264(rng):
+    where = [("LevelID", "s", "c10_samus"), ("ScenarioID", "s", "s010_area1"), ("StartPoint", "s", "ST_A")]
+    for player, life, settings, kept in itertools.product((0, 1), ([], [("ITEM_CURRENT_LIFE", "f", 40.0), ("ITEM_MAX_LIFE", "f", 199.0)]), range(5), range(3)):
+        tanks = lambda how: None if how == 0 else [(name, "b", rng.random() < 0.6) for name in SHARED if how == 1 or rng.random() < 0.5]
+        yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_board=drawn_board(rng, PLAYER=where[:1]), m_checkpoint_board=drawn_board(rng), m_profile_board=drawn_board(rng, SETTINGS=tanks(settings)),
+                        m_saved_board=drawn_board(rng, PLAYER=where, ITEMS=life, GAME=tanks(kept) if kept == 0 else [("TotalPlayTime", "f", 55.5), *tanks(kept)])), Block(bytes(0x28)), answers={"player": [player]}, uses=[ID])

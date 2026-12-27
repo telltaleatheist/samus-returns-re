@@ -12,7 +12,6 @@ namespace msr::game {
 
 namespace {
 
-constexpr const char* kAcceptSound = "gui/hud_ok.wav";   // of 0x00755A34
 constexpr const char* kOpenSound = "gui/hud_open.wav";   // of 0x00755A44
 constexpr const char* kHelpSound = "gui/hud_rnl.wav";    // of 0x00755A3C
 
@@ -126,7 +125,7 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
 }
 
 void CLowerScreenMenu::touch_copy() {
-    if (keeps(kKeptCopy) || m_state != 18) return;
+    if (keeps(kKeptCopy) || m_state != 18 || !can_go_to(36, true, false)) return;
     m_copy.press(true);
     m_erase.turn_on(false);
     play_menu_sound(kAcceptSound);
@@ -134,7 +133,7 @@ void CLowerScreenMenu::touch_copy() {
 }
 
 void CLowerScreenMenu::touch_erase() {
-    if (keeps(kKeptErase) || m_state != 18) return;
+    if (keeps(kKeptErase) || m_state != 18 || !can_go_to(22, true, false)) return;
     m_erase.press(true);
     m_copy.turn_on(false);
     play_menu_sound(kAcceptSound);

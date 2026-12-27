@@ -6422,7 +6422,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026BBC4	796	16		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::~CFXComponent		
 0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/game_object.cpp	game_keep_speed_0026BEE0	
 0026BF10	524	20			gui	weak	related code 0.75, strength 1.5: callers			
-0026C11C	532	20			unknown	none	no evidence			
+0026C11C	532	20			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::read_profile_file	new_game_in_play	
 0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers	src/game/engine/checkpoint.cpp GameObject::keep_new_game	new_game_in_play	
 0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
@@ -6464,19 +6464,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026F790	384	12			lua	weak	related code 0.75, strength 1.5: callers			
 0026F910	240	8			lua	weak	related code 0.82, strength 1.5: callers			
 0026FA00	60	4			lua	weak	related code 0.86, strength 1.5: callers	src/game/engine/game_object.cpp	game_take_back_mode_request_0026FA00	
-0026FA3C	108	4			unknown	none	no evidence			
+0026FA3C	108	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
 0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers	src/game/engine/game_steps.cpp read_save_summaries	files_at_title	
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
-0026FFB4	388	56			unknown	none	no evidence			
+0026FFB4	388	56			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::read_profile_file	new_game_in_play	
 00270138	224	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
 00270218	36				graphics-engine	weak	related code 1.00, strength 1.8: callers			
 0027023C	1088	68			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to	go_back_to_checkpoint_00270138	
-0027067C	232	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
+0027067C	232	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_saved_board	go_on_with_save_00271264, new_game_in_play	
 00270764	248	40			gui	weak	related code 0.77, strength 0.9: callers			
 0027085C	148				bosses	weak	related code 0.60, strength 1.5: callers			
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
-00270928	392	16			unknown	none	no evidence			
+00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
 00270C3C	36				unknown	none	no evidence			
 00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
@@ -6489,7 +6489,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002710F4	88	4			unknown	none	no evidence			
 0027114C	144				lua	weak	related code 0.88, strength 1.5: callers			
 002711DC	136	8			samus	weak	related code 0.62, strength 1.4: callers			
-00271264	760	76			unknown	none	no evidence			
+00271264	760	76			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_saved_board	go_on_with_save_00271264, new_game_in_play	
 0027155C	172	4			lua	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_object.cpp GameObject::add_blackboard_section	script_calls	
 00271608	96				lua	weak	related code 1.00, strength 1.5: callers			
 00271668	92				lua	weak	related code 1.00, strength 1.5: callers			
@@ -13059,7 +13059,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F9938	404	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::read	saves	
 003F9ACC	336	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::write	saves, new_game_in_play	
 003F9C1C	1048	64		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::look_into	files_at_title	
-003FA034	440	24		857	engine	high	file 857: between 003F9C1C and 003FA1EC			
+003FA034	440	24		857	engine	high	file 857: between 003F9C1C and 003FA1EC	src/game/menus/file_summary.cpp	summarize_003F8B98	
 003FA1EC	220	12		857	engine	high	file 857: reads its variable 0079931C			
 003FA2C8	4			857	engine	high	file 857: between 003FA1EC and 003FA2D4			
 003FA2CC	8			857	engine	high	file 857: between 003FA1EC and 003FA2D4			
@@ -15666,7 +15666,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C9684	2436	40		818	gui	high	file 818: between 004C8994 and 004CA008			
 004CA008	208	20		818	gui	high	file 818: reads its variable 00755A34			
 004CA0D8	4			818	gui	high	file 818: between 004CA008 and 004CA968			
-004CA0DC	380	28		818	gui	high	file 818: between 004CA008 and 004CA968			
+004CA0DC	380	28		818	gui	high	file 818: between 004CA008 and 004CA968	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004CA258	336	12		818	gui	high	file 818: between 004CA008 and 004CA968			
 004CA3A8	276	12		818	gui	high	file 818: between 004CA008 and 004CA968	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004CA4BC	28			818	gui	high	file 818: between 004CA008 and 004CA968			
@@ -15689,7 +15689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004CC098	436	20		818	gui	high	file 818: reads its variable 00755A58			
 004CC24C	332	12		818	gui	high	file 818: between 004CC098 and 004CC6CC			
 004CC398	820	36		818	gui	high	file 818: between 004CC098 and 004CC6CC			
-004CC6CC	8224	164		818	gui	high	file 818: reads its variable 00795EF0			
+004CC6CC	8224	164		818	gui	high	file 818: reads its variable 00795EF0	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004CE6EC	372			818	gui	high	file 818: between 004CC6CC and 004CE860			
 004CE860	1052	72		818	gui	high	file 818: reads its variable 00755A54			
 004CEC7C	328	36		818	gui	high	file 818: reads its variable 00797818			
@@ -15715,7 +15715,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D17F0	392			818	gui	high	file 818: between 004D17EC and 004D1DFC			
 004D1978	332	12		818	gui	high	file 818: between 004D17EC and 004D1DFC			
 004D1AC4	656	32		818	gui	high	file 818: between 004D17EC and 004D1DFC			
-004D1D54	160			818	gui	high	file 818: between 004D17EC and 004D1DFC			
+004D1D54	160			818	gui	high	file 818: between 004D17EC and 004D1DFC	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004D1DF4	4			818	gui	high	file 818: between 004D17EC and 004D1DFC			
 004D1DF8	4			818	gui	high	file 818: between 004D17EC and 004D1DFC			
 004D1DFC	4248	124		818	gui	high	file 818: reads its variable 007960BC			
@@ -15728,10 +15728,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D2F70	1448	24		818	gui	high	file 818: between 004D1DFC and 004D3E94			
 004D3518	1492	68		818	gui	high	file 818: between 004D1DFC and 004D3E94	src/game/menus/main_menu_files.cpp	menu_scripts_of_the_dump	
 004D3AEC	936	32		818	gui	high	file 818: between 004D1DFC and 004D3E94	src/game/menus/main_menu_file_screen.cpp	menu_scripts_of_the_dump	
-004D3E94	628	36		818	gui	high	file 818: reads its variable 00797D20			
-004D4108	168	20		818	gui	high	file 818: reads its variable 00755A48			
+004D3E94	628	36		818	gui	high	file 818: reads its variable 00797D20	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
+004D4108	168	20		818	gui	high	file 818: reads its variable 00755A48	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004D41B0	288	40		818	gui	high	file 818: reads its variable 00796FBC			
-004D42D0	1368	84		818	gui	high	file 818: between 004D41B0 and 004D4828			
+004D42D0	1368	84		818	gui	high	file 818: between 004D41B0 and 004D4828	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
 004D4828	720	44		818	gui	high	file 818: reads its variable 00755A54			
 004D4AF8	592	32		818	gui	high	file 818: between 004D4828 and 004D5024			
 004D4D48	592	32		818	gui	high	file 818: between 004D4828 and 004D5024			
@@ -15761,7 +15761,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D7F50	148	20		818	gui	high	file 818: reads its variable 00755A34			
 004D7FE4	148	20		818	gui	high	file 818: reads its variable 00755A34			
 004D8078	148	20		818	gui	high	file 818: reads its variable 00755A34			
-004D810C	96			818	gui	high	file 818: between 004D8078 and 004D8170			
+004D810C	96			818	gui	high	file 818: between 004D8078 and 004D8170	src/game/menus/file_summary.cpp	menu_scripts_of_the_dump	
 004D816C	4			818	gui	high	file 818: between 004D8078 and 004D8170			
 004D8170	4940	168		818	gui	high	file 818: reads its variable 00795F40			
 004D94BC	144	20		818	gui	high	file 818: reads its variable 00755A34			
@@ -15796,7 +15796,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004DD46C	132	20		818	gui	high	file 818: reads its variable 00755A38			
 004DD4F0	4			818	gui	high	file 818: between 004DD46C and 004DD4F4			
 004DD4F4	132	20		818	gui	high	file 818: reads its variable 00755A48	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
-004DD578	1644	44		818	gui	high	file 818: between 004DD4F4 and 004DDBE4			
+004DD578	1644	44		818	gui	high	file 818: between 004DD4F4 and 004DDBE4	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004DDBE4	220	24		818	gui	high	file 818: reads its variable 00755A44			
 004DDCC0	132	20		818	gui	high	file 818: reads its variable 00755A44			
 004DDD44	60	4		818	gui	high	file 818: between 004DDCC0 and 004DDE10			
@@ -15804,7 +15804,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004DDDD4	60	4		818	gui	high	file 818: between 004DDCC0 and 004DDE10			
 004DDE10	332	32		818	gui	high	file 818: reads its variable 00755A74			
 004DDF5C	4			818	gui	high	file 818: between 004DDE10 and 004DE31C			
-004DDF60	156			818	gui	high	file 818: between 004DDE10 and 004DE31C			
+004DDF60	156			818	gui	high	file 818: between 004DDE10 and 004DE31C	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004DDFFC	216			818	gui	high	file 818: between 004DDE10 and 004DE31C			
 004DE0D4	4			818	gui	high	file 818: between 004DDE10 and 004DE31C			004DE0D8
 004DE0D8	364	12		818	gui	high	file 818: between 004DDE10 and 004DE31C			
@@ -15852,9 +15852,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E0968	32	4		818	gui	high	file 818: between 004E070C and 004E0EA8			
 004E0988	12			818	gui	high	file 818: between 004E070C and 004E0EA8			
 004E0994	1300	84		818	gui	high	file 818: between 004E070C and 004E0EA8	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
-004E0EA8	232	32		818	gui	high	file 818: reads its variable 00797D20			
-004E0F90	200	20		818	gui	high	file 818: reads its variable 00755A34			
-004E1058	228	20		818	gui	high	file 818: reads its variable 00755A34			
+004E0EA8	232	32		818	gui	high	file 818: reads its variable 00797D20	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
+004E0F90	200	20		818	gui	high	file 818: reads its variable 00755A34	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
+004E1058	228	20		818	gui	high	file 818: reads its variable 00755A34	src/game/menus/main_menu_game_file.cpp	menu_scripts_of_the_dump	
 004E113C	4			818	gui	high	file 818: between 004E1058 and 004E1194			
 004E1140	84			818	gui	high	file 818: between 004E1058 and 004E1194			
 004E1194	176	20		818	gui	high	file 818: reads its variable 00755A34			

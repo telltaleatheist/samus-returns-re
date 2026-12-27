@@ -15,7 +15,10 @@ struct FileSummary {
     float m_metroids_left = 0;             // +0x60, ITEM_METROID_TOTAL_COUNT without ITEM_METROID_COUNT
     float m_seconds = 0;                   // +0x64, TotalPlayTime
     bool m_is_completed = false;           // +0x68, GAME_COMPLETED
-    // +0x69 not kept, 4 bytes: CreditsButtonSeen, HardModeButtonSeen, FusionModeButtonSeen, FusionMode
+    bool m_credits_seen = false;           // +0x69, CreditsButtonSeen
+    bool m_hard_seen = false;              // +0x6A, HardModeButtonSeen
+    bool m_fusion_seen = false;            // +0x6B, FusionModeButtonSeen
+    bool m_fusion_unlocked = false;        // +0x6C, FusionMode
     bool m_metroid_2_unlocked = false;     // +0x6D, GalleryMetroidIIUnlocked
     bool m_concept_art_unlocked = false;   // +0x6E, GalleryConceptArtUnlocked
     bool m_music_unlocked = false;         // +0x6F, GalleryMusicUnlocked
@@ -28,11 +31,18 @@ struct FileSummary {
     bool m_has_missile_tank = false;       // +0x77, ITEM_RESERVE_TANK_MISSILE_ACTIVE
     bool m_missile_tank_is_full = false;   // +0x78, ITEM_RESERVE_TANK_MISSILE_FULL
     int32_t m_difficulty = 0;              // +0x7C, Difficulty: 0 normal, 1 hard, 2 fusion
-    // +0x80 not kept, 22 bytes: two sets of eleven, it seems the gallery's; not checked
+    // The gallery's images: nine areas', the one for all of them together, and the last. How many quarters of each are won, and were seen.
+    int8_t m_quarters_won[11] = {};        // +0x80
+    int8_t m_quarters_seen[11] = {};       // +0x8B
     float m_percent = 0;                   // +0x98
-    // +0x9C not kept, 8 bytes: three of the amiibo's menu, a byte that starts as 1, and a number
+    bool m_amiibo_unlocked = false;        // +0x9C, AMIIBO_MENU_UNLOCKED
+    bool m_amiibo_seen = false;            // +0x9D, AmiiboButtonSeen
+    // +0x9E not kept, 6 bytes: MenuAmiiboTutorialPlayed, a byte that starts as 1, and SuitsUnlocked
     bool m_is_damaged = false;             // ours alone: a save is there, but none that is whole. FIX (A)
 };
+
+// The first of the gallery's images that has more than was seen of it; -1 for none. @ 0x004D810C
+int32_t new_gallery_image(const FileSummary& file);
 
 class Blackboard;
 

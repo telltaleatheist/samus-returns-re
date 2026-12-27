@@ -18,8 +18,6 @@ namespace msr::game {
 
 namespace {
 
-constexpr const char* kFullTank = "IconLife_full_02_BN";     // of 0x00795E64
-constexpr const char* kEmptyTank = "IconLife_Empty_02_BN";   // of 0x00795E78
 constexpr float kChangeSeconds = 0.25f;
 constexpr float kMessageSeconds = 3;   // the shortest time that the message about the files stays
 
@@ -36,15 +34,6 @@ void say(const PartRef<CLabel>& label, const String& text) {
 
 void picture(const PartRef<CSprite>& sprite, const char* name) {
     if (CSprite* const there = sprite.get()) there->set_picture(String(name));
-}
-
-// @ 0x004C5244
-const char* name_of_difficulty(int32_t difficulty) {
-    switch (difficulty) {
-        case 1: return "#GUI_HARD_TITLE";       // of 0x00707AA0
-        case 2: return "#GUI_FUSION_TITLE";     // of 0x00707A90
-        default: return "#GUI_NORMAL_TITLE";    // of 0x00707B08
-    }
 }
 
 int32_t whole_tanks(float energy) { return std::max(crt::to_s32(energy * 0.01f), 0); }
@@ -72,6 +61,14 @@ void show_reserves(const FileSlot& slot, const FileSummary& file) {
 
 }  // namespace
 
+const char* name_of_difficulty(int32_t difficulty) {
+    switch (difficulty) {
+        case 1: return "#GUI_HARD_TITLE";       // of 0x00707AA0
+        case 2: return "#GUI_FUSION_TITLE";     // of 0x00707A90
+        default: return "#GUI_NORMAL_TITLE";    // of 0x00707B08
+    }
+}
+
 std::u16string g_damaged_save_text;
 
 // The original writes each of the ten tanks out. @ 0x004C5EE8
@@ -86,7 +83,7 @@ void CLowerScreenMenu::show_file(uint32_t number) {
     }
     if (around) around->set_enabled(true);
     enable(true, slot.m_number);
-    say(slot.m_number, String(number == 0 ? "A" : number == 1 ? "B" : "C"));   // of 0x00707C6C, 0x00707E9C, 0x00707C68
+    say(slot.m_number, String(letter_of(slot)));   // of 0x00707C6C, 0x00707E9C, 0x00707C68
     if (file.m_is_there) {
         show_energy(slot, file);
         show_reserves(slot, file);

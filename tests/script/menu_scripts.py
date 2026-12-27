@@ -125,8 +125,7 @@ TOLD = {0x16C948: sound_told,
         0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
         0x1510D8: lambda menu: f"{arg(1)} {word(arg(2))}", 0x172CA4: lambda menu: f"{as_g(arm.UC_ARM_REG_S0)} {word(arg(1))}",
         **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
-                         0x4D4108, 0x4D3E94, 0x4E0EA8, 0x4E0F90, 0x4E1058,
-                         0x4B2A9C, 0x4BF400), lambda menu: "")}   # of states 18 and 28
+                         0x4B2A9C, 0x4BF400), lambda menu: "")}   # of state 28
 
 
 def told(address):
@@ -582,6 +581,41 @@ def big_shown():
 RECORD_FLAGS = (0x54, 0x68, 0x6D, 0x6E, 0x6F, *range(0x73, 0x79))
 
 
+SEEN_FLAGS = 0x69, 0x6A, 0x6B, 0x6C, 0x9C, 0x9D
+
+
+def seen(number, flags, won, looked_at, told):
+    """What one of the three files has won and looked at: its flags in the order of SEEN_FLAGS and the gallery's eleven images twice, a
+    digit each; and whether the message about them was shown."""
+    at = MODE + 0x60 + 0xA4 * number
+    for o, flag in zip(SEEN_FLAGS, flags):
+        uc.mem_write(at + o, bytes([int(flag)]))
+    uc.mem_write(at + 0x80, bytes(int(x) for x in won + looked_at))
+    uc.mem_write(main_menu_at() + 0x157, bytes([told]))
+
+
+def reads_profile(*_):
+    """The chosen file's profile (0x0026C11C) is there at once, as in ours: the change needn't wait for it."""
+    uc.reg_write(sc.R[0], 0)
+    uc.reg_write(sc.PC, uc.reg_read(sc.LR))
+
+
+uc.hook_add(sc.UC_HOOK_CODE, reads_profile, begin=0x26C11C, end=0x26C11C)
+uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.mem_write(main_menu_at() + 0x155, b"\0"), begin=0x4CE6B4, end=0x4CE6B4)
+
+
+def opened():
+    """What the screen of a file with a game shows besides: its large button's data, the marks, the message, and what comes for the game."""
+    menu = main_menu_at()
+    out.append(f"opened {uc.mem_read(menu + 0x157, 1)[0]} {word(menu + 0xFA0)} " + "".join(str(uc.mem_read(menu + o + 0x68, 1)[0]) for o in BIG_BUTTONS) + "\n")
+    for o in range(0x82C, 0x888, 4):
+        part = word(word(menu + o) + 8)
+        shows = f" '{text_at(word(part + 0x140))}'" if text_at(word(slot(part, 8))) == "CSprite" else f" {swapped(wide(part + 0x108))}"
+        out.append(f"{uc.mem_read(part + 0x84, 1)[0]}{shows}\n")
+    for o in 0x65C, 0x894, 0x89C, 0x8A0:
+        show_part(word(word(menu + o) + 8))
+
+
 def files():
     """What the three files' buttons show, their parts from +0xF8 on, and the flags of their summaries."""
     slots = word(main_menu_at() + 0xFE4)
@@ -877,7 +911,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "seen": seen, "opened": opened, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1152,6 +1186,8 @@ def of_the_dump():
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_new_file()
     yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_game_file()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_story()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from game_starts()
@@ -1214,7 +1250,7 @@ def main_menu_answers():
                 yield "answer", function, state, 0, 0, 0, 1
     for number, function in enumerate(BIG):   # the one that is chosen, and another
         for big in number, (number + 1) % 4:
-            yield "answer", function, FILE_CHOSEN, 0, 0, 0, big
+            yield "answer", function, FILE_CHOSEN, 0, 0, 0, big, 1
     for function in COPY, ERASE:
         yield "answer", function, FILE_CHOSEN, 0, 0, 0, -1, -1, 15, 0, 0, 1
     for kept_input in range(21):
@@ -1402,6 +1438,71 @@ def the_new_file():
             yield "step_big", seconds
             yield ("look",)
             yield ("big_shown",)
+
+
+def the_game_file():
+    """The screen for a file with a game: from each of the three and back, the ways on from it, and from and to the later ones, with
+    every kind of file."""
+    FILES, GAME_FILE, GAME, ACCEPT, BACK = 13, 18, 34, 0x4AC7A0, 0x4E4028
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+    nothing, all_of_it = "0" * 11, "4" * 11
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+    yield "plain", 14, 18
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "record", 0, "1" + "0" * 10, *bits(99, 99, 40, 60, 0), 0
+    yield "record", 1, "1" * 11, *bits(1099, 1099, 0, 359999.9, 100), 2
+    yield "record", 2, "10101010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+    yield "go", FILES, 1, 0
+    yield "steps", 20, 0.0625, 0
+    for file in range(3):
+        for big in -1, 0, 1, 2:
+            yield "seen", file, "000000", nothing, nothing, 0
+            yield "screen", FILES, 12, FILES, 0, 0, 0, 0, 0.0, file, -0.3, 0, 1.0, 1.05, 0, 0, 0, -1.0
+            yield "answer", ACCEPT, FILES, 0, 0, 0, -1, file, 15, 0, 0, 0, 7
+            for count in 9, 1, 1, 3, 4, 3, 5, 1, 20:
+                yield "steps", count, 0.0625, 0
+                yield from show()
+            yield ("tree",)
+            yield "answer", BACK if big < 0 else ACCEPT, GAME_FILE, 0, 0, 0, max(big, 0), file, 7, 0, 0, 1, 7
+            for count in 1, 2, 1, 1, 4, 5, 2, 1, 1, 10, 20:
+                yield "steps", count, 0.0625, 0
+                yield from show()
+            yield ("tree",)
+    # Entered from each state that it tells apart and from another, with each kind of mark, and left again.
+    kinds = [("000000", nothing, nothing, 0), ("111111", all_of_it, all_of_it, 0), ("000100", nothing, nothing, 0), ("110100", nothing, nothing, 0), ("111100", nothing, nothing, 1),
+             ("110010", nothing, nothing, 0), ("111011", "00000000010", nothing, 0), ("111011", "00000000010", nothing, 1), ("111011", "0" * 10 + "4", nothing, 0),
+             ("111011", "0" * 10 + "4", "0" * 10 + "4", 0), ("111011", all_of_it, "4" * 9 + "14", 0)]
+    for i, kind in enumerate(kinds):
+        for before in 13, 37, 23, 40, 41, 42, 22, 36, 39, 29:
+            for file in range(3) if i < 2 else (1,):
+                yield "seen", file, *kind
+                yield "screen", before, 11, GAME_FILE, 1, 1, 0, 1, 0.0, file, 0.25, 0, *at_rest
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+        yield "seen", 1, *kind
+        for big in 0, 1, 2:
+            yield "answer", ACCEPT, GAME_FILE, 0, 0, 0, big, 1, 7, 0, 0, 1, 7
+            yield from show()
+    # The two changes, at each part of their way.
+    for other in 13, 37, 22, 36, 39, 40, 41, 42, 23, 29, GAME:
+        for a145 in 0, 1:
+            for file in 0, 2:
+                for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.6, 0.7, 0.8, 0.93, float("nan"):
+                    for leaves in 0, 1:
+                        yield "screen", GAME_FILE, other if not leaves else FILES, other if leaves else GAME_FILE, 1, leaves, a145, 0, done, file, -0.3, 0, *at_rest
+                        yield "steps", 1, 0.03125, 0
+                        yield from show()
+    for on in 0, 1:
+        for left in -1.0, 0.02, 0.12, 0.25:
+            yield "screen", GAME_FILE, FILES, GAME_FILE, 0, 0, 0, 0, 0.0, 1, 0.1, 0, 1.0, 1.05, 0.5, on, 0, left
+            yield "steps", 2, 0.0625, 0
+            yield from show()
 
 
 def the_story():
