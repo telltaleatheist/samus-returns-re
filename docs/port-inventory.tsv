@@ -2401,7 +2401,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00169EB0	44				engine	weak	related code 0.72, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 00169EDC	228				gui	weak	related code 0.69, strength 1.9: callers, neighbors	src/game/menus/focus.cpp	menu_set_touched_00169EDC	
 00169FC0	232	20			unknown	none	no evidence			
-0016A0A8	652	40		815	gui	high	file 815: reads its variable 007555B0			
+0016A0A8	652	40		815	gui	high	file 815: reads its variable 007555B0	src/game/menus/ingame_menu_play.cpp CIngameMenu::choose_alarm	hud_of_the_dump	
 0016A334	40				gui	weak	related code 0.82, strength 2.0: neighbors	src/game/menus/display_object.cpp	menu_can_have_focus_00169C70	
 0016A35C	236	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 0016A448	12	4	returns constant	822	gui	high	file 822: reads its variable 00797FE8			
@@ -3253,7 +3253,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A4C0C	12	4	returns constant	117	graphics-engine	high	file 117: reads its variable 0077A0A8			
 001A4C18	12	4	returns constant	913	graphics-engine	high	file 913: reads its variable 0079AEA8			
 001A4C24	268				unknown	none	no evidence	src/game/world/entity.cpp make_entity	entities entities_real entity_lists level_sounds level_sounds_real	
-001A4D30	24				unknown	none	no evidence			
+001A4D30	24				unknown	none	no evidence	src/game/engine/game_object.h	hud_of_the_dump	
 001A4D48	516				world	weak	related code 0.76, strength 1.7: callers, neighbors	src/game/world/entity_lists.cpp remove	entity_lists entity_steps entity_steps_real level_real	
 001A4F4C	908	136			unknown	none	no evidence			
 001A52D8	228	8			unknown	none	no evidence	src/game/world/player_change.cpp ask_for_samus	player_changes	
@@ -5388,7 +5388,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D7DC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022D7E4	96	8			lua	high	in the script function table 006C6BE8			
 0022D844	72	8			lua	high	in the script function table 006C6BE8			
-0022D88C	32	4			lua	high	in the script function table 006C6BE8			
+0022D88C	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp leave_hud	hud_of_the_dump	
 0022D8AC	56	8			lua	high	in the script function table 006C6BE8			
 0022D8E4	48	8			lua	high	in the script function table 006C6BE8			
 0022D914	36	4			lua	high	in the script function table 006C6BE8			
@@ -5522,7 +5522,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233E1C	36	12			lua	high	in the script function table 006C6BE8			
 00233E40	72	20			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp reveal_tiles_mode	script_calls	
 00233E88	44	4			lua	high	in the script function table 006C6BE8			
-00233EB4	32	4			lua	high	in the script function table 006C6BE8			
+00233EB4	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp come_back_to_hud	hud_of_the_dump, drops_in_play	
 00233ED4	240	16			lua	high	in the script function table 006C6BE8			
 00233FC4	116	12			lua	high	in the script function table 006C6BE8			
 00234038	48	4			lua	high	in the script function table 006C6BE8			
@@ -5792,7 +5792,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00242544	68	12		677	lua	high	in the script function table 006C6BE8			
 00242588	132	8		677	lua	high	in the script function table 006C6BE8			
 0024260C	452	16		677	lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp reset_with_exception_list	script_calls	
-002427D0	60	4		677	lua	high	in the script function table 006C7E18			
+002427D0	60	4		677	lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp come_back_to_hud	hud_of_the_dump	
 0024280C	36	4		677	lua	high	in the script function table 006C7E18			
 00242830	52	4		677	lua	high	in the script function table 006C7E18			
 00242864	48	4		677	lua	high	in the script function table 006C7E18			
@@ -5823,7 +5823,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243810	276	4			unknown	none	no evidence			
 00243924	92	4			unknown	none	no evidence	src/game/math/angles.h nearest_turn	effect_step_MoveEffect_004EF0E4	
 00243980	48	8			lua	high	in the script function table 006C7E18			
-002439B0	32	4			lua	high	in the script function table 006C7E18			
+002439B0	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp let_hud_follow	hud_of_the_dump	
 002439D0	92	8			lua	high	in the script function table 006C6BE8			
 00243A2C	92	8			lua	high	in the script function table 006C6BE8			
 00243A88	64	4			lua	high	in the script function table 006C6BE8			
@@ -5839,7 +5839,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243FC0	108	8			lua	high	in the script function table 006C6BE8			
 0024402C	948	48			lua	high	in the script function table 006C6BE8			
 002443E0	92	8			lua	high	in the script function table 006C6BE8			
-0024443C	32	4			lua	high	in the script function table 006C7E18			
+0024443C	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp keep_hud_away	hud_of_the_dump	
 0024445C	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_attraction_radius	script_calls	
 002444B8	64	12			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
 002444F8	136	12			lua	high	in the script function table 006C6BE8			
@@ -5874,8 +5874,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00245014	148	16			lua	high	in the script function table 006C6BE8			
 002450A8	48	4			lua	high	in the script function table 006C7E18			
 002450D8	36	4			lua	high	in the script function table 006C7E18			
-002450FC	32	4			lua	high	in the script function table 006C7E18			
-0024511C	32	4			lua	high	in the script function table 006C7E18			
+002450FC	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp leave_hud	hud_of_the_dump	
+0024511C	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp leave_hud	hud_of_the_dump	
 0024513C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245144	104	8			lua	high	in the script function table 006C6BE8			
 002451AC	108	8			lua	high	in the script function table 006C6BE8			
@@ -14954,10 +14954,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044F338	340	32		815	gui	high	file 815: reads its variable 00794AA4			
 0044F48C	760	80		815	gui	high	file 815: between 0044F338 and 0044F854			
 0044F784	4			815	gui	high	file 815: between 0044F338 and 0044F854			
-0044F788	156	20		815	gui	high	file 815: between 0044F338 and 0044F854			
+0044F788	156	20		815	gui	high	file 815: between 0044F338 and 0044F854	src/game/menus/ingame_menu_play.cpp CIngameMenu::set_energy	hud_of_the_dump	
 0044F824	48			815	gui	high	file 815: between 0044F338 and 0044F854			
 0044F854	184	28		815	gui	high	file 815: reads its variable 00755564			
-0044F90C	240	8		815	gui	high	file 815: between 0044F854 and 0044FA4C			
+0044F90C	240	8		815	gui	high	file 815: between 0044F854 and 0044FA4C	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_play	hud_of_the_dump, ingame_menu_of_the_dump	
 0044F9FC	80	8		815	gui	high	file 815: between 0044F854 and 0044FA4C			
 0044FA4C	608	36		815	gui	high	file 815: reads its variable 00755560			
 0044FCAC	144	20		815	gui	high	file 815: reads its variable 00755564			
@@ -15031,7 +15031,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046FE30	124			815	gui	high	file 815: between 0046F644 and 0046FEAC	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0046FEAC	1168	56		815	gui	high	file 815: reads its variable 007555A8			
 0047033C	232	64		815	gui	high	file 815: reads its variable 007951B8			
-00470424	68	4		815	gui	high	file 815: between 0047033C and 00470918			
+00470424	68	4		815	gui	high	file 815: between 0047033C and 00470918	src/game/menus/ingame_menu_play.cpp CIngameMenu::play_with_hud	hud_of_the_dump, samus_dies	
 00470468	1012	24		815	gui	high	file 815: between 0047033C and 00470918			
 0047085C	76			815	gui	high	file 815: between 0047033C and 00470918			
 004708A8	8			815	gui	high	file 815: between 0047033C and 00470918			
@@ -15055,7 +15055,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00471904	2008	144		815	gui	high	file 815: reads its variable 00755560			
 004720DC	388	28		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
 00472260	4			815	gui	high	file 815: between 004720DC and 0047281C	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-00472264	1016	36		815	gui	high	file 815: between 004720DC and 0047281C			
+00472264	1016	36		815	gui	high	file 815: between 004720DC and 0047281C	src/game/menus/ingame_menu_play.cpp CIngameMenu::change_hud	hud_of_the_dump	
 0047265C	448	16		815	gui	high	file 815: between 004720DC and 0047281C	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0047281C	3828	132		815	gui	high	file 815: reads its variable 007951CC			
 00473710	1368	60		815	gui	high	file 815: reads its variable 007556A4	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
@@ -15095,7 +15095,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00478A58	660	28		815	gui	high	file 815: between 00477254 and 00478E98			
 00478CEC	52			815	gui	high	file 815: between 00477254 and 00478E98			
 00478D20	52			815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-00478D54	308	28		815	gui	high	file 815: between 00477254 and 00478E98			
+00478D54	308	28		815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_play.cpp CIngameMenu::set_energy	hud_of_the_dump, drops_in_play	
 00478E88	16			815	gui	high	file 815: between 00477254 and 00478E98			00478E98
 00478E98	928	72		815	gui	high	file 815: reads its variable 0079544C			
 00479238	284	28		815	gui	high	file 815: between 00478E98 and 00479374			
@@ -15137,7 +15137,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047F5AC	4			815	gui	high	file 815: between 0047F4C4 and 0047F864			
 0047F5B0	52			815	gui	high	file 815: between 0047F4C4 and 0047F864			
 0047F5E4	640	32		815	gui	high	file 815: between 0047F4C4 and 0047F864			
-0047F864	864	56		815	gui	high	file 815: reads its variable 00794CE4			
+0047F864	864	56		815	gui	high	file 815: reads its variable 00794CE4	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_energy	hud_of_the_dump, drops_in_play	
 0047FBC4	1380	88		815	gui	high	file 815: reads its variable 0079544C			
 00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184			
 0048033C	636	44		815	gui	high	file 815: between 0047FBC4 and 00481184			
@@ -15321,11 +15321,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049B418	88			815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B470	356	12		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B5D4	92	4		815	gui	high	file 815: between 0049B034 and 0049C714			
-0049B630	28			815	gui	high	file 815: between 0049B034 and 0049C714			
+0049B630	28			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::let_play_follow	hud_of_the_dump	
 0049B64C	348	28		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B7A8	172			815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B854	644	24		815	gui	high	file 815: between 0049B034 and 0049C714			
-0049BAD8	28			815	gui	high	file 815: between 0049B034 and 0049C714			
+0049BAD8	28			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::let_play_follow	hud_of_the_dump	
 0049BAF4	56	8		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049BB2C	1536	20		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049C12C	816	48		815	gui	high	file 815: between 0049B034 and 0049C714			
@@ -15338,7 +15338,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049CA30	640	32		815	gui	high	file 815: between 0049C7B0 and 0049CCB0			
 0049CCB0	356	36		815	gui	high	file 815: reads its variable 00755574			
 0049CE14	64	8		815	gui	high	file 815: between 0049CCB0 and 0049CE54			
-0049CE54	312	28		815	gui	high	file 815: reads its variable 007951A4			
+0049CE54	312	28		815	gui	high	file 815: reads its variable 007951A4	src/game/menus/ingame_menu_play.cpp CIngameMenu::write_energy	hud_of_the_dump, drops_in_play	
 0049CF8C	972	52		815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049D358	56	8		815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049D390	432	36		815	gui	high	file 815: between 0049CE54 and 0049DFDC	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
@@ -15354,7 +15354,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049DFDC	712	12		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 0049E2A4	312	20		815	gui	high	file 815: reads its variable 00794CC4			
 0049E3DC	24	4		815	gui	high	file 815: between 0049E2A4 and 0049E4D0			
-0049E3F4	220	16		815	gui	high	file 815: between 0049E2A4 and 0049E4D0			
+0049E3F4	220	16		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_play.cpp CIngameMenu::leave_hud	hud_of_the_dump	
 0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8			
 0049E5B0	128			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp	ingame_menu_of_the_dump	
 0049E630	220	4		815	gui	high	file 815: between 0049E5B0 and 0049E70C	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
@@ -16093,7 +16093,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F873C	336	80		945	gui	high	file 945: between 004F7CC8 and 004F8930			
 004F888C	40			945	gui	high	file 945: between 004F7CC8 and 004F8930			
 004F88B4	8			945	gui	high	file 945: between 004F7CC8 and 004F8930			
-004F88BC	68	4		945	gui	high	file 945: between 004F7CC8 and 004F8930			
+004F88BC	68	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
 004F8900	48			945	gui	high	file 945: between 004F7CC8 and 004F8930			004F8930
 004F8930	3036	76		945	gui	high	file 945: reads its variable 0079C69C			
 004F950C	8			945	gui	high	file 945: between 004F8930 and 004F9744			
@@ -16101,7 +16101,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F952C	536	36		945	gui	high	file 945: between 004F8930 and 004F9744			
 004F9744	580	136		945	gui	high	file 945: reads its variable 0079C65C			
 004F9988	12			945	gui	high	file 945: between 004F9744 and 004FA3D0			004F9994
-004F9994	140	8		945	gui	high	file 945: between 004F9744 and 004FA3D0			
+004F9994	140	8		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_energy	hud_of_the_dump	
 004F9A20	8			945	gui	high	file 945: between 004F9744 and 004FA3D0			
 004F9A28	40			945	gui	high	file 945: between 004F9744 and 004FA3D0			
 004F9A50	20			945	gui	high	file 945: between 004F9744 and 004FA3D0			

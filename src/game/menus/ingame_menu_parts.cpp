@@ -27,6 +27,7 @@ void CIngameMenu::on_start() {
     find_bottom();
     find_middle();
     find_background();
+    find_hud();
     find_others();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
@@ -101,6 +102,17 @@ void CIngameMenu::find_background() {
     if (screen) screen->add(*fade);
 }
 
+void CIngameMenu::find_hud() {
+    const CDisplayObjectContainer* const screen = m_composition.get();
+    static constexpr const char* kPanels[] = {"UpperComposition", "LowerComposition", "SideComposition"};
+    for (size_t i = 0; i < m_of_play.size(); ++i) paint(keep_part(m_of_play[i], screen, kPanels[i]), {1, 1, 1, 0});
+    const auto* const status = part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(screen, "UpperComposition"), "StatusComposition");
+    keep_part(m_energy.m_text, status, "EnergyCounter");
+    keep_part(m_energy.m_flare, status, "EnergyFlare");
+    const auto* const tanks = part_of<CDisplayObjectContainer>(status, "EnergyTanksContainerComposition");
+    for (size_t i = 0; i < m_energy_tanks.size(); ++i) keep_part(m_energy_tanks[i], tanks, "Tank" + std::to_string(i + 1));
+}
+
 // Left out: what the original makes in code, the list of controls (0x2014), the map (0x0540) and the amiibo reader's among it.
 void CIngameMenu::find_others() {
     const auto keep = [](std::vector<PartRef<CDisplayObject>>& kept, const CDisplayObjectContainer* in, std::initializer_list<const char*> names,
@@ -109,7 +121,6 @@ void CIngameMenu::find_others() {
             for (const char* const end : ends) keep_part(kept.emplace_back(), in, std::string(name) + end);
     };
     const CDisplayObjectContainer *const screen = m_composition.get(), *const top = m_top.get(), *const bottom = m_bottom.get(), *const middle = m_middle.get();
-    keep(m_of_play, screen, {"UpperComposition", "LowerComposition", "SideComposition"});
     keep(m_of_others, screen, {"PercentComposition", "PopUpBotComposition"});
     keep(m_of_others, top, {"LabelTitleAlt", "OrnamentRight", "OrnamentLeft", "StatusData", "StandardOrnamentTL", "StandardOrnamentTR", "AmiiboTitle"});
     keep(m_of_others, top, {"ButtonSelectAbilities", "ButtonSelectStatus", "ButtonSelectMapRight", "ButtonSelectMapLeft", "ButtonSelectAmiiboHelpLeft",

@@ -17,6 +17,15 @@ void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 
 void play_menu_sound(const char* file);               // 0x0016C948
 bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays
 void stop_typing_sound();                            // 0x001B237C
+// A sound that goes on until it is stopped.
+class LoopedMenuSound {
+ public:
+    void play(const char* file, float loudness);     // or only as loud as that, if it plays. 0x0016C948, 0x0019BB6C
+    void stop();                                     // 0x001B237C
+
+ private:
+    bool m_plays = false;
+};
 void choose_menu_music(bool on, bool at_title, bool with_tune = true);   // 0x004C1570
 void play_menu_tune(const char* name);               // 0x001B5CB0
 

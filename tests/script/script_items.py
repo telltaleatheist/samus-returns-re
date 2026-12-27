@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import script_calls as host  # noqa: E402
-from script_calls import ALLOCATOR, BOARDS, GAME, SCRATCH, allocate, arm, bits, call, out, put, text_at, text_id, text_in, uc, word  # noqa: E402
+from script_calls import ALLOCATOR, BOARDS, GAME, SCRATCH, allocate, arg, arm, bits, call, out, put, text_at, text_id, text_in, uc, word  # noqa: E402
 
 ITEMS = ["ITEM_A", "ITEM_B", "ITEM_C", "ITEM_GRAVITY_SUIT", "ID", "", *(f"ITEM_{i}" for i in range(12))]
 SECTIONS = ["BAG", "OTHER"]
@@ -37,6 +37,35 @@ def stream(at, data):
         call(0x1D1378, at, SCRATCH + 0xA00, len(data), 1)
         call(0x1D1240, at, 0, 0)
     return at
+
+
+HEARS = tuple(0x4FA29C + 4 * i for i in range(5))   # what listeners are called at: in the HUD's own, which nothing here calls
+ITEM_LISTENERS = 0x179C
+
+
+def heard(number):
+    """Of five who listen: the third hears once only, the fourth goes as it hears, and the fifth, who comes with that, stays."""
+    out.append(f"hears {number} {arg(0)} {word(arg(1)):08x} {word(arg(1) + 4):08x}\n")
+    hears("listeners called")
+    group = word(GAME) + ITEM_LISTENERS
+    if number == 3 and not word(group + 0x20):
+        entries = there["listeners"]
+        for at, entry in ((0x1C, entries[4]), (0x34, entries[3])):
+            put(group + at, entries_at := allocate(16), 1, 4)
+            put(entries_at, entry)
+    return number != 2
+
+
+def listen():
+    group, entries = word(GAME) + ITEM_LISTENERS, []
+    for i in range(5):
+        entries.append(allocate(0xC))
+        put(entries[i], 0, 10 + i, HEARS[i])
+    there["listeners"] = entries
+    uc.mem_write(group, bytes(0x50))
+    everyone = allocate(4 * 8)
+    put(everyone, entries[0], entries[1], entries[2], entries[3])
+    put(group + 4, everyone, 4, 8)
 
 
 def inventory(plays):
@@ -137,7 +166,7 @@ def items():
 
 
 COMMANDS = {"new": host.new, "file": host.file, "run": host.run, "inventory": inventory, "follow": follow, "setnamed": set_named, "ask": ask, "set": set_to, "add": add,
-            "lock": lock, "again": lambda: call(0x186FB8, there["part"]), "items": items}
+            "lock": lock, "listen": listen, "again": lambda: call(0x186FB8, there["part"]), "items": items}
 
 
 def on_our_line(command):
@@ -181,6 +210,8 @@ def a_run(rng, number):
         yield "file", f"b{i}.lc", f"Blackboard.SetProp('BAG', '{rng.choice(ITEMS[:4])}', '{rng.choice('fi')}', {rng.randrange(5)})".encode()
         yield "run", f"b{i}.lua"
     yield "inventory", rng.random() < 0.8
+    if number % 3:
+        yield ("listen",)
     if number % 5:
         yield "follow", "BAG"
     for step in range(rng.randrange(20, 50)):
@@ -237,6 +268,9 @@ def main():
 call(0x641F24)
 for at, name in ((0x7084CC, b"HasItem"), (0x7083D0, b"GetItemAmount"), (0x7086CC, b"ITEM_GRAVITY_SUIT"), (0x708AAC, b"PLAYER")):
     call(0x1B2D94, at, text_in(SCRATCH, name))
+for i, at in enumerate(HEARS):
+    host.CALLED[at] = lambda i=i: heard(i)
+    uc.hook_add(host.UC_HOOK_CODE, host.at_call, begin=at, end=at)
 host.START = host.keep()
 if __name__ == "__main__":
     main()

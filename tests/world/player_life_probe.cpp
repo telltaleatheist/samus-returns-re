@@ -128,6 +128,12 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    static int32_t who[] = {1, 2};
+    static Listeners<>::Listener hears[2];
+    for (int i = 0; i < 2; ++i) {
+        hears[i] = {&who[i], [](void* its) { return std::printf("hears %d\n", *static_cast<int32_t*>(its)) > 0; }};
+        g_game->m_life_listeners.add(hears[i]);
+    }
     CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
     numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f;
     const StringId kItems[] = {StringId("ITEM_CURRENT_LIFE"), StringId("ITEM_MAX_LIFE"), StringId("ITEM_VARIA_SUIT"), StringId("ITEM_GRAVITY_SUIT")};
@@ -239,7 +245,8 @@ int main() {
             const float seconds = words.real();
             part->flash(CPlayerLifeComponent::Flash(words.next()), seconds);
         } else if (what == "life") {
-            part->set_life(words.real(), true);
+            const float life = words.real();
+            part->set_life(life, words.next());
         } else if (what == "most") {
             part->set_most(words.real());
         } else if (what == "step") {

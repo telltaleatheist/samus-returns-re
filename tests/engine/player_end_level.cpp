@@ -153,6 +153,7 @@ void set_world_fog_color(const float (&color)[4]) { said("fog's color" + numbers
 void set_picture_color(const FadeColor& color) { said("picture" + numbers(&color.r, 4)); }
 void tell_renderer_of_menu(bool open) { said("menu" + number(open)); }
 void rest_menu_of_play(const ObjectRef&) { said("menu rests"); }
+void play_with_hud_again(const ObjectRef&) { said("HUD comes"); }
 void cover_upper_screen(const ObjectRef&, const Color& color) { said("covers" + numbers(&color.r, 4)); }
 bool ask_whether_to_go_on(const ObjectRef&) { return said("asks 25 1 0 1"), true; }
 void GameObject::go_back_to_checkpoint() { said("goes on"); }

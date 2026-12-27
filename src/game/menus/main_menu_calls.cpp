@@ -1,6 +1,7 @@
 #include "game/menus/main_menu_calls.h"
 
 #include <cstdio>
+#include <utility>
 
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
@@ -37,6 +38,17 @@ bool start_typing_sound() {
 }
 
 void stop_typing_sound() { note(0x1B237C, ""); }
+
+void LoopedMenuSound::play(const char* file, float loudness) {
+    char as_text[16];
+    std::snprintf(as_text, sizeof as_text, "%g", double(loudness));
+    if (std::exchange(m_plays, true)) note(0x19BB6C, as_text);
+    else report_menu_call(0x16C948, std::string(file) + " " + as_text + " over and over");
+}
+
+void LoopedMenuSound::stop() {
+    if (std::exchange(m_plays, false)) note(0x1B237C, "");
+}
 
 void choose_menu_music(bool on, bool at_title, bool with_tune) {
     note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));

@@ -126,6 +126,8 @@ def look(*paths):
             said += f" '{text_at(word(at + 0x140))}' {flags[0]}{flags[1]}{flags[4]} {signed(word(at + 0xDC))}"
         elif kind == "CLabel":
             said += f" {ms.swapped(ms.wide(at + 0x108))} {uc.mem_read(at + 0x198, 1)[0]}"
+        elif kind == "CText":
+            said += f" {ms.swapped(ms.wide(at + 0x128))}"
         out.append(said + "\n")
 
 

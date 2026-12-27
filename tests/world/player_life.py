@@ -29,7 +29,7 @@ NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"I
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x70889C: b"Melee Damage", 0x708894: b"Melee", 0x708494: b"Hang", 0x707E58: b"Attack",
          0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b""}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
-STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD = (guest.RETURN + 0x920 + 4 * i for i in range(6))
+STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS = (guest.RETURN + 0x920 + 4 * i for i in range(7))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
 found = collections.Counter()
 
@@ -62,7 +62,7 @@ def starts():
 colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
 NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
-    0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"),
+    0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
     0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
     0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: lambda: base.say("draws"),
@@ -83,6 +83,11 @@ class Original:
         for at, text in (base.NAMES | NAMES).items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
+        listeners = room(8)                                           # two who hear of it when her energy changes
+        for i in range(2):
+            guest.put(listeners + 4 * i, room(12))
+            guest.put(word(listeners + 4 * i), 0, i + 1, HEARS)
+        guest.put(guest.GAME + 0x16B0, listeners, 2, 2)
         guest.put(0x79B174 + 0x38, bits(0.75), bits(0.5), bits(2), bits(1.5))
         guest.put(0x76F320, room(0xC70))
         self.entity, self.moves, self.items, self.animation, self.other, self.other_life = (room(size) for size in (0x1C8, 0xC00, 0x64, 0x40, 0x1C8, 0xC0))
@@ -195,7 +200,7 @@ class Original:
             guest.call(0x382CBC, part, given[1])
         elif what in ("life", "most", "step"):
             uc.reg_write(base.S0, given[0])
-            self.slot({"life": 0x80, "most": 0x84, "step": 0x54}[what], *([1] if what == "life" else []))
+            self.slot({"life": 0x80, "most": 0x84, "step": 0x54}[what], *(given[1:2] if what == "life" else []))
         elif what == "die":
             self.slot(0x88, given[0], 0)
         elif what == "reset":
@@ -263,7 +268,7 @@ def requests(rng):
             yield (what, f(10, 11, 12.5, 15), a((0, 0, 0, 1)) | a((0, 2)) | a((0, 4)) | a((0, 8)) | a((0, 0, 16)) | a((0, 32, 32)), damage, f(1, 0, 20), a((bits(5), bits(5), bits(0), NAN)), kinds,
                    a((0, 0, bits(-1), bits(10))))
         elif what in ("life", "most"):
-            yield what, a((bits(99), bits(99.000005), bits(99.0001), bits(299), bits(20), bits(1000), 0, bits(-3), NAN))
+            yield what, a((bits(99), bits(99.000005), bits(99.0001), bits(299), bits(20), bits(1000), 0, bits(-3), NAN)), *(a((0, 1)) for _ in range(what == "life"))
         elif what == "step":
             yield what, f(1 / 30, 1 / 60, 0.3, 1.2)
         elif what == "die":
@@ -299,7 +304,7 @@ def main():
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7"):
+    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")

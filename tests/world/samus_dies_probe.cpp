@@ -247,11 +247,10 @@ struct Death {
             }
             back = frame;
             press("a", false);
-            check(seen_of_menu(*menu.m_composition.get()) == 0, of + "and nothing of the menu is seen in play");
             std::printf("%u: %u steps later she lives, at %.1f %.1f\n", frame, since, double(at.x), double(at.y));
             const uint32_t waited = asked + (this == &watched() ? kThinks : 2);
             check(asked && frame > waited && frame <= waited + 30, of + "she comes back as the answer says so, and not before");
-            check(menu.m_state == CIngameMenu::kResting && !static_cast<const IngameMode*>(game.m_mode)->m_end, of + "the question is gone, and her end is over");
+            check(menu.m_next_state == CIngameMenu::kPlay && !static_cast<const IngameMode*>(game.m_mode)->m_end, of + "the question is gone, and her end is over");
             check(!moved_late, of + "from half a second on the world stood still");
         }
         const uint32_t after = frame - back;
@@ -263,6 +262,10 @@ struct Death {
             check(moves.m_moves_as == MovesAs::kUsual && !hers.m_cannot_be_hurt && actions_of(samus).find("relax") != std::string::npos, of + "she stands and moves as usual, and can be hurt again");
             check(hers.m_life == wanted_life && items.amount(kLife) == wanted_life, of + "she has the energy that she had there");
             check(items.has(kBall) == has_ball, of + (has_ball ? "and the item that she had" : "and an item that she got later is gone"));
+            const CIngameMenu& menu = *play_menu();
+            const HudNumber& shown = menu.m_energy;
+            check(menu.m_state == CIngameMenu::kPlay && !menu.m_is_changing && (shown.m_shown == wanted_life || (shown.m_phase == HudNumber::kComes && shown.m_wanted == wanted_life)), of + "the HUD is there, with her energy");
+            check(seen_of_menu(*menu.m_composition.get()) == 2, of + "and of the menu nothing but the number and its flare is seen");
             stands = at;
             seen.after(samus);
         }
@@ -426,7 +429,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 54;
+    constexpr int kChecks = 56;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

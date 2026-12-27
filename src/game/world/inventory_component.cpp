@@ -27,7 +27,7 @@ float CInventoryComponent::amount(const StringId& item) const {   // the look in
 }
 
 int32_t CInventoryComponent::whole_amount(const StringId& item) {
-    if (!knows(item)) put(item.hash(), 0, true);
+    if (!knows(item)) put(item.hash(), 0, false, true);
     return crt::to_s32(canonical(amount(item) + 0.5f));
 }
 
@@ -37,12 +37,12 @@ bool CInventoryComponent::has(const StringId& item) const { return amount(item) 
 
 void CInventoryComponent::add(const StringId& item, float amount) { set(item, canonical(this->amount(item) + amount)); }
 
-// Left out: those who want to hear of a change to what the player has (the game's +0x17A0). Nobody was found who asks to.
-void CInventoryComponent::put(uint32_t item, float amount, bool keeps) {
+void CInventoryComponent::put(uint32_t item, float amount, bool tells, bool keeps) {
     if (auto* const its = amounts_.find(item)) its->value = amount;
     else amounts_.add(item, amount);
     // @ 0x00187008. FIX (A): without a game there is no blackboard.
     if (keeps && section_ != name_hash("") && item != Section::s_id_name.hash() && g_game) g_game->m_board.set(section_, item, amount);
+    if (tells && g_game && entity && entity == game_entities().m_player.get()) g_game->m_item_listeners.tell({item, amount});
 }
 
 // FIX (A): called without a name, the original leaves the section as it was; ours has none then.
@@ -61,11 +61,11 @@ void CInventoryComponent::read_section() {
         if (each.id == Section::s_id_name.hash()) continue;
         if (each.kind == 'i' && values.get(each.id, &whole)) amount = static_cast<float>(whole);
         else if (!values.get(each.id, &amount)) continue;
-        put(each.id, amount, false);
+        put(each.id, amount, false, false);
     }
 }
 
-void CInventoryComponent::set_named(const char* item, float amount, bool /*tells*/) { put(name_hash(item), amount, true); }
+void CInventoryComponent::set_named(const char* item, float amount, bool tells) { put(name_hash(item), amount, tells, true); }
 
 int32_t CInventoryComponent::call(FunctionCall& given) {
     static const StringId kHas("HasItem"), kAmount("GetItemAmount");

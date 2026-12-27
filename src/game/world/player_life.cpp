@@ -112,14 +112,15 @@ int32_t CPlayerLifeComponent::call(FunctionCall& given) {
     return given.arguments.write(&m_tanks, sizeof m_tanks) != 0;
 }
 
-// Left out: whoever is told of it (+0x16B0 of the game's object).
-void CPlayerLifeComponent::set_life(float life, bool) {
+// FIX (A): without a game nobody listens.
+void CPlayerLifeComponent::set_life(float life, bool tells) {
     static const StringId kLife("ITEM_CURRENT_LIFE");
     constexpr float kNear = 0x1.4f8b58p-17f;                     // 1e-5
     if (canonical(life - kNear) <= m_life && canonical(life + kNear) >= m_life) return;
     CCharacterLifeComponent::set_life(life, true);
     m_tanks = std::max(crt::to_s32(canonical(m_life / m_tank)), 0);
     if (CInventoryComponent* const items = items_of(entity)) items->set(kLife, m_life);
+    if (tells && g_game) g_game->m_life_listeners.tell();
 }
 
 void CPlayerLifeComponent::set_most(float most) {

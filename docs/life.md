@@ -78,7 +78,7 @@ Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with
 
 This is the way out of spikes. In the test in the first level she drifts against the spikes on a shaft's wall, loses 7.5 with the Gravity Suit, is thrown off at 700 and is out of them two steps later, before they would hurt her again.
 
-**Her life and her tanks** (0x3840C4, 0x382A84): a new amount within 0.00001 of the old one changes nothing. Else her inventory has it at once ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE"), and the full tanks of 100 are counted; scripts ask for them with "CurrentTanks".
+**Her life and her tanks** (0x3840C4, 0x382A84): a new amount within 0.00001 of the old one changes nothing. Else her inventory has it at once ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE"), and the full tanks of 100 are counted; scripts ask for them with "CurrentTanks". Then those who listen are told, among them the HUD ([menus.md](menus.md), "The HUD").
 
 **After a reset** (0x383424) nothing hurts her for a quarter of a second. She stands, still, in her usual action, and what was pressed and aimed at is forgotten. When her step ends that time, it also takes back a `SetInvulnerable` from elsewhere.
 

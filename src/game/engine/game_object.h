@@ -12,6 +12,7 @@
 #include "game/engine/easing.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
+#include "game/engine/listeners.h"
 #include "game/input/input_listener.h"
 #include "game/world/player_change.h"
 
@@ -22,6 +23,11 @@ struct SlowMotionValues;
 namespace msr::game {
 
 class EntityLists;
+
+struct ItemChange {
+    uint32_t item;                             // by its name's hash
+    float amount;                              // that there is now
+};
 
 // FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x74C, +0x1841, +0x1844) starts at 0.
 class GameObject {
@@ -170,11 +176,13 @@ class GameObject {
     bool m13CC = true;                         // +0x13CC
     bool m13CD = false;                        // +0x13CD
     // +0x13D0 not kept, 484 bytes: the level's blocks (world/blocks.h), and other objects of 0x12195C
-    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680
+    // Who listens to what the player does. The five other groups of the original's (from +0x15B4 on) aren't here: nothing ported listens.
+    Listeners<> m_life_listeners;              // +0x16AC, the energy of who plays has changed
+    Listeners<const ItemChange&> m_item_listeners;   // +0x179C, what the one who plays has has changed
     // +0x17EC not kept, 8 bytes: two handles, for the AI's tools, 0x26DAE0
     StringId m17F4;                            // +0x17F4
     StringId m17F8;                            // +0x17F8
-    // +0x17FC not kept, 4 bytes: a handle, the minimap, 0x1A4D30
+    ObjectRef m_menu_of_play;                  // +0x17FC, a CIngameMenu. 0x001A4D30
     bool m1800 = false;                        // +0x1800
     bool m1801 = false;                        // +0x1801
     bool m1802 = false;                        // +0x1802

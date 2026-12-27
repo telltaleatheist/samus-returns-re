@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: Samus is short of energy and missiles and shoots a hornoad; what it drops falls and lies there, she goes near, and it comes to her and she has more of
-// what it gives. That by chance nothing falls is taken from this hornoad. Its Aeion, which she can't use, fades as she is near. The dump is MSR_DUMP's; saves go into a folder made for this.
+// what it gives. The HUD counts down with the hit that makes her short of energy, and up with what she takes. That by chance nothing falls is taken from this hornoad. Its Aeion, which she can't use, fades as she is near. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +12,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -85,6 +86,18 @@ void shoots_at(CEntity& samus, const CEntity& it, uint32_t step) {
     if (step >= 30 && step % 12 < 3) input->m_listener.take({kInputY, static_cast<InputEvent>(step % 12 + 1), 0.0f, 1.0f});
 }
 
+const CIngameMenu* play_menu() { return static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()); }
+
+// The number and the counter itself.
+bool hud_shows(float energy) {
+    const CIngameMenu* const menu = play_menu();
+    const CText* const text = menu ? menu->m_energy.m_text.get() : nullptr;
+    if (!text || menu->m_state != CIngameMenu::kPlay || menu->m_is_changing || menu->m_energy.m_shown != energy) return false;
+    char digits[8];
+    std::snprintf(digits, sizeof digits, "%02d", int(std::ceil(energy)) % 100);
+    return std::string(text->m_given.begin(), text->m_given.end()) == digits;
+}
+
 enum class Leg { kKills, kLies, kTakes, kDone } leg = Leg::kKills;
 uint32_t began = kPut;
 
@@ -94,14 +107,18 @@ void kills(uint32_t frame, CEntity& samus) {
     const uint32_t step = frame - began;
     if (step == 0) return stands_at(samus, -750, 2100);     // it is awake only once it was in the picture
     if (step == 32) {
-        life_of(samus)->set_life(kFewLife, false);
+        check(hud_shows(life_of(samus)->life()), "the HUD has her energy");
+        Hit hit;
+        hit.m_damage = life_of(samus)->life() - kFewLife;
+        life_of(samus)->lose_to(hit);
         static_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(CTunableDroppableBillboard::s_tunable.missile_current, kFewMissiles);
         CEntity* const it = creature_of("Hornoad_003");
         CDropComponent* const drops = it ? drop_of(*it) : nullptr;
         if (!drops) return check(false, "there is a hornoad that may drop something"), next(frame, false);
-        drops->m_usual.m_nothing = -1;
+        drops->m_usual.m_nothing = -1, drops->m_usual.m_missile = 0;
         return stands_at(samus, -1234, 2100);
     }
+    if (step == 60) check(!hud_shows(kFewLife) && play_menu()->m_energy.m_shown < 99, "it counts down after a hit");
     if (step < 36) return;
     if (const FlyingDrop* const its = fallen()) {
         std::printf("  %u: a drop of kind %d, %.0f of it, at %.0f, %.0f\n", frame, int(its->m_kind), double(its->m_amount), double(its->m_at.x), double(its->m_at.y));
@@ -123,6 +140,7 @@ void lies(uint32_t frame, CEntity& samus) {
     if (!its) return check(false, "it stays while she is away"), next(frame, false);
     if (step == 0) at = its->m_at;
     if (step < 60) return;
+    check(hud_shows(kFewLife), "it is down at what she has left");
     std::printf("  %u: it is at %.0f, %.0f, after %.2f seconds\n", frame, double(its->m_at.x), double(its->m_at.y), double(its->m_age));
     check(std::hypot(its->m_at.x - at.x, its->m_at.y - at.y) > 10 && life_of(samus)->life() == kFewLife && missiles_of(samus) == kFewMissiles, "it has flown out, and she has no more yet");
     stands_at(samus, its->m_at.x - 300, its->m_at.y + 60);
@@ -143,12 +161,13 @@ void takes(uint32_t frame, CEntity& samus) {
         return;
     }
     if (!taken) taken = frame;
-    if (fallen(true) && frame < taken + 90) return;
+    if ((fallen(true) || !hud_shows(life_of(samus)->life())) && frame < taken + 90) return;
     const float life = life_of(samus)->life(), missiles = missiles_of(samus);
     std::printf("  %u: it came from %.0f away to %.0f; she has %.0f energy and %.0f missiles\n", taken, double(first), double(nearest), double(life), double(missiles));
     check(first > 200 && nearest < first - 50, "it comes to her");
     check(!fallen(true), "the Aeion is gone");
     check(kind == DropKind::kMissile ? missiles == kFewMissiles + amount && life == kFewLife : life == kFewLife + amount && missiles == kFewMissiles, "she has more by just what it gives");
+    check(hud_shows(life) && life > kFewLife, "and the HUD has counted up to it");
     next(frame, true);
 }
 
@@ -162,6 +181,7 @@ void at_step(uint32_t frame) {
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
+    if (frame == kPut) script::call("Game.HUDIdleScreenLeave");      // as the script of the ship does once she has left it
     if (leg == Leg::kKills) kills(frame, *samus);
     else if (leg == Leg::kLies) lies(frame, *samus);
     else if (leg == Leg::kTakes) takes(frame, *samus);
@@ -192,6 +212,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 8 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 8 && !wrong ? 0 : 1;
+    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 12 && !wrong ? 0 : 1;
 }

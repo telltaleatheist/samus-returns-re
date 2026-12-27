@@ -21,6 +21,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/reflection/class.h"
 #include "game/tunables/balance_file.h"
@@ -155,6 +156,8 @@ void at_step(uint32_t frame) {
     if (since == kSettles + kWalks) {
         std::printf("  and then at %.1f %.1f\n", double(samus->place.place().x), double(samus->place.place().y));
         check(samus->place.place().x > x_before + 100, "she walks to the right by the stick");
+        const auto* const menu = static_cast<const CIngameMenu*>(game.m_menu_of_play.get());
+        check(menu && menu->m_state == CIngameMenu::kPlay && menu->m_energy.m_shown == 99, "and the HUD has come, with her energy");
     }
     if (since > kSettles + kWalks && since <= kSettles + kWalks + kUses) use_ship(*samus, since - kSettles - kWalks);
     SDL_UpdateJoysticks();
@@ -203,7 +206,7 @@ int main() {
     }
     check(std::filesystem::is_empty(folder), "nothing is written for a save");
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 11;
+    constexpr int kChecks = 12;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

@@ -1,5 +1,7 @@
 // The native functions that make the menus' widgets and set them.
+#include "game/engine/game_object.h"
 #include "game/menus/display_container.h"
+#include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
@@ -21,6 +23,8 @@ CDisplayObject* widget_called(const char* path) {
     const String name(path);
     return !root || name == "[Root]" ? root : root->find(name);
 }
+
+game::CIngameMenu* menu_of_play() { return game::g_game ? static_cast<game::CIngameMenu*>(game::g_game->m_menu_of_play.get()) : nullptr; }
 
 // The widget a script means: one of its own, or one by its path. Null when it is gone or isn't there. @ 0x00238DF0
 CDisplayObject* widget_at(lua_State* L, int argument) {
@@ -137,6 +141,27 @@ int add_font(lua_State* L) {
     bool flag = false;
     if (read_arguments(L, "sssib", &name, &file, &other, &number, &flag))
         text::g_fonts->name(name, {file, other, number >= 0 && number < 3 ? uint32_t(number) : 0, flag});
+    return 0;
+}
+
+// FIX (A): of these four, the original reads through null when there is no such menu.
+int leave_hud(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->rest();
+    return 0;
+}
+
+int come_back_to_hud(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->play_with_hud();
+    return 0;
+}
+
+int let_hud_follow(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->let_play_follow(true);
+    return 0;
+}
+
+int keep_hud_away(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->let_play_follow(false);
     return 0;
 }
 

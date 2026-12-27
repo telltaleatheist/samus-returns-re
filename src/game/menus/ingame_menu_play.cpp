@@ -1,0 +1,188 @@
+// The pause menu's state 2: play, with the HUD on both screens. And the energy that the HUD shows. docs/menus.md, "The HUD".
+#include <cmath>
+#include <cstdio>
+
+#include "crt/arm_float.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/drawer.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu_calls.h"
+#include "game/menus/menu_looks.h"
+#include "game/menus/menu_manager.h"
+#include "game/menus/widget_call.h"
+
+namespace msr::game {
+
+namespace {
+
+constexpr float kFlareSeconds = 0.15f, kFlareShare = 0x1.aaaaa8p+2f;   // 1 / 0.15
+constexpr float kNear = 0x1.4f8b58p-17f;                               // 1e-5
+constexpr const char* kFullTank = "IconLife_Full_02";                  // of 0x00795190
+constexpr const char* kEmptyTank = "IconLife_Empty_02";                // of 0x007951A4
+constexpr const char* kAlarm = "actors/samus/lifealarm_000.wav";       // of 0x007555AC
+constexpr const char* kSecondAlarm = "actors/samus/lifealarm_01.wav";  // of 0x007555B0
+
+int32_t tanks_for(float most) { return (crt::to_s32(std::floor(most + 0.5f)) - 99) / 100; }
+int32_t whole_energy(float energy) { return crt::to_s32(std::ceil(energy - kNear)); }
+
+void set_alpha_of(const PartRef<CDisplayObject>& part, float alpha) { set_alpha(part.get(), alpha); }
+
+// A cutscene plays, by what the drawer (0x0013FA98) and the cutscenes (0x0059C40C) say.
+bool in_cutscene() { return g_drawer && g_drawer->m_in_cutscene; }
+
+}  // namespace
+
+void CIngameMenu::play_with_hud() {
+    if (m_state != kResting) return;
+    go_to_state(kPlay, true, false, true);
+    m_play_follows = false;
+}
+
+void CIngameMenu::let_play_follow(bool follows) {
+    if (m_state == kResting) m_play_follows = follows;
+}
+
+void CIngameMenu::go_on_to_play() {
+    if (in_cutscene() || !m_play_follows) return;
+    if (m_state == kResting) go_to_state(kPlay, true, false, true);
+    m_play_follows = false;
+}
+
+// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the way in from the others, of which none that is ported leads here (the map comes back
+// with its hints), the map, the numbers that aren't here, the weapons (0x0048AE28), the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
+void CIngameMenu::enter_hud() {
+    HudNumber& energy = m_energy;
+    energy.m_phase = HudNumber::kStill;
+    energy.m_seconds = kFlareSeconds;
+    energy.m_shown = energy.m_wanted;
+    energy.m_speed = 0;
+    set_alpha(energy.m_flare.get(), 0);
+    write_energy(energy.m_wanted, true);
+    g_menus->set_focus(this, false);
+}
+
+// Left out: what becomes of the touch that a widget has hold of (0x00449CF8), and the list of what a new item does (+0x25D4).
+void CIngameMenu::leave_hud() { g_menus->set_focus(this, false); }
+
+// Left out: the map, the panels' lock (0x0049BB2C), the weapons (0x0049C12C, 0x00475A00), the signs for what was found (0x00480128, 0x0048A604, 0x0047BB30, 0x0048ACC0), the
+// reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the other numbers (0x00470CF8, 0x0047FBC4, 0x004787D8).
+void CIngameMenu::step_hud(float seconds) {
+    if (in_cutscene() && cutscene_is_playing() && !m_is_changing) {
+        rest();
+        m_play_follows = true;
+        return;
+    }
+    if (m_is_changing) return;
+    m_tutorial.step(seconds);
+    step_energy(seconds);
+}
+
+// The panels come from beyond their edges, and go there.
+void CIngameMenu::change_hud(float seconds) {
+    if (m_change_seconds == 0 && !m_goes_by_a) stop_alarm();
+    const float shown = step_change(seconds);
+    step_hud(seconds);
+    const auto& [upper, lower, side] = m_of_play;
+    place(lower.get(), {0, interpolate(1, 0.875f, shown)});
+    set_alpha_of(lower, shown);
+    place(upper.get(), {0, interpolate(-0.125f, 0, shown)});
+    set_alpha_of(upper, shown);
+    place(side.get(), {interpolate(0.875f, 0.78125f, shown), 0});
+    set_alpha_of(side, shown);
+    if (!is_change_over()) return;
+    if (!m_is_leaving) {
+        choose_alarm(whole_energy(m_energy.m_shown));
+    } else if (!m_goes_by_a) {
+        m_tutorial.forget(true);
+        m_tutorial.m_waiting = TutorialMessage::kNone;
+    }
+    end_change();
+}
+
+// The flare is as wide as the tanks and the number.
+void CIngameMenu::set_energy(float energy, float most) {
+    if (CSprite* const flare = m_energy.m_flare.get()) flare->set_size({0.1875f + float(tanks_for(most)) * 0x1.e66666p-6f, 0.125f});
+    HudNumber& its = m_energy;
+    if (its.m_shown == energy) {
+        its.m_most = most;
+        write_energy(energy, false);
+        its.m_shown = its.m_wanted = energy;
+        return;
+    }
+    if (its.m_phase == HudNumber::kStill || its.m_phase == HudNumber::kFull) {
+        its.m_phase = HudNumber::kComes;
+        its.m_seconds = kFlareSeconds;
+    } else if (its.m_phase == HudNumber::kGoes) {
+        its.m_phase = HudNumber::kComes;
+        its.m_seconds = kFlareSeconds - its.m_seconds;
+    }
+    its.m_wanted = energy;
+    const bool falls = energy <= its.m_shown;
+    const float way = falls ? its.m_shown - energy : energy - its.m_shown;
+    its.m_speed = way >= (falls ? 75.0f : 150.0f) ? interpolate(2.5f, falls ? 0x1.251112p+5f : 0x1.251112p+4f, way * 0x1.dd0f24p-11f) : 2.5f;
+    its.m_most = most;
+    its.m_rises = its.m_shown < its.m_wanted;
+}
+
+void CIngameMenu::step_energy(float seconds) {
+    HudNumber& its = m_energy;
+    CSprite* const flare = its.m_flare.get();
+    if (its.m_phase == HudNumber::kStill) return;
+    if (its.m_phase == HudNumber::kFull) {
+        its.m_seconds -= seconds * 6.0f;
+        if (its.m_seconds < 0) its.m_phase = HudNumber::kStill;
+        return paint(flare, its.m_seconds < 0 ? Color{1, 1, 1, 0} : Color{4, 3, 0.5f, its.m_seconds});
+    }
+    its.m_seconds -= seconds;
+    const auto shine = [&](float alpha) { paint(flare, its.m_rises ? Color{1, 1, 1, alpha} : Color{4, 0.25f, 0.25f, alpha}); };
+    if (its.m_seconds < 0 && its.m_phase == HudNumber::kGoes) {
+        its.m_phase = HudNumber::kStill;
+        return set_alpha(flare, 0);
+    }
+    if (its.m_seconds >= 0) return shine(its.m_phase == HudNumber::kComes ? interpolate(1.5f, 0, its.m_seconds * kFlareShare) : interpolate(0, 1.5f, its.m_seconds * kFlareShare));
+    const float light = interpolate(0.5f, 1.5f, back_and_forth(its.m_seconds * -5.0f));
+    const float way = its.m_speed * (seconds * 30.0f);
+    its.m_shown = its.m_rises ? its.m_shown + way : its.m_shown - way;
+    shine(light);
+    if (its.m_rises ? !(its.m_shown < its.m_wanted) : !(its.m_wanted < its.m_shown)) {
+        its.m_shown = its.m_wanted;
+        if (its.m_wanted < its.m_most) {
+            its.m_phase = HudNumber::kGoes;
+            its.m_seconds = interpolate(0, kFlareSeconds, light * 0x1.55553ep-1f);
+        } else {
+            paint(flare, {4, 3, 0.5f, 2});
+            its.m_phase = HudNumber::kFull;
+            its.m_seconds = 1.5f;
+        }
+    }
+    write_energy(its.m_shown, false);
+}
+
+// The last two digits, and a tank for each hundred.
+void CIngameMenu::write_energy(float energy, bool without_alarm) {
+    const int32_t all = whole_energy(energy), full = all / 100, tanks = tanks_for(m_energy.m_most);
+    char digits[16];
+    std::snprintf(digits, sizeof digits, "%02d", int(all % 100));
+    if (CText* const text = m_energy.m_text.get()) text->set_text(String(digits));
+    for (int32_t i = 0; i < int32_t(m_energy_tanks.size()); ++i) {
+        CSprite* const tank = m_energy_tanks[size_t(i)].get();
+        enable(i < tanks, m_energy_tanks[size_t(i)]);
+        if (tank && i < tanks) tank->set_picture(String(i < full ? kFullTank : kEmptyTank));
+    }
+    if (!without_alarm) choose_alarm(all);
+}
+
+// One sound below 50, two below 25. Left out: that it is silent while the panels are locked, and that a script can have it in any state (0x0047BD2C).
+void CIngameMenu::choose_alarm(int32_t energy) {
+    if (m_state != kPlay || energy < 1 || energy >= 50) return stop_alarm();
+    m_alarm.play(kAlarm, energy < 25 ? 0.3f : 0.2f);
+    if (energy < 25) m_second_alarm.play(kSecondAlarm, 0.15f);
+    else m_second_alarm.stop();
+}
+
+void CIngameMenu::stop_alarm() {
+    m_alarm.stop();
+    m_second_alarm.stop();
+}
+
+}  // namespace msr::game

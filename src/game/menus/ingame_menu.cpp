@@ -1,8 +1,11 @@
 // The pause menu's step, and how it goes from one of its states to the next. docs/menus.md, "The pause menu".
 #include "game/menus/ingame_menu.h"
 
+#include <algorithm>
+#include <initializer_list>
 #include <string>
 
+#include "game/menus/hud.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/stage.h"
@@ -19,16 +22,19 @@ CIngameMenu::~CIngameMenu() {
     if (CDisplayObject* const made = m_composition.get()) delete_widget(*made);
 }
 
+// Left out: of state 2 the change that the opened pause menu begins and ends with (0x0046FEAC), and what A and B do while it says what a new item is for (0x00479B70, 0x0044F824).
 const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     using M = CIngameMenu;
     static constexpr IngameMenuState play{&M::enter_play, &M::leave_play, &M::step_play, &M::change_play_a, &M::change_play_b,
                                           &M::ignore, &M::ignore};
+    static constexpr IngameMenuState hud{&M::enter_hud, &M::leave_hud, &M::step_hud, &M::change_hud, &M::change_hud, &M::ignore, &M::ignore};
     static constexpr IngameMenuState sure_to_leave{&M::enter_sure_to_leave, &M::leave_sure_to_leave, &M::step_sure_to_leave, &M::change_sure_to_leave_a,
                                                    &M::change_sure_to_leave_b, &M::go_back_sure_to_leave, &M::accept_sure_to_leave};
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
                                                  &M::change_after_death_b, &M::ignore, &M::accept_after_death};
     switch (number) {
         case kResting: return &play;
+        case kPlay: return &hud;
         case kSureToLeave: return &sure_to_leave;
         case kAfterDeath: return &after_death;
         default: return nullptr;
@@ -99,22 +105,32 @@ void CIngameMenu::step_state(float seconds) {
     (this->*(m_goes_by_a == m_is_leaving ? now().m_change_b : now().m_change_a))(seconds);
 }
 
-// FIX (A): play's HUD and the map would show what their files begin with.
+// FIX (A): in play what isn't ported of the HUD, and the map, would show what their files begin with.
 void CIngameMenu::hide_rest() {
     const CDisplayObjectContainer* const screen = m_composition.get();
     if (!m_rests_unseen || !screen) return;
+    const bool asks = m_state != kResting && m_state != kPlay;
     for (const WidgetNode* n = screen->m_children.m_first; n; n = n->m_next)
-        if (n->m_widget != m_top_fade.get()) n->m_widget->set_visible(m_state != kResting && n->m_widget->m_name.hash() != "IngameMinimap"_name);
+        if (n->m_widget != m_top_fade.get()) n->m_widget->set_visible(n->m_widget == m_of_play[0].get() || (asks && n->m_widget->m_name.hash() != "IngameMinimap"_name));
 }
 
-// Not by the time that has passed. Left out: the amiibo reader, as in the main menu. The window with messages has its step in state 2 in the original (0x0044CC48).
+void CIngameMenu::hide_parts_of_hud() {
+    const auto keep = [](const CDisplayObjectContainer* in, std::initializer_list<uint32_t> names) {
+        for (const WidgetNode* n = in ? in->m_children.m_first : nullptr; n; n = n->m_next)
+            n->m_widget->set_visible(std::find(names.begin(), names.end(), n->m_widget->m_name.hash()) != names.end());
+    };
+    const auto* const upper = part_of<CDisplayObjectContainer>(m_composition.get(), "UpperComposition");
+    keep(upper, {"StatusComposition"_name});
+    keep(part_of<CDisplayObjectContainer>(upper, "StatusComposition"), {"EnergyCounter"_name, "EnergyFlare"_name, "EnergyTanksContainerComposition"_name});
+}
+
+// Not by the time that has passed. Left out: the amiibo reader, as in the main menu.
 void CIngameMenu::step(float) {
     constexpr float kStep = 0x1.111112p-5f;   // a 30th of a second, at 0x0049E298
-    if (CSprite* const circle = m_circle.get(); circle && circle->m_own.m_enabled && m_state != 2 && m_state != kResting) {
+    if (CSprite* const circle = m_circle.get(); circle && circle->m_own.m_enabled && m_state != kPlay && m_state != kResting) {
         circle->m_own.m_angle += kStep;
         circle->changed(kAngleChanged);
     }
-    if (m_state == kResting && !m_is_changing) m_tutorial.step(kStep);
     step_state(kStep);
     hide_rest();
     CDisplayObject::step(kStep);
@@ -130,6 +146,7 @@ void make_ingame_menu(ObjectRef& menu) {
     values.set(StringId("FocusIdx"), 0);
     start_widget(*made, StringId("IngameMenuRoot"), &values);
     menu = ObjectRef(made);
+    if (g_game) g_game->m_menu_of_play = menu;
     g_menus->m_root->add_first(*made);
     made->set_stage(kStageDown);
     made->set_enabled(true);
@@ -143,15 +160,22 @@ void make_menu_of_play(ObjectRef& menu) {
     CIngameMenu& made = *static_cast<CIngameMenu*>(menu.get());
     made.m_rests_unseen = true;
     made.hide_rest();
+    made.hide_parts_of_hud();
+    if (auto* const hud = find_part<CHUD>(made, StringId("IngameMenuComposition"))) hud->m_menu = &made;
 }
 
 void take_away_menu_of_play(ObjectRef& menu) {
     if (auto* const there = static_cast<CIngameMenu*>(menu.get())) delete_widget(*there);
     menu.clear();
+    if (g_game) g_game->m_menu_of_play.clear();
 }
 
 void rest_menu_of_play(const ObjectRef& menu) {
     if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->rest();
+}
+
+void play_with_hud_again(const ObjectRef& menu) {
+    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->play_with_hud();
 }
 
 void cover_upper_screen(const ObjectRef& menu, const Color& color) {

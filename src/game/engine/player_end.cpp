@@ -166,6 +166,7 @@ void IngameMode::go_on() {
     drop_end();
     g_game->go_back_to_checkpoint();
     if (auto* const life = player.get() ? static_cast<CPlayerLifeComponent*>(life_of(*player.get())) : nullptr) life->revived();
+    play_with_hud_again(m_menu);
 }
 
 }  // namespace msr::game

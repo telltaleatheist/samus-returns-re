@@ -24,6 +24,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/display_container.h"
+#include "game/menus/hud.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
@@ -41,9 +42,11 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
+#include "game/world/player_life.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -511,6 +514,8 @@ void show_ingame_part(const std::string& path) {
         std::printf(" '%s' %d%d%d %d", sprite->m_picture_name.c_str(), sprite->m_flipped_across, sprite->m_flipped_down, sprite->m_second_color, w->m_order);
     else if (const auto* const label = dynamic_cast<const CLabel*>(w))
         show(label->m_given), std::printf(" %d", label->m_centered);
+    else if (const auto* const text = dynamic_cast<const CText*>(w))
+        show(text->m_given);
     std::printf("\n");
 }
 
@@ -556,6 +561,52 @@ void step_ingame(CIngameMenu& m, const std::vector<std::string>& paths, int coun
         }
         show_ingame_kept(m);
         for (const std::string& path : paths) show_ingame_part(path);
+    }
+}
+
+// The HUD, on the requests of hud.py.
+struct PlayersLife : CPlayerLifeComponent {
+    CEntity player;
+} * players_life = nullptr;
+
+CHUD& hud_of(CIngameMenu& menu) { return static_cast<CHUD&>(*menu.m_composition.get()); }
+
+void take_players_life(float energy, float most, bool there) {
+    if (!players_life) players_life = new PlayersLife;
+    players_life->m_life = energy, players_life->m_most = most;
+    players_life->player.ways[size_t(Way::kLife)] = there ? players_life : nullptr;
+    game_entities().m_player = EntityHandle(&players_life->player);
+}
+
+void set_cutscene(bool plays) {
+    g_drawer->m_in_cutscene = plays;
+    g_cutscenes.end();
+    if (!plays) return;
+    g_cutscenes.start([](const String&, Take&) { return true; });
+    lua_getglobal(lua::g_state, "guicallbacks");     // the scripts' own, which don't hear of it
+    lua_pushnil(lua::g_state);
+    lua_setglobal(lua::g_state, "guicallbacks");
+    g_cutscenes.launch(String("one"));
+    lua_setglobal(lua::g_state, "guicallbacks");
+}
+
+void step_hud(CIngameMenu& m, int count) {
+    static const std::vector<std::string> parts = [] {
+        const std::string status = "UpperComposition.StatusComposition.";
+        std::vector<std::string> all{"UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", status + "EnergyCounter", status + "EnergyFlare"};
+        for (int i = 1; i <= 10; ++i) all.push_back(status + "EnergyTanksContainerComposition.Tank" + std::to_string(i));
+        return all;
+    }();
+    while (count-- > 0) {
+        m.step(0.0625f);
+        std::printf("hud %d %d %d %d", m.m_state, m.m_next_state, m.m_is_changing | m.m_goes_by_a << 8 | m.m_is_leaving << 16, m.m_play_follows);
+        show(hud_of(m).m_energy);
+        std::printf(" %d\n", hud_of(m).m_locked);
+        const HudNumber& its = m.m_energy;
+        std::printf("number %d", its.m_phase);
+        for (const float x : {its.m_seconds, its.m_shown, its.m_wanted, its.m_speed, its.m_most}) show(x);
+        std::printf(" %d\n", its.m_phase ? its.m_rises : 0);
+        for (const std::string& path : parts) show_ingame_part(path);
     }
 }
 
@@ -823,6 +874,21 @@ int main() {
         } else if (what == "ingame") {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
+            set_cutscene(true);                      // so that the menu rests
+        } else if (what == "hud") {
+            GameObject::s_modes.push_back(new IngameMode);
+            make_ingame_menu(ingame);
+            hud_of(ingame_menu(ingame)).m_menu = &ingame_menu(ingame);
+        } else if (what == "hud_life") {
+            take_players_life(std::stof(part[1]), std::stof(part[2]), part[3] != "0");
+        } else if (what == "hud_hears") {
+            part[1].empty() ? g_game->m_life_listeners.tell() : g_game->m_item_listeners.tell({name_hash(part[1].c_str()), 0});
+        } else if (what == "hud_cutscene") {
+            set_cutscene(part[1] == "1");
+        } else if (what == "hud_play") {
+            ingame_menu(ingame).play_with_hud();
+        } else if (what == "hud_steps") {
+            step_hud(ingame_menu(ingame), std::stoi(part[1]));
         } else if (what == "ingame_go") {
             ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
         } else if (what == "ingame_rest") {

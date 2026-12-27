@@ -853,28 +853,55 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy** (below, "The HUD"), **what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
-- **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD`. Its own work, the energy
-  and all else that it keeps up to date, isn't ported (0x4FB1E8, 0x4FC7AC, 0x4FC894, 0x4F6D5C): in ours it is a container. Scripts call 15 functions of it by name (0x4F6EE4), some of them each time Samus lives again. Ours
-  knows their names and what each is given, and does nothing.
+- **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
 - **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
   but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the effect of an elevator, the amiibo reader's two windows and the text that says how to skip a scene; and all that
   it sets on parts of the states that aren't ported.
 - **The buttons are the main menu's**: the large ones in their wide kind, without marks (0x474468, 0x491260, 0x491B58, 0x492EDC), and the small ones (0x485F18, 0x48672C).
 - **A touch** of a button does nothing in ours.
-- **At rest nothing of its screen is seen in ours**, but for the black of the upper screen: the HUD and the map would show the pictures and numbers that their files begin with. The map isn't seen under the questions either.
+- **What isn't ported of the HUD, and the map, isn't seen in ours**: they would show the pictures and numbers that their files begin with. The map isn't seen under the questions either.
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 6 and 25. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 6 and 25. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
-- **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out leads. Once play has begun the original goes on from it to **state 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48), which isn't ported:
-  ours stays in state 1, and the window with messages has its steps there. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round background. That background takes a quarter of a second to come and
-  go.
+- **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
+  background. That background takes a quarter of a second to come and go.
+- **State 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264), comes after it, but **not by itself**: something has to bring it. That is a script (`Game.HUDIdleScreenLeave`, 0x233EB4), which nearly every start point of the
+  levels names, so it happens at a checkpoint, and which the script of the ship calls once Samus has left it; the way back from her death (0x24F23C); the end of an elevator (0x2427D0). `Game.HUDIdleScreenGo` and the elevators' start lead back to
+  state 1. A mark (+0x24C1) makes state 2 come from state 1 as soon as no cutscene plays: `GUI.ForceIdleCinematicControlledOn` and `Off` set it and take it back, and a cutscene sets it as it sends state 2 away.
+  **Not ported** of what brings it: the places in which the parts for teleporters and changes of level do so (0x3AFF8C, 0x3FB8A4, 0x4058A4), as those parts aren't. The two for the elevators' first step (0x2450D8, 0x24280C) call something else (0x49AEBC).
+- State 2 holds the window with messages, too: it has its steps there, and a message is dropped as a cutscene, a script or Samus's death ends the state.
 - **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
+
+### The HUD
+
+`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
+Scripts call 15 functions of it (0x4F6EE4): those for the energy, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
+
+- **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
+- **A number counts** to its new amount (0x478D54, 0x47F864). It waits for 0.15 seconds, in which its flare comes, and then goes 2.5 in each 30th of a second. A loss of 75 or a gain of 150 and more is counted faster, by how much it is.
+  The flare is red for a loss and white for a gain; when the number is at the most that she can have, it shines yellow once more.
+- **The energy** is the last two digits, of the amount rounded up, and a tank for each hundred (0x49CE54): full or empty, as many as her most allows, ten at most. A change of less than 0.00001 isn't one (0x4F9994).
+- **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
+  asked for.
+
+**Not ported**, and not seen in ours:
+
+- the missiles, super missiles and power bombs (0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188), and the flash while something harms her steadily (0x4FC67C, 0x4F952C);
+- Aeion's bar (0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0) and the cross of its abilities (0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
+- the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
+- the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
+- the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
+- the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;
+- the signs over the map for what was found (0x480128, 0x48A604, 0x47BB30, 0x48ACC0); what a new item is for, with its A and B (0x479B70, 0x44F824); and the way to and from the opened pause menu (0x46FEAC).
+
+`hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
+that is asked for, over changes of energy by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and `samus_dies` that the HUD is back after her death.
 
 ### The question after Samus's death
 

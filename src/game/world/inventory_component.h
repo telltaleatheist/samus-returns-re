@@ -23,7 +23,7 @@ class CInventoryComponent : public CComponent {
     int32_t whole_amount(const StringId& item);                      // rounded; one that isn't there is there from then on, with 0. @ 0x00186F58
     bool knows(const StringId& item) const;                          // it is there, with whatever amount. @ 0x00368CD8
     bool has(const StringId& item) const;                            // more than 0 of it. @ 0x00368F00
-    void set(const StringId& item, float amount) { put(item.hash(), amount, true); }   // @ 0x001A9FE0
+    void set(const StringId& item, float amount) { put(item.hash(), amount, true, true); }   // @ 0x001A9FE0
     void add(const StringId& item, float amount);                    // @ 0x00368BB0, and 0x00368BFC for a whole number
 
     // A section of the blackboard, by which the amounts are set, and which hears of a change. "": none. "BindToGameBlackboard", @ 0x00368E58
@@ -38,7 +38,8 @@ class CInventoryComponent : public CComponent {
     const OrderedTable<uint32_t, float>& amounts() const { return amounts_; }
 
  private:
-    void put(uint32_t item, float amount, bool keeps);               // @ 0x001A9FE0
+    // tells: who listens hears of it, if it is of the one who plays. keeps: the section gets it too. @ 0x001A9FE0
+    void put(uint32_t item, float amount, bool tells, bool keeps);
     void set_named(const char* item, float amount, bool tells);      // "SetItemAmount". @ 0x00368C4C
 
     OrderedTable<uint32_t, float> amounts_{11};                      // +0x30, by the hash of the item's name; the original has each float in memory of its own

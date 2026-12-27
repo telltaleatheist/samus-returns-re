@@ -5,6 +5,8 @@
 #include <vector>
 
 #include "game/menus/display_container.h"
+#include "game/menus/hud_number.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/tutorial_window.h"
@@ -34,7 +36,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     static void declare(Declare<CIngameMenu>&) {}
     const CClass* get_class() const override { return &s_class; }
 
-    enum StateNumber : int32_t { kResting = 1, kSureToLeave = 6, kAfterDeath = 25 };
+    enum StateNumber : int32_t { kResting = 1, kPlay = 2, kSureToLeave = 6, kAfterDeath = 25 };
 
     ~CIngameMenu() override;
     void on_start() override;                             // @ 0x0045648C
@@ -59,7 +61,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     void go_to_state(int32_t number, bool by_a, bool at_once, bool waits_longer);
 
     void rest();                                          // goes to state 1, unless it is there. @ 0x00451400
+    void let_play_follow(bool follows);                   // in state 1. @ 0x0049B630, 0x0049BAD8
+    void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
+    void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void hide_rest();                                     // ours alone, with m_rests_unseen
+    void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
 
     BigMenuButtons big_buttons();
@@ -79,6 +85,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     int32_t m_kept_input = kKeptNone; // +0x14C
     bool m_waits_longer = false;      // +0x150, begins that with 2
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
+    HudNumber m_energy;                                   // +0x164
+    std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
     PartRef<CDisplayObjectContainer> m_top_info;          // +0x56C
     PartRef<CLabel> m_title;                              // +0x570
@@ -104,9 +112,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
-    bool m_rests_unseen = false;                          // ours alone: nothing of the HUD and the map is seen, as neither is ported
+    bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
+    LoopedMenuSound m_alarm, m_second_alarm;              // +0x2598, +0x25A0, of low energy
+    bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
     // Of what isn't ported, and only shown or hidden here. In the original each part has a member of its own.
-    std::vector<PartRef<CDisplayObject>> m_of_play;       // +0x160, the HUD's three
+    std::array<PartRef<CDisplayObject>, 3> m_of_play;     // +0x160, +0x298, +0x3B4: the HUD's upper, lower and side panel
     std::vector<PartRef<CDisplayObject>> m_of_map;        // +0xD18, +0x12EC
     std::vector<PartRef<CDisplayObject>> m_of_markers;    // +0xE60, the marks that are put on the map
     std::vector<PartRef<CDisplayObject>> m_of_others;     // +0x57C and on, of the other states
@@ -129,9 +139,20 @@ class CIngameMenu : public CDisplayObjectContainer {
     void find_bottom();
     void find_middle();
     void find_background();
+    void find_hud();
     void find_others();
     void set_title(const char* text);                     // and makes room for it
-    // The states' own, in ingame_menu_question.cpp.
+    // State 2 and the energy, in ingame_menu_play.cpp.
+    void go_on_to_play();                                 // the end of 0x0044F90C
+    void enter_hud();                                     // @ 0x0049E70C
+    void leave_hud();                                     // @ 0x0049E3F4
+    void step_hud(float seconds);                         // @ 0x0044CC48
+    void change_hud(float seconds);                       // @ 0x00472264
+    void step_energy(float seconds);                      // @ 0x0047F864
+    void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54
+    void choose_alarm(int32_t energy);                    // @ 0x0016A0A8
+    void stop_alarm();
+    // The other states' own, in ingame_menu_question.cpp.
     void enter_play();                                    // @ 0x0044D00C
     void show_play();                                     // @ 0x00473710
     void show_map_alone();                                // @ 0x0047B374
@@ -176,6 +197,7 @@ void make_menu_of_play(ObjectRef& menu);
 void take_away_menu_of_play(ObjectRef& menu);
 // For the player's end.
 void rest_menu_of_play(const ObjectRef& menu);
+void play_with_hud_again(const ObjectRef& menu);
 void cover_upper_screen(const ObjectRef& menu, const Color& color);
 bool ask_whether_to_go_on(const ObjectRef& menu);         // false: there is no menu that could ask
 

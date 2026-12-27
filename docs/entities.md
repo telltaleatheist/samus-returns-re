@@ -235,7 +235,7 @@ Of the actors that play only Samus's has this part, and it moves to the ball wit
 - **Asking can add:** 0x186F58, the amount rounded to a whole number, first gives an item that isn't there an amount of 0, on the blackboard too. The jump boots' question is this one, so they are in the section from the first jump on.
   The amount itself (0x1C895C) and the scripts' questions don't add.
 - **The scripts** have `Game.GetItemAmount`, `SetItemAmount`, `HasItem`, `SetItem` and `ReinitPlayerFromBlackboard`, and the part's own `HasItem` and `GetItemAmount` (0x368F34). A suit given by a script shows only once the player is set back.
-- **Not ported:** those who want to hear of a change to what the player has (the game's +0x17A0). None was found that asks to: only 0x1A9FE0 uses that offset, in a scan of all the code for it as a number or a constant.
+- **Who wants to hear of a change** to what the player has is told each time, but not when the part reads the blackboard anew ([game-object.md](game-object.md), "Who listens"). The HUD is one of them.
 - **Checked:** `script_items`: drawn calls of all of these against the original's, with names that aren't there and odd amounts, and after each the amounts in their order and all the section holds. `samus_in_play`: what she has in the first
   level is what the blackboard has, and the Gravity Suit changes her model.
 

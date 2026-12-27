@@ -188,6 +188,32 @@ bool call_with(const char* name, const std::vector<ScriptValue>& v) {
     }
 }
 
+// The five of script_items.py who listen to what she has.
+struct Hears {
+    using All = game::Listeners<const game::ItemChange&>;
+    int number;
+    All::Listener own{this, [](void* who, const game::ItemChange& change) { return static_cast<Hears*>(who)->hear(change); }};
+
+    bool hear(const game::ItemChange& change);
+};
+Hears hears[] = {{0}, {1}, {2}, {3}, {4}};
+bool fifth_came = false;
+
+bool Hears::hear(const game::ItemChange& change) {
+    std::printf("hears %d %d %08x %08x\n", number, 10 + number, change.item, std::bit_cast<uint32_t>(change.amount));
+    if (number == 3 && !std::exchange(fifth_came, true)) {
+        game::g_game->m_item_listeners.add(hears[4].own);
+        game::g_game->m_item_listeners.remove(own);
+    }
+    return number != 2;
+}
+
+void listen() {
+    game::g_game->m_item_listeners = {};
+    fifth_came = false;
+    for (int i = 0; i < 4; ++i) game::g_game->m_item_listeners.add(hears[i].own);
+}
+
 // What script_items.py does with what she has. False for something else.
 bool items_command(game::CInventoryComponent& has, const std::vector<std::string>& part) {
     const std::string& what = part[0];
@@ -611,11 +637,14 @@ int main() {
             for (const auto& [one, object] : objects)
                 if (object.get() == made) name = one;
             std::printf("composed %s\n", name.c_str());
+        } else if (what == "listen") {
+            listen();
         } else if (what == "inventory") {
             samus = std::make_unique<game::CEntity>();
             has = std::make_unique<game::CInventoryComponent>();
             samus->name = StringId("samus");
             has_settings.name = StringId("INVENTORY");
+            has->entity = samus.get();
             has->settings = &has_settings;
             samus->parts.append(has.get());
             samus->ways[static_cast<size_t>(game::Way::kInventory)] = has.get();

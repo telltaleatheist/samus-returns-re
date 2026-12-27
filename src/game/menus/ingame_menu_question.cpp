@@ -1,5 +1,7 @@
 // The pause menu's states 1, 25 and 6: play, the question whether to go on after Samus's death, and whether the player is sure to leave.
 // docs/menus.md, "The question after Samus's death".
+#include <span>
+
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
@@ -19,7 +21,7 @@ constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755564
 // The mode that plays: the menu's +0x154.
 IngameMode* playing() { return static_cast<IngameMode*>(g_game->find_mode(String("INGAME"))); }
 
-void enable_all(bool enabled, const std::vector<PartRef<CDisplayObject>>& parts) {
+void enable_all(bool enabled, std::span<const PartRef<CDisplayObject>> parts) {
     for (const PartRef<CDisplayObject>& part : parts) enable(enabled, part);
 }
 
@@ -96,10 +98,11 @@ void CIngameMenu::change_play_b(float seconds) {
     end_change();
 }
 
-// After a question: its answer. Left out: the sounds of both, and that the original goes on to state 2 once play has begun.
+// After a question: its answer. Left out: the sounds of both.
 void CIngameMenu::step_play(float) {
     if (m_state_before == kAfterDeath) go_on();
-    if (m_state_before == kSureToLeave) leave_game();
+    if (m_state_before == kSureToLeave) return leave_game();
+    go_on_to_play();
 }
 
 void CIngameMenu::go_on() {

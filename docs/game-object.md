@@ -44,7 +44,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
 | +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |
 | +0x17EC to +0x17F8 | handle and names the AI's tools and the camera's enemy use | `GetSelectedAI`, 0x26DAE0 |
-| +0x17FC | handle: the minimap (121 callers) | 0x1A4D30 |
+| +0x17FC | `m_menu_of_play`: the pause menu with the HUD (121 callers) | 0x1A4D30 |
 | +0x183C | 0.64: how far the ear sits from the camera toward the player | 0x26DBD4 |
 | +0x1858 | 1 while the player is being stepped | 0x26DBD4 |
 
@@ -104,11 +104,30 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x13C8 | motion blur's strength, 1 at first | 0x10C688 |
 | +0x13D0 | the level's blocks that break ([blocks.md](blocks.md)), 0x94 bytes | 0x1215BC, 0x1218EC |
 | +0x1468 | which weapons uncover a block that they don't break ([blocks.md](blocks.md)) | `SetRevealTilesMode` |
-| +0x15B4 to +0x17EB | who listens to what the player does: a list and seven groups of 0x50 bytes | 0x2A9680, 0x2AB228 |
+| +0x15B4 to +0x17EB | who listens to what the player does: a list and seven groups of 0x50 bytes ("Who listens") | 0x2A9680, 0x2AB228 |
 | +0x1840, +0x1841, +0x1844 | sound faded for a menu: asked for, done, the volume before | 0x270AB0 |
 | +0x1864, +0x187C, +0x1894 | three lists (?) | 0x10EBC8 |
 | +0x18AC | texts: cutscenes to have loaded by the start of the next step | 0x15CD1C, 0x1496D4 |
 | the rest | single bytes scripts and debug tools set: +0x328, +0x1379, +0x137A, +0x1394, +0x13C4, +0x13C5, +0x13CD, +0x1594 (weapons do nothing to blocks) | |
+
+### Who listens
+
+Some objects want to hear of it when something about the player changes. Each kind of change has a group of its own in the game (from +0x15BC on), and a listener is an object of three words: its class, who it is for, and the function that is called.
+
+- **All of a group are called in the order in which they came.** One whose function answers no is taken out and isn't called again.
+- **Who comes or goes while a group is called** waits for the end of that: first those who go are taken out, then those who came are added, at the end. Of a coming and a going in the meantime the later one holds.
+- One who comes twice is called twice.
+
+The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). Ours: `src/game/engine/listeners.h`. **Ported are two groups**, for which something in ours listens, the HUD ([menus.md](menus.md), "The HUD"):
+
+| group | what for | who tells |
+|---|---|---|
+| +0x16AC | her energy, or the most that she can have | 0x3840C4, if it is asked to |
+| +0x179C | the amount of something that she has: which, and how much there is now; only of the one who plays | 0x1A9FE0, if it is asked to |
+
+The HUD listens to five more: of the guns, the abilities and Aeion.
+
+**Checked:** `script_items` has five listeners, among them one who hears once only, one who goes while all are called and one who comes then; `player_life` has two.
 
 ## 2. Made, started, ended
 
