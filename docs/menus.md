@@ -969,7 +969,8 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
 
 `GUI.LaunchMessage` (0x2290DC, 0x454150) shows a text in the middle of the upper screen: a message, or a question with a button for yes, one for no, or both. The ship and all else that is used shows its messages so. Ours: `message_window.h`, a part of the menu.
 
-- **It is given three texts**: what it says, and the names of the scripts' functions for yes and for no. An empty name means that there is no such button. Without either the player can't close the window; whether a script does so: not checked.
+- **It is given three texts**: what it says, and the names of the scripts' functions for yes and for no. An empty name means that there is no such button. Without either the player couldn't close the window, but no script does that: of the cartridge's 244 only `Usable`
+  calls it, three times, and each names a function for yes.
 - **Its size goes by the text** (0x48D844), in whole steps of two pixels, and never below 82 by 16 for the text. Nine pictures make the frame. The corner at the bottom left is another one when there is no button for no.
 - **It comes in a quarter of a second and goes in another** (0x48A604). A and B do nothing but in between; one that is pressed while it comes is kept until it is there.
 - **Play stands still from its first step to its last** (+0xEE0 of the menus' manager), and the time played doesn't count (+0x25D4). The function of the answer is called once it has gone (0x48EE24), and may show the next one at once: so the ship says that

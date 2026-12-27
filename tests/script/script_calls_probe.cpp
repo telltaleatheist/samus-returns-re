@@ -1,4 +1,4 @@
-// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py, thing_scripts.py and level_start.py, which have the original's side.
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py, thing_scripts.py, entity_scripts.py and level_start.py, which have the original's side.
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
@@ -17,6 +17,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/screen_point.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
@@ -441,7 +442,74 @@ struct Thing {
     game::CCallbacksComponent callbacks;
 };
 
+// What entity_scripts.py does with an entity that scripts know as "thing". Its three parts say what they are told.
+game::ScreenPoint on_screen_now{0, 0};
+struct Scripted {
+    struct Part : game::CComponent {
+        void turned_on() override { say("turned on"); }
+        void turned_off() override { say("turned off"); }
+        void set_visible(bool visible) override { std::printf("part %d seen %d\n", number, visible); }
+        void placed(const Vector3&) override { if (number == 0) say("placed"); }
+        bool is_out_of_view() const override { return hidden; }
+        void say(const char* what) const { std::printf("part %d %s\n", number, what); }
+        int number = 0;
+        bool hidden = false;
+    };
+    struct Sounds : Part, game::EntitySounds {
+        uint32_t play(const game::SoundAsked& a) override {
+            std::printf("plays %d '%s' '%s' %s", a.type, a.sound.c_str(), a.joint.c_str(), a.group.c_str());
+            for (const float each : {a.volume, a.nearest, a.farthest, a.pitch, a.fade_in, a.fade_out}) std::printf(" %08x", bits(each));
+            std::printf(" %d %d %d\n", a.loops, a.stops_with_action, a.stops_with_entity);
+            return 0;
+        }
+        void stop(const StringId& sound, float fade_out) override { std::printf("stops '%s' %08x\n", sound.c_str(), bits(fade_out)); }
+        void stop_later(uint32_t, float, float) override {}
+    };
+    explicit Scripted(const std::vector<std::string>& part) {
+        const auto way = [&](game::Way which, game::CComponent& to) { entity.ways[static_cast<size_t>(which)] = &to; };
+        entity.name = StringId("thing");
+        for (Part* const each : {&movement, static_cast<Part*>(&sounds), &model}) each->entity = &entity, each->number = int(entity.parts.size()), entity.parts.append(each);
+        entity.on = part[1] == "1", entity.waits_for_group = part[2] == "1";
+        if (part[3] == "1") entity.group = &group;
+        entity.was_placed = entity.was_turned = false;
+        way(game::Way::kMovement, movement);
+        if (part[4] == "1") way(game::Way::kAudio, sounds);
+        if (part[5] != "0") way(game::Way::kModelUpdater, model);
+        model.hidden = part[5] == "2", sounds.is_enabled = part[6] == "1";
+        game::game_entities().m_stepped.add(entity.name, &entity);
+        on_screen_now = {0, 0};
+        show();
+    }
+    ~Scripted() { game::game_entities().m_going.clear(), game::game_entities().m_stepped.forget(entity), entity.parts.clear(), entity.group = nullptr; }
+    void show() {
+        uint32_t words[sizeof(game::ObjectPlace) / 4];
+        std::memcpy(words, &entity.place, sizeof words);
+        std::printf("entity");
+        for (const uint32_t each : words) std::printf(" %08x", each);
+        std::printf(" in %08x on %d placed %d turned %d goes %d\n", bits(entity.seconds_left), entity.on, entity.was_placed, entity.was_turned, entity.is_going);
+    }
+    bool obey(const std::vector<std::string>& part) {
+        if (part[0] == "screen") {
+            on_screen_now = {std::stoi(part[1]), std::stoi(part[2])};
+            return true;
+        }
+        if (part[0] != "matrix") return false;
+        Matrix to;
+        for (size_t i = 0; i < 16; ++i) reinterpret_cast<float*>(&to)[i] = std::bit_cast<float>(uint32_t(std::stoul(part[1 + i])));
+        entity.place.m_matrix = to, entity.place.m_known = game::ObjectPlace::kMatrix;
+        show();
+        return true;
+    }
+    game::CEntity entity;
+    game::ScenarioEntities group{game::game_entities()};
+    Part movement, model;
+    Sounds sounds;
+};
+
 }  // namespace
+
+// Where a place is on the screen: entity_scripts.py says it.
+bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint& point) { return point = on_screen_now, true; }
 
 int main() {
     game::g_frame_drawing = new game::FrameDrawing;   // where stages look for their passes: there are none
@@ -465,6 +533,7 @@ int main() {
     game::CCharClassComponent has_settings;
     std::unique_ptr<game::CInventoryComponent> has;
     std::unique_ptr<Thing> thing;               // of thing_scripts.py
+    std::unique_ptr<Scripted> scripted;         // of entity_scripts.py
     std::unique_ptr<Start> level_start;         // of level_start.py
     const auto stop = [&] {
         delayed.reset();
@@ -498,7 +567,7 @@ int main() {
             continue;
         }
         if (what == "new") {
-            thing.reset(), level_start.reset();
+            thing.reset(), scripted.reset(), level_start.reset();
             stop();
             forget_samus();
             objects.clear();
@@ -539,6 +608,9 @@ int main() {
             std::printf("load %d\n", static_cast<int>(host->load_by_file_name(part.size() > 1 ? part[1] : "", part.back() == "1")));
         } else if (what == "run") {
             std::printf("ran %d\n", host->run_file(part[1], nullptr, true));
+        } else if (what == "does") {
+            std::printf("ran %d\n", host->run_file(part[1], nullptr, true));
+            scripted->show();
         } else if (what == "unload") {
             host->unload(part[1]);
         } else if (what == "unloadall") {
@@ -662,6 +734,9 @@ int main() {
             thing->show();
         } else if (what == "gone") {
             thing.reset();
+        } else if (what == "entity") {
+            scripted = std::make_unique<Scripted>(part);
+        } else if (scripted && scripted->obey(part)) {
         } else if (thing && thing->obey(part)) {
         } else if (level_start && level_start->obey(L, part)) {
         } else if (what == "destroy") {
@@ -675,7 +750,7 @@ int main() {
             std::printf(" %s:%d", script.name.c_str(), script.loads);
         std::printf("\n");
     }
-    thing.reset(), level_start.reset();
+    thing.reset(), scripted.reset(), level_start.reset();
     forget_samus();
     stop();
     return 0;

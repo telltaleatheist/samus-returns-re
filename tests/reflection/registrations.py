@@ -172,7 +172,7 @@ def original_defaults(reader, names):
                 left[c["name"], plain(f["name"])] = f"{m.uc.reg_read(m.arm.UC_ARM_REG_S0):08X}"
             elif f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i" or nameless(m, at, f):   # some getters convert
                 m.run(f["getter"], (at,))
-                left[c["name"], plain(f["name"])] = (value_left(m, m.reg(0), f) if f["type"] == "v" else
+                left[c["name"], plain(f["name"])] = (in_registers(m) if f["kind"] == reflection.PROPERTY_REF else value_left(m, m.reg(0), f) if f["type"] == "v" else
                                                      f'"{m.text(m.reg(0)) or ""}"' if f["type"] == "s" else
                                                      f"{m.reg(0):0{8 if f['type'] == 'i' else 2}X}")
             else:
@@ -191,6 +191,10 @@ def id_object(f):
 def nameless(m, at, f):
     """An enum's number that has no name: its getter says something for it."""
     return f.get("values") and f["getter"] and not any(v.endswith(f":{m.uc.mem_read(at + f['offset'], 1)[0]}") for v in f["values"].split(" "))
+
+
+def in_registers(m):
+    return " ".join(f"{m.uc.reg_read(m.arm.UC_ARM_REG_S0 + i):08X}" for i in range(3))
 
 
 def value_left(m, at, f):

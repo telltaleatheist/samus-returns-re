@@ -71,17 +71,14 @@ In the original each file is read by the thread, and what follows is called when
 
 ### What stops working at the place
 
-Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation_001` of the first level four functions of the scripts stop with an error, each at something that isn't ported:
+Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation_001` of the first level two functions of the scripts stop with an error, each at something that isn't ported:
 
 | the script's function | what it needs | what is missing in play |
 |---|---|---|
 | `CurrentScenario.OnGravittBuried_Generated` | `AddBlackboardParam` of `CGravittAIComponent` | the gravitts have no behavior at all yet; from this call they get the action they come out of the ground with |
 | `CurrentScenario.OnGenericCrawler_Generated` | the same of `CMoheekAIComponent` | the moheeks have none either; from this call they get two offsets for turning at edges, by their names |
-| `SaveStation.OnStart` | an entity's `sName` | the station doesn't tell its platform that it is used, so that doesn't go down. The station's own part, `CSaveStationUsableComponent`, isn't ported either, so she can't save there |
-| `SpecialEnergyCloud.BeginPlay` | an entity's `PlayEntityLoop`, then its `sName` | the cloud's sound; and it isn't switched off while she has no ability |
 
-The last two are one gap: what scripts can ask of any entity (0x592AB0, the class at 0x798904). It has the fields `sName`, `bIsInFrustum`, `vPos` and `vAng`, and the functions `PlayEntityLoop`, `StopEntityLoop`, `StopEntityLoopWithFade`, `DelMe`,
-`DelMeIn`, `Enable`, `Disable` and `SetVisible`. Ours has only an entity's parts, by their names (`CEntity::push_script_field`). Every script that reads an entity's name or place stops there.
+The station's own part, `CSaveStationUsableComponent`, isn't ported, so she can't save there. Its script does tell the platform that it is used, but the platform asks that part, so it doesn't go down.
 
 ## Not ported
 

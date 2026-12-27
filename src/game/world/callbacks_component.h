@@ -16,7 +16,7 @@ struct SoundAsked {
     int32_t type = 0;
     float volume = 0, nearest = 0, farthest = 0, pitch = 0;
     float fade_in = 0, fade_out = 0;                // seconds, or so their names say
-    bool of_kind_45 = false;                        // what the audio part makes of it: not checked
+    bool loops = false;                             // until it is stopped, and one that plays already goes on. It is what scripts call a loop
     bool stops_with_action = false, stops_with_entity = false;
 };
 
@@ -25,6 +25,7 @@ class EntitySounds {
  public:
     virtual ~EntitySounds() = default;
     virtual uint32_t play(const SoundAsked& asked) = 0;                          // which it is from now on, 0: none plays. @ 0x002D12FC
+    virtual void stop(const StringId& sound, float fade_out) = 0;                // all that it plays of that file. @ 0x0020EEC4
     virtual void stop_later(uint32_t which, float fade_out, float seconds) = 0;   // @ 0x002D21E0
 };
 

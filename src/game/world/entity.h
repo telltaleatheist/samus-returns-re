@@ -24,10 +24,13 @@ enum class Way : uint8_t {
 class EntityLists;
 class ScenarioEntities;
 
-// vtable 0x006E0750, record 0x00798904. Not in the class table yet: docs/entities.md, "Not ported yet".
+// vtable 0x006E0750
 class CEntity : public CTypedObject {
  public:
     static constexpr uint32_t k3dsSize = 0x1C8;
+    static CClass s_class;   // @ 0x00798904
+    static void declare(Declare<CEntity>& d);            // what a script can ask of it and tell it. @ 0x00592AB0
+    const CClass* get_class() const override { return &s_class; }
 
     CEntity() = default;                                 // @ 0x001E9910
     CEntity(const CEntity&) = delete;
@@ -104,6 +107,22 @@ class CEntity : public CTypedObject {
     bool steps_always = false;           // +0x1C7, of an enemy: every step, in view or not; nothing ported sets it
 
  private:
+    // For scripts; docs/entities.md, "What a script can do with it".
+    const StringId& its_name() const { return name; }    // @ 0x005E8704
+    bool is_in_view() const;                             // its place is on the screen. @ 0x001BE710
+    Vector3 its_place() const { return place.place(); }  // @ 0x005E86F0
+    void set_place(const Vector3& to) { put_at(to); }    // @ 0x005E86FC
+    Vector3 its_angles() const;                          // @ 0x005E8670
+    void set_angles(const Vector3& to);                  // unlike face(), no part is told. @ 0x005E867C
+    void play_loop(const char* sound, float volume, float nearest, float farthest, float pitch, bool stops_with_action);   // @ 0x00592854
+    void stop_loop(const char* sound) { stop_loop_with_fade(sound, 0); }   // @ 0x00592948
+    void stop_loop_with_fade(const char* sound, float seconds);            // @ 0x00592F50
+    void delete_me();                                    // @ 0x00593024
+    void delete_me_in(float seconds);                    // unless that is under way. @ 0x0059313C
+    void enable() { turn(true); }                        // @ 0x00593044
+    void disable() { turn(false); }                      // @ 0x0059319C
+    void set_visible(bool visible) { show(visible); }    // @ 0x005926A0
+
     void take_numbers();                                 // its class's. @ 0x001D662C
     void find_ways(CComponent& added);                   // @ 0x001D6A00
     void close_ways(const CComponent& of);               // @ 0x0020A184

@@ -172,6 +172,27 @@ Eight more functions have calls that don't fit. The function gets the arguments 
 
 A call to all parts gives each what the one before left of the arguments, as nobody goes back to their start; the three for parameters and `DrawDebug` do. No shipped file has such a call.
 
+## What a script can do with it
+
+A script gets an entity as its own (`self`) or by `Game.GetEntity` and the like. By a name it reaches one of the parts first (0x592F00), then what the class itself has (0x592AB0). Ours: `src/game/world/entity_for_scripts.cpp`. The last column counts the
+scripts among the cartridge's 244 (two of them are there twice) that use it on an entity; 84 use at least one.
+
+| | what it does | scripts |
+|---|---|---:|
+| `sName` | its name, only read | 75 |
+| `vPos` | where it stands; set, it is put there at once and its parts are told (0x1D73E0) | 5 |
+| `vAng` | its angles in radians; set, the parts are *not* told (0x5E867C), unlike in 0x1D7200 | 0 |
+| `bIsInFrustum` | whether its place is on the screen, and its model isn't out of view (0x1BE718); only read | 0 |
+| `PlayEntityLoop` | a file, the volume, the nearest and the farthest distance, the pitch, and whether it stops with the action: a sound that goes on, at the entity's place, in the group "DEFAULT" (0x592854) | 5 |
+| `StopEntityLoop` | all that it plays of that file stops (0x592948) | 1 |
+| `StopEntityLoopWithFade` | the same, within so many seconds (0x592F50) | 4 |
+| `DelMe` | it is deleted before the next step (0x593024) | 5 |
+| `DelMeIn` | in so many seconds, unless that is under way (0x59313C) | 0 |
+| `Enable`, `Disable` | on and off, as "The step" has it (0x593044, 0x59319C) | 4, 11 |
+| `SetVisible` | each part is told (0x5926A0) | 5 |
+
+The sounds are only asked for: an entity's audio part isn't ported.
+
 ## The parts at hand
 
 From +0x128 on an entity keeps 37 pointers to its parts, so that nobody has to look for, say, its movement (0x1D6A00). Each is for a part of one name, and is set only when that part is of one
@@ -288,7 +309,6 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 - **Left out of deleting one:** the object at `*0x76F320` forgets it (0x162928), and its sounds stop (0x19B834).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
-- **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.
 
 **Triggers.** An entity keeps those it is in (+0x08), and leaves them all when it leaves the scenario, before its parts are told: [triggers.md](triggers.md).
 
@@ -311,6 +331,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 - What the parts do of their own as an entity is put back or used again: `model_component`, `callbacks` (the colors) and `actions` (`renew`).
 - `players`: the three made, with drawn files; let go, made again with other settings; who plays changed, set back, told of a level. Compared are the entities, their parts and marks, what each part is told and in which order, who uses the files, and
   the packs. `players_real`: the same with the player's own three, and their real colliders. `player_in_play`: the first level loaded with a player: the three are there, in the level, and only Samus steps; unloaded, they are gone.
+- `entity_scripts`: 100 runs of made-up scripts that use all of "What a script can do with it" on an entity of three parts. Compared are what they print, what the parts and the sounds are told, and its place, angles and marks.
 - `entities_real`: the same as the first with the cartridge's 400 files, 2,784 parts.
 
 What the single components do, and their own fields, isn't in them.

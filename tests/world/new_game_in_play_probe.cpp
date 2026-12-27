@@ -56,6 +56,7 @@ SDL_Joystick* pad = nullptr;
 std::set<int32_t> seen;                 // the menu's states
 std::set<int32_t> pages;                // the story's
 uint32_t level_since = 0;
+std::set<std::string> fell_over;              // which they were
 int failed = 0, waits_for_cutscene = 0;    // scripts' calls that ended with an error or weren't made; steps in the level while a cutscene plays
 float x_before = 0;
 std::set<uint32_t> used;                // the states that the ship's usable part was in since she came back
@@ -281,6 +282,8 @@ void at_later_step(uint32_t frame) {
     std::printf("  energy %g, missiles %g, ball %g\n", double(life_of(*samus)->life()), double(items->amount(kMissilesNow)), double(items->amount(kMorphBall)));
     check(life_of(*samus)->life() == kEnergy && items->amount(kMissilesNow) == kMissiles && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
     check(!cutscene_is_playing(), "and no cutscene plays");
+    // So the save station's script and the energy cloud's, which ask an entity for its name, ran to their ends.
+    check(fell_over == std::set<std::string>{"CurrentScenario.OnGenericCrawler_Generated", "CurrentScenario.OnGravittBuried_Generated"}, "only what two creatures' scripts ask of their AI is missing");
     x_before = place.x;
     save("gone_on");
 }
@@ -343,7 +346,7 @@ int main(int argc, char** argv) {
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         script::on_report = [](const script::Report& report) {
             if (report.kind != script::Report::kCallFailed && report.kind != script::Report::kBadArguments) return;
-            ++failed;
+            ++failed, fell_over.insert(report.name);
             std::printf("  a script failed: %s %s\n", report.name.c_str(), report.detail.c_str());
         };
         saving().keep_in(saves.get());
@@ -374,7 +377,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = starts_over ? 7 : goes_on ? 6 : 22;
+    const int checks = starts_over ? 7 : goes_on ? 7 : 22;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

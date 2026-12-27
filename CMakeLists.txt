@@ -295,6 +295,7 @@ add_library(msr_game STATIC
   src/game/world/collision_component.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
+  src/game/world/entity_for_scripts.cpp
   src/game/world/block_walls.cpp
   src/game/world/block_effects.cpp
   src/game/world/blocks.cpp

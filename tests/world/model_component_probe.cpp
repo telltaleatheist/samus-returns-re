@@ -77,9 +77,10 @@ struct Sounds : CComponent, EntitySounds {
     uint32_t play(const SoundAsked& a) override {
         std::printf("plays %d %s %s %s", a.type, a.sound.c_str(), a.joint.c_str(), a.group.c_str());
         for (const float each : {a.volume, a.nearest, a.farthest, a.pitch, a.fade_in, a.fade_out}) std::printf(" %08x", bits(each));
-        std::printf(" %d %d %d\n", a.of_kind_45, a.stops_with_action, a.stops_with_entity);
+        std::printf(" %d %d %d\n", a.loops, a.stops_with_action, a.stops_with_entity);
         return plays;
     }
+    void stop(const StringId&, float) override {}
     void stop_later(uint32_t which, float fade_out, float seconds) override { std::printf("stops %u %08x %08x\n", which, bits(fade_out), bits(seconds)); }
 };
 

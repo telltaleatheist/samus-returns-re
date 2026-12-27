@@ -3650,7 +3650,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE2F4	548				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 001BE518	212	4			unknown	none	no evidence			
 001BE5EC	292				engine	weak	related code 0.62, strength 1.0: neighbors	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
-001BE710	8			839	engine	high	class 00798904: accessor			001BE718
+001BE710	8			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::is_in_view	entity_scripts	001BE718
 001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles aim_laser	
 001BEC00	8				game-sound	weak	related code 0.73, strength 1.8: callers			001BEC08
 001BEC08	20				unknown	none	no evidence			
@@ -18002,27 +18002,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00592688	16			140	enemies	high	class 0077B898: vtable			
 00592698	4			159	enemies	high	class 0077C2FC: vtable			0059269C
 0059269C	4			140	enemies	high	class 0077B898: vtable			
-005926A0	104	4		839	engine	high	class 00798904: accessor			
+005926A0	104	4		839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::set_visible	entity_scripts	
 00592708	64		create	839	engine	high	class 00798904: create			
 00592748	92			839	engine	high	file 839: between 00592708 and 00592854			
 005927A4	24	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/ai_component.cpp CAIComponent::step	ai	
 005927BC	152	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/trigger_component.cpp is_on_side	triggers	
-00592854	244	20		839	engine	high	class 00798904: accessor			
-00592948	92	8		839	engine	high	class 00798904: accessor			
+00592854	244	20		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::play_loop	entity_scripts	
+00592948	92	8		839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::stop_loop	entity_scripts	
 005929A4	20			839	engine	high	file 839: between 00592948 and 00592AB0			
 005929B8	128			839	engine	high	file 839: between 00592948 and 00592AB0	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00592A38	120	4		839	engine	high	file 839: between 00592948 and 00592AB0			
-00592AB0	1036	240	fields	839	engine	high	class 00798904: fields			
+00592AB0	1036	240	fields	839	engine	high	class 00798904: fields	src/game/world/entity_for_scripts.cpp CEntity::declare	registrations entity_scripts	
 00592EBC	68			839	engine	high	file 839: between 00592AB0 and 00592F00			
 00592F00	80			839	engine	high	class 00798904: vtable	src/game/world/entity.cpp CEntity::push_script_field	script_items samus_in_play	
-00592F50	100	8		839	engine	high	class 00798904: accessor			
+00592F50	100	8		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::stop_loop_with_fade	entity_scripts	
 00592FB4	112	8		839	engine	high	file 839: between 00592F50 and 00593024			
-00593024	32	4		839	engine	high	class 00798904: accessor			
-00593044	132			839	engine	high	class 00798904: accessor			
+00593024	32	4		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::delete_me	entity_scripts	
+00593044	132			839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::enable	entity_scripts	
 005930C8	116			839	engine	high	file 839: between 00593044 and 0059313C	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::look_ahead	gullugg_dive	
-0059313C	68	8		839	engine	high	class 00798904: accessor			
+0059313C	68	8		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::delete_me_in	entity_scripts	
 00593180	28	4		839	engine	high	file 839: between 0059313C and 0059319C	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
-0059319C	132			839	engine	high	class 00798904: accessor			
+0059319C	132			839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::disable	entity_scripts	
 00593220	344	8		839	engine	high	file 839: between 0059319C and 005933B0			
 00593378	56	4		839	engine	high	file 839: between 0059319C and 005933B0			
 005933B0	48	4		839	engine	high	file 839: reads its variable 0075760C			
@@ -20243,7 +20243,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3000	196	16			enemies	weak	related code 0.61, strength 1.7: callers, neighbors			
 005E30C4	152	12			enemies	weak	related code 0.86, strength 1.5: callers			
 005E315C	52	8			unknown	none	no evidence	src/game/world/entity.cpp time_factor	entity_steps entity_steps_real	
-005E3190	64				unknown	none	no evidence			
+005E3190	64				unknown	none	no evidence	src/game/world/entity_for_scripts.cpp CEntity::its_angles	entity_scripts	
 005E31D0	232				unknown	none	no evidence	src/game/graphics/object_place.cpp ObjectPlace::matrix	drop_directions	
 005E32B8	12	4	returns constant	839	engine	high	class 00798904: vtable			
 005E32C4	12				enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
@@ -21126,11 +21126,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E85F0	8			771	bosses	high	class 00792F8C: accessor			
 005E85F8	44	12		650	enemies	high	class 0078DD9C: accessor			
 005E8624	76	8		650	enemies	high	class 0078DD9C: accessor			
-005E8670	12			839	engine	high	class 00798904: accessor			
-005E867C	116			839	engine	high	class 00798904: accessor			
-005E86F0	12			839	engine	high	class 00798904: accessor			
-005E86FC	8			839	engine	high	class 00798904: accessor			
-005E8704	24	4		839	engine	high	class 00798904: accessor			
+005E8670	12			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::its_angles	entity_scripts	
+005E867C	116			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::set_angles	entity_scripts	
+005E86F0	12			839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::its_place	entity_scripts	
+005E86FC	8			839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::set_place	entity_scripts	
+005E8704	24	4		839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::its_name	entity_scripts	
 005E871C	20	4		687	samus	high	class 0078F8A0: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E8730	48			687	samus	high	class 0078F8A0: accessor	src/game/tunables/weapon_tunables.h	add_source_Bomb_005E8730	
 005E8760	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	

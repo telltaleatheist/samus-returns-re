@@ -72,6 +72,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/entity.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
 #include "game/world/spawn_group.h"
@@ -287,6 +288,7 @@ std::span<CClass* const> all_classes() {
         &game::CText::s_class,
         &game::CCharClassCollisionComponent::s_class,
         &game::CShapeEditorTunables::s_class,
+        &game::CEntity::s_class,
         &game::CTunableDroppableBillboard::s_class,
         &game::CTunableHusks::s_class,
         &game::CTunableReserveTanks::s_class,

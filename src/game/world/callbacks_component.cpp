@@ -105,7 +105,7 @@ void CCallbacksComponent::play_sound(NamedValues& given) {
     told.take_joint();
     told.take_group();
     told.asked.sound = StringId(told.sound.c_str());
-    told.asked.of_kind_45 = true;
+    told.asked.loops = true;
     ask(told.asked, told.stop_in, told.asked.fade_out);
 }
 
