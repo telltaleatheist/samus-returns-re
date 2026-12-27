@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: Samus is short of energy and missiles and shoots a hornoad; what it drops falls and lies there, she goes near, and it comes to her and she has more of
-// what it gives. The HUD counts down with the hit that makes her short of energy, and up with what she takes. That by chance nothing falls is taken from this hornoad. Its Aeion, which she can't use, fades as she is near. The dump is MSR_DUMP's; saves go into a folder made for this.
+// what it gives. The HUD counts down with the hit that makes her short of energy, and up with what she takes; then she fires a missile, and it counts that too. That by chance nothing falls is taken from this hornoad. Its Aeion, which she can't use, fades as she is near. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -98,7 +98,15 @@ bool hud_shows(float energy) {
     return std::string(text->m_given.begin(), text->m_given.end()) == digits;
 }
 
-enum class Leg { kKills, kLies, kTakes, kDone } leg = Leg::kKills;
+// The missiles' number is there, and stands out while a shot would use one up.
+bool hud_shows_missiles(float missiles, bool readied) {
+    const CIngameMenu* const menu = play_menu();
+    const CText* const text = menu ? menu->m_ammo[0].m_text.get() : nullptr;
+    if (!text || !text->m_own.m_enabled || menu->m_ammo[0].m_shown != missiles) return false;
+    return std::string(text->m_given.begin(), text->m_given.end()) == std::to_string(int(missiles)) && text->m_own.m_color.a == (readied ? 1.0f : 0.6f);
+}
+
+enum class Leg { kKills, kLies, kTakes, kFires, kDone } leg = Leg::kKills;
 uint32_t began = kPut;
 
 void next(uint32_t frame, bool good) { leg = good ? Leg(int(leg) + 1) : Leg::kDone, began = frame + 1; }
@@ -112,6 +120,7 @@ void kills(uint32_t frame, CEntity& samus) {
         hit.m_damage = life_of(samus)->life() - kFewLife;
         life_of(samus)->lose_to(hit);
         static_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(CTunableDroppableBillboard::s_tunable.missile_current, kFewMissiles);
+        script::call("guicallbacks.OnPlayerSecondaryGunsChanged");   // as whatever takes them does
         CEntity* const it = creature_of("Hornoad_003");
         CDropComponent* const drops = it ? drop_of(*it) : nullptr;
         if (!drops) return check(false, "there is a hornoad that may drop something"), next(frame, false);
@@ -171,6 +180,22 @@ void takes(uint32_t frame, CEntity& samus) {
     next(frame, true);
 }
 
+void fires(uint32_t frame, CEntity& samus) {
+    static float had = 0;
+    const uint32_t step = frame - began;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (step == 0) had = missiles_of(samus);
+    if (step == 0) check(hud_shows_missiles(had, false), "the HUD has her missiles");
+    if (step < 60) input->m_listener.take({kInputR, step == 0 ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+    if (step == 28) check(hud_shows_missiles(had, true), "they stand out once she readies them");
+    if (step >= 30 && step < 33) input->m_listener.take({kInputY, static_cast<InputEvent>(step - 29), 0.0f, 1.0f});
+    if (step == 58) check(missiles_of(samus) == had - 1 && hud_shows_missiles(had - 1, true), "a shot takes one, on the HUD too");
+    if (step == 60) input->m_listener.take({kInputR, InputEvent::kReleased, 0.0f, 1.0f});
+    if (step < 90) return;
+    check(hud_shows_missiles(had - 1, false), "and they stand back as she puts them away");
+    next(frame, true);
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -185,6 +210,7 @@ void at_step(uint32_t frame) {
     if (leg == Leg::kKills) kills(frame, *samus);
     else if (leg == Leg::kLies) lies(frame, *samus);
     else if (leg == Leg::kTakes) takes(frame, *samus);
+    else if (leg == Leg::kFires) fires(frame, *samus);
 }
 
 }  // namespace
@@ -212,6 +238,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 12 && !wrong ? 0 : 1;
+    if (right != 16 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 16 && !wrong ? 0 : 1;
 }

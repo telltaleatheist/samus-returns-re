@@ -84,7 +84,10 @@ class CGunComponent : public CComponent {
     // +0xD4 not kept, 5 bytes: a time that the locked aim asks for (0x002A0944), and a switch that nothing turns on
     bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
-    // +0xDB not kept, 105 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
+    bool m_second_readied = false;                   // +0xDD, or put away in this step
+    bool m_second_chosen = false;                    // +0xDE, another one in this step
+    // +0xDB not kept, 2 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
+    // +0xDF not kept, 101 bytes: nothing ported reads it
 
  private:
     void hear_input();                               // @ 0x002A7FE0

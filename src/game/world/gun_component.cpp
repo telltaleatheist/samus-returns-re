@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
@@ -12,6 +13,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -56,7 +58,7 @@ void CGunComponent::prepare() {
 }
 
 // Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects), the
-// charge's sound, that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what displays and scripts hear (+0xDC to +0xDF), and the attacks in a spin (0x0034D41C).
+// charge's sound, that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what +0xDC and +0xDF are for, and the attacks in a spin (0x0034D41C).
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
     hear_input();
@@ -67,6 +69,8 @@ void CGunComponent::step(float delta) {
     }
     if (CGun* const gun = in_use()) gun->step_in_use();
     if (mAC) mAC = false, shoot(m_uses_first);
+    if (std::exchange(m_second_chosen, false)) script::call("guicallbacks.OnPlayerSecondaryGunLoop");
+    if (std::exchange(m_second_readied, false) && g_game) g_game->m_second_gun_listeners.tell();
 }
 
 // The gun that fired until now hears the button, and then the other one may be the one that shoots. While the way to another room is black the gun stays as it
@@ -331,10 +335,11 @@ bool CGunComponent::select_second(const StringId& name) {
     put_down(m_second);
     m_second = found->get();
     take(*m_second);
+    m_second_chosen = true;                          // in 0x002A9680, of the secondary one unless it is only readied
     return true;
 }
 
-// Left out: what the touch screen shows of it (0x001F452C, and +0xDD).
+// Left out: what the touch screen shows of it (0x001F452C).
 void CGunComponent::use_second(bool second) {
     const CEntity* const samus = game_entities().m_first_player.get();
     if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) hers->use_second(second);
@@ -344,6 +349,7 @@ void CGunComponent::use_second(bool second) {
     m_uses_first = !second;
     if (second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
     take(*in_use());
+    m_second_readied = true;
 }
 
 // Left out: with the ability that fires in bursts one of the beams is passed over.
@@ -410,20 +416,21 @@ void CGunComponent::begins_to_play(CEntity* before) {
     const auto* const other = before ? dynamic_cast<const CGunComponent*>(before->part(StringId("GUN"))) : nullptr;
     if (!other) return;
     use_second(m_second && m_second->is_owned() && !other->m_first_asked);
+    script::call("guicallbacks.OnPlayerSecondaryGunsChanged");
     mDA = other->mDA;
 }
 
-// Left out: a script hears that the secondary guns changed.
 void CGunComponent::player_is_reset(Blackboard&) {
     end_charge(false);
     m_gun = m_groups.empty() || m_groups[0].empty() ? nullptr : m_groups[0][0].get();   // FIX (A): the original reads through null
     m_second = m_seconds.empty() ? nullptr : m_seconds[0].get();                          // the same
     m_uses_first = m_first_asked = true;
     mA8 = 0;
-    mAC = m_charge_waits = mDA = false;
+    mAC = m_charge_waits = mDA = m_second_readied = m_second_chosen = false;
     forget_charge();
     if (m_gun) m_gun->show_taken(*this);
     if (m_second) m_second->show_taken(*this);
+    script::call("guicallbacks.OnPlayerSecondaryGunsChanged");
     use_strongest();
     use_second(false);
 }

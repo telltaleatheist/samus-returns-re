@@ -853,7 +853,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy** (below, "The HUD"), **what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
@@ -880,19 +880,22 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 
 ### The HUD
 
-`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
-Scripts call 15 functions of it (0x4F6EE4): those for the energy, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
+`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
+Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
 
 - **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
 - **A number counts** to its new amount (0x478D54, 0x47F864). It waits for 0.15 seconds, in which its flare comes, and then goes 2.5 in each 30th of a second. A loss of 75 or a gain of 150 and more is counted faster, by how much it is.
   The flare is red for a loss and white for a gain; when the number is at the most that she can have, it shines yellow once more.
 - **The energy** is the last two digits, of the amount rounded up, and a tank for each hundred (0x49CE54): full or empty, as many as her most allows, ten at most. A change of less than 0.00001 isn't one (0x4F9994).
+- **Missiles, super missiles and power bombs** have a number, an icon and a mark each (0x4F9A64). A kind is seen only if she can have any of it. The one that a shot would use up now is bright and marked; the others are at 0.6 of it.
+  Fewer are shown at once, more are counted up to as the energy is (0x478E98, 0x47FBC4), from half a missile in each 30th of a second on. With all that she can have, the number is yellow and the icon another one.
+  They are asked for as she readies one or puts it away, and by scripts: after each shot, each pickup, and when she is made, revived or set back.
 - **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
   asked for.
 
 **Not ported**, and not seen in ours:
 
-- the missiles, super missiles and power bombs (0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188), and the flash while something harms her steadily (0x4FC67C, 0x4F952C);
+- the flash while something harms her steadily (0x4FC67C, 0x4F952C), and what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
 - Aeion's bar (0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0) and the cross of its abilities (0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
 - the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
@@ -901,7 +904,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for `LockEnabl
 - the signs over the map for what was found (0x480128, 0x48A604, 0x47BB30, 0x48ACC0); what a new item is for, with its A and B (0x479B70, 0x44F824); and the way to and from the opened pause menu (0x46FEAC).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
-that is asked for, over changes of energy by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and `samus_dies` that the HUD is back after her death.
+that is asked for, over changes of energy and missiles by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and `samus_dies` that the HUD is back after her death.
 
 ### The question after Samus's death
 

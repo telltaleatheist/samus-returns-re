@@ -180,7 +180,8 @@ class GameObject {
     bool m13CC = true;                         // +0x13CC
     bool m13CD = false;                        // +0x13CD
     // +0x13D0 not kept, 484 bytes: the level's blocks (world/blocks.h), and other objects of 0x12195C
-    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680: ours has the two groups below, of the original's seven
+    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680: ours has the three groups below, of the original's seven
+    Listeners<> m_second_gun_listeners;        // ours alone: for +0x15BC, she readied a secondary gun or put it away
     Listeners<> m_life_listeners;              // ours alone: for +0x16AC, the energy of who plays has changed
     Listeners<const ItemChange&> m_item_listeners;   // ours alone: for +0x179C, what the one who plays has has changed
     // +0x17EC not kept, 8 bytes: two handles, for the AI's tools, 0x26DAE0

@@ -198,6 +198,7 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu.cpp
   src/game/menus/ingame_menu_parts.cpp
   src/game/menus/ingame_menu_input.cpp
+  src/game/menus/ingame_menu_ammo.cpp
   src/game/menus/ingame_menu_play.cpp
   src/game/menus/ingame_menu_question.cpp
   src/game/menus/menu_buttons.cpp

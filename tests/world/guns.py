@@ -2,7 +2,7 @@
 """The guns of Samus's gun part, ours (src/game/world/gun_component.h, src/game/combat/guns.h) against the original's: made by an actor file's call (0x2A874C,
 0x2A8368), chosen by name (0x2AD8C8, 0x2AD648, 0x2A9680, 0x2AA838), the strongest one that she has after a reset (0x2A7CAC, 0x2AA184, 0x2AC024, 0x5CC004,
 0x27109C), and renewed (0x2A945C). The same of the secondary ones (0x2A91D4, 0x2A8EB0): readied and put away, also by the ball's part (0x2A8C14), when she begins to
-play again (0x2A9E9C), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); a charge that ends as a gun is put away (0x2ABEAC, 0x2A7CE4), and which gun can have one (0x2AA934); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), and the parts of her model that
+play again (0x2A9E9C), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); a charge that ends as a gun is put away (0x2ABEAC, 0x2A7CE4), and which gun can have one (0x2AA934); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), which scripts and listeners are called of all this, and when (0x2ACD88, the end of her step), and the parts of her model that
 show it (0x252CBC, 0x252064, 0x252DB0). Drawn guns, all of the power beam's class and of the missiles', in drawn groups. After each call the groups, the gun in use and the part's fields
 are compared.
 
@@ -37,6 +37,9 @@ bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]
 byte = lambda at: uc.mem_read(at, 1)[0]
 
 
+called = []                                       # scripts and who listens, in their order
+
+
 def room(count):
     at = guest.allocate(count)
     uc.mem_write(at, bytes(count))
@@ -57,7 +60,7 @@ for each in (0x1D1240, 0x1D1318):                       # texts out of a stream:
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0,
                 0x1912A8: lambda: asked.__setitem__(0, guest.text_at(guest.arg(1))) or guest.arg(0), 0x1B28E8: lambda: guest.arg(0),
-                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0]}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: 0,
+                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0]}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0, 0x2AB228: lambda: called.append("listeners") or 0,
                 0x20F0F0: lambda: 0, 0x1300C8: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
@@ -174,8 +177,9 @@ class Original:
             left = uc.reg_read(guest.arm.UC_ARM_REG_S0)
             guest.call(0x2DB884, gun)
             last.append(f"second {guest.said(gun + 0x10)} {guest.said(gun + 8)} {guest.said(gun + 0x14) or '-'} {guest.said(gun + 0x15AC)} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x15A9)} {can} {left:x} {uc.reg_read(guest.arm.UC_ARM_REG_S0):x}")
-        out += [*last, "shown " + " ".join(str(shown[each]) for each in PARTS)]
-        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)} {byte(part + 0xD0)}", *out]
+        out += [*last, " ".join(("what is called:", *called)), "shown " + " ".join(str(shown[each]) for each in PARTS)]
+        called.clear()
+        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)} {byte(part + 0xD0)} {byte(part + 0xDD)} {byte(part + 0xDE)}", *out]
 
 
 def main():
@@ -249,6 +253,10 @@ def main():
                 if not byte(theirs.part + 0xA4):         # as her step does next
                     guest.call(0x252DB0, word(theirs.part + 0xA0))
                 uc.mem_write(theirs.part + 0xAC, b"\0")
+                uc.reg_write(guest.arm.UC_ARM_REG_R4, theirs.part)
+                uc.reg_write(guest.arm.UC_ARM_REG_R5, 0)
+                uc.reg_write(guest.arm.UC_ARM_REG_SP, guest.STACK_TOP - 64)
+                uc.emu_start(0x2ACD88, 0x2ACDF4, count=1_000_000)   # the end of her step, which tells who listens
                 mine = send(what, deaf, *(each for message in messages for each in message))
             elif what == "step":
                 if not byte(theirs.part + 0xA4):         # of a beam it does nothing

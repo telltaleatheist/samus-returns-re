@@ -98,7 +98,7 @@ const CIngameMenu* play_menu() { return static_cast<const CIngameMenu*>(static_c
 // Of the menu's screen: how many widgets are seen, but for the cover of the upper screen.
 int seen_of_menu(const CDisplayObject& widget) {
     if (!widget.m_own.m_enabled || !widget.m_own.m_visible || widget.m_name == StringId("TopScreenFade")) return 0;
-    int seen = dynamic_cast<const CDisplayObjectContainer*>(&widget) == nullptr;
+    int seen = dynamic_cast<const CDisplayObjectContainer*>(&widget) == nullptr && widget.m_own.m_color.a != 0;
     if (const auto* const box = dynamic_cast<const CDisplayObjectContainer*>(&widget))
         for (const WidgetNode* n = box->m_children.m_first; n; n = n->m_next) seen += seen_of_menu(*n->m_widget);
     return seen;
@@ -265,7 +265,7 @@ struct Death {
             const CIngameMenu& menu = *play_menu();
             const HudNumber& shown = menu.m_energy;
             check(menu.m_state == CIngameMenu::kPlay && !menu.m_is_changing && (shown.m_shown == wanted_life || (shown.m_phase == HudNumber::kComes && shown.m_wanted == wanted_life)), of + "the HUD is there, with her energy");
-            check(seen_of_menu(*menu.m_composition.get()) == 2, of + "and of the menu nothing but the number and its flare is seen");
+            check(seen_of_menu(*menu.m_composition.get()) == 3 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled, of + "and of the menu nothing but her energy, the missiles and their icon is seen");
             stands = at;
             seen.after(samus);
         }

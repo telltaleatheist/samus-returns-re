@@ -13,8 +13,9 @@ INGAME = allocate(0x100)
 AFTER_DEATH, ROWS = 25, (0xFE8, 0x1048, 0x10A8, 0x1108)
 
 # The HUD's own work, which reads the whole game: its container's is done in its place.
+OWN = {}
 for own, base in (0x4FB1E8, 0x4F07EC), (0x4FC894, 0x4F1150), (0x4F6D5C, 0x4F0098), (0x4FC7AC, 0x4A8408):
-    uc.hook_add(sc.UC_HOOK_CODE, lambda *a: uc.reg_write(sc.PC, a[-1]), user_data=base, begin=own, end=own)
+    OWN[own] = uc.hook_add(sc.UC_HOOK_CODE, lambda *a: uc.reg_write(sc.PC, a[-1]), user_data=base, begin=own, end=own)
 
 
 def fades_out():
@@ -50,7 +51,11 @@ def menu():
     return word(word(INGAME + 0x60) + 8)
 
 
+parts = {}                                       # as they were found, until the menu is made anew
+
+
 def make():
+    parts.clear()
     uc.mem_write(INGAME, bytes(0x100))
     call(0x250CAC, INGAME)
 
@@ -109,10 +114,11 @@ OTHERS = ("UpperComposition", "LowerComposition", "SideComposition", "PercentCom
 
 
 def part(path):
-    found = ms.find_path(f"IngameMenuRoot.IngameMenuComposition.{path}")
-    if not found:
+    if path not in parts:
+        parts[path] = ms.find_path(f"IngameMenuRoot.IngameMenuComposition.{path}")
+    if not parts[path]:
         raise SystemExit(f"the original has no {path}")
-    return found
+    return parts[path]
 
 
 def look(*paths):

@@ -7855,7 +7855,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AB168	40			691	samus	high	file 691: between 002AAB5C and 002ABAAC			002AB190
 002AB190	16			691	samus	high	file 691: between 002AAB5C and 002ABAAC			
 002AB1A0	136			691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/world/gun_component.cpp CGunComponent::fire_nothing	samus_shoots samus_shoots_in_first_level	
-002AB228	2180	60		691	samus	high	file 691: between 002AAB5C and 002ABAAC			
+002AB228	2180	60		691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/engine/listeners.h	guns	
 002ABAAC	8			691	samus	high	class 0078FBA0: vtable			
 002ABAB4	256	8		691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::fill_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002ABBB4	60	48		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
@@ -15027,7 +15027,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046F688	324	28		815	gui	high	file 815: between 0046F644 and 0046FEAC			
 0046F7CC	1616	64		815	gui	high	file 815: between 0046F644 and 0046FEAC			
 0046FE1C	4			815	gui	high	file 815: between 0046F644 and 0046FEAC			
-0046FE20	16			815	gui	high	file 815: between 0046F644 and 0046FEAC			
+0046FE20	16			815	gui	high	file 815: between 0046F644 and 0046FEAC	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::set_ammo	hud_of_the_dump, drops_in_play	
 0046FE30	124			815	gui	high	file 815: between 0046F644 and 0046FEAC	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0046FEAC	1168	56		815	gui	high	file 815: reads its variable 007555A8			
 0047033C	232	64		815	gui	high	file 815: reads its variable 007951B8			
@@ -15096,10 +15096,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00478CEC	52			815	gui	high	file 815: between 00477254 and 00478E98			
 00478D20	52			815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 00478D54	308	28		815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_play.cpp CIngameMenu::set_energy	hud_of_the_dump, drops_in_play	
-00478E88	16			815	gui	high	file 815: between 00477254 and 00478E98			00478E98
-00478E98	928	72		815	gui	high	file 815: reads its variable 0079544C			
+00478E88	16			815	gui	high	file 815: between 00477254 and 00478E98	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::set_ammo	hud_of_the_dump, drops_in_play	00478E98
+00478E98	928	72		815	gui	high	file 815: reads its variable 0079544C	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::set_ammo	hud_of_the_dump, drops_in_play	
 00479238	284	28		815	gui	high	file 815: between 00478E98 and 00479374			
-00479354	16			815	gui	high	file 815: between 00478E98 and 00479374			
+00479354	16			815	gui	high	file 815: between 00478E98 and 00479374	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::set_ammo	hud_of_the_dump, drops_in_play	
 00479364	16			815	gui	high	file 815: between 00478E98 and 00479374			
 00479374	160	20		815	gui	high	file 815: reads its variable 00755564			
 00479414	52			815	gui	high	file 815: between 00479374 and 004796E0			
@@ -15114,7 +15114,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00479D08	304	20		815	gui	high	file 815: reads its variable 0075558C			
 00479E38	764	32		815	gui	high	file 815: between 00479D08 and 0047A188			
 0047A134	84			815	gui	high	file 815: between 00479D08 and 0047A188			
-0047A188	752	52		815	gui	high	file 815: reads its variable 0079544C			
+0047A188	752	52		815	gui	high	file 815: reads its variable 0079544C	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::settle_ammo	hud_of_the_dump, drops_in_play	
 0047A478	176	16		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047A528	108	8		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047A594	148	8		815	gui	high	file 815: between 0047A188 and 0047BC98			
@@ -15138,7 +15138,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047F5B0	52			815	gui	high	file 815: between 0047F4C4 and 0047F864			
 0047F5E4	640	32		815	gui	high	file 815: between 0047F4C4 and 0047F864			
 0047F864	864	56		815	gui	high	file 815: reads its variable 00794CE4	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_energy	hud_of_the_dump, drops_in_play	
-0047FBC4	1380	88		815	gui	high	file 815: reads its variable 0079544C			
+0047FBC4	1380	88		815	gui	high	file 815: reads its variable 0079544C	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::step_ammo	hud_of_the_dump, drops_in_play	
 00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184			
 0048033C	636	44		815	gui	high	file 815: between 0047FBC4 and 00481184			
 004805B8	192	12		815	gui	high	file 815: between 0047FBC4 and 00481184			
@@ -16104,8 +16104,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F9994	140	8		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_energy	hud_of_the_dump	
 004F9A20	8			945	gui	high	file 945: between 004F9744 and 004FA3D0			
 004F9A28	40			945	gui	high	file 945: between 004F9744 and 004FA3D0			
-004F9A50	20			945	gui	high	file 945: between 004F9744 and 004FA3D0			
-004F9A64	2104	56		945	gui	high	file 945: between 004F9744 and 004FA3D0			
+004F9A50	20			945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump, drops_in_play	
+004F9A64	2104	56		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_ammo	hud_of_the_dump, drops_in_play	
 004FA29C	308	36		945	gui	high	file 945: between 004F9744 and 004FA3D0			
 004FA3D0	1080	44		945	gui	high	file 945: reads its variable 0079C600			
 004FA808	2388	204		945	gui	high	file 945: between 004FA3D0 and 004FB1E8			

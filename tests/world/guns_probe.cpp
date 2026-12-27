@@ -106,6 +106,20 @@ struct Actor : file::Storage {
     file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
 };
 
+std::string called;   // scripts and who listens, in their order
+
+void listen_to_all() {
+    lua_newtable(lua::g_state);
+    for (const char* const each : {"OnPlayerSecondaryGunsChanged", "OnPlayerSecondaryGunLoop", "OnPlayerSecondaryGunFire"}) {
+        lua_pushstring(lua::g_state, each);
+        lua_pushcclosure(lua::g_state, [](lua_State* state) { return called += std::string(" ") + lua_tostring(state, lua_upvalueindex(1)), 0; }, 1);
+        lua_setfield(lua::g_state, -2, each);
+    }
+    lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "guicallbacks");
+    static Listeners<>::Listener hears{nullptr, [](void*) { return called += " listeners", true; }};
+    g_game->m_second_gun_listeners.add(hears);
+}
+
 void show(const CGunComponent& part) {
     std::string in_use = "none";
     for (size_t g = 0; g < part.m_groups.size(); ++g)
@@ -113,8 +127,8 @@ void show(const CGunComponent& part) {
             if (part.m_groups[g][i].get() == part.m_gun) in_use = std::to_string(g) + " " + std::to_string(i);
     for (size_t i = 0; i < part.m_seconds.size(); ++i)
         if (part.m_seconds[i].get() == part.m_second) in_use += " " + std::to_string(i);
-    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
-                part.m_charge_stays, part.m_charge_given, part.m_charge_shows);
+    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
+                part.m_charge_stays, part.m_charge_given, part.m_charge_shows, part.m_second_readied, part.m_second_chosen);
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
             std::printf("gun %zu %s %s %x %x %d %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
@@ -123,6 +137,8 @@ void show(const CGunComponent& part) {
         if (part.entity) std::printf("second %s %s %s %s %x %x %d %d %x %x\n", gun->m_name.c_str(), gun->m_actor.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), gun->m_left_item.c_str(),
             std::bit_cast<uint32_t>(gun->m_between), std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->can_fire(), std::bit_cast<uint32_t>(gun->left()), std::bit_cast<uint32_t>(gun->most()));
     }
+    std::printf("what is called:%s\n", called.c_str());
+    called.clear();
     ModelObject* const model = part.entity->way(Way::kModelUpdater)->drawn_model()->model();
     std::printf("shown");
     for (const char* const each : kParts) std::printf(" %d", model->find_id(name_hash(each))->m_shown);
@@ -137,6 +153,7 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
+    listen_to_all();
     Actor file;
     file::Registry files;
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();

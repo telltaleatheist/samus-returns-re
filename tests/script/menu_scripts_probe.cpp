@@ -12,6 +12,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/combat/guns.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_modes.h"
@@ -45,7 +46,9 @@
 #include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/husks.h"
+#include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
 
 using namespace msr;
@@ -578,6 +581,24 @@ void take_players_life(float energy, float most, bool there) {
     game_entities().m_player = EntityHandle(&players_life->player);
 }
 
+void take_guns(const std::vector<std::string>& part) {
+    static CGunComponent guns;
+    static CInventoryComponent items;
+    static CMissileGun gun;
+    if (!players_life) take_players_life(0, 0, false);
+    CEntity& player = players_life->player;
+    gun.m_name = StringId(part[1].c_str());
+    guns.m_gun = nullptr, guns.m_second = &gun, guns.m_uses_first = false;
+    player.ways[size_t(Way::kInventory)] = &items;
+    player.ways[size_t(Way::kGun)] = part[1].empty() ? nullptr : &guns;
+    static constexpr const char* kKinds[] = {"MISSILE", "SUPER_MISSILE", "POWER_BOMB"};
+    for (size_t i = 0; i < 3; ++i) {
+        const std::string name = std::string("ITEM_WEAPON_") + kKinds[i];
+        items.set(StringId((name + "_CURRENT").c_str()), std::stof(part[2 + 2 * i]));
+        items.set(StringId((name + "_MAX").c_str()), std::stof(part[3 + 2 * i]));
+    }
+}
+
 void set_cutscene(bool plays) {
     g_drawer->m_in_cutscene = plays;
     g_cutscenes.end();
@@ -594,6 +615,8 @@ void step_hud(CIngameMenu& m, int count) {
     static const std::vector<std::string> parts = [] {
         const std::string status = "UpperComposition.StatusComposition.";
         std::vector<std::string> all{"UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", status + "EnergyCounter", status + "EnergyFlare"};
+        for (const AmmoKind& kind : kAmmo)
+            for (const char* const part : {kind.m_counter, kind.m_flare, kind.m_icon, kind.m_selection}) all.push_back(status + part);
         for (int i = 1; i <= 10; ++i) all.push_back(status + "EnergyTanksContainerComposition.Tank" + std::to_string(i));
         return all;
     }();
@@ -602,10 +625,11 @@ void step_hud(CIngameMenu& m, int count) {
         std::printf("hud %d %d %d %d", m.m_state, m.m_next_state, m.m_is_changing | m.m_goes_by_a << 8 | m.m_is_leaving << 16, m.m_play_follows);
         show(hud_of(m).m_energy);
         std::printf(" %d\n", hud_of(m).m_locked);
-        const HudNumber& its = m.m_energy;
-        std::printf("number %d", its.m_phase);
-        for (const float x : {its.m_seconds, its.m_shown, its.m_wanted, its.m_speed, its.m_most}) show(x);
-        std::printf(" %d\n", its.m_phase ? its.m_rises : 0);
+        for (const HudNumber* const its : {&m.m_energy, &m.m_ammo[0], &m.m_ammo[1], &m.m_ammo[2]}) {
+            std::printf("number %d", its->m_phase);
+            for (const float x : {its->m_seconds, its->m_shown, its->m_wanted, its->m_speed, its->m_most}) show(x);
+            std::printf(" %d\n", its->m_phase ? its->m_rises : 0);
+        }
         for (const std::string& path : parts) show_ingame_part(path);
     }
 }
@@ -882,7 +906,9 @@ int main() {
         } else if (what == "hud_life") {
             take_players_life(std::stof(part[1]), std::stof(part[2]), part[3] != "0");
         } else if (what == "hud_hears") {
-            part[1].empty() ? g_game->m_life_listeners.tell() : g_game->m_item_listeners.tell({name_hash(part[1].c_str()), 0});
+            part[1].empty() ? g_game->m_life_listeners.tell() : part[1] == "second gun" ? g_game->m_second_gun_listeners.tell() : g_game->m_item_listeners.tell({name_hash(part[1].c_str()), 0});
+        } else if (what == "hud_fires") {
+            take_guns(part);
         } else if (what == "hud_cutscene") {
             set_cutscene(part[1] == "1");
         } else if (what == "hud_play") {

@@ -64,6 +64,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void let_play_follow(bool follows);                   // in state 1. @ 0x0049B630, 0x0049BAD8
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
+    void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
     void hide_rest();                                     // ours alone, with m_rests_unseen
     void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
@@ -86,6 +87,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_waits_longer = false;      // +0x150, begins that with 2
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
     HudNumber m_energy;                                   // +0x164
+    std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
     PartRef<CDisplayObjectContainer> m_top_info;          // +0x56C
@@ -153,6 +155,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54
     void choose_alarm(int32_t energy);                    // @ 0x0016A0A8
     void stop_alarm();
+    // In ingame_menu_ammo.cpp.
+    void write_ammo(size_t kind);
+    void step_ammo(size_t kind, float seconds);           // @ 0x0047FBC4
+    void settle_ammo(size_t kind);                        // @ 0x0047A188
     // The other states' own, in ingame_menu_question.cpp.
     void enter_play();                                    // @ 0x0044D00C
     void show_play();                                     // @ 0x00473710
