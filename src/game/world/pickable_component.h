@@ -67,6 +67,7 @@ class CPickableItemComponent : public CPickableComponent {
     bool player_has_it() const;                                      // @ 0x003AD8A8
     void give_once();                                                // @ 0x003AD060
     void uncover();                                                  // the block before it broke. @ 0x001ABD74
+    virtual void give_and_go();                                      // vtable +0x94. @ 0x003ACFDC, and in 0x003AD968
 
     StringId m_item;                                 // +0x58, or the value's name
     float m_amount = 0;                              // +0x5C
@@ -98,9 +99,31 @@ class CPickableItemComponent : public CPickableComponent {
     void take_item(MemoryStream& given);                             // "SetCustomParams". @ 0x003AD090, 0x003ADBB0
     bool is_kept_by_having_it() const;                               // an ability that needs no mark on the blackboard
     void give();                                                     // @ 0x003AC77C
-    void give_and_go();                                              // vtable +0x94. @ 0x003ACFDC, and in 0x003AD968
     void vanish();                                                   // the same two's end
     void stop_hiding();                                              // it is none of the level's hidden ones. @ 0x0059DC24
+};
+
+// A suit. It stays until its script says that it is over, for the cutscene in which she puts it on. vtable 0x006D7538
+class CPickableSuitComponent : public CPickableItemComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0xDC;
+    static CClass s_class;   // @ 0x00791A9C
+    static void declare(Declare<CPickableSuitComponent>& d);         // @ 0x003ADFE4
+    const CClass* get_class() const override { return &s_class; }
+
+    void give_and_go() override;                                     // @ 0x003ADF48
+    virtual bool item_ends();                                        // "OnItemEnd". vtable +0x98. @ 0x003AE070
+};
+
+// The Spring Ball, which lies where Arachnus was beaten. vtable 0x006DD554
+class CPickableSpringBallComponent : public CPickableItemComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0xDC;
+    static CClass s_class;   // @ 0x00791A10
+    static void declare(Declare<CPickableSpringBallComponent>&) {}   // @ 0x0041A92C
+    const CClass* get_class() const override { return &s_class; }
+
+    void player_is_reset(Blackboard& kept) override;                 // @ 0x0041A930
 };
 
 }  // namespace msr::game

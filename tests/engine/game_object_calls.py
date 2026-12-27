@@ -220,7 +220,7 @@ def text(value):
 
 def test_mode(name, **flags):
     return Object("TestMode", m_name=text(name),
-                  **{**dict(m_hears_start=0, m19=1, m_hears_stick=0, m1B=0, m_hears_back=0), **flags})
+                  **{**dict(m_hears_start=0, m19=1, m_hears_stick=0, m_start_is_forbidden=0, m_hears_back=0), **flags})
 
 
 def game(mode=None, **members):

@@ -355,7 +355,7 @@ def text(value):
 
 
 def mode(name):
-    return Object("LoadMode", m_name=text(name), m_hears_start=0, m19=1, m_hears_stick=0, m1B=1, m_hears_back=0)
+    return Object("LoadMode", m_name=text(name), m_hears_start=0, m19=1, m_hears_stick=0, m_start_is_forbidden=1, m_hears_back=0)
 
 
 def load(name, level, scenario, /, during=None, fading=1, is_out=0, last=False, before="BEFORE", other=True, members=None, wants=None, **answers):

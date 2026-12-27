@@ -138,7 +138,7 @@ void read_scenario_files(GameObject& game) {
     forget_kept_player();
     if (a_player_is_there()) tell_player_of_level();
     if (stop) return;
-    if (GameMode* const mode = game.find_mode(String("INGAME"))) mode->m1B = false;
+    if (GameMode* const mode = game.find_mode(String("INGAME"))) mode->m_start_is_forbidden = false;
     if (stop) return;
     drop_sub_areas();
     const bool scripts_are_ready = load_scripts(game);

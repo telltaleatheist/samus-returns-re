@@ -304,7 +304,7 @@ def before_start(calls, case):
 
 @tested(0x0010D6B8, START, """g->start();
     for (const GameMode* m : GameObject::s_modes)
-        note("mode %s %d%d%d%d%d", m->m_name.c_str(), m->m_hears_start, m->m19, m->m_hears_stick, m->m1B,
+        note("mode %s %d%d%d%d%d", m->m_name.c_str(), m->m_hears_start, m->m19, m->m_hears_stick, m->m_start_is_forbidden,
              m->m_hears_back);""",
         takes=("pointer",), heap=LooseHeap, before=before_start, after=modes_added)
 def game_start_0010D6B8(rng):

@@ -2,11 +2,12 @@
 """The part of an item that the player takes, ours (src/game/world/pickable_component.h) against the original's (0x3ADD68, vtable 0x6D7498, over 0x347630): what an actor file gives it (0x3AD090, 0x3ADBB0),
 which name it is kept under (0x3ACE04), how it comes into a level and leaves it (0x3AD4AC, 0x3AD860, 0x59DC24), what it does as the player is reset (0x3AD58C), its step (0x3AD968, 0x347248, with the two boxes
 of 0x5927BC), how it is taken (0x3AC5DC, 0x3ACFDC, 0x346D18) and given (0x3AC77C), and what its functions answer (0x3ADA34, 0x347510); and the life part of the sphere around an ability (0x39C338): how a hit
-breaks it (0x39BF60), and that it isn't there once she has what is in it (0x39C298, 0x3AD8A8). The player's and the item's places are drawn anew before a step, in, out of and at the border of each other's
+breaks it (0x39BF60), and that it isn't there once she has what is in it (0x39C298, 0x3AD8A8). In place of the item's own a suit's part (0x6D7538: 0x3ADF48,
+0x3AE070) or the Spring Ball's (0x6DD554: 0x41A930) is made in some runs. The player's and the item's places are drawn anew before a step, in, out of and at the border of each other's
 box, NaN among them. Compared after each: which scripts are called, what the entity is told, all that the part keeps, what she has among her items and in one of her parts, and what the blackboard has.
 
-Stood in for: her items (0x1C895C, 0x1A9FE0, 0x368F00), the values of one of her parts (0x5A4CDC, 0x276F38), scripts (0x20F0F0, 0x203D84, 0x18406C), the blackboard's sections (0x1C5428, 0x6A5A4C, 0x1DB19C), the
-checkpoint (0x1802E0; the names it is asked for), the entity's turning, showing, placing and going (0x1B9B64, 0x1D6480, 0x1D73E0, 0x1D71EC), and the effects (0x1A058C). Not compared: its color as it
+Stood in for: her items (0x27109C, 0x1C895C, 0x1A9FE0, 0x368F00), the values of one of her parts (0x5A4CDC, 0x276F38), scripts (0x20F0F0, 0x203D84, 0x18406C), the blackboard's sections (0x1C5428, 0x6A5A4C, 0x1DB19C), the
+checkpoint (0x1802E0; the names it is asked for), the entity's turning, showing, placing and going (0x1B9B64, 0x1D6480, 0x1D73E0, 0x1D71EC), the effects (0x1A058C), and the fades (0x14369C, 0x15C8F8; what they are asked for is compared). Not compared: its color as it
 fades, the block before a hidden one, its sound, the messages, the menu's and the map's part (docs/items.md). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -20,9 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
 
-NAMES = {0x7079C0: b"_unveiled", 0x707C38: b"_PROGRESS", 0x70839C: b"GAME", 0x7083A0: b"GAME_PROGRESS", 0x708A88: b"PICKABLE", 0x7083CC: b"GetInventoryItemID", 0x7083C8: b"GetInventoryItemAmount",
+NAMES = {0x74E418: b"SpringBallPosition", 0x7079C0: b"_unveiled", 0x707C38: b"_PROGRESS", 0x70839C: b"GAME", 0x7083A0: b"GAME_PROGRESS", 0x708A88: b"PICKABLE", 0x7083CC: b"GetInventoryItemID", 0x7083C8: b"GetInventoryItemAmount",
          0x7087F0: b"LivingTime", 0x708230: b""}
 ITEMS = ("ITEM_A", "ITEM_B")
+TABLES = {"suit": 0x6D7538, "ball": 0x6DD554}
 STREAM = 0x6E6E84                                       # the table of a stream over memory
 real = lambda value: struct.unpack("<f", struct.pack("<I", value))[0]   # noqa: E731
 now, found = {}, collections.Counter()
@@ -83,15 +85,18 @@ def set_value():
 
 
 def section():
-    its = now["board"][word(guest.arg(1))]
+    asked = word(guest.arg(1))
+    its = now["board"][guest.SECTION_ID if asked == guest.hash_of(b"") else asked]      # the level's, which has no name here
     at = room(0x5C)
     guest.put(at + 4, room(12 * len(its) + 4), len(its))
-    data = b"".join(struct.pack("<I", value) for _, value in its.values())
+    data = b"".join(value if isinstance(value, bytes) else struct.pack("<I", value) for value in ((struct.pack("<3I", *v) if k == "v" else v[0] if isinstance(v, tuple) else v) for k, v in its.values()))
     uc.mem_write(kept := room(len(data) + 4), data)
     guest.put(at + 0x34, STREAM)
     guest.put(at + 0x34 + 0x14, kept, len(data))
+    where = 0
     for i, (key, (kind, _)) in enumerate(its.items()):
-        guest.put(word(at + 4) + 12 * i, key, 4 * i, ord(kind))
+        guest.put(word(at + 4) + 12 * i, key, where, ord(kind))
+        where += 12 if kind == "v" else 4
     return at
 
 
@@ -129,6 +134,26 @@ for at, its in {0x1A5654: lambda: now["there"], 0x1C895C: amount, 0x1A9FE0: set_
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
+def fades_out():
+    now["fade"] = [1, round(real(uc.reg_read(S0)) * 1000), word(guest.arg(1)), 0, bits(0.26) if real(uc.reg_read(S0 + 1)) > 0.249 else uc.reg_read(S0 + 1)]
+    now["fade in"] = [0] * 7
+    if guest.arg(2) and now["there"] and word(now["there"] + 0x13C):
+        now["deaf"] = bits(real(uc.reg_read(S0)) - real(0x3D088889))
+        uc.mem_write(word(now["there"] + 0x13C) + 0xC33, b"\1")
+    found["fade"] += 1
+    return 0
+
+
+def fades_in():
+    now["fade in"] = [1, *(uc.reg_read(S0 + i) for i in range(3)), *(word(guest.arg(1) + 4 * i) for i in range(3))]
+    return 0
+
+
+for at, its in {0x14369C: fades_out, 0x15C8F8: fades_in, 0x27109C: lambda: word(now["there"] + 0x18C) if now["there"] else 0}.items():
+    guest.CALLED[at] = its
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
 def one_added():                                       # what add() begins with: the amount there is, or null
     value = room(4)
     guest.put(value, now["items"][next(each for each in ITEMS if guest.hash_of(each.encode()) == word(word(guest.arg(1)) + 0x10))])
@@ -151,7 +176,7 @@ def handle(entity):
 
 
 class Original:
-    def __init__(self):
+    def __init__(self, kind):
         guest.begin()
         for at, text in NAMES.items():
             guest.new_name(at, text)
@@ -160,10 +185,13 @@ class Original:
         guest.put(guest.GAME + 0x318, 0)
         self.part, self.sphere = room(0xDC), room(0xD0)
         guest.call(0x3ADD68, self.part)
+        if kind != "item":
+            guest.put(self.part, TABLES[kind])
         guest.call(0x39C338, self.sphere)
         self.it, self.player, self.ball, self.input, self.script, group, level = room(0x1C8), room(0x1C8), room(0x1C8), room(0xC40), room(0x80), room(0x300), room(0x140)
         now.update(there=0, items=dict.fromkeys(ITEMS, 0), values=dict.fromkeys(ITEMS, 0), board={guest.SECTION_ID: {}, guest.hash_of(b"GAME"): {}, guest.hash_of(b"GAME_PROGRESS"): {}}, checkpoint="-",
-                   part=room(8), item=self.part, group=group, level=level)
+                   part=room(8), item=self.part, group=group, level=level, deaf=0)
+        now.update({"fade": [0] * 5, "fade in": [0] * 7})
         self.group = group
         guest.put(group + 0x2B0, guest.ALLOCATOR)
         guest.put(level + 0x134, scenario := room(0x10))
@@ -228,6 +256,11 @@ class Original:
             for each, value in ((game, given[2]), (progress, given[3])):
                 if value != 0xFFFFFFFF:
                     each[guest.hash_of(b"lv_PROGRESS")] = ("i", value)
+        elif what == "lies":
+            now["board"][guest.SECTION_ID].update({guest.hash_of(b"SpringBallPosition"): (given[0], given[1:])})
+        elif what == "ends":
+            self.slot(part, 0x98)
+            say(f"answer {uc.reg_read(guest.R[0])}")
         elif what == "reset":
             self.slot(part, 0x4C, guest.GAME + 0x4A8)
         elif what == "step":
@@ -275,6 +308,7 @@ class Original:
         level, game, progress = now["board"].values()
         kept = [level.get(guest.hash_of(each)) for each in (b"entity_it_enabled", b"it_unveiled")] + [each.get(guest.hash_of(b"lv_PROGRESS")) for each in (game, progress)]
         lines.append("board " + " ".join("-" if each is None else str(struct.unpack("<i", struct.pack("<I", each[1]))[0]) for each in kept) + f" checkpoint {now['checkpoint']}")
+        lines.append("fade " + " ".join(f"{each:x}" for each in (*now["fade"], *now["fade in"], now["deaf"])))
         now["checkpoint"] = "-"
         return lines
 
@@ -309,17 +343,18 @@ def a_place(rng):
 SECONDS = (bits(1 / 30), bits(1 / 30), bits(0.25), bits(1), 0, NAN)
 
 
-def requests(rng):
+def requests(rng, kind):
     a = rng.choice
     amount = lambda: a((0, 0, bits(-5), bits(24), bits(99), bits(0.5), NAN))                               # noqa: E731
     flag, count = lambda: a((0, 1, 2, 2)), lambda: a((0xFFFFFFFF, 0, 3, 3, 7, 0xFFFFFFFE))                  # noqa: E731
+    lies = a("vvvvf")                                   # a name's kind stays
     yield "settings", settings(rng).hex()
     yield "player", 1, 1, 0, 1
     yield "has", amount(), amount(), amount(), amount()
     yield "begin", a((0, 0, 1, 3))
     yield a_place(rng)
     for _ in range(rng.randrange(6, 16)):
-        what = a(("player", "has", "board", "places", "places", "step", "step", "step", "step", "step", "reset", "reset", "taken", "renew", "left", "call", "waits", "holds", "holds", "sphere", "breaks"))
+        what = "ends" if kind == "suit" and rng.random() < 0.1 else "lies" if kind == "ball" and rng.random() < 0.15 else a(("player", "has", "board", "places", "places", "step", "step", "step", "step", "step", "reset", "reset", "taken", "renew", "left", "call", "waits", "holds", "holds", "sphere", "breaks"))
         if what == "player":
             yield what, a((1, 1, 1, 0)), a((1, 1, 0)), a((0, 0, 0, 1)), a((1, 1, 0))
         elif what == "has":
@@ -337,6 +372,9 @@ def requests(rng):
             yield what, a(("LivingTime",) if from_file else ("GetInventoryItemID", "GetInventoryItemAmount")), from_file, a((bits(3), bits(-1)))
         elif what == "holds":
             yield what, a((1, 1, 0))
+        elif what == "lies":
+            yield what, lies, *(a((0, bits(-2000), bits(431.5))) for _ in range(3))
+            yield ("reset",)
         elif what == "breaks":
             yield what, a((bits(-1), bits(-1), 0, bits(5))), a((1, 1, 0))
         else:
@@ -356,9 +394,10 @@ def main():
 
     count = 0
     for _ in range(3000):
-        theirs, asked = Original(), []
-        wanted, got = theirs.do("nothing"), send("new")
-        for line in requests(rng):
+        kind = rng.choice(("item", "item", "suit", "ball"))
+        theirs, asked = Original(kind), []
+        wanted, got = theirs.do("nothing"), send("new", kind)
+        for line in requests(rng, kind):
             if wanted != got:
                 break
             if line[0] in ("taken", "sphere", "step") and not now["there"]:
@@ -369,12 +408,12 @@ def main():
             asked.append(line)
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update(each for each in wanted[:-3] if each.split()[0] in ("on", "off", "seen", "answer") and len(each.split()) < 3)
+            found.update(each for each in wanted[:-4] if each.split()[0] in ("on", "off", "seen", "answer") and len(each.split()) < 3)
             found["is gone"] += byte(theirs.it + 0x40)
         if wanted != got:
-            raise SystemExit(f"request {count}: {asked}\n  original {wanted}\n  ours     {got}")
+            raise SystemExit(f"request {count} of the {kind}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in ("script OnPickedUp", "script CurrentScenario.OnPickedUp", "script guicallbacks.OnPlayerReinit", "script F.G", "script OnOpen", "item given", "value given", "checkpoint", "on", "off", "seen 0", "answer 0",
-                 "answer 1", "is gone"):
+                 "answer 1", "is gone", "fade", "answer 1"):
         if found[each] < 20:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")

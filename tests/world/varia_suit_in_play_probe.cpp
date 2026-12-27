@@ -1,0 +1,105 @@
+// The game itself, without a window, in the third level of Area 2: Samus shoots the sphere with the Varia Suit, walks into the suit, the picture goes white, the cutscene is passed over and she stands where it
+// ends, in the suit, with a message; and then in heat, which hurt her before. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+#include "used_in_play.h"
+
+#include "game/world/pickable_component.h"
+#include "game/world/samus_model.h"
+#include "platform/system/close_request.h"
+
+namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
+extern "C" uint64_t msr_test_ticks() { return now_ns; }
+extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
+
+namespace {
+
+constexpr const char *kLevel = "s025_area2b", *kSphere = "LE_PowerUp_VariaSuite", *kSuit = "ITEM_VARIA_SUIT";
+constexpr Vector3 kBeside{-2350, -640, 0}, kLandmark{-2300, -600, 0}, kHeat{-8500, -2600, 0};
+
+bool is_in_level() { return std::string(kLevel) == g_game->m_scenario.c_str() && !g_game->m_scenario_is_loading; }
+std::string looks_as() { return static_cast<const CSamusModelUpdaterComponent*>(who().way(Way::kModelUpdater))->alias(); }
+bool start_is_forbidden() { return g_game->find_mode(String("INGAME"))->m_start_is_forbidden; }
+const CPickableSuitComponent* the_suit() {
+    for (CEntity* const one : game_entities().m_stepped.m_entities)
+        if (const auto* const its = dynamic_cast<const CPickableSuitComponent*>(one->part(StringId("PICKABLE")))) return its;
+    return nullptr;
+}
+bool in_heat(uint32_t since) {
+    if (!since) put(kHeat), life().set_life(life().m_most, false);
+    return since > 90;
+}
+
+const std::vector<Part> kParts = {
+    {"the level", 900, [](uint32_t since) {
+        if (!since) g_game->ask_for_scenario(String("c10_samus"), String(kLevel), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        return since > 60 && is_in_level();
+    }},
+    {"heat without it", 200, [](uint32_t since) {
+        if (!in_heat(since)) return false;
+        check(life().m_life < life().m_most && looks_as() == "Default", "without the suit the heat hurts her");
+        return true;
+    }},
+    {"the sphere", 200, [](uint32_t since) {
+        if (!since) put(kBeside), life().set_life(life().m_most, false);
+        if (since == 60) check(one_called(kSphere) && has(kSuit) == 0, "the sphere is there");
+        SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[3][0]), since > 60 && since % 16 < 8 && one_called(kSphere));
+        SDL_UpdateJoysticks();
+        if (since < 120) return false;
+        std::printf("  sphere %d, suit %d\n", one_called(kSphere) != nullptr, the_suit() != nullptr);
+        check(!one_called(kSphere) && the_suit() && the_suit()->entity->on, "a shot breaks it, and the suit is there");
+        save("varia_suit_lies");
+        return true;
+    }},
+    {"she takes it", 300, [](uint32_t since) {
+        static uint32_t taken = 0, white = 0, stood = 0, forbidden = 0;
+        static bool there = true;
+        const CPickableSuitComponent* const suit = the_suit();
+        if (!taken && since < 60) push(1, 0);
+        if (!taken && has(kSuit) > 0) taken = since;
+        if (!taken) return false;
+        const ScreenFade& fade = g_game->m_first_fade;
+        white += fade.m_is_out && fade.m_rectangle->m_to.r == 1, stood += g_game->is_paused(), forbidden += start_is_forbidden();
+        if (since < taken + 10) there &= suit && suit->entity->on;
+        if (!menu().m_message.m_is_open) return false;
+        std::printf("  taken after %u steps, white for %u, the game stood for %u, Start did nothing for %u, the message after %u\n", taken, white, stood, forbidden, since - taken);
+        check(white > 0 && stood >= 14 && there, "the picture goes white and the game stands still for half a second, with the suit still there");
+        check(forbidden > 0 && !start_is_forbidden(), "Start does nothing until the cutscene is over");
+        check(!suit || !suit->entity->on, "the suit is gone then");
+        const Vector3 now = at();
+        std::printf("  she is at %.1f %.1f, and looks %.0f\n", double(now.x), double(now.y), double(static_cast<const CMovementComponent*>(who().way(Way::kMovement))->look.x));
+        check(now.x == kLandmark.x && now.y < kLandmark.y && now.y > kLandmark.y - 150 && static_cast<const CMovementComponent*>(who().way(Way::kMovement))->look.x == -1, "she stands where the cutscene ends, and looks to the left");
+        check(looks_as() == "Varia", "she wears the suit");
+        float kept = 0;
+        g_game->m_checkpoint_board.get(StringId("PLAYER_INVENTORY").hash(), StringId(kSuit), &kept);
+        check(kept == 1, "a checkpoint is kept in which she has it");
+        return true;
+    }},
+    {"the message", 400, [](uint32_t since) {
+        if (since == 60) save("varia_suit_message");
+        press_a(since > 200 && since % 8 < 4);
+        return !menu().m_message.m_is_open;
+    }},
+    {"she walks on", 90, [](uint32_t since) {
+        press_a(false);
+        if (since == 30) save("varia_suit");
+        if (since > 30) push(-1, 0);
+        if (since < 60) return false;
+        check(at().x < kLandmark.x - 200, "and she can walk on");
+        return true;
+    }},
+    {"heat with it", 200, [](uint32_t since) {
+        if (since == 60) save("varia_suit_heat");
+        if (!in_heat(since)) return false;
+        check(life().m_life == life().m_most, "the heat does nothing to her now");
+        return true;
+    }},
+};
+
+void each_step() {
+    if (wrong) request_close();                      // what follows would only go wrong too
+}
+
+const std::vector<Part>& parts() { return kParts; }
+
+}  // namespace
+
+int main() { return play("varia-suit-in-play", 2000, 12); }

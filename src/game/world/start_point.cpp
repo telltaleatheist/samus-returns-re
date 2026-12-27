@@ -10,8 +10,10 @@
 #include "game/collision/space.h"
 #include "game/engine/game_steps.h"
 #include "game/lua/script_garbage.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/world/animation_component.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
@@ -25,6 +27,8 @@
 #include "game/world/trigger_component.h"
 
 namespace msr::game {
+
+using crt::canonical;
 
 constinit CClass CStartPointComponent::s_class = a_class<CStartPointComponent, CComponent>("CStartPointComponent");
 
@@ -85,11 +89,11 @@ Vector3 ground_under(const CEntity& entity, const Vector3& place) {
     if (!g_level_shapes) return place;               // FIX (A): the original reads through null
     SegmentShape down;
     down.m_from = {place.x, place.y};
-    down.m_to = {place.x, crt::canonical(place.y - 1000.0f)};
+    down.m_to = {place.x, canonical(place.y - 1000.0f)};
     NearestTouch ground(place);
     if (!g_level_shapes->m_space.test_shape(entity.m38 & 0xFFFF, down, scale_matrix(1, 1, 1), &ground)) return place;
     Vector3 at = ground.m_touch.m_contact.m_at;
-    if (const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity.way(Way::kModelUpdater))) at.y = crt::canonical(model->m_floor + at.y);
+    if (const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity.way(Way::kModelUpdater))) at.y = canonical(model->m_floor + at.y);
     return at;
 }
 
@@ -121,6 +125,26 @@ void start_at(CEntity& player, CEntity& start) {
     if (point) point->arrived(player);
 }
 
+// Left out: the ground for one who doesn't play, whose movement's function for it isn't ported.
+bool put_at_landmark(CEntity& entity, const char* landmark, const AtLandmark& how) {
+    const auto* const level = static_cast<const Scenario*>(game_entities().m_scenario);
+    const LevelPoint* const mark = level ? find(level->m_points, StringId(landmark)) : nullptr;
+    if (!mark) return false;
+    Vector3 at{canonical(mark->at.x + how.offset.x), canonical(mark->at.y + how.offset.y), canonical(mark->at.z + how.offset.z)};
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity.way(Way::kMovement));
+    if (auto* const hers = dynamic_cast<CPlayerMovement*>(moves); how.to_ground && hers) at = hers->drop_from(at, 1000, nullptr, nullptr);
+    entity.put_at(at);
+    entity.face(mark->angles);
+    if (g_minimap) g_minimap->m_jumps = true;
+    if (moves) moves->look = moves->way = {crt::lt_or_nan(mark->angles.y, 0) ? -1.0f : 1.0f, 0, 0};
+    if (how.stops && moves) {                        // @ 0x00592FB4
+        moves->stop(true);
+        if (CAnimationComponent* const its = animation_of(entity); its && !moves->in_air) its->play(StringId("relax"), -1.0f, 0);
+    }
+    if (const CCameraComponent* const camera = how.camera_too ? game_camera(game_entities()) : nullptr) camera->look_again_at_once();
+    return true;
+}
+
 const CEntity* nearest_start_point(const ScenarioEntities& level, const Vector3& to) {
     const CEntity* nearest = nullptr;
     float least = 0x1.e43e92p+63f;
@@ -128,8 +152,8 @@ const CEntity* nearest_start_point(const ScenarioEntities& level, const Vector3&
         const CEntity* const entity = each.get();
         if (!entity || !dynamic_cast<const CStartPointComponent*>(entity->part(StringId("STARTPOINT"))) || std::string_view(entity->name.c_str()).starts_with("ST_DEBUG_")) continue;
         const Vector3 at = entity->place.place();
-        const float x = crt::canonical(at.x - to.x), y = crt::canonical(at.y - to.y), z = crt::canonical(at.z - to.z);
-        const float far = crt::canonical(crt::canonical(crt::canonical(x * x) + crt::canonical(y * y)) + crt::canonical(z * z));
+        const float x = canonical(at.x - to.x), y = canonical(at.y - to.y), z = canonical(at.z - to.z);
+        const float far = canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z));
         if (far < least) least = far, nearest = entity;
     }
     return nearest;

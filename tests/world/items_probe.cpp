@@ -3,6 +3,7 @@
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <memory>
 #include <new>
@@ -11,6 +12,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/lua/lua_state.h"
@@ -56,8 +58,8 @@ struct Valued : CComponent {
 constinit CClass Valued::s_class = a_class<Valued, CComponent>("ProbeValued");
 
 struct Item {
-    Item() {
-        part.entity = &it, told.entity = &it, script.entity = &it, valued.entity = &player;
+    explicit Item(const std::string& kind) : its_part(kind == "suit" ? new CPickableSuitComponent : kind == "ball" ? new CPickableSpringBallComponent : new CPickableItemComponent) {
+        part.entity = &it, told.entity = &it, script.entity = &it, valued.entity = &player, input.entity = &player;
         it.name = StringId("it"), player.name = StringId("Samus");
         script.m_name.set("S");
         it.parts.append(&told), it.parts.append(&part);
@@ -85,9 +87,19 @@ struct Item {
     Valued valued;
     CInventoryComponent items;
     CInputComponent input;
-    CPickableItemComponent part;
+    std::unique_ptr<CPickableItemComponent> its_part;
+    CPickableItemComponent& part = *its_part;
     CPowerUpLifeComponent sphere;
 };
+
+// None yet, and nothing drawn.
+void new_fade() {
+    ScreenFade& fade = g_game->m_first_fade;
+    FadeRectangle* const its = fade.m_rectangle ? fade.m_rectangle : new FadeRectangle;
+    its->m_length = 0, its->m_from = its->m_to = {0, 0, 0, 0};
+    std::memset(static_cast<void*>(&fade), 0, sizeof fade);
+    fade.m_rectangle = its;
+}
 
 void forget(uint32_t section) {
     NamedValues& kept = g_game->m_board.section(section).values;
@@ -149,7 +161,12 @@ void obey(Item& at, const std::vector<std::string>& given) {
     } else if (what == "board") {
         forget_all();
         keep_flag(kTaken, number(1)), keep_flag(kSeen, number(2)), keep_count(kGame, number(3)), keep_count(kProgress, number(4));
-    } else if (what == "reset") part.player_is_reset(g_game->m_board);
+    } else if (what == "lies") {
+        const StringId kLies("SpringBallPosition");
+        if (given[1] == "v") g_game->m_board.set(section_of_level(), kLies, Vector3{real(2), real(3), real(4)});
+        else g_game->m_board.set(section_of_level(), kLies, real(2));
+    } else if (what == "ends") std::printf("answer %d\n", static_cast<CPickableSuitComponent&>(part).item_ends());
+    else if (what == "reset") part.player_is_reset(g_game->m_board);
     else if (what == "step") part.step(real(1));
     else if (what == "taken") part.taken(at.player);
     else if (what == "renew") part.renew();
@@ -186,7 +203,11 @@ void show(const Item& at) {
                 at.level.m_hidden_items.size(), bool(at.sphere.m_item), at.ball.on, bits(at.ball.seconds_left), bits(its.x), bits(its.y), bits(its.z));
     String key("");
     const bool kept = g_game->m_board.get(kPlayer.hash(), kKey, &key);
-    std::printf("board %s %s %s %s checkpoint %s\n.\n", flag(kTaken).c_str(), flag(kSeen).c_str(), count(kGame).c_str(), count(kProgress).c_str(), kept ? key.c_str() : "-");
+    std::printf("board %s %s %s %s checkpoint %s\n", flag(kTaken).c_str(), flag(kSeen).c_str(), count(kGame).c_str(), count(kProgress).c_str(), kept ? key.c_str() : "-");
+    const ScreenFade& fade = g_game->m_first_fade;
+    const FadeRectangle& picture = *fade.m_rectangle;
+    std::printf("fade %x %lx %x %x %x %x %x %x %x %x %x %x %x\n.\n", fade.m_is_out, std::lround(picture.m_length * 1000), bits(picture.m_to.r), bits(picture.m_from.a), bits(picture.m_to.a), fade.m_fade_in_waits,
+                bits(fade.m_delay), bits(fade.m_seconds), bits(fade.m_alpha), bits(fade.m_color[0]), bits(fade.m_color[1]), bits(fade.m_color[2]), bits(at.input.m_deaf_seconds));
     forget(kPlayer.hash());
 }
 
@@ -226,7 +247,7 @@ int main() {
         std::vector<std::string> given;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
-        if (given[0] == "new") forget_all(), item.reset(), item = std::make_unique<Item>();
+        if (given[0] == "new") forget_all(), item.reset(), new_fade(), item = std::make_unique<Item>(given[1]);
         else obey(*item, given);
         show(*item);
         std::fflush(stdout);

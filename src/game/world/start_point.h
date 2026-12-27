@@ -35,6 +35,15 @@ class CStartPointComponent : public CComponent {     // @ 0x0038BC24, 0x0038BA68
 // takes the entity's own place when it is given none
 Vector3 ground_under(const CEntity& entity, const Vector3& place);
 
+// Puts it at that landmark of the level, turned as that is. False when the level has none of the name. In 0x0023EF34
+struct AtLandmark {
+    Vector3 offset{0, 0, 0};
+    bool to_ground = false;                          // with its collider down to what is less than 1,000 below
+    bool stops = false;
+    bool camera_too = false;                         // that is there at once
+};
+bool put_at_landmark(CEntity& entity, const char* landmark, const AtLandmark& how);
+
 // While the level is loaded: there with its colliders, and nobody else is told. The shape of the camera's that holds the place, or null.
 Collider* put_at_start(CEntity& player, const CEntity& start, Space& cameras);   // 0x00131C94 to 0x00131CEC
 // Once it is loaded: put there, turned as the start point is, and stopped.

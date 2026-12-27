@@ -50,11 +50,18 @@ with the checkpoint and the save. As the player is reset it turns itself off if 
 The level's list can say which kind of block an item is behind, and which scenery is before that (0x3AD2F8). The item then makes a block of its own, in a group of its own, 50 to the left of its place (0x3ACE04). That is before the level's own blocks are read, whose names count from the first of
 the file. Until the block breaks the item is off and not seen. Then it is turned on (0x1ABD74), and `NAME_unveiled` in the level's section keeps that it was found.
 
+## A suit
+
+`CPickableSuitComponent` (0x791A9C) is an item but for what happens as she takes it (0x3ADF48). She is given it, the picture goes white within half a second, in which her buttons do nothing, and comes back in two. It stays where it is until its script says that it is over (`OnItemEnd`, 0x3AE070).
+
+That script stops the game and lets it go on after half a second, by the menus' clock. Then the suit is gone and its cutscene begins. Until the cutscene is over Start does nothing in play; ours keeps that, but nothing asks for it yet, as the buttons are ignored then anyway.
+
+`CPickableSpringBallComponent` (0x791A10) differs as she comes into the level or back to a checkpoint (0x41A930): it isn't there once she has one, and lies at `SpringBallPosition` in the level's section, if that is kept.
+
 ## Left out
 
 - The pause menu's page for items, which an ability's message leads to.
 - The sound of an item that lies there (0x346F48, 0x346EB8); that an Aeion ability is chosen when none is in use (0x308ED4); which item came last, for the pause menu (0x48EA6C).
-- The suits' and the Spring Ball's own classes, `CPickableSuitComponent` (0x791A9C) and `CPickableSpringBallComponent` (0x791A10): the first level has none.
 
 What was taken and says so only by the ability itself stays away by another part: [entities.md](entities.md), "There only once".
 
@@ -62,5 +69,6 @@ The abilities' own scripts run. All they do is let a cloud beside the item fill 
 
 ## Tests
 
-- `items`: both classes against the original's, 45,083 requests: what a file gives, places at the border of each other's box, taking, giving, what is kept and what is reset.
+- `items`: the item's part, the suit's, the Spring Ball's and that of the sphere against the original's, 46,392 requests: what a file gives, places at the border of each other's box, taking, giving, what is kept and what is reset.
+- `varia_suit_in_play`: heat hurts her; the sphere, the suit, the white picture, where the cutscene ends, her model, the checkpoint; and the heat does nothing. `landmarks`: how a script puts someone at a landmark, against the original.
 - `items_in_play`: in the first level, by stick and button: the sphere, the Morph Ball and the passage below, a missile and an energy tank with the HUD, one behind a block, the Charge Beam and `Door004`; back at the checkpoint, and after a save.

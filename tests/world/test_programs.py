@@ -144,6 +144,7 @@ program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
 program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])
 program("elevator_in_play", target="elevator_in_play_probe", needs=["MSR_DUMP"])
 program("teleporter_in_play", target="teleporter_in_play_probe", needs=["MSR_DUMP"])
+program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)
@@ -282,6 +283,7 @@ program("holds", target="holds_probe", script="tests/world/holds.py", needs=["MS
 program("pool", target="pool_probe", script="tests/world/pool.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("seal", target="seal_probe", script="tests/world/seal.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/pool.py"])
 program("items", target="items_probe", script="tests/world/items.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("landmarks", target="landmarks_probe", script="tests/world/landmarks.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("platforms", target="platforms_probe", script="tests/world/platforms.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("statues", target="statues_probe", script="tests/world/statues.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("door_shields", target="door_shields_probe", script="tests/world/door_shields.py", needs=["MSR_CODE_BIN"],

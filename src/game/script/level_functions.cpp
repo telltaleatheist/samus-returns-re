@@ -2,6 +2,7 @@
 // item_functions.cpp, some give back 1 without a value pushed when there is no such entity.
 #include <string_view>
 
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
@@ -18,6 +19,7 @@
 #include "game/world/player_info.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "game/world/start_point.h"
 #include "game/world/sub_areas.h"
 #include "game/world/teleporter_component.h"
 #include "game/world/trigger_component.h"
@@ -53,6 +55,19 @@ int with_part(lua_State* L, const char* name, Does does) {
 }
 
 }  // namespace
+
+int toggle_pause(lua_State*) {
+    if (game::g_game->m_mode) game::g_game->m_mode->toggle_pause();
+    return 0;
+}
+
+int set_game_mode_start_button_forbidden(lua_State* L) {
+    const char* name = nullptr;
+    bool forbidden = false;
+    if (!read_arguments(L, "sb", &name, &forbidden)) return 0;
+    if (game::GameMode* const mode = game::g_game->find_mode(String(name))) mode->m_start_is_forbidden = forbidden;
+    return 0;
+}
 
 int player(lua_State* L) { return push_one(L, game::game_entities().m_player.get()); }
 int default_player(lua_State* L) { return push_one(L, game::game_entities().m_first_player.get()); }
@@ -95,6 +110,16 @@ int delete_entity(lua_State* L) {
     if (!its) return 1;
     game::game_entities().delete_later(*its);
     return 0;
+}
+
+int teleport_entity_to_landmark(lua_State* L) {
+    const char *name = nullptr, *landmark = nullptr;
+    game::AtLandmark how;
+    float seconds = 0;                               // only whether there are any counts
+    if (!read_arguments(L, "ssbfbfff", &name, &landmark, &how.to_ground, &seconds, &how.camera_too, &how.offset.x, &how.offset.y, &how.offset.z)) return 0;
+    game::CEntity* const its = find(name);
+    how.stops = seconds > 0;
+    return its && game::put_at_landmark(*its, landmark, how) ? 0 : 1;
 }
 
 int enable_trigger(lua_State* L) {

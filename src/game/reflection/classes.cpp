@@ -395,6 +395,8 @@ std::span<CClass* const> all_classes() {
         &game::CPersistenceComponent::s_class,
         &game::CPickableComponent::s_class,
         &game::CPickableItemComponent::s_class,
+        &game::CPickableSpringBallComponent::s_class,
+        &game::CPickableSuitComponent::s_class,
         &game::CSamusMovement::s_class,
         &game::CCharClassSceneModelAnimationComponent::s_class,
         &game::CSceneModelAnimationComponent::s_class,

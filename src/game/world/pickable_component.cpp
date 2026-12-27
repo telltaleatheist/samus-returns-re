@@ -31,6 +31,8 @@ using crt::canonical;
 
 constinit CClass CPickableComponent::s_class = a_class<CPickableComponent, CComponent>("CPickableComponent");
 constinit CClass CPickableItemComponent::s_class = a_class<CPickableItemComponent, CPickableComponent>("CPickableItemComponent");
+constinit CClass CPickableSuitComponent::s_class = a_class<CPickableSuitComponent, CPickableItemComponent>("CPickableSuitComponent");
+constinit CClass CPickableSpringBallComponent::s_class = a_class<CPickableSpringBallComponent, CPickableItemComponent>("CPickableSpringBallComponent");
 
 namespace {
 
@@ -322,6 +324,31 @@ void CPickableItemComponent::taken(CEntity& by) {
         const std::string key = m_text.c_str() ? m_text.c_str() : "";
         menu->m_message.tell_tank(String((key + "#|" + key + "_DESCRIPTION").c_str()), String("guicallbacks.OnPickableItemHide"));
     }
+}
+
+void CPickableSuitComponent::declare(Declare<CPickableSuitComponent>& d) { d.function<&CPickableSuitComponent::item_ends>("OnItemEnd"); }
+
+// Whether it has a message counts for nothing. The picture goes white, and comes back at once.
+void CPickableSuitComponent::give_and_go() {
+    constexpr float kWhite[3] = {1, 1, 1}, kAlpha = 0.25f;
+    give_once();
+    g_game->m_first_fade.fade_out(0.45f, kAlpha, kWhite, true);
+    g_game->m_first_fade.fade_in(0.1f, 2.0f, kAlpha, kWhite);
+}
+
+bool CPickableSuitComponent::item_ends() {
+    entity->turn(false);
+    return true;
+}
+
+void CPickableSpringBallComponent::player_is_reset(Blackboard& kept) {
+    static const StringId kPosition("SpringBallPosition");
+    CPickableItemComponent::player_is_reset(kept);
+    if (!m_item.empty() && (std::bit_cast<uint32_t>(m_amount) & 0x7FFFFFFF) > 0x34000000 && player_has_it()) entity->turn(false);
+    Vector3 at = entity->place.place();
+    if (!g_game->m_board.get(section_of_level(), kPosition, &at)) return;
+    entity->place.put_at(at);
+    entity->was_placed = true;
 }
 
 }  // namespace msr::game

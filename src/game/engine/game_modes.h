@@ -49,7 +49,7 @@ class GameMode {
     bool m_hears_start = true;      // +0x18
     bool m19 = true;                // +0x19
     bool m_hears_stick = false;     // +0x1A
-    bool m1B = false;               // +0x1B
+    bool m_start_is_forbidden = false;   // +0x1B, by a script; nothing ported asks
     bool m_hears_back = false;      // +0x1C
 };
 

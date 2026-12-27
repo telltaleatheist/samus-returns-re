@@ -129,6 +129,16 @@ CCameraCtrl* CCameraComponent::next() const {
     return nullptr;
 }
 
+// One that is over once it has looked hands on to the next that isn't. The original can be told to ease, too; no caller does.
+void CCameraComponent::look_again_at_once() const {
+    for (CCameraCtrl* one = first(); one;) {
+        one->aim(0, true);
+        CCameraCtrl* const then = one->is_over() ? next() : one;
+        if (then == one) return void(one->m_eases = false);
+        one = then;
+    }
+}
+
 void CCameraComponent::ease_all() const {
     for (CCameraCtrl* const each : m_controllers) each->m_eases = true;
 }

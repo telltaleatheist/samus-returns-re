@@ -12,10 +12,9 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 ## In short
 
-**Two things stop the way for good:**
+**One thing stops the way for good: the Gamma Metroid** of `s025_area2b`. Nothing of its own is ported: it stands there and does nothing. The seal wants eight DNA, one of every Metroid here, so without this one the pool stays full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
 
-1. **The Gamma Metroid** of `s025_area2b`. Nothing of its own is ported: it stands there and does nothing. The seal wants eight DNA, one of every Metroid here, so without this one the pool stays full, and it kills. Its arena is also the only way to the Wave Beam that needs nothing from a later area, and the Wave Beam opens `Door010` to `Alpha_004`.
-2. **The Varia Suit.** Its sphere breaks, but the suit can't be taken (tried). Without it the hot caves before the Gamma take all of 99 energy in some four seconds (tried), and `Alpha_005` lies in heat too. It is a small piece of work, so it comes first.
+The Varia Suit can be taken, and the hot caves before the Gamma do nothing to her in it (tried).
 
 **One may lock her in: Arachnus.** By the scripts `Door004` shuts behind her, and `Door014` opens when he is beaten. He isn't ported. A block for bombs seems to lead out all the same; not tried. Nothing on the way was found to need his Spring Ball, so for now she can stay out.
 
@@ -58,8 +57,8 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | the elevator rides (tried) |
-| 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires do nothing and let her by; the suit can't be taken |
-| 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | the Varia Suit | tried: the heat kills her |
+| 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires do nothing and let her by; the suit can be taken |
+| 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | | tried: with the Varia Suit the heat does nothing; without it, it kills her in some four seconds |
 | 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | "The Gamma" | tried: it stands there, both doors stay shut |
 | 23 | blocks for missiles, weight and bombs, black wallfires, a long shaft up, a block for the Power Beam, `LE_AmmoCharge` | [blocks.md](blocks.md) | |
 | 24 | **the Wave Beam**, behind `Door009` with a shield for missiles | [items.md](items.md), [shots.md](shots.md) | tried: she takes it |
@@ -84,11 +83,12 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 
 ## The Varia Suit
 
-- **Taking it:** `CPickableSuitComponent` (record 0x791A9C, 1.0 left). It is the ordinary item's part, but for what happens as it is taken (0x3ADF48). Its script plays the cutscene `variasuit01`, which ours will pass over.
-- **What it does** is there: with the item given to her, the heat of rows 17 and 21 takes nothing (tried), and her harm is counted with the suit ([life.md](life.md)).
-- The seven script functions that only `s025_area2b` calls (below) are for the most part this cutscene's. What of them she still needs when it is passed over isn't known.
+- **Taking it** is there: [items.md](items.md), "A suit". Its script plays the cutscene `variasuit01`, five takes, which ours passes over.
+- **What it does** is there: heat takes nothing (tried), and her harm is counted with the suit ([life.md](life.md)).
+- **What the cutscene owes her** when it is passed over is all in the level's two scripts; its actors' animations call nothing but sounds and effects. The second script puts her where the cutscene ends, at `LM_VariaSuit_Cutscene` and looking to the left, has her wear the suit, keeps a checkpoint and tells the message.
+- **Left out:** that the level's sound of the surroundings is held while it lasts (`SetSubAreaEnvironmentLocked`, 0x242588 with 0x365BCC, whose first two flags, for the picture, the scripts leave off), and that the lower screen's parts go off (0x237674, 0x245B4C).
 
-**The Spring Ball** (`CPickableSpringBallComponent`, 0x791A10, 1.2 left) is as small: it follows the place where Arachnus was beaten, and moves its sign on the map with it (0x41A930).
+**The Spring Ball** (`CPickableSpringBallComponent`) is there too: it lies where Arachnus was beaten, once he keeps that place (0x37DBAC, not ported).
 
 **What stays taken:** `CPersistenceComponent` keeps an ability's item away once she has it ([entities.md](entities.md)). Of the items here only the Lightning Armor's has it.
 
@@ -200,7 +200,7 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 |---|---|---|---|
 | `s028_area2c` | 31 | 48 | 8 |
 | `s020_area2` | 44 | 43 | 7 |
-| `s025_area2b` | 42 | 56 | 15 |
+| `s025_area2b` | 42 | 56 | 11 |
 
 | functions | where | hang on |
 |---|---|---|
@@ -209,7 +209,7 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 | `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
 | `Game.PlayPosSound` 0x229CD4 | 02 | a sound at a place |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
-| `Game.OnSuitCutsceneLaunched` 0x23CDCC, `SetGameModeStartButtonForbidden` 0x244C68, `SetSubAreaEnvironmentLocked` 0x242588, `TeleportEntityToLandmark` 0x23EF34, `TogglePause` 0x2285E8 | 02b | the Varia Suit's cutscene |
+| `Game.SetSubAreaEnvironmentLocked` 0x242588 | 02b | the Varia Suit's cutscene |
 | `Game.SetEntitySoundPitch` 0x2361A0 | 02b | sound |
 
 Four cutscenes are passed over: `area2cam01`, `energyshield01` (tried), `introgamma01`, `variasuit01`.
@@ -222,7 +222,7 @@ Each row is one hand-in. The first four open the way.
 
 | | what | KB | after |
 |---|---|---|---|
-| 1 | **stops the way:** the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
+| 1 | done: the Varia Suit is taken, and the Spring Ball; what the suit's passed-over cutscene owes her | 3 | |
 | 2 | **stops the way:** the Gamma, first part: it moves, chases and flees, can be hurt and killed, leaves its DNA; its doors | 30 | |
 | 3 | **stops the way:** the Gamma, second part: the rest of its AI and its settings | 30 | 2 |
 | 4 | **stops the way until known otherwise:** the Gamma's attacks with its body | 15 | 3 |
