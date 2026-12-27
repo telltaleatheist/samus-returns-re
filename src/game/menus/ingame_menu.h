@@ -113,7 +113,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
-    LoopedMenuSound m_alarm, m_second_alarm;              // +0x2598, +0x25A0, of low energy
+    LoopedMenuSound m_alarm;                              // +0x2598, of low energy
+    LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
     // Of what isn't ported, and only shown or hidden here. In the original each part has a member of its own.
     std::array<PartRef<CDisplayObject>, 3> m_of_play;     // +0x160, +0x298, +0x3B4: the HUD's upper, lower and side panel

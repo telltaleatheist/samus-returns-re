@@ -47,10 +47,10 @@ class Listeners {
             if (from[i] == one) return void(from.erase(from.begin() + i));
     }
 
-    List m_all;             // +0x04
-    List m_come;            // +0x1C
-    List m_go;              // +0x34
-    bool m_tells = false;   // +0x4C
+    List m_all;             // ours alone: for +0x04
+    List m_come;            // ours alone: for +0x1C
+    List m_go;              // ours alone: for +0x34
+    bool m_tells = false;   // ours alone: for +0x4C
 };
 
 }  // namespace msr::game
