@@ -144,7 +144,7 @@ int add_font(lua_State* L) {
     return 0;
 }
 
-// FIX (A): of these five, the original reads through null when there is no such menu.
+// FIX (A): of these five, the original reads through null when there is no such menu, as in the messages' below.
 int leave_hud(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->rest();
     return 0;
@@ -170,6 +170,46 @@ int launch_message(lua_State* L) {
     const char *text = "", *yes = "", *no = "";
     read_arguments(L, "sss", &text, &yes, &no);
     if (game::CIngameMenu* const menu = menu_of_play()) menu->m_message.ask(String(text), String(yes), String(no));
+    return 0;
+}
+
+// How these three begin: a text, and the function that is called at the end.
+static bool read_message(lua_State* L, String* text, String* then) {
+    const char *first = "", *second = "";
+    read_arguments(L, "ss", &first, &second);
+    *text = String(first), *then = String(second);
+    return menu_of_play() != nullptr;
+}
+
+int launch_message_item(lua_State* L) {
+    String text, then;
+    if (read_message(L, &text, &then)) menu_of_play()->m_message.tell_tank(text, then);
+    return 0;
+}
+
+int launch_message_power_up(lua_State* L) {
+    String text, then;
+    if (read_message(L, &text, &then)) menu_of_play()->m_message.tell_ability(text, then, false);
+    return 0;
+}
+
+int launch_message_ability(lua_State* L) {
+    String text, then;
+    if (read_message(L, &text, &then)) menu_of_play()->m_message.tell_ability(text, then, true);
+    if (game::g_game) game::g_game->keep(String("AfterNewAbilityAcquired"), String(""), {});
+    return 0;
+}
+
+int launch_message_sequence(lua_State* L) {
+    int32_t which = -1;
+    read_arguments(L, "i", &which);
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->m_message.tell(game::MessageWindow::Kind(which));
+    return 0;
+}
+
+int set_music_and_sounds_in_menu(lua_State* L) {
+    bool fades = false;
+    if (read_arguments(L, "b", &fades) && game::g_game) game::g_game->fade_sound_for_menu(fades);
     return 0;
 }
 

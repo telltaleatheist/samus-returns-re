@@ -74,7 +74,11 @@ void CIngameMenu::step_hud(float seconds) {
         m_play_follows = true;
         return;
     }
-    if (m_message.step(seconds)) do_kept_input();
+    if (m_message.step(seconds)) {
+        if (m_message.fills_aeion()) fill_aeion();
+        do_kept_input();
+    }
+    if (m_message.begins_last()) m_aeion.m_speed = 0x1.d40eep-7f;   // as ever
     m_message.step_buttons(seconds);
     if (m_is_changing) return;
     m_tutorial.step(seconds);
@@ -88,6 +92,7 @@ void CIngameMenu::change_hud(float seconds) {
     if (m_change_seconds == 0 && !m_goes_by_a) stop_alarm();
     const float shown = step_change(seconds);
     step_hud(seconds);
+    set_alpha(m_windows.get(), shown);
     const auto& [upper, lower, side] = m_of_play;
     place(lower.get(), {0, interpolate(1, 0.875f, shown)});
     set_alpha_of(lower, shown);

@@ -19,7 +19,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball | does it, once she has the ball |
 | 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the cloud is there; its item has the part that is taken now (not tried), but gives nothing to use yet |
-| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over, nothing is told |
+| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message can come, but whether it does there wasn't tried |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
 | 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **stops: it is made, but does nothing and has no life; the door isn't kept shut** |
@@ -35,17 +35,15 @@ Beside the way there are tanks (`item_missiletank`, `item_energytank` and others
 
 ## Taking an item
 
-The sphere, the item and what is kept of it are ported: [items.md](items.md). The message isn't.
+The sphere, the item and what is kept of it are ported: [items.md](items.md).
 
 **What the controls then allow** asks her items alone: the ball "ITEM_MORPH_BALL", the charge "ITEM_WEAPON_CHARGE_BEAM". Both are ported, so once the item is hers the ability works.
 
-**The message** is the window that ours has for questions, in two more forms: 0x495264 (0.9 KB) for a tank, with a text for its name and one with `_DESCRIPTION` behind it, and 0x49A388 (0.9 KB) for an ability, with a button that leads to the
-page for items of the pause menu (`guicallbacks.GoToStateItemStatus`). 0x487470 is for messages in a row. With them come 0x4887A8 (0.6), 0x48EA78 (0.2), and the scripts' `LaunchMessageItemAdquired` 0x23DF28, `LaunchMessagePowerUpAdquired` 0x240798 and
-`LaunchMessageAbilityAdquired` 0x240690. Each plays a short piece of music. Play stands still until it is answered.
+**The message** is the window that ours has for questions: [menus.md](menus.md), "The window that asks". The page of the pause menu that an ability's leads to isn't there.
 
 ## The Scan Pulse
 
-- **Taking it:** the item's script begins a cutscene and lets the cloud fill up Aeion. `Game.ScanningPulseTutorialSE_A` (0x23F5B0) and `ScanningPulseTutorialSE_XY` (0x2401B4) act on the bar of Aeion in the meantime (0x4984B4, 0x49883C, 0x4988DC, 0x48ACC0; 0.7 KB in all). A message in a row (0x487470) follows.
+- **Taking it:** the item's script begins a cutscene and lets the cloud fill up Aeion. `Game.ScanningPulseTutorialSE_A` (0x23F5B0) and `ScanningPulseTutorialSE_XY` (0x2401B4) act on the bar of Aeion in the meantime (0x4984B4, 0x49883C, 0x4988DC, 0x48ACC0; 0.7 KB in all). Three messages in a row (0x487470) follow, which are ported.
 - **The statue** only glows: `CReturnAreaSmartObjectComponent` (record 0x791F94, 1.8 KB).
 - **Using it:** `CAbilityScanningPulse` (record 0x77B198, 11.4 KB left), `CAbility` (record 0x77A5CC, 3.7), and of `CAbilityComponent` the choice of an ability and what it costs (24.8 KB left in all, for every ability). It shows hidden blocks (0x1AACA0) and draws on the map, which isn't ported.
 

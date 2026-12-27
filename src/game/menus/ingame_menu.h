@@ -189,6 +189,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void draw_aeion_before(float has, float shown, const Vector2& right);
     void draw_aeion_cost(const Vector2& right);
     void step_aeion(float seconds);                       // @ 0x00470CF8
+    void fill_aeion();                                    // @ 0x004984F8
     void settle_aeion();                                  // @ 0x0046D95C
     // The other states' own, in ingame_menu_question.cpp.
     void enter_play();                                    // @ 0x0044D00C

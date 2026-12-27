@@ -3,11 +3,13 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_object.h"
 #include "game/math/ease.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr::game {
 
@@ -179,6 +181,13 @@ void CIngameMenu::settle_aeion() {
     its.m_speed = 0x1.d40eep-7f;
     set_alpha(its.m_flare.get(), 0);
     draw_aeion(its.m_shown, its.m_most, kYellow, true);
+}
+
+// As she gets the Scan Pulse: all of it, half as fast. Left out: what changes on the map.
+void CIngameMenu::fill_aeion() {
+    m_aeion.m_speed = 0x1.d40eep-8f;
+    if (CSpecialEnergyComponent* const its = aeion_of_player()) its->set_amount(its->m_most);   // FIX (A): without a player the original reads through null
+    if (g_game) g_game->m_board.set(StringId("s000_surface").hash(), StringId("AeionAdquired"), true);
 }
 
 }  // namespace msr::game

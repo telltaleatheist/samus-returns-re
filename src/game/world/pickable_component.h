@@ -65,6 +65,7 @@ class CPickableItemComponent : public CPickableComponent {
     void go() override {}                                            // @ 0x003AD20C
 
     bool player_has_it() const;                                      // @ 0x003AD8A8
+    void give_once();                                                // @ 0x003AD060
     void uncover();                                                  // the block before it broke. @ 0x001ABD74
 
     StringId m_item;                                 // +0x58, or the value's name
@@ -73,7 +74,7 @@ class CPickableItemComponent : public CPickableComponent {
     Other m_kind = Other::kNone;                     // +0x64
     StringId m_other;                                // +0x68, a second item or value
     StringId m_part;                                 // +0x6C, of the player's; "": it is among her items
-    // +0x70 not kept, 20 bytes: its text's key
+    String m_text;                                   // +0x70, a key
     String m_function;                               // +0x84, of a script, told who took it
     bool m_is_ability = true;                        // +0x98
     // +0x9C not kept, 20 bytes: the text's key up to its last blank

@@ -3,11 +3,15 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_object.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/script/script_host.h"
 #include "game/text/button_signs.h"
+#include "game/world/entity.h"
+#include "game/world/pickable_component.h"
+#include "game/world/sound_there.h"
 
 namespace msr::game {
 
@@ -127,13 +131,19 @@ void MessageWindow::lay_out(const Vector2& text) {
     put(m_no.m_icon_b, m_no.m_base, {0.01f, 0.033333f});
 }
 
-// Left out: that the counter of Metroid DNA lights up for one text, "#GUI_USEDNA_CANNOTUSE", and that what the menu's screen plays is stopped (0x004FC730).
-void MessageWindow::ask(const String& text, const String& yes, const String& no) {
+void MessageWindow::begin(Kind kind, const String& yes, const String& no) {
     m_is_open = m_is_moving = m_comes = true;
-    m_seconds = 0;
-    m_said_yes = m_said_no = false;
+    m_kind = kind;
+    m_part = 0;
+    m_seconds = m_there_seconds = 0;
+    m_said_yes = m_said_no = m_asked_for_page = false;
     m_yes_function = yes;
     m_no_function = no;
+}
+
+// Left out: that the counter of Metroid DNA lights up for one text, "#GUI_USEDNA_CANNOTUSE", and that what the menu's screen plays is stopped (0x004FC730).
+void MessageWindow::ask(const String& text, const String& yes, const String& no) {
+    begin(Kind::kAsks, yes, no);
     enable(true, m_text);
     enable(false, m_item_text);
     const auto has = [](const String& function) { return function.c_str() && *function.c_str(); };
@@ -151,12 +161,68 @@ void MessageWindow::ask(const String& text, const String& yes, const String& no)
     g_menus->m_pauses_game = true;
 }
 
+void MessageWindow::show_text(const char* text, bool with_yes, bool as_item) {
+    enable(!as_item, m_text);
+    enable(as_item, m_item_text);
+    CLabel* const label = (as_item ? m_item_text : m_text).get();
+    if (label) label->set_text(String(text));
+    m_no.turn_on(true);
+    with_yes ? m_yes.turn_off(true) : m_yes.turn_on(true);
+    if (CSprite* const corner = m_pieces[kBottomLeft].get()) {
+        corner->set_picture(String("TopScreen_Box05"));   // of 0x007951F4
+        flip(corner, true, true);
+    }
+    if (label) {
+        label->show_now(false);
+        lay_out(label->first_page_size());
+    }
+}
+
+// Left out, here and in the next two: that the HUD's panels are locked meanwhile (0x00480BD8, 0x0047BD2C), and that what the menu's screen plays is stopped (0x004FC730).
+void MessageWindow::tell_tank(const String& text, const String& then) {
+    begin(Kind::kTank, then, String(""));
+    m_said_yes = true;                               // however it is closed
+    show_text(text.c_str(), false, true);
+    script::call("guicallbacks.SetAudioForPickable");
+    play_music_stream("streams/music/tank_jingle.wav");
+    g_menus->m_pauses_game = true;
+}
+
+void MessageWindow::tell_ability(const String& text, const String& then, bool by_script) {
+    begin(Kind::kAbility, then, String(""));
+    m_said_yes = true;
+    show_text(text.c_str(), false, true);
+    if (g_game) g_game->fade_sound_for_menu(true);
+    play_music_stream(by_script ? "streams/music/special_ability2_32.wav" : "streams/music/sphere_jingle_placeholder.wav");
+    g_menus->m_pauses_game = true;
+}
+
+// Left out: that the camera's place with the Scan Pulse is another one from then on (0x002DF470).
+// The original pauses the game for any other number as well, with an empty window. FIX (A): then there is none.
+void MessageWindow::tell(Kind kind) {
+    if (kind == Kind::kAmiibo) {
+        begin(kind, String(""), String(""));
+        show_text("#GUI_AMIIBO_AVAILABLE", true, false);
+    } else if (kind == Kind::kScanPulse) {
+        begin(kind, String("guicallbacks.GoToStateItemSpecialAbilities"), String(""));
+        show_text("#GUI_ITEM_ACQUIRED_SCANNING_PULSE", false, true);
+        if (g_game) g_game->fade_sound_for_menu(true);
+        play_music_stream("streams/music/special_ability2_32.wav");
+    } else {
+        return;
+    }
+    g_menus->m_pauses_game = true;
+}
+
+void MessageWindow::give_at_end(CEntity& item) { m_item = EntityHandle(&item); }
+
 void MessageWindow::answer(bool yes) {
     MenuButton& button = yes ? m_yes : m_no;
     if (button.m_is_on) return;
     const char* const function = (yes ? m_yes_function : m_no_function).c_str();
     if (function && *function) (yes ? m_said_yes : m_said_no) = true;
-    play_menu_sound(yes ? "gui/hud_ok.wav" : "gui/hud_back.wav");   // of 0x00755560 and 0x00755564
+    if (!yes || !leads_to_page()) play_menu_sound(yes ? "gui/hud_ok.wav" : "gui/hud_back.wav");   // of 0x00755560 and 0x00755564
+    else if (m_kind == Kind::kScanPulse && g_game) g_game->keep(String("AfterNewAbilityAcquired"), String(""), {});
     button.press(false);
     go();
 }
@@ -165,31 +231,78 @@ void MessageWindow::go() {
     m_is_moving = true;
     m_seconds = 0;
     m_comes = false;
+    if (m_kind == Kind::kScanPulse && m_part < 2) ++m_part;
+    else if (leads_to_page()) m_asked_for_page = true, script::call(String(m_said_yes ? m_yes_function : m_no_function).c_str());
 }
 
-void MessageWindow::end() {
+void MessageWindow::close() {
     m_is_open = m_is_moving = false;
+    m_kind = Kind::kNoDna;
+    m_part = 0;
     m_seconds = 0;
     m_comes = true;
     enable(false, m_window);
     g_menus->m_pauses_game = false;
+}
+
+// The second and the third text of the Scan Pulse's row.
+void MessageWindow::go_on() {
+    m_is_moving = m_comes = true;
+    m_seconds = m_there_seconds = 0;
+    show_text(m_part == 1 ? "#GUI_ITEM_ACQUIRED_SCANNING_PULSE_2" : "#GUI_ITEM_ACQUIRED_SCANNING_PULSE_3_V2", false, false);
+}
+
+void MessageWindow::end() {
+    if (m_kind == Kind::kTank) play_menu_sound("generic/obtencion.wav");   // of 0x007555A8
+    close();
     // Its function may ask the next question.
     if (m_said_yes) script::call(String(m_yes_function).c_str());
     else if (m_said_no) script::call(String(m_no_function).c_str());
 }
 
+// FIX (A): an ability's window goes as the pause menu's page for items (states 11 and 12) comes, which also gives what is new. As that page isn't ported, the window does it when it has gone,
+// and the sounds that it had fade are back, which the page's end does.
+void MessageWindow::end_without_page() {
+    close();
+    if (g_game) g_game->fade_sound_for_menu(false);
+    CEntity* const item = m_item.get();
+    m_item = EntityHandle();
+    static const StringId kPickable("PICKABLE");
+    if (auto* const its = item ? dynamic_cast<CPickableItemComponent*>(item->part(kPickable)) : nullptr) its->give_once();
+}
+
+void MessageWindow::wait_for_button(float seconds) {
+    if (m_kind != Kind::kTank && m_kind != Kind::kAbility && m_kind != Kind::kScanPulse) return;
+    if (!m_yes.m_is_on) return;
+    m_there_seconds = crt::canonical(m_there_seconds + seconds);
+    const bool is_long = m_kind == Kind::kAbility || (m_kind == Kind::kScanPulse && m_part == 0);   // the music's length
+    if (m_there_seconds > (is_long ? 0x1.99999ap+2f : 3.0f)) m_yes.turn_off(false);
+}
+
 bool MessageWindow::step(float seconds) {
-    if (!m_is_open || !m_is_moving) return false;
+    if (!m_is_open) return false;
+    if (!m_is_moving) {
+        wait_for_button(seconds);
+        return false;
+    }
     constexpr float kMoveSeconds = 0.25f;
     CDisplayObjectContainer* const window = m_window.get();
     if (window && !window->m_own.m_enabled) window->set_enabled(true);
     m_seconds += seconds;
     const bool is_over = !(m_seconds < kMoveSeconds);
     if (is_over) m_seconds = kMoveSeconds;
-    set_alpha(window, m_comes ? m_seconds * 4.0f : 1.0f - m_seconds * 4.0f);
+    const float share = m_comes ? m_seconds * 4.0f : 1.0f - m_seconds * 4.0f;
+    if (m_comes && (m_kind == Kind::kTank || m_kind == Kind::kAbility || (m_kind == Kind::kScanPulse && m_part == 0))) {   // with a flash
+        const float light = share < 0.5f ? 2.0f : 2.0f - (share - 0.5f) * 2.0f;
+        paint(window, {light, light, light, share < 0.5f ? share * 2.0f : 1.0f});
+    } else {
+        set_alpha(window, share);
+    }
     if (!is_over) return false;
     if (!m_comes) {
-        end();
+        if (m_asked_for_page) end_without_page();
+        else if (m_kind == Kind::kScanPulse) go_on();
+        else end();
         return false;
     }
     m_is_moving = false;
@@ -198,7 +311,7 @@ bool MessageWindow::step(float seconds) {
 
 void MessageWindow::step_buttons(float seconds) {
     if (!m_is_open) return;
-    if (const CLabel* const text = m_text.get(); text && text::g_button_name && text->first_page_lines()) lay_out(text->first_page_size());   // FIX (A): other buttons may take other lines
+    if (const CLabel* const text = (m_item_text.get() && m_item_text.get()->m_own.m_enabled ? m_item_text : m_text).get(); text && text::g_button_name && text->first_page_lines()) lay_out(text->first_page_size());   // FIX (A): other buttons may take other lines
     if (!m_yes.m_is_on) m_yes.step(seconds);
     if (!m_no.m_is_on) m_no.step(seconds);
 }

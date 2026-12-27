@@ -377,7 +377,7 @@ const std::vector<Native> kGameNatives = {
     {"GetLowPassFilterCutOff", 0x23C7C0},
     {"SetLowPassFilterCutOff", 0x23D0BC},
     {"PauseMusicAndSounds", 0x235DEC},
-    {"SetMusicAndSoundsInMenu", 0x23DDFC},
+    {"SetMusicAndSoundsInMenu", 0x23DDFC, set_music_and_sounds_in_menu},
     {"GetMusicInMenuMultiplier", 0x23E784},
     {"PauseSounds", 0x228298},
     {"PauseEnvironment", 0x22FCC0},

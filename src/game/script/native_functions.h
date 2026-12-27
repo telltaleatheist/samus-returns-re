@@ -109,6 +109,11 @@ int set_label_text(lua_State* L);            // @ 0x002278D8
 int leave_hud(lua_State* L);                 // @ 0x0022D88C, 0x0024511C, 0x002450FC
 int come_back_to_hud(lua_State* L);          // @ 0x00233EB4, and 0x002427D0, but for the panels' lock
 int launch_message(lua_State* L);            // @ 0x002290DC
+int launch_message_item(lua_State* L);       // @ 0x0023DF28
+int launch_message_power_up(lua_State* L);   // @ 0x00240798
+int launch_message_ability(lua_State* L);    // @ 0x00240690
+int launch_message_sequence(lua_State* L);   // @ 0x00236C40
+int set_music_and_sounds_in_menu(lua_State* L);   // @ 0x0023DDFC
 int let_hud_follow(lua_State* L);            // @ 0x002439B0
 int keep_hud_away(lua_State* L);             // @ 0x0024443C
 int add_font(lua_State* L);                  // @ 0x0022157C

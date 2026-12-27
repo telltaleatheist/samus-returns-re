@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The window that says something or asks, in the menu of play, ours against the original's: its 18 widgets as the menu makes them (0x45648C) from your own dump (MSR_DUMP), and how it is laid
 out around a text of any size (0x48D844). How a script opens it (0x2290DC, 0x454150), how it comes, stays and goes (0x48A604, 0x492BC8, 0x48EE24), what A and B do before, during and after that
-(0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. When play counts the time that was played (0x2513FC): not while the window is there. The end of the mode's step is left out by a pause.
+(0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. The same window for a new tank, a new ability and those
+that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there. The end of the mode's step is left out by a pause.
 
-Stood in for as in hud.py, but for the window's own step. No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
+Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, the camera's other place and Aeion with the Scan Pulse. The page for items isn't there in ours: where the original goes to it, it is told here that it
+comes, whose start closes the window (0x49E3F4). No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
 import random
 import struct
 
@@ -23,6 +25,7 @@ def shown():
     look(*PARTS)
     at = menu()
     on = "".join(str(uc.mem_read(at + o, 1)[0]) for o in (0x25D4, 0x25DC, 0x25E4))
+    out.append(f"kind {im.signed(word(at + 0x25D8))} {word(at + 0x25E8)} {word(at + 0x262C):08x} {uc.mem_read(word(GAME) + 0x1840, 1)[0]} '{asked_for['checkpoint']}'\n")
     out.append(f"message {on} {word(at + 0x25E0):08x} {word(at + 0x25EC) & 0x101:x} {word(at + 0x14C)} {uc.mem_read(word(0x76F32C) + 0xEE0, 1)[0]} "
                f"'{text_at(word(at + 0x2604))}' '{text_at(word(at + 0x2618))}'\n")
     for button in at + 0x2294, at + 0x232C:
@@ -37,7 +40,20 @@ def lay_out(wide, high):
 
 def steps(count):
     for _ in range(count):
-        call(0x49DFDC, menu(), floats=(bits(0.0625),))
+        at = menu()
+        kind, part, seconds = word(at + 0x25D8), word(at + 0x25E8), struct.unpack("<f", uc.mem_read(at + 0x25E0, 4))[0]
+        # It has gone with this step, and the page is to be there.
+        to_page = asked_for["page"] and uc.mem_read(at + 0x25D4, 1)[0] and not uc.mem_read(at + 0x25E4, 1)[0] and seconds + 1 / 30 >= 0.25
+        if to_page:
+            put(at + 0x25D8, 3)
+        call(0x49DFDC, at, floats=(bits(0.0625),))
+        if to_page:
+            asked_for["page"] = False
+            next_state = word(at + 0x13C)
+            put(at + 0x13C, 11)
+            call(0x49E3F4, at)
+            put(at + 0x13C, next_state)
+            uc.mem_write(word(GAME) + 0x1840, b"\0")          # as the page's end does
         shown()
 
 
@@ -46,13 +62,36 @@ over_and_over = hud.plays
 
 def plays():
     """The two sounds of the answers are played once."""
-    if text_at(word(word(arg(3)))) not in ("gui/hud_ok.wav", "gui/hud_back.wav"):
+    if text_at(word(word(arg(3)))) in ("gui/hud_energytuto.wav", "actors/samus/lifealarm_000.wav", "actors/samus/lifealarm_01.wav"):
         return over_and_over()
     out.append(f"not ported 16c948 {ms.sound_told(None)}\n")
     return 0
 
 
+asked_for = {"page": False, "checkpoint": ""}
+
+
+def fades_sound():
+    uc.mem_write(arg(0) + 0x1840, bytes([arg(1)]))
+    return 0
+
+
+def keeps():
+    asked_for["checkpoint"] = text_at(word(arg(1)))
+    sp = uc.reg_read(ms.arm.UC_ARM_REG_SP)
+    if text_at(word(arg(2))) or (arg(3), *(word(sp + 4 * i) for i in range(4))) != (1, 0, 1, 0, 1):
+        raise SystemExit("the original keeps a checkpoint in another way than ours")
+    return 1
+
+
+def goes_to_page():
+    asked_for["page"] = True
+    return 0
+
+
 def make():
+    hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps, 0x47BC98: goes_to_page, 0x49AE04: goes_to_page})
+    hud.STANDS.update(dict.fromkeys((0x47BD2C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
     del hud.STANDS[0x48A604]
     hud.STANDS[0x16C948] = plays
     hud.make()
@@ -80,12 +119,19 @@ def counts(microseconds, plays_a_cutscene, played=12.0):
     out.append(f"played {word(word(GAME) + 0x3B0):08x}\n")
 
 
-ms.COMMANDS.update({"message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps})
+ms.COMMANDS.update({"message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps,
+                    "hud_play": lambda: (call(0x470424, menu()), None)[1]})
 
 ANSWERS = b"""Answers = {}                                         -- a function is found by a table's name and its own
 function Answers.Yes() print('yes') end
 function Answers.No(...) print('no', select('#', ...)) end
 function Answers.Next() print('next'); GUI.LaunchMessage('Second', '', 'Answers.No') end"""
+
+
+PAGES = b"""guicallbacks = {}
+function guicallbacks.SetAudioForPickable() print('sound'); Game.SetMusicAndSoundsInMenu(true) end
+function guicallbacks.GoToStateItemSpecialAbilities() print('page of abilities'); Game.GoToStateItemSpecialAbilities() end
+function Answers.Page() print('page'); Game.GoToStateItemStatus() end"""
 
 
 def commands():
@@ -131,6 +177,33 @@ def commands():
             yield "message_steps", 14
             for time, cutscene in (33333, 0), (999999, 0), (1000001, 0), (4000000, 0), (33333, 1):
                 yield "message_counts", time, cutscene
+    yield "message_steps", 4                                 # a cutscene plays: the HUD goes, and the window with it
+    yield "message_counts", 33333, 0
+    yield "message_steps", 40
+    yield "hud_play",
+    yield "message_steps", 24
+    yield "file", "guicallbacks.lc", PAGES
+    yield "run", "guicallbacks.lua"
+    news = [f"{how}('News {i}', '{then}')" for i, (how, then) in enumerate((how, then) for how in ("ItemAdquired", "PowerUpAdquired", "AbilityAdquired")
+                                                                         for then in ("Answers.Yes", "Answers.Next", "Answers.Page"))]
+    for asks in *news[:6], "Sequence(1)", "Sequence(4)", *news[6:], "Sequence(4)":
+        number += 1
+        if "PowerUp" in asks or "Ability" in asks:           # which close by the page alone
+            asks = asks.replace("Answers.Yes", "Answers.Page").replace("Answers.Next", "Answers.Page")
+        yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage{asks}".encode()
+        yield "run", f"asks_{number}.lua"
+        yield "message",
+        for _ in range(3 if "(4)" in asks else 1):
+            yield "message_steps", rng.randrange(1, 7)
+            yield "ingame_press", rng.choice("ab")           # too early: kept until it is there, where nothing can be pressed yet
+            yield "message_steps", rng.randrange(8, 80)
+            yield "ingame_press", "a"
+            yield "message_steps", 1
+            yield "ingame_press", "b"
+            yield "message_steps", 210
+            yield "ingame_press", "a"
+            yield "message_steps", 9
+        yield "message_steps", 12
 
 
 if __name__ == "__main__":

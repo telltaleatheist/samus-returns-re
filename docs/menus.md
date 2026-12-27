@@ -1006,10 +1006,27 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
   it is done, then asks, then says that the game is saved.
 - It has its steps in state 2 alone. Its buttons listen to a touch, as all do, but the upper screen has none.
 
-**Not ported:** the same window saying what a new item or ability is for (0x495264, 0x49A388, 0x487470, with 0x4887A8 and most of 0x492BC8), so `GUI.LaunchMessageItemAdquired` and its three sisters do nothing; that the counter of Metroid DNA lights up and blinks
-for one text, "#GUI_USEDNA_CANNOTUSE"; and that the window goes at once as the pause menu's states 11 and 12 come (0x49E3F4).
+**It also tells what is new,** with no button for no. Its text is then the bolder of two:
 
-`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask.
+| | asked for by | text | the button for yes comes after | piece of music |
+|---|---|---|---|---|
+| a tank (0x495264) | the item; `GUI.LaunchMessageItemAdquired` 0x23DF28 | its key, and the same key with `_DESCRIPTION` | 3 seconds | `tank_jingle` |
+| an ability (0x49A388) | the item; `LaunchMessagePowerUpAdquired` 0x240798 | its key | 6.4 seconds | `sphere_jingle_placeholder` |
+| the same | `LaunchMessageAbilityAdquired` 0x240690, which keeps a checkpoint too | its key | 6.4 seconds | `special_ability2_32` |
+| the Scan Pulse (0x487470, 4) | `LaunchMessageSequence` 0x236C40 | three of its own, one after another | 6.4, 3 and 3 seconds | `special_ability2_32` |
+| amiibo (0x487470, 1) | the same, by the first level | its own | is there at once | none |
+
+- The seconds count once the window is there (0x4887A8), in steps of a 30th. An input that is kept from before does nothing by then. It comes with a flash: twice as bright, and back.
+- All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`.
+- **An ability's button leads to the pause menu's page for items** (state 12; for the Scan Pulse 11, for special abilities), by the script that it was given. The window goes as that page comes (0x49E3F4), and the page gives her the item (0x49C84C). **That page isn't ported.** So in ours
+  the button only closes the window, which then gives the item itself (FIX (A)); it looks the same, a tick, and says nothing of a page.
+- As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
+
+**Left out:** the pieces of music are only asked for; that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
+that the counter of Metroid DNA lights up and blinks for one text, "#GUI_USEDNA_CANNOTUSE" (0x4887A8), and that what the menu's screen plays is stopped (0x4FC730).
+
+`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. There the page is stood in for by its start alone, the pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
+ones that the first level brings, answered by a gamepad's A.
 
 ### The question after Samus's death
 

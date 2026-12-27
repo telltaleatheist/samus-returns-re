@@ -5582,7 +5582,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00236A80	184	52			lua	likely	related code 1.00, strength 2.0: neighbors			
 00236B38	36	4			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp reset	script_calls	
 00236B5C	228	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
-00236C40	60	8			lua	high	in the script function table 006C7E18			
+00236C40	60	8			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_sequence	message_window_of_the_dump items_in_play	
 00236C7C	176	20			lua	high	in the script function table 006C7E18			
 00236D2C	676	12			lua	high	in the script function table 006C7E18			
 00236FD0	36	12			lua	high	in the script function table 006C6BE8			
@@ -5707,10 +5707,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023DD2C	100	16		62	lua	high	in the script function table 006C6BE8			
 0023DD90	44	4		62	lua	high	in the script function table 006C6BE8			
 0023DDBC	64	12		62	lua	high	in the script function table 006C6BE8			
-0023DDFC	64	8			lua	high	in the script function table 006C6BE8			
+0023DDFC	64	8			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp set_music_and_sounds_in_menu	message_window_of_the_dump items_in_play	
 0023DE3C	180	12			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
 0023DEF0	56	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-0023DF28	136	12			lua	high	in the script function table 006C7E18			
+0023DF28	136	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_item	message_window_of_the_dump	
 0023DFB0	48	4			lua	high	in the script function table 006C6BE8			
 0023DFE0	212	12			lua	high	in the script function table 006C6BE8			
 0023E0B4	120	8			lua	high	in the script function table 006C6BE8			
@@ -5772,8 +5772,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240300	140	12			lua	high	in the script function table 006C6BE8			
 0024038C	128	8			lua	high	in the script function table 006C6BE8			
 0024040C	644	32			lua	high	in the script function table 006C6BE8			
-00240690	264	36			lua	high	in the script function table 006C7E18			
-00240798	172	12			lua	high	in the script function table 006C7E18			
+00240690	264	36			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_ability	message_window_of_the_dump	
+00240798	172	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_power_up	message_window_of_the_dump	
 00240844	108	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002408B0	140	16			lua	high	in the script function table 006C6BE8			
 0024093C	332	24			lua	high	in the script function table 006C6BE8			
@@ -11808,7 +11808,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003ACDC4	64		create	733	world	high	class 00791984: create	src/game/world/pickable_component.h	registrations	
 003ACE04	472	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play	
 003ACFDC	132			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_and_go	items items_in_play	
-003AD060	20			733	world	high	file 733: between 003ACE04 and 003AD074			
+003AD060	20			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_once	items_in_play	
 003AD074	28	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::renew	items	
 003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
 003AD20C	4			733	world	high	file 733: between 003AD074 and 003AD210			
@@ -15178,13 +15178,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00487000	816	36		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 00487330	164	20		815	gui	high	file 815: reads its variable 00755560			
 004873D4	156	20		815	gui	high	file 815: reads its variable 00755564			
-00487470	1624	224		815	gui	high	file 815: reads its variable 007951F4			
+00487470	1624	224		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::tell	message_window_of_the_dump items_in_play	
 00487AC8	484	84		815	gui	high	file 815: reads its variable 00755560			
 00487CAC	144	20		815	gui	high	file 815: reads its variable 00755564			
 00487D3C	2212	88		815	gui	high	file 815: between 00487CAC and 004885E0			
 004885E0	296	24		815	gui	high	file 815: reads its variable 00755564			
 00488708	160	20		815	gui	high	file 815: reads its variable 00755560			
-004887A8	612	44		815	gui	high	file 815: reads its variable 007555A4			
+004887A8	612	44		815	gui	high	file 815: reads its variable 007555A4	src/game/menus/message_window.cpp MessageWindow::wait_for_button	message_window_of_the_dump items_in_play	
 00488A0C	4			815	gui	high	class 00794714: vtable			00488A10
 00488A10	544	20		815	gui	high	file 815: reads its variable 00755578			
 00488C30	4			815	gui	high	class 00794714: vtable			00488C34
@@ -15223,7 +15223,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048D844	1888	96		815	gui	high	file 815: between 0048D7A8 and 0048DFA4	src/game/menus/message_window.cpp MessageWindow::lay_out	message_window_of_the_dump	
 0048DFA4	2760	104		815	gui	high	file 815: reads its variable 007951CC			
 0048EA6C	12			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
-0048EA78	180	4		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
+0048EA78	180	4		815	gui	high	file 815: between 0048DFA4 and 0048EE24	src/game/menus/message_window.cpp MessageWindow::give_at_end	items_in_play	
 0048EB2C	292	32		815	gui	high	file 815: between 0048DFA4 and 0048EE24			
 0048EC50	416	20		815	gui	high	file 815: between 0048DFA4 and 0048EE24	src/game/menus/tutorial_window.cpp TutorialWindow::step	tutorial_window scripts_in_play	
 0048EDF0	52			815	gui	high	file 815: between 0048DFA4 and 0048EE24			
@@ -15268,7 +15268,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00494FF0	164	20		815	gui	high	file 815: reads its variable 00755560			
 00495094	228	24		815	gui	high	file 815: reads its variable 00755560			
 00495178	236	68		815	gui	high	file 815: reads its variable 007951B8			
-00495264	864	100		815	gui	high	file 815: reads its variable 007951F4			
+00495264	864	100		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::tell_tank	message_window_of_the_dump items_in_play	
 004955C4	52			815	gui	high	file 815: between 00495264 and 00495B48			
 004955F8	852	32		815	gui	high	file 815: between 00495264 and 00495B48			
 0049594C	508	24		815	gui	high	file 815: between 00495264 and 00495B48			
@@ -15288,7 +15288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00498078	356	36		815	gui	high	file 815: reads its variable 00755574			
 004981DC	728			815	gui	high	file 815: between 00498078 and 00498900			
 004984B4	68	8		815	gui	high	file 815: between 00498078 and 00498900			
-004984F8	792	16		815	gui	high	file 815: between 00498078 and 00498900			
+004984F8	792	16		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::fill_aeion	items_in_play	
 00498810	44	8		815	gui	high	file 815: between 00498078 and 00498900			
 0049883C	160	8		815	gui	high	file 815: between 00498078 and 00498900			
 004988DC	36	8		815	gui	high	file 815: between 00498078 and 00498900			
@@ -15305,7 +15305,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049A2C8	16			815	gui	high	file 815: between 0049A1F4 and 0049A2E8			
 0049A2D8	16			815	gui	high	file 815: between 0049A1F4 and 0049A2E8			
 0049A2E8	160	20		815	gui	high	file 815: reads its variable 00755564			
-0049A388	912	120		815	gui	high	file 815: reads its variable 007951F4			
+0049A388	912	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::tell_ability	message_window_of_the_dump items_in_play	
 0049A718	720	32		815	gui	high	file 815: between 0049A388 and 0049A9E8			
 0049A9E8	356	36		815	gui	high	file 815: reads its variable 00755574			
 0049AB4C	428	44		815	gui	high	file 815: reads its variable 00755560			

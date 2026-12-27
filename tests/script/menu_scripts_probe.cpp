@@ -617,6 +617,10 @@ void show_message(const CIngameMenu& menu) {
     for (const char* const part : {"TL", "TR", "BL", "BR", "T", "B", "L", "R", "M", "ABase", "AIconA", "AIconB", "BBase", "BIconA", "BIconB", "LH", "LM"})
         show_ingame_part(std::string("USSEF.USMComposition.USM") + part);
     const MessageWindow& m = menu.m_message;
+    std::printf("kind %d %d", int(m.m_kind), m.m_part), show(m.m_there_seconds), std::printf(" %d", g_game->m_menu_fades_sound);
+    String checkpoint("");
+    g_game->m_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &checkpoint);
+    std::printf(" '%s'\n", checkpoint.c_str());
     std::printf("message %d%d%d", m.m_is_open, m.m_is_moving, m.m_comes);
     show(m.m_seconds);
     std::printf(" %x %d %d '%s' '%s'\n", m.m_said_yes | m.m_said_no << 8, menu.m_kept_input, g_menus->m_pauses_game, m.m_yes_function.c_str(), m.m_no_function.c_str());

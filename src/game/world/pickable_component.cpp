@@ -12,6 +12,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shared_effects.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/blocks.h"
@@ -136,7 +137,7 @@ void CPickableItemComponent::take_item(MemoryStream& given) {
     m_item = StringId(item), m_amount = amount, m_living_time = living;
     m_kind = !std::strcmp(kind, "Tank") ? Other::kAsMuch : !std::strcmp(kind, "Full") ? Other::kFull : !std::strcmp(kind, "Custom") ? Other::kCustom : Other::kNone;
     m_other = StringId(other), m_part = StringId(part);
-    m_function = String(function);
+    m_function = String(function), m_text = String(text);
     m_is_ability = is_ability != 0;
     m_is_item = m_part.empty();
     const auto flag = [&given](bool& to) {
@@ -145,7 +146,7 @@ void CPickableItemComponent::take_item(MemoryStream& given) {
     };
     flag(m_has_message);
     flag(m_marks_itself);
-    if (given.has_more()) given.read_text(text);     // +0xD0
+    if (given.has_more()) given.read_text(other);    // +0xD0
     if (given.has_more()) given.read(&m_custom, sizeof m_custom);
     m_was_given = false;
 }
@@ -294,19 +295,30 @@ void CPickableItemComponent::vanish() {
     }
 }
 
-// With a message the next step does it: the original's waits until the message is closed.
+// With a message, that does it for an ability as it closes, and for a tank the next step, as play goes on.
 void CPickableItemComponent::give_and_go() {
     if (m_has_message) return;
     if (!m_was_given) give();
     vanish();
 }
 
-// Left out: the messages for an ability (0x0049A388) and for a tank (0x00495264), and that closing the first gives it (0x0048EA78, 0x0049C878).
+void CPickableItemComponent::give_once() {
+    if (!m_was_given) give();
+}
+
 void CPickableItemComponent::taken(CEntity& by) {
     m_was_taken = true;
     give_and_go();
     CPickableComponent::taken(by);
-    if (m_has_message) log_once("The message for a new item isn't shown, as it isn't ported");
+    CIngameMenu* const menu = g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
+    if (!menu || !m_has_message) return;             // FIX (A): without the menu the original reads through null
+    if (m_is_ability) {
+        menu->m_message.give_at_end(*entity);
+        menu->m_message.tell_ability(m_text, String("guicallbacks.GoToStateItemStatus"), false);
+    } else {
+        const std::string key = m_text.c_str() ? m_text.c_str() : "";
+        menu->m_message.tell_tank(String((key + "#|" + key + "_DESCRIPTION").c_str()), String("guicallbacks.OnPickableItemHide"));
+    }
 }
 
 }  // namespace msr::game

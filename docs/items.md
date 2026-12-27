@@ -27,7 +27,8 @@ What Samus finds and keeps. In ours: `power_up_life` (the sphere around an abili
 | and, if there | a byte: it has a message; a byte: it is marked on the blackboard though it is an ability; a name that nothing reads; the number for `Custom` |
 
 **Taking it.** In each step (0x3AD968, 0x347248), once `fTimeToCanBePicked` is over, it asks whether her box and its own meet, and whether her input part is deaf. Then (0x3AC5DC) its script's `OnPickedUp` and `CurrentScenario.OnPickedUp`
-are called and an effect plays (0x346D18). One without a message is given at once, one with a message as that is closed, or in its next step.
+are called and an effect plays (0x346D18). One without a message is given at once. With one, play stands still until it is answered ([menus.md](menus.md), "The window that asks"): a tank is given in the next step, an ability by the page of the pause menu that its
+message leads to, in ours by the message as it closes.
 
 **What she gets** (0x3AC77C):
 - An ability: what she has of it, less its sign, and the number.
@@ -51,7 +52,7 @@ the file. Until the block breaks the item is off and not seen. Then it is turned
 
 ## Left out
 
-- **The messages:** for a tank 0x495264, for an ability 0x49A388, and what they do as they close (0x48EA78, 0x49C878). Play goes on, and what would wait for the message is given in the next step.
+- The pause menu's page for items, which an ability's message leads to.
 - The sound of an item that lies there (0x346F48, 0x346EB8); that an Aeion ability is chosen when none is in use (0x308ED4); which item came last, for the pause menu (0x48EA6C); the map (0x1F5AEC, and as one is found 0x1E472C, 0x1CCF2C).
 - The suits' and the Spring Ball's own classes, `CPickableSuitComponent` (0x791A9C) and `CPickableSpringBallComponent` (0x791A10): the first level has none.
 - `CPersistenceComponent` (record 0x79186C): it turns its actor off if a named property of the blackboard is set or above 0 (0x39B560), and writes there whether the actor is on (0x39B7E8). In the first level only the Scan Pulse's item has it. Without it that one lies there again after it was taken.

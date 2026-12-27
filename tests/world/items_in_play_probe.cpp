@@ -1,6 +1,7 @@
 // The game itself, without a window, in the first level: what Samus finds on her way there. A shot breaks the sphere with the Morph Ball, she walks into the item and has it, the game keeps a checkpoint,
 // and she rolls through the passage below. Missile and energy tanks give her more, which the HUD shows; one lies behind a block until a shot breaks that. With the Charge Beam from its sphere a held
 // shot opens the door that a plain one doesn't. What was taken is gone as the level is entered again, after a checkpoint and in a save; what was taken after a checkpoint is there again.
+// Each new thing is told in a window, which A closes: play and its time stand still until then. So does the row of three for the Scan Pulse, which its item's script would ask for.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -49,6 +50,7 @@
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/start_point.h"
 #include "game/world/scenario.h"
 #include "game/world/trigger_component.h"
@@ -60,7 +62,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 3500;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 5200;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -91,8 +93,8 @@ struct Keeper : gfx::Renderer {
     void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
 } keeper;
 
-// The level, less the menus.
-void save(const std::string& name) {
+// The level, and the menus if they are asked for.
+void save(const std::string& name, bool with_menus = false) {
     if (!pictures) return;
     keeper.told.clear();
     gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
@@ -100,6 +102,7 @@ void save(const std::string& name) {
     reset_drawing(*g_frame_drawing->m_drawer);
     g_frame_drawing->m_drawer->tell_frame();
     world.draw();
+    if (with_menus) g_frame_drawing->m_scene->m_passes[kPassTop]->draw();
     g_renderer = before;
     static gfx::GraphicsCard::Failure failure;
     static const auto card = gfx::GraphicsCard::open(&failure, true);
@@ -190,6 +193,48 @@ std::string kept_start() {
 }
 void enter(const char* start) { g_game->ask_for_scenario(String("c10_samus"), String("s000_surface"), String(start), StringId("samus"), 0, String(""), String("")); }
 
+// The windows with messages. A is pressed over and over from the start, but has nothing to press until its button comes. Whether one is there now.
+SDL_Joystick* pad = nullptr;
+struct Told_of {
+    MessageWindow::Kind kind = MessageWindow::Kind::kAsks;
+    std::vector<std::u16string> texts;
+    std::vector<float> waits;                        // for each text's button
+};
+std::vector<Told_of> windows;
+bool reads_message(uint32_t frame) {
+    const MessageWindow& window = menu().m_message;
+    static bool was_open = false, stood_still = true, had_text = true;
+    static float played = 0;
+    static Vector3 place;
+    static uint32_t since = 0;
+    if (window.m_is_open) {
+        if (!was_open) windows.push_back({window.m_kind, {}, {}}), since = frame, played = g_game->m_time_played, place = at(), stood_still = had_text = true;
+        Told_of& last = windows.back();
+        if (size_t(window.m_part) >= last.texts.size() && window.m_comes) {
+            const CLabel* const label = (window.m_item_text.get()->m_own.m_enabled ? window.m_item_text : window.m_text).get();
+            last.texts.push_back(label->m_text), last.waits.push_back(0);
+            had_text &= label->m_text.size() > 3 && label->m_text.find(u'#') == std::u16string::npos && label->first_page_lines() > 0;
+        }
+        if (!window.m_yes.m_is_on && last.waits.back() == 0) last.waits.back() = window.m_there_seconds;
+        if (!window.m_yes.m_is_on && window.m_yes.m_seconds_left <= 0 && !window.m_is_moving && pictures) save("message_" + std::to_string(windows.size()) + "_" + std::to_string(last.texts.size()), true);
+        stood_still &= frame == since || (g_game->is_paused() && g_game->m_time_played == played && at().x == place.x && at().y == place.y);
+    } else if (was_open) {
+        const Told_of& last = windows.back();
+        std::printf("  a window of kind %d with %zu texts was there for %u steps, its buttons after", int(last.kind), last.texts.size(), frame - since);
+        for (const float wait : last.waits) std::printf(" %.2f", double(wait));
+        std::printf(" seconds; sounds are %s\n", g_game->m_menu_fades_sound ? "still faded" : "back");
+        const auto waits = [&](size_t i, float wanted) { return i >= last.waits.size() || std::fabs(last.waits[i] - wanted) < 0.05f; };
+        const bool is_long = last.kind == MessageWindow::Kind::kAbility || last.kind == MessageWindow::Kind::kScanPulse;
+        const bool in_time = last.kind == MessageWindow::Kind::kAmiibo || (waits(0, is_long ? 6.42f : 3.02f) && waits(1, 3.02f) && waits(2, 3.02f));
+        check(stood_still && had_text && in_time && !g_game->m_menu_fades_sound, "a message is told, and play and its time stand still until it is answered");
+    }
+    was_open = window.m_is_open;
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), window.m_is_open && frame % 8 == 0 && (window.m_yes.m_is_on || window.m_yes.m_seconds_left <= 0));
+    SDL_UpdateJoysticks();
+    return window.m_is_open;
+}
+bool last_told(MessageWindow::Kind kind, size_t count) { return !windows.empty() && windows.back().kind == kind && windows.back().texts.size() == count; }
+
 // One after another; each is over when it says so.
 struct Part {
     const char* name;
@@ -242,8 +287,8 @@ const Part kParts[] = {
     }},
     {"the Morph Ball", 100, [](uint32_t since) {
         push(1, 0);
-        if (has("ITEM_MORPH_BALL") == 0) return false;
-        check(!one_called(kBall), "she walks into it, has the Morph Ball, and it is gone");
+        if (one_called(kBall)) return false;
+        check(has("ITEM_MORPH_BALL") == 1 && last_told(MessageWindow::Kind::kAbility, 1), "she walks into it, has the Morph Ball, and it is gone");
         std::printf("  taken after %u steps at %.0f %.0f, a checkpoint at %s\n", since, double(at().x), double(at().y), kept_start().c_str());
         const CEntity* const start = one_called(kept_start().c_str());
         check(start && std::hypot(start->place.place().x - at().x, start->place.place().y - at().y) < 400, "the game keeps a checkpoint at the nearest start point");
@@ -271,7 +316,7 @@ const Part kParts[] = {
         if (since == 38) save("tank");
         if (!walks_into(since, kTank, {-1400 - 300, -4300, 0}, 1)) return false;
         std::printf("  %.0f of %.0f missiles, before %.0f of %.0f\n", double(has(kMissilesNow)), double(has(kMissilesMost)), double(now), double(most));
-        check(has(kMissilesMost) == most + 3 && has(kMissilesNow) == now + 3, "a missile tank gives three missiles, and room for them");
+        check(has(kMissilesMost) == most + 3 && has(kMissilesNow) == now + 3 && last_told(MessageWindow::Kind::kTank, 1), "a missile tank gives three missiles, and room for them");
         return true;
     }},
     {"the HUD", 60, [](uint32_t since) {
@@ -300,6 +345,22 @@ const Part kParts[] = {
         if (!since) put({950, -10200, 0});
         if (since > 20) push(0, 1);
         return !is_ball() && since > 60;
+    }},
+    {"the Scan Pulse's row", 60, [](uint32_t since) {
+        CSpecialEnergyComponent* const aeion = aeion_of_player();
+        if (!since) aeion->set_amount(300), check(script::call("guicallbacks.OnScanningPulsePickedUp"), "the script of the Scan Pulse's item asks for three messages");
+        if (since < 20) return false;
+        bool fills = false;
+        g_game->m_board.get(StringId("s000_surface").hash(), StringId("AeionAdquired"), &fills);
+        const auto& texts = windows.back().texts;
+        check(last_told(MessageWindow::Kind::kScanPulse, 3) && texts[0] != texts[1] && texts[1] != texts[2] && fills && aeion->amount() == aeion->most(), "they come one after another, and her Aeion fills up");
+        return true;
+    }},
+    {"a single one", 60, [](uint32_t since) {
+        if (!since) script::call("GUI.LaunchMessageSequence", {1});
+        if (since < 20) return false;
+        check(last_told(MessageWindow::Kind::kAmiibo, 1), "the one that the level's script asks for comes by itself");
+        return true;
     }},
     {"behind a block", 260, [](uint32_t since) {
         static float most = 0;
@@ -331,9 +392,9 @@ const Part kParts[] = {
         if (since == 58) check(is_on(kChargeSphere), "the next sphere is there");
         if (since >= 60) fire(since - 60);
         if (since > 100) push(1, 0);
-        if (has(kCharge) == 0) return false;
+        if (is_on(kChargeSphere) || one_called(kChargeItem)) return false;
         std::printf("  a checkpoint at %s\n", kept_start().c_str());
-        check(!is_on(kChargeSphere) && !one_called(kChargeItem), "she has the Charge Beam from it");
+        check(has(kCharge) == 1 && last_told(MessageWindow::Kind::kAbility, 1), "she has the Charge Beam from it");
         kept_missiles = has(kMissilesMost);
         return true;
     }},
@@ -387,6 +448,7 @@ void at_step(uint32_t frame) {
     static size_t now = 0;
     static uint32_t began = kPut;
     if (now == std::size(kParts)) return;
+    if (reads_message(frame)) return void(++began);
     const Part& part = kParts[now];
     if (std::getenv("MSR_TRACE") && (frame - began) % 5 == 0)
         std::printf("%u %s %u: %s %.1f %.1f %s energy %.0f\n", frame, part.name, frame - began, is_ball() ? "ball" : "samus", double(at().x), double(at().y), actions_of(who()).c_str(), double(life().m_life));
@@ -420,13 +482,25 @@ int main() {
         saving().keep_in(saves.get());
         build_classes();
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");   // none of the ones on the desk
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
         PcInput input{ControlSettings{}};
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !input.start()) return std::fprintf(stderr, "SDL has no gamepads: %s\n", SDL_GetError()), 1;
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
+        pad = id ? SDL_OpenJoystick(id) : nullptr;
+        if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
+        for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
         saving().keep_in(nullptr);
+        SDL_CloseJoystick(pad);
+        SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 40 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 40 && !wrong ? 0 : 1;
+    if (right != 51 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 51 && !wrong ? 0 : 1;
 }
