@@ -172,6 +172,17 @@ void CLowerScreenMenu::on_go_right(WidgetEvent& event) { go_across(true), event.
 void CLowerScreenMenu::on_go_up(WidgetEvent& event) { go_along(false), event.m_stopped = true; }
 void CLowerScreenMenu::on_go_down(WidgetEvent& event) { go_along(true), event.m_stopped = true; }
 
+// In a file's screen, or on the way to it, where a touch is kept too.
+bool CLowerScreenMenu::is_at_game_file() const { return (m_is_changing ? m_next_state : m_state) == 18; }
+
+void CLowerScreenMenu::on_x(WidgetEvent& event) {
+    if (is_at_game_file()) touch_copy(), event.m_stopped = true;
+}
+
+void CLowerScreenMenu::on_y(WidgetEvent& event) {
+    if (is_at_game_file()) touch_erase(), event.m_stopped = true;
+}
+
 void CLowerScreenMenu::touched(MenuFunction function, WidgetEvent& event) {
     switch (function) {
         case 0x4C543C: accept(); break;

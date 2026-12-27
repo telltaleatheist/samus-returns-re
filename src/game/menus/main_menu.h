@@ -160,6 +160,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void on_go_right(WidgetEvent& event) override;        // @ 0x004D17EC
     void on_go_up(WidgetEvent& event) override;           // @ 0x004C7E40
     void on_go_down(WidgetEvent& event) override;         // @ 0x004CB684
+    // FIX (A): copying and erasing, which the original has a touch for alone.
+    void on_x(WidgetEvent& event) override;
+    void on_y(WidgetEvent& event) override;
     // A touch of a part, by the function that the original has for it.
     void touched(MenuFunction function, WidgetEvent& event);
     // The file is empty from now on, if the menu waits for that. @ 0x00150210, by the mode's 0x00133B64
@@ -377,6 +380,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void touch_slot(const CTypedObject* touched);         // by its background; none: A, or what was kept. @ 0x004CBA04
     void touch_copy();                                    // @ 0x004CB5A0
     void touch_erase();                                   // @ 0x004D1708
+    bool is_at_game_file() const;
+    void make_key_signs();
+    void name_keys();
     void scroll_text(bool down);                          // @ 0x004AF668, 0x004C1004
     void do_kept_input();
     // The states' own, in main_menu_title.cpp.

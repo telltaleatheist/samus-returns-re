@@ -862,7 +862,8 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
   (14 in state 29), once while the program runs (+0x157).
 - **The gallery's eleven images** (0x3FA034): nine areas', one for all of them, and the last. Each has 0 to 4 quarters, by the area's steps from the save's section `GAME_PROGRESS`. The last one is there once the tenth is whole and was seen whole.
 - **Go on** (0x4E0EA8) takes a second (0x4DD578): the bars and the circle go first, then the logo's background comes, and state 34 starts the game.
-- **Copy and erase have no button:** they are only touched (0x4CB5A0, 0x4D1708). The menu's functions for X and Y do nothing.
+- **Copy and erase have no button in the original:** they are only touched (0x4CB5A0, 0x4D1708), and the menu's functions for X and Y do nothing. **In ours X copies and Y erases,** by the player's own buttons for those two, and only on this screen. What to press
+  stands beside each picture (`name_keys`), if it is short enough; a touch does the same as before.
 - **A damaged file** in ours: its text says so on the large button, there are no three buttons, and only erase and B do anything ([fixes.md](fixes.md)).
 - **Not ported:** where the other buttons lead, states 23 (the options), 36 (copy) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
@@ -888,7 +889,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **After the second Yes** (0x4E39B8) the file is erased (0x26D2C4), with a sound of its own, and the menu goes back to the three files. The file closes within half a second. What it showed fades in the first half, and "new game" comes in the second.
 - **The change waits** until the file is gone (+0x155). Then MAINMENU empties what it shows of it (0x133B64, 0x150210). Ours erases at once: [saves.md](saves.md), "What ours does".
 - **If it can't be erased,** ours goes back to the files too, and the file is still there. In the original nobody is told after an error, so the change would never end (read, not tried).
-- **Checked:** `menu_scripts_of_the_dump` compares the state from and to each state that it tells apart, at ten times of each change, its buttons, and all of it in a row for each file. Stood in for: the wait, and the save's going. `files_at_title` erases a damaged file by touch and buttons.
+- **Checked:** `menu_scripts_of_the_dump` compares the state from and to each state that it tells apart, at ten times of each change, its buttons, and all of it in a row for each file. Stood in for: the wait, and the save's going. `files_at_title` erases a damaged file, by touch and by buttons alone.
 
 ## 13. The pause menu
 

@@ -1,7 +1,9 @@
 // The main menu's parts: its screen made by the script, what the code adds to it, and each part that the menu needs later,
 // found by name. docs/menus.md, "How the main menu is made".
 #include <string>
+#include <utility>
 
+#include "game/input/inputs.h"
 #include "game/menus/display_container.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
@@ -11,6 +13,7 @@
 #include "game/menus/sprite_sheet.h"
 #include "game/menus/widget_call.h"
 #include "game/script/arguments.h"
+#include "game/text/button_signs.h"
 
 namespace msr::game {
 
@@ -179,12 +182,45 @@ void CLowerScreenMenu::find_bottom() {
     find_button<CDisplayObject>(m_erase, bottom, "ButtonSelectEraseBase", "ButtonSelectEraseIcon", "", kHintButton);
     set_touch(m_erase, "ButtonFooterExtrasShape"_name);
     leave_out_of_order(m_erase);
+    make_key_signs();
     keep_part(m_bottom_ornament_left, bottom, "StandardOrnamentBL");
     keep_part(m_bottom_ornament_right, bottom, "StandardOrnamentBR");
     keep_part(m_description_ornaments[0], bottom, "DescriptionOrnament01");
     keep_part(m_description_ornaments[1], bottom, "DescriptionOrnament02");
     find_button<CSprite>(m_up, bottom, "ButtonSelectUp", kUpDown);
     find_button<CSprite>(m_down, bottom, "ButtonSelectDown", kUpDown);
+}
+
+// FIX (A): what the player presses for copying and erasing stands beside their pictures, with the same colors.
+void CLowerScreenMenu::make_key_signs() {
+    if (!text::g_button_name || !m_bottom.get()) return;
+    for (auto [button, name] : {std::pair{&m_copy, "ButtonSelectCopyKey"}, std::pair{&m_erase, "ButtonSelectEraseKey"}}) {
+        if (!button->m_icon) continue;
+        auto* const text = new CLabel;
+        start_widget(*text, StringId(name), nullptr);
+        text->set_stage(kStageDown);
+        text->set_font(String("digital_medium"));
+        text->set_focusable(false);
+        text->set_focus_number(-1);
+        m_bottom.get()->add(*text);
+        button->m_icon_b = text;
+    }
+}
+
+// A name that is too long for the place beside the picture is left out.
+void CLowerScreenMenu::name_keys() {
+    constexpr float kGap = 0.0125f, kRoom = 0.09f;
+    for (auto [button, input] : {std::pair{&m_copy, kInputX}, std::pair{&m_erase, kInputY}}) {
+        auto* const text = static_cast<CLabel*>(button->m_icon_b);
+        if (!text) continue;
+        text->set_text(text::g_button_name(input));
+        text->show_now(false);
+        const Vector2 size = text->first_page_size();
+        if (size.x > kRoom) text->set_text(std::u16string());
+        const Vector2 middle = button->m_icon->m_own.place_of_edge(Edge::kNear, Edge::kMiddle);
+        text->set_size(size);
+        text->set_position({middle.x - kGap - size.x, middle.y - size.y * 0.5f}, Edge::kNear, Edge::kNear);
+    }
 }
 
 // From 0x004B62C0.

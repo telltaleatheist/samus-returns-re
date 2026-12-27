@@ -130,7 +130,8 @@ void open_the_others(CLowerScreenMenu& menu, const FileSummary* files) {
     SDL_SetJoystickVirtualButton(pad, menu.m_state == 13 && menu.m_chosen_slot != &menu.m_slots[now] ? int(SDL_GAMEPAD_BUTTON_DPAD_DOWN) : accept, true);
 }
 
-// A on the damaged file; there A, then a touch of the copying one, of which nothing comes; the erasing one, and Yes twice. The first time the folder can't be moved. Then the others.
+// A on the damaged file; there A, then a touch of the copying one, of which nothing comes; the erasing one, and Yes twice, but the folder can't be moved.
+// Then the same by buttons alone, with No once before. X and Y are also pressed where they mean nothing. Then the others.
 void at_step(uint32_t frame, PcInput& input) {
     auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")));
     auto* const menu = mode ? static_cast<CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
@@ -140,13 +141,20 @@ void at_step(uint32_t frame, PcInput& input) {
     if (!in_file) in_file_since = 0;
     else if (!in_file_since) in_file_since = frame;
     const uint32_t in_it = in_file ? frame - in_file_since : 0;
-    const bool now = frame % kEvery == 0, up = asks && menu->m_chosen_big_button == &menu->m_big_buttons[1], a = !up && (!menu || rests) && visits[13] < 3 && in_it < kTries;
+    const bool now = frame % kEvery == 0, by_buttons = visits[13] == 2, declines = by_buttons && visits[22] == 3,
+               up = asks && !declines && menu->m_chosen_big_button == &menu->m_big_buttons[1], a = !up && (!menu || rests) && visits[13] < 3 && in_it < kTries;
     if (erased) {
         if (menu) open_the_others(*menu, mode->m_files);
         return SDL_UpdateJoysticks();
     }
     SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP, now && up);
-    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), now && a);
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[kA][0]), now && a);
+    const bool elsewhere = menu && menu->m_state != 18 && !(menu->m_is_changing && menu->m_next_state == 18);
+    const bool means_nothing = elsewhere && frame % kEvery == kEvery / 2;
+    static bool was_kept = false;
+    if (elsewhere) was_kept |= menu->m_kept_input == kKeptCopy || menu->m_kept_input == kKeptErase;
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[kX][0]), means_nothing || (by_buttons && in_it == kTries));
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[kY][0]), means_nothing || (by_buttons && in_it == 2 * kTries));
     SDL_UpdateJoysticks();
     if (!menu) return;
     if (rests && menu->m_state == 13 && !looked) looked = true, at_files(*mode, *menu);
@@ -159,7 +167,7 @@ void at_step(uint32_t frame, PcInput& input) {
     }
     if (in_it == 2 * kTries) {
         std::filesystem::permissions(folder, std::filesystem::perms::owner_write, is_first ? std::filesystem::perm_options::remove : std::filesystem::perm_options::add);
-        touch(input, menu->m_erase, true), touched_at = frame;
+        if (!by_buttons) touch(input, menu->m_erase, true), touched_at = frame;
     }
     if (touched_at && frame == touched_at + 3) input.touch(false, 0, 0);
     if (rests && menu->m_state == 13 && visits[13] == 2 && !failed) {
@@ -172,7 +180,8 @@ void at_step(uint32_t frame, PcInput& input) {
         const CLabel* const label = menu->m_slots[0].m_new_game.get();
         check(!mode->m_files[0].m_is_there && !mode->m_files[0].m_is_damaged && label->m_own.m_enabled && label->m_text != g_damaged_save_text, "once erased it is empty, and offers a new game");
         check(mode->m_files[1].m_is_there && mode->m_files[2].m_is_there, "the others are as they were");
-        check(visits[22] == 4 && !visits.contains(36), "it was asked twice each time, and nothing is copied");
+        check(!was_kept, "X and Y do nothing on the other screens, nor on the way to them");
+        check(visits[22] == 5 && visits[18] == 3 && !visits.contains(36), "it was asked twice each time and once for No, and nothing is copied");
         std::map<std::string, std::string> wanted;
         for (const auto& [name, bytes] : before) wanted[with_new_name(name)] = bytes;
         check(all_in(folder) == wanted, "the damaged save and the one before it are set aside, and nothing else is changed");
@@ -224,7 +233,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 16;
+    constexpr int kChecks = 17;
     std::printf("%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
 }
