@@ -927,7 +927,7 @@ away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
 - **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
-  but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the effect of an elevator, the amiibo reader's two windows and the text that says how to skip a scene; and all that
+  but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the amiibo reader's two windows and the text that says how to skip a scene; and all that
   it sets on parts of the states that aren't ported.
 - **The buttons are the main menu's**: the large ones in their wide kind, without marks (0x474468, 0x491260, 0x491B58, 0x492EDC), and the small ones (0x485F18, 0x48672C).
 - **A touch** of a button does nothing in ours.
@@ -943,7 +943,7 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 - **State 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264), comes after it, but **not by itself**: something has to bring it. That is a script (`Game.HUDIdleScreenLeave`, 0x233EB4), which nearly every start point of the
   levels names, so it happens at a checkpoint, and which the script of the ship calls once Samus has left it; the way back from her death (0x24F23C); the end of an elevator (0x2427D0); the end of a save station's use (0x4058A4). `Game.HUDIdleScreenGo` and the elevators' start lead back to
   state 1. A mark (+0x24C1) makes state 2 come from state 1 as soon as no cutscene plays: `GUI.ForceIdleCinematicControlledOn` and `Off` set it and take it back, and a cutscene sets it as it sends state 2 away.
-  **Not ported** of what brings it: the places in which the parts for teleporters and changes of level do so (0x3AFF8C, 0x3FB8A4), as those parts aren't. The two for the elevators' first step (0x2450D8, 0x24280C) call something else (0x49AEBC).
+  **Not ported** of what brings it: the places in which the parts for teleporters and changes of level do so (0x3AFF8C, 0x3FB8A4), as those parts aren't. The two for the elevators' first step (0x2450D8, 0x24280C) bring state 26 (0x49AEBC): "An elevator's ride".
 - State 2 holds the window with messages, too: it has its steps there, and a message is dropped as a cutscene, a script or Samus's death ends the state.
 - **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
 
@@ -1027,6 +1027,18 @@ that the counter of Metroid DNA lights up and blinks for one text, "#GUI_USEDNA_
 
 `message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. There the page is stood in for by its start alone, the pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
 ones that the first level brings, answered by a gamepad's A.
+
+### An elevator's ride
+
+State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A354, 0x46F7CC, 0x453ED0) shows the map of the whole world on the lower screen, while the question and the ride are on the upper one.
+
+- **Nine areas** ([world_map_areas.h](../src/game/menus/world_map_areas.h)), each with its picture, name, colors and Samus's place on it. An area is seen once she has been there: as a level loads, `<first level of the area>_discovered` is set in the area's section of the game's values (0x150980), and 0x14F5AC shows the areas and shafts for which it is. The first surface's shaft waits for the surface as it is at the end.
+- **The area she is in glows** in its own time (0x4916D4: twice as fast as a large button counts), and her mark on it gets brighter and back.
+- **A light runs along the elevator's shaft**, down or up, in 29 steps (`ElevatorFX`, made in code), and the shaft shines with it, most in the middle. The nine shafts are made wider and get their picture as the menu is made (0x465974 to 0x4662AC); the file has narrow ones of one color.
+- `GUI.ElevatorSetTarget` (0x22ED00, 0x47621C) says which shaft and which way. `HideElevatorStateShowHUDState` (0x242894, 0x49AE90) leads to play with the HUD.
+- **Ours finds the area by the level that is there**; the original asks the map of the level, which isn't ported. **Left out:** that the map of the level fades (+0x548), and the marks of the teleporters, which are switched off.
+
+`ride_state_of_the_dump` compares the state in all areas but one, there in place of it a level that the map doesn't have, with the light both ways, changes at any moment, and what is known.
 
 ### The question after Samus's death
 

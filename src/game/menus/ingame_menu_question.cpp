@@ -50,7 +50,7 @@ BigMenuButtons CIngameMenu::big_buttons() {
 
 void CIngameMenu::enter_play() {
     switch (m_state_before) {
-        case 2: case kSureToLeave: case 19: case 20: case kAfterDeath: case 26: break;
+        case 2: case kSureToLeave: case 19: case 20: case kAfterDeath: case kRide: break;
         default: return show_play();
     }
     enable(true, m_background_logo);
@@ -84,6 +84,7 @@ void CIngameMenu::show_map_alone() {
     enable(false, m_accept);
     enable(false, m_button_ornament, m_info);
     for (const BigMenuButton& button : m_big_buttons) enable(false, button);
+    show_known_areas();
 }
 
 // Left out: the marks on the map (0x004966CC), and the text that says how to skip a scene, here and in change_play_b.

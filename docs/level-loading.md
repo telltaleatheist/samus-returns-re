@@ -245,7 +245,7 @@ What it needs beyond sections 1 to 5:
 | creatures' paths | 0x157320 | 7.6 | MSR-9 |
 | the surroundings' sound and music | 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
 | particles | 0x267B7C | 47.2 | MSR-8 |
-| the minimap told of the level | 0x150980 | 126, most of it the minimap itself | MSR-14 |
+| the minimap told of the level; ported: that its area is known | 0x150980 | 126, most of it the minimap itself | MSR-14 |
 | INGAME's enter, step and HUD | docs/game-object.md, row J | 15.9 | MSR-6 |
 | Samus: her input, movement, collision, guns | not sized here | | MSR-10 |
 

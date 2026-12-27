@@ -25,6 +25,7 @@
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/elevator_component.h"
 #include "game/world/save_station_component.h"
 #include "game/world/ship_recharge_component.h"
 
@@ -82,6 +83,8 @@ void show_part(const CCharClassComponent& part) {
             std::printf(" %s", name->c_str());
         std::printf(" %08x %08x", bits(p->m_grab_seconds), bits(p->m_use_seconds));
         if (const auto* const station = dynamic_cast<const CCharClassSaveStationUsableComponent*>(p)) std::printf(" %s", station->m_save_effect.c_str());
+        if (const auto* const elevator = dynamic_cast<const CCharClassElevatorUsableComponent*>(p))
+            for (const StringId* const name : {&elevator->m_usable_up, &elevator->m_usable_down, &elevator->m_usable_arrives_up, &elevator->m_usable_arrives_down}) std::printf(" %s", name->c_str());
     }
     if (const auto* const p = dynamic_cast<const CCharClassEnemyLifeComponent*>(&part)) {
         for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,

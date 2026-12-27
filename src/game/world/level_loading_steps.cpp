@@ -28,6 +28,7 @@
 #include "game/graphics/surroundings.h"
 #include "game/graphics/surroundings_file.h"
 #include "game/input/input_devices.h"
+#include "game/menus/ingame_menu.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
@@ -240,7 +241,10 @@ void make_scenario(const String& level_name, const String& scenario) {
 }
 
 void take_husks_from_board() { leave_out("which husks were found (0x0014A93C)"); }
-void show_minimap_level(const String&, const String&) { leave_out("the minimap's level (0x00150980)"); }
+void show_minimap_level(const String&, const String& scenario) {
+    keep_as_known(StringId(scenario.c_str()));
+    leave_out("the minimap's level (0x00150980)");
+}
 void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }
 
 // Every level but the menu's and the title has some.
@@ -417,7 +421,9 @@ void start_player_at(const String& name) {
     if (auto* const follows = camera ? dynamic_cast<CMetroidCameraCtrl*>(camera->controller(StringId("METROID"))) : nullptr) follows->follow_at_once();
 }
 void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
-void tell_minimap_of_start() { leave_out("the minimap's start (0x0014F5AC)"); }
+void tell_minimap_of_start() {
+    if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->show_known_areas();
+}
 void restore_level_things() { leave_out("what the level's things were before (0x0015D704)"); }
 void set_input_on() { g_input_devices->set_enabled(true); }
 

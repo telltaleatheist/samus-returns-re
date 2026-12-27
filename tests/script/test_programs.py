@@ -23,5 +23,7 @@ program("ingame_menu_of_the_dump", target="menu_scripts_probe", script="tests/sc
         files=["tests/harness/original.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)
 program("message_window_of_the_dump", target="menu_scripts_probe", script="tests/script/message_window.py",
         files=["tests/harness/original.py", "tests/script/hud.py", "tests/script/ingame_menu.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)
+program("ride_state_of_the_dump", target="menu_scripts_probe", script="tests/script/ride_state.py",
+        files=["tests/harness/original.py", "tests/script/ingame_menu.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)
 program("hud_of_the_dump", target="menu_scripts_probe", script="tests/script/hud.py",
         files=["tests/harness/original.py", "tests/script/ingame_menu.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)

@@ -144,9 +144,32 @@ int add_font(lua_State* L) {
     return 0;
 }
 
-// FIX (A): of these five, the original reads through null when there is no such menu, as in the messages' below.
+// FIX (A): of these nine, the original reads through null when there is no such menu, as in the messages' below.
 int leave_hud(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->rest();
+    return 0;
+}
+
+int set_elevator(lua_State* L) {
+    const char* name = "";
+    bool goes_down = false;
+    if (!read_arguments(L, "sb", &name, &goes_down)) return 0;
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->set_elevator(name, goes_down);
+    return 0;
+}
+
+int show_ride(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->show_ride(false);
+    return 0;
+}
+
+int show_ride_again(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->show_ride(true);
+    return 0;
+}
+
+int end_ride(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->end_ride();
     return 0;
 }
 

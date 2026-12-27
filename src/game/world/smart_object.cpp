@@ -97,6 +97,10 @@ void CSmartObjectComponent::player_uses_it() {
     if (CUsableComponent* const its = usable()) its->player_uses_it();
 }
 
+void CSmartObjectComponent::ride_begins() {
+    if (CUsableComponent* const its = is_in_use() ? usable() : nullptr) its->ride_begins();
+}
+
 bool CSmartObjectComponent::stood_on(const Collider& which) {
     static const StringId kSmartObject("smartobject");
     if (is_in_use() || !(which.m_name == kSmartObject) || which.m_part != entity->way(Way::kCollision)) return false;

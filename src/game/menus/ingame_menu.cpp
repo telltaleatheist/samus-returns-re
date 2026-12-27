@@ -32,11 +32,13 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
                                                    &M::change_sure_to_leave_b, &M::go_back_sure_to_leave, &M::accept_sure_to_leave};
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
                                                  &M::change_after_death_b, &M::ignore, &M::accept_after_death};
+    static constexpr IngameMenuState ride{&M::enter_ride, &M::leave_ride, &M::step_ride, &M::change_ride, &M::change_ride, &M::decline_message, &M::accept_message};
     switch (number) {
         case kResting: return &play;
         case kPlay: return &hud;
         case kSureToLeave: return &sure_to_leave;
         case kAfterDeath: return &after_death;
+        case kRide: return &ride;
         default: return nullptr;
     }
 }

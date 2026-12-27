@@ -1,7 +1,7 @@
 // The buttons that the main menu and the pause menu have in common: the small ones with a picture, and the four large ones with the two
 // lines around the one that is chosen. docs/menus.md, "The large buttons".
 #pragma once
-#include <array>
+#include <span>
 #include <string>
 
 #include "game/menus/display_container.h"
@@ -109,9 +109,9 @@ struct MenuLines {
     float step(const CDisplayObject* around, const LinePlace& at) const;
 };
 
-// The four large ones as a menu has them.
+// The four large ones as a menu has them, or the areas of the map of the whole world, which are chosen in the same way and have no lines, texts or marks.
 struct BigMenuButtons {
-    std::array<BigMenuButton, 4>& m_buttons;
+    std::span<BigMenuButton> m_buttons;
     BigMenuButton*& m_chosen;
     float& m_seconds;
     bool& m_accepted;
@@ -122,6 +122,8 @@ struct BigMenuButtons {
     void go_to(BigMenuButton& button, bool at_once, bool accepted, bool down);
     // How that one glows, or one that no longer is chosen changes back. @ 0x004D74F4, 0x00491B58
     void step(BigMenuButton& button, float seconds);
+    // The same for an area of the map, which is only ever chosen at once: it glows in another time. @ 0x004916D4
+    void step_area(BigMenuButton& area, float seconds);
     // The two lines around the chosen one. @ 0x004DA958, 0x00492EDC
     void step_lines() const;
 

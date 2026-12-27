@@ -101,9 +101,22 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 **Left out:** the sounds that go with them (0x593378; `props/ammorecharge/ammo_recharge.wav`, `props/energyrecharge/energy_recharge.wav`), and what the lower screen's menu is told (0x480BD8, by 0x3A2404 and 0x3A7C54).
 
+## The elevator
+
+`LE_Elevator_...`, with a platform of its own, as a save station has ([elevator_component.h](../src/game/world/elevator_component.h), `CElevatorUsableComponent`). One whose name has "_up" in it goes up, any other down (0x5BF5BC); as she arrives from the other level it is the other way around (0x5BF5EC).
+
+1. **She steps onto the platform.** The level's script is called before anything else, `Pre` with the platform's name (0x3C73D8). It says which shaft of the map belongs to this elevator (`GUI.ElevatorSetTarget`) and shows the map of the world. Then comes the question.
+2. **No** (0x3C7790) closes the map and she can walk off. **Yes** opens the elevator; from here on she doesn't hear the pad (0x3C7434).
+3. **An event of the elevator's own action, 89, begins the ride** (0x357CBC, 0x3C75E8): the function in the platform's settings is called with the platform, Samus and the elevator, and that loads the other level. The event goes to the usable part of the entity whose action it is, else to its smart object, which passes it on while it is in use (0x3A0520, 0x519C00), else to the player's movement.
+4. **There she starts on the other elevator**, which plays the end of its ride, with the energy, missiles and items that she had. As that is over she hears the pad again (0x3C7678), the HUD comes back, and a checkpoint is kept under the level's name (0x3C7364), so Continue leads there.
+
+**Left out:** the music and the level's sounds (0x172CA4, 0x365CF4), what the map of the level is told (0x508660, 0x50885C), which blocks are broken (0x270EA8), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
+
+**Seen in ours, and not as it should be:** the part that holds the player to a thing (`CGrabComponent`, 0x2BDBEC, 0x2BF120) isn't ported. So Samus doesn't go with the platform as it leaves and comes: her action plays beside it, and her place stays on it.
+
 ## Left out of the smart objects
 
-- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); event 89, which reaches the usable part (0x3A0520, 0x519C00): none of those that are ported does anything with it.
+- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474).
 
-**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
-not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off.
+**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part, the ship's, a save station's, an elevator's and the two of the places that fill her up with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, is asked whether to save, saves by A, and walks off again. And a save station: it holds her after Continue, she walks off it and back on, it saves, she walks off, and the next Continue leads there. Then a place for missiles and one for energy: put beside each, she walks onto it, is filled up, the effects shine, the HUD counts up, and she walks off. `elevator_in_play` has the whole ride, by the pad: no, walking off and on again, yes, down to `s010_area1`, off and on again there, back up, a save and Continue. It takes the pool away that hurts her there, which in play the seal drains. Event 89 itself is only tried there, not compared.

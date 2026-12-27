@@ -1,6 +1,7 @@
 // The pause menu's parts: its screen made by the script, and each part that the ported states need, found by name.
 // docs/menus.md, "The pause menu".
 #include <string>
+#include <string_view>
 
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
@@ -30,6 +31,7 @@ void CIngameMenu::on_start() {
     find_background();
     find_hud();
     find_others();
+    find_world_map();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
 }
@@ -141,7 +143,7 @@ void CIngameMenu::find_hud() {
     for (size_t i = 0; i < m_energy_tanks.size(); ++i) keep_part(m_energy_tanks[i], tanks, "Tank" + std::to_string(i + 1));
 }
 
-// Left out: what the original makes in code, the list of controls (0x2014), the map (0x0540) and the amiibo reader's among it.
+// Left out: what the original makes in code of the list of controls (0x2014), the map (0x0540) and the amiibo reader's among it.
 void CIngameMenu::find_others() {
     const auto keep = [](std::vector<PartRef<CDisplayObject>>& kept, const CDisplayObjectContainer* in, std::initializer_list<const char*> names,
                          std::initializer_list<const char*> ends = {""}) {
@@ -161,6 +163,33 @@ void CIngameMenu::find_others() {
     keep(m_of_map, middle, {"WorldMapComposition"});
     keep(m_of_markers, bottom, {"MarkerComposition", "MarkerCell", "NumMarkers", "NumMarkersFlare", "MarkersComposition", "DeleteComposition"});
     if (CDisplayObject* const reader = part_of<CDisplayObject>(screen, "AmiiboReader")) reader->set_enabled(false);
+}
+
+// Left out: the marks of the teleporters, which nothing that is ported shows. In the original 0x0014F5AC switches them off.
+void CIngameMenu::find_world_map() {
+    CDisplayObjectContainer* const map = keep_part(m_world_map, m_middle.get(), "WorldMapComposition");
+    if (map) map->set_size({1, 1});
+    for (size_t i = 0; i < kWorldMapAreas.size(); ++i) {
+        const WorldMapArea& area = kWorldMapAreas[i];
+        m_areas[i] = {.m_base = part_of<CSprite>(map, area.m_name), .m_colors = area.m_colors, .m_selected_picture = area.m_picture, .m_normal_picture = area.m_picture};
+        CSprite* const shaft = keep_part(m_area_elevators[i], map, std::string(area.m_name) + "_elevator");
+        if (!shaft) continue;                        // the file has a narrow one of one color
+        const Vector2 corner = shaft->m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin);
+        shaft->set_position({corner.x - 0.003125f, corner.y}, Edge::kOrigin, Edge::kOrigin);
+        shaft->set_size({0.009375f, shaft->m_own.m_size.y});
+        shaft->set_picture(String("elevator04"));
+        shaft->set_color({1, 1, 1, 1});
+    }
+    for (const WidgetNode* n = map ? map->m_children.m_first : nullptr; n; n = n->m_next)
+        if (std::string_view(n->m_widget->m_name.c_str()).starts_with("LE_Teleporter_")) n->m_widget->set_enabled(false);
+    keep_part(m_samus_on_map, map, "SamusWorldMap");
+    CSprite* const light = make_sprite(StringId("ElevatorFX"), String("elevatorFX"));
+    m_elevator_light = light;
+    if (!light) return;
+    place_on_top(light, {.m_position = {0, 0}, .m_size = {0.015625f, 0.020833f}});
+    light->set_stage(kStageDown);
+    light->set_color({1, 1, 1, 1});
+    (map ? map : this)->add(*light);
 }
 
 }  // namespace msr::game

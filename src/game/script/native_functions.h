@@ -140,6 +140,10 @@ int set_sprite_second_color(lua_State* L);   // @ 0x00240844
 int set_sprite_smooth(lua_State* L);         // @ 0x00239DE4
 int set_label_text(lua_State* L);            // @ 0x002278D8
 int leave_hud(lua_State* L);                 // @ 0x0022D88C, 0x0024511C, 0x002450FC
+int set_elevator(lua_State* L);              // @ 0x0022ED00
+int show_ride(lua_State* L);                 // @ 0x002450D8
+int show_ride_again(lua_State* L);           // @ 0x0024280C
+int end_ride(lua_State* L);                  // @ 0x00242894
 int come_back_to_hud(lua_State* L);          // @ 0x00233EB4, and 0x002427D0, but for the panels' lock
 int launch_message(lua_State* L);            // @ 0x002290DC
 int launch_message_item(lua_State* L);       // @ 0x0023DF28

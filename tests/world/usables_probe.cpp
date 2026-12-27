@@ -1,4 +1,4 @@
-// The part of a thing that the player uses, and those of Samus's ship, of a save station and of the places that fill her up, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
+// The part of a thing that the player uses, and those of Samus's ship, of a save station, of an elevator and of the places that fill her up, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
 // keeps, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -25,6 +25,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/elevator_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -47,7 +48,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr const char* kKnown[] = {"", "a", "b", "c", "d", "e", "leftuseinit", "rightuseinit", "waiting", "useend", "relax"};
+constexpr const char* kKnown[] = {"", "a", "b", "c", "d", "e", "leftuseinit", "rightuseinit", "waiting", "useend", "relax", "useelevatorendup", "useelevatorenddown", "initopenelevator"};
 constexpr const char* kItems[] = {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSILE_CURRENT", "ITEM_WEAPON_SUPER_MISSILE_MAX", "ITEM_WEAPON_SUPER_MISSILE_CURRENT", "ITEM_WEAPON_POWER_BOMB_MAX", "ITEM_WEAPON_POWER_BOMB_CURRENT"};
 constexpr const char* kTanks[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_LIFE_FULL", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", "ITEM_RESERVE_TANK_MISSILE_ACTIVE",
                                   "ITEM_RESERVE_TANK_MISSILE_FULL"};
@@ -136,8 +137,8 @@ struct Life : CLifeComponent {
 
 struct Level {
     explicit Level(const std::vector<std::string>& given)
-        : is_ship(given[1] == "ship"), is_station(given[1] == "station"), fills(is_ship || given[1] == "ammo" || given[1] == "life"), kept_its(is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
-          kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : given[1] == "ammo" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CAmmoRechargeComponent>) : given[1] == "life" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CLifeRechargeComponent>)
+        : is_ship(given[1] == "ship"), is_station(given[1] == "station"), is_elevator(given[1] == "elevator"), fills(is_ship || given[1] == "ammo" || given[1] == "life"), kept_its(is_elevator ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassElevatorUsableComponent) : is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
+          kept_part(is_elevator ? std::unique_ptr<CUsableComponent>(new OpenUsable<CElevatorUsableComponent>) : is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : given[1] == "ammo" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CAmmoRechargeComponent>) : given[1] == "life" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CLifeRechargeComponent>)
                                                                                                                                                                                                           : std::make_unique<OpenUsable<CUsableComponent>>()),
           part(*kept_part) {
         saving().keep_in(is_station ? &nowhere : nullptr);
@@ -166,7 +167,12 @@ struct Level {
         StringId* const actions[] = {&its.m_prepare_left, &its.m_prepare_right, &its.m_use_begins, &its.m_usable_begins, &its.m_use, &its.m_usable, &its.m_use_leaves, &its.m_usable_leaves, &its.m_use_ends, &its.m_usable_ends,
                                      &its.m_use_idle};
         for (size_t i = 0; i < 11; ++i) *actions[i] = StringId(text(8 + i));
-        its.m_use_seconds = std::bit_cast<float>(uint32_t(std::stoul(given[19], nullptr, 16)));
+        if (auto* const elevator = dynamic_cast<CCharClassElevatorUsableComponent*>(&its)) {
+            StringId* const its_own[] = {&elevator->m_usable_up, &elevator->m_usable_down, &elevator->m_usable_arrives_up, &elevator->m_usable_arrives_down};
+            for (size_t i = 0; i < 4; ++i) *its_own[i] = StringId(text(19 + i));
+            smart.m_script.set("S.All");
+        }
+        its.m_use_seconds = std::bit_cast<float>(uint32_t(std::stoul(given.back(), nullptr, 16)));
         part.take_settings(&its, false);
         part.entity = &thing;
         for (auto [entity, animation] : {std::pair{&player, &animations[0]}, std::pair{&thing, &animations[1]}}) {
@@ -196,7 +202,7 @@ struct Level {
     CInputComponent input;
     CGunComponent gun;
     CSpecialEnergyComponent aeion;
-    bool is_ship, is_station, fills;
+    bool is_ship, is_station, is_elevator, fills;
     std::unique_ptr<CCharClassUsableComponent> kept_its;
     CCharClassUsableComponent& its;
     std::unique_ptr<CUsableComponent> kept_part;
@@ -243,6 +249,7 @@ void obey(Level& level, const std::vector<std::string>& given) {
         if (number(8)) player.parts.append(&level.gun);
     } else if (what == "music") g_music_stream = {String(kMusic), number(1) ? 1.0f : 0.0f};
     else if (what == "effects") level.effects.is_enabled = number(1), level.thing.on = number(2);
+    else if (what == "rides") part.ride_begins();
     else if (what == "shows") part.player_uses_it();
     else if (what == "begin") part.pre_begin_play();
     else if (what == "renew") part.renew();
@@ -287,7 +294,7 @@ void add_calls(lua_State* L, const char* table, std::initializer_list<const char
 namespace msr::game {
 const ActionCall::Span* action_tag(const CEntity&, const char*) { return nullptr; }
 bool action_has(const CEntity&, const char*) { return false; }
-bool plays_action(const CEntity& entity, const char* name) { return &entity == g_samus && g_whole.contains(name); }
+bool plays_action(const CEntity&, const char* name) { return g_whole.contains(name); }
 bool action_goes_on(const CEntity& entity, const StringId& name) { return (&entity == g_samus ? g_plays : g_its_plays).contains(name.c_str()); }
 bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) {
     std::printf("play %s '%s' %u\n", &entity == g_samus ? "player" : "thing", name, flags);
@@ -304,11 +311,13 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
     g_game->m_profile = String("p");
+    g_game->m_scenario = StringId("s000");
     static GameClock clock;
     g_clock = &clock;
     lua::g_state = lua::new_state();
-    add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess", "OnLevelChangeUse", "OnLevelChangeUseEnd"});
-    add_calls(lua::g_state, "guicallbacks", {"OnPlayerSecondaryGunsFire"});
+    add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess", "OnLevelChangeUse", "OnLevelChangeUseEnd", "All"});
+    add_calls(lua::g_state, "guicallbacks", {"OnPlayerSecondaryGunsFire", "OnElevatorUseMessageDeclined"});
+    add_calls(lua::g_state, "CurrentScenario", {"PreLE_Elevator_down", "PreLE_Elevator_up", "Pre_up_a"});
     add_calls(lua::g_state, "Scenario", {"OnLevelChangeUse"});
     std::unique_ptr<Level> level;
     for (std::string line; std::getline(std::cin, line);) {
@@ -325,6 +334,16 @@ int main() {
             std::printf(" deaf %d tanks %u items", level->input.m_is_deaf, tanks);
             for (const char* const each : kItems) std::printf(" %x", bits(level->items.amount(StringId(each))));
             std::printf(" Aeion %x", bits(level->aeion.m_amount));
+        }
+        if (level->is_elevator) {
+            std::printf(" deaf %d", level->input.m_is_deaf);
+            String key("");
+            if (g_game->m_board.get(StringId("PLAYER").hash(), StringId("CheckPointKey"), &key)) {
+                String start("[MANTAIN]");
+                g_game->m_board.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start);
+                std::printf(" keeps %s %s", key.c_str(), start.c_str());
+                forget("PLAYER");
+            }
         }
         std::puts("");
         const Vector3 at = level->player.place.place();

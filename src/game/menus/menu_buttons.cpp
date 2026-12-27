@@ -197,6 +197,14 @@ void BigMenuButtons::go_to(BigMenuButton& button, bool at_once, bool accepted, b
     }
 }
 
+void BigMenuButtons::step_area(BigMenuButton& area, float seconds) {
+    if (&area != m_chosen || m_seconds > 0) return step(area, seconds);
+    const ButtonLooks looks(area);
+    m_seconds -= seconds * 2.0f;
+    const float share = back_and_forth(m_seconds * -2.0f);
+    wear(area, mix(looks.faint, looks.on, ease(m_accepted ? 1.0f - share : share)));
+}
+
 void BigMenuButtons::step(BigMenuButton& button, float seconds) {
     if (!m_chosen) return;
     const ButtonLooks looks(button);

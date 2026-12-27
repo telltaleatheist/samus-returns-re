@@ -78,6 +78,7 @@
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/drop_component.h"
+#include "game/world/elevator_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
 #include "game/world/enemy_movement.h"
@@ -299,6 +300,8 @@ std::span<CClass* const> all_classes() {
         &game::CTutorialMissileComponent::s_class,
         &game::CAmmoRechargeComponent::s_class,
         &game::CCharClassUsableComponent::s_class,
+        &game::CCharClassElevatorUsableComponent::s_class,
+        &game::CElevatorUsableComponent::s_class,
         &game::CLifeRechargeComponent::s_class,
         &game::CCharClassSaveStationUsableComponent::s_class,
         &game::CSaveStationUsableComponent::s_class,

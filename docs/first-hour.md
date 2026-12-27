@@ -29,7 +29,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | **stops: its part isn't there, so its platform does nothing** |
 | 21 | `Door011`, the drained pool's way | the pool hurts while it is full | it hurts: from full energy she is dead in seconds (tried) |
 | 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops |
-| 23 | **the elevator**, `LE_Elevator_FromArea01_down` | `CElevatorUsableComponent` (1.9 KB), `GUI.ElevatorSetTarget` 0x22ED00, 0x2450D8, 0x24280C | **stops: she stands on it and nothing happens** (tried) |
+| 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (tried, with the pool of 20 taken away) |
 
 Beside the way there are tanks (`item_missiletank`, `item_energytank` and others): [items.md](items.md).
 
@@ -73,11 +73,11 @@ The pool already hurts, by its trigger, and its script counts her in and out.
 
 ## What the level's scripts call
 
-Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but these 33 are ported. One that isn't gives nothing back and is named in the log once.
+Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but these 29 are ported. One that isn't gives nothing back and is named in the log once.
 
 | functions | hang on |
 |---|---|
-| `GUI.ElevatorSetTarget` 0x22ED00, `ElevatorStartUseActionStep1InterArea` 0x2450D8, `ElevatorEndUseActionInterArea` 0x24280C, `HideElevatorStateShowHUDState` 0x242894; `Game.MinimapOnLevelStartUsingElevator` 0x244E84, `SetLoadScreenType` 0x23318C (0x39AEC4) | the elevators and the way into another area |
+| `Game.MinimapOnLevelStartUsingElevator` 0x244E84, `SetLoadScreenType` 0x23318C (0x39AEC4) | the map after a ride, and the picture while a level loads |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `StopMusic` 0x224FAC, `SetInGameMusicState` 0x23630C, `SetSFXMuted` 0x2283CC (0x1510D8) | the music of a level and of loading, and the sounds' volume |
 | `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `StartMeleeReminderTutorial` 0x23F2D4, `EndMeleeReminderTutorial` 0x23D8B0, `ForceEndMeleeReminderTutorial` 0x242830; `Game.OnMeleeTutorial` 0x22DB04 | the lesson of the counter, on the HUD |
 | `Game.AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC, `RemoveSpawnPointEntityToUpdateInCutscene` 0x245874 (0x183958, 0x162928), `ChangeCutscene` 0x22C400 (0x2ECE3C) | cutscenes: ours passes them over |

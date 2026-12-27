@@ -66,6 +66,15 @@ void CIngameMenu::enter_hud() {
 // Left out: what becomes of the touch that a widget has hold of (0x00449CF8), and that the window that asks is gone where the pause menu's states 11 and 12 come.
 void CIngameMenu::leave_hud() { g_menus->set_focus(this, false); }
 
+void CIngameMenu::step_message(float seconds) {
+    if (m_message.step(seconds)) {
+        if (m_message.fills_aeion()) fill_aeion();
+        do_kept_input();
+    }
+    if (m_message.begins_last()) m_aeion.m_speed = 0x1.d40eep-7f;   // as ever
+    m_message.step_buttons(seconds);
+}
+
 // Left out: the map, the panels' lock (0x0049BB2C), the weapons (0x0049C12C, 0x00475A00), the signs for what was found (0x00480128, 0x0047BB30, 0x0048ACC0), the
 // reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the count of Metroids (0x004787D8).
 void CIngameMenu::step_hud(float seconds) {
@@ -74,12 +83,7 @@ void CIngameMenu::step_hud(float seconds) {
         m_play_follows = true;
         return;
     }
-    if (m_message.step(seconds)) {
-        if (m_message.fills_aeion()) fill_aeion();
-        do_kept_input();
-    }
-    if (m_message.begins_last()) m_aeion.m_speed = 0x1.d40eep-7f;   // as ever
-    m_message.step_buttons(seconds);
+    step_message(seconds);
     if (m_is_changing) return;
     m_tutorial.step(seconds);
     step_energy(seconds);
@@ -92,7 +96,7 @@ void CIngameMenu::change_hud(float seconds) {
     if (m_change_seconds == 0 && !m_goes_by_a) stop_alarm();
     const float shown = step_change(seconds);
     step_hud(seconds);
-    set_alpha(m_windows.get(), shown);
+    if (!(m_is_leaving && m_next_state == kRide)) set_alpha(m_windows.get(), shown);   // the question of an elevator stays
     const auto& [upper, lower, side] = m_of_play;
     place(lower.get(), {0, interpolate(1, 0.875f, shown)});
     set_alpha_of(lower, shown);

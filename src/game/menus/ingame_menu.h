@@ -11,6 +11,7 @@
 #include "game/menus/menu_parts.h"
 #include "game/menus/message_window.h"
 #include "game/menus/tutorial_window.h"
+#include "game/menus/world_map_areas.h"
 
 namespace msr::game {
 
@@ -48,7 +49,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     static void declare(Declare<CIngameMenu>&) {}
     const CClass* get_class() const override { return &s_class; }
 
-    enum StateNumber : int32_t { kResting = 1, kPlay = 2, kSureToLeave = 6, kAfterDeath = 25 };
+    enum StateNumber : int32_t { kResting = 1, kPlay = 2, kSureToLeave = 6, kAfterDeath = 25, kRide = 26 };
 
     ~CIngameMenu() override;
     void on_start() override;                             // @ 0x0045648C
@@ -83,6 +84,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
 
     BigMenuButtons big_buttons();
+    BigMenuButtons areas();                               // of the map of the world
+    void show_known_areas();                              // on it, those where she has been, and their elevators. @ 0x0014F5AC
+    // The ride's: its elevator on that map, by its name there, and which way it goes. @ 0x0047621C
+    void set_elevator(const char* name, bool goes_down);
+    void show_ride(bool by_a);                            // goes to state 26. @ 0x0049AEBC
+    void end_ride();                                      // goes from there to state 2. @ 0x0049AE90
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
     enum KeptInput : int32_t { kKeptNone = 0, kKeptAccept = 1, kKeptBack = 2, kKeptStart = 3, kKeptL = 9, kKeptR = 10, kKeptRight = 17, kKeptLeft = 18,
@@ -118,6 +125,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObjectContainer> m_middle;            // +0xFE0
     PartRef<CLabel> m_info;                               // +0xFE4
     std::array<BigMenuButton, 4> m_big_buttons;           // +0xFE8, each without the mark that the title's have
+    PartRef<CDisplayObjectContainer> m_world_map;         // +0x12EC
+    std::array<BigMenuButton, kWorldMapAreas.size()> m_areas;   // +0x12F0, of kWorldMapAreas, its sprites alone
+    std::array<PartRef<CSprite>, kWorldMapAreas.size()> m_area_elevators;   // +0x1650
+    PartRef<CSprite> m_elevator_light;                    // +0x1674
+    PartRef<CSprite> m_samus_on_map;                      // +0x1678
     PartRef<CSprite> m_highlight_top;                     // +0x2198
     PartRef<CSprite> m_highlight_bottom;                  // +0x219C
     PartRef<CSprite> m_circle;                            // +0x21A0
@@ -128,14 +140,19 @@ class CIngameMenu : public CDisplayObjectContainer {
     TutorialWindow m_tutorial;                            // +0x23C4
     float m_state_seconds = 0;                            // +0x23FC
     bool m_accepted = false;                              // +0x2400
+    BigMenuButton* m_area = nullptr;                      // +0x2424, where she is; null in one that the map doesn't have
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
+    float m_on_map_seconds = 0;                           // +0x2530, of how her mark on the map glows
     LoopedMenuSound m_aeion_rises;                        // +0x2544
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
     float m_aeion_blinks = 0;                             // +0x2560, the seconds of what an ability would take
     float m_aeion_cost_alpha = 0;                         // +0x2564, of the same
+    bool m_elevator_was_shown = false;                    // +0x2578
+    bool m_elevator_goes_down = false;                    // +0x2579
+    PartRef<CSprite> m_elevator;                          // +0x257C
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
@@ -169,11 +186,13 @@ class CIngameMenu : public CDisplayObjectContainer {
     void find_background();
     void find_hud();
     void find_others();
+    void find_world_map();
     void set_title(const char* text);                     // and makes room for it
     // State 2 and the energy, in ingame_menu_play.cpp.
     void go_on_to_play();                                 // the end of 0x0044F90C
     void enter_hud();                                     // @ 0x0049E70C
     void leave_hud();                                     // @ 0x0049E3F4
+    void step_message(float seconds);                     // @ 0x0048A604
     void step_hud(float seconds);                         // @ 0x0044CC48
     void change_hud(float seconds);                       // @ 0x00472264
     void step_energy(float seconds);                      // @ 0x0047F864
@@ -216,6 +235,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void accept_sure_to_leave();                          // @ 0x004524D4
     void go_back_sure_to_leave();                         // @ 0x004525C0
     void go_to_question_before();
+    // State 26, in ingame_menu_ride.cpp.
+    void enter_ride();                                    // @ 0x0046A354
+    void leave_ride();                                    // @ 0x00453ED0
+    void step_ride(float seconds);                        // @ 0x0046F7CC
+    void step_elevator();                                 // in it
+    void change_ride(float seconds);                      // @ 0x00486DC0, 0x00486DBC
     // What both questions do alike.
     struct Texts {
         const char *title, *info, *first, *second;

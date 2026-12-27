@@ -116,6 +116,7 @@ program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
 program("ball_in_play", target="ball_in_play_probe", needs=["MSR_DUMP"])
 program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
+program("elevator_in_play", target="elevator_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)

@@ -204,6 +204,8 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_ammo.cpp
   src/game/menus/ingame_menu_play.cpp
   src/game/menus/ingame_menu_question.cpp
+  src/game/menus/ingame_menu_ride.cpp
+  src/game/menus/world_map_areas.cpp
   src/game/menus/menu_buttons.cpp
   src/game/menus/main_menu.cpp
   src/game/menus/main_menu_big_buttons.cpp
@@ -329,6 +331,7 @@ add_library(msr_game STATIC
   src/game/world/ship_recharge_component.cpp
   src/game/world/save_station_component.cpp
   src/game/world/recharge_components.cpp
+  src/game/world/elevator_component.cpp
   src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
@@ -621,6 +624,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(items_in_play_probe EXCLUDE_FROM_ALL tests/world/items_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(items_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(items_in_play_probe PRIVATE tests/graphics)
+add_executable(elevator_in_play_probe EXCLUDE_FROM_ALL tests/world/elevator_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(elevator_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(elevator_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)

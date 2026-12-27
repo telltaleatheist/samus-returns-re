@@ -68,6 +68,7 @@ class CUsableComponent : public CComponent {
     virtual bool can_be_used() const { return true; }        // vtable +0x90. @ 0x005ACA30
     virtual void find();                             // vtable +0x94. @ 0x002FB17C
     virtual void player_uses_it() {}                 // vtable +0xD0, by an event of the player's action. @ 0x002FB08C
+    virtual void ride_begins() {}                    // vtable +0xD4, by an event of its own action. @ 0x002FAFAC
 
     // Called by name, by its script.
     void activate(MemoryStream& given);              // @ 0x002FB090
@@ -96,9 +97,10 @@ class CUsableComponent : public CComponent {
     virtual void was_declined() { stop_use(); }      // vtable +0xE0. @ 0x002F9F94
     virtual void was_refused() { stop_use(); }       // vtable +0xE4. @ 0x002FAA6C
     virtual void was_told() {}                       // vtable +0xE8. @ 0x002FAB90
+    virtual void player_comes() {}                   // vtable +0x104, as prepare_use begins. @ 0x002FAED4
     void begin_use();                                // vtable +0xEC. @ 0x002FB0EC
-    void stop_use();                                 // vtable +0xF0. @ 0x002FB560
-    void go_on_using();                              // vtable +0xF4. @ 0x002FAF00
+    virtual void stop_use();                         // vtable +0xF0. @ 0x002FB560
+    virtual void go_on_using();                      // vtable +0xF4. @ 0x002FAF00
     virtual void end_use(bool says_so);              // vtable +0xF8. @ 0x002FAFB0
     virtual void was_turned_on() {}                  // vtable +0xFC, by activate(). @ 0x002F92F8
     virtual void was_turned_off() {}                 // vtable +0x100. @ 0x002F93D8
@@ -116,6 +118,7 @@ class CUsableComponent : public CComponent {
     virtual void use_steps(float delta);             // vtable +0x14C. @ 0x002F939C
     virtual void use_ends() {}                       // vtable +0x150. @ 0x002FB608
     virtual void leave_steps(float delta);           // vtable +0x158. @ 0x002FADD4
+    virtual void leave_ends() {}                     // vtable +0x15C. @ 0x002FAB8C
     void end_steps(float delta);                     // vtable +0x164. @ 0x002F9DB0
     virtual void end_ends() { m_player = {}; }       // vtable +0x168. @ 0x002F93DC
 

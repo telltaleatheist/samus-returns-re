@@ -18,6 +18,8 @@
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
+#include "game/world/smart_object.h"
+#include "game/world/usable_component.h"
 
 namespace msr::game {
 
@@ -160,6 +162,12 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 182:   // 0x00357CA8, and 161 and 169 below. Left out: the other kinds that her movement hears
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
             return;
+        case 89: {   // 0x00357CBC, of the thing that is used, or of the player
+            static const StringId kUsable("USABLE"), kSmartObject("SMARTOBJECT");
+            if (CComponent* const usable = entity->part(kUsable); usable && is_a(*usable, &CUsableComponent::s_class)) return static_cast<CUsableComponent*>(usable)->ride_begins();
+            if (CComponent* const object = entity->part(kSmartObject); object && is_a(*object, &CSmartObjectComponent::s_class)) return static_cast<CSmartObjectComponent*>(object)->ride_begins();
+        }
+            [[fallthrough]];
         case 33: case 37:
             if (auto* const player = dynamic_cast<CPlayerMovement*>(entity->way(Way::kMovement))) player->happened(kind);
             return;

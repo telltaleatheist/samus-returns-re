@@ -1119,6 +1119,30 @@ int main() {
             std::printf("\n");
         } else if (what == "ingame_steps") {
             step_ingame(ingame_menu(ingame), ingame_parts, std::stoi(part[1]));
+        } else if (what == "ride_knows") {           // on the requests of ride_state.py
+            g_game->m_board.clear();
+            for (size_t i = 1; i < part.size(); ++i) {
+                if (part[i] == "s110_surfaceb") g_game->m_board.set(StringId("s000_surface").hash(), StringId("s110_surfaceb_discovered"), true);
+                for (const WorldMapArea& area : kWorldMapAreas)
+                    if (part[i] == area.m_name) keep_as_known(StringId(area.m_levels));
+            }
+            ingame_menu(ingame).show_known_areas();
+        } else if (what == "ride_in") {
+            g_game->m_scenario = StringId(part[1].c_str());
+            for (const WorldMapArea& area : kWorldMapAreas)
+                if (part[1] == area.m_name) g_game->m_scenario = StringId(area.m_levels);
+        } else if (what == "ride_elevator") {
+            ingame_menu(ingame).set_elevator(part[1].c_str(), part[2] == "1");
+        } else if (what == "ride_steps") {
+            for (int i = std::stoi(part[1]); i > 0; --i) {
+                CIngameMenu& m = ingame_menu(ingame);
+                m.step(std::bit_cast<float>(0x3D088889));
+                const auto number = [&m](const BigMenuButton* which) { return which >= m.m_areas.data() && which < m.m_areas.data() + m.m_areas.size() ? int(which - m.m_areas.data()) : -1; };
+                std::printf("ride %d %d %d %d %d%d%d%d %d %d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving, m.m_waits_longer, number(m.m_chosen), number(m.m_area));
+                for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
+                std::printf("\n");
+                for (const std::string& path : ingame_parts) show_ingame_part(path);
+            }
         } else if (what == "language") {
             std::printf("language %s\n", text::language_name(std::stoi(part[1])));
         } else if (what == "tree") {
