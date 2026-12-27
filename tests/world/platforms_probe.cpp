@@ -58,6 +58,7 @@ struct Usable : CUsableComponent {
 };
 
 struct Movement : CPlayerMovement {
+    Vector3 drop_from(const Vector3& from, float, bool*, Touch*) override { return from; }
     void round_done(const MoveRound&) override {}
     void let_run(bool) override {}
     void landed() override {}

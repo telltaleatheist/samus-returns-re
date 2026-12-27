@@ -40,6 +40,7 @@ class CMorphBallMovement : public CPlayerMovement {
     void input_ends() override;                                      // @ 0x0033CC68
     void input_begins() override;                                    // @ 0x0033C170
 
+    Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch) override;   // @ 0x0033894C
     bool is_samus() const { return false; }                          // @ 0x005E569C
     bool is_ball() const { return true; }                            // @ 0x005E5694
     bool is_inside_queen() const { return false; }                   // what +0x4A8 leads to

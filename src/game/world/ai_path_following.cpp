@@ -299,6 +299,7 @@ bool FollowingMode::keeps_to_line() const {
 }
 
 void FollowingMode::forget_order() {
+    is_there_now();
     m_wanted.reset();
     m_follow = {};
 }

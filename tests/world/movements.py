@@ -889,10 +889,9 @@ def changes(rng):
             if ball_plays:
                 both.do("3", rng.randrange(2), more=floats(0, -1, 0, 0, 0.5))
             both.do("O", rng.choice((1, 9, 0x209)), more=place)
+            both.do("d", more=place + floats(rng.choice((5, 90, 400))))
             if ball_plays:
                 both.do("C")
-            else:
-                both.do("d", more=place + floats(rng.choice((5, 90, 400))))
             bits_of = ball_plays | (rng.random() < 0.1) << 1 | rng.randrange(2) << 2 | (rng.random() < 0.3) << 3 | rng.randrange(2) << 4 | (rng.random() < 0.2) << 5 | rng.randrange(2) << 7
             bits_of |= rng.randrange(3) << 8
             wanted = (1 if ball_plays else 2) if rng.random() < 0.9 else rng.choice((1, 2))

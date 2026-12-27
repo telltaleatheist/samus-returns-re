@@ -178,8 +178,7 @@ class CSamusMovement : public CPlayerMovement {
     Vector3 m_low_edge_look{0, 0, 0};                // +0xBD0, how she looked then
     // +0xBDC not kept, 8 bytes: what is below
 
-    // Down from there with her collider, at most so far: where she is then, and what she touches. Without anything there: that place. vtable +0x9C. @ 0x002C4920
-    Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch);
+    Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch) override;   // @ 0x002C4920
 
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);

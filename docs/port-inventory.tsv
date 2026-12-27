@@ -9471,7 +9471,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight	
 0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai	
 0030D5C0	448	20		319	bosses	high	class 007819C4: vtable			
-0030D780	316			319	bosses	high	class 007819C4: vtable			
+0030D780	316			319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::take_settings	alpha_ram	
 0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C			
 0030D97C	360	12		319	bosses	high	class 007819C4: constructor	src/game/world/alpha_ai.h CAlphaAIComponent	alpha_ai	
 0030DAE4	16			319	bosses	high	class 007819C4: vtable			
@@ -10093,7 +10093,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00337A2C	1696	32		725	samus	high	file 725: between 00337970 and 00338B0C	src/game/world/ball_movement.cpp touched	ball_in_level	
 003380CC	32			725	samus	high	file 725: between 00337970 and 00338B0C			
 003380EC	2144	16		725	samus	high	file 725: between 00337970 and 00338B0C			
-0033894C	340	16		725	samus	high	file 725: between 00337970 and 00338B0C			
+0033894C	340	16		725	samus	high	file 725: between 00337970 and 00338B0C	src/game/world/ball_movement.cpp CMorphBallMovement::drop_from	player_changes	
 00338AA0	52			725	samus	high	file 725: between 00337970 and 00338B0C			
 00338AD4	56	4		725	samus	high	file 725: between 00337970 and 00338B0C	src/game/world/ball_movement.cpp stop	ball_rolls	
 00338B0C	2324	20		725	samus	high	file 725: reads its variable 0079150C			
@@ -10933,40 +10933,40 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037A9EC	172	20		129	samus	high	class 0077A768: constructor			
 0037AA98	16			129	samus	high	class 0077A768: vtable			
 0037AAA8	400	16		129	samus	high	class 0077A768: vtable			
-0037AC38	20	4			enemies	weak	related code 0.65, strength 1.8: callers, neighbors			
+0037AC38	20	4			enemies	weak	related code 0.65, strength 1.8: callers, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::enter	alpha_ram	
 0037AC4C	8				enemies	weak	related code 0.80, strength 2.0: callers, neighbors			
 0037AC54	8				enemies	likely	related code 0.88, strength 2.5: callers, neighbors			
 0037AC5C	8				enemies	likely	related code 0.89, strength 2.0: callers, neighbors			
 0037AC64	8				enemies	likely	related code 0.93, strength 2.5: callers, neighbors			
-0037AC6C	684	8			enemies	likely	related code 0.93, strength 2.2: callers, callees, neighbors			
-0037AF18	664	16			enemies	likely	related code 1.00, strength 2.6: callers, callees, neighbors			
-0037B1B0	20	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors			
-0037B1C4	300	16			enemies	likely	related code 1.00, strength 2.5: callers, neighbors			
+0037AC6C	684	8			enemies	likely	related code 0.93, strength 2.2: callers, callees, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::begins_to_warn	alpha_ram	
+0037AF18	664	16			enemies	likely	related code 1.00, strength 2.6: callers, callees, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::begins_to_turn	alpha_ram	
+0037B1B0	20	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::change	alpha_ram	
+0037B1C4	300	16			enemies	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::brake	alpha_ram	
 0037B2F0	64		create	141	enemies	high	class 0077B924: create			
-0037B330	32	4		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC			
+0037B330	32	4		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC	src/game/world/aerial_ramming.cpp CAerialRammingAttack::enter	alpha_ram	
 0037B350	8			141	enemies	high	file 141: between 0037B2F0 and 0037B6AC			
-0037B358	400	4		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC			
-0037B4E8	452	12		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC			
-0037B6AC	56	8		141	enemies	high	file 141: reads its variable 0070F780			
-0037B6E4	692	20			enemies	weak	related code 0.65, strength 2.5: callers, neighbors			
-0037B998	32	8			enemies	weak	related code 0.83, strength 2.5: callers, neighbors, callees			
-0037B9B8	160	8			enemies	weak	related code 0.74, strength 2.8: callers, callees, neighbors			
+0037B358	400	4		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC	src/game/world/aerial_ramming.cpp CAerialRammingAttack::warn	alpha_ram	
+0037B4E8	452	12		141	enemies	high	file 141: between 0037B2F0 and 0037B6AC	src/game/world/aerial_ramming.cpp CAerialRammingAttack::turn	alpha_ram	
+0037B6AC	56	8		141	enemies	high	file 141: reads its variable 0070F780	src/game/world/aerial_ramming.cpp CAerialRammingAttack::change	alpha_ram	
+0037B6E4	692	20			enemies	weak	related code 0.65, strength 2.5: callers, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::glide	alpha_ram	
+0037B998	32	8			enemies	weak	related code 0.83, strength 2.5: callers, neighbors, callees	src/game/world/aerial_ramming.cpp CAerialRammingAttack::enter	alpha_ram	
+0037B9B8	160	8			enemies	weak	related code 0.74, strength 2.8: callers, callees, neighbors	src/game/world/aerial_ramming.cpp CAerialRammingAttack::ram	alpha_ram	
 0037BA58	4			309	bosses	high	class 0078144C: vtable			0037BA5C
 0037BA5C	4			141	enemies	high	class 0077B924: vtable			
 0037BA60	4		fields	141	enemies	high	class 0077B924: fields			
-0037BA64	12			141	enemies	high	file 141: between 0037BA60 and 0037BC38			0037BA70
-0037BA70	456	24		141	enemies	high	file 141: between 0037BA60 and 0037BC38			
-0037BC38	1216	44		141	enemies	high	class 0077B924: vtable			
-0037C0F8	300	8		141	enemies	high	file 141: reads its variable 0070F784			
+0037BA64	12			141	enemies	high	file 141: between 0037BA60 and 0037BC38	src/game/world/aerial_ramming.h CAerialRammingAttack::past_her	alpha_ram	0037BA70
+0037BA70	456	24		141	enemies	high	file 141: between 0037BA60 and 0037BC38	src/game/world/aerial_ramming.cpp CAerialRammingAttack::end_with	alpha_ram	
+0037BC38	1216	44		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::met	alpha_ram	
+0037C0F8	300	8		141	enemies	high	file 141: reads its variable 0070F784	src/game/world/aerial_ramming.cpp CAerialRammingAttack::look_how_near	alpha_rams	
 0037C224	4			309	bosses	high	class 0078144C: vtable			0037C228
-0037C228	644	36		141	enemies	high	class 0077B924: vtable			
-0037C4AC	204	4		141	enemies	high	file 141: between 0037C228 and 0037C578			
-0037C578	176	8		141	enemies	high	class 0077B924: vtable			
+0037C228	644	36		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::event_148	alpha_ram	
+0037C4AC	204	4		141	enemies	high	file 141: between 0037C228 and 0037C578	src/game/world/aerial_ramming.cpp CAerialRammingAttack::leaves_place	alpha_ram	
+0037C578	176	8		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::step	alpha_ram	
 0037C628	4			304	bosses	high	class 00781190: vtable			0037C62C
-0037C62C	132	4		141	enemies	high	class 0077B924: vtable			
-0037C6B0	56			141	enemies	high	class 0077B924: vtable			
-0037C6E8	20	4		141	enemies	high	file 141: between 0037C6B0 and 0037C6FC			
-0037C6FC	748	88		141	enemies	high	class 0077B924: constructor			
+0037C62C	132	4		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::begins	alpha_ram	
+0037C6B0	56			141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::take_settings	alpha_ram	
+0037C6E8	20	4		141	enemies	high	file 141: between 0037C6B0 and 0037C6FC	src/game/world/aerial_ramming.cpp CAerialRammingAttack::change	alpha_ram	
+0037C6FC	748	88		141	enemies	high	class 0077B924: constructor	src/game/world/aerial_ramming.h CAerialRammingAttack::CAerialRammingAttack	alpha_ram	
 0037C9E8	16			141	enemies	high	class 0077B924: vtable			
 0037C9F8	4			304	bosses	high	class 00781190: vtable			0037C9FC
 0037C9FC	252	12		141	enemies	high	class 0077B924: vtable			
@@ -11325,8 +11325,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039144C	168	12		320	bosses	high	class 00781A60: accessor	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::add_mine_path	alpha_ai	
 003914F4	152			320	bosses	high	file 320: between 0039144C and 003916E4	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::add_mine_path	alpha_ai	
 0039158C	344	32		320	bosses	high	file 320: between 0039144C and 003916E4			
-003916E4	988	20		320	bosses	high	file 320: reads its variable 00781A98			
-00391AC0	640	12		320	bosses	high	class 00781A60: vtable			
+003916E4	988	20		320	bosses	high	file 320: reads its variable 00781A98	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::where_she_is	alpha_ram	
+00391AC0	640	12		320	bosses	high	class 00781A60: vtable	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::step	alpha_rams	
 00391D40	24			320	bosses	high	class 00781A60: vtable			
 00391D58	144	16		320	bosses	high	class 00781A60: sets its vtable	src/game/world/alpha_ai.h CBaseAlphaAIComponent	alpha_ai	
 00391DE8	16			320	bosses	high	class 00781A60: vtable			
@@ -12441,7 +12441,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CC5A8	4			304	bosses	high	class 00781190: vtable			
 003CC5AC	4			309	bosses	high	class 0078144C: vtable			003CC5B0
 003CC5B0	208	4		304	bosses	high	class 00781190: vtable			
-003CC680	24	4		304	bosses	high	class 00781190: constructor			
+003CC680	24	4		304	bosses	high	class 00781190: constructor	src/game/world/aerial_ramming.h CAlphaAerialRammingAttack::CAlphaAerialRammingAttack	alpha_ram	
 003CC698	16			304	bosses	high	class 00781190: vtable			
 003CC6A8	80	4	create	305	bosses	high	class 0078121C: create			
 003CC6F8	4		fields	305	bosses	high	class 0078121C: fields			
@@ -12805,14 +12805,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E56DC	24			321	bosses	high	class 00781AEC: vtable	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::after_reading	alpha_ai	
 003E56F4	1508	904	fields	321	bosses	high	class 00781AEC: fields	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::declare	registrations	
 003E5CD8	300	12		321	bosses	high	class 00781AEC: vtable			
-003E5E04	684	172		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
+003E5E04	684	172		321	bosses	high	file 321: between 003E5CD8 and 003E6344	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::add_attacks	alpha_ram	
 003E60B0	336	60		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
 003E6200	324	68		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
 003E6344	8		create	321	bosses	high	class 00781C6C: create			
 003E634C	1904	908	fields	321	bosses	high	class 00781C6C: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassAlphaAIComponent::declare	registrations	
 003E6ABC	16			321	bosses	high	class 00781C6C: vtable			
 003E6ACC	4			321	bosses	high	class 00781C6C: vtable			
-003E6AD0	372	68		321	bosses	high	class 00781AEC: vtable			
+003E6AD0	372	68		321	bosses	high	class 00781AEC: vtable	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::add_attacks	alpha_ram	
 003E6C44	624	200		321	bosses	high	file 321: between 003E6AD0 and 003E6EB4			
 003E6EB4	8		create	321	bosses	high	class 00781C8C: create			
 003E6EBC	1912	916	fields	321	bosses	high	class 00781C8C: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassAlphaEvolvedAIComponent::declare	registrations	
@@ -13642,7 +13642,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041D3B0	4			308	bosses	high	class 007813C0: vtable			
 0041D3B4	64		create	143	enemies	high	class 0077BA3C: create			
 0041D3F4	4		fields	143	enemies	high	class 0077BA3C: fields			
-0041D3F8	292	84		143	enemies	high	class 0077BA3C: constructor			
+0041D3F8	292	84		143	enemies	high	class 0077BA3C: constructor	src/game/world/aerial_ramming.h CCharClassAerialRammingAttack::CCharClassAerialRammingAttack	alpha_ram	
 0041D51C	76	4		143	enemies	high	class 0077BA3C: vtable			
 0041D568	4			314	bosses	high	class 00781708: vtable			0041D56C
 0041D56C	72	4		143	enemies	high	class 0077BA3C: vtable			
@@ -19071,15 +19071,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B7688	308	12		129	samus	high	file 129: reads its variable 0070E448			
 005B77BC	428	40		129	samus	high	file 129: reads its variable 0077A788			
 005B7968	12	4	returns constant	129	samus	high	class 0077A768: vtable			
-005B7974	156	4		141	enemies	high	class 0077B924: vtable			
-005B7A10	688	12		141	enemies	high	file 141: between 005B7974 and 005B7CC0			
-005B7CC0	184	8		141	enemies	high	class 0077B924: vtable			
-005B7D78	724	24		141	enemies	high	file 141: between 005B7CC0 and 005B86E0			
-005B804C	636	24		141	enemies	high	file 141: between 005B7CC0 and 005B86E0			
-005B82C8	1048	44		141	enemies	high	file 141: between 005B7CC0 and 005B86E0			
-005B86E0	60			141	enemies	high	class 0077B924: vtable			005B871C
-005B871C	192	12		141	enemies	high	file 141: between 005B86E0 and 005B89D0			
-005B87DC	500	16		141	enemies	high	file 141: between 005B86E0 and 005B89D0			
+005B7974	156	4		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::may_be_chosen	alpha_ram	
+005B7A10	688	12		141	enemies	high	file 141: between 005B7974 and 005B7CC0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::is_free	alpha_ram	
+005B7CC0	184	8		141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::action	alpha_ram	
+005B7D78	724	24		141	enemies	high	file 141: between 005B7CC0 and 005B86E0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::goes	alpha_ram	
+005B804C	636	24		141	enemies	high	file 141: between 005B7CC0 and 005B86E0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::from_there	alpha_ram	
+005B82C8	1048	44		141	enemies	high	file 141: between 005B7CC0 and 005B86E0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::find_way	alpha_ram	
+005B86E0	60			141	enemies	high	class 0077B924: vtable	src/game/world/aerial_ramming.cpp CAerialRammingAttack::ends	alpha_ram	005B871C
+005B871C	192	12		141	enemies	high	file 141: between 005B86E0 and 005B89D0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::ends	alpha_ram	
+005B87DC	500	16		141	enemies	high	file 141: between 005B86E0 and 005B89D0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::to_her	alpha_ram	
 005B89D0	12	4	returns constant	141	enemies	high	class 0077B924: vtable			
 005B89DC	12	4	returns constant	110	graphics-engine	high	class 00779D3C: vtable			
 005B89E8	8				graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
@@ -22397,8 +22397,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A7120	372				bosses	weak	related code 0.72, strength 1.5: callers			
 006A7294	4				unknown	none	no evidence			
 006A7298	4				enemies	weak	related code 0.86, strength 1.0: neighbors			
-006A729C	244				enemies	likely	related code 0.95, strength 2.3: callers			
-006A7390	364				enemies	likely	related code 1.00, strength 2.6: callers, neighbors, callees			
+006A729C	244				enemies	likely	related code 0.95, strength 2.3: callers	src/game/world/aerial_ramming.cpp CAerialRammingAttack::change	alpha_ram	
+006A7390	364				enemies	likely	related code 1.00, strength 2.6: callers, neighbors, callees	src/game/world/aerial_ramming.cpp CAerialRammingAttack::step	alpha_ram	
 006A74FC	96				enemies	likely	related code 1.00, strength 2.0: callers, neighbors			
 006A755C	4				unknown	none	no evidence			
 006A7560	4				unknown	none	no evidence			
@@ -22807,7 +22807,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B78BC	12				samus	weak	related code 0.84, strength 1.7: callers, neighbors			
 006B78C8	12				samus	weak	related code 0.77, strength 1.7: callers, neighbors			
 006B78D4	12				world	weak	related code 0.60, strength 1.5: callers			
-006B78E0	4				enemies	likely	related code 1.00, strength 2.5: callers, callees			
+006B78E0	4				enemies	likely	related code 1.00, strength 2.5: callers, callees	src/game/world/aerial_ramming.h CAerialRammingAttack::past_her	alpha_ram	
 006B78E4	152	20			unknown	none	no evidence			
 006B797C	12				samus	weak	related code 0.80, strength 2.0: callers, neighbors			
 006B7988	32				enemies	weak	related code 0.65, strength 1.8: callers, neighbors			

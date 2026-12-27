@@ -58,6 +58,7 @@ struct Hears : StepListener {
     int number;
 } hears[] = {Hears(0), Hears(1)};
 struct Player : CPlayerMovement {
+    Vector3 drop_from(const Vector3& from, float, bool*, Touch*) override { return from; }
     void let_run(bool) override {}
     void landed() override {}
 };

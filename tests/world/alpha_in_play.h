@@ -52,6 +52,7 @@ using namespace msr::game;
 namespace {
 
 void at_step(uint32_t frame);                        // the test's own
+PcInput* keyboard = nullptr;                         // what the game reads the player's keys from
 
 constexpr uint32_t kAsk = 60, kPut = 200;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
@@ -132,7 +133,7 @@ Alpha alpha() {
 }
 
 // A shot at a part of it.
-HitResult shoot(const Alpha& it, uint32_t kinds, const char* part) {
+[[maybe_unused]] HitResult shoot(const Alpha& it, uint32_t kinds, const char* part) {
     auto* const colliders = dynamic_cast<CCollisionComponent*>(it.own->way(Way::kCollision));
     Hit hit;
     hit.m_damage = 100, hit.m_kinds = kinds;
@@ -167,7 +168,7 @@ bool fight_is_on(const Alpha& it) { return it.ai->m_fights && door_is(CDoorLifeC
 
 // The run asks this one each step what is pressed; here it looks instead.
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { keyboard = &input, at_step(frame); }
 
 int play(uint32_t steps, int checks) {
     std::setvbuf(stdout, nullptr, _IOLBF, 0);

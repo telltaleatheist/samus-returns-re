@@ -230,6 +230,14 @@ void CFXComponent::show_at_joint(const StringId& name, const StringId& path, con
     let_emit(*its, true);
 }
 
+void CFXComponent::play_to_end(const StringId& name) {
+    HeldEffect* const its = effect(name);
+    if (!its || its->m_marks >> 24 != HeldEffect::kOfParticles >> 24) return;
+    its->m_object.end_after_last();
+    enable(name, true, true);
+    let_emit(*its, true);
+}
+
 void CFXComponent::end_and_let_go(const StringId& name) {
     HeldEffect* const its = effect(name);
     if (!its) return;

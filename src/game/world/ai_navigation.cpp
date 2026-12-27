@@ -61,11 +61,19 @@ void CAINavigationComponent::declare(Declare<CAINavigationComponent>&) {}
 void NavigationMode::step(float) {
     if (m_order.look) m_look = *m_order.look;
     if (m_order.how_much) m_how_much = *m_order.how_much;
+    if (m_order.when_there) m_when_there = *m_order.when_there;
+}
+
+void NavigationMode::is_there_now() {
+    if (!m_when_there) return;
+    m_when_there(*m_entity);
+    m_when_there = nullptr;
 }
 
 void NavigationMode::take(const NavigationOrder& order, bool all) {
     take_one(m_order.look, order.look, all);
     take_one(m_order.how_much, order.how_much, all);
+    take_one(m_order.when_there, order.when_there, all);
 }
 
 bool NavigationMode::may_go(const Vector3&, const Vector3& to, Vector3* out) const {
@@ -87,12 +95,11 @@ void StandingMode::step(float delta) {
     const CComponent* const ai = m_entity->way(Way::kAI);
     if (!ai || !ai->goes_by_motion_speed()) {
         m_how_much = m_to_stand.how_much.value_or(1.0f);
-        return;
+    } else if (const auto* const movement = dynamic_cast<const CMovementComponent*>(m_entity->way(Way::kMovement))) {   // FIX (A): without one the original reads through null
+        const float far = length(between(m_entity->place.place(), m_place)), speed = movement->CMovementComponent::motion_speed();
+        if (canonical(m_how_much * canonical(speed * delta)) > far) m_how_much = canonical(canonical(far / delta) / speed);
     }
-    const auto* const movement = dynamic_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
-    if (!movement) return;                           // FIX (A): the original reads through null
-    const float far = length(between(m_entity->place.place(), m_place)), speed = movement->CMovementComponent::motion_speed();
-    if (canonical(m_how_much * canonical(speed * delta)) > far) m_how_much = canonical(canonical(far / delta) / speed);
+    if (plane::near(m_how_much, 0, 0.001f)) is_there_now();
 }
 
 // One that would go past the place ends there.

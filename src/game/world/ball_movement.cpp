@@ -135,6 +135,19 @@ void CMorphBallMovement::turned_on() {
     m_hittable = usual_collider();
 }
 
+Vector3 CMorphBallMovement::drop_from(const Vector3& from, float below, bool* touches, Touch* touch) {
+    if (!g_level_shapes) return from;
+    const Collider* const its = m_by_action ? m_by_action : m_usual;
+    SoonestTouch first;
+    const Vector2 way{0, -below};
+    // FIX (A): without a collider or its shape the original reads through null.
+    const bool found = its && its->m_shape && g_level_shapes->m_space.test_way(stopping, *its->m_shape, place_and_scale(from, {1, 1, 1}), way, &first);
+    if (touches) *touches = found;
+    if (!found) return from;
+    if (touch) *touch = first.m_touch;
+    return plus(from, times({way.x, way.y, 0}, first.m_touch.m_contact.m_share));
+}
+
 void CMorphBallMovement::turned_off() {
     use_collider(usual_collider());
     m_hittable = usual_collider();

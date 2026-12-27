@@ -104,6 +104,7 @@ struct Character : CCharacterMovement {
     void round_done(const MoveRound& round) override { keep_smart_object(round); }
 };
 struct Player : CPlayerMovement {
+    Vector3 drop_from(const Vector3& from, float, bool*, Touch*) override { return from; }
     void round_done(const MoveRound& round) override { keep_smart_object(round); }
     void let_run(bool) override {}
     void landed() override { ++times_landed; }
@@ -850,7 +851,7 @@ int main() {
                 const auto below = read_one<float>();
                 bool touches = false;
                 Touch touch;
-                const Vector3 at = dynamic_cast<CSamusMovement&>(*movement).drop_from(from, below, &touches, &touch);
+                const Vector3 at = dynamic_cast<CPlayerMovement&>(*movement).drop_from(from, below, &touches, &touch);
                 say(touches, at.x, at.y, at.z), say_touch("dropped", touch);
                 answer = said, said.clear();
                 break;

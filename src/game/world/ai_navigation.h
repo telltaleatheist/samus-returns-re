@@ -1,6 +1,7 @@
 // Where a creature goes: its AI gives the order, and this part tells its movement the way in each step. docs/ai.md, "Where it goes".
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -57,7 +58,7 @@ struct NavigationOrder {
 
     std::optional<Vector3> look;                     // +0x04
     std::optional<float> how_much;                   // +0x14, of its speed, 0 to 1
-    // +0x1C not kept, 12 bytes: a function to call once it no longer moves; nothing ported gives one
+    std::optional<std::function<void(CEntity&)>> when_there;   // +0x1C, to call once: at the end of its path, or, for one that stands, when it has come to rest
     Kind kind = Kind::kAny;                          // +0x28
     std::optional<Vector3> place;                    // +0x2C, of one to stand: where
     PathOrder follow;                                // +0x2C, of one to follow a path
@@ -86,8 +87,12 @@ class NavigationMode {
     Vector3 m_place{0, 0, 0};                        // +0x10, where it goes
     Vector3 m_look{0, 0, 0};                         // +0x1C
     float m_how_much = 0;                            // +0x28
+    std::function<void(CEntity&)> m_when_there;      // +0x2C, of the last order that gave one
     const CCharClassAINavigationComponent* m_its = nullptr;   // +0x34
     NavigationOrder m_order;                         // +0x38
+
+ protected:
+    void is_there_now();                             // calls that function, once. In 0x003FC430 and 0x00407458
 };
 
 // It goes to a place and stays there. vtable 0x006DBF3C. @ 0x003FC5E8

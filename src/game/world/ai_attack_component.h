@@ -4,6 +4,7 @@
 
 #include "game/world/attack.h"
 #include "game/world/attack_component.h"
+#include "game/world/scenario.h"
 
 namespace msr::game {
 
@@ -49,7 +50,8 @@ class CAIAttackComponent : public CAttackComponent {
     bool m_met = false;                              // +0x189, within a step
     bool m_met_wall = false;                         // +0x18A
     // +0x18B not kept, 1 byte: that its AI was stopped; nothing found sets it
-    // +0x18C not kept, 52 bytes: of a counter (0x00325634)
+    // +0x18C not kept, 4 bytes: of a counter (0x00325634)
+    LevelPath m_way;                                 // +0x190, that an attack goes along: its own, not one of the level's
     bool m_touched = false;                          // +0x1C0
     uint32_t m_countered_by = 0;                     // +0x1C4, which blow countered it, as CAbilityComponent::m_blow; nothing ported sets it (0x00325634)
     String m_bumped{""};                             // +0x1C8, what its action ended with: NONE or WALL, and empty before the first

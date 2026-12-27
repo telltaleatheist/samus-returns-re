@@ -59,6 +59,7 @@ class CFXComponent : public CComponent {
     void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
     // The one that it keeps by that name, or a new one that goes along with the joint; its particles are born. As at 0x002EF5EC
     void show_at_joint(const StringId& name, const StringId& path, const char* joint);
+    void play_to_end(const StringId& name);                          // from its start, on until its last particle is gone; as at 0x0037C1AC
     void end_and_let_go(const StringId& name);                       // no more are born, and it is given back after the last. 0x00267330, 0x002673EC
 
     // +0x30 not kept, 12 bytes: the pass, which is the world's here, and how large its effects are, which is 1

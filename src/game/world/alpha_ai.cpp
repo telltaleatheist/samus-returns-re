@@ -2,12 +2,16 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
+#include "game/collision/plane.h"
+#include "game/collision/shape.h"
 #include "game/collision/space.h"
 #include "game/combat/damage_source.h"
 #include "game/reflection/declare.h"
@@ -81,6 +85,31 @@ void CCharClassAlphaAIComponent::after_reading() {
     m_chooses_ahead = true;
 }
 
+// The parts of its life have the same preset. A newborn rams more often than the others, by the weights.
+void CCharClassAlphaAIComponent::add_attacks() {
+    const bool newborn = m_type == Type::kNewborn;
+    m_ram.m_name = StringId("RAMMING");
+    m_ram.m_action = StringId("attackaerialramminginit");
+    m_ram.m_turn = StringId("attackaerialrammingturn");
+    m_ram.m_end = StringId("attackaerialrammingend");
+    m_ram.m_impact = StringId("attackaerialrammingimpact");
+    m_ram.m_flying = CCharClassAttack::Flying::kOnly;
+    m_ram.m_on_screen_for = 0.01f;
+    m_ram.m_after_2C8 = 3.0f;
+    m_ram.m_speed = 3300.0f, m_ram.m_speeds_up = 4.0f;
+    m_ram.m_least_above = 0.0f, m_ram.m_most_above = 1000.0f;
+    m_ram.m_least_aside = 300.0f, m_ram.m_most_aside = 1200.0f;
+    m_ram.m_brakes_for = 0.6f, m_ram.m_glides = 0.2f, m_ram.m_glides_for = 0.35f;
+    for (int i = 0; i < 3; ++i) {
+        auto preset = std::make_unique<CAttackPreset_Default>();
+        preset->set_defaults();
+        preset->m_least_pause = 0.5f, preset->m_most_pause = 0.7f;
+        preset->m_looks_to_target = false;
+        preset->m_near = preset->m_medium = preset->m_far = newborn ? 6.0f : 1.0f;
+        m_ram.add_preset(std::move(preset));
+    }
+}
+
 Struck CCharClassAlphaAIComponent::struck(const CEntity& own) const { return action_has(own, "Alpha Allow Push") ? Struck::kPushed : Struck::kBlocked; }
 
 Bounds3 CCharClassAlphaAIComponent::fight_box(const CEntity& own) const {
@@ -100,6 +129,50 @@ void CBaseAlphaAIComponent::declare(Declare<CBaseAlphaAIComponent>& d) { d.funct
 void CBaseAlphaAIComponent::renew() {
     CBossAIComponent::renew();
     m_mine_paths.clear();
+}
+
+CAerialRammingAttack::She CBaseAlphaAIComponent::where_she_is() const {
+    using She = CAerialRammingAttack::She;
+    constexpr int32_t kSteep = 0x3F7AE148;           // 0.98
+    const CEntity* const her = target_of(*entity);
+    const auto* const moves = her ? dynamic_cast<const CMovementComponent*>(her->way(Way::kMovement)) : nullptr;
+    if (!moves) return She::kInTheOpen;
+    if (her->way(Way::kSamusMovement) && action_has(*her, "Hang")) return She::kHangs;
+    const auto* const ball = dynamic_cast<const CMovementComponent*>(her->way(Way::kMorphBallMovement));
+    if (ball && !ball->in_air && ball->kept_touch.m_collider && !(ball->kept_touch.m_contact.m_normal.y > 0)) return She::kHangs;
+
+    const Touch& floor = moves->kept_touch;
+    const auto* const shape = floor.m_collider ? dynamic_cast<const PolygonsShape*>(floor.m_collider.get()->m_shape.get()) : nullptr;
+    const uint32_t number = floor.m_edge >> 16, edge = floor.m_edge & 0xFFFF;
+    if (!shape || number >= shape->m_polygons.size()) return She::kInTheOpen;
+    const Polygon& polygon = shape->m_polygons.begin()[number];
+    const uint32_t corners = polygon.m_corners.size(), edges = polygon.m_closed || !corners ? corners : corners - 1;
+    if (edge >= corners || !edges) return She::kInTheOpen;   // FIX (A): the original reads past the list
+    const auto from = [&](uint32_t which) { return polygon.m_corners.begin()[which].at; };
+    const auto to = [&](uint32_t which) { return polygon.m_corners.begin()[which + 1 == corners ? 0 : which + 1].at; };
+    const float leans = plane::left_of(plane::minus(to(edge), from(edge))).x;
+    if (0 > leans || 0 > -leans) return She::kByWall;
+
+    // The edge beside it goes up from there, and she is near to it: from her foot to where the two meet.
+    const auto* const its = static_cast<const CCharClassBaseAlphaAIComponent*>(own());
+    const Vector2 foot = plane::xy(floor.m_contact.m_at);
+    const auto rises = [&](const Vector2& low, const Vector2& high, const Vector2& meet) {
+        const Vector2 way = plane::minus(high, low);
+        const float far = canonical(std::sqrt(canonical(canonical(way.x * way.x) + canonical(way.y * way.y))));
+        const float up = far == 0 ? way.y : canonical(way.y * canonical(1.0f / far));
+        if (!(up > 0) || !its) return false;
+        const float near = plane::whole(up) > kSteep ? its->m_ram_wall_distance : its->m_ram_slope_distance;
+        const Vector2 off = plane::minus(meet, foot);
+        return canonical(near * near) > canonical(canonical(off.x * off.x) + canonical(off.y * off.y));
+    };
+    const uint32_t after = edge + 1 == edges ? 0 : edge + 1, before = edge ? edge - 1 : edges - 1;
+    if (rises(from(after), to(after), to(edge)) || rises(to(before), from(before), from(edge))) return She::kByWall;
+    return She::kInTheOpen;
+}
+
+void CBaseAlphaAIComponent::step(float delta) {
+    m_she = where_she_is();
+    CBossAIComponent::step(delta);
 }
 
 // FIX (A): a preset below 0 is passed over.
@@ -127,6 +200,13 @@ void CAlphaAIComponent::set_layer_shape(float, const char*) { not_there("SetMult
 void CAlphaAIComponent::add_layer_path(float, const char*) { not_there("AddMultiLayerArenaLogicPath"); }
 void CAlphaAIComponent::add_layer_mine_path(float, const char*) { not_there("AddMultiLayerArenaElectricMinesLogicPath"); }
 void CAlphaAIComponent::add_layer_idle_path(float, const char*) { not_there("AddMultiLayerArenaIdleLogicPath"); }
+
+void CAlphaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBaseAlphaAIComponent::take_settings(its, its_own);
+    m_attacks.append(&m_ram);
+    const auto* const own = dynamic_cast<const CCharClassAlphaAIComponent*>(its);
+    m_ram.take_settings(own ? &own->m_ram : nullptr);
+}
 
 void CAlphaAIComponent::renew() {
     CBaseAlphaAIComponent::renew();

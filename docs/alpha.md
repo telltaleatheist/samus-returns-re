@@ -1,7 +1,7 @@
 # The first Metroid, and bosses
 
 The first Metroid is an `alphanewborn`, the smallest of three kinds of Alpha: `CCharClassAlphaAIComponent`'s `m_eType` is `Newborn`, `Normal` or `Evolved`. Its code: `src/game/world/boss_ai.h`, `alpha_ai.h` and
-`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, and it dies. It doesn't attack yet, and its DNA doesn't fly to Samus.** Where it comes in the game: [first-hour.md](first-hour.md).
+`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus, and it dies. Its other attacks aren't there yet, and its DNA doesn't fly to Samus.** Where it comes in the game: [first-hour.md](first-hour.md).
 
 | class | base | what it is |
 |---|---|---|
@@ -68,20 +68,35 @@ The fight's camera ends by itself a while after its boss is dead ([scene.md](sce
 
 ## Its attacks
 
-Read, not ported. Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. A newborn begins three of them: the triple ram refuses it (0x5C8558), and the giant mine is for the Evolved alone (0x5C5844). Its ram has six times the weight of either kind of
+The first is ported, the others are only read. Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. A newborn begins three of them: the triple ram refuses it (0x5C8558), and the giant mine is for the Evolved alone (0x5C5844). Its ram has six times the weight of either kind of
 mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAttackToForceMinesAttacks`). A super missile that hits staggers it (in 0x30CA44).
+
+## The ram
+
+`CAerialRammingAttack` ([aerial_ramming.h](../src/game/world/aerial_ramming.h)) is a machine of six states, for Alphas and Gammas. The settings are an Alpha's (0x3E5E04). It rests 0.5 to 0.7 seconds after it.
+
+- **When it may** (0x5B7974). From where the action before the ram leads to, she must be 300 to 1,200 to the side and no more than 1,000 below; when she is above it, neither is asked. Nothing may be in the way of its shape on the first two of the path's three parts but herself (0x5B7A10, 0x5B7D78).
+- **Where it aims** (0x5B87DC): above the floor that she stands on, by half its own size and 20, and 40 more by a wall. In the air it is above the floor under her. When she hangs, and during a space jump, it is her own place.
+- **Where she is** (0x3916E4, found at each step of its AI) gives the path one of three shapes (0x5B82C8): in the open it comes down early and passes her low, 200 to each side; by a wall or on a slope it comes down on her more steeply; when she hangs it goes straight.
+- **It turns** first when she is behind it, with an action of its own.
+- **It warns** (0x37AC6C, 0x37B358): it stands and flashes, and aims anew at each step while she stays on the same side and the way is free. When its action says so (0x37C228) it goes, and aims no more: who moves then is missed.
+- **It rams** along that path at 3,300 a second, which it reaches in a quarter of one. It hurts by its touch as ever, by the number for the ram, as its action has the tag "Modify Damage".
+- **It ends** at the end of its path (0x37BA64), when she leaves its place (0x37C4AC), or when something stops it (0x37BC38): she herself, or a wall that is straight ahead. The floor along which it glides doesn't.
+- **It brakes** for 0.6 seconds to a fifth of its speed, and that is gone at 0.35 more; when it was stopped, at once.
 
 ## Not ported
 
-- **The fight:** its attacks, and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
+- **The fight:** its attacks but the ram: the triple ram (settings +0x2FC on), the mines, single mines and the giant mine; and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
 - **Of its death:** the DNA's flight, its camera and the counter on the lower screen (0x3C1614, 0x3BEF04, 0x3BF27C, 0x4A3878); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55. Its settings name a camera file for its death: what plays it wasn't found.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
   0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the message that teaches to strike it back (0x30A5AC); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
+- **Of the ram:** that who is hit is thrown (0x257D00), which an Alpha's settings don't ask for; that in an arena of several layers she must be on its own (0x3CC5B0, 0x30BD28); and that an interpolation part turns it (0x5E2F40).
 - **The grip after a counter** (`CGrabComponent`, 0x5A991C): nobody holds it, so `CIsInGrab` always says no.
 
 ## Tests
 
-`alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
-`ai`: the tree's new nodes. `alpha_in_play`: the game itself, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, the door, the checkpoint, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
+`alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
+`ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, the door, the checkpoint, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
+`alpha_rams`: all by the player's keys: the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.

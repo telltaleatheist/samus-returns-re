@@ -7,6 +7,7 @@
 #include "game/base/string_id.h"
 #include "game/collision/contact.h"
 #include "game/math/matrix.h"
+#include "game/world/aerial_ramming.h"
 #include "game/world/boss_ai.h"
 
 namespace msr::game {
@@ -32,7 +33,7 @@ class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
     float m_ram_slope_distance = 150.0f;             // +0x1BC
 };
 
-// Left out: its attacks (+0x210 to the end, by 0x003E6AD0). vtable 0x006DB100
+// Left out: its attacks but the ram. vtable 0x006DB100
 class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5B8;
@@ -43,6 +44,7 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     void set_defaults() override;                                    // in the constructor. @ 0x003E7648
     void after_reading() override;                                   // @ 0x003E56DC
     void add_presets() override { m_presets += 3; }                  // @ 0x003E5654
+    void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E5654
     Bounds3 fight_box(const CEntity& own) const override;            // @ 0x005C1C54
     Struck struck(const CEntity& own) const override;                // @ 0x005C1C20
@@ -67,10 +69,11 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     StringId m_plasma_effect{""};                    // +0x204
     StringId m_missile_plasma_effect{""};            // +0x208
     float m_mines_after = 2.5f;                      // +0x20C, seconds since its last attack
-    // +0x210 not kept, 936 bytes: its attacks' settings
+    CCharClassAerialRammingAttack m_ram;             // +0x210
+    // +0x2FC not kept, 700 bytes: its other attacks' settings
 };
 
-// Left out: its electric mines (0x003909E0, 0x0039158C), where Samus is to it (0x003916E4), and what the water does. vtable 0x006D5A08
+// Left out: its electric mines (0x003909E0, 0x0039158C), and what the water does. vtable 0x006D5A08
 class CBaseAlphaAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xCC4;
@@ -80,15 +83,19 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
 
     CBaseAlphaAIComponent() { m_tells_point = false; }               // @ 0x00391D58
     void renew() override;                                           // @ 0x00390808
+    void step(float delta) override;                                 // @ 0x00391AC0
 
     void add_mine_path(float preset, const char* path);              // of the level, where it leaves mines. @ 0x0039144C
+    CAerialRammingAttack::She where_she_is() const;                  // she hangs, or she stands on a slope or near to a wall. @ 0x003916E4
 
     // +0xA84 not kept, 60 bytes: the mines that it is about to leave
     List<List<String>> m_mine_paths;                 // +0xAC0, for each preset; the original has room for 3 presets with 8 names each
-    // +0xCB0 not kept, 20 bytes: the water, where Samus is, and its settings once more
+    // +0xCB0 not kept, 12 bytes: the water
+    CAerialRammingAttack::She m_she = CAerialRammingAttack::She::kInTheOpen;   // +0xCBC, where Samus is, for its ram
+    // +0xCC0 not kept, 4 bytes: its settings once more
 };
 
-// Left out: its attacks, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
+// Left out: its attacks but the ram, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
 // Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), the message that teaches the player to strike a newborn back (0x0030A5AC), and the edges
 // of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
@@ -100,6 +107,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
     CAlphaAIComponent() = default;                                   // @ 0x0030D97C
     void renew() override;                                           // @ 0x0030A434
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x0030D780
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
     HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
@@ -119,7 +127,8 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     bool m_uses_group_edges = true;                  // +0xD28
     // +0xD2C not kept, 1064 bytes: how long a Super Missile holds it, its colors, and the arenas of several layers
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
-    // +0x1158 not kept, 860 bytes: its attacks
+    CAlphaAerialRammingAttack m_ram;                 // +0x1158
+    // +0x12D0 not kept, 484 bytes: its other attacks
 
  private:
     float factor(const Hit& hit, bool in_head) const;                // of the damage

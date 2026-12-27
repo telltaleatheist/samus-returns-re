@@ -1,5 +1,5 @@
 // The game itself, without a window, with the first Metroid: Samus comes to where its introduction begins, which ours passes over, and it is there. Its script begins
-// the fight with that: the door locks, it flies along the paths of its first preset, the camera holds the two in view, missiles take its life and it goes on to its other presets, and it hurts Samus as she touches it. When she is put outside its
+// the fight with that: the door locks, it flies along the paths of its first preset, the camera holds the two in view, missiles take its life and it goes on to its other presets, and it hurts Samus as she touches it. It is told not to attack here, so that it stays on its paths. When she is put outside its
 // place the fight is over, the door can be opened and it goes back to its idle path; when she comes back it begins again, and the Metroid has gained life meanwhile.
 #include "alpha_in_play.h"
 
@@ -27,7 +27,7 @@ void at_step(uint32_t frame) {
         if (place) samus->put_at(ground_under(*samus, place->place.place()));
     }
     if (!came) {
-        if (it) came = frame, most = least = it.at();
+        if (it) came = frame, most = least = it.at(), it.ai->m_no_attacks = true;   // `alpha_rams` has its attack
         else if (frame == kPut + 200) check(false, "it comes with its introduction");
         return;
     }

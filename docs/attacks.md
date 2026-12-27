@@ -164,4 +164,4 @@ The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks th
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks: its list is empty, and no attack begins.
+- Every other creature's own attacks but the first Metroid's ram ([alpha.md](alpha.md)): its list is empty, and no attack begins.

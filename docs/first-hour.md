@@ -22,7 +22,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message can come, but whether it does there wasn't tried |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
-| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: the fight begins, the door shuts, missiles kill it, and the door opens; it doesn't attack, and its DNA is hers at once** ([alpha.md](alpha.md)) |
+| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: the fight begins, the door shuts, it rams her, missiles kill it, and the door opens; its mines aren't there, and its DNA is hers at once** ([alpha.md](alpha.md)) |
 | 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
@@ -57,7 +57,7 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 |---|---|
 | `CAlphaAIComponent`, `CBaseAlphaAIComponent`, `CBossAIComponent` (0x781A60, 0x78101C), in part ported | 16.9, 4.0, 12.6 |
 | `CBossLifeComponent` 0x79091C, ported | 0.7 |
-| its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack`, `CAlphaTripleAerialRammingAttack` | 10.2, 1.1, 1.5 |
+| its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack`, both ported, and `CAlphaTripleAerialRammingAttack` | 10.2, 1.1, 1.5 |
 | its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack`, `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`; `CAlphaElectricMineMovement`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.1, 3.3; 2.0, 3.7 |
 | a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C | 3.5 |

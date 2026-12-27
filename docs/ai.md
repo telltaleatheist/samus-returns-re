@@ -128,7 +128,7 @@ Then the navigation:
 - **It begins** (0x406184) at the nearest place on the side that it looks to, or to which the order says (0x5C4300), and goes the way whose next place lies more to that side (0x5C4768). On a path of the type "Once" it
   always goes toward the last place.
 - **It goes to a point that runs ahead** (0x406858), at least as far off as its settings say (60 for a gullugg, 120 if the file says nothing), and so cuts the corners. At the end of the line "PingPong" turns round and "Loop" goes on at the other end. Any other path ends
-  there: once the creature is within 25 of the last place, or past it, it forgets its order and stands (0x5C49F4, 0x407458).
+  there: once the creature is within 25 of the last place, or past it, it forgets its order and stands (0x5C49F4, 0x407458). An order may bring a function (+0x1C), which is called once then, or as one that stands comes to rest (0x3FC430); a later order without one leaves it waiting.
 - **How fast** is a share of its speed. It comes to the share that it is told by 1 a second, or as the order says, and four times as fast after an action let it go faster than its own speed; that lasts until it is no longer
   faster than 1 / 0.97 of what it is told (in 0x25B630). The tag "Ignore Follow Path Speed Interpolation" has it change at once, and with "Ignore Follow Path" it stays.
 - **It looks** to the side that the point is on, and up or down with it if its settings or the order say so.
@@ -150,7 +150,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Attacks:** 0x5BABF4 and the settings' +0x30, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
 - **Paths:** whether a target can be reached by one along walls (the settings' +0x99 at 2, in 0x259580; and that the settings' +0x118, which is 0 and which nothing found sets, is added to that height while Samus hangs); a path
   along the ground, for those who walk (0x25A344).
-- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
+- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
