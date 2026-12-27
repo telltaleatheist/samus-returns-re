@@ -1,4 +1,4 @@
-// The AI part on the requests of tests/world/ai.py, patrol.py and crawl.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
+// The AI part on the requests of tests/world/ai.py, patrol.py, crawl.py and gotos.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
 // what it keeps, and a line with a dot.
 #include <algorithm>
 #include <bit>
@@ -19,7 +19,9 @@
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
+#include "game/behavior/goto_behaviors.h"
 #include "game/behavior/path_behaviors.h"
+#include "game/behavior/target_distance_condition.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -65,7 +67,7 @@ struct Walks : CEnemyMovement {
         std::puts("");
     }
     // Two tags of the test's own: it has an action for that, and that plays.
-    bool turn_round() override {
+    bool turn_round(bool) override {
         std::puts("turns round");
         if (tags.contains("Can Turn") && tags.contains("Turns")) tags.insert("Turn");
         return tags.contains("Can Turn");
@@ -161,6 +163,29 @@ void show_tree(const CBehaviorTree& tree) {
             for (const StringId* const name : {&its->m_left_offset_name, &its->m_right_offset_name, &its->m_left_path_offset_name, &its->m_right_path_offset_name}) std::printf(" '%s'", name->c_str());
             std::printf(" %d %d", its->m_stopped, int(its->m_going));
         }
+        if (const auto* its = dynamic_cast<const CGotoTargetAction*>(each)) {
+            const auto put = [](const Vector3& at) { std::printf(" %x %x %x", bits(at.x), bits(at.y), bits(at.z)); };
+            std::printf(" %d", its->m_looks_along), put(its->m_offset);
+            std::printf(" '%s' %d %d %x %x %d %d %x %d", its->m_offset_name.c_str(), its->m_keeps_off, int(its->m_when_there), bits(its->m_stays_within), bits(its->m_there_within), its->m_keeps_x, its->m_keeps_y,
+                        bits(its->m_speed), its->m_is_there);
+            put(its->m_to_side), put(its->m_from_target), put(its->m_was_at);
+        }
+        if (const auto* its = dynamic_cast<const CGotoBlcPosAction*>(each))
+            std::printf(" %d '%s' %x %x %x %x '%s' %d %x '%s' %d", its->m_looks, its->m_place.c_str(), bits(its->m_there_within), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z),
+                        its->m_offset_name.c_str(), its->m_looks_to_player, bits(its->m_speed), its->m_speed_name.c_str(), its->m_stopped);
+        if (const auto* its = dynamic_cast<const CStoreBoolInBlcAction*>(each)) std::printf(" '%s' %d", its->m_value.c_str(), its->m_is);
+        if (const auto* its = dynamic_cast<const CRandomCondition*>(each)) std::printf(" %x '%s'", bits(its->m_chance), its->m_chance_name.c_str());
+        if (const auto* its = dynamic_cast<const CElectrifiedTimeLeftLessEqualsThan*>(each)) std::printf(" %x '%s'", bits(its->m_seconds), its->m_seconds_name.c_str());
+        if (const auto* its = dynamic_cast<const CLogAction*>(each)) std::printf(" %d '%s' %d", its->m_count, its->m_text.c_str(), its->m_so_far);
+        if (const auto* its = dynamic_cast<const CDebugAttackAction*>(each)) std::printf(" '%s'", its->m_attack.c_str());
+        if (const auto* its = dynamic_cast<const CTargetDistanceCondition*>(each)) {
+            std::printf(" %x '%s'", bits(its->distance), its->distance_property.c_str());
+            for (const float number : {its->offset.x, its->offset.y, its->offset.z}) std::printf(" %x", bits(number));
+            std::printf(" %d %d %d", int(its->compare), int(its->side), int(its->axis));
+        }
+        if (const auto* its = dynamic_cast<const CIsNavPathRegenerated*>(each)) std::printf(" %x", bits(its->m_seconds));
+        if (const auto* its = dynamic_cast<const CPosOnPathCondition*>(each)) std::printf(" '%s' %x", its->m_place.c_str(), bits(its->m_within));
+        if (const auto* its = dynamic_cast<const CIsNewHomeEstablished*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());
         if (const auto* its = dynamic_cast<const CHasTrackAtCondition*>(each)) std::printf(" '%s'", its->m_tag.c_str());
         if (const auto* its = dynamic_cast<const CCanAttackCondition*>(each)) std::printf(" '%s' %d %d %d", its->m_attack.c_str(), its->m_minds_turn, its->m_any_distance, its->m_takes_other);
         if (const auto* its = dynamic_cast<const CIdleAction*>(each)) std::printf(" %d", its->m_looks_at_target);
@@ -397,6 +422,14 @@ int main() {
         } else if (what == "crawls") {           // its tree alone
             if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
             std::printf("looks %x %d\n", bits(entity->place.angles().y), entity->was_turned);
+        } else if (what == "lately") {           // for gotos.py: a seed, seconds since its path was made and left of its being electrified, how wide the two are, and which lines of its path are blocks; its target has its parts too
+            crt::seed_random(next());
+            ai->m1B8 = real(), ai->m_electrified_for = real(), entity->mC0 = real(), hers->mC0 = real();
+            for (uint32_t blocks = next(), i = 0; i < ai->m_path.m_points.size(); ++i) ai->m_path.m_points.begin()[i].of = blocks >> i & 1 ? GroundPath::Of::kBlock : GroundPath::Of::kWall;
+            tree.m_electrified_end_action = StringId("ends");
+            hers->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kEnemyMovement)] = walks.get();
+        } else if (what == "speed") {
+            std::printf("speed %x\n", bits(ai->m_speed_factor));
         } else if (what == "side") {             // a moheek is pushed
             keep_side(*ai);
         } else if (what == "asks") {             // how far off its target is along the path, whether it sees it, and whether that is there

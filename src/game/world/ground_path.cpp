@@ -210,9 +210,11 @@ float GroundPath::along(const OnLine& from, const Vector2& from_at, const OnLine
     return canonical(straight(corner(last), to_at) + gone);
 }
 
-float GroundPath::distance(uint32_t number, const Vector2& from) const {
+float GroundPath::distance(uint32_t number, const Vector2& from, Vector2* at) const {
     Vector2 there;
-    return canonical(std::sqrt(square_to_line(line(number), from, there)));
+    const float far = canonical(std::sqrt(square_to_line(line(number), from, there)));
+    if (at) *at = there;
+    return far;
 }
 
 void GroundPath::clear() {

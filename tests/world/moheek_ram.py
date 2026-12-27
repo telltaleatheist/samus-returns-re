@@ -3,7 +3,7 @@
 whether it may ram (0x59F5C0 with 0x5E19D4, which `attack_choice` draws, and the way along its path, 0x5A23B8, which `crawl` does), and where it goes on to while it does (0x24ACBC). Places, paths with corners of all kinds, and the settings are drawn, NaN among them.
 
 Stood in for: what `hornoad_jump` names, how far the action carries it (0x59FA60: a drawn number; ours is tried in play), and whether it sees its target (0x5A39D4), which `crawl` does.
-Not in it: its other attack, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8). Ours leaves out both.
+Not in it: its other attack, and whether one that is seen from the side may ram: that one looks along its path in a way of its own (0x5B30E8), which `side_steps` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math

@@ -122,7 +122,7 @@ def check_choices(reader, program, name, f):
 
 
 def original_defaults(reader, names):
-    """What 0x1337E8 (set_defaults) leaves in an object of each class, its tables built by 0x13CACC."""
+    """What 0x1337E8 (set_defaults), or a node's own, leaves in an object of each class, its tables built by 0x13CACC."""
     m = reader.machine
     m.restore(reader.after_init)
     left = {}
@@ -161,7 +161,7 @@ def original_defaults(reader, names):
             m.put(at + 0x38, 0xBF800000)
         if c["name"] == "CSpecialEnergyComponent":  # none, as the -1 of its constructor becomes: to change it asks for her reserve tank
             m.put(at + 0x34, 0)
-        if not m.run(0x001337E8, (at,)):
+        if not m.run(c["defaults_fn"] if "CBehavior" in line else 0x001337E8, (at,)):   # a node of a behavior tree may write more
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue
         for f in fields:

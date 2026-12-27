@@ -80,6 +80,12 @@ says (+0x58), if that class forbids it (+0x54 off) and its action doesn't have t
 
 In a closed room that is narrower than the creature itself 0x2B76DC goes round without an end. Ours ends after 1024 corners.
 
+## Seen from the side (0x371FBC)
+
+The gravitt and a few others walk in the state "side". The names of their actions begin with the side that they are on, by the settings `m_sSideLeftPrefix` and `m_sSideRightPrefix`: "leftwalk", "rightattack". Which one it is stands in the animation part's +0x128.
+If such a creature is to go the other way than it went before, it starts "turn180" and is on its other side at once, for the names (0x34E040). Else it shows "walk", or "relax" when it stays or is in the air. Which way it looks along its path (0x5B30E8) goes by that side
+as well: along the line that it is on, or by its angles without a path.
+
 ## On walls (0x2B71E4)
 
 One that goes along walls looks for one as it comes into play, in this order: below, above, to the right, to the left, each no more than 50 away. It takes the first and stands on it, turned so that the wall is below it. From then on it goes by its path as all others do.
@@ -97,15 +103,15 @@ A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +
 
 ## Not ported yet
 
-- **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
+- How an interpolation part goes to new angles.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
-- How one that is seen from the side means to look on a path (0x5B30E8). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
-- What being seen from the side shows (0x371FBC), and which action the side state shows first (in 0x3721E0).
+- While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
 
 ## Tests
 
 `enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end. Those that go along walls begin beside some: which one they take.
+`side_steps`: creatures that are seen from the side are asked to go right, left and to stay, on drawn paths: which action they show, on which side they are then, and which way they look.
 
 `ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
 

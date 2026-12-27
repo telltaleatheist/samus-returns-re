@@ -465,7 +465,7 @@ const Part kParts[] = {
             menu->on_activated(yes);
         }
         if (!died || hers.is_dead() || since < died + 170) return false;
-        check(!is_ball() && who().on && actions_of(who()).find("relax") != std::string::npos, "she stands at the checkpoint again");
+        check(!is_ball() && who().on && actions_of(who()).find("waiting") != std::string::npos, "she stands at the checkpoint again, the ship");
         return true;
     }},
 };

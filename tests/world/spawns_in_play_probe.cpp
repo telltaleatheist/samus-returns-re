@@ -38,6 +38,7 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/gravitt_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/level_shapes.h"
@@ -113,7 +114,7 @@ std::vector<CSpawnGroupComponent*> groups() {
     return all;
 }
 
-// Whether each of a group's creatures is where its point says, or near there if it is a hornoad, as those walk about; and does what it says, in the level, on, with its model.
+// Whether each of a group's creatures is where its point says, or near there if it is a hornoad, a moheek or a gravitt, as those walk about; and does what it says, in the level, on, with its model.
 bool all_are_right(const CSpawnGroupComponent& group) {
     for (const EntityHandle& each : group.m_made) {
         CEntity* const one = each.get();
@@ -121,7 +122,7 @@ bool all_are_right(const CSpawnGroupComponent& group) {
         if (!one || point == group.m_points.end() || (*point)->m_last.get() != one || (*point)->m_count != 1 || !(one->actor_class->name == (*point)->makes)) return false;
         const Vector3 wanted = (*point)->m_on_ground ? ground_under(*one, (*point)->entity->place.place()) : (*point)->entity->place.place(), at = one->place.place();
         const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(one->way(Way::kModelUpdater));
-        const bool walks = dynamic_cast<const CHornoadAIComponent*>(one->way(Way::kAI)), on_walls = dynamic_cast<const CMoheekAIComponent*>(one->way(Way::kAI));
+        const bool walks = dynamic_cast<const CHornoadAIComponent*>(one->way(Way::kAI)) || dynamic_cast<const CGravittAIComponent*>(one->way(Way::kAI)), on_walls = dynamic_cast<const CMoheekAIComponent*>(one->way(Way::kAI));
         if (walks || on_walls ? std::abs(at.x - wanted.x) > 500 || std::abs(at.y - wanted.y) > (on_walls ? 500 : 100) : at.x != wanted.x || std::abs(at.y - wanted.y) > 0.1f || at.z != wanted.z) return false;
         if (!one->on || one->group != game_entities().m_scenario || !one->steps_taken || !model || !model->m_held) return false;
     }

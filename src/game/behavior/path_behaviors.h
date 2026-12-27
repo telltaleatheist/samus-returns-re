@@ -122,4 +122,55 @@ class CSetFXAction : public CBaseAction {
     bool m_done = false;                             // +0x1E
 };
 
+// vtable 0x006E2CB0
+class CIsTargetOnLeftCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0078073C
+    static void declare(Declare<CIsTargetOnLeftCondition>&) {}       // @ 0x0029126C
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00291270
+};
+
+// Its path was made anew less than so many seconds ago. vtable 0x006E214C
+class CIsNavPathRegenerated : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077FDFC
+    static void declare(Declare<CIsNavPathRegenerated>& d);          // @ 0x0028BA10
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0028BA44
+
+    float m_seconds = 1.0f;                          // +0x1C
+};
+
+// A place that a value has is over its path. vtable 0x006E1D78
+class CPosOnPathCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077F30C
+    static void declare(Declare<CPosOnPathCondition>& d);            // @ 0x00288328
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00288408
+
+    StringId m_place{""};                            // +0x1C
+    float m_within = 0;                              // +0x20, for its makers' eyes: the original doesn't read it either
+};
+
+// Where it stands is good for a new home: a part of the level, not a block, and straight enough to both sides. The value has the place from then on. vtable 0x006E21A8
+class CIsNewHomeEstablished : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077F7F8
+    static void declare(Declare<CIsNewHomeEstablished>& d);          // @ 0x0028BAF4
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0028BB78
+
+    StringId m_value{""};                            // +0x1C
+    StringId m_entity_name{""};                      // +0x20, of a value that has another's name, whose path and place count then
+
+ private:
+    bool is_good(const CEntity& whose) const;                        // @ 0x005A5578
+};
+
 }  // namespace msr::game

@@ -5,8 +5,7 @@ it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0
 boxes fly, fall and land among drawn boxes and circles, with a player about. All that ours keeps is compared after each step, bit by bit. Then boxes fall on a floor: none is under it afterwards.
 And those that walk on walls begin among such boxes and circles: which one they stand on then, and how (0x2BC998 with 0x2B71E4, 0x1F2B28, 0x5A9138).
 
-Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64, 0x1BBCD4) and whether it plays (0x19E888), the action at the end of a fall (0x353AF8), what
-being seen from the side shows (0x371FBC). Not in it: one that walks on a path, which `ground_steps` has. That its attack part hears of contacts (0x258400, 0x259568) is compared after each step.
+Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64, 0x1BBCD4) and whether it plays (0x19E888), the action at the end of a fall (0x353AF8). Not in it: one that walks on a path, which `ground_steps` has. That its attack part hears of contacts (0x258400, 0x259568) is compared after each step.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import math

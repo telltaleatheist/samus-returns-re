@@ -173,6 +173,18 @@ class CSetCrazyEndAnimAction : public CSetEndAnimAction {
     const char* allowed_by() const override { return "Allow Crazy End"; }   // @ 0x0028D3E4
 };
 
+// vtable 0x006E3440
+class CSetElectrifiedEndAnimAction : public CSetEndAnimAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077C900
+    static void declare(Declare<CSetElectrifiedEndAnimAction>&) {}   // @ 0x0029808C
+    const CClass* get_class() const override { return &s_class; }
+    void set_defaults() override;                                    // by force, whatever is at play. @ 0x00297FEC
+    const char* end_action() const override;                         // @ 0x00298068
+    const char* allowed_by() const override { return "Allow Electrified End"; }   // @ 0x00298090
+};
+
 // vtable 0x006E1104
 class CAttackAction : public CBaseAction {
  public:

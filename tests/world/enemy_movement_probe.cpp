@@ -1,4 +1,4 @@
-// Movements of creatures on the requests of tests/world/enemy_movement.py, enemy_contacts.py, ground_walk.py and ground_steps.py, which have the original's side. stdin: a command to a line; stdout: what was
+// Movements of creatures on the requests of tests/world/enemy_movement.py, enemy_contacts.py, ground_walk.py, ground_steps.py and side_steps.py, which have the original's side. stdin: a command to a line; stdout: what was
 // played, all that the movement keeps, where its entity is, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -361,6 +361,14 @@ int main() {
         } else if (what == "along") {            // which way it goes, how much of its line is left and gone, on which side it is, whether it keeps its path, the angle
             its->walk.m_goes_back = next(), its->walk.m_left = real(), its->walk.m_gone = real(), animation->m_place = next(), ai->m_keeps_path = next();
             its->walk.m_angle = real();
+        } else if (what == "sided" || what == "side") {   // for side_steps.py: on which side it is, and its two actions; and which way it looks along its line
+            if (what == "sided") animation->m_place = next(), settings->side_relax = name(), settings->side_walk = name();
+            const Vector3 looks = ai->looks_along(*its);
+            std::printf("side %d looks", animation->m_place), say(looks), std::puts("");
+        } else if (what == "shows") {            // for side_steps.py: what it shows as it goes one way now, and went another
+            its->way.x = real(), its->last_way.x = real(), its->how_much = real(), its->in_air = next();
+            const ActionAsked asked = its->action_to_show();
+            std::printf("shows '%s' %d side %d\n", asked.name.c_str(), its->shows, animation->m_place);
         } else if (what == "find_path") {
             ai->find_path_along_ground();
         } else if (what == "take_path") {

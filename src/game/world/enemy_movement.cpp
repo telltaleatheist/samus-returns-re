@@ -39,6 +39,8 @@ constinit CClass CGulluggMovement::s_class = a_class<CGulluggMovement, CSideEnem
 
 namespace {
 
+constexpr uint32_t kOnTheLeft = 1, kOnTheRight = 2;      // of the places where an animation is; its settings' +0x98 and +0xA0
+
 bool off(float a, float b, float by) { return crt::gt_or_nan(a - by, b) || crt::lt_or_nan(a + by, b); }
 bool off(const Vector3& a, const Vector3& b, float by) { return off(a.x, b.x, by) || off(a.y, b.y, by) || off(a.z, b.z, by); }
 
@@ -129,7 +131,6 @@ void CEnemyMovement::renew() {
 // Left out: the ground under it no longer tells it anything (its +0xD8, a list in that).
 void CEnemyMovement::put_away() { change_state(State::kIdle); }
 
-// Left out: which action one that is seen from the side shows first (in 0x003721E0).
 void CEnemyMovement::change_state(State to) {
     if (!has_states || to < State::kIdle || State::kSide < to || to == state) return;
     state = to;
@@ -153,7 +154,6 @@ void CEnemyMovement::find_radius() {
 }
 
 void CEnemyMovement::find_line(const GroundPath& path) {
-    constexpr uint32_t kOnTheLeft = 1;
     if (its->along_ground) find_radius();
     float share;
     if (!walk.find_line(path, plane::xy(entity->place.place()), &share)) {
@@ -322,17 +322,13 @@ void CEnemyMovement::step_on_path(float delta, CAIComponent& ai) {
     end_step(delta);
 }
 
-// Without an action for it, it stays where it is. Left out: which way one that is seen from the side means to look (0x005B30E8).
+// Without an action for it, it stays where it is.
 void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vector3& new_look) {
     frame.to = frame.from;
     if (state == State::kUnset) return;
     const ActionAsked asked = action_to_show();
     if (asked.name.empty()) return;
-    const auto looks = [this] {                          // vtable +0x14C. @ 0x005A9248
-        const Matrix& stands = entity->place.matrix();
-        return Vector2{stands.rows[0][2], stands.rows[1][2]};
-    };
-    const Vector2 ahead = walk.m_next_toward ? *walk.m_next_toward : looks();
+    const Vector2 ahead = walk.m_next_toward ? *walk.m_next_toward : looks_on_path();
     walk.m_next_toward.reset();
     bool began_curve = false, at_end = false;
     const Vector2 there = walk.go(path, plane::xy(frame.carried), ahead, its->on_two_legs, &began_curve, &at_end);
@@ -343,6 +339,11 @@ void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vec
     else if (its->on_two_legs || action_has(*entity, "Turn")) frame.to.take_matrix(product(frame.to.matrix(), frame.turn));
     else frame.to.take_angles(angles_on_path());
     if (start_action(*entity, asked)) go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
+}
+
+Vector2 CEnemyMovement::looks_on_path() const {
+    const Matrix& stands = entity->place.matrix();
+    return {stands.rows[0][2], stands.rows[1][2]};
 }
 
 float CEnemyMovement::leans_on_path() const {
@@ -433,9 +434,10 @@ void CEnemyMovement::show_move(StepFrame& frame, Vector3& new_look) {
     go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
 }
 
-// Left out: what one that is seen from the side shows (0x00371FBC). In its idle state it is 0x00371F64.
+// In its idle state it is 0x00371F64.
 ActionAsked CEnemyMovement::action_to_show() {
     if (state == State::kWalking) return walking_action();
+    if (state == State::kSide) return side_action();
     ActionAsked asked;
     if (state == State::kIdle) asked.name = its->idle;
     if (state == State::kFlying) asked.name = flying_action(&asked.seconds);
@@ -495,6 +497,25 @@ ActionAsked CEnemyMovement::walking_action() {
     return asked;
 }
 
+// As it goes the other way than in the step before it turns round, and shows how it stands.
+ActionAsked CEnemyMovement::side_action() {
+    ActionAsked asked;
+    CAnimationComponent* const animation = animation_of(*entity);
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    asked.name = its->side_relax;
+    if (!animation || !ai || !ai->own() || in_air) return asked;
+    const bool against = (0 <= last_way.x && way.x < 0) || (0 >= last_way.x && way.x > 0);
+    if (how_much == 0 || (!against && !(way.x > 0) && !(way.x < 0))) return shows = 1, asked;
+    if (against) {
+        if (animation->m_place != (way.x > 0 ? kOnTheRight : kOnTheLeft)) turn_round(true);
+    } else {
+        animation->m_place = way.x > 0 ? (animation->m_place & ~kOnTheLeft) | kOnTheRight : (animation->m_place & ~kOnTheRight) | kOnTheLeft;
+        if (!its->side_walk.empty()) asked.name = its->side_walk;
+    }
+    shows = 2;
+    return asked;
+}
+
 StringId CEnemyMovement::stopped_action() const {
     switch (state) {
         case State::kIdle: return its->idle;
@@ -535,13 +556,13 @@ bool CEnemyMovement::is_turned(StepFrame& frame) const {
     }
 }
 
-// Left out: that one seen from the side is on its other side then, for the names of its actions (0x0034E040), which no step in the air asks for.
-bool CEnemyMovement::turn_round() {
+bool CEnemyMovement::turn_round(bool only_after) {
     static const StringId kTurn("turn180");              // its AI's settings say it: vtable +0x38. @ 0x005BA794
     auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
     if (!ai || !ai->own() || !has_action(*entity, kTurn.c_str())) return false;
     ActionAsked asked;
     asked.name = kTurn;
+    asked.only_after = only_after;
     if (!action_has(*entity, "Ignore Turn") && !turned_by_action() && start_action(*entity, asked)) since_turn = 0, ai->turned_round();
     if (its->along_ground && !action_has(*entity, "Ignore Turn")) walk.turn_round(ai->m_path);
     return true;
@@ -689,6 +710,24 @@ void CSideEnemyMovement::was_frozen() {
 bool CSideEnemyMovement::keeps_its_angles() const { return !its || !its->along_ground || CEnemyMovement::keeps_its_angles(); }
 
 Vector3 CSideEnemyMovement::angles_on_path() const { return within_half_turn(Vector3{-leans_on_path(), entity->place.angles().y, 0}); }
+
+bool CSideEnemyMovement::turn_round(bool only_after) {
+    const bool turns = CEnemyMovement::turn_round(only_after);
+    if (CAnimationComponent* const animation = animation_of(*entity)) {
+        if (animation->m_place == kOnTheLeft) animation->m_place = kOnTheRight;
+        else animation->m_place = (animation->m_place & ~kOnTheRight) | kOnTheLeft;
+    }
+    return turns;
+}
+
+// On a curve the way that it goes, whichever its side is.
+Vector3 CSideEnemyMovement::line_it_looks_along() const {
+    const CAnimationComponent* const animation = animation_of(*entity);
+    if (!animation) return {0, 0, 0};
+    if (walk.m_on_curve) return {walk.m_way.x, walk.m_way.y, 0};
+    const Vector2 along = plane::minus(walk.m_now.to, walk.m_now.from);
+    return animation->m_place & kOnTheLeft ? Vector3{-along.x, -along.y, -0.0f} : Vector3{along.x, along.y, 0};
+}
 
 void CSideEnemyMovement::ask_to_go(const Vector3* to, const Vector3*, const float* much) {
     if (!enabled() || !entity->way(Way::kAnimation)) return;

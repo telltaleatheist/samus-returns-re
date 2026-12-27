@@ -102,10 +102,30 @@ A creature whose settings' +0x99 is 2 goes along walls and ceilings as well as f
 - **How far off the target is** (0x5A23B8, 0x5A1714) is measured along the path, from the nearest place to the creature to the nearest place to the target; behind it, the number is below 0. Round a closed path the shorter way counts.
   At a corner the creature is on the line that it looks along. Samus counts by what she touches, if she touches something.
 - **Whether it sees the target** (0x5A39D4) is a line from its middle to the target's place that no wall is in, or two, from half its width before and behind it.
-- **The path is cut** (0x2590C4) by the node `CSetPathLimitAction`: so far to either side of the place where the creature is then. The level's script names the lengths for some; the others have those of the tree.
+- **The path is cut** (0x2590C4) by the node `CSetPathLimitAction`: so far to either side of the place where the creature is then. The first level's script takes the limit off for those whose spawn point names it, so they go to the ends of their paths; the others have the lengths of the tree.
 
 The nodes of the moheek's tree are in `path_behaviors.h` and `value_behaviors.h`. It walks to the end of its path, turns (`CTurnAction`, the action "turn180") and walks back. If Samus has been within reach for 0.8 seconds, no more than 550 off along the path, and nothing is between them, it turns to her
 and comes. When it can it rams her: [attacks.md](attacks.md), "The moheek's ram". A hit makes it look to her, if none came in the 1.5 seconds before; it follows her then for a time.
+
+## The gravitt
+
+It follows the ground, and is seen from the side ([enemy-movement.md](enemy-movement.md), "Seen from the side"). Its tree has it lie in the ground at a place of its own, and come out by the action that the value `sSpawnAnim` names once Samus is no more than 700 off and not below it.
+Then it uses its [claws](attacks.md), if it can. Else it goes to her while she is within reach, and to and fro while she isn't. If she is more than 700 off after 5 seconds of that, it goes back to its place and digs itself in. If the place isn't on its path any more, it takes the one where it is then. A hit has it duck into its shell for 3 seconds.
+
+The nodes that it has besides those above are in `goto_behaviors.h`, `value_behaviors.h`, `path_behaviors.h` and `target_distance_condition.h`:
+
+| node | what it does |
+|---|---|
+| `CGotoTargetAction` | goes to its target, or beside it by an offset, no nearer than both are wide |
+| `CGotoBlcPosAction` | goes to the place that a value has; fails when something stops it |
+| `CTargetDistanceCondition` | compares how far off its target is, also along x or y alone, or only on one side of it (0x2919D8) |
+| `CIsTargetOnLeftCondition`, `CPosOnPathCondition`, `CIsNavPathRegenerated` | whether its target is on its left, a place is on its path, and its path was made anew just now |
+| `CIsNewHomeEstablished` | keeps where it is as its new place, once that is good for it (0x5A5578) |
+| `CStoreBoolInBlcAction`, `CRandomCondition` | sets a value to yes or no; says yes so often |
+| `CElectrifiedTimeLeftLessEqualsThan`, `CSetElectrifiedEndAnimAction` | whether being electrified is nearly over; starts the action that ends it |
+| `CLogAction`, `CDebugAttackAction` | count, and do nothing else that can be seen |
+
+The tree also asks for an attack `PINCER`, which the gravitt doesn't have.
 
 ## Electrified
 
@@ -161,7 +181,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 - **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
-- **Paths:** that the settings' +0x118, which is 0 and which nothing found sets, is added to the height within which a target can be reached while Samus hangs; the sight along a curve (0x5A39D4 with 3); how one that is seen from the side looks along its path (0x5B30E8); a path
+- **Paths:** that the settings' +0x118, which is 0 and which nothing found sets, is added to the height within which a target can be reached while Samus hangs; the sight along a curve (0x5A39D4 with 3); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
@@ -173,5 +193,6 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall, rams Samus, freezes and thaws, and dies. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
+`gotos`: the nodes of the gravitt's tree, as `crawl`. `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.

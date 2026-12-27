@@ -437,7 +437,7 @@ void at_later_step(uint32_t frame) {
     check(life_of(*samus)->life() == (again ? kEnergyAtStation : kEnergy) && items->amount(kMissilesNow) == (again ? kMissilesAtStation : kMissiles) && items->amount(kMorphBall) == 1, "with the energy and the items of the save");
     check(!cutscene_is_playing(), "and no cutscene plays");
     // So the save station's script and the energy cloud's, which ask an entity for its name, ran to their ends.
-    check(fell_over == std::set<std::string>{"CurrentScenario.OnGravittBuried_Generated"}, "only what the gravitts' script asks of their AI is missing");
+    check(fell_over.empty(), "no script falls over");
     x_before = place.x;
     save(again ? "gone_on_again" : "gone_on");
 }

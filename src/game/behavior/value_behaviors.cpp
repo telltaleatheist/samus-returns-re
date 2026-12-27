@@ -1,6 +1,7 @@
 #include "game/behavior/value_behaviors.h"
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/behavior/node_values.h"
 #include "game/reflection/declare.h"
 
@@ -13,6 +14,11 @@ constinit CClass CFloatCondition::s_class = a_class<CFloatCondition, CBaseCondit
 constinit CClass CBoolCondition::s_class = a_class<CBoolCondition, CBaseCondition>("CBoolCondition");
 constinit CClass CMultiplyBlackboardValueAction::s_class = a_class<CMultiplyBlackboardValueAction, CBaseAction>("CMultiplyBlackboardValueAction");
 constinit CClass CTimeBetweenImpactsGreaterThan::s_class = a_class<CTimeBetweenImpactsGreaterThan, CBaseCondition>("CTimeBetweenImpactsGreaterThan");
+constinit CClass CStoreBoolInBlcAction::s_class = a_class<CStoreBoolInBlcAction, CBaseAction>("CStoreBoolInBlcAction");
+constinit CClass CRandomCondition::s_class = a_class<CRandomCondition, CBaseCondition>("CRandomCondition");
+constinit CClass CElectrifiedTimeLeftLessEqualsThan::s_class = a_class<CElectrifiedTimeLeftLessEqualsThan, CBaseCondition>("CElectrifiedTimeLeftLessEqualsThan");
+constinit CClass CLogAction::s_class = a_class<CLogAction, CBaseAction>("CLogAction");
+constinit CClass CDebugAttackAction::s_class = a_class<CDebugAttackAction, CBaseAction>("CDebugAttackAction");
 
 namespace {
 using Compare = CFloatCondition::Compare;
@@ -45,6 +51,23 @@ void CTimeBetweenImpactsGreaterThan::declare(Declare<CTimeBetweenImpactsGreaterT
     d.field<&CTimeBetweenImpactsGreaterThan::m_seconds>("m_fTime", 1.0f);
     d.field<&CTimeBetweenImpactsGreaterThan::m_seconds_name>("m_sTime", "");
 }
+void CStoreBoolInBlcAction::declare(Declare<CStoreBoolInBlcAction>& d) {
+    d.field<&CStoreBoolInBlcAction::m_value>("m_sPropName", "");
+    d.field<&CStoreBoolInBlcAction::m_is>("m_bValue", false);
+}
+void CRandomCondition::declare(Declare<CRandomCondition>& d) {
+    d.field<&CRandomCondition::m_chance>("m_fValue", 0.0f);
+    d.field<&CRandomCondition::m_chance_name>("m_sValue", "");
+}
+void CElectrifiedTimeLeftLessEqualsThan::declare(Declare<CElectrifiedTimeLeftLessEqualsThan>& d) {
+    d.field<&CElectrifiedTimeLeftLessEqualsThan::m_seconds>("m_fTime", 0.0f);
+    d.field<&CElectrifiedTimeLeftLessEqualsThan::m_seconds_name>("m_sTime", "");
+}
+void CLogAction::declare(Declare<CLogAction>& d) {
+    d.field<&CLogAction::m_count>("m_iCount", -1);
+    d.field<&CLogAction::m_text>("m_sText", "Default log");
+}
+void CDebugAttackAction::declare(Declare<CDebugAttackAction>& d) { d.field<&CDebugAttackAction::m_attack>("m_sAttack", ""); }
 
 bool CStringEqualsCondition::holds() const {
     if (m_value.empty()) return false;
@@ -86,6 +109,29 @@ bool CTimeBetweenImpactsGreaterThan::holds() const {
     if (!m_seconds_name.empty()) find_number(m_entity, m_seconds_name, &seconds);
     const CAIComponent* const ai = ai_of(m_entity);
     return ai && (ai->m_before_impact == -1.0f || seconds < ai->m_before_impact);
+}
+
+BehaviorStatus CStoreBoolInBlcAction::run(float) {
+    if (CAIComponent* const ai = ai_of(m_entity)) ai->m_values.set(CAIComponent::section(), m_value, m_is);
+    return BehaviorStatus::kSuccess;
+}
+
+bool CRandomCondition::holds() const {
+    float chance = m_chance;
+    if (!m_chance_name.empty()) find_number(m_entity, m_chance_name, &chance);
+    return canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) <= chance;   // from 0x0027E69C
+}
+
+bool CElectrifiedTimeLeftLessEqualsThan::holds() const {
+    float seconds = m_seconds;
+    if (!m_seconds_name.empty()) find_number(m_entity, m_seconds_name, &seconds);
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->m_electrified_for <= seconds;
+}
+
+BehaviorStatus CLogAction::run(float) {
+    if (m_count < 0 || m_so_far < m_count) ++m_so_far;
+    return m_count >= 0 && m_so_far >= m_count ? BehaviorStatus::kSuccess : BehaviorStatus::kRunning;
 }
 
 }  // namespace msr::game

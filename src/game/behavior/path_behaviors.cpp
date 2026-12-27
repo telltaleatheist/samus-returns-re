@@ -6,10 +6,12 @@
 #include "crt/arm_float.h"
 #include "game/behavior/node_values.h"
 #include "game/collision/plane.h"
+#include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 
 namespace msr::game {
@@ -23,6 +25,10 @@ constinit CClass CSetPathLimitAction::s_class = a_class<CSetPathLimitAction, CBa
 constinit CClass CIsTargetInFront::s_class = a_class<CIsTargetInFront, CBaseCondition>("CIsTargetInFront");
 constinit CClass CIsTargetReachableCondition::s_class = a_class<CIsTargetReachableCondition, CBaseCondition>("CIsTargetReachableCondition");
 constinit CClass CSetFXAction::s_class = a_class<CSetFXAction, CBaseAction>("CSetFXAction");
+constinit CClass CIsTargetOnLeftCondition::s_class = a_class<CIsTargetOnLeftCondition, CBaseCondition>("CIsTargetOnLeftCondition");
+constinit CClass CIsNavPathRegenerated::s_class = a_class<CIsNavPathRegenerated, CBaseCondition>("CIsNavPathRegenerated");
+constinit CClass CPosOnPathCondition::s_class = a_class<CPosOnPathCondition, CBaseCondition>("CPosOnPathCondition");
+constinit CClass CIsNewHomeEstablished::s_class = a_class<CIsNewHomeEstablished, CBaseCondition>("CIsNewHomeEstablished");
 
 namespace {
 constexpr Choices<Sight>::Choice kSightNames[] = {{"Position", Sight::kPosition}, {"FrontAndBack", Sight::kFrontAndBack}, {"Parabolic", Sight::kParabolic}};
@@ -69,6 +75,15 @@ void CSetFXAction::declare(Declare<CSetFXAction>& d) {
     d.field<&CSetFXAction::m_effect>("m_sFX", "");
     d.field<&CSetFXAction::m_on>("m_bSet", true);
     d.field<&CSetFXAction::m_ends>("m_bEnd", false);
+}
+void CIsNavPathRegenerated::declare(Declare<CIsNavPathRegenerated>& d) { d.field<&CIsNavPathRegenerated::m_seconds>("m_fTime", 1.0f); }
+void CPosOnPathCondition::declare(Declare<CPosOnPathCondition>& d) {
+    d.field<&CPosOnPathCondition::m_place>("m_sTargetName", "");
+    d.field<&CPosOnPathCondition::m_within>("m_fMaxDist", 0.0f);
+}
+void CIsNewHomeEstablished::declare(Declare<CIsNewHomeEstablished>& d) {
+    d.field<&CIsNewHomeEstablished::m_entity_name>("m_sEntityNameBlc", "");
+    d.field<&CIsNewHomeEstablished::m_value>("m_sPropName", "");
 }
 
 BehaviorStatus CTurnAction::run(float) {
@@ -187,5 +202,64 @@ void CSetFXAction::begin() {
 }
 
 BehaviorStatus CSetFXAction::run(float) { return !m_done ? kFailed : m_ends ? kSuccess : kRunning; }
+
+bool CIsTargetOnLeftCondition::holds() const {
+    const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
+    return target && canonical(target->place.place().x - m_entity->place.place().x) < 0;
+}
+
+bool CIsNavPathRegenerated::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->m1B8 != -1.0f && m_seconds > ai->m1B8;
+}
+
+bool CPosOnPathCondition::holds() const {
+    Vector3 place{0, 0, 0};
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (m_place.empty() || !find_place(m_entity, m_place, &place) || !ai) return false;
+    for (uint32_t i = 0; i < ai->m_path.lines(); ++i) {
+        const GroundPath::Line line = ai->m_path.line(i);
+        const Vector2 way = plane::over_length(plane::minus(plane::xy(place), line.from));
+        if (plane::dot(plane::left_of(plane::minus(line.to, line.from)), way) > 0 && line.from.x <= place.x && line.to.x >= place.x) return true;
+    }
+    return false;
+}
+
+bool CIsNewHomeEstablished::is_good(const CEntity& whose) const {
+    constexpr int32_t kAlike = 0x3F733333;           // 0.95, compared as whole numbers; from 0x005A58D0
+    const CAIComponent* const ai = ai_of(&whose);
+    const CEnemyMovement* const moves = enemy_movement_of(&whose);
+    if (!ai || !moves) return false;                 // FIX (A): without a movement the original reads through null
+    const GroundPath& path = ai->m_path;
+    Vector2 at{0, 0};
+    float nearest = 0x1.fffffep127f;
+    int32_t here = -1;
+    for (uint32_t i = 0; i < path.lines(); ++i) {
+        Vector2 there{0, 0};
+        const float far = path.distance(i, plane::xy(m_entity->place.place()), &there);
+        if (far < nearest) nearest = far, here = int32_t(i), at = there;
+    }
+    const auto is_block = [&path](uint32_t number) { return path.m_points.begin()[number].of == GroundPath::Of::kBlock; };
+    if (here < 0 || is_block(uint32_t(here))) return false;
+    const GroundPath::Line line = path.line(uint32_t(here));
+    const float half = moves->half_side(), enough = canonical(half * half);
+    const auto normal = [](const GroundPath::Line& its) { return plane::left_of(plane::minus(its.to, its.from)); };
+    const auto goes_on = [&](bool onward) {
+        const uint32_t other = path.next(uint32_t(here), onward);
+        return !is_block(other) && plane::whole(plane::dot(normal(line), normal(path.line(other)))) >= kAlike;
+    };
+    const auto is_near = [&](const Vector2& corner) { const Vector2 way = plane::minus(corner, at); return plane::dot(way, way) < enough; };
+    return (!is_near(line.from) || goes_on(false)) && (!is_near(line.to) || goes_on(true));
+}
+
+bool CIsNewHomeEstablished::holds() const {
+    const CEntity* whose = nullptr;
+    String name;
+    if (!m_entity_name.empty() && find_text(m_entity, m_entity_name, &name)) whose = game_entities().find(StringId(name.c_str()), EntityLists::kAsScripts);
+    if (!whose) whose = m_entity;
+    if (!whose || !is_good(*whose)) return false;
+    if (CAIComponent* const ai = ai_of(m_entity)) ai->m_values.set(CAIComponent::section(), m_value, whose->place.place());
+    return true;
+}
 
 }  // namespace msr::game

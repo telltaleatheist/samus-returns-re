@@ -1,5 +1,6 @@
-// The game itself, without a window, with a moheek of the first level that goes up and down a wall. Out of its reach she sees it turn at each end of its way; next to its wall it rams her and hurts her;
-// frozen it stands still, and goes on along the wall as it thaws; and it dies by her shots. The hit that freezes it is made up: `frozen_in_play` has her shoot.
+// The game itself, without a window, with a moheek of the first level that goes up and down a wall and along the floor below. Out of its reach she sees it turn at each end of its way; next to its
+// wall it rams her and hurts her;
+// frozen it stands still, and goes on along its path as it thaws; and it dies by her shots. The hit that freezes it is made up: `frozen_in_play` has her shoot.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -49,7 +50,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 700;
+constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 1900;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -142,9 +143,9 @@ float wall = 0;                                      // where it is on its wall,
 
 void next(uint32_t frame) { leg = Leg(int(leg) + 1), began = frame + 1; }
 
-// She is out of its reach, and it goes up and down its wall.
+// She is out of its reach, and it goes up its wall and down again, around the corner and along the floor, and back.
 void goes(uint32_t frame, CEntity& samus, const Moheek& it) {
-    static float least = 1e9f, most = -1e9f, turned_at[2] = {};
+    static Vector3 turned_at[2];
     static uint32_t turns = 0;
     static bool turning = false, attacked = false, left = false;
     const uint32_t step = frame - began;
@@ -152,26 +153,27 @@ void goes(uint32_t frame, CEntity& samus, const Moheek& it) {
     if (step == 0) return stands_at(samus, 5000, 2900);
     if (step < kLooks) return;
     if (!it) return check(false, "there is a moheek"), leg = Leg::kDone, void();
+    const GroundPath& path = it.ai->m_path;
+    const uint32_t on = it.moves->walk.m_line;
     if (step == kLooks) {
         wall = it.at().x;
-        const GroundPath& path = it.ai->m_path;
-        check(path.lines() == 1 && it.moves->walk.m_line == 0 && std::abs(path.line(0).from.x - wall) < 60, "it has a path along its wall, and is on it");
+        check(path.lines() == 2 && on == 1 && std::abs(path.line(1).from.x - wall) < 60, "its path is the floor and its wall, and it is on the wall");
         check(!it.ai->m_reached, "and she is out of its reach");
         save("goes");
     }
-    least = std::min(least, it.at().y), most = std::max(most, it.at().y);
-    left = left || std::abs(it.at().x - wall) > 0.5f, attacked = attacked || it.rams();
+    left = left || (on == 1 && it.at().y > path.line(1).from.y + 150 && std::abs(it.at().x - wall) > 0.5f), attacked = attacked || it.rams();
     if (const bool now = it.turns(); now != turning) {
         if (turning = now; now) {
-            std::printf("  %u: turns at %.0f\n", frame, double(it.at().y));
-            if (turns < 2) turned_at[turns] = it.at().y;
+            std::printf("  %u: turns at %.0f %.0f\n", frame, double(it.at().x), double(it.at().y));
+            if (turns < 2) turned_at[turns] = it.at();
             ++turns;
         }
     }
-    if ((turns < 2 || turning) && step < 500) return;
-    std::printf("  %u: it was from %.0f to %.0f; its path from %.0f to %.0f\n", frame, double(least), double(most), double(it.ai->m_path.line(0).from.y), double(it.ai->m_path.line(0).to.y));
-    check(turns == 2 && std::abs(turned_at[0] - turned_at[1]) > 200, "it turns at each end of its way");
-    check(!left && !attacked, "and never leaves the wall, nor attacks");
+    if ((turns < 2 || turning || on != 1 || it.at().y < path.line(1).from.y + 250) && step < 1200) return;
+    std::printf("  %u: its path is from %.0f %.0f over %.0f %.0f to %.0f %.0f\n", frame, double(path.line(0).from.x), double(path.line(0).from.y), double(path.line(1).from.x), double(path.line(1).from.y),
+                double(path.line(1).to.x), double(path.line(1).to.y));
+    check(turns == 2 && std::abs(turned_at[0].y - path.line(1).to.y) < 60 && std::abs(turned_at[1].x - path.line(0).from.x) < 60, "it turns at each end of its way, up the wall and, around the corner, along the floor");
+    check(!left && !attacked, "and never leaves them, nor attacks");
     next(frame);
 }
 
@@ -191,36 +193,38 @@ void rams(uint32_t frame, CEntity& samus, const Moheek& it) {
     if (!(taken > 0) && life_of(samus)->life() < energy) taken = energy - life_of(samus)->life(), save("ram_hurts");
     if (it.rams() && frame < at + 120) return;
     std::printf("  it rams at %u from %.0f to %.0f in %u steps, %.0f in one at most; she loses %.1f\n", at, double(from), double(it.at().y), frame - at, double(fastest), double(taken));
-    check(std::abs(it.at().x - wall) < 0.5f && std::abs(it.at().y - from) > 100 && fastest > 15, "it goes along its wall at her, much faster than it walks");
+    check(std::abs(it.at().y - from) > 100 && fastest > 15 && it.moves->walk.m_line >= 0, "it goes along its wall at her, much faster than it walks");
     check(taken > 0, "and hurts her");
     next(frame);
 }
 
-// It freezes on its wall.
+// It freezes on its way.
 void frozen(uint32_t frame, CEntity& samus, const Moheek& it) {
-    static float at = 0, moved = 0;
+    static Vector3 at;
+    static float moved = 0;
     static uint32_t thawed = 0;
     const uint32_t step = frame - began;
     constexpr uint32_t kFreezes = 30;
     if (!it) return check(false, "it lives"), leg = Leg::kDone, void();
+    const float far = std::hypot(it.at().x - at.x, it.at().y - at.y);
     CFrozenComponent* const ice = frozen_of(*it.own);
     if (step == 0) return stands_at(samus, 5000, 2900);
     if (step < kFreezes || !ice) return;
     if (step == kFreezes) {
         Hit hit{};
         hit.m_by = &samus, hit.m_kinds = kIceBeam;
-        ice->hit(hit), at = it.at().y;
-        return check(ice->is_frozen(), "it freezes on its wall"), save("frozen");
+        ice->hit(hit), at = it.at();
+        return check(ice->is_frozen(), "it freezes on its way"), save("frozen");
     }
     if (ice->is_frozen()) {
-        moved = std::max(moved, std::abs(it.at().y - at));
+        moved = std::max(moved, far);
         if (step > 700) check(false, "it thaws"), next(frame);
         return;
     }
     if (!thawed) thawed = frame, check(moved < 0.5f, "and stands still while it is so");
-    if (std::abs(it.at().y - at) < 60 && frame < thawed + 200) return;
-    std::printf("  frozen at %.0f, thawed at %u, at %.0f by %u\n", double(at), thawed, double(it.at().y), frame);
-    check(std::abs(it.at().y - at) >= 60 && std::abs(it.at().x - wall) < 0.5f && it.moves->walk.m_line == 0, "thawed, it goes on along its wall");
+    if (far < 60 && frame < thawed + 200) return;
+    std::printf("  frozen at %.0f %.0f, thawed at %u, at %.0f %.0f by %u\n", double(at.x), double(at.y), thawed, double(it.at().x), double(it.at().y), frame);
+    check(far >= 60 && it.moves->walk.m_line >= 0, "thawed, it goes on along its path");
     next(frame);
 }
 
@@ -229,8 +233,9 @@ void dies(uint32_t frame, CEntity& samus, const Moheek& it) {
     static float life = 0;
     static uint32_t hits = 0, died = 0;
     static EntityHandle handle;
-    constexpr uint32_t kFires = 30, kEvery = 12;
+    constexpr uint32_t kFires = 70, kEvery = 12;       // it has turned and goes away from her
     const uint32_t step = frame - began;
+    life_of(samus)->set_life(life_of(samus)->most(), false);   // it may ram her again meanwhile
     if (step == 0) return stands_at(samus, 5000, 2900), handle = EntityHandle(it.own), life = it ? it.life->life() : 0, void();
     if (died && !handle.get()) return check(hits > 1 && frame > died + 5, "it is gone when the action of its death is over"), next(frame);
     if (!it || step > 600) return check(false, "it dies by her shots"), next(frame);

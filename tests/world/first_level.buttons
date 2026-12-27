@@ -157,7 +157,8 @@ none 6
 down 6
 r+y* 14
 none 4
-y* 30
+y* 10
+r+y* 30
 up 4
 none 4
 down 6
@@ -416,6 +417,8 @@ right x>330 20
 right+b 14
 right 14
 none 4
+l+r+@149+y* 14
+none 6
 left x<800 20
 left+b 14
 left 10
@@ -435,6 +438,9 @@ right x>330 20
 right+b 14
 right 10
 right+up 6
+none 4
+l+r+@167+y* 14
+none 6
 left x<740 30
 left+b 14
 left 10

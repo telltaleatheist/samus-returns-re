@@ -25,6 +25,7 @@ program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"]
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("moheek_in_play", target="moheek_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
@@ -52,6 +53,8 @@ program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py"])
 program("crawl", target="ai_probe", script="tests/world/crawl.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py"])
+program("gotos", target="ai_probe", script="tests/world/gotos.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
@@ -148,6 +151,8 @@ program("damage", target="damage_probe", script="tests/world/damage.py", needs=[
 program("enemy_contacts", target="enemy_movement_probe", script="tests/world/enemy_contacts.py", needs=["MSR_CODE_BIN"], files=["tests/world/enemy_movement.py", *MOVEMENT_FILES])
 program("ground_steps", target="enemy_movement_probe", script="tests/world/ground_steps.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py"])
+program("side_steps", target="enemy_movement_probe", script="tests/world/side_steps.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py", "tests/world/ground_steps.py"])
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("moves_in_water", **MOVEMENTS, arguments=["water"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
@@ -199,6 +204,8 @@ program("attack_turns", target="attack_turns_probe", script="tests/world/attack_
 program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg_dive.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
 program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad_jump.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("gravitt_claws", target="gravitt_claws_probe", script="tests/world/gravitt_claws.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",

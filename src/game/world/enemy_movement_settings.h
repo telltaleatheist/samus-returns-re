@@ -55,7 +55,7 @@ class CCharClassEnemyMovement : public CCharClassMovementComponent {
     StringId side_relax{"relax"};                    // +0x8C
     StringId side_walk{"walk"};                      // +0x90
     StringId side_left{"left"};                      // +0x94
-    // +0x98 not kept, 4 bytes: the place that this name stands for, 1 at first; and so +0xA0
+    // +0x98 not kept, 4 bytes: the side that this name stands for, 1 on the left and 2 on the right (0x005E60E4); and so +0xA0
     StringId side_right{"right"};                    // +0x9C
     bool turns_as_it_moves = false;                  // +0xA4
     float least_speed_to_turn = 0;                   // +0xA8

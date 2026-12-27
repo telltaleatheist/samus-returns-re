@@ -4,6 +4,7 @@
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/boss_behaviors.h"
+#include "game/behavior/goto_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/composites.h"
@@ -49,6 +50,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
+#include "game/world/gravitt_ai.h"
 #include "game/world/moheek_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
@@ -156,19 +158,25 @@ std::span<CClass* const> all_classes() {
         &game::CBehaviorTreeAIComponent::s_class,
         &game::CSetAnimAction::s_class,
         &game::CSetCrazyEndAnimAction::s_class,
+        &game::CSetElectrifiedEndAnimAction::s_class,
         &game::CSetEndAnimAction::s_class,
         &game::CAttackAction::s_class,
+        &game::CDebugAttackAction::s_class,
         &game::CMultiplyBlackboardValueAction::s_class,
+        &game::CStoreBoolInBlcAction::s_class,
         &game::CStorePosInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
         &game::CSetFXAction::s_class,
         &game::CFollowIdlePathAction::s_class,
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
+        &game::CGotoBlcPosAction::s_class,
         &game::CGotoSideAction::s_class,
+        &game::CGotoTargetAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
         &game::CIdleAction::s_class,
         &game::CSetPathLimitAction::s_class,
+        &game::CLogAction::s_class,
         &game::CTurnAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CTurnWhenImpacted::s_class,
@@ -183,15 +191,21 @@ std::span<CClass* const> all_classes() {
         &game::CFloatCondition::s_class,
         &game::CIsInCombatCondition::s_class,
         &game::CIsInsideSpawnPointShapeCondition::s_class,
+        &game::CPosOnPathCondition::s_class,
+        &game::CRandomCondition::s_class,
+        &game::CIsNewHomeEstablished::s_class,
         &game::CIsAIIgnored::s_class,
         &game::CIsDead::s_class,
         &game::CIsElectrified::s_class,
         &game::CIsFrozen::s_class,
         &game::CIsInGrab::s_class,
+        &game::CIsNavPathRegenerated::s_class,
         &game::CTimeBetweenImpactsGreaterThan::s_class,
+        &game::CElectrifiedTimeLeftLessEqualsThan::s_class,
         &game::CWasImpacted::s_class,
         &game::CStringEqualsCondition::s_class,
         &game::CIsTargetInFront::s_class,
+        &game::CIsTargetOnLeftCondition::s_class,
         &game::CIsTargetReachableCondition::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
@@ -229,6 +243,10 @@ std::span<CClass* const> all_classes() {
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
         &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
+        &game::CCharClassGravittClawAttack::s_class,
+        &game::CGravittClawAttack::s_class,
+        &game::CCharClassGravittAIComponent::s_class,
+        &game::CGravittAIComponent::s_class,
         &game::CCharClassGulluggDiveAttack::s_class,
         &game::CGulluggDiveAttack::s_class,
         &game::CCharClassGulluggAIComponent::s_class,

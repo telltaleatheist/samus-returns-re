@@ -666,6 +666,7 @@ float CAIComponent::path_distance(bool only_ahead, bool unreached_too) const {
 }
 
 Vector3 CAIComponent::looks_along(const CMovementComponent& movement) const {
+    if (const auto* const side = dynamic_cast<const CSideEnemyMovement*>(&movement)) return side->line_it_looks_along();
     if (!m_own || m_own->m_follows != CCharClassAIComponent::Follows::kWalls) return movement.look;
     const Matrix& stands = entity->place.matrix();
     return {stands.rows[0][2], stands.rows[1][2], stands.rows[2][2]};

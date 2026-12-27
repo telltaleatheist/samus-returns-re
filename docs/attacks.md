@@ -157,6 +157,18 @@ It waits for 0.3 seconds between two, and the first comes no sooner than 0.33 se
 
 Its settings have a second attack, by electricity along its path (`ELECTRIFYING`), which its tree never asks for. The moheek of level ground has it, in Area 1.
 
+## The gravitt's claws (0x786228)
+
+A gravitt has one attack, `CLAW`, with one preset (0x4120BC): it leaps along the ground at Samus by the action "attack", which moves it. It may (0x5B0390) when what holds for all attacks does, and:
+
+- she is no farther off along x than `m_fAttackDistance`, 280 if the file says nothing, and half of what she is wide;
+- she is on the ground, within reach, ahead of it, and nothing is between them;
+- it isn't turning.
+
+It waits for 0.2 seconds between two, and the first comes no sooner than 0.33 seconds after it came to life.
+
+**Its shell** (0x368310). A hit while it lies in the ground hurts it, whatever it is. Any other sends it into its shell, by the action "block". There missiles, bombs, the Plasma Beam and what is stronger than these still hurt it, and the Wave Beam does from below. All else does it no harm.
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
@@ -171,10 +183,9 @@ Its settings have a second attack, by electricity along its path (`ELECTRIFYING`
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
-- In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), which way one looks that goes along walls (0x5A8FDC), or whose movement is a `CSideEnemyMovement` or a kind of it (0x5B30E8: by the step of its path, turned
-  round by bits of its animation part's +0x128, or by its angles). Ours takes the movement's +0x48 for all. That is right for a `CEnemyMovement`, as the hornoad's; the gullugg's is a side one, but its preset has `m_bCheckViewDirection` off. And places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
+- In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - The moheek's attack by electricity, and what the lightning armor does to it (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)) and the moheek's ram: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram and the gravitt's claws: its list is empty, and no attack begins.

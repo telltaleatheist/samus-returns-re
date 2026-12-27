@@ -11,11 +11,11 @@ class CTargetDistanceCondition : public CBaseCondition {
     enum class Side : uint8_t { kAll, kUp, kDown, kLeft, kRight };
     enum class Axis : uint8_t { kBoth, kX, kY };
 
+    static constexpr uint32_t k3dsSize = 0x34;
     static CClass s_class;   // @ 0x00780A84
-    static void declare(Declare<CTargetDistanceCondition>& d);
+    static void declare(Declare<CTargetDistanceCondition>& d);       // @ 0x002917FC
     const CClass* get_class() const override { return &s_class; }
-    // Left out: the question itself (0x002919D8). No tree that is ported asks it.
-    bool holds() const override { return false; }
+    bool holds() const override;                                     // @ 0x002919D8
 
     float distance = 0;                        // +0x1C
     StringId distance_property;                // +0x20

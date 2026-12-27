@@ -77,4 +77,73 @@ class CTimeBetweenImpactsGreaterThan : public CBaseCondition {
     StringId m_seconds_name{""};                     // +0x20, a value's that is used instead
 };
 
+// vtable 0x006E2258
+class CStoreBoolInBlcAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077CD54
+    static void declare(Declare<CStoreBoolInBlcAction>& d);          // @ 0x0028C1B8
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x0028C198
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028C1B0
+
+    StringId m_value{""};                            // +0x18
+    bool m_is = false;                               // +0x1C
+};
+
+// Now and then, by chance. vtable 0x006E1600
+class CRandomCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077F398
+    static void declare(Declare<CRandomCondition>& d);               // @ 0x0027E5B4
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0027E630
+
+    float m_chance = 0;                              // +0x1C, 0 to 1
+    StringId m_chance_name{""};                      // +0x20, a value's that is used instead
+};
+
+// So many seconds or fewer are left of its being electrified. vtable 0x006E3C24
+class CElectrifiedTimeLeftLessEqualsThan : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077FF14
+    static void declare(Declare<CElectrifiedTimeLeftLessEqualsThan>& d);   // @ 0x0029B5A0
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0029B61C
+
+    float m_seconds = 0;                             // +0x1C
+    StringId m_seconds_name{""};                     // +0x20, a value's that is used instead
+};
+
+// For its makers: it wrote a text in each of so many steps. The game as it is sold only counts. vtable 0x006E0D9C
+class CLogAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x34;
+    static CClass s_class;   // @ 0x0077DBF4
+    static void declare(Declare<CLogAction>& d);                     // @ 0x00279A28
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override { m_so_far = 0; }                          // @ 0x00279AB0
+    BehaviorStatus run(float delta) override;                        // @ 0x002799E4
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00279A20
+
+    int32_t m_count = -1;                            // +0x18, below 0: it goes on for ever
+    String m_text{"Default log"};                    // +0x1C
+    int32_t m_so_far = 0;                            // +0x30
+};
+
+// For its makers: an attack to begin by hand. The game as it is sold only waits here. vtable 0x006E1A18
+class CDebugAttackAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x2C;
+    static CClass s_class;   // @ 0x0077CB24
+    static void declare(Declare<CDebugAttackAction>& d);             // @ 0x00282E84
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float) override { return BehaviorStatus::kRunning; }   // @ 0x00282E74
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00282E7C
+
+    String m_attack{""};                             // +0x18
+};
+
 }  // namespace msr::game

@@ -10,7 +10,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 1 | the arrival; a new game's cutscene | cutscenes | passed over, [cutscenes.md](cutscenes.md) |
 | 2 | the three tutorials: `LE_TutorialMissile`, `LE_TutorialAiming`, `LE_TutorialMissileAiming`; blocks for the Power Beam and for missiles | [tutorials.md](tutorials.md), [blocks.md](blocks.md) | does it |
 | 3 | hornoads, gulluggs | [ai.md](ai.md) | does it |
-| 4 | moheeks (`moheekwall`), and further on gravitts | [ai.md](ai.md), "Along walls"; `CGravittAIComponent` (1.3 KB) | the moheeks do it; the gravitts are there and do nothing |
+| 4 | moheeks (`moheekwall`); gravitts, the first in the passage that needs the Morph Ball | [ai.md](ai.md), "Along walls" and "The gravitt" | does it |
 | 5 | `Door001`; behind it the lesson of the counter, a cutscene with a button to press | `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `Game.OnMeleeTutorial` 0x22DB04, `ChangeCutscene` 0x22C400, the reminder 0x23F2D4, 0x23D8B0, 0x242830 | the door opens; the lesson is passed over |
 | 6 | `LE_AmmoRecharge_002`, a place that fills up missiles | [smart-objects.md](smart-objects.md) | does it |
 | 7 | `LE_MissileShield_Door_002` on `Door002` | [doors.md](doors.md) | does it |

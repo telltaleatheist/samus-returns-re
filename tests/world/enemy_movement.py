@@ -5,8 +5,8 @@ their whole step in the air (0x2B7530 with 0x2BACF0, 0x2BA2B0, 0x3A12D8, 0x34E1E
 who hears of its steps (0x2B90FC, 0x2BA5B8, 0x6ABFB8), what the action says of itself, what it left behind of its motion and all that is around the creature are drawn. All that ours keeps is compared after each call, bit by bit.
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8) the start of one (0x1E1FF8), whether there is one of a name (0x1BBCD4: no) and whether it plays (0x19E888). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
-(0x2BA748: it may) and that it turns round (0x2BC504). Stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has) and what being seen from the side does
-(0x371FBC), which isn't in ours.
+(0x2BA748: it may) and that it turns round (0x2BC504). Stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has).
+One that is seen from the side shows what it does (0x371FBC), but on a path `side_steps` has it.
 Not in it: a creature that follows the ground, which `ground_steps` has, one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
 far under one that flies (in 0x329E08: the entity here has no colliders), and an interpolation part.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -75,7 +75,7 @@ def may_go():
     return 1
 
 
-NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x371FBC, 0x1337E8, 0x1BBCD4)
+NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x1337E8, 0x1BBCD4)
 for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream, names that go: the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x1ED38C: lambda: int(has(guest.said(guest.arg(1)))), 0x5B33F8: tag_says, 0x1E1FF8: plays, 0x2BA748: may_go,
@@ -112,6 +112,8 @@ class Original:
         uc.mem_write(s + 0x38, bytes([can_fall]))
         uc.mem_write(s + 0xA4, bytes([turns]))
         guest.put(s + 0x40, 0)
+        guest.put(s + 0x98, 1)                                                   # what the names of the two sides stand for
+        guest.put(s + 0xA0, 2)
         guest.call(makes, m)
         guest.put(m, table)
         guest.put(m + 0x1F4, table + 0x158)

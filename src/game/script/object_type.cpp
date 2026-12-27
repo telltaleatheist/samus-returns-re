@@ -93,6 +93,7 @@ int call_function(lua_State* L) {
     if (function->told && !objects) {
         MemoryStream values;
         for (const Value& each : given) write_value(values, each);
+        values.move_to(0);                           // as the original's reader does by itself, 0x001D0E40
         function->told(*object, values);
         return 0;
     }

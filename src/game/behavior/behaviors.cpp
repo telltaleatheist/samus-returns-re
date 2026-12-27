@@ -40,6 +40,7 @@ constinit CClass CIdleAction::s_class = a_class<CIdleAction, CBaseAction>("CIdle
 constinit CClass CWaitAction::s_class = a_class<CWaitAction, CBaseAction>("CWaitAction");
 constinit CClass CSetEndAnimAction::s_class = an_abstract_class<CSetEndAnimAction, CBaseAction>("CSetEndAnimAction");
 constinit CClass CSetCrazyEndAnimAction::s_class = a_class<CSetCrazyEndAnimAction, CSetEndAnimAction>("CSetCrazyEndAnimAction");
+constinit CClass CSetElectrifiedEndAnimAction::s_class = a_class<CSetElectrifiedEndAnimAction, CSetEndAnimAction>("CSetElectrifiedEndAnimAction");
 constinit CClass CAttackAction::s_class = a_class<CAttackAction, CBaseAction>("CAttackAction");
 constinit CClass CGotoAction::s_class = an_abstract_class<CGotoAction, CBaseAction>("CGotoAction");
 constinit CClass CFollowPathAction::s_class = a_class<CFollowPathAction, CGotoAction>("CFollowPathAction");
@@ -465,6 +466,16 @@ BehaviorStatus CCheckCancelAttackOrderAction::run(float) {
 const char* CSetCrazyEndAnimAction::end_action() const {
     const CAIComponent* const ai = ai_of(m_entity);
     return ai && ai->own() ? ai->own()->m_crazy_end_action.c_str() : "";
+}
+
+void CSetElectrifiedEndAnimAction::set_defaults() {
+    CSetEndAnimAction::set_defaults();
+    m_forced = true;
+}
+
+const char* CSetElectrifiedEndAnimAction::end_action() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->own() ? ai->own()->m_electrified_end_action.c_str() : "";
 }
 
 namespace {

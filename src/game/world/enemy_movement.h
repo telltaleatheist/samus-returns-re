@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/collision/plane.h"
 #include "game/world/character_movement.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/ground_walk.h"
@@ -44,8 +45,8 @@ class CEnemyMovement : public CCharacterMovement {
     // Of the mover, for each contact, and after each round: whether it is stopped, and whether it stands on something. @ 0x002B705C, 0x002BC08C
     bool touched(const Touch& touch, const MoveRound& round) override;
     void round_done(const MoveRound& round) override;
-    // Starts the action that turns it round, if it has one: whether it has. vtable +0x118. @ 0x002BC504
-    virtual bool turn_round();
+    // Starts the action that turns it round, if it has one: whether it has. `only_after`: once the action at play is over. vtable +0x118. @ 0x002BC504
+    virtual bool turn_round(bool only_after = false);
     // One that follows the ground turns to who plays, on its path, and its navigation has it stand. vtable +0x124. @ 0x002BC69C
     virtual void turn_to_player();
     virtual Vector3 angles_on_path() const;                          // for its feet to be on the ground. vtable +0x128. @ 0x005A9138
@@ -62,6 +63,9 @@ class CEnemyMovement : public CCharacterMovement {
     // The path of its AI is a new one: where on it it is. In the air without a line of it.
     // Left out: with "Turn" in its action it looks once more at the end of that (0x002BAC8C). @ 0x002BB460
     void take_path(const GroundPath& path);
+
+    ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
+    virtual Vector2 looks_on_path() const;                           // to which side it means to go on. vtable +0x14C. @ 0x005A9248
 
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
 
@@ -117,8 +121,8 @@ class CEnemyMovement : public CCharacterMovement {
     StringId stopped_action() const;                                 // as its state has it, vtable +0x20 of that. @ 0x00371F58, 0x003B0ACC, 0x003A12CC, 0x00371FB0
     // Starts the action for how it moves, and goes by that one instead. Not when that one can't go anywhere. @ 0x002BA2B0
     void show_move(StepFrame& frame, Vector3& new_look);
-    ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     StringId flying_action(float* seconds);                          // @ 0x003A12D8
+    ActionAsked side_action();                                       // of one that is seen from the side, which it may turn round. @ 0x00371FBC
     ActionAsked walking_action();                                    // @ 0x003B0AE4
 };
 
@@ -138,6 +142,9 @@ class CSideEnemyMovement : public CEnemyMovement {
     void was_frozen() override;                                      // it turns to the right, but for one on walls. @ 0x0034E0F8
     bool turns_as_it_moves() const override { return its && its->turns_as_it_moves; }   // @ 0x0034E024
     Vector3 angles_on_path() const override;                         // about y as it is. @ 0x005B31E8
+    bool turn_round(bool only_after = false) override;               // its actions are those of its other side then. @ 0x0034E040
+    Vector2 looks_on_path() const override { return plane::xy(line_it_looks_along()); }   // @ 0x005B329C
+    Vector3 line_it_looks_along() const;                             // its own, by its side; nothing without a path. vtable +0xD8. @ 0x005B30E8
 
     // +0x3E4 not kept, 4 bytes: its settings once more
     Vector3 first_angles{0, 0, 0};                   // +0x3E8

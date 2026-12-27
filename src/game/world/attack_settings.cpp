@@ -101,8 +101,9 @@ bool is_turning(const CEntity& entity) {
 bool looks_to(const CEntity& own, const CEntity& target) {
     const auto* const moves = dynamic_cast<const CMovementComponent*>(own.way(Way::kMovement));
     if (!moves) return true;
-    const Vector3 here = own.place.place(), there = target.place.place();
-    const float along = canonical(canonical(moves->look.x * canonical(there.x - here.x)) + canonical(moves->look.y * canonical(there.y - here.y)));
+    const auto* const ai = dynamic_cast<const CAIComponent*>(own.way(Way::kAI));
+    const Vector3 here = own.place.place(), there = target.place.place(), look = ai ? ai->looks_along(*moves) : moves->look;   // FIX (A): without an AI the original reads through null
+    const float along = canonical(canonical(look.x * canonical(there.x - here.x)) + canonical(look.y * canonical(there.y - here.y)));
     return is_turning(own) ? std::bit_cast<int32_t>(along) <= 0x33FFFFFF : std::bit_cast<uint32_t>(along) <= 0xB3FFFFFF;
 }
 

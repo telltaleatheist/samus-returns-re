@@ -87,8 +87,8 @@ int main() {
                 for (const Field& f : *c->fields) {   // what goes through a function of the class is in "after" alone
                     if (!f.set || !f.offset) continue;
                     const std::string its = shown(f.get(*made));
-                    f.set(*made, f.initial);   // an enum's default may be none of its names, and reads as something else
-                    if (its != shown(f.get(*made)))
+                    if (!b) f.set(*made, f.initial);   // an enum's default may be none of its names, and reads as something else
+                    if (its != shown(f.get(b ? *b->object : *made)))   // a class may have defaults of its own
                         std::printf("wrong\t%s\t%s\tisn't its default in a new object\n", c->name, f.name.c_str());
                 }
                 delete made;

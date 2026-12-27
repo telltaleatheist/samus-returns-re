@@ -25,7 +25,7 @@ struct GroundPath {
     float length(uint32_t number) const { return number < lines() ? m_lengths.begin()[number] : -1.0f; }   // @ 0x005B9458
     // The line after one, or the one before, all round, also where the path isn't closed.
     uint32_t next(uint32_t number, bool onward) const;
-    float distance(uint32_t number, const Vector2& from) const;   // of a place from that line. @ 0x005CDBE8
+    float distance(uint32_t number, const Vector2& from, Vector2* at = nullptr) const;   // of a place from that line, and where on it. @ 0x005CDBE8
     // The line nearest to a place, how far along it that is, 0 to 1, and the place there. -1 without a line, or for a NaN.
     // `other`: a later line that is as near, if there is one, or -1. @ 0x006BE890
     struct OnLine { int32_t line = -1; float share = 0; };
