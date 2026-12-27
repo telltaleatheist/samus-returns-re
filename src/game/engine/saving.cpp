@@ -126,6 +126,18 @@ bool Saving::erase(const String& profile) {
     return true;
 }
 
+// It is read back like any save before it takes its place. @ 0x002F73BC
+bool Saving::copy(const String& from, const String& to) {
+    if (!keeper_ || !*to.c_str() || from == to.c_str()) return false;
+    SaveKeeper::Files files;
+    if (find(from, {kSettings, kCommon}, &files) != Found::kWhole || !keeper_->write(to.c_str(), files, true, true)) {
+        say("The save \"%s\" could not be copied. All saves are as they were.\n", from.c_str());
+        return false;
+    }
+    if (set_aside_ == to.c_str()) set_aside_.clear();
+    return true;
+}
+
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
     set_aside_.clear();
     for (Blackboard* const board : boards) board->clear();

@@ -1,5 +1,6 @@
 // The main menu's state 13: the screen with the three files. docs/menus.md, "The file screen".
 #include <cfloat>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
@@ -88,15 +89,37 @@ void CLowerScreenMenu::choose_slot(FileSlot& slot) {
     m_state_flag = false;
     m_chosen_slot = &slot;
     wear_at_once(slot, true);
-    m_lines_alpha = 1;
-    m_lines_width = 1.05f;
-    if (slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
-    step_lines(false, true, nullptr);
+    put_lines_around(slot);
     for (FileSlot& other : m_slots)
         if (other.m_background && other.m_background->m_own.m_enabled && &other != m_chosen_slot) wear_at_once(other, false);
 }
 
-void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) {
+void CLowerScreenMenu::put_lines_around(const FileSlot& slot) {
+    m_lines_alpha = 1;
+    m_lines_width = 1.05f;
+    if (slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
+    step_lines(false, true, &slot);
+}
+
+void CLowerScreenMenu::choose_target(uint32_t number) {
+    m_state_seconds = 0;
+    m_state_flag = false;
+    if (m154 < 3 && target().m_background && target().m_background->m_own.m_enabled) wear_at_once(target(), false);
+    m154 = uint8_t(number);
+    wear_at_once(target(), true);
+    put_lines_around(target());
+}
+
+void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) { change_slot(std::exchange(m_chosen_slot, &slot), slot, accepted, down); }
+
+void CLowerScreenMenu::go_to_target(uint32_t number, bool accepted, bool down) {
+    FileSlot* const before = m154 < 3 ? &target() : nullptr;
+    m154 = uint8_t(number);
+    change_slot(before, target(), accepted, down);
+}
+
+// The two have it each for itself in the original.
+void CLowerScreenMenu::change_slot(FileSlot* from_slot, FileSlot& slot, bool accepted, bool down) {
     constexpr float kHalf = 0.125f;
     // How the lines are now, as step_lines has them, but without the curve: they jump a little.
     float from, to, width_from, width_to, share;
@@ -108,11 +131,10 @@ void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) {
     if (accepted && slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
     m_state_seconds = accepted ? 0.6f : 0.25f;
     m_state_flag = accepted;
-    if (m_chosen_slot) {
-        m_chosen_slot->m_fading = 1;
-        keep_colors(*m_chosen_slot);
+    if (from_slot) {
+        from_slot->m_fading = 1;
+        keep_colors(*from_slot);
     }
-    m_chosen_slot = &slot;
     if (!crt::gt_or_nan(slot.m_fading, 0)) paint(slot.m_background, slot.m_colors[2]);
     set_picture(slot, slot.m_selected_picture);
     keep_colors(slot);
@@ -152,10 +174,10 @@ void CLowerScreenMenu::place_icon(const CDisplayObject& around) {
     place(m_samus_icon.get(), {0.00625f, around.m_own.place_of_edge(Edge::kNear, Edge::kNear).y + 0.066666f});
 }
 
-void CLowerScreenMenu::step_slot(FileSlot& slot, float seconds) {
-    if (!m_chosen_slot) return;
+// `chosen`: the file that is, or the one to copy onto.
+void CLowerScreenMenu::step_slot(FileSlot& slot, const FileSlot& chosen, float seconds) {
     const SlotLooks looks(slot);
-    if (&slot != m_chosen_slot) {
+    if (&slot != &chosen) {
         if (!(slot.m_fading > 0)) return;
         slot.m_fading -= seconds * (m_state_flag ? 6.0f : 4.0f);
         const bool is_over = slot.m_fading < 0;
@@ -261,16 +283,17 @@ void CLowerScreenMenu::leave_file_screen() {
 
 // @ 0x004C5B38
 void CLowerScreenMenu::step_file_screen(float seconds) {
-    for (FileSlot& slot : m_slots) step_slot(slot, seconds);
+    for (FileSlot& slot : m_slots)
+        if (m_chosen_slot) step_slot(slot, *m_chosen_slot, seconds);
     for (MenuButton* const button : {&m_back, &m_accept, &m_copy, &m_erase}) button->step(seconds);
     step_lines(false, true, nullptr);
 }
 
-// The files that aren't chosen come from the left, or go there. Inline in 0x004D6730 and 0x004D3AEC
-void CLowerScreenMenu::show_other_slots(float shown) {
+// The others than that one come from the left, or go there. Inline in 0x004D6730, 0x004D3AEC and 0x004E1594
+void CLowerScreenMenu::show_other_slots(const FileSlot* than, float shown) {
     for (uint32_t i = 0; i < 3; ++i) {
         const FileSlot& slot = m_slots[i];
-        if (&slot == m_chosen_slot) continue;
+        if (&slot == than) continue;
         set_alpha(slot.m_container, shown);
         place_slot(slot, i, interpolate(0.015625f, kSlotAcross, shown));
     }
@@ -286,7 +309,7 @@ void CLowerScreenMenu::change_file_screen_and_title(float seconds) {
     if (m_is_leaving) step_file_screen(seconds);
     const bool from_a_file = !m_is_leaving && (m_state_before == 22 || m_state_before == 38);
     if (from_a_file) {
-        show_other_slots(shown);
+        show_other_slots(m_chosen_slot, shown);
     } else {
         place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
         set_alpha(m_top.get(), shown);
@@ -312,12 +335,32 @@ void CLowerScreenMenu::change_file_screen(float seconds) {
     if (is_over) m_change_seconds = kChangeSeconds;
     const float shown = m_is_leaving ? 1.0f - m_change_seconds * 4.0f : m_change_seconds * 4.0f;
     step_file_screen(seconds);
-    show_other_slots(shown);
+    show_other_slots(m_chosen_slot, shown);
     set_alpha(m_buttons.get(), shown);
     if (!m_is_leaving && (m_state_before == 14 || m_state_before == 18)) {
         enable(true, m_top_fade);
         set_alpha(m_top_fade.get(), 1.0f - shown);
     }
+    if (is_over) end_change();
+}
+
+// The choice of the file to copy onto comes or goes: one file stays and only changes its colors. `with_source`: Samus's picture comes from the left.
+void CLowerScreenMenu::show_targets(float seconds, FileSlot& stays, bool with_source) {
+    m_change_seconds += seconds;
+    const bool is_over = crt::ge_or_nan(m_change_seconds, kChangeSeconds);
+    if (is_over) m_change_seconds = kChangeSeconds;
+    const float shown = m_is_leaving ? 1.0f - m_change_seconds * 4.0f : m_change_seconds * 4.0f;
+    show_other_slots(&stays, shown);
+    const Color text = mix(stays.m_colors[3], stays.m_colors[6], shown);
+    const float shade = crt::canonical((text.r + text.g + text.b) * 0.333333f);
+    const Color mark{shade, shade, shade, text.a};
+    wear(stays, {mix(stays.m_colors[3], stays.m_colors[0], shown), text, mark, mark});
+    if (with_source) {
+        set_alpha(m_samus_icon.get(), shown);
+        const float across = interpolate(-0.0875f, 0.00625f, shown);
+        if (const CDisplayObject* const around = target().m_container) place(m_samus_icon.get(), {across, around->m_own.place_of_edge(Edge::kNear, Edge::kNear).y + 0.066666f});
+    }
+    set_alpha(m_buttons.get(), shown);
     if (is_over) end_change();
 }
 

@@ -30,7 +30,7 @@ The game's own files are the same, byte for byte, so a save can go either way. T
 | `profile0.before/` | the save before it |
 | `profile0.new/` | a save that is being written; it is there only after a write that was cut off |
 | `profile0.aside-1/`, ... | a save that was damaged, or came from the console, when newer ones took its place. Ours never deletes these |
-| `profile0.erased-1/`, `profile0.erased-1.before/`, ... | a game that was erased, or that a new game took the place of, and the save before it. Ours never deletes these either |
+| `profile0.erased-1/`, `profile0.erased-1.before/`, ... | a game that was erased, or that a new game or a copy took the place of, and the save before it. Ours never deletes these either |
 
 `check.txt` has a line for each file with its CRC-32 and its length, and at its end one for itself.
 
@@ -44,6 +44,9 @@ ever moved, whole. The original writes over the old save.
 **Erasing** ([menus.md](menus.md), "Erasing a file"). Nothing is deleted. All that is there of the file goes to the next free number: `profile0.before` to `profile0.erased-1.before`, `profile0.new` to `profile0.erased-1.new`, and `profile0` last. So nothing old comes back in a file that was erased. If one of the moves
 can't be made, those before it are taken back, the log says so, and the title still shows the file. The original deletes the save (0x26D2C4).
 
+**Copying** ([menus.md](menus.md), "Copying a file"). The newest whole save of the one file is read and written as the other's, file by file the same: into `profile1.new`, read back, and only then put in its place. What was in that file is set aside first, as by a new game. If anything fails, what was moved is
+moved back and the new folder is taken away, so both files are as they were, and the log says so. The save before (`.before`) is not copied. The original writes the copy over what is there (0x26BF10, 0x2F73BC).
+
 **To get an old game back:** close the game and open the folder `save`. If the file is in use again, give its folders another name first (`profile0` and, if it is there, `profile0.before`). Then rename `profile0.erased-1` to `profile0`, and `profile0.erased-1.before`, if it is there, to `profile0.before`. If there are more numbers, the dates of the folders
 tell which is which. `profile0` is the first file on the title, `profile1` the second, `profile2` the third. To have the space back, delete the folders with `erased` in their names.
 
@@ -54,7 +57,7 @@ game can read each `.bmssv` file. If it isn't the last that is taken, the log sa
 sleeps, a save that is waiting is written.
 
 **At the title** each file shows the save that going on with it would take, by the same reading. The original reads the profile's file and `common` of each folder (0x3FA2D4, 0x3F9C1C), and what can't be read is shown as empty, so a new game
-begins over it. In ours a file with a save of which none is whole says "Damaged save". A opens it, and there it can only be erased, which sets it aside like any other. Then a new game can begin in it.
+begins over it. In ours a file with a save of which none is whole says "Damaged save". A opens it, and there it can only be erased, which sets it aside like any other. Then a new game can begin in it. Another file can be copied over it, after the same two questions as over a good one; it can't be copied itself.
 
 **If it fails,** the log says so, the script function is called as in the original, and the ship lets her go without the message that it has saved.
 
@@ -83,7 +86,6 @@ The station's own part, `CSaveStationUsableComponent`, isn't ported, so she can'
 ## Not ported
 
 
-- Copying a save (0x4AC00C, 0x26BF10).
 - A script's use of 0x26C11C (0x228208).
 - Of what the title reads of a file (0x3F8B98): whether the amiibo's tutorial was played, and how many suits are unlocked. Nothing in ours shows them yet.
 - The scripts' `slots.SetDirtyByProfileID` is called, but no script with that table is in the game's files.

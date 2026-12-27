@@ -36,6 +36,8 @@ class Saving {
 
     // All that is there of its saves is set aside. False: it couldn't be, and is as it was.
     bool erase(const String& profile);
+    // The newest whole save of the one is written as the other's, whose own are set aside. False: it couldn't be, and both are as they were.
+    bool copy(const String& from, const String& to);
     // Fills the boards from the newest whole save. False, and they are empty, if there is none.
     bool read(const String& profile, std::span<Blackboard* const> boards);
     // The same save as read takes, but only what the title shows: the profile's file and the package "common".

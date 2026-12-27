@@ -66,6 +66,7 @@ void Saving::finish() { told_saving("waits for a save"); }
 void Saving::tell() { told_saving("tells of it"); }
 bool Saving::read(const String&, std::span<Blackboard* const>) { std::abort(); }
 bool Saving::erase(const String&) { std::abort(); }
+bool Saving::copy(const String&, const String&) { std::abort(); }
 bool Saving::ask(const String& profile, std::span<Blackboard* const> boards, Finished) {
     const GameObject& game = its_game();
     const bool are_they = boards.size() == 2 && boards[0] == &game.m_saved_board && boards[1] == &game.m_profile_board && &profile == &game.m_profile;

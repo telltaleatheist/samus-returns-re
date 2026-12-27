@@ -71,10 +71,10 @@ void CLowerScreenMenu::enter_game_file() {
         for (const FileSlot& slot : m_slots)
             if (slot.m_container) slot.m_container->set_enabled(false);
         enable(true, m_circle, m_slot, m_huge_middle, m_huge_bottom);
-        show_file_on_top(from_files);
+        show_file_on_top(*m_chosen_slot, from_files);
         if (from_files) set_alpha(m_buttons.get(), 0);
         place(m_samus_icon.get(), {0.00625f, 0.0625f});
-        place_open_file(!from_files);
+        place_open_file(m_chosen_slot, !from_files);
     } else {
         enable(false, m_slot_label);
         set_alpha(m_buttons.get(), 0);
@@ -101,6 +101,10 @@ bool CLowerScreenMenu::chosen_is_damaged() const { return m_chosen_slot && m_cho
 void CLowerScreenMenu::show_damaged_file() {
     for (const BigMenuButton& button : m_big_buttons) enable(false, button);
     enable(false, m_highlight_top, m_highlight_bottom);
+    show_damage_on_top();
+}
+
+void CLowerScreenMenu::show_damage_on_top() {
     for (CDisplayObject* const part : slot_data())
         if (part) part->set_enabled(false);
     enable(true, m_slot_new_game);
@@ -125,9 +129,8 @@ std::vector<CDisplayObject*> CLowerScreenMenu::slot_data() const {
     return parts;
 }
 
-// The chosen file's data on its large button.
-void CLowerScreenMenu::show_file_on_top(bool all_reserves) {
-    const FileSlot& slot = *m_chosen_slot;
+// A file's data on the large button.
+void CLowerScreenMenu::show_file_on_top(const FileSlot& slot, bool all_reserves) {
     const FileSummary& file = *slot.m_file;
     const auto say = [](const PartRef<CLabel>& label, const String& text) {
         enable(true, label);
@@ -174,7 +177,7 @@ void CLowerScreenMenu::step_game_file(float seconds) {
 
 // From the files, or back to them. The profile must be read before the screen is there. @ 0x004DDF60
 void CLowerScreenMenu::open_game_file(float seconds) {
-    const bool is_over = open_file(seconds, !m_is_leaving && m_state_before == 37, true);
+    const bool is_over = open_file(seconds, m_chosen_slot, !m_is_leaving && m_state_before == 37, LowerSigns::kOff);
     step_game_file(seconds);
     if (is_over && (m_is_leaving || !m155)) end_change();
 }
@@ -241,7 +244,7 @@ bool CLowerScreenMenu::save_is_as_shown() {
     const auto shown = what();
     read_save_summaries();
     if (what() == shown) return true;
-    for (uint32_t i = 0; i < m_slots.size(); ++i) show_file(i);
+    for (uint32_t i = 0; i < m_slots.size(); ++i) show_file(i, true);
     return false;
 }
 

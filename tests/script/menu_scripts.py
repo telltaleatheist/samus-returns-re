@@ -121,8 +121,6 @@ for address, does in {0x1C5E0C: finds_entity, **{address: noted(address) for add
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 TOLD = {0x16C948: sound_told,
-        0x4CE6EC: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
-        0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
         0x1510D8: lambda menu: f"{arg(1)} {word(arg(2))}", 0x172CA4: lambda menu: f"{as_g(arm.UC_ARM_REG_S0)} {word(arg(1))}",
         **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
                          0x4B2A9C, 0x4BF400), lambda menu: "")}   # of state 28
@@ -479,13 +477,15 @@ SCREEN_BUTTONS = 0x2B4, 0x34C, 0x3EC, 0x484
 SCREEN_PARTS = 0x160, 0x2B0, 0x65C, 0x66C, 0xD5C, 0x16C, 0x170, 0x820, 0x824, 0x898
 
 
-def screen(state, before, next_state, changes, leaves, a145, wait, change_seconds, chosen, seconds, flag, alpha, width, fading, on, pressed, left):
+def screen(state, before, next_state, changes, leaves, a145, wait, change_seconds, chosen, seconds, flag, alpha, width, fading, on, pressed, left, target=None):
     """Has the main menu be on its way between states, or in one, with a file chosen, its lines as they last were, the others' share of
-    their old look, and the lower buttons on their way for so long. The old colors of it all are made up."""
+    their old look, and the lower buttons on their way for so long. The old colors of it all are made up. `target`: the file to copy onto."""
     menu, bits = main_menu_at(), lambda *numbers: struct.unpack(f"<{len(numbers)}I", struct.pack(f"<{len(numbers)}f", *numbers))
     put(menu + 0x138, state, before, next_state)
     uc.mem_write(menu + 0x144, bytes([changes, a145, leaves]))
     put(menu + 0x148, *bits(change_seconds), wait, 0)
+    if target is not None:
+        uc.mem_write(menu + 0x154, bytes([target]))
     slots = word(menu + 0xFE4)
     put(menu + 0xF50, slots + 0x158 * chosen if chosen >= 0 else 0, *bits(seconds))
     uc.mem_write(menu + 0xF58, bytes([flag]))
@@ -638,6 +638,19 @@ def erases_file(*_):
 
 
 uc.hook_add(sc.UC_HOOK_CODE, erases_file, begin=0x26D2C4, end=0x26D2C4)
+
+
+def copies_file(*_):
+    """The same for a copy (0x0026BF10): the mode is told of it (0x002ADF10), by the files' own names, which the made-up ones don't have in their values."""
+    menu = main_menu_at()
+    names = [word(at) for at in (0x708B14, 0x708B18, 0x708B1C)]
+    source, target = (word(menu + 0xF50) - word(menu + 0xFE4)) // 0x158, uc.mem_read(menu + 0x154, 1)[0]
+    for register, value in zip(sc.R, (MODE, names[source], names[target])):
+        uc.reg_write(register, value)
+    uc.reg_write(sc.PC, 0x2ADF10)
+
+
+uc.hook_add(sc.UC_HOOK_CODE, copies_file, begin=0x26BF10, end=0x26BF10)
 
 
 def opened():
@@ -1228,6 +1241,8 @@ def of_the_dump():
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_erasing()
     yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_copying()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_story()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from game_starts()
@@ -1665,6 +1680,75 @@ def the_erasing():
                 yield from show()
             yield ("files",)
             yield ("tree",)
+
+
+def the_copying():
+    """A file is copied: the help, the choice of the file to copy onto and the question about the one there, from and to each state that they tell apart,
+    and every way on and back."""
+    FILES, GAME_FILE, HELP, TARGETS, OVERWRITE = 13, 18, 36, 37, 38
+    ACCEPT, BACK, UP, DOWN, YES, NO, COPY = 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, 0x4CB2F4, 0x4CB39C, 0x4CB5A0
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+    pairs = [(file, target) for file in range(3) for target in range(3) if target != file]
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+        yield ("look",)
+
+    def fill(*empty):
+        yield "record", 0, "1" + "0" * 10, *bits(99, 99, 40, 60, 0), 0
+        yield "record", 1, "1" * 11, *bits(1099, 1099, 0, 359999.9, 100), 2
+        yield "record", 2, "10101010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+        for file in empty:
+            yield "record", file, "0" * 11, *bits(0, 0, 0, 0, 0), 0
+
+    def begin(*empty):
+        yield ("begin",)
+        yield "steps", TITLE_STEPS, 0.0625, 0
+        yield from fill(*empty)
+        yield "go", FILES, 1, 0
+        yield "steps", 20, 0.0625, 0
+    yield "plain", 14, GAME_FILE, HELP, TARGETS, OVERWRITE
+    for state, others in (HELP, (GAME_FILE, TARGETS)), (TARGETS, (HELP, GAME_FILE, OVERWRITE, FILES)), (OVERWRITE, (TARGETS, OVERWRITE, FILES)):
+        for file, target in pairs:
+            yield from begin()   # one was copied
+            for other in others:
+                for a145 in 0, 1:
+                    yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, file, 0.25, 0, *at_rest, target   # entered, and the change's first step
+                    yield "steps", 1, 0.0625, 0
+                    yield from show()
+                    for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.48, 0.6, float("nan"):
+                        for leaves in 0, 1:
+                            yield "screen", state, 11 if leaves and other != state else other, other if leaves else state, 1, leaves, a145, 0, done, file, -0.3, 0, *at_rest, target
+                            yield "steps", 1, 0.03125, 0
+                            yield from show()
+                yield ("tree",)
+            for to in others:   # left at once
+                yield "screen", state, 11, to, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest, target
+                yield "go", to, 0, 1
+                yield from show()
+    for state, function in [(state, function) for state in (HELP, TARGETS, OVERWRITE) for function in (BACK, UP, DOWN, ACCEPT, NO, YES)]:
+        for before in 11, OVERWRITE:
+            for file, target in pairs:
+                for big in 0, 1:
+                    for files in 7, 7 & ~(1 << target):
+                        yield "screen", state, before, state, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest, target
+                        yield "answer", function, state, 0, 0, 0, big if state == OVERWRITE else -1, file, 3, target, 0, 0, files
+                        yield from show()
+    # All of it as it is played, onto each file, with a game in it and without.
+    for file, target in pairs:
+        for is_used in 0, 1:
+            yield from begin(*([] if is_used else [target]))
+            yield "screen", FILES, 12, FILES, 0, 0, 0, 0, 0.0, file, -0.3, 0, *at_rest
+            for state, function in (FILES, ACCEPT), (GAME_FILE, COPY), (HELP, ACCEPT), (TARGETS, ACCEPT), *([(OVERWRITE, YES)] * 2 * is_used):
+                yield "answer", function, state, 0, 0, 0, 0 if state == OVERWRITE else -1, file, 3 if state == OVERWRITE else 15, target, 0, 0, 7 if is_used else 7 & ~(1 << target)
+                for count in 1, 4, 5, 5, 1, 1, 10, 20:
+                    yield "steps", count, 0.0625, 0
+                    yield from show()
+                yield ("files",)
+                yield ("tree",)
 
 
 def the_story():

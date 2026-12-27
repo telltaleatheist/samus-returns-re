@@ -1,6 +1,7 @@
 // What the title shows of the saves in a folder of the test's own: one that is damaged, one whose last is damaged and the one before whole, and one from the console, without our proof.
 // Then the damaged one is opened and erased, by a made-up gamepad and touches. The second is opened, and damaged while its screen is on: Continue
-// leads back to the files, which show it so. The third is opened, and another save takes its place: the same, with that one's energy. The dump is MSR_DUMP's.
+// leads back to the files, which show it so. The third is opened, and another save takes its place: the same, with that one's energy. Then it is copied onto
+// the first, at first in a folder that can't be written to, and onto the second. The dump is MSR_DUMP's.
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -29,13 +30,14 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kSteps = 2000, kEvery = 8, kTries = 40;
+constexpr uint32_t kSteps = 2400, kEvery = 8, kTries = 40;
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
 std::map<int32_t, int> visits;   // how often the menu came to rest in each state
 std::map<std::string, std::string> before;   // what is in the folder
 bool looked = false, failed = false, erased = false;
 std::filesystem::path folder;
+uint32_t copies = 0;                  // how often one was to be copied
 uint32_t opened = 0, came_back = 0;   // the file that was opened last, and how often Continue led back
 
 void check(bool good, const std::string& what) {
@@ -107,6 +109,60 @@ void touch(PcInput& input, const MenuButton& button, bool down) {
 }
 
 // With a file's screen on, what is in the folder changes; then Continue is pressed, and the files must be there again. One press each time the menu has rested for a while.
+// The files of one save, by the names in it.
+std::map<std::string, std::string> save_in(const std::string& name) {
+    std::map<std::string, std::string> its;
+    if (!std::filesystem::is_directory(folder / name)) return its;
+    for (const auto& [path, bytes] : all_in(folder / name)) its[path.substr((folder / name).string().size())] = bytes;
+    return its;
+}
+
+void may_write(bool on) {
+    std::filesystem::permissions(folder, std::filesystem::perms::owner_write, on ? std::filesystem::perm_options::add : std::filesystem::perm_options::remove);
+}
+
+void at_copy(CLowerScreenMenu& menu, const FileSummary* files, const std::map<std::string, std::string>& kept, const std::map<std::string, std::string>& second) {
+    const CLabel &energy = *menu.m_slots[0].m_energy.get(), &text = *menu.m_slots[1].m_new_game.get();
+    const auto source = save_in("profile2");
+    if (copies == 1) {
+        may_write(true);
+        check(all_in(folder) == kept && !files[0].m_is_there && !energy.m_own.m_enabled && !visits.contains(38), "where nothing can be written, nothing is copied, and the menu goes on");
+    } else if (copies == 2) {
+        check(!source.empty() && save_in("profile0") == source && all_in(folder).size() == kept.size() + source.size(), "the third is copied onto the first, byte for byte, and all else is as it was");
+        check(files[0].m_is_there && files[0].m_energy == 450 && energy.m_own.m_enabled && menu.m_chosen_slot == &menu.m_slots[0], "the first shows it, and is the chosen one");
+    } else {
+        check(visits[38] == 2 && save_in("profile1") == source && save_in("profile1.erased-1") == second, "over the damaged second it asks twice, and sets it aside");
+        check(files[1].m_is_there && !files[1].m_is_damaged && files[1].m_energy == 450 && !text.m_own.m_enabled, "the second shows it");
+        check(save_in("profile2") == source, "what was copied is as it was");
+    }
+}
+
+// By buttons alone. One press each time the menu has rested for a while.
+void copy_the_third(CLowerScreenMenu& menu, const FileSummary* files) {
+    static const int accept = gamepad_source(ControlSettings{}.buttons[kA][0]), copy = gamepad_source(ControlSettings{}.buttons[kX][0]);
+    static uint32_t rests = 0;
+    static bool is_on_its_way = false;
+    static std::map<std::string, std::string> kept, second;
+    const int down = SDL_GAMEPAD_BUTTON_DPAD_DOWN, up = SDL_GAMEPAD_BUTTON_DPAD_UP;
+    for (const int button : {accept, copy, down, up}) SDL_SetJoystickVirtualButton(pad, button, false);
+    rests = menu.m_is_changing ? 0 : rests + 1;
+    if (rests < 20 || copies == 3) return;
+    rests = 0;
+    if (menu.m_state == 13 && is_on_its_way) return is_on_its_way = false, ++copies, at_copy(menu, files, kept, second);
+    const uint32_t to = copies == 2 ? 1 : 0;
+    int press = accept;
+    if (menu.m_state == 13 && menu.m_chosen_slot != &menu.m_slots[2]) press = down;
+    else if (menu.m_state == 18) press = copy;
+    else if (menu.m_state == 37 && menu.m154 != to) press = down;
+    else if (menu.m_state == 38 && menu.m_chosen_big_button != &menu.m_big_buttons[0]) press = up;
+    if (press == accept && menu.m_state == 37) {
+        is_on_its_way = true;
+        kept = all_in(folder), second = save_in("profile1");
+        if (copies == 0) may_write(false);
+    }
+    SDL_SetJoystickVirtualButton(pad, press, true);
+}
+
 void open_the_others(CLowerScreenMenu& menu, const FileSummary* files) {
     static const int accept = gamepad_source(ControlSettings{}.buttons[0][0]);
     static uint32_t rests = 0;
@@ -144,7 +200,7 @@ void at_step(uint32_t frame, PcInput& input) {
     const bool now = frame % kEvery == 0, by_buttons = visits[13] == 2, declines = by_buttons && visits[22] == 3,
                up = asks && !declines && menu->m_chosen_big_button == &menu->m_big_buttons[1], a = !up && (!menu || rests) && visits[13] < 3 && in_it < kTries;
     if (erased) {
-        if (menu) open_the_others(*menu, mode->m_files);
+        if (menu) came_back == 2 ? copy_the_third(*menu, mode->m_files) : open_the_others(*menu, mode->m_files);
         return SDL_UpdateJoysticks();
     }
     SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP, now && up);
@@ -227,13 +283,13 @@ int main() {
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
-        check(came_back == 2 && !visits.contains(34) && !visits.contains(14), "Continue led back to the files twice, and no game started");
+        check(copies == 3 && came_back == 2 && !visits.contains(34) && !visits.contains(14), "Continue led back to the files twice, all was copied, and no game started");
         saving().keep_in(nullptr);
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 17;
+    constexpr int kChecks = 23;
     std::printf("%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
 }

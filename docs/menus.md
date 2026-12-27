@@ -848,7 +848,6 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Checked:** `menu_scripts_of_the_dump` starts a game for each file, with each difficulty and in three modes, by two script functions made up for it, and compares the boards byte by byte, the request, the mode, the profile's name and the time played; and LoadScenario with six sets of arguments in each mode. Stood in for: the sound,
   and the wait for a save that is being written (0x11FB00). `new_game_in_play` goes by a gamepad's A alone from the title into the first level, with the game's own scripts, of which none fails, and Samus walks.
 - **An existing file** goes to state 18 instead: the next part.
-  Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
 
 ### A file with a game
 
@@ -864,8 +863,9 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **Go on** (0x4E0EA8) takes a second (0x4DD578): the bars and the circle go first, then the logo's background comes, and state 34 starts the game.
 - **Copy and erase have no button in the original:** they are only touched (0x4CB5A0, 0x4D1708), and the menu's functions for X and Y do nothing. **In ours X copies and Y erases,** by the player's own buttons for those two, and only on this screen. What to press
   stands beside each picture (`name_keys`), if it is short enough; a touch does the same as before.
+  X and Y are the 3DS's names: by their places an Xbox controller's Y copies and its X erases, and so its signs say.
 - **A damaged file** in ours: its text says so on the large button, there are no three buttons, and only erase and B do anything ([fixes.md](fixes.md)).
-- **Not ported:** where the other buttons lead, states 23 (the options), 36 (copy) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
+- **Not ported:** where the other buttons lead, states 23 (the options) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
   profile, which `new_game_in_play` has.
 
@@ -890,6 +890,20 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The change waits** until the file is gone (+0x155). Then MAINMENU empties what it shows of it (0x133B64, 0x150210). Ours erases at once: [saves.md](saves.md), "What ours does".
 - **If it can't be erased,** ours goes back to the files too, and the file is still there. In the original nobody is told after an error, so the change would never end (read, not tried).
 - **Checked:** `menu_scripts_of_the_dump` compares the state from and to each state that it tells apart, at ten times of each change, its buttons, and all of it in a row for each file. Stood in for: the wait, and the save's going. `files_at_title` erases a damaged file, by touch and by buttons alone.
+
+### Copying a file
+
+**Ported** (`main_menu_copy.cpp`, and the files' part in `main_menu_file_screen.cpp`): the states 36 to 38.
+
+- **State 36** says to choose a file ("#GUI_MSG_COPY_HELP"), over the one that is copied. A leads on, B back to the file (18).
+- **State 37** shows the three files. The one that is copied is faint and can't be chosen; up and down pass it over. The first of the other two is chosen at the start (+0x154). A on an empty file copies at once, on one with a game it leads to the question. B leads back to the file.
+- **State 38** shows the file that would go and asks ("#GUI_MSG_OVERWRITE"), then once more, entered from itself ("#GUI_MSG_OVERWRITE_CONFIRMATION"). No is chosen both times. B and No lead back to the choice.
+- **The copy is made as the screen goes** (0x4AC00C): at the end of the change to the files (13), which then waits until it is done (+0x155). The menu takes over what it shows of the one file for the other (0x4DC728, 0x4C003C), and that one is the chosen one. Ours copies at once: [saves.md](saves.md), "What ours does".
+- **If it can't be copied,** ours goes back to the files too, which are as they were.
+- **A damaged file** can't be copied. Over one, ours asks as over a game; the original has it as empty.
+- **Left out:** the end of the music, half a second (0x172CA4), as all of the menu's music.
+- **Checked:** `menu_scripts_of_the_dump` compares the three states for each two files, from and to each state that they tell apart, at ten times of each change; their buttons; and all of it in a row, onto an empty file and one with a game. Stood in for: the wait, and the save itself. `files_at_title` copies by buttons alone onto an empty
+  file, onto a damaged one, and where nothing can be written. `saves` stops the copy at each of its steps.
 
 ## 13. The pause menu
 

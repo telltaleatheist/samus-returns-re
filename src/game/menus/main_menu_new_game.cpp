@@ -67,7 +67,7 @@ void CLowerScreenMenu::enter_new_file() {
     for (const FileSlot& slot : m_slots)
         if (slot.m_container) slot.m_container->set_enabled(false);
     enable(true, m_circle, m_slot, m_huge_middle, m_huge_bottom);
-    place_open_file(false);
+    place_open_file(m_chosen_slot, false);
     enable(true, m_slot_number);
     if (CLabel* const label = m_slot_number.get()) label->set_text(String(letter_of(*m_chosen_slot)));
     enable(false, m_slot_energy);
@@ -93,10 +93,10 @@ void CLowerScreenMenu::leave_new_file() {
     g_menus->set_focus(m_composition.get(), false);
 }
 
-// Where the chosen file's large button begins, or is once it is open. In 0x004D9A90 and 0x004CC6CC
-void CLowerScreenMenu::place_open_file(bool open) {
+// Where a file's large button begins, or is once it is open. In 0x004D9A90 and 0x004CC6CC
+void CLowerScreenMenu::place_open_file(const FileSlot* slot, bool open) {
     for (uint32_t i = 0; i < 3; ++i) {
-        if (&m_slots[i] != m_chosen_slot) continue;
+        if (&m_slots[i] != slot) continue;
         const uint32_t at = open ? 0 : i;
         place(m_slot.get(), {kSlotAcross, kSlotDown[at]});
         place(m_huge_middle.get(), {kSlotAcross, kMiddleDown[at]});
@@ -105,20 +105,24 @@ void CLowerScreenMenu::place_open_file(bool open) {
     if (open && m_huge_middle.get()) m_huge_middle.get()->set_size({kHugeWidth, kOpenHeight});
 }
 
-// The chosen file moves to the top and its frame opens downward; then its text and the buttons come. The way back is the same
+// The file moves to the top and its frame opens downward; then its text and the buttons come. The way back is the same
 // the other way round. Whether it is over. @ 0x004D42D0, and in 0x004E0994
-bool CLowerScreenMenu::open_file(float seconds, bool with_icon, bool with_game) {
+bool CLowerScreenMenu::open_file(float seconds, const FileSlot* slot, bool with_icon, LowerSigns signs) {
     m_change_seconds += seconds;
     const bool is_over = crt::ge_or_nan(m_change_seconds, kOpenSeconds);
     if (is_over) m_change_seconds = kOpenSeconds;
     const float shown = m_is_leaving ? 1.0f - m_change_seconds * 2.0f : m_change_seconds * 2.0f;
     const bool is_open = crt::ge_or_nan(shown, 0.5f);
     const float open = is_open ? 1.0f : shown * 2.0f, late = is_open ? (shown - 0.5f) * 2.0f : 0.0f;
-    if (with_game && is_open && !m_is_leaving)
-        for (MenuButton* const button : {&m_copy, &m_erase})
-            if (button != &m_copy || !chosen_is_damaged()) button->turn_off(false), button->step(seconds);
+    if (signs != LowerSigns::kStay && is_open && !m_is_leaving)
+        for (MenuButton* const button : {&m_copy, &m_erase}) {
+            const bool on = signs == LowerSigns::kOn;
+            if (!on && button == &m_copy && chosen_is_damaged()) continue;
+            on ? button->turn_on(false) : button->turn_off(false);
+            button->step(seconds);
+        }
     for (uint32_t i = 0; i < 3; ++i) {
-        if (&m_slots[i] != m_chosen_slot) continue;
+        if (&m_slots[i] != slot) continue;
         if (i > 0) {
             place(m_samus_icon.get(), {0.00625f, interpolate(i == 1 ? 0.312499f : 0.562499f, 0.0625f, open)});
             place(m_slot.get(), {kSlotAcross, interpolate(kSlotDown[i], kSlotDown[0], open)});
@@ -140,7 +144,7 @@ bool CLowerScreenMenu::open_file(float seconds, bool with_icon, bool with_game) 
 // @ 0x004E0994
 void CLowerScreenMenu::open_new_file(float seconds) {
     if (m_is_leaving) step_big_button_screen(seconds);
-    if (open_file(seconds, false, false)) end_change();
+    if (open_file(seconds, m_chosen_slot, false, LowerSigns::kStay)) end_change();
 }
 
 // The whole screen goes, and the upper one turns black, for the story's text. @ 0x004DFF3C, 0x004E2450

@@ -283,6 +283,81 @@ void erasing() {
     check(SaveKeeper(nothing, reads).erase("p") && nothing.held.empty(), "where nothing is, nothing is erased");
 }
 
+// "s" is copied to "p", in each of whose states `before` is, whatever stops or fails on the way: "s" stays as it is, and nothing of "p" is lost.
+void copied(const std::string& what, const Memory& before, const std::string& taken_from) {
+    const auto source = folder_in(before.held, taken_from), last = folder_in(before.held, "p"), older = folder_in(before.held, "p.before");
+    const auto copy = [](Memory& storage) {
+        saving().keep_in(&storage);
+        const bool good = saving().copy(String("s"), String("p"));
+        saving().keep_in(nullptr);
+        return good;
+    };
+    const auto source_stays = [&](const Memory& storage) { return folder_in(storage.held, "s") == folder_in(before.held, "s") && folder_in(storage.held, "s.before") == folder_in(before.held, "s.before"); };
+    const auto is_done = [&](const Memory& storage) {
+        const bool is_aside = last.empty() || (folder_in(storage.held, "p.erased-1") == last && folder_in(storage.held, "p.erased-1.before") == older);
+        return source_stays(storage) && folder_in(storage.held, "p") == source && folder_in(storage.held, "p.before").empty() && is_aside;
+    };
+    Memory good = before;
+    check(copy(good) && is_done(good), what + ": it is there, byte for byte, and what was there is set aside");
+    int stops = 0, failures = 0;
+    for (bool ended = false; !ended; ++stops) {
+        Memory storage = before;
+        storage.changes = 0, storage.stops_at = stops;
+        const bool said = copy(storage);
+        ended = !storage.broken;
+        const std::string where = what + ", stopped at " + std::to_string(stops);
+        check(said == ended && source_stays(storage), where + ": it says whether it worked, and the source stays");
+        check(folder_in(storage.held, "p") == last || folder_in(storage.held, "p.erased-1") == last, where + ": nothing of the old one is lost");
+        check(folder_in(storage.held, "p.before") == older || folder_in(storage.held, "p.erased-1.before") == older, where + ": nor of the one before it");
+    }
+    for (; failures < 40; ++failures) {
+        Memory storage = before;
+        storage.changes = 0, storage.fails_at = failures;
+        if (copy(storage)) continue;   // that change was no move
+        const std::string where = what + ", with a failure at " + std::to_string(failures);
+        check(storage.held == before.held, where + ": all is as it was");
+        storage.fails_at = -1;
+        check(copy(storage) && is_done(storage), where + ": and the next time it works");
+    }
+    std::printf("%s: %d stops\n", what.c_str(), stops);
+    check(stops >= 4, what + ": it was stopped");
+}
+
+void copying() {
+    Blackboard profile, save;
+    profile.set_file(String("pkprfl"), String(".bmssv")), save.set_file(String("common"), String(".bmssv"));
+    Blackboard* const boards[] = {&profile, &save};
+    const auto write = [&](Memory& storage, const char* name, int32_t number) {
+        save.set(StringId("HERS").hash(), StringId("it"), number);
+        saving().keep_in(&storage);
+        check(saving().ask(String(name), boards, {}), "one is asked for");
+        saving().finish();
+        saving().keep_in(nullptr);
+    };
+    Memory source;
+    write(source, "s", 1), write(source, "s", 2);
+    copied("copying where nothing is", source, "s");
+    Memory used = source;
+    write(used, "p", 3), write(used, "p", 4);
+    copied("copying over two saves", used, "s");
+    Memory damaged = used;
+    damaged.held["p/common.bmssv"].back() ^= 1, damaged.held["p.before/common.bmssv"].back() ^= 1;
+    copied("copying over damaged ones", damaged, "s");
+    Memory foreign = source;
+    for (const auto& [name, bytes] : folder_in(source.held, "s")) foreign.held["p/" + name] = bytes;
+    foreign.held.erase("p/" + std::string(SaveKeeper::kProof)), foreign.held["p/of the console.txt"] = bytes_of("x");
+    copied("copying over one of the console", foreign, "s");
+    Memory cut = used;
+    cut.held["s/common.bmssv"].back() ^= 1;
+    copied("copying one whose last is damaged", cut, "s.before");
+    cut.held["s.before/common.bmssv"].back() ^= 1;
+    const auto kept = cut.held;
+    saving().keep_in(&cut);
+    check(!saving().copy(String("s"), String("p")) && !saving().copy(String("p"), String("p")) && !saving().copy(String("none"), String("p")) && cut.held == kept,
+          "a damaged one, one onto itself and one that isn't there are not copied");
+    saving().keep_in(nullptr);
+}
+
 void damage() {
     Memory good;
     const Files first = save_number(1), second = save_number(2);
@@ -406,6 +481,7 @@ int main() {
     std::filesystem::create_directories(folder);
     stops();
     erasing();
+    copying();
     other_games();
     damage();
     on_the_disk(folder);

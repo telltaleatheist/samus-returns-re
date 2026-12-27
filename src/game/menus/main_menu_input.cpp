@@ -1,6 +1,5 @@
 // What the main menu does with the buttons and with touches of its parts. docs/menus.md, "The main menu's buttons".
 #include <cfloat>
-#include <string>
 
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
@@ -57,7 +56,6 @@ void CLowerScreenMenu::go_across(bool right) {
 
 void CLowerScreenMenu::go_along(bool down) {
     if (keeps(down ? kKeptDown : kKeptUp)) return;
-    const std::string way = down ? " 0 1" : " 0 0";
     if (has_big_buttons(m_state)) {
         // To the next one that is there, around the end.
         for (uint32_t i = 0; i < 4; ++i) {
@@ -77,7 +75,7 @@ void CLowerScreenMenu::go_along(bool down) {
         const auto next = [down](uint8_t number) { return uint8_t(down ? number == 2 ? 0 : number + 1 : number == 0 ? 2 : number - 1); };
         uint8_t to = next(m154);
         if (m_chosen_slot == &m_slots[to]) to = next(to);
-        report_menu_call(0x4CE860, std::to_string(to) + way);
+        go_to_target(to, false, down);
     }
 }
 
@@ -116,11 +114,9 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
         switch_model("LE_Baby", slot->m_file->m_is_completed);
         m_animation_seconds = FLT_MAX;
     } else if (slot != current) {
-        if (slot != m_chosen_slot) report_menu_call(0x4CE6EC, std::to_string(number) + " 0 1");
+        if (slot != m_chosen_slot) go_to_target(uint32_t(number), false, true);
     } else {
-        m_accept.press(false);
-        play_menu_sound(slot->m_file->m_is_there ? kOpenSound : kAcceptSound);
-        go_to_state(slot->m_file->m_is_there ? 38 : 13, true, false);
+        accept_target();
     }
 }
 

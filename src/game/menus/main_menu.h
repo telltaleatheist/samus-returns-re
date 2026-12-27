@@ -167,6 +167,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void touched(MenuFunction function, WidgetEvent& event);
     // The file is empty from now on, if the menu waits for that. @ 0x00150210, by the mode's 0x00133B64
     void file_is_erased(uint32_t number);
+    // The one has what the other has from now on, as above. @ 0x004DC728, 0x004C003C, by the mode's 0x002ADF10
+    void file_is_copied(uint32_t from, uint32_t to);
 
     // Puts every member at its value for the start and enters the first state. @ 0x004A92A0
     void begin();
@@ -394,7 +396,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void leave_title();
     void accept_title();
     // In main_menu_files.cpp.
-    void show_file(uint32_t number);
+    void show_file(uint32_t number, bool again = false);
     void step_files_message(float seconds, bool files_are_read);
     void change_title_and_files(float seconds);
     // In main_menu_file_screen.cpp.
@@ -414,11 +416,13 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     const char* letter_of(const FileSlot& slot);
     String profile_of(const FileSlot& slot);
     void start_button_lines();
-    void place_open_file(bool open);
-    bool open_file(float seconds, bool with_icon, bool with_game);
+    void place_open_file(const FileSlot* slot, bool open);
+    enum class LowerSigns { kStay, kOn, kOff };           // what those to copy and to erase do as it opens
+    bool open_file(float seconds, const FileSlot* slot, bool with_icon, LowerSigns signs);
     // State 18, in main_menu_game_file.cpp.
     void enter_game_file();
-    void show_file_on_top(bool all_reserves);
+    void show_file_on_top(const FileSlot& slot, bool all_reserves);
+    void show_damage_on_top();
     void show_damaged_file();
     bool chosen_is_damaged() const;
     void say_new_game(bool is_damaged);
@@ -442,6 +446,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void change_message(float seconds);
     void accept_message(int32_t next_state);
     void enter_question(const String& text);
+    void show_yes_and_no();
     void leave_question();
     bool fade_question(float seconds, bool goes, uint32_t stepped, bool buttons);
     void open_question(float seconds);
@@ -456,6 +461,27 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void leave_erase_question();
     void change_erase_question(float seconds);
     void press_yes_to_erase();
+    // States 36 to 38, in main_menu_copy.cpp.
+    FileSlot& target() { return m_slots[m154]; }
+    void open_help_to_copy(float seconds);
+    void enter_target_screen();
+    void leave_for_files();
+    void step_target_screen(float seconds);
+    void change_target_screen(float seconds);
+    void go_back_from_targets();
+    void accept_target();
+    void enter_overwrite_question();
+    void open_overwrite_question(float seconds);
+    void change_overwrite_question(float seconds);
+    void press_yes_to_overwrite();
+    void press_no_to_overwrite();
+    void copy_file();                                     // @ 0x004AC00C
+    // In main_menu_file_screen.cpp.
+    void go_to_target(uint32_t number, bool accepted, bool down);   // @ 0x004CE860
+    void change_slot(FileSlot* from, FileSlot& to, bool accepted, bool down);
+    void put_lines_around(const FileSlot& slot);
+    void choose_target(uint32_t number);                  // at once. @ 0x004D6D94
+    void show_targets(float seconds, FileSlot& stays, bool with_source);   // @ 0x004E1594
     // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
     void leave_new_file();
@@ -475,9 +501,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void end_typing();
     void fade_story(float shown, float black);
     void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC
-    void step_slot(FileSlot& slot, float seconds);        // @ 0x004AA7FC
+    void step_slot(FileSlot& slot, const FileSlot& chosen, float seconds);   // @ 0x004AA7FC, 0x004CFA1C
     void place_icon(const CDisplayObject& around);
-    void show_other_slots(float shown);
+    void show_other_slots(const FileSlot* than, float shown);
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

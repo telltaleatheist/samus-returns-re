@@ -13,6 +13,7 @@ namespace {
 
 constexpr float kChangeSeconds = 0.25f;
 constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755A38
+constexpr const char* kCloseSound = "gui/hud_close.wav";   // of 0x00755A48
 constexpr const char* kEraseSound = "gui/hud_erase.wav";   // of 0x00755A4C
 
 void place_label(CLabel* label, float down) {
@@ -67,6 +68,14 @@ void CLowerScreenMenu::leave_message() {
 void CLowerScreenMenu::enter_question(const String& text) {
     enter_question_text(text, 0.175f);
     if (CLabel* const label = m_slot_label.get()) label->set_centered(true);
+    show_yes_and_no();
+    m_accept.turn_off(false);
+    m_back.turn_off(false);
+    go_to_big_button(m_big_buttons[1], true, false, false);
+    g_menus->set_focus(m_composition.get(), false);
+}
+
+void CLowerScreenMenu::show_yes_and_no() {
     constexpr const char* kTexts[] = {"#GUI_YES", "#GUI_NO"};   // of 0x00707BAC, 0x00707B00
     constexpr float kDown[] = {0.38749897f, 0.545832f};
     for (size_t i = 0; i < 2; ++i) {
@@ -75,10 +84,6 @@ void CLowerScreenMenu::enter_question(const String& text) {
         if (m_big_buttons[i].m_label) m_big_buttons[i].m_label->set_text(String(kTexts[i]));
         enable(false, m_big_buttons[i + 2]);
     }
-    m_accept.turn_off(false);
-    m_back.turn_off(false);
-    go_to_big_button(m_big_buttons[1], true, false, false);
-    g_menus->set_focus(m_composition.get(), false);
 }
 
 // @ 0x004D2E98
@@ -130,7 +135,7 @@ void CLowerScreenMenu::close_question(float seconds) {
 // @ 0x004D7DF4
 void CLowerScreenMenu::accept_message(int32_t next_state) {
     m_accept.press(false);
-    play_menu_sound(kAcceptSound);
+    play_menu_sound(next_state == 37 ? kCloseSound : kAcceptSound);
     go_to_state(next_state, true, false);
 }
 
@@ -199,7 +204,7 @@ void CLowerScreenMenu::leave_erase_question() {
 void CLowerScreenMenu::change_erase_question(float seconds) {
     step_big_button_screen(seconds, 2);
     if (m_next_state == 22) return close_question(seconds);
-    const bool is_over = open_file(seconds, false, false);
+    const bool is_over = open_file(seconds, m_chosen_slot, false, LowerSigns::kOn);
     const float shown = m_is_leaving ? 1.0f - m_change_seconds * 2.0f : m_change_seconds * 2.0f;
     const bool is_open = crt::ge_or_nan(shown, 0.5f);
     enable(true, m_slot_new_game);

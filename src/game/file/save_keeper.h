@@ -24,7 +24,8 @@ class SaveKeeper {
     // Writes them beside the save in `folder`, reads them back, and only then puts them in its place; that one becomes the one before.
     // False when any of it fails: then what could be read still can.
     // `sets_aside`: what was there is another game's, and is set aside with its .before, for good.
-    bool write(const std::string& folder, const Files& files, bool sets_aside = false);
+    // `is_copy`: of another save, so when it can't take its place nothing of it is left to be read.
+    bool write(const std::string& folder, const Files& files, bool sets_aside = false, bool is_copy = false);
     // Sets aside all that is there of a save, for good. False: something couldn't be moved, and it is as it was.
     bool erase(const std::string& folder);
     // All files of the newest save that is whole and has `names`, which share an ending. Changes nothing in the storage. `damaged`: a newer one was passed over.

@@ -142,6 +142,15 @@ bool GameObject::erase_file(const String& name) {
     return true;
 }
 
+// The end of it is in 0x00116CB0, for the request's kind 4.
+bool GameObject::copy_file(const String& from, const String& to) {
+    saving().finish();
+    saving().tell();
+    if (!saving().copy(from, to)) return false;
+    script::call("slots.SetDirtyByProfileID", {to.c_str()});
+    return true;
+}
+
 // @ 0x0026FA3C, 0x00270928
 bool GameObject::go_on_from_save() {
     saving().finish();

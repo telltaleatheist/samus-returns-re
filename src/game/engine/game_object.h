@@ -91,6 +91,7 @@ class GameObject {
     bool read_profile_file(const String& name, bool with_save = false);
     void start_over(const String& name);                             // as begin_profile, but what the file has of the profile stays. In 0x004A94C0
     bool erase_file(const String& name);                             // a file's saves are set aside; false: they are as they were. @ 0x0026D2C4
+    bool copy_file(const String& from, const String& to);            // the same of a copy; what `to` had is set aside. @ 0x0026BF10
     bool go_on_from_save();                                          // the next step loads the level of the profile's last save. @ 0x0026FA3C
     void go_on_from_saved_board();
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138

@@ -143,7 +143,7 @@ bool SaveKeeper::erase(const std::string& folder) {
     return set_all_aside(folder, true, &moved);
 }
 
-bool SaveKeeper::write(const std::string& folder, const Files& files, bool sets_aside) {
+bool SaveKeeper::write(const std::string& folder, const Files& files, bool sets_aside, bool is_copy) {
     std::vector<std::string> names;
     for (const auto& each : files) names.push_back(each.first);
     const std::string fresh = folder + kNew, before = folder + kBeforeIt;
@@ -173,9 +173,12 @@ bool SaveKeeper::write(const std::string& folder, const Files& files, bool sets_
 
     if (sets_aside) {
         Moves moved;
-        if (!set_all_aside(folder, false, &moved)) return false;
-        if (storage_.move(fresh, folder) == Status::Ok) return true;
-        return move_back(moved), false;
+        if (set_all_aside(folder, false, &moved)) {
+            if (storage_.move(fresh, folder) == Status::Ok) return true;
+            move_back(moved);
+        }
+        if (is_copy) storage_.remove_folder(fresh, kProof);
+        return false;
     }
     if (last == State::kWhole && (!clear(before, folder) || storage_.move(folder, before) != Status::Ok)) return false;
     return storage_.move(fresh, folder) == Status::Ok;

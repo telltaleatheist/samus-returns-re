@@ -327,6 +327,26 @@ void put_save(const std::string& profile, size_t first_tank, OneSave& save) {
     saving().finish(), saving().tell();
 }
 
+// While a file may be copied, each of the three has a save.
+const OneSave& three_saves() {
+    static const OneSave made = [] {
+        OneSave one, three;
+        Blackboard settings, save;
+        settings.set_file(String("pkprfl"), String(".bmssv")), save.set_file(String("common"), String(".bmssv"));
+        settings.set(StringId("SETTINGS").hash(), StringId("Difficulty"), int32_t{1});
+        save.set(StringId("PLAYER").hash(), StringId("LevelID"), String("any"));
+        Blackboard* const boards[] = {&settings, &save};
+        saving().keep_in(&one);
+        saving().ask(String("profile0"), boards, {});
+        saving().finish(), saving().tell();
+        saving().keep_in(nullptr);
+        for (const auto& [path, bytes] : one.held)
+            for (const char* const profile : {"profile0", "profile1", "profile2"}) three.held[profile + path.substr(8)] = bytes;
+        return three;
+    }();
+    return made;
+}
+
 void show_game() {
     const ScenarioRequest& r = g_game->m_request;
     std::printf("mode %d '%s' request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), r.m_asked, r.m_fade_in,
@@ -416,6 +436,7 @@ void put_screen(CLowerScreenMenu& m, const std::vector<std::string>& part) {
         button.m_is_on = whole(15) != 0, button.m_is_pressed = whole(16) != 0, button.m_seconds_left = number(17);
         for (size_t n = 0; n < 6; ++n) button.m_from[n] = made_up(0.03125f, 4 * n + i);
     }
+    if (part.size() > 18 && !part[18].empty()) m.m154 = uint8_t(whole(18));
 }
 
 void show_placed(const CDisplayObject* w) {
@@ -939,6 +960,9 @@ int main() {
         } else if (what == "steps") {
             auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             const bool animates = part[3] == "1";
+            const bool may_copy = menu.m_next_state == 13 && (menu.m_state == 37 || menu.m_state == 38);
+            OneSave saves = may_copy ? three_saves() : OneSave();
+            if (may_copy) saving().keep_in(&saves);
             for (int i = std::stoi(part[1]); i > 0; --i) {
                 if (animates) menu.m_animation_seconds = 0;
                 menu.step(std::stof(part[2]));
@@ -946,6 +970,7 @@ int main() {
                 show_kept(menu);
                 std::printf(" '%s'\n", animates ? menu.m_animation.c_str() : "");
             }
+            if (may_copy) saving().keep_in(nullptr);
         } else if (what == "traced") {
             static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*traced(StringId(part[1].c_str())));
         } else if (what == "focusable") {

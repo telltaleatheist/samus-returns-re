@@ -50,7 +50,13 @@ void show_energy(FileSlot& slot, const FileSummary& file) {
     }
 }
 
-void show_reserves(const FileSlot& slot, const FileSummary& file) {
+// `again`: another file's may be shown there, so an empty one is set, too.
+void show_reserves(const FileSlot& slot, const FileSummary& file, bool again) {
+    if (again) {
+        picture(slot.m_reserve_energy, "ReseveTank_E_Empty_BN");      // of 0x00795E8C
+        picture(slot.m_reserve_special, "ReseveTank_S_Empty_BN");     // of 0x00795EB4
+        picture(slot.m_reserve_missiles, "ReseveTank_M_Empty_BN");    // of 0x00795EDC
+    }
     if (file.m_energy_tank_is_full) picture(slot.m_reserve_energy, "ReseveTank_E_full_BN");       // of 0x00795EA0
     if (file.m_special_tank_is_full) picture(slot.m_reserve_special, "ReseveTank_S_full_BN");     // of 0x00795EC8
     if (file.m_missile_tank_is_full) picture(slot.m_reserve_missiles, "ReseveTank_M_full_BN");    // of 0x00795EF0
@@ -72,7 +78,7 @@ const char* name_of_difficulty(int32_t difficulty) {
 std::u16string g_damaged_save_text;
 
 // The original writes each of the ten tanks out. @ 0x004C5EE8
-void CLowerScreenMenu::show_file(uint32_t number) {
+void CLowerScreenMenu::show_file(uint32_t number, bool again) {
     FileSlot& slot = m_slots[number];
     FileSummary& file = *slot.m_file;
     CDisplayObject* const around = slot.m_number.get() ? slot.m_number.get()->m_parent : nullptr;
@@ -85,8 +91,9 @@ void CLowerScreenMenu::show_file(uint32_t number) {
     enable(true, slot.m_number);
     say(slot.m_number, String(letter_of(slot)));   // of 0x00707C6C, 0x00707E9C, 0x00707C68
     if (file.m_is_there) {
+        if (again) enable(true, slot.m_energy);   // the file may have been empty
         show_energy(slot, file);
-        show_reserves(slot, file);
+        show_reserves(slot, file, again);
         enable(true, slot.m_icon, slot.m_metroids);
         say(slot.m_metroids, slot.mBC[0]);
         enable(true, slot.m_difficulty);
