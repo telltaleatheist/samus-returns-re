@@ -149,7 +149,7 @@ def hexed(at, count):
 def show_part(part):
     kind = records[files.slot(part, 8)]
     says = f"part {name_at(part + 8)} {name_at(part + 0xC)} {word(part + 0x10):08x} {signed(word(part + 0x14))} "
-    if kind not in PORTED or name_at(part + 0xC) == "CTeleporterUsableComponent":   # that one's settings are of a class that is ported, and it isn't
+    if kind not in PORTED:
         kind = None
         says += places[part]
     else:

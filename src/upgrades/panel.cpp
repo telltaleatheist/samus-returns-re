@@ -20,7 +20,7 @@ void Panel::add(float x, float y, float width, float height, const SpriteFrame& 
     for (const int each : {0, 1, 2, 2, 1, 3}) indices_.push_back(static_cast<uint16_t>(first + each));
 }
 
-void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height) {
+void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bool only_its_alpha) {
     if (indices_.empty()) return;
     gfx::DrawSettings s = {};
     s.changed = ~0u;
@@ -36,8 +36,9 @@ void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height) {
     gfx::Stage& first = s.stages[0];
     first.color_sources[0] = first.alpha_sources[0] = 0;         // the corners' color
     if (texture) {
-        first.combine[0] = first.combine[1] = 1;                 // times
-        first.color_sources[1] = first.alpha_sources[1] = 3;     // the texture
+        first.combine[1] = 1;                                    // times
+        first.alpha_sources[1] = 3;                              // the texture
+        if (!only_its_alpha) first.combine[0] = 1, first.color_sources[1] = 3;
     }
     s.numbers.rows[25][1] = -1;                                  // as GameWindow puts the screens together
     s.numbers.rows[26][0] = 1;
@@ -46,6 +47,25 @@ void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height) {
     s.inputs[1] = {4, 3, corners_[0].color, sizeof(Corner), bytes - uint32_t(offsetof(Corner, color)), {}};
     s.inputs[2] = {2, 3, corners_[0].uv, sizeof(Corner), bytes - uint32_t(offsetof(Corner, uv)), {}};
     renderer.draw(s, {indices_.data(), static_cast<uint32_t>(indices_.size()), true});
+}
+
+void Panel::draw_text(gfx::Renderer& renderer, const text::Font& font, int height) { draw(renderer, font.texture(), height, true); }
+
+void Panel::add_text(const text::Font& font, std::u16string_view text, float middle, float top, float size, const Color& color) {
+    if (!font.texture() || !(font.line_height() > 0)) return;
+    const float scale = size / font.line_height();
+    const auto glyph_of = [&font](char16_t each) { return font.glyph(font.glyph_of(each)); };
+    float width = 0;
+    for (const char16_t each : text)
+        if (const auto* const its = glyph_of(each)) width += its->advance;
+    float pen = middle - width * scale / 2;
+    for (const char16_t each : text) {
+        const auto* const its = glyph_of(each);
+        if (!its) continue;
+        const SpriteFrame part{its->u, its->v, its->width / float(font.texture_width()), its->height / float(font.texture_height())};
+        add(pen + its->x * scale, top + (font.base() - its->y) * scale, its->width * scale, its->height * scale, part, color);
+        pen += its->advance * scale;
+    }
 }
 
 void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height) {

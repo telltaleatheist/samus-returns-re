@@ -324,7 +324,7 @@ Each then puts the menu in one of its 30 states:
 | 0x488C34 | the same touch, when it came during a change of state and was put off (0x471904) | 7 |
 | 0x47BC98 | the script function `Game.GoToStateItemStatus` (0x235964) | 0xC, 0x47281C |
 | 0x49AE04 | the script function `Game.GoToStateItemSpecialAbilities` (0x243C64) | 0xB, 0x4967E4 |
-| 0x499C24 | 0x3FAFA4, a virtual function of `CTeleporterUsableComponent`: a Teleport Station | by a value of a blackboard: 0xD, 0x493598, which goes through the areas and whether each was discovered; or 0x16, 0x46B718 |
+| 0x499C24 | 0x3FAFA4, a virtual function of `CTeleporterUsableComponent`: a Teleport Station | by a value of a blackboard: 0xD, 0x493598, which goes through the areas and whether each was discovered; or 0x16, 0x46B718. Ours has a choice of its own ([map-view.md](map-view.md)) |
 
 The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only, and what 7, 0xB, 0xC and 0x16 show was
 not read.

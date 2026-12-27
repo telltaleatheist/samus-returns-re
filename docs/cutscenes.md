@@ -51,8 +51,12 @@ While all this goes on no fade can begin (+0xC44), a script's neither. In the en
 
 **Ours does 1, 2, 4, 5 and 6 in this order**, for all takes and without the dark, in the first step after the launch in INGAME, MAINMENU or CUTSCENE. It is all in `Cutscenes::step`. In LOADING it waits, as a player can't skip there. The scripts of a take that can be skipped begin no fade here either. If the picture is dark then, it comes back as there; also when a fade in only waits, after a take that can't be skipped. The original's would have come while the take plays; a message that the last script opens would stop it here, and be read in the dark, as the one after the larva's cutscene. The log names each take once.
 
+**What a take's actors call** by their animations goes missing with them. Two of those calls find a thing that nothing else finds then, so ours makes them itself, between the skip script and the mark (`kActorCalls` in `cutscene.cpp`): `Usable.Discover` for the Teleport Station of Area 1 (in the first of three
+takes, `introteleporterarea0101`) and for the first level's seal (`introdnastatue01`).
+
 ## What stays different
 
+- **Other calls by actors aren't made:** `Teleporter.DiscoverFX` for the two stations, which being found does too; the first level's slow blinking of the Metroid radar; the egg of `introalpha`; and two of the digger's last cutscene, `SetAfterChaseSubAreaSetup` and `UpdateMinimapItemsphereIcon`, which its level will need.
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **Where someone stands at the end.** A take's actor may stand for one of the game's. As the take ends that one is put where a joint of the actor is, turned, and given an action (0x1FA324). The original's skip does this too, as the take runs to its end. Ours doesn't: after
   the arrival Samus stays at the level's start point. Whether that is the same place: not checked.
@@ -64,4 +68,5 @@ While all this goes on no fade can begin (+0xC44), a script's neither. In the en
 
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
+- `teleporter_in_play`: the seal is found by its cutscene, which is passed over.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

@@ -1271,7 +1271,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125D7C	12	4	returns constant	761	world	high	file 761: reads its variable 00792934	src/game/world/dna_seal.h	seal seal_in_play	
 00125D88	12	4	returns constant	512	bosses	high	file 512: reads its variable 00788BF0			
 00125D94	88	4			unknown	none	no evidence			
-00125DEC	12	4	returns constant	766	world	high	file 766: reads its variable 00792CC8			
+00125DEC	12	4	returns constant	766	world	high	file 766: reads its variable 00792CC8	src/game/world/teleporter_component.cpp		
 00125DF8	12	4	returns constant	807	enemies	high	file 807: reads its variable 00794344			
 00125E04	12	4	returns constant	619	bosses	high	file 619: reads its variable 0078CA34			
 00125E10	12	4	returns constant	772	bosses	high	file 772: reads its variable 0079300C			
@@ -5600,7 +5600,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002376F0	36	12			lua	high	in the script function table 006C6BE8			
 00237714	36	4			lua	high	in the script function table 006C6BE8			
 00237738	64	4			lua	high	in the script function table 006C6BE8			
-00237778	188	16			lua	high	in the script function table 006C6BE8			
+00237778	188	16			lua	high	in the script function table 006C6BE8	src/game/world/teleporter_component.cpp approach_station	teleporter_in_play	
 00237834	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023783C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023784C	72	12			lua	high	in the script function table 006C6BE8			
@@ -13066,28 +13066,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FA2D4	2428	24		857	engine	high	file 857: reads its variable 0079931C			
 003FAC50	4				engine	weak	related code 0.67, strength 1.0: neighbors			
 003FAC54	64	4			world	weak	related code 0.67, strength 1.0: neighbors			
-003FAC94	16			766	world	high	class 00792CC8: accessor			
-003FACA4	24			766	world	high	file 766: between 003FAC94 and 003FACBC			003FACBC
-003FACBC	568	88		766	world	high	file 766: reads its variable 00792CB8			
-003FAEF4	176	16		766	world	high	file 766: reads its variable 00792CA8			
-003FAFA4	52	4		766	world	high	file 766: between 003FAEF4 and 003FAFD8			
-003FAFD8	104	12	create	766	world	high	class 00792CC8: create			
-003FB040	172	20		766	world	high	file 766: reads its variable 00792C98			
-003FB0EC	36	4		766	world	high	class 00792CC8: vtable			
-003FB110	352	28		766	world	high	class 00792CC8: accessor			
-003FB270	28			766	world	high	class 00792CC8: accessor			
-003FB28C	368	100	fields	766	world	high	class 00792CC8: fields			
-003FB3FC	8			766	world	high	file 766: between 003FB28C and 003FB478			
-003FB404	116	20		766	world	high	file 766: between 003FB28C and 003FB478			
-003FB478	596	20		766	world	high	class 00792CC8: vtable			
+003FAC94	16			766	world	high	class 00792CC8: accessor	src/game/world/teleporter_component.h switch_on_by_name	usables	
+003FACA4	24			766	world	high	file 766: between 003FAC94 and 003FACBC	src/game/world/teleporter_component.cpp found_begins	usables teleporter_in_play	003FACBC
+003FACBC	568	88		766	world	high	file 766: reads its variable 00792CB8	src/game/world/teleporter_component.cpp switch_on	usables teleporter_in_play	
+003FAEF4	176	16		766	world	high	file 766: reads its variable 00792CA8	src/game/world/teleporter_component.cpp was_turned_on	usables	
+003FAFA4	52	4		766	world	high	file 766: between 003FAEF4 and 003FAFD8	src/game/world/teleporter_component.cpp use_begins	usables teleporter_in_play	
+003FAFD8	104	12	create	766	world	high	class 00792CC8: create	src/game/world/teleporter_component.h	usables teleporter_in_play	
+003FB040	172	20		766	world	high	file 766: reads its variable 00792C98	src/game/world/teleporter_component.cpp was_turned_off	usables	
+003FB0EC	36	4		766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.cpp renew	usables	
+003FB110	352	28		766	world	high	class 00792CC8: accessor	src/game/world/teleporter_component.cpp accepted_station	usables teleporter_in_play	
+003FB270	28			766	world	high	class 00792CC8: accessor	src/game/world/teleporter_component.h no_station	usables teleporter_in_play	
+003FB28C	368	100	fields	766	world	high	class 00792CC8: fields	src/game/world/teleporter_component.cpp	registrations	
+003FB3FC	8			766	world	high	file 766: between 003FB28C and 003FB478	src/game/world/teleporter_component.h use_is_over	usables	
+003FB404	116	20		766	world	high	file 766: between 003FB28C and 003FB478	src/game/world/teleporter_component.cpp leave_ends	usables teleporter_in_play	
+003FB478	596	20		766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.cpp player_is_reset	usables teleporter_in_play	
 003FB6CC	44	4		766	world	high	file 766: between 003FB478 and 003FB714			
-003FB6F8	28	4		766	world	high	file 766: between 003FB478 and 003FB714			
-003FB714	400	56		766	world	high	file 766: reads its variable 00792CE8			
+003FB6F8	28	4		766	world	high	file 766: between 003FB478 and 003FB714	src/game/world/teleporter_component.cpp go_on_using	teleporter_in_play	
+003FB714	400	56		766	world	high	file 766: reads its variable 00792CE8	src/game/world/teleporter_component.cpp ride_begins	usables teleporter_in_play	
 003FB8A4	76	4		766	world	high	file 766: between 003FB714 and 003FB8F0			
-003FB8F0	140	20		766	world	high	class 00792CC8: vtable			
-003FB97C	1412	24		766	world	high	file 766: reads its variable 007514D8			
-003FBF00	32	4		766	world	high	class 00792CC8: vtable			
-003FBF20	16			766	world	high	class 00792CC8: vtable			
+003FB8F0	140	20		766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.cpp step	usables	
+003FB97C	1412	24		766	world	high	file 766: reads its variable 007514D8	src/game/world/teleporter_component.cpp find	usables teleporter_in_play	
+003FBF00	32	4		766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.cpp begin_play	teleporter_in_play	
+003FBF20	16			766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.h		
 003FBF30	76	4	create	807	enemies	high	class 00794344: create			
 003FBF7C	88			807	enemies	high	class 00794344: vtable			
 003FBFD4	4		fields	807	enemies	high	class 00794344: fields			
@@ -19485,10 +19485,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3608	124				unknown	none	no evidence			
 005C3684	12	4	returns constant	1080	samus	high	class 007C3F08: vtable			
 005C3690	20				samus	weak	related code 0.80, strength 2.1: callers, neighbors			
-005C36A4	60				unknown	none	no evidence			
-005C36E0	80	4			unknown	none	no evidence			
-005C3730	20	4			unknown	none	no evidence			
-005C3744	16				world	weak	related code 0.83, strength 1.0: neighbors			
+005C36A4	60				unknown	none	no evidence	src/game/world/teleporter_component.h may_be_used	usables teleporter_in_play	
+005C36E0	80	4			unknown	none	no evidence	src/game/world/teleporter_component.h found_name	usables teleporter_in_play	
+005C3730	20	4			unknown	none	no evidence	src/game/world/teleporter_component.h found_section	usables teleporter_in_play	
+005C3744	16				world	weak	related code 0.83, strength 1.0: neighbors	src/game/world/teleporter_component.h can_be_used	usables teleporter_in_play	
 005C3754	12	4	returns constant	766	world	high	class 00792CC8: vtable			
 005C3760	12	4	returns constant	807	enemies	high	class 00794344: vtable			
 005C376C	460	8		619	bosses	high	class 0078CA34: vtable			

@@ -19,6 +19,7 @@
 #include "app/script_log.h"
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
+#include "game/input/inputs.h"
 #include "game/menus/file_summary.h"
 #include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
@@ -33,6 +34,7 @@
 #include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
+#include "upgrades/station_choice.h"
 
 namespace {
 
@@ -235,6 +237,10 @@ int main(int argc, char** argv) {
         };
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, settings.controls, input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, settings.controls, input.playing(), strings)); };
+        msr::g_station_choice_help = [&] {
+            const auto name = [&](uint64_t button) { return msr::button_name(button, settings.controls, input.playing(), strings); };
+            return widened(strings.text({"map.station_choice", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}));
+        };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view);
         char seconds[32];

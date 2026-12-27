@@ -1,11 +1,13 @@
 // Ours: what is drawn over the game's view into one rectangle, and cut off at its edges. docs/map-view.md.
 #pragma once
 #include <cstdint>
+#include <string_view>
 #include <vector>
 
 #include "game/graphics/texture_pool.h"
 #include "game/menus/placement.h"
 #include "game/menus/sprite_sheet.h"
+#include "game/text/font.h"
 #include "platform/gfx/draw_settings.h"
 
 namespace msr {
@@ -20,9 +22,14 @@ public:
     // In pixels from the rectangle's upper left corner.
     void add(float x, float y, float width, float height, const game::SpriteFrame& part, const game::Color& color);
     // `texture` null: the colors alone. `height`: the whole picture's.
-    void draw(gfx::Renderer& renderer, const game::Texture* texture, int height);
+    void draw(gfx::Renderer& renderer, const game::Texture* texture, int height) { draw(renderer, texture, height, false); }
+    // One line of text in that color, its middle there and `size` pixels high. Its letters come out as draw_text draws them, with that font's texture.
+    void add_text(const text::Font& font, std::u16string_view text, float middle, float top, float size, const game::Color& color);
+    void draw_text(gfx::Renderer& renderer, const text::Font& font, int height);
 
 private:
+    void draw(gfx::Renderer& renderer, const game::Texture* texture, int height, bool only_its_alpha);
+
     struct Corner {
         float place[2], uv[2], color[4];
     };

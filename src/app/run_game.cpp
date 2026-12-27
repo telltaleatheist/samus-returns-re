@@ -139,14 +139,16 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     game::run_main_loop(game::run_frame, [&] {
-        do {   // the whole map holds the game still: its next frame comes once it is closed
+        do {   // the whole map holds the game still, also as a Teleport Station is chosen on it: its next frame comes once it is closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
             take_events(input);
             const bool was_open = map_view->is_open();
-            map_view->step(input.map_pressed(), input.cancel_pressed());
+            game::PadSample pad;
+            input.newest_pad(&pad);
+            map_view->step(input.map_pressed(), input.cancel_pressed(), pad);
             if (!was_open && map_view->is_open())
                 input.game_waits();
             if (was_open && !map_view->is_open())

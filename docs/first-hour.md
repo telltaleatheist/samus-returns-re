@@ -28,7 +28,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it; with the plain shot they stay shut |
 | 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | does it: she is shown it after the fight, it takes the DNA and drains the pool ([seal.md](seal.md)) |
 | 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains by the seal, and is gone; `Door011` wants a charged shot too |
-| 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops. The script that switches the drained pool's things (`Scenario.EnableHazarous`) stops at it with an error, as it can't be activated |
+| 22 | `LE_Teleporter_00_01`, on the side | [smart-objects.md](smart-objects.md), "Teleport Stations" | does it: found as she comes near, it can be used once she knows the one of Area 1, and takes her there and back |
 | 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (back only tried) |
 
 Beside the way there are tanks (`item_missiletank`, `item_energytank` and others): [items.md](items.md).
@@ -81,4 +81,4 @@ Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but 
 | `Game.HUDAvailabilityGoOn` 0x235984, `HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C (0x480BD8, 0x47BD2C, 0x49DFD0) | the lower screen's parts that come and go |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48 (0x1E2FB8) | the sign of a Metroid nearby |
 | `Game.ScanningPulseTutorialSE_A` 0x23F5B0, `ScanningPulseTutorialSE_XY` 0x2401B4, `LockAeionReserveTank` 0x237714 | the bar of Aeion, and an ability's use (above) |
-| `Game.ActivateTotalMissileDrop` 0x23DFB0 (0x2B5F54), `OnTeleportApproached` 0x237778 | what falls, and the teleporter: each small, and nothing ported reads what they set |
+| `Game.ActivateTotalMissileDrop` 0x23DFB0 (0x2B5F54) | what falls: small, and nothing ported reads what it sets |

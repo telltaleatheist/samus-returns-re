@@ -3,7 +3,7 @@
 is found, prepared, used, asked, left and stopped (0x2FB17C, 0x2F95F4, 0x2FB350, 0x2F9BF0, 0x2F9F7C, 0x2F9F94, 0x2FAA6C, 0x2FB0EC, 0x2FAF00, 0x2FAFB0, 0x2FB560), turned on and off (0x2FB090), told what
 is kept of the game (0x2FAB98), made anew (0x2F9E20) and stepped (0x2FB07C, 0x6A65F8, 0x6A6504, 0x6A676C, with the states' own functions), while the player is there or not, can do some of the actions,
 and actions play or are over, or take hold of it (0x2F9FDC, 0x2BDBEC). The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC),
-for the two places that fill up only her ammunition or only her energy (0x3A22EC and 0x3A7B3C, vtables 0x6D6AE4 and 0x6D71A0; 0x5AC5A8, 0x5AC6C8, and their effects by 0x3A2434 and 0x3A7C84), and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), and for an elevator's (0x3C7320, vtable 0x6D9420; 0x3C7364, 0x3C73D8, 0x3C7434, 0x3C75E8, 0x3C7678, 0x3C7790, 0x5BF5BC, 0x5BF5EC), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
+for the two places that fill up only her ammunition or only her energy (0x3A22EC and 0x3A7B3C, vtables 0x6D6AE4 and 0x6D71A0; 0x5AC5A8, 0x5AC6C8, and their effects by 0x3A2434 and 0x3A7C84), and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), and for an elevator's (0x3C7320, vtable 0x6D9420; 0x3C7364, 0x3C73D8, 0x3C7434, 0x3C75E8, 0x3C7678, 0x3C7790, 0x5BF5BC, 0x5BF5EC), and for a Teleport Station's (0x3FAFD8, vtable 0x6DBCF0, with the stations that are kept, its two materials' colors and the ride's text; 0x3FAEF4, 0x3FB040, 0x3FACBC, 0x3FB478, 0x3FB8F0, 0x3FB97C, 0x3FB110, 0x3FB714), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
 
 Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
@@ -26,8 +26,11 @@ NAMES = {0x708748: b"ITEM_RESERVE_TANK_LIFE_ACTIVE", 0x70874C: b"ITEM_RESERVE_TA
          0x708720: b"ITEM_WEAPON_MISSILE_MAX", 0x70871C: b"ITEM_WEAPON_MISSILE_CURRENT", 0x708738: b"ITEM_WEAPON_SUPER_MISSILE_MAX", 0x708734: b"ITEM_WEAPON_SUPER_MISSILE_CURRENT",
          0x70872C: b"ITEM_WEAPON_POWER_BOMB_MAX", 0x708728: b"ITEM_WEAPON_POWER_BOMB_CURRENT", 0x708D8C: b"SPECIALENERGY", 0x7082E0: b"GUN",
          0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x707CD4: b"Legend", 0x707CBC: b"savestation", 0x707CC4: b"ammorecharge", 0x707CC0: b"energyrecharge",
-         0x707C80: b"useelevatorenddown", 0x707C84: b"useelevatorendup", 0x707C88: b"initopenelevator", 0x7049F8: b"None"}
-KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220), "ammo": (0x3A22EC, 0x220), "life": (0x3A7B3C, 0x220), "elevator": (0x3C7320, 0x220)}
+         0x707C80: b"useelevatorenddown", 0x707C84: b"useelevatorendup", 0x707C88: b"initopenelevator", 0x7049F8: b"None", 0x708E68: b"teleport_locations", 0x708E74: b"TeleportToDestination", 0x708930: b"MP_FlowAdditiveAlphaClipMtl00_00", 0x7514E8: b"MP_FXMeshMtl00_00"}
+KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220), "ammo": (0x3A22EC, 0x220), "life": (0x3A7B3C, 0x220), "elevator": (0x3C7320, 0x220), "teleporter": (0x3FAFD8, 0x220)}
+STATION, STATIONS = "LE_Teleporter_00_01", ("LE_Teleporter_00_01", "LE_Teleporter_01_01", "LE_Teleporter_02_02")
+MATERIALS = {NAMES[0x708930].decode(): "flow", NAMES[0x7514E8].decode(): "glow"}
+DESTINATION = 0x792CE8
 SIGNS = {"station": b"savestation", "ammo": b"ammorecharge", "life": b"energyrecharge"}
 PLACES = ("ammo", "life")
 EFFECTS_OF = dict.fromkeys(PLACES, ("eyeglowl", "eyeglowr", "recharge"))
@@ -80,7 +83,37 @@ def calls_any_script():
 
 
 def section():
-    return {guest.hash_of(b"GAME"): now["tanks"], guest.hash_of(b"Legend"): now["legend"]}.get(word(guest.arg(1)), now["section"])
+    return {guest.hash_of(b"GAME"): now["tanks"], guest.hash_of(b"Legend"): now["legend"], guest.hash_of(b"teleport_locations"): now["stations"]}.get(word(guest.arg(1)), now["section"])
+
+
+def mixes():
+    """A material's color at once, which ends a change of it."""
+    name = MATERIALS[guest.said(guest.arg(1))]
+    assert guest.arg(0) == now["drawn"] and guest.arg(2) == 0
+    now["mix"][name] = guest.words(guest.arg(3), 4)
+    now["changes"].pop(name, None)
+    found[f"{name} at once"] += 1
+    return 1
+
+
+def mix_of():
+    assert guest.arg(0) == now["drawn"] and guest.arg(2) == 0
+    guest.put(guest.arg(3), *now["mix"][MATERIALS[guest.said(guest.arg(1))]])
+    return 1
+
+
+def mix_changes():
+    name = MATERIALS[guest.said(guest.arg(1))]
+    assert guest.arg(0) == now["drawn"] and guest.arg(2) == 0
+    now["changes"][name] = guest.words(guest.arg(3), 4), uc.reg_read(S0)
+    found[f"{name} changes"] += 1
+    return 1
+
+
+def asks():
+    found["asks"] += 1
+    now["saved"] += " asks"
+    return 0
 
 
 def set_item():
@@ -142,7 +175,7 @@ def part_of():
     return {"SMARTOBJECT": now["smart"], "GUN": now["gun"], "SPECIALENERGY": now["energy"]}.get(guest.said(guest.arg(1)), 0)
 
 
-for at, its in {0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: plays, 0x20F0F0: calls_script,
+for at, its in {0x586048: mixes, 0x5E0D98: mix_of, 0x586214: mix_changes, 0x499C24: asks, 0x270C3C: lambda: 0, 0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
                 SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
                 0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
@@ -185,7 +218,7 @@ class Original:
         guest.new_name(scenario + 0xC, b"s000")
         self.movement, self.aim, self.aims, self.animation, gun, smart, own = room(0xA0), room(0x40), room(0xC), room(0x140), room(8), room(8), room(0x100)
         now.update(animation=self.animation, tree=room(0x150), its_animation=room(0x140), its_tree=room(0x150), script=room(8), smart=smart, camera=room(8), section=room(0x5C), can=set(), plays=(set(), set()), whole=set(), may=1,
-                   there=0, tanks=room(0x5C), screen=room(0x3000), energy=room(0x40), gun=0, items={}, legend=room(0x5C), music=0, saved="", effects={}, takes_hold=set())
+                   there=0, tanks=room(0x5C), screen=room(0x3000), energy=room(0x40), gun=0, items={}, legend=room(0x5C), stations=room(0x5C), drawn=room(8), mix={each: [bits(0.25), bits(0.5), bits(0.75), bits(0.5)] for each in ("flow", "glow")}, changes={}, music=0, saved="", effects={}, takes_hold=set())
         now["actions"] = [room(0x40), room(0x40)]        # one that calls other things, and one that says that she takes hold
         for each, says in zip(now["actions"], ((b"a", b"b"), (b"a", b"Grabber Track"))):
             guest.put(each + 0x2C, calls := room(0x40), 2)
@@ -248,10 +281,19 @@ class Original:
         guest.put(its + 0x9C, seconds)
         self.slot(0x14, its, 0)
         guest.put(self.part + 8, self.thing)
-        for section in (now["section"], now["tanks"], now["legend"]):
+        for section in (now["section"], now["tanks"], now["legend"], now["stations"]):
             for at, size in ((4, 0xC), (0x1C, 4)):
                 guest.put(section + at, room(8 * size), 0, 8, 10, 0x0F01, guest.ALLOCATOR)
             guest.call(0x1D13D4, section + 0x34)
+        if kind == "teleporter":
+            string(DESTINATION, "")
+            for register, value in ((guest.arm.UC_ARM_REG_S16, 0), (guest.arm.UC_ARM_REG_S17, bits(1)), (guest.arm.UC_ARM_REG_SP, guest.STACK_TOP - 64)):
+                uc.reg_write(register, value)
+            uc.emu_start(0x676304, 0x676370)           # its three colors, which the game sets as it starts
+            guest.put(self.thing + 0x160, updater := room(0x40))
+            guest.put(updater + 0x30, model := room(0x100))
+            guest.put(model + 0xF0, now["drawn"])
+            self.keep_stations(())
 
     def slot(self, offset, *arguments):
         guest.call(word(word(self.part) + offset), self.part, *arguments)
@@ -314,6 +356,8 @@ class Original:
             self.slot(0x34)
         elif what == "reset":
             self.keep(given[0])
+            if self.kind == "teleporter":
+                self.keep_stations(given[1:])
             self.slot(0x4C, guest.GAME + 0x4A8)
         elif what == "step":
             base.real(given[0])
@@ -328,6 +372,18 @@ class Original:
         elif what == "leave":
             string(text := room(0x14), given[1])
             answers = self.slot(0x88, self.player if given[0] else 0, text)
+        elif what == "chosen":
+            guest.call(0x1D13D4, stream := room(0x24))
+            for text in given:
+                uc.mem_write(value := room(len(text) + 1), text.encode() + b"\0")
+                uc.mem_write(guest.STACK_TOP - 64, bytes(16))
+                guest.call(0x1D1378, stream, value, len(text) + 1, 1)
+            guest.call(0x1D1240, stream, 0, 0)
+            guest.call(0x3FB110, self.part, stream)
+        elif what == "not chosen":
+            guest.call(0x3FB270, self.part, 0)
+        elif what == "switch on":
+            guest.call(0x3FAC94, self.part, 0)
         elif what == "activate":
             stream = room(0x24)
             guest.call(0x1D13D4, stream)
@@ -361,6 +417,11 @@ class Original:
                     + " ".join(f"{byte(word(self.kept_effects + 12 * i) + 0xE5)} {byte(self.kept_effects + 12 * i + 4)}" for i in range(len(EFFECTS))) + saves)
         if self.kind == "usable":
             return ""
+        if self.kind == "teleporter":
+            saves, now["saved"] = now["saved"], ""
+            colors = " ".join(f"{name} " + " ".join(f"{each:x}" for each in now["mix"][name])
+                              + (" to " + " ".join(f"{each:x}" for each in now["changes"][name][0]) + f" in {now['changes'][name][1]:x}" if name in now["changes"] else "") for name in ("flow", "glow"))
+            return f" another {byte(self.part + 0x204)} {word(self.part + 0x208):x} {word(self.part + 0x20C):x} {colors} stations{self.kept_stations()}" + saves
         if self.kind == "elevator":
             saves, now["saved"] = now["saved"], ""
             return f" deaf {byte(self.input + 0xC33)}" + saves
@@ -391,6 +452,32 @@ class Original:
             value |= byte(it) << i
         return value
 
+    def keep_stations(self, texts):
+        """The section's own id, then a text for each, or a yes for "yes"."""
+        section = now["stations"]
+        guest.put(section + 8, 0)
+        guest.call(0x1D13D4, section + 0x34)
+        its_id = room(4)
+        guest.put(its_id, guest.hash_of(b"ID"))
+        guest.call(0x6BC7DC, section + 4, its_id, 1)
+        for name, text in zip(STATIONS, texts):
+            guest.put(its_id, guest.hash_of(name.encode()))
+            if text == "yes":
+                guest.call(0x6BC7DC, section + 4, its_id, 1)
+            elif text != "-":
+                uc.mem_write(at := room(len(text) + 1), text.encode() + b"\0")
+                guest.call(0x57C8E8, section + 4, its_id, at)
+
+    def kept_stations(self):
+        at, count = guest.words(now["stations"] + 4, 2)
+        said = ""
+        for i in range(1, count):
+            name = next(each for each in STATIONS if guest.hash_of(each.encode()) == word(at + 12 * i))
+            guest.call(0x1D1240, now["stations"] + 0x34, word(at + 12 * i + 4), 0)
+            guest.call(0x1D1318, now["stations"] + 0x34, text := room(0x108))
+            said += f" {name}=" + (guest.text_at(text).decode() if word(at + 12 * i + 8) & 0xFF == ord("s") else "yes")
+        return said
+
     def keep(self, value):
         section = now["section"]
         guest.put(section + 8, 0)
@@ -420,7 +507,7 @@ def settings(rng, kind):
     actions = [rng.choice((each, each, *KNOWN[:6])) for each in ("leftuseinit", "rightuseinit", "a", "", "b", "c", "d", "", "e", "", "waiting")]
     if kind == "elevator":
         actions += [rng.choice(KNOWN[:6]) for _ in range(4)]
-    return rng.choice(("LE_SaveStation_001", "a_b_c") if kind == "station" else ("LE_Elevator_down", "LE_Elevator_up", "_up_a") if kind == "elevator" else ("LE_SamusShip", "door")), [text() for _ in range(3)] + ([rng.choice(("", "x", "x", "e")), ""] if kind == "station" else [text(), text()]), actions, rng.choice((0, 0, bits(0.5), bits(2), bits(0.001), bits(0.0011), bits(-0.0005), bits(-1), NAN))
+    return STATION if kind == "teleporter" else rng.choice(("LE_SaveStation_001", "a_b_c") if kind == "station" else ("LE_Elevator_down", "LE_Elevator_up", "_up_a") if kind == "elevator" else ("LE_SamusShip", "door")), [text() for _ in range(3)] + ([rng.choice(("", "x", "x", "e")), ""] if kind == "station" else [text(), text()]), actions, rng.choice((0, 0, bits(0.5), bits(2), bits(0.001), bits(0.0011), bits(-0.0005), bits(-1), NAN))
 
 
 def an_around(rng, kind):
@@ -449,7 +536,7 @@ def requests(rng, kind):
     a = rng.choice
     ship = kind == "ship"
     others = kind in ("ship", "station")
-    place, elevator = kind in PLACES, kind == "elevator"
+    place, elevator, teleporter = kind in PLACES, kind == "elevator", kind == "teleporter"
     yield an_around(rng, kind)
     if ship or place or elevator:
         yield goods(rng)
@@ -457,7 +544,7 @@ def requests(rng, kind):
         yield a_hold(rng)
     yield ("begin",)
     for _ in range(rng.randrange(12, 30)):
-        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can", "holds") + ("goods", "goods", "accepted", "refused") * ship + ("goods", "goods", "shows", "shows") * place + ("saved", "music") * others + ("effects", "saved", "saved") * (kind == "station") + ("goods", "rides", "leave", "leave", "accepted", "declined") * elevator)
+        what = a(("around", "around", "step", "step", "step", "step", "step", "step", "prepare", "use", "use", "leave", "accepted", "declined", "refused", "told", "find", "reset", "activate", "renew", "may", "can", "holds") + ("goods", "goods", "accepted", "refused") * ship + ("goods", "goods", "shows", "shows") * place + ("saved", "music") * others + ("effects", "saved", "saved") * (kind == "station") + ("goods", "rides", "leave", "leave", "accepted", "declined") * elevator + ("chosen", "chosen", "not chosen", "switch on", "switch on", "rides", "rides", "reset", "leave", "find", "find") * teleporter)
         if what == "around":
             yield an_around(rng, kind)
         elif what == "holds":
@@ -480,8 +567,10 @@ def requests(rng, kind):
             yield what, int(rng.random() < 0.9), a(("", "s020"))
             for _ in range(others * rng.randrange(4)):
                 yield "step", a(SECONDS)
+        elif what == "chosen":
+            yield what, a(STATIONS), a(("s000", "s010"))
         elif what in ("reset", "activate"):
-            yield what, a((0, 1, 2))
+            yield what, a((0, 1, 2)), *([a(("s000", "s000", "-", "yes")), a(("s010", "s010", "-", "yes")), a(("s020", "-", "-"))] if teleporter and what == "reset" else [])
             if a((0, 1)):
                 yield ("find",)
         else:
@@ -532,7 +621,7 @@ def main(kind="usable", also=()):
             raise SystemExit(f"{drawn}, request {count}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in (*(f"state {i}" for i in range(1, 8)), "script ShowDialogCanNotUse", "script ShowDialogChoice", "script ShowDialogUseSuccess", "script Scenario.OnLevelChangeUse", "the thing", "play player",
                  "play thing", "answer 1", "answer 0", "takes hold", *also):
-        if found[each] < 20 and each not in {"usable": ("script ShowDialogCanNotUse",), "ship": ("script Scenario.OnLevelChangeUse",), "station": ("script Scenario.OnLevelChangeUse", "script ShowDialogCanNotUse"), "ammo": (), "life": (), "elevator": ("script ShowDialogCanNotUse",)}[kind]:
+        if found[each] < 20 and each not in {"usable": ("script ShowDialogCanNotUse",), "ship": ("script Scenario.OnLevelChangeUse",), "station": ("script Scenario.OnLevelChangeUse", "script ShowDialogCanNotUse"), "ammo": (), "life": (), "elevator": ("script ShowDialogCanNotUse",), "teleporter": ("script ShowDialogUseSuccess",)}[kind]:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")
 
@@ -545,6 +634,8 @@ if __name__ == "__main__":
     main("station", ("script OnLevelChangeUse", "script OnLevelChangeUseEnd", "saves", "waits for the music", "effect x", "effect e"))
     found.clear()
     main("elevator", ("script CurrentScenario.PreLE_Elevator_up", "script All", "script guicallbacks.OnElevatorUseMessageDeclined", "ignores 1", "ignores 0", "keeps"))
+    found.clear()
+    main("teleporter", ("asks", "script TeleportToDestination", "keeps", "flow at once", "glow at once", "flow changes", "glow changes"))
     for its, also in (("ammo", ("item", "script guicallbacks.OnPlayerSecondaryGunsFire")), ("life", ("life",))):
         found.clear()
         main(its, (*also, "effect eyeglowl", "effect eyeglowr", "effect recharge"))

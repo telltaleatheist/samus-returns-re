@@ -329,6 +329,7 @@ add_library(msr_game STATIC
   src/upgrades/map_view.cpp
   src/upgrades/one_view.cpp
   src/upgrades/panel.cpp
+  src/upgrades/station_choice.cpp
   src/game/world/input_component.cpp
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
@@ -357,6 +358,7 @@ add_library(msr_game STATIC
   src/game/world/save_station_component.cpp
   src/game/world/recharge_components.cpp
   src/game/world/elevator_component.cpp
+  src/game/world/teleporter_component.cpp
   src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
@@ -676,6 +678,10 @@ target_include_directories(seal_in_play_probe PRIVATE tests/graphics)
 add_executable(elevator_in_play_probe EXCLUDE_FROM_ALL tests/world/elevator_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(elevator_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(elevator_in_play_probe PRIVATE tests/graphics)
+add_executable(teleporter_in_play_probe EXCLUDE_FROM_ALL tests/world/teleporter_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(teleporter_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(teleporter_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(teleporter_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)

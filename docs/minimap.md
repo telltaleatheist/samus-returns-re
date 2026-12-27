@@ -184,7 +184,7 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
 Also left out: a square that the HUD has the map show (+0x22B; 0x51002C, 0x51019C), the scripts' calls
-`minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C), and what happens to a teleporter's sign as it is switched on (0x3FACBC)
+`minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C)
 and to the ball's as Arachnus is beaten (0x37DBAC): neither is ported.
 
 ## How it was compared

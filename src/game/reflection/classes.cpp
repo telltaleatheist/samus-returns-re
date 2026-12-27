@@ -111,6 +111,7 @@
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
+#include "game/world/teleporter_component.h"
 #include "game/world/trigger_component.h"
 #include "game/world/trail_attack.h"
 #include "game/world/tsumuri_ai.h"
@@ -406,6 +407,7 @@ std::span<CClass* const> all_classes() {
         &game::CSaveStationUsableComponent::s_class,
         &game::CCharClassShipRechargeComponent::s_class,
         &game::CShipRechargeComponent::s_class,
+        &game::CTeleporterUsableComponent::s_class,
         &game::CUsableComponent::s_class,
         &game::CAlphaElectricMineMovement::s_class,
         &game::CCharClassAlphaElectricMineMovement::s_class,

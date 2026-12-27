@@ -544,6 +544,10 @@ void Minimap::seal_has_changed() {
     if (MinimapCell* const its = m_shown->cell_with(MinimapSign::kSeal, seal)) m_shown->see_or_update(*its);
 }
 
+void Minimap::station_has_changed(const StringId& name) {
+    if (MinimapCell* const its = m_shown ? m_shown->cell_with(MinimapSign::kTeleporter, name) : nullptr) m_shown->see_or_update(*its);
+}
+
 // A block breaks that hides the way into another square. In 0x00180FC4
 void Minimap::way_is_open(const Vector2& place) {
     MinimapCell* const its = m_shown ? cell_at(place) : nullptr;

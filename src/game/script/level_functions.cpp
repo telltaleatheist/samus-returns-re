@@ -19,6 +19,7 @@
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
+#include "game/world/teleporter_component.h"
 #include "game/world/trigger_component.h"
 
 namespace msr::script {
@@ -108,6 +109,10 @@ int on_dna_mech_approached(lua_State* L) {
     const char* seal = nullptr;
     int32_t wants = 0;
     return read_arguments(L, "si", &seal, &wants) && !game::approach_seal(seal, wants) ? 1 : 0;
+}
+int on_teleport_approached(lua_State* L) {
+    if (const char* station = nullptr; read_arguments(L, "s", &station)) game::approach_station(station);
+    return 0;
 }
 int saturate_spawn_group(lua_State* L) {
     return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = true; });

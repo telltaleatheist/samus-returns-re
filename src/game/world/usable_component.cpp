@@ -67,7 +67,7 @@ const CCharClassUsableComponent& CUsableComponent::its() const {
     return settings && is_a(*settings, &CCharClassUsableComponent::s_class) ? static_cast<const CCharClassUsableComponent&>(*settings) : kNothing;
 }
 
-// Three of the states have more that begins or ends, which does nothing in any class: vtable +0x120, +0x128, +0x12C, +0x130, +0x138, +0x144, +0x154. What +0x160 does is only for a teleporter, which isn't ported.
+// Three of the states have more that begins or ends, which does nothing in any class: vtable +0x120, +0x128, +0x12C, +0x130, +0x138, +0x144, +0x154.
 void CUsableComponent::pre_begin_play() {
     using C = CUsableComponent;
     for (const States::State& each : {

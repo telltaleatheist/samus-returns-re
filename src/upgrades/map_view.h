@@ -3,6 +3,7 @@
 #include "platform/gfx/draw_settings.h"
 #include "platform/settings/settings.h"
 #include "upgrades/panel.h"
+#include "upgrades/station_choice.h"
 
 namespace msr::resource {
 class Resource;
@@ -17,15 +18,19 @@ public:
     MapView(const MapView&) = delete;
     MapView& operator=(const MapView&) = delete;
 
-    // Once a step. `pressed`: the map's button went down; `cancelled`: the one that goes back in a menu.
-    void step(bool pressed, bool cancelled = false);
+    // Once a step. `pressed`: the map's button went down; `cancelled`: the one that goes back in a menu; `pad`: what is held, for the choice of a station.
+    void step(bool pressed, bool cancelled = false, const game::PadSample& pad = {});
     bool shows_small() const { return shows_small_; }
-    bool is_open() const { return is_open_; }   // the whole one is there: the game stands still
+    bool is_open() const { return is_open_ || choice_.is_open(); }   // the whole one is there: the game stands still
+    const StationChoice& choice() const { return choice_; }
     // Over what is there: `view` is where the game's view lies in a picture of that height.
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height);
 
 private:
+    void draw_names(gfx::Renderer& renderer, const ViewRect& at, int height) const;   // which station is chosen, and what the buttons do
+
     MapSettings settings_;
+    StationChoice choice_;
     bool is_open_ = false, shows_small_ = false;
     bool goes_through_door_ = false;   // through one with the picture black meanwhile, until it is light again
     float seconds_ = 0;      // her mark's time

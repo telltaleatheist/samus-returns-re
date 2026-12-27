@@ -118,6 +118,7 @@ class Minimap {
     void item_is_uncovered(const Vector3& place);
     void way_is_open(const Vector2& place);
     void seal_has_changed();
+    void station_has_changed(const StringId& name);   // a Teleport Station is switched on. In 0x003FACBC
 
     String m_group{""};                                        // +0x134
     const MinimapSquare* m_last = nullptr;                     // +0x184, where she was

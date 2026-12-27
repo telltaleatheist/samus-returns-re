@@ -30,7 +30,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 12 | **Metroid**, `Alpha_001`, which comes out by `TG_Alpha_001_Intro`; blocks for missiles, bombs and weight | as 10 | tried: the trigger brings it, it fights |
 | 13 | `LE_AmmoRecharge` and `LE_EnergyCharge`; `LE_SaveStation004` | [smart-objects.md](smart-objects.md) | stand there; not used |
 | 14 | **Metroid**, `Alpha_004`, behind `Door016`, by `TG_Alpha_004_Intro`; out by a block for bombs past `LE_Item_008`, an energy tank | as 10 | tried: the trigger brings it, it fights |
-| 15 | `Door006`, a block for bombs, the teleporter's room, `LE_Teleporter_01_01`, with a cutscene in three parts | `CTeleporterUsableComponent` | the cutscene is passed over; the teleporter does nothing. The way goes on through the room |
+| 15 | `Door006`, a block for bombs, the teleporter's room, `LE_Teleporter_01_01`, with a cutscene in three parts | [smart-objects.md](smart-objects.md), "Teleport Stations" | does it: the cutscene is passed over, but finds the station as it does when it plays |
 | 16 | **the Ice Beam**, `LE_PowerUp_IceBeam`, behind `Door003` with `LE_DoorShieldMissile001`; its cloud | [items.md](items.md), [shots.md](shots.md), [freezing.md](freezing.md) | its gun and the ice work; this item wasn't taken in the try, and has the same parts as the Bomb's |
 | 17 | **the Spider Ball**, `LE_PowerUp_SpiderBall`, past `Door005` and a block for bombs, or from above through `Door017`, which opens from one side | [movement.md](movement.md), "The Spider Ball" | played: she takes it and climbs with it, and it is seen. It isn't heard yet |
 | 18 | **the seal** again, with the DNA of all four; the pool drains | [seal.md](seal.md) | tried: it takes all of it, the pool drains, a checkpoint is kept |
@@ -79,7 +79,7 @@ Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbi
 | what | record | KB left | ours |
 |---|---|---|---|
 | `fan`, five of them: it does nothing to her, but draws her bombs in and swallows them | 0x78E23C, 0x78E2E8 | | ported, [shots.md](shots.md), "The fans"; not heard |
-| `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | does nothing |
+| `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | ported |
 | `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | 0.9, 2.3 | don't move |
 | `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | stands there; the beam comes in a later area. Her own state for it isn't counted here |
 | the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | 1.3 | left out, named in the log |
@@ -93,7 +93,7 @@ Sounds and music aren't there anywhere: [audio.md](audio.md).
 
 | functions | hang on |
 |---|---|
-| `Game.OnTeleportApproached` 0x237778; `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the teleporter and its cutscene |
+| `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station: ours passes it over |
 | `Game.GetGravitySuitOn` 0x22FBD4 (0.1 KB) | the lava, as she goes in and out. Without an answer she counts as having no Gravity Suit, which is right here |
 | `Game.LockAeionReserveTank` 0x237714 | the Scan Pulse's script, which comes with every level |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | sounds, and the picture while a level loads |
@@ -121,8 +121,7 @@ Each is one story. None was found that stops the way, so the order is hers alone
 | | what | KB | after |
 |---|---|---|---|
 | 4 | the sounds of the Spider Ball | 3 | sound |
-| 7 | the teleporter, with `OnTeleportApproached` | 5.7 | another place to go to |
 | 9 | the tsumuri's trail, in the hot room, on the side | 17.8 | |
 | 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-31.1 KB in all. The Grapple Beam belongs to the area that gives it.
+25.4 KB in all. The Grapple Beam belongs to the area that gives it.

@@ -92,7 +92,7 @@ Both rules outlast a level: nothing sets them back.
 A level's section of the blackboard has two numbers, and each bit that is clear says what is gone: in `PB_AND_SM_0` the blocks of super missiles and power bombs, in the file's order, in `VIGNETTE_0` the shared covers. All
 other blocks are whole again whenever the level is loaded. Both have room for 32; the code has names for three numbers more of each, which that room never needs.
 
-- **Written** (0x1AB1F8) with every checkpoint, and as an elevator takes her along, before the next level comes (0x270EA8). A second usable thing does the same (0x3FB6F8, by its place in the code the teleporter), which isn't ported.
+- **Written** (0x1AB1F8) with every checkpoint, and as an elevator takes her along, before the next level comes (0x270EA8). A Teleport Station does the same (0x3FB6F8).
 - **Read** (0x14C6A8) right after the level's blocks. Every shared cover that isn't gone is put on.
 
 ## In ours

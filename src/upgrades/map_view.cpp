@@ -3,15 +3,19 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string>
 
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/shader_list.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap_drawing.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/text/fonts.h"
+#include "game/text/texts.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
@@ -24,6 +28,7 @@ using namespace game;
 
 namespace {
 
+constexpr int kNamesHeight = 14;                     // of the map's place, in percent, above it and below it as a station is chosen
 constexpr float kStep = 1.0f / 30, kOriginalHeight = 240;
 
 int part_of(int whole, int percent) { return static_cast<int>(std::lround(double(whole) * percent / 100)); }
@@ -32,7 +37,7 @@ int part_of(int whole, int percent) { return static_cast<int>(std::lround(double
 struct Known {
     float left = 1e9f, top = 1e9f, right = 0, bottom = 0;
 };
-Known known_of(const Minimap& map) {
+Known known_of(const Minimap& map, const StationChoice::Station* station) {
     Known known;
     MinimapScenario& its = *map.m_shown;
     const auto add = [&](int32_t column, int32_t row) {
@@ -43,6 +48,7 @@ Known known_of(const Minimap& map) {
         for (int32_t column = 0; column < its.m_data.m_columns; ++column)
             if (const MinimapCell& cell = *its.cell(column, row); cell.m_square && cell.m_state & 3) add(column, row);
     if (map.m_last_column >= 0) add(map.m_last_column, map.m_last_row);
+    if (station) add(station->column, station->row);
     return known;
 }
 
@@ -89,7 +95,8 @@ MapView::~MapView() {
     if (file_) g_shader_list->resources().give_back(file_);
 }
 
-void MapView::step(bool pressed, bool cancelled) {
+void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
+    choice_.step(pad);
     seconds_ = std::fmod(seconds_ + kStep, 4.0f);                    // three times there and back
     const CEntity* const her = game_entities().m_player.get();
     const bool there = plays() && her, black = there && view_is_black();
@@ -103,8 +110,27 @@ void MapView::step(bool pressed, bool cancelled) {
     if (!file_ && there) file_ = g_shader_list->resources().load(StringId(kMapTexture), resource::Group::Graphics, 3);
 }
 
+void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height) const {
+    const text::Font* const font = text::g_fonts ? text::g_fonts->get(0, "digital_medium") : nullptr;
+    if (!font || !text::g_texts) return;
+    const auto in_one_line = [](std::u16string text) {
+        std::ranges::replace(text, u'|', u' ');
+        return text;
+    };
+    const std::string key = kWorldMapAreas[choice_.chosen().area].m_text;
+    const float strip = float(part_of(at.height, kNamesHeight)), middle = float(at.width) / 2;
+    Panel ground(at);                                // an elevator's shaft may reach there
+    for (const float top : {0.0f, float(at.height) - strip}) ground.add(0, top, float(at.width), strip, {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, 0.9f});
+    ground.draw(renderer, nullptr, height);
+    Panel names(at);
+    names.add_text(*font, text::g_texts->with_keys(std::u16string(key.begin(), key.end())), middle, strip * 0.12f, strip * 0.5f, {1, 1, 1, 1});
+    names.add_text(*font, in_one_line(text::g_texts->find(StringId("GUI_TELEPORT_SELECT_TELEPORT_HELP"))), middle, strip * 0.62f, strip * 0.3f, {0.7f, 0.85f, 0.95f, 1});
+    if (g_station_choice_help) names.add_text(*font, g_station_choice_help(), middle, float(at.height) - strip * 0.65f, strip * 0.35f, {1, 1, 1, 1});
+    names.draw_text(renderer, *font, height);
+}
+
 void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
-    if ((!is_open_ && !shows_small_) || !g_minimap || !g_minimap->m_shown) return;
+    if ((!is_open() && !shows_small_) || !g_minimap || !g_minimap->m_shown) return;
     const auto* const loaded = dynamic_cast<const resource::GraphicsResource*>(file_);
     const Texture* const texture = loaded && loaded->texture_file() ? loaded->texture_file()->texture() : nullptr;
     if (!texture) return;
@@ -114,12 +140,13 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
     float square = 0;
     Vector2 middle{0, 0};
     int solid = 0;
-    if (is_open_) {
+    if (is_open()) {
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
-        const Known known = known_of(*g_minimap);
+        const int strip = choice_.is_open() ? part_of(at.height, kNamesHeight) : 0;
+        const Known known = known_of(*g_minimap, choice_.is_open() && !choice_.stations().empty() ? &choice_.chosen() : nullptr);
         const float across = known.right - known.left + 2, down = known.bottom - known.top + 2;
-        square = std::min({float(at.width) / across, float(at.height) / down, float(view.height) / kOriginalHeight * 10 * float(settings_.whole_zoom) / 100});
+        square = std::min({float(at.width) / across, float(at.height - 2 * strip) / down, float(view.height) / kOriginalHeight * 10 * float(settings_.whole_zoom) / 100});
         middle = {(known.left + known.right) / 2, (known.top + known.bottom) / 2};
         solid = settings_.whole_ground;
     } else {
@@ -138,6 +165,17 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_))
         map.add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, each.m_color);
     map.draw(renderer, texture, height);
+    if (choice_.is_open() && !choice_.stations().empty()) {
+        const StationChoice::Station& its = choice_.chosen();
+        const float light = 0.5f + 0.5f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1), line = std::max(2.0f, std::round(square / 8)), side = square + 4 * line;
+        const float x = left + float(its.column) * square - 2 * line, y = top + float(data.m_rows - its.row - 1) * square - 2 * line;
+        const Color color{1, 0.85f, 0.2f, light};
+        Panel frame(at);
+        frame.add(x, y, side, line, {}, color), frame.add(x, y + side - line, side, line, {}, color);
+        frame.add(x, y + line, line, side - 2 * line, {}, color), frame.add(x + side - line, y + line, line, side - 2 * line, {}, color);
+        frame.draw(renderer, nullptr, height);
+        draw_names(renderer, at, height);
+    }
     draw_edge(renderer, at, view.height, height);
 }
 

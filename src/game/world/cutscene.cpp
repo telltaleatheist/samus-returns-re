@@ -36,6 +36,18 @@ void mark(Section& section, const StringId& name) {
     section.set_changed();
 }
 
+// What an actor of a take calls by its animation, where the player couldn't go on without it: a thing is found, which nothing else finds then.
+struct ActorCall { const char *take, *function, *thing; };
+constexpr ActorCall kActorCalls[] = {
+    {"cutscenes/introteleporterarea01/takes/01/introteleporterarea0101.bmscu", "Usable.Discover", "LE_Teleporter_01_01"},
+    {"cutscenes/introdnastatue/takes/01/introdnastatue01.bmscu", "Usable.Discover", "LE_ChozoUnlockAreaDNA"},
+};
+
+void call_as_actors(const String& take) {
+    for (const ActorCall& each : kActorCalls)
+        if (take == each.take) script::call(each.function, {each.thing});
+}
+
 CInputComponent* input_of_player() {
     const CEntity* const player = game_entities().m_player.get();
     return player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr;
@@ -93,6 +105,7 @@ void Cutscenes::pass_over() {
         m_is_skipping = take.m_can_be_skipped;
         log_once("A cutscene is passed over, as nothing plays it yet: " + std::string(take.m_name.c_str()));
         if (take.m_can_be_skipped) call(take.m_skip_script);
+        call_as_actors(take.m_name);
         for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(take.m_name.c_str()));
         m_plays = false;
         call(take.m_end_script);

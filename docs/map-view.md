@@ -26,7 +26,20 @@ A cutscene that isn't ported is passed over within one step, and hides the small
 What was pressed while it was open isn't shown to the game until it is let go and pressed again, so the B that closes it is no jump. What the game knew as held before and is still held goes on: a charge isn't let go. The sticks count at once
 (`PcInput::game_waits`, `game_goes_on`).
 
+## The choice of a Teleport Station
+
+On the 3DS the station to go to is touched on the lower screen: first an area on the map of the world, then a station on the area's map (0x493598, 0x47C024). Here it is chosen on the whole map, by buttons (`src/upgrades/station_choice.h`):
+
+- **It opens as a station asks for it** (`g_station_that_asks`, in the place of 0x499C24) and holds the game still, as the whole map does.
+- **The stick or the D-pad goes from one station to the next**, right or down, or to the one before, left or up: area after area, and in an area from the left to the right. Only stations that she found are there, without the one that she stands in. The map is that of the station's area, as far as she knows it, with a frame around the station.
+- **A** goes there, **B** stays: the station's script is told as the menu does it (`OnTeleportAccept` with the name and the level, 0x487AC8; `OnTeleportCancel`). What was held as it opened, the A that said yes, doesn't count.
+- **The names** of the areas and the line that says what to do are the game's own texts. The line with the buttons is ours, `map.station_choice` in `shared/strings.csv`, with the buttons as the player's settings have them.
+
+As it closes, the map is that of her level again, and she is on it. **Left out:** the menu's sounds, and the lesson before the first choice, which is about touching.
+
 ## Tests
+
+- **`teleporter_in_play`** has the choice, by the gamepad's buttons.
 
 - **`map_in_first_level`** plays the first level to a door after its first save station, by buttons alone, and says at each place of the table but a cutscene, another level and her death which of the two maps is there. She doesn't move while the whole one is open, and B doesn't make her jump.
 - **`pc_input`** has the buttons that are held as it opens and closes, and the settings.
