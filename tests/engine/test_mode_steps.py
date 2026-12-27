@@ -63,6 +63,7 @@ void step_shots(float) {}
 void step_attack_turns(float) {}
 void IngameMode::step_end(float) {}                              // while the player dies, which she doesn't here
 void MainMenuMode::enter(const String&) {}                       // in a file of its own, tests/script/menu_scripts.py
+void MainMenuMode::leave(const String&) {}
 void IngameMenuMode::step(float) {}                              // in a file of their own, test_menu_modes.py
 void IngameMenuMode::enter(const String&) {}
 void IngameMenuMode::leave(const String&) {}

@@ -1,7 +1,8 @@
 // The game itself, without a window, in the first level: its actors bring their scripts along, and Samus goes through the three tutorials there. In each place the script's function is called,
 // the tutorial's part asks for its message, she does what it teaches by the stick and the buttons, the message is taken away, and as she leaves the place is gone for good. What scripts ask
 // for that isn't ported is listed. The window with each message is there, as high as its text, with the player's own buttons in it. The dump is MSR_DUMP's; saves go into a folder made for this.
-// With MSR_PICTURES, a folder, three pictures are saved there, with the buttons of a made-up gamepad: message_1, message_2 and message_4. The argument is the table of texts.
+// Before, the title's menu is there; it is gone as the level is played, and made anew as the game goes back to the title at the end.
+// With MSR_PICTURES, a folder, pictures are saved there, with the buttons of a made-up gamepad: message_1, message_2 and message_4, first_level as it begins, and title_again. The argument is the table of texts.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -24,6 +25,8 @@
 #include "game/graphics/draw.h"
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
+#include "game/menus/main_menu.h"
+#include "game/menus/menu_manager.h"
 #include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
@@ -58,7 +61,7 @@ struct Tutorial {
 constexpr Tutorial kTutorials[] = {{"TG_Tutorial_Missile", "TutorialMissile", {630, 2526.6f}, {700, 2400}},
                                    {"TG_Tutorial_Aiming", "TutorialAiming", {1700, 2326.6f}, {2200, 2800}},
                                    {"TG_Tutorial_Shoot", "TutorialMissileAiming", {3300, 3026.6f}, {3700, 3500}}};
-constexpr uint32_t kSteps = kPut + 3 * kEach + kHangs;
+constexpr uint32_t kBack = kPut + 3 * kEach + kHangs, kTitle = kBack + 200, kSteps = kTitle + 1;   // back to the title, and looked at there
 
 int right = 0, wrong = 0;
 std::string wrong_ones;
@@ -83,8 +86,8 @@ struct Keeper : gfx::Renderer {
 } keeper;
 const char* const pictures = std::getenv("MSR_PICTURES");
 
-void save(TutorialMessage message) {
-    if (!pictures || message == TutorialMessage::kAimingHeld) return;
+void save(const std::string& name) {
+    if (!pictures) return;
     keeper.told.clear();
     reset_drawing(*g_frame_drawing->m_drawer);
     g_frame_drawing->m_drawer->tell_frame();
@@ -100,7 +103,7 @@ void save(TutorialMessage message) {
         for (Told one : keeper.told) one.settings.changed = ~0u, renderer.draw(one.settings, one.draw);
     }
     gfx::Image out;
-    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/message_" + std::to_string(int(message)) + ".png")) check(false, "a picture is saved");
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
 }
 
 // The window shows it: all of it, as high as its lines, and with the player's button for each action that it teaches.
@@ -124,7 +127,7 @@ void look_at_message(TutorialMessage message) {
     const auto is_on = [&](TutorialWindow::Piece piece) { const CSprite* const one = its->m_pieces[piece].get(); return one && one->m_own.m_enabled; };
     check(lines >= 1 && lines <= 4 && is_on(TutorialWindow::kLeft1) && is_on(TutorialWindow::kLeft2) == (lines > 1) && is_on(TutorialWindow::kRight4) == (lines > 3) &&
               its->m_pieces[TutorialWindow::kTopLeft].get()->m_own.m_position.y == kTops[lines - 1], which + " has a window as high as it is");
-    save(message);
+    if (message != TutorialMessage::kAimingHeld) save("message_" + std::to_string(int(message)));
 }
 
 void look_for_none(const std::string& after) {
@@ -194,6 +197,8 @@ void look_around() {
     check(begun.empty(), "none of them was called yet");
 }
 
+const CLowerScreenMenu* titles_menu() { return static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get()); }
+
 void next(uint32_t step, CEntity& samus) {
     static Vector3 start;
     static EntityHandle its_entity, its_trigger;
@@ -202,8 +207,8 @@ void next(uint32_t step, CEntity& samus) {
     if (step == 0) {
         start = samus.place.place(), look_around();
         if (pictures) g_renderer = &keeper;
-        // The title's menu stays when the title is left, as that isn't ported.
-        if (auto* const title = static_cast<CDisplayObject*>(static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get())) title->set_enabled(false);
+        check(!titles_menu() && !g_menus->m_root->find(String("MainMenuRoot")), "the title's menu is gone in the level");
+        save("first_level");
     }
     const uint32_t which = std::min(step / kEach, 2u), n = step - which * kEach;
     const Tutorial& now = kTutorials[which];
@@ -278,12 +283,23 @@ void at_step(uint32_t frame) {
     step_now = frame;
     keeper.told.clear();
     if (frame == kAsk) {
+        check(titles_menu() && titles_menu()->m_came_from == CLowerScreenMenu::kFromNone, "the title has its menu");
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
         game.ask_for_mode(String("INGAME"));
         game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
     }
-    if (CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr) next(frame - kPut, *samus);
+    if (frame == kBack) {
+        check(g_tutorial_window, "the level has its menu until it is left");
+        game.ask_for_mode(String("MAINMENU"));
+    }
+    if (frame == kTitle) {
+        const CLowerScreenMenu* const menu = titles_menu();
+        check(menu && menu->m_came_from == CLowerScreenMenu::kFromAMode && menu->m_own.m_enabled && g_menus->m_root->find(String("MainMenuRoot")) == menu, "back at the title its menu is made anew");
+        check(!g_tutorial_window && !game.m_scenario_is_loading, "and the level's is gone");
+        save("title_again");
+    }
+    if (CEntity* const samus = frame >= kPut && frame < kBack ? game_entities().m_player.get() : nullptr) next(frame - kPut, *samus);
 }
 
 }  // namespace
@@ -331,7 +347,7 @@ int main(int count, char** arguments) {
     script::on_report = {};
     text::g_button_name = {};
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 42;
+    constexpr int kChecks = 47;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

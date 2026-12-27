@@ -560,6 +560,13 @@ int main() {
             for (Husk& husk : g_husks) husk.m3C = true;
             mode->enter(String(part[1].c_str()));
             show_entered(*mode);
+        } else if (what == "leave") {
+            static_cast<CreditsMode*>(GameObject::s_modes[0])->mDD = part[2] == "1";
+            g_game->m_unload = 0;
+            mode->leave(String(part[1].c_str()));
+            std::printf("left %d %u %d\n", mode->m_menu.get() != nullptr, g_game->m_unload, g_menus->m_stages.value(4).m_on);
+        } else if (what == "scene") {
+            const_cast<StringId&>(g_menus->m_stages.key(4)) = StringId("Scene");
         } else if (what == "root_off" || what == "root_on") {
             g_menus->m_root->set_enabled(what == "root_on");
         } else if (what == "look") {

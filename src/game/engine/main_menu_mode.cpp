@@ -1,4 +1,4 @@
-// Entering MAINMENU: the scenario behind the menu is asked for, and the menu is made. docs/game-object.md, "What each one does".
+// Entering MAINMENU: the scenario behind the menu is asked for, and the menu is made; leaving it, the menu goes. docs/game-object.md, "What each one does".
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -20,7 +20,7 @@ void MainMenuMode::enter(const String& previous) {
         for (int32_t& each : m24C) each = -1;   // 0x00140934
     const bool makes_menu = !from_credits || (credits && credits->mDD);
     if (makes_menu) {
-        call_51D388();
+        call_51D388(true);
         // The room that the title is seen in front of. @ 0x007602EC, 0x007602F0
         g_game->ask_for_scenario(String("c50_gui"), String("s010_cockpit"), String(""), StringId(), 0, String(""), String(""));
         script::call("loadingscreen.HideMainMenuLoadingScreen");
@@ -43,6 +43,19 @@ void MainMenuMode::enter(const String& previous) {
         g_menus->bring_up_to_date(false);
     }
     allow_home(true, true);
+}
+
+void MainMenuMode::leave(const String& next) {
+    if (next == "CREDITS") {
+        const auto* const credits = static_cast<const CreditsMode*>(g_game->find_mode(String("CREDITS")));
+        if (!credits || !credits->mDD) return;
+    }
+    take_away_main_menu(m_menu);
+    script::call("msemessage.SetTextVersionEnabled", {false});
+    if (MenuStage* const scene = g_menus->stage(StringId("Scene"))) scene->set_on(false);
+    call_51D388(false);
+    g_game->m_unload = 0xB;
+    unload_all(g_game->m_unload);
 }
 
 }  // namespace msr::game

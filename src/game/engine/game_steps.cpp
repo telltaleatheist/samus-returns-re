@@ -113,7 +113,7 @@ void show_displaced_time(bool) {}
 void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {}
 void call_39AEC4() {}
-void call_51D388() {}
+void call_51D388(bool) {}
 void read_profile() {}
 void read_save_summaries() {
     if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC

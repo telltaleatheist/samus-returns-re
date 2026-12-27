@@ -1,5 +1,5 @@
 // What the modes do in a step, on entering and on leaving, and three functions more of theirs; those of the two menus are in
-// menu_modes.cpp, and the enter of MAINMENU in main_menu_mode.cpp. Of all that only the calls that scripts have put off are
+// menu_modes.cpp, and the enter and leave of MAINMENU in main_menu_mode.cpp. Of all that only the calls that scripts have put off are
 // ported, which five of these make, the entities' step in two, and what INGAME's enter and leave do to the camera and the menu; the rest does nothing. Their addresses are in
 // game_modes.h.
 #include "game/engine/game_modes.h"
@@ -35,7 +35,6 @@ void MainMenuMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
     if (!cutscene_is_playing()) step_entities(delta);
 }
-void MainMenuMode::leave(const String&) {}
 void MainMenuMode::v44() {}
 
 void CutsceneMode::step(float delta) { script::make_delayed_calls(delta, is_paused()); }

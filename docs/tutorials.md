@@ -50,7 +50,7 @@ each a picture for the left half and the same one the other way around for the r
 
 - **As high as the text:** one to four rows, and the upper edge and the text go up with them. A text of more lines leaves the window as the last one had it.
 - **It fades** in 0.2 seconds each way. One that is asked for while another is there waits until that one is gone. A message that is taken away while it still comes turns around where it is.
-- **Not ported:** the window stands still while the big menu is open (its +0x140 and +0x25B8), and a life that ends takes it away at once (0x30A658). The title's menu isn't taken away yet when play begins, so it is seen in the same view.
+- **Not ported:** the window stands still while the big menu is open (its +0x140 and +0x25B8), and an Alpha Metroid that dies takes it away at once (0x30A658, of `CAlphaAIComponent`, which isn't ported).
 
 **Its place** is the original's, at the bottom in the middle, where it hides neither Samus nor the block in the three places. The player can move it and choose its size: `[messages]` in settings.toml ([config.md](config.md)). Its parts are made that much smaller themselves:
 a widget moved later doesn't take its container's scale again ([menus.md](menus.md), "Place"), and a label's glyphs have no size of their own in the original, so ours has one more number for it.
@@ -67,4 +67,4 @@ player's own button in its place, as text. **Pictures of buttons are still missi
 - `tutorial_window`: the 14 widgets as the original's own code makes them, and the five functions, 3,000 calls in a drawn order and each message alone, on made-up pictures and without fonts. The rest of the function that makes the menu is run with its calls left out, so
   that the registers are what they are there. Left out as well is the word that the label is first given.
 - `scripts_in_play`: in the first level Samus is put before each place in turn. She fires a missile at a block, aims freely at one and breaks it, and hangs from an edge for over five seconds and then aims. Each function is called once, each message is asked for, seen in a window as high as it is, and taken away, and as she leaves
-  the trigger and the part's entity are gone, and the blackboard has it. The block in front of the third edge is broken by the test.
+  the trigger and the part's entity are gone, and the blackboard has it. The block in front of the third edge is broken by the test. The title's menu is there before the level, gone in it, and made anew as the game goes back to the title at the end.

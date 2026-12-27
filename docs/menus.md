@@ -614,7 +614,7 @@ the messages, the handlers and the states).
 
 - **The root** goes under the menus' root as the first child, on stage 1, and is then switched on. The widget that its script makes (+0x15C) is its child (added at
   0x4B3208). The root switches it on and off when it is entered and left, deletes it when it goes, and it gets the focus.
-- **The root's name and values** stand in the code (0x2AE68C), and in ours too (see "The data"). `MainMenuMode::enter` (0x2AF0B4) makes the menu.
+- **The root's name and values** stand in the code (0x2AE68C), and in ours too (see "The data"). `MainMenuMode::enter` (0x2AF0B4) makes the menu, and `leave` (0x2AF43C) takes it away as a level begins.
 - **A sprite made in code** (0x1AE520) isn't made at all when no sheet has its picture. A container (0x6ACBD4) always is. Neither puts what it makes into a container, and
   neither goes through the classes' names as a script's does.
 - **Three textures** are loaded by the constructor (0x4AC2A0) and held until the menu goes. The tests have no resource manager, so there nothing is loaded: not tested.
@@ -786,7 +786,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x16C948 | 604 | the sounds of the buttons (told to the log) |
 | 0x1B237C | 240 | the end of the sound that a page of the story types with |
 | 0x4C1570 | 464 | the title's music, and that of the file screen when it isn't come to from the title |
-| 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
+| 0x51D388 | 172 | a setting of the sound player, with 5 and 1 on coming to the title and 5 and 0 on leaving it; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
 | 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |

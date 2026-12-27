@@ -114,7 +114,7 @@ struct Keeper : gfx::Renderer {
     void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
 } keeper;
 
-// The level alone, less the title's menu, which is still there.
+// The level alone, less the menus.
 void draw_level() {
     keeper.told.clear();
     reset_drawing(*g_frame_drawing->m_drawer);
@@ -125,16 +125,7 @@ void draw_level() {
 void save(uint32_t frame, bool with_top = false) {
     if (!pictures) return;
     draw_level();
-    if (with_top) {                                       // only the fade
-        ScenePass& top = *g_frame_drawing->m_scene->m_passes[kPassTop];
-        uint32_t count = 0;
-        PassObject* const* const all = top.m_layer->m_objects->all(&count);
-        std::vector<uint16_t> parts;
-        for (uint32_t i = 0; i < count; ++i)
-            if (parts.push_back(all[i]->item()->m_part); all[i]->m_order != g_game->m_first_fade.m_rectangle->m_order) all[i]->item()->m_part = 0;
-        top.draw();
-        for (uint32_t i = 0; i < count; ++i) all[i]->item()->m_part = parts[i];
-    }
+    if (with_top) g_frame_drawing->m_scene->m_passes[kPassTop]->draw();   // the fade, too
     static gfx::GraphicsCard::Failure failure;
     static const auto card = gfx::GraphicsCard::open(&failure, true);
     if (!card) return check(false, "the graphics card opens");

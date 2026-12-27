@@ -7888,7 +7888,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AEE3C	384	52			unknown	none	no evidence	src/game/menus/main_menu.cpp	menu_scripts	
 002AEFBC	248	12			unknown	none	no evidence			
 002AF0B4	904	132			unknown	none	no evidence	src/game/engine/main_menu_mode.cpp	menu_scripts_of_the_dump	
-002AF43C	280	32			unknown	none	no evidence			
+002AF43C	280	32			unknown	none	no evidence	src/game/engine/main_menu_mode.cpp	menu_scripts_of_the_dump	
 002AF554	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002AF55C	164	52			unknown	none	no evidence			
 002AF600	152	4			samus	weak	related code 1.00, strength 1.0: neighbors			

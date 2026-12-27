@@ -45,7 +45,7 @@ def names_font():
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
            # What the main menu and the entering of its mode call that isn't ported: docs/menus.md, "What the title still misses".
-           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934,
+           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934, 0x10D144,
                             0x26E958, 0x26C724), lambda: 0),
            0x26FAA8: lambda: files_are_read(1) or 0}   # what it comes to without a file: docs/menus.md, "The three files' data"
 for address, does in OUTSIDE.items():
@@ -250,6 +250,21 @@ def enter_mode(previous, after_credits):
     out.append(f"fade {uc.mem_read(game + 0x761, 1)[0]}" + "".join(f" {word(game + 0x75C + o):08x}" for o in range(8, 0x24, 4)) + "\n")
     out.append(f"mode {' '.join(f'{word(MODE + o):x}' for o in (0x24C, 0x250, 0x254))} {uc.mem_read(MODE + 0x258, 1)[0]}"
                f" husks {[uc.mem_read(husks + 4 + 0x40 * i + 0x3C, 1)[0] for i in range(2)]}\n")
+
+
+def leave_mode(following, after_credits):
+    """The mode MAINMENU is left (0x002AF43C) for the mode of that name. What it unloads of the level (0x0010D144) isn't run."""
+    game = word(GAME)
+    uc.mem_write(word(word(game + 0x270)) + 0xDD, bytes([after_credits]))
+    put(game + 0x310, 0)
+    call(0x2AF43C, MODE, string_of(following, SCRATCH + 0x40))
+    menu, stage = word(MODE + 0x5C), word(word(MENUS)) + 4 * 0x3C
+    out.append(f"left {int(bool(menu and word(menu + 8)))} {word(game + 0x310)} {uc.mem_read(stage + 8, 1)[0]}\n")
+
+
+def name_scene():
+    """The last of the five stages is called "Scene" from here on: the mode puts one of that name on and off, and none of the five has it."""
+    put(word(word(MENUS) + 4) + 4 * 4, word(name_id("Scene")))
 
 
 def root_on():
@@ -790,7 +805,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1038,6 +1053,17 @@ def of_the_dump():
             yield "steps", count, 0.0625, 0
             yield ("tree",)
     yield "steps", 12, 0.03125, 1
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("scene",), ("enter", "", 0))
+    # Left: for the credits it stays, but if they are to make it anew; for a level it goes, and is made again on coming back.
+    yield "leave", "CREDITS", 0
+    yield "steps", 1, 0.0625, 0
+    yield "leave", "CREDITS", 1
+    yield ("tree",)
+    yield "leave", "INGAME", 0                  # without a menu
+    yield "enter", "INGAME", 0
+    yield ("tree",)
+    yield "leave", "INGAME", 0
+    yield ("tree",)
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))   # and again with all of it
     yield from main_menu_answers()
     yield from title_presses()
