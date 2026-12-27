@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <map>
 #include <new>
 #include <sstream>
 #include <string>
@@ -17,6 +18,7 @@
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
 #include "game/minimap/minimap.h"
+#include "game/minimap/minimap_drawing.h"
 #include "game/script/native_functions.h"
 #include "game/graphics/scene_layers.h"
 #include "game/world/ball_movement.h"
@@ -175,6 +177,7 @@ int main() {
     items->entity = &samus, samus.ways[size_t(Way::kInventory)] = items;
     lua_State* const L = luaL_newstate();
     std::vector<std::string> sections;
+    std::map<std::string, Vector2> sizes;            // of the pictures, by name
     GameObject::s_blackboard_sections.emplace_back(StringId("s110_surfaceb"), StringId("s000_surface"));
 
     for (std::string line; std::getline(std::cin, line);) {
@@ -261,6 +264,55 @@ int main() {
             map.find_poison(nullptr);
             map.m_shown->make_pictures();
             dump_signs(map, sections);
+        } else if (what == "sizes") {
+            sizes.clear();
+            for (std::string each; !(each = words.text()).empty();) {
+                const float across = words.real(), down = words.real();
+                sizes[each] = {across, down};
+            }
+        } else if (what == "look") {
+            const MinimapScenario& its = *(map.m_shown = &map.m_maps.at(words.next()));
+            map.m_first_poison = words.next(), map.m_second_poison = words.next();
+            const float progress = words.real();
+            const bool is_steady = words.next();
+            set_states(*map.m_shown, bytes_of(words.text()));
+            const auto say = [](std::initializer_list<float> values) { for (const float each : values) std::printf(" %x", std::bit_cast<uint32_t>(each)); };
+            map.m_shown->make_pictures();
+            for (const MinimapCell& cell : its.m_cells) {
+                const Color color = square_color(cell, progress, is_steady);
+                const Vector2 part = square_part(map, cell, is_steady);
+                std::printf("cell"), say({color.r, color.g, color.b, color.a, part.x, part.y});
+                if (cell.m_square && cell.m_square->m_walls >> 4) {
+                    const Color ways = ways_color(map, cell, color);
+                    std::printf(" ways"), say({ways.r, ways.g, ways.b, ways.a});
+                }
+                for (size_t i = 0; cell.m_square && i < cell.m_square->m_signs.size(); ++i) {
+                    MinimapSign& sign = cell.m_square->m_signs[i];
+                    if (!sign.m_has_picture) continue;
+                    sign.m_is_dim = false;
+                    const Color its_own = sign_color(*cell.m_square, sign, {0, 0, 0, 0});
+                    std::printf(" %d", its_own.a == 0);
+                }
+                std::puts("");
+            }
+            for (const MinimapSquare& square : its.m_data.m_squares) {
+                std::printf("square");
+                if (square.m_walls >> 4) {
+                    const Vector2 at = in_the_middle(square_place(its.m_data, square), sizes.at("secret0000"));
+                    say({at.x, at.y});
+                }
+                for (const MinimapSign& sign : square.m_signs) {
+                    const auto size = sizes.find(sign.m_placed_as.c_str());
+                    const Vector2 at = *sign.m_placed_as.c_str() ? sign_place(its.m_data, square, sign, size == sizes.end() ? kMapSquare : size->second) : Vector2{0, 0};
+                    std::printf(" |"), say({at.x, at.y});
+                }
+                std::puts("");
+            }
+        } else if (what == "mark") {
+            const Color color = her_mark_color(words.real());
+            const int32_t column = static_cast<int32_t>(words.next()), row = static_cast<int32_t>(words.next());
+            const Vector2 at = her_mark_place(map.m_shown->m_data, column, row);
+            std::printf("%x %x %x %x %x %x\n", std::bit_cast<uint32_t>(color.r), std::bit_cast<uint32_t>(color.g), std::bit_cast<uint32_t>(color.b), std::bit_cast<uint32_t>(color.a), std::bit_cast<uint32_t>(at.x), std::bit_cast<uint32_t>(at.y));
         } else if (what == "do") {
             const std::string which = words.text();
             MinimapScenario& its = *map.m_shown;

@@ -31,9 +31,10 @@ struct MinimapSign {
     uint32_t m_is = 0;                    // +0x40, by its kind
     StringId m_text;                      // +0x44
     StringId m_picture;                   // +0x48, by its kind and what is beside it. Without one, and for a husk, nothing of it is drawn as the others are
-    // +0x4C not kept, 8 bytes: where on the screen
+    // +0x4C not kept, 8 bytes: where on the screen, worked out once
     int32_t m_layer = 0;                  // +0x54, elevators -1, doors 0, all else 1
     // ours alone: what the original has in its picture on the screen (+0x58), and only for the map that is there
+    StringId m_placed_as;                 // ours alone: its first picture, by whose size it was placed; a door's changes later
     StringId m_shows;                     // ours alone: what is drawn now
     bool m_is_shown = false;              // ours alone: whether it is
     bool m_is_dim = false;                // ours alone: half as bright

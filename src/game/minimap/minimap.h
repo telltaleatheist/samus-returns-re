@@ -1,4 +1,4 @@
-// The map of the lower screen: where Samus is on it, where she has been, and how that is kept. It isn't drawn yet. docs/minimap.md.
+// The map of the lower screen: where Samus is on it, where she has been, and how that is kept. How it looks: minimap_drawing.h. docs/minimap.md.
 #pragma once
 #include <array>
 #include <cstdint>

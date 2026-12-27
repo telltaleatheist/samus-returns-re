@@ -4,7 +4,7 @@ What the original's map is made of, how it knows where Samus has been, and what 
 the USA release's. All of it was read in the code; what `minimap` and `minimap_real` compare is said at the end.
 
 Ported: its files, where Samus is on it, which squares she sees, and that a save and a checkpoint keep that. So are its signs, its legend and its hidden
-ways. **It isn't drawn yet.**
+ways. How they look and where they are is worked out too (`minimap_drawing`).
 
 ## The parts
 
@@ -146,13 +146,36 @@ Ported: `LockSamusOnMinimap`, `UnlockSamusOnMinimap`, `MinimapOnLevelStartUsingE
 `CurrentMinimapVisitAndScanAllCells`, `UpdateCurrentMinimapCellIcon`, `UpdateSpecifiedMinimapCellIcon` (a square's items), the same two with `State` (all its signs), `MinimapUncoverSpecifiedCellSecretRight`
 and `Left`, `GetMinimapAreaGameProgress` (how many of a map's tanks were taken, from 0 to 1; no script of the game calls it), and `ScanVisitDiscoverEverything`, which only the menus for testing call. `CurrentMinimapVisitAndScanAllCells` marks a map that isn't shown without keeping it, as the original does.
 
+## How it is drawn
+
+`map_pictures` ([minimap_drawing.h](../src/game/minimap/minimap_drawing.h)) gives all of the map that is shown as a list of pictures, in the order they lie on each other. All are on one texture, `texturehud`, 512 by 256.
+Places and sizes are parts of the lower screen, as the original counts them, from the map's upper left corner; whoever draws the list may put it anywhere, in any size.
+
+**The squares** (0x16A454, 0x16A700) are 10 by 10 pixels, 0x511D68's 0.03125 and 0.041666; the highest row is at the top. In the original they are one widget, a grid of small pictures.
+
+- **Which picture** (0x1AEFE0): one of 16 by its walls (the table at 0x6C85C4; ways that a block hides count as walls), in three sets: poisoned, hot, usual. Squares that look 4 or 8 are of the poisoned set only while that pool has poison. A square she
+  doesn't know is the faint grid's.
+- **Its color** (0x1AF148): white; six tenths of it where the Scan Pulse saw what she hasn't been in. While a square lights up it is brighter, or comes and goes: `progress`, for the Scan Pulse.
+- The original hands on a quarter of each color (0x6C841C), as all menus do; the console multiplies it by four again.
+
+**The signs** (0x1CBC24, 0x16A954) are in the middle of their square, by the size of their first picture. A door is three tenths of a square to its side. An elevator that goes up begins a square higher, one that goes down a square lower; one
+with nothing at its other end is a line two screens long, 0.0125 wide. The place stays when a door gets another picture. Elevators and hidden ways lie lowest, then doors, then the rest.
+
+- **Their color** is their square's (0x1AF310). It goes from sign to sign until one has no picture, a husk for instance; those after it stay as they were made, white.
+- So an elevator's dimness is never seen for long: each time a square is colored, that takes its place.
+
+**A way that a block hid** (0x1AF310) has one of 16 pictures by what is open, `secret0000` to `secret1111`, in the color of the lines of its square's set (0x7C418C, 0x7C419C, 0x7C41AC).
+
+**Her own mark** (0x511B24, 0x506F30) is three squares wide around the one she is in, above all else, and comes and goes in two thirds of a second each way, down to a tenth.
+
 ## What is left
 
 About 111 KB in all, by the functions' sizes; about half of them are what is described above.
 
 | What | KB | Where |
 |---|---|---|
-| **Drawing it:** the squares' pictures, where it stands, how it moves and lights up | 16 | the rest of 0x506F30, 0x18E534, 0x18DE44, 0x1AF714, 0x20FAA0 |
+| **How it moves** on the lower screen, and how a square lights up as she comes to it | 12 | the rest of 0x506F30, 0x16B774, 0x18EFFC, 0x20FAA0, 0x4EF484 |
+| **What flashes** as a Metroid or a husk is found | 3 | 0x18F484, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
 | **The map in the pause menu**, with the player's marks | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
 | **The Scan Pulse's wave** over it | 17 | 0x4E9B5C, 0x4E802C, 0x4EB870 |
 | **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
@@ -169,6 +192,8 @@ and to the ball's as Arachnus is beaten (0x37DBAC): neither is ported.
 - **`minimap_real`:** the same with the nine maps of the player's dump.
 - **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
+- **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
+  as time goes. The pictures' sizes are made up; with them the original works out the places itself.
 - **`doors`** has what a door for a charged shot keeps for the map.
 - **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each. So were the 162 things of that way that change signs, with the blackboard of
   that moment: all signs were the same after each.

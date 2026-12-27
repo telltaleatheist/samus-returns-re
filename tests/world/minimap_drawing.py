@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""How the map of the lower screen looks (src/game/minimap/minimap_drawing.cpp), as ours works it out and as the original does: each square's color and which picture it is (0x1AF310 with
+0x1AF148 and 0x1AEFE0), the color of the ways that a block hid, where the signs and those ways are (0x1CBC24, 0x16A954), and her own mark (0x511B24, 0x506F30).
+
+Without an argument: made-up maps. With "real": the maps of the player's dump. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import os
+import random
+import struct
+import sys
+
+import minimap as base
+import minimap_signs as signs
+from minimap import Ours, allocate, arg, bits, found, guest, put, real_of, said, same, single, uc, word, words
+from unicorn import UC_HOOK_CODE
+
+arm = guest.arm
+WAYS_SIZE = "secret0000"
+SQUARE = (0x3D000000, 0x3D2AA9F8)     # what 0x511D68 gives the map
+sizes, seen, colors = {}, {}, {}
+
+
+def float_of(at):
+    return arm.UC_ARM_REG_S0 + at
+
+
+def item():
+    """0x1C9F5C: the picture of that name, here a number of ours."""
+    text = guest.text_at(word(arg(1))).decode()
+    seen["item"] = text
+    return allocate(4) if text in sizes else 0
+
+
+def size_of_item():
+    """0x1CD850, in parts of the lower screen."""
+    for i, value in enumerate(sizes[seen["item"]]):
+        uc.reg_write(float_of(i), value)
+    return 0
+
+
+def color_cell():
+    seen["cells"][arg(1), arg(2)] = [words(arg(3), 4), None]
+    return 0
+
+
+def picture_cell():
+    seen["cells"][arg(1), arg(2)][1] = words(arg(3), 2)
+    return 0
+
+
+def color_picture():
+    uc.mem_write(arg(0) + 0x70, bytes(uc.mem_read(arg(1), 16)))
+    return 0
+
+
+def place_picture():
+    seen["places"][arg(0)] = words(arg(1), 2)
+    return 0
+
+
+NATIVE = (0x1AF310, 0x1FE6B8, 0x1E4B7C)
+STANDS = {0x1C9F5C: item, 0x1CD850: size_of_item, 0x1CA1B8: color_cell, 0x1CA254: picture_cell, 0x1CA2E8: color_picture, 0x1AF928: place_picture,
+          **dict.fromkeys((0x1E3734, 0x508C7C, 0x4A8408), lambda: 0)}
+for address in NATIVE:
+    uc.hook_del(guest.HOOKS.pop(address))
+    del guest.CALLED[address]
+for address in STANDS:
+    if address not in guest.HOOKS:
+        guest.HOOKS[address] = uc.hook_add(UC_HOOK_CODE, guest.at_call, begin=address, end=address)
+guest.CALLED.update(STANDS)
+
+
+def compare(rng, ours, maps, number):
+    a, its = rng.choice, maps[number]
+    squares = list(guest.rows(its.data + 0x74, 0x1C))
+    cells = list(guest.rows(its.object + 0x13C, 8))
+    cell_of = {word(at): at for at in cells if word(at)}
+    if not signs.Signs(rng, ours, maps, number).lists_are_whole:
+        return
+    found["maps"] += 1
+    the_map = signs.there["map"]
+    put(the_map + 0x17C, *SQUARE)
+    seen.update(cells={}, places={})
+    for square in squares:
+        put(square + 0x10, 0)
+        for sign in signs.Signs.signs_of(square):
+            put(sign + 0x58, 0)
+    put(its.object + 0x1EC, 1)                           # its grid of squares, which only the stand-ins get to see
+    guest.call(0x16A954, its.object)                     # makes the pictures, and puts them there
+    where = []
+    for square in squares:
+        line, ways = "square", word(square + 0x10)
+        if ways:
+            line += "".join(f" {each:x}" for each in seen["places"][ways])
+            found["ways"] += 1
+        for sign in signs.Signs.signs_of(square):
+            its_place, name = words(sign + 0x4C, 2) if said(sign + 0x48) else (0, 0), said(sign + 0x48)
+            line += " |" + "".join(f" {each:x}" for each in its_place)
+            found[f"a sign {'elevator' if 'elevator' in name else 'door' if 'door' in name else 'of another kind'}"] += bool(name)
+        where.append(line)
+    for _ in range(6):
+        states = bytes(a((0, 1, 2, 3, *range(4, 12))) for _ in cells)
+        its.set_states(states)
+        poison = [a((0, 1)), a((0, 1))]
+        uc.mem_write(the_map + 0x2B4, bytes(poison))
+        progress, steady = single(a((1.0, 1.0, 0.3, 0.0, rng.random(), rng.random()))), a((0, 1, 1))
+        seen["cells"] = {}
+        for square in cell_of:
+            for sign in signs.Signs.signs_of(square):
+                if word(sign + 0x58):
+                    put(word(sign + 0x58) + 0x70, *(bits(-1.0),) * 4)
+        for cell in cells:
+            uc.reg_write(float_of(0), bits(progress))
+            guest.call(0x1AF310, cell, its.object, steady)
+        wanted = []
+        for i, cell in enumerate(cells):
+            color, part = seen["cells"][i % its.columns, i // its.columns]
+            line = "cell" + "".join(f" {each:x}" for each in (*color, *part))
+            square = word(cell)
+            if square and word(square + 0x10):
+                line += " ways" + "".join(f" {each:x}" for each in words(word(square + 0x10) + 0x70, 4))
+            for sign in signs.Signs.signs_of(square) if square else ():
+                if picture := word(sign + 0x58):
+                    line += f" {int(words(picture + 0x70, 4) == color)}"
+                    found["a sign left as it was"] += line[-1] == "0"
+            wanted.append(line)
+        same(f"the look of {its.levels}, {progress} {steady}", wanted + where, ours.send("look", number, *poison, bits(progress), steady, states.hex()))
+        for square in cell_of:
+            looks = uc.mem_read(square + 0x1B, 1)[0]
+            found["poisoned"] += not looks & 3 and bool(looks & 4 and poison[0] or looks & 8 and poison[1])
+            found["hot"] += looks & 3 == 2
+    compare_her(rng, ours, its, the_map)
+
+
+def compare_her(rng, ours, its, the_map):
+    """Her mark: its color as time goes, and its place, which is the one that the end of her way gives it."""
+    mark, holder = allocate(0x164), allocate(12)
+    uc.mem_write(mark, bytes(0x164))
+    put(holder, 0, 1, mark), put(the_map + 0x280, holder), put(the_map + 0x298, 0), put(the_map + 0x1D8, its.object)
+    uc.mem_write(the_map + 0x22A, b"\0\0")
+    squares = list(guest.rows(its.data + 0x74, 0x1C))
+    if not squares:
+        return
+    player = allocate(0x200)
+    uc.mem_write(player, bytes(0x200))
+    signs.there["player"], signs.there["ball"] = player, 1
+    put(its.object + 0x20C, 0)
+    put(guest.SCENARIO + 0xC, guest.name(its.levels[0].encode()))
+    offset, size = [real_of(each) for each in words(its.data + 0x14, 2)], [real_of(each) for each in words(its.data + 0x64, 2)]
+    time = 0.0
+    for _ in range(8):
+        x0, y0, x1, y1 = (real_of(each) for each in words(rng.choice(squares), 4))
+        put(player + 0x70, bits((x0 + x1) / 2 - offset[0] * size[0])), put(player + 0x80, bits((y0 + y1) / 2 - offset[1] * size[1]))
+        put(the_map + 0x184, 0), put(the_map + 0x188, base.NOWHERE, base.NOWHERE)
+        delta = single(rng.choice((1 / 30, rng.random())))
+        time = single(time + delta)
+        seen["places"] = {}
+        uc.reg_write(float_of(0), bits(delta))
+        guest.call(0x511B24, the_map)
+        if mark not in seen["places"]:
+            continue
+        found["her mark"] += 1
+        column, row = words(the_map + 0x188, 2)
+        wanted = [" ".join(f"{each:x}" for each in (*words(mark + 0x70, 4), *seen["places"][mark]))]
+        same(f"her mark after {time} s", wanted, ours.send("mark", bits(time), column, row))
+
+
+def compare_group(rng, ours, group, rounds):
+    signs.begin()
+    for at, values in colors.items():
+        put(at, *values)
+    guest.new_name(0x707D0C, WAYS_SIZE.encode())
+    put(0x755E78, *SQUARE)
+    signs.there["samus"], signs.there["true"] = allocate(0x200), allocate(0x100)
+    put(signs.there["true"], *(0x18E528,) * 64)
+    maps, _ = base.read_maps(group)
+    ours.read_maps(group)
+    names = {signs.string(sign + 0x18) for each in maps for square in guest.rows(each.data + 0x74, 0x1C) for sign in signs.Signs.signs_of(square)} - {""}
+    names |= {kind.replace("left", "right") for kind in names} | {kind.replace("right", "left") for kind in names} | {"elevatorfull", "elevatorfulllength", WAYS_SIZE}
+    sizes.clear()
+    sizes.update({each: (bits(single(rng.randrange(1, 40) / 320)), bits(single(rng.randrange(1, 40) / 240))) for each in sorted(names) if each == WAYS_SIZE or rng.random() < 0.9})
+    ours.send("sizes", *(part for each, size in sizes.items() for part in (each, *size)))
+    signs.there["map"] = signs.there["elsewhere"]
+    put(signs.there["map"] + 0x17C, *SQUARE)
+    for each in maps:
+        if signs.is_whole(each):
+            put(each.object + 0xD0, word(each.data + 4))
+            guest.call(0x1CBC24, each.object, each.data)
+    for number, each in enumerate(maps):
+        if signs.is_whole(each):
+            for _ in range(rounds):
+                compare(rng, ours, maps, number)
+
+
+def read_colors():
+    """Of the ways and of her mark, as the original's own start sets them. That sets names as well, so it goes before all else."""
+    signs.begin()
+    for initializer in (0x5FE600, 0x5ECD60):
+        guest.call(initializer)
+    colors.update({at: words(at, count) for at, count in ((0x7C418C, 12), (0x797ED0, 8))})
+
+
+def main():
+    rng = random.Random("drawing")
+    ours = Ours()
+    signs.there["elsewhere"] = signs.there["map"] = guest.MEMORY + 0xF00000
+    read_colors()
+    if sys.argv[1:] == ["real"]:
+        import packs
+        dump = packs.RomFs(os.environ["MSR_DUMP"])
+        base.files.update({path: dump.read(path) for path in dump.files if path.startswith("gui/minimaps/")})
+        compare_group(rng, ours, "c10_samus", 2)
+        if found["maps"] != 18:
+            raise SystemExit(f"not all maps: {found}")
+    else:
+        for i in range(60):
+            base.made_group(rng, f"c{i}_made")
+            compare_group(rng, ours, f"c{i}_made", 1)
+    for case in ("ways", "a sign elevator", "a sign door", "a sign of another kind", "poisoned", "hot", "her mark"):
+        if found[case] < 5:
+            raise SystemExit(f"hardly any case of {case}: {found}")
+    print("alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))
+
+
+if __name__ == "__main__":
+    main()

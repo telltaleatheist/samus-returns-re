@@ -90,7 +90,7 @@ void MinimapScenario::find_pictures() {
     }
     if (m_data.m_name == StringId("s070_area7")) add(23, 26, "LE_PowerUp_PowerBomb_ItemTheft", "ITEM_FAKE_POWER_BOMB", "s070_area7");
     for (MinimapSquare& square : m_data.m_squares)
-        for (MinimapSign& sign : square.m_signs) find_picture(square, sign);
+        for (MinimapSign& sign : square.m_signs) find_picture(square, sign), sign.m_placed_as = sign.m_picture;
 }
 
 void MinimapScenario::find_picture(const MinimapSquare& square, MinimapSign& sign) {
