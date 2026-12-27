@@ -106,16 +106,16 @@ void CMorphBallMovement::begins_to_play(CEntity* before) {
     if (hers && hers->jumps_off_wall) rises_off_wall = true;
 }
 
-void CMorphBallMovement::move_as(BallWay to, bool shows) {
-    if (moves_as != to) return begin_moving_as(to, shows);
+void CMorphBallMovement::move_as(BallWay to, Looks how) {
+    if (moves_as != to) return begin_moving_as(to, how);
     if (to != BallWay::kRolls || !m_holds_on) return;
     set_holds_on(false);
-    if (shows) look_like_spider(false);
+    if (how != Looks::kStays) look_like_spider(false, how == Looks::kFlashes);
 }
 
-void CMorphBallMovement::begin_moving_as(BallWay to, bool shows) {
+void CMorphBallMovement::begin_moving_as(BallWay to, Looks how) {
     const BallWay before = std::exchange(moves_as, to);
-    if (shows) look_like_spider(is_on_surface());
+    if (how != Looks::kStays) look_like_spider(is_on_surface(), how == Looks::kFlashes);
     slides_back = false;
     use_collider(usual_collider());
     m_hittable = usual_collider();
@@ -125,6 +125,7 @@ void CMorphBallMovement::begin_moving_as(BallWay to, bool shows) {
             m_lost_it = m_at_corner = false;
             in_oil_seconds = 0;
             set_holds_on(false);
+            end_dust(), end_oil();
             const bool touches = kept_touch.m_collider.get() != nullptr;
             const float up = kept_touch.m_contact.m_normal.y;
             const bool is_ceiling = touches && up < 0;
@@ -142,12 +143,13 @@ void CMorphBallMovement::begin_moving_as(BallWay to, bool shows) {
         case BallWay::kHolds:
             no_hold_seconds = in_oil_seconds = 0;
             takes_stick = true;
-            if (before == BallWay::kSlides) return;
+            if (before == BallWay::kSlides) return end_oil();
             if (!on_ground) on_ground = true, ground_changed();
             stops_once_it_holds = true;
             break;
         case BallWay::kSlides:
             no_hold_seconds = 0;
+            end_dust();
             return ask_for_nothing();
         case BallWay::kRidesAlong:
             m_ground_angle = kept_touch.m_collider ? turn_of(*kept_touch.m_collider.get()) : 0;
@@ -159,12 +161,12 @@ void CMorphBallMovement::begin_moving_as(BallWay to, bool shows) {
 
 void CMorphBallMovement::level_changed() {
     CPlayerMovement::level_changed();
-    move_as(BallWay::kRolls, true);
+    move_as(BallWay::kRolls, Looks::kFlashes);
 }
 
 void CMorphBallMovement::start_over_from_here() {
     CPlayerMovement::start_over_from_here();
-    if (moves_as == BallWay::kHolds) move_as(BallWay::kRolls, true);
+    if (moves_as == BallWay::kHolds) move_as(BallWay::kRolls, Looks::kFlashes);
 }
 
 // The stick still says to go on, now by the side to which the ball went.
@@ -179,7 +181,8 @@ void CMorphBallMovement::go_on_from_ceiling() {
 void CMorphBallMovement::turned_on() {
     find_ground_below();
     takes_stick = true;
-    begin_moving_as(BallWay::kRolls, true);
+    begin_moving_as(BallWay::kRolls, Looks::kFlashes);
+    show_part_of_spider(false);
     use_collider(usual_collider());
     m_hittable = usual_collider();
 }
@@ -198,10 +201,10 @@ Vector3 CMorphBallMovement::drop_from(const Vector3& from, float below, bool* to
 }
 
 void CMorphBallMovement::turned_off() {
-    move_as(BallWay::kRolls, true);
+    move_as(BallWay::kRolls, Looks::kFlashes);
     use_collider(usual_collider());
     m_hittable = usual_collider();
-    look_like_spider(false);
+    look_like_spider(false, false);
     stick_last = stick_taken = {0, 0};
     m_stick_x = m_stick_y = 0;
     asks_for_samus = StandsUp::kNothing;
@@ -452,7 +455,7 @@ void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     const Vector3 at = entity->place.place(), off{canonical(at.x - from.x), canonical(at.y - from.y), 0};
     if (is_on_surface()) {                           // it lets go, if the bomb is near enough
         if (CTunableMorphBallMovement::s_tunable.squared_distance_to_spider_jump_with_bomb < dot(off, off)) return;
-        move_as(BallWay::kRolls, false);
+        move_as(BallWay::kRolls, Looks::kStays);
         set_holds_on(true);
     }
     Vector3 then{0, 0, 0};
@@ -531,7 +534,7 @@ void CMorphBallMovement::count(float delta) {
     runs_out(through_creatures_seconds);
     if (in_oil_seconds > 0) {
         in_oil_seconds = canonical(in_oil_seconds - delta);
-        if (in_oil_seconds < 0) in_oil_seconds = 0, move_as(BallWay::kHolds, true);
+        if (in_oil_seconds < 0) in_oil_seconds = 0, move_as(BallWay::kHolds, Looks::kFlashes);
     }
     runs_out(no_hold_seconds);
     if (!in_air) {
@@ -695,8 +698,8 @@ void CMorphBallMovement::let_go_in_move(MoveState& state) {
     if (m_made_of == 2 && std::bit_cast<uint32_t>(m_normal.y) < 0xB4000000) {
         state.m_speed = state.m_way_speed = {0, -400, state.m_speed.z};
     }
-    move_as(BallWay::kRolls, true);
-    look_like_spider(true);
+    move_as(BallWay::kRolls, Looks::kChanges);
+    look_like_spider(true, false);
     set_holds_on(true);
     m_lost_it = holds_what_is_new = false;
     no_hold_seconds = spider_waits;
@@ -710,7 +713,7 @@ void CMorphBallMovement::round_done(const MoveRound& round) {
     if (m_lost_it && !state.m_ground.m_collider) state.m_ground = kept_touch;
     if (state.m_ground.m_collider) come_to_ground(round);
     else look_below(round.m_options, state);
-    if (moves_as == BallWay::kHolds && kept_touch.m_collider && (kept_touch.m_collider->m_layers & kRotating)) move_as(BallWay::kRidesAlong, true);
+    if (moves_as == BallWay::kHolds && kept_touch.m_collider && (kept_touch.m_collider->m_layers & kRotating)) move_as(BallWay::kRidesAlong, Looks::kFlashes);
 }
 
 void CMorphBallMovement::come_to_ground(const MoveRound& round) {
@@ -732,9 +735,10 @@ void CMorphBallMovement::come_to_ground(const MoveRound& round) {
             jumped_off = false, takes_stick = true;
             if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_nothing();
         }
-        if (m_is_spider && stops_once_it_holds) {    // left out: the dust, or drops of oil, that are seen
+        if (m_is_spider && stops_once_it_holds) {
             state.m_speed = state.m_way_speed = {0, 0, 0};
             m_lost_it = is_on_surface() && state.m_ground.m_surface == 3;
+            show_impact(state.m_ground);
             stops_once_it_holds = false;
         }
         if (in_air) in_air = false, air_changed();
@@ -774,7 +778,7 @@ void CMorphBallMovement::change_or_hold() {
         look_for_something_to_hold();
     } else {
         was_thrown_now = false;
-        look_like_spider(m_holds_on);
+        look_like_spider(m_holds_on, true);
     }
     m_asks_to_hold = false;
 }
@@ -782,7 +786,7 @@ void CMorphBallMovement::change_or_hold() {
 // From a wall or a ceiling the Spider Ball only drops. Left out: that one boss's hits throw it from there too; the boost, which only some hits end.
 void CMorphBallMovement::thrown(const Vector3& by) {
     const bool drops = is_on_surface() && kept_touch.m_collider && std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) < 0xBF333333;   // -0.7
-    move_as(BallWay::kRolls, true);
+    move_as(BallWay::kRolls, Looks::kChanges);
     if (drops) {
         takes_stick = true;
         return;

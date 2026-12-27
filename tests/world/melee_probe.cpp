@@ -38,7 +38,7 @@ struct Moves : CSamusMovement {
 CMorphBallMovement balls;
 float number(uint32_t bits) { return std::bit_cast<float>(bits); }
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
-enum Scene { kBall = 1, kRoom = 2, kBecomesSamus = 4, kStarts = 8, kPlaysIt = 16, kFromBall = 32, kNoAnimation = 64, kNoBall = 128 };
+enum Scene { kBall = 1, kRoom = 2, kBecomesSamus = 4, kStarts = 8, kPlaysIt = 16, kFromBall = 32, kNoAnimation = 64, kNoBall = 128, kHolds = 256, kSlides = 512 };
 
 void plays_samus(bool on) {
     entity.ways[size_t(Way::kPlayerMovement)] = on ? static_cast<CComponent*>(&hers) : &balls;
@@ -115,6 +115,7 @@ int main() {
             entity.on = is & 1, entity.waits_for_group = false, input.m_is_deaf = is & 2, g_game->m13CC = is & 4, hers.in_air = is & 8, node.m_runs = scene & kFromBall;
             entity.ways[size_t(Way::kAnimation)] = scene & kNoAnimation ? nullptr : &animation;
             entity.ways[size_t(Way::kMorphBallMovement)] = scene & kNoBall ? nullptr : &balls;
+            balls.moves_as = scene & kHolds ? BallWay::kHolds : scene & kSlides ? BallWay::kSlides : BallWay::kRolls;
             plays_samus(!(scene & kBall));
             g_game->m_game_time = real();
             entity.place.take_angles({0, real(), 0});

@@ -177,6 +177,7 @@ class Original(moves.Original):
     has_actions = False
     ignored, hearers = (0, 0, 0, 0), ()                         # of the ball's input
     unhurt = 0                                                  # 0x5A9960
+    effects, fired = (), []                                     # of the ball
     wants_ball = 0                                              # 0x1F2074 was called since the last answer, and with what
 
     def __init__(self, walls, in_use):
@@ -269,6 +270,8 @@ class Original(moves.Original):
         if player == BALL:
             guest.put(self.entity + 0x13C, self.stick)
             guest.put(self.entity + 0x12C, self.aim, self.aim)   # its life part
+            self.ball, self.effects, self.fired = self.moving, [Effect() for _ in EFFECTS], []
+            put_floats(self.entity + 0x11C, 1)                    # as fast as usual
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
         self.heard, self.items = self.room("heard", 0x18 * 20), 0
@@ -642,6 +645,8 @@ class Original(moves.Original):
                                          *uc.mem_read(at + 0x440, 1), *uc.mem_read(at + 0x44C, 3), word(at + 0x450), byte(at + 0x454), byte(at + 0x455), word(at + 0x458), byte(at + 0x460), byte(at + 0x470), word(at + 0x20C)))
             lines.append("edges" + bits(*(int(each != 0) for each in words(at + 0x354, 2)), *words(at + 0x35C, 18), byte(at + 0x3A4)))
             lines.append(self.touched("meets", at + 0x3F4))
+            lines += ["look" + bits(byte(at + 0x498), byte(at + 0x4A4)), *map(str, self.effects), *self.fired]
+            self.fired = []
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
@@ -880,16 +885,126 @@ def lets_play(_uc, _address, _size, _data):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
 
-BALLS_LOOK = 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840, 0x103580, 0x5A47DC, 0x34034C, 0x33D5F4, 0x33DD80, 0x17FF4C, 0x26A488   # its effects and sounds, and the chance that chooses one; and the Energy Shield
+BALLS_LOOK = 0x33F990, 0x340478, 0x1F2EC4, 0x20EEBC, 0x1EE840, 0x103580, 0x5A47DC, 0x33D5F4, 0x33DD80   # its sounds, and the chance that chooses one; and the Energy Shield
 
 
-def without_model(*_):
+class Effect:
+    """One that the ball's part for effects keeps by a name, with what is told to it."""
+
+    def __init__(self):
+        self.on = self.ends = self.restarts = 0
+        self.emits, self.at, self.angles, self.fade = 1, floats_of(0, 0, 0), floats_of(0, 0, 0), ()
+        self.held, item, table = (guest.allocate(0x200) for _ in range(3))
+        uc.mem_write(self.held, bytes(0x200)), uc.mem_write(item, bytes(0x200)), uc.mem_write(table, bytes(0x200))
+        guest.put(self.held, table), guest.put(self.held + 0x114, item), guest.put(item + 0x44, self.held)
+        guest.put(self.held + 8, 0x0609F001)
+        guest.put(table + 0x84, 0x57D560)
+
+    def switch(self, on):
+        if self.on != on:
+            self.on, self.ends = on, 0
+            uc.mem_write(self.held + 0xE5, bytes([on]))
+
+    def end(self):
+        self.ends = self.on or self.ends
+
+    def restart(self):
+        self.restarts += 1
+
+    def move(self, to):
+        if any(abs(real_of(new) - real_of(old)) > 0.001 for new, old in zip(to, self.at)):
+            self.at = to
+
+    def __str__(self):
+        return "effect" + bits(self.on, self.emits, self.ends, self.restarts, *self.at, *self.angles, *self.fade)
+
+
+def floats_of(*values):
+    return struct.unpack(f"<{len(values)}I", struct.pack(f"<{len(values)}f", *values))
+
+
+def real_of(word_):
+    return struct.unpack("<f", struct.pack("<I", word_))[0]
+
+
+EFFECTS = 0x474, 0x478, 0x47C, 0x480, 0x484                     # where the ball has their names
+SPLASH = 0x74D568
+
+
+def named_effect():
+    """The one whose name is asked for, by where the ball has that; null: none is kept."""
+    offset = guest.arg(1) - current.ball
+    return current.effects[EFFECTS.index(offset)] if current.effects else None
+
+
+def enables():
+    its = named_effect()
+    if its:
+        its.switch(int(guest.arg(2) != 0))
+        if guest.arg(3):
+            its.restart()
+    return 0
+
+
+def activates():
+    its = named_effect()
+    if its:
+        if guest.arg(2):
+            its.switch(1)
+        its.emits = int(guest.arg(2) != 0)
+        if guest.arg(3):
+            its.end()
+    return 0
+
+
+def fades():
+    its = named_effect()
+    if its:
+        seconds, start, end = (uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(3))
+        its.fade = seconds, start, end
+        if guest.arg(2):
+            its.switch(1)
+    return 0
+
+
+def effect_at(at):
+    return next(each for each in current.effects if each.held == at)
+
+
+def tells(do, off=0):
+    def told():
+        do(effect_at(guest.arg(0) - off))
+        return 0
+    return told
+
+
+def fires_one():
+    at = guest.arg(1)
+    name = {SPLASH: "oilcontact", current.ball + 0x48C: "fall", current.ball + 0x490: "oilimpact"}[at]
+    current.fired.append(name + bits(*(uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(10))))
+    found[f"times of {name}"] += 1
+    return 0
+
+
+SEEN = {0x1C5C40: enables, 0x17FF4C: activates, 0x202C0C: fades, 0x26A488: lambda: its.held if (its := named_effect()) else 0, 0x1A058C: fires_one, 0x57D560: tells(Effect.restart),
+        0x577320: tells(lambda its: setattr(its, "emits", int(guest.arg(1) != 0))), 0x581C04: tells(lambda its: setattr(its, "emits", int(guest.arg(1) != 0)), 0x14),
+        0x1B6054: tells(lambda its: its.switch(guest.arg(1))), 0x1B7394: tells(Effect.end, 0x14), 0x57D9B0: tells(lambda its: its.move(words(guest.arg(1), 3))),
+        0x57D998: tells(lambda its: setattr(its, "angles", words(guest.arg(1), 3)))}
+
+
+def shows_no_part(*_):
     """0x343240 to 0x343270: its model is told to look like the ball."""
     uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x343274)
 
 
-def unseen(*_):
-    """0x33E8EC to 0x33EB04: that it is the Spider Ball is seen and heard."""
+def shows_part(*_):
+    """0x33E8EC to 0x33E908: its model is told to look like the Spider Ball, or no longer."""
+    found["changes of its look"] += 1
+    uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x33E90C)
+
+
+def unheard(*_):
+    """0x33E998 to 0x33EB04: that it is the Spider Ball is heard."""
     uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x33EB08)
 
 
@@ -900,8 +1015,13 @@ def samus_wanted():
 
 def answers_nothing(*functions):
     if 0x343240 not in guest.HOOKS:
-        guest.HOOKS[0x33E8EC] = uc.hook_add(guest.UC_HOOK_CODE, unseen, begin=0x33E8EC, end=0x33E8EC)
-        guest.HOOKS[0x343240] = uc.hook_add(guest.UC_HOOK_CODE, without_model, begin=0x343240, end=0x343240)
+        for at, its in {0x33E8EC: shows_part, 0x33E998: unheard, 0x343240: shows_no_part}.items():
+            guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, its, begin=at, end=at)
+        for at, its in SEEN.items():
+            if at in guest.HOOKS:
+                uc.hook_del(guest.HOOKS.pop(at))
+            guest.CALLED[at] = its
+            guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
     for at in functions:
         guest.CALLED[at] = lambda: 0
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -1515,7 +1635,9 @@ def spiders(rng):
                 found["steps on " + ("a floor" if up > 0.7 else "a ceiling" if up < -0.7 else "a wall")] += 1
                 found["steps round a corner"] += byte(moving + 0x455)
                 found["steps that slide back"] += byte(moving + 0x460)
-    if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back")) < 20:
+                found["steps with dust"] += byte(moving + 0x498)
+                found["steps with drops of oil"] += byte(moving + 0x4A4)
+    if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back", "steps with dust", "steps with drops of oil", "changes of its look", "times of fall", "times of oilimpact", "times of oilcontact")) < 20:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 

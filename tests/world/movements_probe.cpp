@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../collision/say_shapes.h"
+#include "effects_noted.h"
 #include "crt/arm_float.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_clock.h"
@@ -27,6 +28,7 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/scene_layers.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/screen_point.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/skeleton.h"
@@ -157,6 +159,39 @@ struct ToldEffect : EffectObject {
     Vector3 size{0, 0, 0};
     float colors[3][4]{};
 };
+
+// One of the ball's effects: what it is told is kept.
+struct BallsEffect : EffectObject {
+    BallsEffect() { m_on = false; }
+    void set_angles(const Vector3& to) override { angles = to; }
+    void set_scale(const Vector3&) override {}
+    void show_file(resource::Resource*) override {}
+    void set_on(bool on) override { m_on = on, ends = false; }
+    DrawnItem* item() override { return nullptr; }
+    ParticleSystem* particles() override { return &system; }
+    void restart() override { ++restarts; }
+    void end_after_last() override { ends = ends || m_on; }
+    ParticleSystem system;
+    Vector3 angles{0, 0, 0};
+    uint32_t restarts = 0;
+    bool ends = false;
+};
+
+// The ball's effects by their names.
+struct BallsLook {
+    explicit BallsLook(CEntity& of, const CMorphBallMovement& ball) {
+        effects.entity = &of;
+        for (const StringId* const name : {&ball.moving_effect, &ball.oil_effect, &ball.sliding_effect, &ball.change_material, &ball.change_effect}) {
+            held.push_back(std::make_unique<HeldEffect>(std::make_unique<BallsEffect>(), HeldEffect::kOfParticles | kNoPass));
+            effects.m_kept.push_back({.m_effect = held.back().get(), .m_name = *name});
+        }
+        of.ways[static_cast<size_t>(Way::kFX)] = &effects;
+    }
+    ~BallsLook() { effects.m_kept.clear(); }
+    CFXComponent effects;
+    std::vector<std::unique_ptr<HeldEffect>> held;
+};
+std::unique_ptr<BallsLook> balls_look;
 
 // What is asked of her laser, a step of it. has: 1, it was found before, 2, it is on, 4, 8, 16, there is one, one for what she is locked on, and what shows that it goes to one, 32, 64, 128, those are models; 256, no part
 // for effects, 512, she is locked. then: 1, it goes, 2, 3, she begins or ends to be locked.
@@ -325,6 +360,27 @@ void say_touch(const char* what, const Touch& touch) {
     said += "\n";
 }
 
+void say_look(const CMorphBallMovement& ball) {
+    said += "look", say(ball.shows_dust, ball.shows_oil), said += "\n";
+    if (balls_look) {
+        for (const auto& each : balls_look->held) {
+            auto& its = static_cast<BallsEffect&>(each->m_object);
+            said += "effect", say(its.m_on, its.system.m_emits, its.ends, its.restarts), say_all({its.m_place.place(), its.angles});
+            if (its.m_fade_seconds > 0) say(its.m_fade_seconds, its.m_fade_from, its.m_fade_to);
+            said += "\n";
+        }
+    }
+    for (Noted& each : noted) {
+        const Vector3 scale = each.held->m_object.m_place.scale();
+        for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
+        const size_t from = each.line.rfind('/') + 1, dot = each.line.find(".bcptl");   // the file without its folder
+        const std::string name = each.line.substr(from, dot - from);
+        if (name != "fall" && name != "oilimpact" && name != "oilcontact") continue;   // a block's that breaks
+        said += name + each.line.substr(dot + 6) + "\n";
+    }
+    noted.clear();
+}
+
 // What her movement or the ball's asked for since the last answer.
 uint32_t wants(PlayerChange change) {
     if (!g_game || g_game->m_change != change) return 0;
@@ -363,6 +419,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "edges", say(b->m_polygons != nullptr, b->m_polygon != nullptr, b->m_edge, b->m_next_edge, b->m_on.from.x, b->m_on.from.y, b->m_on.to.x, b->m_on.to.y);
         say(b->m_next.from.x, b->m_next.from.y, b->m_next.to.x, b->m_next.to.y), say_all({b->m_next_normal, b->m_normal}), say(b->m_made_of, b->m_next_made_of, b->m_goes_forward), said += "\n";
         say_touch("meets", b->m_meets);
+        say_look(*b);
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
@@ -519,7 +576,7 @@ int main() {
                 colliders->start(), movement->start();
                 test_stick.now = {}, fill(bag, 0);
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
-                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare();
+                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare(), balls_look = std::make_unique<BallsLook>(*entity, dynamic_cast<CMorphBallMovement&>(*movement));
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }

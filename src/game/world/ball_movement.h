@@ -14,7 +14,7 @@ namespace msr::game {
 // How the ball goes about now, +0x284. Left out: 3, the Spider Ball's boost.
 enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kSlides = 4, kRidesAlong = 5 };   // on a surface; on oil; on something round that turns
 
-// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8), sounds and effects.
+// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8), sounds.
 // What only the Spider Ball does is in spider_ball.cpp.
 class CMorphBallMovement : public CPlayerMovement,   // +0x000
                            public ColliderListener { // +0x244, to what the Spider Ball is on
@@ -144,7 +144,10 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     StringId impulse_effect{"impulse"};              // +0x488
     StringId fall_effect{"system/fx/generic/fall.bcptl"};                       // +0x48C
     StringId oil_fall_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x490
-    // +0x494 not kept, 28 bytes: effects, and what holds it inside the queen
+    // +0x494 not kept, 4 bytes: the dust, once it was looked for; so +0x49C and +0x4A0, the oil
+    bool shows_dust = false;                         // +0x498
+    bool shows_oil = false;                          // +0x4A4
+    // +0x4A8 not kept, 8 bytes: what holds it inside the queen
     StringId impulse_shake;                          // +0x4B0
     // +0x4B4 not kept, 8 bytes: a function that nothing gives it
     uint32_t throws_since_ground = 0;                // +0x4BC, by bombs. It counts only while the player is slowed
@@ -155,9 +158,10 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     // +0x4DC not kept, 16 bytes: sounds, and what holds it inside the queen
 
  private:
-    // To another way of going about. `shows`: that it looks like the Spider Ball begins or ends with it, if that may be.
-    void move_as(BallWay to, bool shows);                            // @ 0x003431A4
-    void begin_moving_as(BallWay to, bool shows);                    // @ 0x0033B1D0
+    enum class Looks : uint8_t { kStays, kChanges, kFlashes };       // whether it looks like the Spider Ball, or no longer, as it changes its way
+    // To another way of going about.
+    void move_as(BallWay to, Looks how);                             // @ 0x003431A4
+    void begin_moving_as(BallWay to, Looks how);                     // @ 0x0033B1D0
     void go_on_from_ceiling();                                       // @ 0x00342864
     void lose_speed_again();                                         // a part of several
     void ask_for_nothing();                                          // @ 0x0033AE0C
@@ -192,7 +196,16 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     bool is_on_surface() const { return moves_as != BallWay::kRolls; }
     bool has_spider_ball() const;
     void set_holds_on(bool on) { m_holds_on = on && has_spider_ball(); }   // @ 0x0033C3C0
-    void look_like_spider(bool on);                                  // @ 0x0033E830
+    void look_like_spider(bool on, bool flashes);                    // @ 0x0033E830
+    void show_part_of_spider(bool shown) const;                      // of its model
+    bool is_fast_on_surface() const;                                 // half as fast as it goes at most; then dust or oil is seen
+    Vector3 angles_of_its_way() const;
+    void show_dust();                                                // a part of 0x0033AE60
+    void end_dust();
+    void show_oil();                                                 // a part of 0x003432AC
+    void end_oil();
+    void splash_oil() const;                                         // @ 0x0034034C
+    void show_impact(const Touch& on) const;                         // a part of 0x00341EC8
     float flattest() const;                                          // @ 0x00341E98
     Vector3 surface_normal() const;                                  // @ 0x005B2038
     Vector3 along_surface(bool as_on_ground) const;                  // @ 0x005B2220

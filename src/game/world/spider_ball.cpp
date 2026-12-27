@@ -91,15 +91,6 @@ bool CMorphBallMovement::has_spider_ball() const {
     return items && whole(items->amount(kSpiderBall)) >= whole(1.0f);
 }
 
-// Left out: that it doesn't while the Energy Shield was just hit (0x005A47DC) or something forbids it (the game's +0x130), which nothing ported
-// does; and what is seen and heard of it.
-void CMorphBallMovement::look_like_spider(bool on) {
-    const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
-    if (m_is_spider == on || (was_thrown_now && !on) || !has_spider_ball() || (life && life->cannot_be_hurt())) return;
-    m_is_spider = on;
-    spider_seconds = 0;
-}
-
 float CMorphBallMovement::flattest() const { return is_on_surface() ? spider_flattest : -0.3f; }
 
 Vector3 CMorphBallMovement::surface_normal() const {
@@ -187,7 +178,7 @@ void CMorphBallMovement::listen_to_what_it_meets() {
 }
 
 void CMorphBallMovement::begin_to_hold(const Touch& touch) {
-    move_as(BallWay::kHolds, true);
+    move_as(BallWay::kHolds, Looks::kFlashes);
     hold(touch);
     m_meets = touch;
     listen_to_what_it_meets();
@@ -196,7 +187,7 @@ void CMorphBallMovement::begin_to_hold(const Touch& touch) {
 // In the air the button is enough: it takes what is less than 20 under it, else to the right of it, else to the left. The first two of these ways are
 // turned round in the original: up, and then right.
 void CMorphBallMovement::look_for_something_to_hold() {
-    look_like_spider(true);
+    look_like_spider(true, true);
     if (!in_air) return;
     Touch found;
     if (!find_surface(20, {0, 1, 0}, found) && !find_surface(20, {1, 0, 0}, found) && !find_surface(20, {-1, 0, 0}, found)) return;
@@ -205,7 +196,7 @@ void CMorphBallMovement::look_for_something_to_hold() {
     m_meets = found;
     listen_to_what_it_meets();
     keep_touch(found);
-    move_as(m_made_of == kOil ? BallWay::kSlides : BallWay::kHolds, true);
+    move_as(m_made_of == kOil ? BallWay::kSlides : BallWay::kHolds, Looks::kFlashes);
 }
 
 // What it is on was changed or is gone: it looks for what else is there, and holds the place without it.
@@ -345,7 +336,7 @@ void CMorphBallMovement::stay_on_surface() {
     const bool on_first = is_over(m_on, at, &there);
     if (on_first || is_over(m_next, at, &there)) {
         const float reach = canonical(its->m_radius + 30);
-        if (!(squared(plane::minus(at, there)) < canonical(reach * reach))) return move_as(BallWay::kRolls, false);
+        if (!(squared(plane::minus(at, there)) < canonical(reach * reach))) return move_as(BallWay::kRolls, Looks::kStays);
         const Vector3 away = normal_of(on_first ? m_on : m_next);
         put_on(there, xy(away), its->m_radius, depth);
         if (on_first) return;
@@ -408,20 +399,26 @@ void CMorphBallMovement::push_out_of_corner() {
 
 // --- oil, on which it slides down ---
 
-// Left out: the splash (0x0034034C) and the sounds (0x0033DD80, 0x0033D5F4) as it comes to oil and leaves it.
+// Left out: the sounds (0x0033DD80, 0x0033D5F4) as it comes to oil and leaves it.
 void CMorphBallMovement::find_oil() {
     if (m_at_corner) {
         const bool oils = is_on_surface() && in_oil_seconds > 0 && !m_lost_it;
         if (oils ? is_below_zero(m_next_normal.y) : is_below_zero(m_normal.y) && m_next_made_of == kOil) {
             m_lost_it = true;
+            if (!(is_on_surface() && in_oil_seconds > 0)) splash_oil();
             return;
         }
     }
     if (!is_oil(m_made_of) || !may_hold(kept_touch)) return;
     in_oil_seconds = oil_seconds;
-    if (whole(m_normal.y) >= whole(0.7f)) return move_as(BallWay::kHolds, true);
-    if (std::bit_cast<uint32_t>(m_normal.y) <= 0xBC23D70A) return move_as(BallWay::kSlides, true);   // -0.01: all but what is overhead
+    if (whole(m_normal.y) >= whole(0.7f)) return move_as(BallWay::kHolds, Looks::kFlashes);
+    const bool comes_to_it = moves_as != BallWay::kSlides;
+    if (std::bit_cast<uint32_t>(m_normal.y) <= 0xBC23D70A) {   // -0.01: all but what is overhead
+        if (comes_to_it) splash_oil();
+        return move_as(BallWay::kSlides, Looks::kFlashes);
+    }
     m_lost_it = true;
+    if (comes_to_it && m_made_of == kOil) splash_oil();
 }
 
 void CMorphBallMovement::slide_on_oil() {
@@ -436,7 +433,7 @@ void CMorphBallMovement::slide_on_oil() {
         if (!back && !is_oil(m_made_of)) pull = kPullFromOther;
     } else {
         if (goes_down) pull = kPullAlong;
-        if (!is_oil(m_made_of)) move_as(BallWay::kHolds, true), pull = 0;
+        if (!is_oil(m_made_of)) move_as(BallWay::kHolds, Looks::kFlashes), pull = 0;
     }
     slides_back = back;
     added = plus(added, times(kDown, pull));
@@ -468,12 +465,12 @@ float CMorphBallMovement::ride_along() {
     return turned;
 }
 
-// Left out: the dust and the drops of oil that are seen as it goes.
 void CMorphBallMovement::step_on_surface(float delta) {
     if (moves_as != BallWay::kSlides) spider_seconds = canonical(spider_seconds + delta);
     stay_on_surface();
     push_out_of_corner();
-    if (!m_holds_on) move_as(BallWay::kRolls, true);
+    moves_as == BallWay::kSlides ? show_oil() : show_dust();
+    if (!m_holds_on) move_as(BallWay::kRolls, Looks::kFlashes);
 }
 
 // Away from what it is on, less strongly to the side and downward, and it doesn't take the same wall again at once.
@@ -481,7 +478,7 @@ void CMorphBallMovement::jump_off(float speed_up) {
     if (!kept_touch.m_collider) return;
     const Vector3 away = against(kept_touch.m_contact.m_toward), normal = kept_touch.m_contact.m_normal;
     Vector3 up = one_of_eight(away);
-    move_as(BallWay::kRolls, false);
+    move_as(BallWay::kRolls, Looks::kStays);
     set_holds_on(true);
     float share = 1;
     if (whole(up.y) > whole(0.7f)) {

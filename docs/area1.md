@@ -32,7 +32,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 14 | **Metroid**, `Alpha_004`, behind `Door016`, by `TG_Alpha_004_Intro`; out by a block for bombs past `LE_Item_008`, an energy tank | as 10 | tried: the trigger brings it, it fights |
 | 15 | `Door006`, a block for bombs, the teleporter's room, `LE_Teleporter_01_01`, with a cutscene in three parts | `CTeleporterUsableComponent` | the cutscene is passed over; the teleporter does nothing. The way goes on through the room |
 | 16 | **the Ice Beam**, `LE_PowerUp_IceBeam`, behind `Door003` with `LE_DoorShieldMissile001`; its cloud | [items.md](items.md), [shots.md](shots.md), [freezing.md](freezing.md) | its gun and the ice work; this item wasn't taken in the try, and has the same parts as the Bomb's |
-| 17 | **the Spider Ball**, `LE_PowerUp_SpiderBall`, past `Door005` and a block for bombs, or from above through `Door017`, which opens from one side | [movement.md](movement.md), "The Spider Ball" | played: she takes it and climbs with it. It isn't seen or heard yet |
+| 17 | **the Spider Ball**, `LE_PowerUp_SpiderBall`, past `Door005` and a block for bombs, or from above through `Door017`, which opens from one side | [movement.md](movement.md), "The Spider Ball" | played: she takes it and climbs with it, and it is seen. It isn't heard yet |
 | 18 | **the seal** again, with the DNA of all four; the pool drains | [seal.md](seal.md) | tried: it takes all of it, the pool drains, a checkpoint is kept |
 | 19 | the drained pool's way: blocks for weight, missiles or bombs, the Power Beam; `LE_Fan_001`. A shorter one has blocks for the Screw Attack | [blocks.md](blocks.md); "The fans" | not tried on foot. While the pool is full it kills her down here |
 | 20 | **the elevator down**, `LE_Elevator_FromArea02_down` | [smart-objects.md](smart-objects.md) | tried: she rides, and stands in `s028_area2c` |
@@ -90,7 +90,7 @@ By its tree it waits until Samus is in a box around it, or until it is hit, and 
 
 ## The Spider Ball
 
-Ported but for what is seen and heard: [movement.md](movement.md), "The Spider Ball". Climbing into a gap as a ball (0x2C7B54, 1.7 KB) is apart from it.
+Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbing into a gap as a ball (0x2C7B54, 1.7 KB) is apart from it.
 
 ## Things
 
@@ -141,7 +141,7 @@ Each is one story. None was found that stops the way, so the order is hers alone
 | 1 | the chute leech | 7.2 | |
 | 2 | the drivel: its AI, its movement and the five nodes | 16.2 | |
 | 3 | the drivel's bomb, with `CHornoadSpit`, which stronger hornoads need too | 6.4 | 2 |
-| 4 | what is seen and heard of the Spider Ball | 5 | |
+| 4 | the sounds of the Spider Ball | 3 | sound |
 | 5 | the fans | 4.5 | |
 | 7 | the teleporter, with `OnTeleportApproached` | 5.7 | another place to go to |
 | 8 | the tsumuri without its trail: in the hot room, on the side | 12.1 | |

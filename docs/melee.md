@@ -79,7 +79,7 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
   there, so none is ever active.
-- **As the ball on a wall by the Spider Ball** she can't strike (its +0x284 at 2 or 3): not asked yet.
+- **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3): the boost isn't ported. While it holds on to a wall (2) she can't either, and that is asked; on oil and on something that turns she may.
 - What the tutorial of the melee waits for (0x22DB04).
 
 Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, and by `melee_in_play`, in the first level.

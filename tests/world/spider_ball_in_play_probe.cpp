@@ -1,12 +1,13 @@
 // The game itself, without a window, in Area 1. Samus takes the Spider Ball where it lies, is the ball, and with its button held rolls from the floor up a wall; let go, it falls. Then she falls
 // along the wall of the shaft below the last save station, holds on to it, and climbs by the stick alone: up the wall, along the underside of the ledge that hangs over it, round the ledge's edge and on to its top.
-// It prints what is so on the way. The dump is MSR_DUMP's; saves go into a folder made for this.
+// The dust that it leaves and its glow are looked for. It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <random>
 #include <string>
 #include <utility>
@@ -21,6 +22,13 @@
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/world_drawer.h"
 #include "game/engine/fades.h"
 #include "game/input/inputs.h"
 #include "game/menus/ingame_menu.h"
@@ -31,6 +39,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -38,6 +47,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -58,10 +68,60 @@ struct Nothing : gfx::Renderer {
     void draw(const gfx::DrawSettings&, const gfx::Draw&) override {}
 } nothing;
 
+const char* const pictures = std::getenv("MSR_PICTURES");
+
+struct Told {
+    std::optional<gfx::ScreenClear> clear;           // or a draw
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({{}, settings, draw}); }
+    void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
+} keeper;
+
+// The level, less the menus.
+void save(uint32_t frame) {
+    if (!pictures) return;
+    keeper.told.clear();
+    gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
+    ScenePass& world = *g_frame_drawing->m_scene->m_passes[kPassWorld];
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    world.draw();
+    g_renderer = before;
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(gfx::SettingsRenderer::kAcross, gfx::SettingsRenderer::kTopLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
+        for (Told one : keeper.told) {
+            if (one.clear) {
+                renderer.clear(*one.clear);
+                continue;
+            }
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/spider_" + std::to_string(frame) + ".png")) check(false, "a picture is saved");
+}
+
 CEntity& who() { return *game_entities().m_player.get(); }
 bool is_ball() { return &who() == game_entities().m_second_player.get(); }
 Vector3 at() { return who().place.place(); }
 CInventoryComponent& items() { return *dynamic_cast<CInventoryComponent*>(who().way(Way::kInventory)); }
+
+bool is_seen(const char* effect) {
+    auto* const effects = dynamic_cast<CFXComponent*>(who().way(Way::kFX));
+    const HeldEffect* const its = effects ? effects->effect(StringId(effect)) : nullptr;
+    return its && its->m_object.m_on;
+}
 
 // What a player presses, by the keys that the settings have for it from the start.
 PcInput* keys = nullptr;
@@ -124,11 +184,14 @@ void go_on(uint32_t frame) {
         case Leg::kRollsUp:
             wants[kL] = true;
             up.x < -0.7f && since > 5 ? push(0, 1) : push(1, 0);
+            if (since == 1) save(frame);
+            if (since == 6) check(is_seen("transformation") && is_seen("transformation_glow"), "it glows as it becomes the Spider Ball"), save(frame);
             if (at().y < floor_y + 170) return;
             check(holds && up.x < -0.7f, "with the button held it rolls from the floor up a wall");
             return next(frame);
         case Leg::kLetsGo:
             if (since < 40) return;
+            save(frame);
             check(ball && !holds && at().y < floor_y + 170, "let go it falls");
             who().put_at({2958, 6900, at().z});
             return next(frame);
@@ -141,12 +204,14 @@ void go_on(uint32_t frame) {
         case Leg::kClimbs:
             wants[kL] = true;
             push(0, 1);
+            if (since == 40) check(is_seen("rolldust"), "dust is seen as it climbs"), save(frame);
             if (!holds || up.y > -0.7f) return;
             check(at().y > floor_y + 400, "it climbs to the ledge that hangs over the shaft");
             return next(frame);
         case Leg::kUnderLedge:
             wants[kL] = true;
             push(1, 0);
+            if (since == 15) save(frame);
             if (!holds || up.y < -0.7f) return;
             check(at().x > 3100, "goes along under that");
             return next(frame);
@@ -158,6 +223,7 @@ void go_on(uint32_t frame) {
             return next(frame);
         case Leg::kOnTop:
             if (since < 90) return push(-1, 0);
+            check(!is_seen("rolldust"), "and the dust is over");
             check(ball && !holds && ball->on_ground && at().y > 7600 && at().x < 3200, "and is on its top, where the way to the save station goes on");
             return next(frame);
         case Leg::kDone: return;
@@ -189,6 +255,7 @@ msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { keys = &input, at_step(frame); }
 
 int main() {
+    if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
@@ -207,6 +274,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 11 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 11 && !wrong ? 0 : 1;
+    if (right != 14 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 14 && !wrong ? 0 : 1;
 }

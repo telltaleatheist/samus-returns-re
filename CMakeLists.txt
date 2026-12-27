@@ -339,6 +339,7 @@ add_library(msr_game STATIC
   src/game/world/samus_model.cpp
   src/game/world/samus_hanging.cpp
   src/game/world/spider_ball.cpp
+  src/game/world/spider_ball_look.cpp
   src/game/world/samus_movement.cpp
   src/game/world/ball_movement.cpp
   src/game/world/bomb_movement.cpp

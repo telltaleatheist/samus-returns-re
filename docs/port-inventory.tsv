@@ -10129,9 +10129,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033DD80	464	136		725	samus	high	file 725: between 0033DBF4 and 0033DF50			
 0033DF50	1828	1064	fields	725	samus	high	class 00791458: fields	src/game/world/ball_movement.cpp declare	registrations spider_ball	
 0033E674	444	12		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp ask_to_go	ball_rolls spider_ball	
-0033E830	1788	352		725	samus	high	file 725: between 0033DF50 and 0033F3E0			
+0033E830	1788	352		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/spider_ball_look.cpp look_like_spider	spider_ball spider_ball_in_play	
 0033EF2C	944	36		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp change_or_hold	ball_rolls ball_in_level ball_in_play spider_ball	
-0033F2DC	260	8		725	samus	high	file 725: between 0033DF50 and 0033F3E0			
+0033F2DC	260	8		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/spider_ball_look.cpp show_oil	spider_ball	
 0033F3E0	120	8		725	samus	high	class 00791458: vtable			
 0033F458	740	104		725	samus	high	file 725: reads its variable 00791500			
 0033F73C	292	4		725	samus	high	file 725: between 0033F458 and 0033F990	src/game/world/ball_movement.cpp keep_touch	ball_rolls ball_in_level player_changes spider_ball	
@@ -10143,7 +10143,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00340068	4			725	samus	high	class 00791458: vtable			
 0034006C	148	4		725	samus	high	file 725: between 00340068 and 0034034C	src/game/world/ball_movement.cpp fall_ended	ball_rolls spider_ball	
 00340100	588	20		725	samus	high	file 725: between 00340068 and 0034034C	src/game/world/ball_movement.cpp turned_by_rolling	ball_rolls spider_ball	
-0034034C	300	28		725	samus	high	file 725: reads its variable 0074D568			
+0034034C	300	28		725	samus	high	file 725: reads its variable 0074D568	src/game/world/spider_ball_look.cpp splash_oil	spider_ball	
 00340478	496	120		725	samus	high	file 725: between 0034034C and 00340BDC			
 00340668	704	8		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/spider_ball.cpp goes_on_to	spider_ball	
 00340928	20	4		725	samus	high	file 725: between 0034034C and 00340BDC			

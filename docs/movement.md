@@ -381,7 +381,7 @@ Each function with its size. "Part" says how much of a function rolling reaches,
 |---|---|
 | jumps, with "ITEM_SPRING_BALL" | 0x342FD0 (384) may, 0x342B48 (680) and its end 0x342E78 (344), 0x34320C (12), 0x341EC0 (8) |
 | bombs | 0x33C760 (1,288) thrown by one, 0x5B23C0 (224) whether it may be, 0x5B1DF8 (576) which way |
-| the Spider Ball, ported but for what is seen and heard ("The Spider Ball" below) | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) the last six seen and heard, 0x340FF0 (564) on something round |
+| the Spider Ball, ported but for its sounds ("The Spider Ball" below) | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) the last six seen and heard, 0x340FF0 (564) on something round |
 | the Spider Boost | 0x33FFEC (124) begins, 0x33C69C (196), 0x341684 (1,096), 0x34145C (268), 0x33F458 (740) ends at a wall |
 | names | 0x33DD6C, 0x340928, 0x341224, 0x341ACC (20 each) |
 
@@ -473,8 +473,14 @@ and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told
 
 In Area 1 it climbs the shaft to the last save station: up the left wall, along under the ledge, round its edge ([area1.md](area1.md)).
 
-**Left out:** what is seen and heard (its look and effects in 0x33E830, dust and drops in 0x341EC8, 0x33AE60 and 0x3432AC, 0x33F2DC, the splash 0x34034C, the sounds 0x33D5F4, 0x33DD80, 0x33F990); the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
-walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); and the game's +0x130 and +0x144, which forbid it.
+**What is seen** (`spider_ball_look.cpp`; the effects are the ball's own, kept by name):
+
+- **It changes** (0x33E830) as its button goes down, holding or not: a part of its model that only the Spider Ball has is shown, and a glow starts over. A second glow, on its material, fades out within 0.25 seconds. That one is seen as it changes by the button, not as it lets go by a hit.
+- **Dust** (in 0x33AE60) lies where it touches while it goes along a surface at half its rolling speed or more. **Drops of oil** (0x33F2DC, in 0x3432AC) do the same on oil, another kind of them as it slides back.
+- **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** as it comes to oil that it can't hold on to (0x34034C).
+
+**Left out:** its sounds (in 0x33E830, 0x33D5F4, 0x33DD80, 0x33F990); the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
+walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); the game's +0x130, the Energy Shield's state, which forbids it; and the game's +0x144, which does too and wasn't looked into.
 
 
 ## Samus walks and runs
@@ -601,8 +607,8 @@ After these: the grapple, water, being hit, the ball
 - `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back, turned off and on, jumping, and thrown by bombs beside it from every side, with what holds it lying any way. Nothing stops it: +0x140 is set. Answered
   with "no": effects and sounds. Skipped: what its model is told (0x343240 to 0x343270).
 - `ball_in_level`: the same between walls and steps, on a floor of lines with slopes, under ceilings as low as the ball, on shelves, with creatures, over gaps a little wider or narrower than the ball, and over blocks that give way, at any speed of time.
-- `spider_ball`: the ball with the Spider Ball and its button, 180 runs of 90 steps on drawn floors, rocks and caves of polygons, a third of all with oil, on boxes, and on circles, two of which turn; with all that `ball_rolls` does to it, and walls that change their layers. After each step the edges it is on, what it meets and all its waits are compared too. Answered with "no": what is seen and heard, and the Energy Shield. Not drawn: blocks that give way under it.
-- `spider_ball_in_play`: the game itself in Area 1, by the keys that the settings have. Samus takes the item, rolls up a wall, lets go, and climbs the shaft to the last save station. The gulluggs there are off, as their hits make it let go. Ours alone.
+- `spider_ball`: the ball with the Spider Ball and its button, 180 runs of 90 steps on drawn floors, rocks and caves of polygons, a third of all with oil, on boxes, and on circles, two of which turn; with all that `ball_rolls` does to it, and walls that change their layers. After each step the edges it is on, what it meets and all its waits are compared too, and what is seen: its five effects, whether they are on, where and how they lie, and each puff and splash. Answered with "no": its sounds, and the Energy Shield. Skipped: which part of its model is shown. Not drawn: blocks that give way under it.
+- `spider_ball_in_play`: the game itself in Area 1, by the keys that the settings have. Samus takes the item, rolls up a wall, lets go, and climbs the shaft to the last save station. Its glow and its dust are looked for, and with `MSR_PICTURES` pictures are saved. The gulluggs there are off, as their hits make it let go. Ours alone.
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.

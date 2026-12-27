@@ -20,7 +20,7 @@ import life as base  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 TAGS = ("Ignore Melee", "Turn", "Hang", "Force Melee Action", "Melee", "Ignore Priority Of Fall On Change Dir")
-BALL, ROOM, BECOMES, STARTS, PLAYS_IT, FROM_BALL, NO_ANIMATION, NO_BALL = (1 << i for i in range(8))
+BALL, ROOM, BECOMES, STARTS, PLAYS_IT, FROM_BALL, NO_ANIMATION, NO_BALL, HOLDS, SLIDES = (1 << i for i in range(10))
 NAMES = {0x708588: b"Ignore Melee", 0x708ECC: b"Turn", 0x708494: b"Hang", 0x708584: b"Force Melee Action", 0x708894: b"Melee", 0x708B78: b"relax", 0x7088B0: b"meleemb",
          0x7088A8: b"meleehang", 0x7088A4: b"meleefall", 0x708890: b"melee", 0x7082BC: b"fall", 0x7049F8: b""}
 found, now = collections.Counter(), {"scene": 0, "tags": 0, "samus": True, "hers": 0}
@@ -95,6 +95,7 @@ class Original:
             uc.mem_write(guest.GAME + 0x13CC, bytes([is_ >> 2 & 1]))
             uc.mem_write(self.hers + 0x81, bytes([is_ >> 3 & 1]))
             guest.put(entity + 0x15C, 0 if scene & NO_ANIMATION else self.animation)
+            uc.mem_write(self.balls + 0x284, bytes([2 if scene & HOLDS else 4 if scene & SLIDES else 1]))
             guest.put(entity + 0x154, 0 if scene & NO_BALL else self.balls)
             guest.put(entity + 0x14C, self.balls if scene & BALL else self.hers)
             guest.put(guest.GAME + 0x1860, time)
@@ -124,7 +125,7 @@ def requests(rng):
         yield ("poke", a((1, 1, 1, 1, 1, 0)), a((1, 1, 1, 0)), a((0, 1)), f(0, 0.25), a((0, 1, 1)), a((bits(9.5), bits(9.17), bits(9.171), bits(4), bits(-1), AT_ONCE, NAN)),
                a((SIDE, SIDE | 1 << 31, 0, NAN)), a((0, 0, 1)))
     for _ in range(4):
-        scene = a((0, 0, BALL)) | a((ROOM, ROOM, 0)) | a((BECOMES, 0)) | a((STARTS, STARTS, 0)) | a((0, PLAYS_IT)) | a((0, 0, FROM_BALL)) | a((0,) * 9 + (NO_ANIMATION,)) | a((0,) * 9 + (NO_BALL,))
+        scene = a((0, 0, BALL)) | a((ROOM, ROOM, 0)) | a((BECOMES, 0)) | a((STARTS, STARTS, 0)) | a((0, PLAYS_IT)) | a((0, 0, FROM_BALL)) | a((0,) * 9 + (NO_ANIMATION,)) | a((0,) * 9 + (NO_BALL,)) | a((0, 0, 0, HOLDS, SLIDES))
         messages = [each for _ in range(rng.randrange(4)) for each in (a((0x80, 0x80, 0x80, 0x10, 0x40, 0x100, 0x200)), a((1, 1, 2, 3)))]
         yield ("step", scene, some(6, 0.3), a((1,) * 9 + (0,)) | a((0,) * 9 + (2,)) | a((4,) * 9 + (0,)) | a((0, 8)), f(10, 10, 10.5, 12), a((SIDE, SIDE | 1 << 31, 0, NAN)),
                a((bits(1), bits(-1), bits(0.3), 0, NAN)), f(1 / 30, 1 / 60), len(messages) // 2, *messages)

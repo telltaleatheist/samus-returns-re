@@ -118,13 +118,13 @@ void CAbilityComponent::hear_input() {
     m_hears.m_messages.clear();
 }
 
-// As the ball she needs room to stand up. Left out: that the Spider Ball can't (its +0x284 at 2 or 3).
+// As the ball she needs room to stand up, and doesn't strike from what it holds on to. Left out: nor during its boost (+0x284 at 3).
 bool CAbilityComponent::may_strike() {
     bool may = true;
     if (!plays_samus()) {
         const auto* const ball = dynamic_cast<const CMorphBallMovement*>(entity->way(Way::kMorphBallMovement));
         RoomForSamus room;
-        may = ball && !ball->is_inside_queen() && find_room_for_samus(game_entities(), room, false);
+        may = ball && ball->moves_as != BallWay::kHolds && !ball->is_inside_queen() && find_room_for_samus(game_entities(), room, false);
     }
     if (may && !action_has(*entity, "Ignore Melee"))
         return !(crt::canonical(m_struck_at + CTunableAbilityComponent::s_tunable.min_time_between_melee) > g_game->m_game_time);
