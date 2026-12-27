@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level, as a new game begins it. Samus loses her last energy to spikes, plays her end, the world stands still after half a second,
 // and after four the pause menu asks whether to go on. The game waits until a made-up gamepad's A says so, and she stands at the beginning again, with what the new game gave her. Then the level's
-// script makes a checkpoint further on, and she dies once more: she is back there with the energy, the items and what the blackboard had then, and what came after it is gone. Both times she hears
-// the stick again. The third time the answer is to leave: the menu asks once more, and the game goes back to the title.
+// script makes a checkpoint further on, and she dies once more: she is back there with the energy, the items and what the blackboard had then, and what came after it is gone. That is a
+// save station, where she stands up from its platform first. Both times she hears the stick again. The third time the answer is to leave: the menu asks once more, and the game goes back to the title.
 // On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of that end are saved there, which asks the graphics card: dies_1 to dies_11 the level gets dark, dies_30 and dies_46 she
 // flashes alone, dies_63 to dies_118 the third player and the fog. The dump is MSR_DUMP's; saves go into a folder made for this.
@@ -205,7 +205,7 @@ struct Seen {
 // One death and the way back from it.
 struct Death {
     const char* name;
-    uint32_t died = 0, asked = 0, back = 0;
+    uint32_t died = 0, asked = 0, back = 0, stood_up = 0, free = 0;
     Vector3 lies{0, 0, 0}, stands{0, 0, 0};
     bool moved_late = false;
     static const Death& watched();
@@ -253,13 +253,24 @@ struct Death {
             check(menu.m_next_state == CIngameMenu::kPlay && !static_cast<const IngameMode*>(game.m_mode)->m_end, of + "the question is gone, and her end is over");
             check(!moved_late, of + "from half a second on the world stood still");
         }
-        const uint32_t after = frame - back;
+        // At a save station she comes back on its platform, and stands up from it first, as after a use of it.
+        if (!free) {
+            const bool stands_up = actions_of(samus).find("useplatform") != std::string::npos;
+            const bool is_held = dynamic_cast<const CInputComponent*>(samus.way(Way::kInput))->is_input_ignored();
+            if (stands_up) stood_up = frame;
+            if ((stands_up || is_held) && frame - back < 200) return false;
+            free = frame;
+            std::printf("%u: she can move after %u steps\n", frame, frame - back);
+            const bool at_station = std::string(wanted_start).starts_with("ST_SaveStation");
+            check(!is_held && (at_station ? free - back > 20 && free - stood_up <= 2 : free == back), of + (at_station ? "the save station lets her go once she has stood up" : "nothing holds her"));
+        }
+        const uint32_t after = frame - free;
         if (after == 20) {
             const CEntity* const point = game_entities().m_scenario ? game_entities().m_scenario->find(StringId(wanted_start)) : nullptr;
             std::printf("%u: at %.1f %.1f, \"%s\", energy %.1f\n", frame, double(at.x), double(at.y), actions_of(samus).c_str(), double(hers.m_life));
             check(point && far(at, point->place.place()) < 60, of + "she is at the start point of the checkpoint, " + wanted_start);
             check(samus.group == game_entities().m_scenario && samus.on && game.m_mode->m_name == "INGAME", of + "in the level, and the game goes on");
-            check(moves.m_moves_as == MovesAs::kUsual && !hers.m_cannot_be_hurt && actions_of(samus).find("relax") != std::string::npos, of + "she stands and moves as usual, and can be hurt again");
+            check(moves.m_moves_as == MovesAs::kUsual && !hers.m_cannot_be_hurt && (actions_of(samus).find("relax") != std::string::npos || actions_of(samus).find("waiting") != std::string::npos), of + "she stands and moves as usual, and can be hurt again");
             check(hers.m_life == wanted_life && items.amount(kLife) == wanted_life, of + "she has the energy that she had there");
             check(items.has(kBall) == has_ball, of + (has_ball ? "and the item that she had" : "and an item that she got later is gone"));
             const CIngameMenu& menu = *play_menu();
@@ -431,7 +442,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 56;
+    constexpr int kChecks = 58;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

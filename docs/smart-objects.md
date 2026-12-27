@@ -79,7 +79,8 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 - **It asks first**, as its settings name a question, and saves as its use begins (0x4051A0): by 0x26F074, under its own name and with the start point "ST" and what its name has from the first "_" on. An effect that the settings name is on for as long. The use ends with the message once the save is there (0x405740, 0x4053E0).
 - **When Samus comes into a level at one** (0x405480), by the station's own script as play begins, the platform is down at once, its effects go off, and the script's `OnLevelChangeUse` is called. Only after Continue at the title does that play a piece of music and turn on one more effect. She stays there until the music has ended, or
-  for 10 seconds (0x405750); then `OnLevelChangeUseEnd` is called and the use ends. After a death there is no music, so nothing is waited for.
+  for 10 seconds (0x405750); then `OnLevelChangeUseEnd` is called and the use ends. After a death there is no music, so that wait is over at once (0x0023ADDC says so to the script). She is still
+  on the platform then, as the start point's script begins the same (0x14C0C0, whether the level is loaded again or not), and can only go once the action that ends every use, `useplatformend`, is over: about 75 steps.
 - **The sign for save stations is in the map's legend** from the first time that one could be used (0x5C3FB4): "savestation" in the blackboard's section "Legend" becomes 2 (0x1E472C). Ours keeps that; nothing shows it until the map is ported.
 - **As the use ends the HUD is there again** (0x470424).
 
