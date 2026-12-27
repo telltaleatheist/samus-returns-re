@@ -106,6 +106,7 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
     if (!slot) return;   // FIX (A): the original goes on with none
     if (m_state == 13) {
         if (slot != current) return go_to_slot(*slot, false, true);
+        if (slot->m_file->m_is_damaged) return;   // FIX (A): the original shows it as empty, and a new game takes its place
         go_to_state(slot->m_file->m_is_there ? 18 : 14, true, false);
         if (!m_is_changing) return;   // can_go_to: the state isn't ported
         go_to_slot(*slot, true, false);

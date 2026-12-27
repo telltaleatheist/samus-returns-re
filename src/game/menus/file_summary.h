@@ -1,6 +1,7 @@
 // What the main menu shows of one of the three files. docs/menus.md, "The three files' data".
 #pragma once
 #include <cstdint>
+#include <string>
 
 namespace msr::game {
 
@@ -30,6 +31,15 @@ struct FileSummary {
     // +0x80 not kept, 22 bytes: two sets of eleven, it seems the gallery's; not checked
     float m_percent = 0;                   // +0x98
     // +0x9C not kept, 8 bytes: three of the amiibo's menu, a byte that starts as 1, and a number
+    bool m_is_damaged = false;             // ours alone: a save is there, but none that is whole. FIX (A)
 };
+
+class Blackboard;
+
+// What the title shows of a save, out of its profile's file and its "common" file. False: no level is in it, so it is none. @ 0x003F8B98
+bool summarize(Blackboard& profile, Blackboard& save, FileSummary& to);
+
+// What stands on a file whose save is damaged. The program sets it, in the player's language.
+extern std::u16string g_damaged_save_text;
 
 }  // namespace msr::game

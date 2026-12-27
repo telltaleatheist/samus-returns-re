@@ -1,13 +1,12 @@
 """The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138).
 Without a level, so not compared: the nearest start point (0x001BB25C) and the level's own section, which tests/world/samus_dies_probe.cpp has."""
 import itertools
-import struct
 
-from base.named_values import hashed, stream
-from engine.boards import board, padded, pairs
+from base.named_values import hashed
+from engine.boards import drawn_board
 from engine.calls import PAGE, Calls
 from engine.game_object_calls import game, text
-from harness.differential import Array, Block, Case, Global, Object, differential
+from harness.differential import Block, Case, Global, Object, differential
 from harness.heap import Heap
 from harness.memory import NO_NAME
 from harness.names import Names
@@ -36,31 +35,6 @@ class ProgramNames(Names):
             self._write(at, self._make(word.encode()))
         self._write(0x7049F8, NO_NAME)
         self._before = self._counts()
-
-
-def section(word, values, changed):
-    """A section with those values, each (name, kind, value)."""
-    entries, data = [{"id": hashed("ID"), "place": 0, "kind": ord("u")}], struct.pack("<I", hashed(word))
-    for name, kind, value in values:
-        entries.append({"id": hashed(name), "place": len(data), "kind": ord(kind)})
-        data += value.encode() + b"\0" if kind == "s" else struct.pack("<" + kind, value)
-    names = [name for name, _, _ in values]
-    room, kept = padded(len(entries)), padded(len(names))
-    return Object("game::Section", package=None, changed=changed, values={
-        "entries_": {"data_": Array("NamedValues::Entry", entries + [{"id": 0, "place": 0, "kind": 0}] * (room - len(entries))),
-                     "count_": len(entries), "room_": room, "step_": 10, "grows_on_access_": True},
-        "names_": {"data_": Array("StringId", [{"": w} for w in names + [None] * (kept - len(names))]) if kept else None, "count_": len(names),
-                   "room_": kept, "step_": 10, "grows_on_access_": True},
-        "values_": stream(data, 0)})
-
-
-def drawn_board(rng, **sections):
-    """Some sections that nobody asks for, and these: word=(values) or None."""
-    made = board(rng, 0)
-    held = [(hashed(w), section(w, [("x", "f", rng.random())], rng.getrandbits(1))) for w in rng.sample(["MAP", "BOSSES", "s010"], rng.randrange(4))]
-    held += [(hashed(w), section(w, values, rng.getrandbits(1))) for w, values in sections.items() if values is not None]
-    made.rows[0]["sections_"] = pairs(held)
-    return made.rows[0]
 
 
 GLUE = """

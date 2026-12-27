@@ -15,6 +15,8 @@ namespace {
 
 using file::SaveKeeper;
 
+const std::string kSettings = "pkprfl.bmssv", kCommon = "common.bmssv";     // the files that every save has
+
 bool can_be_read(const SaveKeeper::Bytes& bytes) {
     Blackboard scratch;
     data::FileReader from(bytes);
@@ -91,20 +93,35 @@ void Saving::tell() {
     if (const Finished finished = std::move(finished_)) finished(good_);
 }
 
+Saving::Found Saving::find(const String& profile, const std::vector<std::string>& names, SaveKeeper::Files* files) {
+    if (!keeper_ || !*profile.c_str()) return Found::kNothing;
+    bool damaged = false;
+    const auto which = keeper_->read(profile.c_str(), names, files, &damaged);
+    if (damaged) say(which == SaveKeeper::Which::kNone ? "The save \"%s\" is damaged, and there is none before it that is whole. Nothing was changed.\n"
+                                                      : "The save \"%s\" is damaged, so the one before it is used. The damaged one is still there.\n", profile.c_str());
+    else if (which == SaveKeeper::Which::kUnfinished || which == SaveKeeper::Which::kBefore) say("The last save of \"%s\" was cut off, so the newest one that is whole is used.\n", profile.c_str());
+    return which != SaveKeeper::Which::kNone ? Found::kWhole : damaged ? Found::kDamaged : Found::kNothing;
+}
+
+Saving::Found Saving::look_into(const String& profile, Blackboard& settings, Blackboard& common) {
+    SaveKeeper::Files files;
+    const Found found = find(profile, {kSettings, kCommon}, &files);
+    for (const auto& [name, bytes] : files) {
+        data::FileReader from(bytes);
+        if (name == kSettings) settings.read(from);
+        else if (name == kCommon) common.read(from);
+    }
+    return found;
+}
+
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
     for (Blackboard* const board : boards) board->clear();
-    if (!keeper_ || !*profile.c_str()) return false;
     std::vector<std::string> names;
     for (Blackboard* const board : boards)
         for (const auto& [name, package] : board->files())
             if (std::find(names.begin(), names.end(), name) == names.end()) names.push_back(name);
     SaveKeeper::Files files;
-    bool damaged = false;
-    const auto which = keeper_->read(profile.c_str(), names, &files, &damaged);
-    if (damaged) say(which == SaveKeeper::Which::kNone ? "The save \"%s\" is damaged, and there is none before it that is whole. Nothing was changed.\n"
-                                                      : "The save \"%s\" is damaged, so the one before it is used. The damaged one is still there.\n", profile.c_str());
-    else if (which == SaveKeeper::Which::kUnfinished || which == SaveKeeper::Which::kBefore) say("The last save of \"%s\" was cut off, so the newest one that is whole is used.\n", profile.c_str());
-    if (which == SaveKeeper::Which::kNone) return false;
+    if (find(profile, names, &files) != Found::kWhole) return false;
     for (Blackboard* const board : boards)
         for (const auto& [name, package] : board->files())
             for (const auto& [held, bytes] : files)

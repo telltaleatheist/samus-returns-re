@@ -30,14 +30,14 @@ void check(bool good, const std::string& what) {
 
 // Files in memory. From the n-th change on nothing works any more; the change at which it stops leaves a file cut in half, or a folder half removed.
 struct Memory : file::Storage {
-    std::map<std::string, Bytes> files;
+    std::map<std::string, Bytes> held;
     int changes = 0, stops_at = -1;
     bool broken = false;
 
     bool stops() { return changes++ == stops_at; }
     Status read(const std::string& path, Bytes* out) override {
-        const auto it = files.find(path);
-        if (broken || it == files.end()) return broken ? Status::Failed : Status::NotFound;
+        const auto it = held.find(path);
+        if (broken || it == held.end()) return broken ? Status::Failed : Status::NotFound;
         *out = it->second;
         return Status::Ok;
     }
@@ -50,19 +50,24 @@ struct Memory : file::Storage {
     Status write(const std::string& path, const uint8_t* data, size_t size) override {
         if (broken) return Status::NoSize;
         broken = stops();
-        files[path] = Bytes(data, data + (broken ? size / 2 : size));
+        held[path] = Bytes(data, data + (broken ? size / 2 : size));
         return broken ? Status::NoSize : Status::Ok;
     }
     std::vector<std::string> in(const std::string& folder) const {
         std::vector<std::string> names;
-        for (const auto& [name, bytes] : files)
+        for (const auto& [name, bytes] : held)
             if (name.starts_with(folder + "/")) names.push_back(name);
+        return names;
+    }
+    std::vector<std::string> files(const std::string& folder) override {
+        std::vector<std::string> names = in(folder);
+        for (std::string& name : names) name = name.substr(folder.size() + 1);
         return names;
     }
     bool has_folder(const std::string& folder) override { return !in(folder).empty(); }
     Status move(const std::string& folder, const std::string& to) override {
         if (broken || has_folder(to) || (broken = stops())) return Status::NoSize;
-        for (const std::string& name : in(folder)) files[to + name.substr(folder.size())] = std::move(files[name]), files.erase(name);
+        for (const std::string& name : in(folder)) held[to + name.substr(folder.size())] = std::move(held[name]), held.erase(name);
         return Status::Ok;
     }
     Status remove_folder(const std::string& folder, const std::string& last) override {
@@ -71,7 +76,7 @@ struct Memory : file::Storage {
         std::erase(names, folder + "/" + last), names.push_back(folder + "/" + last);
         for (const std::string& name : names) {
             if ((broken = stops())) return Status::NoSize;
-            files.erase(name);
+            held.erase(name);
         }
         return Status::Ok;
     }
@@ -102,16 +107,16 @@ void every_stop(const std::string& what, const Memory& before, const Files* had,
         const bool ended = !storage.broken;
         storage.broken = false, storage.stops_at = -1;
         const std::string where = what + ", stopped at " + std::to_string(stops);
-        const auto kept = storage.files;
+        const auto kept = storage.held;
         const Found found = look(storage);
-        check(storage.files == kept, where + ": reading changes nothing");
+        check(storage.held == kept, where + ": reading changes nothing");
         const bool is_new = found.which != Which::kNone && found.files == next, is_old = had ? found.which != Which::kNone && found.files == *had : found.which == Which::kNone;
         check(good ? is_new : is_new || is_old, where + ": the save before or the new one is read");
         check(good == ended, where + ": it says whether it worked");
         const Files after = save_number(1000 + stops);
         check(SaveKeeper(storage, reads).write("p", after) && look(storage).which == Which::kLast && look(storage).files == after, where + ": the next save works");
         if (had || is_new) {
-            for (const std::string& name : storage.in("p")) storage.files[name].resize(1);
+            for (const std::string& name : storage.in("p")) storage.held[name].resize(1);
             const Found second = look(storage);
             check(second.which == Which::kBefore && second.damaged && (second.files == next || (had && second.files == *had)), where + ": and the one before it is still there");
         }
@@ -131,10 +136,10 @@ void stops() {
     check(SaveKeeper(two, reads).write("p", second), "the second is written");
     every_stop("the third", two, &second, third);
     damaged = two;
-    damaged.files["p/a"][5] ^= 1;
+    damaged.held["p/a"][5] ^= 1;
     every_stop("over a damaged one", damaged, &first, third);
     check(SaveKeeper(damaged, reads).write("p", third) && !damaged.in("p.aside-1").empty(), "the damaged one is kept");
-    for (const auto& [name, bytes] : first) foreign.files["p/" + name] = bytes;
+    for (const auto& [name, bytes] : first) foreign.held["p/" + name] = bytes;
     every_stop("over one of the console", foreign, &first, second);
     check(SaveKeeper(foreign, reads).write("p", second) && SaveKeeper(foreign, reads).write("p", third) && foreign.in("p.aside-1").size() == 2, "the console's is never deleted");
 }
@@ -146,27 +151,32 @@ void damage() {
     int cases = 0;
     const auto is_first = [&](Memory& storage, const std::string& what) {
         ++cases;
-        const auto kept = storage.files;
+        const auto kept = storage.held;
         const Found found = look(storage);
-        check(found.which == Which::kBefore && found.damaged && found.files == first && storage.files == kept, what + ": the one before is read");
+        check(found.which == Which::kBefore && found.damaged && found.files == first && storage.held == kept, what + ": the one before is read");
+        for (const char* const only : {"a", "b"}) {
+            Files files;
+            bool damaged = false;
+            check(SaveKeeper(storage, reads).read("p", {only}, &files, &damaged) == Which::kBefore && damaged && files == first, what + ": also if only " + only + " is asked for");
+        }
     };
     for (const std::string& name : good.in("p")) {
-        const size_t size = good.files[name].size();
+        const size_t size = good.held[name].size();
         for (size_t i = 0; i < size; ++i) {
             Memory changed = good, cut = good;
-            changed.files[name][i] ^= uint8_t(1 << i % 8), cut.files[name].resize(i);
+            changed.held[name][i] ^= uint8_t(1 << i % 8), cut.held[name].resize(i);
             is_first(changed, name + " changed at " + std::to_string(i));
             is_first(cut, name + " cut at " + std::to_string(i));
         }
         if (name == "p/" + std::string(SaveKeeper::kProof)) continue;
         Memory without = good;
-        without.files.erase(name);
+        without.held.erase(name);
         is_first(without, name + " missing");
     }
     Memory foreign = good;
-    foreign.files.erase("p/" + std::string(SaveKeeper::kProof));
+    foreign.held.erase("p/" + std::string(SaveKeeper::kProof));
     check(look(foreign).which == Which::kLast && look(foreign).files == second, "without a proof it is taken if it can be read");
-    foreign.files["p/b"][0] = 'x';
+    foreign.held["p/b"][0] = 'x';
     is_first(foreign, "without a proof, and it can't be read");
     std::printf("%d damaged saves\n", cases);
 }
@@ -206,11 +216,11 @@ void request() {
     check(!saving().ask(String("p"), boards, finished) && !saving().is_going_on(), "without a folder nothing is asked for");
     saving().keep_in(&storage);
     check(!saving().ask(String(""), boards, finished) && !saving().read(String("p"), again), "nor without a name, and there is nothing to read");
-    check(saving().ask(String("p"), boards, finished) && saving().is_going_on() && storage.files.empty(), "it is asked for");
+    check(saving().ask(String("p"), boards, finished) && saving().is_going_on() && storage.held.empty(), "it is asked for");
     step();
-    check(saving().is_going_on() && told.empty() && storage.files.empty(), "in the same step nothing is written");
+    check(saving().is_going_on() && told.empty() && storage.held.empty(), "in the same step nothing is written");
     step();
-    check(!saving().is_going_on() && told == "good " && storage.files.contains("p/game.end") && storage.files.contains("p/prof.end"), "in the next it is, and is told of");
+    check(!saving().is_going_on() && told == "good " && storage.held.contains("p/game.end") && storage.held.contains("p/prof.end"), "in the next it is, and is told of");
     step();
     check(told == "good ", "once");
     float x = 0;

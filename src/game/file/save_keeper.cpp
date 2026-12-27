@@ -1,5 +1,6 @@
 #include "game/file/save_keeper.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <sstream>
@@ -19,6 +20,7 @@ struct Proven {
 };
 
 uint32_t sum_of(std::string_view bytes) { return name_hash(bytes); }
+std::string_view ending_of(std::string_view name) { return name.substr(std::min(name.rfind('.'), name.size())); }
 std::string_view as_text(const SaveKeeper::Bytes& bytes) { return {reinterpret_cast<const char*>(bytes.data()), bytes.size()}; }
 
 std::string line(const char* what, uint32_t sum, size_t size, const std::string& name) {
@@ -63,18 +65,22 @@ SaveKeeper::State SaveKeeper::look(const std::string& folder, const std::vector<
     if (any && status != Status::Ok) return State::kDamaged;
     const auto proven = any ? proven_by(proof) : std::nullopt;
     if (any && !proven) return State::kDamaged;
+    std::vector<std::string> all;
+    if (proven) for (const Proven& each : *proven) all.push_back(each.name);
+    else for (const std::string& each : storage_.files(folder)) if (ending_of(each) == ending_of(names.front())) all.push_back(each);
     Files found;
     bool whole = any || !must_be_proven;
-    for (const std::string& name : names) {
+    for (const std::string& name : names)
+        if (std::find(all.begin(), all.end(), name) == all.end()) {
+            whole = false;
+            any |= is_there(folder + "/" + name);
+        }
+    for (size_t i = 0; i < all.size(); ++i) {
+        const std::string& name = all[i];
         Bytes bytes;
         const Status answer = storage_.read(folder + "/" + name, &bytes);
         any |= answer != Status::NotFound;
-        whole = whole && answer == Status::Ok && reads_(bytes);
-        if (proven) {
-            bool fits = false;
-            for (const Proven& each : *proven) fits |= each.name == name && each.size == bytes.size() && each.sum == sum_of(as_text(bytes));
-            whole = whole && fits;
-        }
+        whole = whole && answer == Status::Ok && reads_(bytes) && (!proven || ((*proven)[i].size == bytes.size() && (*proven)[i].sum == sum_of(as_text(bytes))));
         found.emplace_back(name, std::move(bytes));
     }
     if (!any) return State::kMissing;

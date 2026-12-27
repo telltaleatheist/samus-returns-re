@@ -213,6 +213,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_states.cpp
   src/game/menus/main_menu_step.cpp
   src/game/menus/main_menu_file_screen.cpp
+  src/game/menus/file_summary.cpp
   src/game/menus/main_menu_files.cpp
   src/game/menus/main_menu_title.cpp
   src/game/menus/tutorial_window.cpp
@@ -619,6 +620,9 @@ target_include_directories(scripts_in_play_probe PRIVATE tests/graphics)
 add_executable(new_game_in_play_probe EXCLUDE_FROM_ALL tests/world/new_game_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(new_game_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(new_game_in_play_probe PRIVATE tests/graphics)
+add_executable(files_at_title_probe EXCLUDE_FROM_ALL tests/menus/files_at_title_probe.cpp src/app/run_game.cpp)
+target_link_libraries(files_at_title_probe PRIVATE msr_data msr_platform)
+target_include_directories(files_at_title_probe PRIVATE tests/graphics)
 add_executable(door_shields_in_play_probe EXCLUDE_FROM_ALL tests/world/door_shields_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(door_shields_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)

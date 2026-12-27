@@ -84,3 +84,28 @@ def text(it):
     data = it if isinstance(it, bytes) else it.encode()
     from zlib import crc32
     return {"text_": Block(data + b"\0"), "length_": len(data), "hash_": crc32(data) ^ 0xFFFFFFFF}
+
+
+def section_of(word, values, changed):
+    """A section with those values, each (name, kind, value)."""
+    entries, data = [{"id": hashed("ID"), "place": 0, "kind": ord("u")}], struct.pack("<I", hashed(word))
+    for name, kind, value in values:
+        entries.append({"id": hashed(name), "place": len(data), "kind": ord(kind)})
+        data += value.encode() + b"\0" if kind == "s" else struct.pack("<" + kind, value)
+    names = [name for name, _, _ in values]
+    room, kept = padded(len(entries)), padded(len(names))
+    return Object("game::Section", package=None, changed=changed, values={
+        "entries_": {"data_": Array("NamedValues::Entry", entries + [{"id": 0, "place": 0, "kind": 0}] * (room - len(entries))),
+                     "count_": len(entries), "room_": room, "step_": 10, "grows_on_access_": True},
+        "names_": {"data_": Array("StringId", [{"": w} for w in names + [None] * (kept - len(names))]) if kept else None, "count_": len(names),
+                   "room_": kept, "step_": 10, "grows_on_access_": True},
+        "values_": stream(data, 0)})
+
+
+def drawn_board(rng, **sections):
+    """Some sections that nobody asks for, and these: word=(values) or None."""
+    made = board(rng, 0)
+    held = [(hashed(w), section_of(w, [("x", "f", rng.random())], rng.getrandbits(1))) for w in rng.sample(["MAP", "BOSSES", "s010"], rng.randrange(4))]
+    held += [(hashed(w), section_of(w, values, rng.getrandbits(1))) for w, values in sections.items() if values is not None]
+    made.rows[0]["sections_"] = pairs(held)
+    return made.rows[0]

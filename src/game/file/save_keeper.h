@@ -24,7 +24,7 @@ class SaveKeeper {
     // Writes them beside the save in `folder`, reads them back, and only then puts them in its place; that one becomes the one before.
     // False when any of it fails: then what could be read still can.
     bool write(const std::string& folder, const Files& files);
-    // The newest save that has all of `names` whole. Changes nothing in the storage. `damaged`: a newer one was passed over.
+    // All files of the newest save that is whole and has `names`, which share an ending. Changes nothing in the storage. `damaged`: a newer one was passed over.
     Which read(const std::string& folder, const std::vector<std::string>& names, Files* out, bool* damaged);
 
  private:

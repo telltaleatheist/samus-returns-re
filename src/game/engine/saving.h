@@ -33,8 +33,12 @@ class Saving {
 
     // Fills the boards from the newest whole save. False, and they are empty, if there is none.
     bool read(const String& profile, std::span<Blackboard* const> boards);
+    // The same save as read takes, but only what the title shows: the profile's file and the package "common".
+    enum class Found { kNothing, kDamaged, kWhole };
+    Found look_into(const String& profile, Blackboard& settings, Blackboard& common);
 
  private:
+    Found find(const String& profile, const std::vector<std::string>& names, file::SaveKeeper::Files* files);
     void write();                                                    // @ 0x003F9ACC
     std::unique_ptr<file::SaveKeeper> keeper_;
     std::string profile_;

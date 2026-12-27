@@ -92,6 +92,20 @@ class SaveFiles : public file::Storage {
             return Status::Failed;
         return write_whole_file(whole, data, size) ? Status::Ok : Status::NoSize;
     }
+    std::vector<std::string> files(const std::string& folder) override {
+        std::vector<std::string> names;
+        if (!stays_inside(folder))
+            return names;
+        const auto note = [](void* to, const char* in, const char* name) {
+            SDL_PathInfo info;
+            if (SDL_GetPathInfo((std::string(in) + name).c_str(), &info) && info.type == SDL_PATHTYPE_FILE)
+                static_cast<std::vector<std::string>*>(to)->push_back(name);
+            return SDL_ENUM_CONTINUE;
+        };
+        SDL_EnumerateDirectory((folder_ + folder).c_str(), note, &names);
+        std::sort(names.begin(), names.end());
+        return names;
+    }
     bool has_folder(const std::string& folder) override {
         SDL_PathInfo info;
         return stays_inside(folder) && SDL_GetPathInfo((folder_ + folder).c_str(), &info);   // a file of that name is in the way as well

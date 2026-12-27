@@ -130,8 +130,21 @@ void read_profile() {
     saving().finish();
     saving().tell();
 }
+// The original's thread looks into every folder of the save (0x003FA2D4, 0x003F9C1C) and hands on what it found (0x00116CB0, from 0x00117154 on).
 void read_save_summaries() {
-    if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC
+    auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")));
+    if (!mode) return;
+    saving().finish();
+    saving().tell();
+    for (uint32_t i = 0; i < 3; ++i) {
+        FileSummary& file = mode->m_files[i];
+        file = {};
+        Blackboard profile, save;
+        const Saving::Found found = saving().look_into(String(("profile" + std::to_string(i)).c_str()), profile, save);
+        file.m_is_there = found == Saving::Found::kWhole && summarize(profile, save, file);
+        file.m_is_damaged = found == Saving::Found::kDamaged;
+    }
+    mode->m_files_are_read = true;   // @ 0x00133BCC
 }
 void make_main_camera() { make_camera_entity(game_entities(), "MainCamera"); }
 void show_minimap_board() {}

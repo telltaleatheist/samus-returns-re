@@ -105,3 +105,4 @@ button.stick_left,"The whole left stick, moved any way.",Left Stick
 button.stick_right,"The whole right stick, moved any way.",Right Stick
 button.four_keys,"Four keys in place of a stick. The places are keys' names, like W, A, S and D.",{up} {left} {down} {right}
 button.none,"In place of a button's name, when the player's settings give it no key and no button.",(no button)
+menu.damaged_save,"On a file's button at the title, in place of New File, when its save is there but damaged. There is room for about 15 letters.",Damaged save

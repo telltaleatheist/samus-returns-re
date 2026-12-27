@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/base/string.h"
@@ -71,6 +72,8 @@ void show_reserves(const FileSlot& slot, const FileSummary& file) {
 
 }  // namespace
 
+std::u16string g_damaged_save_text;
+
 // The original writes each of the ten tanks out. @ 0x004C5EE8
 void CLowerScreenMenu::show_file(uint32_t number) {
     FileSlot& slot = m_slots[number];
@@ -104,6 +107,12 @@ void CLowerScreenMenu::show_file(uint32_t number) {
         enable(false, slot.m_reserve_energy, slot.m_reserve_special, slot.m_reserve_missiles, slot.m_icon, slot.m_metroids, slot.m_difficulty,
                slot.m_completion, slot.m_time);
         enable(true, slot.m_new_game);
+        if (CLabel* const label = slot.m_new_game.get(); label && file.m_is_damaged) {   // FIX (A): the original shows it as empty
+            if (slot.m_new_game_text.empty()) slot.m_new_game_text = label->m_given;
+            label->set_text(g_damaged_save_text);
+        } else if (label && !slot.m_new_game_text.empty()) {
+            label->set_text(std::exchange(slot.m_new_game_text, {}));
+        }
         file.m_is_completed = file.m_metroid_2_unlocked = file.m_concept_art_unlocked = file.m_music_unlocked = false;
     }
     if (around) around->set_enabled(false);

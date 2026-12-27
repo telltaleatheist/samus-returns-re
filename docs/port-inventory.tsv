@@ -6465,7 +6465,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026F910	240	8			lua	weak	related code 0.82, strength 1.5: callers			
 0026FA00	60	4			lua	weak	related code 0.86, strength 1.5: callers	src/game/engine/game_object.cpp	game_take_back_mode_request_0026FA00	
 0026FA3C	108	4			unknown	none	no evidence			
-0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers			
+0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers	src/game/engine/game_steps.cpp read_save_summaries	files_at_title	
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
 0026FFB4	388	56			unknown	none	no evidence			
@@ -13054,11 +13054,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F8844	296	12		59	engine	high	file 59: reads its variable 00709518			
 003F896C	152	8		59	engine	high	file 59: reads its variable 00709518			
 003F8A04	404	40		857	engine	high	file 857: reads its variable 0079931C			
-003F8B98	3068	284		857	engine	high	file 857: between 003F8A04 and 003F9794			
+003F8B98	3068	284		857	engine	high	file 857: between 003F8A04 and 003F9794	src/game/menus/file_summary.cpp summarize	summarize_003F8B98, files_at_title	
 003F9794	420	8		857	engine	high	file 857: reads its variable 0079931C			
 003F9938	404	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::read	saves	
 003F9ACC	336	8		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::write	saves, new_game_in_play	
-003F9C1C	1048	64		857	engine	high	file 857: reads its variable 0079931C			
+003F9C1C	1048	64		857	engine	high	file 857: reads its variable 0079931C	src/game/engine/saving.cpp Saving::look_into	files_at_title	
 003FA034	440	24		857	engine	high	file 857: between 003F9C1C and 003FA1EC			
 003FA1EC	220	12		857	engine	high	file 857: reads its variable 0079931C			
 003FA2C8	4			857	engine	high	file 857: between 003FA1EC and 003FA2D4			

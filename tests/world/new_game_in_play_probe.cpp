@@ -23,6 +23,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/menus/file_summary.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/reflection/class.h"
@@ -215,10 +216,11 @@ int main() {
         run_game(kSteps, input, *files, nullptr, &presses);
         script::on_report = {};
         {
-            Blackboard kept;
-            const auto read = [&kept](const std::vector<uint8_t>& bytes) {
+            Blackboard kept, of_profile;
+            const auto read = [](const std::vector<uint8_t>& bytes) {
+                Blackboard scratch;
                 data::FileReader from(bytes);
-                return kept.read(from);
+                return scratch.read(from);
             };
             std::vector<std::string> names;
             for (const auto& each : std::filesystem::directory_iterator(folder / "profile0"))
@@ -227,7 +229,13 @@ int main() {
             bool damaged = false;
             int32_t version = 0;
             check(file::SaveKeeper(*saves, read).read("profile0", names, &written, &damaged) == file::SaveKeeper::Which::kLast && written.size() > 1, "the game is saved, and can be read");
-            check(kept.has_section(StringId("PLAYER").hash()) && kept.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her and of the game");
+            for (const auto& [name, bytes] : written) {
+                data::FileReader from(bytes);
+                (name == "pkprfl.bmssv" ? of_profile : kept).read(from);
+            }
+            check(kept.has_section(StringId("PLAYER").hash()) && of_profile.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her, and the profile what is kept of the game");
+            FileSummary shown;
+            check(summarize(of_profile, kept, shown) && shown.m_energy > 0, "the title would show it");
             check(std::filesystem::is_directory(folder / "profile0.before") && std::distance(std::filesystem::directory_iterator(folder), {}) == 2, "the save at the ship and the new game's are there, and nothing beside them");
             String start("");
             check(kept.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start) && start == "ST_SamusShip", "the last is the ship's");
@@ -237,7 +245,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 16;
+    constexpr int kChecks = 17;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

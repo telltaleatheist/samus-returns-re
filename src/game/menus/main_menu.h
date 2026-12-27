@@ -49,6 +49,7 @@ struct FileSlot {
     PartRef<CSprite> m_federation;                        // +0x14C
     PartRef<CSprite> m_weave;                             // +0x150
     FileSummary* m_file = nullptr;                        // +0x154, the mode's
+    std::u16string m_new_game_text;                       // ours alone: m_new_game's own, while it says that the save is damaged
 };
 
 // A quarter of the gallery's picture on the upper screen: the image, its frame, and the padlock over it while it isn't won.

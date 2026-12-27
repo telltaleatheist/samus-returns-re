@@ -19,6 +19,7 @@
 #include "app/script_log.h"
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
+#include "game/menus/file_summary.h"
 #include "game/menus/tutorial_window.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
@@ -227,12 +228,13 @@ int main(int argc, char** argv) {
         msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
         const auto [across, down, size] = settings.messages;
         msr::game::g_tutorial_window_place = {float(across) / 100, float(down) / 100, float(size) / 100};
-        msr::text::g_button_name = [&](uint64_t button) {
-            std::u16string name;
-            const std::string utf8 = msr::button_name(button, settings.controls, input.playing(), strings);
-            for (const char* at = utf8.c_str(); const Uint32 each = SDL_StepUTF8(&at, nullptr);) name += each < 0x10000 ? char16_t(each) : u'?';
-            return name;
+        const auto widened = [](const std::string& utf8) {
+            std::u16string wide;
+            for (const char* at = utf8.c_str(); const Uint32 each = SDL_StepUTF8(&at, nullptr);) wide += each < 0x10000 ? char16_t(each) : u'?';
+            return wide;
         };
+        msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, settings.controls, input.playing(), strings)); };
+        msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
