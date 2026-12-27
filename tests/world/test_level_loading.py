@@ -210,7 +210,6 @@ def arrange(calls, case):
     calls.write(CAMERA + 0x174, OTHER)
     calls.write(SCENARIO + 0xC, calls.object + 0x29C)               # its name: a String begins as a name's entry does
     calls.write(SCENARIO + 0x370, there("music"))
-    calls.write(calls.object + 0x17FC, HANDLE)
     calls.write(OTHER + 0x144, there("one_sub_area"))
     modes = [calls.there(mode) for mode in case.arguments[2:] if mode]
     for i, mode in enumerate(modes):
@@ -365,7 +364,7 @@ def load(name, level, scenario, /, during=None, fading=1, is_out=0, last=False, 
                                                   m_camera=text(""), m_fade_in=0, m59=0, m5A=1, m5C=text(""), m70=0, m71=0), **(wants or {})})
     old = dict(m_asked=1, m_level=text("old"), m_scenario=text("older"), m_start_point=text(""), m_player_name="", m_camera=text(""), m5C=text(""))
     game = Object("GameObject", **{**dict(m_mode=now, m_previous_mode=text(before), m_request=old, m_data_path=text("data/"), m_level="old_level",
-                                          m_scenario="old_scenario", m31C="", m1378=0, m1398=7, m17F4="one", m17F8="two", m_speed=0.5, m784=0.25,
+                                          m_scenario="old_scenario", m31C="", m1378=0, m_menu_of_play=dict(link_=Object("Link", users=1, object=Object("CTypedObject"))), m1398=7, m17F4="one", m17F8="two", m_speed=0.5, m784=0.25,
                                           m_fade_in_seconds=-1.0, m_board=dict(locked_=1),
                                           m_first_fade=dict(m_rectangle=Object("FadeRectangle", m_is_fading=fading), m_is_out=is_out)), **(members or {})})
     more = {"last": True} if last else {}

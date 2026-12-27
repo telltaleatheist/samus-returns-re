@@ -96,7 +96,6 @@ def before(calls, _case):
     calls.write(ITEMS + 0x60, hashed(ITEMS_SECTION))
     calls.write(calls.object + 0xF0, 0, 0, 0, HANDLE if calls.given("player") else 0)
     calls.write(calls.object + 0x318, 0)
-    calls.write(calls.object + 0x17FC, 0)
 
 
 def no_text(calls):
@@ -138,7 +137,7 @@ def keep_checkpoint_001802E0(rng):
         for played, kept in ((10.0, None), (10.0, 9.5), (10.0, 9.0), (3.0, 8.0)):
             now = drawn_board(rng, PLAYER=None if known is None else [("LevelID", "s", "a"), ("CheckPointKey", "s", known), ("StartPoint", "s", rng.choice(("ST_A", "ST_B")))],
                               GAME=None if kept is None else [("TotalPlayTime", "f", kept)])
-            yield Case(game(m_time_played=played, m_board=now, m_checkpoint_board=drawn_board(rng, PLAYER=rng.choice((None, [("CheckPointKey", "s", "CP_1")]))),
+            yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=played, m_board=now, m_checkpoint_board=drawn_board(rng, PLAYER=rng.choice((None, [("CheckPointKey", "s", "CP_1")]))),
                             m_saved_board=drawn_board(rng)), Object("String", **text(key)), Object("String", **text(start)), *way, uses=[ID])
 
 
@@ -156,7 +155,7 @@ def save_0026F074(rng):
     for key, same_too, known in itertools.product(KEYS, (0, 1), (None, "CP_1", "CP_2")):
         for _ in range(4):
             tanks = [(name, "b", rng.random() < 0.6) for name in SHARED if rng.random() < 0.7]
-            yield Case(game(m_time_played=10.0, m_board=drawn_board(rng, PLAYER=None if known is None else [("CheckPointKey", "s", known)], GAME=rng.choice((None, tanks))),
+            yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_board=drawn_board(rng, PLAYER=None if known is None else [("CheckPointKey", "s", known)], GAME=rng.choice((None, tanks))),
                             m_checkpoint_board=drawn_board(rng, PLAYER=rng.choice((None, [("CheckPointKey", "s", "CP_1")]))),
                             m_saved_board=drawn_board(rng, GAME=rng.choice((None, tanks[:2]))), m_profile_board=drawn_board(rng, SETTINGS=rng.choice((None, [("Sound", "f", 1.0)])))),
                        Object("String", **text(key)), Object("String", **text("ST_A")), same_too, 1, Block(bytes(8)), uses=[ID])
@@ -177,4 +176,4 @@ def go_back_to_checkpoint_00270138(rng):
     for player, life, where, played in itertools.product((0, 1), (None, [], [("ITEM_CURRENT_LIFE", "f", 40.0), ("ITEM_MAX_LIFE", "f", 199.0)], [("ITEM_MAX_LIFE", "f", 99.0)]),
                                                          (None, wheres, wheres[1:], wheres[:1] + wheres[2:], wheres[:2]), (None, 55.5)):
         kept = drawn_board(rng, PLAYER=where, ITEMS=life, GAME=None if played is None else [("TotalPlayTime", "f", played)])
-        yield Case(game(m_time_played=10.0, m_board=drawn_board(rng, PLAYER=wheres[:1]), m_checkpoint_board=kept, m_saved_board=drawn_board(rng)), answers={"player": [player]}, uses=[ID])
+        yield Case(game(m_menu_of_play=dict(link_=None), m_time_played=10.0, m_board=drawn_board(rng, PLAYER=wheres[:1]), m_checkpoint_board=kept, m_saved_board=drawn_board(rng)), answers={"player": [player]}, uses=[ID])
