@@ -5,8 +5,10 @@
 #include "crt/arm_float.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/gamma_ai.h"
 
 namespace msr::game {
 
@@ -42,6 +44,35 @@ bool CGammaMovement::touched(const Touch& touch, const MoveRound& round) {
 
 bool front_touched(MoveListener& whom, const Touch& touch, const MoveRound& round) {
     return std::bit_cast<int32_t>(canonical(touch.m_contact.m_normal.y)) >= 0x3F733333 || whom.touched(touch, round);   // 0.95
+}
+
+ActionAsked CGammaMovement::walking_action() {
+    const auto* const ai = dynamic_cast<const CGammaAIComponent*>(entity->way(Way::kAI));
+    const auto* const own = dynamic_cast<const CCharClassGammaMovement*>(its);
+    if (!ai || !ai->m_is_frozen || !own) return CEnemyMovement::walking_action();
+    ActionAsked asked;
+    StringId& name = asked.name;
+    const CAnimationComponent* const animation = animation_of(*entity);
+    const auto plays = [this](const StringId& of) { return !of.empty() && plays_action(*entity, of.c_str()); };
+    const auto has = [&](const StringId& of) { return !of.empty() && animation->find_action(StringId("FullBody"), of, false); };
+    if (animation && how_much == 0) {
+        name = own->frozen_relax;
+        if (shows == 2 && has(own->frozen_front_ends) && !plays(own->frozen_front)) name = own->frozen_front_ends;
+        if (shows == 3 && has(own->frozen_back_ends)) name = own->frozen_back_ends;
+        if (plays(own->frozen_front_ends)) name = own->frozen_front_ends;
+        else if (plays(own->frozen_back_ends)) name = own->frozen_back_ends;
+        shows = 1;
+    } else if (animation && ((0 <= way.x && 0 <= look.x) || !(crt::gt_or_nan(way.x, 0) || crt::gt_or_nan(look.x, 0)))) {
+        const bool begins = shows != 2 && has(own->frozen_front_begins) && !plays(own->frozen_front);
+        name = begins || plays(own->frozen_front_begins) ? own->frozen_front_begins : own->frozen_front;
+        shows = 2;
+    } else if (animation) {
+        const bool begins = shows != 3 && has(own->frozen_back_begins);
+        name = begins || plays(own->frozen_back_begins) ? own->frozen_back_begins : own->frozen_back;
+        shows = 3;
+    }
+    if (name.empty()) name = own->frozen_relax;
+    return asked;
 }
 
 namespace {

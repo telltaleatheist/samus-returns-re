@@ -7,10 +7,11 @@
 #include "game/math/matrix.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/alpha_ai.h"
+#include "game/world/gamma_attacks.h"
 
 namespace msr::game {
 
-// Left out: its attacks (0x003E90C4). vtable 0x006DB1EC
+// Left out: its other attacks (in 0x003E90C4). vtable 0x006DB1EC
 class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xC38;
@@ -18,9 +19,11 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     static void declare(Declare<CCharClassGammaAIComponent>& d);     // @ 0x003E7A3C
     const CClass* get_class() const override { return &s_class; }
 
+    void set_defaults() override;                                    // in the constructor. Left out: +0xD8, by which it finds its path anew when any block changes (0x002BB3F8). @ 0x003EB270
     void after_reading() override;                                   // @ 0x003E7A10
     void name_death_cameras() override;                              // @ 0x003E8D84
     void add_presets() override { m_presets += 3; }                  // @ 0x003E7988
+    void add_attacks() override;                                     // @ 0x003E90C4, with 0x003E8AB0 and 0x003E8FAC
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E7988
     Bounds3 fight_box(const CEntity& own) const override { return with_margin(CCharClassBaseAlphaAIComponent::fight_box(own), own, m_fight_box); }   // @ 0x005C1EA4
     const DeathCameras& death_cameras(const CEntity& own) const override;   // @ 0x005C2008
@@ -58,7 +61,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     float m_ram_speeds_up = 2.0f;                    // +0x230
     float m_ram_crazy_for = 2.5f;                    // +0x234
     float m_ram_crazy_of_wall_for = 2.5f;            // +0x238
-    // +0x23C not kept, 48 bytes: the names of its actions for climbing
+    // +0x23C not kept, 48 bytes: the names of its actions for climbing, which are the same for all (gamma_climb.cpp)
     float m_climbs_up_from = 500.0f;                 // +0x26C, the wall
     float m_climbs_down_from = 125.0f;               // +0x270
     float m_stagger = 300.0f;                        // +0x274, how fast a super missile throws it back
@@ -85,12 +88,15 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     StringId m_missile_plasma_effect{""};            // +0x308
     float m_stagger_damage = 300.0f;                 // +0x30C, on the ground
     float m_stagger_pause = 8.0f;                    // +0x310, seconds
-    // +0x314 not kept, 2340 bytes: two numbers that nothing found reads, and its attacks
+    // +0x314 not kept, 1904 bytes: two numbers that nothing found reads, and its other attacks
+    CCharClassGammaClimbAttack m_climb_attack;       // +0xA84
+    CCharClassGammaLandingAttack m_landing;          // +0xB10
+    CCharClassGammaTakeOffAttack m_takeoff;          // +0xBAC
 };
 
-// Left out until it can land: how it lands and takes off by itself (0x00311AC4, 0x00313794), climbs (0x0031111C) and staggers there (in 0x00314004); all that ice does to it (0x003107FC, 0x0030FCD0,
-// 0x00310578, 0x003135B0); valves (0x00312E3C, 0x00313FC8), which come in later areas; what a Super Missile does (in 0x003141A8); what plasma keeps off, and that a hit
-// has it go faster for a time, which its settings don't ask for (0x00313468); the lightning on its mouth and shell (0x00311EC4, 0x00312074); and its cries in its lair. vtable 0x006D0468
+// It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
+// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what a Super Missile does (in 0x003141A8); what plasma keeps off;
+// the lightning on its mouth and shell (0x00311EC4, 0x00312074); its cries in its lair, that an action protects its core for a time (0x00311DBC), and that this hears of a place there (0x00311068). vtable 0x006D0468
 class CGammaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1124;
@@ -101,26 +107,106 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     CGammaAIComponent() = default;                                   // @ 0x0031589C
     void renew() override;                                           // @ 0x00311614
     void begin_play() override;                                      // @ 0x00314EC8
+    // Left out: the lightning on its mouth and shell. @ 0x0030FA4C
+    void turned_off() override;
+    bool may_change_path() const override { return m_speed == m_speed_wanted; }   // @ 0x005ADA48
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x00313A94
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AE75C
     HitResult met_hit(Hit& hit) override;                            // @ 0x003141A8
     void died(const Hit& hit) override;                              // it is thrown away from her. @ 0x003138FC
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AE7E4, 0x005AE7A0
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00315498
+    void was_hurt(const Hit& hit) override;                          // an ice beam may freeze it, and enough of all has it stagger on the ground. @ 0x00314004
+    void hold_ends() override;                                       // it flies off, or flees and thaws. @ 0x00315800
+    void attack_ended(const CAttack* attack) override;               // @ 0x0030FC30
+    void movement_changed() override;                                // @ 0x003130E8
+    float speed_factor() const override { return m_speed * m_speed_factor; }   // @ 0x005AE788
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others. @ 0x00312BE8
     const Touch* ground_touch() const override;                      // while it flies what is under it. @ 0x005AE7A8
 
     void add_valve(const char*) {}                                   // one that it can hide in: not yet. @ 0x00313FC8
 
+    // How a wall on its way stands to it.
+    enum class Climb : int32_t {
+        kNothing = 0,
+        kLooksAway = 1,
+        kClimbs = 2,                                 // it has begun to
+        kAtWall = 3,                                 // that it can't climb
+        kTooNear = 4,
+        kNotYet = 5,
+        kNotYetAtWall = 6,
+        kCannot = 7,                                 // nothing found says it
+    };
+    // Whether it can climb what is before it that way, which m_climb keeps, and it begins to where it stands right for it. `off`: how far it still is
+    // from there, unchanged without a wall. @ 0x0031111C, 0x00313124
+    Climb climb(const Vector3& way, float* off);
+
+    float free_way(float side) const;                // how far its path goes on that way, or how near a wall there is. In 0x0027D4F8
+    const CCharClassGammaAIComponent& settings() const { return *static_cast<const CCharClassGammaAIComponent*>(own()); }
+
+    // Parts of step().
+    void step_until_landing(float delta);            // @ 0x00311AC4
+    void step_until_takeoff(float delta);            // @ 0x00313794
+    void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
+    void step_speed(float delta);                    // @ 0x00313468
+
+    void takes_off() { thaw(true); }                 // it is in the air from now on. @ 0x0030FCC4
+    void freeze();                                   // @ 0x003107FC
+    void thaw_in(float seconds, bool on_ground);     // unless it thaws already. Inline in 0x003135B0, 0x00294070 and more
+
+    float m_frozen_left = 0;                         // +0xCC8, seconds
     bool m_is_frozen = false;                        // +0xCCC
+    float m_thaws_in = 0;                            // +0xCD0, seconds
+    bool m_thaws_on_ground = false;                  // +0xCD4, for sure
+    // +0xCD8 not kept, 4 bytes: the number of the material that ice colors
+    float m_own_color[4]{0, 0, 0, 0};                // +0xCDC, of that without ice
+    bool m_begins_to_thaw = false;                   // +0xCEC, and will show it
+    bool m_wants_to_land = false;                    // +0xCED
+    bool m_wants_to_take_off = false;                // +0xCEE
     bool m_wants_to_flee = false;                    // +0xCEF
     bool m_wants_a_valve = false;                    // +0xCF0
+    // +0xCF1 not kept, 1 byte: which of the reasons for a valve
+    float m_landing_in = -1.0f;                      // +0xCF4, seconds; below 0: not drawn yet, as the next
+    float m_takeoff_in = -1.0f;                      // +0xCF8
+    float m_takeoff_at_last_in = -1.0f;              // +0xCFC, after those, without an attack
+    float m_flight_in = -1.0f;                       // +0xD00
+    // +0xD04 not kept, 4 bytes: the same for a valve
+    int32_t m_ground_attacks = 0;                    // +0xD08, since it is there
+    int32_t m_air_attacks = 0;                       // +0xD0C
+    float m_frozen_damage = 0;                       // +0xD10
+    bool m_was_climbing = false;                     // +0xD14
+    bool m_sees_target = false;                      // +0xD15
+    float m_sees_for = 0;                            // +0xD18, seconds
+    float m_sees_not_for = 0;                        // +0xD1C
+    bool m_target_over_floor = false;                // +0xD20, one of the level's for it, as the next
+    float m_target_over_for = 0;                     // +0xD24, seconds
+    float m_target_not_over_for = 0;                 // +0xD28
+    float m_same_floor_for = 0;                      // +0xD2C, both of them over one
+    Climb m_climb = Climb::kNothing;                 // +0xD30
     bool m_core_is_protected = false;                // +0xD84
+    float m_core_protected_for = 0;                  // +0xD88, seconds left
+    bool m_protects_core = false;                    // +0xD8C, once it is on its path
+    float m_speed = 1.0f;                            // +0xD90, so many times its usual one
+    float m_speed_wanted = 1.0f;                     // +0xD94
+    float m_speed_left = 0;                          // +0xD98, seconds
+    float m_speed_for = 0;                           // +0xD9C
+    // +0xDA0 not kept, 12 bytes: those floors, g_nav_mesh's here, and over which of them it and its target are
     Touch m_ground;                                  // +0xDAC, under it while it flies
     Vector3 m_lair_tile{0, 0, 0};                    // +0xDFC, for the script of its lair, as the next
     StringId m_lair_callback{""};                    // +0xE08
+    float m_stagger_damage = 0;                      // +0xE0C
+    float m_since_stagger = -1.0f;                   // +0xE10, seconds; below 0: never
     float m_arena_life = -1.0f;                      // +0xE14, it leaves its arena with that much; nothing ported asks
+    CGammaClimbAttack m_climb_attack;                // +0x10D8
+    CGammaLandingAttack m_landing;                   // +0x10F0
+    CGammaTakeOffAttack m_takeoff;                   // +0x110C
 
  private:
-    const CCharClassGammaAIComponent& settings() const { return *static_cast<const CCharClassGammaAIComponent*>(own()); }
+    void thaw(bool takes_off);                       // @ 0x0030FCD0
+    void step_ice(float delta, bool was_touched);    // @ 0x00310578
+    void step_sight(float delta);                    // @ 0x00311B98
+    void protect_core(float delta);                  // @ 0x00312470
+    void color_by_ice(bool on);
 };
 
 // vtable 0x006D5E9C

@@ -27,7 +27,7 @@ class CCharClassGammaMovement : public CCharClassEnemyMovement {
 // Its front met something, and `whom` hears of it, but not of what is flat under that. @ 0x002BD4F0
 bool front_touched(MoveListener& whom, const Touch& touch, const MoveRound& round);
 
-// Left out until ice does something to it: its actions on the ground while it is frozen (0x002BD458). vtable 0x006CD91C
+// vtable 0x006CD91C
 class CGammaMovement : public CEnemyMovement {
  public:
     static constexpr uint32_t k3dsSize = 0x40C;
@@ -39,6 +39,8 @@ class CGammaMovement : public CEnemyMovement {
     bool touched(const Touch& touch, const MoveRound& round) override;
 
  protected:
+    // In its walking state: other actions while it is frozen. @ 0x0041C068, made by 0x002BD458
+    ActionAsked walking_action() override;
     void move_front(StepFrame& frame, MoveState& state) override;    // @ 0x002BD584
 };
 

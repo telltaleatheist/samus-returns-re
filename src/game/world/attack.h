@@ -41,7 +41,7 @@ struct AttackAsked {                                 // @ 0x002E3E90
     List<CAttack*> m_may{};                          // +0x18, a list with a fixed room in the original
 };
 
-// Left out: the least and the most distance from the middle of the target (vtable +0x40, 0x005E270C). vtable 0x006E0704
+// vtable 0x006E0704
 class CAttack : public CTypedObject {
  public:
     static constexpr uint32_t k3dsSize = 0x10;
@@ -63,6 +63,9 @@ class CAttack : public CTypedObject {
     virtual void met(CEntity& /*own*/, const Touch&) {}              // vtable +0x34, its movement was stopped
     virtual float pause_after(CEntity& own, int32_t preset) const;   // the seconds until the next, after one with that preset. vtable +0x38. @ 0x005E28E8
     virtual StringId action(CEntity& own) const;                     // that it plays. vtable +0x3C. @ 0x005E26D4
+
+    // The least and the most distance from the middle of its target, with that preset; -1 for any. vtable +0x40. @ 0x005E270C
+    virtual void distances(int32_t preset, float* least, float* most) const;
 
     // Its settings' preset of that number, or, when this is the attack that its AI is forced to, of the forced number. @ 0x005E2E84
     const CAttackPreset* preset(int32_t number) const;

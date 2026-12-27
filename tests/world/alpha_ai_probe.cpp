@@ -236,7 +236,7 @@ int main() {
             now->ai.CBossAIComponent::step(words.real());
             show(*now);
         } else if (what == "attacked") {
-            now->ai.attack_ended();
+            now->ai.attack_ended(nullptr);
             show(*now);
         } else if (what == "floors") {
             delete g_level_shapes;

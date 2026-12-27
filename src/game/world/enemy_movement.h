@@ -67,6 +67,7 @@ class CEnemyMovement : public CCharacterMovement {
     ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     virtual Vector2 looks_on_path() const;                           // to which side it means to go on. vtable +0x14C. @ 0x005A9248
 
+    void go_over_to(State to);                                       // that, and its AI hears of it. @ 0x002BC838
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
 
     void tells(StepListener& who);                                   // from now on. @ 0x002B90FC
@@ -97,6 +98,7 @@ class CEnemyMovement : public CCharacterMovement {
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
 
  protected:
+    virtual ActionAsked walking_action();                            // as that state has it, vtable +0x1C of it. @ 0x003B0AE4
     float leans_on_path() const;                                     // with the ground, but not on two legs
     Motion motion_of(StepFrame& frame) const;                        // for the mover, with the speeds that it has now
     void take_moved(const Moved& moved, StepFrame& frame);
@@ -127,7 +129,6 @@ class CEnemyMovement : public CCharacterMovement {
     void show_move(StepFrame& frame, Vector3& new_look);
     StringId flying_action(float* seconds);                          // @ 0x003A12D8
     ActionAsked side_action();                                       // of one that is seen from the side, which it may turn round. @ 0x00371FBC
-    ActionAsked walking_action();                                    // @ 0x003B0AE4
 };
 
 // One that is seen from the side, and looks left or right. vtable 0x006D2968

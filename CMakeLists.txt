@@ -409,6 +409,8 @@ add_library(msr_game STATIC
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
   src/game/world/gamma_ai.cpp
+  src/game/world/gamma_attacks.cpp
+  src/game/world/gamma_climb.cpp
   src/game/world/gamma_movement.cpp
   src/game/world/grab_component.cpp
   src/game/world/all_ai.cpp

@@ -1,8 +1,8 @@
 # The Gamma Metroid
 
-The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai` compares with the original, `gamma_in_play` is the fight in the game.
+The first one, `Gamma_001`, is in `s025_area2b`. `src/game/world/gamma_ai.h`, `gamma_attacks.h`, `gamma_climb.cpp`, `gamma_movement.h` and `src/game/behavior/gamma_behaviors.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `gamma_ai` compares with the original, `gamma_in_play` is the fight in the game.
 
-So far it is there, flies, and can be killed. It doesn't attack, never lands, and ice does nothing to it but the damage.
+So far it is there, flies, lands, chases Samus along the ground and over walls, takes off again, can be frozen and can be killed. Nothing that it does hurts her yet.
 
 ## The fight
 
@@ -19,14 +19,42 @@ A hit counts by the kind of the collider that it touches (0x3141A8):
 | where | |
 |---|---|
 | `core` | hurts it. Not for a moment after it was frozen, except by a boost of Samus's |
-| `mouth`, `neck`, `chin` | hurts it, unless its action has "Gamma FX Mouth": then there is lightning on it. In twenty seconds of flight it always had that |
+| `mouth`, `neck`, `chin` | hurts it, unless its action has "Gamma FX Mouth": then there is lightning on it. In ten seconds of flight it always had that |
 | elsewhere | nothing |
 
-There, a missile, ice or a boost of Samus's counts, a plain beam doesn't. A bomb does only where its action has "Gamma Bomb Vulnerable" (which ones have it wasn't looked up), and that isn't ported. The damage is multiplied by the numbers in the balance file, of their own for an Evolved one and for while Samus holds it (0x312728).
+There, a missile, ice or a boost of Samus's counts, a plain beam doesn't. A bomb does only at its core, where its action has "Gamma Bomb Vulnerable" (which ones have it wasn't looked up): then it is thrown into the air and thaws. The damage is multiplied by the numbers in the balance file, of their own for an Evolved one and for while Samus holds it (0x312728).
 
 This one has 2000 of life: twenty missiles at its core.
 
 **It dies** with one of two cameras, in the air or on the ground (0x5C2008), and is thrown away from her at 800 (0x3138FC). Then as for an Alpha: the DNA comes out, it is counted, the doors open.
+
+## Between air and ground
+
+Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, `TAKEOFF` and `CLIMB`, which are chosen as its others are. The first two come before all others (0x312BE8). Seconds from this Gamma's file:
+
+| it | wants to when | and can where |
+|---|---|---|
+| lands | it has flown for 12 to 15 (0x311AC4) | it looks to a side, nothing is in its way, and the edge under the place it would come to reaches half its width to both sides (0x5B5E5C) |
+| takes off | it was on the ground for 12 to 15 and made an attack there, else 5 to 10 later without one (0x313794); at once when Samus lets go of it (0x315800) | anywhere on the ground |
+
+**On the ground it chases her** (0x281FE8). It goes until its target is between 350 and 500 away, or as far as the attack wants that comes next, a little farther in than it must so that it doesn't start and stop, and stands there. Where it can't get to her it goes under or over her. If she jumps over it, it waits. While she hangs from something it counts her as within its reach 45 higher than others do (0x3EB270, 0x259580).
+
+**A wall on its way** (0x5ADA64) counts if it is 200, 300 or 400 high, to within 20, and upright; a drop at the end of its path the same way. It climbs up from 300 before the wall and down from 125 before the edge, to within 5, and goes there first (0x313124). `CLIMB` is for a wall that it can't climb, with Samus hanging on it.
+
+**It staggers** on the ground after 300 of damage, at most every 8 seconds, if its action allows that (0x314004).
+
+## Ice
+
+A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). It falls to the ground if it flew, is colored, and has other actions for walking. The time of 20 seconds starts anew with each such shot. It thaws (0x310578):
+
+- when that time is over, or at once after Samus has hung from the Grapple Beam for longer than 5 seconds: 1 second later;
+- in one of four cases where it would flee (0x3135B0): 0.1 seconds later. In the others it flees and thaws where that ends, 3 seconds later. It would after 500 of damage in ice, when Samus is near by with no floor of the level's list under her for 2 seconds, when both have been over the same floor for 2 seconds and it couldn't get to her, or after 3 to 5 seconds and an attack.
+
+**It flees** (0x27D4F8) away from her until it has climbed one wall and is far from any end, is 2500 from where it began and sees her, or can go no farther.
+
+When it has thawed it flies off or stays on the ground, one as often as the other, but always stays where it was to thaw at once. For a moment its core is protected: 1 second on the ground, in the air 1.5 from when it is on its path (0x312470).
+
+**The floors** are a list at the end of the level's `.bmsnav`, by the name of the group that a creature is of.
 
 ## Turning round
 
@@ -34,10 +62,8 @@ On the ground its action for that is "turn180" once Samus has the High Jump Boot
 
 ## Left out
 
-- **On the ground:** landing and taking off (0x311AC4, 0x313794), the chase (0x28F168 over 0x281FE8), climbing (0x31111C), staggers (0x314004).
-- **Ice:** freezing and thawing (0x3107FC, 0x30FCD0, 0x310578), fleeing (0x27DCDC), its actions then (0x2BD458).
-- **All its attacks** (0x3E90C4), and with them the lightning on its mouth and its shell (0x311EC4, 0x312074).
+- **All its attacks that hurt** (0x3E90C4), and that none may come twice in a row (0x5A1DA8); and with them the lightning on its mouth and its shell (0x311EC4, 0x312074).
 - **What a Super Missile does** (in 0x3141A8), and that it dodges one. She has none before a later area.
 - **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
-- **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time (0x313468).
+- **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.
 - Its cries before Samus comes (in 0x313A94).

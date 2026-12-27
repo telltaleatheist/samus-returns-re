@@ -2,7 +2,8 @@
 """The AI of a Gamma Metroid and how it moves, ours (src/game/world/gamma_ai.h, gamma_movement.h) against the original's: its settings as they are made and after their file (0x3EB270, 0x3E7A10) with the
 cameras of its death (0x3E8D84), which of them counts (0x5C2008), the action that turns it round (0x5C1DF4), what a hit comes to (0x3141A8 with 0x312728), whether it goes as fast as its action
 moves and which ground is under it (0x5AE75C, 0x5AE7A8), how far under it that is looked for (0x313A94), what it plays when it meets something as it falls (0x2BD204), which contacts of its front count
-(0x2BD4F0), and that its lightning goes through the Screw Attack (0x396EC0). Hits, numbers, places and what its action says are drawn.
+(0x2BD4F0), that its lightning goes through the Screw Attack (0x396EC0),
+when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), and how a hit has it go faster for a time (0x313468). Hits, numbers, places and what its action says are drawn.
 
 Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have.
 Not run, as ours leaves it out: that it dodges, staggers in the air or falls for a bomb: its action is never open to those here.
@@ -26,6 +27,9 @@ TAGS = ("Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init")
 WORDS = (*range(0x1C4, 0x23C, 4), 0x26C, 0x270, 0x274, 0x278, 0x2B8, 0x2BC, 0x2C8, 0x2CC, 0x2D0, *range(0x2E0, 0x2F4, 4), 0x2F8, 0x30C, 0x310)
 TEXTS = (0x2D4, 0x2D8, 0x2DC, 0x2F4, 0x2FC, 0x300, 0x304, 0x308)
 now.update(boots=0, down=2000)
+FLAGS = (0xCED, 0xCEE, 0xCEF, 0xCEC)
+TIMES = (0xCF4, 0xCF8, 0xCFC, 0xD00, 0xCD0, 0xD10, 0xD28, 0xD2C, 0x34, 0xD94, 0xD98, 0xD9C)
+WAITS = (*range(0x1CC, 0x1F0, 4), 0x20C, 0x2F0)
 
 
 def start():
@@ -34,7 +38,7 @@ def start():
 
 
 STANDS = {0x186F58: lambda: now["boots"], 0x1E1FF8: start, 0x2B705C: lambda: out.append("met") or now["stops"], 0x326564: lambda: out.append(f"kinds {word(guest.arg(2) + 0x64):x}") or 1,
-          **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x313468, 0x311B98, 0x312E3C, 0x313794, 0x3135B0, 0x311AC4, 0x310578)}}
+          **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x311B98, 0x312E3C, 0x310578)}}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -79,7 +83,7 @@ class Original(alpha_ai.Original):
             guest.put(its + 0x16C, *given)
             guest.call(0x3E7A10, its)
             guest.call(0x3E8D84, its)
-            out.append(f"read {byte(its + 0x11C)} {byte(its + 0x54)} {word(its + 0x58):x}")
+            out.append(f"read {byte(its + 0x11C)} {byte(its + 0x54)} {word(its + 0x58):x} {byte(its + 0x99)} {word(its + 0x118):x}")
             for at in (its + 0x124, its + 0x288):
                 rows = " ".join(f"{word(each):x} {byte(each + 4)} {word(each + 8):x} {word(each + 12):x} {guest.said(each + 16)}" for each in (at + 8, at + 0x1C))
                 out.append(f"cameras {byte(at)} {byte(at + 1)} {byte(at + 2)} {word(at + 4):x} {rows}")
@@ -147,10 +151,39 @@ class Original(alpha_ai.Original):
         elif what == "falls":
             guest.put(entity + 0x12C, 0)
             uc.reg_write(attack_choice.S0, given[0])
+            now["random"] = [0] * 4
             guest.call(0x313A94, a)
             if "path" not in out:
                 out.append("no path")
             out.append(f"ground {self.place_of(word(a + 0xDAC))}")
+        elif what == "waits":
+            flies, frozen, *flags = given[:6]
+            for at, value in zip((0xCCC, *FLAGS, 0xCD4), (frozen, *flags, 0)):
+                uc.mem_write(a + at, bytes([value]))
+            guest.put(a + 0xD08, given[6])
+            guest.put(a + 0xD90, bits(1.0))
+            for at, value in zip((*(a + each for each in TIMES), *(its + each for each in WAITS)), given[7:30]):
+                guest.put(at, value)
+            in_air, x, delta, *now["random"] = given[30:]
+            guest.new_name(its + 0x2F4, b"2ais")
+            guest.put(self.target + 0x148, hers := room(0x100))
+            uc.mem_write(hers + 0x81, bytes([in_air]))
+            now["target"] = self.target
+            for whom, at in ((entity, 0), (self.target, x)):
+                guest.put(whom + 0x70, at)
+                guest.put(whom + 0x80, 0)
+                guest.put(whom + 0x90, 0)
+            for part in (0x313468, 0x311AC4 if flies else 0x3135B0 if frozen else 0x313794):
+                uc.reg_write(attack_choice.S0, delta)
+                guest.call(part, a)
+            guest.put(self.target + 0x148, 0)
+            out.append("wants " + " ".join(str(byte(a + each)) for each in (*FLAGS, 0xCD4)) + "".join(f" {word(a + each):x}" for each in (0xCF4, 0xCF8, 0xCFC, 0xD00, 0xCD0, 0xD90, 0xD94, 0xD98, 0xD9C)))
+            out.append(f"left {len(now['random'])}")
+            uc.mem_write(a + 0xCCC, bytes([0]))
+            for at in (*FLAGS, 0xCD4):
+                uc.mem_write(a + at, bytes([0]))
+            for at, value in zip(TIMES, (-1, -1, -1, -1, 0, 0, 0, 0, 0, 1, 0, 0)):
+                guest.put(a + at, bits(value))
         done = out[:]
         out.clear()
         return done
@@ -170,6 +203,12 @@ def requests(rng):
         yield "hurts", a(("electricdischarge", "electricdischargetargeted", "core")), a((0, 1, 1 << 20)), a((0, 1, 1))
         for _ in range(4):
             yield "meets", bits(a((0, rng.uniform(-900, 900)))), bits(a((0, rng.uniform(-1, 1)))), bits(a((0, rng.uniform(-1, 1), rng.uniform(-1, 0)))), bits(a((rng.uniform(-1, 1), rng.uniform(0.9, 1), 1))), a((0, 1))
+        for _ in range(6):
+            time = lambda: bits(a((-1, 0, rng.uniform(0, 0.03), rng.uniform(0, 9))))                 # noqa: E731
+            pairs = [bits(each) for _ in range(4) for each in sorted((rng.uniform(1, 9), rng.uniform(1, 9)))]
+            yield ("waits", a((0, 0, 1)), a((0, 1)), *(a((0, 0, 0, 1)) for _ in range(4)), a((0, 0, 1, 3)), *(time() for _ in range(4)), bits(a((0, 0, 2))), bits(a((0, 60))), bits(a((0, 1.9, 2.1))), bits(a((0, 1.9, 2.1))),
+                   bits(a((0, 1.9, 2.1))), bits(a((1, 0.5, 1.8))), bits(a((0, 0.01, rng.uniform(0, 1)))), bits(a((0, 0.3, 1))), *pairs, bits(50), bits(0.5), bits(0.56), a((0, 1)), bits(rng.uniform(-900, 900)), bits(1 / 60),
+                   rng.randrange(1 << 31), rng.randrange(1 << 31))
         floors = [value for _ in range(a((0, 1, 2))) for value in (rng.uniform(-300, 300), rng.uniform(-2300, -300), rng.uniform(200, 500))]
         circles = [floors[i:i + 3] for i in range(0, len(floors), 3)]
         tops = [at[1] + math.sqrt(at[2] ** 2 - (x - at[0]) ** 2) for at in circles if abs(x - at[0]) < at[2]]
@@ -198,13 +237,13 @@ def main():
         for line in requests(rng):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update(each[:5] if each[:3] == "hit" else each for each in wanted if line[0] != "settings")
+            found.update(each[:5] if each[:3] == "hit" else each[:15] if each[:5] == "wants" else each for each in wanted if line[0] != "settings")
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case in ("hit 0", "hit 1", "hit 7", "turns ''", "turns 'turn180'", "turns 'turn180back'", "turns 'frozenturn180'", "turns 'frozenturn180back'", "in the air 0", "in the air 1", "flies 0", "flies 1", "own ground 1",
-                 "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
+                 "left 1", "left 2", "wants 1 0 0 0 0", "wants 0 1 0 0 0", "wants 0 0 1 0 0", "wants 0 0 0 1 1", "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
         if found[case] < 20:
-            raise SystemExit(f"hardly any case of {case}: {found}")
+            raise SystemExit(f"hardly any case of {case}: {found[case]}")
     print(f"{count} requests alike, {found['hit 0']} hits that may hurt, {found['hit 7']} that can't, {found['path']} times other ground")
 
 

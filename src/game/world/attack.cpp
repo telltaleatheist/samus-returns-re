@@ -44,6 +44,15 @@ float CAttack::pause_after(CEntity&, int32_t number) const {
     return its ? its->pause() : 0.0f;
 }
 
+void CAttack::distances(int32_t number, float* least, float* most) const {
+    *least = *most = -1.0f;
+    if (!m_entity || !m_its || !dynamic_cast<const CAttackPreset_Default*>(preset(number))) return;
+    const CEntity* const target = target_of(*m_entity);
+    const float half = target ? target->mC0 : 0.0f, near = m_its->least_distance(*m_entity), far = m_its->most_distance(*m_entity);
+    if (near >= 0) *least = canonical(near + half);
+    if (far >= 0) *most = canonical(far + half);
+}
+
 StringId CAttack::action(CEntity& own) const { return m_its ? m_its->action(own) : StringId(""); }
 
 bool CAttack::ai_lets(const AttackAsked& asked) const {

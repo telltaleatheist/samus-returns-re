@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/mover.h"
 #include "game/collision/shape.h"
@@ -44,6 +45,7 @@ struct Words {
 
 constexpr const char* kTags[] = {"Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init"};
 uint32_t tags = 0;
+std::vector<int32_t> drawn;                          // what comes next of random numbers, the last first
 
 struct Creature {
     CCharClassGammaAIComponent settings;
@@ -68,7 +70,9 @@ void show_settings(CCharClassGammaAIComponent& its, Words& words) {
         std::printf(" '%s'", each->c_str());
     its.m_camera_from = int32_t(words.next()), its.m_camera_comes_for = words.real(), its.m_camera_goes_for = words.real();
     its.after_reading();
-    std::printf("\nread %d %d %x\n", its.m_chooses_ahead, its.m_leaves_path, bits(its.m_past_path));
+    CCharClassGammaAIComponent made;                 // as every one is before its file is read
+    made.set_defaults();
+    std::printf("\nread %d %d %x %d %x\n", its.m_chooses_ahead, its.m_leaves_path, bits(its.m_past_path), int(made.m_follows), bits(made.m_reaches_hanging));
     for (const DeathCameras* const each : {&its.m_death_cameras, &its.m_air_death_cameras}) {
         std::printf("cameras %d %d %d %x", each->m_is_named, each->m_other_way, each->m_other_side, bits(each->m_goes_for));
         for (const DeathCameras::Camera* const one : {&each->m_from_afar, &each->m_close}) std::printf(" %x %d %x %x %s", uint32_t(one->m_frame), one->m_comes, bits(one->m_factor), bits(one->m_comes_for), one->m_file.c_str());
@@ -89,6 +93,13 @@ int ground_of(const Creature& of) {
 }
 
 }  // namespace
+
+int32_t msr::crt::random() {
+    const int32_t its = drawn.empty() ? 0 : drawn.back();
+    if (!drawn.empty()) drawn.pop_back();
+    return its;
+}
+void msr::crt::seed_random(uint32_t) {}
 
 // In place of the game's, which would need the actions of a file.
 bool msr::game::action_has(const CEntity&, const char* tag) {
@@ -211,6 +222,38 @@ int main() {
             now->ai.step(words.real());
             const int ground = ground_of(*now);
             std::printf("%s\nground %s\n", now->ai.m_path_is_old ? "path" : "no path", ground < 0 ? "none" : std::to_string(ground).c_str());
+        } else if (what == "waits") {
+            auto& ai = now->ai;
+            auto& its = now->settings;
+            const bool flies = words.next();
+            ai.m_is_frozen = words.next();
+            for (bool* const each : {&ai.m_wants_to_land, &ai.m_wants_to_take_off, &ai.m_wants_to_flee, &ai.m_begins_to_thaw}) *each = words.next();
+            ai.m_ground_attacks = int32_t(words.next());
+            for (float* const each : {&ai.m_landing_in, &ai.m_takeoff_in, &ai.m_takeoff_at_last_in, &ai.m_flight_in, &ai.m_thaws_in, &ai.m_frozen_damage, &ai.m_target_not_over_for, &ai.m_same_floor_for, &ai.m_unreached_for, &ai.m_speed_wanted,
+                                      &ai.m_speed_left, &ai.m_speed_for, &its.m_least_until_landing, &its.m_most_until_landing, &its.m_least_until_takeoff, &its.m_most_until_takeoff, &its.m_least_more_until_takeoff,
+                                      &its.m_most_more_until_takeoff, &its.m_least_until_flight, &its.m_most_until_flight, &its.m_flees_of_damage, &its.m_thaws_at_once_chance, &its.m_hit_speed_for})
+                *each = words.real();
+            its.m_hit_speed_curve = StringId("2ais");
+            ai.m_speed = 1.0f, ai.m_thaws_on_ground = false;
+            CGammaMovement hers;
+            hers.in_air = words.next();
+            player->ways[size_t(Way::kMovement)] = &hers;
+            entity.place.put_at({0, 0, 0});
+            player->place.put_at({words.real(), 0, 0});
+            const float delta = words.real();
+            const int32_t next = int32_t(words.next());
+            drawn = {int32_t(words.next()), next};
+            ai.step_speed(delta);
+            if (flies) ai.step_until_landing(delta);
+            else if (ai.m_is_frozen) ai.step_until_flight(delta);
+            else ai.step_until_takeoff(delta);
+            player->ways[size_t(Way::kMovement)] = nullptr;
+            std::printf("wants %d %d %d %d %d", ai.m_wants_to_land, ai.m_wants_to_take_off, ai.m_wants_to_flee, ai.m_begins_to_thaw, ai.m_thaws_on_ground);
+            for (const float each : {ai.m_landing_in, ai.m_takeoff_in, ai.m_takeoff_at_last_in, ai.m_flight_in, ai.m_thaws_in, ai.m_speed, ai.m_speed_wanted, ai.m_speed_left, ai.m_speed_for}) std::printf(" %x", bits(each));
+            std::printf("\nleft %zu\n", drawn.size());
+            drawn.clear();
+            ai.m_is_frozen = ai.m_wants_to_land = ai.m_wants_to_take_off = ai.m_wants_to_flee = ai.m_begins_to_thaw = ai.m_thaws_on_ground = false;
+            ai.m_thaws_in = ai.m_frozen_damage = 0;
         }
         std::puts(".");
         std::fflush(stdout);

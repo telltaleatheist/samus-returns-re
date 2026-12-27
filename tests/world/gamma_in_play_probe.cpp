@@ -1,5 +1,6 @@
 // The game itself, without a window, with the first Gamma Metroid of Area 2. Samus comes to where it is, and the fight begins. It flies along its paths. A missile hurts it at its core alone, and beams
-// without ice do nothing. Then missiles take all its life: in the air it has a camera of its own for that, its DNA comes out, and once Samus has it the Metroid is counted and the doors open.
+// without ice do nothing. It lands and comes near her. An ice beam at its core freezes it, it thaws, and in the end it is in the air again. Then missiles take all its life: its DNA comes out, and once
+// Samus has it the Metroid is counted and the doors open.
 #include <cmath>
 #include <cstring>
 
@@ -90,7 +91,7 @@ const Part kParts[] = {
         std::printf("  life %.0f\n", double(it.life->life()));
         return true;
     }},
-    {"it flies", 700, [](uint32_t since) {
+    {"it flies", 400, [](uint32_t since) {
         static float went = 0, left = 1e9f, right = -1e9f;
         static bool flew = true;
         static Vector3 last;
@@ -101,9 +102,9 @@ const Part kParts[] = {
         flew &= it.moves->is_flying() && action_has(*it.own, "Gamma FX Mouth");
         left = std::min(left, last.x), right = std::max(right, last.x);
         if (since % 60 == 0) save("gamma_flies_" + std::to_string(since));
-        if (since < 600) return false;
+        if (since < 300) return false;
         std::printf("  it went %.0f, between %.0f and %.0f, at %.0f %.0f\n", double(went), double(left), double(right), double(last.x), double(last.y));
-        check(flew && went > 1500 && right - left > 400, "for twenty seconds it flies about");
+        check(flew && went > 750 && right - left > 400, "for ten seconds it flies about");
         const Touch* const under = it.ai->ground_touch();
         check(under == &it.ai->m_ground && under->m_collider.get() && under->m_contact.m_at.y < last.y, "it knows the ground under it");
         return true;
@@ -117,14 +118,64 @@ const Part kParts[] = {
         }
         return since == 40;
     }},
+    {"it lands", 700, [](uint32_t) {
+        const Gamma it = gamma();
+        if (it.moves->is_flying() || it.moves->in_air || action_has(*it.own, "Landing") || it.ai->m_path.lines() == 0) return false;
+        std::printf("  at %.0f %.0f, she at %.0f %.0f\n", double(it.at().x), double(it.at().y), double(her().place.place().x), double(her().place.place().y));
+        check(!it.life->is_dead() && it.ai->m_landing_in < 0 && !it.ai->m_wants_to_land, "within a quarter of a minute it stands on the ground, and knows its path along it");
+        return true;
+    }},
+    {"it chases her", 900, [](uint32_t since) {
+        const Gamma it = gamma();
+        if (since % 60 == 0) save("gamma_chases_" + std::to_string(since));
+        const float far = std::fabs(it.at().x - her().place.place().x);
+        if (it.moves->is_flying()) return check(false, "it comes near her on the ground"), true;
+        if (far > 520) return false;
+        std::printf("  it is at %.0f %.0f, %.0f from her\n", double(it.at().x), double(it.at().y), double(far));
+        check(true, "it comes near her on the ground");
+        return true;
+    }},
+    {"it is frozen", 100, [](uint32_t since) {
+        const Gamma it = gamma();
+        if (since == 0) {
+            takes_from(it, kIceBeam, "core");
+            check(!it.ai->m_is_frozen, "an ice beam that isn't charged doesn't freeze it");
+            takes_from(it, kIceBeam | kChargeBeam, "core");
+            check(it.ai->m_is_frozen && it.ai->m_frozen_left > 0 && !it.moves->is_flying(), "a charged one at its core does");
+        }
+        if (since == 20) save("gamma_frozen");
+        return since == 30;
+    }},
+    {"it thaws", 1200, [](uint32_t) {
+        const Gamma it = gamma();
+        if (it.ai->m_is_frozen) return false;
+        check(it.ai->m_core_is_protected && (it.moves->is_flying() ? it.ai->m_protects_core || it.ai->m_core_protected_for > 0 : it.ai->m_core_protected_for > 0), "it thaws, and its core is protected for a moment");
+        return true;
+    }},
+    {"it is in the air again", 1200, [](uint32_t since) {
+        static uint32_t up = 0;
+        const Gamma it = gamma();
+        if (!it.moves->is_flying()) return up = 0, false;
+        if (up == 0) up = since + 1;
+        if (since < up + 60 || it.ai->m_core_is_protected) return false;
+        check(true, "it takes off, and its core is open once more");
+        return true;
+    }},
     {"it dies", 500, [](uint32_t since) {
         static Vector3 fell, hers;
         const Gamma it = gamma();
         if (since == 0) {
             its_class = it.ai->own()->m_defeated_class;
-            for (int i = 0; i < 19; ++i) takes_from(it, kMissile, "core");
+            int took = 0;
+            for (; took < 20 && !it.life->is_dead(); ++took) {   // not by shoot(), which counts each as a check
+                Hit hit;
+                hit.m_damage = 100, hit.m_kinds = kMissile;
+                hit.m_by = game_entities().m_player.get();
+                hit.m_touched = dynamic_cast<CCollisionComponent*>(it.own->way(Way::kCollision))->find_kind(StringId("core"));
+                it.life->hit(hit);
+            }
             fell = it.at(), hers = her().place.place();
-            check(it.life->is_dead() && doors_are(Door::kLocked) && counted(its_class) == 0, "twenty missiles kill it; its doors are still locked, and nobody counts it yet");
+            check(it.life->is_dead() && doors_are(Door::kLocked) && counted(its_class) == 0 && took > 5, "missiles kill it; its doors are still locked, and nobody counts it yet");
         }
         if (since == 10 && it) check((it.at().x - fell.x) * (fell.x - hers.x) + (it.at().y - fell.y) * (fell.y - hers.y) > 0, "it is thrown away from her");
         if (const char* const file = death_camera()) camera_shown = file;
@@ -132,7 +183,7 @@ const Part kParts[] = {
         dna_came |= takes().m_dna.get() != nullptr;
         if (it && !it.own->is_going) return false;
         std::printf("  the camera: %s\n", camera_shown.c_str());
-        check(camera_shown == "actors/characters/gamma/cameras/airdeath.bccam" || camera_shown == "actors/characters/alpha/cameras/deathclose.bccam", "a camera shows how it dies in the air");
+        check(camera_shown == "actors/characters/gamma/cameras/airdeath.bccam" || camera_shown == "actors/characters/gamma/cameras/deathclose.bccam", "a camera shows how it dies in the air, from afar or from near by");
         return true;
     }},
     {"its DNA", 700, [](uint32_t since) {
@@ -176,5 +227,5 @@ void at_step(uint32_t frame) {
 
 int main() {
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(2400, 38);
+    return play(5400, 27);
 }

@@ -87,7 +87,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void step(float delta) override;                                 // @ 0x002E941C
     HitResult met_hit(Hit& hit) override;                            // @ 0x002E98E0
     void died(const Hit& hit) override;                              // Samus can neither act nor be hurt until it is put away. @ 0x002E9274
-    void attack_ended() override;                                    // @ 0x002E6DD0
+    void attack_ended(const CAttack* attack) override;               // @ 0x002E6DD0
     bool can_be_blocked() const override { return false; }           // @ 0x005ABC24
     bool shown_placeholder() const override { return m_placeholder; }
 

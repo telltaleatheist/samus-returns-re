@@ -61,6 +61,17 @@ const CAttackPreset* CCharClassAttack::preset(int32_t number) const {
 
 bool CAttackPreset::allows(const AttackAsked& asked, const CCharClassAttack&) const { return asked.m_disabled_too || m_enabled; }
 
+bool is_turning(const CEntity& entity) {
+    constexpr int16_t kTurned = 0x93;
+    const auto* const animation = dynamic_cast<const CAnimationComponent*>(entity.way(Way::kAnimation));
+    if (!animation || !animation->m_tree) return false;
+    for (const CAnimatedNode* const node : animation->m_tree->m_animated)
+        if (const Action* const action = node->m_runs ? node->m_playing.m28 : nullptr)
+            for (const ActionNote& note : action->notes[1])
+                if (note.kind == kTurned) return true;
+    return false;
+}
+
 namespace {
 
 // Not so soon again after the last time.
@@ -84,18 +95,6 @@ bool player_is_right(uint32_t wanted, const CEntity* target) {
         right = !moves->in_air && (!moves->kept_touch.m_collider.get() || crt::gt_or_nan(normal.x * 0.0f + normal.y + normal.z * 0.0f, 0));
     }
     return wanted & CAttackPreset_Default::kInAir ? moves->in_air : right;
-}
-
-// An action plays that has turned it round if it is cut short. @ 0x00354068
-bool is_turning(const CEntity& entity) {
-    constexpr int16_t kTurned = 0x93;
-    const auto* const animation = dynamic_cast<const CAnimationComponent*>(entity.way(Way::kAnimation));
-    if (!animation || !animation->m_tree) return false;
-    for (const CAnimatedNode* const node : animation->m_tree->m_animated)
-        if (const Action* const action = node->m_runs ? node->m_playing.m28 : nullptr)
-            for (const ActionNote& note : action->notes[1])
-                if (note.kind == kTurned) return true;
-    return false;
 }
 
 // It looks to its target, or away from it while it turns; what stands straight above or below counts either way. Compared as bits.

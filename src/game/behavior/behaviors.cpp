@@ -305,8 +305,7 @@ BehaviorStatus CFollowPathAction::run(float delta) {
             if (m_goes_on) return kRunning;
         }
     }
-    // Its AI may change paths always, by its vtable's +0x108. @ 0x005A057C
-    if (stays_on_path() && !(m_time >= m_change_after)) return kRunning;
+    if (!ai->may_change_path() || (stays_on_path() && !(m_time >= m_change_after))) return kRunning;
     const LevelPath* const better = choose_path();
     if (better && better != m_path) {
         m_path = better;

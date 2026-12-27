@@ -1,19 +1,36 @@
 #include "game/world/gamma_ai.h"
 
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <numbers>
+
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/easing.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
+#include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
+#include "game/world/flying_pieces.h"
 #include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/movement.h"
+#include "game/world/nav_mesh.h"
+#include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -81,6 +98,12 @@ void CCharClassGammaAIComponent::declare(Declare<CCharClassGammaAIComponent>& d)
     d.property<&C::m_stagger_pause>("m_fTimeBetweenStagger", 8.0f);
 }
 
+void CCharClassGammaAIComponent::set_defaults() {
+    CCharClassBaseAlphaAIComponent::set_defaults();
+    m_follows = Follows::kGround;
+    m_reaches_hanging = 45.0f;
+}
+
 void CCharClassGammaAIComponent::after_reading() {
     CCharClassBaseAlphaAIComponent::after_reading();
     m_chooses_ahead = true;
@@ -97,6 +120,63 @@ void CCharClassGammaAIComponent::name_death_cameras() {
                        .m_close = {.m_frame = m_camera_from, .m_comes = false, .m_factor = 0, .m_comes_for = 0, .m_file = m_death_close_camera}};
     m_air_death_cameras = m_death_cameras;
     m_air_death_cameras.m_from_afar.m_file = m_air_death_camera;
+}
+
+namespace {
+
+const StringId kIceMaterial("MP_TransCubeMtl00_00"), kCoreProtected("coreprotected");
+constexpr const char* kLightning[] = {"lightningcore", "outcorelightning"};   // around its core
+constexpr const char* kIce[] = {"iceparticles", "icemodelcomplete", "icemodel"};
+
+void add_presets_to(CCharClassAttack& attack, float least_pause, float most_pause, float again_after, bool looks_to_target) {
+    for (int i = 0; i < 3; ++i) {
+        auto preset = std::make_unique<CAttackPreset_Default>();
+        preset->set_defaults();
+        preset->m_least_pause = least_pause, preset->m_most_pause = most_pause;
+        preset->m_again_after = again_after;
+        preset->m_looks_to_target = looks_to_target;
+        preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+        attack.add_preset(std::move(preset));
+    }
+}
+
+float drawn() { return canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f); }
+float drawn(float least, float most) { return canonical(least + canonical(drawn() * canonical(most - least))); }
+
+CEnemyMovement* movement_of(const CEntity& own) { return dynamic_cast<CEnemyMovement*>(own.way(Way::kEnemyMovement)); }
+CFXComponent* effects_of(const CEntity& own) { return dynamic_cast<CFXComponent*>(own.way(Way::kFX)); }
+
+DrawnModel* drawn_of(const CEntity& own) {
+    auto* const model = dynamic_cast<CModelUpdaterComponent*>(own.way(Way::kModelUpdater));
+    return model ? model->drawn_model() : nullptr;
+}
+
+void call_script(const CEntity& own, const char* function) {
+    if (auto* const script = dynamic_cast<CScriptComponent*>(own.way(Way::kScript))) script->call_own(function);
+}
+
+}  // namespace
+
+void CCharClassGammaAIComponent::add_attacks() {
+    using Flying = CCharClassAttack::Flying;
+    m_climb_attack.m_name = StringId("CLIMB");
+    m_climb_attack.m_action = StringId("attackclimb");
+    m_climb_attack.m_flying = Flying::kNot;
+    m_climb_attack.m_on_screen_for = 0.01f;
+    m_climb_attack.m_frozen = false;
+    add_presets_to(m_climb_attack, m_least_pause, m_most_pause, 0.5f, true);
+
+    m_landing.m_name = StringId("LANDING");
+    m_landing.m_action = StringId("attacklandinginit");
+    m_landing.m_flying = Flying::kOnly;
+    m_landing.m_on_screen = m_landing.m_frozen = m_landing.m_not_before_landing = false;
+    add_presets_to(m_landing, 0, 0, 0, false);
+
+    m_takeoff.m_name = StringId("TAKEOFF");
+    m_takeoff.m_action = StringId("attacktakeoff");
+    m_takeoff.m_flying = Flying::kNot;
+    m_takeoff.m_on_screen = m_takeoff.m_frozen = m_takeoff.m_not_before_takeoff = false;
+    add_presets_to(m_takeoff, 0, 0, 0, false);
 }
 
 static bool flies(const CEntity& own) {
@@ -127,15 +207,57 @@ void CGammaAIComponent::declare(Declare<CGammaAIComponent>& d) {
     d.property<&C::m_arena_life>("m_fArenaLife", -1.0f);
 }
 
+void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBaseAlphaAIComponent::take_settings(its, its_own);
+    for (CAttack* const each : {static_cast<CAttack*>(&m_climb_attack), static_cast<CAttack*>(&m_landing), static_cast<CAttack*>(&m_takeoff)}) m_attacks.append(each);
+    const auto* const own = dynamic_cast<const CCharClassGammaAIComponent*>(its);
+    m_climb_attack.take_settings(own ? &own->m_climb_attack : nullptr);
+    m_landing.take_settings(own ? &own->m_landing : nullptr);
+    m_takeoff.take_settings(own ? &own->m_takeoff : nullptr);
+}
+
+void CGammaAIComponent::color_by_ice(bool on) {
+    static const float kColor[4] = {0.4f, 0.6f, 1.0f, 0.05f};   // 0x00785848
+    if (DrawnModel* const model = drawn_of(*entity)) model->set_mix_color(kIceMaterial, 2, on ? kColor : m_own_color);
+}
+
 void CGammaAIComponent::renew() {
     CBaseAlphaAIComponent::renew();
-    m_is_frozen = m_wants_to_flee = m_wants_a_valve = m_core_is_protected = false;
-    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)))
-        for (const char* const each : {"iceparticles", "icemodelcomplete", "icemodel"}) effects->enable(StringId(each), false, false);
+    if (CFXComponent* const effects = effects_of(*entity))
+        for (const char* const each : kIce) effects->enable(StringId(each), false, false);
+    color_by_ice(false);
+    m_frozen_left = m_thaws_in = m_frozen_damage = 0;
+    m_is_frozen = m_begins_to_thaw = m_thaws_on_ground = false;
+    m_wants_to_land = m_wants_to_take_off = m_wants_to_flee = m_wants_a_valve = false;
+    m_landing_in = m_takeoff_in = m_takeoff_at_last_in = m_flight_in = -1.0f;
+    m_was_climbing = m_sees_target = m_target_over_floor = false;
+    m_sees_for = m_sees_not_for = m_target_over_for = m_target_not_over_for = m_same_floor_for = 0;
+    m_core_is_protected = m_protects_core = false;
+    m_core_protected_for = 0;
+    movement_changed();
+    m_stagger_damage = 0;
+    m_since_stagger = -1.0f;
     m_ground.m_collider = {};
     m_lair_tile = {0, 0, 0};
     m_lair_callback = StringId("");
     m_arena_life = -1.0f;
+}
+
+void CGammaAIComponent::turned_off() {
+    CBaseAlphaAIComponent::turned_off();
+    if (!m_protects_core && !(m_core_protected_for > 0)) return;
+    m_core_protected_for = 0;
+    m_protects_core = false;
+    if (CFXComponent* const effects = effects_of(*entity)) effects->activate(kCoreProtected, false, false), effects->enable(kCoreProtected, false, false);
+}
+
+// What it did in the air doesn't count on the ground, nor the other way round.
+void CGammaAIComponent::movement_changed() {
+    m_stagger_damage = 0;
+    m_speed = m_speed_wanted = 1.0f;
+    m_speed_left = m_speed_for = 0;
+    m_ground_attacks = m_air_attacks = 0;
+    m_climb = Climb::kNothing;
 }
 
 // Its shell is shut and without lightning.
@@ -144,6 +266,7 @@ void CGammaAIComponent::begin_play() {
     auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
     DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
     if (!drawn) return;
+    drawn->mix_color(kIceMaterial, 2, m_own_color);
     for (const char* const each : {"MP_FXMeshMtl00_00", "MP_FXMeshMtl00_01"}) {
         const StringId material(each);
         float color[4] = {1, 1, 1, 1};
@@ -174,23 +297,306 @@ HitResult CGammaAIComponent::met_hit(Hit& hit) {
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
     if (hit.m_kinds & kSuperMissile) return HitResult::kNothing;
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
-    if (hit.m_kinds & kBomb) return HitResult::kCannotBeHurt;
+    if (hit.m_kinds & kBomb) {
+        if (!in_core || !action_has(*entity, "Gamma Bomb Vulnerable") || !start_action(*entity, "bombimpact")) return HitResult::kCannotBeHurt;
+        if (CEnemyMovement* const moves = movement_of(*entity)) moves->go_over_to(CEnemyMovement::State::kFlying);
+        thaw(true);
+        return HitResult::kHurt;
+    }
     return hit.m_kinds & (kIceBeam | kMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
 }
 
 void CGammaAIComponent::died(const Hit& hit) {
     CBaseAlphaAIComponent::died(hit);
+    if (m_is_frozen) thaw(true);
     throw_away(hit, settings().m_death_impulse);
-    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    CFXComponent* const effects = effects_of(*entity);
     if (!effects) return;
-    for (const char* const each : {"lightningcore", "outcorelightning", "chargelightning"}) effects->enable(StringId(each), false, false);
+    for (const char* const each : kLightning) effects->enable(StringId(each), false, false);
+    effects->enable(StringId("chargelightning"), false, false);
     effects->activate(StringId("chargelightning"), false, false);
 }
 
 void CGammaAIComponent::step(float delta) {
     constexpr float kDown = 2000.0f;                 // 0x00313E40
+    if (m_since_stagger >= 0) m_since_stagger = canonical(m_since_stagger + delta);
     if (flies(*entity)) find_ground(m_ground, kDown);
+    step_speed(delta);
+    const bool climbs = action_has(*entity, "Climbing");
+    if (m_was_climbing && !climbs) find_path_along_ground();
+    m_was_climbing = climbs;
+    step_sight(delta);
+    if (flies(*entity)) {
+        step_until_landing(delta);
+    } else {
+        m_wants_to_land = false;
+        m_landing_in = -1.0f;
+        if (m_is_frozen) step_until_flight(delta);
+        else step_until_takeoff(delta);
+    }
+    const bool was_touched = m8C0;
     CBaseAlphaAIComponent::step(delta);
+    step_ice(delta, was_touched);
+    protect_core(delta);
+}
+
+void CGammaAIComponent::step_speed(float delta) {
+    if (!(m_speed_left > 0) || !(m_speed_for > 0) || canonical(m_speed_left - delta) <= 0 || m_speed_wanted == 1.0f) {
+        m_speed_left = m_speed_for = 0;
+        m_speed = m_speed_wanted = 1.0f;
+        return;
+    }
+    m_speed_left = canonical(m_speed_left - delta);
+    const float all = std::min(settings().m_hit_speed_for, m_speed_for);
+    const float left = m_speed_left <= all ? canonical(m_speed_left / all) : 1.0f;
+    const float eased = follow_curve(canonical(1.0f - left), settings().m_hit_speed_curve.c_str());
+    if (m_speed_wanted > 1.0f) m_speed = canonical(1.0f + canonical(canonical(m_speed_wanted - 1.0f) * eased));
+    else m_speed = canonical(m_speed_wanted + canonical(canonical(1.0f - eased) * canonical(1.0f - m_speed_wanted)));
+}
+
+void CGammaAIComponent::step_sight(float delta) {
+    const auto count = [delta](bool is, float& so, float& not_so) {
+        float& on = is ? so : not_so;
+        on = canonical(on + delta);
+        (is ? not_so : so) = 0;
+    };
+    m_sees_target = sees(Sight::kPosition);
+    count(m_sees_target, m_sees_for, m_sees_not_for);
+
+    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
+    const CEntity* const group = point ? point->m_group.get() : nullptr;
+    const NavFloors* const its = group && g_nav_mesh ? g_nav_mesh->floors(group->name) : nullptr;
+    const CEntity* const target = target_of(*entity);
+    int32_t own_floor = -1, target_floor = -1;
+    if (its && target) {
+        const Vector3 here = entity->place.place(), there = target->place.place();
+        const auto is_over = [](const Vector3& who, const NavFloors::Floor& floor) { return floor.m_from.y < who.y && !(who.x < floor.m_from.x) && !(floor.m_to.x < who.x); };
+        for (uint32_t i = 0; i < its->m_floors.size() && (own_floor < 0 || target_floor < 0); ++i) {
+            if (is_over(here, its->m_floors.begin()[i])) own_floor = int32_t(i);
+            if (is_over(there, its->m_floors.begin()[i])) target_floor = int32_t(i);
+        }
+    }
+    m_target_over_floor = target_floor >= 0;
+    count(m_target_over_floor, m_target_over_for, m_target_not_over_for);
+    m_same_floor_for = m_target_over_floor && own_floor == target_floor ? canonical(m_same_floor_for + delta) : 0;
+}
+
+void CGammaAIComponent::step_until_landing(float delta) {
+    m_wants_to_take_off = m_wants_to_flee = false;
+    m_takeoff_in = m_takeoff_at_last_in = m_flight_in = -1.0f;
+    if (m_wants_to_land) return;
+    if (!(m_landing_in >= 0)) {
+        m_landing_in = drawn(settings().m_least_until_landing, settings().m_most_until_landing);
+    } else if (m_landing_in > 0) {
+        m_landing_in = canonical(m_landing_in - delta);
+        if (m_landing_in <= 0) m_landing_in = 0, m_wants_to_land = true;
+    }
+}
+
+// Once the first time is over it does if it has attacked there, and else after another.
+void CGammaAIComponent::step_until_takeoff(float delta) {
+    m_wants_to_flee = false;
+    m_flight_in = -1.0f;
+    if (m_wants_to_take_off) return;
+    if (!(m_takeoff_in >= 0)) {
+        m_takeoff_in = drawn(settings().m_least_until_takeoff, settings().m_most_until_takeoff);
+    } else if (m_takeoff_in > 0) {
+        m_takeoff_in = canonical(m_takeoff_in - delta);
+        if (m_takeoff_in > 0) return;
+        if (m_ground_attacks > 0) m_wants_to_take_off = true;
+        else m_takeoff_in = 0;
+    } else if (m_ground_attacks > 0) {
+        m_wants_to_take_off = true;
+    } else if (!(m_takeoff_at_last_in >= 0)) {
+        m_takeoff_at_last_in = drawn(settings().m_least_more_until_takeoff, settings().m_most_more_until_takeoff);
+    } else if (m_takeoff_at_last_in > 0) {
+        m_takeoff_at_last_in = canonical(m_takeoff_at_last_in - delta);
+        if (m_takeoff_at_last_in <= 0) m_takeoff_at_last_in = 0, m_wants_to_take_off = true;
+    }
+}
+
+// She is near and can't get at it, or stands with it on one floor out of its reach; it lost too much life; or its time is over.
+void CGammaAIComponent::step_until_flight(float delta) {
+    constexpr float kLong = 2.0f, kNear = 500.0f, kThawsIn = 0.1f;
+    m_wants_to_take_off = false;
+    m_takeoff_in = m_takeoff_at_last_in = -1.0f;
+    if (m_wants_to_flee || m_begins_to_thaw) return;
+    const CEntity* const target = target_of(*entity);
+    const auto* const moves = target ? dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement)) : nullptr;
+    const bool stands_there = m_same_floor_for > kLong && moves && !moves->in_air && m_unreached_for > kLong;
+    const bool is_near = m_target_not_over_for > kLong && target && std::fabs(canonical(target->place.place().x - entity->place.place().x)) < kNear;
+    if (!stands_there && !is_near && m_frozen_damage < settings().m_flees_of_damage) {
+        if (!(m_flight_in >= 0)) {
+            m_flight_in = drawn(settings().m_least_until_flight, settings().m_most_until_flight);
+            return;
+        }
+        if (m_flight_in > 0) {
+            m_flight_in = canonical(m_flight_in - delta);
+            if (m_flight_in > 0) return;
+            if (m_ground_attacks < 1) m_flight_in = 0;
+        }
+        if (m_ground_attacks < 1) return;
+    }
+    if (settings().m_thaws_at_once_chance <= drawn()) m_wants_to_flee = true;
+    else thaw_in(kThawsIn, true);
+}
+
+void CGammaAIComponent::thaw_in(float seconds, bool on_ground) {
+    if (!m_is_frozen || m_thaws_in > 0) return;
+    m_begins_to_thaw = true;
+    m_thaws_in = seconds;
+    m_thaws_on_ground = on_ground;
+}
+
+// Left out: that it goes on being frozen on its way to a valve.
+void CGammaAIComponent::step_ice(float delta, bool was_touched) {
+    if (m_begins_to_thaw) {
+        if (m_is_frozen && !was_touched && start_action(*entity, "unfreezefailini")) m_begins_to_thaw = false;
+        return;
+    }
+    if (m_frozen_left > 0 && m_thaws_in <= 0) {
+        m_frozen_left = canonical(m_frozen_left - delta);
+        if (m_frozen_left > 0) {
+            const CEntity* const target = target_of(*entity);
+            const auto* const samus = target ? dynamic_cast<const CSamusMovement*>(target->way(Way::kSamusMovement)) : nullptr;
+            if (!samus || !action_has(*target, "Grapple") || samus->grapple_seconds <= settings().m_frozen_unreached_for) return;
+        }
+        m_frozen_left = 0;
+        thaw_in(settings().m_thaws_for, false);
+        return;
+    }
+    if (!(m_thaws_in > 0) || is_dead(entity)) return;
+    m_thaws_in = canonical(m_thaws_in - delta);
+    if (m_thaws_in > 0) return;
+    m_thaws_in = 0;
+    const bool flies_off = drawn() >= settings().m_thaws_on_ground_chance && !m_thaws_on_ground;
+    start_action(*entity, flies_off ? "unfreeze" : "unfreezefloor");
+    thaw(flies_off);
+}
+
+void CGammaAIComponent::freeze() {
+    static const uint32_t kMaintain = name_hash("Maintain Frame");
+    constexpr float kQuarter = std::numbers::pi_v<float> / 2;
+    if (!m_is_frozen) m_frozen_damage = 0;
+    m_stagger_damage = 0;
+    if (!m_is_frozen) call_script(*entity, "OnFrozenStart");
+    m_frozen_left = settings().m_frozen_for;
+    m_is_frozen = true;
+    CFXComponent* const effects = effects_of(*entity);
+    if (effects) effects->enable(StringId("iceparticles"), true, true), effects->enable(StringId("icemodelcomplete"), true, false), effects->enable(StringId("icemodel"), false, false);
+    color_by_ice(true);
+
+    CEnemyMovement* const moves = movement_of(*entity);
+    if ((!moves || moves->state == CEnemyMovement::State::kWalking) && !action_has(*entity, "Landing")) {
+        StringId name;
+        if (const ActionCall::Span* const tweak = action_tag(*entity, "Gamma Tweak Frozen Action"); tweak && tweak->arguments && names_action(*tweak->arguments, &name)) {
+            bool keeps = false;
+            tweak->arguments->get(kMaintain, &keeps);
+            start_action(*entity, name.c_str(), keeps ? 6 : 2);
+        }
+    } else {
+        start_action(*entity, "fallinit", 1);
+        if (moves) moves->go_over_to(CEnemyMovement::State::kWalking);
+        entity->place.take_angles({0, entity->place.angles().y > 0 ? kQuarter : -kQuarter, 0});
+        entity->was_turned = true;
+    }
+    if (!effects) return;
+    for (const char* const each : kLightning) effects->enable(StringId(each), false, false);
+    effects->enable(StringId("chargelightning"), false, false);
+    effects->activate(StringId("chargelightning"), false, false);
+}
+
+void CGammaAIComponent::thaw(bool takes_off) {
+    m_frozen_damage = 0;
+    if (m_is_frozen) {
+        call_script(*entity, "OnFrozenEnd");
+        fly_off_in_pieces(*entity, StringId("ice_casquery"), 5, {-1200, -100, -100}, {1200, 1200, 3000});
+        if (takes_off) m_protects_core = true;
+        else m_core_protected_for = std::max(m_core_protected_for, settings().m_core_protected_on_ground);
+    }
+    m_wants_to_take_off = false;
+    m_takeoff_in = m_takeoff_at_last_in = -1.0f;
+    m_frozen_left = m_thaws_in = 0;
+    m_is_frozen = m_begins_to_thaw = m_thaws_on_ground = false;
+    if (CEnemyMovement* const moves = movement_of(*entity); moves && takes_off) moves->go_over_to(CEnemyMovement::State::kFlying);
+    if (CFXComponent* const effects = effects_of(*entity)) {
+        for (const char* const each : kLightning) effects->enable(StringId(each), true, false);
+        for (const char* const each : kIce) effects->enable(StringId(each), false, false);
+    }
+    color_by_ice(false);
+}
+
+// For a time, and once it is on its path in the air after its ice; then it may dodge at once, where its path goes on straight.
+void CGammaAIComponent::protect_core(float delta) {
+    CFXComponent* const effects = effects_of(*entity);
+    bool is = false;
+    if (!is_dead(entity) && effects) {
+        if (m_core_protected_for > 0) m_core_protected_for = std::max(canonical(m_core_protected_for - delta), 0.0f);
+        const CAINavigationComponent* const navigation = m_protects_core ? navigation_of(*entity) : nullptr;
+        const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
+        const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+        if (follows && moves && entity->way(Way::kAnimation) && follows->m_at >= 0) {
+            m_protects_core = false;
+            m_core_protected_for = std::max(m_core_protected_for, settings().m_core_protected_flying);
+            const float far = canonical(canonical(moves->CMovementComponent::motion_speed() * settings().m_hit_speed) * settings().m_hit_speed_for);
+            if (!follows->turns_round_within(far) && start_action(*entity, "airdodge")) {
+                m_speed_wanted = settings().m_hit_speed;
+                m_speed_left = m_speed_for = settings().m_hit_speed_for;
+            }
+        }
+    }
+    if (!is_dead(entity)) is = m_protects_core || m_core_protected_for != 0;
+    if (is == m_core_is_protected) return;
+    m_core_is_protected = is;
+    if (!effects || (!is && !effects->effect(kCoreProtected))) return;
+    if (is) effects->enable(kCoreProtected, true, false);
+    effects->activate(kCoreProtected, is, !is);
+}
+
+void CGammaAIComponent::was_hurt(const Hit& hit) {
+    static const StringId kCore("core");
+    constexpr uint32_t kChargedIce = kIceBeam | kChargeBeam;
+    CBaseAlphaAIComponent::was_hurt(hit);
+    if (m_is_frozen) m_frozen_damage = canonical(m_frozen_damage + hit.m_damage);
+    if (entity->way(Way::kLife) && !is_dead(entity) && !m_is_frozen && (hit.m_kinds & kChargedIce) == kChargedIce && !(hit.m_kinds & kSpinAttack)) {
+        const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
+        if (colliders && hit.m_touched && colliders->kind_of(*hit.m_touched) == kCore) freeze();
+    }
+    if (m_since_stagger >= 0 && m_since_stagger < settings().m_stagger_pause) return;
+    if (m_is_frozen || !entity->way(Way::kMovement) || flies(*entity) || !entity->way(Way::kAnimation) || action_has(*entity, "Stagger")) return;
+    m_stagger_damage = canonical(m_stagger_damage + hit.m_damage);
+    if (m_stagger_damage < settings().m_stagger_damage || !action_has(*entity, "Can Be Staggered")) return;
+    if (start_action(*entity, "stagger")) m_stagger_damage = m_since_stagger = 0;
+}
+
+void CGammaAIComponent::hold_ends() {
+    if (m_is_frozen) {
+        m_wants_to_flee = true;
+        thaw_in(settings().m_thaws_for_held, false);
+        return;
+    }
+    m_wants_to_take_off = true;
+    if (auto* const part = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) part->begin(-1.0f, &m_takeoff, 1, StringId(""), 0);
+}
+
+void CGammaAIComponent::attack_ended(const CAttack* attack) {
+    using State = CEnemyMovement::State;
+    using Flying = CCharClassAttack::Flying;
+    CBaseAlphaAIComponent::attack_ended(attack);
+    const CEnemyMovement* const moves = movement_of(*entity);
+    if (attack == &m_landing || attack == &m_takeoff || !moves || !attack || !attack->m_its) return;
+    if (moves->state == State::kWalking && attack->m_its->m_flying == Flying::kNot) ++m_ground_attacks;
+    if (moves->state == State::kFlying && attack->m_its->m_flying == Flying::kOnly) ++m_air_attacks;
+}
+
+// Left out: that two of its other attacks come before the rest, and that none of the others may begin twice in a row (0x005A1DA8).
+void CGammaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
+    if (asked.m_may.size() > 1) {
+        const auto has = [&asked](const CAttack& attack) { return std::find(asked.m_may.begin(), asked.m_may.end(), &attack) != asked.m_may.end(); };
+        const CAttack* const first = has(m_landing) ? static_cast<const CAttack*>(&m_landing) : has(m_takeoff) ? &m_takeoff : nullptr;
+        if (first) asked.m_may.clear(), asked.m_may.append(const_cast<CAttack*>(first));
+    }
+    CBaseAlphaAIComponent::order_attacks(asked, preset, by_distance);
 }
 
 HitResult CGammaAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {

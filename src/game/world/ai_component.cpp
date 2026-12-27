@@ -625,6 +625,7 @@ void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side)
         aside = canonical(canonical(mine.x * 0.5f) + canonical(its.x * 0.5f));
         high = canonical(mine.y + canonical(its.y * 0.5f));
     }
+    if (target->way(Way::kSamusMovement) && action_has(*target, "Hang")) high = canonical(m_own->m_reaches_hanging + high);
     float nearest = 0x1.fffffep127f;
     if (m_own->m_follows == Follows::kWalls) {
         const auto same = [](const Vector2& a, const Vector2& b) { return plane::near(a.x, b.x, 0.001f) && plane::near(a.y, b.y, 0.001f); };   // @ 0x00522ED0

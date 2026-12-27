@@ -89,12 +89,29 @@ bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
         for (int32_t k = 0; k < its && file.good(); ++k) route.m_corners.append(uint16_t(file.take<uint32_t>()));
         m_routes.append(route);
     }
+    const auto groups = file.good() ? file.take<int32_t>() : 0;
+    for (int32_t i = 0; i < groups && file.good(); ++i) {
+        NavFloors floors{StringId(file.text())};
+        const auto its = file.take<int32_t>();
+        for (int32_t k = 0; k < its && file.good(); ++k) {
+            const auto from = file.take<Vector2>(), to = file.take<Vector2>();
+            for (int number = 0; number < 4; ++number) file.take<int32_t>();
+            floors.m_floors.append({from, to});
+        }
+        m_floors.append(floors);
+    }
     return file.good();
 }
 
 const NavRoute* NavMesh::route(const StringId& name) const {
     for (uint32_t i = m_routes.size(); i-- > 0;)
         if (m_routes.begin()[i].m_name == name) return &m_routes.begin()[i];
+    return nullptr;
+}
+
+const NavFloors* NavMesh::floors(const StringId& name) const {
+    for (uint32_t i = m_floors.size(); i-- > 0;)
+        if (m_floors.begin()[i].m_name == name) return &m_floors.begin()[i];
     return nullptr;
 }
 

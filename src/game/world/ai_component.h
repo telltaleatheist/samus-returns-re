@@ -97,6 +97,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     // No names in the file for these two, and no class that is ported turns one on.
     bool m_struck_only_ahead = false;                // +0x114, a blow must come from in front of Samus, not from behind her by a little
     bool m_struck_only_ahead_hanging = false;        // +0x115, the same while she hangs
+    float m_reaches_hanging = 0;                     // +0x118, so much higher it can reach her while she hangs; no name in the file
 
  protected:
     // An action with the tag "Allow Crazy" makes the difference, or that it is frozen.
@@ -174,7 +175,10 @@ class CAIComponent : public CComponent {
     // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
     virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
 
-    virtual void attack_ended() { m810 = 0; }                        // vtable +0xB0. @ 0x00255AB8
+    virtual void attack_ended(const CAttack* /*attack*/) { m810 = 0; }   // vtable +0xB0. @ 0x00255AB8
+    virtual void movement_changed() {}                               // its movement is in another state. vtable +0x154. @ 0x002594E8
+    virtual float speed_factor() const { return m_speed_factor; }    // of its settings' speed. vtable +0x8C. @ 0x005A1AD0
+    virtual bool may_change_path() const { return true; }            // for a better one. vtable +0x108. @ 0x005A057C
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
@@ -253,7 +257,7 @@ class CAIComponent : public CComponent {
 
     // Whether there is a target, and whether it could be reached; for one that goes along the ground, whether it is above a line of its path, and
     // no higher than the two are tall, with that line's number. For one that goes along walls the nearest line counts, and there the target must be in front of it, not past the path's ends.
-    // Left out: that a target on walls may be farther off, by the settings' +0x118, which is 0 in all that are ported (with 0x001EB9D4). vtable +0x168. @ 0x00259580
+    // vtable +0x168. @ 0x00259580
     virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
 
  protected:
@@ -310,7 +314,7 @@ class CAIComponent : public CComponent {
     List<List<String>> m_preset_paths;               // +0x2D8, for each preset names of paths; the original has room for 3 presets with 8 names each
     List<String> m_idle_paths;                       // +0x4C8, for 8 names
     List<Landmark> m_landmarks;                      // +0x56C, a list with a fixed room in the original
-    float m_speed_factor = 1.0f;                     // +0x7F0, of its settings' speed; its vtable +0x8C, 0x005A1AD0, gives it
+    float m_speed_factor = 1.0f;                     // +0x7F0, that its tree asks for
     float m_on_screen_for = 0;                       // +0x7F4
     float m_off_screen_for = 0;                      // +0x7F8
     bool m_uses_polygons = false;                    // +0x7FC

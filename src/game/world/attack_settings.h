@@ -110,4 +110,6 @@ class CCharClassAttack : public CTypedObject {
     float m_after_hold = -1.0f;                      // +0x80, not sooner after the player let go of it, nor while she holds it
 };
 
+bool is_turning(const CEntity& entity);              // an action plays that has turned it round if it is cut short. @ 0x00354068
+
 }  // namespace msr::game

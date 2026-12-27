@@ -141,6 +141,12 @@ void CEnemyMovement::change_state(State to) {
     if (walks && ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kGround) ai->m_path_is_old = true;   // @ 0x003B0F10, 0x003721E0
 }
 
+void CEnemyMovement::go_over_to(State to) {
+    if (to == state) return;
+    change_state(to);
+    if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->movement_changed();
+}
+
 void CEnemyMovement::take_path(const GroundPath& path) {
     looks_for_ground = shows_fall = true;
     if (!walk.m_on_curve || !walk.stay_on_curve(path, plane::xy(entity->place.place()), its->on_two_legs)) return find_line(path);
@@ -200,7 +206,7 @@ void CEnemyMovement::air_changed() {
 float CEnemyMovement::motion_speed() const {
     const float speed = CCharacterMovement::motion_speed();
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
-    return ai ? canonical(ai->m_speed_factor * speed) : speed;
+    return ai ? canonical(canonical(ai->speed_factor()) * speed) : speed;
 }
 
 void CEnemyMovement::find_ground_height(StepFrame& frame) {

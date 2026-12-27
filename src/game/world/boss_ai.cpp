@@ -145,8 +145,8 @@ void CBossAIComponent::find_names() {
     m_time_name = name("_Time");
 }
 
-void CBossAIComponent::attack_ended() {
-    CBehaviorTreeAIComponent::attack_ended();
+void CBossAIComponent::attack_ended(const CAttack* attack) {
+    CBehaviorTreeAIComponent::attack_ended(attack);
     m_since_attack = 0;
 }
 
