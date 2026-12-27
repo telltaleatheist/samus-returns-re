@@ -1,3 +1,4 @@
+#include "game/world/blocks.h"
 #include "game/world/elevator_component.h"
 
 #include <cstring>
@@ -11,6 +12,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
+#include "game/world/level_loading.h"
 #include "game/world/smart_object.h"
 
 namespace msr::game {
@@ -66,10 +68,12 @@ void ignore_input(bool on) {
 
 }  // namespace
 
-// Left out: while its door still opens, which blocks are broken is written down (0x00270EA8).
 void CElevatorUsableComponent::go_on_using() {
     CUsableComponent::go_on_using();
-    if (g_minimap && plays_action(*entity, "initopenelevator")) g_minimap->lock(true);
+    if (plays_action(*entity, "initopenelevator")) {
+        if (g_minimap) g_minimap->lock(true);
+        if (g_game) keep_level_blocks(g_game->m_board, section_of_level());   // 0x00270EA8
+    }
     ignore_input(true);
 }
 

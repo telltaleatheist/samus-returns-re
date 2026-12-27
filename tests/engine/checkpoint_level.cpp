@@ -13,9 +13,11 @@
 #include "game/engine/saving.h"
 #include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
+#include "game/world/blocks.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/husks.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/player_change.h"
@@ -23,6 +25,7 @@
 #include "game/world/sub_areas.h"
 
 void told_sub_areas(const msr::game::Blackboard* from);   // the glue's
+void told_keeping(const char* what, const msr::game::Blackboard& from);
 void told_reset();
 void told_statue(const msr::game::Blackboard* from);
 void told_saving(const char* what);
@@ -54,6 +57,8 @@ void Minimap::keep(Blackboard&) { std::abort(); }
 void Minimap::take_back(Blackboard&) { std::abort(); }
 EntityLists& game_entities() { return reinterpret_cast<EntityLists&>(lists_room); }
 const CEntity* nearest_start_point(const ScenarioEntities&, const Vector3&) { std::abort(); }
+void keep_husks(Blackboard& to) { told_keeping("husks", to); }
+void keep_level_blocks(Blackboard& to, uint32_t) { told_keeping("blocks", to); }
 uint32_t section_of_level() { return StringId("").hash(); }
 void log_once(const std::string&) {}
 void take_players_out_of_scenario() {}

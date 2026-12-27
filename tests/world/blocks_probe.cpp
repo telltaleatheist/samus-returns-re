@@ -11,6 +11,7 @@
 
 #include "crt/arm_float.h"
 #include "game/collision/space.h"
+#include "game/engine/blackboard.h"
 #include "game/graphics/item_pools.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
@@ -174,7 +175,9 @@ int main() {
                     from >> what;
                     said += line + "\n";
                     if (what == "covers") {
-                        all.put_covers_on();
+                        Blackboard board;
+                        if (uint32_t whole = 0; from >> whole) board.set_bits(1, StringId("PB_AND_SM_0"), whole);
+                        all.take_back(board, 1);
                     } else if (what == "loose") {
                         all.gather_loose(sub_areas);
                     } else if (what == "turn" || what == "TURN") {

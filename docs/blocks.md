@@ -87,6 +87,14 @@ Both rules outlast a level: nothing sets them back.
 
 **Creatures' ways:** a block can fill a polygon of the air that creatures go through ([ways.md](ways.md)), and opens it while it is broken (+0x48, 0x1E51BC).
 
+## Saves
+
+A level's section of the blackboard has two numbers, and each bit that is clear says what is gone: in `PB_AND_SM_0` the blocks of super missiles and power bombs, in the file's order, in `VIGNETTE_0` the shared covers. All
+other blocks are whole again whenever the level is loaded. Both have room for 32; the code has names for three numbers more of each, which that room never needs.
+
+- **Written** (0x1AB1F8) with every checkpoint, and as an elevator takes her along, before the next level comes (0x270EA8). A second usable thing does the same (0x3FB6F8, by its place in the code the teleporter), which isn't ported.
+- **Read** (0x14C6A8) right after the level's blocks. Every shared cover that isn't gone is put on.
+
 ## In ours
 
 - The models are made with the level, where the original makes them once at its start (0x1215BC). Which of two see-through models is drawn first can go by which was made first.
@@ -99,10 +107,9 @@ Both rules outlast a level: nothing sets them back.
 - **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - **Sounds** of a change (0x180FC4). What the lower screen's map is told of it is ported: [minimap.md](minimap.md), "Hidden ways". The effects are ported: [effects.md](effects.md), "Fired once".
-- **Saves** (0x14C6A8, written by 0x1AB1F8): they keep a bit for each block of super missiles and power bombs, which are there broken when it is clear, and one for each shared cover. Until then every block is there and all covers are on.
 - **What 0x1BCE0C is told** of each block that stands again: an object of its own at the game object's +0x1464, not the lower screen's map.
 - **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.
 
-**Tests:** `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `missiles_into_blocks` (the same for what flies as an actor of its own, through 0x2E3234), `bombs_into_blocks` (the blast of bombs, through 0x2A5554), `blocks_real` (the player's 17 files, each group turned on and off),
+**Tests:** `take_blocks_back_0014C6A8` and `keep_blocks_001AB1F8` (what is saved), `samus_dies` and `elevator_in_play` (that a block stays broken after a death, a ride there and back, and Continue), `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `missiles_into_blocks` (the same for what flies as an actor of its own, through 0x2E3234), `bombs_into_blocks` (the blast of bombs, through 0x2A5554), `blocks_real` (the player's 17 files, each group turned on and off),
 `samus_on_blocks` (Samus falls on blocks of weights and bombs, goes over them, stands on them while time is slow and falls through as it is itself again, through her whole step 0x2C6478 with 0x2CA028, 0x5AB214 and 0x2DE6F4; no action has a tag there, so hanging and climbing aren't covered),
 `scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship; Samus shoots them, runs through, and they come back; and one that looks like the floor breaks under her, at once and while time is slow). `script_calls` has the four functions of the scripts.

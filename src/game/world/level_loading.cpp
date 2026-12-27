@@ -166,7 +166,7 @@ void read_scenario_files(GameObject& game) {
     if (stop) return;
     if (ingame) {
         read_level_blocks(level_file(game, ".bmsbk"));
-        remove_husk_in_use();
+        light_husk_in_use();
     }
     collect_script_garbage();
     if (stop) return;

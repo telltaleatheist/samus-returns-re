@@ -812,7 +812,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x39AEC4, with 0x122E90 | 124, 56 | a number of a shader, set to 0; what is seen of it: not checked |
 | 0x13CEE4 | 16 | a byte of the renderer (+0x238) that says a menu is open; what is seen of it: not checked |
 
-Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters here: each husk's flag is taken back. The rest is for an entity that nothing in ours makes.
+Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has all but two flags of the seal: [husks.md](husks.md).
 
 ### The large buttons
 

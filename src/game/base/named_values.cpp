@@ -103,6 +103,11 @@ void NamedValues::set_hash(uint32_t id, uint32_t value) {
     values_.write(&value, 4);
 }
 
+void NamedValues::set_hash(const StringId& name, uint32_t value) {
+    set_hash(name.hash(), value);
+    keep(name);
+}
+
 void NamedValues::copy_values(const NamedValues& other) {
     entries_ = other.entries_;
     values_.write(other.values_);

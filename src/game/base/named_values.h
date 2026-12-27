@@ -40,6 +40,7 @@ class NamedValues {
 
     void set(const StringId& name, const uint8_t* bytes, uint32_t count);   // inline at 0x001BF7F0
     void set_hash(uint32_t id, uint32_t value);               // inline at 0x001C5428
+    void set_hash(const StringId& name, uint32_t value);      // inline at 0x001AB1F8
 
     // The value of that name if it is there with that kind. If not, `value` stays as it is and the answer is false.
     bool get(uint32_t id, bool* value);                       // these four inline in 0x0013A868 and many more

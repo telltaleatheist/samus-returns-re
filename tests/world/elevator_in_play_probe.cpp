@@ -1,9 +1,10 @@
 // The game itself, without a window: Samus rides the elevator of the first level. She walks onto it, it goes down under her and asks; at no she walks off, at yes it takes her along, the map of the world shows
-// where she is and how the elevator goes, and the next level comes. There she stands on its elevator with what she had, walks off, and rides back. The pool above the elevator is drained first, and stays away. After the first ride a checkpoint was kept, and a save goes on from there.
+// where she is and how the elevator goes, and the next level comes. There she stands on its elevator with what she had, walks off, and rides back. The pool above the elevator is drained first, and stays away. After the first ride a checkpoint was kept, and a save goes on from there. A block that was broken for good stays broken all the while.
 // Its pictures: asks, ride, arrival and rides_back.
 #include "used_in_play.h"
 
 #include "game/menus/widget_event.h"
+#include "game/world/blocks.h"
 #include "game/world/elevator_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/hazardous_pool.h"
@@ -152,6 +153,18 @@ bool walks_off(uint32_t since, const Elevator& which, float way) {
     return true;
 }
 
+// The first super missile's or power bomb's block of the level that is there, or the one after it.
+Block* block_for_good(int which) {
+    for (const auto& group : g_level_blocks->m_groups)
+        for (Block& block : group->m_blocks)
+            if ((block.m_kind == BlockKind::kSuperMissile || block.m_kind == BlockKind::kPowerBomb) && !which--) return &block;
+    return nullptr;
+}
+void check_blocks(const char* when) {
+    const Block *const one = block_for_good(0), *const other = block_for_good(1);
+    check(one && other && one->m_state == BlockState::kBroken && other->m_state != BlockState::kBroken, std::string("the block that was broken is, and the next one isn't, ") + when);
+}
+
 const std::vector<Part> kParts = {
     {"the pool drains", 300, [](uint32_t since) {
         auto* const pool = dynamic_cast<CHazarousPoolComponent*>(one_called("LE_HazarousPool")->part(StringId("HAZAROUSPOOL")));
@@ -186,9 +199,15 @@ const std::vector<Part> kParts = {
         return true;
     }},
     {"walks off", 200, [](uint32_t since) { return walks_off(since, kUpper, 1); }},
-    {"walks onto it again", 300, [](uint32_t since) { return walks_onto(since, kUpper); }},
+    {"walks onto it again", 300, [](uint32_t since) {
+        if (Block* const block = since ? nullptr : block_for_good(0)) g_level_blocks->set_state(*block, BlockState::kBroken, false);
+        return walks_onto(since, kUpper);
+    }},
     {"rides down", 900, [](uint32_t since) { return rides(since, kUpper, kLower, "elevator_ride"); }},
-    {"arrives", 500, [](uint32_t since) { return arrives(since, kLower, "elevator_arrival"); }},
+    {"arrives", 500, [](uint32_t since) {
+        if (!since) check(block_for_good(0) && block_for_good(0)->m_state != BlockState::kBroken, "the blocks of that level are whole");
+        return arrives(since, kLower, "elevator_arrival");
+    }},
     {"walks off below", 200, [](uint32_t since) { return walks_off(since, kLower, -1); }},
     {"walks onto it below", 300, [](uint32_t since) {
         if (!since) {                                // it is on a pillar, and she fell beside it
@@ -198,7 +217,10 @@ const std::vector<Part> kParts = {
         return walks_onto(since, kLower);
     }},
     {"rides up", 900, [](uint32_t since) { return rides(since, kLower, kUpper, "elevator_rides_back"); }},
-    {"arrives above", 500, [](uint32_t since) { return arrives(since, kUpper, nullptr); }},
+    {"arrives above", 500, [](uint32_t since) {
+        if (!since) check_blocks("as she is back");
+        return arrives(since, kUpper, nullptr);
+    }},
     {"a save", 100, [](uint32_t since) {
         if (!since) {
             seen = squares_seen();
@@ -218,6 +240,7 @@ const std::vector<Part> kParts = {
         const std::vector<size_t> now = squares_seen();
         std::printf("  the map has %zu and %zu squares\n", now.at(0), now.at(1));
         check(now == seen && now[0] > 1 && now[1] > 0, "the map knows where she has been in both levels");
+        check_blocks("after Continue");
         push(1, 0);
         return true;
     }},
@@ -229,4 +252,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("elevator-in-play", 4200, 34); }
+int main() { return play("elevator-in-play", 4200, 37); }

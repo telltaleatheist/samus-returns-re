@@ -86,6 +86,15 @@ void Blackboard::set(uint32_t id, const StringId& name, float value) { set_numbe
 
 void Blackboard::set(uint32_t id, const StringId& name, const Vector3& value) { set_number(id, name, value); }
 
+void Blackboard::set_bits(uint32_t id, const StringId& name, uint32_t value) {
+    Section& to = section(id);
+    if (locked_) return;
+    uint32_t was = 0;
+    if (to.values.get_hash(name.hash(), &was) && was == value) return;
+    to.values.set_hash(name, value);
+    to.set_changed();
+}
+
 void Blackboard::set(uint32_t id, const StringId& name, const String& text) {
     Section& to = section(id);
     if (!locked_) to.set_text(name, text);
@@ -104,6 +113,7 @@ bool Blackboard::get(uint32_t id, const StringId& name, float* value) { return s
 bool Blackboard::get(uint32_t id, const StringId& name, Vector3* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, String* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, std::vector<uint8_t>* value) { return section(id).values.get(name.hash(), value); }
+bool Blackboard::get_bits(uint32_t id, const StringId& name, uint32_t* value) { return section(id).values.get_hash(name.hash(), value); }
 
 // The first package that names the section takes it, else the default one, which then names it too.
 void Blackboard::add(uint32_t id, Section* section) {

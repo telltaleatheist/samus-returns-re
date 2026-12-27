@@ -100,7 +100,6 @@ What [movement.md](movement.md) lists in its row "the Spider Ball": 22 functions
 | `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | does nothing |
 | `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | 0.9, 2.3 | don't move |
 | `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | stands there; the beam comes in a later area. Her own state for it isn't counted here |
-| what a save keeps of broken blocks (0x14C6A8), of husks (0x14A93C) and of the one in use (0x179E9C) | | 1.1, 1.0, 0.2 | after Continue every block is whole again and each husk new |
 | the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | 1.3 | left out, named in the log |
 | `CInterpolationComponent`, on most creatures and shots | 0x79B344 | 4.3 | does nothing |
 
@@ -144,10 +143,9 @@ Each is one story. None was found that stops the way, so the order is hers alone
 | 3 | the drivel's bomb, with `CHornoadSpit`, which stronger hornoads need too | 6.4 | 2 |
 | 4 | the Spider Ball; may be two: holding on and going along, then what is seen and heard | 18.8 | |
 | 5 | the fans | 4.5 | |
-| 6 | a save keeps broken blocks and husks | 2.3 | |
 | 7 | the teleporter, with `OnTeleportApproached` | 5.7 | another place to go to |
 | 8 | the tsumuri without its trail: in the hot room, on the side | 12.1 | |
 | 9 | the tsumuri's trail | 14.2 | 8 |
 | 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-92.0 KB in all. The Grapple Beam belongs to the area that gives it.
+89.7 KB in all. The Grapple Beam belongs to the area that gives it.

@@ -316,6 +316,7 @@ add_library(msr_game STATIC
   src/game/world/entity_store.cpp
   src/game/world/cutscene.cpp
   src/game/world/husks.cpp
+  src/game/world/kept_blocks.cpp
   src/game/minimap/map_files.cpp
   src/game/minimap/minimap_scenario.cpp
   src/game/minimap/minimap.cpp

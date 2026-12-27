@@ -73,6 +73,7 @@ class Blackboard {
     void set(uint32_t id, const StringId& name, float value);             // inline at 0x0022ACE4
     void set(uint32_t id, const StringId& name, const Vector3& value);    // inline at 0x0029CBA0
     void set(uint32_t id, const StringId& name, const String& text);      // inline at 0x00335B40
+    void set_bits(uint32_t id, const StringId& name, uint32_t value);     // of the kind `u`. Inline at 0x001AB1F8
     // Bytes are always written, and marked as changed.
     void set(uint32_t id, const StringId& name, std::span<const uint8_t> bytes);   // @ 0x001BF7F0
 
@@ -83,6 +84,7 @@ class Blackboard {
     bool get(uint32_t id, const StringId& name, Vector3* value);          // inline at 0x005A5E88
     bool get(uint32_t id, const StringId& name, String* value);           // @ 0x001C5670
     bool get(uint32_t id, const StringId& name, std::vector<uint8_t>* value);   // inline at 0x0018D72C
+    bool get_bits(uint32_t id, const StringId& name, uint32_t* value);    // inline at 0x0014C6A8
 
     void add(uint32_t id, Section* section);        // @ 0x001A4534, which it then owns
     void remove(uint32_t id);                       // @ 0x001A47A8

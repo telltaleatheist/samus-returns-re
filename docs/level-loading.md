@@ -80,13 +80,13 @@ Then, still in 0x130790:
   then `CurrentScenario.OnLoaded` or `OnReloaded`.
 - The fade in: 1 in the request's +0x58 brings the screen back from black, 2 the picture behind the menus (0x156C4C). The request is cleared; entities that wait to go are dropped (0x14428C); the packs are swept.
 
-INGAME also makes two more objects (`*0x76F218`, 0x142D10: the [effects that all levels share](effects.md#fired-once); `*0x76F278`, 0x14A93C, what for: not checked) and tells the [minimap](minimap.md) (0x150980, in every mode).
+INGAME also makes two more objects (`*0x76F218`, 0x142D10: the [effects that all levels share](effects.md#fired-once); `*0x76F278`, 0x14A93C: the [husks](husks.md)) and tells the [minimap](minimap.md) (0x150980, in every mode).
 
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 and the blocks that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the sounds, the names of `.bmsel`, which blocks a save has as broken, and the creatures' paths.
+out and named in the log: the sounds, the names of `.bmsel`, and the creatures' paths.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it

@@ -8,7 +8,7 @@ Stood in for: the target (0x19E80C), whether something is in the shape of its sp
 the camera and its controllers (0x1802CC, 0x18267C, 0x1826E8, 0x2D2BFC, 0x162564, 0x1C6B84), the level's camera by its name (0x1801E8), the script that brings back the usual one (0x18406C), a door by its name
 (0x1C5E0C) and whether an open one can be closed (0x5B01F8: no, as there is no player), what gives a section of the blackboards and takes a number (0x1C5428, 0x1BF92C), and what all AIs do as they begin, step, are hurt
 and are put away. Samus is the target (0x1A5654); that her input is ignored (0x145164, 0x133BD8) and what the checkpoints before a boss hear (0x3A3CE4,
-0x3A412C: `boss_checkpoints` has them). Not run, as ours leaves it out: the map and a newborn's message (0x1A4D30), the boss's name for the game (0x26DAE0), and the music (0x57A988); and who
+0x3A412C: `boss_checkpoints` has them). That its husk is told is by `meet_metroid_003355D8`. Not run, as ours leaves it out: the map and a newborn's message (0x1A4D30), the boss's name for the game (0x26DAE0), and the music (0x57A988); and who
 hears that a life begins again (0x2C1E6C: `life` has that). Her gun isn't there, whose
 charge ends.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -127,7 +127,13 @@ class Original(alpha_ai.Original):
         self.point, self.group = room(0x90), room(0x1D0)
         guest.put(life + 0x30, self.handle(self.point))
         guest.new_name(self.group + 0x3C, GROUP.encode())
-        guest.put(word(0x2E79B4), room(0x10))                        # the bosses that the map has: none
+        guest.put(word(0x2E79B4), husks := room(0x990))              # one husk, near where it comes from
+        for at, text in ((0, b"s010_area1"), (0x14, GROUP.encode()), (0x28, b"Husk")):
+            guest.put(husks + 4 + at, held := room(0x20), len(text), 0, 0, guest.hash_of(text))
+            uc.mem_write(held, text + b"\0")
+        guest.put(husks, 1)
+        guest.put(word(guest.GAME + 0x318) + 0xC, husks + 4)   # a name's entry begins as a String does
+        self.husks = husks
         now.update({"entity": entity, "handle": self.handle(entity), "camera": room(0x10), "level camera": room(0x60), "boss camera": controller(True), "other camera": controller(False), "shown": 0,
                     "out of view": 0, "inside": {entity: 1, self.hers: 1}, "life board": {}, "target": 0, "sections": {}, "parts": {}})
         now["first"] = now["other camera"]
@@ -283,7 +289,7 @@ class Original(alpha_ai.Original):
         w = lambda *all: " ".join(f"{word(a + each):x}" for each in all)          # noqa: E731
         out.extend(f"door {word(each + 0x10C)} {word(each + 0x184):x} {byte(each + 0x1CC)}" for each in self.doors)
         out.append(f"fights {byte(a + 0xA5C)} {w(0xA60)} {byte(a + 0xA64)} inside {byte(a + 0x974)} {w(0x978, 0x97C, 0x980)} of {word(a + 0x8D8)}")
-        out.append(f"names '{guest.said(a + 0x988)}' '{guest.said(a + 0xA68)}' '{guest.said(a + 0xA6C)}'")
+        out.append(f"names '{guest.said(a + 0x988)}' '{guest.said(a + 0xA68)}' '{guest.said(a + 0xA6C)}' husk {byte(self.husks + 0x40)}")
         out.append(f"camera {int(now['first'] == now['boss camera'])} {now['shown']} {int(word(now['boss camera'] + 0x154) != 0)}")
         hers = now["life"]
         out.append(f"her {byte(hers + 0x48)} {byte(hers + 0x50)} {byte(self.input + 0xC32)} {word(self.input + 0xC2C):x} {byte(self.input + 0xC33)} fought '{now['whom']}' {now['over']}")

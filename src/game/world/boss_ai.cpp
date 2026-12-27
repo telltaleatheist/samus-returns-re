@@ -19,6 +19,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "game/world/husks.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/scenario.h"
@@ -289,11 +290,15 @@ void CBossAIComponent::fight_changed() {
     if (!m_fights) return unlock_doors();
     m_waits_for_door = false;
     if (m_found.empty()) find_names();
-    if (g_game && !m_found.empty()) g_game->m_board.set(section_of_level(), m_found, true);
+    const CSpawnPointComponent* const point = point_of(*entity);
+    const char* const group = point && point->spawn_group() ? point->group() : "";
+    if (g_game && !m_found.empty()) {
+        g_game->m_board.set(section_of_level(), m_found, true);
+        meet_metroid_of_husk(g_game->m_board, g_game->m_scenario.c_str(), group);
+    }
     lock_doors(false);
     const CLifeComponent* const life = life_of(*entity);
-    const CSpawnPointComponent* const point = point_of(*entity);
-    if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(point && point->spawn_group() ? point->group() : ""));
+    if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(group));
 }
 
 // Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets), and the music (0x0057A988).

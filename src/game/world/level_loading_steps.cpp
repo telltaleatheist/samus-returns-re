@@ -1,3 +1,5 @@
+#include "game/world/fx_component.h"
+#include "game/world/husks.h"
 #include "game/world/level_loading_steps.h"
 
 #include <algorithm>
@@ -242,7 +244,7 @@ void make_scenario(const String& level_name, const String& scenario) {
     game_entities().m_scenario = level->scenario.get();
 }
 
-void take_husks_from_board() { leave_out("which husks were found (0x0014A93C)"); }
+void take_husks_from_board() { take_husks_back(g_game->m_board); }
 void show_minimap_level(const String& level_name, const String& scenario) {
     if (g_minimap) g_minimap->show(level_name, GameObject::blackboard_section_of(StringId(scenario.c_str())), [](const char* path) { return open((std::string(g_game->m_data_path.c_str()) + path).c_str()); });
 }
@@ -338,10 +340,20 @@ void read_level_actors(const String& path) {
 
 void read_level_blocks(const String& path) {
     read_file(path.c_str(), [](data::Bytes bytes) { return level->blocks->read(bytes); });
-    level->blocks->put_covers_on();
-    leave_out("which blocks a save has as broken (0x0014C6A8), and the lower screen's map of them");
+    level->blocks->take_back(g_game->m_board, section_of_level());
 }
-void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
+void light_husk(const Husk& husk, bool on, bool restarts) {
+    static const StringId kEffect("husk");
+    CEntity* const entity = game_entities().find(StringId(husk.name.c_str()), EntityLists::kAsScripts);
+    auto* const effects = entity ? dynamic_cast<CFXComponent*>(entity->way(Way::kFX)) : nullptr;
+    if (!effects) return;
+    effects->enable(kEffect, on, restarts);
+    effects->activate(kEffect, on, false);
+}
+
+void light_husk_in_use() {
+    if (g_husk_in_use) light_husk(*g_husk_in_use, true, true);
+}
 
 void read_level_ways(const String& path) {
     level->ways = std::make_unique<NavMesh>();

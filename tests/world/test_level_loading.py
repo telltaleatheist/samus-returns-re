@@ -167,7 +167,7 @@ STEPS = {
     0x1573BC: noted("read_level_walls", ("r1", "text")), 0x157C80: noted("read_camera_shapes", ("r1", "text")),
     0x14B4CC: noted("read_level_surroundings", ("r1", "string")), 0x1465BC: noted("read_sub_areas", ("r1", "string"), ("r2", "name")),
     0x146058: noted("start_sub_areas"), 0x157940: noted("read_placed_sounds", ("r1", "text")), 0x157910: noted("read_level_actors", ("r1", "text")),
-    0x14B6DC: noted("read_level_blocks", ("r1", "text")), 0x14C6A8: quiet, 0x163D3C: noted("remove_husk_in_use"),
+    0x14B6DC: noted("read_level_blocks", ("r1", "text")), 0x14C6A8: quiet, 0x163D3C: noted("light_husk_in_use"),
     0x157320: noted("read_level_ways", ("r1", "text")), 0x161094: noted("gather_loose_things"), 0x1462D4: noted("turn_loose_actors_on", ("r1", 1)),
     0x1445DC: noted("remember_level_was_loaded", ("r1", "string")), 0x14A814: noted("fill_entity_store"),
     0x1335C0: noted("drop_loading_packs"), 0x1BB540: start_point, 0x1D9E7C: put_player, 0x145920: noted("enter_only_sub_area", ("r2", 0)),
@@ -224,7 +224,7 @@ def arrange(calls, case):
 # --- ours ---
 PLAIN = ["stop_level_sounds", "reset_12F4EC", "drop_delayed_calls", "begin_drawing_anew", "settle_15CF18", "make_shared_effects",
          "take_husks_from_board", "forget_kept_player", "tell_player_of_level", "drop_sub_areas", "drop_level_shapes", "start_sub_areas",
-         "remove_husk_in_use", "gather_loose_things", "turn_loose_actors_on", "fill_entity_store", "enter_only_sub_area", "reset_player",
+         "light_husk_in_use", "gather_loose_things", "turn_loose_actors_on", "fill_entity_store", "enter_only_sub_area", "reset_player",
          "turn_scenery_on", "let_sound_groups_go_on", "delete_entities_going", "sweep_packs", "hold_level_sounds", "tell_shader_of_fade_in",
          "put_players_in_scenario", "start_baby", "tell_minimap_of_start", "restore_level_things", "set_input_on", "leave_scenario"]
 FILES = ["read_level_names", "read_level_walls", "read_camera_shapes", "read_level_surroundings", "read_placed_sounds", "read_level_actors",
@@ -374,7 +374,7 @@ def load(name, level, scenario, /, during=None, fading=1, is_out=0, last=False, 
 
 TITLE, LEVEL = ("MAINMENU", "c50_gui", "s010_cockpit"), ("INGAME", "c10_samus", "s010_area1")
 STOPS = ["make_shared_effects", "show_minimap_level", "read_scenery", "end_slow_motion", "drop_sub_areas", "load_level_script",
-         "Scenario.SetCurrentScenario", "read_level_names", "start_sub_areas", "read_placed_sounds", "read_level_actors", "remove_husk_in_use",
+         "Scenario.SetCurrentScenario", "read_level_names", "start_sub_areas", "read_placed_sounds", "read_level_actors", "light_husk_in_use",
          "read_level_ways", "turn_loose_actors_on", "remember_level_was_loaded", "turn_scenery_on", "let_sound_groups_go_on",
          "CurrentScenario.OnLoaded", "delete_entities_going", "begin_drawing_anew", "sweep_packs"]
 

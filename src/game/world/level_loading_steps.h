@@ -60,7 +60,7 @@ void start_sub_areas();                        // @ 0x00146058, with m_board
 void read_placed_sounds(const String& path);   // 0x00157940, .bmsnd
 void read_level_actors(const String& path);    // @ 0x00157910, .bmsld
 void read_level_blocks(const String& path);    // 0x0014B6DC, 0x0014C6A8, .bmsbk
-void remove_husk_in_use();                     // 0x00163D3C, 0x00179E9C
+void light_husk_in_use();                      // 0x00163D3C, 0x00179E9C
 void read_level_ways(const String& path);      // 0x00157320, .bmsnav
 void gather_loose_things();                    // @ 0x0015E808, and 0x00161094 for blocks: what no sub-area has, in groups of their own
 void turn_loose_actors_on();                   // @ 0x001462D4, with 1

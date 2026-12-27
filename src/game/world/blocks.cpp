@@ -210,6 +210,9 @@ bool Blocks::read(data::Bytes bytes) {
         }
         if (!file.good() || !group->finish()) return false;
     }
+    for (size_t i = before; i < m_groups.size(); ++i)   // not as they are added, as they move while a group grows
+        for (Block& block : m_groups[i]->m_blocks)
+            if (block.m_kind == BlockKind::kSuperMissile || block.m_kind == BlockKind::kPowerBomb) m_for_good.push_back(&block);
     const auto names = file.take<int32_t>();
     for (int32_t i = 0; i < names && file.good(); ++i) {
         const StringId name(file.text());
@@ -230,10 +233,6 @@ Block* Blocks::hide_item(BlockKind kind, const Vector3& at, const StringId& cove
     set_state(block, cover.empty() ? BlockState::kStanding : BlockState::kCovered, true);
     group.finish();
     return &block;
-}
-
-void Blocks::put_covers_on() {
-    for (const Cover& cover : m_covers) turn_shared_cover(cover.name);
 }
 
 void Blocks::gather_loose(SubAreas& sub_areas) {

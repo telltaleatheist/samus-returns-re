@@ -8,9 +8,11 @@
 #include "game/engine/saving.h"
 #include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
+#include "game/world/blocks.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_loading_steps.h"
@@ -39,7 +41,7 @@ Blackboard& GameObject::kept(Kept which) {
     return *boards[uint32_t(which)];
 }
 
-// Left out: the text about the game that a file is shown with, "Description" (0x001A4F4C), which husks were found (0x001A89C8) and which blocks are broken (0x001AB1F8).
+// Left out: the text about the game that a file is shown with, "Description" (0x001A4F4C).
 bool GameObject::keep(const String& key, const String& start_point, const Keeping& how) {
     Blackboard& from = kept(how.from);
     String last("");
@@ -60,7 +62,8 @@ bool GameObject::keep(const String& key, const String& start_point, const Keepin
         float played = 0;
         from.get(kGame.hash(), kPlayTime, &played);
         if (std::bit_cast<int32_t>(std::fabs(canonical(m_time_played - played))) >= std::bit_cast<int32_t>(1.0f)) from.set(kGame.hash(), kPlayTime, m_time_played);
-        log_once("A checkpoint keeps nothing yet of the blocks that are broken and the husks that were found, as that isn't ported");
+        keep_husks(from);
+        keep_level_blocks(from, section_of_level());
         if (g_minimap) g_minimap->keep(from);
     }
     const bool to_fourth = how.to == Kept::kFourth;

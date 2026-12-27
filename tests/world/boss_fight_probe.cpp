@@ -33,6 +33,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/grab_component.h"
+#include "game/world/husks.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
@@ -127,6 +128,9 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;
     new (&g_game->m_volatile_board) Blackboard;
+    new (&g_game->m_scenario) StringId("s010_area1");
+    Husk& husk = g_husks.emplace_back();
+    husk.map.set("s010_area1"), husk.place.set("SG_Boss"), husk.name.set("Husk");
     g_level_shapes = new LevelShapes;
 
     lua_State* const L = lua::g_state = luaL_newstate();
@@ -219,6 +223,7 @@ int main() {
             now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;
             player.ways[size_t(Way::kLife)] = &now->her_life, player.ways[size_t(Way::kInput)] = &now->input;
             boss_checkpoints() = BossCheckpoints();
+            husk.m3C = false;
             for (int i = 0; i < 3; ++i) {
                 Door& each = now->doors[i];
                 each.entity.name = StringId(kDoors[i]);
@@ -311,7 +316,7 @@ int main() {
         for (const Door& each : now->doors) std::printf("door %d %x %d\n", int(each.part.m_wanted), bits(each.part.m_unlocks_in), each.part.m_locks_after_her);
         std::printf("fights %d %x %d inside %d %x %x %x of %u\n", ai.m_fights, bits(ai.m_fights_for), ai.m_waits_for_door, ai.m_target_inside, bits(ai.m_target_inside_for), bits(ai.m_target_inside_ever), bits(ai.m_target_outside_for),
                     ai.m_doors.size());
-        std::printf("names '%s' '%s' '%s'\n", ai.m_found.c_str(), ai.m_life_name.c_str(), ai.m_time_name.c_str());
+        std::printf("names '%s' '%s' '%s' husk %d\n", ai.m_found.c_str(), ai.m_life_name.c_str(), ai.m_time_name.c_str(), husk.m3C);
         std::printf("camera %d %d %d\n", part.first() == shows, shows->m_level_camera.get() == &its_camera, shows->boss() == &now->entity);
         std::printf("her %d %d %d %x %d fought '%s' %d\n", now->her_life.m_cannot_be_hurt, now->her_life.m_only_reacts, now->input.m_ignores_all, bits(now->input.m_deaf_seconds), now->input.m_is_deaf,
                     boss_checkpoints().m_boss.c_str(), boss_checkpoints().m_is_dead);

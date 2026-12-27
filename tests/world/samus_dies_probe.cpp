@@ -41,6 +41,7 @@
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/blocks.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -351,6 +352,18 @@ std::string nearest_start(const CEntity& samus) {
     return name;
 }
 
+// A super missile's or power bomb's block of the level, which stays broken.
+Block* block_for_good() {
+    for (const auto& group : g_level_blocks->m_groups)
+        for (Block& block : group->m_blocks)
+            if (block.m_kind == BlockKind::kSuperMissile || block.m_kind == BlockKind::kPowerBomb) return &block;
+    return nullptr;
+}
+void break_block() {
+    if (Block* const block = block_for_good()) g_level_blocks->set_state(*block, BlockState::kBroken, false);
+}
+bool is_broken() { return block_for_good() && block_for_good()->m_state == BlockState::kBroken; }
+
 bool done = false;                                   // the first two deaths
 
 void at_step(uint32_t frame) {
@@ -374,6 +387,8 @@ void at_step(uint32_t frame) {
     if (frame == kPut) {
         script::call("Game.SetItemAmount", {"Samus", kBall.c_str(), 1.0f});
         game.m_board.set(section_of_level(), kMark, true);
+        break_block();
+        check(is_broken(), "a block is broken for good");
         start_action(*samus, "relax", kOnlyAfter);     // at this start the level's script has her wait as one who uses the ship, turned to the camera
     }
     if (!next && !first.died) frame < kPut + kTurns ? push_stick(*samus, -1) : fall_into_spikes(*samus, frame - kPut - kTurns);   // she falls to the side only as she looks there
@@ -381,6 +396,8 @@ void at_step(uint32_t frame) {
         next = frame;
         bool mark = false;
         check(!game.m_board.get(section_of_level(), kMark, &mark), "what the level's section got after the checkpoint is gone");
+        check(!is_broken(), "the block that she broke after the checkpoint is whole");
+        break_block();
         script::call("Game.SetItemAmount", {"Samus", kBall.c_str(), 1.0f});
         game.m_board.set(section_of_level(), kMark, true);
         dynamic_cast<CPlayerLifeComponent*>(samus->way(Way::kLife))->set_life(40, true);
@@ -401,6 +418,7 @@ void at_step(uint32_t frame) {
     if (next && !done && second.watch(frame, *samus, 40, true, start.c_str())) {
         bool mark = false;
         check(game.m_board.get(section_of_level(), kMark, &mark) && mark, "what the level's section had at the checkpoint is there");
+        check(is_broken(), "so is the block that was broken then");
         done = true, next = frame;
     }
     if (done && !third.died && frame >= next + 5) fall_into_spikes(*samus, frame - next - 5, 1);   // to the left she would hang from an edge
@@ -443,7 +461,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 58;
+    constexpr int kChecks = 61;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

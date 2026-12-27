@@ -8,7 +8,7 @@ layers, and Samus as she hangs (0x1EB978, 0x1EB9D4, 0x5A9AD4). Each block has a 
 
 The original's own are the manager (0x12195C), the space (0x178E5C, 0x1B44D4, 0x1D1EC0, 0x1D2248, 0x1BD84C) and the pool of what is seen (0x156990, 0x1E96A8,
 0x1D61E4, 0x1E9680). What is put in the test's place, so not covered: the scenery's groups (0x1D6224), which every third time aren't done yet; the effects and sounds
-of a change (0x180FC4); the clock (0x1BD4FC); the blackboard, which has nothing (0x1C5428); the Scan Pulse, which nobody has (0x1A54A0); the lower screen's map, which
+of a change (0x180FC4); the clock (0x1BD4FC); the blackboard, which has nothing or says which blocks are broken (0x1C5428; `take_blocks_back_0014C6A8` has all of it); the Scan Pulse, which nobody has (0x1A54A0); the lower screen's map, which
 isn't there (the game's +0x1464); Samus's class and her action's tags (0x1EB828, 0x1ED38C), which are drawn. That a dead player stops the time is only the original's.
 
 With "real": every .bmsbk of the player's dump with the sub-areas of its level, and each of its groups turned. Run by the test ledger (docs/testing.md), which sets
@@ -67,7 +67,23 @@ HOOKED = {0x1BEDB4: lambda: allocate(arg(0)), 0x2FE4A0: lambda: 0, 0x30614C: lam
           0x1D6224: scenery, 0x180FC4: changed, 0x1BD4FC: seconds, 0x1A54A0: lambda: 0,
           0x1EB828: lambda: int(word(arg(0) + 0x80) == arg(1)), 0x1ED38C: lambda: int(arg(1) in tags)}
 guest.CALLED.update(HOOKED)
-guest.CALLED[0x1C5428] = lambda: 0
+seek_in_file = guest.CALLED[0x1D1240]
+guest.CALLED[0x1C5428] = lambda: there.get("section", 0)
+guest.CALLED[0x1D1240] = lambda: 0 if of_section() else seek_in_file()
+
+
+def of_section():
+    return there.get("section") and arg(0) == there["section"] + 0x34
+
+
+def read(_uc, _address, _size, _data):
+    """0x1D1230 for the section's number; a file is read by the original's own."""
+    if of_section():
+        put(arg(1), there["bits"])
+        uc.reg_write(arm.UC_ARM_REG_PC, uc.reg_read(arm.UC_ARM_REG_LR))
+
+
+uc.hook_add(UC_HOOK_CODE, read, begin=0x1D1230, end=0x1D1230)
 for hooked in HOOKED:
     uc.hook_add(UC_HOOK_CODE, guest.at_call, begin=hooked, end=hooked)
 
@@ -148,6 +164,8 @@ def names():
     """What the original's blocks have from its start, and that time goes on as it does."""
     for at in (0x708230, 0x7049F8):
         new_name(at, b"")
+    for at, text in ((0x756F58, b"PB_AND_SM_0"), (0x756F68, b"VIGNETTE_0")):
+        new_name(at, text)
     new_name(0x705A98, b"bg_SubArea__NO_SUBAREA_RUNTIME")
     put(0x756F18, NONE)
     put(0x76AA20, NONE)
@@ -219,7 +237,12 @@ def original(data, commands):
         lines.append(" ".join(map(str, command)))
         if what == "covers":
             put(ID, name(b"board"))
+            if rest:                                     # the level's section has that number, by whose bits blocks are broken
+                there.update(section=room(0x60), bits=rest[0])
+                put(there["section"] + 4, room(12), 1)
+                put(word(there["section"] + 4), hash_of(b"PB_AND_SM_0"), 0, ord("u"))
             call(0x14C6A8, BLOCKS, 0, ID)
+            there["section"] = 0
         elif what == "loose":
             call(0x161094, MANAGER)
         elif what in ("turn", "TURN"):
@@ -370,7 +393,7 @@ def a_run(rng):
         if rng.random() < 0.2:
             which.append(rng.choice((len(sizes), NONE)))
         named.append((each, which))
-    commands, time = [("time", 5.0), ("covers",), ("loose",)], 5.0
+    commands, time = [("time", 5.0), ("covers", *rng.choice(((), (rng.getrandbits(32),)))), ("loose",)], 5.0
     texts_of = [each.decode() for each in names] + ["bg_none", "bg_SubArea__NO_SUBAREA_RUNTIME"]
     full = [i for i, size in enumerate(sizes) if size]
     for _ in range(26):

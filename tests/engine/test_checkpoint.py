@@ -47,6 +47,7 @@ void begin_level(bool has_player);
 void calls_during(const char*) {}
 static GameObject* tested;
 void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
+void told_keeping(const char* what, const Blackboard& from) { note("keeps the %s %d", what, &from == &tested->m_board); }
 void told_reset() { note("reset_player"); }
 void told_statue(const Blackboard* from) { note("first statue %d", from == &tested->m_board); }
 void told_saving(const char* what) { note("%s", what); }
@@ -94,7 +95,13 @@ def to_samus(calls):
     calls.note(f"to Samus {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {int(not action)} {calls.word(stack + 4)}")
 
 
-KEEP = {0x1A4F4C: no_text, 0x1A0A18: set_text, 0x1A89C8: (None, ""), 0x1AB1F8: (None, "")}
+def board_from(calls):
+    """The board that is kept from is always the one now here."""
+    return calls.object + 0x4A8
+
+
+KEEP = {0x1A4F4C: no_text, 0x1A0A18: set_text, 0x1A89C8: lambda calls: calls.note(f"keeps the husks {int(calls.reg('r1') == board_from(calls))}"),
+        0x1AB1F8: lambda calls: calls.note(f"keeps the blocks {int(calls.reg('r1') == board_from(calls))}")}
 KEYS = ["", "CP_1", STAYS]
 USED = dict(sources=SOURCES)
 

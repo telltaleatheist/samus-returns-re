@@ -21,7 +21,7 @@ A checkpoint is the board of the game now, copied. So it has what Samus owns and
 `Game.SaveGame("checkpoint", key, start point, same too)` (0x2239EC) leads to 0x1802E0, which:
 
 1. Does nothing if the last checkpoint had the same key, and "same too" is off.
-2. Writes into the board now: the version of the build (773604), the key, the start point, and the time that was played, if that is a second or more off. A start point of "" is the nearest to Samus
+2. Writes into the board now: the version of the build (773604), the key, the start point, and the time that was played, if that is a second or more off; then which [husks](husks.md)' Metroids were met, which [blocks](blocks.md#saves) are broken for good, and the [map](minimap.md). A start point of "" is the nearest to Samus
    that isn't named "ST_DEBUG_..." (0x1BB25C). "[MANTAIN]", the game's own spelling, for the key or the start point leaves what is there.
 3. Copies the sections that changed since the last one, or that the checkpoint doesn't have.
 4. Takes the marks of a change off the board now (0x1A4704).
@@ -85,8 +85,7 @@ The object also has two lists for bosses that aren't ported (0x3A4164, 0x3A3984,
 - **An effect at the third player** as she comes, in the color of Samus's suit (in 0x24FD90, from 0x250418 on). It needs the effects' component, which isn't ported.
 - **The sounds and the music of the end** (0x172CA4, 0x1B5CB0, 0x1510D8, 0x57A988, 0x51D560, 0x51CC58).
 - **A mode of the picture** (0x12B8B4, the renderer's +0x234): it is 0 from the second part until she goes on, which sets two numbers of the shaders to 0. The names of these numbers weren't found, so what one sees of it: not checked.
-- **What a checkpoint doesn't keep yet:** which blocks are broken (written at 0x1AB1F8, read at 0x14C6A8), which husks were found (0x1A89C8), and the line of text that a save is shown with (0x1A4F4C).
-  So after her death all blocks are whole again, where the original reads which stay broken.
+- **What a checkpoint doesn't keep yet:** the line of text that a save is shown with (0x1A4F4C).
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.
 - That a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
 - **Back on the spot**, without a level loaded: the game does that while its +0x154 is set.

@@ -1964,7 +1964,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014A630	344	4			world	weak	related code 0.69, strength 1.0: neighbors			
 0014A788	140	16			unknown	none	no evidence			
 0014A814	296	8			world	weak	related code 0.82, strength 1.3: callers, neighbors	src/game/world/entity_store.cpp EntityStore::make_of_each_class	entity_store entity_store_real	
-0014A93C	976	24			world	weak	related code 0.69, strength 2.1: callers, shared data, neighbors			
+0014A93C	976	24			world	weak	related code 0.69, strength 2.1: callers, shared data, neighbors	src/game/world/husks.cpp take_husks_back	take_husks_back_0014A93C	
 0014AD0C	28				unknown	none	no evidence			
 0014AD28	872	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 0014B090	80	12			world	weak	related code 0.82, strength 1.5: callers	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::follow_at_once	metroid_camera metroid_camera_real samus_in_play	
@@ -1977,7 +1977,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
 0014C0C0	444	20			world	weak	related code 0.79, strength 3.0: neighbors, callers	src/game/world/start_point.cpp	samus_starts samus_in_play	
 0014C27C	1068	4			unknown	none	no evidence	src/game/graphics/picture_pool.h PictureMovement	drop_looks	
-0014C6A8	1156	36		830	world	high	file 830: reads its variable 00756F74			
+0014C6A8	1156	36		830	world	high	file 830: reads its variable 00756F74	src/game/world/kept_blocks.cpp Blocks::take_back	take_blocks_back_0014C6A8 blocks	
 0014CB2C	320				unknown	none	no evidence			
 0014CC6C	260	20		24	world	high	file 24: reads its variable 00705350			
 0014CD70	496	60			unknown	none	no evidence			
@@ -2340,8 +2340,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00163998	140	4			world	weak	related code 0.89, strength 1.7: callers, neighbors	src/game/world/entity_store.cpp EntityStore::make_all	entity_store entity_store_real	
 00163A24	168	4			unknown	none	no evidence	src/game/world/entity_store.cpp EntityStore::let_go	entity_store entity_store_real	
 00163ACC	296	4			unknown	none	no evidence	src/game/world/entity_store.cpp EntityStore::EntityStore	entity_store entity_store_real	
-00163BF4	328				unknown	none	no evidence	src/game/world/husks.cpp	menu_scripts_of_the_dump	
-00163D3C	40				unknown	none	no evidence			
+00163BF4	328				unknown	none	no evidence	src/game/world/husks.cpp clear_husk_flags	take_husks_back_0014A93C menu_scripts_of_the_dump	
+00163D3C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp light_husk_in_use		
 00163D64	84	8			samus	likely	related code 0.94, strength 2.5: callers, shared data			
 00163DB8	40				unknown	none	no evidence	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::stop	camera_files camera_files_real	
 00163DE0	368	44			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::forget_motion	actions, actions_real	
@@ -2651,7 +2651,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
 00179D28	328	16		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
-00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers			
+00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers	src/game/world/level_loading_steps.cpp light_husk		
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/blocks.cpp block_kind_of	blocks blocks_real	
 0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers			
 0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
@@ -3304,7 +3304,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580	src/game/world/trigger_component.h	triggers	
 001A88F4	12	4	returns constant	905	enemies	high	file 905: reads its variable 0079A930			
 001A8900	200	24			enemies	weak	related code 0.67, strength 1.0: neighbors			
-001A89C8	1404	16			unknown	none	no evidence			
+001A89C8	1404	16			unknown	none	no evidence	src/game/world/husks.cpp keep_husks	keep_husks_001A89C8	
 001A8F44	12	4	returns constant	725	samus	high	file 725: reads its variable 00791458			
 001A8F50	12	4	returns constant	886	engine	high	file 886: reads its variable 00799DEC			
 001A8F5C	700	100		889	graphics-engine	high	file 889: reads its variable 0079A01C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::start	camera_files camera_files_real camera_around	
@@ -3340,7 +3340,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AAC94	12	4	returns constant	132	samus	high	file 132: reads its variable 0077B198			
 001AACA0	1340	28		132	samus	high	file 132: reads its variable 0077B1B8			
 001AB1DC	28				world	weak	related code 0.71, strength 2.5: callers, neighbors			
-001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74			
+001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74	src/game/world/kept_blocks.cpp Blocks::keep	keep_blocks_001AB1F8 samus_dies	
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
 001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play	
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
@@ -6482,7 +6482,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
 00270CB8	92	36			unknown	none	no evidence			
 00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/checkpoint.cpp GameObject::write_save	save_0026F074, new_game_in_play	
-00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees			
+00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees	src/game/world/elevator_component.cpp go_on_using	elevator_in_play	
 00270F78	156				lua	weak	related code 0.60, strength 1.5: callers			
 00271014	136	8			samus	weak	related code 0.65, strength 2.8: callers, shared data, callees			
 0027109C	88				unknown	none	no evidence	src/game/world/inventory_component.cpp items_for	samus_model guns	
@@ -10041,8 +10041,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003351C4	52	4		715	world	high	class 00790ED0: constructor	src/game/world/item_life.h CItemLifeComponent	life registrations	
 003351F8	36	4		715	world	high	class 00790ED0: vtable			
 0033521C	32	4		715	world	high	class 00790ED0: vtable			
-0033523C	924	52			unknown	none	no evidence			
-003355D8	748	28			unknown	none	no evidence			
+0033523C	924	52			unknown	none	no evidence	src/game/world/husks.cpp are_near	meet_metroid_003355D8	
+003355D8	748	28			unknown	none	no evidence	src/game/world/husks.cpp meet_metroid_of_husk	meet_metroid_003355D8 boss_fight	
 003358C4	8		create	846	world	high	class 00798D28: create			
 003358CC	608	20	fields	846	world	high	class 00798D28: fields	src/game/tunables/enemy_tunables.cpp CTunableHusks::declare	registrations	
 00335B2C	16			846	world	high	class 00798D28: vtable			

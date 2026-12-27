@@ -16,6 +16,7 @@
 
 namespace msr::game {
 
+class Blackboard;
 struct PoolItem;
 class BlockListener;
 class Space;
@@ -120,8 +121,10 @@ class Blocks {
     Blocks(const Blocks&) = delete;
 
     bool read(data::Bytes bytes);                    // @ 0x0014B6DC, a .bmsbk. False for a damaged one
-    // Without a save: all that the shared covers cover is covered. In 0x0014C6A8
-    void put_covers_on();
+    // What a level's section remembers, the bits of two numbers: which super missile and power bomb blocks are broken, and which shared covers are gone. Those that
+    // aren't are put on. @ 0x0014C6A8
+    void take_back(Blackboard& from, uint32_t section);
+    void keep(Blackboard& to, uint32_t section) const;   // @ 0x001AB1F8
     // Those that no sub-area has, in a group of their own. @ 0x00161094
     void gather_loose(SubAreas& sub_areas);
     // To be called until it says it is done: the first call lists the groups, and each one after that turns 31, whatever the name. @ 0x00188D74
@@ -155,7 +158,7 @@ class Blocks {
         BlockGroup* group;
         bool on;
     };
-    static constexpr uint32_t kRemembered = 32;      // +0x1B4, of the shared covers
+    static constexpr uint32_t kRemembered = 32;      // +0x1B4, of the shared covers and as many blocks
 
     BlockGroup& make_group(uint32_t room);           // @ 0x001662DC
     Groups& name_group(const StringId& name);        // @ 0x00188A44
@@ -168,6 +171,7 @@ class Blocks {
     void step(Block& block, float delta);            // @ 0x00144F88
 
     Space& m_space;
+    std::vector<Block*> m_for_good;                  // +0x9C, super missile and power bomb blocks in the file's order; the original has room for 32
     std::vector<Cover> m_covers;                     // +0x120
     std::vector<Turning> m_turning;                  // +0x1C8
     int32_t m_left = 0;                              // +0x1E0
@@ -187,6 +191,8 @@ bool block_has_room(const Block& block, Space& space, const Hanging* samus);
 extern Blocks* g_level_blocks;                       // null without a level
 // Null for a touch of something else. For a contact that doesn't say its direction another may be given.
 Block* find_block(const Touch& touch, const Vector3* otherwise = nullptr);
+// Without a level's blocks none is broken.
+void keep_level_blocks(Blackboard& to, uint32_t section);
 BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon);
 
 // What it needs of the level, in level_loading_steps.cpp.
