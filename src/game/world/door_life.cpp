@@ -46,7 +46,7 @@ void CDoorLifeComponent::declare(Declare<CDoorLifeComponent>& d) {
     d.field<&C::m_closes_beyond>("m_fMaxDistanceOpened", 400.0f);
     d.told<&C::set_interaction_params>("SetInteractionParams", "ssss");
     d.function<&C::close>("CloseDoor");
-    d.function<&C::lock>("LockDoor");
+    d.function<&C::lock_at_once>("LockDoor");
     d.function<&C::can_be_closed_safely>("CanBeClosedSafely");
 }
 
@@ -97,6 +97,7 @@ void CDoorLifeComponent::begin_play() {
 
 void CDoorLifeComponent::renew() {
     CItemLifeComponent::renew();
+    m_unlocks_in = -1.0f;
     slow_as_doors(*entity);
 }
 
@@ -135,6 +136,7 @@ void CDoorLifeComponent::step(float delta) {
     m_steps_state = true;                                    // @ 0x006A6EB0
     for (int times = 0; times < 10 && m_state != State::kNone; ++times) {
         if (m_state == State::kOpen) open_step(delta);
+        if (m_state == State::kLocked) locked_step(delta);
         if (m_wanted == State::kNone) break;
         change();
     }
@@ -149,8 +151,9 @@ void CDoorLifeComponent::want(State state) {
 // Left out: the end of a state's sounds (0x0032C3EC, 0x0032C204).
 void CDoorLifeComponent::change() {
     if (m_wanted != State::kNone && m_wanted != m_state) {
+        if (m_state == State::kLocked) m_unlocks_in = -1.0f;  // Left out: its color and its sound. @ 0x0032C270
         m_state = m_wanted;
-        m_state == State::kOpen ? open_starts() : closed_starts();
+        m_state == State::kOpen ? open_starts() : m_state == State::kLocked ? locked_starts() : closed_starts();
     }
     m_wanted = State::kNone;
 }
@@ -169,6 +172,22 @@ void CDoorLifeComponent::closed_starts() {
     if (!plays_action(*entity, kClose) && !plays_action(*entity, kClosed)) start_action(*entity, kClose);
 }
 
+// Left out: its sound (0x0032EDA0) and its color.
+void CDoorLifeComponent::locked_starts() {
+    m_locks_after_her = false;
+    m_unlocks_in = -1.0f;
+    if (plays_action(*entity, kClose) || plays_action(*entity, kClosed)) return;
+    start_action(*entity, kClose);
+    if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
+}
+
+// Left out: its color, which fades as it unlocks.
+void CDoorLifeComponent::locked_step(float delta) {
+    if (!(m_unlocks_in > 0)) return;
+    m_unlocks_in = canonical(m_unlocks_in - delta);
+    if (m_unlocks_in <= 0) want(State::kClosed);
+}
+
 bool CDoorLifeComponent::measure(Vector2& apart, Vector2& within) const {
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return false;
@@ -185,12 +204,17 @@ bool CDoorLifeComponent::measure(Vector2& apart, Vector2& within) const {
     return true;
 }
 
-// Left out: that it locks once she is out of it (its +0x1CC). Its color goes with that of an overcharged one.
+// Left out: the color of an overcharged one.
 void CDoorLifeComponent::open_step(float delta) {
     if (m_overcharged) return;
     m_open_for = canonical(m_open_for + delta);
     Vector2 apart, within;
-    if (!measure(apart, within) || m_open_for < m_least_open) return;
+    if (!measure(apart, within)) return;
+    if (m_locks_after_her) {
+        if (apart.x > within.x || apart.y > within.y) want(State::kLocked);
+        return;
+    }
+    if (m_open_for < m_least_open) return;
     if (apart.x < std::max(m_closes_beyond, within.x) && apart.y < std::max(m_closes_beyond, within.y)) return;
     want(State::kClosed);
 }
@@ -205,8 +229,22 @@ bool CDoorLifeComponent::close() {
     return true;
 }
 
-bool CDoorLifeComponent::lock() {
-    log_once("A door that a script locks stays as it is, as that isn't ported");
+bool CDoorLifeComponent::lock(bool at_once) {
+    if (m_state == State::kLocked) {
+        if (m_unlocks_in > 0) m_unlocks_in = -1.0f;
+        return false;
+    }
+    if (m_state == State::kOpen && !at_once && !can_be_closed_safely()) m_locks_after_her = true;
+    else if (m_state != State::kNone) want(State::kLocked);
+    return true;
+}
+
+bool CDoorLifeComponent::lock_at_once() { return lock(true), true; }
+
+bool CDoorLifeComponent::unlock() {
+    m_locks_after_her = false;
+    if (m_state != State::kLocked) return false;
+    m_unlocks_in = 0.6f;
     return true;
 }
 

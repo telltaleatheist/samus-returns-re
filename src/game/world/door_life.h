@@ -35,6 +35,10 @@ class CDoorLifeComponent : public CItemLifeComponent {
     bool is_open_to(const Hit& hit) const override;                  // by the side that is hit. @ 0x005AFE54
     bool breaks(Hit& hit) override;                                  // it opens. @ 0x0032CF04
 
+    // It shuts, and no shot opens it. An open one waits until she is out of it, but at_once. False for one that is locked already, which stays so. @ 0x0032F480
+    bool lock(bool at_once);
+    bool unlock();                                                   // a locked one is closed after a while. @ 0x0032C0A4
+
     State state() const { return m_state; }
 
     float m_least_open = 5.0f;                       // +0xC8, seconds
@@ -46,7 +50,8 @@ class CDoorLifeComponent : public CItemLifeComponent {
     bool m_steps_state = false;                      // +0x110, a change waits for the state's step to be done
     // +0x111 not kept, 111 bytes: a switch that nothing sets, and the states
     float m_open_for = 0;                            // +0x180, seconds
-    // +0x184 not kept, 20 bytes: of its lock and its color
+    float m_unlocks_in = -1.0f;                      // +0x184, seconds, for one that is locked; 0 or less: it stays locked
+    // +0x188 not kept, 16 bytes: of its color
     uint32_t m_opens_from_left = 0;                  // +0x198, a DamageSource for each
     uint32_t m_opens_from_right = 0;                 // +0x19C
     uint32_t m_later_from_left = 0;                  // +0x1A0, once a charged shot has opened it
@@ -56,13 +61,14 @@ class CDoorLifeComponent : public CItemLifeComponent {
     // +0x1B4 not kept, 4 bytes: another, for the map
     Vector3 m_middle{0, 0, 0};                       // +0x1B8
     Vector2 m_size{0, 0};                            // +0x1C4
-    // +0x1CC not kept, 120 bytes: of its lock and its colors
+    bool m_locks_after_her = false;                  // +0x1CC, once she is out of it
+    // +0x1CD not kept, 119 bytes: of its colors
     State m_state = State::kNone;                    // ours alone: in the original the machine's
 
  private:
     void set_interaction_params(MemoryStream& given);                // vtable +0xB8. @ 0x0032DFF0
     bool close();                                                    // @ 0x0032FA10
-    bool lock();                                                     // @ 0x0032F3C4
+    bool lock_at_once();                                             // @ 0x0032F3C4
     bool can_be_closed_safely();                                     // @ 0x0032D3DC, with 0x005B01F8
 
     void want(State state);                                          // inline, many times
@@ -70,6 +76,8 @@ class CDoorLifeComponent : public CItemLifeComponent {
     void open_starts();                                              // @ 0x0032C998
     void open_step(float delta);                                     // @ 0x0032D110
     void closed_starts();                                            // @ 0x0032C73C
+    void locked_starts();                                            // @ 0x0032C7E0
+    void locked_step(float delta);                                   // @ 0x0032CF70
     void forget_charge();                                            // inline at 0x0032DE38 and 0x0032C998
     // How far the player is from it, and how far she may be to be in it. False without her. Inline at 0x0032D110 and 0x005B01F8
     bool measure(Vector2& apart, Vector2& within) const;

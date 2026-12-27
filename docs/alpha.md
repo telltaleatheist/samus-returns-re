@@ -1,7 +1,7 @@
 # The first Metroid, and bosses
 
 The first Metroid is an `alphanewborn`, the smallest of three kinds of Alpha: `CCharClassAlphaAIComponent`'s `m_eType` is `Newborn`, `Normal` or `Evolved`. Its code: `src/game/world/boss_ai.h`, `alpha_ai.h` and
-`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches. No fight begins.** Where it comes in the game: [first-hour.md](first-hour.md).
+`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, and hits take its life. It doesn't attack yet, and its death does nothing of its own.** Where it comes in the game: [first-hour.md](first-hour.md).
 
 | class | base | what it is |
 |---|---|---|
@@ -32,22 +32,26 @@ In this order (0x30CA44):
 1. The damage is multiplied by a factor for the weapon and the part that is hit (0x30B218), if that part's kind is `core` or `head`. The 30 factors of each kind of Alpha are tunables (`fCore...`, `fMouth...`, `fGrab...`, [metroid_tunables.h](../src/game/tunables/metroid_tunables.h)); an Evolved has its own.
 2. A spin attack (0x1000000) always counts as a hit.
 3. Any other part than those two can't be hurt.
-4. **Before the fight has begun the damage is 0** (0x2E98E0).
+4. **Before the fight has begun the damage is 0** (0x2E98E0), and so it is again while the fight is off.
 5. Only the Ice Beam, missiles, super missiles and a beam in a weapon boost (0x86, 8) do something. Any other beam bounces off.
 
 A blow of Samus's melee is blocked, unless its action has the tag `Alpha Allow Push` (0x5C1C20). A charged shot during a boss's charge doesn't kill it, as it does other creatures (0x3648F8).
 
+**A missile staggers it** (0x30C4D0): when it flies with the tag "Alpha Allow Missile Stagger" the action "stagger" begins and it is thrown the way the missile flew, at `m_fStaggerImpulse`. A super missile doesn't.
+
 ## How a fight begins
 
-Read, not ported.
+At each step (0x2E941C) the AI looks whether both, Samus and itself, are within the spawn point's shape (0x2E9034, +0x974), and with that it asks for the fight or gives it up (0x2E7E78).
 
-- **It begins with the camera.** At each step (0x2E941C) the AI looks whether its target is seen within the spawn point's shape (0x2E9034, +0x974) and asks for the fight's camera with that (0x2E7E78). That does nothing unless the camera in use is a `CBossCameraCtrl` (0x1C68B8, vtable 0x6CE038). So no fight starts
-  without that class.
-- **Then the doors.** Each is locked (0x32F480). If one isn't shut yet the camera waits for it (+0xA64). Once all are, the fight is on (0x2E6DF4, +0xA5C) and the camera becomes the one in use. When the fight is off the doors open (0x32C0A4) and the level's own camera comes back.
-- `AddBossDoor` and `AddBossDoorUnlockedOnDeath` name a door (0x2E6C5C; the list +0x8D8), `AddBossCamera` the camera (+0x94C), and two more landmarks its floor and ceiling (+0x960, +0x964).
-- **It recovers** by `m_fRecoverLifeSpeed` while Samus is away, if that isn't below 0.
-- **When it dies** (0x2E9274, 0x30BE64), and when it is put away (0x2E7B58, 0x30A658), the doors open and the default camera returns.
-- Its second and third presets begin at 0.66 and 0.33 of its life (0x3E5654).
+- **It is asked for** when it is alive and in view. Out of view it is too once the fight has begun before (the group's name with "_Found" is on the blackboard in the level's section, 0x5ABB10), when its action has the tag "Force Boss Camera", or when its settings don't ask for that (+0x154). A script that calls `SetBossCamera`
+  (0x2E71E4) asks for it in any case; told "at once", its doors don't wait for Samus to be out of them.
+- **Then the doors.** Each is locked (0x32F480, [doors.md](doors.md)). If one isn't yet, it waits for it (+0xA64) and asks again at the next step. Once all are, the fight is on (0x2E6DF4, +0xA5C) and BOSS has the camera ([scene.md](scene.md), "How it follows a fight").
+- **It is given up** when one of the two leaves the place, when it is put away (0x2E7B58), or while its action has the tag "Ignore Boss Camera". The doors are unlocked (0x32C0A4) and the level's own camera comes back.
+- `AddBossDoor` and `AddBossDoorUnlockedOnDeath` name a door (0x2E6C5C; the list +0x8D8), `AddBossCamera` the camera (+0x94C), and two more landmarks its floor and ceiling (+0x960, +0x964). A door of the second kind stays locked when the fight is given up, and opens only when the boss is dead.
+- **It recovers while she is away**, by `m_fRecoverLifeSpeed` in a second, 10 for a newborn, if that is above 0. When she leaves, its life, at least 0.15 of the most, and the time are written on the blackboard that is forgotten with the level, in the section "LIFE" (0x2E88C4). When she is back it gets that and what it has gained, by the time
+  played, and begins with the preset for it (0x2E89BC).
+- **Its presets:** the second begins at 0.66 of its life and the third at 0.33 (0x3E5654). A creature goes on by one at a hit and at a step of its AI, never back (0x257F68); its turn to attack is given up then. Which paths it flies goes by them.
+- **When it dies** (0x2E9274, 0x30BE64) more happens, which isn't ported.
 
 ## Its attacks
 
@@ -56,12 +60,14 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 
 ## Not ported
 
-- **The fight:** all of the two chapters above; what scripts ask for it (`AddBossDoor`, `AddBossDoorUnlockedOnDeath`, `AddBossCamera`, `SetBossCamera` (0x2E71E4), `AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`) does nothing and is named in the log. So the door stays open, and the introduction leaves the player no worse off.
-- **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), where its arena ends (0x5A0384), and the names under which the fight is kept (0x2E98F8).
+- **The fight:** its attacks, what its death does (0x2E9274, 0x30BE64), and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
+- **As it is put away:** that Samus may be hurt and moves again (in 0x2E7B58), which its death takes from her. **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
+- **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
-  0x30CA44); how ice slows it (0x309F34); how a hit has it go faster (0x30B9F4); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
+  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the message that teaches to strike it back (0x30A5AC); the edges of its spawn group (+0xD20); its mines (0x3909E0, 0x39158C), whose paths are kept.
 - **The grip after a counter** (`CGrabComponent`, 0x5A991C): nobody holds it, so `CIsInGrab` always says no. **The DNA** that it leaves (0x3C1884).
 
 ## Tests
 
-`alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `ai`: the tree's new nodes. `alpha_in_play`: the game itself, from the trigger on.
+`alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view and the stagger, against the original. `boss_camera`: the camera.
+`ai`: the tree's new nodes. `alpha_in_play`: the game itself, from the trigger on: the door, the camera, missiles and beams, a flight and the way back.

@@ -1,0 +1,296 @@
+// Our side of tests/world/boss_fight.py. stdin: a command to a line; stdout: what came of it, and a line with a dot.
+#include <bit>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "lauxlib.h"
+#include "lua.h"
+
+#include "crt/arm_float.h"
+#include "game/base/memory_stream.h"
+#include "game/camera/boss_camera.h"
+#include "game/camera/camera_component.h"
+#include "game/collision/collider.h"
+#include "game/collision/shape.h"
+#include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/scene_layers.h"
+#include "game/lua/script_garbage.h"
+#include "game/script/script_host.h"
+#include "game/world/action_tags.h"
+#include "game/world/alpha_ai.h"
+#include "game/world/door_life.h"
+#include "game/world/enemy_movement.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
+#include "game/world/level_shapes.h"
+#include "game/world/scenario.h"
+#include "game/world/spawn_group.h"
+#include "game/world/spawn_point.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr const char* kFound = "SG_Boss_Found";
+constexpr const char* kDoors[] = {"Door001", "Door002", "Door003"};
+
+uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
+
+struct Words {
+    std::istringstream line;
+    uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
+    float real() { return std::bit_cast<float>(next()); }
+    std::string text() { std::string its; return line >> its, its; }
+};
+
+uint32_t tags = 0;
+
+struct Moves : CEnemyMovement {
+    Moves() { m_usual = &its_own; }
+    void put(float x) {
+        auto shape = std::make_unique<CircleShape>();
+        shape->m_middle = {x, 0}, shape->m_radius = 1;
+        its_own.m_shape = std::move(shape);
+    }
+    Collider its_own;
+};
+struct Seen : CComponent {
+    bool is_out_of_view() const override { return m_out; }
+    bool m_out = false;
+};
+struct BossCamera : CBossCameraCtrl {                // what it does with the camera is `boss_camera`'s
+    void begin(CameraObject&) override {}
+    void end() override {}
+    void went() override {}
+};
+struct OtherCamera : CCameraCtrl {
+    void begin(CameraObject&) override {}
+    void end() override {}
+};
+struct Alpha : CAlphaAIComponent {
+    void hurt(const Hit& hit) { was_hurt(hit); }
+    bool next() { return next_preset(); }
+    void ask(bool at_once) {
+        MemoryStream given;
+        const uint8_t its = at_once;
+        given.write(&its, 1), given.move_to(0);
+        set_camera(given);
+    }
+};
+
+CCameraComponent* camera;
+CCameraCtrl* other;
+
+// The place of a fight is a circle about 0, and who isn't in it is far away.
+void put(CEntity& who, Moves& moves, bool inside, const Vector3& at) {
+    who.place.put_at(at);
+    moves.put(inside ? 0.0f : 1000.0f);
+}
+
+}  // namespace
+
+// In place of the game's, which would need the actions of a file.
+bool msr::game::action_has(const CEntity&, const char* tag) {
+    static const std::string kNames[] = {"Ignore Boss Camera", "Force Boss Camera", "Alpha Allow Missile Stagger", "Flying"};
+    for (int i = 0; i < 4; ++i)
+        if (kNames[i] == tag) return tags >> i & 1;
+    return false;
+}
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("starts %s %u\n", name, flags), true; }
+bool msr::game::has_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+void msr::game::start_action_at_end(const CEntity&, const char*) {}
+bool msr::game::names_action(NamedValues&, StringId*) { return false; }
+
+int main() {
+    build_classes();
+    crt::set_game_float_mode();
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    new (&g_game->m_board) Blackboard;
+    new (&g_game->m_volatile_board) Blackboard;
+    g_level_shapes = new LevelShapes;
+
+    lua_State* const L = lua::g_state = luaL_newstate();
+    lua_newtable(L);
+    lua_pushcfunction(L, [](lua_State*) {
+        camera->m_at_play.clear();
+        camera->m_at_play.append(other);
+        std::puts("the usual camera");
+        return 0;
+    });
+    lua_setfield(L, -2, "ActivateDefaultCamera");
+    lua_setglobal(L, "Scenario");
+
+    CEntity player, eye, group;
+    CCharClassComponent point_settings, group_settings;
+    point_settings.name = StringId("SPAWNPOINT"), group_settings.name = StringId("SPAWNGROUP");
+    auto* const place = new CEntity;                 // the spawn point
+    auto* const point = new CSpawnPointComponent;
+    point->settings = &point_settings;
+    auto area = std::make_unique<CircleShape>();
+    area->m_radius = 100;
+    point->m_area = std::make_unique<Collider>();
+    point->m_area->m_shape = std::move(area);
+    place->name = StringId("some");
+    place->add(std::unique_ptr<CComponent>(point));
+    game_entities().add(place);
+    game_entities().settle();
+    auto* const of_group = new CSpawnGroupComponent;
+    of_group->settings = &group_settings;
+    group.name = StringId("SG_Boss");
+    group.add(std::unique_ptr<CComponent>(of_group));
+    CEntity plate;
+    game_entities().m_idle.add(StringId("Plate"), &plate);
+
+    CCameraComponent part;
+    camera = &part;
+    auto* const shows = new BossCamera;
+    other = new OtherCamera;
+    shows->m_name = StringId("BOSS"), shows->m_rank = 2;
+    other->m_name = StringId("METROID"), other->m_rank = 1;
+    for (CCameraCtrl* const each : {static_cast<CCameraCtrl*>(shows), other}) each->m_part = &part, each->m_enabled = true, part.m_controllers.append(each);
+    CameraObject object;
+    part.m_camera = &object;
+    eye.ways[size_t(Way::kCamera)] = &part;
+    game_entities().m_waiting.push_back(&eye);
+    Scenario level(game_entities(), StringId("a"), StringId("b"));
+    CLogicCamera& its_camera = level.m_cameras.emplace_back();
+    its_camera.name = StringId("CAM"), its_camera.controller = StringId("BOSS");
+    game_entities().m_scenario = &level;
+
+    struct Door {
+        CEntity entity;
+        CDoorLifeComponent part;
+    };
+    struct Boss {
+        CEntity entity;
+        CCharClassAlphaAIComponent settings;
+        Alpha ai;
+        CBossLifeComponent life;
+        Moves moves, hers;
+        Seen seen;
+        Door doors[3];
+    };
+    std::unique_ptr<Boss> now;
+    const uint32_t kLevel = section_of_level(), kLife = StringId("LIFE").hash();
+    for (std::string line; std::getline(std::cin, line);) {
+        Words words{std::istringstream(line)};
+        const std::string what = words.text();
+        if (what == "new") {
+            game_entities().m_player = {};
+            shows->watch(nullptr);
+            if (now)
+                for (const Door& each : now->doors) game_entities().m_idle.remove(each.entity.name);
+            now = std::make_unique<Boss>();
+            now->settings.set_defaults(), now->settings.after_reading();
+            now->ai.take_settings(&now->settings, false);
+            now->entity.made_by = place->name;
+            now->entity.on = false;                  // so that what all AIs do at a step isn't done
+            now->life.m_life = now->life.m_most = 0;
+            for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->seen)}) each->entity = &now->entity;
+            now->entity.ways[size_t(Way::kAI)] = &now->ai, now->entity.ways[size_t(Way::kLife)] = &now->life, now->entity.ways[size_t(Way::kMovement)] = &now->moves;
+            now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen;
+            now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
+            for (int i = 0; i < 3; ++i) {
+                Door& each = now->doors[i];
+                each.entity.name = StringId(kDoors[i]);
+                each.part.entity = &each.entity, each.entity.ways[size_t(Way::kLife)] = &each.part;
+                each.part.m_steps_state = true;
+                game_entities().m_idle.add(each.entity.name, &each.entity);
+            }
+            new (&g_game->m_board) Blackboard;
+            new (&g_game->m_volatile_board) Blackboard;
+            std::puts("."), std::fflush(stdout);
+            continue;
+        }
+        Alpha& ai = now->ai;
+        if (what == "around") {
+            const bool target = words.next(), there = words.next(), own = words.next();
+            now->seen.m_out = words.next();
+            tags = words.next();
+            now->life.m_state = CLifeComponent::State(words.next());
+            now->life.mB0 = words.next();
+            g_game->m_time_played = words.real();
+            now->settings.m_recovers = words.real();
+            now->settings.m_camera_in_view = words.next();
+            point->m_group = words.next() ? EntityHandle(&group) : EntityHandle();
+            const float x = words.real(), y = words.real();
+            put(now->entity, now->moves, own, {x, y, words.real()});
+            put(player, now->hers, there, {0, 0, 0});
+            game_entities().m_player = target ? EntityHandle(&player) : EntityHandle();
+        } else if (what == "sizes") {
+            now->entity.mCC.x = words.real(), now->entity.mCC.y = words.real(), now->entity.mCC.z = words.real(), now->entity.mD8 = words.real();
+            now->settings.m_fight_box.x = words.real(), now->settings.m_fight_box.y = words.real(), now->settings.m_fight_box.z = words.real();
+            const Bounds3 box = now->settings.fight_box(now->entity);
+            std::printf("box %x %x %x %x %x %x\n", bits(box.least.x), bits(box.least.y), bits(box.least.z), bits(box.most.x), bits(box.most.y), bits(box.most.z));
+        } else if (what == "life") {
+            now->life.m_life = words.real(), now->life.m_most = words.real();
+        } else if (what == "doors") {
+            for (Door& each : now->doors) each.part.m_state = CDoorLifeComponent::State(words.next()), each.part.m_wanted = CDoorLifeComponent::State::kNone;
+        } else if (what == "renew") {
+            ai.renew();
+            ai.m_preset = 0;
+            shows->watch(nullptr);
+            shows->m_level_camera = {};
+            part.m_at_play.clear(), part.m_at_play.append(other);
+        } else if (what == "names") {
+            ai.begin_play();
+        } else if (what == "door") {
+            const std::string name = words.text();
+            words.next() ? ai.add_door_until_death(name.c_str()) : ai.add_door(name.c_str());
+        } else if (what == "camera") {
+            const std::string name = words.text();
+            ai.add_camera(name == "-" ? "" : name.c_str());
+        } else if (what == "board") {
+            const uint32_t has = words.next();
+            new (&g_game->m_board) Blackboard;
+            new (&g_game->m_volatile_board) Blackboard;
+            const float life = words.real(), time = words.real();
+            if (has & 1) g_game->m_volatile_board.set(kLife, StringId("SG_Boss_Life"), life), g_game->m_volatile_board.set(kLife, StringId("SG_Boss_Time"), time);
+            if (has & 2) g_game->m_board.set(kLevel, StringId(kFound), true);
+        } else if (what == "step") {
+            ai.CBossAIComponent::step(words.real());
+        } else if (what == "ask") {
+            ai.ask(words.next());
+        } else if (what == "away") {
+            ai.put_away();
+        } else if (what == "preset") {
+            std::printf("next %d\n", ai.next());
+        } else if (what == "hurt") {
+            Hit hit;
+            hit.m_kinds = words.next();
+            hit.m_contact.m_toward.x = words.real(), hit.m_contact.m_toward.y = words.real();
+            now->moves.speed = {0, 0, 0};
+            now->settings.m_stagger = 500;
+            ai.hurt(hit);
+            std::printf("speed %x %x %x\n", bits(now->moves.speed.x), bits(now->moves.speed.y), bits(now->moves.speed.z));
+        }
+        for (const Door& each : now->doors) std::printf("door %d %x %d\n", int(each.part.m_wanted), bits(each.part.m_unlocks_in), each.part.m_locks_after_her);
+        std::printf("fights %d %x %d inside %d %x %x %x of %u\n", ai.m_fights, bits(ai.m_fights_for), ai.m_waits_for_door, ai.m_target_inside, bits(ai.m_target_inside_for), bits(ai.m_target_inside_ever), bits(ai.m_target_outside_for),
+                    ai.m_doors.size());
+        std::printf("names '%s' '%s' '%s'\n", ai.m_found.c_str(), ai.m_life_name.c_str(), ai.m_time_name.c_str());
+        std::printf("camera %d %d %d\n", part.first() == shows, shows->m_level_camera.get() == &its_camera, shows->boss() == &now->entity);
+        bool found = false;
+        g_game->m_board.get(kLevel, StringId(kFound), &found);
+        std::printf("life %x %d preset %d found %d kept", bits(now->life.m_life), int(now->life.m_state), ai.m_preset, found);
+        for (const char* const name : {"SG_Boss_Life", "SG_Boss_Time"}) {
+            float value = 0;
+            g_game->m_volatile_board.get(kLife, StringId(name), &value) ? std::printf(" %x", bits(value)) : std::printf(" -");
+        }
+        std::puts("\n.");
+        std::fflush(stdout);
+    }
+    std::fflush(stdout);
+    std::_Exit(0);   // what is made up here isn't owned as in play
+}

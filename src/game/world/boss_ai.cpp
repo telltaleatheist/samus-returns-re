@@ -1,11 +1,23 @@
 #include "game/world/boss_ai.h"
 
+#include <algorithm>
 #include <string>
 
 #include "crt/arm_float.h"
+#include "game/camera/boss_camera.h"
+#include "game/camera/camera_component.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
+#include "game/world/action_tags.h"
 #include "game/world/component.h"
+#include "game/world/door_life.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
+#include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -48,6 +60,15 @@ void CCharClassBossAIComponent::after_reading() {
     m_sleeps_out_of_view = false;
 }
 
+Bounds3 CCharClassBossAIComponent::fight_box(const CEntity& own) const {
+    constexpr float kAround = 100.0f;
+    const auto& rows = own.place.m_matrix.rows;
+    const Vector3 at{rows[0][3], canonical(own.mD8 + rows[1][3]), rows[2][3]};
+    const auto least = [](float x, float size) { return std::min(x, canonical(canonical(x - size * 0.5f) - kAround)); };
+    const auto most = [](float x, float size) { return std::max(x, canonical(canonical(x + size * 0.5f) + kAround)); };
+    return {{least(at.x, own.mCC.x), least(at.y, own.mCC.y), least(at.z, own.mCC.z)}, {most(at.x, own.mCC.x), most(at.y, own.mCC.y), most(at.z, own.mCC.z)}};
+}
+
 void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {
     using C = CBossAIComponent;
     d.field<&C::m_left_landmark>("m_sArenaLeftLandmark", "");
@@ -62,20 +83,55 @@ void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {
 }
 
 namespace {
-void not_there(const char* what) { log_once(std::string("A boss's fight isn't ported, so a script asks for this in vain: ") + what); }
+
+void not_there(const char* what) { log_once(std::string("The camera of a boss's fight has no floor and no ceiling here, so a script asks for this in vain: ") + what); }
+
+CDoorLifeComponent* door_of(const EntityHandle& door) { return door.get() ? dynamic_cast<CDoorLifeComponent*>(life_of(*door.get())) : nullptr; }
+
+const StringId& life_section() {   // *0x007087D8
+    static const StringId kName("LIFE");
+    return kName;
+}
+
+bool has_fight_camera() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    return camera && dynamic_cast<const CBossCameraCtrl*>(camera->first());
+}
+
+void leave_fight_camera() {
+    if (has_fight_camera()) script::call("Scenario.ActivateDefaultCamera", {false});
+}
+
 }  // namespace
 
-void CBossAIComponent::add_camera(const char*) { not_there("AddBossCamera"); }
-void CBossAIComponent::set_camera(MemoryStream&) { not_there("SetBossCamera"); }
+void CBossAIComponent::add_camera(const char* name) { m_camera = String(name); }
 void CBossAIComponent::add_floor(const char*) { not_there("AddBossCameraFloorLandmark"); }
 void CBossAIComponent::add_ceiling(const char*) { not_there("AddBossCameraCeilingLandmark"); }
-void CBossAIComponent::add_door(const char*) { not_there("AddBossDoor"); }
-void CBossAIComponent::add_door_until_death(const char*) { not_there("AddBossDoorUnlockedOnDeath"); }
+void CBossAIComponent::add_door(const char* name) { keep_door(name, false); }
+void CBossAIComponent::add_door_until_death(const char* name) { keep_door(name, true); }
 
 void CBossAIComponent::renew() {
     CBehaviorTreeAIComponent::renew();
     m_is_inside = m_fights = false;
     m_inside_for = m_outside_for = m_fights_for = m_since_attack = 0;
+    m_target_inside = m_waits_for_door = false;
+    m_target_inside_for = m_target_inside_ever = m_target_outside_for = 0;
+    m_doors.clear();
+}
+
+void CBossAIComponent::begin_play() {
+    CBehaviorTreeAIComponent::begin_play();
+    find_names();
+}
+
+// By the group of the point that made it, or empty without one.
+void CBossAIComponent::find_names() {
+    const CSpawnPointComponent* const point = point_of(*entity);
+    const bool any = point && point->spawn_group();
+    const auto name = [&](const char* what) { return StringId(any ? (std::string(point->group()) + what).c_str() : ""); };
+    m_found = name("_Found");
+    m_life_name = name("_Life");
+    m_time_name = name("_Time");
 }
 
 void CBossAIComponent::attack_ended() {
@@ -95,7 +151,157 @@ void CBossAIComponent::step(float delta) {
     float &now = m_is_inside ? m_inside_for : m_outside_for, &other = m_is_inside ? m_outside_for : m_inside_for;
     now = canonical(now + delta);
     other = 0;
+    look_for_player(delta);
+    ask_for_fight(m_target_inside, false);
     CBehaviorTreeAIComponent::step(delta);
+}
+
+void CBossAIComponent::set_camera(MemoryStream& given) {
+    uint8_t at_once = 0;
+    given.read(&at_once, 1);
+    ask_for_fight(true, at_once != 0);
+}
+
+void CBossAIComponent::keep_door(const char* name, bool until_death) {
+    CEntity* const door = game_entities().find(StringId(name), EntityLists::kAsScripts);
+    if (!door || !dynamic_cast<const CDoorLifeComponent*>(life_of(*door))) return;
+    for (const Door& each : m_doors)
+        if (each.m_door.get() == door) return;
+    m_doors.append({EntityHandle(door), until_death});
+}
+
+void CBossAIComponent::lock_doors(bool at_once) {
+    for (const Door& each : m_doors)
+        if (CDoorLifeComponent* const door = door_of(each.m_door)) door->lock(at_once);
+}
+
+void CBossAIComponent::unlock_doors() {
+    const bool dead = is_dead(entity);
+    for (const Door& each : m_doors)
+        if (CDoorLifeComponent* const door = door_of(each.m_door); door && (dead || !each.m_until_death)) door->unlock();
+}
+
+// Left out: that the game hears which boss it is, by its name and its group's, and that nothing is recovered while Samus scans for DNA (in 0x002E8EAC).
+void CBossAIComponent::look_for_player(float delta) {
+    const CEntity* const target = target_of(*entity);
+    m_target_inside = target && is_inside_spawn_shape(*target, false) && is_inside_spawn_shape(*entity, false);
+    const float before = m_target_inside_for;
+    if (m_target_inside) {
+        m_target_outside_for = 0;
+        m_target_inside_ever = canonical(m_target_inside_ever + delta);
+        m_target_inside_for = canonical(before + delta);
+        if (before == 0) recover();
+        return;
+    }
+    m_target_outside_for = canonical(m_target_outside_for + delta);
+    m_target_inside_for = 0;
+    if (!(before > 0)) return;
+    leave_fight_camera();
+    keep_life();
+}
+
+void CBossAIComponent::keep_life() {
+    const CLifeComponent* const life = life_of(*entity);
+    if (!g_game || !life || !(settings().m_recovers > 0)) return;
+    const float least = canonical(life->most() * 0.15f);
+    const uint32_t section = life_section().hash();
+    g_game->m_volatile_board.set(section, m_life_name, life->life() > least ? std::min(life->life(), life->most()) : least);
+    g_game->m_volatile_board.set(section, m_time_name, g_game->m_time_played);
+}
+
+void CBossAIComponent::recover() {
+    CLifeComponent* const life = life_of(*entity);
+    if (!g_game || !life || !(settings().m_recovers > 0)) return;
+    Blackboard& kept = g_game->m_volatile_board;
+    const uint32_t section = life_section().hash();
+    float had = -1.0f, then = -1.0f;
+    kept.get(section, m_life_name, &had);
+    kept.get(section, m_time_name, &then);
+    if (!(had > 0) || !(then > 0)) return;
+    if (const float away = canonical(g_game->m_time_played - then); away > 0) {
+        m_preset = 0;
+        life->set_life(std::min(life->most(), canonical(had + away * settings().m_recovers)), true);
+        while (next_preset()) {}
+    }
+    kept.set(section, m_life_name, -1.0f);
+    kept.set(section, m_time_name, -1.0f);
+}
+
+bool CBossAIComponent::was_found() const {
+    bool found = false;
+    if (g_game && !m_found.empty()) g_game->m_board.get(section_of_level(), m_found, &found);
+    return found;
+}
+
+// Left out: an arena of several layers that it is about to change (vtable +0x1B0), and that the game hears which boss it is.
+void CBossAIComponent::ask_for_fight(bool wanted, bool at_once) {
+    static const StringId kBoss("BOSS");
+    CCameraComponent* const camera = game_camera(game_entities());
+    auto* const shows = camera ? dynamic_cast<CBossCameraCtrl*>(camera->controller(kBoss)) : nullptr;
+    if (!shows) return;
+    if (!wanted || action_has(*entity, "Ignore Boss Camera")) {
+        set_fights(false);
+        shows->watch(nullptr);
+        leave_fight_camera();
+        return;
+    }
+    const auto may = [&] {
+        if (!*m_camera.c_str() || has_fight_camera() || !life_of(*entity) || is_dead(entity)) return false;
+        return !settings().m_camera_in_view || !entity->is_out_of_view() || action_has(*entity, "Force Boss Camera") || was_found();
+    };
+    if (CLogicCamera* const its = at_once || may() ? find_level_camera(game_entities(), StringId(m_camera.c_str())) : nullptr) {
+        lock_doors(at_once);
+        const auto is_open = [](const Door& each) {
+            const CDoorLifeComponent* const door = door_of(each.m_door);
+            return door && door->state() != CDoorLifeComponent::State::kLocked;
+        };
+        if (std::any_of(m_doors.begin(), m_doors.end(), is_open)) {
+            m_waits_for_door = true;
+        } else {
+            set_fights(true);
+            shows->watch(entity);
+            camera->show(*its, false, true, true);
+            camera->play(its->controller, false);
+        }
+    }
+    shows->watch(entity);
+}
+
+void CBossAIComponent::set_fights(bool on) {
+    if (!on && m_waits_for_door) {
+        m_waits_for_door = false;
+        unlock_doors();
+    }
+    if (m_fights == on) return;
+    m_fights = on;
+    fight_changed();
+}
+
+// Left out: the map's picture of it, and what the original writes down of a fight for its makers (0x003A3CE4).
+void CBossAIComponent::fight_changed() {
+    m_fights_for = 0;
+    if (!m_fights) return unlock_doors();
+    m_waits_for_door = false;
+    if (m_found.empty()) find_names();
+    if (g_game && !m_found.empty()) g_game->m_board.set(section_of_level(), m_found, true);
+    lock_doors(false);
+}
+
+// Left out: that Samus may be hurt and moves again, if her part in its death is cut short; and its colors.
+void CBossAIComponent::put_away() {
+    CBehaviorTreeAIComponent::put_away();
+    set_fights(false);
+    leave_fight_camera();
+    const CLifeComponent* const life = life_of(*entity);
+    if (life && life->is_dead()) unlock_doors();
+    // vtable +0x1A8. @ 0x002E9174
+    if (life && life->is_dead() && life->mB0) {
+        if (!g_game || !(settings().m_recovers > 0)) return;
+        g_game->m_volatile_board.set(life_section().hash(), m_life_name, -1.0f);
+        g_game->m_volatile_board.set(life_section().hash(), m_time_name, -1.0f);
+    } else if (m_target_inside_for > 0) {
+        keep_life();
+    }
 }
 
 }  // namespace msr::game

@@ -32,8 +32,7 @@ class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
     float m_ram_slope_distance = 150.0f;             // +0x1BC
 };
 
-// Left out: its attacks (+0x210 to the end, by 0x003E6AD0), the shares of its life at which its second and third way to attack begin, 0.66 and 0.33 (0x003E5654), and that the space that
-// the fight's camera shows is wider for it (vtable +0x2C, 0x005C1C54). vtable 0x006DB100
+// Left out: its attacks (+0x210 to the end, by 0x003E6AD0). vtable 0x006DB100
 class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5B8;
@@ -44,12 +43,14 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     void set_defaults() override;                                    // in the constructor. @ 0x003E7648
     void after_reading() override;                                   // @ 0x003E56DC
     void add_presets() override { m_presets += 3; }                  // @ 0x003E5654
+    float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E5654
+    Bounds3 fight_box(const CEntity& own) const override;            // @ 0x005C1C54
     Struck struck(const CEntity& own) const override;                // @ 0x005C1C20
 
     enum class Type : int32_t { kUnknown = 0, kNewborn = 1, kNormal = 2, kEvolved = 3 };
 
     Type m_type = Type::kNormal;                     // +0x1C0
-    float m_stagger = 500.0f;                        // +0x1C4, how fast a Super Missile throws it back
+    float m_stagger = 500.0f;                        // +0x1C4, how fast a missile throws it back
     float m_death_impulse = 0;                       // +0x1C8
     float m_frozen_for = 10.0f;                      // +0x1CC, seconds
     float m_frozen_speed = 0.5f;                     // +0x1D0, a share of its own
@@ -87,8 +88,9 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     // +0xCB0 not kept, 20 bytes: the water, where Samus is, and its settings once more
 };
 
-// Left out: its attacks, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what a Super Missile, ice and a hold of
-// Samus's melee do to it (0x00309F34, 0x0030B9F4), and the edges of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
+// Left out: its attacks, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
+// Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), the message that teaches the player to strike a newborn back (0x0030A5AC), and the edges
+// of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x14B4;
@@ -100,7 +102,8 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void renew() override;                                           // @ 0x0030A434
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
-    HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off, and what a Super Missile does besides. @ 0x0030CA44
+    HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
+    void was_hurt(const Hit& hit) override;                          // a missile throws it back, where its action lets it. @ 0x0030C4D0
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914
 

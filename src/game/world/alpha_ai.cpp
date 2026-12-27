@@ -1,5 +1,6 @@
 #include "game/world/alpha_ai.h"
 
+#include <algorithm>
 #include <string>
 
 #include "crt/arm_float.h"
@@ -81,6 +82,18 @@ void CCharClassAlphaAIComponent::after_reading() {
 
 Struck CCharClassAlphaAIComponent::struck(const CEntity& own) const { return action_has(own, "Alpha Allow Push") ? Struck::kPushed : Struck::kBlocked; }
 
+Bounds3 CCharClassAlphaAIComponent::fight_box(const CEntity& own) const {
+    Bounds3 box = CCharClassBaseAlphaAIComponent::fight_box(own);
+    const auto& rows = own.place.m_matrix.rows;
+    const auto take_in = [](float& least, float& most, float at, float around) {
+        for (const float end : {canonical(at + around), canonical(at - around)}) least = std::min(least, end), most = std::max(most, end);
+    };
+    take_in(box.least.x, box.most.x, rows[0][3], m_fight_box.x);
+    take_in(box.least.y, box.most.y, rows[1][3], m_fight_box.y);
+    take_in(box.least.z, box.most.z, rows[2][3], m_fight_box.z);
+    return box;
+}
+
 void CBaseAlphaAIComponent::declare(Declare<CBaseAlphaAIComponent>& d) { d.function<&CBaseAlphaAIComponent::add_mine_path>("AddElectricMinesLogicPath"); }
 
 void CBaseAlphaAIComponent::renew() {
@@ -155,6 +168,15 @@ HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     if (!in_core && !in_head) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
     return hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
+}
+
+void CAlphaAIComponent::was_hurt(const Hit& hit) {
+    CBaseAlphaAIComponent::was_hurt(hit);
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves || !moves->is_flying() || is_dead(entity) || !(hit.m_kinds & kMissile) || !action_has(*entity, "Alpha Allow Missile Stagger")) return;
+    if (!start_action(*entity, "stagger", 2)) return;
+    const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_stagger;
+    moves->set_speed({canonical(hit.m_contact.m_toward.x * fast), canonical(hit.m_contact.m_toward.y * fast), 0});
 }
 
 void CAlphaAIComponent::step(float delta) {

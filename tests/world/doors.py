@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """The life part of a door, ours (src/game/world/door_life.h) against the original's (0x32FA54): what its level says of it (0x32D684, 0x32DFF0), how it begins (0x32C454, 0x32F900,
 0x32DE38, 0x32D390), what a hit does (0x32F580, 0x5AFE54, 0x32CF04), its states and its step (0x32F204, 0x6A6DBC, 0x6A6EB0, 0x32C998, 0x32D110, 0x32C73C), its sub-area turned on and
-off (0x32DDA8, 0x32EC6C) and what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8). With "colliders": what an action does to a creature's colliders, frozen or not (0x35F810 with 0x360F7C, 0x360244 and
+off (0x32DDA8, 0x32EC6C), what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8) and how a fight locks it (0x32F480, 0x32F3C4, 0x32C0A4, 0x32C7E0, 0x32CF70). With "colliders": what an action does to a creature's colliders, frozen or not (0x35F810 with 0x360F7C, 0x360244 and
 0x35FFF0; ours in src/game/world/collision_component.h).
 
 Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10), an action's tags (0x1ED304, 0x1ED38C), who plays (0x1A5654) with the collider and the
 inventory, where someone is (0x1D9E7C), the door's own collider (0x19DEA4), the blackboard (0x1C5428, 0x1DB19C), the look-up of its shield (0x1C5E0C), where it was made (0x2C1144),
-the colliders going into the space (0x35ECA0). Left out, as in ours: colors (0x32DB00, 0x32E0B0), sounds (0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8), effects and the map. A door is
-never locked here (its state 3). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the colliders going into the space (0x35ECA0) and, for a door, following its action (0x35F810). The door has no model, so that nothing colors it. Left out, as in ours: colors (0x32DB00, 0x32E0B0, 0x1B87C8), sounds (0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8), effects and the map. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -22,7 +21,7 @@ from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 NAMES = {0x708014: b"close", 0x708018: b"closed", 0x708A50: b"open", 0x708A58: b"opened", 0x708A54: b"openBroken", 0x708AEC: b"powerbomb", 0x708710: b"ITEM_WEAPON_CHARGE_BEAM",
-         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x708934: b"material",
+         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x74BE88: b"sound", 0x708934: b"material",
          0x708034: b"Colliders Enabled", 0x7087B4: b"Layers Enabled", 0x708028: b"Colliders Disabled", 0x7087A8: b"Layers Disabled",
          0x708038: b"Colliders Enabled (2)", 0x7087B8: b"Layers Enabled (2)", 0x70802C: b"Colliders Disabled (2)", 0x7087AC: b"Layers Disabled (2)"}
 now = {"plays": "", "player": 0, "collider": 0, "tag": 0, "takes_out": False, "opened": 2}
@@ -67,7 +66,7 @@ def tag():
     return int(its != 0)
 
 
-NOTHING = (0x2C1144, 0x32DB00, 0x32E0B0, 0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
+NOTHING = (0x1B87C8, 0x2C1144, 0x32DB00, 0x32E0B0, 0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
            0x508B60, 0x20A154, 0x32C204, 0x32C3EC)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x19E888: lambda: int(now["plays"] == guest.said(guest.arg(1))), 0x1E1FF8: starts, 0x1D846C: lambda: 5,
@@ -158,6 +157,14 @@ class Door:
             self.slot(0x54)
         elif what == "close":
             guest.call(0x32FA10, part)
+        elif what in ("lock", "lock_at_once"):
+            guest.call(0x32F480, part, int(what != "lock"))
+            out.append(f"locks {uc.reg_read(guest.R[0])}")
+        elif what == "script_locks":
+            guest.call(0x32F3C4, part)
+        elif what == "unlock":
+            guest.call(0x32C0A4, part)
+            out.append(f"unlocks {uc.reg_read(guest.R[0])}")
         elif what == "safe":
             answer = room(8)
             guest.call(0x32D3DC, part, 0, answer)
@@ -182,7 +189,7 @@ class Door:
         # An overcharged one counts at +0x180 for its color, which is left out.
         state, shield = word(part + 0xE0), word(part + 0xD4)
         out.append(f"door {w(0xC8)} {w(0xCC)} {byte(part + 0xD0)} {int(shield != 0)} {word(state + 8) if state else 4} {w(0x10C)} {byte(part + 0x110)} {0 if byte(part + 0xD0) else word(part + 0x180):x} {w(0x198)} {w(0x19C)} "
-                   f"{w(0x1A0)} {w(0x1A4)} {w(0xB4)} {w(0x1B8)} {w(0x1BC)} {w(0x1C4)} {w(0x1C8)} {word(entity + 0x11C):x} {now['plays'] or '-'}")
+                   f"{w(0x1A0)} {w(0x1A4)} {w(0xB4)} {w(0x1B8)} {w(0x1BC)} {w(0x1C4)} {w(0x1C8)} {w(0x184)} {byte(part + 0x1CC)} {word(entity + 0x11C):x} {now['plays'] or '-'}")
         done = sorted(out, key=lambda line: line[:5] in ("keeps", "door "))    # ours knows only at the end what is kept
         out.clear()
         return done
@@ -207,8 +214,9 @@ def door_requests(rng, fresh):
         yield "sides", *(a(SIDES) for _ in range(4))
         yield ("pre_begin",)
         yield ("begin",)
+    locks = ("lock", "lock", "lock_at_once", "script_locks", "unlock", "unlock", "unlock") if rng.random() < 0.3 else ()
     for _ in range(9):
-        what = a(("around", "hit", "hit", "hit", "hit", "step", "step", "step", "step", "renew", "entered", "left", "left", "reset", "close", "safe", "pre_begin"))
+        what = a(("around", "hit", "hit", "hit", "hit", "step", "step", "step", "step", "renew", "entered", "left", "left", "reset", "close", "safe", "pre_begin", *locks))
         if what == "around":
             yield around()
         elif what == "step":
@@ -308,6 +316,9 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
+    if kind == "door":                                          # which has no rows of colliders
+        guest.CALLED[0x35F810] = lambda: 0
+        guest.HOOKS[0x35F810] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x35F810, end=0x35F810)
     count = 0
     for _ in range(700):
         theirs = Door() if kind == "door" else Colliders()
@@ -319,11 +330,14 @@ def main():
             requests.append(line)
             wanted, got = theirs.do(*line), send(*line)
             count += 1
+            if kind == "door":
+                of_it = wanted[-1].split()
+                found.update(each for each, is_so in (("locked", of_it[5] == "3"), ("waits for her", of_it[-3] == "1")) if is_so)
             found.update([line[0]] + [each for each in wanted if each[:5] not in ("door ", "colli")] + ([wanted[-1].split(" in ")[0]] if kind != "door" else []))
         if wanted != got:
             raise SystemExit(f"{kind}, request {count}: {requests}\n  original {wanted}\n  ours     {got}")
     if kind == "door":
-        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end"):
+        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her"):
             if found[each] < 20:
                 raise SystemExit(f"hardly any case of {each}: {found}")
         print(f"{count} requests alike, {found['answers 8']} hits open a door, {found['answers 2']} don't, {found['answers 9']} won't before it is charged, {found['starts close 0']} times it closes")

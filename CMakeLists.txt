@@ -108,6 +108,7 @@ add_library(msr_game STATIC
   src/game/behavior/composites.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/camera/animated_camera.cpp
+  src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
   src/game/camera/camera_component.cpp
   src/game/camera/camera_controller.cpp
@@ -578,6 +579,8 @@ add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camer
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
 target_link_libraries(melee_camera_probe PRIVATE msr_data)
+add_executable(boss_camera_probe EXCLUDE_FROM_ALL tests/world/boss_camera_probe.cpp)
+target_link_libraries(boss_camera_probe PRIVATE msr_data)
 add_executable(metroid_camera_probe EXCLUDE_FROM_ALL tests/world/metroid_camera_probe.cpp)
 target_link_libraries(metroid_camera_probe PRIVATE msr_data)
 add_executable(model_component_probe EXCLUDE_FROM_ALL tests/world/model_component_probe.cpp)
@@ -713,6 +716,8 @@ add_executable(attack_turns_probe EXCLUDE_FROM_ALL tests/world/attack_turns_prob
 target_link_libraries(attack_turns_probe PRIVATE msr_game)
 add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_probe.cpp)
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
+add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cpp)
+target_link_libraries(boss_fight_probe PRIVATE msr_game)
 add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)
 target_link_libraries(alpha_ai_probe PRIVATE msr_game)
 add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)

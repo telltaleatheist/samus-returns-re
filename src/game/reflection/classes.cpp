@@ -7,6 +7,7 @@
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
+#include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
@@ -213,6 +214,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
+        &game::CBossCameraCtrl::s_class,
         &game::CCameraBoundaryCtrl::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
         &game::CCharClassAttackComponent::s_class,

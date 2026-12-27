@@ -115,7 +115,7 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 `boundary_camera.cpp`, the class that METROID and others are of (0x6D3228). A **region** is one of the level's shapes for the camera (`.bmscc`, [collision.md](collision.md)).
 
 - **What it wants** (0x35D220): to stand off the place it follows and look at it, each with an offset of the controller's own; then the view is put into the region.
-- **The view** (0x35C260) is the rectangle that the camera sees at the depth of what it looks at.
+- **The view** (0x35C260) is the rectangle that the camera sees at the depth of what it looks at, less 40 at each side and 24 above and below (0x746DA8): that much beyond a region may be seen.
 - **The push** (0x35B0F8): along each side of the rectangle a line goes one way and the other, and where it leaves the region says how far that end is outside. Of two ends that are out very differently, by more
   than 0.65 of the height or half the width, the lesser counts; across, the other is looked for again at half height. When only one corner is out, it is pushed one way, not both.
 - **Higher than that** (0x35C85C): a controller may lift the view past the region's floor or ceiling, but not so far that the player leaves it: 35 under the feet and 20 over the head stay in sight. Then
@@ -148,9 +148,20 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 **Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4).
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
-**Not ported:** what the other controllers do of their own, so all but METROID, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
+**Not ported:** what the other controllers do of their own, so all but METROID, BOSS, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
 played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
 "CompositeLights", which FREECAMERA sets in the renderer.
+
+### How it follows a fight
+
+BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](alpha.md)), from the locked doors until the fight is given up or its boss is dead and done with its action (0x2D2A84).
+
+- **What it shows** (0x2D3884) is a box around Samus and the boss: 250 to each side of her, or up to the camera's next region, 200 above and 100 below; and what the boss's settings say of it, at least 100 around it (0x5BAA4C, 0x5C1C54). It looks at the middle of the box, but stays in its region as any does.
+- **How far away:** as far as the box needs, between the level's camera's "MinExtraZDist" and "MaxExtraZDist". As far as it gets it is Samus's part of the box that stays in view, not the boss.
+- **It goes there** by the square of the distance, slowly at first and then faster with each step (0x2D36A8).
+- **When the boss dies** the preset "METROID_KNOCK_BACK" shakes the camera, and it goes up to the boss, slower and slower.
+
+**Not ported:** a boss that wants other room above and below her, and the floor and the ceiling that a script can name.
 
 ### When a blow strikes back
 
@@ -222,7 +233,7 @@ make, in order, with what is handed over: colors, depth, view, place, items.
 
 `test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
 
-`tests/world/camera.py` has the game's own camera on both sides: made, its controllers played, told and stepped, a level's camera shown. `metroid_camera.py` follows a drawn Samus on both sides, and `samus_in_play` has the camera follow her in the first level. Its head says what stands in for the original's parts.
+`tests/world/camera.py` has the game's own camera on both sides: made, its controllers played, told and stepped, a level's camera shown. `metroid_camera.py` follows a drawn Samus on both sides, `boss_camera.py` her and a boss, and `samus_in_play` has the camera follow her in the first level. Its head says what stands in for the original's parts.
 `tests/world/camera_files.py` does the same for ANIMATED, with drawn files and options, or with every file of the player's.
 
 `scene_models.py` gives a thing two models and an animation in the original and in ours, and compares the sphere, the place, the frame, the joints and the uses of the files after each step, with drawn models and

@@ -132,7 +132,10 @@ class Door {
         else if (what == "close" || what == "safe") {
             const auto answer = CDoorLifeComponent::s_class.function(StringId(what == "close" ? "CloseDoor" : "CanBeClosedSafely"))->call(m_part, nullptr);
             if (what == "safe") std::printf("answers %d\n", std::get<bool>(*answer));
-        } else if (what == "hit") {
+        } else if (what == "lock" || what == "lock_at_once") std::printf("locks %d\n", m_part.lock(what != "lock"));
+        else if (what == "unlock") std::printf("unlocks %d\n", m_part.unlock());
+        else if (what == "script_locks") CDoorLifeComponent::s_class.function(StringId("LockDoor"))->call(m_part, nullptr);
+        else if (what == "hit") {
             const uint32_t how = given.next();
             m_entity.on = how & 1, m_part.is_enabled = how & 2, m_entity.waits_for_group = how & 4, m_part.m_cannot_be_hurt = how & 8;
             m_part.m_not_hurt_for = given.real();
@@ -149,9 +152,9 @@ class Door {
     }
     void show() const {
         const CDoorLifeComponent& p = m_part;
-        std::printf("door %x %x %d %d %d %x %d %x %x %x %x %x %x %x %x %x %x %x %s\n", bits(p.m_least_open), bits(p.m_closes_beyond), p.m_overcharged, p.m_shield.get() != nullptr, int(p.state()),
+        std::printf("door %x %x %d %d %d %x %d %x %x %x %x %x %x %x %x %x %x %x %d %x %s\n", bits(p.m_least_open), bits(p.m_closes_beyond), p.m_overcharged, p.m_shield.get() != nullptr, int(p.state()),
                     int(p.m_wanted), p.m_steps_state, bits(p.m_open_for), p.m_opens_from_left, p.m_opens_from_right, p.m_later_from_left, p.m_later_from_right, p.m_open_to, bits(p.m_middle.x),
-                    bits(p.m_middle.y), bits(p.m_size.x), bits(p.m_size.y), bits(m_entity.drift_factor), plays.empty() ? "-" : plays.c_str());
+                    bits(p.m_middle.y), bits(p.m_size.x), bits(p.m_size.y), bits(p.m_unlocks_in), p.m_locks_after_her, bits(m_entity.drift_factor), plays.empty() ? "-" : plays.c_str());
     }
 
  private:

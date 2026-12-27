@@ -51,7 +51,8 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     float m_distance_before = 0;             // +0x114, from where m_distance goes
     float m_distance = 0;                    // +0x118
     float m_wants_distance = 0;              // +0x11C
-    // +0x120 not kept, 8 bytes: 1, and a share of the last push, 0.01, that counts only with +0xB0
+    float m_distance_speed = 1.0f;           // +0x120, of m_distance, for a class of its own
+    // +0x124 not kept, 4 bytes: a share of the last push, 0.01, that counts only with +0xB0
     bool m_keeps_to_region = true;           // +0x128
     bool m_stands_still = false;             // +0x129
     Vector3 m_last_wanted{0, 0, 0};          // +0x12C, m_wanted's position the last time
@@ -66,14 +67,15 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     const Collider* m_last_region = nullptr;   // +0x150, only compared
 
  protected:
+    using Corners = std::array<Vector3, 4>;
+    static constexpr Vector2 kUnminded{40.0f, 24.0f};                // so much at each side of what it sees isn't counted. @ 0x00746DA8
+    Corners seen_from(const Vector3& eye, float level);              // what a camera there sees at that depth, less that. @ 0x0035C260
     void forget_region_before();                                     // once all it sees is in the new one. @ 0x0035BF38, 0x0035BE1C
 
  private:
     enum Way : uint32_t { kUpAndDown = 1, kAcross = 2, kBoth = 3 };
 
     void keep_inside(Vector3& target);                               // @ 0x0035C85C
-    using Corners = std::array<Vector3, 4>;
-    Corners seen_from(const Vector3& eye, float level);              // @ 0x0035C260
     Vector2 push_in(Way way) const;                                  // @ 0x0035B0F8
     void move_corners(float x, float y);                             // inline in keep_inside
 };

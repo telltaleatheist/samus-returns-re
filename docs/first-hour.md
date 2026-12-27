@@ -22,7 +22,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message can come, but whether it does there wasn't tried |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
-| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: it is there, flies about and hurts by its touch, but no fight begins; the door stays open** ([alpha.md](alpha.md)) |
+| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: the fight begins, the door shuts and missiles take its life; it doesn't attack** ([alpha.md](alpha.md)) |
 | 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |

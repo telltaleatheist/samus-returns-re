@@ -229,8 +229,8 @@ void CCameraBoundaryCtrl::move_corners(float x, float y) {
 CCameraBoundaryCtrl::Corners CCameraBoundaryCtrl::seen_from(const Vector3& eye, float level) {
     if (m_camera) m_seen_field = m_camera->m_object.m_view->m_field;
     const float half = m_seen_field * kPi * kHalfTurnInverse * 0.5f, away = eye.z - level;
-    const float wide = canonical(crt::f32_tan(half) * away);
-    const float high = canonical(crt::f32_tan(field_down(half * 180.0f * kPiInverse) * kPi * kHalfTurnInverse) * away);
+    const float wide = canonical(crt::f32_tan(half) * away - kUnminded.x);
+    const float high = canonical(crt::f32_tan(field_down(half * 180.0f * kPiInverse) * kPi * kHalfTurnInverse) * away - kUnminded.y);
     const float right = canonical(eye.x + wide), left = canonical(eye.x - wide), top = canonical(eye.y + high), bottom = canonical(eye.y - high);
     return {{{right, top, level}, {left, top, level}, {right, bottom, level}, {left, bottom, level}}};
 }

@@ -6,8 +6,8 @@ far under it (0x30BF84). Places, shapes, kinds of hits and times are drawn.
 
 Stood in for: the target (0x19E80C: none), what a thing is (0x1EB828), the action's tags (0x1ED38C, 0x1ED304), whether two shapes touch (0x1FBB34) and what a line comes to first (0x20B438), which
 `shapes_drawn` and `lines_drawn` compare: here by the test's own reckoning, for circles in and around polygons, without those that nearly touch; the space that its spawn point has (vtable +0x12C),
-whether the level has a path (0x59D734), the cameras of its death and its attacks (0x3E5CD8, 0x3E6AD0), and that it finds its way along the ground (vtable +0x10C, only that it is told to). Not run, as ours leaves it out: what a fight does at each step (0x2E9034,
-0x2E7E78, 0x2E6A78, 0x2E86D4, 0x2E70B0), arenas of several layers (0x30A830), how fast a hit has it go (0x30B9F4), its mines (0x391AC0), what keeps plasma off and what a Super
+whether the level has a path (0x59D734), the cameras of its death and its attacks (0x3E5CD8, 0x3E6AD0), and that it finds its way along the ground (vtable +0x10C, only that it is told to), and what begins and ends its fight at each step (0x2E9034, 0x2E7E78), which `boss_fight`
+has. Not run, as ours leaves it out: that it gets angry, its colors and its arena's ends (0x2E6A78, 0x2E86D4, 0x2E70B0), arenas of several layers (0x30A830), how fast a hit has it go (0x30B9F4), its mines (0x391AC0), what keeps plasma off and what a Super
 Missile does to it: it is hit while one holds it already (+0xD2C). What all AIs do as they are renewed (0x256560) and at each step (0x25B630) is in `ai`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections

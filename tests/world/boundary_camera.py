@@ -85,7 +85,7 @@ class Original:
         guest.new_name(0x708230, b"")
         at.update(part=zeros(0xC90), handles=[handle(each) for each in regions], regions=regions, rectangle=zeros(0x118), areas=zeros(0x1C8), player=zeros(0x1D0),
                   camera=zeros(0x100), view=zeros(0x1F0))
-        for axis, way in ((0x78E438, (0, 1, 0)), (0x78E450, (1, 0, 0))):   # up and right, which the game's start sets
+        for axis, way in ((0x78E438, (0, 1, 0)), (0x78E450, (1, 0, 0)), (0x746DA8, (40, 24))):   # up, right and how much isn't counted at each side, which the game's start sets
             guest.put(axis, *map(bits, way))
         guest.call(0x1A71A8, at["areas"])
         guest.put(SUB_AREAS, at["areas"])

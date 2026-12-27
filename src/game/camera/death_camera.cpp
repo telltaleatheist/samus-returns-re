@@ -33,7 +33,7 @@ void CDeathCameraCtrl::begin(CameraObject& camera) {
         m_wanted.position = {canonical(at.x - canonical(way.x * away)), canonical(at.y - canonical(way.y * away)), canonical(at.z - canonical(way.z * away))};
         // The one before it may have been pushed aside by the edge of a region.
         const CCameraCtrl* const before = m_part ? m_part->next() : nullptr;
-        if (before && (before->m_name == StringId("METROID") || before->m_name == StringId("BOSS")) && before->get_class()->derives_from(&CCameraBoundaryCtrl::s_class)) {   // ours for BOSS isn't ported
+        if (before && (before->m_name == StringId("METROID") || before->m_name == StringId("BOSS")) && before->get_class()->derives_from(&CCameraBoundaryCtrl::s_class)) {
             const Vector2& push = static_cast<const CCameraBoundaryCtrl*>(before)->m_push;
             m_wanted.position.x = canonical(m_wanted.position.x + push.x);
             m_wanted.position.y = canonical(m_wanted.position.y + push.y);

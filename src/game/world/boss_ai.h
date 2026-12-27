@@ -2,10 +2,13 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/list.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/collision/boxes.h"
 #include "game/world/ai_component.h"
 #include "game/world/enemy_life.h"
+#include "game/world/entity.h"
 
 namespace msr::game {
 
@@ -20,6 +23,7 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
     void set_defaults() override;                                    // in the constructor. @ 0x003D2B60
     void after_reading() override;                                   // Left out: the cameras of its death, by its vtable +0x5C. @ 0x003D23D4
     bool asks_about(const CEntity&, const Hit&) const override { return true; }   // @ 0x005C00F4
+    virtual Bounds3 fight_box(const CEntity& own) const;             // of that creature, what the fight's camera keeps in view. vtable +0x2C. @ 0x005BAA4C
 
     // +0x124 not kept, 48 bytes: the cameras of its death, one after the other
     bool m_camera_in_view = true;                    // +0x154, the fight's camera only begins with it in view
@@ -43,10 +47,10 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
     StringId m_missile_sound_2{""};                  // +0x190
 };
 
-// A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. Left out, each named in the log when a script asks for it: the fight's
-// camera and doors (0x002E7E78, 0x002E6C5C, 0x002E7070, 0x002E8D20, 0x002E8E60). Without that camera no fight begins, and until one does no hit takes any of its life. Left out with the fight: when
-// Samus comes into its place and when she leaves (0x002E9034), that it recovers, that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries at missiles, where its arena ends
-// (0x005A0384), and what its death does besides (0x002E9274). vtable 0x006CF048
+// A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
+// lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
+// Left out: the floor and the ceiling of the camera (0x002E8D20, 0x002E8E60, named in the log when a script asks for one), that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries
+// at missiles, where its arena ends (0x005A0384), that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA84;
@@ -55,6 +59,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     const CClass* get_class() const override { return &s_class; }
 
     void renew() override;                                           // @ 0x002E7284
+    void begin_play() override;                                      // the names under which its fight is kept. @ 0x002E98F8
+    void put_away() override;                                        // @ 0x002E7B58
     void step(float delta) override;                                 // @ 0x002E941C
     HitResult met_hit(Hit& hit) override;                            // @ 0x002E98E0
     void attack_ended() override;                                    // @ 0x002E6DD0
@@ -68,19 +74,50 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void add_door(const char* name);                                 // @ 0x002E6D8C
     void add_door_until_death(const char* name);                     // @ 0x002E8D6C
 
-    // +0x8D8 not kept, 36 bytes: the doors that its fight shuts
+    struct Door {
+        EntityHandle m_door;                         // +0x00, in the original its life part
+        bool m_until_death = false;                  // +0x04, once shut it opens only when the boss is dead
+    };
+    List<Door> m_doors;                              // +0x8D8, a list with a fixed room in the original
     String m_left_landmark;                          // +0x8FC, where its arena ends
     String m_right_landmark;                         // +0x910
     float m_arena_margin = 0;                        // +0x924
-    // +0x928 not kept, 64 bytes: those two places, for how long it is near one, the fight's camera, and its floor and ceiling
+    // +0x928 not kept, 36 bytes: those two places, and for how long it is near one
+    String m_camera;                                 // +0x94C, the level's camera for the fight
+    // +0x960 not kept, 8 bytes: its floor and ceiling
     bool m_is_inside = false;                        // +0x968, the shape of its spawn point
     float m_inside_for = 0;                          // +0x96C, seconds
     float m_outside_for = 0;                         // +0x970
-    // +0x974 not kept, 228 bytes: the same for Samus, whether it gets angry, the fight's name on the blackboard, and what shows its life
+    bool m_target_inside = false;                    // +0x974, and it too
+    float m_target_inside_for = 0;                   // +0x978, seconds
+    float m_target_inside_ever = 0;                  // +0x97C, all together
+    float m_target_outside_for = 0;                  // +0x980
+    // +0x984 not kept, 4 bytes: whether it gets angry
+    StringId m_found{""};                            // +0x988, on the blackboard in the level's section: this fight has begun once
+    // +0x98C not kept, 204 bytes: what shows its life
     float m_since_attack = 0;                        // +0xA58, seconds since its last one ended
     bool m_fights = false;                           // +0xA5C
     float m_fights_for = 0;                          // +0xA60, seconds
-    // +0xA64 not kept, 32 bytes: whether the fight waits for a door, two more names on the blackboard, its cries and its flashes, and its settings once more
+    bool m_waits_for_door = false;                   // +0xA64
+    StringId m_life_name{""};                        // +0xA68, on the blackboard that is forgotten with the level: how much life it had when Samus left it
+    StringId m_time_name{""};                        // +0xA6C, and when that was
+    // +0xA70 not kept, 20 bytes: its cries and its flashes, and its settings once more
+
+ protected:
+    virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
+
+ private:
+    const CCharClassBossAIComponent& settings() const { return *static_cast<const CCharClassBossAIComponent*>(own()); }
+    void keep_door(const char* name, bool until_death);              // @ 0x002E6C5C
+    void look_for_player(float delta);                               // @ 0x002E9034
+    void ask_for_fight(bool wanted, bool at_once);                   // @ 0x002E7E78
+    void set_fights(bool on);                                        // @ 0x002E6DF4
+    void lock_doors(bool at_once);
+    void unlock_doors();                                             // those that wait for its death only then
+    void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
+    bool was_found() const;                                          // vtable +0x1A0. @ 0x005ABB10
+    void keep_life();                                                // for when she comes back. @ 0x002E88C4
+    void recover();                                                  // what it has gained since then. @ 0x002E89BC
 };
 
 // vtable 0x006D1514

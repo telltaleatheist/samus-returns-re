@@ -29,6 +29,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/projectile_movement.h"
@@ -611,12 +612,22 @@ void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side)
     *reached = *there && crt::le_or_nan(nearest, high);
 }
 
+bool CAIComponent::next_preset() {
+    const CLifeComponent* const life = entity ? life_of(*entity) : nullptr;
+    if (!m_own || !life || m_preset + 1 >= m_own->m_presets) return false;
+    const float from = m_own->preset_from(m_preset + 1);
+    if (!(from > 0) || !(life->life() <= canonical(from * life->most()))) return false;
+    AttackTurns::give_up(*entity);
+    ++m_preset;
+    return true;
+}
+
 std::optional<float> CAIComponent::path_end(bool to_left) const {
     if (!m_own || m_own->m_follows != CCharClassAIComponent::Follows::kGround || m_path.lines() == 0) return std::nullopt;
     return to_left ? m_path.line(0).from.x : m_path.line(m_path.lines() - 1).to.x;
 }
 
-// Left out: its attacks (0x005BABF4, 0x00256930), and the effect of one that is crazy (in 0x00255EFC).
+// Left out: its attacks (0x00256930), and the effect of one that is crazy (in 0x00255EFC).
 void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
@@ -643,6 +654,7 @@ void CAIComponent::step(float delta) {
         if (!m_ignored) m_ignored_for_time = false;
     }
     if (m_ignored != was_ignored) ignored_changed();
+    next_preset();
 
     m_target_side = -1;
     look_for_target(&m_reached, &m_target_there, &m_target_side);

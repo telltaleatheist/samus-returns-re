@@ -191,6 +191,7 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     if (hit.m_kinds == kSpiderImpulse && minds && minds->m_dies_of_spider_boost) hit.m_damage = m_life;
 
     const HitResult result = lose_to(hit);
+    if (ai) ai->next_preset();
     if (m_life <= 0) {
         if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
     } else if (reacts) {

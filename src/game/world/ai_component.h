@@ -51,6 +51,9 @@ class CCharClassAIComponent : public CCharClassComponent {
     // What a blow does to its creature. vtable +0x3C. @ 0x005BAA44
     virtual Struck struck(const CEntity& /*own*/) const { return Struck::kNothing; }
 
+    // The share of its life at which that preset begins; 0 or less: it never does. In the original each preset has its own (a CEnemyPreset's +0x0C, -1; asked at 0x005A41B4).
+    virtual float preset_from(int32_t /*preset*/) const { return 0; }
+
     int32_t m_presets = 0;                           // +0x30, how many
 
     bool m_leaves_path = true;                       // +0x54, it may go past the ends of the path that it walks along
@@ -207,6 +210,10 @@ class CAIComponent : public CComponent {
 
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
+
+    // The next preset, once it has as little life left as that asks for. Whether it did. Left out: that an angry one hears of it (vtable +0x94, 0x002E8CCC), and a preset that has it
+    // forget its last attacks (its +0x10), which none that is ported does. @ 0x00257F68, inline at 0x0025B630, 0x002570F0
+    bool next_preset();
 
     // The values that its behavior tree works with are in this section.
     static uint32_t section();                                       // 0x00718D20
