@@ -116,6 +116,7 @@ void show(const World& world) {
     say(&part.mA4, 12);
     say(&part.m_motion, sizeof(Matrix));
     std::printf("\ntree %s %d%d%d\n", tree.m144 ? tree.m144->m_part->name.c_str() : "-", tree.m148, tree.m149, tree.m14A);
+    for (const char* const each : {"relax", "walk", "run"}) std::printf("goes on %d\n", action_goes_on(*part.entity, StringId(each)));
     for (const CAnimatedNode* const node : tree.m_animated) {
         const CAnimatedNode::Playing& p = node->m_playing;
         std::printf("node %s %d %d%d%d%d%d %s", node->m_part->name.c_str(), node->m_runs, node->m54, node->m55, node->m56, node->m57, node->m58, node->m94.c_str());

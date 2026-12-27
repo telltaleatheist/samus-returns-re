@@ -31,6 +31,7 @@ class CSmartObjectComponent : public CComponent {
     void continued(MemoryStream&) { was_continued(); }               // @ 0x0039F7D8
     void refresh_usable(MemoryStream&) { find_usable(); }            // @ 0x0039FEA8
 
+    virtual void usable_was_found() {}               // vtable +0xAC, by its usable part. @ 0x0039FEA4
     bool find_usable();                              // whether it is there; looked for only while it isn't. @ 0x0039FEBC
     void tell_script_of_all();                       // the function in m_script gets the usable entity too. @ 0x003A03CC
 

@@ -78,6 +78,7 @@
 #include "game/world/start_point.h"
 #include "game/world/trigger_component.h"
 #include "game/world/tutorial_component.h"
+#include "game/world/usable_component.h"
 
 namespace msr {
 
@@ -263,6 +264,8 @@ std::span<CClass* const> all_classes() {
         &game::CTutorialComponent::s_class,
         &game::CTutorialMissileAimingComponent::s_class,
         &game::CTutorialMissileComponent::s_class,
+        &game::CCharClassUsableComponent::s_class,
+        &game::CUsableComponent::s_class,
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,

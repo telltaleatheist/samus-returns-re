@@ -2941,7 +2941,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019120C	156				unknown	none	no evidence	src/game/base/small_letters.h	script_calls	
 001912A8	100				engine	high	read: makes a string	src/game/base/string.h String	string_new_001912A8	
 0019130C	168				engine	weak	related code 0.72, strength 1.5: neighbors, callers			
-001913B4	12				unknown	none	no evidence			001913C0
+001913B4	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::can_not_use_text	usables	001913C0
 001913C0	84				unknown	none	no evidence	src/game/base/string.cpp String::String	string_copy_001913C0	
 00191414	32				unknown	none	no evidence	src/game/base/string.h String	string_new_empty_00191414	
 00191434	68	4			unknown	none	no evidence			
@@ -3151,7 +3151,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E80C	72	4			unknown	none	no evidence	src/game/world/ai_component.cpp target_of	ai	
 0019E854	40				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::is_whole	shared_effects effect_in_level	
 0019E87C	12				unknown	none	no evidence			
-0019E888	160				unknown	none	no evidence	src/game/world/action_tags.cpp plays_action	samus_in_play	
+0019E888	160				unknown	none	no evidence	src/game/world/action_goes_on.cpp action_goes_on	actions usables	
 0019E928	48	4			engine	high	read: allocates memory			
 0019E958	36	4			unknown	none	no evidence			
 0019E97C	144	8			sdk	high	same code as A Link Between Worlds 00106030			
@@ -8931,69 +8931,69 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F91FC	4			924	engine	high	file 924: between 002F90DC and 002F9200			
 002F9200	168	16		924	engine	high	class 0079BA00: vtable			
 002F92A8	80	4		924	engine	high	class 0079BA00: vtable			
-002F92F8	4				engine	weak	related code 1.00, strength 1.0: neighbors			
-002F92FC	4				unknown	none	no evidence			
-002F9300	4				unknown	none	no evidence			
-002F9304	96	8			unknown	none	no evidence			
-002F9364	56	4			unknown	none	no evidence			
-002F939C	60				unknown	none	no evidence			
-002F93D8	4				world	weak	related code 1.00, strength 1.0: neighbors			
-002F93DC	60				world	likely	related code 1.00, strength 2.3: callers, neighbors			
-002F9418	4				world	likely	related code 1.00, strength 2.0: neighbors			
-002F941C	472	84		767	world	high	class 00792D68: vtable			
-002F95F4	1028	60		767	world	high	file 767: between 002F941C and 002F9E20			
+002F92F8	4				engine	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
+002F92FC	4				unknown	none	no evidence	src/game/world/usable_component.h CUsableComponent	usables	
+002F9300	4				unknown	none	no evidence	src/game/world/usable_component.h CUsableComponent	usables	
+002F9304	96	8			unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::show_dialog	usables	
+002F9364	56	4			unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::idle_begins	usables	
+002F939C	60				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::use_steps	usables	
+002F93D8	4				world	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
+002F93DC	60				world	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/world/usable_component.h CUsableComponent	usables	
+002F9418	4				world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
+002F941C	472	84		767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::pre_begin_play	usables	
+002F95F4	1028	60		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::prepare_use	usables	
 002F99F8	4			767	world	high	file 767: between 002F941C and 002F9E20			002F99FC
 002F99FC	400	36		767	world	high	file 767: between 002F941C and 002F9E20			
 002F9B8C	4			767	world	high	file 767: between 002F941C and 002F9E20			002F9B90
 002F9B90	92	4		767	world	high	file 767: between 002F941C and 002F9E20			
 002F9BEC	4			767	world	high	file 767: between 002F941C and 002F9E20			
-002F9BF0	444	44		767	world	high	file 767: between 002F941C and 002F9E20			
-002F9DAC	4			767	world	high	file 767: between 002F941C and 002F9E20			
-002F9DB0	108	4		767	world	high	file 767: between 002F941C and 002F9E20			
+002F9BF0	444	44		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::leave	usables	
+002F9DAC	4			767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.h CUsableComponent	usables	
+002F9DB0	108	4		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::end_steps	usables	
 002F9E1C	4			767	world	high	file 767: between 002F941C and 002F9E20			
-002F9E20	24			767	world	high	class 00792D68: vtable			
-002F9E38	36	4		767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9E5C	288			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9F7C	24			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9F94	24			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9FAC	4			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9FB0	44			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002F9FDC	480	20		767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002FA1BC	4			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002FA1C0	4			767	world	high	file 767: between 002F9E20 and 002FA1C4			
-002FA1C4	732	224	fields	767	world	high	class 00792D68: fields			
+002F9E20	24			767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::renew	usables	
+002F9E38	36	4		767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::question	usables	
+002F9E5C	288			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::actions_are_over	usables	
+002F9F7C	24			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
+002F9F94	24			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
+002F9FAC	4			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
+002F9FB0	44			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::begin_steps	usables	
+002F9FDC	480	20		767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.cpp CUsableComponent::start_actions	usables	
+002FA1BC	4			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
+002FA1C0	4			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
+002FA1C4	732	224	fields	767	world	high	class 00792D68: fields	src/game/world/usable_component.cpp CUsableComponent::declare	registrations	
 002FA4A0	1056	96		767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FA8C0	96	4		767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FA920	232	12		767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAA08	100	4		767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAA6C	24			767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAA84	252			767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAB80	12			767	world	high	file 767: between 002FA1C4 and 002FAB98			
+002FA8C0	96	4		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::found_begins	usables	
+002FA920	232	12		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::prepare_steps	usables	
+002FAA08	100	4		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::use_is_over	usables	
+002FAA6C	24			767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.h CUsableComponent	usables	
+002FAA84	252			767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.h CUsableComponent	usables	
+002FAB80	12			767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::success_text	usables	
 002FAB8C	4			767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAB90	8			767	world	high	file 767: between 002FA1C4 and 002FAB98			
-002FAB98	424			767	world	high	class 00792D68: vtable			
-002FAD40	4			767	world	high	file 767: between 002FAB98 and 002FB07C			
+002FAB90	8			767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.h CUsableComponent	usables	
+002FAB98	424			767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::player_is_reset	usables	
+002FAD40	4			767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.h CUsableComponent	usables	
 002FAD44	144	8		767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FADD4	48			767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FAE04	92	4		767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FAE60	116	36		767	world	high	file 767: between 002FAB98 and 002FB07C			
+002FADD4	48			767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::leave_steps	usables	
+002FAE04	92	4		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
+002FAE60	116	36		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
 002FAED4	44	4		767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FAF00	172	8		767	world	high	file 767: between 002FAB98 and 002FB07C			
+002FAF00	172	8		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::go_on_using	usables	
 002FAFAC	4			767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FAFB0	204	32		767	world	high	file 767: between 002FAB98 and 002FB07C			
-002FB07C	16			767	world	high	class 00792D68: vtable			
+002FAFB0	204	32		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::end_use	usables	
+002FB07C	16			767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
 002FB08C	4			767	world	high	file 767: between 002FB07C and 002FB090			
-002FB090	92	4		767	world	high	class 00792D68: accessor			
-002FB0EC	120	4		767	world	high	file 767: between 002FB090 and 002FB164			
-002FB164	24			767	world	high	class 00792D68: accessor			
-002FB17C	468	8		767	world	high	file 767: between 002FB164 and 002FB5F0			
-002FB350	528	48		767	world	high	file 767: between 002FB164 and 002FB5F0			
-002FB560	144	12		767	world	high	file 767: between 002FB164 and 002FB5F0			
-002FB5F0	24			767	world	high	class 00792D68: vtable			
-002FB608	4			767	world	high	file 767: between 002FB5F0 and 002FB60C			
-002FB60C	684	44		767	world	high	class 00792D68: constructor			
-002FB8B8	16			767	world	high	class 00792D68: vtable			
-002FB8C8	408	12		767	world	high	class 00792D68: vtable			
+002FB090	92	4		767	world	high	class 00792D68: accessor	src/game/world/usable_component.cpp CUsableComponent::activate	usables	
+002FB0EC	120	4		767	world	high	file 767: between 002FB090 and 002FB164	src/game/world/usable_component.cpp CUsableComponent::begin_use	usables	
+002FB164	24			767	world	high	class 00792D68: accessor	src/game/world/usable_component.h CUsableComponent	usables	
+002FB17C	468	8		767	world	high	file 767: between 002FB164 and 002FB5F0	src/game/world/usable_component.cpp CUsableComponent::find	usables	
+002FB350	528	48		767	world	high	file 767: between 002FB164 and 002FB5F0	src/game/world/usable_component.cpp CUsableComponent::use	usables	
+002FB560	144	12		767	world	high	file 767: between 002FB164 and 002FB5F0	src/game/world/usable_component.cpp CUsableComponent::stop_use	usables	
+002FB5F0	24			767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
+002FB608	4			767	world	high	file 767: between 002FB5F0 and 002FB60C	src/game/world/usable_component.h CUsableComponent	usables	
+002FB60C	684	44		767	world	high	class 00792D68: constructor	src/game/world/usable_component.h CUsableComponent	usables	
+002FB8B8	16			767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
+002FB8C8	408	12		767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
 002FBA60	52	4			unknown	none	no evidence			
 002FBA94	180	16		632	bosses	high	file 632: reads its variable 00743F1C			
 002FBB48	68	4	create	632	bosses	high	class 0078D328: create			
@@ -11591,7 +11591,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039F7F4	788	260	fields	743	world	high	class 00791F08: fields	src/game/world/smart_object.h CSmartObjectComponent::declare	registrations	
 0039FB08	4			744	world	high	class 00791F94: vtable			0039FB0C
 0039FB0C	920	40		743	world	high	class 00791F08: vtable	src/game/world/smart_object.h set_scenario_params	level_start	
-0039FEA4	4			743	world	high	file 743: between 0039FB0C and 0039FEA8			
+0039FEA4	4			743	world	high	file 743: between 0039FB0C and 0039FEA8	src/game/world/smart_object.h usable_was_found		
 0039FEA8	16			743	world	high	class 00791F08: accessor	src/game/world/smart_object.h refresh_usable	level_start	
 0039FEB8	4			743	world	high	class 00791F08: vtable	src/game/world/smart_object.h begin_play	level_start	0039FEBC
 0039FEBC	1176	16			world	likely	related code 0.87, strength 2.7: neighbors, callers	src/game/world/smart_object.h find_usable	level_start	
@@ -12545,11 +12545,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D3DA8	40	8		524	bosses	high	class 007894A0: sets its vtable			
 003D3DD0	36	4		524	bosses	high	class 007894A0: vtable			
 003D3DF4	32	4		524	bosses	high	class 007894A0: vtable			
-003D3E14	64		create	756	world	high	class 0079269C: create			
-003D3E54	1224	760	fields	756	world	high	class 0079269C: fields			
-003D431C	220	20		756	world	high	class 0079269C: constructor			
-003D43F8	140	4		756	world	high	class 0079269C: vtable			
-003D4484	136	4		756	world	high	class 0079269C: vtable			
+003D3E14	64		create	756	world	high	class 0079269C: create	src/game/world/usable_component.h CCharClassUsableComponent		
+003D3E54	1224	760	fields	756	world	high	class 0079269C: fields	src/game/world/usable_component.cpp CCharClassUsableComponent::declare	registrations	
+003D431C	220	20		756	world	high	class 0079269C: constructor	src/game/world/usable_component.h CCharClassUsableComponent		
+003D43F8	140	4		756	world	high	class 0079269C: vtable	src/game/world/usable_component.h CCharClassUsableComponent		
+003D4484	136	4		756	world	high	class 0079269C: vtable	src/game/world/usable_component.h CCharClassUsableComponent		
 003D450C	488	44		630	bosses	high	class 0078D038: vtable			
 003D46F4	164			630	bosses	high	class 0078D038: vtable			
 003D4798	264	12	create	630	bosses	high	class 0078D038: create			
@@ -18767,23 +18767,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC578	12	4	returns constant	702	samus	high	class 007905C0: vtable			
 005AC584	12	4	returns constant	702	samus	high	class 00790548: vtable			
 005AC590	12	4	returns constant	924	engine	high	class 0079BA00: vtable			
-005AC59C	12				engine	weak	related code 1.00, strength 1.0: neighbors			
+005AC59C	12				engine	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
 005AC5A8	288	32			unknown	none	no evidence			
 005AC6C8	112	4			unknown	none	no evidence			
 005AC738	524	36			unknown	none	no evidence			
-005AC944	48				unknown	none	no evidence			
-005AC974	12				unknown	none	no evidence			
+005AC944	48				unknown	none	no evidence	src/game/world/usable_component.h CUsableComponent	usables	
+005AC974	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
 005AC980	12				unknown	none	no evidence			
-005AC98C	12				unknown	none	no evidence			
-005AC998	12				unknown	none	no evidence			
-005AC9A4	12				unknown	none	no evidence			
-005AC9B0	56	8			unknown	none	no evidence			
-005AC9E8	12				unknown	none	no evidence			
-005AC9F4	16	4			world	weak	related code 1.00, strength 1.2: shared data, neighbors			
-005ACA04	12				unknown	none	no evidence			
+005AC98C	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
+005AC998	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
+005AC9A4	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
+005AC9B0	56	8			unknown	none	no evidence	src/game/world/usable_component.h CUsableComponent	usables	
+005AC9E8	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
+005AC9F4	16	4			world	weak	related code 1.00, strength 1.2: shared data, neighbors	src/game/world/usable_component.h CUsableComponent	usables	
+005ACA04	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
 005ACA10	20				unknown	none	no evidence			
-005ACA24	12				unknown	none	no evidence			
-005ACA30	8				world	weak	related code 1.00, strength 1.0: neighbors			
+005ACA24	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
+005ACA30	8				world	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
 005ACA38	12	4	returns constant	767	world	high	class 00792D68: vtable			
 005ACA44	96				unknown	none	no evidence			
 005ACAA4	64	8		632	bosses	high	file 632: reads its variable 00743F5C			
@@ -18933,7 +18933,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B25E8	224	12			unknown	none	no evidence	src/game/world/movement.cpp CMovementComponent::motion_speed	ai	
 005B26C8	12				unknown	none	no evidence			
 005B26D4	56	4			unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	
-005B270C	236	4			unknown	none	no evidence			
+005B270C	236	4			unknown	none	no evidence	src/game/world/usable_component.cpp looks_right	usables	
 005B27F8	16	4		886	engine	high	file 886: reads its variable 00799E30			
 005B2808	56	4		886	engine	high	file 886: between 005B27F8 and 005B2840	src/game/world/movement.cpp	movements movements_real	
 005B2840	12	4	returns constant	886	engine	high	class 00799DEC: vtable			
@@ -22373,12 +22373,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A6290	4				samus	weak	related code 1.00, strength 1.5: neighbors			
 006A6294	244				samus	likely	related code 0.85, strength 2.3: callers, neighbors	src/game/world/aim_component.cpp CAimComponent::to_wanted	samus_aims_freely samus_aims_freely_in_first_level	
 006A6388	372				samus	likely	related code 0.89, strength 2.7: callers, neighbors, callees	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
-006A64FC	4				unknown	none	no evidence			
-006A6500	4				world	weak	related code 0.75, strength 1.0: neighbors			
-006A6504	244				world	likely	related code 0.97, strength 2.7: callers			
-006A65F8	372				world	likely	related code 0.93, strength 2.5: callers, neighbors			
-006A676C	96				world	likely	related code 0.89, strength 2.0: callers, neighbors			
-006A67CC	264				world	likely	related code 0.87, strength 2.2: callers, neighbors			
+006A64FC	4				unknown	none	no evidence	src/game/base/numbered_states.h NumberedStates	usables	
+006A6500	4				world	weak	related code 0.75, strength 1.0: neighbors	src/game/base/numbered_states.h NumberedStates	usables	
+006A6504	244				world	likely	related code 0.97, strength 2.7: callers	src/game/base/numbered_states.h change	usables	
+006A65F8	372				world	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/base/numbered_states.h step	usables	
+006A676C	96				world	likely	related code 0.89, strength 2.0: callers, neighbors	src/game/base/numbered_states.h add	usables	
+006A67CC	264				world	likely	related code 0.87, strength 2.2: callers, neighbors	src/game/base/numbered_states.h ask		
 006A68D4	4				world	weak	related code 0.67, strength 1.0: neighbors			
 006A68D8	4				bosses	weak	related code 0.67, strength 1.0: neighbors			
 006A68DC	244				bosses	likely	related code 0.96, strength 2.6: callers			
@@ -22486,10 +22486,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006AA1EC	24				unknown	none	no evidence			
 006AA204	24				unknown	none	no evidence			
 006AA21C	24				unknown	none	no evidence			
-006AA234	24				unknown	none	no evidence			
-006AA24C	24				unknown	none	no evidence			
-006AA264	24				world	weak	related code 1.00, strength 1.0: neighbors			
-006AA27C	48	4			world	likely	related code 1.00, strength 2.5: callers, shared data			
+006AA234	24				unknown	none	no evidence	src/game/base/numbered_states.h State	usables	
+006AA24C	24				unknown	none	no evidence	src/game/base/numbered_states.h State	usables	
+006AA264	24				world	weak	related code 1.00, strength 1.0: neighbors	src/game/base/numbered_states.h State	usables	
+006AA27C	48	4			world	likely	related code 1.00, strength 2.5: callers, shared data	src/game/base/numbered_states.h State	usables	
 006AA2AC	24				world	weak	related code 1.00, strength 1.0: neighbors			
 006AA2C4	24				unknown	none	no evidence			
 006AA2DC	24				unknown	none	no evidence			

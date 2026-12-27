@@ -20,6 +20,8 @@ const ActionCall::Span* action_tag(const CEntity& entity, const char* tag);
 bool has_action(const CEntity& entity, const char* name);
 // Whether one of just that name plays. @ 0x0019E888, but for asking whether it is over
 bool plays_action(const CEntity& entity, const char* name);
+// The same, but not once it is at its end. @ 0x0019E888
+bool action_goes_on(const CEntity& entity, const StringId& name);
 // Starts the action of that name, with ActionFlag's flags; or puts it at its end at once (in 0x0032DDA8).
 // False when it may not start.
 bool start_action(const CEntity& entity, const char* name, uint32_t flags = 0, int32_t frame = 0);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A creature's actions, ours (src/game/world/animation_component.h) against the original's: an actor file's actions are started by name on a tree
-(0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078, and to the end of one, 0x353E4C). After each
+(0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078, and to the end of one, 0x353E4C), and whether one goes on (0x19E888). After each
 command the clock of every node, the part and the tree are compared bit by bit, and what the actions told on the way (0x5E3BD8): who hears of it
 sometimes starts another action from inside, or makes the node wait.
 
@@ -183,6 +183,8 @@ def show():
     out.append(f"part {trees.name_at(part + 0x34)} {asked} {word(part + 0xA0):08x}{hexed_all(part + 0xA4, 3)}{hexed_all(part + 0x48, 16)}")
     mover = word(tree + 0x144)
     out.append(f"tree {half_of(mover) if mover else '-'} {byte(tree + 0x148)}{byte(tree + 0x149)}{byte(tree + 0x14A)}")
+    for text in ACTIONS[:3]:
+        out.append(f"goes on {call(0x19E888, tree, name(text), 1) & 0xFF}")
     for node in nodes():
         p = node + 0x5C
         played = [trees.name_at(action + 0x20) if (action := word(p + at)) else "-" for at in (0x28, 0x2C)]

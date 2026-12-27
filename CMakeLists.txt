@@ -259,6 +259,7 @@ add_library(msr_game STATIC
   src/game/collision/shape.cpp
   src/game/collision/shape_tests.cpp
   src/game/graphics/object_place.cpp
+  src/game/world/action_goes_on.cpp
   src/game/world/action_tags.cpp
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
@@ -312,6 +313,7 @@ add_library(msr_game STATIC
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
   src/game/world/tutorial_component.cpp
+  src/game/world/usable_component.cpp
   src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
   src/game/world/level_sounds.cpp
@@ -648,6 +650,8 @@ add_executable(frozen_probe EXCLUDE_FROM_ALL tests/world/frozen_probe.cpp)
 target_link_libraries(frozen_probe PRIVATE msr_game)
 add_executable(tutorials_probe EXCLUDE_FROM_ALL tests/world/tutorials_probe.cpp)
 target_link_libraries(tutorials_probe PRIVATE msr_game)
+add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
+target_link_libraries(usables_probe PRIVATE msr_game)
 add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)
 target_link_libraries(level_sounds_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)

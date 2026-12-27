@@ -198,6 +198,7 @@ program("doors", **DOORS)
 program("colliders_by_action", **DOORS, arguments=["colliders"])
 program("frozen", target="frozen_probe", script="tests/world/frozen.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("tutorials", target="tutorials_probe", script="tests/world/tutorials.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("usables", target="usables_probe", script="tests/world/usables.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("door_shields", target="door_shields_probe", script="tests/world/door_shields.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 
