@@ -26,6 +26,8 @@
 #include "game/world/electric_mine_movement.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
+#include "game/world/gamma_ai.h"
+#include "game/world/gamma_movement.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/tsumuri_ai.h"
@@ -153,6 +155,8 @@ void show_part(const CCharClassComponent& part) {
              p->walk_down_blend, p->corner_from, p->corner_until, p->corner_by_distance, p->walk_up_goes_on, p->walk_down_goes_on, p->along_ground, p->on_two_legs,
              p->moves_when_frozen, p->collision_rounds, p->stops_in_last_round, p->only_its_scenery, p->ground_tolerance);
     }
+    if (const auto* const p = dynamic_cast<const CCharClassGammaMovement*>(&part))
+        for (const StringId* const name : {&p->frozen_relax, &p->frozen_front, &p->frozen_back, &p->frozen_front_begins, &p->frozen_back_begins, &p->frozen_front_ends, &p->frozen_back_ends}) show_one(*name);
     if (const auto* const p = dynamic_cast<const CCharClassAttackComponent*>(&part))
         std::printf(" %s %s %08x %d %d %d %d %d %s %s %s %s", p->m_damage.c_str(), p->source(), p->m_source.kinds, p->m_without_turn, p->m_turns_to_collider, p->m_without_reaction, p->m_always_reacts,
                     int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
@@ -175,6 +179,21 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassGravittAIComponent*>(&part)) std::printf(" %08x", bits(p->m_attack_distance));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))
         for (const float each : {p->m_trail_length, p->m_trail_between, p->m_trail_lasts, p->m_trail_goes_at, p->m_sight_x, p->m_sight_y}) std::printf(" %08x", bits(each));
+    if (const auto* const p = dynamic_cast<const CCharClassGammaAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_is_evolved, p->m_frozen_for, p->m_frozen_unreached_for, p->m_least_until_landing, p->m_most_until_landing, p->m_least_until_takeoff, p->m_most_until_takeoff,
+             p->m_least_more_until_takeoff, p->m_most_more_until_takeoff, p->m_least_until_flight, p->m_most_until_flight, p->m_flees_of_damage, p->m_flees_most, p->m_flees_least_climbs,
+             p->m_flees_most_climbs, p->m_thaws_for, p->m_thaws_for_fleeing, p->m_thaws_for_held, p->m_thaws_on_ground_chance, p->m_thaws_at_once_chance, p->m_least_pause_flying,
+             p->m_most_pause_flying, p->m_least_pause, p->m_most_pause, p->m_discharges_flying_for, p->m_discharges_for, p->m_electrifies_for, p->m_ram_speed, p->m_ram_speeds_up,
+             p->m_ram_crazy_for, p->m_ram_crazy_of_wall_for, p->m_climbs_up_from, p->m_climbs_down_from, p->m_stagger, p->m_death_impulse, p->m_valve_distance, p->m_valve_waits_for,
+             p->m_fight_box.x, p->m_fight_box.y, p->m_fight_box.z, p->m_death_camera, p->m_air_death_camera, p->m_death_close_camera, p->m_core_protected_on_ground,
+             p->m_core_protected_flying, p->m_hit_speed_chance, p->m_hit_speed, p->m_hit_speed_for, p->m_hit_speed_curve, p->m_discharge_cone, p->m_pulse_damage, p->m_pulse,
+             p->m_plasma_effect, p->m_missile_plasma_effect, p->m_stagger_damage, p->m_stagger_pause);
+        for (const DeathCameras* const cameras : {&p->m_death_cameras, &p->m_air_death_cameras}) {
+            show(cameras->m_is_named, cameras->m_other_way, cameras->m_other_side, cameras->m_goes_for);
+            for (const DeathCameras::Camera* const one : {&cameras->m_from_afar, &cameras->m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
+        }
+    }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;

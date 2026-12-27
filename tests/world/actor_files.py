@@ -32,7 +32,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassDropComponent", "CCharClassShipRechargeComponent", "CCharClassSaveStationUsableComponent", "CCharClassUsableComponent",
           "CCharClassAlphaAIComponent", "CCharClassElevatorUsableComponent", "CCharClassGrabComponent", "CCharClassMetroidDNAUsableComponent", "CCharClassMoheekAIComponent", "CCharClassAlphaElectricMineMovement",
           "CCharClassGravittAIComponent", "CCharClassDummyMovement", "CCharClassBombFanComponent", "CCharClassChuteLeechAIComponent", "CCharClassHornoadSpit", "CCharClassDrivelAIComponent",
-          "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent"]
+          "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
+          "CCharClassGammaAIComponent", "CCharClassGammaMovement"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
@@ -41,6 +42,12 @@ MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), 
                ("f", 0xD0), ("f", 0xD4), ("b", 0xD8), ("b", 0xD9), ("b", 0xDA), ("b", 0xDB), ("b", 0xDC), ("b", 0xDD), ("f", 0xE0), ("b", 0xE4), ("b", 0xE5), ("f", 0xE8)]
 FROZEN_FIELDS = [("b", 0x30), ("b", 0x31), ("b", 0x32), ("s", 0x34), ("s", 0x38), ("f", 0x3C), ("b", 0x58), ("f", 0x5C), ("f", 0x60), ("s", 0x64)] + [("f", at) for at in range(0x68, 0xB8, 4)]
 DROP_FIELDS = [("f", at) for at in (*range(0x30, 0x88, 4), *range(0x90, 0xA0, 4))] + [("b", at) for at in range(0x88, 0x90)] + [("s", 0xA0), ("v", 0xA4), ("v", 0xB0), ("t", 0xBC), ("b", 0xD0), ("b", 0xD1)]
+GAMMA_FIELDS = [("b", 0x1C0), *(("f", at) for at in range(0x1C4, 0x23C, 4)), *(("f", at) for at in range(0x26C, 0x27C, 4)), ("f", 0x2B8), ("f", 0x2BC), ("v", 0x2C8), ("s", 0x2D4),
+                ("s", 0x2D8), ("s", 0x2DC), *(("f", at) for at in range(0x2E0, 0x2F4, 4)), ("s", 0x2F4), ("f", 0x2F8), ("s", 0x2FC), ("s", 0x300), ("s", 0x304), ("s", 0x308), ("f", 0x30C),
+                ("f", 0x310)]
+CAMERAS_FIELDS = [("b", 0), ("b", 1), ("b", 2), ("f", 4)] + [(letter, camera + at) for camera in (0x8, 0x1C) for letter, at in (("f", 0), ("b", 4), ("f", 8), ("f", 0xC), ("s", 0x10))]
+GAMMA_FIELDS += [(letter, cameras + at) for cameras in (0x124, 0x288) for letter, at in CAMERAS_FIELDS]
+FIGHTERS = [0x6DB100, 0x6DB1EC]   # the tables of an Alpha's and a Gamma Metroid's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CGlowflyFrozenComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
@@ -102,7 +109,8 @@ def after_settings(*_):
     part, at = uc.reg_read(files.arm.UC_ARM_REG_R7), stream()
     start = places[part]
     places[part] = bytes(uc.mem_read(word(at + 0x14) + start, word(at + 0xC) - start)).hex()
-    uc.reg_write(files.PC, 0x1E2228)           # what the class does after reading: loading
+    if word(part) not in FIGHTERS:
+        uc.reg_write(files.PC, 0x1E2228)       # what the class does after reading: loading
 
 
 def go_on(at):
@@ -113,7 +121,7 @@ for address, action in ((0x1E2214, before_settings), (0x1E2218, after_settings),
                         (0x4492DC, go_on(0x449474)), (0x393B08, go_on(0x3953AC))):   # a model's animation, an effect
     uc.hook_add(UC_HOOK_CODE, action, begin=address, end=address)
 # A lock; the scripts' memory; what animations are made into, or asked of.
-for address in (0x107824, 0x18BAAC, 0x15C2D4, 0x189320, 0x14D830, 0x13662C, 0x20F20C, 0x216B6C, 0x212B64, 0x19B1B4):
+for address in (0x107824, 0x18BAAC, 0x15C2D4, 0x189320, 0x14D830, 0x13662C, 0x20F20C, 0x216B6C, 0x212B64, 0x19B1B4, 0x438520):
     files.CALLED.setdefault(address, lambda: 0)
     uc.hook_add(UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -210,7 +218,7 @@ def show_part(part):
     elif kind == "CCharClassSceneModelAnimationComponent":
         says += " " + name_at(part + 0x30) + "".join(f" {name_at(row)},{name_at(row + 4)}" for row in range(word(part + 0x34), word(part + 0x34) + 0xC * word(part + 0x38), 0xC))
     elif kind in PORTED[10:]:
-        for letter, at in MOVE_FIELDS if kind == PORTED[15] else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind == PORTED[18] else [("f", 0x124)] if kind == PORTED[32] else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else []):
+        for letter, at in MOVE_FIELDS if kind == PORTED[15] else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind == PORTED[18] else [("f", 0x124)] if kind == PORTED[32] else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3), "t": lambda: " " + text_at(word(part + at))}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):
