@@ -111,6 +111,8 @@ A node that plays animations plays an action of an actor file ([actor-files.md](
   frame is in. The group's calls don't count for that, nor whether a span is as long as the action.
 - Going round in one step, 0x5E1498 takes off only what it went before the first end, however often it goes round. So an action that is shorter than a step, with a speed of its own that isn't slower, never lets it come
   back: [fixes.md](fixes.md).
+- One that is slower than its own time can stop it too, when it goes round in a step longer than `g_clock`'s. All the actor files' actions that go round and are slower were tried on the original, from 2,000 drawn
+  places and 8,000 steps in a row: two stop it, at four steps in one and at six. Only creatures out of view get more than one step at once, up to four (0x3D7A0C), and neither of the two is a creature, so it isn't expected in play.
 - Time can go back (the part's +0xB8, 0x2D0560). The speed is then still that of the frames ahead.
 - An action may begin as far along as the last one was (flag 4 of the call), as many seconds in (8), or as far from its end (0x10 with one of them). In seconds from the end of a shorter action that is below 0. No curve has a
   number there, and the original's sine then never comes back. Whether the game ever does that: not checked.

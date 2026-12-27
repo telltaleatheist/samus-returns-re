@@ -78,6 +78,21 @@ def heard(*_):
 
 
 uc.hook_add(files.UC_HOOK_CODE, heard, begin=LISTENER, end=LISTENER)
+AT, SECONDS, stood = files.arm.UC_ARM_REG_S16, files.arm.UC_ARM_REG_S22, [None]
+
+
+def stands(_, address, *__):
+    """An action slower than its own time, that goes round in a step of several pieces, can come to where rounding takes nothing off any more: the original never comes back. Here it leaves that loop, as ours does
+    (docs/fixes.md, `own_seconds`)."""
+    now = uc.reg_read(AT), uc.reg_read(SECONDS)
+    if address == 0x5E1978:
+        stood[0] = now
+    elif stood[0] == now:
+        uc.reg_write(files.PC, 0x5E19B8)
+
+
+for each in (0x5E1978, 0x5E1984):
+    uc.hook_add(files.UC_HOOK_CODE, stands, begin=each, end=each)
 
 
 def creature(model, tree, actor):

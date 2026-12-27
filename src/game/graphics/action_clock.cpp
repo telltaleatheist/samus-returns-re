@@ -47,7 +47,7 @@ float frame_near(float seconds) {
 int32_t frame_at(float seconds) { return crt::to_s32(frame_near(seconds)); }
 
 // Going round, it takes off only what it went before the first end, however often it goes round: kept.
-// FIX (A): when a whole round leaves no less to go, it stops. The original never comes back.
+// FIX (A): when a whole round leaves no less to go, or rounding takes nothing off any more, it stops. The original never comes back.
 float own_seconds(const Action& action, float start, float seconds) {
     static const StringId kSpeed("Anim Speed");
     const auto speeds = std::find_if(action.calls.begin(), action.calls.end(), [](const ActionCall& call) { return call.name == kSpeed; });
@@ -60,9 +60,8 @@ float own_seconds(const Action& action, float start, float seconds) {
         piece = greatest < left ? greatest : left;
         if (!(piece > 0.0f)) return false;
         const float own = at_its_speed(*speeds, at, piece);
-        at = canonical(at + own);
-        seconds = canonical(canonical(own - piece) + seconds);
-        return true;
+        const float was_at = std::exchange(at, canonical(at + own)), had = std::exchange(seconds, canonical(canonical(own - piece) + seconds));
+        return at != was_at || seconds != had;
     };
     bool again = goes_round();
     while (at < end() && canonical(at + kHair) < end() && go(canonical(canonical(start + seconds) - at))) {
