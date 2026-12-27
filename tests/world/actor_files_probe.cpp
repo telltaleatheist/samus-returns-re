@@ -34,6 +34,7 @@
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/persistence_component.h"
 #include "game/world/elevator_component.h"
 #include "game/world/save_station_component.h"
 #include "game/world/ship_recharge_component.h"
@@ -156,6 +157,7 @@ void show_part(const CCharClassComponent& part) {
         std::printf(" %s %s %08x %d %d %d %d %d %s %s %s %s", p->m_damage.c_str(), p->source(), p->m_source.kinds, p->m_without_turn, p->m_turns_to_collider, p->m_without_reaction, p->m_always_reacts,
                     int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAttackComponent*>(&part)) std::printf(" %08x %08x %s", bits(p->m_damage_every), bits(p->m_dies_after), p->m_cloud.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassPersistenceComponent*>(&part)) std::printf(" %s %s %s %s", p->m_truth.c_str(), p->m_count.c_str(), p->m_number.c_str(), p->m_section.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
         const auto real = [](float x) { std::printf(" %08x", bits(x)); };
         const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };

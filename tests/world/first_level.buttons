@@ -233,6 +233,7 @@ none 4
 down ball 20
 left message 60
 mark scan_message
+expect ITEM_SPECIAL_ENERGY_SCANNING_PULSE 1
 
 # The statue's other side, down through what breaks by her weight, and a message
 none 20

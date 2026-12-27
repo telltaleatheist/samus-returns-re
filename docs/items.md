@@ -55,7 +55,8 @@ the file. Until the block breaks the item is off and not seen. Then it is turned
 - The pause menu's page for items, which an ability's message leads to.
 - The sound of an item that lies there (0x346F48, 0x346EB8); that an Aeion ability is chosen when none is in use (0x308ED4); which item came last, for the pause menu (0x48EA6C).
 - The suits' and the Spring Ball's own classes, `CPickableSuitComponent` (0x791A9C) and `CPickableSpringBallComponent` (0x791A10): the first level has none.
-- `CPersistenceComponent` (record 0x79186C): it turns its actor off if a named property of the blackboard is set or above 0 (0x39B560), and writes there whether the actor is on (0x39B7E8). In the first level only the Scan Pulse's item has it. Without it that one lies there again after it was taken.
+
+What was taken and says so only by the ability itself stays away by another part: [entities.md](entities.md), "There only once".
 
 The abilities' own scripts run. All they do is let a cloud beside the item fill up Aeion, once she has an Aeion ability.
 

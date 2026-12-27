@@ -40,8 +40,8 @@ class CSmartObjectComponent : public CComponent {
     // Called by the movement of a player that stands on that collider. True: its use begins. vtable +0x84. @ 0x0039F754
     bool stood_on(const Collider& which);
     virtual void player_is_ready() {}                // vtable +0x94, by an event of the action that the player prepares with. @ 0x0039F534
-    void ride_begins();                              // the same, 89, for its usable part. vtable +0x8C. @ 0x003A0520, 0x00519C00
-    void player_uses_it();                           // the same, 37, for its usable part. vtable +0x9C. @ 0x003A0578, 0x00519C94
+    virtual void ride_begins();                         // the same, 89, for its usable part. vtable +0x8C. @ 0x003A0520, 0x00519C00
+    virtual void player_uses_it();                      // the same, 37, for its usable part. vtable +0x9C. @ 0x003A0578, 0x00519C94
     bool find_usable();                              // whether it is there; looked for only while it isn't. @ 0x0039FEBC
     void tell_script_of_all();                       // the function in m_script gets the usable entity too. @ 0x003A03CC
 

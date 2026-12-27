@@ -5,10 +5,10 @@
 namespace msr::script {
 
 const std::vector<Native> kGameNatives = {
-    {"ScanningPulseTutorialSE_A", 0x23F5B0},
-    {"ScanningPulseTutorialSE_B", 0x23F5D0},
-    {"ScanningPulseTutorialSE_C", 0x23F5F0},
-    {"ScanningPulseTutorialSE_XY", 0x2401B4},
+    {"ScanningPulseTutorialSE_A", 0x23F5B0, show_aeion_at_once},
+    {"ScanningPulseTutorialSE_B", 0x23F5D0, fill_aeion},
+    {"ScanningPulseTutorialSE_C", 0x23F5F0, grow_aeion_as_ever},
+    {"ScanningPulseTutorialSE_XY", 0x2401B4, bring_aeion_back},
     {"EnableSceneDraw", 0x22D774},
     {"BindLightToConstantAlpha", 0x23DFE0},
     {"UnbindLightFromConstantAlpha", 0x2436A8},

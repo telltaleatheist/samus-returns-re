@@ -285,6 +285,16 @@ a sound or an effect, has to see to it that `CEntity::put_away` empties it.
 
 The scenario's lists hold bare pointers, which stay when one is put back, unlike handles. Ours has a second kind of handle for them, `EntityPointer`, which only a deletion empties.
 
+## There only once
+
+`CPersistenceComponent` ([persistence_component.h](../src/game/world/persistence_component.h), part `PERSISTENCE`) keeps a thing off that was there before. Its settings name a truth value, a count or a number of the blackboard, and the section; without one it is the level's.
+
+- **As play begins, and as Samus goes back to what was kept** (0x39BD14, 0x39B560): if any of the three is there with its own kind and is set or above 0, the entity goes off. It is never turned on here.
+- **Event 156 of the entity's action** (0x39B538, 0x39B7E8) writes the first of them that has a name: the truth value says that the thing isn't there, the count and the number that it is.
+- **In the first level only the Scan Pulse's item has it**, with the number that says whether she has the ability. So it doesn't lie there again.
+
+`statues` compares both with the original, with the statue of [smart-objects.md](smart-objects.md).
+
 ## `CComponent`'s table
 
 At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0x70. Some of them, and the others:

@@ -18,6 +18,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
+#include "game/world/persistence_component.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
@@ -161,6 +162,11 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
+        case 156: {   // 0x0035A2C8
+            static const StringId kPersistence("PERSISTENCE");
+            if (CComponent* const its = entity->part(kPersistence); its && is_a(*its, &CPersistenceComponent::s_class)) static_cast<CPersistenceComponent*>(its)->happened(kind);
+            return;
+        }
         case 117: play_camera_around(*entity, *arguments); return;
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);

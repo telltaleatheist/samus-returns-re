@@ -742,6 +742,7 @@ void step_hud(CIngameMenu& m, int count) {
         all.push_back(status + "FlareSE");
         const std::string bar = status + "SpecialEnergyBarComponents";
         all.push_back(bar);
+        all.push_back("UpperComposition.SpecialAbilitiesIconsComposition");
         for (const char* const strip : {"Current", "Previous", "SPH"})
             for (const char* const part : {"_Left", "_Middle", "_Right"}) all.push_back(bar + ".SEB_" + strip + part);
         for (const char* const part : {"SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03"}) all.push_back(bar + "." + part);

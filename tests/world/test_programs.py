@@ -283,6 +283,7 @@ program("pool", target="pool_probe", script="tests/world/pool.py", needs=["MSR_C
 program("seal", target="seal_probe", script="tests/world/seal.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/pool.py"])
 program("items", target="items_probe", script="tests/world/items.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("platforms", target="platforms_probe", script="tests/world/platforms.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("statues", target="statues_probe", script="tests/world/statues.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("door_shields", target="door_shields_probe", script="tests/world/door_shields.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 

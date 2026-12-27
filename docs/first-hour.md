@@ -18,7 +18,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 9 | `LE_SaveStation_001` | [smart-objects.md](smart-objects.md) | does it |
 | 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball, and an edge from which only the ball has room ([movement.md](movement.md)) | does it |
-| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the cloud is there; its item has the part that is taken now (not tried), but gives nothing to use yet |
+| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the statue, the item and the cloud are there, and she has the ability then, but can't use it yet |
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message comes |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
@@ -43,8 +43,9 @@ The sphere, the item and what is kept of it are ported: [items.md](items.md).
 
 ## The Scan Pulse
 
-- **Taking it:** the item's script begins a cutscene and lets the cloud fill up Aeion. `Game.ScanningPulseTutorialSE_A` (0x23F5B0) and `ScanningPulseTutorialSE_XY` (0x2401B4) act on the bar of Aeion in the meantime (0x4984B4, 0x49883C, 0x4988DC, 0x48ACC0; 0.7 KB in all). Three messages in a row (0x487470) follow, which are ported.
-- **The statue** only glows: `CReturnAreaSmartObjectComponent` (record 0x791F94, 1.8 KB).
+- **Taking it:** the item's script begins a cutscene and lets the cloud fill up Aeion. `Game.ScanningPulseTutorialSE_A` (0x23F5B0) and `ScanningPulseTutorialSE_XY` (0x2401B4) act on the bar of Aeion in the meantime ([menus.md](menus.md), "The scene of the Scan Pulse"). Three messages in a row (0x487470) follow, which are ported.
+- **The statue** has a part that lets it glow when it is used, which nothing does here: [smart-objects.md](smart-objects.md), "The statue".
+- **It doesn't come again:** [entities.md](entities.md), "There only once".
 - **Using it:** `CAbilityScanningPulse` (record 0x77B198, 11.4 KB left), `CAbility` (record 0x77A5CC, 3.7), and of `CAbilityComponent` the choice of an ability and what it costs (24.8 KB left in all, for every ability). It shows hidden blocks (0x1AACA0) and draws on the map, which isn't ported.
 
 Nothing on this way needs it.
@@ -80,5 +81,5 @@ Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but 
 | `Game.AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC, `RemoveSpawnPointEntityToUpdateInCutscene` 0x245874 (0x183958, 0x162928), `ChangeCutscene` 0x22C400 (0x2ECE3C) | cutscenes: ours passes them over |
 | `Game.HUDAvailabilityGoOn` 0x235984, `HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C (0x480BD8, 0x47BD2C, 0x49DFD0) | the lower screen's parts that come and go |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48 (0x1E2FB8) | the sign of a Metroid nearby |
-| `Game.ScanningPulseTutorialSE_A` 0x23F5B0, `ScanningPulseTutorialSE_XY` 0x2401B4, `LockAeionReserveTank` 0x237714 | the bar of Aeion, and an ability's use (above) |
+| `Game.LockAeionReserveTank` 0x237714 | that the reserve tank for Aeion fills nothing up meanwhile: no reserve tank does yet |
 | `Game.ActivateTotalMissileDrop` 0x23DFB0 (0x2B5F54) | what falls: small, and nothing ported reads what it sets |

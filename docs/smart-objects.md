@@ -9,6 +9,7 @@ Ours: `src/game/world/smart_object.h`, with the base class whole but for what is
 |---|---|---:|
 | `CSmartObjectComponent` | 0x791F08, 0x6D6654 | 0x108 |
 | `CWeightActivatedPlatformSmartObjectComponent` | 0x79211C, 0x6E04F8 | 0x254 |
+| `CReturnAreaSmartObjectComponent` | 0x791F94, 0x6DED48 | 0x128 |
 | `CUsableComponent` | 0x792D68, 0x6CFC44 | 0x204 |
 | `CCharClassUsableComponent`, its settings | 0x79269C, 0x6DA220 | 0xA0 |
 | `CShipRechargeComponent` | 0x792C0C, 0x6D7940 | 0x214 |
@@ -46,6 +47,16 @@ Six states of the same machine as the next section's (0x518DD0). "On it" (0x5BBA
 - **The ball is made Samus first** (0x518F9C): standing on the platform as the ball asks for her, and her input is off until her action is over.
 - **In 3 and 5 its colliders stay where they are**, while in the others they go with its action.
 - **Lights and dust show only once the thing was found.**
+
+## The statue
+
+The Chozo statue that gives an ability ([return_area.h](../src/game/world/return_area.h), `CReturnAreaSmartObjectComponent`). By its names it also takes the player back to where an area begins.
+
+- **Two of its materials glow**, one around it and one of its use, each from a dark green that isn't seen to a full yellow-green (0x431118). As play begins both are clear (0x431400).
+- **It is used** (0x430FD0) by the action that the level names, with the statue holding the player; without a name from the level it can only be used with an empty one. The glow around it comes within 0.25 seconds, and once it is full it goes again within 2.5 (0x4312AC).
+- **An event of the player's action, 37,** lights up the other material within 0.75 seconds (0x431388).
+- **Event 89** calls `OnReturnAreaUse` of the level's script (0x431254).
+- **Nothing uses the one in the first level:** its actor has no collider to stand on. So all that this part does there is to take the glow away.
 
 ## The part that is used
 

@@ -178,6 +178,26 @@ int come_back_to_hud(lua_State*) {
     return 0;
 }
 
+int show_aeion_at_once(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->show_aeion_at_once();
+    return 0;
+}
+
+int fill_aeion(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->fill_aeion();
+    return 0;
+}
+
+int grow_aeion_as_ever(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->grow_aeion_as_ever();
+    return 0;
+}
+
+int bring_aeion_back(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->bring_aeion_back();
+    return 0;
+}
+
 int let_hud_follow(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->let_play_follow(true);
     return 0;

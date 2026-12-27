@@ -183,6 +183,35 @@ void CIngameMenu::settle_aeion() {
     draw_aeion(its.m_shown, its.m_most, kYellow, true);
 }
 
+// FIX (A): without a player the original reads through null.
+void CIngameMenu::show_aeion_at_once() {
+    const CSpecialEnergyComponent* const its = aeion_of_player();
+    if (!its) return;
+    m_aeion.m_wanted = its->m_amount * 0x1.dca01ep-12f;                // 1 / 2200
+    m_aeion.m_most = its->m_most * 0x1.dca01ep-12f;
+    settle_aeion();
+}
+
+void CIngameMenu::bring_aeion_back() {
+    msr::game::paint(m_abilities.get(), kNoFlare);
+    msr::game::paint(m_aeion_parts.get(), kNoFlare);
+    m_aeion_comes_back = true;
+    m_aeion_clear = 1;
+}
+
+void CIngameMenu::step_aeion_back(float seconds) {
+    if (!m_aeion_comes_back) return;
+    m_aeion_clear -= seconds;
+    const bool over = m_aeion_clear < 0;
+    const Color color{1, 1, 1, over ? 1.0f : 1.0f - m_aeion_clear};
+    msr::game::paint(m_abilities.get(), color);
+    msr::game::paint(m_aeion_parts.get(), color);
+    if (over) m_aeion_comes_back = false, m_aeion_clear = -1;
+}
+
+// Left out, here and in the next: that her reserve tank of Aeion can't be used meanwhile.
+void CIngameMenu::grow_aeion_as_ever() { m_aeion.m_speed = 0x1.d40eep-7f; }
+
 // As she gets the Scan Pulse: all of it, half as fast. Left out: what changes on the map.
 void CIngameMenu::fill_aeion() {
     m_aeion.m_speed = 0x1.d40eep-8f;

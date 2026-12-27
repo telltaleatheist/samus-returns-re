@@ -968,7 +968,9 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   - **It is seen from the start of a new game, before she has any ability, and it is full.** That was read in the code and in the scripts, **not seen on a 3DS**. `Init.tNewGameInventory` gives her 1,000 of it. The script that makes the bar's container
     (`StatusComposition.SpecialEnergyBarComponents`, +0x260) says nothing of its color or whether it is on, so it is on and opaque, as in the original's memory in state 2. The drawing has no case for a player without an ability. Three functions
     change the container's color: 0x49883C makes it clear and 0x48ACC0 brings it back, in the scene in which she gets the Scan Pulse (`Game.ScanningPulseTutorialSE_XY`, 0x2401B4), which has emptied her Aeion before; 0x46AA94 makes it blink. No script
-    names it but the one that makes it. Searched: every use of the offset in the menus' code and every script. Not searched: a store by an address worked out elsewhere. None of the three is ported.
+    names it but the one that makes it. Searched: every use of the offset in the menus' code and every script. Not searched: a store by an address worked out elsewhere. The first two are ported.
+  - **The scene of the Scan Pulse** has four functions for scripts. `Game.ScanningPulseTutorialSE_XY` makes the bar and the cross of her abilities (+0x264) clear, and they come back within a second (0x48ACC0), also while the HUD comes or goes. `..._A` (0x23F5B0, 0x4984B4) shows
+    at once what she has. `..._B` (0x23F5D0) fills her up and `..._C` (0x23F5F0, 0x498810) has the bar grow as fast as ever again; no script of the game calls these two, as the message does both itself.
 - **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
   asked for.
 
@@ -984,7 +986,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 **Not ported**, and not seen in ours:
 
 - what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
-- the scene of the Scan Pulse with Aeion's bar (0x2401B4, 0x4984B4, 0x49883C, 0x4988DC, 0x48ACC0), and the cross of the abilities (0x46AA94, 0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
+- the cross of the abilities (0x46AA94, 0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
 - the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);

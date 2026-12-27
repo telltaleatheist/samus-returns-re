@@ -362,6 +362,8 @@ add_library(msr_game STATIC
   src/game/world/teleporter_component.cpp
   src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
+  src/game/world/return_area.cpp
+  src/game/world/persistence_component.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp
@@ -826,6 +828,8 @@ add_executable(items_probe EXCLUDE_FROM_ALL tests/world/items_probe.cpp)
 target_link_libraries(items_probe PRIVATE msr_game)
 add_executable(platforms_probe EXCLUDE_FROM_ALL tests/world/platforms_probe.cpp)
 target_link_libraries(platforms_probe PRIVATE msr_game)
+add_executable(statues_probe EXCLUDE_FROM_ALL tests/world/statues_probe.cpp)
+target_link_libraries(statues_probe PRIVATE msr_game)
 add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)
 target_link_libraries(level_sounds_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)

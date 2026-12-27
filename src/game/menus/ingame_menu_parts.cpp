@@ -123,7 +123,8 @@ void CIngameMenu::find_hud() {
     keep_part(m_energy.m_text, status, "EnergyCounter");
     keep_part(m_energy.m_flare, status, "EnergyFlare");
     keep_part(m_aeion.m_flare, status, "FlareSE");
-    const auto* const bar = part_of<CDisplayObjectContainer>(status, "SpecialEnergyBarComponents");
+    const auto* const bar = keep_part(m_aeion_parts, status, "SpecialEnergyBarComponents");
+    keep_part(m_abilities, part_of<CDisplayObjectContainer>(screen, "UpperComposition"), "SpecialAbilitiesIconsComposition");
     const auto keep_strip = [bar](AeionBar::Strip& strip, const std::string& name) {
         static constexpr const char* kEnds[] = {"_Left", "_Middle", "_Right"};
         for (size_t i = 0; i < strip.size(); ++i) keep_part(strip[i], bar, name + kEnds[i]);

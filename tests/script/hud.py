@@ -2,7 +2,7 @@
 """The HUD in play, ours against the original's: the pause menu made by its script from your own dump (MSR_DUMP), its state 2 (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264) coming, going and
 making way for a cutscene, and Samus's energy, step by step: what the HUD hears (0x4F88BC, 0x4FA29C) and what scripts call (0x4F6EE4), how it counts to a new amount, its flare, its
 tanks and the two alarms (0x4F9994, 0x44F788, 0x478D54, 0x47F864, 0x49CE54, 0x16A0A8). The same of the missiles, super missiles and power bombs, by what she has and which of them she is about to
-fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
+fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), and how it goes and comes back as she gets the Scan Pulse (0x4984B4, 0x498810, 0x49883C, 0x4988DC, 0x48ACC0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
 values set by hand; it fails if anything of what runs here sets them.
 
 Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, her part for Aeion, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
@@ -69,7 +69,7 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x48ACC0, 0x475A00, 0x498900, 0x4787D8,
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x475A00, 0x498900, 0x4787D8,
             0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x480BD8)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
@@ -153,7 +153,7 @@ BAR = STATUS + "SpecialEnergyBarComponents"
 SHOWN = ("UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", STATUS + "EnergyCounter", STATUS + "EnergyFlare",
          *(STATUS + part for part in ("SGC_Missile", "MissilesFlare", "SGI_Missile", "MissilesSelection", "SGC_SuperMissile", "SuperMissilesFlare", "SGI_SuperMissile", "SuperMissilesSelection",
                                       "SGC_PowerBomb", "PowerBombsFlare", "SGI_PowerBomb", "PowerBombsSelection")),
-         STATUS + "FlareSE", BAR, *(f"{BAR}.SEB_{strip}_{part}" for strip in ("Current", "Previous", "SPH") for part in ("Left", "Middle", "Right")),
+         STATUS + "FlareSE", BAR, "UpperComposition.SpecialAbilitiesIconsComposition", *(f"{BAR}.SEB_{strip}_{part}" for strip in ("Current", "Previous", "SPH") for part in ("Left", "Middle", "Right")),
          *(f"{BAR}.{part}" for part in ("SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03")),
          *(f"{STATUS}EnergyTanksContainerComposition.Tank{i}" for i in range(1, 11)))
 
@@ -299,6 +299,18 @@ def commands():
     yield "hud_steps", 24
     yield "hud_cutscene", 0
     yield "hud_steps", 24
+    # The scene of the Scan Pulse: what she has is shown at once, the bar is gone and comes back; again before it is back, and as the HUD goes.
+    for i, (amount, line, count) in enumerate(((300, "ScanningPulseTutorialSE_A", 3), (1000, "ScanningPulseTutorialSE_XY", 9), (1000, "ScanningPulseTutorialSE_A", 9), (400, "ScanningPulseTutorialSE_XY", 5),
+                                               (900, "ScanningPulseTutorialSE_XY", 20), (500, "ScanningPulseTutorialSE_C", 12), (1000, "ScanningPulseTutorialSE_XY", 2))):
+        yield "hud_aeion", amount, 1000, 100, 1
+        if i != 1:
+            yield "hud_hears", "aeion"
+        yield from script(60 + i, f"Game.{line}()")
+        yield "hud_steps", count
+    yield from script(70, "Game.HUDIdleScreenGo()")
+    yield "hud_steps", 24
+    yield from script(71, "Game.HUDIdleScreenLeave()")
+    yield "hud_steps", 40
     # Steady harm, by the scripts and by the two values.
     for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
                                          ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),

@@ -165,6 +165,10 @@ int show_ride(lua_State* L);                 // @ 0x002450D8
 int show_ride_again(lua_State* L);           // @ 0x0024280C
 int end_ride(lua_State* L);                  // @ 0x00242894
 int come_back_to_hud(lua_State* L);          // @ 0x00233EB4, and 0x002427D0, but for the panels' lock
+int show_aeion_at_once(lua_State* L);        // @ 0x0023F5B0
+int fill_aeion(lua_State* L);                // @ 0x0023F5D0
+int grow_aeion_as_ever(lua_State* L);        // @ 0x0023F5F0
+int bring_aeion_back(lua_State* L);          // @ 0x002401B4
 int launch_message(lua_State* L);            // @ 0x002290DC
 int launch_message_item(lua_State* L);       // @ 0x0023DF28
 int launch_message_power_up(lua_State* L);   // @ 0x00240798

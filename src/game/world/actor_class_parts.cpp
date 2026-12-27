@@ -15,6 +15,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
+#include "game/world/persistence_component.h"
 #include "game/world/projectile_movement.h"
 
 namespace msr::game {
@@ -68,6 +69,7 @@ constexpr Known kKnown[] = {
     {"CMorphBallMovement", &CCharClassMovementComponent::s_class},
     {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
     {"COmegaAttackComponent", &CCharClassAttackComponent::s_class},
+    {"CPersistenceComponent", &CCharClassPersistenceComponent::s_class},
     {"CPhaseDisplacementComponent", kPlain},
     {"CPickableItemComponent", kPlain},
     {"CPickableSpringBallComponent", kPlain},

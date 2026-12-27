@@ -5744,9 +5744,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F414	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023F424	388	20			lua	high	in the script function table 006C6BE8			
 0023F5A8	8				lua	high	in the script function table 006C6BE8			
-0023F5B0	32	4			lua	high	in the script function table 006C6BE8			
-0023F5D0	32	4			lua	high	in the script function table 006C6BE8			
-0023F5F0	32	4			lua	high	in the script function table 006C6BE8			
+0023F5B0	32	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	hud_of_the_dump	
+0023F5D0	32	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp		
+0023F5F0	32	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	hud_of_the_dump	
 0023F610	136	8			lua	high	in the script function table 006C6BE8			
 0023F698	80	8			lua	high	in the script function table 006C6BE8			
 0023F6E8	272	48			lua	high	in the script function table 006C6BE8			
@@ -5766,7 +5766,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024003C	300	28			lua	high	in the script function table 006C6BE8			
 00240168	28	4			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
 00240184	48	4			lua	high	in the script function table 006C6BE8			
-002401B4	44	4			lua	high	in the script function table 006C6BE8			
+002401B4	44	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	hud_of_the_dump	
 002401E0	136	8			lua	high	in the script function table 006C6BE8			
 00240268	152	8			lua	high	in the script function table 006C6BE8			
 00240300	140	12			lua	high	in the script function table 006C6BE8			
@@ -11507,14 +11507,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039B470	56			508	bosses	high	class 007889C0: vtable			
 0039B4A8	60	8		508	bosses	high	class 007889C0: sets its vtable			
 0039B4E4	16			508	bosses	high	class 007889C0: vtable			
-0039B4F4	64	4	create	731	world	high	class 0079186C: create			
-0039B534	4		fields	731	world	high	class 0079186C: fields			
-0039B538	40			731	world	high	class 0079186C: vtable			
-0039B560	648	12		731	world	high	class 0079186C: vtable			
-0039B7E8	1324	20		731	world	high	file 731: reads its variable 0074DEAC			
-0039BD14	32	4		731	world	high	class 0079186C: vtable			
-0039BD34	24			731	world	high	class 0079186C: vtable			
-0039BD4C	16			731	world	high	class 0079186C: vtable			
+0039B4F4	64	4	create	731	world	high	class 0079186C: create	src/game/world/persistence_component.h	statues	
+0039B534	4		fields	731	world	high	class 0079186C: fields	src/game/world/persistence_component.h	statues	
+0039B538	40			731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
+0039B560	648	12		731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
+0039B7E8	1324	20		731	world	high	file 731: reads its variable 0074DEAC	src/game/world/persistence_component.h	statues	
+0039BD14	32	4		731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
+0039BD34	24			731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
+0039BD4C	16			731	world	high	class 0079186C: vtable	src/game/world/persistence_component.h	statues	
 0039BD5C	100	8	create	717	world	high	class 00791000: create	src/game/world/power_up_life.h	registrations	
 0039BDC0	36			717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::pre_begin_play	items_in_play	
 0039BDE4	380	16		717	world	high	file 717: between 0039BDC0 and 0039BF60	src/game/world/power_up_life.cpp CPowerUpLifeComponent::make_item	items_in_play	
@@ -11589,7 +11589,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039F7D8	24			743	world	high	class 00791F08: accessor	src/game/world/smart_object.h continued	level_start	
 0039F7F0	4			743	world	high	file 743: between 0039F7D8 and 0039F7F4	src/game/world/smart_object.h was_continued	level_start	
 0039F7F4	788	260	fields	743	world	high	class 00791F08: fields	src/game/world/smart_object.h CSmartObjectComponent::declare	registrations	
-0039FB08	4			744	world	high	class 00791F94: vtable			0039FB0C
+0039FB08	4			744	world	high	class 00791F94: vtable	src/game/world/return_area.h	statues	0039FB0C
 0039FB0C	920	40		743	world	high	class 00791F08: vtable	src/game/world/smart_object.h set_scenario_params	level_start	
 0039FEA4	4			743	world	high	file 743: between 0039FB0C and 0039FEA8	src/game/world/smart_object.h usable_was_found		
 0039FEA8	16			743	world	high	class 00791F08: accessor	src/game/world/smart_object.h refresh_usable	level_start	
@@ -14150,8 +14150,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042CAB0	52	8		500	bosses	high	class 00788560: sets its vtable			
 0042CAE4	44	4		500	bosses	high	class 00788560: vtable			
 0042CB10	40	4		500	bosses	high	class 00788560: vtable			
-0042CB38	120	8	create	730	world	high	class 007917E0: create			
-0042CBB0	200	68	fields	730	world	high	class 007917E0: fields			
+0042CB38	120	8	create	730	world	high	class 007917E0: create	src/game/world/persistence_component.h	registrations, actor_files	
+0042CBB0	200	68	fields	730	world	high	class 007917E0: fields	src/game/world/persistence_component.h	registrations, actor_files	
 0042CC78	76	8		730	world	high	class 007917E0: sets its vtable			
 0042CCC4	60	4		730	world	high	class 007917E0: vtable			
 0042CD00	104	8	create	522	bosses	high	class 00789388: create			
@@ -14318,18 +14318,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00430EF0	4		fields	679	enemies	high	class 0078F1D8: fields			
 00430EF4	80	4		679	enemies	high	class 0078F1D8: vtable			
 00430F44	4				enemies	weak	related code 0.75, strength 1.0: neighbors			
-00430F48	136	12			unknown	none	no evidence			
-00430FD0	176	12			world	weak	related code 0.73, strength 1.3: neighbors, callees			
-00431080	148	24	create	744	world	high	class 00791F94: create			
+00430F48	136	12			unknown	none	no evidence	src/game/world/return_area.h	statues	
+00430FD0	176	12			world	weak	related code 0.73, strength 1.3: neighbors, callees	src/game/world/return_area.h	statues	
+00431080	148	24	create	744	world	high	class 00791F94: create	src/game/world/return_area.h	statues	
 00431114	4			744	world	high	class 00791F94: vtable			
-00431118	304	16		744	world	high	file 744: between 00431114 and 00431248			
+00431118	304	16		744	world	high	file 744: between 00431114 and 00431248	src/game/world/return_area.h	statues	
 00431248	8			744	world	high	class 00791F94: vtable			
-00431250	4		fields	744	world	high	class 00791F94: fields			
-00431254	88	24		744	world	high	file 744: between 00431250 and 004312AC			
-004312AC	220	20		744	world	high	class 00791F94: vtable			
-00431388	120	8		744	world	high	file 744: between 004312AC and 00431400			
-00431400	196	16		744	world	high	class 00791F94: vtable			
-004314C4	44	4		744	world	high	class 00791F94: vtable			
+00431250	4		fields	744	world	high	class 00791F94: fields	src/game/world/return_area.h	statues	
+00431254	88	24		744	world	high	file 744: between 00431250 and 004312AC	src/game/world/return_area.h	statues	
+004312AC	220	20		744	world	high	class 00791F94: vtable	src/game/world/return_area.h	statues	
+00431388	120	8		744	world	high	file 744: between 004312AC and 00431400	src/game/world/return_area.h	statues	
+00431400	196	16		744	world	high	class 00791F94: vtable	src/game/world/return_area.h	statues	
+004314C4	44	4		744	world	high	class 00791F94: vtable	src/game/world/return_area.h	statues	
 004314F0	76	4	create	570	bosses	high	class 0078AE9C: create			
 0043153C	4		fields	570	bosses	high	class 0078AE9C: fields			
 00431540	804	56		570	bosses	high	class 0078AE9C: vtable			
@@ -15199,7 +15199,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048A04C	980	28		815	gui	high	file 815: reads its variable 00755588			
 0048A420	484	32		852	samus	high	file 852: reads its variable 00799030			
 0048A604	1724	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::step	message_window_of_the_dump new_game_in_play	
-0048ACC0	360	16		815	gui	high	file 815: between 0048A604 and 0048AE28			
+0048ACC0	360	16		815	gui	high	file 815: between 0048A604 and 0048AE28	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::step_aeion_back	hud_of_the_dump	
 0048AE28	3808	52		815	gui	high	file 815: reads its variable 00795320			
 0048BD08	644	24		815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BF8C	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
@@ -15287,11 +15287,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00497E7C	508	24		815	gui	high	file 815: between 00497800 and 00498078			
 00498078	356	36		815	gui	high	file 815: reads its variable 00755574			
 004981DC	728			815	gui	high	file 815: between 00498078 and 00498900			
-004984B4	68	8		815	gui	high	file 815: between 00498078 and 00498900			
+004984B4	68	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::show_aeion_at_once	hud_of_the_dump	
 004984F8	792	16		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::fill_aeion	items_in_play	
-00498810	44	8		815	gui	high	file 815: between 00498078 and 00498900			
-0049883C	160	8		815	gui	high	file 815: between 00498078 and 00498900			
-004988DC	36	8		815	gui	high	file 815: between 00498078 and 00498900			
+00498810	44	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::grow_aeion_as_ever	hud_of_the_dump	
+0049883C	160	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::bring_aeion_back	hud_of_the_dump	
+004988DC	36	8		815	gui	high	file 815: between 00498078 and 00498900	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::bring_aeion_back	hud_of_the_dump	
 00498900	1616	64		815	gui	high	file 815: reads its variable 0079526C			
 00498F50	2624	92		815	gui	high	file 815: reads its variable 007555C4			
 00499990	288	32		815	gui	high	file 815: reads its variable 00755560			

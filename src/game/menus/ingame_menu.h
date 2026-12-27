@@ -80,6 +80,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
     void set_aeion(float has, float most);                // the same, in parts of 2200. @ 0x0049E2A4
+    // The scene in which she gets the Scan Pulse, by scripts: the bar shows at once what she has, and it is clear and comes back within a second.
+    void show_aeion_at_once();                            // @ 0x004984B4
+    void bring_aeion_back();                              // @ 0x0049883C with 0x004988DC
+    void fill_aeion();                                    // @ 0x004984F8
+    void grow_aeion_as_ever();                            // @ 0x00498810
     void hide_rest();                                     // ours alone, with m_rests_unseen
     void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
@@ -111,6 +116,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     HudNumber m_aeion;                                    // +0x18C, no text: what the bar shows, in parts of 2200
     std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
+    PartRef<CDisplayObjectContainer> m_aeion_parts;       // +0x260, all of the bar
+    PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
     AeionBar m_aeion_bar;                                 // +0x268
     Minimap m_minimap;                                    // +0x550, one of its widgets in the original
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
@@ -152,6 +159,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
     float m_aeion_blinks = 0;                             // +0x2560, the seconds of what an ability would take
     float m_aeion_cost_alpha = 0;                         // +0x2564, of the same
+    bool m_aeion_comes_back = false;                      // +0x2572
+    float m_aeion_clear = -1;                             // +0x2574, how much of the bar and the cross isn't seen meanwhile
     bool m_elevator_was_shown = false;                    // +0x2578
     bool m_elevator_goes_down = false;                    // +0x2579
     PartRef<CSprite> m_elevator;                          // +0x257C
@@ -211,7 +220,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void draw_aeion_before(float has, float shown, const Vector2& right);
     void draw_aeion_cost(const Vector2& right);
     void step_aeion(float seconds);                       // @ 0x00470CF8
-    void fill_aeion();                                    // @ 0x004984F8
+    void step_aeion_back(float seconds);                  // @ 0x0048ACC0
     void settle_aeion();                                  // @ 0x0046D95C
     // The other states' own, in ingame_menu_question.cpp.
     void enter_play();                                    // @ 0x0044D00C

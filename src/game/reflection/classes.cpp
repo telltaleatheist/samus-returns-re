@@ -118,6 +118,8 @@
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tutorial_component.h"
 #include "game/world/usable_component.h"
+#include "game/world/return_area.h"
+#include "game/world/persistence_component.h"
 
 namespace msr {
 
@@ -389,12 +391,15 @@ std::span<CClass* const> all_classes() {
         &game::CCharacterMovement::s_class,
         &game::CCharClassMovementComponent::s_class,
         &game::CSideEnemyMovement::s_class,
+        &game::CCharClassPersistenceComponent::s_class,
+        &game::CPersistenceComponent::s_class,
         &game::CPickableComponent::s_class,
         &game::CPickableItemComponent::s_class,
         &game::CSamusMovement::s_class,
         &game::CCharClassSceneModelAnimationComponent::s_class,
         &game::CSceneModelAnimationComponent::s_class,
         &game::CSmartObjectComponent::s_class,
+        &game::CReturnAreaSmartObjectComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CWeightActivatedPlatformSmartObjectComponent::s_class,
         &game::CSpecialEnergyComponent::s_class,
