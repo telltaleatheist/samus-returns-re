@@ -15,7 +15,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
-#include "game/world/enemy_movement.h"
+#include "game/world/charge_attack.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
@@ -35,6 +35,22 @@ constexpr HitResult kNotNow = HitResult(5);          // it counts as a hit all t
 CAIComponent* ai_of(const CEntity& entity) { return dynamic_cast<CAIComponent*>(entity.way(Way::kAI)); }
 
 }  // namespace
+
+void CAIAttackComponent::listen_to(CEnemyMovement* moves) {
+    if (auto* const last = static_cast<CEnemyMovement*>(m_moves.get())) last->no_longer_tells(*this);
+    m_moves.clear();
+    if (!moves) return;
+    m_moves = ObjectRef(moves);
+    moves->tells(*this);
+}
+
+void CAIAttackComponent::prepare() {
+    if (auto* const moves = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement))) listen_to(moves);
+}
+
+void CAIAttackComponent::stepped(How how) {
+    if (auto* const charge = how == How::kStopped ? dynamic_cast<CChargeAttack*>(m_attack) : nullptr) charge->was_stopped();
+}
 
 void CAIAttackComponent::declare(Declare<CAIAttackComponent>& d) {
     d.field<&CAIAttackComponent::m_fail_shield_energy>("m_fFailAttackShieldEnergyConsumed", 0.0f);

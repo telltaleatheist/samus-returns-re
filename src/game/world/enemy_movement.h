@@ -53,7 +53,7 @@ class CEnemyMovement : public CCharacterMovement {
     virtual void was_frozen();                                       // it may turn at once, by its settings. vtable +0x12C. @ 0x002BC654
     // Whether it may go from one place to another, and as far as it may: not past the ends of its path, nor the box around Samus. Without `is_limited` nothing is written.
     // vtable +0x138. @ 0x002BA748
-    bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
+    virtual bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
 
     // Its AI asks it to go that way, to look that way, and how much; null for what stays. vtable +0xC8. @ 0x002B8B7C
     virtual void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much);
@@ -67,6 +67,7 @@ class CEnemyMovement : public CCharacterMovement {
     ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     virtual Vector2 looks_on_path() const;                           // to which side it means to go on. vtable +0x14C. @ 0x005A9248
 
+    Vector2 stands_up() const;                                       // away from the ground, but upright on two legs. @ 0x005A8F6C
     void go_over_to(State to);                                       // that, and its AI hears of it. @ 0x002BC838
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
 

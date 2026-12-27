@@ -94,7 +94,7 @@ As it thaws it finds its place on its path again (0x3374F0).
 ## Who hears of a step
 
 After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
-last. The gullugg's [dive](attacks.md) ends by that. In the original the attack part of each creature hears of it too (0x3253D0), for two attacks of others.
+last. The gullugg's [dive](attacks.md) ends by that. The attack part of each creature hears of it too (0x3253D0): the moto's charge ends when it is stopped.
 
 ## Pushed and turned from outside
 

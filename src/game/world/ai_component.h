@@ -196,7 +196,7 @@ class CAIComponent : public CComponent {
     // The player has hold of it from now on, or no more, or it of her. vtable +0xD8, +0xDC. @ 0x00255AC4, 0x0025C3FC
     virtual void hold_begins() {}
     virtual void hold_ends() {}
-    void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
+    virtual void met(const Touch& touch) const;                      // its movement did. vtable +0xC0. @ 0x00258400
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 
     CAttack* attack_named(const String& name) const;                 // of its own, or null. @ 0x005A3F74

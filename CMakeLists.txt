@@ -110,6 +110,7 @@ add_library(msr_game STATIC
   src/game/behavior/goto_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
+  src/game/behavior/target_conditions.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/behavior/tsumuri_behaviors.cpp
   src/game/behavior/value_behaviors.cpp
@@ -352,8 +353,11 @@ add_library(msr_game STATIC
   src/game/world/ball_movement.cpp
   src/game/world/bomb_fan.cpp
   src/game/world/bomb_movement.cpp
+  src/game/world/charge_attack.cpp
   src/game/world/chute_leech_ai.cpp
   src/game/world/dummy_movement.cpp
+  src/game/world/moto_ai.cpp
+  src/game/world/rock_icicle.cpp
   src/game/world/fake_physics_movement.cpp
   src/game/world/flying_pieces.cpp
   src/game/world/ship_recharge_component.cpp
@@ -711,6 +715,9 @@ target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
 add_executable(gravitt_in_play_probe EXCLUDE_FROM_ALL tests/world/gravitt_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gravitt_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
+add_executable(moto_in_play_probe EXCLUDE_FROM_ALL tests/world/moto_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(moto_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(moto_in_play_probe PRIVATE tests/graphics)
 add_executable(chute_leech_in_play_probe EXCLUDE_FROM_ALL tests/world/chute_leech_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(chute_leech_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(chute_leech_in_play_probe PRIVATE tests/graphics)
@@ -871,6 +878,8 @@ add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.
 target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
+add_executable(motos_probe EXCLUDE_FROM_ALL tests/world/motos_probe.cpp)
+target_link_libraries(motos_probe PRIVATE msr_game)
 add_executable(tsumuri_probe EXCLUDE_FROM_ALL tests/world/tsumuri_probe.cpp)
 target_link_libraries(tsumuri_probe PRIVATE msr_game)
 add_executable(tsumuri_trail_probe EXCLUDE_FROM_ALL tests/world/tsumuri_trail_probe.cpp)

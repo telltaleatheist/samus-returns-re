@@ -29,7 +29,7 @@ right 100
 right+b* x>-1900 300
 right+y* 20
 right+y* 1
-none+y* clear<1700 400
+none+y* 110
 none 10
 right+y* x>-700 60
 right 5

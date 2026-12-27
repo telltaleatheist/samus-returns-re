@@ -6294,7 +6294,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025A344	3500	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B0F0	12			900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	0025B0FC
 0025B0FC	1144	16		900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	
-0025B574	48			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
+0025B574	48			900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/behavior/target_conditions.cpp CIsTargetInsideSpawnPointShapeCondition::holds	motos moto_in_play	
 0025B5A4	4			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50	src/game/world/ai_component.h CAIComponent::died	boss_fight	
 0025B61C	16				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CAIComponent::turned_round	enemy_contacts	
@@ -6706,8 +6706,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027A2F4	64			261	enemies	high	file 261: between 0027A2F0 and 0027A334	src/game/behavior/behaviors.cpp CIsAIIgnored::holds	ai	
 0027A334	16			261	enemies	high	class 0077FA28: vtable			
 0027A344	64	4	create	262	enemies	high	class 0077FAB4: create			
-0027A384	4		fields	262	enemies	high	class 0077FAB4: fields			
-0027A388	44			262	enemies	high	file 262: between 0027A384 and 0027A3B4			
+0027A384	4		fields	262	enemies	high	class 0077FAB4: fields	src/game/behavior/target_conditions.h declare		
+0027A388	44			262	enemies	high	file 262: between 0027A384 and 0027A3B4	src/game/behavior/target_conditions.cpp CIsAttacking::holds	motos moto_in_play	
 0027A3B4	16			262	enemies	high	class 0077FAB4: vtable			
 0027A3C4	104	8	create	186	enemies	high	class 0077D1B4: create	src/game/behavior/path_behaviors.h	crawl	
 0027A42C	36			186	enemies	high	file 186: between 0027A3C4 and 0027A458	src/game/behavior/path_behaviors.cpp CSetFXAction::run	crawl	
@@ -7214,8 +7214,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028FE2C	116			280	enemies	high	file 280: between 0028FCD4 and 0028FEA0			
 0028FEA0	16			280	enemies	high	class 00780480: vtable			
 0028FEB0	64	4	create	284	enemies	high	class 007806B0: create			
-0028FEF0	4		fields	284	enemies	high	class 007806B0: fields			
-0028FEF4	60			284	enemies	high	file 284: between 0028FEF0 and 0028FF30			
+0028FEF0	4		fields	284	enemies	high	class 007806B0: fields	src/game/behavior/target_conditions.h declare		
+0028FEF4	60			284	enemies	high	file 284: between 0028FEF0 and 0028FF30	src/game/behavior/target_conditions.cpp CIsTargetOnAirCondition::holds	motos moto_in_play	
 0028FF30	16			284	enemies	high	class 007806B0: vtable			
 0028FF40	112	8	create	185	enemies	high	class 0077D128: create			
 0028FFB0	76			185	enemies	high	file 185: between 0028FF40 and 00290004			
@@ -7288,8 +7288,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00291544	4			574	bosses	high	file 574: between 0029153C and 00291548			
 00291548	16			574	bosses	high	class 0078B0CC: vtable			
 00291558	64	4	create	289	enemies	high	class 0078096C: create			
-00291598	4		fields	289	enemies	high	class 0078096C: fields			
-0029159C	448	12		289	enemies	high	file 289: between 00291598 and 0029175C			
+00291598	4		fields	289	enemies	high	class 0078096C: fields	src/game/behavior/target_conditions.h declare		
+0029159C	448	12		289	enemies	high	file 289: between 00291598 and 0029175C	src/game/behavior/target_conditions.cpp CTargetDetectedCondition::holds	motos moto_in_play	
 0029175C	16			289	enemies	high	class 0078096C: vtable			
 0029176C	144	12	create	291	enemies	high	class 00780A84: create			
 002917FC	476	260	fields	291	enemies	high	class 00780A84: fields	src/game/behavior/target_distance_condition.cpp CTargetDistanceCondition::declare	registrations gotos	
@@ -7548,8 +7548,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029B478	88			222	enemies	high	file 222: between 0029B470 and 0029B4D0			
 0029B4D0	16			222	enemies	high	class 0077E51C: vtable			
 0029B4E0	64	4	create	273	enemies	high	class 007800B8: create			
-0029B520	4		fields	273	enemies	high	class 007800B8: fields			
-0029B524	32			273	enemies	high	file 273: between 0029B520 and 0029B544			
+0029B520	4		fields	273	enemies	high	class 007800B8: fields	src/game/behavior/target_conditions.h declare		
+0029B524	32			273	enemies	high	file 273: between 0029B520 and 0029B544	src/game/behavior/target_conditions.cpp CDoDamageToTargetRecievedCondition::holds	motos moto_in_play	
 0029B544	16			273	enemies	high	class 007800B8: vtable			
 0029B554	76	4	create	270	enemies	high	class 0077FF14: create			
 0029B5A0	124	56	fields	270	enemies	high	class 0077FF14: fields	src/game/behavior/value_behaviors.cpp CElectrifiedTimeLeftLessEqualsThan::declare	gotos	
@@ -7578,8 +7578,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029BFCC	556	32		219	enemies	high	file 219: between 0029BD14 and 0029C1F8			
 0029C1F8	16			219	enemies	high	class 0077E36C: vtable			
 0029C208	64	4	create	283	world	high	class 00780624: create			
-0029C248	4		fields	283	world	high	class 00780624: fields			
-0029C24C	116	4		283	world	high	file 283: between 0029C248 and 0029C2C0			
+0029C248	4		fields	283	world	high	class 00780624: fields	src/game/behavior/target_conditions.h declare		
+0029C24C	116	4		283	world	high	file 283: between 0029C248 and 0029C2C0	src/game/behavior/target_conditions.cpp CIsTargetInsideSpawnPointShapeCondition::holds	motos moto_in_play	
 0029C2C0	16			283	world	high	class 00780624: vtable			
 0029C2D0	88	4	create	627	bosses	high	class 0078CE94: create			
 0029C328	284	168	fields	627	bosses	high	class 0078CE94: fields			
@@ -7779,12 +7779,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A5BB8	4			778	samus	high	class 00793388: vtable			002A5BBC
 002A5BBC	252	8		775	samus	high	class 007931A4: vtable			
 002A5CB8	92	8	create	154	enemies	high	class 0077C040: create			
-002A5D14	4		fields	154	enemies	high	class 0077C040: fields			
+002A5D14	4		fields	154	enemies	high	class 0077C040: fields	src/game/world/charge_attack.h declare		
 002A5D18	4			154	enemies	high	class 0077C040: vtable			
-002A5D1C	1852	52		154	enemies	high	class 0077C040: vtable			
-002A6458	36			154	enemies	high	class 0077C040: vtable			
-002A647C	56			154	enemies	high	class 0077C040: vtable			
-002A64B4	88	4		154	enemies	high	file 154: between 002A647C and 002A650C			
+002A5D1C	1852	52		154	enemies	high	class 0077C040: vtable	src/game/world/charge_attack.cpp CChargeAttack::step	motos moto_in_play	
+002A6458	36			154	enemies	high	class 0077C040: vtable	src/game/world/charge_attack.h begins	motos moto_in_play	
+002A647C	56			154	enemies	high	class 0077C040: vtable	src/game/world/charge_attack.cpp CChargeAttack::take_settings	moto_in_play	
+002A64B4	88	4		154	enemies	high	file 154: between 002A647C and 002A650C	src/game/world/charge_attack.cpp CChargeAttack::was_stopped	motos moto_in_play	
 002A650C	48	8		154	enemies	high	class 0077C040: sets its vtable			
 002A653C	16			154	enemies	high	class 0077C040: vtable			
 002A654C	4			154	enemies	high	class 0077C040: vtable			
@@ -8839,9 +8839,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F48FC	52	4		791	samus	high	class 00793A68: vtable			
 002F4930	48	4		791	samus	high	class 00793A68: vtable			
 002F4960	96	8	create	496	enemies	high	class 00788330: create			
-002F49C0	4		fields	496	enemies	high	class 00788330: fields			
-002F49C4	484	16		496	enemies	high	file 496: between 002F49C0 and 002F4BA8			
-002F4BA8	100			496	enemies	high	class 00788330: vtable			
+002F49C0	4		fields	496	enemies	high	class 00788330: fields	src/game/world/moto_ai.h declare		
+002F49C4	484	16		496	enemies	high	file 496: between 002F49C0 and 002F4BA8	src/game/world/moto_ai.cpp CMotoAIComponent::met_hit	motos moto_in_play	
+002F4BA8	100			496	enemies	high	class 00788330: vtable	src/game/world/moto_ai.cpp CMotoAIComponent::take_settings	moto_in_play	
 002F4C0C	40	4		496	enemies	high	class 00788330: vtable			
 002F4C34	76	4	create	505	bosses	high	class 0078881C: create			
 002F4C80	4		fields	505	bosses	high	class 0078881C: fields			
@@ -9776,7 +9776,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003252CC	116			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::may_begin	ai_attack attack_choice	
 00325340	56			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::ends	ai_attack	
 00325378	88			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::begins	ai_attack	
-003253D0	364	4		905	enemies	high	class 0079A930: vtable			
+003253D0	364	4		905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::prepare	moto_in_play	
 0032553C	32			905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.h CAIAttackComponent::put_away	ai_attack	
 0032555C	108			905	enemies	high	file 905: between 0032553C and 003255C8			
 003255C8	108	76	fields	905	enemies	high	class 0079A930: fields	src/game/world/ai_attack_component.cpp CAIAttackComponent::declare	registrations	
@@ -10817,8 +10817,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036DE9C	156	8		545	enemies	high	class 0078A0F0: vtable			
 0036DF38	148	8		545	enemies	high	class 0078A0F0: vtable			
 0036DFCC	76	4	create	582	enemies	high	class 0078B5FC: create			
-0036E018	4		fields	582	enemies	high	class 0078B5FC: fields			
-0036E01C	216	4		582	enemies	high	file 582: between 0036E018 and 0036E0F4			
+0036E018	4		fields	582	enemies	high	class 0078B5FC: fields	src/game/world/rock_icicle.h declare		
+0036E01C	216	4		582	enemies	high	file 582: between 0036E018 and 0036E0F4	src/game/world/rock_icicle.cpp CRockIcicleMovement::may_go	motos moto_in_play	
 0036E0F4	16			582	enemies	high	class 0078B5FC: vtable			
 0036E104	56				unknown	none	no evidence			
 0036E13C	16				samus	weak	related code 0.81, strength 3.0: callers, neighbors			0036E14C
@@ -11694,8 +11694,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A43CC	948	540	fields	139	samus	high	class 0077B818: fields	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
 003A4780	16			139	samus	high	class 0077B818: vtable			
 003A4790	192	24	create	145	enemies	high	class 0077BB54: create			
-003A4850	4		fields	145	enemies	high	class 0077BB54: fields			
-003A4854	148	24		145	enemies	high	class 0077BB54: sets its vtable			
+003A4850	4		fields	145	enemies	high	class 0077BB54: fields	src/game/world/charge_attack.h declare		
+003A4854	148	24		145	enemies	high	class 0077BB54: sets its vtable	src/game/world/charge_attack.h CCharClassChargeAttack	motos moto_in_play	
 003A48E8	76	4		145	enemies	high	class 0077BB54: vtable			
 003A4934	72	4		145	enemies	high	class 0077BB54: vtable			
 003A497C	92	8	create	548	bosses	high	class 0078A294: create			
@@ -11876,9 +11876,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AF6C4	100	8	create	580	enemies	high	class 0078B4E4: create			
 003AF728	4			580	enemies	high	class 0078B4E4: vtable			
 003AF72C	4		fields	580	enemies	high	class 0078B4E4: fields			
-003AF730	104	8		580	enemies	high	file 580: reads its variable 0073E3DC			
-003AF798	468	20		580	enemies	high	class 0078B4E4: vtable			
-003AF96C	548	56		580	enemies	high	class 0078B4E4: vtable			
+003AF730	104	8		580	enemies	high	file 580: reads its variable 0073E3DC	src/game/world/rock_icicle.cpp CRockIcicleAIComponent::met	motos moto_in_play	
+003AF798	468	20		580	enemies	high	class 0078B4E4: vtable	src/game/world/rock_icicle.cpp CRockIcicleAIComponent::entered	motos moto_in_play	
+003AF96C	548	56		580	enemies	high	class 0078B4E4: vtable	src/game/world/rock_icicle.cpp CRockIcicleAIComponent::step	motos moto_in_play	
 003AFB90	24			580	enemies	high	class 0078B4E4: vtable			
 003AFBA8	16			580	enemies	high	class 0078B4E4: vtable			
 003AFBB8	188	8			world	weak	related code 0.71, strength 2.5: callers, neighbors			
@@ -12519,11 +12519,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D2DC8	156	4		680	enemies	high	class 0078F264: vtable			
 003D2E64	1888	1100	fields	680	enemies	high	class 0078F264: fields	src/game/world/frozen_component.cpp CCharClassFrozenComponent::declare	registrations actor_files actor_files_real	
 003D35C4	80	8		680	enemies	high	class 0078F264: vtable			
-003D3614	24			495	enemies	high	class 007882A4: vtable			
-003D362C	840	140		495	enemies	high	class 007882A4: vtable			
-003D3974	164			495	enemies	high	class 007882A4: vtable			
-003D3A18	96	4	create	495	enemies	high	class 007882A4: create			
-003D3A78	116	84	fields	495	enemies	high	class 007882A4: fields			
+003D3614	24			495	enemies	high	class 007882A4: vtable	src/game/world/moto_ai.cpp CCharClassMotoAIComponent::set_defaults	actor_files	
+003D362C	840	140		495	enemies	high	class 007882A4: vtable	src/game/world/moto_ai.cpp CCharClassMotoAIComponent::add_attacks	motos moto_in_play	
+003D3974	164			495	enemies	high	class 007882A4: vtable	src/game/world/moto_ai.h add_presets		
+003D3A18	96	4	create	495	enemies	high	class 007882A4: create	src/game/world/moto_ai.h CCharClassMotoAIComponent	actor_files	
+003D3A78	116	84	fields	495	enemies	high	class 007882A4: fields	src/game/world/moto_ai.cpp CCharClassMotoAIComponent::declare		
 003D3AEC	36	4		495	enemies	high	class 007882A4: vtable			
 003D3B10	140	20	create	497	bosses	high	class 007883BC: create			
 003D3B9C	4		fields	497	bosses	high	class 007883BC: fields			
@@ -14292,11 +14292,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00430180	56	12		559	bosses	high	class 0078A898: sets its vtable			
 004301B8	16			559	bosses	high	class 0078A898: vtable			
 004301C8	4			559	bosses	high	class 0078A898: vtable			
-004301CC	32			579	enemies	high	class 0078B458: vtable			
+004301CC	32			579	enemies	high	class 0078B458: vtable	src/game/world/rock_icicle.cpp CCharClassRockIcicleAIComponent::set_defaults	actor_files	
 004301EC	4			579	enemies	high	class 0078B458: vtable			
-004301F0	164			579	enemies	high	class 0078B458: vtable			
+004301F0	164			579	enemies	high	class 0078B458: vtable	src/game/world/rock_icicle.h add_presets		
 00430294	76	4	create	579	enemies	high	class 0078B458: create			
-004302E0	4		fields	579	enemies	high	class 0078B458: fields			
+004302E0	4		fields	579	enemies	high	class 0078B458: fields	src/game/world/rock_icicle.h declare		
 004302E4	16			579	enemies	high	class 0078B458: vtable			
 004302F4	84	4	create	764	world	high	class 00792B8C: create	src/game/world/ship_recharge_component.cpp	usables	
 00430348	168	92	fields	764	world	high	class 00792B8C: fields	src/game/world/ship_recharge_component.cpp	usables	
@@ -18556,7 +18556,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A852C	12	4	returns constant	161	enemies	high	class 0077C414: vtable			
 005A8538	32				unknown	none	no evidence	src/game/world/bomb_movement.cpp CBombMovement::breaks	bombs_into_blocks	
 005A8558	12	4	returns constant	775	samus	high	class 007931A4: vtable			
-005A8564	180	4		154	enemies	high	class 0077C040: vtable			
+005A8564	180	4		154	enemies	high	class 0077C040: vtable	src/game/world/charge_attack.cpp CChargeAttack::may_be_chosen	motos moto_in_play	
 005A8618	12	4	returns constant	154	enemies	high	class 0077C040: vtable			
 005A8624	116	8			unknown	none	no evidence	src/game/combat/shot_hits.cpp HitLook::seconds	shot_hits	
 005A8698	20				unknown	none	no evidence			
@@ -18595,7 +18595,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8F48	12	4	returns constant	677	world	high	class 0078F048: vtable			
 005A8F54	12	4	returns constant	883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
 005A8F60	12				unknown	none	no evidence	src/game/world/drop_directions.cpp way_into_ground	drop_directions	
-005A8F6C	112	8			enemies	weak	related code 0.66, strength 1.4: callers			
+005A8F6C	112	8			enemies	weak	related code 0.66, strength 1.4: callers	src/game/world/enemy_movement.cpp CEnemyMovement::stands_up	motos moto_in_play	
 005A8FDC	60				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::looks_along	crawl moheek_ram	
 005A9018	288	4			unknown	none	no evidence	src/game/world/ground_walk.h	ground_walk ground_steps crawl	
 005A9138	208	16			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::angles_on_path	ground_steps	
@@ -19251,7 +19251,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCBCC	152	4		572	bosses	high	class 0078AFB4: vtable			
 005BCC64	20	4		572	bosses	high	class 0078AFB4: vtable			
 005BCC78	12	4	returns constant	572	bosses	high	class 0078AFB4: vtable			
-005BCC84	44				unknown	none	no evidence			
+005BCC84	44				unknown	none	no evidence	src/game/world/rock_icicle.cpp CRockIcicleAIComponent::goes_by_motion_speed	motos moto_in_play	
 005BCCB0	12	4	returns constant	580	enemies	high	class 0078B4E4: vtable			
 005BCCBC	28				unknown	none	no evidence	src/game/world/ship_recharge_component.cpp	usables	
 005BCCD8	12	4	returns constant	765	world	high	class 00792C0C: vtable			
@@ -19379,7 +19379,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C00F4	8			366	bosses	high	class 007836C4: vtable	src/game/world/boss_ai.h CCharClassBossAIComponent::asks_about		
 005C00FC	12	4	returns constant	366	bosses	high	class 007836C4: vtable			
 005C0108	12	4	returns constant	680	enemies	high	class 0078F264: vtable			
-005C0114	80	4		495	enemies	high	class 007882A4: vtable			
+005C0114	80	4		495	enemies	high	class 007882A4: vtable	src/game/world/moto_ai.h struck	motos moto_in_play	
 005C0164	12	4	returns constant	495	enemies	high	class 007882A4: vtable			
 005C0170	452	16		497	bosses	high	class 007883BC: vtable			
 005C0334	12	4	returns constant	497	bosses	high	class 007883BC: vtable			
@@ -19708,7 +19708,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C86D4	12	4	returns constant	551	bosses	high	class 0078A438: vtable			
 005C86E0	12	4	returns constant	554	bosses	high	class 0078A5DC: vtable			
 005C86EC	12	4	returns constant	559	bosses	high	class 0078A898: vtable			
-005C86F8	52			579	enemies	high	class 0078B458: vtable			
+005C86F8	52			579	enemies	high	class 0078B458: vtable	src/game/world/rock_icicle.cpp CCharClassRockIcicleAIComponent::struck	motos moto_in_play	
 005C872C	12	4	returns constant	579	enemies	high	class 0078B458: vtable			
 005C8738	12	4	returns constant	764	world	high	class 00792B8C: vtable			
 005C8744	12	4	returns constant	674	world	high	class 0078EEA4: vtable			

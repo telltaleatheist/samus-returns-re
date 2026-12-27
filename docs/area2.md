@@ -27,7 +27,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 1 | the elevator; `SaveStation002`; the seal, `LE_ChozoUnlockAreaDNA`, and its pool `LE_HazarousPool` | [smart-objects.md](smart-objects.md), [seal.md](seal.md) | the seal wants eight DNA |
-| 2 | `Door006`, which opens from its left side, and `Door007`, for a charged shot; a great cave with water, gulluggs, moheeks and the first **motos**; the Teleport Station `02_01`; a cutscene, `area2cam01`, by `TG_Area2Cam` | [doors.md](doors.md), [ai.md](ai.md); "The moto" | the moto stands still (tried) |
+| 2 | `Door006`, which opens from its left side, and `Door007`, for a charged shot; a great cave with water, gulluggs, moheeks and the first **motos**; the Teleport Station `02_01`; a cutscene, `area2cam01`, by `TG_Area2Cam` | [doors.md](doors.md), [ai.md](ai.md) | the moto walks and charges (tried) |
 | 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | "The fleech swarm" | the swarm isn't there |
 | 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
 | 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
@@ -38,7 +38,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md); "The rock icicle" | the elevator rides (tried); the icicles don't fall (tried) |
+| 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md) | the elevator rides (tried); the icicles fall (tried) |
 | 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
 | 10 | **Arachnus**, behind `Door004` with a shield for missiles; first as a ball, then on his feet; he leaves **the Spring Ball**; out by `Door014` | "Arachnus" | he stands there; the Spring Ball can't be taken (tried) |
 | 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it comes. No fight was seen in 200 steps, she stood apart |
@@ -97,10 +97,10 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | what | where | record | KB left | ours |
 |---|---|---|---|---|
 | hornoad, gullugg, `moheek`, `moheekwall`, gravitt, drivel, tsumuri, chute leech | | | | ported, [ai.md](ai.md) |
+| moto | 9 in 02c, 18 in 02 | | | ported, [ai.md](ai.md) |
+| rock icicle | 11 in 02, 10 in 02b | | | ported, [ai.md](ai.md) |
 | the normal Alpha | five | | | ported, [alpha.md](alpha.md) |
 | Evolved Alphas | three | below | 12.8 | fight without their giant mine |
-| moto | 9 in 02c, 18 in 02 | 0x788330; settings 0x7882A4 | 3.4 | stands still |
-| rock icicle | 11 in 02, 10 in 02b | 0x78B4E4, 0x78B5FC; settings 0x78B458 | 4.0 | stays up |
 | parabites | 2 in 02c, 1 in 02b | below | 45.5 | nothing |
 | fleech swarm | 1 in 02c, 1 in 02b | below | 14.9 | nothing |
 | wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
@@ -111,13 +111,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 
 02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
 
-### The moto
-
-A walker with a behavior file, `CMotoAIComponent`. The stronger one (0x788218, 0x78818C, 3.5) isn't in this area.
-
-### The rock icicle
-
-Not the first level's icicle: it has an AI with a behavior file, `CRockIcicleAIComponent`, and a movement of its own, `CRockIcicleMovement`.
+The stronger moto (0x788218, 0x78818C, 3.5) isn't in this area. The rock icicle is the first level's, too: seven of them hang there.
 
 ### The parabites
 
@@ -227,7 +221,7 @@ Each row is one hand-in. The first four open the way.
 | 3 | the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
 | 4 | done: the Gamma's attacks with its body, and its electric floor | 15 | 3 |
 | 5 | the Gamma's attacks with lightning and its pulse | 22 | 3 |
-| 6 | the moto and the rock icicle, both of them all over the hall | 7 | |
+| 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |
 | 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | |
 | 9 | Arachnus as a ball | 23 | |

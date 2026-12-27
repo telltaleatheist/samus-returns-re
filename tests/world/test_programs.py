@@ -29,6 +29,7 @@ program("plants_in_play", target="plants_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
+program("moto_in_play", target="moto_in_play_probe", needs=["MSR_DUMP"])
 program("chute_leech_in_play", target="chute_leech_in_play_probe", needs=["MSR_DUMP"])
 program("spider_ball_in_play", target="spider_ball_in_play_probe", needs=["MSR_DUMP"])
 program("moheek_electric_in_play", target="moheek_electric_in_play_probe", needs=["MSR_DUMP"])
@@ -233,6 +234,7 @@ program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bo
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/hornoad_jump.py"])
+program("motos", target="motos_probe", script="tests/world/motos.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("tsumuri", target="tsumuri_probe", script="tests/world/tsumuri.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("tsumuri_trail", target="tsumuri_trail_probe", script="tests/world/tsumuri_trail.py", needs=["MSR_CODE_BIN"],

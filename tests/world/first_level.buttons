@@ -2,7 +2,7 @@
 # A line: what is pressed, joined by +, and for how many steps (30 are a second); or until when, and how many steps that may take at most (300 if it doesn't say).
 #   a, b, x, y, l, r, zl, zr, start, select; left, right, up, down or @45, the stick to an angle; none; with * pressed again and again.
 #   x>5, x<5, y>5, y<5, energy>5, missiles>5: her place and what she has; ground, air, free (the buttons are hers), ball, stands, message, area (another level);
-#   clear<900: no creature that lives is as near.
+#   clear<900: no creature that lives is as near, rock icicles aside.
 # came: what of the lower screen lay over the view since the last time, one after another (docs/one-view.md), else the run fails.
 # mark: a picture of that name, with MSR_PICTURES. expect: what she has by then, area (another level) or light (the picture isn't dark), else the run fails.
 
@@ -14,7 +14,7 @@ right 100
 right+b* x>-1900 300
 right+y* 20
 right+y* 1
-none+y* clear<1700 400
+none+y* 110                     # it falls into the first shots: a rock icicle hangs before the creature
 none 10
 right+y* x>-700 60
 right 5
@@ -309,6 +309,7 @@ r+y* 12
 none 20
 up 6
 left x<-2900 60
+none 20
 left+b 12
 left x<-3150 40
 left x<-3600 80

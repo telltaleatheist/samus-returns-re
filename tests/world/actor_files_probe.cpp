@@ -34,6 +34,7 @@
 #include "game/world/tsumuri_trail.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
+#include "game/world/moto_ai.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/persistence_component.h"
@@ -177,6 +178,7 @@ void show_part(const CCharClassComponent& part) {
     }
     if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassGravittAIComponent*>(&part)) std::printf(" %08x", bits(p->m_attack_distance));
+    if (const auto* const p = dynamic_cast<const CCharClassMotoAIComponent*>(&part)) std::printf(" %08x", bits(p->m_near_after_push));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))
         for (const float each : {p->m_trail_length, p->m_trail_between, p->m_trail_lasts, p->m_trail_goes_at, p->m_sight_x, p->m_sight_y}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassGammaAIComponent*>(&part)) {

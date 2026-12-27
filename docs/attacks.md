@@ -216,6 +216,15 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 
 Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while it hurts (in 0x3BD0D0, 0x3BCF58), and that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
 
+## The moto's charge (0x77C040)
+
+`CHARGE`, `src/game/world/charge_attack.h`: it runs along the ground at Samus. It begins (0x5A8564) with the action "attackchargeinit", when the moto is seen from the side and she is within its reach. While "attackcharge" plays, each step (0x2A5D1C) sees whether it is over:
+
+- **She is near,** less than 150 to the left or right: "attackchargehit". Without room for that, 100 ahead and 60 up, "attackchargesecondaryhit".
+- **She is behind it,** more than 250 away, or it is no longer seen from the side: "attackchargeend".
+- **It is near the end of its path,** within 128 units, with a wall in front of its collider "bump": "attackchargewall", and it turns round. In the other actions of the attack, too.
+- **Something stops its step:** "attackchargeend" (0x2A64B4). The attack part hears that from [its movement](enemy-movement.md) (0x3253D0, 0x325560).
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
@@ -225,7 +234,7 @@ Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while i
 - **Her spin against an attack:** in 0x2E58C4, while she has the charged spin or the Screw Attack on (+0x150), her gun part is asked first (0x34BF3C with 0x34C200 and 0x34CAF8), and may hurt the creature instead. Her [melee](melee.md) is asked by her life part, in the hit.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
-- Of `CAIAttackComponent`: that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
+- That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: Samus as a ball
@@ -235,4 +244,4 @@ Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while i
 - Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, which asks 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid and the tsumuri's trail: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail and the moto's charge: its list is empty, and no attack begins.

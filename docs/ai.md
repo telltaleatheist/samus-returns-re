@@ -168,6 +168,33 @@ charged shot while the creature is at its craziest. A hit that comes from below 
 
 Left out: that it turns when the Lightning Armor pushes it (0x37166C); that who touches the electric ground of a hit one is hurt (0x5C547C).
 
+## The moto
+
+A beast that walks to and fro on its path (`CPatrolBlcPosAction`), and charges once Samus is on the ground before it, within its reach and with no wall between them: [attacks.md](attacks.md), "The moto's charge". `src/game/world/moto_ai.h`.
+
+**Its front is armored** (0x2F49C4). A hit from the side to which it looks does nothing, unless it is one of these: a missile, a Super Missile, a Power Bomb, the Plasma Beam, the Beam Burst, the Lightning Armor or the Spider Ball's impulse;
+or a charged shot while the creature is at its craziest. A hit goes in as well if its surface looks more than some 93 degrees away from where the creature looks. From behind everything hurts it, and it turns round for that.
+
+## The rock icicle
+
+It hangs from the ceiling until Samus is in the shape of its spawn point. A second later it lets go and falls. `src/game/world/rock_icicle.h`.
+
+- **The ground** below it is looked for once, as it comes into the level, down to 1000 units (0x3AF798), and it never falls past that (0x36E01C). It breaks there (the action "in"), or on whatever stops it before (0x3AF730).
+- **Its top,** by which it hangs, can hurt and be hit only once it is more than 75 below its spawn point (0x3AF96C).
+- **A blow** always hits it, and if it dies of that it is as by a counter in time (0x5C86F8).
+
+Left out: the one of two sounds that it lands with.
+
+What the trees of these two ask and no other's does is in `src/game/behavior/target_conditions.h`:
+
+| node | what it asks |
+|---|---|
+| `CTargetDetectedCondition` | whether its target is on the side to which it looks, with nothing between them that its settings name |
+| `CIsTargetOnAirCondition` | whether its target is in the air |
+| `CIsTargetInsideSpawnPointShapeCondition` | whether its target is in the shape of its spawn point |
+| `CIsAttacking` | whether an attack is under way |
+| `CDoDamageToTargetRecievedCondition` | whether it has just hurt its target (the AI's +0x8C0) |
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -241,5 +268,5 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
 `within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
-ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.

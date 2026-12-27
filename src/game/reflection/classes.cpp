@@ -8,6 +8,7 @@
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
+#include "game/behavior/target_conditions.h"
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/composites.h"
@@ -56,6 +57,8 @@
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/gravitt_ai.h"
+#include "game/world/moto_ai.h"
+#include "game/world/rock_icicle.h"
 #include "game/world/moheek_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
@@ -69,6 +72,7 @@
 #include "game/world/bomb_fan.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/charge_attack.h"
 #include "game/world/chute_leech_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
@@ -165,10 +169,12 @@ std::span<CClass* const> all_classes() {
         &game::CAerialRammingAttack::s_class,
         &game::CCharClassAerialRammingAttack::s_class,
         &game::CCharClassAttack::s_class,
+        &game::CCharClassChargeAttack::s_class,
         &game::CCharClassElectrifyFloorAttack::s_class,
         &game::CCharClassFinishInLimitsAttack::s_class,
         &game::CCharClassRamAttack::s_class,
         &game::CCharClassTrailAttack::s_class,
+        &game::CChargeAttack::s_class,
         &game::CElectrifyFloorAttack::s_class,
         &game::CFinishInLimitsAttack::s_class,
         &game::CRamAttack::s_class,
@@ -225,6 +231,7 @@ std::span<CClass* const> all_classes() {
         &game::CIsAcidDroolInsidePathCondition::s_class,
         &game::CIsNewHomeEstablished::s_class,
         &game::CIsAIIgnored::s_class,
+        &game::CIsAttacking::s_class,
         &game::CIsDead::s_class,
         &game::CIsElectrified::s_class,
         &game::CIsFrozen::s_class,
@@ -234,10 +241,14 @@ std::span<CClass* const> all_classes() {
         &game::CElectrifiedTimeLeftLessEqualsThan::s_class,
         &game::CWasImpacted::s_class,
         &game::CStringEqualsCondition::s_class,
+        &game::CDoDamageToTargetRecievedCondition::s_class,
         &game::CIsTargetInFront::s_class,
+        &game::CIsTargetInsideSpawnPointShapeCondition::s_class,
+        &game::CIsTargetOnAirCondition::s_class,
         &game::CIsTargetOnLeftCondition::s_class,
         &game::CIsTargetReachableCondition::s_class,
         &game::CIsTargetUnderPathCondition::s_class,
+        &game::CTargetDetectedCondition::s_class,
         &game::CTargetDistanceBoxCondition::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
@@ -328,10 +339,15 @@ std::span<CClass* const> all_classes() {
         &game::CMoheekAIComponent::s_class,
         &game::CMoheekElectricAttack::s_class,
         &game::CMoheekAttackComponent::s_class,
+        &game::CCharClassMotoAIComponent::s_class,
+        &game::CMotoAIComponent::s_class,
         &game::CTunableCharClassOmegaAIComponent::s_class,
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,
         &game::CTunableCharClassRidleyAIComponent::s_class,
+        &game::CCharClassRockIcicleAIComponent::s_class,
+        &game::CRockIcicleAIComponent::s_class,
+        &game::CRockIcicleMovement::s_class,
         &game::CCharClassTsumuriAcidDroolAttack::s_class,
         &game::CTsumuriAcidDroolAttack::s_class,
         &game::CTsumuriRamAttack::s_class,

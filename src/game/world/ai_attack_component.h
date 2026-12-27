@@ -4,12 +4,14 @@
 
 #include "game/world/attack.h"
 #include "game/world/attack_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
 
 // vtable 0x006D110C
-class CAIAttackComponent : public CAttackComponent {
+class CAIAttackComponent : public CAttackComponent,  // +0x00
+                           public StepListener {     // +0x1DC, there three words: itself and its function
  public:
     static constexpr uint32_t k3dsSize = 0x1EC;
     static CClass s_class;   // @ 0x0079A930
@@ -17,6 +19,9 @@ class CAIAttackComponent : public CAttackComponent {
     const CClass* get_class() const override { return &s_class; }
 
     CAIAttackComponent() = default;                                  // @ 0x003267E4
+    ~CAIAttackComponent() override { listen_to(nullptr); }
+    void prepare() override;                                         // it hears how each step of its movement went. @ 0x003253D0
+    void stepped(How how) override;                                  // a charge ends when it is stopped. Left out: a triple charge (0x003714E4). @ 0x00325560
     void put_away() override { ends(); }                             // @ 0x0032553C
     void step(float delta) override;                                 // @ 0x00326470
     int32_t call(FunctionCall& given) override;                      // @ 0x003266E8
@@ -58,9 +63,10 @@ class CAIAttackComponent : public CAttackComponent {
     bool m_touched = false;                          // +0x1C0
     uint32_t m_countered_by = 0;                     // +0x1C4, which blow countered it, as CAbilityComponent::m_blow
     String m_bumped{""};                             // +0x1C8, what its action ended with: NONE or WALL, and empty before the first
-    // +0x1DC not kept, 16 bytes: how it hears of the ends of its movement's steps (0x003253D0, 0x00325560)
+    ObjectRef m_moves;                               // +0x1E8, the movement that it listens to
 
  private:
+    void listen_to(CEnemyMovement* moves);           // or to none
     bool is_held() const;                            // it is off the ground, and may only go along it
     void look_for_bump();                            // @ 0x00325DD8
 };

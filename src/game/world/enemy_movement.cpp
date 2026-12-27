@@ -352,11 +352,14 @@ Vector2 CEnemyMovement::looks_on_path() const {
     return {stands.rows[0][2], stands.rows[1][2]};
 }
 
+Vector2 CEnemyMovement::stands_up() const {
+    if (its->on_two_legs) return {0, 1};
+    return walk.m_on_curve ? Vector2{crt::f32_cos(walk.m_angle), crt::f32_sin(walk.m_angle)} : walk.m_normal;
+}
+
 float CEnemyMovement::leans_on_path() const {
     constexpr float kQuarter = 0x1.921fb6p+0f;
-    Vector2 up = walk.m_normal;
-    if (its->on_two_legs) up = {0, 1};
-    else if (walk.m_on_curve) up = {crt::f32_cos(walk.m_angle), crt::f32_sin(walk.m_angle)};
+    const Vector2 up = stands_up();
     return canonical(crt::f32_atan2(-up.y, -up.x) + kQuarter);
 }
 

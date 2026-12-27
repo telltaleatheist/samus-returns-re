@@ -161,11 +161,14 @@ std::string actions_of(const CEntity& one) {
     return all;
 }
 
+// A rock icicle, which never comes to her: it is no creature that she waits for.
+bool only_hangs(const CEntity& who) { return who.actor_class && who.actor_class->name == StringId("rockicicle"); }
+
 // Whether no creature that lives is as near as that, to the side or up and down.
 bool is_clear(float across, float up) {
     if (!who()) return false;
     for (const CEntity* const each : game_entities().m_stepped.m_entities) {
-        if (!each || !each->on || each->is_going || !each->way(Way::kAI)) continue;
+        if (!each || !each->on || each->is_going || !each->way(Way::kAI) || only_hangs(*each)) continue;
         const CLifeComponent* const life = life_of(*each);
         const Vector3 place = each->place.place();
         if (life && !life->is_dead() && std::fabs(place.x - at().x) < across && std::fabs(place.y - at().y) < up) return false;
@@ -178,7 +181,7 @@ const CEntity* find_nearest(float* angle) {
     const CEntity* near = nullptr;
     float best = 2500;
     for (const CEntity* const each : game_entities().m_stepped.m_entities) {
-        if (!each || !each->on || each->is_going || !each->way(Way::kAI)) continue;
+        if (!each || !each->on || each->is_going || !each->way(Way::kAI) || only_hangs(*each)) continue;
         const CLifeComponent* const life = life_of(*each);
         const Vector3 place = each->place.place();
         const float far = std::hypot(place.x - at().x, place.y - at().y);
