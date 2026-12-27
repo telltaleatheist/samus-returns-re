@@ -30,6 +30,7 @@ program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
 program("camera_around_in_play", target="camera_around_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
+program("alpha_dies_near", target="alpha_dies_probe", arguments=["near"], needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
@@ -210,6 +211,7 @@ program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py"
 program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_mines.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])
+program("death_scene", target="death_scene_probe", script="tests/world/death_scene.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_checkpoints", target="boss_checkpoints_probe", script="tests/world/boss_checkpoints.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_fight", target="boss_fight_probe", script="tests/world/boss_fight.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])

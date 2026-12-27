@@ -12,6 +12,25 @@
 
 namespace msr::game {
 
+// The cameras of its death.
+struct DeathCameras {
+    static constexpr uint32_t k3dsSize = 0x30;
+    struct Camera {
+        static constexpr uint32_t k3dsSize = 0x14;
+        int32_t m_frame = 0;                         // +0x00, that it begins at; -1: as far as the creature's action is
+        bool m_comes = false;                        // +0x04, from where the camera is, else it is there at once
+        float m_factor = 0;                          // +0x08, "InitInterpFactor"
+        float m_comes_for = 0;                       // +0x0C, seconds
+        StringId m_file;                             // +0x10
+    };
+    bool m_is_named = false;                         // +0x00, which nothing found asks for
+    bool m_other_way = false;                        // +0x01, "InvertAng"
+    bool m_other_side = false;                       // +0x02, "InvertSide"
+    float m_goes_for = 0;                            // +0x04, seconds
+    Camera m_from_afar;                              // +0x08
+    Camera m_close;                                  // +0x1C
+};
+
 // vtable 0x006DA094
 class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
@@ -21,11 +40,12 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
     const CClass* get_class() const override { return &s_class; }
 
     void set_defaults() override;                                    // in the constructor. @ 0x003D2B60
-    void after_reading() override;                                   // Left out: the cameras of its death, by its vtable +0x5C. @ 0x003D23D4
+    void after_reading() override;                                   // @ 0x003D23D4
+    virtual void name_death_cameras() {}                             // of each kind. vtable +0x5C
     bool asks_about(const CEntity&, const Hit&) const override { return true; }   // @ 0x005C00F4
     virtual Bounds3 fight_box(const CEntity& own) const;             // of that creature, what the fight's camera keeps in view. vtable +0x2C. @ 0x005BAA4C
 
-    // +0x124 not kept, 48 bytes: the cameras of its death, one after the other
+    DeathCameras m_death_cameras;                    // +0x124. @ 0x005C00EC
     bool m_camera_in_view = true;                    // +0x154, the fight's camera only begins with it in view
     float m_missiles = 0;                            // +0x158, what it gives when it dies: so many
     float m_super_missiles = 0;                      // +0x15C

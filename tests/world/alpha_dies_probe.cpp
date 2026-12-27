@@ -1,6 +1,11 @@
 // The game itself, without a window, with the end of the first Metroid. Samus comes past where the checkpoint before it is prepared and to its introduction, and the fight begins. She dies in it: she is back at
 // the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted.
-// It gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
+// Run with an argument, she is near it as it dies, and the test ends with its DNA. Else: it gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <string_view>
+
 #include "alpha_in_play.h"
 
 #include "game/camera/animated_camera.h"
@@ -9,11 +14,18 @@
 #include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/boss_checkpoints.h"
+#include "game/world/death_scene.h"
 #include "game/world/dna_seal.h"
 #include "game/world/dna_taking.h"
 #include "game/world/flying_drops.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
+#include "game/world/scenario.h"
+
+// The time that run_game goes by: each step is due at once.
+namespace { uint64_t now_ns = 0; }
+extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
+extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
 
 namespace {
 
@@ -63,6 +75,11 @@ using Taking = CADNScannerUserComponent::State;
 CADNScannerUserComponent& takes() { return *dna_taking_of(*game_entities().m_first_player.get()); }
 CEntity* dna() { return takes().m_dna.get(); }
 float amount(const char* item) { return items_of_player()->amount(StringId(item)); }
+const CAnimatedCameraCtrl* death_camera() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    const auto* const its = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
+    return its && std::string(its->m_file.c_str()).find("alpha/cameras/death") != std::string::npos ? its : nullptr;
+}
 bool dna_camera_plays() {
     const CCameraComponent* const camera = game_camera(game_entities());
     return camera && dynamic_cast<const CADNCameraCtrl*>(camera->first());
@@ -102,7 +119,8 @@ bool finds_it_dead(uint32_t since, const std::string& when) {
 
 // From its death until she has its DNA: what must stay as it is until then, and when what comes.
 struct {
-    bool out = false, held = true, not_counted = true, kept_early = false, ages = false, others_camera = false;
+    bool out = false, held = true, not_counted = true, kept_early = false, ages = false, others_camera = false, scene_is_back = false, together = true;
+    uint32_t scene_from = 0, scene_to = 0, steps = 0;
     float from_body = 0, went = 0;
     uint32_t flew = 0;
     Vector3 last{0, 0, 0};
@@ -111,10 +129,18 @@ struct {
 void watch(const Alpha& it) {
     seen.held &= is_ignored() && (life_of(her())->m_cannot_be_hurt || life_of(her())->m_only_reacts);
     seen.kept_early |= start_of(GameObject::Kept::kCheckpoint) != "ST_SG_Alpha_001";
-    if (takes().m_state != Taking::kIdle) seen.others_camera |= !dna_camera_plays();
+    ++seen.steps;
+    if (death_camera()) {
+        if (!seen.scene_from) seen.scene_from = seen.steps;
+        seen.scene_is_back |= seen.scene_to != 0, seen.together &= !dna();
+    } else {
+        if (seen.scene_from && !seen.scene_to) seen.scene_to = seen.steps;
+        seen.others_camera |= takes().m_state != Taking::kIdle && !dna_camera_plays();
+    }
     if (takes().m_state != Taking::kTakesIn) seen.not_counted &= amount("ITEM_ADN") == 0 && amount("ITEM_METROID_COUNT") == 0 && count() == 0;
     const CEntity* const its = dna();
     if (!its) return;
+    if (!seen.out) std::printf("  its DNA comes out at step %u, the body is at %.0f %.0f\n", seen.steps, double(its->place.place().x), double(its->place.place().y));
     const Vector3 at = its->place.place();
     if (!seen.out && it) seen.from_body = std::hypot(at.x - it.at().x, at.y - it.at().y);
     if (!seen.out) save("dna_out");
@@ -132,6 +158,7 @@ struct Part {
     uint32_t most;                                   // steps
     bool (*step)(uint32_t since);
 };
+bool is_near_it = false;                             // the second run: she is too near for the camera from afar
 uint32_t died = 0;
 Vector3 fell, thrown;
 
@@ -156,7 +183,7 @@ const Part kParts[] = {
     {"the fight begins again", 400, [](uint32_t since) { return begins_fight(since, "again"); }},
     {"it dies", 300, [](uint32_t since) {
         const Alpha it = alpha();
-        if (since == 0) stands_at(her(), -3000, -9900);
+        if (since == 0) stands_at(her(), is_near_it ? -2100.0f : -3000.0f, -9900);
         if (since == 20) shoot_door();
         if (since == 28) save("alpha_fight");
         if (since == 29) check(door_is(CDoorLifeComponent::State::kLocked), "no shot opens the door meanwhile");
@@ -174,7 +201,21 @@ const Part kParts[] = {
             const Vector3 hers = her().place.place();
             check(thrown.x * (fell.x - hers.x) + thrown.y * (fell.y - hers.y) > 0, "it is thrown away from her");
         }
-        if (since == 70) check(takes().m_state == Taking::kCreatureDies && dna_camera_plays(), "Samus waits for its DNA, and the camera goes to it");
+        if (since == 70) {
+            const DeathPlaces& places = takes().m_places;
+            std::printf("  from afar %d, she stays %d, it turns %d; %.0f apart, on side %.0f, with problems %x; she was to be at %.0f %.0f, it at %.0f %.0f\n", places.m_from_afar, places.m_she_stays, places.m_turns,
+                        double(takes().m_fit.m_apart.x), double(takes().m_fit.m_side), takes().m_fit.m_problems, double(places.m_hers.x), double(places.m_hers.y), double(places.m_its.x), double(places.m_its.y));
+            const auto* const plays = death_camera();
+            if (plays) std::printf("  its camera: %s\n", plays->m_file.c_str());
+            check(takes().m_state == Taking::kCreatureDies && plays && plays->m_around.get() == it.own, "Samus waits for its DNA, and the camera goes around it for its death");
+            const Vector3 hers = her().place.place();
+            const bool at_landmark = std::ranges::any_of(static_cast<const Scenario*>(game_entities().m_scenario)->m_points, [&](const LevelPoint& each) {
+                return std::string_view(each.name.c_str()).starts_with("LM_ADNScanner_Samus") && std::fabs(each.at.x - hers.x) < 1 && std::fabs(each.at.y - hers.y) < 200;
+            });
+            const bool from_afar = places.m_from_afar && places.m_she_stays && plays && std::strstr(plays->m_file.c_str(), "death.bccam") && std::fabs(hers.x + 3000) < 1;
+            const bool close = !places.m_from_afar && !places.m_she_stays && plays && std::strstr(plays->m_file.c_str(), "deathclose.bccam") && at_landmark;
+            check(is_near_it ? close : from_afar, is_near_it ? "she is too near: she is moved to one of the level's places for it, and the camera close by shows it" : "from afar, and she stays where she is");
+        }
         if (since > 30) watch(it);
         if (since > 30 && since % 15 == 0) save("alpha_dies_" + std::to_string(since));
         if (since <= 30 || (it && !it.own->is_going)) return false;
@@ -186,7 +227,9 @@ const Part kParts[] = {
         if (takes().m_state != Taking::kSeesSeal && takes().m_state != Taking::kIdle) return watch({}), false;
         std::printf("  it came out %.0f from the body's place, and flew %.0f in %u steps\n", double(seen.from_body), double(seen.went), seen.flew);
         check(seen.flew > 10 && seen.went > 500, "it flies to her");
-        check(!seen.others_camera, "the camera is the DNA's all the time");
+        std::printf("  the scene goes on from step %u to %u after its death\n", seen.scene_from, seen.scene_to), std::printf("  her place %.0f\n", double(her().place.place().x));
+        check(seen.scene_from && seen.scene_to > seen.scene_from + 60 && !seen.scene_is_back, "the scene of its death is shown, once");
+        check(!seen.others_camera, "after it the camera is the DNA's");
         check(seen.held && !seen.ages, "until she has it she can neither act nor be hurt, and nothing else that lies about grows old");
         check(seen.not_counted && !seen.kept_early, "before that nothing is counted, and the checkpoint is the one before the fight");
         check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one, and the Metroid is counted");
@@ -255,7 +298,7 @@ void at_step(uint32_t frame) {
     static size_t now = 0;
     static uint32_t began = kPut;
     keeper.told.clear();
-    if (frame < kPut || !game_entities().m_player.get() || now == std::size(kParts)) return;
+    if (frame < kPut || !game_entities().m_player.get() || now == (is_near_it ? 6 : std::size(kParts))) return;
     const Part& part = kParts[now];
     const bool late = frame - began >= part.most;
     if (late) check(false, std::string(part.name) + ": it takes too long");
@@ -267,4 +310,7 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1900, 53); }
+int main(int count, char**) {
+    is_near_it = count > 1;                          // it ends as the DNA is hers: what follows is the same
+    return is_near_it ? play(1100, 33) : play(1900, 55);
+}

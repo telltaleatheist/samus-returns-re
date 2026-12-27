@@ -4,12 +4,12 @@
 
 #include "game/base/string_id.h"
 #include "game/math/vector2.h"
+#include "game/world/death_scene.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
 
-// A part of hers. vtable 0x006D8D20. Left out: the scene of the death before it, for which she and the creature are put where there is room (0x003BE2E0, 0x003BFA68), what the HUD shows
-// and hides meanwhile, and the music (0x0057A988).
+// A part of hers. vtable 0x006D8D20. Left out: what the HUD shows and hides meanwhile, and the music (0x0057A988).
 class CADNScannerUserComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x244;
@@ -33,7 +33,6 @@ class CADNScannerUserComponent : public CComponent {
     void dna_came();                                                 // to her hand. @ 0x003C124C
     Vector3 hand() const;                                            // where it flies to. @ 0x005BDB64
     void let_go() { m_goes_in = 0.5f; }                              // as the last DNA that a seal needs is hers; the lower screen says so once it has shown which seal (0x00480128), which isn't ported. @ 0x003C2004
-    bool is_busy() const { return m_state != State::kNone && m_state != State::kIdle; }   // ours alone
     // Whether she has as much DNA as the seal that is next needs, with so many more. @ 0x005BE2D0
     bool has_enough(int32_t more) const;
 
@@ -44,7 +43,7 @@ class CADNScannerUserComponent : public CComponent {
     // +0x3C not kept, 40 bytes: the one before, and a list of them
     State m_next = State::kNone;                     // +0x64, kNone for none
     bool m_steps = false;                            // +0x68, one of them steps now, so the next one waits
-    // +0x69 not kept, 271 bytes: a flag with which it waits outside of a step too, which nothing found sets, the seven, and what the scene of the death needs
+    // +0x69 not kept, 271 bytes: a flag with which it waits outside of a step too, which nothing found sets, the seven, and once more on which side of her the creature is
     float m_for = 0;                                 // +0x178, seconds of what she does
     bool m_camera_is_back = false;                   // +0x17C
     float m_creature_gone_for = 0;                   // +0x180, seconds
@@ -53,17 +52,18 @@ class CADNScannerUserComponent : public CComponent {
     bool m_took = false;                             // +0x194
     float m_near = 0;                                // +0x198, so near, squared, she draws at it
     bool m_draws = false;                            // +0x19C
-    // +0x19D not kept, 43 bytes: whether the music stays, and what the scene of the death needs
+    // +0x19D not kept, 43 bytes: whether the music stays, and not known
     EntityHandle m_creature;                         // +0x1C8
     EntityHandle m_dna;                              // +0x1CC
     StringId m_defeated{""};                         // +0x1D0, by which the dead are counted
     StringId m_group{""};                            // +0x1D4, of the spawn point that made the creature
-    // +0x1D8 not kept, 56 bytes: what the scene of the death needs
+    DeathPlaces m_places;                            // +0x1D8, of the scene of the death
+    DeathFit m_fit;                                  // +0x1F8
     int32_t m_seal_step = 0;                         // +0x210, of kSeesSeal: it gets dark, the seal is shown, it gets dark again
     float m_seal_for = 0;                            // +0x214, seconds
     float m_seal_seconds = 0;                        // +0x218, of the camera's file
     bool m_seal_is_known = false;                    // +0x21C
-    // +0x21D not kept, 27 bytes: what the scene of the death needs
+    // +0x21D not kept, 27 bytes: what a boss gives (+0x158 of its settings), written only
     bool m_counted = false;                          // +0x238
     float m_ends_in = 0;                             // +0x23C, seconds
     float m_goes_in = 0;                             // +0x240, seconds

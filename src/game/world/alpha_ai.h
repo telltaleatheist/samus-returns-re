@@ -45,6 +45,7 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
 
     void set_defaults() override;                                    // in the constructor. @ 0x003E7648
     void after_reading() override;                                   // @ 0x003E56DC
+    void name_death_cameras() override;                              // @ 0x003E5CD8
     void add_presets() override { m_presets += 3; }                  // @ 0x003E5654
     void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04, 0x003E6C44 and 0x003E60B0
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E5654

@@ -89,6 +89,15 @@ void CCharClassAlphaAIComponent::after_reading() {
     m_chooses_ahead = true;
 }
 
+void CCharClassAlphaAIComponent::name_death_cameras() {
+    m_death_cameras = {.m_is_named = true,
+                       .m_other_way = true,
+                       .m_other_side = true,
+                       .m_goes_for = m_camera_goes_for,
+                       .m_from_afar = {.m_frame = m_camera_from, .m_comes = true, .m_factor = 5, .m_comes_for = m_camera_comes_for, .m_file = m_death_camera},
+                       .m_close = {.m_frame = m_camera_from, .m_comes = false, .m_factor = 0, .m_comes_for = 0, .m_file = m_death_close_camera}};
+}
+
 namespace {
 // The parts of its life have the same preset.
 void add_presets_to(CCharClassAttack& attack, float weight, float again_after = 0) {

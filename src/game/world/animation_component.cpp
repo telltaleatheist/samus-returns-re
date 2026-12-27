@@ -339,6 +339,14 @@ Matrix CAnimationComponent::motion_ahead(float seconds, bool own_speed, bool twe
     return motion(half ? half->nodes[0]->m_playing.m10 : 0.0f, seconds, action, own_speed, tweaked, parts);
 }
 
+Matrix CAnimationComponent::motion_so_far(uint32_t parts) const {
+    const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
+    const Action* const action = mover ? mover->m_playing.m28 : nullptr;
+    if (!action) return scale_matrix(1, 1, 1);
+    const AnimationTree::Named* const half = m_tree->named(action->set->name);
+    return motion(0, half ? half->nodes[0]->m_playing.m10 : 0.0f, action, false, true, parts);
+}
+
 Matrix CAnimationComponent::motion_left(uint32_t parts) const {
     const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
     const Action* const action = mover ? mover->m_playing.m28 : nullptr;

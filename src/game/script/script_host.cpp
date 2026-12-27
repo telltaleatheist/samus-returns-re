@@ -191,6 +191,20 @@ bool call(const char* name, std::initializer_list<ScriptValue> values) {
     return call_pushed(L, push_values(L, values), name).worked;
 }
 
+std::vector<StringId> names_from(const char* name, std::initializer_list<ScriptValue> values) {
+    std::vector<StringId> names;
+    lua_State* const L = lua::g_state;
+    if (!name || !find_function(L, name)) return names;
+    if (lua_pcall(L, push_values(L, values), 1, 0) != 0) {
+        report(Report::kCallFailed, name, error_text(L));
+    } else if (lua_type(L, -1) == LUA_TTABLE) {
+        for (lua_pushnil(L); lua_next(L, -2) != 0; lua_pop(L, 1))
+            if (lua_type(L, -2) == LUA_TSTRING) names.emplace_back(lua_tostring(L, -2));
+    }
+    lua_pop(L, 1);
+    return names;
+}
+
 int does_nothing(lua_State*) { return 0; }
 int answers_no(lua_State* L) { return push_values(L, {false}); }
 int answers_yes(lua_State* L) { return push_values(L, {true}); }

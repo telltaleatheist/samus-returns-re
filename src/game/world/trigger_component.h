@@ -67,6 +67,8 @@ class CTriggerComponent : public CComponent {
         TriggeredAction m_action;                                    // +0x3C
         bool m_done = false;                                         // +0x110
     };
+    // Whether the player's collider of that name touches it, or, without a name, their body's. Null for the place: not asked. vtable +0x94
+    virtual bool touches(const StringId& collider, Vector3* at) = 0;
     bool harms() const { return m_harms; }                           // @ 0x005AF36C
 
     void hand_over(CEntity& from, CEntity& to);                      // the one who is in it is now the other: nobody goes out. @ 0x001F2918
@@ -101,8 +103,6 @@ class CTriggerComponent : public CComponent {
  protected:
     // Who touches it now, into an empty list. vtable +0x90
     virtual void find_touching(std::vector<Inside>& now) = 0;
-    // Whether the player's collider of that name does, or, without a name, their body's. Null for the place: not asked. vtable +0x94
-    virtual bool touches(const StringId& collider, Vector3* at) = 0;
 
     // Where the middle of its shape is, and how wide and high it is; 0 without one. vtable +0x80, +0x84
     virtual Vector2 middle() = 0;

@@ -169,7 +169,6 @@ void CADNScannerUserComponent::creature_dies(CTypedObject* creature) {
     if (auto* const its = dynamic_cast<CEntity*>(creature)) begin_for(*its);   // FIX (A): the original reads through null without it
 }
 
-// FIX (A): the scene of its death isn't ported, so nobody is moved, and ADN looks at the creature until its DNA is there. In the original it has nothing to look at yet, but waits under the scene's camera.
 void CADNScannerUserComponent::begin_for(CEntity& creature) {
     m_creature = EntityHandle(&creature);
     const CSpawnPointComponent* const point = point_of(creature);
@@ -177,16 +176,20 @@ void CADNScannerUserComponent::begin_for(CEntity& creature) {
     const auto* const ai = part_of<CAIComponent>(creature, Way::kAI);
     const CCharClassAIComponent* const its = ai ? ai->own() : nullptr;
     m_defeated = its ? its->m_defeated_class : StringId("");
-    if (CADNCameraCtrl* const camera = dna_camera()) {
-        camera->see_both(&creature);
-        game_camera(game_entities())->play(*camera, true);
+    DeathPlaces places;
+    DeathFit fit;
+    if (find_places(*entity, creature, m_group.c_str(), places, fit)) {
+        m_places = places, m_fit = fit;
+        show_death(*entity, creature, m_places, m_fit);
     }
+    if (CADNCameraCtrl* const camera = dna_camera()) game_camera(game_entities())->play(*camera, true);
     go_to(State::kCreatureDies);
 }
 
 // Left out: the HUD's picture of how many Metroids there are is told (0x004A3878).
 void CADNScannerUserComponent::dna_is_there(CEntity& dna) {
     m_dna = EntityHandle(&dna);
+    if (m_places.m_she_stays) move_her(*entity, m_creature.get(), m_places, m_fit);
     if (CADNCameraCtrl* const camera = dna_camera()) {
         camera->follow(&dna);
         camera->aim(0, true);

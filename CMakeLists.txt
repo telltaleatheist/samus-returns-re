@@ -363,6 +363,7 @@ add_library(msr_game STATIC
   src/game/world/dna_seal.cpp
   src/game/world/door_life.cpp
   src/game/world/dna_movement.cpp
+  src/game/world/death_scene.cpp
   src/game/world/dna_taking.cpp
   src/game/world/drop_component.cpp
   src/game/world/flying_drops.cpp
@@ -673,6 +674,7 @@ target_compile_definitions(alpha_mines_in_play_probe PRIVATE SDL_GetTicksNS=msr_
 add_executable(alpha_dies_probe EXCLUDE_FROM_ALL tests/world/alpha_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_dies_probe PRIVATE tests/graphics)
+target_compile_definitions(alpha_dies_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
@@ -782,6 +784,8 @@ add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cp
 target_link_libraries(boss_fight_probe PRIVATE msr_game)
 add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)
 target_link_libraries(alpha_ai_probe PRIVATE msr_game)
+add_executable(death_scene_probe EXCLUDE_FROM_ALL tests/world/death_scene_probe.cpp)
+target_link_libraries(death_scene_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)
 target_link_libraries(alpha_ram_probe PRIVATE msr_game)
 add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.cpp)

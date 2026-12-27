@@ -75,6 +75,9 @@ CTypedObject* call_for_widget(lua_State* L, int arguments, const char* name);
 // Calls a script's function by name. False when there is none or it stopped with an error. @ 0x0018406C
 bool call(const char* name, std::initializer_list<ScriptValue> values = {});
 
+// The names in the table that a script's function answers with, in the table's order; none without a function or a table. In 0x001E1E04, 0x001FFA38
+std::vector<StringId> names_from(const char* name, std::initializer_list<ScriptValue> values = {});
+
 // Makes the calls scripts have put off that are due (delayed_calls.h). `only_gui`: while the game is paused.
 void make_delayed_calls(float delta, bool only_gui);
 

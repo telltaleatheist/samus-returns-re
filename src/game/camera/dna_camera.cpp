@@ -59,11 +59,6 @@ void CADNCameraCtrl::follow(CEntity* dna) {
     m_follows_since = g_clock->seconds_since_start();
 }
 
-void CADNCameraCtrl::see_both(CEntity* whom) {
-    follow(whom);
-    m_follows_since = canonical(m_follows_since - kUntil);
-}
-
 void CADNCameraCtrl::go_back() {
     if (m_goes_back) return;
     m_goes_back = true;

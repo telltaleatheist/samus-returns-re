@@ -25,7 +25,6 @@ class CADNCameraCtrl : public CCameraBoundaryCtrl {
     void come_nearer(float delta, bool jumps) override;              // @ 0x002B3318
 
     void follow(CEntity* dna);                                       // @ 0x002B3178
-    void see_both(CEntity* whom);                                    // ours alone: the same, as it is once that is over with which it draws back
     void go_back();                                                  // to Samus's side, from now on. @ 0x002B348C
 
     EntityHandle m_dna;                              // +0x154
