@@ -434,8 +434,10 @@ void climbs(uint32_t frame, CEntity& samus, const CPlayerMovement& movement) {
             break;
         case 11: push(1), press(kInputB, 40, 62), next(hangs); break;
         case 12:
+            if (n == 0) script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 0.0f});   // with it she would climb in as the ball
             if (n > 30 && n < 60) push(1);
-            if (n == 60) check(hangs && is_at(3658, 3500 - 63.5f), "she hangs from where it was, and doesn't climb into a gap that only the Morph Ball fits in"), save(frame);
+            if (n == 60) script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f});
+            if (n == 60) check(hangs && is_at(3658, 3500 - 63.5f), "she hangs from where it was, and without the Morph Ball she doesn't climb into a gap that only that fits in"), save(frame);
             next(n == 60);
             break;
         case 13: push(n < 14 ? -1.0f : 1.0f), press(kInputB, 5, 27), next(n > 14 && hangs); break;

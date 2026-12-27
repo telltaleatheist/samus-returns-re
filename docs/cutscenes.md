@@ -47,16 +47,16 @@ The manager steps (0x2EDC8C) in INGAME before the entities, which stand still wh
 5. the next take begins, as above. Without one (0x2ED96C) the player's parts are told that input goes on (table +0x64, 0x592EBC), and `guicallbacks.OnCutsceneFinished` is called;
 6. without a next one, its last script.
 
-In the end the picture comes back (0x15C8F8). `Game.IsCutscenePlaying` (0x232AF8) says no while an end script is called, though another take is to follow.
+While all this goes on no fade can begin (+0xC44), a script's neither. In the end the picture comes back in half a second (0x15C8F8). `Game.IsCutscenePlaying` (0x232AF8) says no while an end script is called, though another take is to follow.
 
-**Ours does 1, 2, 4, 5 and 6 in this order**, for all takes and without the dark, in the first step after the launch in INGAME, MAINMENU or CUTSCENE. It is all in `Cutscenes::step`. In LOADING it waits, as a player can't skip there. The log names each take once.
+**Ours does 1, 2, 4, 5 and 6 in this order**, for all takes and without the dark, in the first step after the launch in INGAME, MAINMENU or CUTSCENE. It is all in `Cutscenes::step`. In LOADING it waits, as a player can't skip there. The scripts of a take that can be skipped begin no fade here either. If the picture is dark then, it comes back as there; also when a fade in only waits, after a take that can't be skipped. The original's would have come while the take plays; a message that the last script opens would stop it here, and be read in the dark, as the one after the larva's cutscene. The log names each take once.
 
 ## What stays different
 
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **Where someone stands at the end.** A take's actor may stand for one of the game's. As the take ends that one is put where a joint of the actor is, turned, and given an action (0x1FA324). The original's skip does this too, as the take runs to its end. Ours doesn't: after
   the arrival Samus stays at the level's start point. Whether that is the same place: not checked.
-- **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fades, the effects and the sounds, and that a named sound ends (0x37FEE8).
+- **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects and the sounds, and that a named sound ends (0x37FEE8).
 - **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144) and the aim (0x2A0B80). Left out are the abilities (0x3054FC, 0x305BB0), the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
   0x1BB5A0).
 

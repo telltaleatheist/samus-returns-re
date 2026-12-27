@@ -7,6 +7,7 @@
 #include "game/combat/shots.h"
 #include "game/data/file_reader.h"
 #include "game/engine/blackboard.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
@@ -86,8 +87,10 @@ void Cutscenes::finish() {
 // FIX (A): the original plays it, and does this when the player skips it, from the fade out to the fade in. docs/cutscenes.md has what stays different.
 void Cutscenes::pass_over() {
     static const StringId kPlayed("PlayedCutscenes");
+    if (!m_plays) return;
     while (m_plays) {
         const Take take = m_take;
+        m_is_skipping = take.m_can_be_skipped;
         log_once("A cutscene is passed over, as nothing plays it yet: " + std::string(take.m_name.c_str()));
         if (take.m_can_be_skipped) call(take.m_skip_script);
         for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(take.m_name.c_str()));
@@ -97,6 +100,13 @@ void Cutscenes::pass_over() {
         finish();
         call(take.m_last_script);
     }
+    const bool was_skipping = std::exchange(m_is_skipping, false);
+    ScreenFade& fade = g_game->m_first_fade;
+    // A fade in that waits would have come while the original plays one that can't be skipped: a message right after would keep it waiting, and be in the dark.
+    if (!fade.m_fade_in_waits && !(was_skipping && fade.m_is_out)) return;
+    constexpr float kBlack[3] = {};
+    fade.drop_fade_in();
+    fade.fade_in(0, 0.5f, 0.25f, kBlack);
 }
 
 }  // namespace msr::game

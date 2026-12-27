@@ -292,3 +292,23 @@ for that, `build/x86_64`, is made at the first run.
 
 `harness` is the harness's and the ledger's own test: it makes the changes described above in a scratch copy, and checks
 what is due after each.
+
+### The first level in one go
+
+`first_level` plays the first level as a player does, from the title and a new game to Area 1: a made-up gamepad presses what `tests/world/first_level.buttons` says, and nothing is given to Samus, moved or switched. Its time is made up too, so the six and a
+half minutes take about a second. Everything drawn by chance is the same each time, so the same buttons lead to the same place, until something on the way changes. Then it says at which line it stopped, where she is, and shows a map of the walls around her.
+
+A line of the file is what is pressed and for how many steps, or until when; its head says how. To mend or lengthen it, give the lines one by one: `build/first_level_probe -` (under `capped.py`, as every program) reads them as they are typed, says after each where she is and which
+creature is near, and doesn't stop when a condition isn't reached. More words work there:
+
+| word | what it does |
+|---|---|
+| `map 2000 900 50` | the walls around her: how far to the side, how far up and down, how wide a sign is |
+| `where <name>` | where a thing of the level is |
+| `aim y 5` | the controls, with the stick to the nearest creature; it is kept with the angle that it had |
+| `state` | where she is |
+| `write <file>` | all lines so far |
+
+A changed line shifts everything after it, and with it where the creatures are. One that takes as many steps as before shifts less.
+
+With `MSR_PICTURES=<folder>` a picture is saved at each `mark`. That asks the graphics card.

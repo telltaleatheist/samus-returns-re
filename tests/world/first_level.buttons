@@ -1,0 +1,588 @@
+# The first level by a gamepad's buttons alone, from the title to the elevator's end in Area 1. tests/world/first_level_probe.cpp reads it: docs/testing.md, "The first level in one go".
+# A line: what is pressed, joined by +, and for how many steps (30 are a second); or until when, and how many steps that may take at most (300 if it doesn't say).
+#   a, b, x, y, l, r, zl, zr, start, select; left, right, up, down or @45, the stick to an angle; none; with * pressed again and again.
+#   x>5, x<5, y>5, y<5, energy>5, missiles>5: her place and what she has; ground, air, free (the buttons are hers), ball, stands, message, area (another level);
+#   clear<900: no creature that lives is as near.
+# mark: a picture of that name, with MSR_PICTURES. expect: what she has by then, area (another level) or light (the picture isn't dark), else the run fails.
+
+# The title, an empty file, the story and the landing; right, past the first creature
+a* free 3000
+none 30
+right 100
+right+b* x>-1900 300
+right+y* 20
+right+y* 1
+none+y* clear<1700 400
+none 10
+right+y* x>-700 60
+right 5
+right+b* x>-280 60
+right+b* x>200 90
+right x>450 60
+none 10
+right+r+y* 60
+left x<1780
+none 5
+right 1
+l+@46 8
+l+@46+y* 16
+right x>2130 40
+none 4
+b 10
+right+b 12
+up 40
+left+b 14
+left 6
+right+b 14
+right 10
+right x>2560 60
+right 4
+right x>2950 60
+left 13
+none ground 40
+right x>3300 60
+none 5
+l+@52 8
+l+r+@52+y* 24
+none 20
+right x>3620 40
+none 4
+b 11
+right+b 14
+none 6
+left+b 6
+right+b 10
+right 10
+up 40
+right+y* 100
+left x<5000 40
+none y<2560 60
+right y<2350 60
+none ground 40
+right 6
+left 2
+down 6
+none+y* clear<900 150
+left+y* x<4100 60
+left x<3700 60
+left x<3450 60
+none 10
+left+y* 60
+left 22
+left y<1000 40
+none 5
+right 1
+right+y* x>1500 60
+right+y* y<700 60
+none ground 60
+left 1
+left+y* 26
+none 6
+left+up+y* clear<900 90
+left+y* x<900 90
+left y<-300 90
+right 1
+none ground 90
+right 2
+none+y* clear<900 90
+right+y* x>2050 120
+b 6
+b+y* 14
+right+y* 30
+none+y* 20
+down 8
+none+y* 12
+up 6
+right 40
+right 10
+right+b 10
+right x>4120 40
+none 4
+down 6
+r+y* 24
+up 6
+right x>5150 90
+right+b 12
+right x>5850 40
+right 1
+down 6
+r+y* 12
+up 6
+right x>6300 40
+l+@5+y* clear<1200 60
+right 40
+right y<-700 60
+left 6
+none ground 60
+l+@-80+y* 40
+right x>7320 9
+none ground 40
+right+y* x>7750 60
+none 8
+left x<7250 60
+none y<-2700 60
+left x<6560 60
+none message 300
+none 20
+a* free 200
+none 4
+right+y* x>8250 120
+right x>8900 90
+none 6
+r+y* 16
+none 24
+right x>9900 100
+right+b 14
+right x>10560 30
+none 6
+y* 20
+down 6
+y* 20
+up 6
+mark orb
+
+# The Morph Ball's sphere
+right 20
+none message 200
+mark ball_message
+
+# Back, and by the ball's tunnel down to the save station
+none 20
+a* free 200
+none 4
+left x<10000 60
+left 8
+right 20
+none 6
+down 6
+r+y* 14
+none 4
+y* 30
+up 4
+none 4
+down 6
+none 4
+down 6
+right x>11540 120
+right 30
+right 30
+up 8
+none 10
+left x<12210 30
+none message 200
+mark save
+
+# Past the seal, and up from an edge as the ball around Door004
+none 30
+a* free 300
+left+y* 60
+left+y* x<8500 120
+left+b 14
+left x<7900 40
+left x<7460 40
+none 10
+mark seal_first
+left x<6770 60
+left+b 14
+left x<6200 60
+none 4
+l+@172+y* 8
+l+@165+y* clear<1200 90
+left x<6000 60
+left+b 14
+left x<5450 60
+none 6
+left x<4960 40
+none 5
+right 1
+b 11
+right+b 14
+up ball 60
+right 30
+up 10
+none 5
+b 12
+left+b* 60
+left 30
+left ground 60
+up 10
+none 5
+left x<3000 100
+left+b 14
+left 10
+none 5
+left+b 14
+left x<1850 60
+left 2
+right 5
+left+b 14
+left 1
+left x<900 60
+none 6
+left x<560 40
+none 6
+down 6
+y* 20
+up 2
+none 4
+down 6
+none 4
+down ball 20
+left message 60
+mark scan_message
+
+# The statue's other side, down through what breaks by her weight, and a message
+none 20
+a* free 700
+left 60
+up 10
+none 5
+l+@145 8
+l+@145+y* 24
+l+@138+y* 24
+l+@150+y* 24
+left x<-1400 40
+left+b 14
+left 30
+right ground 40
+none 5
+right+y* x>-1540 60
+none message 60
+mark larva_message
+expect light
+
+# By the ball's tunnels to where energy is filled up
+none 20
+a* free 700
+none 5
+right 60
+left 1
+none 4
+down 6
+up 3
+none 4
+down 6
+none 4
+down ball 10
+left x<-740 90
+none ground 60
+left 30
+none ground 60
+right 90
+left x<-560 40
+none ground 60
+up stands 20
+none 5
+left x<-690 40
+right x>-710 10
+none message 400
+mark recharge
+
+# Left through the water and down to the second save station
+none 20
+a* free 700
+left x<-950 40
+down 6
+up 3
+none 4
+down 6
+none 4
+down ball 10
+left x<-1750 90
+up stands 10
+none 3
+left 80
+none 3
+down 6
+y+r* 12
+up 6
+left x<-2450 30
+left+b 14
+left x<-2720 20
+none 4
+l+@170+y* clear<900 60
+left x<-2795 20
+none 4
+down 6
+r+y* 12
+none 20
+up 6
+left x<-2900 60
+left+b 12
+left x<-3150 40
+left x<-3600 80
+none ground 40
+left x<-3900 60
+none 3
+l+@175+y* clear<1500 90
+left x<-5000 90
+left 5
+none ground 60
+right x>-4640 90
+right x>-4610 20
+none message 200
+none 20
+a* free 600
+mark saved2
+
+# The first Metroid
+left x<-4900 30
+left 3
+none ground 60
+right x>-4650 60
+none 4
+down 6
+r+y* 12
+none 10
+up 3
+none 4
+down 6
+none 4
+down ball 10
+right 40
+@12+l+r+y* 8
+@13+l+r+y* 8
+@15+l+r+y* 8
+@16+l+r+y* 8
+@18+l+r+y* 8
+@20+l+r+y* 8
+@21+l+r+y* 8
+@21+l+r+y* 8
+@21+l+r+y* 8
+none free 900
+none 10
+mark alpha_dead
+expect ITEM_ADN 1
+
+# To where missiles are filled up, and the Charge Beam
+right x>-1650 150
+none 5
+right+y* x>-1050 60
+right+b 6
+right x>-765 30
+none message 400
+mark ammo2
+none 20
+a* free 700
+none 5
+right+y* x>0 60
+right x>380 60
+right+b 14
+right 14
+none 4
+r+y* 16
+none 20
+right x>1700 60
+none 6
+right 26
+none ground 40
+none 4
+r+y* 1
+y* 20
+down 6
+y* 20
+up 6
+right message 60
+mark charge_message
+
+# Out by a charged shot, and all the way up to Door005 and Door004
+none 20
+a* free 700
+none 5
+expect ITEM_WEAPON_CHARGE_BEAM 1
+left x<1700 60
+none 6
+y 50
+none 25
+left x<960 60
+left+b 14
+left x<330 40
+up 20
+none 4
+right x>380 40
+right+b 14
+right 14
+up 20
+none 4
+mark up2
+left x<900 40
+left+b 14
+left 12
+up 20
+none 4
+@45+l+r+y* 8
+@43+l+r+y* 8
+@39+l+r+y* 8
+@34+l+r+y* 8
+none 6
+right x>330 20
+right+b 14
+right 14
+none 4
+left x<800 20
+left+b 14
+left 10
+none 5
+l+r+@87+y* 14
+right+b 14
+right 10
+right+up 10
+none 4
+left x<740 20
+left+b 14
+left 8
+up 12
+none 4
+left x<310 20
+right x>330 20
+right+b 14
+right 10
+right+up 6
+left x<740 30
+left+b 14
+left 10
+none 4
+mark up3
+left 10
+left+b 10
+left 14
+none 5
+@79+l+r+y* 8
+@74+l+r+y* 8
+none 14
+right x>150 20
+right+b 14
+right 10
+none 4
+right x>1050 60
+none 6
+y 50
+none 25
+mark door5
+right x>1700 60
+none 4
+r+y* 12
+l+r+@52+y* 14
+none 6
+right x>1950 60
+right+b 10
+right 6
+none 5
+right+up 20
+right x>2700 90
+right x>2750 20
+up stands 20
+none 4
+mark up4
+right x>3560 120
+right+b 14
+right 10
+none 3
+up 20
+none 4
+right x>4250 40
+none 5
+y 50
+none 25
+right x>4900 60
+none 3
+mark door4
+
+# The seal
+l+@5+r+y* 14
+right x>5480 60
+right+b 14
+right x>6240 60
+right+b 14
+right x>7440 60
+none 60
+mark on_seal
+none 60
+none free 900
+none 5
+mark drained
+
+# Where the pool was, down past Door011 and to the elevator
+right x>8150 60
+right 6
+none ground 60
+left x<8080 60
+left y<-5700 40
+none ground 60
+left 1
+down 6
+r+y* 12
+up 6
+left x<7300 120
+left 1
+down 6
+r+y* 12
+up 6
+left y<-6500 150
+none 1
+right y<-7150 90
+right 10
+mark below_pool
+right x>6000 90
+none 6
+y 50
+none 25
+mark door11
+right x>6900 60
+none 4
+@0+r+l+y* 8
+@-1+r+l+y* 8
+right x>9800 160
+left x<9300 60
+none 5
+left y<-8000 40
+none ground 40
+none 6
+right x>8840 40
+none 4
+down 6
+up 3
+none 4
+down 6
+none 4
+down ball 10
+right 40
+left 80
+up stands 10
+none 6
+right 14
+none 4
+left+b 14
+left 6
+up 16
+none 5
+left x<7690 60
+up stands 10
+none 4
+@178+l+r+y* 8
+@180+l+r+y* 8
+@-177+l+r+y* 8
+none 6
+left x<6800 90
+none ground 40
+none 4
+l+@-60+y* 20
+left 20
+l+@-60+y* 20
+l+@-35+y* 16
+right 5
+none ground 40
+mark last_room
+right+y* x>7360 90
+none message 200
+mark elevator_asks
+none 20
+a* area 1200
+none 30
+none free 900
+none 30
+mark area1
+expect area
+expect energy 1
+expect ITEM_MORPH_BALL 1
+expect ITEM_WEAPON_CHARGE_BEAM 1

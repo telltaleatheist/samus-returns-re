@@ -100,7 +100,7 @@ void resume_sound_group(SoundGroup) {}
 void pause_sounds(bool) {}
 void set_music_volume(float) {}
 void let_music_volume_change() {}
-bool cutscene_holds_fades() { return false; }
+bool cutscene_holds_fades() { return g_cutscenes.is_skipping(); }
 void hold_player_input(float seconds) {
     const CEntity* const player = game_entities().m_player.get();
     if (auto* const input = player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr) input->ignore_all_for(seconds, false);

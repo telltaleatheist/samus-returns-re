@@ -399,6 +399,7 @@ struct Other {
 // There is a ball that she could be; and it is only kept that she wants to.
 void with_ball(std::unique_ptr<GameObject>& game) {
     static CEntity ball;
+    ball.ways[static_cast<size_t>(Way::kPlayerMovement)] = nullptr;
     if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
     game->m_waters = game->m_slowed_by = 0, game->m_chest_is_under = false;
     game_entities().m_player = {}, game_entities().m_first_player = {};
@@ -750,6 +751,13 @@ int main() {
             }
             case 'L': level->m_walls[step.a].m_collider->set_layers(uint16_t(step.b)); break;       // a wall is on other layers
             case 'U': level->m_walls[step.a].m_collider->m_whose = Whose::kEntitys; break;          // a wall is someone's
+            case ',': {                                           // the ball that she could be goes about in one of her own colliders
+                static CMorphBallMovement balls;
+                balls.m_usual = colliders->find(StringId("Ball"));
+                game_entities().m_second_player->ways[static_cast<size_t>(Way::kPlayerMovement)] = &balls;
+                balls.entity = game_entities().m_second_player.get();
+                break;
+            }
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();

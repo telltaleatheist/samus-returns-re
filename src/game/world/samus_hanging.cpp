@@ -330,17 +330,28 @@ bool CSamusMovement::has_room_after(const StringId& action, Shape* shape, uint16
     return true;
 }
 
-// Left out: where only the Morph Ball has room she becomes it ("hangclimb2mb").
+// Where only the Morph Ball has room she becomes it: the action's own event asks for the change. Left out: that something forbids it (the game's +0x130), which nothing ported does.
 bool CSamusMovement::climb(StepFrame& frame) {
-    static const StringId kClimb("hangclimb");
+    static const StringId kClimb("hangclimb"), kClimbAsBall("hangclimb2mb"), kBall("ITEM_MORPH_BALL");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its) return false;
     const Collider* const hers = m_by_action ? m_by_action : m_usual;
     Vector3 there{0, 0, 0};
     if (lets_go_seconds > 0 || action_has(*entity, "Ignore Hang")) return false;
-    if (!has_room_after(kClimb, hers ? hers->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) return false;
+    if (has_room_after(kClimb, hers ? hers->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) {
+        m_hanging.m_stand = there;
+        its->play(kClimb, 0, kAgain);
+        landed();
+        return true;
+    }
+    CEntity* const ball = g_game->m_entities ? g_game->m_entities->m_second_player.get() : nullptr;
+    auto* const balls = ball ? dynamic_cast<CCharacterMovement*>(ball->way(Way::kPlayerMovement)) : nullptr;
+    if (!balls || !has(kBall)) return false;
+    balls->find_collider();
+    const Collider* const round = balls->m_by_action ? balls->m_by_action : balls->m_usual;
+    if (!has_room_after(kClimbAsBall, round ? round->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) return false;
     m_hanging.m_stand = there;
-    its->play(kClimb, 0, kAgain);
+    begin_ball(*its, kClimbAsBall, 1, 0);
     landed();
     return true;
 }

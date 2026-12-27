@@ -1,7 +1,7 @@
 # From the landing to the first Metroid
 
-What the first level, `s000_surface`, asks of Samus on the way from her ship to the elevator down, in order, and which of the original's code does it. The order is read from the level's walls, doors and blocks; it wasn't
-played through. "Tried" means that ours was run without a window with Samus put there. Sizes are of the original's code; one of a class is that of its whole file.
+What the first level, `s000_surface`, asks of Samus on the way from her ship to the elevator down, in order, and which of the original's code does it. The order is the one in which `first_level` plays it, by buttons alone
+from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"). "Tried" means that ours was run without a window with Samus put there. Sizes are of the original's code; one of a class is that of its whole file.
 
 ## The way
 
@@ -17,19 +17,19 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 8 | **`LE_PowerUP_Morphball`**, a sphere to shoot open; the way on is a tunnel for the ball | [items.md](items.md) | does it |
 | 9 | `LE_SaveStation_001` | [smart-objects.md](smart-objects.md) | does it |
 | 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
-| 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball | does it, once she has the ball |
+| 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball, and an edge from which only the ball has room ([movement.md](movement.md)) | does it |
 | 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the cloud is there; its item has the part that is taken now (not tried), but gives nothing to use yet |
-| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message can come, but whether it does there wasn't tried |
+| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message comes |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
 | 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: the fight begins, the door shuts, it rams her, missiles kill it, the door opens, and she takes its DNA; its mines aren't there** ([alpha.md](alpha.md)) |
 | 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
-| 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
-| 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | does it: she is shown it after the fight, it takes the DNA and drains the pool (each tried; the way back to it isn't) ([seal.md](seal.md)) |
-| 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains by the seal, and is gone (tried) |
+| 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it; with the plain shot they stay shut |
+| 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | does it: she is shown it after the fight, it takes the DNA and drains the pool ([seal.md](seal.md)) |
+| 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains by the seal, and is gone; `Door011` wants a charged shot too |
 | 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops |
-| 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (tried, with the pool of 20 taken away) |
+| 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (back only tried) |
 
 Beside the way there are tanks (`item_missiletank`, `item_energytank` and others): [items.md](items.md).
 

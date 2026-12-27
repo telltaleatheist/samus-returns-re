@@ -31,6 +31,7 @@ class Cutscenes {
     // By a script, for the first take, and by the manager for each next one. False while the player is dead. @ 0x00162A1C, and with it 0x00182740
     bool launch(const String& name);
     bool plays() const { return m_plays; }           // not while the script at a take's end is called
+    bool is_skipping() const { return m_is_skipping; }
     // Once in a step of the world, before the entities, while one plays. In the place of 0x002EDC8C
     void step() { pass_over(); }
     void end() { *this = {}; }                       // with the game. In 0x001204F8
@@ -43,6 +44,7 @@ class Cutscenes {
     Take m_take;                                     // +0x00
     bool m_plays = false;                            // that there is one there
     bool m_player_told = false;                      // +0x7C
+    bool m_is_skipping = false;                      // +0xC44, while the scripts of one that is skipped are called: no fade begins
 };
 extern Cutscenes g_cutscenes;
 

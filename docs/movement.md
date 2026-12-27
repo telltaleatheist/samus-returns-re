@@ -196,7 +196,7 @@ climbs, or lets go if it is below the middle.
 and the last frame of "hangclimb" (0x5B3F14): how the action will move her, after what is left of the turn of the one at play. Her collider, a tenth smaller (0x5AFB00), must touch nothing at two places: all the way up but only half the way across, and at the end. If it fits, "hangclimb"
 starts and its own motion carries her up. She counts as landed at once, and she hangs until the action stops saying "Hang", with her own files at frame 12 of 20.
 
-The place where she will stand is kept, and an event of kind 161 puts her there (0x3BAE5C); no file on the cartridge has one. Kind 169, at the end of "hangshot", plays "hangshotend" unless the gun's +0xC8 is set. Where Samus doesn't fit, the ball is tried with "hangclimb2mb", if she has it.
+The place where she will stand is kept, and an event of kind 161 puts her there (0x3BAE5C); no file on the cartridge has one. Kind 169, at the end of "hangshot", plays "hangshotend" unless the gun's +0xC8 is set. Where Samus doesn't fit, the ball is tried: if she has it, and its collider has room at the same two places of "hangclimb2mb", she plays that and becomes the ball on the edge. The first level asks for it on the way around `Door004`.
 
 **The jump button** (0x3BB024) goes by where she aims: to the front or up on a slant with the stick over, she jumps off with a spin; with no aim or up, she climbs; else she lets go ("hang2fall"). When she lets go she
 looks to the wall, unless she aims down on a slant.
@@ -210,7 +210,7 @@ looks to the wall, unless she aims down on a slant.
 
 Then her speed goes, and in the next step (0x36E3D4) she is put there, turned to the edge, plays "borderup" and counts as landed. The bosses' fights and the triggers' switch don't forbid it.
 
-**Left out by name:** the ball's way from an edge ("hangclimb2mb"), and the blocks that she breaks by touching them (0x34CEB4; 0x5B3070 for a low edge).
+**Left out by name:** what forbids the ball's way from an edge (the game's +0x130), and the blocks that she breaks by touching them (0x34CEB4; 0x5B3070 for a low edge).
 
 ## Samus crouches
 
@@ -343,7 +343,7 @@ Checked by `samus_locks` and `samus_locks_in_first_level` against the original, 
 
 ### What the ball needs
 
-Ported is the way there and back, below, and the ball while it rolls. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Ball, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
+Ported is the way there and back, below, and the ball while it rolls. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Ball, climbing into gaps, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on

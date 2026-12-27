@@ -335,8 +335,8 @@ void CSamusMovement::count_pushes_down(const StickNow& now) {
 
 // The laser of her aim goes once the action runs. Left out, before it starts: her gun is lowered (0x002AAA18), she turns round into the free aim (0x002A1A94), and a
 // sound ends (0x001C5C40).
-void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags) const {
-    if (!its.play(name, -1.0f, flags)) return;
+void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags, float seconds) const {
+    if (!its.play(name, seconds, flags)) return;
     if (auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) hers->hide_laser();
 }
 
