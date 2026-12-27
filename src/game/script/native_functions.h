@@ -62,6 +62,13 @@ int get_from_game_blackboard_section(lua_State* L);  // @ 0x00242DE0
 int launch_cutscene(lua_State* L);                   // @ 0x0022C964
 int is_cutscene_playing(lua_State* L);               // @ 0x00232AF8
 
+int lock_map(lua_State* L);                          // @ 0x00234038
+int unlock_map(lua_State* L);                        // @ 0x00238160
+int show_elevator_on_map(lua_State* L);              // @ 0x00244E84
+int visit_all_of_map(lua_State* L);                  // @ 0x00240A88
+int visit_all_of_map_with(lua_State* L);             // @ 0x002443E0
+int visit_and_scan_all_of_map(lua_State* L);         // @ 0x00244FB8
+
 int entity(lua_State* L);                            // @ 0x00224C84
 int set_player_input_enabled(lua_State* L);          // @ 0x0023AF9C
 int set_entity_action(lua_State* L);                 // @ 0x0022E49C

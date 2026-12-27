@@ -14,6 +14,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/camera_animation.h"
 #include "game/graphics/held_effect.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/world_tunables.h"
@@ -45,6 +46,7 @@ const StringId kDna("ITEM_ADN"), kMetroids("ITEM_METROID_COUNT"), kCatches("dnad
 const StringId kAreaOfSeal("collision_camera_004");
 
 constexpr float kFadeAlpha = 0.25f, kBlack[3] = {0, 0, 0};
+constexpr float kMapGoes = 0x1.55553ep-1f;            // *0x003C0C90, 0.6667
 constexpr float kHalfTurn = 0x1.921fb6p+1f, kTurn = 0x1.921fb6p+2f;
 
 CADNCameraCtrl* dna_camera() {
@@ -384,7 +386,7 @@ void CADNScannerUserComponent::begin_seeing_seal() {
     if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
 }
 
-// Left out: the lower screen's map goes meanwhile, with a sound (0x0051053C, 0x001E472C, 0x00510704); the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
+// Left out: what the lower screen's map shows of the seal (0x001E472C); the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
 void CADNScannerUserComponent::step_seeing_seal(float delta) {
     const auto& settings = CTunableADNScannerUserComponent::s_tunable;
     const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;
@@ -394,6 +396,7 @@ void CADNScannerUserComponent::step_seeing_seal(float delta) {
         if (!(canonical(dark + canonical(stays_dark * 0.5f)) < m_seal_for)) return;
         script::call("FirstTimeDNAStatueHint.OnEnterWithDNA");
         m_seal_step = 1;
+        if (g_minimap) g_minimap->follow_camera(kMapGoes);
         const CCameraComponent* const camera = game_camera(game_entities());
         const auto* const file = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
         if (file && file->m_animation) m_seal_seconds = file->m_animation->m_seconds, m_seal_for = 0;   // FIX (A): the original reads through null without a file
@@ -406,6 +409,7 @@ void CADNScannerUserComponent::step_seeing_seal(float delta) {
         if (!(canonical(canonical(m_seal_seconds - dark) - stays_dark) < m_seal_for)) return;
         fade.fade_out(dark, kFadeAlpha, kBlack, true);
         m_seal_step = 2;
+        if (g_minimap) g_minimap->go_back_to_her(kMapGoes);
         keep_game();
     } else if (m_seal_step == 2 && !fade.m_fade_in_waits && !fade.m_rectangle->m_is_fading) {
         fade.fade_in(stays_dark, dark, kFadeAlpha, kBlack);

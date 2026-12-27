@@ -5,6 +5,7 @@
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
@@ -68,11 +69,13 @@ void ignore_input(bool on) {
 // Left out: while its door still opens, which blocks are broken is written down (0x00270EA8).
 void CElevatorUsableComponent::go_on_using() {
     CUsableComponent::go_on_using();
+    if (g_minimap && plays_action(*entity, "initopenelevator")) g_minimap->lock(true);
     ignore_input(true);
 }
 
 void CElevatorUsableComponent::end_use(bool says_so) {
     const bool has_arrived = plays_action(*entity, "useelevatorendup") || plays_action(*entity, "useelevatorenddown");
+    if (g_minimap && has_arrived) g_minimap->lock(false);
     ignore_input(!has_arrived);
     CUsableComponent::end_use(says_so);
 }

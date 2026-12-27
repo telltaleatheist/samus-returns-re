@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/saving.h"
+#include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
@@ -38,7 +39,7 @@ Blackboard& GameObject::kept(Kept which) {
     return *boards[uint32_t(which)];
 }
 
-// Left out: the text about the game that a file is shown with, "Description" (0x001A4F4C), which husks were found (0x001A89C8), which blocks are broken (0x001AB1F8), and the minimap (0x0018F934).
+// Left out: the text about the game that a file is shown with, "Description" (0x001A4F4C), which husks were found (0x001A89C8) and which blocks are broken (0x001AB1F8).
 bool GameObject::keep(const String& key, const String& start_point, const Keeping& how) {
     Blackboard& from = kept(how.from);
     String last("");
@@ -59,7 +60,8 @@ bool GameObject::keep(const String& key, const String& start_point, const Keepin
         float played = 0;
         from.get(kGame.hash(), kPlayTime, &played);
         if (std::bit_cast<int32_t>(std::fabs(canonical(m_time_played - played))) >= std::bit_cast<int32_t>(1.0f)) from.set(kGame.hash(), kPlayTime, m_time_played);
-        log_once("A checkpoint keeps nothing yet of the blocks that are broken, the husks that were found and the map, as that isn't ported");
+        log_once("A checkpoint keeps nothing yet of the blocks that are broken and the husks that were found, as that isn't ported");
+        if (g_minimap) g_minimap->keep(from);
     }
     const bool to_fourth = how.to == Kept::kFourth;
     if (to_fourth)
@@ -198,7 +200,7 @@ void GameObject::go_back_to_checkpoint() {
     m_request.m5A = false;
 }
 
-// Left out: the music's (+0x44 of the object at *0x0076F2C8, 0x0057A988), and the minimap (0x005106AC).
+// Left out: the music's (+0x44 of the object at *0x0076F2C8, 0x0057A988).
 void GameObject::go_back_to(Kept which) {
     Blackboard& from = kept(which);
     if (from.has_section(kGame.hash())) {
@@ -211,6 +213,7 @@ void GameObject::go_back_to(Kept which) {
     take_players_out_of_scenario();
     reset_player();
     read_first_statue(m_board);
+    if (g_minimap) g_minimap->take_back(from);
     String level(""), scenario(""), start_point("");
     if (!from.has_section(kGame.hash()) || !from.get(kPlayer.hash(), StringId("LevelID"), &level) || !from.get(kPlayer.hash(), StringId("ScenarioID"), &scenario) ||
         !from.get(kPlayer.hash(), kStartPoint, &start_point))

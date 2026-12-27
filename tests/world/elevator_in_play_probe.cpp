@@ -87,14 +87,15 @@ void check_hold(uint32_t least) {
 
 // From yes until she stands in the other level.
 bool rides(uint32_t since, const Elevator& from, const Elevator& to, const char* picture) {
-    static bool deaf = false;
+    static bool deaf = false, was_locked = false;
     static float y = 0, moved = 0;
     static uint32_t there = 0;
-    if (!since) hold = {}, ride = {}, deaf = false, y = at().y, moved = 0, there = 0;
+    if (!since) hold = {}, ride = {}, deaf = was_locked = false, y = at().y, moved = 0, there = 0;
     press_a(since < 40 && since % 8 == 0 && menu().m_message.m_is_open);
     look_at_ride();
     if (is_in(from) && usable_of(from)->state() == CUsableComponent::kIsUsed) deaf |= dynamic_cast<CInputComponent*>(who().way(Way::kInput))->is_input_ignored();
     if (is_in(from)) look_at_hold(from);
+    was_locked |= is_in(from) && g_minimap->m_is_locked;
     if (is_in(from)) moved = std::max(moved, std::fabs(at().y - y));
     if (since == 60 && picture) save(picture);
     if (since == 110 && picture) save((std::string(picture) + "_moves").c_str());
@@ -103,9 +104,18 @@ bool rides(uint32_t since, const Elevator& from, const Elevator& to, const char*
     if (since < there + 2) return false;
     check_hold(60);
     check(moved > 600, "that is far out of sight");
+    check(was_locked, "the map stays where the elevator is");
     check(deaf && ride.steps > 30 && ride.was_seen, "she can't leave it, and the map of the world shows it: " + std::to_string(ride.steps) + " steps");
     check(&from == &kUpper ? ride.down > ride.up * 5 : ride.up > ride.down * 5, "the light runs the way the elevator goes: " + std::to_string(ride.down) + " steps down, " + std::to_string(ride.up) + " up");
     return true;
+}
+
+// How many squares of each map she has been in.
+std::vector<size_t> seen;
+std::vector<size_t> squares_seen() {
+    std::vector<size_t> all;
+    for (const MinimapScenario& each : g_minimap->m_maps) all.push_back(size_t(std::ranges::count_if(each.m_cells, &MinimapCell::been_there)));
+    return all;
 }
 
 // As it comes to rest she can go.
@@ -129,6 +139,7 @@ bool arrives(uint32_t since, const Elevator& where, const char* picture) {
     const float above = at().y - one_called(where.usable)->place.place().y;
     check(grab_of(who())->m_state == CGrabComponent::State::kNone && above > 100 && above < 200, "it lets her go, and she stands on it, " + std::to_string(above) + " above its place");
     check(showed_map, "the map of the world is there once more, then the HUD, and she can go after " + std::to_string(since) + " steps");
+    check(!g_minimap->m_is_locked && g_minimap->m_shown && g_minimap->m_shown->m_data.has(g_game->m_scenario), "the map is the new level's, and goes with her");
     check(kept_start() == where.start, "a checkpoint is kept there: " + kept_start());
     return true;
 }
@@ -189,8 +200,13 @@ const std::vector<Part> kParts = {
     {"rides up", 900, [](uint32_t since) { return rides(since, kLower, kUpper, "elevator_rides_back"); }},
     {"arrives above", 500, [](uint32_t since) { return arrives(since, kUpper, nullptr); }},
     {"a save", 100, [](uint32_t since) {
-        if (!since) check(g_game->save(String("AProbe"), String("[MANTAIN]"), true, {}), "the game is saved");
+        if (!since) {
+            seen = squares_seen();
+            check(g_game->save(String("AProbe"), String("[MANTAIN]"), true, {}), "the game is saved");
+        }
         if (since < 60) return false;
+        for (MinimapScenario& each : g_minimap->m_maps)
+            for (MinimapCell& cell : each.m_cells) cell.m_state = 0;
         check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "and goes on from its files");
         return true;
     }},
@@ -199,6 +215,9 @@ const std::vector<Part> kParts = {
         const CEntity* const start = one_called(kUpper.start);
         std::printf("  she is at %.0f %.0f, the start point at %.0f %.0f\n", double(at().x), double(at().y), double(start->place.place().x), double(start->place.place().y));
         check(std::hypot(start->place.place().x - at().x, start->place.place().y - at().y) < 100 && has_all(), "she stands at the elevator, with all of it");
+        const std::vector<size_t> now = squares_seen();
+        std::printf("  the map has %zu and %zu squares\n", now.at(0), now.at(1));
+        check(now == seen && now[0] > 1 && now[1] > 0, "the map knows where she has been in both levels");
         push(1, 0);
         return true;
     }},
@@ -210,4 +229,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("elevator-in-play", 4200, 29); }
+int main() { return play("elevator-in-play", 4200, 34); }

@@ -114,7 +114,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 3. **An event of the elevator's own action, 89, begins the ride** (0x357CBC, 0x3C75E8): the function in the platform's settings is called with the platform, Samus and the elevator, and that loads the other level. The event goes to the usable part of the entity whose action it is, else to its smart object, which passes it on while it is in use (0x3A0520, 0x519C00), else to the player's movement.
 4. **There she starts on the other elevator**, which plays the end of its ride, with the energy, missiles and items that she had. As that is over she hears the pad again (0x3C7678), the HUD comes back, and a checkpoint is kept under the level's name (0x3C7364), so Continue leads there.
 
-**Left out:** the music and the level's sounds (0x172CA4, 0x365CF4), what the map of the level is told (0x508660, 0x50885C), which blocks are broken (0x270EA8), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
+**Left out:** the music and the level's sounds (0x172CA4, 0x365CF4), which blocks are broken (0x270EA8), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
 
 **The ride itself** is about 800 to 900 units long, down or up, before the other level comes, and as long again there. Samus goes along with it all the way, as it holds her.
 

@@ -1,0 +1,169 @@
+// Where Samus is on the map, and which squares she sees on her way. docs/minimap.md.
+#include "game/minimap/minimap.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <utility>
+
+#include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_controller.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/menus/world_map_areas.h"
+#include "game/world/ball_movement.h"
+#include "game/world/entity_lists.h"
+
+namespace msr::game {
+
+Minimap* g_minimap = nullptr;
+
+Minimap::Minimap() { g_minimap = this; }
+
+Minimap::~Minimap() {
+    if (g_game) keep(g_game->m_board);
+    if (g_minimap == this) g_minimap = nullptr;
+}
+
+// Left out: all of its look, and that the scripts hear of it ("minimap.SetScenarioSelected").
+void Minimap::show(const String& group, const StringId& level, const OpenFile& open) {
+    if (*group.c_str() && !(m_group == group.c_str())) {
+        put_away();
+        m_group = group;
+        m_maps.clear();
+        m_last = nullptr;                            // FIX (A): the original keeps the address of what is gone
+        for (MinimapData& each : read_minimaps(group.c_str(), open)) m_maps.emplace_back(std::move(each));
+        for (MinimapScenario& each : m_maps) each.take_back(g_game->m_board);
+    }
+    MinimapScenario* const its = find(level);
+    if (m_shown == its) return;
+    put_away();
+    m_shown = its;
+    if (!its) return;                                // FIX (A): the original numbers the level first, by null
+    its->m_level = its->m_data.number_of(level);
+    keep_as_known(its->m_data.m_name, its->m_data.m_levels[0]);
+}
+
+void Minimap::put_away() {
+    if (m_shown) keep(g_game->m_board);
+    m_shown = nullptr;
+}
+
+void Minimap::keep(Blackboard& board) {
+    for (MinimapScenario& each : m_maps) each.keep(board);
+}
+
+void Minimap::take_back(Blackboard& board) {
+    for (MinimapScenario& each : m_maps) each.take_back(board);
+}
+
+MinimapScenario* Minimap::find(const StringId& level) {
+    MinimapScenario* found = nullptr;                // the last, if there are several
+    for (MinimapScenario& each : m_maps)
+        if (each.m_data.has(level)) found = &each;
+    return found;
+}
+
+void Minimap::follow_camera(float seconds) {
+    m_follows_camera = m_stays_there = true;
+    m_moves_for = seconds;
+}
+
+void Minimap::go_back_to_her(float seconds) {
+    m_last = nullptr;
+    m_last_column = m_last_row = kNowhere;
+    m_stays_there = false;
+    m_moves_for = seconds;
+}
+
+void Minimap::step(float seconds, uint32_t level) {
+    if ((m_is_locked && !m_instead.get()) || !g_game || g_game->m_request.m_asked) return;
+    if (const CEntity* const player = game_entities().m_player.get()) look_around(*player, seconds, level);
+    m_instead = EntityHandle();
+}
+
+void Minimap::see(int32_t column, int32_t row) {
+    if (MinimapCell* const cell = m_shown->cell(column, row)) m_shown->set_seen(*cell, true);
+}
+
+// Each square on the way from the last one, along its row at the new height and then up or down. The new one, too.
+void Minimap::see_between(int32_t column, int32_t row) {
+    const auto go = [](int32_t from, int32_t to, auto see_it) {
+        if (std::abs(to - from) <= 1) return;
+        while (from != to) see_it(from += to > from ? 1 : -1);
+    };
+    go(m_last_column, column, [&](int32_t at) { see(at, row); });
+    go(m_last_row, row, [&](int32_t at) { see(column, at); });
+}
+
+// She went across a corner: of the two other squares there, one is seen that she hasn't been in and that has no wall in her way. Which one is tried first depends on the side that she goes to.
+void Minimap::see_corner(int32_t column, int32_t row) {
+    const int32_t right = column - m_last_column, up = row - m_last_row;
+    if (std::abs(right) != 1 || std::abs(up) != 1) return;
+    MinimapCell *const beside = m_shown->cell(m_last_column, row), *const over = m_shown->cell(column, m_last_row);
+    if (!beside || !over) return;
+    // The walls that would be in her way in the square of her old row; in the one of her old column it is the others.
+    const uint8_t in_the_way = right > 0 ? (up < 0 ? 0x66 : 0x55) : (up > 0 ? 0x99 : 0xAA);
+    const auto is_open = [](const MinimapCell& cell, uint8_t walls) { return cell.m_square && !cell.been_there() && !(cell.m_square->m_walls & walls); };
+    const bool by_old_column = is_open(*beside, static_cast<uint8_t>(~in_the_way)), by_old_row = is_open(*over, in_the_way);
+    if (by_old_column && (right > 0 || !by_old_row))
+        m_shown->set_seen(*beside, true);
+    else if (by_old_row)
+        m_shown->set_seen(*over, true);
+}
+
+// Left out: a square that the HUD has it show (0x0051002C, 0x0051019C), the radar, which hears of a new square (0x001F4978), and how it moves there.
+void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) {
+    if (!m_shown || level == StringId().hash() || std::ranges::none_of(m_shown->m_data.m_levels, [&](const StringId& each) { return each.hash() == level; })) return;
+    constexpr float kStands = 0x1.529fb2p+6f, kAbove = 100.0f;   // 84.656
+    Vector3 place = player.place.place();
+    const CComponent* const movement = player.way(Way::kMovement);
+    if (!movement || !is_a(*movement, &CMorphBallMovement::s_class)) place.y -= kStands;   // FIX (A): without a movement the original reads through null
+    const CEntity* const instead = m_instead.get();
+    if (m_follows_camera) {
+        const CCameraComponent* const camera = game_camera(game_entities());
+        const CCameraCtrl* const first = camera ? camera->first() : nullptr;
+        place = first ? first->m_now.position : Vector3{0, 0, 0};
+    } else if (instead) {
+        place = instead->place.place();
+        place.y += kAbove;
+    }
+    const MinimapData& map = m_shown->m_data;
+    const Vector2& offset = map.m_offsets[m_shown->m_level];
+    int32_t column = kNowhere, row = kNowhere;
+    map.find({place.x + offset.x * map.m_square_size.x, place.y + offset.y * map.m_square_size.y}, m_shown->m_level, m_last, m_last_column, m_last_row, column, row);
+    const auto is_there = [&](int32_t at_column, int32_t at_row) {
+        const MinimapCell* const cell = m_shown->cell(at_column, at_row);
+        return cell && cell->m_square;
+    };
+    const auto is_near = [](int32_t a, int32_t b) {
+        const auto apart = static_cast<int32_t>(static_cast<uint32_t>(a) - static_cast<uint32_t>(b));
+        return apart >= -1 && apart <= 1;
+    };
+    if (!is_there(column, row)) {
+        if (m_last_column < 0 || m_last_row < 0) return;
+        if (is_near(column, m_last_column) && is_there(m_last_column, row))
+            column = m_last_column;
+        else if (is_near(row, m_last_row) && is_there(column, m_last_row))
+            row = m_last_row;
+        else
+            return;
+    }
+    if (!m_follows_camera && !instead && m_last_column != kNowhere && m_last_row != kNowhere && !m_jumps) {
+        see_between(column, row);
+        see_corner(column, row);
+    }
+    m_jumps = false;
+    if (!m_follows_camera && (column != m_last_column || row != m_last_row)) {
+        m_last_column = column, m_last_row = row;
+        m_last = map.square(column, row);
+    }
+    see(column, row);
+    if (!m_follows_camera) return;
+    if (m_moves_for > 0)
+        m_moves_for -= seconds * 0.5f;
+    else if (!m_stays_there)
+        m_follows_camera = false;
+}
+
+}  // namespace msr::game

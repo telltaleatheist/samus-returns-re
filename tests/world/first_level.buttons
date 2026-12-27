@@ -582,6 +582,7 @@ none free 900
 none 30
 mark area1
 expect area
+expect seen 139                # squares of the map; the original's step sees the same on this way
 expect energy 1
 expect ITEM_MORPH_BALL 1
 expect ITEM_WEAPON_CHARGE_BEAM 1

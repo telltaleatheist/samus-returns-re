@@ -12,6 +12,7 @@
 #include "game/menus/message_window.h"
 #include "game/menus/tutorial_window.h"
 #include "game/menus/world_map_areas.h"
+#include "game/minimap/minimap.h"
 
 namespace msr::game {
 
@@ -111,6 +112,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
     AeionBar m_aeion_bar;                                 // +0x268
+    Minimap m_minimap;                                    // +0x550, one of its widgets in the original
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
     PartRef<CDisplayObjectContainer> m_top_info;          // +0x56C
     PartRef<CLabel> m_title;                              // +0x570

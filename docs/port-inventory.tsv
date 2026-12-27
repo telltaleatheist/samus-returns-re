@@ -2030,8 +2030,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001501FC	20				gui	weak	related code 0.65, strength 0.8: neighbors			
 00150210	1376	12			unknown	none	no evidence	src/game/menus/main_menu_questions.cpp	menu_scripts_of_the_dump	
 00150770	528	44			gui	weak	related code 0.74, strength 1.2: neighbors	src/game/menus/stage_camera.cpp	make_camera_00150770 pictures_on_stages	
-00150980	1556	76			gui	likely	related code 0.94, strength 6.3: callees, callers, neighbors			
-00150F94	36				gui	weak	related code 0.77, strength 1.5: neighbors, callees			
+00150980	1556	76			gui	likely	related code 0.94, strength 6.3: callees, callers, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play	
+00150F94	36				gui	weak	related code 0.77, strength 1.5: neighbors, callees	src/game/minimap/minimap.cpp put_away	elevator_in_play	
 00150FB8	76				gui	weak	related code 0.61, strength 0.7: neighbors			
 00151004	56				gui	weak	related code 0.62, strength 1.6: callers, neighbors			
 0015103C	72	8			unknown	none	no evidence			
@@ -2212,7 +2212,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00158614	1832	52		934	world	high	class 0079BF74: sets its vtable			
 00158D3C	28				unknown	none	no evidence			
 00158D58	20				unknown	none	no evidence			
-00158D6C	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC			
+00158D6C	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC	src/game/minimap/minimap.cpp look_around	minimap minimap_real	
 00158D8C	172	8			graphics-engine	weak	related code 0.68, strength 1.9: neighbors, callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 00158E38	20				unknown	none	no evidence			
 00158E4C	400	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
@@ -2407,13 +2407,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016A448	12	4	returns constant	822	gui	high	file 822: reads its variable 00797FE8			
 0016A454	684	36		1087	gui	high	file 1087: reads its variable 007C4228			
 0016A700	572	16		1087	gui	high	file 1087: reads its variable 007C4228			
-0016A93C	24			1087	gui	high	file 1087: between 0016A700 and 0016A954			
+0016A93C	24			1087	gui	high	file 1087: between 0016A700 and 0016A954	src/game/minimap/map_files.cpp number_of		
 0016A954	2852	124		1087	gui	high	file 1087: reads its variable 007C4278			
 0016B478	72				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/sprite_sheet.cpp SpriteSheet::remove_item	script_calls	
 0016B4C0	124	16		952	gui	high	class 0079C9D4: constructor			
 0016B53C	160				gui	weak	related code 0.85, strength 2.5: neighbors, callers			
 0016B5DC	40	4			gui	weak	related code 0.80, strength 2.1: neighbors, callers	src/game/menus/stage.cpp	menu_scripts_of_the_dump	
-0016B604	368	28			gui	likely	related code 0.88, strength 3.3: callees, neighbors			
+0016B604	368	28			gui	likely	related code 0.88, strength 3.3: callees, neighbors	src/game/minimap/minimap.cpp show	first_level elevator_in_play	
 0016B774	396	4		820	gui	high	file 820: reads its variable 00755E78			
 0016B900	20				unknown	none	no evidence			0016B914
 0016B914	1136	56			gui	weak	related code 0.70, strength 4.8: callers, neighbors, shared data			
@@ -2886,27 +2886,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54			
 0018D330	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018D360	524				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
-0018D56C	448	8			gui	likely	related code 0.91, strength 2.3: callers, neighbors			
-0018D72C	828	8			gui	likely	related code 1.00, strength 5.0: shared data, callers, neighbors			
+0018D56C	448	8			gui	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/minimap/minimap_scenario.cpp keep	minimap minimap_real	
+0018D72C	828	8			gui	likely	related code 1.00, strength 5.0: shared data, callers, neighbors	src/game/minimap/minimap_scenario.cpp take_back	minimap minimap_real	
 0018DA68	524				gui	likely	related code 0.94, strength 3.4: neighbors, callers			
 0018DC74	80				gui	likely	related code 1.00, strength 2.2: callers, neighbors, callees			0018DCC4
 0018DCC4	384	4			gui	likely	related code 0.93, strength 2.7: callers, neighbors			
 0018DE44	296	8			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018DF6C	380	4			gui	likely	related code 1.00, strength 3.2: callers, neighbors			
-0018E0E8	48				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
+0018E0E8	48				gui	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/minimap/map_files.cpp number_of		
 0018E118	184				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_container.cpp	container_remove_0018E118	
 0018E1D0	232	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/menus/display_container.cpp	container_add_first_0018E1D0	
 0018E2B8	284	4			gui	weak	related code 0.77, strength 3.0: neighbors, callers	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
 0018E3D4	340				gui	weak	related code 0.77, strength 3.0: neighbors, callers	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
 0018E528	12	4	returns constant	950	gui	high	file 950: reads its variable 0079C8BC			
 0018E534	2196	52		820	gui	high	file 820: reads its variable 00755EA0			
-0018EDC8	564	8		820	gui	high	file 820: between 0018E534 and 0018F484			
+0018EDC8	564	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp show	first_level	
 0018EFFC	728	44		820	gui	high	file 820: between 0018E534 and 0018F484			
-0018F2D4	284	8		820	gui	high	file 820: between 0018E534 and 0018F484			
+0018F2D4	284	8		820	gui	high	file 820: between 0018E534 and 0018F484	src/game/minimap/minimap.cpp put_away	elevator_in_play	
 0018F3F0	148	4		820	gui	high	file 820: between 0018E534 and 0018F484			
 0018F484	632	40		820	gui	high	file 820: reads its variable 00797EA0			
 0018F6FC	568	36		820	gui	high	file 820: reads its variable 00797EC0			
-0018F934	48				unknown	none	no evidence			
+0018F934	48				unknown	none	no evidence	src/game/minimap/minimap.cpp keep	elevator_in_play	
 0018F964	16	4			engine	high	read: the default allocator			
 0018F974	248	64			engine	weak	related code 1.00, strength 1.0: neighbors	src/game/resource/resource_manager.cpp		
 0018FA6C	32				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
@@ -3385,15 +3385,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AE500	16	4			sdk	likely	related code 1.00, strength 3.8: callers, neighbors, shared data			
 001AE510	16	4			sdk	likely	related code 0.94, strength 3.0: callers, neighbors, shared data			
 001AE520	244				gui	likely	related code 0.90, strength 3.0: callers	src/game/menus/menu_parts.cpp	menu_scripts	
-001AE614	24				unknown	none	no evidence			001AE62C
-001AE62C	16				unknown	none	no evidence			
+001AE614	24				unknown	none	no evidence	src/game/minimap/minimap.cpp g_minimap	first_level	001AE62C
+001AE62C	16				unknown	none	no evidence	src/game/minimap/minimap.cpp g_minimap	first_level	
 001AE63C	32	8			gui	likely	related code 1.00, strength 2.1: callers, neighbors			
 001AE65C	32	8			gui	likely	related code 1.00, strength 2.1: callers, neighbors			
 001AE67C	32	8			gui	likely	related code 1.00, strength 2.2: callers, neighbors			
 001AE69C	32	8			gui	likely	related code 1.00, strength 2.7: callers, neighbors			
 001AE6BC	44	8			gui	likely	related code 1.00, strength 2.4: callers, neighbors			
 001AE6E8	44	4			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
-001AE714	2252	76			gui	likely	related code 1.00, strength 6.5: neighbors, callees, callers			
+001AE714	2252	76			gui	likely	related code 1.00, strength 6.5: neighbors, callees, callers	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
 001AEFE0	304	24			gui	likely	related code 1.00, strength 2.2: callers, neighbors			
 001AF110	56	4			gui	likely	related code 1.00, strength 3.7: neighbors, callers, callees			
 001AF148	456	36			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
@@ -3416,7 +3416,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B05DC	1020				gui	likely	related code 0.89, strength 2.3: neighbors, callers	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 001B09D8	380	4			gui	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 001B0B54	972				gui	likely	related code 0.95, strength 3.7: callers, neighbors	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
-001B0F20	384	12		822	gui	high	class 00797FE8: constructor			
+001B0F20	384	12		822	gui	high	class 00797FE8: constructor	src/game/minimap/minimap_scenario.cpp MinimapScenario	minimap minimap_real	
 001B10A0	164	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors			
 001B1144	168	4			gui	weak	related code 0.79, strength 1.7: neighbors, callees			
 001B11EC	8				gui	likely	related code 1.00, strength 2.0: callers, neighbors			001B11F4
@@ -3834,14 +3834,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C9F5C	32				gui	weak	related code 0.75, strength 3.6: callers, neighbors	src/game/menus/sprite_sheet.cpp SpriteSheets::item	script_calls	
 001C9F7C	12				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/menus/menu_manager.cpp	menu_sort_widgets_001C9F7C	
 001C9F88	136				gui	likely	related code 0.89, strength 4.2: callers, neighbors	src/game/menus/menu_manager.cpp	menu_redraw_later_001C9F88	
-001CA010	424	84			gui	likely	related code 0.96, strength 5.7: shared data, neighbors, callers			
+001CA010	424	84			gui	likely	related code 0.96, strength 5.7: shared data, neighbors, callers	src/game/minimap/map_files.cpp nudge	minimap minimap_real	
 001CA1B8	8				gui	likely	related code 0.94, strength 2.5: callers, neighbors			001CA1C0
 001CA1C0	148	4			gui	likely	related code 1.00, strength 3.0: callers, shared data, neighbors			
 001CA254	8				gui	likely	related code 1.00, strength 3.0: neighbors, callers			001CA25C
 001CA25C	140				gui	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
 001CA2E8	144	4			gui	likely	related code 1.00, strength 8.1: callers, neighbors	src/game/menus/display_object.cpp	widget_set_color_001CA2E8	
 001CA378	164				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/event_handlers.cpp	event_handlers_during_an_event	
-001CA41C	1636	16			gui	likely	called only by 001CBC24 and what it calls			
+001CA41C	1636	16			gui	likely	called only by 001CBC24 and what it calls	src/game/minimap/minimap_scenario.cpp MinimapScenario	minimap minimap_real	
 001CAA80	3200	40			gui	weak	related code 0.72, strength 3.8: callers, neighbors, shared data			
 001CB700	460	24			gui	weak	related code 0.62, strength 3.7: callers, shared data, neighbors			
 001CB8CC	856	32			gui	weak	related code 0.79, strength 7.5: shared data, callers, neighbors			
@@ -3850,12 +3850,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CD118	768	24			gui	weak	related code 0.78, strength 4.1: shared data, neighbors, callers			
 001CD418	1080	72			unknown	none	no evidence			
 001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors	src/game/menus/sprite_sheet.h	label_steps sprite_functions_00505C50	
-001CD8C0	112				gui	likely	related code 1.00, strength 3.0: neighbors, callers			
-001CD930	68	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
-001CD974	2300	120			gui	likely	related code 0.87, strength 7.4: shared data, neighbors			
-001CE270	2504	124			gui	likely	related code 0.87, strength 7.5: shared data, neighbors			
-001CEC38	12				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
-001CEC44	264	20			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
+001CD8C0	112				gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
+001CD930	68	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
+001CD974	2300	120			gui	likely	related code 0.87, strength 7.4: shared data, neighbors	src/game/minimap/map_files.cpp read_level	minimap minimap_real	
+001CE270	2504	124			gui	likely	related code 0.87, strength 7.5: shared data, neighbors	src/game/minimap/map_files.cpp read_level	minimap minimap_real	
+001CEC38	12				gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
+001CEC44	264	20			gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/minimap/map_files.cpp read_minimaps	minimap minimap_real	
 001CED4C	332	4			gui	likely	related code 0.88, strength 2.0: callers, neighbors, callees			
 001CEE98	308	12			unknown	none	no evidence			
 001CEFCC	688	4		822	gui	high	file 822: reads its variable 00756254			
@@ -4045,7 +4045,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D88B4	200	4			unknown	none	no evidence	src/game/graphics/vertex_numbers.cpp	set_rows_001B4DB8	
 001D897C	336	12			unknown	none	no evidence	src/game/menus/placement.cpp	placement_origin_in_001D897C	
 001D8ACC	332				gui	weak	related code 0.79, strength 1.8: callers	src/game/menus/placement.cpp	placement_combine_001D8ACC	
-001D8C18	404				unknown	none	no evidence			
+001D8C18	404				unknown	none	no evidence	src/game/minimap/map_files.cpp find	minimap minimap_real	
 001D8DAC	32				unknown	none	no evidence			
 001D8DCC	116				unknown	none	no evidence			
 001D8E40	468	28			unknown	none	no evidence	src/game/math/angles.cpp	movements	
@@ -4083,7 +4083,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9E7C	16				unknown	none	no evidence	src/game/graphics/object_place.h place		
 001D9E8C	168	4			unknown	none	no evidence			
 001D9F34	20	4			unknown	none	no evidence			
-001D9F48	28				gui	weak	related code 0.68, strength 2.1: callers			
+001D9F48	28				gui	weak	related code 0.68, strength 2.1: callers	src/game/minimap/minimap_scenario.cpp take_back	minimap minimap_real	
 001D9F64	368	72			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	atanf_001D9F64 lua_scripts lua_suite	
 001DA0D4	432	64			unknown	none	no evidence	src/crt/float_math.cpp	lua_scripts lua_suite tanf_001DA0D4	
 001DA284	2268	220			sdk	high	same code as A Link Between Worlds 00592430			
@@ -4204,7 +4204,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E3788	40	4			gui	likely	related code 0.92, strength 5.0: callers, neighbors	src/game/menus/display_object.cpp	menu_scripts_of_the_dump	
 001E37B0	668	60			gui	likely	called only by 001CBC24 and what it calls			
 001E3A4C	152				gui	likely	related code 0.88, strength 2.5: neighbors, callers			
-001E3AE4	56				gui	likely	related code 1.00, strength 3.1: callers, neighbors			
+001E3AE4	56				gui	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/minimap/map_files.cpp read_level	minimap minimap_real	
 001E3B1C	348	4			gui	likely	related code 0.89, strength 2.3: neighbors, callers			
 001E3C78	180				gui	likely	related code 1.00, strength 2.1: callers, neighbors			
 001E3D2C	20				gui	likely	related code 0.87, strength 2.3: neighbors, callers			
@@ -4351,7 +4351,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EC0D8	160	8			sdk	high	same code as A Link Between Worlds 00561600			
 001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/placement.cpp	placement_outside_001EC178	
 001EC200	308	4			gui	weak	related code 0.68, strength 2.3: callers, callees			
-001EC334	480				unknown	none	no evidence			
+001EC334	480				unknown	none	no evidence	src/game/minimap/map_files.cpp find	minimap minimap_real	
 001EC514	188	20			unknown	none	no evidence			
 001EC5D0	128	4			unknown	none	no evidence			
 001EC650	268	36			unknown	none	no evidence			
@@ -4385,7 +4385,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ED38C	120				unknown	none	no evidence	src/game/world/action_tags.cpp action_has	actions, actions_real	
 001ED404	32				unknown	none	no evidence			001ED424
 001ED424	52	4			unknown	none	no evidence			
-001ED458	20				unknown	none	no evidence			
+001ED458	20				unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp take_back	minimap minimap_real	
 001ED46C	44				sdk	high	same code as A Link Between Worlds 0058FBFC	src/crt/float_math.cpp	asinf_001FE194 atan2f_001FE2CC atanf_001D9F64 expf_005E8DD8 lua_scripts powf_0020B850 sinf_001ED860 sinhf_005E9420 tanf_001DA0D4 tanhf_005E9574	
 001ED498	200	4			sdk	high	same code as A Link Between Worlds 005902C4			
 001ED560	404	8			sdk	high	same code as A Link Between Worlds 0059038C			
@@ -4500,7 +4500,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F58B0	572	16			gui	weak	related code 0.83, strength 4.1: neighbors, shared data, callers			
 001F5AEC	3172	84		1087	gui	high	file 1087: reads its variable 007C4278			
 001F6750	340				gui	weak	related code 0.61, strength 2.0: neighbors, callers			
-001F68A4	68				unknown	none	no evidence			
+001F68A4	68				unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp cell	minimap minimap_real	
 001F68E8	92				gui	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 001F6944	332	16			unknown	none	no evidence	src/game/math/matrix.cpp	camera_works_out_00586974	
 001F6A90	156	8			unknown	none	no evidence	src/game/math/matrix.cpp turn_about_z	shot_pictures shot_picture_corners	
@@ -4573,7 +4573,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FB5EC	132	8			unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
 001FB670	172				unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
 001FB71C	568	20		949	gui	high	file 949: reads its variable 00761FF8	src/game/menus/placement.cpp	placement_box_001FB71C	
-001FB954	172				unknown	none	no evidence			
+001FB954	172				unknown	none	no evidence	src/game/minimap/map_files.cpp holds	minimap minimap_real	
 001FBA00	308				unknown	none	no evidence			
 001FBB34	3504	60			collision	high	read: tests a pair of shapes by their kinds	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FC8E4	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
@@ -4674,7 +4674,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00204A74	12	4		1134	sdk	high	file 1134: reads its variable 0076C9F0			
 00204A80	12	4	returns constant		sdk	likely	related code 0.89, strength 3.1: callers, neighbors			
 00204A8C	160	16			graphics-engine	likely	related code 0.86, strength 5.6: callers	src/game/math/vector2.cpp	table_sin_cos_00204A8C	
-00204B2C	196	4			unknown	none	no evidence			
+00204B2C	196	4			unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp set_seen	minimap minimap_real	
 00204BF0	228	8			gui	weak	related code 0.69, strength 1.8: callers			
 00204CD4	624	24			unknown	none	no evidence			
 00204F44	776	8			unknown	none	no evidence	src/game/math/matrix.cpp inverse	particle_files particle_files_real	
@@ -4779,7 +4779,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020F938	60	4			sdk	high	same code as A Link Between Worlds 003D2D40			
 0020F974	12	4	returns constant		sdk	likely	related code 0.96, strength 3.7: neighbors, callers			
 0020F980	260	4		1184	sdk	high	same code as A Link Between Worlds 003DDA44			
-0020FA84	28				unknown	none	no evidence			
+0020FA84	28				unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp set_seen	minimap minimap_real	
 0020FAA0	172				unknown	none	no evidence			
 0020FB4C	64	8			unknown	none	no evidence	src/game/math/matrix.cpp	camera_works_out_00586974	
 0020FB8C	100				unknown	none	no evidence	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
@@ -5525,7 +5525,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233EB4	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp come_back_to_hud	hud_of_the_dump, drops_in_play	
 00233ED4	240	16			lua	high	in the script function table 006C6BE8			
 00233FC4	116	12			lua	high	in the script function table 006C6BE8			
-00234038	48	4			lua	high	in the script function table 006C6BE8			
+00234038	48	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp lock_map		
 00234068	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00234078	64	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_step_first_fade_00234078	
 002340B8	116	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_camera_fx_preset		
@@ -5609,7 +5609,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023796C	88	8			lua	high	in the script function table 006C6BE8			
 002379C4	64	4			lua	high	in the script function table 006C6BE8			
 00237A04	1884	64			lua	high	in the script function table 006C6BE8			
-00238160	60	4			lua	high	in the script function table 006C6BE8			
+00238160	60	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp unlock_map		
 0023819C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002381AC	1080	40			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp get_prop	script_calls	
 002385E4	2060	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp set_prop	script_calls	
@@ -5777,7 +5777,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240844	108	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002408B0	140	16			lua	high	in the script function table 006C6BE8			
 0024093C	332	24			lua	high	in the script function table 006C6BE8			
-00240A88	32	4			lua	high	in the script function table 006C6BE8			
+00240A88	32	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp visit_all_of_map		
 00240AA8	128	12			lua	high	in the script function table 006C6BE8			
 00240B28	112	8			lua	high	in the script function table 006C6BE8			
 00240B98	24	8		677	lua	high	in the script function table 006C6BE8			
@@ -5838,7 +5838,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243EF4	204	12			lua	high	in the script function table 006C6BE8			
 00243FC0	108	8			lua	high	in the script function table 006C6BE8			
 0024402C	948	48			lua	high	in the script function table 006C6BE8			
-002443E0	92	8			lua	high	in the script function table 006C6BE8			
+002443E0	92	8			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp visit_all_of_map_with		
 0024443C	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp keep_hud_away	hud_of_the_dump	
 0024445C	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_attraction_radius	script_calls	
 002444B8	64	12			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
@@ -5865,11 +5865,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244CF8	188	12			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp set_sprite_sheet_item_frame	script_calls	
 00244DB4	124	8			lua	high	in the script function table 006C6BE8			
 00244E30	84	12			lua	high	in the script function table 006C6BE8			
-00244E84	152	12			lua	high	in the script function table 006C6BE8			
+00244E84	152	12			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp show_elevator_on_map	first_level elevator_in_play	
 00244F1C	28	4			lua	high	in the script function table 006C6BE8			
 00244F38	100	4			lua	high	in the script function table 006C6BE8			
 00244F9C	28	4			lua	high	in the script function table 006C6BE8			
-00244FB8	32	4			lua	high	in the script function table 006C6BE8			
+00244FB8	32	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp visit_and_scan_all_of_map		
 00244FD8	60	8			lua	high	in the script function table 006C6BE8			
 00245014	148	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 002450A8	48	4			lua	high	in the script function table 006C7E18			
@@ -6478,7 +6478,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
 00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
-00270C3C	36				unknown	none	no evidence			
+00270C3C	36				unknown	none	no evidence	src/game/script/minimap_functions.cpp visit_all_of_map		
 00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
 00270CB8	92	36			unknown	none	no evidence			
 00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/checkpoint.cpp GameObject::write_save	save_0026F074, new_game_in_play	
@@ -15409,7 +15409,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A33A0	140	4			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::load		
 004A342C	244	28			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::set	script_calls	
 004A3520	60	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors			
-004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
+004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/minimap/minimap_scenario.cpp visit_and_scan_all	minimap minimap_real	
 004A3590	4		fields	952	gui	high	class 0079C9D4: fields			
 004A3594	64		create	819	gui	high	class 00797D48: create			
 004A35D4	376	12		819	gui	high	file 819: between 004A3594 and 004A3B8C			
@@ -15919,7 +15919,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E5E2C	120	20			gui	likely	related code 1.00, strength 2.0: neighbors			
 004E5EA4	1516	48		822	gui	high	file 822: reads its variable 00756250			
 004E6490	4		fields	822	gui	high	class 00797FE8: fields			
-004E6494	456	20		822	gui	high	file 822: between 004E6490 and 004E697C			
+004E6494	456	20		822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp visit_all	minimap minimap_real	
 004E665C	244			822	gui	high	file 822: between 004E6490 and 004E697C			
 004E6750	68			822	gui	high	file 822: between 004E6490 and 004E697C			
 004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C			
@@ -15928,8 +15928,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E6984	724	108	fields	822	gui	high	class 00798044: fields	src/game/tunables/world_tunables.cpp CTunableMinimapScenario::declare	registrations	
 004E6C58	16			822	gui	high	class 00798044: vtable			
 004E6C68	4			822	gui	high	class 00798044: vtable			
-004E6C6C	376	16		822	gui	high	file 822: between 004E6C68 and 004E7034			
-004E6DE4	592	20		822	gui	high	file 822: between 004E6C68 and 004E7034			
+004E6C6C	376	16		822	gui	high	file 822: between 004E6C68 and 004E7034	src/game/script/minimap_functions.cpp visit_all_of_map_with		
+004E6DE4	592	20		822	gui	high	file 822: between 004E6C68 and 004E7034	src/game/minimap/minimap_scenario.cpp visit_and_scan_all	minimap minimap_real	
 004E7034	2776	124		822	gui	high	file 822: reads its variable 00756250			
 004E7B0C	524				gui	likely	inside the block of GUI code			
 004E7D18	96	4			gui	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
@@ -16272,12 +16272,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00506D10	40	4			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	widget_fourth_effect	
 00506D38	52			820	gui	high	class 00797E50: vtable			
 00506D6C	52			820	gui	high	class 00797E50: vtable			
-00506DA0	104			820	gui	high	file 820: between 00506D6C and 00506E08			
+00506DA0	104			820	gui	high	file 820: between 00506D6C and 00506E08	src/game/minimap/minimap.cpp find	elevator_in_play	
 00506E08	52			820	gui	high	class 00797E50: vtable			
 00506E3C	64		create	820	gui	high	class 00797E50: create			
-00506E7C	168	4		820	gui	high	class 00797E50: vtable			
+00506E7C	168	4		820	gui	high	class 00797E50: vtable	src/game/minimap/minimap.cpp ~Minimap	elevator_in_play	
 00506F24	12			820	gui	high	file 820: between 00506E7C and 00506F30			
-00506F30	4680	44		820	gui	high	file 820: reads its variable 00755E78			
+00506F30	4680	44		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp step	minimap minimap_real first_level	
 00508178	16			820	gui	high	file 820: between 00506F30 and 00508274			
 00508188	236	4		820	gui	high	file 820: between 00506F30 and 00508274			
 00508274	124	4		820	gui	high	class 00797E50: vtable			
@@ -16285,14 +16285,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00508424	44			820	gui	high	file 820: between 005082F0 and 0050845C			
 00508450	12			820	gui	high	file 820: between 005082F0 and 0050845C			
 0050845C	516			820	gui	high	class 00797E50: vtable			
-00508660	12			820	gui	high	file 820: between 0050845C and 0050866C			
+00508660	12			820	gui	high	file 820: between 0050845C and 0050866C	src/game/minimap/minimap.h lock	elevator_in_play	
 0050866C	4			820	gui	high	class 00797E50: vtable			
 00508670	4		fields	820	gui	high	class 00797E50: fields			
 00508674	4			820	gui	high	class 00797E50: vtable			
 00508678	4			820	gui	high	class 00797E50: vtable			
 0050867C	96	8		820	gui	high	file 820: between 00508678 and 005086DC			
 005086DC	384	16		820	gui	high	class 00797E50: vtable			
-0050885C	12			820	gui	high	file 820: between 005086DC and 0050899C			
+0050885C	12			820	gui	high	file 820: between 005086DC and 0050899C	src/game/minimap/minimap.h lock	elevator_in_play	
 00508868	92	4		820	gui	high	file 820: between 005086DC and 0050899C			
 005088C4	216	12		820	gui	high	file 820: between 005086DC and 0050899C			
 0050899C	32			820	gui	high	class 00797E50: vtable			
@@ -16309,15 +16309,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051019C	368	24		820	gui	high	file 820: reads its variable 00755E78			
 0051030C	228			820	gui	high	file 820: between 0051019C and 0051053C			
 005103F0	332	4		820	gui	high	file 820: between 0051019C and 0051053C			
-0051053C	368	28		820	gui	high	file 820: reads its variable 00755E78			
-005106AC	48			820	gui	high	file 820: between 0051053C and 00510748			
+0051053C	368	28		820	gui	high	file 820: reads its variable 00755E78	src/game/minimap/minimap.cpp follow_camera	minimap minimap_real	
+005106AC	48			820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp take_back	elevator_in_play	
 005106DC	40	4		820	gui	high	file 820: between 0051053C and 00510748			
-00510704	68	4		820	gui	high	file 820: between 0051053C and 00510748			
+00510704	68	4		820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp go_back_to_her	minimap minimap_real	
 00510748	580	32		820	gui	high	class 00797E50: vtable			
 0051098C	4504	128		815	gui	high	file 815: reads its variable 0079512C			
 00511B24	524	24		820	gui	high	class 00797E50: vtable			
 00511D30	56			820	gui	high	class 00797E50: vtable			
-00511D68	788	28		820	gui	high	class 00797E50: constructor			
+00511D68	788	28		820	gui	high	class 00797E50: constructor	src/game/minimap/minimap.cpp Minimap	first_level	
 0051207C	16			820	gui	high	class 00797E50: vtable			
 0051208C	916	8		820	gui	high	class 00797E50: vtable			
 00512420	104			947	gui	high	class 0079C764: vtable			
@@ -19861,7 +19861,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CB904	12	4	returns constant	954	gui	high	class 0079CAEC: vtable			
 005CB910	20				gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_is_over_MoveEffect_005CB910	
 005CB924	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data	src/game/menus/effects.cpp	effect_move_004A80D0	
-005CB934	64				gui	likely	related code 1.00, strength 2.3: callers, neighbors			
+005CB934	64				gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/minimap/map_files.cpp square	minimap minimap_real	
 005CB974	360	8			unknown	none	no evidence			
 005CBADC	12	4	returns constant	944	gui	high	class 0079C498: vtable			
 005CBAE8	8			816	gui	high	class 00795A94: vtable			

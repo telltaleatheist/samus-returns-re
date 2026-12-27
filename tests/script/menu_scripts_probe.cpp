@@ -1124,7 +1124,7 @@ int main() {
             for (size_t i = 1; i < part.size(); ++i) {
                 if (part[i] == "s110_surfaceb") g_game->m_board.set(StringId("s000_surface").hash(), StringId("s110_surfaceb_discovered"), true);
                 for (const WorldMapArea& area : kWorldMapAreas)
-                    if (part[i] == area.m_name) keep_as_known(StringId(area.m_levels));
+                    if (part[i] == area.m_name) keep_as_known(StringId(area.m_levels), StringId(area.m_name));
             }
             ingame_menu(ingame).show_known_areas();
         } else if (what == "ride_in") {

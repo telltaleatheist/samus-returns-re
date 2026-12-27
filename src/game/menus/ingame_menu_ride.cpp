@@ -50,7 +50,7 @@ void CIngameMenu::end_ride() {
     if (m_state == kRide) go_to_state(kPlay, true, false, true);
 }
 
-// Left out: the map of the level goes away (its +0x548). The area is asked for by the level that is there, as the map isn't ported. FIX (A): without its elevator's sprite the original reads through null.
+// Left out: the map of the level goes away (its +0x548). The area is asked for by the level that is there. FIX (A): without its elevator's sprite the original reads through null.
 void CIngameMenu::enter_ride() {
     if (CLabel* const title = m_title.get()) place_top_corners(m_top_left.get(), m_top_right.get(), title->first_page_size().x);
     m_area = nullptr;

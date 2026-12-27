@@ -29,6 +29,7 @@
 #include "game/graphics/surroundings_file.h"
 #include "game/input/input_devices.h"
 #include "game/menus/ingame_menu.h"
+#include "game/minimap/minimap.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
@@ -172,7 +173,8 @@ void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
     game_entities().delete_those_going();
     game_entities().delete_those_waiting();
-    flying_drops().forget();                         // in 0x001329FC
+    flying_drops().forget();                         // in 0x001329FC, as the next
+    if (g_minimap) g_minimap->put_away();
     drop_level();
 }
 
@@ -241,9 +243,8 @@ void make_scenario(const String& level_name, const String& scenario) {
 }
 
 void take_husks_from_board() { leave_out("which husks were found (0x0014A93C)"); }
-void show_minimap_level(const String&, const String& scenario) {
-    keep_as_known(StringId(scenario.c_str()));
-    leave_out("the minimap's level (0x00150980)");
+void show_minimap_level(const String& level_name, const String& scenario) {
+    if (g_minimap) g_minimap->show(level_name, GameObject::blackboard_section_of(StringId(scenario.c_str())), [](const char* path) { return open((std::string(g_game->m_data_path.c_str()) + path).c_str()); });
 }
 void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }
 
@@ -367,7 +368,7 @@ void put_player_at(const String& name) {
     CEntity* const player = lists.m_player.get() ? lists.m_player.get() : lists.m_first_player.get();
     const Collider* const camera = put_at_start(*player, *level->scenario->find(StringId(name.c_str())), level->shapes.m_camera_space);
     if (SubAreaState* const there = camera ? sub_areas->with_camera(camera->m_name) : nullptr) sub_areas->enter(*there, true);
-    leave_out("what the lower screen's menu is told of a start point (0x00131D98)");
+    if (g_minimap) g_minimap->m_jumps = true;
 }
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
 void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }

@@ -11,6 +11,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/saving.h"
+#include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
@@ -48,6 +49,9 @@ void begin_level(bool has_player) {
 namespace msr::game {
 GameObject* g_game;
 SubAreas* g_sub_areas;
+Minimap* g_minimap;                                  // no menu is there, so the original has none, either
+void Minimap::keep(Blackboard&) { std::abort(); }
+void Minimap::take_back(Blackboard&) { std::abort(); }
 EntityLists& game_entities() { return reinterpret_cast<EntityLists&>(lists_room); }
 const CEntity* nearest_start_point(const ScenarioEntities&, const Vector3&) { std::abort(); }
 uint32_t section_of_level() { return StringId("").hash(); }

@@ -80,13 +80,13 @@ Then, still in 0x130790:
   then `CurrentScenario.OnLoaded` or `OnReloaded`.
 - The fade in: 1 in the request's +0x58 brings the screen back from black, 2 the picture behind the menus (0x156C4C). The request is cleared; entities that wait to go are dropped (0x14428C); the packs are swept.
 
-INGAME also makes two more objects (`*0x76F218`, 0x142D10: the [effects that all levels share](effects.md#fired-once); `*0x76F278`, 0x14A93C, what for: not checked) and tells the minimap (0x150980, in every mode).
+INGAME also makes two more objects (`*0x76F218`, 0x142D10: the [effects that all levels share](effects.md#fired-once); `*0x76F278`, 0x14A93C, what for: not checked) and tells the [minimap](minimap.md) (0x150980, in every mode).
 
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 and the blocks that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the sounds, the names of `.bmsel`, which blocks a save has as broken, the creatures' paths and the minimap.
+out and named in the log: the sounds, the names of `.bmsel`, which blocks a save has as broken, and the creatures' paths.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -245,7 +245,7 @@ What it needs beyond sections 1 to 5:
 | creatures' paths | 0x157320 | 7.6 | MSR-9 |
 | the surroundings' sound and music | 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
 | particles | 0x267B7C | 47.2 | MSR-8 |
-| the minimap told of the level; ported: that its area is known | 0x150980 | 126, most of it the minimap itself | MSR-14 |
+| the minimap told of the level; ported but for how it looks ([minimap.md](minimap.md)) | 0x150980 | 126, most of it the minimap itself | MSR-14 |
 | INGAME's enter, step and HUD | docs/game-object.md, row J | 15.9 | MSR-6 |
 | Samus: her input, movement, collision, guns | not sized here | | MSR-10 |
 

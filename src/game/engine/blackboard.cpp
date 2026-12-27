@@ -103,6 +103,7 @@ bool Blackboard::get(uint32_t id, const StringId& name, int32_t* value) { return
 bool Blackboard::get(uint32_t id, const StringId& name, float* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, Vector3* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, String* value) { return section(id).values.get(name.hash(), value); }
+bool Blackboard::get(uint32_t id, const StringId& name, std::vector<uint8_t>* value) { return section(id).values.get(name.hash(), value); }
 
 // The first package that names the section takes it, else the default one, which then names it too.
 void Blackboard::add(uint32_t id, Section* section) {

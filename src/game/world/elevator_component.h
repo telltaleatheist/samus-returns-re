@@ -21,7 +21,7 @@ class CCharClassElevatorUsableComponent : public CCharClassUsableComponent {
     StringId m_usable_arrives_down;                  // +0xAC
 };
 
-// vtable 0x006D9420. Left out: its music (0x00172CA4, 0x00365CF4, and that of the level, which goes away as it starts) and what the map is told (0x00508660, 0x0050885C).
+// vtable 0x006D9420. Left out: its music (0x00172CA4, 0x00365CF4, and that of the level, which goes away as it starts).
 class CElevatorUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x204;

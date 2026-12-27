@@ -82,6 +82,7 @@ class Blackboard {
     bool get(uint32_t id, const StringId& name, float* value);            // @ 0x001DB0F8
     bool get(uint32_t id, const StringId& name, Vector3* value);          // inline at 0x005A5E88
     bool get(uint32_t id, const StringId& name, String* value);           // @ 0x001C5670
+    bool get(uint32_t id, const StringId& name, std::vector<uint8_t>* value);   // inline at 0x0018D72C
 
     void add(uint32_t id, Section* section);        // @ 0x001A4534, which it then owns
     void remove(uint32_t id);                       // @ 0x001A47A8

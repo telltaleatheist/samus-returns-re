@@ -11,6 +11,7 @@
 #include "game/graphics/picture_pool.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
+#include "game/minimap/minimap.h"
 #include "game/text/texts.h"
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
@@ -37,7 +38,8 @@ void read_item_drops() {}
 void load_item_drop_models() { flying_drops().make_pictures(), flying_drops().read_amounts(); }
 void give_renderer_its_callbacks() {}
 void unload_all(unsigned) {
-    flying_drops().forget();                         // in 0x001329FC
+    flying_drops().forget();                         // in 0x001329FC, as the next
+    if (g_minimap) g_minimap->put_away();
     unload_players();
 }
 void end_cutscenes() { g_cutscenes.end(); }
@@ -155,6 +157,8 @@ void read_save_summaries() {
     mode->m_files_are_read = true;   // @ 0x00133BCC
 }
 void make_main_camera() { make_camera_entity(game_entities(), "MainCamera"); }
-void show_minimap_board() {}
+void show_minimap_board() {
+    if (g_minimap) g_minimap->keep(g_game->m_board);
+}
 
 }  // namespace msr::game

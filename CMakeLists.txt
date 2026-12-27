@@ -315,6 +315,10 @@ add_library(msr_game STATIC
   src/game/world/entity_store.cpp
   src/game/world/cutscene.cpp
   src/game/world/husks.cpp
+  src/game/minimap/map_files.cpp
+  src/game/minimap/minimap_scenario.cpp
+  src/game/minimap/minimap.cpp
+  src/game/script/minimap_functions.cpp
   src/game/world/input_component.cpp
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
@@ -786,6 +790,8 @@ add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)
 target_link_libraries(alpha_ai_probe PRIVATE msr_game)
 add_executable(death_scene_probe EXCLUDE_FROM_ALL tests/world/death_scene_probe.cpp)
 target_link_libraries(death_scene_probe PRIVATE msr_game)
+add_executable(minimap_probe EXCLUDE_FROM_ALL tests/world/minimap_probe.cpp)
+target_link_libraries(minimap_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)
 target_link_libraries(alpha_ram_probe PRIVATE msr_game)
 add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.cpp)

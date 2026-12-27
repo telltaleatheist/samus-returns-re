@@ -1,6 +1,7 @@
 // Values kept by name: a menu widget's properties, a section of a blackboard. docs/named-values.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/memory_stream.h"
@@ -46,6 +47,7 @@ class NamedValues {
     bool get(uint32_t id, float* value);
     bool get(uint32_t id, String* value);
     bool get(uint32_t id, Vector3* value);                    // inline at 0x005A5E88
+    bool get(uint32_t id, std::vector<uint8_t>* value);       // inline at 0x0018D72C
     bool get_hash(uint32_t id, uint32_t* value);              // inline at 0x0024C0F4
     bool get_number(const StringId& name, float* value);      // @ 0x001D988C: a float, or an int made one
 

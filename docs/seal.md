@@ -15,7 +15,7 @@ Its actor (`hazarouspool_surface` in the first level, one of its own in most are
 - **Filling** (0x3A72A4) turns a pool on, puts it as far down as it rises in those four seconds, and lets it come up at an even speed. A seal can have such a second pool; the first level's hasn't.
 - **Scripts** call `Activate` of the part (0x3A79AC), and `Game.IsPoolActivated` (0x22D938). For what isn't a pool the original's gives back the name that it was given, and so does ours.
 
-**Left out:** what the lower screen's map shows of it, beforehand and while it goes down (0x16BF5C, and 0x509054 with 27 KB of the map's squares), what that screen's menu is told (0x480BD8, 0x478138), and its sound, `generic/drenaje_adn.wav` (0x16C948). The part names a second one, `m_sFanfareSound`, that nothing plays.
+While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0x510704). **Left out:** what the lower screen's map shows of it, beforehand and while it goes down (0x16BF5C, and 0x509054 with 27 KB of the map's squares), what that screen's menu is told (0x480BD8, 0x478138), and its sound, `generic/drenaje_adn.wav` (0x16C948). The part names a second one, `m_sFanfareSound`, that nothing plays.
 
 ## The seal
 

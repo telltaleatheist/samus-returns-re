@@ -42,10 +42,8 @@ bool is_kept(const char* section, const std::string& name) {
 bool is_known(const WorldMapArea& area) { return is_kept(area.m_levels, area.m_name); }
 bool is_second_surface_known() { return is_kept("s000_surface", "s110_surfaceb"); }
 
-void keep_as_known(const StringId& scenario) {
-    const StringId section = GameObject::blackboard_section_of(scenario);
-    const std::string all = section.c_str();
-    if (g_game) g_game->m_board.set(section.hash(), StringId((all.substr(0, all.find('|')) + "_discovered").c_str()), true);
+void keep_as_known(const StringId& map, const StringId& first_level) {
+    if (g_game) g_game->m_board.set(map.hash(), StringId((std::string(first_level.c_str()) + "_discovered").c_str()), true);
 }
 
 }  // namespace msr::game

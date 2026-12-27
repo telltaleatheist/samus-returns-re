@@ -12,6 +12,7 @@
 #include "game/menus/widget_requests.h"
 #include "game/reflection/declare.h"
 #include "game/world/component.h"
+#include "game/world/level_loading.h"
 
 namespace msr::game {
 
@@ -138,6 +139,7 @@ void CIngameMenu::step(float) {
     step_state(kStep);
     hide_rest();
     CDisplayObject::step(kStep);
+    m_minimap.step(kStep, section_of_level());
 }
 
 void make_ingame_menu(ObjectRef& menu) {

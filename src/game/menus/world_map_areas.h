@@ -21,6 +21,6 @@ extern const std::array<WorldMapArea, 9> kWorldMapAreas;
 
 bool is_known(const WorldMapArea& area);             // she has been there
 bool is_second_surface_known();                      // the first level as it is at the game's end
-void keep_as_known(const StringId& scenario);        // its area. In 0x00150980
+void keep_as_known(const StringId& map, const StringId& first_level);   // the area of that map. In 0x00150980
 
 }  // namespace msr::game

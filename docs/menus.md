@@ -805,7 +805,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1 on coming to the title and 5 and 0 on leaving it; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
-| 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
+| 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The map writes into the game's blackboard where Samus has been ([minimap.md](minimap.md)), and that is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
 | 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
 | 0x4DC018, 0x4DF0FC, 0x4E070C | 1,092, 416, 172 | tables of numbers, it seems the gallery's; which: not checked |
 | 0x6B37C4, 0x15197C, 0x523790 | 72, 8, 156 | nothing at the title: an object that it seems reads amiibo, not checked |
@@ -1036,7 +1036,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 - **The area she is in glows** in its own time (0x4916D4: twice as fast as a large button counts), and her mark on it gets brighter and back.
 - **A light runs along the elevator's shaft**, down or up, in 29 steps (`ElevatorFX`, made in code), and the shaft shines with it, most in the middle. The nine shafts are made wider and get their picture as the menu is made (0x465974 to 0x4662AC); the file has narrow ones of one color.
 - `GUI.ElevatorSetTarget` (0x22ED00, 0x47621C) says which shaft and which way. `HideElevatorStateShowHUDState` (0x242894, 0x49AE90) leads to play with the HUD.
-- **Ours finds the area by the level that is there**; the original asks the map of the level, which isn't ported. **Left out:** that the map of the level fades (+0x548), and the marks of the teleporters, which are switched off.
+- **Ours finds the area by the level that is there**; the original asks the map of the level. **Left out:** that the map of the level fades (+0x548), and the marks of the teleporters, which are switched off.
 
 `ride_state_of_the_dump` compares the state in all areas but one, there in place of it a level that the map doesn't have, with the light both ways, changes at any moment, and what is known.
 

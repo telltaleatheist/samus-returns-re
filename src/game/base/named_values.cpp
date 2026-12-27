@@ -142,6 +142,16 @@ bool NamedValues::get(uint32_t id, String* value) {
     return true;
 }
 
+// FIX (A): the original gives as many as are said to be there, also past the end.
+bool NamedValues::get(uint32_t id, std::vector<uint8_t>* value) {
+    if (!go_to_value(id, 'c')) return false;
+    uint32_t size = 0;
+    values_.read(&size, 4);
+    value->resize(std::min(size, values_.left()));
+    values_.read(value->data(), static_cast<uint32_t>(value->size()));
+    return true;
+}
+
 bool NamedValues::get_number(const StringId& name, float* value) {
     if (get(name.hash(), value))
         return true;

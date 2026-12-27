@@ -97,7 +97,7 @@ void call_51D388(bool on);                     // 0x0051D388 with 5 and that, on
 void read_profile();                           // 0x0026E958
 void read_save_summaries();                    // 0x0026FAA8
 void make_main_camera();                       // 0x0026C724 with "MainCamera"
-void show_minimap_board();                     // 0x001AE62C and 0x0018F934: the lower screen's menu (+0x17FC) is given m_board; what for isn't checked
+void show_minimap_board();                     // 0x001AE62C and 0x0018F934: the map writes into m_board where she has been
 
 // In graphics/frame_drawing.cpp, with the drawing's one object: the scene's first pass, which has the world.
 void let_world_move(bool moves);               // @ 0x0019B2E4 with pass 0: whether its objects step. They are drawn either way

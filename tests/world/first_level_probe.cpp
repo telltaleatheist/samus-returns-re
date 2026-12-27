@@ -37,6 +37,7 @@
 #include "game/graphics/world_drawer.h"
 #include "game/menus/ingame_menu.h"
 #include "game/reflection/class.h"
+#include "game/minimap/minimap.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -133,6 +134,12 @@ bool is_free() {
 float amount(const char* item) {
     const auto* const items = who() ? items_of_player() : nullptr;
     return items ? items->amount(StringId(item)) : 0;
+}
+float squares_seen() {
+    size_t all = 0;
+    if (g_minimap)
+        for (const MinimapScenario& each : g_minimap->m_maps) all += size_t(std::ranges::count_if(each.m_cells, &MinimapCell::been_there));
+    return float(all);
 }
 float energy() { return who() && life_of(*who()) ? life_of(*who())->life() : 0; }
 
@@ -310,7 +317,7 @@ void expect(std::istringstream& words) {
     float least = 0;
     words >> what >> least;
     const bool is_light = !g_game->m_first_fade.m_is_out && !g_game->m_first_fade.m_fade_in_waits;
-    const bool good = what == "light" ? is_light : what == "area" ? !(g_game->m_scenario == StringId("s000_surface")) : what == "energy" ? energy() >= least : amount(what.c_str()) >= least;
+    const bool good = what == "light" ? is_light : what == "area" ? !(g_game->m_scenario == StringId("s000_surface")) : what == "energy" ? energy() >= least : what == "seen" ? squares_seen() >= least : amount(what.c_str()) >= least;
     if (!good && what == "light") return fail("step " + std::to_string(step_now) + ": the picture is dark");
     if (!good) return fail("step " + std::to_string(step_now) + ": there isn't as much " + what);
     what == "area" || what == "light" ? std::printf("ok: step %u: %s\n", step_now, what == "area" ? "another level" : "the picture isn't dark") : std::printf("ok: step %u: at least %.0f of %s\n", step_now, double(least), what.c_str());
