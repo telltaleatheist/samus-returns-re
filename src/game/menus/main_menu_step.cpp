@@ -53,6 +53,7 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4DD4F4: return [](Menu& m, float) { m.leave_new_file_for_files(); };
         case 0x4E30A8: return [](Menu& m, float) { m.accept_new_file(); };
         case 0x4E30C8: return [](Menu& m, float) { m.press_play(); };
+        case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };
         case 0x4CA968: return [](Menu& m, float seconds) { m.step_story(seconds); };

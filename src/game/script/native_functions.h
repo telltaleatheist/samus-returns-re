@@ -51,6 +51,8 @@ int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 int save_game(lua_State* L);                         // @ 0x002239EC
 int save_new_game(lua_State* L);                     // @ 0x00228314
+int load_scenario(lua_State* L);                     // @ 0x00229AB0
+int reset_total_play_time(lua_State* L);             // @ 0x002343C0
 
 int entity(lua_State* L);                            // @ 0x00224C84
 int set_entity_action(lua_State* L);                 // @ 0x0022E49C

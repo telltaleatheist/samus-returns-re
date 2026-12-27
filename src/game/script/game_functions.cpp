@@ -127,6 +127,21 @@ int save_new_game(lua_State*) {
     return 0;
 }
 
+int load_scenario(lua_State* L) {
+    const char *level = nullptr, *scenario = nullptr, *start_point = nullptr, *player = nullptr;
+    int32_t fade_in = 1;
+    if (!read_arguments(L, "ssssi", &level, &scenario, &start_point, &player, &fade_in)) return 0;
+    game::GameObject& game = *game::g_game;
+    if (!game.m_mode || !(game.m_mode->m_name == "INGAME")) game.ask_for_mode(String("INGAME"));
+    game.ask_for_scenario(String(level), String(scenario), String(start_point), StringId(player), uint8_t(fade_in), String(""), String(""));
+    return 0;
+}
+
+int reset_total_play_time(lua_State*) {
+    game::g_game->m_time_played = 0;
+    return 0;
+}
+
 int set_default_blackboard_package(lua_State* L) {
     const char* name = nullptr;
     if (read_arguments(L, "s", &name))

@@ -260,6 +260,46 @@ void show_entered(const MainMenuMode& mode) {
                 g_husks[1].m3C);
 }
 
+// The boards of the game object that the start of a game empties and fills, in the order of BEGUN_BOARDS.
+Blackboard* const* begun_boards() {
+    static Blackboard* all[5];
+    all[0] = &g_game->m_profile_board, all[1] = &g_game->m_board, all[2] = &g_game->m_checkpoint_board, all[3] = &g_game->m_saved_board, all[4] = &g_game->m628;
+    return all;
+}
+
+// Something in each board, a time played, and the mode the game is in: none, the title or INGAME.
+void fill_boards_and_mode(int which, MainMenuMode& title) {
+    static GameMode* const in_game = new IngameMode;
+    g_game->m_board.lock(false);
+    for (int i = 0; i < 5; ++i) begun_boards()[i]->set(StringId("OLD").hash(), StringId("Left"), int32_t(i));
+    g_game->m_time_played = 12;
+    g_game->m_profile = String("before");
+    g_game->m_mode = which == 0 ? nullptr : which == 1 ? static_cast<GameMode*>(&title) : in_game;
+    g_game->m_mode_is_asked_for = g_game->m_request.m_asked = false;
+    g_game->m_mode_asked_for = String("");
+}
+
+void show_game() {
+    const ScenarioRequest& r = g_game->m_request;
+    std::printf("mode %d '%s' request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", g_game->m_mode_is_asked_for, g_game->m_mode_asked_for.c_str(), r.m_asked, r.m_fade_in,
+                r.m59, r.m5A, r.m70, r.m71, r.m_level.c_str(), r.m_scenario.c_str(), r.m_start_point.c_str(), r.m_player_name.c_str(), r.m_camera.c_str(), r.m5C.c_str());
+    std::printf("profile %s played %08x\n", g_game->m_profile.c_str(), std::bit_cast<uint32_t>(g_game->m_time_played));
+    for (int i = 0; i < 5; ++i)
+        for (const char* const name : {"OLD", "GAME", "SETTINGS"}) {
+            const uint32_t id = StringId(name).hash();
+            if (!begun_boards()[i]->has_section(id)) continue;
+            const Section& section = begun_boards()[i]->section(id);
+            std::printf("board %d %s %d", i, name, section.changed);
+            for (const auto& entry : section.values.entries()) std::printf(" %08x%c", entry.id, entry.kind);
+            MemoryStream values;
+            values.write(section.values.values());
+            values.move_to(0);
+            std::printf(" ");
+            for (uint8_t byte; values.has_more() && values.read(&byte, 1);) std::printf("%02x", byte);
+            std::printf("\n");
+        }
+}
+
 // What the menu keeps for its steps, in the order of STEP_WORDS, STEP_BYTES and CHANGED_PARTS.
 void show_kept(CLowerScreenMenu& m) {
     const auto f = [](float x) { return std::bit_cast<int32_t>(x); };
@@ -567,6 +607,20 @@ int main() {
             std::printf("left %d %u %d\n", mode->m_menu.get() != nullptr, g_game->m_unload, g_menus->m_stages.value(4).m_on);
         } else if (what == "scene") {
             const_cast<StringId&>(g_menus->m_stages.key(4)) = StringId("Scene");
+        } else if (what == "game_begins") {
+            auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
+            FileSummary& file = mode->m_files[std::stoul(part[1])];
+            file.m_difficulty = std::stoi(part[2]), file.m_is_there = false;
+            menu.m_chosen_slot = &menu.m_slots[uint32_t(std::stoul(part[1]))];
+            menu.m_chosen_slot->m_file = &file;
+            menu.m_begins_new_game = true;
+            fill_boards_and_mode(std::stoi(part[3]), *mode);
+            menu.start_game();
+            show_game();
+        } else if (what == "game_script") {
+            fill_boards_and_mode(std::stoi(part[1]), *mode);
+            std::printf("ran %d\n", host->run_file("t.lua", nullptr, true));
+            show_game();
         } else if (what == "root_off" || what == "root_on") {
             g_menus->m_root->set_enabled(what == "root_on");
         } else if (what == "look") {

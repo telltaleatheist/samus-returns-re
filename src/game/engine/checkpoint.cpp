@@ -5,6 +5,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
@@ -20,8 +21,9 @@ namespace {
 
 using crt::canonical;
 
-const StringId kPlayer("PLAYER"), kGame("GAME"), kKey("CheckPointKey"), kStartPoint("StartPoint"), kPlayTime("TotalPlayTime"), kVersion("ModifiedBuildVersionNumber"), kLife("ITEM_CURRENT_LIFE");
+const StringId kPlayer("PLAYER"), kGame("GAME"), kKey("CheckPointKey"), kStartPoint("StartPoint"), kPlayTime("TotalPlayTime"), kVersion("ModifiedBuildVersionNumber"), kFirstVersion("CreatedBuildVersionNumber"), kLife("ITEM_CURRENT_LIFE");
 constexpr const char* kStays = "[MANTAIN]";
+constexpr int32_t kOurVersion = 773604;              // @ 0x006C5238
 
 }  // namespace
 
@@ -32,7 +34,6 @@ Blackboard& GameObject::kept(Kept which) {
 
 // Left out: the text about the game that a file is shown with, "Description" (0x001A4F4C), which husks were found (0x001A89C8), which blocks are broken (0x001AB1F8), and the minimap (0x0018F934).
 bool GameObject::keep(const String& key, const String& start_point, const Keeping& how) {
-    constexpr int32_t kOurVersion = 773604;          // @ 0x006C5238
     Blackboard& from = kept(how.from);
     String last("");
     if (!how.same_too && from.get(kPlayer.hash(), kKey, &last) && *last.c_str() && *key.c_str() && last == key.c_str()) return false;
@@ -60,6 +61,17 @@ bool GameObject::keep(const String& key, const String& start_point, const Keepin
     if (how.from != how.to) kept(how.to).take_from(&from, how.all ? Blackboard::Take::kAll : to_fourth ? Blackboard::Take::kChanged : Blackboard::Take::kChangedAndMissing);
     if (!to_fourth) from.set_unchanged();
     return true;
+}
+
+// Left out: that it waits for a save or load that isn't done (0x0011FB00, 0x00116CB0). With a last argument other than 0 the original writes the file, too (0x0026C330): the start of a game gives 0.
+void GameObject::begin_profile(const String& name) {
+    m_profile = name;
+    for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
+    script::call("Init.InitDefaultSettings");
+    m_profile_board.set(kGame.hash(), kFirstVersion, kOurVersion);
+    m_saved_board.clear();
+    m_checkpoint_board.copy_from(&m_saved_board);
+    m_board.copy_from(&m_checkpoint_board);
 }
 
 // Left out: that the last save is written to the player's file.

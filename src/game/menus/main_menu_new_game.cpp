@@ -2,10 +2,13 @@
 // docs/menus.md, "From an empty file to the game".
 #include "crt/arm_float.h"
 #include "game/base/string.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/main_menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/script/script_host.h"
 
 namespace msr::game {
 
@@ -165,6 +168,25 @@ void CLowerScreenMenu::press_play() {
     play_menu_camera(kZoomCamera);
     m_begins_new_game = true;
     go_to_state(35, true, false);
+}
+
+// The sound's part of it does nothing yet: besides what is called here, all of it goes down to nothing in 0.4 seconds (+0x1D70 to +0x1DA0 of the player).
+// The way that Play has led to is ported; a file with a game (0x0026C11C, then INGAME) and one without, but not by Play (0x0026C11C, 0x001DB19C), aren't.
+void CLowerScreenMenu::start_game() {
+    report_menu_call(0x1510D8, "0 1");
+    call_51D388(false);
+    report_menu_call(0x172CA4, "1 12");
+    if (!g_game->find_mode(String("MAINMENU"))) return;
+    for (uint32_t i = 0; i < 3; ++i) {
+        const FileSlot& slot = m_slots[i];
+        if (&slot != m_chosen_slot) continue;
+        if (slot.m_file->m_is_there || !m_begins_new_game) {
+            report_menu_call(0x26C11C);
+            continue;
+        }
+        g_game->begin_profile(String(i == 1 ? "profile1" : i == 2 ? "profile2" : "profile0"));   // @ 0x0026CD54
+        script::call("Init.CreateAndInitNewGame", {slot.m_file->m_difficulty});
+    }
 }
 
 }  // namespace msr::game

@@ -45,7 +45,7 @@ def names_font():
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
            # What the main menu and the entering of its mode call that isn't ported: docs/menus.md, "What the title still misses".
-           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934, 0x10D144,
+           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934, 0x10D144, 0x11FB00, 0x11FCA4,
                             0x26E958, 0x26C724), lambda: 0),
            0x26FAA8: lambda: files_are_read(1) or 0}   # what it comes to without a file: docs/menus.md, "The three files' data"
 for address, does in OUTSIDE.items():
@@ -118,6 +118,7 @@ for address, does in {0x1C5E0C: finds_entity, **{address: noted(address) for add
 TOLD = {0x16C948: sound_told,
         0x4CE6EC: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
         0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
+        0x1510D8: lambda menu: f"{arg(1)} {word(arg(2))}", 0x172CA4: lambda menu: f"{as_g(arm.UC_ARM_REG_S0)} {word(arg(1))}",
         **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
                          0x4D4108, 0x4D3E94, 0x4E0EA8, 0x4E0F90, 0x4E1058,
                          0x4B2A9C, 0x4BF400), lambda menu: "")}   # of states 18 and 28
@@ -167,6 +168,11 @@ def set_up():
     for text in 0x288, 0x29C, 0x2B0, 0x2C8, 0x2E0:   # of the scenario that is asked for
         string_of("", word(GAME) + text)
     call(0x1B2D94, word(GAME) + 0x2C4, text_in(SCRATCH, b""))
+    for at, name in NAMES_OF_A_START.items():
+        call(0x1B2D94, at, text_in(SCRATCH, name))
+    uc.mem_map(PLAYER_OF_SOUNDS, 0x3000)
+    call(0x114D0C, word(GAME) + 0x628)   # the fourth board
+    put(0x76F340, PLAYER_OF_SOUNDS)   # the sound player, of which only what is set down as a game starts is touched
     call(0x101000 | 1, 1)   # srand, as the C library does at the start
     credits = allocate(0x16C)   # the one mode that is looked for
     string_of("CREDITS", credits + 4)
@@ -265,6 +271,67 @@ def leave_mode(following, after_credits):
 def name_scene():
     """The last of the five stages is called "Scene" from here on: the mode puts one of that name on and off, and none of the five has it."""
     put(word(word(MENUS) + 4) + 4 * 4, word(name_id("Scene")))
+
+
+PLAYER_OF_SOUNDS, NAMES_OF_A_START = 0x05000000, {0x70839C: b"GAME", 0x70513C: b"CreatedBuildVersionNumber", 0x708B14: b"profile0", 0x708B18: b"profile1", 0x708B1C: b"profile2"}
+# The game object's boards that the start of a game empties and fills: the profile's, the game now, the checkpoint, the last save, and a fourth.
+BEGUN_BOARDS = 0x428, 0x4A8, 0x528, 0x5A8, 0x628
+
+
+def fill_boards_and_mode(which):
+    """Something in each board, a time played, and the mode the game is in: none, the title or INGAME."""
+    game = word(GAME)
+    uc.mem_write(game + 0x4A8 + 0x7C, b"\0")   # not locked
+    for i, board in enumerate(BEGUN_BOARDS):
+        section, value = allocate(4), allocate(4)
+        put(section, word(word(name_id("OLD")) + 0x10))
+        put(value, i)
+        call(0x1DB444, game + board, section, name_id("Left"), value)
+    put(game + 0x3B0, 0x41400000)
+    in_game = allocate(0x20)
+    string_of("INGAME", in_game + 4)
+    string_of("before", game + 0x414)
+    string_of("", game + 0x2FC)
+    put(game + 0x280, (0, MODE, in_game)[which])
+    for asked in 0x2F8, 0x284:
+        uc.mem_write(game + asked, b"\0")
+
+
+def show_game():
+    game = word(GAME)
+    texts = [text_at(word(game + o)) for o in (0x288, 0x29C, 0x2B0)] + [text_at(word(word(game + 0x2C4)))] + [text_at(word(game + o)) for o in (0x2C8, 0x2E0)]
+    flags = [uc.mem_read(game + o, 1)[0] for o in (0x284, 0x2DC, 0x2DD, 0x2DE, 0x2F4, 0x2F5)]
+    out.append(f"mode {uc.mem_read(game + 0x2F8, 1)[0]} '{text_at(word(game + 0x2FC))}' request {flags} {texts}\n")
+    out.append(f"profile {text_at(word(game + 0x414))} played {word(game + 0x3B0):08x}\n")
+    for i, board in enumerate(BEGUN_BOARDS):
+        for name in "OLD", "GAME", "SETTINGS":
+            at = allocate(4)
+            put(at, word(word(name_id(name)) + 0x10))
+            if not call(0x143368, game + board, at):
+                continue
+            section = call(0x1C5428, game + board, at)
+            entries = [struct.unpack("<IIB", uc.mem_read(word(section + 4) + 12 * n, 9)) for n in range(word(section + 8))]
+            values = bytes(uc.mem_read(word(section + 0x48), word(section + 0x4C)))
+            out.append(f"board {i} {name} {uc.mem_read(section + 0x58, 1)[0]}" + "".join(f" {id:08x}{chr(kind)}" for id, _, kind in entries) + f" {values.hex()}\n")
+
+
+def game_begins(number, difficulty, mode):
+    """State 34 is entered (0x004A94C0), for a file without a game that Play was pressed on."""
+    menu, file = main_menu_at(), MODE + 0x60 + 0xA4 * number
+    put(file + 0x7C, difficulty)
+    uc.mem_write(file + 0x54, b"\0")
+    put(word(menu + 0xFE4) + 0x158 * number + 0x154, file)
+    put(menu + 0xF50, word(menu + 0xFE4) + 0x158 * number)
+    uc.mem_write(menu + 0xF9C, b"\1")
+    fill_boards_and_mode(mode)
+    call(0x4A94C0, menu)
+    show_game()
+
+
+def game_script(mode):
+    fill_boards_and_mode(mode)
+    sc.run("t.lua")
+    show_game()
 
 
 def root_on():
@@ -805,7 +872,7 @@ def window_does(what, value):
 
 
 COMMANDS = {"window": window, "window_does": window_does, "new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "leave": leave_mode, "scene": name_scene, "game_begins": game_begins, "game_script": game_script, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
             "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
@@ -1075,6 +1142,8 @@ def of_the_dump():
     yield from the_new_file()
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
     yield from the_story()
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from game_starts()
 
 
 def the_window():
@@ -1360,6 +1429,25 @@ def the_story():
         yield "steps", 1, 0.0625, 0
         yield ("story",)
     yield ("tree",)
+
+
+GAME_SCRIPT = b"""
+Init = {}
+Init.InitDefaultSettings = function(...) print('settings', ...) ProfileBlackboard.SetProp('SETTINGS', 'Difficulty', 'i', 2) Blackboard.SetProp('OLD', 'Now', 'i', 1) end
+Init.CreateAndInitNewGame = function(...) print('a new game', ...) Game.ResetTotalPlayTime() Game.LoadScenario('a level', 'a scenario', 'a place', 'someone', 1) end
+"""
+
+
+def game_starts():
+    """The game is started for each file, with each difficulty, by two functions that are made up here; and what a script can ask of LoadScenario."""
+    yield "file", "t.lc", GAME_SCRIPT
+    yield "run", "t.lua"
+    for number, difficulty, mode in (0, 0, 1), (1, 1, 1), (2, 2, 1), (0, 0, 0), (1, 0, 2):
+        yield "game_begins", number, difficulty, mode
+    for mode in range(3):
+        for given in b"'l', 's', 'p', 'who', 0", b"'', '', '', '', 258", b"'l', 's', 'p', 'who', 1, 2", b"'l', 's', 'p', 'who'", b"1, 2, 3, 4, 5", b"'l', 's', {}, 'who', 1":
+            yield "file", "t.lc", b"print(pcall(Game.LoadScenario, " + given + b"))"
+            yield "game_script", mode
 
 
 def title_presses():

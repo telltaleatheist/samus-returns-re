@@ -74,6 +74,8 @@ class GameObject {
     // `key` names the checkpoint; without a start point it is the nearest to the player. "[MANTAIN]" for one of them: it stays as it is.
     // False: it was the same. @ 0x001802E0
     bool keep(const String& key, const String& start_point, const Keeping& how);
+    // A file's profile without anything in it: every board is emptied, and the settings are the script's. @ 0x0026D13C, with 1 and 0
+    void begin_profile(const String& name);
     void keep_new_game();                                            // @ 0x00228314, 0x0026C330 with 2
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C

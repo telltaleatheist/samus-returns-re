@@ -5294,7 +5294,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00229990	120	12			lua	high	in the script function table 006C6BE8			
 00229A08	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00229A18	152	16			lua	high	in the script function table 006C6BE8			
-00229AB0	400	24			lua	high	in the script function table 006C6BE8			
+00229AB0	400	24			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts_of_the_dump	
 00229C40	148	16			lua	high	in the script function table 006C6BE8			
 00229CD4	220	24			lua	high	in the script function table 006C6BE8			
 00229DB0	116	8			lua	high	in the script function table 006C6BE8			
@@ -5532,7 +5532,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023412C	336	36			lua	high	in the script function table 006C6BE8			
 0023427C	132	12			lua	high	in the script function table 006C6BE8			
 00234300	192	12			lua	high	in the script function table 006C6BE8			
-002343C0	32	8			lua	high	in the script function table 006C6BE8			
+002343C0	32	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts_of_the_dump	
 002343E0	192	16			lua	high	in the script function table 006C6BE8			
 002344A0	180	8			lua	high	in the script function table 006C6BE8			
 00234554	284	52			lua	high	in the script function table 006C6BE8			
@@ -6426,12 +6426,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers			
 0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
-0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data			
+0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
 0026CD94	20	4			unknown	none	no evidence	src/game/engine/game_object.cpp	game_give_back_speed_0026CD94	
 0026CDA8	220	4			unknown	none	no evidence	src/game/camera/melee_camera.cpp turn_ai_on	melee_in_play	
 0026CE84	584	8			enemies	weak	related code 1.00, strength 1.5: callers			
 0026D0CC	112				samus	weak	related code 1.00, strength 1.5: callers			
-0026D13C	392	48			unknown	none	no evidence			
+0026D13C	392	48			unknown	none	no evidence	src/game/engine/checkpoint.cpp	menu_scripts_of_the_dump	
 0026D2C4	292	16			unknown	none	no evidence			
 0026D3E8	16				lua	weak	related code 1.00, strength 1.5: callers			
 0026D3F8	244	48			lua	weak	related code 0.72, strength 1.5: callers			
@@ -15534,7 +15534,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A9400	124	8		818	gui	high	file 818: between 004A8F88 and 004A947C			
 004A947C	64			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.cpp	menu_scripts	
 004A94BC	4			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.h		
-004A94C0	3856	116		818	gui	high	file 818: between 004A94BC and 004AA400			
+004A94C0	3856	116		818	gui	high	file 818: between 004A94BC and 004AA400	src/game/menus/main_menu_new_game.cpp	menu_scripts_of_the_dump	
 004AA3D0	44	4		818	gui	high	file 818: between 004A94BC and 004AA400			
 004AA3FC	4			818	gui	high	file 818: between 004A94BC and 004AA400			
 004AA400	1020	72		818	gui	high	file 818: reads its variable 00755A54	src/game/menus/main_menu_file_screen.cpp	menu_scripts_of_the_dump, open_dump_real	

@@ -811,7 +811,7 @@ is new. Most screens after the files use them.
 
 ### From an empty file to the game
 
-**Ported** (`main_menu_new_game.cpp`, `main_menu_story.cpp`): states 14 and 35. **Not yet:** state 34, read for its size and its calls only. `can_go_to` keeps the menu in 35 when A is pressed on the last page, and the log names 0x4A94C0.
+**Ported** (`main_menu_new_game.cpp`, `main_menu_story.cpp`): states 14 and 35, and of 34 the way of a new game.
 
 - **State 14 comes in half a second** (0x4E0994): in the first half the chosen file moves up to the first one's place and its frame opens downward, in the second the message and the button come. The way back is the
   same the other way round, while the upper screen's black comes over it. On to the story (0x4DFF3C) it takes a second: the bars and the middle go in the first quarter.
@@ -836,9 +836,17 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The way:** B in state 14 leads back to 13. Its button (0x4E30C8) sets +0xF9C, moves the camera in ("zoom.bccam") and goes to 35. There is nothing else to choose. A on the last page in 35 goes to 34 (0x4D16D4).
 - **The menu's own helpers that they need:** 0x4C41B8 1,308 (a large button is chosen) with 0x4D6F38 428, 0x4C840C 164, 0x4D74F4 1,636; for 35, 0x4CA3A8 276, 0x4D70E4 228 and 0x4D71C8 508. That is 4,548, and 17,368 with the three states.
 - **Outside the menu:** 0x1B237C 240 (the typing sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
-- **State 34** (0x4A94C0), for the chosen file, without a game in it: with +0xF9C set, a name (0x26CD54, 64) is given to 0x26D13C (392), otherwise to 0x26C11C (532), followed by the saves' step 0x116CB0 (4,460) and the three
-  reserve tanks' values in the section "SETTINGS". Then it calls the script function `Init.CreateAndInitNewGame` with the difficulty (0x4AA2C4). The names in that script (`init.lc`) go on to `InitNewGame` and
-  `LoadScenario`: there the game itself starts. For a file with a game it reads "ProfileID", calls 0x26C11C and asks for the mode INGAME (0x4AA350), then 0x26FA3C (108). What 0x26C11C and 0x26D13C do: not read.
+- **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. None of that is heard in ours yet. Then the chosen file goes one of three ways:
+  - **Without a game, and Play was pressed** (+0xF9C). Ported, about 0.6 KB of the 3.8. The profile gets its name, `profile0` to `profile2` (0x26CD54), and is begun (0x26D13C): the five boards are emptied, the script `Init.InitDefaultSettings` fills the settings, and the
+    version goes into the profile's GAME as `CreatedBuildVersionNumber`. Then the script `Init.CreateAndInitNewGame` gets the difficulty. It calls `Game.SaveNewGame` and `Game.ResetTotalPlayTime`, and `Game.LoadScenario` (0x229AB0), which asks for INGAME, unless that is on, and for the level.
+  - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. Not ported. What leads there: not checked.
+  - **With a game:** its "ProfileID", 0x26C11C, the mode INGAME, then 0x26FA3C (108). Not ported.
+- **0x26C11C** (532) empties the boards and has a thread read the profile's file. **0x116CB0** (4,460) is no step of a new game: it returns at once unless a save or a load has just ended (+0x3B4 on, +0x3B5 off), and then tells the scripts and MAINMENU what came of it. By its kind (+0x3DC): 2 read,
+  3 saved, 4 deleted, 5 the three files' summary, which is most of it.
+- **Nothing is written by the start of a game itself:** 0x26D13C writes the file (0x26C330) only when its last argument isn't 0, and here it is. `Game.SaveNewGame` does have the original write (0x26C330 with 2). Ours writes no file yet.
+- **What the first level's own script then asks for and ours hasn't:** its cutscene (`Game.LaunchCutscene`, 0x22C964), and that the player can't steer meanwhile (`Game.SetPlayerInputEnabled`, 0x23AF9C). `OnShipStartPointTeleport` stops with an error, as the ship's part that can be used isn't ported. So Samus stands on the ship at once.
+- **Checked:** `menu_scripts_of_the_dump` starts a game for each file, with each difficulty and in three modes, by two script functions made up for it, and compares the boards byte by byte, the request, the mode, the profile's name and the time played; and LoadScenario with six sets of arguments in each mode. Stood in for: the sound,
+  and the wait for a save that is being written (0x11FB00). `new_game_in_play` goes by a gamepad's A alone from the title into the first level, with the game's own scripts, and Samus walks.
 - **An existing file** goes to state 18 instead: ten functions, 12,020 bytes (enter alone 8,224), from there to 34, 39, 29 or 23. Its helpers besides those above: 0x4D810C 96, 0x1D0200 32.
   Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
 

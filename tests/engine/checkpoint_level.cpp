@@ -9,6 +9,7 @@
 
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
@@ -52,4 +53,8 @@ void ask_for_samus(GameObject&, bool to_place, bool forced, StandsUp how, const 
 void SubAreas::start(Blackboard& from, uint32_t) { told_sub_areas(&from); }
 void reset_player() { told_reset(); }
 void read_first_statue(Blackboard& of_game) { told_statue(&of_game); }
+}
+
+namespace msr::script {
+bool call(const char*, std::initializer_list<ScriptValue>) { return true; }   // the start of a profile alone calls one: tests/script/menu_scripts.py
 }

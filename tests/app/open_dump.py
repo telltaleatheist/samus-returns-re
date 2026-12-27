@@ -162,11 +162,14 @@ class RealDump(Program):
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "45")
         self.assertEqual(code, 0, err)
         self.assertIn("ran 45 times: 1.500 seconds of game time", out)
-        self.only_the_loading_screen(err)   # the start-up scripts load, run and find every other function they call
+        self.only_what_the_title_lacks(err)   # the start-up scripts load, run and find every other function they call
 
-    def only_the_loading_screen(self, err):
-        self.assertEqual(len(err.splitlines()), 1, err)
-        self.assertIn("Game.SetLoadingScreen", err)
+    def only_what_the_title_lacks(self, err):
+        """The menu asks for nothing that isn't there, and the scripts for the loading screen, and for two more as the room behind the title is loaded."""
+        asked = [line.split(" asked for ")[1].split(" ")[0] for line in err.splitlines() if " asked for " in line]
+        self.assertEqual(asked, ["Game.SetLoadingScreen", "Game.GetScenarioBlackboardSectionID", "Game.GetPlayer"], err)
+        self.assertNotIn("The main menu needs", err)
+        self.assertNotIn("stopped with an error", err)
 
     def test_a_made_up_button_reaches_the_main_menu(self):
         SOUND = "0x16C948"
@@ -180,17 +183,17 @@ class RealDump(Program):
             self.assertEqual(err.count(SOUND), sounds, err)
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", "40:b,45:up,50:touch=160x120")
         self.assertEqual(code, 0, err)
-        self.only_the_loading_screen(err)   # the title has nothing for these
+        self.only_what_the_title_lacks(err)   # the title has nothing for these
 
     def test_a_new_game_is_begun_and_its_story_read_to_the_end(self):
-        """Play on an empty file, then A twice for each of the ten pages: the last leads to the game, which isn't there yet."""
+        """Play on an empty file, then A twice for each of the ten pages: the last leads into the first level, where there is no menu."""
         pages = [at for page in range(10) for at in (175 + 45 * page, 185 + 45 * page)]
-        for frames, presses, game in (570, pages[:-2], 0), (600, pages, 1):
+        for frames, presses, state in (570, pages[:-2], "in state 35"), (640, pages, ""):
             press = ",".join(f"{at}:a" for at in (40, 70, 110, *presses))
             code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", str(frames), "--press", press)
             self.assertEqual(code, 0, err)
-            self.assertIn("in state 35", out)
-            self.assertEqual(err.count("0x4A94C0"), game, err)
+            self.assertIn(state or "The game's loop ran", out)
+            self.assertEqual("in state" in out, bool(state), out)
 
 
 class RealDrawing(Program):

@@ -222,6 +222,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void step_big_button(BigMenuButton& button, float seconds);
     // The two lines around the large button that is chosen, or around a file: that one, or the chosen one. @ 0x004DA958
     void step_lines(bool around_big_button, bool with_icon, const FileSlot* slot);
+    // State 34: the game starts in the chosen file. In main_menu_new_game.cpp. @ 0x004A94C0
+    void start_game();
 
     // A state whose functions aren't all ported would leave the menu stuck: it stays where it is and tells the log. A test that
     // looks at the press alone turns this off.
