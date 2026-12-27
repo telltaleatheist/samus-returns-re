@@ -23,6 +23,7 @@ struct SlowMotionValues;
 
 namespace msr::game {
 
+class CPlayerInfo;
 class EntityLists;
 
 struct ItemChange {
@@ -96,6 +97,7 @@ class GameObject {
     void go_on_from_saved_board();
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
+    static StringId blackboard_section_of(const StringId& scenario);                  // its own name when it was given none. @ 0x001BB780
     // Each scenario's section in the blackboards. The original has two arrays at +0x728.
     static std::vector<std::pair<StringId, StringId>> s_blackboard_sections;
 
@@ -108,15 +110,14 @@ class GameObject {
     // +0x034 not kept, 160 bytes: who steps the enemies, 0x125940: in m_entities
     // +0x0D4 not kept, 28 bytes: the entities that aren't stepped, 0x12D8BC: in m_entities
     // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C: the last is in m_entities
-    // +0x100 not kept, 36 bytes: the two button layouts (input/button_layout.h), 0x115B40
+    CPlayerInfo* m_player_info = nullptr;      // ours alone: the object at +0x100, 0x115B40, made when first needed. What else of it ours has is here below
+    // +0x100 not kept, 36 bytes: the two button layouts (input/button_layout.h): in m_player_info
     int32_t m_waters = 0;                      // +0x124, that the player is in: world/player_in_water.h
     int32_t m_slowed_by = 0;                   // +0x128, how many places slow the player, which with a Gravity Suit none does
     bool m_chest_is_under = false;             // +0x12C, in one of either
     bool m_ears_are_under = false;             // +0x12D, and those too
     bool m_edges_hold = true;                  // +0x12E, Samus can hang on edges; triggers of a level that harm switch it off (0x001F2A60)
-    // +0x12F not kept, 38 bytes: 0x59FF8C, 0x253C50, 0x1437CC (?)
-    bool m_ice_first = false;                  // +0x155, m_bIgnoreShellWithIceBeam of CPlayerInfo: an enemy that is hit may freeze before its AI is asked about the hit. Nothing found sets it
-    // +0x156 not kept, 62 bytes: more of that (?)
+    // +0x12F not kept, 101 bytes: 0x59FF8C, 0x253C50, 0x1437CC (?); in m_player_info
     // +0x194 not kept, 192 bytes: the entities that are deleted, leave and come, 0x15AEA8: in m_entities
     String m_previous_mode{""};                // +0x254
     // +0x268 not kept, 24 bytes: the list of modes: s_modes

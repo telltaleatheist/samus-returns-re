@@ -50,6 +50,7 @@ void add_names(const List<StringId>& from, List<StringId>& to) {
 
 namespace msr::game {
 void use_camera_shape(const StringId&) {}
+void stop_camera_shape(const StringId&) {}
 void settle_camera_shapes() {}
 void let_effects_go() { std::puts("effects"); }
 void drop_cutscene(const StringId& name) { say("drops", name); }

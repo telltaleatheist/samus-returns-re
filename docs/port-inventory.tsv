@@ -732,8 +732,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00115640	40	4			unknown	none	no evidence			
 00115668	12	4	returns constant	694	samus	high	file 694: reads its variable 0078FDC4			
 00115674	1216	28			samus	weak	related code 0.61, strength 2.3: neighbors, shared data	src/game/input/button_layout.cpp kAnalogLayout	input_part	
-00115B34	12	4	returns constant	851	samus	high	file 851: reads its variable 00798F84			
-00115B40	220	12		851	samus	high	class 00798F84: constructor			
+00115B34	12	4	returns constant	851	samus	high	file 851: reads its variable 00798F84	src/game/world/player_info.cpp	registrations	
+00115B40	220	12		851	samus	high	class 00798F84: constructor	src/game/world/player_info.cpp	level_functions	
 00115C1C	164	4		851	samus	high	class 00798F84: vtable			
 00115CC0	12	4	returns constant	698	samus	high	file 698: reads its variable 00790214			
 00115CCC	12	4	returns constant	540	bosses	high	file 540: reads its variable 00789E34			
@@ -2322,7 +2322,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98	src/game/world/blocks.cpp Blocks::gather_loose	blocks blocks_real	
 001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
-00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
+00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers	src/game/world/level_loading_steps.cpp		
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/sub_area_parts.cpp SubAreas::differing_lights	sub_area_parts samus_in_play	
 00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::drop_finished	camera	
@@ -3607,7 +3607,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp find	entity_steps entity_steps_real level_real	
 001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors			
 001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp use	scenario_list scenario_list_real level_real	
-001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors			
+001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors	src/game/engine/game_object.cpp GameObject::blackboard_section_of	level_functions	
 001BB828	24	4			unknown	none	no evidence			
 001BB840	8				samus	weak	related code 0.66, strength 1.7: callers			001BB848
 001BB848	1144	12			samus	weak	related code 0.86, strength 1.5: callers			
@@ -4458,7 +4458,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F1DF0	240	8			unknown	none	no evidence	src/game/graphics/animation_tree_file.h AnimationTreeFile	animation_trees, animation_trees_real	
 001F1EE0	108				graphics-engine	weak	related code 0.62, strength 1.7: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::kept	fx_component	
 001F1F4C	180				unknown	none	no evidence	src/game/world/fx_component.cpp	usables	
-001F2000	116	8			lua	weak	related code 0.75, strength 1.9: callers			
+001F2000	116	8			lua	weak	related code 0.75, strength 1.9: callers	src/game/script/level_functions.cpp	level_functions	
 001F2074	232	12			samus	weak	related code 0.63, strength 1.9: callers	src/game/world/player_change.cpp ask_for_ball	player_changes	
 001F215C	28	4			graphics-engine	likely	related code 0.92, strength 2.7: callers, neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeNode::clear	tree_steps, tree_steps_real	
 001F2178	532	4			graphics-engine	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/graphics/animation_nodes.cpp CAnimTreeNode::hang	animation_trees, animation_trees_real	
@@ -5201,7 +5201,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00224BD0	64	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_fade_out_behind_menus_00224BD0	
 00224C10	116	20			lua	high	in the script function table 006C6BE8			
 00224C84	144	12			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp entity	script_items samus_in_play	
-00224D14	48	4			lua	high	in the script function table 006C6BE8			
+00224D14	48	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00224D44	156	12			lua	high	in the script function table 006C6BE8			
 00224DE0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00224DF0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5279,8 +5279,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002290B8	36	12			lua	high	in the script function table 006C7E18			
 002290DC	180	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message	message_window_of_the_dump new_game_in_play	
 00229190	104	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
-002291F8	132	12			lua	high	in the script function table 006C6BE8			
-0022927C	136	12			lua	high	in the script function table 006C6BE8			
+002291F8	132	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
+0022927C	136	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00229304	100	8			lua	high	in the script function table 006C6BE8			
 00229368	1028	40			lua	high	in the script function table 006C6BE8			
 0022976C	96	36			lua	high	in the script function table 006C6BE8			
@@ -5324,10 +5324,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022B7E4	136	12			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp	title_in_play	
 0022B86C	24	4			lua	high	in the script function table 006C6BE8			
 0022B884	68	8			lua	high	in the script function table 006C6BE8			
-0022B8C8	192	16			lua	high	in the script function table 006C6BE8			
+0022B8C8	192	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022B988	72	12			lua	high	in the script function table 006C6BE8			
 0022B9D0	248	16			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
-0022BAC8	32	4			lua	high	in the script function table 006C6BE8			
+0022BAC8	32	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022BAE8	76	12			lua	high	in the script function table 006C6BE8			
 0022BB34	64	12			lua	high	in the script function table 006C6BE8			
 0022BB74	52	4			lua	high	in the script function table 006C6BE8			
@@ -5350,10 +5350,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022C458	88	8			lua	high	in the script function table 006C6BE8			
 0022C4B0	188	24			lua	high	in the script function table 006C6BE8			
 0022C56C	20	4			lua	high	in the script function table 006C6BE8			
-0022C580	192	16			lua	high	in the script function table 006C6BE8			
+0022C580	192	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022C640	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022C648	136	12			lua	high	in the script function table 006C6BE8			
-0022C6D0	100	16			lua	high	in the script function table 006C6BE8			
+0022C6D0	100	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022C734	76	8			lua	high	in the script function table 006C6BE8			
 0022C780	36	12			lua	high	in the script function table 006C6BE8			
 0022C7A4	76	8			lua	high	in the script function table 006C6BE8			
@@ -5364,7 +5364,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022CA00	740	12			lua	high	in the script function table 006C6BE8			
 0022CCE4	68	8			lua	high	in the script function table 006C6BE8			
 0022CD28	56	12			lua	high	in the script function table 006C6BE8			
-0022CD60	264	24			lua	high	in the script function table 006C6BE8			
+0022CD60	264	24			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022CE68	124	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0022CEE4	92	8			lua	high	in the script function table 006C6BE8			
 0022CF40	84	8			lua	high	in the script function table 006C6BE8			
@@ -5401,7 +5401,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022DB04	248	36		873	lua	high	in the script function table 006C6BE8			
 0022DBFC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DC04	264	28			lua	high	in the script function table 006C6BE8			
-0022DD0C	504	40			lua	high	in the script function table 006C6BE8			
+0022DD0C	504	40			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022DF04	492	40			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	new_game_in_play	
 0022E0F0	192	16			lua	high	in the script function table 006C6BE8			
 0022E1B0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5414,7 +5414,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022E49C	480	28			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp	title_in_play	
 0022E67C	120	16			lua	high	in the script function table 006C6BE8			
 0022E6F4	132	8			lua	high	in the script function table 006C6BE8			
-0022E778	180	16			lua	high	in the script function table 006C6BE8			
+0022E778	180	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022E82C	64	4			lua	high	in the script function table 006C6BE8			
 0022E86C	116	16			lua	high	in the script function table 006C6BE8			
 0022E8E0	356	16			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
@@ -5429,7 +5429,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022F758	472	32			lua	high	in the script function table 006C6BE8			
 0022F930	124	8			lua	high	in the script function table 006C6BE8			
 0022F9AC	404	48			lua	high	in the script function table 006C6BE8			
-0022FB40	44	4			lua	high	in the script function table 006C6BE8			
+0022FB40	44	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0022FB6C	28	8			lua	high	in the script function table 006C6BE8			
 0022FB88	36	12			lua	high	in the script function table 006C6BE8			
 0022FBAC	40	8			lua	high	in the script function table 006C6BE8			
@@ -5448,10 +5448,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00230224	164	12			lua	high	in the script function table 006C6BE8			
 002302C8	164	12			lua	high	in the script function table 006C6BE8			
 0023036C	108	12			lua	high	in the script function table 006C6BE8			
-002303D8	324	32			lua	high	in the script function table 006C6BE8			
+002303D8	324	32			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp		
 0023051C	64	4			lua	high	in the script function table 006C6BE8			
 0023055C	92	20			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_in_0023055C	
-002305B8	88	12			lua	high	in the script function table 006C6BE8			
+002305B8	88	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00230610	1128	4			unknown	none	no evidence	src/game/input/button_layout.cpp actions_of	input_part	
 00230A78	8				lua	high	in the script function table 006C80A8	src/game/script/natives_blackboards.cpp	script_calls	
 00230A80	148	12			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp exists_props	script_calls	
@@ -5491,7 +5491,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00232B48	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00232B50	48	8			lua	high	in the script function table 006C6BE8			
 00232B80	64	4			lua	high	in the script function table 006C6BE8			
-00232BC0	272	32			lua	high	in the script function table 006C6BE8			
+00232BC0	272	32			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00232CD0	280	20			lua	high	in the script function table 006C6BE8			
 00232DE8	68	4			lua	high	in the script function table 006C6BE8			
 00232E2C	156	12			lua	high	in the script function table 006C6BE8			
@@ -5503,7 +5503,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233088	252	12			lua	high	in the script function table 006C6BE8			
 00233184	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023318C	112	8			lua	high	in the script function table 006C6BE8			
-002331FC	340	32			lua	high	in the script function table 006C6BE8			
+002331FC	340	32			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp		
 00233350	480	52			lua	high	in the script function table 006C6BE8			
 00233530	48	8			lua	high	in the script function table 006C6BE8			
 00233560	100	16			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_out_00233560	
@@ -5521,7 +5521,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233DC0	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00233E1C	36	12			lua	high	in the script function table 006C6BE8			
 00233E40	72	20			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp reveal_tiles_mode	script_calls	
-00233E88	44	4			lua	high	in the script function table 006C6BE8			
+00233E88	44	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00233EB4	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp come_back_to_hud	hud_of_the_dump, drops_in_play	
 00233ED4	240	16			lua	high	in the script function table 006C6BE8			
 00233FC4	116	12			lua	high	in the script function table 006C6BE8			
@@ -5529,14 +5529,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00234068	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00234078	64	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_step_first_fade_00234078	
 002340B8	116	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_camera_fx_preset		
-0023412C	336	36			lua	high	in the script function table 006C6BE8			
+0023412C	336	36			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023427C	132	12			lua	high	in the script function table 006C6BE8			
 00234300	192	12			lua	high	in the script function table 006C6BE8			
 002343C0	32	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts_of_the_dump	
-002343E0	192	16			lua	high	in the script function table 006C6BE8			
+002343E0	192	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 002344A0	180	8			lua	high	in the script function table 006C6BE8			
 00234554	284	52			lua	high	in the script function table 006C6BE8			
-00234670	260	16			lua	high	in the script function table 006C6BE8			
+00234670	260	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp		
 00234774	348	20			lua	high	in the script function table 006C6BE8			
 002348D0	116	8			lua	high	in the script function table 006C6BE8			
 00234944	116	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_reveal_tiles_mode	script_calls	
@@ -5586,7 +5586,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00236C7C	176	20			lua	high	in the script function table 006C7E18			
 00236D2C	676	12			lua	high	in the script function table 006C7E18			
 00236FD0	36	12			lua	high	in the script function table 006C6BE8			
-00236FF4	192	16			lua	high	in the script function table 006C6BE8			
+00236FF4	192	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 002370B4	84	20			lua	high	in the script function table 006C6BE8			
 00237108	112	12			lua	high	in the script function table 006C6BE8			
 00237178	156	12			lua	high	in the script function table 006C6BE8			
@@ -5625,7 +5625,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023A174	88	24			lua	high	in the script function table 006C6BE8			
 0023A1CC	236	12			lua	high	in the script function table 006C6BE8			
 0023A2B8	104	8			lua	high	in the script function table 006C6BE8			
-0023A320	280	12			lua	high	in the script function table 006C6BE8			
+0023A320	280	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023A438	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023A440	348	72			lua	high	in the script function table 006C6BE8			
 0023A59C	40	8			lua	high	in the script function table 006C6BE8			
@@ -5651,7 +5651,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023B03C	68	12			lua	high	in the script function table 006C6BE8			
 0023B080	60	8			lua	high	in the script function table 006C6BE8			
 0023B0BC	44	8			lua	high	in the script function table 006C6BE8			
-0023B0E8	128	8			lua	high	in the script function table 006C6BE8			
+0023B0E8	128	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023B168	1292	40			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp get_prop	script_calls	
 0023B674	2072	16			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp set_prop	script_calls	
 0023BE8C	676	24			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
@@ -5681,7 +5681,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D104	144	20			lua	high	in the script function table 006C6BE8			
 0023D194	88	8			lua	high	in the script function table 006C6BE8			
 0023D1EC	124	16			lua	high	in the script function table 006C6BE8			
-0023D268	200	12			lua	high	in the script function table 006C6BE8			
+0023D268	200	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp		
 0023D330	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023D338	56	4			lua	high	in the script function table 006C6BE8			
 0023D370	652	16			lua	high	in the script function table 006C6BE8			
@@ -5696,7 +5696,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023DA74	112	12			lua	high	in the script function table 006C6BE8			
 0023DAE4	64	4			lua	high	in the script function table 006C6BE8			
 0023DB24	44	8			lua	high	in the script function table 006C6BE8			
-0023DB50	120	8			lua	high	in the script function table 006C6BE8			
+0023DB50	120	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0023DBC8	32	8		62	lua	high	in the script function table 006C6BE8			
 0023DBE8	88	12		62	lua	high	in the script function table 006C6BE8			
 0023DC40	84	8		62	lua	high	in the script function table 006C6BE8			
@@ -5770,7 +5770,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002401E0	136	8			lua	high	in the script function table 006C6BE8			
 00240268	152	8			lua	high	in the script function table 006C6BE8			
 00240300	140	12			lua	high	in the script function table 006C6BE8			
-0024038C	128	8			lua	high	in the script function table 006C6BE8			
+0024038C	128	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp		
 0024040C	644	32			lua	high	in the script function table 006C6BE8			
 00240690	264	36			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_ability	message_window_of_the_dump	
 00240798	172	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp launch_message_power_up	message_window_of_the_dump	
@@ -5819,7 +5819,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243570	312	12			lua	high	in the script function table 006C6BE8			
 002436A8	108	8			lua	high	in the script function table 006C6BE8			
 00243714	88	4			lua	high	in the script function table 006C6BE8			
-0024376C	164	8			lua	high	in the script function table 006C6BE8			
+0024376C	164	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00243810	276	4			unknown	none	no evidence			
 00243924	92	4			unknown	none	no evidence	src/game/math/angles.h nearest_turn	effect_step_MoveEffect_004EF0E4	
 00243980	48	8			lua	high	in the script function table 006C7E18			
@@ -5834,7 +5834,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243C84	116	12			lua	high	in the script function table 006C6BE8			
 00243CF8	140	16			lua	high	in the script function table 006C6BE8			
 00243D84	116	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_directional_camera_fx_preset	none	
-00243DF8	252	24			lua	high	in the script function table 006C6BE8			
+00243DF8	252	24			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00243EF4	204	12			lua	high	in the script function table 006C6BE8			
 00243FC0	108	8			lua	high	in the script function table 006C6BE8			
 0024402C	948	48			lua	high	in the script function table 006C6BE8			
@@ -5842,7 +5842,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024443C	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp keep_hud_away	hud_of_the_dump	
 0024445C	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_attraction_radius	script_calls	
 002444B8	64	12			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
-002444F8	136	12			lua	high	in the script function table 006C6BE8			
+002444F8	136	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00244580	84	8			lua	high	in the script function table 006C6BE8			
 002445D4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002445DC	256	8			lua	high	in the script function table 006C6BE8			
@@ -5850,7 +5850,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244768	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_radius	script_calls	
 002447D4	108	8			lua	high	in the script function table 006C6BE8			
 00244840	120	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_scenario_blackboard_section	script_calls	
-002448B8	84	8			lua	high	in the script function table 006C6BE8			
+002448B8	84	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 0024490C	108	8			lua	high	in the script function table 006C6BE8			
 00244978	196	16			lua	high	in the script function table 006C7E18			
 00244A3C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5871,7 +5871,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244F9C	28	4			lua	high	in the script function table 006C6BE8			
 00244FB8	32	4			lua	high	in the script function table 006C6BE8			
 00244FD8	60	8			lua	high	in the script function table 006C6BE8			
-00245014	148	16			lua	high	in the script function table 006C6BE8			
+00245014	148	16			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 002450A8	48	4			lua	high	in the script function table 006C7E18			
 002450D8	36	4			lua	high	in the script function table 006C7E18			
 002450FC	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp leave_hud	hud_of_the_dump	
@@ -5894,7 +5894,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024576C	56	8			lua	high	in the script function table 006C6BE8			
 002457A4	64	8			lua	high	in the script function table 006C6BE8			
 002457E4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-002457EC	84	8			lua	high	in the script function table 006C6BE8			
+002457EC	84	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00245840	52	4			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp copy_board_to_checkpoint_and_save	script_calls	
 00245874	116	12			lua	high	in the script function table 006C6BE8			
 002458E8	56	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_set_scenario_fade_in_time_002458E8	
@@ -6146,27 +6146,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00252DB0	284	16		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::step_in_use	guns	
 00252ECC	16			694	samus	high	class 0078FDC4: vtable			
 00252EDC	588	60		851	samus	high	file 851: reads its variable 00798FA4	src/game/world/player_in_water.cpp go_into_water	triggers samus_in_water	
-00253128	64		create	851	samus	high	class 00798F84: create			
+00253128	64		create	851	samus	high	class 00798F84: create	src/game/world/player_info.cpp	level_functions	
 00253168	4			851	samus	high	file 851: between 00253128 and 00253204			
 0025316C	152	4		851	samus	high	file 851: between 00253128 and 00253204			
-00253204	140	4		851	samus	high	class 00798F84: accessor			
+00253204	140	4		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 00253290	16			851	samus	high	file 851: between 00253204 and 002532A0	src/game/world/trigger_component.cpp stays	triggers	
-002532A0	1876	880	fields	851	samus	high	class 00798F84: fields			
-002539F4	100			851	samus	high	class 00798F84: accessor			
-00253A58	16			851	samus	high	class 00798F84: accessor			
-00253A68	44	4		851	samus	high	class 00798F84: accessor			
+002532A0	1876	880	fields	851	samus	high	class 00798F84: fields	src/game/world/player_info.cpp	level_functions	
+002539F4	100			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+00253A58	16			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+00253A68	44	4		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp		
 00253A94	40	4		851	samus	high	file 851: between 00253A68 and 00253ABC			
-00253ABC	16			851	samus	high	class 00798F84: accessor			
+00253ABC	16			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 00253ACC	16			851	samus	high	file 851: between 00253ABC and 00253ADC	src/game/world/trigger_component.cpp stays	triggers	
-00253ADC	20			851	samus	high	class 00798F84: accessor			
-00253AF0	44	4		851	samus	high	class 00798F84: accessor			
+00253ADC	20			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+00253AF0	44	4		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp		
 00253B1C	40	4		851	samus	high	file 851: between 00253AF0 and 00253B44			
-00253B44	20			851	samus	high	class 00798F84: accessor			
-00253B58	20			851	samus	high	class 00798F84: accessor			
-00253B6C	20			851	samus	high	class 00798F84: accessor			
+00253B44	20			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+00253B58	20			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+00253B6C	20			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 00253B80	208	8		851	samus	high	file 851: reads its variable 00758AA0			
 00253C50	516	20		851	samus	high	file 851: reads its variable 00758AA4			
-00253E54	44	4		851	samus	high	class 00798F84: accessor			
+00253E54	44	4		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp		
 00253E80	40	4		851	samus	high	file 851: between 00253E54 and 00253EA8			
 00253EA8	1112	12		851	samus	high	file 851: reads its variable 00758AA0			
 00254300	52			851	samus	high	file 851: between 00253EA8 and 00254334			
@@ -8517,20 +8517,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DEF1C	216	32		887	samus	high	class 00799E78: sets its vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DEFF4	80	4		887	samus	high	class 00799E78: vtable			
 002DF044	72	4		887	samus	high	class 00799E78: vtable			
-002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers			
+002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers	src/game/world/sub_area_parts.cpp	sub_area_parts	
 002DF108	88				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::hold_camera	sub_area_parts script_calls	
 002DF160	24	4			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::let_camera_go	sub_area_parts script_calls	
 002DF178	8		create	28	world	high	class 00770B4C: create			
 002DF180	732	96	fields	28	world	high	class 00770B4C: fields	src/game/tunables/world_tunables.cpp CTunableSubAreaManager::declare	registrations	
 002DF45C	16			28	world	high	class 00770B4C: vtable			
 002DF46C	4			28	world	high	class 00770B4C: vtable			
-002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors			
+002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors	src/game/world/sub_area_parts.cpp	sub_area_parts	
 002DF800	304	12			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::end_smooth	sub_area_parts samus_in_play	
 002DF930	212				graphics-engine	weak	related code 0.73, strength 2.1: callers			
 002DFA04	220	8			graphics-engine	weak	related code 0.67, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::follow_camera	sub_area_parts	
 002DFAE0	184				lua	weak	related code 0.74, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::set_camera_change	script_calls boundary_camera_looked_for	
 002DFB98	32				graphics-engine	weak	related code 0.69, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::leave_before	sub_area_parts samus_in_play	
-002DFBB8	1700	1624			engine	weak	related code 0.69, strength 1.0: neighbors			
+002DFBB8	1700	1624			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/sub_area_parts.cpp	sub_area_parts	
 002E025C	124	16	create	925	engine	high	class 0079BA8C: create			
 002E02D8	80	4		925	engine	high	file 925: between 002E025C and 002E0328			
 002E0328	4		fields	925	engine	high	class 0079BA8C: fields			
@@ -9711,12 +9711,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00321398	16			888	collision	high	class 00799F7C: vtable			
 003213A8	4			666	collision	high	class 0078E9CC: vtable			003213AC
 003213AC	304	32		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp turned_off	triggers	
-003214DC	748	16		899	world	high	class 0079A580: vtable			
+003214DC	748	16		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 003217C8	244	12		899	world	high	file 899: between 003214DC and 003218BC	src/game/world/trigger_component.cpp sound	triggers	
-003218BC	228	12		899	world	high	class 0079A580: accessor			
-003219A0	224	12		899	world	high	file 899: between 003218BC and 00321A80			
-00321A80	228	12		899	world	high	class 0079A580: accessor			
-00321B64	224	12		899	world	high	file 899: between 00321A80 and 00321C44			
+003218BC	228	12		899	world	high	class 0079A580: accessor	src/game/world/trigger_component.cpp	triggers	
+003219A0	224	12		899	world	high	file 899: between 003218BC and 00321A80	src/game/world/trigger_component.cpp		
+00321A80	228	12		899	world	high	class 0079A580: accessor	src/game/world/trigger_component.cpp	triggers	
+00321B64	224	12		899	world	high	file 899: between 00321A80 and 00321C44	src/game/world/trigger_component.cpp		
 00321C44	52	4		899	world	high	class 0079A580: accessor	src/game/world/trigger_component.cpp	triggers	
 00321C78	468	120	fields	899	world	high	class 0079A580: fields	src/game/world/trigger_component.cpp declare	registrations	
 00321E4C	1380	56		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp set_scenario_params	triggers	
@@ -18023,8 +18023,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059313C	68	8		839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::delete_me_in	entity_scripts	
 00593180	28	4		839	engine	high	file 839: between 0059313C and 0059319C	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
 0059319C	132			839	engine	high	class 00798904: accessor	src/game/world/entity.h CEntity::disable	entity_scripts	
-00593220	344	8		839	engine	high	file 839: between 0059319C and 005933B0			
-00593378	56	4		839	engine	high	file 839: between 0059319C and 005933B0			
+00593220	344	8		839	engine	high	file 839: between 0059319C and 005933B0	src/game/script/level_functions.cpp	level_functions	
+00593378	56	4		839	engine	high	file 839: between 0059319C and 005933B0	src/game/script/level_functions.cpp	level_functions	
 005933B0	48	4		839	engine	high	file 839: reads its variable 0075760C			
 005933E0	96			839	engine	high	file 839: between 005933B0 and 00593440	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00593440	16			839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real	
@@ -18221,7 +18221,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			
 0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/pickable_component.cpp CPickableItemComponent::stop_hiding	items items_in_play	
 0059DCD0	192			934	world	high	file 934: between 0059DAFC and 0059DDC8			
-0059DD90	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			
+0059DD90	56			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/level_shapes.cpp		
 0059DDC8	2020	52		934	world	high	class 0079BF74: constructor			
 0059E5AC	16			934	world	high	class 0079BF74: vtable			
 0059E5BC	3252	64		934	world	high	class 0079BF74: vtable			
@@ -18756,7 +18756,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC3FC	216	8		852	samus	high	file 852: between 005AC3E8 and 005AC4DC			
 005AC4D4	8			852	samus	high	file 852: between 005AC3E8 and 005AC4DC	src/game/world/usable_component.cpp	usables	
 005AC4DC	12	4	returns constant	852	samus	high	class 00799078: vtable			
-005AC4E8	8			852	samus	high	file 852: between 005AC4DC and 005AC4F0	src/game/world/usable_component.cpp	usables	
+005AC4E8	8			852	samus	high	file 852: between 005AC4DC and 005AC4F0	src/game/world/player_info.cpp	usables	
 005AC4F0	12	4	returns constant	852	samus	high	class 00799010: vtable			
 005AC4FC	36				engine	weak	related code 0.67, strength 2.0: callers, neighbors			
 005AC520	28				engine	weak	related code 0.80, strength 2.7: callers, neighbors			
@@ -20304,9 +20304,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3D5C	48			692	samus	high	class 0078FCAC: accessor	src/game/tunables/weapon_tunables.h	add_source_IceBeam_005E3D5C	
 005E3D8C	20	4		694	samus	high	class 0078FE3C: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E3DA0	48			694	samus	high	class 0078FE3C: accessor	src/game/tunables/weapon_tunables.h	add_source_Missile_005E3DA0	
-005E3DD0	40	8		851	samus	high	class 00798F84: accessor			
-005E3DF8	8			851	samus	high	class 00798F84: accessor			
-005E3E00	8			851	samus	high	class 00798F84: accessor			
+005E3DD0	40	8		851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+005E3DF8	8			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
+005E3E00	8			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 005E3E08	24	4		540	bosses	high	class 00789E34: accessor			
 005E3E20	36			900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::shown_placeholder	registrations	
 005E3E44	64	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::set_placeholder	registrations	

@@ -73,7 +73,7 @@ Two menus also ask which console it is (0x004507F8, 0x00453754, 0x004AC898, 0x00
 
 Samus's input part (`CInputComponent`, `src/game/world/input_component.h`) listens for all inputs. In its step (0x2D911C) it makes *actions* of them by a layout
 (`button_layout.h`), and tells whoever hears her actions: her movement, her gun and more have one listener each. The game makes two layouts, "DIGITAL" and "ANALOG", and
-takes the second (0x115674). An input can be for more than one action.
+takes the second (0x115674), until a script asks for the other (`SetInputPreset` 0x253204, `SwitchInputPreset` 0x2539F4). On the cartridge only the two scripts of the developers' menus do. An input can be for more than one action.
 
 | action | bit | "ANALOG" | "DIGITAL" |
 |---|---|---|---|

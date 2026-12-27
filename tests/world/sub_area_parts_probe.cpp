@@ -55,7 +55,7 @@ std::unique_ptr<Samus> her;
 CrossingFade fade;
 SubAreas* all_of_them = nullptr;
 const StringId* aims_at = nullptr;                    // the shape that the camera finds when it starts again
-StringId kept_shape;
+StringId kept_shape, regions[2];                       // the camera's, and another where it is
 
 // Every third time it isn't done yet.
 bool group_turned(const char* what, const StringId& name, bool on, const StringId* staying) {
@@ -92,6 +92,16 @@ void run(SubAreas& all, std::istream& lines) {
             CTunableSubAreaManager::s_tunable.max_lights_fade_in_time = a ? 0.3f : 0, CTunableSubAreaManager::s_tunable.max_lights_fade_out_time = a ? 0.15f : 0;
             for (int i = 0; i < b; ++i) all.step(std::bit_cast<float>(0x3D088889));
         }
+        const bool is_first = std::ranges::find(all, state.m_area->m_name, [](const SubAreaState& s) { return s.m_area->m_name; }) == &state;
+        // A setup of its own, by number; into it again or not; which shapes the camera is in.
+        if (what == "setup" && is_first && std::ranges::any_of(state.m_area->m_setups, [&](const SubAreaSetup& s) { return s.m_name == state.m_setup; })) {
+            const auto& setups = state.m_area->m_setups;
+            for (int i = 0; i < 2; ++i) regions[i] = StringId(size_t(c / (i ? 8 : 1) % 8) < shapes.size() ? shapes[size_t(c / (i ? 8 : 1) % 8)].c_str() : "");
+            plays_file = false, files_change = fades || b & 4;
+            all.change_setup(state.m_area->m_name, setups.begin()[uint32_t(a) % setups.size()].m_name, b & 1, b & 2);
+        }
+        if (what == "prefers") all.prefer(static_cast<SubAreas::Crossing>(a));
+        if (what == "area" && is_first) all.turn_area(state.m_area->m_name, a, b);
         if (what == "unseen") all.leave_before();
         if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c & 1, c & 2 ? other : nullptr)) + "\n";
         if (what == "all") state.turn_all(a, b, c & 1, c & 2 ? other : nullptr);
@@ -133,7 +143,7 @@ bool cut_short(SubAreas& all) {
     SubAreaState &one = all.begin()[0], *other = nullptr;
     for (SubAreaState& each : all) if (each.m_area->m_name != one.m_area->m_name) other = &each;
     if (!other) return true;
-    all.drop_crossing();
+    all.drop_crossing(), all.prefer(SubAreas::Crossing::kNone);
     files_change = false, all.enter(one, true), all.drop_crossing();
     files_change = true, all.enter(*other, false);
     if (all.crossing() != SubAreas::Crossing::kFaded || free()) return false;
@@ -157,9 +167,14 @@ bool part(std::vector<uint8_t>& bytes) {
 }  // namespace
 
 namespace msr::game {
-void use_camera_shape(const StringId&) {}
-void settle_camera_shapes() {}
-void enter_surroundings(const SubAreaState& state, bool at_once) {
+void use_camera_shape(const StringId& name) { say({"camera shape", name.c_str(), "1"}); }
+void stop_camera_shape(const StringId& name) { say({"camera shape", name.c_str(), "0"}); }
+void settle_camera_shapes() { say({"camera shapes settled"}); }
+void keep_setup(const StringId& key, const StringId& setup) { say({"keeps", key.c_str(), setup.c_str()}); }
+StringId camera_region() { return regions[0]; }
+StringId other_camera_region() { return regions[1]; }
+void enter_surroundings(const SubAreaState& state, bool at_once, bool again) {
+    if (again) say({"again"});
     const SubAreaSetup* const setup = state.setup();
     say({"surroundings", setup ? setup->m_look.c_str() : "", setup ? setup->m_sound.c_str() : "", state.m_area->m_name.c_str(), state.m_setup.c_str(), at_once ? "1" : "0"});
 }

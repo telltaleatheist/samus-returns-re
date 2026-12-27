@@ -302,6 +302,11 @@ the script is loaded under that name and its main is called. As the actor goes, 
 the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3
 registered functions have, isn't there yet, as none of the three is ported.
 
+### The player's info
+
+`Game.GetPlayerInfo()` (0x22BAC8) gives the `CPlayerInfo` in the game object at +0x100 (0x2532A0; `src/game/world/player_info.h`): which button layout is in use, how many places of hazard and of heat Samus is in, which only the levels' scripts count,
+whether an enemy that is hit may freeze before its AI is asked (`m_bIgnoreShellWithIceBeam`), and three functions that fill her reserve tanks. Of the last, what the lower screen shows isn't ported.
+
 ### The start-up scripts
 
 The game loads seven scripts before its first mode (0x10D6B8): init, scenario, camerafxpresets, cutscenes, husks, enemies
@@ -323,6 +328,7 @@ the game's float mode:
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
+| `level_functions` | who plays and the player's info, a level's entities, triggers and spawn groups, their sounds, and the blackboard, by the scripts' functions: 120 runs of drawn scripts, some with a wrong argument | what they print, what the parts and sounds are told, and which values the blackboard has |
 | `script_items` | what an entity has, by its own functions and the scripts' ([entities.md](entities.md)): 50 runs of drawn commands | the same |
 | `thing_scripts` | the script that an actor brings along: 60 runs of drawn commands, with files that aren't there or are no Lua, functions that are missing, come later or fail, and an action's events | what the scripts print, the path, the name and the missing functions, Lua's stack and the loaded scripts |
 | `entity_scripts` | what scripts ask of an entity and tell it: 100 runs of made-up scripts, on an entity with three parts | what the scripts print, what the parts and the sounds are told, and where it stands ([entities.md](entities.md)) |

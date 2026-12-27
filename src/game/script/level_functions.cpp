@@ -1,0 +1,276 @@
+// The native functions for who plays, for a level's entities and their sounds, for its sub-areas and for what the blackboard keeps of it. As in
+// item_functions.cpp, some give back 1 without a value pushed when there is no such entity.
+#include <string_view>
+
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/held_effect.h"
+#include "game/script/arguments.h"
+#include "game/script/native_functions.h"
+#include "game/world/callbacks_component.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/level_loading.h"
+#include "game/world/player_info.h"
+#include "game/world/spawn_group.h"
+#include "game/world/spawn_point.h"
+#include "game/world/sub_areas.h"
+#include "game/world/trigger_component.h"
+
+namespace msr::script {
+
+namespace {
+
+int push_one(lua_State* L, CTypedObject* its) {
+    if (!its) return 0;
+    push_object(L, *its);
+    return 1;
+}
+
+game::CEntity* find(const char* name) { return game::game_entities().find(StringId(name), game::EntityLists::kAsScripts); }
+
+template <class Part>
+Part* part_of(const char* entity, const char* name) {
+    const game::CEntity* const its = find(entity);
+    game::CComponent* const part = its ? its->part(StringId(name)) : nullptr;
+    return part && is_a(*part, &Part::s_class) ? static_cast<Part*>(part) : nullptr;
+}
+
+// Does that with the part of the entity that the script names.
+template <class Part, class Does>
+int with_part(lua_State* L, const char* name, Does does) {
+    const char* entity = nullptr;
+    if (!read_arguments(L, "s", &entity)) return 0;
+    Part* const its = part_of<Part>(entity, name);
+    if (!its) return 1;
+    does(*its);
+    return 0;
+}
+
+}  // namespace
+
+int player(lua_State* L) { return push_one(L, game::game_entities().m_player.get()); }
+int default_player(lua_State* L) { return push_one(L, game::game_entities().m_first_player.get()); }
+int secondary_player(lua_State* L) { return push_one(L, game::game_entities().m_second_player.get()); }
+int player_info(lua_State* L) { return push_one(L, &game::player_info()); }
+
+int scenario_blackboard_section(lua_State* L) {
+    const char* scenario = nullptr;
+    if (!read_arguments(L, "s", &scenario)) return 0;
+    lua_pushstring(L, game::GameObject::blackboard_section_of(StringId(scenario)).c_str());
+    return 1;
+}
+
+int varia_suit_on(lua_State* L) {
+    const game::CEntity* const its = game::game_entities().m_player.get();
+    const auto* const has = its ? dynamic_cast<const game::CInventoryComponent*>(its->way(game::Way::kInventory)) : nullptr;
+    return push_values(L, {has ? has->amount(StringId("ITEM_VARIA_SUIT")) : 0.0f});
+}
+
+// --- a level's entities ---
+
+int enable_entity(lua_State* L) {
+    const char* name = nullptr;
+    if (!read_arguments(L, "s", &name)) return 0;
+    game::CEntity* const its = find(name);
+    if (!its) return 1;
+    its->turn(true);
+    return 0;
+}
+
+int delete_entity(lua_State* L) {
+    const char* name = nullptr;
+    if (!read_arguments(L, "s", &name)) return 0;
+    game::CEntity* const its = find(name);
+    if (!its) return 1;
+    game::game_entities().delete_later(*its);
+    return 0;
+}
+
+int enable_trigger(lua_State* L) {
+    return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.enable_trigger(); });
+}
+int disable_trigger(lua_State* L) {
+    return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.disable_trigger(); });
+}
+int saturate_spawn_group(lua_State* L) {
+    return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = true; });
+}
+int desaturate_spawn_group(lua_State* L) {
+    return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = false; });
+}
+
+int entity_from_spawn_point(lua_State* L) {              // with 0x001F2000
+    const char* name = nullptr;
+    if (!read_arguments(L, "s", &name)) return 0;
+    const auto* const point = part_of<game::CSpawnPointComponent>(name, "SPAWNPOINT");
+    return push_one(L, point ? point->m_last.get() : nullptr);
+}
+
+int set_entity_effect_enabled(lua_State* L) {
+    const char *entity = nullptr, *name = nullptr;
+    bool on = false, restarts = false, then_off = false;
+    if (!read_arguments(L, "ssbbb", &entity, &name, &on, &restarts, &then_off)) return 0;
+    const game::CEntity* const its = find(entity);
+    auto* const effects = its ? static_cast<game::CFXComponent*>(its->way(game::Way::kFX)) : nullptr;
+    if (!effects) return 0;
+    effects->enable(StringId(name), on, restarts);
+    if (game::HeldEffect* const effect = then_off ? effects->effect(StringId(name)) : nullptr) effect->m_object.end_after_last();
+    return 0;
+}
+
+// --- their sounds ---
+
+namespace {
+
+enum class SoundOf : int32_t { kWorld = 0, kGui = 4 };       // SoundAsked::type
+
+// @ 0x00593378, 0x00593220
+void play(const char* entity, const char* sound, SoundOf type, game::SoundAsked asked) {
+    const game::CEntity* const its = find(entity);
+    auto* const sounds = its ? dynamic_cast<game::EntitySounds*>(its->way(game::Way::kAudio)) : nullptr;
+    if (!sounds) return;
+    asked.sound = StringId(sound), asked.joint = StringId(""), asked.type = static_cast<int32_t>(type);
+    if (asked.group.empty()) asked.group = StringId("DEFAULT");
+    sounds->play(asked);
+}
+
+}  // namespace
+
+int play_entity_sound(lua_State* L) {
+    const char *sound = nullptr, *entity = nullptr, *group = nullptr;
+    game::SoundAsked asked;
+    if (!read_arguments(L, "ssffff|s", &sound, &entity, &asked.volume, &asked.nearest, &asked.farthest, &asked.pitch, &group)) return 0;
+    if (group) asked.group = StringId(group);
+    play(entity, sound, SoundOf::kWorld, asked);
+    return 0;
+}
+
+// The same but for the group: that one goes on too when its entity is gone.
+int play_entity_sound_continue_on_dead(lua_State* L) {
+    const char *sound = nullptr, *entity = nullptr;
+    game::SoundAsked asked;
+    if (read_arguments(L, "ssffff", &sound, &entity, &asked.volume, &asked.nearest, &asked.farthest, &asked.pitch)) play(entity, sound, SoundOf::kWorld, asked);
+    return 0;
+}
+
+int play_entity_loop(lua_State* L) {
+    const char *sound = nullptr, *entity = nullptr;
+    game::SoundAsked asked;
+    asked.loops = asked.stops_with_entity = asked.stops_with_action = true;
+    if (read_arguments(L, "ssffffb", &sound, &entity, &asked.volume, &asked.nearest, &asked.farthest, &asked.pitch, &asked.stops_with_action)) play(entity, sound, SoundOf::kWorld, asked);
+    return 0;
+}
+
+// Heard the same from everywhere.
+int play_entity_gui_sound(lua_State* L) {
+    const char *sound = nullptr, *entity = nullptr;
+    game::SoundAsked asked;
+    asked.nearest = 2, asked.farthest = 1;
+    if (read_arguments(L, "ssff", &sound, &entity, &asked.volume, &asked.pitch)) play(entity, sound, SoundOf::kGui, asked);
+    return 0;
+}
+
+int play_entity_gui_loop(lua_State* L) {
+    const char *sound = nullptr, *entity = nullptr;
+    game::SoundAsked asked;
+    asked.nearest = 2, asked.farthest = 1;
+    asked.loops = asked.stops_with_entity = asked.stops_with_action = true;
+    if (read_arguments(L, "ssffb", &sound, &entity, &asked.volume, &asked.pitch, &asked.stops_with_action)) play(entity, sound, SoundOf::kGui, asked);
+    return 0;
+}
+
+// FIX (A): the original reads through null for an entity without an audio part.
+int stop_entity_sound(lua_State* L) {
+    const char *entity = nullptr, *sound = nullptr;
+    float seconds = 0;
+    if (!read_arguments(L, "ssf", &entity, &sound, &seconds)) return 0;
+    const game::CEntity* const its = find(entity);
+    if (auto* const sounds = its ? dynamic_cast<game::EntitySounds*>(its->way(game::Way::kAudio)) : nullptr) sounds->stop(StringId(sound), seconds);
+    return 0;
+}
+
+// --- its sub-areas ---
+// FIX (A): the original makes the sub-areas when a script asks before there are any. docs/fixes.md
+
+int set_sub_area_current_setup(lua_State* L) {
+    const char *area = nullptr, *setup = nullptr;
+    bool kept = false, enters_again = false;
+    if (read_arguments_from(L, 0, true, "ssb|b", &area, &setup, &kept, &enters_again) && game::g_sub_areas)
+        game::g_sub_areas->change_setup(StringId(area), StringId(setup), kept, enters_again);
+    return 0;
+}
+
+int set_sub_area_enabled(lua_State* L) {
+    const char* area = nullptr;
+    bool on = false, even_if_kept = false;
+    if (read_arguments(L, "sbb", &area, &on, &even_if_kept) && game::g_sub_areas) game::g_sub_areas->turn_area(StringId(area), on, even_if_kept);
+    return 0;
+}
+
+int set_sub_area_locked(lua_State* L) {
+    const char* area = nullptr;
+    bool locked = false;
+    if (read_arguments(L, "sb", &area, &locked) && game::g_sub_areas) game::g_sub_areas->keep(StringId(area), game::kAllSubAreaParts, locked);
+    return 0;
+}
+
+int set_sub_areas_preferred_transition_type(lua_State* L) {
+    const char* how = nullptr;
+    if (!read_arguments(L, "s", &how) || !game::g_sub_areas) return 0;
+    using Crossing = game::SubAreas::Crossing;
+    const std::string_view name(how);
+    game::g_sub_areas->prefer(name == "Camera" ? Crossing::kSmooth : name == "Fade" ? Crossing::kFaded : Crossing::kNone);
+    return 0;
+}
+
+int set_scene_group_enabled_by_name(lua_State* L) {
+    const char* group = nullptr;
+    bool on = false;
+    if (read_arguments(L, "sb", &group, &on))
+        while (!game::turn_scenery_group(StringId(group), on, nullptr)) {}
+    return 0;
+}
+
+// --- what is kept ---
+
+int get_from_game_blackboard(lua_State* L) {
+    const char* name = nullptr;
+    if (!read_arguments(L, "s", &name)) return 0;
+    bool value = false;
+    game::g_game->m_board.get(game::section_of_level(), StringId(name), &value);
+    return push_values(L, {value});
+}
+
+int write_to_game_blackboard(lua_State* L) {
+    const char* name = nullptr;
+    bool value = false;
+    if (read_arguments(L, "sb", &name, &value)) game::g_game->m_board.set(game::section_of_level(), StringId(name), value);
+    return 0;
+}
+
+int write_to_game_blackboard_section(lua_State* L) {
+    const char *section = nullptr, *name = nullptr;
+    bool value = false;
+    if (read_arguments(L, "ssb", &section, &name, &value)) game::g_game->m_board.set(StringId(section).hash(), StringId(name), value);
+    return 0;
+}
+
+int unlock_amiibo_menu(lua_State*) {
+    game::g_game->m_board.set(StringId("GAME").hash(), StringId("AMIIBO_MENU_UNLOCKED"), true);
+    return 0;
+}
+
+// The map's legend has that sign from now on. In 0x001E472C, with 1, 0, 0.
+namespace {
+int add_to_legend(const char* sign) {
+    game::g_game->m_board.set(StringId("Legend").hash(), StringId(sign), int32_t{2});
+    return 0;
+}
+}  // namespace
+int update_legend_special_energy_cloud(lua_State*) { return add_to_legend("spenergycloud"); }
+int update_legend_special_energy_bestowal_statue(lua_State*) { return add_to_legend("spenergybestowalstatue"); }
+
+}  // namespace msr::script

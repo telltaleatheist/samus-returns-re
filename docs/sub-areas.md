@@ -132,6 +132,13 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 **From the camera:** when it goes into another of the level's shapes, the sub-area whose setup names that shape is entered (0x2DFA04), and at once when a script holds the camera in it
 (0x2DF108; [scene.md](scene.md)). The one that is entered already is left alone.
 
+## What scripts change
+
+- **Another setup** (`Game.SetSubAreaCurrentSetup` 0x23D268, 0x2DF470): the sub-area has it from now on, also on the blackboard if the script says so. Is she in it, then only what the two setups don't share goes and comes, kind by kind (0x2DFBB8):
+  of the lights the old go first, of all else the new come first. Or she enters it again, which may be a faded crossing. The camera's shape changes too when the camera is in the old setup's.
+- **On or off** (`Game.SetSubAreaEnabled` 0x2331FC, 0x2DF08C): all of its parts. **Locked** (`Game.SetSubAreaLocked` 0x2303D8): they stay as they are.
+- **How crossings go** (`Game.SetSubAreasPreferredTransitionType` 0x245014): after "Fade" every one is faded. "Camera" sets another number that nothing found reads.
+
 ## Not ported yet
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
@@ -140,10 +147,9 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 - A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
 - Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), a volume at `*0x76F340` that goes to 0 and back within 0.25 seconds, her life part's +0x50, which is set for as long, and what the
   lower screen's menu is told at its end (0x14FE50).
-- A sub-area's setup that is changed while she is in it (0x23D268, 0x2DF470, 0x2DFBB8).
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it), `sub_area_parts` (entering, crossing smoothly and faded, also back and into a third on the way, and parts turned on and off, through 0x145920, 0x15E4C0, 0x15E008, 0x15F8F4, 0x146300, 0x18260C, 0x147FAC, 0x2DFA04, 0x2DFB98 and 0x2DF108), `entity_steps` (0x1795A4 and 0x1798B4), `samus_in_play` (from the ship into the next one, and on into one with other files), `sub_area_files` and
+0x164B60 reads it), `sub_area_parts` (entering, crossing smoothly and faded, also back and into a third on the way, and parts turned on and off, through 0x145920, 0x15E4C0, 0x15E008, 0x15F8F4, 0x146300, 0x18260C, 0x147FAC, 0x2DFA04, 0x2DFB98 and 0x2DF108, and what scripts change, through 0x2DF470 and 0x2DF08C), `entity_steps` (0x1795A4 and 0x1798B4), `samus_in_play` (from the ship into the next one, and on into one with other files), `sub_area_files` and
 `sub_area_files_real` (what comes and goes and its loading, with the original's own devices and packs: drawn, with files held open from outside and packs that aren't there, and every sub-area of the cartridge), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
 sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

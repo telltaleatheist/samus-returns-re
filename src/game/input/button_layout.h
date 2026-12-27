@@ -40,10 +40,10 @@ struct ButtonLayout {
     std::vector<PlayerAction> actions_of(uint64_t input) const;
 };
 
-// The two that the game makes, and the one it takes. @ 0x00115674
-extern const ButtonLayout kDigitalLayout;   // never used; preserved
+// The two that the game makes. It takes the second, until a script says otherwise (world/player_info.h). @ 0x00115674
+extern const ButtonLayout kDigitalLayout;
 extern const ButtonLayout kAnalogLayout;
-inline const ButtonLayout& layout_in_use() { return kAnalogLayout; }
+const ButtonLayout& layout_in_use();
 
 // What her input part tells whoever hears her actions.
 struct PlayerActionMessage {

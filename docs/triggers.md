@@ -129,20 +129,28 @@ The test `samus_in_play` walks through its first rooms. These triggers go off th
 
 The level has 29 triggers. The test's way passes these five.
 
+## What a trigger keeps
+
+One with +0x1BC set writes into the level's section of the blackboard, and reads it back before play begins (0x3214DC). So a condition that counts once stays done when the level is loaded again.
+
+| name | what | written |
+|---|---|---|
+| the entity's name, the settings' and the condition's, with `_` between, and `_Done` | the condition was done | as something happens (0x322EF8), for every condition, whether it waits for that or not. Only one that waits for its next time of staying is passed over |
+| the entity's name and the settings', and `_Enabled` | it is on | when a script or another trigger turns it on or off (0x321A80, 0x3218BC; `Game.EnableTrigger` 0x22B8C8, `Game.DisableTrigger` 0x22C580) |
+
 ## Not ported
 
 - **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
 - **Lists of water:** the scenario's of water (+0x1C0) and of what slows (+0x1D8), and "WATER" in the game's list of texts (+0x7BC, 0x1445DC). Nothing was found that reads any of the three.
 - **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
-- **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
-  counts once counts again when the level is loaded again. 2.5 KB.
+- **The blackboard:** two of its scripts' functions (0x23A8D8, 0x23E554) and 0x5BE634, which look at what a trigger keeps.
 
 ## Tests
 
 - `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, become the other in the triggers they are in (0x1F2918), leave the level and are deleted, and triggers are told new
   settings, moved, turned on and off, and leave the level. They are given conditions of every kind, with sides, intervals, classes and damage, while time goes on, Samus hangs or doesn't, and players have
   a script or not. Compared are who comes, stays and goes and where, each script's function that is called with what it is given, each action that would be done, and after each request all that is kept, with whether edges hold.
-  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
+  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C, 0x1C5428), whose values are compared, and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Some triggers are water or slow; the players have a Gravity Suit or not, speeds, a chest and ears. Compared are the counts, whose actions are for water, the splashes and what sound is asked for. A player leaving water while nobody plays is kept out: the original reads through null there.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.
 - `scripts_in_play`: in the first level Samus goes through the three tutorials (1): [tutorials.md](tutorials.md), "Tests".

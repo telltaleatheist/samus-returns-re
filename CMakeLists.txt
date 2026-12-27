@@ -246,6 +246,7 @@ add_library(msr_game STATIC
   src/game/script/fade_calls.cpp
   src/game/script/game_functions.cpp
   src/game/script/camera_functions.cpp
+  src/game/script/level_functions.cpp
   src/game/script/item_functions.cpp
   src/game/script/gui_functions.cpp
   src/game/script/natives.cpp
@@ -332,6 +333,7 @@ add_library(msr_game STATIC
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp
   src/game/world/player_change.cpp
+  src/game/world/player_info.cpp
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
   src/game/world/tutorial_component.cpp

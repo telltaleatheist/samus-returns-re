@@ -79,7 +79,7 @@ void stand(CEntity& actor, const Vector3& at, const Vector3& degrees) {
 }  // namespace
 
 // What came into it from elsewhere is deleted too, but for the players.
-Scenario::~Scenario() {
+void Scenario::empty() {
     const auto delete_foreign = [this](CEntity& entity) {
         if (!entity.is_going && entity.listed_by != this && !m_lists->is_a_player(entity)) m_lists->delete_later(entity);
     };
@@ -93,6 +93,11 @@ Scenario::~Scenario() {
         if (CEntity* const entity = handle.get()) delete_foreign(*entity);
     for (const EntityHandle& handle : m_actors)
         if (CEntity* const actor = handle.get()) m_lists->delete_later(*actor);
+    m_actors.clear();
+}
+
+Scenario::~Scenario() {
+    empty();
     if (m_lists->m_scenario == this) m_lists->m_scenario = nullptr;
 }
 

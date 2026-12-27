@@ -69,6 +69,7 @@ class Scenario : public ScenarioEntities {
     Scenario(EntityLists& of_game, const StringId& level, const StringId& name) : ScenarioEntities(of_game), m_level(level), m_name(name) {}   // @ 0x00158614
     // Everything is taken out of it, and its actors are deleted when the lists are settled, which outlive it. @ 0x0059E5BC, 0x00158234, 0x00158518
     ~Scenario();
+    void empty();                                                         // all that is in it leaves, and its actors go. In 0x001329FC
 
     // Reads the level's list (.bmsld) and makes its actors. FIX (A): false for a damaged file, of which what comes before the damage stays.
     // @ 0x001668C8, but for what docs/scenario.md says

@@ -67,6 +67,22 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 ## The seal
 
 `CMetroidDNAUsableComponent` (11.5 KB) is used from a platform, as a save station is. With enough DNA it plays her giving it and has the pool drained. `CHazarousPoolComponent` (4.7 KB) lowers the pool, and
-`Game.SetSubAreaCurrentSetup` (0x23D268) changes the rooms around it.
+`Game.SetSubAreaCurrentSetup` (0x23D268, ported) changes the rooms around it.
 
-The pool already hurts, by its trigger. Its script fails as she goes in, as `Game.GetPlayerInfo` (0x22BAC8, 32 bytes) isn't ported.
+The pool already hurts, by its trigger, and its script counts her in and out.
+
+## What the level's scripts call
+
+Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but these 33 are ported. One that isn't gives nothing back and is named in the log once.
+
+| functions | hang on |
+|---|---|
+| `GUI.ElevatorSetTarget` 0x22ED00, `ElevatorStartUseActionStep1InterArea` 0x2450D8, `ElevatorEndUseActionInterArea` 0x24280C, `HideElevatorStateShowHUDState` 0x242894; `Game.MinimapOnLevelStartUsingElevator` 0x244E84, `SetLoadScreenType` 0x23318C (0x39AEC4) | the elevators and the way into another area |
+| `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `StopMusic` 0x224FAC, `SetInGameMusicState` 0x23630C, `SetSFXMuted` 0x2283CC (0x1510D8) | the music of a level and of loading, and the sounds' volume |
+| `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `StartMeleeReminderTutorial` 0x23F2D4, `EndMeleeReminderTutorial` 0x23D8B0, `ForceEndMeleeReminderTutorial` 0x242830; `Game.OnMeleeTutorial` 0x22DB04 | the lesson of the counter, on the HUD |
+| `Game.AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC, `RemoveSpawnPointEntityToUpdateInCutscene` 0x245874 (0x183958, 0x162928), `ChangeCutscene` 0x22C400 (0x2ECE3C) | cutscenes: ours passes them over |
+| `Game.HUDAvailabilityGoOn` 0x235984, `HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C (0x480BD8, 0x47BD2C, 0x49DFD0) | the lower screen's parts that come and go |
+| `Game.MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48 (0x1E2FB8) | the sign of a Metroid nearby |
+| `Game.ScanningPulseTutorialSE_A` 0x23F5B0, `ScanningPulseTutorialSE_XY` 0x2401B4, `LockAeionReserveTank` 0x237714 | the bar of Aeion, and an ability's use (above) |
+| `Game.PlayRelativeCameraAnimation` 0x240E04 | a camera's own animation beside a thing: the statues and the seal. Not read further |
+| `Game.SetBossCheckPointNames` 0x23CF5C (0x3A3B4C), `ActivateTotalMissileDrop` 0x23DFB0 (0x2B5F54), `OnTeleportApproached` 0x237778 | checkpoints before a boss, what falls, and the teleporter: each small, and nothing ported reads what they set |

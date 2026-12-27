@@ -56,6 +56,12 @@ void GameObject::add_blackboard_section(const StringId& scenario, const StringId
     s_blackboard_sections.emplace_back(scenario, section);
 }
 
+StringId GameObject::blackboard_section_of(const StringId& scenario) {
+    for (const auto& [name, section] : s_blackboard_sections)
+        if (name == scenario) return section;
+    return scenario;
+}
+
 void GameObject::add_mode(GameMode* mode) { s_modes.push_back(mode); }
 
 // The classes (0x0011E3E0) and the balance file (0x00133C60), which the original reads here after the language's texts, are

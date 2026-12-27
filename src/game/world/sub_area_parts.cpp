@@ -69,7 +69,7 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     if (again || !camera_plays_file()) files_change = plan_sub_area_files(*this, state);
     else forget_plan();
     if (m_before) {
-        if (files_change) return cross_faded();
+        if (files_change || m_preferred == Crossing::kFaded) return cross_faded();
         if (m_before == &state) return;
         const bool was_faded = m_crossing == Crossing::kFaded;
         cross_smoothly();
@@ -191,6 +191,64 @@ CameraChange SubAreas::camera_change(const StringId& from, const StringId& to) c
     for (const CameraChange& each : m_camera_changes)
         if (each.m_from == from && each.m_to == to) return each;
     return {};
+}
+
+SubAreaState* SubAreas::find(const StringId& area) {
+    for (SubAreaState& state : m_states)
+        if (state.m_area->m_name == area) return &state;
+    return nullptr;
+}
+
+void SubAreas::turn_area(const StringId& area, bool on, bool even_if_kept) {
+    if (SubAreaState* const its = find(area)) its->turn_all(kAllSubAreaParts, on, even_if_kept);
+}
+
+// Of the lights that belong to the sub-area those of the old setup go first; of all else the new comes first.
+void SubAreas::change_parts(SubAreaState& state, const SubAreaSetup* from, const SubAreaSetup* to) {
+    for (uint32_t i = 0; i < kSubAreaPartCount; ++i) {
+        const auto part = static_cast<SubAreaPart>(i);
+        if (!(state.m_is_on & 1u << i)) continue;
+        if (part == kWallsPart) {
+            if (to && !to->m_walls.empty()) use_level_walls(to->m_walls);
+            continue;
+        }
+        const StringId old = group_of_part(*state.m_area, from, part), now = group_of_part(*state.m_area, to, part);
+        if (old == now) continue;
+        const auto comes = [&] { while (!turn_group_of(part, now, true, &old)) {} };
+        const auto goes = [&] { while (!turn_group_of(part, old, false, &now)) {} };
+        part == kAreaLightsPart ? (goes(), comes()) : (comes(), goes());
+        state.*kOn[i] = now;
+    }
+}
+
+// FIX (A): the original reads through null for a setup that the sub-area hasn't, one that is left or one that comes.
+void SubAreas::change_setup(const StringId& area, const StringId& setup, bool kept, bool enters_again) {
+    SubAreaState* const its = find(area);
+    if (!its || its->m_setup == setup) return;
+    const StringId before = its->m_setup;
+    its->m_setup = setup;
+    if (kept) keep_setup(its->m_area->m_setup_key, setup);
+    const SubAreaSetup* const old = before.empty() ? nullptr : its->m_area->find(before);
+    if (its == m_now) {
+        enter_surroundings(*its, false, true);
+        if (enters_again) enter(*its, true);
+        else if (old) change_parts(*its, old, its->m_area->find(setup));
+    }
+    if (old)
+        for (const StringId& camera : old->m_cameras) stop_camera_shape(camera);
+    const SubAreaSetup* const now = its->setup();
+    if (!now) return;
+    if (!now->m_cameras_wait) {
+        for (const StringId& camera : now->m_cameras) use_camera_shape(camera);
+        settle_camera_shapes();
+    }
+    if (its != m_now || !now->m_cameras_wait) return;
+    const StringId region = camera_region();                      // it may belong to another sub-area now
+    if (region.empty()) return;
+    SubAreaState* next = with_camera(region);
+    if (!next)
+        if (const StringId other = other_camera_region(); !other.empty()) next = with_camera(other);
+    if (next) enter(*next, false);
 }
 
 void SubAreas::keep(const StringId& area, uint32_t parts, bool kept) {

@@ -35,8 +35,13 @@ class CTriggerComponent : public CComponent {
     void entered(ScenarioEntities& to) override;                     // the scenario's triggers have it. @ 0x003224C4
     void left(ScenarioEntities& from) override;                      // @ 0x00322AA8
     void step(float delta) override;                                 // @ 0x003238C0
+    void pre_begin_play() override;                                  // what is kept of it. @ 0x003214DC
     void turned_on() override;                                       // @ 0x00323D84
     void turned_off() override;                                      // @ 0x003213AC
+
+    // From scripts, by its name too.
+    void enable_trigger();                                           // @ 0x003219A0, 0x003218BC
+    void disable_trigger();                                          // @ 0x00321B64, 0x00321A80
 
     // Someone in it, and where they touch it.
     struct Inside {
@@ -91,7 +96,7 @@ class CTriggerComponent : public CComponent {
     bool m_player_was_there = false;                 // +0x194, whether the next is the player's place after its last step
     Vector3 m_player_place{0, 0, 0};                 // +0x198
     std::vector<std::unique_ptr<Condition>> m_conditions;   // +0x1A4, a list
-    bool m_is_kept = false;                          // +0x1BC, what was done, in the blackboard
+    bool m_is_kept = false;                          // +0x1BC, what was done, in the level's part of the blackboard
 
  protected:
     // Who touches it now, into an empty list. vtable +0x90
@@ -110,14 +115,15 @@ class CTriggerComponent : public CComponent {
     virtual void act(Condition& by, CEntity& on);                    // what a condition does but for the level's function. In 0x00322EF8
 
  private:
-    void enable_trigger();                                           // @ 0x003218BC
-    void disable_trigger();                                          // @ 0x00321A80
+    StringId key(const char* end, const Condition* of = nullptr) const;   // what the blackboard keeps of it, or of that condition, by that name
+    void keep(const StringId& key, bool value) const;                // if it is kept
     bool is_player_inside();                                         // @ 0x00321C44
     Condition* condition(Happens when, bool make);                   // the one for a level's function, or null. @ 0x003234FC
     void add(std::unique_ptr<Condition> next);                       // @ 0x00322A0C
     void drop_conditions();                                          // @ 0x00323458
     void set_function(Happens when, const char* function);           // in 0x00321E4C and 0x00323EB0
     void happens(Happens what, CEntity& to);                         // @ 0x00322EF8
+    static bool is_for(const Condition& by, const CEntity& who);     // in 0x00322EF8
     bool is_on_side(const Condition& by, const CEntity& who);        // of the four, or was one step ago. In 0x00322EF8
     void tell_script(const char* event, const String& function);     // in 0x00323D84 and 0x003213AC
     void find_who_is_in();                                           // @ 0x00322578

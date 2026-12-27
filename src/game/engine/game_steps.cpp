@@ -19,6 +19,7 @@
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/player_info.h"
 #include "game/world/sound_there.h"
 
 namespace msr::game {
@@ -45,6 +46,8 @@ void close_menus() {}
 void drop_entities() {
     delete g_game->m_entities;
     g_game->m_entities = nullptr;
+    delete g_game->m_player_info;
+    g_game->m_player_info = nullptr;
 }
 void drop_effects() { end_shared_effects(); }
 bool cutscene_is_loading() { return false; }

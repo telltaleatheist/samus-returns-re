@@ -57,7 +57,7 @@ the file. Until the block breaks the item is off and not seen. Then it is turned
 - The suits' and the Spring Ball's own classes, `CPickableSuitComponent` (0x791A9C) and `CPickableSpringBallComponent` (0x791A10): the first level has none.
 - `CPersistenceComponent` (record 0x79186C): it turns its actor off if a named property of the blackboard is set or above 0 (0x39B560), and writes there whether the actor is on (0x39B7E8). In the first level only the Scan Pulse's item has it. Without it that one lies there again after it was taken.
 
-`Game.GetPlayer` (0x224D14) isn't ported, so the abilities' own scripts stop when they ask for it. All they would do is let a cloud beside the item fill up Aeion, once she has an Aeion ability.
+The abilities' own scripts run. All they do is let a cloud beside the item fill up Aeion, once she has an Aeion ability.
 
 ## Tests
 

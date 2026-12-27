@@ -14,6 +14,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
+#include "game/collision/find_contact.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -116,6 +117,7 @@ bool read_take(const String& name, Take& take) {
 
 void drop_level() {
     if (!level) return;
+    if (level->scenario) level->scenario->empty();   // while the level is there for the scripts of the triggers that are left
     level->scenario.reset();
     game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
     g_nav_mesh = nullptr;
@@ -131,9 +133,7 @@ void drop_level() {
 
 uint32_t section_of_level() {
     if (!level || !level->scenario) return StringId("").hash();
-    for (const auto& [name, section] : GameObject::s_blackboard_sections)
-        if (name == level->scenario->m_name) return section.hash();
-    return level->scenario->m_name.hash();
+    return GameObject::blackboard_section_of(level->scenario->m_name).hash();
 }
 
 void begin_level_loading(file::Files& of_program) {
@@ -431,9 +431,24 @@ void choose_look(const StringId& look, bool again, bool at_once) {
     g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
 }
 
-void enter_surroundings(const SubAreaState& state, bool at_once) {
+void keep_setup(const StringId& key, const StringId& setup) { g_game->m_board.set(section_of_level(), key, String(setup.c_str())); }
+
+StringId camera_region() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    const Collider* const region = camera ? camera->m_region.get() : nullptr;
+    return region ? region->m_name : StringId();
+}
+StringId other_camera_region() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera || !g_level_shapes) return StringId();
+    const Vector3 at = camera->position();
+    const Collider* const other = polygons_at(g_level_shapes->m_camera_space, kCameraRed, {at.x, at.y}, camera->m_region.get());
+    return other ? other->m_name : StringId();
+}
+
+void enter_surroundings(const SubAreaState& state, bool at_once, bool again) {
     const SubAreaSetup* const setup = state.setup();
-    choose_look(setup ? setup->m_look : StringId(), false, at_once);
+    choose_look(setup ? setup->m_look : StringId(), again, at_once);
     leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
 }
 

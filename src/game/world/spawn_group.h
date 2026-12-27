@@ -56,7 +56,7 @@ class CSpawnGroupComponent : public CComponent {
     bool m_no_limit = false;                         // +0x7A, the two "most" don't count
     bool m_is_kept = false;                          // +0x7B, on the blackboard, whether it has begun and how many died
     bool m_begins_by_itself = false;                 // +0x7C
-    bool m_makes_none = false;                       // +0x7D, for now; nothing ported sets it
+    bool m_makes_none = false;                       // +0x7D, for now: scripts say so (0x002343E0, 0x00236FF4)
     // +0x80 not kept, 20 bytes: a text; nothing found reads it
     float m_since_began = 0;                         // +0x94, seconds, while it makes one after the other
     float m_since_made = 0;                          // +0x98, the same, while it may have more

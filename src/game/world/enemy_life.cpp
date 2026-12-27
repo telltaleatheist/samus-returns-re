@@ -28,6 +28,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
+#include "game/world/player_info.h"
 
 namespace msr::game {
 
@@ -166,13 +167,13 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     }
     CFrozenComponent* const ice = frozen_of(*entity);
     const bool hears = !ai || !ai->shown_placeholder();
-    if (hears && ice && g_game->m_ice_first)
+    if (hears && ice && player_info().m_ice_first)
         if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
     if (hears && minds && minds->asks_about(*entity, hit)) {
         if (minds->ignores(*entity, hit)) return HitResult::kNoHarm;
         if (const HitResult answer = ai->met_hit(hit); answer != HitResult::kNothing) return answer;
     }
-    if (ice && !g_game->m_ice_first)
+    if (ice && !player_info().m_ice_first)
         if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
     if (hit.m_contact.m_says & Contact::kToward) m_hit_toward = hit.m_contact.m_toward;

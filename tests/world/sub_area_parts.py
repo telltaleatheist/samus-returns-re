@@ -7,6 +7,7 @@ The files are made up, as in sub_areas.py. What the level does is said, not done
 Whether files change is drawn; then the crossing is faded (0x15E008, 0x15F8F4): also what the player's place, angles, controls and stick are is compared, as
 she walks on. The fade itself, the camera and her parts' steps are only said. When the camera is started again it looks for its sub-area, and may enter another.
 Which lights fade (0x162364) and how strong each is are compared too; what lights a group has is made up.
+Then scripts: a sub-area gets another of its setups (0x2DF470, 0x2DFBB8), all of it is turned on or off (0x2DF08C), and which crossing is preferred.
 Where ours gives the controls back and the original doesn't (docs/fixes.md), the original is set the same
 after it, and our program checks it by itself. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
@@ -57,6 +58,8 @@ def expect(what, got, wanted):
 
 def surroundings(add=False):
     def part():
+        if add is False and arg(2):
+            say("again")
         at_once = arg(3) if add is not None else word(uc.reg_read(arm.UC_ARM_REG_SP))
         if add is None:
             lines[-1] += f"|{said_or_none(arg(1))}|{said_or_none(arg(2))}|{at_once}"
@@ -218,8 +221,30 @@ def script():
     lines.append("|".join([text_at(arg(0)).decode(), *(text_at(v).decode("latin-1") if kind == "s" else str(v) for kind, v in zip(kinds, values))]))
 
 
+REGIONS, HANDLE = (MANAGER + 0x62800, MANAGER + 0x62880), MANAGER + 0x62900     # the camera's shape, and another where it is
+there, changing = [False, False], [0]
+
+
+def shape(on):
+    return lambda: say("camera shape", said(arg(1)), str(on))
+
+
+def keeps():
+    """The section of the blackboard is asked for once the state has its new setup; there is none here."""
+    if not changing[0]:                                  # it is the level's start that asks
+        return guest.SECTION
+    say("keeps", said(word(changing[0]) + 0x3C), said(changing[0] + 4))
+    return 0
+
+
+def region():
+    if (arg(2), arg(3)) != (4, REGIONS[0]):
+        raise SystemExit("another shape is looked for otherwise")
+    return REGIONS[1] if there[1] else 0
+
+
 NAME = lambda: said(arg(1))  # noqa: E731
-CALLED = {0x1802CC: lambda: CAMERA, 0x185948: lambda: 1, 0x1EB828: lambda: filmed, 0x1615F8: plan, 0x15FEA4: packs, 0x17AC94: lights,
+CALLED = {0x1C5428: keeps, 0x59DD90: shape(0), 0x179BBC: shape(1), 0x1D2248: lambda: say("camera shapes settled"), 0x159030: region, 0x1802CC: lambda: CAMERA, 0x185948: lambda: 1, 0x1EB828: lambda: filmed, 0x1615F8: plan, 0x15FEA4: packs, 0x17AC94: lights,
           0x156AE4: lambda: say("light", f"{arg(1):08x}", f"{uc.reg_read(arm.UC_ARM_REG_S0):08x}"),
           0x14369C: fades_out, 0x15C8F8: fades_in, 0x17F5A0: camera_turned, 0x1D73E0: is_put, 0x1D7200: faces, 0x1E1FF8: relaxes, 0x1451E8: lambda: 0,
           0x1A5654: lambda: her["entity"] if her["plays"] else 0, 0x1A4D30: lambda: 0, 0x17D428: lambda: put(arg(0) + 4, 0), STEPS: steps, AIMED: aimed, 0x1C5E0C: of_the_game, 0x134364: slowed, 0x178FCC: walls, 0x18406C: script,
@@ -302,6 +327,27 @@ def original(commands):
             for _ in range(b):
                 uc.reg_write(arm.UC_ARM_REG_S0, 0x3D088889)
                 guest.call(0x146300, MANAGER)
+        setups = rows(word(state) + 4, SETUPS)
+        first = next(s for s in range(word(STATES), state + 1, 0x2C) if word(word(word(s)) + 0x10) == word(word(word(state)) + 0x10))
+        if what == "setup" and first == state and any(word(each) == word(state + 4) for each in setups):   # else the original reads through null
+            shapes = [each for setup in setups for each in rows(setup + 0x4C, 4)]
+            for i, at in enumerate(REGIONS):
+                which = c // (8 if i else 1) % 8
+                new_name(at + 0x28, texts[word(shapes[which])] if which < len(shapes) else b"")
+                there[i] = which < len(shapes) and texts[word(shapes[which])] != b""
+            put(HANDLE, 0, 0, REGIONS[0])
+            put(CAMERA + 0xC80, HANDLE if there[0] else 0)
+            filmed, files_change = 0, int(fades or b & 4 > 0)
+            changing[0] = first
+            put(guest.STACK_TOP - 64, b >> 1 & 1)
+            guest.call(0x2DF470, MANAGER, word(state), setups[a % len(setups)], b & 1)
+            changing[0] = 0
+        if what == "prefers":
+            put(MANAGER, a)
+        if what == "area" and first == state:
+            put(guest.ARGUMENTS + 0x40, 0xFF)
+            put(guest.STACK_TOP - 64, b)
+            guest.call(0x2DF08C, MANAGER, word(state), guest.ARGUMENTS + 0x40, a)
         if what == "unseen":
             guest.call(0x2DFB98, MANAGER)
         first = next(s for s in range(word(STATES), state + 1, 0x2C) if word(word(word(s)) + 0x10) == word(word(word(state)) + 0x10))
@@ -348,10 +394,11 @@ def wanted(rng, count):
     yield "enter", rng.randrange(count), 0, 0, 0
     for _ in range(70):
         which, on, how = rng.randrange(count), rng.randrange(2), int(rng.random() < 0.3) + 2 * rng.randrange(2)
-        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost", "hold", "follow", "camera", "step", "unseen", "player", "walks", "fade", "aims"),
-                           (30, 5, 8, 14, 2, 1, 10, 25, 6, 50, 8, 5, 25, 30, 5))[0]
+        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost", "hold", "follow", "camera", "step", "unseen", "player", "walks", "fade", "aims", "setup", "prefers", "area"),
+                           (30, 5, 8, 14, 2, 1, 10, 25, 6, 50, 8, 5, 25, 30, 5, 30, 1, 4))[0]
         files = 2 * int(rng.random() < 0.35)
-        yield {"turn": (what, which, rng.randrange(8), on, how), "all": (what, which, rng.randrange(256), on, how),
+        yield {"setup": (what, which, rng.randrange(6), rng.randrange(4) + 2 * files, rng.randrange(64)), "prefers": (what, 0, rng.choice((0, 1, 2)), 0, 0),
+               "area": (what, which, on, rng.randrange(2), 0), "turn": (what, which, rng.randrange(8), on, how), "all": (what, which, rng.randrange(256), on, how),
                "hold": (what, which, rng.choice((0xFF, 0xFF, rng.randrange(256))), on, 0), "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0),
                "enter": (what, which, int(rng.random() < 0.2), files + int(rng.random() < 0.3), 0), "step": (what, which, rng.choice((0, 4, 4, 3, 16)), rng.choice((1, 1, 7)), 0),
                "player": (what, rng.choice((0, 1, 1, 1, 1, 2, 3, 4)), *(rng.randrange(-300, 300) for _ in range(2)), rng.randrange(9)), "fade": (what, 0, rng.choice((0, 1, 1, 1, 2)), 0, 0),

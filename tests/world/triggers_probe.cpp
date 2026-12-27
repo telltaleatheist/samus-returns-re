@@ -29,6 +29,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_in_water.h"
 #include "game/world/player_movement.h"
@@ -289,7 +290,8 @@ struct Level {
                 entity.is_going = given.next();
             } else if (what == "turn") {
                 call(its, given.next() ? "EnableTrigger" : "DisableTrigger");
-            } else if (what == "step") its.step(1.0f / 30);
+            } else if (what == "begins") its.pre_begin_play();
+            else if (what == "step") its.step(1.0f / 30);
             else if (what == "touches") {
                 const std::string name = given.text();
                 Vector3 at{7, 7, 7};
@@ -334,6 +336,16 @@ struct Level {
         std::printf("waters %x slowed %x under %d%d place %x %x sound %x %x\n", uint32_t(g_game->m_waters), uint32_t(g_game->m_slowed_by), g_game->m_chest_is_under, g_game->m_ears_are_under, players[0]->plays.m_place,
                     players[1]->plays.m_place, uint32_t(g_sound_there.m_reverb), uint32_t(g_sound_there.m_low_pass_filter));
         say_effects();
+        std::vector<std::string> kept;
+        NamedValues& values = g_game->m_board.section(section_of_level()).values;
+        for (const StringId& each : values.names()) {
+            bool value = false;
+            if (values.get(each.hash(), &value)) kept.push_back(std::string(" ") + each.c_str() + "=" + (value ? "1" : "0"));
+        }
+        std::ranges::sort(kept);
+        std::printf("kept");
+        for (const std::string& each : kept) std::printf("%s", each.c_str());
+        std::puts("");
         for (const auto& [sound, ends, fade_out] : g_area_sounds) {
             if (ends) std::printf("ends %s %x\n", sound.m_name.c_str(), bits(fade_out));
             else std::printf("begins %s %x %x %x %x %x %x %x %x %d\n", sound.m_name.c_str(), bits(sound.m_at.x), bits(sound.m_at.y), bits(sound.m_at.z), bits(sound.m_volume), bits(sound.m_near),
@@ -383,6 +395,7 @@ int main() {
         const std::string what = words.text();
         if (what == "new") {
             level.reset();
+            new (&g_game->m_board) Blackboard;
             level = std::make_unique<Level>(words);
             game_entities().m_scenario = &level->scenario;
             g_game->m_edges_hold = true, g_game->m_game_time = 0, g_game->m_waters = g_game->m_slowed_by = 0, g_game->m_chest_is_under = g_game->m_ears_are_under = false;

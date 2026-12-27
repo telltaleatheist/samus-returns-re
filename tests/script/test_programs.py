@@ -9,6 +9,8 @@ program("thing_scripts", target="script_calls_probe", script="tests/script/thing
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py"], needs=["MSR_CODE_BIN"])
 program("entity_scripts", target="script_calls_probe", script="tests/script/entity_scripts.py",
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py"], needs=["MSR_CODE_BIN"])
+program("level_functions", target="script_calls_probe", script="tests/script/level_functions.py",
+        files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py", "tests/script/entity_scripts.py"], needs=["MSR_CODE_BIN"])
 program("level_start", target="script_calls_probe", script="tests/script/level_start.py",
         files=["tests/harness/original.py", "tests/script/script_calls.py", "tests/script/script_items.py"], needs=["MSR_CODE_BIN"])
 program("menu_scripts", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["made-up"],

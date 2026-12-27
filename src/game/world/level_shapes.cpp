@@ -58,5 +58,9 @@ void LevelShapes::use_camera(const StringId& name) {
     Collider* const its = camera(name);
     if (its && !m_camera_space.has(*its)) m_camera_space.add(*its);
 }
+void LevelShapes::stop_camera(const StringId& name) {
+    Collider* const its = camera(name);
+    if (its && m_camera_space.has(*its)) m_camera_space.remove(*its);
+}
 
 }  // namespace msr::game

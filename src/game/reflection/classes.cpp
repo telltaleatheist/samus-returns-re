@@ -63,6 +63,7 @@
 #include "game/world/model_component.h"
 #include "game/world/pickable_component.h"
 #include "game/world/placed_sound.h"
+#include "game/world/player_info.h"
 #include "game/world/player_life.h"
 #include "game/world/player_movement.h"
 #include "game/world/power_up_life.h"
@@ -319,6 +320,7 @@ std::span<CClass* const> all_classes() {
         &game::CEntity::s_class,
         &game::CTunableDroppableBillboard::s_class,
         &game::CTunableHusks::s_class,
+        &game::CPlayerInfo::s_class,
         &game::CTunableReserveTanks::s_class,
         &game::CTunable::s_class,
         &CTypedObject::s_class,

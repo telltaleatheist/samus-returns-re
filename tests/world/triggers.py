@@ -69,6 +69,25 @@ def amount():
     return 0
 
 
+board, made, SECTION = {}, [0], 7                                              # the level's part of the blackboard, by name
+
+
+def keeps():
+    if word(guest.arg(1)) != SECTION:
+        raise SystemExit("another section of the blackboard is written")
+    board[guest.said(guest.arg(2))] = byte(guest.arg(3))
+    return 0
+
+
+def make_section():
+    rows, at = room(12 * len(board) + 12), room(0x100)
+    for i, each in enumerate(board):
+        guest.put(rows + 12 * i, guest.hash_of(each.encode()), i, ord("b"))
+    guest.put(at + 4, rows, len(board))
+    uc.mem_write(at + 0x34, bytes(uc.mem_read(base.Original.stream(None, bytes(board.values())), 0x24)))
+    made[0] = at
+
+
 uc.hook_del(guest.HOOKS.pop(0x1A5654))                              # who plays: the original's own
 def told():
     """0x203D84: a script's function, its format and what it is given."""
@@ -103,7 +122,7 @@ def acts():
 
 for at, its in {**{each: sets_off("in", True) for each in (0x3239B0, 0x3557F4, 0x355CD0)}, **{each: sets_off("out", True) for each in (0x323674, 0x355780, 0x355BC4)}, 0x32376C: sets_off("stays", False), 0x323D30: sets_off("empty", False)}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_, its=its: its(), begin=at, end=at)
-for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: own, 0x1DB19C: lambda: 0, 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
+for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: own, 0x1DB19C: keeps, 0x1ED424: lambda: SECTION, 0x1C5428: lambda: made[0], 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
                 0x51D560: sounds(1, lambda: guest.arg(1)), 0x1B1A58: sounds(0, lambda: guest.arg(1)), 0x1CFED0: sounds(0, lambda: 0xFFFFFFFF), 0x365C6C: lambda: 0, 0x365CE8: lambda: 0, 0x1C895C: amount,
                 0x1EB828: lambda: int(guest.arg(0) == Original.now.scenario or guest.arg(1) == BALLS_CLASS and guest.arg(0) == word(Original.now.players[1] + 0x148)), 0x1A8F44: lambda: BALLS_CLASS,
                 0x19E888: lambda: 0, 0x1445DC: lambda: 0, 0x19DEA4: by_name, 0x203FCC: lambda: 0,
@@ -185,7 +204,7 @@ PLAIN, SOUND, MUSIC = 0, 1, 2
 class Original:
     def __init__(self, kinds=(PLAIN,) * 3):
         self.kinds = kinds
-        asked.clear(), handles.clear()
+        asked.clear(), handles.clear(), board.clear()
         music[:] = "", 0
         guest.begin()
         Original.now = self
@@ -357,10 +376,10 @@ class Original:
             elif what == "going":
                 uc.mem_write(entity + 0x40, bytes([given[0]]))
             elif what == "turn":
-                kept = byte(part + 0x1BC)                           # the blackboard is left out, as in ours
-                uc.mem_write(part + 0x1BC, b"\0")
                 guest.call((0x321A80, 0x3218BC)[given[0]], part, 0, room(8))
-                uc.mem_write(part + 0x1BC, bytes([kept]))
+            elif what == "begins":
+                make_section()
+                guest.call(0x3214DC, part)
             elif what == "step":
                 guest.call(0x3238C0, part)
             elif what == "touches":
@@ -397,6 +416,7 @@ class Original:
         out.append(f"edges {byte(guest.GAME + 0x12E)}")
         out.append(f"waters {word(guest.GAME + 0x124):x} slowed {word(guest.GAME + 0x128):x} under {byte(guest.GAME + 0x12C)}{byte(guest.GAME + 0x12D)} place {word(self.plays[0] + 0x128):x} {word(self.plays[1] + 0x128):x} sound {sound[0]:x} {sound[1]:x}")
         out.extend(effects_noted.said())
+        out.append(" ".join(["kept", *sorted(f"{each}={value}" for each, value in board.items())]))
         out.extend(asked)
         asked.clear()
         if any(self.kinds):
@@ -493,7 +513,7 @@ def requests(rng, kinds=(PLAIN,) * 3):
             yield "area", i, *an_area(rng, kinds[i])
         if any(kinds) and rng.random() < 0.05:
             yield "going", rng.randrange(3), a((0, 0, 1))
-        what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("suit", "speed", "speed", "speed", "crossing", "chest", "ears") + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
+        what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("suit", "speed", "speed", "speed", "crossing", "chest", "ears") + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call", "begins", "begins")), rng.randrange(3), a((0, 1))
         if what in ("body", "feet", "chest", "ears"):
             yield what, who, int(rng.random() < 0.95), a(NUMBERS), a(NUMBERS), *a_body(rng)
             for each in range(3):
@@ -615,11 +635,12 @@ def main():
                     found.update([name for name, is_so in (("slowed", its[3] != "0"), ("dry in water", its[1] != "0" and its[3] == "0"), ("ears under", its[5] == "11"), ("acts for water", "4" in its[7:9]), ("muffled", its[-1] != "ffffffff")) if is_so])
             found.update([each.split(" ")[0] + (" a loop" if each.endswith(" 1") and each.startswith("begins") else "") for each in wanted if each.startswith(("begins", "ends"))])
             found.update(["music of an area" for each in wanted if each.startswith("music '") and not each.startswith("music ''")])
+            found.update([each.split("=")[0].rsplit("_", 1)[1] for each in wanted if each.startswith("kept ") for each in each.split(" ")[1:]])
             found.update(["gone" for each in wanted if "nobody" in each])
             if wanted != got:
                 differs = next(i for i in range(max(len(wanted), len(got))) if wanted[i:i + 1] != got[i:i + 1])
                 raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {before[-6:]}")
-    for each in ("in", "out", "begins", "begins a loop", "ends", "music of an area") if areas else ("in", "out", "stays", "empty", "touch", "gone", "script", "own script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
+    for each in ("in", "out", "begins", "begins a loop", "ends", "music of an area") if areas else ("in", "out", "stays", "empty", "touch", "gone", "script", "own script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled", "Done", "Enabled"):
         if found[each] < (20 if areas else 40):
             raise SystemExit(f"hardly any case of {each}: {found}")
     if not areas:

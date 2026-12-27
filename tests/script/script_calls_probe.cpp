@@ -1,4 +1,4 @@
-// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py, thing_scripts.py, entity_scripts.py and level_start.py, which have the original's side.
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py, thing_scripts.py, entity_scripts.py, level_functions.py and level_start.py, which have the original's side.
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
@@ -40,7 +40,10 @@
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/spawn_group.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
+#include "game/world/trigger_component.h"
 
 using namespace msr;
 using namespace msr::script;
@@ -493,6 +496,20 @@ struct Scripted {
             on_screen_now = {std::stoi(part[1]), std::stoi(part[2])};
             return true;
         }
+        if (part[0] == "part") {             // of level_functions.py: a fourth
+            const bool on = part[3] == "1";
+            if (part[2] == "TRIGGER") extra = std::make_unique<game::CColliderTriggerComponent>();
+            else if (part[2] == "SPAWNGROUP") extra = std::make_unique<game::CSpawnGroupComponent>();
+            else if (part[2] == "SPAWNPOINT") extra = std::make_unique<game::CSpawnPointComponent>();
+            else extra = std::make_unique<game::CComponent>();
+            extra_settings.name = StringId(part[1].c_str());
+            extra->entity = &entity, extra->settings = &extra_settings, extra->is_enabled = on;
+            if (auto* const its = dynamic_cast<game::CSpawnGroupComponent*>(extra.get())) its->m_makes_none = on;
+            if (auto* const its = dynamic_cast<game::CSpawnPointComponent*>(extra.get()); its && on) its->m_last = game::EntityHandle(&entity);
+            entity.parts.append(extra.get());
+            show_part();
+            return true;
+        }
         if (part[0] != "matrix") return false;
         Matrix to;
         for (size_t i = 0; i < 16; ++i) reinterpret_cast<float*>(&to)[i] = std::bit_cast<float>(uint32_t(std::stoul(part[1 + i])));
@@ -500,7 +517,14 @@ struct Scripted {
         show();
         return true;
     }
+    void show_part() const {
+        const auto* const group = dynamic_cast<const game::CSpawnGroupComponent*>(extra.get());
+        const bool is_trigger = dynamic_cast<const game::CTriggerComponent*>(extra.get());
+        std::printf("part %s crossing %d\n", group ? group->m_makes_none ? "1" : "0" : !is_trigger ? "-" : extra->is_enabled ? "1" : "0", int(game::g_sub_areas->preferred()));
+    }
     game::CEntity entity;
+    std::unique_ptr<game::CComponent> extra;
+    game::CCharClassComponent extra_settings;
     game::ScenarioEntities group{game::game_entities()};
     Part movement, model;
     Sounds sounds;
@@ -611,6 +635,7 @@ int main() {
         } else if (what == "does") {
             std::printf("ran %d\n", host->run_file(part[1], nullptr, true));
             scripted->show();
+            if (scripted->extra) scripted->show_part();
         } else if (what == "unload") {
             host->unload(part[1]);
         } else if (what == "unloadall") {

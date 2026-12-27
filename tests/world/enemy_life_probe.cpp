@@ -31,6 +31,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
+#include "game/world/player_info.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -214,7 +215,7 @@ int main() {
             entity.was_turned = false;
         } else if (what == "ice") {
             entity.ways[size_t(Way::kFrozen)] = words.next() ? &ice : nullptr;
-            ice.m_state = CFrozenComponent::State(words.next()), ice.answer = HitResult(words.next()), g_game->m_ice_first = words.next();
+            ice.m_state = CFrozenComponent::State(words.next()), ice.answer = HitResult(words.next()), player_info().m_ice_first = words.next();
         } else if (what == "poke") {
             CEnemyLifeComponent& p = *part;
             p.m_most = words.real(), p.m_life = words.real(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next(), p.m_state = CLifeComponent::State(words.next());

@@ -19,6 +19,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
 #include "game/world/player_in_water.h"
 #include "game/world/sound_there.h"
 #include "game/world/player_movement.h"
@@ -94,9 +95,27 @@ void CTriggerComponent::declare(Declare<CTriggerComponent>& d) {
 
 CTriggerComponent::~CTriggerComponent() { all_go_out(); }
 
-// Left out of both: what is kept in the blackboard, for one with m_is_kept.
-void CTriggerComponent::enable_trigger() { enable(true); }
-void CTriggerComponent::disable_trigger() { enable(false); }
+// "<entity>_<settings>_<condition>" with that end. In 0x005AF2E0, 0x003214DC and 0x00322EF8
+StringId CTriggerComponent::key(const char* end, const Condition* of) const {
+    std::string text = entity->name.c_str();
+    if (settings) text += std::string("_") + settings->name.c_str();
+    if (of) text += std::string("_") + of->m_name.c_str();
+    return StringId((text + end).c_str());
+}
+
+void CTriggerComponent::enable_trigger() { enable(true), keep(key("_Enabled"), true); }
+void CTriggerComponent::disable_trigger() { enable(false), keep(key("_Enabled"), false); }
+
+void CTriggerComponent::keep(const StringId& key, bool value) const {
+    if (m_is_kept) g_game->m_board.set(section_of_level(), key, value);
+}
+
+void CTriggerComponent::pre_begin_play() {
+    if (!m_is_kept) return;
+    for (const auto& each : m_conditions) g_game->m_board.get(section_of_level(), key("_Done", each.get()), &each->m_done);
+    bool on = false;
+    if (g_game->m_board.get(section_of_level(), key("_Enabled"), &on)) enable(on);
+}
 
 bool CTriggerComponent::is_player_inside() { return !m_player_inside.empty(); }
 
@@ -290,27 +309,31 @@ void CTriggerComponent::is_left_empty(CEntity& by) {
     if (!entity->is_going) happens(Happens::kLeftEmpty, by);
 }
 
-// Left out: that a kept one's m_done is in the blackboard (0x001DB19C).
 void CTriggerComponent::happens(Happens what, CEntity& to) {
     bool any = false;                       // of the conditions waited for it, whoever they are for
     for (size_t i = 0; i < m_conditions.size(); ++i) {
         Condition& each = *m_conditions[i];
         if (what == Happens::kGoesOut) each.m_action.m_since = -1;
         if (each.m_when == Happens::kStays && each.m_interval >= 0 && g_game->m_game_time <= canonical(each.m_last + each.m_interval)) continue;
-        if (each.m_when != what || !each.m_on || (!each.m_each_time && each.m_done)) continue;
-        any = true;
-        if (*each.m_who.c_str() && !(to.actor_class && to.actor_class->name.hash() == each.m_who.hash())) continue;
-        if (!is_on_side(each, to)) continue;
-        const String& function = each.m_action.m_function;
-        CScriptComponent* const theirs = script_of(to);
-        if (theirs && !each.m_action.m_calls_another && *function.c_str() && game_entities().m_scenario)
-            theirs->call_any(function.c_str(), {entity->name.c_str(), to.name.c_str(), direction_of(to)});
-        act(each, to);
-        if (!each.m_each_time) each.m_done = true;
+        const bool waits_for_it = each.m_when == what && each.m_on && (each.m_each_time || !each.m_done);
+        any |= waits_for_it;
+        if (waits_for_it && is_for(each, to) && is_on_side(each, to)) {
+            const String& function = each.m_action.m_function;
+            CScriptComponent* const theirs = script_of(to);
+            if (theirs && !each.m_action.m_calls_another && *function.c_str() && game_entities().m_scenario)
+                theirs->call_any(function.c_str(), {entity->name.c_str(), to.name.c_str(), direction_of(to)});
+            act(each, to);
+            if (!each.m_each_time) each.m_done = true;
+        }
+        if (m_is_kept) keep(key("_Done", &each), each.m_done);
     }
     CScriptComponent* const its = script_of(*entity);
     bool& still = m_script_has[size_t(what)];
     if (its && m_calls_entity_script && *its->m_name.c_str() && still) still = its->call_own(kEvents[size_t(what)], {to.name.c_str(), direction_of(to), any});
+}
+
+bool CTriggerComponent::is_for(const Condition& by, const CEntity& who) {
+    return !*by.m_who.c_str() || (who.actor_class && who.actor_class->name.hash() == by.m_who.hash());
 }
 
 void CTriggerComponent::act(Condition& by, CEntity& on) { by.m_action.carry_out(on); }

@@ -144,6 +144,12 @@ class SubAreas {
     void step(float seconds);                                     // goes on with a crossing. @ 0x00146300, and in 0x00145D28
     void drop_crossing();                                         // the level ends: one that is under way is over
     void leave_before();                                          // the camera no longer sees the one before: it is turned off. @ 0x002DFB98
+    // That sub-area has another setup from now on, also on the blackboard if `kept`; nothing when there is none of that name. The one she is in: what the
+    // two setups don't share is turned off and on at once, or she goes into it again, which may be a faded crossing. @ 0x002DF470
+    void change_setup(const StringId& area, const StringId& setup, bool kept, bool enters_again);
+    void prefer(Crossing how) { m_preferred = how; }              // from now on: kFaded, each is; else as before. 0x00245014
+    // All of its parts on or off. Nothing when there is none of that name. @ 0x002DF08C
+    void turn_area(const StringId& area, bool on, bool even_if_kept);
     // Where she goes in a faded crossing. All 0 when she isn't taken along.
     struct Walk {
         Vector3 from{0, 0, 0};                   // +0x34
@@ -154,6 +160,7 @@ class SubAreas {
     };
     const Walk& walk() const { return m_walk; }
     Crossing crossing() const { return m_crossing; }
+    Crossing preferred() const { return m_preferred; }
     bool is_entered_again() const { return m_before == m_now; }
     void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
 
@@ -217,7 +224,11 @@ class SubAreas {
     void start_turning(const Turning& what);     // what is being turned is done at once first
     void step_turning();                         // @ 0x00146318
 
-    // +0x00 not kept, 8 bytes: nothing was seen to make the first other than 0; how the last crossing ended
+    void change_parts(SubAreaState& state, const SubAreaSetup* from, const SubAreaSetup* to);   // @ 0x002DFBB8, for each part that is on
+    SubAreaState* find(const StringId& area);
+
+    Crossing m_preferred = Crossing::kNone;      // +0x00
+    // +0x04 not kept, 4 bytes: how the last crossing ended
     Crossing m_crossing = Crossing::kNone;       // +0x08
     Turning m_turning;
     float m_camera_change = 0;                   // +0x1C, how fast the camera's speed changed before it was slowed for this one; 0: it wasn't
@@ -245,6 +256,7 @@ const StringId& loose_actors();                  // @ 0x00705AA0, that group's n
 
 // In the level's shapes (level_shapes.h). Nothing without a level.
 void use_camera_shape(const StringId& name);     // 0x00179BBC, unless it is in use already
+void stop_camera_shape(const StringId& name);    // 0x0059DD90, no longer in use
 void settle_camera_shapes();                     // 0x001D2248
 
 // Of a sub-area as it is now, in the order they are loaded.
@@ -254,7 +266,11 @@ List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets); 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
 // The level's look of that name, or its first; one that is there already only `again`. @ 0x00164658, without the hold that a script can put on it
 void choose_look(const StringId& look, bool again, bool at_once);
-void enter_surroundings(const SubAreaState& state, bool at_once);   // 0x0015E3BC: the look, the sounds and the music
+void enter_surroundings(const SubAreaState& state, bool at_once, bool again = false);   // 0x0015E3BC: the look, the sounds and the music
+void keep_setup(const StringId& key, const StringId& setup);        // in 0x00161E08: on the level's part of the blackboard
+// The shape that the camera keeps to, and another one that has the camera's place in it. Empty when there is none. In 0x002DF470
+StringId camera_region();
+StringId other_camera_region();
 bool camera_plays_file();                                    // in 0x00145920: then no files come or go for a sub-area
 bool plan_sub_area_files(SubAreas& all, const SubAreaState& to);    // true: something comes or goes
 void change_sub_area_files(SubAreas& all);

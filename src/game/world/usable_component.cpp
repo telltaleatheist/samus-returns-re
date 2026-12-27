@@ -18,6 +18,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
+#include "game/world/player_info.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/special_energy_component.h"
@@ -247,9 +248,6 @@ bool kept_of_tank(const char* tank, const char* what) {
     return g_game && g_game->m_board.get(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + tank + what).c_str()), &on) && on;
 }
 bool tank_is_full(const char* tank) { return !kept_of_tank(tank, "_ACTIVE") || kept_of_tank(tank, "_FULL"); }
-void fill_tank(const char* tank) {                   // @ 0x005AC4E8
-    if (kept_of_tank(tank, "_ACTIVE")) g_game->m_board.set(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + tank + "_FULL").c_str()), true);
-}
 
 }  // namespace
 
@@ -280,13 +278,13 @@ bool CUsableComponent::is_all_full() const {
 void CUsableComponent::fill_life() {
     const CEntity* const player = m_player.get();
     if (CLifeComponent* const life = player ? life_of(*player) : nullptr; life && life->most() > 0 && life->life() < life->most()) life->set_life(canonical(life->life() + life->most()), true);   // 0x00145114
-    fill_tank("LIFE");
+    fill_reserve_tank("LIFE");
 }
 
 void CUsableComponent::fill_special_energy() {
     const CEntity* const player = m_player.get();
     if (CSpecialEnergyComponent* const aeion = player ? aeion_of(*player) : nullptr) aeion->fill();
-    fill_tank("SPECIAL_ENERGY");
+    fill_reserve_tank("SPECIAL_ENERGY");
 }
 
 void CUsableComponent::fill_ammunition() {
@@ -295,7 +293,7 @@ void CUsableComponent::fill_ammunition() {
     if (!items) return;
     for (const Ammunition& each : ammunition())
         if (const float most = items->amount(each.most); most > 0) items->set(each.now, most);
-    fill_tank("MISSILE");
+    fill_reserve_tank("MISSILE");
     if (const CComponent* const gun = player->part(StringId("GUN")); gun && is_a(*gun, &CGunComponent::s_class)) script::call("guicallbacks.OnPlayerSecondaryGunsFire");   // 0x0015D9BC
 }
 
