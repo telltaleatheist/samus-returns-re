@@ -69,7 +69,7 @@ class GameObject {
     void fade_sound_for_menu(bool fades);                            // @ 0x00270AB0
     void show_phase_displacement(bool shown);                        // @ 0x00271724, the look of slowed time, when it is slowed
 
-    // The four boards from +0x4A8 on, by the original's number. What the fourth is for: not known.
+    // The four boards from +0x4A8 on, by the original's number. The fourth is what is set aside before a boss (docs/checkpoints.md).
     enum class Kept : uint32_t { kNow, kCheckpoint, kSaved, kFourth };
     Blackboard& kept(Kept which);
     // What the game is now goes into a board to come back to. In checkpoint.cpp, with the next three.

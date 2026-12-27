@@ -63,6 +63,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void put_away() override;                                        // @ 0x002E7B58
     void step(float delta) override;                                 // @ 0x002E941C
     HitResult met_hit(Hit& hit) override;                            // @ 0x002E98E0
+    void died(const Hit& hit) override;                              // Samus can neither act nor be hurt until it is put away. @ 0x002E9274
     void attack_ended() override;                                    // @ 0x002E6DD0
     bool can_be_blocked() const override { return false; }           // @ 0x005ABC24
     bool shown_placeholder() const override { return m_placeholder; }
@@ -114,6 +115,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void set_fights(bool on);                                        // @ 0x002E6DF4
     void lock_doors(bool at_once);
     void unlock_doors();                                             // those that wait for its death only then
+    static void give_her_back();                                     // in 0x002E7B58
     void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
     bool was_found() const;                                          // vtable +0x1A0. @ 0x005ABB10
     void keep_life();                                                // for when she comes back. @ 0x002E88C4

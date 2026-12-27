@@ -563,7 +563,7 @@ const std::vector<Native> kGameNatives = {
     {"LogWarn", 0x222A0C, log_message},
     {"LogError", 0x223998, log_message},
     {"GenerateMissingTunables", 0x23DAE4},
-    {"SetBossCheckPointNames", 0x23CF5C},
+    {"SetBossCheckPointNames", 0x23CF5C, set_boss_checkpoints},
     {"BossCheckPointManagerForceUnlockDoors", 0x24565C},
     {"AddHusk", 0x222750, add_husk},
     {"GetFixedStepTime", 0x22FB6C},

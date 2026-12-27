@@ -229,7 +229,7 @@ void CEnemyLifeComponent::react(const Hit& hit) {
     }
 }
 
-// Left out: that its AI ends the effect of being crazy (its vtable +0x118), and the effect and sound of one that a charged shot stops in its charge.
+// Left out: the effect and sound of one that a charged shot stops in its charge.
 void CEnemyLifeComponent::died(State before, const Hit* given) {
     CCharacterLifeComponent::died(before, given);
     const Hit none;
@@ -243,6 +243,7 @@ void CEnemyLifeComponent::died(State before, const Hit* given) {
     }
     if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) moves->speed = {0, 0, 0};
     attack_turns().leave(*entity);
+    if (CAIComponent* const ai = ai_of(*entity)) ai->died(hit);
 }
 
 void CEnemyLifeComponent::play_death(const Hit& hit) {

@@ -8,6 +8,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/flying_drops.h"
+#include "game/world/metroid_dna.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 
@@ -34,7 +35,7 @@ CSpawnGroupComponent* group_of(const CEntity& creature) {
 }  // namespace
 
 void fly_out(const DropAsked& asked) {
-    if (asked.kind == DropKind::kDna) return log_once("Metroid DNA that a creature drops isn't ported");
+    if (asked.kind == DropKind::kDna) return leave_dna(*asked.from);
     const CEntity& from = *asked.from;
     ObjectPlace its = from.place;
     Vector3 at = its.place(), angles = its.angles();

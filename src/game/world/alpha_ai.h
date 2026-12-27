@@ -103,6 +103,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
     HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
+    void died(const Hit& hit) override;                              // it is thrown away from her. Left out: a newborn's message (0x00496658), and its ice (0x00309F34). @ 0x0030BE64
     void was_hurt(const Hit& hit) override;                          // a missile throws it back, where its action lets it. @ 0x0030C4D0
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914

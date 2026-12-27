@@ -12,6 +12,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/world/boss_checkpoints.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -73,9 +74,11 @@ void CStartPointComponent::arrived(CEntity& player) {
             script::call_pushed(lua::g_state, 2, function.c_str());
         }
     }
-    if (!*camera.c_str() || !game_entities().m_scenario) return;
-    CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(camera.c_str()));   // @ 0x001FA944
-    if (CCameraComponent* const its = game_camera(game_entities()); wanted && its) its->show(*wanted, camera_at_once, true, true);
+    if (*camera.c_str() && game_entities().m_scenario) {
+        CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(camera.c_str()));   // @ 0x001FA944
+        if (CCameraComponent* const its = game_camera(game_entities()); wanted && its) its->show(*wanted, camera_at_once, true, true);
+    }
+    boss_checkpoints().arrived(entity->name);
 }
 
 Vector3 ground_under(const CEntity& entity, const Vector3& place) {

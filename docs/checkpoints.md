@@ -12,7 +12,7 @@ The game object has four [blackboards](blackboards.md) in a row, and the code gi
 | 0 | +0x4A8 | the game now |
 | 1 | +0x528 | the checkpoint |
 | 2 | +0x5A8 | the last save |
-| 3 | +0x628 | not known; it takes only what changed, and the sections of the player, the game and the level in any case |
+| 3 | +0x628 | the game as it was when Samus came near a boss (below); it takes only what changed, and the sections of the player, the game and the level in any case |
 
 A checkpoint is the board of the game now, copied. So it has what Samus owns and how much energy she has, where the next start is, and what each level remembers in its section: doors that are open for good, items that are taken.
 
@@ -67,6 +67,18 @@ question, and "yes" ends it and leads to the title screen, with all since the la
 5. The scripts' `guicallbacks.OnPlayerRevived` is called with her name (0x383F88).
 
 The level is then loaded from the beginning ([level-loading.md](level-loading.md)), so its creatures are all back.
+
+## Before a boss
+
+A fight's checkpoint isn't one that is made as it begins, but the game as it was when Samus came near. Ours: `src/game/world/boss_checkpoints.h`, the object at *0x76F328.
+
+1. **She comes near:** a trigger's script calls `Game.SetBossCheckPointNames` (0x23CF5C, 0x3A3B4C) with a start point for before, one for after, and up to three groups that the boss may come from. If she lives, both names are kept, the fourth board is emptied, and the game now is copied there (key "AfterExitBossBattle").
+2. **She has fought it, it lives, and she comes by again:** then what is on the fourth board becomes the checkpoint at once, at the start point for after.
+3. **The fight begins** with a boss that has all its life (0x3A3CE4): the fourth board gets the start point for before and becomes the checkpoint (key "BeforeEnterBossBattle"). The board now isn't changed. If she dies in the fight she comes back there, with what she had as she came near.
+4. **The boss dies** (0x3A412C): the names are forgotten, and it is noted that it is dead.
+5. **She is put at a start point** (in 0x14C0C0): at one of the two names, the game now is copied to the fourth board again; at any other, all is forgotten.
+
+The object also has two lists for bosses that aren't ported (0x3A4164, 0x3A3984, `BossCheckPointManagerForceUnlockDoors` 0x24565C).
 
 ## What isn't ported
 

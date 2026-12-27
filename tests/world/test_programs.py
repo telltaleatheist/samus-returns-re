@@ -27,6 +27,7 @@ program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
+program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
 program("drops_in_play", target="drops_in_play_probe", needs=["MSR_DUMP"])
 program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
 program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["dies"], needs=["MSR_DUMP"])
@@ -185,6 +186,7 @@ program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("boss_checkpoints", target="boss_checkpoints_probe", script="tests/world/boss_checkpoints.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_fight", target="boss_fight_probe", script="tests/world/boss_fight.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
 WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")

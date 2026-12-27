@@ -5675,7 +5675,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023CDEC	268	16			lua	high	in the script function table 006C6BE8			
 0023CEF8	64	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0023CF38	36	4			lua	high	in the script function table 006C6BE8			
-0023CF5C	216	12			lua	high	in the script function table 006C6BE8			
+0023CF5C	216	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_boss_checkpoints	alpha_dies	
 0023D034	136	12			lua	high	in the script function table 006C6BE8			
 0023D0BC	72	12			lua	high	in the script function table 006C6BE8			
 0023D104	144	20			lua	high	in the script function table 006C6BE8			
@@ -6296,7 +6296,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025B0FC	1144	16		900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	
 0025B574	48			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B5A4	4			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
-0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50			
+0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50	src/game/world/ai_component.h CAIComponent::died	boss_fight	
 0025B61C	16				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CAIComponent::turned_round	enemy_contacts	
 0025B62C	4			581	enemies	high	class 0078B570: vtable			0025B630
 0025B630	1392	36		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::step	ai	
@@ -8152,7 +8152,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C1988	48	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::level_changed	life	
 002C19B8	652	108		916	enemies	high	file 916: between 002C1988 and 002C1C44			
 002C1C44	56	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_only_reacts	life	
-002C1C7C	36			916	enemies	high	file 916: between 002C1C44 and 002C1D88			
+002C1C7C	36			916	enemies	high	file 916: between 002C1C44 and 002C1D88	src/game/world/life_component.cpp CLifeComponent::tell_point	alpha_dies	
 002C1CA0	232	24		916	enemies	high	file 916: between 002C1C44 and 002C1D88	src/game/world/life_component.cpp CLifeComponent::died	life	
 002C1D88	224	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::step	life	
 002C1E68	4			916	enemies	high	file 916: between 002C1D88 and 002C2114			002C1E6C
@@ -8689,7 +8689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E915C	24			302	bosses	high	file 302: between 002E8E60 and 002E941C			002E9174
 002E9174	252	16		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
 002E9270	4			302	bosses	high	file 302: between 002E8E60 and 002E941C			002E9274
-002E9274	424	24		302	bosses	high	file 302: between 002E8E60 and 002E941C			
+002E9274	424	24		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::died	boss_fight	
 002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai	
 002E97E8	4			302	bosses	high	file 302: between 002E941C and 002E98F8			002E97EC
 002E97EC	244	20		302	bosses	high	file 302: between 002E941C and 002E98F8			
@@ -9466,7 +9466,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030BD28	76			319	bosses	high	file 319: between 0030BC34 and 0030BD74			
 0030BD74	88	8		319	bosses	high	class 007819C4: accessor			
 0030BDCC	152			319	bosses	high	file 319: between 0030BD74 and 0030BF84			
-0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84			
+0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_ai.cpp CAlphaAIComponent::died	boss_fight	
 0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai	
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight	
 0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai	
@@ -11686,9 +11686,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A38EC	152				unknown	none	no evidence			
 003A3984	80				samus	weak	related code 0.83, strength 1.7: callers, neighbors			
 003A39D4	376	4			bosses	weak	related code 0.77, strength 1.5: callers			
-003A3B4C	408	28			lua	weak	related code 0.77, strength 1.5: callers			
-003A3CE4	1096	40			unknown	none	no evidence			
-003A412C	56	4			bosses	weak	related code 0.79, strength 1.8: callers			
+003A3B4C	408	28			lua	weak	related code 0.77, strength 1.5: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::near	boss_checkpoints	
+003A3CE4	1096	40			unknown	none	no evidence	src/game/world/boss_checkpoints.cpp BossCheckpoints::fight_began	boss_checkpoints	
+003A412C	56	4			bosses	weak	related code 0.79, strength 1.8: callers	src/game/world/boss_checkpoints.cpp BossCheckpoints::boss_died	boss_checkpoints	
 003A4164	440				unknown	none	no evidence			
 003A431C	176	48	create	139	samus	high	class 0077B818: create	src/game/world/aim_component.cpp CCharClassAimComponent	registrations	
 003A43CC	948	540	fields	139	samus	high	class 0077B818: fields	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	

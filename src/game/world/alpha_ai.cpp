@@ -1,6 +1,7 @@
 #include "game/world/alpha_ai.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 #include "crt/arm_float.h"
@@ -177,6 +178,23 @@ void CAlphaAIComponent::was_hurt(const Hit& hit) {
     if (!start_action(*entity, "stagger", 2)) return;
     const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_stagger;
     moves->set_speed({canonical(hit.m_contact.m_toward.x * fast), canonical(hit.m_contact.m_toward.y * fast), 0});
+}
+
+void CAlphaAIComponent::died(const Hit& hit) {
+    CBaseAlphaAIComponent::died(hit);
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves) return;
+    float x = 0, y = 0;
+    if (hit.m_contact.m_says & Contact::kToward) {
+        x = hit.m_contact.m_toward.x, y = hit.m_contact.m_toward.y;
+    } else if (const CEntity* const target = target_of(*entity)) {   // FIX (A): the original reads through null without one
+        const Vector3 own = entity->place.place(), its = target->place.place();
+        x = canonical(own.x - its.x), y = canonical(own.y - its.y);
+        const float one = canonical(1.0f / canonical(canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y)))) + 0.0001f));
+        x = canonical(x * one), y = canonical(y * one);
+    }
+    const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_death_impulse;
+    moves->set_speed({canonical(x * fast), canonical(y * fast), 0});
 }
 
 void CAlphaAIComponent::step(float delta) {

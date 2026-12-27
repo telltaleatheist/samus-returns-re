@@ -154,7 +154,7 @@ played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnim
 
 ### How it follows a fight
 
-BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](alpha.md)), from the locked doors until the fight is given up or its boss is dead and done with its action (0x2D2A84).
+BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](alpha.md)), from the locked doors until the fight is given up or its boss is dead and its action no longer has the tag "Ignore Boss Camera Finished" (0x2D2A84): for the first Metroid that is well before it is gone.
 
 - **What it shows** (0x2D3884) is a box around Samus and the boss: 250 to each side of her, or up to the camera's next region, 200 above and 100 below; and what the boss's settings say of it, at least 100 around it (0x5BAA4C, 0x5C1C54). It looks at the middle of the box, but stays in its region as any does.
 - **How far away:** as far as the box needs, between the level's camera's "MinExtraZDist" and "MaxExtraZDist". As far as it gets it is Samus's part of the box that stays in view, not the boss.

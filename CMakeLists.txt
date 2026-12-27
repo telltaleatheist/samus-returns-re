@@ -374,6 +374,8 @@ add_library(msr_game STATIC
   src/game/world/gullugg_ai.cpp
   src/game/world/hornoad_ai.cpp
   src/game/world/boss_ai.cpp
+  src/game/world/boss_checkpoints.cpp
+  src/game/world/metroid_dna.cpp
   src/game/world/alpha_ai.cpp
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
@@ -625,6 +627,9 @@ target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
 add_executable(alpha_in_play_probe EXCLUDE_FROM_ALL tests/world/alpha_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_in_play_probe PRIVATE tests/graphics)
+add_executable(alpha_dies_probe EXCLUDE_FROM_ALL tests/world/alpha_dies_probe.cpp src/app/run_game.cpp)
+target_link_libraries(alpha_dies_probe PRIVATE msr_data msr_platform)
+target_include_directories(alpha_dies_probe PRIVATE tests/graphics)
 add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
@@ -716,6 +721,8 @@ add_executable(attack_turns_probe EXCLUDE_FROM_ALL tests/world/attack_turns_prob
 target_link_libraries(attack_turns_probe PRIVATE msr_game)
 add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_probe.cpp)
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
+add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)
+target_link_libraries(boss_checkpoints_probe PRIVATE msr_game)
 add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cpp)
 target_link_libraries(boss_fight_probe PRIVATE msr_game)
 add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)

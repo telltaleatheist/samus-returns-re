@@ -1,9 +1,11 @@
 #include "game/world/boss_ai.h"
 
 #include <algorithm>
+#include <cstring>
 #include <string>
 
 #include "crt/arm_float.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
@@ -11,10 +13,13 @@
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
+#include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
 #include "game/world/door_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
+#include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
@@ -277,7 +282,7 @@ void CBossAIComponent::set_fights(bool on) {
     fight_changed();
 }
 
-// Left out: the map's picture of it, and what the original writes down of a fight for its makers (0x003A3CE4).
+// Left out: the map's picture of it.
 void CBossAIComponent::fight_changed() {
     m_fights_for = 0;
     if (!m_fights) return unlock_doors();
@@ -285,13 +290,43 @@ void CBossAIComponent::fight_changed() {
     if (m_found.empty()) find_names();
     if (g_game && !m_found.empty()) g_game->m_board.set(section_of_level(), m_found, true);
     lock_doors(false);
+    const CLifeComponent* const life = life_of(*entity);
+    const CSpawnPointComponent* const point = point_of(*entity);
+    if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(point && point->spawn_group() ? point->group() : ""));
 }
 
-// Left out: that Samus may be hurt and moves again, if her part in its death is cut short; and its colors.
+// Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets), and the music (0x0057A988).
+void CBossAIComponent::died(const Hit& hit) {
+    CBehaviorTreeAIComponent::died(hit);
+    boss_checkpoints().boss_died();
+    CEntity* const player = game_entities().m_player.get();
+    if (!player) return;
+    if (auto* const input = dynamic_cast<CInputComponent*>(player->way(Way::kInput)); input && settings().m_death_stops_input) {
+        input->ignore_all(true, false);
+        if (auto* const gun = dynamic_cast<CGunComponent*>(player->way(Way::kGun))) gun->end_charge(false);
+    }
+    if (CLifeComponent* const life = life_of(*player); life && settings().m_death_guards_player) life->m_only_reacts = true;
+}
+
+// Not while a camera of its death goes on, by the name of its file.
+void CBossAIComponent::give_her_back() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (const auto* const plays = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr; plays && std::strstr(plays->m_file.c_str(), "death")) return;
+    CEntity* const player = game_entities().m_player.get();
+    if (!player) return;
+    if (CLifeComponent* const life = life_of(*player)) life->m_cannot_be_hurt = life->m_only_reacts = false;
+    auto* const input = dynamic_cast<CInputComponent*>(player->way(Way::kInput));
+    if (!input || !input->is_input_ignored()) return;
+    input->ignore_all(false, false);
+    input->ignore_all_for(0.1f, false);
+}
+
+// Left out: its colors.
 void CBossAIComponent::put_away() {
     CBehaviorTreeAIComponent::put_away();
     set_fights(false);
     leave_fight_camera();
+    give_her_back();
     const CLifeComponent* const life = life_of(*entity);
     if (life && life->is_dead()) unlock_doors();
     // vtable +0x1A8. @ 0x002E9174

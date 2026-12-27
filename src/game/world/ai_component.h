@@ -167,6 +167,9 @@ class CAIComponent : public CComponent {
     // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
     virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
 
+    // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
+    virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
+
     virtual void attack_ended() { m810 = 0; }                        // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20

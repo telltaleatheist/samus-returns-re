@@ -10,6 +10,7 @@
 #include "game/script/native_functions.h"
 #include "game/text/texts.h"
 #include "game/world/blocks.h"
+#include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
@@ -228,6 +229,12 @@ int enable_drops_attraction(lua_State* L) {
 int drops_are_attracted(lua_State* L) { return push_values(L, {game::flying_drops().m_attracts}); }
 
 int drops_attraction_radius(lua_State* L) { return push_values(L, {crt::to_s32(game::flying_drops().m_attraction_radius)}); }
+
+int set_boss_checkpoints(lua_State* L) {
+    const char *before = nullptr, *after = nullptr, *groups[3] = {};
+    if (read_arguments(L, "sssss", &before, &after, &groups[0], &groups[1], &groups[2])) game::boss_checkpoints().near(before, after, groups[0], groups[1], groups[2]);
+    return 0;
+}
 
 int set_drops_attraction_radius(lua_State* L) {
     int32_t radius = 0;

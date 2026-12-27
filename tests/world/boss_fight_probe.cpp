@@ -14,6 +14,7 @@
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/collision/collider.h"
@@ -26,10 +27,12 @@
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
 #include "game/world/alpha_ai.h"
+#include "game/world/boss_checkpoints.h"
 #include "game/world/door_life.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
 #include "game/world/scenario.h"
@@ -72,6 +75,10 @@ struct BossCamera : CBossCameraCtrl {                // what it does with the ca
     void begin(CameraObject&) override {}
     void end() override {}
     void went() override {}
+};
+struct FileCamera : CAnimatedCameraCtrl {
+    void begin(CameraObject&) override {}
+    void end() override {}
 };
 struct OtherCamera : CCameraCtrl {
     void begin(CameraObject&) override {}
@@ -157,6 +164,8 @@ int main() {
     camera = &part;
     auto* const shows = new BossCamera;
     other = new OtherCamera;
+    auto* const files = new FileCamera;
+    files->m_name = StringId("ANIMATED"), files->m_rank = 1, files->m_part = &part, files->m_enabled = true;
     shows->m_name = StringId("BOSS"), shows->m_rank = 2;
     other->m_name = StringId("METROID"), other->m_rank = 1;
     for (CCameraCtrl* const each : {static_cast<CCameraCtrl*>(shows), other}) each->m_part = &part, each->m_enabled = true, part.m_controllers.append(each);
@@ -179,6 +188,8 @@ int main() {
         Alpha ai;
         CBossLifeComponent life;
         Moves moves, hers;
+        CEnemyLifeComponent her_life;
+        CInputComponent input;
         Seen seen;
         Door doors[3];
     };
@@ -202,6 +213,9 @@ int main() {
             now->entity.ways[size_t(Way::kAI)] = &now->ai, now->entity.ways[size_t(Way::kLife)] = &now->life, now->entity.ways[size_t(Way::kMovement)] = &now->moves;
             now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen;
             now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
+            now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;
+            player.ways[size_t(Way::kLife)] = &now->her_life, player.ways[size_t(Way::kInput)] = &now->input;
+            boss_checkpoints() = BossCheckpoints();
             for (int i = 0; i < 3; ++i) {
                 Door& each = now->doors[i];
                 each.entity.name = StringId(kDoors[i]);
@@ -267,6 +281,21 @@ int main() {
             ai.put_away();
         } else if (what == "preset") {
             std::printf("next %d\n", ai.next());
+        } else if (what == "her") {
+            now->her_life.m_state = CLifeComponent::State(words.next()), now->her_life.m_life = words.real();
+            now->her_life.m_cannot_be_hurt = words.next(), now->her_life.m_only_reacts = words.next();
+            now->input.m_ignores_all = now->input.m_is_deaf = words.next(), now->input.m_deaf_seconds = 0;
+        } else if (what == "file") {
+            files->m_file = StringId(words.text().c_str());
+            part.m_at_play.clear(), part.m_at_play.append(files);
+        } else if (what == "died") {
+            now->settings.m_death_stops_input = words.next(), now->settings.m_death_guards_player = words.next(), now->settings.m_death_impulse = words.real();
+            Hit hit;
+            hit.m_contact.m_says = words.next();
+            hit.m_contact.m_toward.x = words.real(), hit.m_contact.m_toward.y = words.real();
+            now->moves.speed = {0, 0, 0};
+            ai.died(hit);
+            std::printf("speed %x %x %x\n", bits(now->moves.speed.x), bits(now->moves.speed.y), bits(now->moves.speed.z));
         } else if (what == "hurt") {
             Hit hit;
             hit.m_kinds = words.next();
@@ -281,6 +310,8 @@ int main() {
                     ai.m_doors.size());
         std::printf("names '%s' '%s' '%s'\n", ai.m_found.c_str(), ai.m_life_name.c_str(), ai.m_time_name.c_str());
         std::printf("camera %d %d %d\n", part.first() == shows, shows->m_level_camera.get() == &its_camera, shows->boss() == &now->entity);
+        std::printf("her %d %d %d %x %d fought '%s' %d\n", now->her_life.m_cannot_be_hurt, now->her_life.m_only_reacts, now->input.m_ignores_all, bits(now->input.m_deaf_seconds), now->input.m_is_deaf,
+                    boss_checkpoints().m_boss.c_str(), boss_checkpoints().m_is_dead);
         bool found = false;
         g_game->m_board.get(kLevel, StringId(kFound), &found);
         std::printf("life %x %d preset %d found %d kept", bits(now->life.m_life), int(now->life.m_state), ai.m_preset, found);

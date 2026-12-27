@@ -167,14 +167,16 @@ HitResult CLifeComponent::lose_to(const Hit& hit) {
     return result;
 }
 
+void CLifeComponent::tell_point() {
+    if (CSpawnPointComponent* const point = point_of(*entity)) point->died(*entity);   // @ 0x002C1148
+    mB0 = true;
+}
+
 // Left out: "OnDead" of its script (0x0020F0F0).
 void CLifeComponent::died(State, const Hit*) {
     m_alive_for = m_dead_for = 0;
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
-    if (!ai || ai->m_tells_point) {
-        if (CSpawnPointComponent* const point = point_of(*entity)) point->died(*entity);   // @ 0x002C1148
-        mB0 = true;
-    }
+    if (!ai || ai->m_tells_point) tell_point();
     CComponent* const colliders = entity->way(Way::kCollision);
     if (m_leaves_space && colliders) colliders->turned_off();
 }
