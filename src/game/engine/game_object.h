@@ -98,7 +98,7 @@ class GameObject {
     bool m_ears_are_under = false;             // +0x12D, and those too
     bool m_edges_hold = true;                  // +0x12E, Samus can hang on edges; triggers of a level that harm switch it off (0x001F2A60)
     // +0x12F not kept, 38 bytes: 0x59FF8C, 0x253C50, 0x1437CC (?)
-    bool m_ice_first = false;                  // +0x155, an enemy that is hit may freeze before its AI is asked about the hit. Nothing found sets it
+    bool m_ice_first = false;                  // +0x155, m_bIgnoreShellWithIceBeam of CPlayerInfo: an enemy that is hit may freeze before its AI is asked about the hit. Nothing found sets it
     // +0x156 not kept, 62 bytes: more of that (?)
     // +0x194 not kept, 192 bytes: the entities that are deleted, leave and come, 0x15AEA8: in m_entities
     String m_previous_mode{""};                // +0x254

@@ -5,7 +5,7 @@ every state but the first.
 
 ## A hit (0x2F3530)
 
-The creature's life asks this part before it loses any energy ([life.md](life.md)), after its AI was asked about the hit; with the game's +0x155 before that. Nothing found sets that one.
+The creature's life asks this part before it loses any energy ([life.md](life.md)), after its AI was asked about the hit; with the game's +0x155 before that (`m_bIgnoreShellWithIceBeam` of `CPlayerInfo`, which is made off, 0x115B40). Nothing found sets that one.
 
 1. An action with the tag "Ignore Freeze" keeps the whole hit off (answer 7).
 2. One that is frozen already takes the damage times a factor (0x2F2BB4), and neither turns nor reels. The factors are tunables of `CTunableFrozenComponent`, one to a weapon; with the Beam Burst (0x80) three of the beams have their own. Of a hit of

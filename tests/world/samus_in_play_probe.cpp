@@ -52,6 +52,7 @@
 #include "game/tunables/enemy_tunables.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/tunables/world_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/aim_component.h"
@@ -719,14 +720,20 @@ void hunts(uint32_t frame, CEntity& samus) {
     if (hit_at && its->is_dead() && (frame == hit_at + 15 || frame == hit_at + 30)) save(frame);
 }
 
-// On her way she runs into two creatures, and each hurts her. A third is in her way, a moheek on the wall that she climbs: that one is turned off, as it would throw her down.
+// On her way she runs into two creatures, and each hurts her. Energy that one drops as it dies may give some back. A third is in her way, a moheek on the wall that she climbs: that one is turned off, as it would throw her down.
 void is_touched(uint32_t frame, const CEntity& samus) {
     static float life = -1;
     static uint32_t times = 0;
     const auto* const hers = dynamic_cast<const CPlayerLifeComponent*>(samus.way(Way::kLife));
     if (!hers || frame >= kHurts) return;
     const Vector3 at = samus.place.place();
-    if (life >= 0 && hers->m_life != life) {
+    if (life >= 0 && hers->m_life > life) {
+        std::printf("%u: she gets energy, from %.2f to %.2f\n", frame, double(life), double(hers->m_life));
+        const CTunableDroppableBillboard& numbers = CTunableDroppableBillboard::s_tunable;
+        const auto gives = [&](float amount) { return hers->m_life == std::min(life + amount, hers->m_most); };
+        check(gives(numbers.life_amount) || gives(numbers.life_big_amount), "what she gets back is what a creature drops");
+    }
+    if (life >= 0 && hers->m_life < life) {
         const CEntity* by = nullptr;                 // the nearest that can hurt her
         const auto far = [&at](const CEntity& each) {
             const float x = each.place.place().x - at.x, y = each.place.place().y - at.y;
@@ -736,7 +743,7 @@ void is_touched(uint32_t frame, const CEntity& samus) {
             if (each->on && each->way(Way::kAttack) && (!by || far(*each) < far(*by))) by = each;
         std::printf("%u: %s takes her from %.2f to %.2f at %.1f %.1f, from %.1f away\n", frame, by ? by->name.c_str() : "nobody", double(life), double(hers->m_life), double(at.x), double(at.y),
                     by ? double(far(*by)) : 0.0);
-        check(by && far(*by) < 250 && hers->m_life < life && hers->m_not_hurt_for > 0, "a creature that she runs into hurts her");
+        check(by && far(*by) < 250 && hers->m_not_hurt_for > 0, "a creature that she runs into hurts her");
         ++times, save(frame);
     }
     life = hers->m_life;
@@ -773,7 +780,7 @@ void is_hurt(uint32_t frame, CEntity& samus) {
     };
     if (step == 0) {
         life = had = hers->m_life, most = hers->m_most;
-        check(life > 0 && life < most && items->amount(StringId("ITEM_CURRENT_LIFE")) == life, "she has the life that they left her, and her items say the same");
+        check(life > 0 && life <= most && items->amount(StringId("ITEM_CURRENT_LIFE")) == life, "she has the life that is left to her, and her items say the same");
         const Vector2 middle = (trigger->*(&Open::middle))();
         put_in = frame, samus.put_at({middle.x, middle.y, came_from.z});
     }
@@ -1155,6 +1162,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 168 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 168 && !wrong ? 0 : 1;
+    if (right != 169 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 169 && !wrong ? 0 : 1;
 }

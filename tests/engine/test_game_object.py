@@ -246,7 +246,12 @@ def make_fade(calls):
     return at
 
 
-@tested(0x0010DF68, {**NOT_KEPT, 0x1153DC: make_fade, 0x2FDF80: message_array}, "new (g) GameObject;", takes=("pointer",), heap=LooseHeap,
+def player_info(calls):
+    """CPlayerInfo is made by the original, but for three parts with names that ours doesn't keep."""
+    return calls.RUN
+
+
+@tested(0x0010DF68, {**NOT_KEPT, 0x115B40: player_info, 0x135AA4: keeps, 0x1353F4: keeps, 0x136AD4: keeps, 0x1153DC: make_fade, 0x2FDF80: message_array}, "new (g) GameObject;", takes=("pointer",), heap=LooseHeap,
         before=None)
 def game_new_0010DF68(rng):
     # What the original doesn't set, ours starts at 0 (docs/fixes.md).
