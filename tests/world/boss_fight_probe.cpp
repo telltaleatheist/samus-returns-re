@@ -32,6 +32,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/grab_component.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
@@ -191,6 +192,7 @@ int main() {
         CEnemyLifeComponent her_life;
         CInputComponent input;
         Seen seen;
+        CGrabComponent holds;                        // nothing holds it
         Door doors[3];
     };
     std::unique_ptr<Boss> now;
@@ -212,6 +214,7 @@ int main() {
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->seen)}) each->entity = &now->entity;
             now->entity.ways[size_t(Way::kAI)] = &now->ai, now->entity.ways[size_t(Way::kLife)] = &now->life, now->entity.ways[size_t(Way::kMovement)] = &now->moves;
             now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen;
+            now->holds.entity = &now->entity, now->entity.ways[size_t(Way::kGrab)] = &now->holds;
             now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
             now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;
             player.ways[size_t(Way::kLife)] = &now->her_life, player.ways[size_t(Way::kInput)] = &now->input;
