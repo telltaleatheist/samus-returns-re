@@ -15,3 +15,5 @@ program("menu_scripts_of_the_dump", target="menu_scripts_probe", script="tests/s
         files=["tests/harness/original.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)
 program("tutorial_window", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["window"],
         files=["tests/harness/original.py", "tests/script/script_calls.py"], needs=["MSR_CODE_BIN"], x86_64=True)
+program("ingame_menu_of_the_dump", target="menu_scripts_probe", script="tests/script/ingame_menu.py",
+        files=["tests/harness/original.py", "tests/script/menu_scripts.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)

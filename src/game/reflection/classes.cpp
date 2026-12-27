@@ -14,6 +14,8 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
 #include "game/menus/display_object.h"
+#include "game/menus/hud.h"
+#include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_text.h"
@@ -273,6 +275,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassProjectileMovement::s_class,
         &game::CProjectileMovement::s_class,
         &game::CWeaponMovement::s_class,
+        &game::CIngameMenu::s_class,
         &game::CLowerScreenMenu::s_class,
         &game::CTunableMetroidRadar::s_class,
         &game::CTunableMinimapScenario::s_class,
@@ -331,6 +334,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassComponent::s_class,
         &game::CDisplayObject::s_class,
         &game::CDisplayObjectContainer::s_class,
+        &game::CHUD::s_class,
         &game::CLabel::s_class,
         &game::CSprite::s_class,
         &game::CTunableSamusGrappleMovementState::s_class,

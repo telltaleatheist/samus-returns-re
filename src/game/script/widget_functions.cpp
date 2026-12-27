@@ -3,6 +3,7 @@
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
+#include "game/menus/stage.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/script/object_types.h"
@@ -82,6 +83,19 @@ int make_composition(lua_State* L) {
     return read_arguments(L, "sst", &name, &composition, &properties)
                ? give(L, game::make_composition(String(name), String(composition), &properties))
                : 0;
+}
+
+int create_hud_root(lua_State* L) {
+    Properties properties;
+    properties.set(StringId("X"), 0.0f);
+    properties.set(StringId("Y"), 0.0f);
+    properties.set(StringId("Enabled"), false);
+    properties.set(StringId("Focusable"), true);
+    properties.set(StringId("FocusIdx"), int32_t{-1});
+    const String name("IngameMenuComposition");
+    CDisplayObject* const made = game::make_composition(name, name, &properties);
+    if (made) made->set_stage(game::kStageDown);   // FIX (A): the original sets it through null
+    return give(L, made);
 }
 
 int set_properties(lua_State* L) {

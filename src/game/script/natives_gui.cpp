@@ -10,7 +10,7 @@ const std::vector<Native> kGuiNatives = {
     {"CreateDisplayObject", 0x23394C, make_widget_in},
     {"CreateDisplayObjectEx", 0x236B5C, make_widget},
     {"CreateCompInstanceEx", 0x2352B0, make_composition},
-    {"CreateHUDRoot", 0x228A10},
+    {"CreateHUDRoot", 0x228A10, create_hud_root},
     {"SetProperties", 0x229190, set_properties},
     {"SpriteSetUseColorModeDefault", 0x240844, set_sprite_second_color},
     {"SpriteSetFilterEnabled", 0x239DE4, set_sprite_smooth},

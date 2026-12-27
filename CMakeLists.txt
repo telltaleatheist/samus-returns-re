@@ -193,6 +193,10 @@ add_library(msr_game STATIC
   src/game/menus/focus.cpp
   src/game/menus/menu_calls.cpp
   src/game/menus/binding.cpp
+  src/game/menus/hud.cpp
+  src/game/menus/ingame_menu.cpp
+  src/game/menus/ingame_menu_parts.cpp
+  src/game/menus/ingame_menu_question.cpp
   src/game/menus/menu_buttons.cpp
   src/game/menus/main_menu.cpp
   src/game/menus/main_menu_big_buttons.cpp

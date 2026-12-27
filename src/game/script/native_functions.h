@@ -98,6 +98,7 @@ int get_widget(lua_State* L);                // @ 0x0022D49C, 0x0022E8E0
 int make_widget(lua_State* L);               // @ 0x00236B5C
 int make_widget_in(lua_State* L);            // @ 0x0023394C
 int make_composition(lua_State* L);          // @ 0x002352B0
+int create_hud_root(lua_State* L);           // @ 0x00228A10
 int set_properties(lua_State* L);            // @ 0x00229190, and the same at 0x00239D74
 int set_sprite_second_color(lua_State* L);   // @ 0x00240844
 int set_sprite_smooth(lua_State* L);         // @ 0x00239DE4

@@ -1,0 +1,114 @@
+// The pause menu's step, and how it goes from one of its states to the next. docs/menus.md, "The pause menu".
+#include "game/menus/ingame_menu.h"
+
+#include <string>
+
+#include "game/menus/menu_looks.h"
+#include "game/menus/menu_manager.h"
+#include "game/menus/stage.h"
+#include "game/menus/widget_requests.h"
+#include "game/reflection/declare.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+constinit CClass CIngameMenu::s_class = a_class<CIngameMenu, CDisplayObjectContainer>("CIngameMenu");
+
+CIngameMenu::~CIngameMenu() {
+    if (CDisplayObject* const made = m_composition.get()) delete_widget(*made);
+}
+
+const IngameMenuState* CIngameMenu::find_state(int32_t number) {
+    using M = CIngameMenu;
+    static constexpr IngameMenuState play{&M::enter_play, &M::leave_play, &M::step_play, &M::change_play_a, &M::change_play_b};
+    static constexpr IngameMenuState sure_to_leave{&M::enter_sure_to_leave, &M::leave_sure_to_leave, &M::step_sure_to_leave, &M::change_sure_to_leave_a,
+                                                   &M::change_sure_to_leave_b};
+    static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
+                                                 &M::change_after_death_b};
+    switch (number) {
+        case kPlay: return &play;
+        case kSureToLeave: return &sure_to_leave;
+        case kAfterDeath: return &after_death;
+        default: return nullptr;
+    }
+}
+
+// FIX (A), here and in on_left: without the script's widget the original reads through null.
+void CIngameMenu::on_entered(const WidgetEvent& event) {
+    CDisplayObjectContainer::on_entered(event);
+    if (event.m_phase == EventPhase::kAtWidget) enable(true, m_composition);
+}
+
+void CIngameMenu::on_left(const WidgetEvent& event) {
+    CDisplayObjectContainer::on_left(event);
+    if (event.m_phase == EventPhase::kAtWidget) enable(false, m_composition);
+}
+
+void CIngameMenu::go_to_state(int32_t number, bool by_a, bool at_once, bool waits_longer) {
+    if (!find_state(number)) return log_once("The pause menu was asked for its state " + std::to_string(number) + ", which isn't ported");
+    m_next_state = number;
+    if (at_once) {
+        m_waits_longer = false;
+        return enter_next_state();
+    }
+    m_goes_by_a = by_a;
+    m_is_changing = m_is_leaving = true;
+    m_change_seconds = 0;
+    m_waits_longer = waits_longer;
+}
+
+// Inline in 0x0049E630 and 0x0049DFDC.
+void CIngameMenu::enter_next_state() {
+    (this->*now().m_leave)();
+    m_is_leaving = false;
+    m_state_before = m_state;
+    m_state = m_next_state;
+    m_change_seconds = 0;
+    m_change_wait = 0;
+    (this->*now().m_enter)();
+}
+
+// The change of the old state has the menu wait before the new one comes; that of the new one ends the change.
+void CIngameMenu::end_change() {
+    if (m_is_leaving) m_change_wait = m_waits_longer ? 2 : 1;
+    else m_is_changing = false;
+}
+
+void CIngameMenu::step_state(float seconds) {
+    if (!m_is_changing) return (this->*now().m_step)(seconds);
+    if (m_change_wait == 2) {
+        m_change_wait = 1;
+        return;
+    }
+    if (m_change_wait == 1) enter_next_state();
+    (this->*(m_goes_by_a == m_is_leaving ? now().m_change_b : now().m_change_a))(seconds);
+}
+
+// Not by the time that has passed. Left out: the amiibo reader, as in the main menu.
+void CIngameMenu::step(float) {
+    constexpr float kStep = 0x1.111112p-5f;   // a 30th of a second, at 0x0049E298
+    if (CSprite* const circle = m_circle.get(); circle && circle->m_own.m_enabled && m_state != 2 && m_state != kPlay) {
+        circle->m_own.m_angle += kStep;
+        circle->changed(kAngleChanged);
+    }
+    step_state(kStep);
+    CDisplayObject::step(kStep);
+}
+
+void make_ingame_menu(ObjectRef& menu) {
+    auto* const made = new CIngameMenu;
+    NamedValues values;
+    values.set(StringId("X"), 0.0f);
+    values.set(StringId("Y"), 0.0f);
+    values.set(StringId("Enabled"), false);
+    values.set(StringId("Focusable"), true);
+    values.set(StringId("FocusIdx"), 0);
+    start_widget(*made, StringId("IngameMenuRoot"), &values);
+    menu = ObjectRef(made);
+    g_menus->m_root->add_first(*made);
+    made->set_stage(kStageDown);
+    made->set_enabled(true);
+    g_menus->set_focus(made, false);
+}
+
+}  // namespace msr::game

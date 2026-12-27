@@ -850,6 +850,38 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **An existing file** goes to state 18 instead: ten functions, 12,020 bytes (enter alone 8,224), from there to 34, 39, 29 or 23. Its helpers besides those above: 0x4D810C 96, 0x1D0200 32.
   Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
 
+## 13. The pause menu
+
+`CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
+entered (0x250CAC) and has the focus from then on. **Ported so far: what the questions need.** Nothing in ours makes the menu yet.
+
+- **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD`. Its own work, the energy
+  and all else that it keeps up to date, isn't ported (0x4FB1E8, 0x4FC7AC, 0x4F6EE4, 0x4FC894, 0x4F6D5C): in ours it is a container.
+- **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
+  but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the effect of an elevator, the amiibo reader's two windows and the text that says how to skip a scene; and all that
+  it sets on parts of the states that aren't ported.
+- **The buttons are the main menu's**: the large ones in their wide kind, without marks (0x474468, 0x491260, 0x491B58, 0x492EDC), and the small ones (0x485F18, 0x48672C).
+- **A touch** of a button does nothing in ours.
+
+### Its states
+
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 6 and 25. One that is asked for and isn't there isn't gone to, and the log
+names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
+
+- **State 1, play** (0x44D00C, 0x49EE4C, 0x47265C). After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round background. That background takes a quarter of a second to come and
+  go.
+- **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
+
+### The question after Samus's death
+
+**State 25** (0x46AB58, 0x453FC0, 0x46FE30, 0x487000, 0x4806AC) asks whether to go on: "#GUI_GAME_OVER_TITLE" and "#GUI_GAME_OVER_TEXT", with "#GUI_CONTINUE" and "#GUI_QUIT". **State 6** (0x44E194, 0x49FCD8, 0x450650,
+0x477258, 0x474068) asks whether the player is sure to leave: "#GUI_QUIT_TITLE" and "#GUI_QUIT_CONFIRMATION", with "#GUI_YES" and "#GUI_NO".
+
+- Each comes in a quarter of a second: the bar at the top from above, the one at the bottom from below, the middle from the side. The one that follows comes from the right, and the one that is gone back to from the left.
+- "Go on" is chosen at first, and "leave" for a player who comes back from the second question. That one begins with "no".
+- Once the first question is there, the game's own picture fades to black in another quarter (0x14369C), and the player's input is held for as long.
+- State 6 is that of the pause menu's own way out, too. Then the upper screen's black goes from 0.8 to whole as play comes.
+
 ## Not checked
 
 - What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.

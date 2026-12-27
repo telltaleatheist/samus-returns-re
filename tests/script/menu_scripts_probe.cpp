@@ -24,6 +24,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/display_container.h"
+#include "game/menus/ingame_menu.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
@@ -498,6 +499,49 @@ void show_window(const TutorialWindow& w) {
     std::printf("\n");
 }
 
+CIngameMenu& ingame_menu(const ObjectRef& kept) { return *static_cast<CIngameMenu*>(kept.get()); }
+
+void show_ingame_part(const std::string& path) {
+    const CDisplayObject* const w = g_menus->m_root->find(String(("IngameMenuRoot.IngameMenuComposition." + path).c_str()));
+    if (!w) return void(std::printf("no %s\n", path.c_str()));
+    const Placement& at = w->m_own;
+    std::printf("%s %d %d %d %d", path.c_str(), at.m_enabled, int(at.m_across), int(at.m_down), at.m_stage);
+    for (const float x : {at.m_position.x, at.m_position.y, at.m_angle, at.m_size.x, at.m_size.y, at.m_color.r, at.m_color.g, at.m_color.b, at.m_color.a}) show(x);
+    if (const auto* const sprite = dynamic_cast<const CSprite*>(w))
+        std::printf(" '%s' %d%d%d %d", sprite->m_picture_name.c_str(), sprite->m_flipped_across, sprite->m_flipped_down, sprite->m_second_color, w->m_order);
+    else if (const auto* const label = dynamic_cast<const CLabel*>(w))
+        show(label->m_given), std::printf(" %d", label->m_centered);
+    std::printf("\n");
+}
+
+void show_ingame_kept(const CIngameMenu& m) {
+    std::printf("menu %d %d %d %d %d%d%d%d%d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving,
+                m.m_waits_longer, m.m_accepted);
+    for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
+    std::printf(" %d %d\n", m.m_chosen ? int(m.m_chosen - m.m_big_buttons.data()) : -1, g_menus->m_focus.get() == &m);
+    for (const MenuButton* const hint : {&m.m_back, &m.m_accept}) {
+        std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8);
+        show(hint->m_seconds_left);
+        std::printf("\n");
+    }
+}
+
+void step_ingame(CIngameMenu& m, const std::vector<std::string>& paths, int count) {
+    while (count-- > 0) {
+        ScreenFade& fade = g_game->m_first_fade;
+        fade.m_is_out = false;
+        m.step(0.0625f);
+        if (fade.m_is_out) {
+            const FadeColor& to = fade.m_rectangle->m_to;
+            std::printf("fades out");
+            for (const float x : {fade.m_rectangle->m_length, to.r, to.g, to.b}) show(x);
+            std::printf("\n");
+        }
+        show_ingame_kept(m);
+        for (const std::string& path : paths) show_ingame_part(path);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -530,6 +574,8 @@ int main() {
     std::unique_ptr<script::ScriptHost> host;
     MainMenuMode* mode = nullptr;
     const auto window = std::make_unique<TutorialWindow>();
+    ObjectRef ingame;
+    std::vector<std::string> ingame_parts;
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> part;
         std::istringstream words(line);
@@ -757,6 +803,27 @@ int main() {
             WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, nullptr, false, EventPhase(std::stoi(part[2]))};
             auto* const menu = static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             left ? menu->on_left(event) : menu->on_entered(event);
+        } else if (what == "ingame") {
+            make_ingame_menu(ingame);
+        } else if (what == "ingame_go") {
+            ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
+        } else if (what == "ingame_from") {
+            ingame_menu(ingame).m_state_before = std::stoi(part[1]);
+        } else if (what == "ingame_row") {
+            CIngameMenu& menu = ingame_menu(ingame);
+            menu.big_buttons().go_to(menu.m_big_buttons[std::stoul(part[1])], part[2] == "1", part[3] == "1", part[4] == "1");
+        } else if (what == "ingame_kept") {
+            show_ingame_kept(ingame_menu(ingame));
+        } else if (what == "ingame_look") {
+            ingame_parts.assign(part.begin() + 1, part.end());
+            for (const std::string& path : ingame_parts) show_ingame_part(path);
+        } else if (what == "ingame_others") {
+            std::printf("there ");
+            for (size_t i = 1; i < part.size(); ++i)
+                std::printf("%d", g_menus->m_root->find(String(("IngameMenuRoot.IngameMenuComposition." + part[i]).c_str()))->m_own.m_enabled);
+            std::printf("\n");
+        } else if (what == "ingame_steps") {
+            step_ingame(ingame_menu(ingame), ingame_parts, std::stoi(part[1]));
         } else if (what == "language") {
             std::printf("language %s\n", text::language_name(std::stoi(part[1])));
         } else if (what == "tree") {

@@ -842,11 +842,6 @@ def before_window(_uc, address, *_):
         uc.reg_write(sc.PC, address + 4)
 
 
-uc.hook_add(sc.UC_HOOK_CODE, before_window, begin=PLAY_MENU_FROM, end=WINDOW_FROM - 4)
-uc.hook_add(sc.UC_HOOK_CODE, before_window, begin=FIRST_WORD, end=FIRST_WORD)
-uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.reg_write(sc.PC, sc.RETURN), begin=WINDOW_END, end=WINDOW_END)
-
-
 def window(holder):
     uc.mem_write(PLAY_MENU, bytes(0x2700))
     uc.mem_write(NOTHING, bytes(0x4000))
@@ -854,7 +849,12 @@ def window(holder):
     put(link, 0x6E6DC4, 1, find_path(holder))
     put(PLAY_MENU + 0x2260, link)
     uc.mem_map(0, 0x1000)                              # the widgets that weren't made
+    hooks = [uc.hook_add(sc.UC_HOOK_CODE, does, begin=begin, end=end) for does, begin, end in (
+        (before_window, PLAY_MENU_FROM, WINDOW_FROM - 4), (before_window, FIRST_WORD, FIRST_WORD),
+        (lambda *_: uc.reg_write(sc.PC, sc.RETURN), WINDOW_END, WINDOW_END))]
     call(PLAY_MENU_FROM, PLAY_MENU)
+    for hook in hooks:                                 # ingame_menu.py runs all of it
+        uc.hook_del(hook)
     uc.mem_unmap(0, 0x1000)
     window_state()
 
@@ -1085,7 +1085,8 @@ def touches():
     yield from steps(P, None)
 
 
-def of_the_dump():
+def scripts_of_the_dump():
+    """The menus begun anew, with the scripts of the dump."""
     sys.path.insert(0, str(ROOT / "tools"))
     import packs
     rom, wanted = packs.RomFs(os.environ["MSR_DUMP"]), {}
@@ -1096,7 +1097,12 @@ def of_the_dump():
     scripts = [("file", path, rom.read(path)) for path in rom.files if path.startswith("gui/scripts/") and path.endswith(".lc")]
     scripts += [("file", path, rom.read(path) if path in rom.files else wanted[packs.name_hash(path)])
                 for path in ("system/scripts/utils.lc", "system/scripts/logiccallbacks.lc")]
-    yield from (("new",), *scripts, ("start",), ("tree",))
+    return ("new",), *scripts, ("start",)
+
+
+def of_the_dump():
+    begun = scripts_of_the_dump()
+    yield from (*begun, ("tree",))
     yield "file", "t.lc", b"GUI.GetDisplayObject('[Root]'):AddChild(GUI.CreateCompInstanceEx('MainMenu', 'MainMenuComposition', {}))"
     yield "run", "t.lua"
     yield ("tree",)
@@ -1115,7 +1121,7 @@ def of_the_dump():
             yield "quarter", number, state
         yield ("parts",)
         yield ("tree",)
-    yield from (("new",), *scripts, ("start",), ("root_off",))   # with all of the test's heap
+    yield from (*begun, ("root_off",))   # with all of the test's heap
     # The mode as it is entered, and the menu's steps: 11, then 12, whose label pulses once in 47 steps. The menu's own step
     # doesn't go by the time it is given.
     for previous, after_credits, steps in ("", 0, 200), ("INGAME", 0, 80), ("CREDITS", 0, 5), ("CREDITS", 1, 5):
@@ -1125,7 +1131,7 @@ def of_the_dump():
             yield "steps", count, 0.0625, 0
             yield ("tree",)
     yield "steps", 12, 0.03125, 1
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("scene",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("scene",), ("enter", "", 0))
     # Left: for the credits it stays, but if they are to make it anew; for a level it goes, and is made again on coming back.
     yield "leave", "CREDITS", 0
     yield "steps", 1, 0.0625, 0
@@ -1136,18 +1142,18 @@ def of_the_dump():
     yield ("tree",)
     yield "leave", "INGAME", 0
     yield ("tree",)
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))   # and again with all of it
+    yield from (*begun, ("root_off",), ("enter", "", 0))   # and again with all of it
     yield from main_menu_answers()
     yield from title_presses()
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_files()
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_file_screen()
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_new_file()
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_story()
-    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from game_starts()
 
 
@@ -1488,9 +1494,9 @@ def title_presses():
     yield ("tree",)
 
 
-def main():
+def compare(commands, of_the_dump):
     set_up()
-    lines, theirs, commands = [], [], list({"made-up": made_up, "dump": of_the_dump, "window": the_window}[sys.argv[1]]())
+    lines, theirs, commands = [], [], list(commands)
     for command in commands:
         out.clear()
         command = (*command, *(COMMANDS[command[0]](*command[1:]) or ()))
@@ -1498,7 +1504,7 @@ def main():
             out.append(f"stack {call(0x17E468, word(STATE))}\n")
         lines.append("\t".join(p.hex() if isinstance(p, bytes) else str(p) for p in command))
         theirs.append("".join(out).encode("latin-1"))
-    if sys.argv[1] == "dump" and any(b"error: " in said for said in theirs):
+    if of_the_dump and any(b"error: " in said for said in theirs):
         raise SystemExit("a script of the dump stops with an error, in the original as well")
     done = subprocess.run([os.environ["MSR_PROGRAM"]], input=("\n".join(lines) + "\n").encode(), stdout=subprocess.PIPE)
     ours, at = done.stdout, 0
@@ -1516,4 +1522,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    compare({"made-up": made_up, "dump": of_the_dump, "window": the_window}[sys.argv[1]](), sys.argv[1] == "dump")

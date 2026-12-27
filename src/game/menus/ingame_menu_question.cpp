@@ -1,0 +1,206 @@
+// The pause menu's states 1, 25 and 6: play, the question whether to go on after Samus's death, and whether the player is sure to leave.
+// docs/menus.md, "The question after Samus's death".
+#include "game/engine/game_object.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/menu_looks.h"
+#include "game/menus/menu_manager.h"
+
+namespace msr::game {
+
+namespace {
+
+constexpr float kChangeSeconds = 0.25f;
+
+void enable_all(bool enabled, const std::vector<PartRef<CDisplayObject>>& parts) {
+    for (const PartRef<CDisplayObject>& part : parts) enable(enabled, part);
+}
+
+// The line at the bottom's side: mirrored it is on the left.
+void place_ornament(CSprite* ornament, bool on_left) {
+    if (!ornament) return;
+    ornament->set_position({on_left ? 0.0f : 0.5f, 0.016666f}, Edge::kOrigin, Edge::kOrigin);
+    flip(ornament, on_left, ornament->m_flipped_down);
+}
+
+void place_button(const BigMenuButton& button, float down, float label_down) {
+    place(button.m_base, {0.20625f, down});
+    place(button.m_label, {0.24687499f, label_down});
+}
+
+void set_text(CLabel* label, const char* text) {
+    if (label) label->set_text(String(text));
+}
+
+}  // namespace
+
+BigMenuButtons CIngameMenu::big_buttons() {
+    return {m_big_buttons, m_chosen, m_state_seconds, m_accepted,
+            {m_highlight_top.get(), m_highlight_bottom.get(), m_state_seconds, m_accepted, m_lines_alpha, m_lines_width}, kWideButtonLines};
+}
+
+void CIngameMenu::enter_play() {
+    switch (m_state_before) {
+        case 2: case kSureToLeave: case 19: case 20: case kAfterDeath: case 26: break;
+        default: return show_play();
+    }
+    enable(true, m_background_logo);
+    set_alpha(m_background_logo.get(), 1);
+}
+
+// Left out: the map and its hints, and what of the HUD is made anew.
+void CIngameMenu::show_play() {
+    for (const PartRef<CDisplayObject>& part : m_of_play) {
+        enable(true, part);
+        paint(part.get(), {1, 1, 1, 0});
+    }
+    show_map_alone();
+    enable(false, m_highlight_top, m_highlight_bottom, m_top_fade);
+    enable(true, m_circle, m_background_logo);
+    set_alpha(m_circle.get(), 0);
+    set_alpha(m_background_logo.get(), 1);
+    m_state_seconds = 0;
+}
+
+// Of all that the states show nothing is left but the map's, and that isn't seen yet.
+void CIngameMenu::show_map_alone() {
+    enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_left, m_bottom_ornament_right, m_middle);
+    set_title("#GUI_WORLDMAP");
+    for (CDisplayObjectContainer* const part : {m_top.get(), m_bottom.get(), m_middle.get()}) paint(part, {1, 1, 1, 0});
+    place(m_middle.get(), {0, 0.125f});
+    enable_all(false, m_of_others);
+    enable_all(false, m_of_markers);
+    enable_all(true, m_of_map);
+    enable(false, m_back);
+    enable(false, m_accept);
+    enable(false, m_button_ornament, m_info);
+    for (const BigMenuButton& button : m_big_buttons) enable(false, button);
+}
+
+// Left out: the marks on the map (0x004966CC), and the text that says how to skip a scene, here and in change_play_b.
+void CIngameMenu::leave_play() { g_menus->set_focus(this, false); }
+
+void CIngameMenu::change_play_b(float seconds) {
+    const float shown = step_change(seconds);
+    enable(true, m_background_logo);
+    set_alpha(m_background_logo.get(), shown);
+    if (!is_change_over()) return;
+    if (m_is_leaving) enable(false, m_background_logo);
+    end_change();
+}
+
+float CIngameMenu::step_change(float seconds) {
+    m_change_seconds += seconds;
+    if (is_change_over()) m_change_seconds = kChangeSeconds;
+    const float share = m_change_seconds * 4.0f;
+    return m_is_leaving ? 1.0f - share : share;
+}
+
+bool CIngameMenu::is_change_over() const { return m_change_seconds >= kChangeSeconds; }
+
+void CIngameMenu::show_question(const Texts& texts) {
+    enable_all(false, m_of_play);
+    enable_all(false, m_of_map);
+    enable_all(false, m_of_others);
+    enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_right, m_middle, m_info, m_highlight_top, m_highlight_bottom, m_circle, m_top_fade);
+    enable(true, m_accept);
+    set_title(texts.title);
+    set_text(m_info.get(), texts.info);
+    set_text(m_big_buttons[0].m_label, texts.first);
+    set_text(m_big_buttons[1].m_label, texts.second);
+    for (uint32_t i = 0; i < 4; ++i) enable(i < 2, m_big_buttons[i]);
+    place_button(m_big_buttons[0], 0.320833f, 0.362499f);
+    place_button(m_big_buttons[1], 0.479166f, 0.520832f);
+}
+
+void CIngameMenu::put_big_buttons_back() {
+    place_button(m_big_buttons[0], 0.058333f, 0.099998996f);
+    place_button(m_big_buttons[1], 0.216666f, 0.258332f);
+}
+
+void CIngameMenu::enter_after_death() {
+    show_question({"#GUI_GAME_OVER_TITLE", "#GUI_GAME_OVER_TEXT", "#GUI_CONTINUE", "#GUI_QUIT"});
+    enable(false, m_back);
+    enable(true, m_button_ornament);
+    enable(false, m_bottom_ornament_left);
+    place_ornament(m_button_ornament.get(), true);
+    big_buttons().go_to(m_big_buttons[m_state_before == kSureToLeave ? 1 : 0], true, false, false);
+    m_accept.turn_off(true);
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::leave_after_death() {
+    put_big_buttons_back();
+    place_ornament(m_button_ornament.get(), false);
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::enter_sure_to_leave() {
+    show_question({"#GUI_QUIT_TITLE", "#GUI_QUIT_CONFIRMATION", "#GUI_YES", "#GUI_NO"});
+    enable(true, m_back);
+    enable(false, m_button_ornament);
+    enable(true, m_bottom_ornament_left);
+    big_buttons().go_to(m_big_buttons[1], true, false, false);
+    m_back.turn_off(true);
+    m_accept.turn_off(true);
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::leave_sure_to_leave() {
+    put_big_buttons_back();
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::step_buttons(float seconds, bool with_back) {
+    BigMenuButtons buttons = big_buttons();
+    for (BigMenuButton& button : m_big_buttons) buttons.step(button, seconds);
+    if (with_back) m_back.step(seconds);
+    m_accept.step(seconds);
+    buttons.step_lines();
+}
+
+void CIngameMenu::step_after_death(float seconds) { step_buttons(seconds, false); }
+void CIngameMenu::step_sure_to_leave(float seconds) { step_buttons(seconds, true); }
+
+// It comes from the side that it is on in the row of screens, and goes there.
+void CIngameMenu::move_question(float shown, float from_across, bool with_circle) {
+    place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
+    set_alpha(m_top.get(), shown);
+    place(m_bottom.get(), {0, interpolate(1, 0.875f, shown)});
+    set_alpha(m_bottom.get(), shown);
+    set_alpha(m_middle.get(), shown);
+    place(m_middle.get(), {interpolate(from_across, 0, shown), 0.125f});
+    if (with_circle) set_alpha(m_circle.get(), shown);
+}
+
+// Once it is there the game's own picture is black.
+void CIngameMenu::change_after_death_a(float seconds) {
+    if (m_next_state == kPlay) return change_after_death_b(seconds);
+    const float shown = step_change(seconds);
+    step_buttons(seconds, false);
+    move_question(shown, 0.09375f, true);
+    if (!is_change_over()) return;
+    constexpr float kBlack[3] = {0, 0, 0};
+    g_game->m_first_fade.fade_out(kChangeSeconds, 1, kBlack, true);
+    end_change();
+}
+
+void CIngameMenu::change_after_death_b(float seconds) {
+    const float shown = step_change(seconds);
+    step_buttons(seconds, false);
+    move_question(shown, -0.09375f, m_next_state == kPlay);
+    if (is_change_over()) end_change();
+}
+
+void CIngameMenu::change_sure_to_leave_a(float seconds) {
+    const float shown = step_change(seconds);
+    step_buttons(seconds, true);
+    const bool to_play = m_next_state == kPlay;
+    if (to_play && m_state_before != kAfterDeath) {
+        enable(true, m_top_fade);
+        set_alpha(m_top_fade.get(), 0.8f + (1.0f - shown) * 0x1.999998p-3f);
+    }
+    move_question(shown, to_play ? -0.09375f : 0.09375f, to_play);
+    if (is_change_over()) end_change();
+}
+
+}  // namespace msr::game
