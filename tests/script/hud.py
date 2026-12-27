@@ -2,10 +2,10 @@
 """The HUD in play, ours against the original's: the pause menu made by its script from your own dump (MSR_DUMP), its state 2 (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264) coming, going and
 making way for a cutscene, and Samus's energy, step by step: what the HUD hears (0x4F88BC, 0x4FA29C) and what scripts call (0x4F6EE4), how it counts to a new amount, its flare, its
 tanks and the two alarms (0x4F9994, 0x44F788, 0x478D54, 0x47F864, 0x49CE54, 0x16A0A8). The same of the missiles, super missiles and power bombs, by what she has and which of them she is about to
-fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
+fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
 values set by hand; it fails if anything of what runs here sets them.
 
-Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
+Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, her part for Aeion, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
 import random
 import struct
 
@@ -15,8 +15,8 @@ from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
 from unicorn import UC_HOOK_MEM_WRITE
 
-PLAYER, LIFE, HAS, GUN = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10)
-scene = {"cutscene": 0, "gun": 0}
+PLAYER, LIFE, HAS, GUN, AEION = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C)
+scene = {"cutscene": 0, "gun": 0, "aeion": 0}
 amounts = {}
 KINDS = "MISSILE", "SUPER_MISSILE", "POWER_BOMB"
 sounds = {}
@@ -32,12 +32,25 @@ def plays():
     at = sounds.setdefault(file, allocate(8))
     put(at, at, 7)
     put(arg(0), at, 7)
-    out.append(f"not ported 16c948 {file} {volume} over and over\n")
+    at_pitch = f" at {ms.as_g(ms.arm.UC_ARM_REG_S1)}" if "energytuto" in file else ""
+    out.append(f"not ported 16c948 {file} {volume} over and over{at_pitch}\n")
     return 0
 
 
 def louder():
     out.append(f"call 19bb6c {ms.as_g(ms.arm.UC_ARM_REG_S0)}\n")
+    return 0
+
+
+def pitched():
+    out.append(f"call 19bc68 {ms.as_g(ms.arm.UC_ARM_REG_S0)}\n")
+    return 0
+
+
+def fades():
+    """And is gone, which the original leaves to the sounds."""
+    put(menu() + 0x2544, 0, 0)
+    out.append(f"call 1e490c {ms.as_g(ms.arm.UC_ARM_REG_S0)}\n")
     return 0
 
 
@@ -56,10 +69,10 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x48ACC0, 0x475A00, 0x498900, 0x470CF8, 0x4787D8, 0x46D95C,
-            0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x49E2A4, 0x480BD8)
-STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
-          0x144C58: lambda: 0, 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x48ACC0, 0x475A00, 0x498900, 0x4787D8,
+            0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x480BD8)
+STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
+          0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
 
 
 def stand_in():
@@ -104,7 +117,20 @@ def fires(gun, *of_each):
         amounts[f"ITEM_WEAPON_{kind}_CURRENT"], amounts[f"ITEM_WEAPON_{kind}_MAX"] = has, most
 
 
+def aeion(amount, most, cost, there=1, alpha=0.0):
+    scene["aeion"] = AEION if there else 0
+    uc.mem_write(AEION + 0x30, struct.pack("<2f", most, amount))
+    put(0x77B1B8 + 0x38, bits(cost))
+    put(menu() + 0x2564, bits(alpha))                # by what of the abilities isn't ported
+
+
+def pauses(*which):
+    uc.mem_write(word(0x76F32C) + 0xEE0, bytes(which))
+
+
 def hears(item):
+    if item == "aeion":
+        return void(call(0x4FB15C, hud()))
     if item == "second gun":
         return void(call(0x4F9A54, hud()))
     if not item:
@@ -123,9 +149,12 @@ def cutscene(plays_now):
 
 
 STATUS = "UpperComposition.StatusComposition."
+BAR = STATUS + "SpecialEnergyBarComponents"
 SHOWN = ("UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", STATUS + "EnergyCounter", STATUS + "EnergyFlare",
          *(STATUS + part for part in ("SGC_Missile", "MissilesFlare", "SGI_Missile", "MissilesSelection", "SGC_SuperMissile", "SuperMissilesFlare", "SGI_SuperMissile", "SuperMissilesSelection",
                                       "SGC_PowerBomb", "PowerBombsFlare", "SGI_PowerBomb", "PowerBombsSelection")),
+         STATUS + "FlareSE", BAR, *(f"{BAR}.SEB_{strip}_{part}" for strip in ("Current", "Previous", "SPH") for part in ("Left", "Middle", "Right")),
+         *(f"{BAR}.{part}" for part in ("SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03")),
          *(f"{STATUS}EnergyTanksContainerComposition.Tank{i}" for i in range(1, 11)))
 
 
@@ -137,8 +166,9 @@ def number(at):
 def seen():
     at = menu()
     out.append("hud " + " ".join(str(word(at + o)) for o in (0x134, 0x13C)) + f" {word(at + 0x140) & 0xFFFFFF} {uc.mem_read(at + 0x24C1, 1)[0]} {word(hud() + 0x1F0):08x} {uc.mem_read(hud() + 0x1E8, 1)[0]}\n")
-    for its in 0x164, 0x1B4, 0x1DC, 0x204:
+    for its in 0x164, 0x18C, 0x1B4, 0x1DC, 0x204:
         number(at + its)
+    out.append("aeion" + "".join(f" {word(at + o):08x}" for o in (0x255C, 0x2560, 0x2564)) + "\n")
     look(*SHOWN)
 
 
@@ -165,7 +195,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_pauses": pauses, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
 
 
 def script(number, line):
@@ -248,6 +278,27 @@ def commands():
     yield from script(20, "hud:UpdateSecondaryGunsInfo()")
     yield from script(21, "hud:UpdateSecondaryGunsInfo(1)")
     yield "hud_steps", 60
+    # Aeion: none yet, all, some used up, a drop, more while it grows and as it is done, less while it grows, a container, nothing left.
+    yield "hud_aeion", 500, 1000, 100, 0
+    yield "hud_hears", "aeion"
+    yield "hud_steps", 1
+    for amount, most, count in ((1000, 1000, 40), (700, 1000, 6), (240, 1000, 40), (290, 1000, 12), (340, 1000, 3), (390, 1000, 30), (600, 1000, 6), (300, 1000, 4), (650, 1000, 20), (1000, 1000, 50), (980, 1000, 5), (1000, 1000, 9),
+                                (500, 1000, 3), (1000, 1150, 60), (1150, 1150, 60), (0, 1150, 50), (0.5, 1150, 10), (3, 1150, 10), (2200, 2200, 90), (2200, 2200, 2), (0, 0, 30), (float("nan"), 1000, 6), (400, 1000, 30)):
+        yield "hud_aeion", amount, most, 100, 1, 0.75
+        yield "hud_hears", "aeion"
+        yield "hud_steps", count
+    yield "hud_aeion", 150, 1000, 250, 1
+    yield from script(22, "hud:UpdatePlayerSpecialEnergy()")
+    yield from script(23, "hud:UpdatePlayerSpecialEnergy(true)")
+    for which in (1, 0), (0, 1), (0, 0):
+        yield "hud_pauses", *which
+        yield "hud_steps", 3
+    yield "hud_cutscene", 1                         # as it grows
+    yield "hud_aeion", 900, 1000, 100, 1
+    yield "hud_hears", "aeion"
+    yield "hud_steps", 24
+    yield "hud_cutscene", 0
+    yield "hud_steps", 24
     # Steady harm, by the scripts and by the two values.
     for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
                                          ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),
@@ -260,6 +311,10 @@ def commands():
         if rng.random() < 0.7:
             yield "hud_fires", rng.choice(("Missile", "SuperMissile", "PowerBomb", "-")), *(x for most in (rng.choice((0, 24, 99, 255)), rng.choice((0, 10, 30)), rng.choice((0, 5, 15))) for x in (rng.choice((0, most, rng.randint(0, most), rng.randint(0, most))), most))
             yield "hud_hears", "second gun"
+        if rng.random() < 0.5:
+            most = rng.choice((0, 1000, 1050, 1600, 2200))
+            yield "hud_aeion", rng.choice((0, most, rng.randint(0, most), rng.uniform(0, most))), most, rng.choice((0, 50, 100, 300)), 1, rng.choice((0, 1))
+            yield "hud_hears", "aeion"
         most = rng.choice((99, 199, 299, 499, 1099))
         yield "hud_life", rng.choice((0, 1, 10.5, 24, 25, 49, 50, 99, 100, 150, most, most, rng.uniform(0, most))), most
         yield "hud_hears", rng.choice(("", "", "", "ITEM_MAX_LIFE"))

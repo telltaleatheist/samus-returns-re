@@ -1,6 +1,7 @@
 #include "game/menus/hud.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
@@ -13,6 +14,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr::game {
 
@@ -33,7 +35,7 @@ const CLifeComponent* life_of_player() {
 
 }  // namespace
 
-// Left out: that it hears of the beams, the abilities and Aeion (four more listeners).
+// Left out: that it hears of the beams and the abilities (three more listeners).
 void CHUD::on_start() {
     CDisplayObjectContainer::on_start();
     m_locked = false;
@@ -42,10 +44,12 @@ void CHUD::on_start() {
     m_hears_items = {this, [](void* who, const ItemChange& change) { return static_cast<CHUD*>(who)->hear_of_item(change), true; }};
     m_hears_second_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_ammo(), true; }};   // @ 0x004F9A54
     m_hears_life = {this, [](void* who) { return static_cast<CHUD*>(who)->show_energy(false), true; }};   // @ 0x004F88BC
+    m_hears_aeion = {this, [](void* who) { return static_cast<CHUD*>(who)->show_aeion(); }};
     if (!g_game) return;                                 // FIX (A): there is no game in some tests
     g_game->m_item_listeners.add(m_hears_items);
     g_game->m_second_gun_listeners.add(m_hears_second_gun);
     g_game->m_life_listeners.add(m_hears_life);
+    g_game->m_aeion_listeners.add(m_hears_aeion);
 }
 
 CHUD::~CHUD() {
@@ -53,6 +57,7 @@ CHUD::~CHUD() {
     g_game->m_item_listeners.remove(m_hears_items);
     g_game->m_second_gun_listeners.remove(m_hears_second_gun);
     g_game->m_life_listeners.remove(m_hears_life);
+    g_game->m_aeion_listeners.remove(m_hears_aeion);
 }
 
 // Left out: the Metroid DNA (0x004F7B4C) and the beams and missiles (0x0048AE28).
@@ -68,6 +73,16 @@ void CHUD::show_energy(float energy, float most, bool always) {
     if (!always && !(m_energy - kNear > energy) && m_energy + kNear >= energy) return;
     m_energy = energy;
     if (m_menu) m_menu->set_energy(energy, most);         // FIX (A): the original reads through null
+}
+
+// The bar has 140 steps for all of 2200, and only the most is brought to one of them.
+bool CHUD::show_aeion() {
+    const CSpecialEnergyComponent* const aeion = aeion_of_player();
+    if (!aeion || !m_menu) return true;                  // FIX (A), of the menu: the original reads through null
+    constexpr float kAll = 0x1.dca01ep-12f, kSteps = 140, kStep = 0x1.d41d42p-8f;   // 1 / 2200, 1 / 140
+    const float most = std::floor(0.5f + aeion->most() * kAll * kSteps) * kStep;
+    m_menu->set_aeion(aeion->amount() * kAll * kSteps * kStep, most);
+    return true;
 }
 
 // What goes on harming her shows nothing. Nor does low energy: nothing was found that sets either of its two values. docs/menus.md, "The HUD".
@@ -183,6 +198,7 @@ CallAnswer CHUD::call(uint32_t name, const CallArguments* arguments) {
             show_energy(false);
             if (arguments->yes(0)) show_energy(true);
             break;
+        case "UpdatePlayerSpecialEnergy"_name: show_aeion(); break;
         case "UpdateSecondaryGunsInfo"_name: show_ammo(); break;
         case "OnContinuousDamageStart"_name:
             if (!m_harm_goes_on) m_harm_goes_on = true, choose_harm();

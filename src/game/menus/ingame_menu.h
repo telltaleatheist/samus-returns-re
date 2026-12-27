@@ -15,6 +15,17 @@ namespace msr::game {
 
 class CIngameMenu;
 
+// The parts of the bar of Aeion. Three make a strip: its left end, its middle, which is as long as it has to be, and its right end.
+struct AeionBar {
+    using Strip = std::array<PartRef<CSprite>, 3>;
+    Strip m_now;                       // +0x26C, +0x268, +0x270 of the menu
+    Strip m_before;                    // +0x278, +0x274, +0x27C
+    PartRef<CSprite> m_line;           // +0x280, as long as she can have
+    Strip m_cost;                      // +0x284, +0x288, +0x28C
+    PartRef<CSprite> m_frame;          // +0x290
+    PartRef<CSprite> m_frame_end;      // +0x294
+};
+
 // What is done while the menu is in a state. The original's record has eleven functions of the menu (0x58 bytes, filled by 0x0046CC14).
 struct IngameMenuState {
     using Does = void (CIngameMenu::*)();
@@ -65,6 +76,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
+    void set_aeion(float has, float most);                // the same, in parts of 2200. @ 0x0049E2A4
     void hide_rest();                                     // ours alone, with m_rests_unseen
     void hide_parts_of_hud();                             // the same, of the upper panel
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
@@ -87,8 +99,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_waits_longer = false;      // +0x150, begins that with 2
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
     HudNumber m_energy;                                   // +0x164
+    HudNumber m_aeion;                                    // +0x18C, no text: what the bar shows, in parts of 2200
     std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
+    AeionBar m_aeion_bar;                                 // +0x268
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
     PartRef<CDisplayObjectContainer> m_top_info;          // +0x56C
     PartRef<CLabel> m_title;                              // +0x570
@@ -115,6 +129,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
+    LoopedMenuSound m_aeion_rises;                        // +0x2544
+    float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
+    float m_aeion_blinks = 0;                             // +0x2560, the seconds of what an ability would take
+    float m_aeion_cost_alpha = 0;                         // +0x2564, of the same
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
@@ -159,6 +177,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void write_ammo(size_t kind);
     void step_ammo(size_t kind, float seconds);           // @ 0x0047FBC4
     void settle_ammo(size_t kind);                        // @ 0x0047A188
+    // In ingame_menu_aeion.cpp.
+    void draw_aeion(float has, float most, const Color& color, bool at_once);   // @ 0x0047A6C0
+    void draw_aeion_before(float has, float shown, const Vector2& right);
+    void draw_aeion_cost(const Vector2& right);
+    void step_aeion(float seconds);                       // @ 0x00470CF8
+    void settle_aeion();                                  // @ 0x0046D95C
     // The other states' own, in ingame_menu_question.cpp.
     void enter_play();                                    // @ 0x0044D00C
     void show_play();                                     // @ 0x00473710

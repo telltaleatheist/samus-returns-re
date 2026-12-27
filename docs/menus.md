@@ -896,8 +896,8 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 
 ### The HUD
 
-`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
-Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
+`CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54), to her Aeion (0x4FB15C) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
+Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for Aeion (`UpdatePlayerSpecialEnergy`, told once with one value and nothing without), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
 
 - **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
 - **A number counts** to its new amount (0x478D54, 0x47F864). It waits for 0.15 seconds, in which its flare comes, and then goes 2.5 in each 30th of a second. A loss of 75 or a gain of 150 and more is counted faster, by how much it is.
@@ -906,6 +906,16 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - **Missiles, super missiles and power bombs** have a number, an icon and a mark each (0x4F9A64). A kind is seen only if she can have any of it. The one that a shot would use up now is bright and marked; the others are at 0.6 of it.
   Fewer are shown at once, more are counted up to as the energy is (0x478E98, 0x47FBC4), from half a missile in each 30th of a second on. With all that she can have, the number is yellow and the icon another one.
   They are asked for as she readies one or puts it away, and by scripts: after each shot, each pickup, and when she is made, revived or set back.
+- **Aeion has a bar** (`ingame_menu_aeion.cpp`; 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), with 140 steps for the 2,200 that she can have in the end. A dark line under it is as long as her most, a yellow strip as what she has, at least one
+  step if there is any at all.
+  - **Less** is shown at once; what is gone stays in red behind it and shrinks by 30 steps a second.
+  - **More** waits for 0.15 seconds, in which the strip gets brighter, then grows by 2 steps in each 30th of a second and pulses, with a sound (`gui/hud_energytuto.wav`) that gets higher the fuller it is. At her most a flare (`FlareSE`) shines.
+    In ours the sound is only asked for. Its end takes a quarter of a second (0x1E490C), in which the original would go on with it if more comes; ours would begin it anew.
+  - **A strip in blue at its end** is what the Scan Pulse would take, blinking. Its alpha (+0x2564) is 0 until an ability is chosen, which isn't ported.
+  - **It is seen from the start of a new game, before she has any ability, and it is full.** That was read in the code and in the scripts, **not seen on a 3DS**. `Init.tNewGameInventory` gives her 1,000 of it. The script that makes the bar's container
+    (`StatusComposition.SpecialEnergyBarComponents`, +0x260) says nothing of its color or whether it is on, so it is on and opaque, as in the original's memory in state 2. The drawing has no case for a player without an ability. Three functions
+    change the container's color: 0x49883C makes it clear and 0x48ACC0 brings it back, in the scene in which she gets the Scan Pulse (`Game.ScanningPulseTutorialSE_XY`, 0x2401B4), which has emptied her Aeion before; 0x46AA94 makes it blink. No script
+    names it but the one that makes it. Searched: every use of the offset in the menus' code and every script. Not searched: a store by an address worked out elsewhere. None of the three is ported.
 - **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
   asked for.
 
@@ -921,7 +931,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 **Not ported**, and not seen in ours:
 
 - what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
-- Aeion's bar (0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0) and the cross of its abilities (0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
+- the scene of the Scan Pulse with Aeion's bar (0x2401B4, 0x4984B4, 0x49883C, 0x4988DC, 0x48ACC0), and the cross of the abilities (0x46AA94, 0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
 - the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
@@ -929,7 +939,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - the signs over the map for what was found (0x480128, 0x48A604, 0x47BB30, 0x48ACC0); what a new item is for, with its A and B (0x479B70, 0x44F824); and the way to and from the opened pause menu (0x46FEAC).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
-that is asked for, over changes of energy and missiles by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and `samus_dies` that the HUD is back after her death.
+that is asked for, over changes of energy, missiles and Aeion by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
 
 ### The question after Samus's death
 

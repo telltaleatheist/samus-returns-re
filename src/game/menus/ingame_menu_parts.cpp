@@ -109,6 +109,18 @@ void CIngameMenu::find_hud() {
     const auto* const status = part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(screen, "UpperComposition"), "StatusComposition");
     keep_part(m_energy.m_text, status, "EnergyCounter");
     keep_part(m_energy.m_flare, status, "EnergyFlare");
+    keep_part(m_aeion.m_flare, status, "FlareSE");
+    const auto* const bar = part_of<CDisplayObjectContainer>(status, "SpecialEnergyBarComponents");
+    const auto keep_strip = [bar](AeionBar::Strip& strip, const std::string& name) {
+        static constexpr const char* kEnds[] = {"_Left", "_Middle", "_Right"};
+        for (size_t i = 0; i < strip.size(); ++i) keep_part(strip[i], bar, name + kEnds[i]);
+    };
+    keep_strip(m_aeion_bar.m_now, "SEB_Current");
+    keep_strip(m_aeion_bar.m_before, "SEB_Previous");
+    keep_strip(m_aeion_bar.m_cost, "SEB_SPH");
+    keep_part(m_aeion_bar.m_line, bar, "SEB_Max_Middle");
+    keep_part(m_aeion_bar.m_frame, bar, "LineBarsLow_02");
+    keep_part(m_aeion_bar.m_frame_end, bar, "LineBarsLow_03");
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) {
         keep_part(m_ammo[kind].m_text, status, kAmmo[kind].m_counter);
         keep_part(m_ammo[kind].m_flare, status, kAmmo[kind].m_flare);

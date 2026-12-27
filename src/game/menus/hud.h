@@ -1,5 +1,5 @@
 // What is shown on both screens in play: the widget that the pause menu's script has everything in. It hears of what changes, and tells the menu, which has the numbers.
-// Its own work for the abilities, Aeion and the rest isn't ported: scripts can call its functions, and nothing comes of them. docs/menus.md, "The HUD".
+// Its own work for the abilities and the rest isn't ported: scripts can call its functions, and nothing comes of them. docs/menus.md, "The HUD".
 #pragma once
 #include "game/engine/game_object.h"
 #include "game/menus/display_container.h"
@@ -54,11 +54,13 @@ class CHUD : public CDisplayObjectContainer {
     void change_harm(Harm next);
     void change_harm();                                   // @ 0x006A96B0
     void leave_low_energy();                              // @ 0x004F8680
+    bool show_aeion();                                    // of the one who plays. @ 0x004FB15C
     void show_ammo();                                     // @ 0x004F9A64
     void hear_of_item(const ItemChange& change);          // @ 0x004FA29C
 
     Listeners<const ItemChange&>::Listener m_hears_items; // +0x13C
     Listeners<>::Listener m_hears_second_gun;             // +0x14C
+    Listeners<>::Listener m_hears_aeion;                  // +0x19C
     Listeners<>::Listener m_hears_life;                   // +0x18C
 };
 

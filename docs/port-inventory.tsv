@@ -15016,7 +15016,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046C348	104			815	gui	high	file 815: between 0046B718 and 0046D95C			
 0046C3B0	2148	4		815	gui	high	file 815: between 0046B718 and 0046D95C			
 0046CC14	3400	4		815	gui	high	file 815: between 0046B718 and 0046D95C			
-0046D95C	156	16		815	gui	high	file 815: reads its variable 00794C64			
+0046D95C	156	16		815	gui	high	file 815: reads its variable 00794C64	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::settle_aeion	hud_of_the_dump, drops_in_play	
 0046D9F8	44			815	gui	high	file 815: between 0046D95C and 0046DA34			
 0046DA24	16			815	gui	high	file 815: between 0046D95C and 0046DA34			
 0046DA34	144	20		815	gui	high	file 815: reads its variable 00755564			
@@ -15041,7 +15041,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00470AEC	220	8		815	gui	high	file 815: between 00470A5C and 00470CF8			
 00470BC8	244	8		815	gui	high	file 815: between 00470A5C and 00470CF8			
 00470CBC	60			815	gui	high	file 815: between 00470A5C and 00470CF8			
-00470CF8	1196	100		815	gui	high	file 815: reads its variable 00794CD4			
+00470CF8	1196	100		815	gui	high	file 815: reads its variable 00794CD4	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::step_aeion	hud_of_the_dump, drops_in_play	
 004711A4	4			815	gui	high	file 815: between 00470CF8 and 004714E0			004711A8
 004711A8	824	20		815	gui	high	file 815: between 00470CF8 and 004714E0			
 004714E0	144	20		815	gui	high	file 815: reads its variable 00755564			
@@ -15121,7 +15121,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047A628	28			815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047A644	52			815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047A678	72			815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-0047A6C0	1744	80		815	gui	high	file 815: between 0047A188 and 0047BC98			
+0047A6C0	1744	80		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::draw_aeion	hud_of_the_dump, drops_in_play	
 0047AD90	848	4		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047B0E0	660	28		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047B374	1980	44		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
@@ -15352,7 +15352,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049DFC4	12			815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049DFD0	12			815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049DFDC	712	12		815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-0049E2A4	312	20		815	gui	high	file 815: reads its variable 00794CC4			
+0049E2A4	312	20		815	gui	high	file 815: reads its variable 00794CC4	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::set_aeion	hud_of_the_dump, drops_in_play	
 0049E3DC	24	4		815	gui	high	file 815: between 0049E2A4 and 0049E4D0			
 0049E3F4	220	16		815	gui	high	file 815: between 0049E2A4 and 0049E4D0	src/game/menus/ingame_menu_play.cpp CIngameMenu::leave_hud	hud_of_the_dump	
 0049E4D0	224	16		815	gui	high	file 815: reads its variable 007951B8			
@@ -16109,7 +16109,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004FA29C	308	36		945	gui	high	file 945: between 004F9744 and 004FA3D0			
 004FA3D0	1080	44		945	gui	high	file 945: reads its variable 0079C600			
 004FA808	2388	204		945	gui	high	file 945: between 004FA3D0 and 004FB1E8			
-004FB15C	140	20		945	gui	high	file 945: between 004FA3D0 and 004FB1E8			
+004FB15C	140	20		945	gui	high	file 945: between 004FA3D0 and 004FB1E8	src/game/menus/hud.cpp CHUD::show_aeion	hud_of_the_dump, drops_in_play	
 004FB1E8	5268	32		945	gui	high	class 0079C574: vtable			
 004FC67C	180	4		945	gui	high	file 945: between 004FB1E8 and 004FC7AC	src/game/menus/hud.cpp CHUD::choose_harm	hud_of_the_dump	
 004FC730	124	4		945	gui	high	file 945: between 004FB1E8 and 004FC7AC			

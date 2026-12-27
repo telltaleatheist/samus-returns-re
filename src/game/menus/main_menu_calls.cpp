@@ -46,6 +46,17 @@ void LoopedMenuSound::play(const char* file, float loudness) {
     else report_menu_call(0x16C948, std::string(file) + " " + as_text + " over and over");
 }
 
+void LoopedMenuSound::play_at(const char* file, float pitch) {
+    char as_text[16];
+    std::snprintf(as_text, sizeof as_text, "%g", double(pitch));
+    if (std::exchange(m_plays, true)) note(0x19BC68, as_text);
+    else report_menu_call(0x16C948, std::string(file) + " 1 over and over at " + as_text);
+}
+
+void LoopedMenuSound::fade() {
+    if (std::exchange(m_plays, false)) note(0x1E490C, "0.25");
+}
+
 void LoopedMenuSound::stop() {
     if (std::exchange(m_plays, false)) note(0x1B237C, "");
 }

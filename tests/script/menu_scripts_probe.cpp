@@ -43,6 +43,7 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -50,6 +51,7 @@
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
+#include "game/world/special_energy_component.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -608,6 +610,19 @@ void take_players_life(float energy, float most, bool there) {
     game_entities().m_player = EntityHandle(&players_life->player);
 }
 
+void take_aeion(float amount, float most, float cost, bool there) {
+    static CCharClassComponent settings;
+    static CSpecialEnergyComponent* aeion = nullptr;
+    if (!players_life) take_players_life(0, 0, false);
+    if (!aeion) {
+        aeion = new CSpecialEnergyComponent, aeion->settings = &settings;
+        players_life->player.add(std::unique_ptr<CComponent>(aeion));
+    }
+    settings.name = StringId(there ? "SPECIALENERGY" : "other");
+    aeion->m_amount = amount, aeion->m_most = most;
+    CTunableAbilityScanningPulse::s_tunable.energy_on_activation = cost;
+}
+
 void take_guns(const std::vector<std::string>& part) {
     static CGunComponent guns;
     static CInventoryComponent items;
@@ -644,6 +659,12 @@ void step_hud(CIngameMenu& m, int count) {
         std::vector<std::string> all{"UpperComposition", "LowerComposition", "SideComposition", "BackgroundLogo", status + "EnergyCounter", status + "EnergyFlare"};
         for (const AmmoKind& kind : kAmmo)
             for (const char* const part : {kind.m_counter, kind.m_flare, kind.m_icon, kind.m_selection}) all.push_back(status + part);
+        all.push_back(status + "FlareSE");
+        const std::string bar = status + "SpecialEnergyBarComponents";
+        all.push_back(bar);
+        for (const char* const strip : {"Current", "Previous", "SPH"})
+            for (const char* const part : {"_Left", "_Middle", "_Right"}) all.push_back(bar + ".SEB_" + strip + part);
+        for (const char* const part : {"SEB_Max_Middle", "LineBarsLow_02", "LineBarsLow_03"}) all.push_back(bar + "." + part);
         for (int i = 1; i <= 10; ++i) all.push_back(status + "EnergyTanksContainerComposition.Tank" + std::to_string(i));
         return all;
     }();
@@ -652,11 +673,14 @@ void step_hud(CIngameMenu& m, int count) {
         std::printf("hud %d %d %d %d", m.m_state, m.m_next_state, m.m_is_changing | m.m_goes_by_a << 8 | m.m_is_leaving << 16, m.m_play_follows);
         show(hud_of(m).m_energy);
         std::printf(" %d\n", hud_of(m).m_locked);
-        for (const HudNumber* const its : {&m.m_energy, &m.m_ammo[0], &m.m_ammo[1], &m.m_ammo[2]}) {
+        for (const HudNumber* const its : {&m.m_energy, &m.m_aeion, &m.m_ammo[0], &m.m_ammo[1], &m.m_ammo[2]}) {
             std::printf("number %d", its->m_phase);
             for (const float x : {its->m_seconds, its->m_shown, its->m_wanted, its->m_speed, its->m_most}) show(x);
             std::printf(" %d\n", its->m_phase ? its->m_rises : 0);
         }
+        std::printf("aeion");
+        for (const float x : {m.m_aeion_before, m.m_aeion_blinks, m.m_aeion_cost_alpha}) show(x);
+        std::printf("\n");
         for (const std::string& path : parts) show_ingame_part(path);
     }
 }
@@ -937,7 +961,12 @@ int main() {
         } else if (what == "hud_life") {
             take_players_life(std::stof(part[1]), std::stof(part[2]), part[3] != "0");
         } else if (what == "hud_hears") {
-            part[1].empty() ? g_game->m_life_listeners.tell() : part[1] == "second gun" ? g_game->m_second_gun_listeners.tell() : g_game->m_item_listeners.tell({name_hash(part[1].c_str()), 0});
+            part[1].empty() ? g_game->m_life_listeners.tell() : part[1] == "aeion" ? g_game->m_aeion_listeners.tell() : part[1] == "second gun" ? g_game->m_second_gun_listeners.tell() : g_game->m_item_listeners.tell({name_hash(part[1].c_str()), 0});
+        } else if (what == "hud_aeion") {
+            take_aeion(std::stof(part[1]), std::stof(part[2]), std::stof(part[3]), part[4] != "0");
+            ingame_menu(ingame).m_aeion_cost_alpha = part.size() > 5 ? std::stof(part[5]) : 0;
+        } else if (what == "hud_pauses") {
+            g_menus->m_pauses_game = part[1] == "1", g_menus->m_pauses_game_too = part[2] == "1";
         } else if (what == "hud_fires") {
             take_guns(part);
         } else if (what == "hud_cutscene") {
