@@ -34,6 +34,7 @@
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/level_sounds.h"
@@ -141,6 +142,7 @@ void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
     game_entities().delete_those_going();
     game_entities().delete_those_waiting();
+    flying_drops().forget();                         // in 0x001329FC
     drop_level();
 }
 

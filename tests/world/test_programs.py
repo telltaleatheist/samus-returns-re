@@ -153,6 +153,7 @@ program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", ne
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops", target="drops_probe", script="tests/world/drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("flying_drops", target="flying_drops_probe", script="tests/world/flying_drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
 program("fired_effects", target="fired_effects_probe", script="tests/world/fired_effects.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
 program("fx_component", target="fx_component_probe", script="tests/world/fx_component.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))])

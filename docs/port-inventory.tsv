@@ -1728,7 +1728,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001374B4	276	8			world	weak	related code 0.67, strength 1.5: callers			
 001375C8	216	16			unknown	none	no evidence			
 001376A0	256	4			unknown	none	no evidence			
-001377A0	336	16			unknown	none	no evidence			
+001377A0	336	16			unknown	none	no evidence	src/game/world/flying_drops.h FlyingDrops	flying_drops	
 001378F0	12	4	returns constant	354	enemies	high	file 354: reads its variable 00782EC0			
 001378FC	136	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 00137984	388	16		959	sdk	high	makes a system call			
@@ -1849,7 +1849,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013FF88	40				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FFB0	4				unknown	none	no evidence			
 0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data			
-00140540	168	12		850	world	high	class 00798EF8: constructor			
+00140540	168	12		850	world	high	class 00798EF8: constructor	src/game/world/flying_drops.h FlyingDrop	flying_drops	
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/scenario_entities.cpp settle	entity_steps entity_steps_real level_real	
 001406A0	44				unknown	none	no evidence	src/game/engine/game_object.cpp		
@@ -1989,7 +1989,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014DBCC	128	4		845	world	high	file 845: between 0014DADC and 0014DD78			
 0014DC4C	300	16		845	world	high	file 845: between 0014DADC and 0014DD78			
 0014DD78	432	28		845	world	high	file 845: reads its variable 00757FAC			
-0014DF28	76	4			world	weak	related code 0.62, strength 1.0: neighbors			
+0014DF28	76	4			world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/flying_drops.cpp FlyingDrops::forget	flying_drops	
 0014DF74	188	8			world	weak	related code 0.75, strength 2.0: callers, neighbors			
 0014E030	496				unknown	none	no evidence	src/game/world/entity_lists.cpp drop_enemy	entity_lists entity_steps entity_steps_real level_real	
 0014E220	120				unknown	none	no evidence			
@@ -2192,11 +2192,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers	src/game/engine/fades.cpp MenuFade::fade_in	menu_fades_in_00156C4C	
 00156CA8	1076	36			unknown	none	no evidence			
 001570DC	28				unknown	none	no evidence			
-001570F8	96				world	weak	related code 0.77, strength 0.9: callers			
+001570F8	96				world	weak	related code 0.77, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::put_at	flying_drops	
 00157158	160	8			unknown	none	no evidence			
 001571F8	176	8			unknown	none	no evidence			
-001572A8	60				world	weak	related code 0.64, strength 0.9: callers			
-001572E4	60				world	weak	related code 0.60, strength 0.9: callers			
+001572A8	60				world	weak	related code 0.64, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::set_size	flying_drops	
+001572E4	60				world	weak	related code 0.60, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::show	flying_drops	
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers	src/game/world/level_loading_steps.cpp read_level_ways		
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
@@ -2638,7 +2638,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001761BC	8144	168			world	high	read: loads cutscenes			
 0017818C	784	32			world	likely	related code 0.89, strength 2.3: neighbors, callers			
 0017849C	1228	24			world	likely	related code 0.86, strength 4.3: shared data, neighbors, callers			
-00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers			
+00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers	src/game/world/flying_drops.cpp FlyingDrop::use	flying_drops	
 001789EC	572	4			world	likely	related code 1.00, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp turn_group	entity_steps entity_steps_real level_real	
 00178C28	564	4			world	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/world/scenario_entities.cpp turn_group	entity_steps entity_steps_real level_real	
 00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/level_shapes.cpp	collision_spaces	
@@ -12350,7 +12350,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C8304	2900	1732	fields	845	world	high	class 00798C64: fields	src/game/tunables/world_tunables.cpp CTunableDroppableBillboard::declare	registrations	
 003C8E58	76	4		845	world	high	class 00798C64: vtable			
 003C8EA4	72	4		845	world	high	class 00798C64: vtable			
-003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors			
+003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors	src/game/world/flying_drops.cpp FlyingDrops::start	flying_drops	
 003C9340	96	8	create	494	enemies	high	class 00788218: create			
 003C93A0	4		fields	494	enemies	high	class 00788218: fields			
 003C93A4	484	16		494	enemies	high	file 494: between 003C93A0 and 003C9588			
@@ -16963,13 +16963,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005464DC	100				bosses	weak	related code 0.63, strength 1.7: callers, neighbors			
 00546540	8			676	world	high	class 0078EFBC: vtable			
 00546548	4		fields	676	world	high	class 0078EFBC: fields			
-0054654C	68	4		676	world	high	file 676: between 00546548 and 00546738			
+0054654C	68	4		676	world	high	file 676: between 00546548 and 00546738	src/game/world/fly_out.cpp fly_out_from	flying_drops	
 00546590	424	20		676	world	high	file 676: between 00546548 and 00546738			
-00546738	372	16		676	world	high	file 676: reads its variable 0078EFDC			
-005468AC	284	20		676	world	high	file 676: between 00546738 and 00546BB4			
+00546738	372	16		676	world	high	file 676: reads its variable 0078EFDC	src/game/world/fly_out.cpp fly_out_from	flying_drops	
+005468AC	284	20		676	world	high	file 676: between 00546738 and 00546BB4	src/game/world/fly_out.cpp group_of	flying_drops	
 005469C8	492	8		676	world	high	file 676: between 00546738 and 00546BB4			
 00546BB4	364	12		676	world	high	class 0078EFBC: vtable			
-00546D20	952	20		676	world	high	file 676: between 00546BB4 and 005470D8			
+00546D20	952	20		676	world	high	file 676: between 00546BB4 and 005470D8	src/game/world/fly_out.cpp fly_out	flying_drops	
 005470D8	80	8		676	world	high	class 0078EFBC: vtable			
 00547128	120				unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
 005471A0	456	4			samus	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/combat/shots.cpp Shot::hit_entity	shots_hurt	
@@ -18203,7 +18203,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059CD54	64		create	850	world	high	class 00798EF8: create			
 0059CD94	4		fields	850	world	high	class 00798EF8: fields			
 0059CD98	36			850	world	high	file 850: between 0059CD94 and 0059CDBC			
-0059CDBC	480	16		850	world	high	file 850: reads its variable 00798F18			
+0059CDBC	480	16		850	world	high	file 850: reads its variable 00798F18	src/game/world/flying_drops.cpp FlyingDrops::start	flying_drops	
 0059CF9C	80	4		850	world	high	class 00798EF8: vtable			
 0059CFEC	472	8			unknown	none	no evidence			
 0059D1C4	452	8	create	123	graphics-engine	high	class 0077A3CC: create			

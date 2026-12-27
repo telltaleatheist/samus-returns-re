@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "game/base/handle.h"
 #include "game/base/string_id.h"
 #include "game/collision/collider.h"
 #include "game/world/component.h"
@@ -45,6 +46,7 @@ class CSpawnGroupComponent : public CComponent {
     bool touches_player() const;                                     // its area does. @ 0x001F3480
     void player_is(bool inside);                                     // @ 0x003881E0
 
+    HandleLink<CSpawnGroupComponent> m_link;         // +0x04
     std::vector<CSpawnPointComponent*> m_points;     // +0x30, in the order they came
     std::vector<EntityHandle> m_made;                // +0x48
     // +0x60 not kept, 24 bytes: what else belongs to its creatures, in a list like that one
@@ -65,7 +67,7 @@ class CSpawnGroupComponent : public CComponent {
     int32_t m_most_at_once = 0;                      // +0xB0, the same
     int32_t m_there = 0;                             // +0xB4
     bool m_waits_for_others = false;                 // +0xB8, it makes no other while the next number isn't 0
-    int32_t m_others = 0;                            // +0xBC, those of the list at +0x60; nothing ported counts them
+    int32_t m_others = 0;                            // +0xBC, what its creatures dropped and nobody took (flying_drops.h), and those of the list at +0x60, which nothing ported counts
     std::unique_ptr<Collider> m_area;                // +0xC0
     bool m_area_is_levels = false;                   // ours alone: its shape is one of the level's list, which deletes it. Colliders keep that at their +0x8B
     bool m_player_inside = false;                    // +0xC4

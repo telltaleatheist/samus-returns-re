@@ -97,7 +97,7 @@ class CCharClassDropComponent : public CCharClassComponent {
     int32_t m_most_super_missiles = -1;              // +0x9C
     StringId m_joint{""};                            // +0xA0
     Vector3 m_offset{0, 0, 0};                       // +0xA4
-    Vector3 m_drop_offset{0, 0, 0};                  // +0xB0; nothing found reads it
+    Vector3 m_drop_offset{0, 0, 0};                  // +0xB0, of all that it drops
     String m_side{"None"};                           // +0xBC
     bool m_only_that_side = false;                   // +0xD0
     bool m_taken_at_once = false;                    // +0xD1

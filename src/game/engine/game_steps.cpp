@@ -12,6 +12,7 @@
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
+#include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/sound_there.h"
@@ -28,9 +29,12 @@ void read_language_texts() {
 }
 
 void read_item_drops() {}
-void load_item_drop_models() {}
+void load_item_drop_models() { flying_drops().read_amounts(); }
 void give_renderer_its_callbacks() {}
-void unload_all(unsigned) { unload_players(); }
+void unload_all(unsigned) {
+    flying_drops().forget();                         // in 0x001329FC
+    unload_players();
+}
 void end_cutscenes() {}
 void end_item_drops() {}
 void close_menus() {}

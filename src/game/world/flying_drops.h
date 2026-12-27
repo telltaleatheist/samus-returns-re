@@ -1,5 +1,9 @@
 // The drops in play: they fly out of who dropped them, and Samus takes them. docs/drops.md.
 #pragma once
+#include <array>
+#include <cstdint>
+
+#include "game/base/handle.h"
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
 #include "game/world/drop_component.h"
@@ -7,6 +11,7 @@
 namespace msr::game {
 
 class CEntity;
+class CSpawnGroupComponent;
 
 struct DropAsked {
     DropKind kind;
@@ -22,10 +27,62 @@ struct DropAsked {
     bool fades;                                      // Aeion for one who can't use it
 };
 
-// Left out: all of it, so nothing is seen of a drop and nobody gets it. @ 0x00546D20, and DNA @ 0x005469C8
+// Finds where it comes from, and has it fly. Left out: DNA, which is an actor of its own (0x005469C8). @ 0x00546D20
 void fly_out(const DropAsked& asked);
+// The same from a place that is given, and turned by those angles; `joint`, both offsets, `attracted` and `taken_at_once` don't count, and one that is to fade is taken at once instead.
+// Nothing ported calls it. @ 0x00546738, 0x0054654C
+void fly_out_from(const DropAsked& asked, const Vector3& place, const Vector3& angles = {0, 0, 0});
 
 // Which of the eight directions are open to what falls. Left out: that the ground shuts some, and that a side may be asked for: all are open. @ 0x002B3FB4
 DropDirections open_directions(const CEntity& from, const Drops& how);
+
+// One of the places for a drop. vtable 0x006E0AA4
+struct FlyingDrop {
+    static constexpr uint32_t k3dsSize = 0xB0;
+    DropKind m_kind = DropKind::kNone;               // +0x08, there the function that gives it to Samus
+    // +0x10 not kept, 64 bytes: its pictures, 15 at most, and how many
+    bool m_flies_out = false;                        // +0x50
+    Vector3 m_toward{0, 0, 0};                       // +0x54, as it flies out
+    float m_to_go = 0;                               // +0x60, how far it still flies out
+    float m_seconds_out = 0;                         // +0x64
+    float m_age = 0;                                 // +0x68, seconds, since it began or last flew to Samus
+    float m_speed = 0;                               // +0x6C, to Samus
+    Vector3 m_way{0, 0, 0};                          // +0x70, to Samus, the last
+    bool m_in_rock = false;                          // +0x7C
+    bool m_used = false;                             // +0x7D
+    bool m_shown = true;                             // +0x7E
+    float m_amount = 0;                              // +0x80
+    Vector3 m_at{0, 0, 0};                           // +0x84
+    Vector3 m_aims_at{0, 0, 0};                      // +0x90, from the middle of Samus
+    bool m_attracted = false;                        // +0x9C
+    bool m_fades = false;                            // +0x9D
+    float m_opacity = 1.0f;                          // +0xA0
+    float m_size = 1.0f;                             // +0xA4
+    bool m_taken_at_once = false;                    // +0xA8
+    Handle<CSpawnGroupComponent> m_group;            // +0xAC, of who dropped it
+
+    void use(bool on);                               // or not, and it is shown or not. @ 0x00178968
+    void show(bool on) { m_shown = on; }             // @ 0x001572E4
+    void put_at(const Vector3& to) { m_at = to; }    // @ 0x001570F8
+    void set_size(float to) { m_size = to; }         // @ 0x001572A8
+};
+
+// All of them: *0x0076F2AC, 0x3318 bytes. @ 0x001377A0
+class FlyingDrops {
+ public:
+    static constexpr size_t kCount = 40;
+
+    void read_amounts();                             // what each kind gives, as the balance file says. Of 0x0012355C
+    // Nothing when all places are used. Left out: its pictures, and the random numbers that they take. @ 0x003C8EEC, 0x0059CDBC
+    void start(const DropAsked& asked, const Vector3& from, CSpawnGroupComponent* group);
+    void forget();                                   // the level goes. @ 0x0014DF28
+
+    bool m_grow_old = true;                          // +0x00
+    std::array<FlyingDrop, kCount> m_drops;          // +0x04
+    // +0x1B84 not kept, 16 bytes: the two groups of pictures, and the sound of one that flies to Samus
+    std::array<float, 9> m_amounts{};                // of a DropKind. From +0x1BC8 on, where all is that a kind has
+    int32_t m_effects_left = 0;                      // +0x3314, so many more may be shown as one is taken
+};
+FlyingDrops& flying_drops();
 
 }  // namespace msr::game

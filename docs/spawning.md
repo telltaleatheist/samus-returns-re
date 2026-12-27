@@ -46,7 +46,7 @@ points (+0x94), so they are there again the moment she returns. Everything looks
 
 **One that dies** (0x38A35C, 0x386C7C) isn't there any more (+0xB4), but still counts as made. In a group that makes all at once its point has a mark (+0x90) and makes no other
 until the group's pause has passed **since Samus last left the area** (+0xA0), 10 seconds for the first level's hornoads. Leaving again starts it anew. In a group that makes one after the other
-the next comes as always. A group without a pause has its dead back as soon as she returns.
+the next comes as always, but some (+0xB8) wait until everything that their creatures [dropped](drops.md) is taken or gone (+0xBC). A group without a pause has its dead back as soon as she returns.
 
 The dead stay where they lie, in the level and out of the store, until the action of their death takes them away ([animation-trees.md](animation-trees.md), "What an action sets off").
 

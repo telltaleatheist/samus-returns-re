@@ -2,7 +2,7 @@
 
 Energy, missiles, Super Missiles, power bombs and Aeion fly out of a creature that dies, and Samus takes them. A drop is no entity but one of 40 places in one object (`*0x76F2AC`, made at 0x1377A0), each a few small flat pictures.
 
-What falls is ported: `src/game/world/drop_component.h`. How a drop flies, looks and is taken isn't: `fly_out` in `flying_drops.h` is told of each, and nothing is seen of it.
+What falls is ported (`src/game/world/drop_component.h`), and that it gets a place and starts to fly (`fly_out.cpp`, `flying_drops.h`). That it moves, is seen and is taken isn't: so far it stays in its place until the level goes.
 
 ## The part
 
@@ -40,16 +40,48 @@ Killed by the Beam Burst (0x80) as it charged, a creature gives other numbers of
 There are eight directions, 45 degrees apart. One is drawn; if it is shut, or was used more often than another, the next one that is better is taken. In it the angle is drawn within 45 degrees, and the depth between `-m_fMaxZDisp` and `m_fMaxZDisp`. The distance is drawn between `m_fMinDistance` and `m_fMaxDistance`,
 and half of the creature's smaller side is added (0x2B6700; 50 for one without a creature's movement).
 
+## It flies out (0x546D20)
+
+**From where:**
+
+1. The place of the creature, as deep in the scene as the one it is after.
+2. With a joint in the settings: from there, and `m_vADNOffset` turns with it. Without one, from the middle of its collider, with `m_vADNOffset` as it is. If the model lacks the joint, or there is none, the offset doesn't count.
+3. What an action adds, not turned. It is also where the drop will aim, from the middle of Samus.
+4. `m_vDropOffset`, turned as the creature or the joint is.
+
+**The place it gets** (0x3C8EEC, 0x59CDBC) is the first of the 40 that is free; if none is, nothing falls. It begins a tenth of its way out and 1 nearer to the camera, with nine tenths to go and a third of its size. What it gives is the kind's number in the balance file, read at the
+start of the program (in 0x12355C).
+
+**Its creature's group** (0x5468AC, by the spawn point that made it) counts it, at +0xBC. Some groups send no other creature while something that fell from theirs isn't taken (`m_waits_for_others`, [spawning.md](spawning.md)). As nothing is taken yet, such a group sends no more once one of its creatures has dropped something.
+
+As the level goes, all go (0x14DF28).
+
+0x546738 and 0x54654C do the same from a place that is given. They hand on "it fades" as "it is taken at once". So Aeion that should fade, for a player without an ability, doesn't if it falls from a given place (in 0x2B486C). Who gives one (0x2B3D84, 0x2B4B50) isn't looked at.
+
+| of a place, 0xB0 bytes | |
+|---|---|
+| +0x08 | the function that gives it to Samus |
+| +0x10, +0x4C | its pictures, 15 at most, and how many |
+| +0x50 to +0x64 | whether it still flies out; where to, how far still, for how long |
+| +0x68, +0x6C, +0x70, +0x7C | its age; how fast and which way it last flew to Samus; whether it is in the rock |
+| +0x7D, +0x7E | used; shown |
+| +0x80, +0x84, +0x90 | how much it gives; where it is; where it aims |
+| +0x9C, +0x9D, +0xA8 | it comes at once; it fades; it is taken at once |
+| +0xA0, +0xA4 | how clear and how large it is |
+| +0xAC | its creature's group |
+
 ## Left out
 
 - **Which directions are shut** (0x2B3FB4): by the ground (`m_bRestrictFloorSectors`) and by the side that the settings ask for. In ours all are open.
 - **The other kinds of an action:** 29, 241 and 248 (in 0x2B4BF4).
-- **The drop in play:** how it is started (0x546D20, 0x546738, 0x54654C, 0x5468AC, 0x3C8EEC, 0x59CDBC), its step (0x1255F8, 0x136B58), how it is taken (0x157158, 0x16888C, 0x14DD78, 0x141D24, 0x3C80B0), its pictures (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264) and its sounds (0x14DADC, 0x14DBCC,
-  0x14DC4C). The definitions of the kinds (`CDrop`, 0x78EFBC) come with them.
+- **The drop in play:** its step (0x1255F8, 0x136B58), how it is taken (0x157158, 0x16888C, 0x14DD78, 0x141D24, 0x3C80B0), its pictures (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264), with the random numbers that they draw, and its sounds (0x14DADC,
+  0x14DBCC, 0x14DC4C).
 - **DNA**, which is an actor of its own (0x5469C8, 0x546590).
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.
-- `m_fSpringBallProbability`, `m_fProbabilityMultiplierForSEWhenDieInCrazy` and `m_vDropOffset` are read from the file; nothing found uses them.
+- `m_fSpringBallProbability` and `m_fProbabilityMultiplierForSEWhenDieInCrazy` are read from the file; nothing found uses them.
 
 ## Tests
 
 `drops`: drawn settings, hits, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered, as ours has none. `actor_files_real`: the settings of the player's own files.
+
+`flying_drops`: drawn places, turns, joints and colliders against the original's, until all 40 places are used: what each keeps, and how many the group counts. Not covered: NaN in an offset that is turned and in a joint's matrix.

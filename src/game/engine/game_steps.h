@@ -16,7 +16,7 @@ EntityLists& game_entities();                  // the game object's lists, made 
 // The start and the end.
 void read_language_texts();                    // 0x0011F844
 void read_item_drops();                        // 0x0011E314: the order by which creatures take their turn to attack
-void load_item_drop_models();                  // 0x0012355C
+void load_item_drop_models();                  // 0x0012355C: so far only what each kind of drop gives
 void give_renderer_its_callbacks();            // 0x0012BA70 with 0x001143F4, and 0x0013FDA8 with 0x00114434
 void unload_all(unsigned what);                // 0x0010D144, with +0x310
 void end_cutscenes();                          // 0x001204F8
