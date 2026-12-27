@@ -1,7 +1,7 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
-// passed over; then the stick has Samus walk there.
+// passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles.
 // Nothing is asked for by the test. Nothing is written into the folder for saves, either. The dump is MSR_DUMP's; that folder is made for this.
-// With MSR_PICTURES, a folder, a picture is saved there as the first level is there: new_game.
+// With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, and ship_use, as the ship fills her up.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -27,7 +27,12 @@
 #include "game/script/report.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
 #include "game/world/scenario.h"
+#include "game/world/scenario_entities.h"
+#include "game/world/ship_recharge_component.h"
+#include "game/world/smart_object.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 
@@ -36,7 +41,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kSteps = 1400, kEvery = 8, kSettles = 60, kWalks = 40;
+constexpr uint32_t kSteps = 1400, kEvery = 8, kSettles = 60, kWalks = 18, kUses = 400;
 
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
@@ -45,6 +50,8 @@ std::set<int32_t> pages;                // the story's
 uint32_t level_since = 0;
 int failed = 0, waits_for_cutscene = 0;    // scripts' calls that ended with an error or weren't made; steps in the level while a cutscene plays
 float x_before = 0;
+std::set<uint32_t> used;                // the states that the ship's usable part was in since she came back
+uint32_t filled_since = 0, over_since = 0;
 const char* const pictures = std::getenv("MSR_PICTURES");
 
 void check(bool good, const std::string& what) {
@@ -80,6 +87,36 @@ void save(const std::string& name) {
     }
     gfx::Image out;
     if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
+}
+
+// With too little of all she walks back onto the ship, is brought to its middle and filled up, and walks off again. The stick is let go there, and nothing else is pressed.
+void use_ship(const CEntity& samus, uint32_t since) {
+    static const StringId kMost("ITEM_WEAPON_MISSILE_MAX"), kNow("ITEM_WEAPON_MISSILE_CURRENT");
+    CEntity* const ship = game_entities().m_scenario->find(StringId("LE_SamusShip"));
+    const auto* const top = ship ? dynamic_cast<const CWeightActivatedPlatformSmartObjectComponent*>(ship->part(StringId("SMARTOBJECT"))) : nullptr;
+    const auto* const usable = ship ? dynamic_cast<const CShipRechargeComponent*>(ship->part(StringId("USABLE"))) : nullptr;
+    auto* const life = life_of(samus);
+    auto* const items = dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory));
+    if (!top || !usable || !life || !items) return check(false, "the ship and all of hers is there");
+    if (since == 1) life->set_life(30, true), items->set(kNow, 3);
+    const float x = samus.place.place().x, to = ship->place.place().x;
+    used.insert(usable->state());
+    const bool is_full = life->life() == life->most() && items->amount(kNow) == items->amount(kMost);
+    if (!filled_since && is_full) {
+        filled_since = since;
+        std::printf("  %u steps after she turned round: energy %g of %g, missiles %g of %g\n", since, double(life->life()), double(life->most()), double(items->amount(kNow)), double(items->amount(kMost)));
+        check(usable->state() == CUsableComponent::kIsUsed && top->state() == top->kIsDown && std::fabs(x - to) < 1, "the ship fills her up as she stands in its middle, on the top that went down");
+    }
+    if (filled_since && since == filled_since + 20) save("ship_use");
+    if (filled_since && !over_since && usable->state() == CUsableComponent::kIdle) {
+        over_since = since;
+        check(is_full && used.contains(CUsableComponent::kPrepares) && used.contains(CUsableComponent::kBegins) && used.contains(CUsableComponent::kEnds), "the use goes from its beginning to its end");
+        std::printf("  over after %u steps\n", since);
+    }
+    static bool is_there = false;
+    is_there |= std::fabs(x - to) < 60;
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, over_since ? SDL_JOYSTICK_AXIS_MAX : is_there || since < 10 ? 0 : SDL_JOYSTICK_AXIS_MIN);
+    if (since == kUses) check(over_since && top->state() == top->kIsUp && x > to + 100, "she walks off, and the ship's top comes up");
 }
 
 void at_step(uint32_t frame) {
@@ -119,6 +156,7 @@ void at_step(uint32_t frame) {
         std::printf("  and then at %.1f %.1f\n", double(samus->place.place().x), double(samus->place.place().y));
         check(samus->place.place().x > x_before + 100, "she walks to the right by the stick");
     }
+    if (since > kSettles + kWalks && since <= kSettles + kWalks + kUses) use_ship(*samus, since - kSettles - kWalks);
     SDL_UpdateJoysticks();
 }
 
@@ -165,7 +203,7 @@ int main() {
     }
     check(std::filesystem::is_empty(folder), "nothing is written for a save");
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 8;
+    constexpr int kChecks = 11;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

@@ -8481,13 +8481,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DCD28	44			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DCD54	144	12		887	samus	high	file 887: reads its variable 0075B458	src/game/world/player_movement.cpp	movements movements_real	
 002DCDE4	68	4		887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
-002DCE28	236	4		887	samus	high	file 887: between 002DCDE4 and 002DCF78			
+002DCE28	236	4		887	samus	high	file 887: between 002DCDE4 and 002DCF78	src/game/world/player_movement.cpp	level_start	
 002DCF14	100	8		887	samus	high	file 887: between 002DCDE4 and 002DCF78	src/game/world/player_movement.cpp	movements movements_real	
 002DCF78	328	8		887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp CPlayerMovement::begins_to_play	player_changes	
 002DD0C0	16	4		887	samus	high	file 887: between 002DCF78 and 002DD0D0	src/game/world/player_in_water.h g_slowed_time	moves_in_water samus_in_water	
 002DD0D0	848	420	fields	887	samus	high	class 00799E78: fields			
-002DD420	392	8		887	samus	high	file 887: between 002DD0D0 and 002DD5A8			
-002DD5A8	328	4		887	samus	high	class 00799E78: vtable			
+002DD420	392	8		887	samus	high	file 887: between 002DD0D0 and 002DD5A8	src/game/world/player_movement.cpp	platforms	
+002DD5A8	328	4		887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	platforms	
 002DD6F0	260	28			samus	likely	related code 1.00, strength 3.2: callers, neighbors			
 002DD7F4	312	8			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
 002DD92C	16	4			samus	likely	related code 0.87, strength 3.0: neighbors, shared data	src/game/world/player_in_water.h g_slowed_time_back	moves_in_water samus_in_water	
@@ -8943,9 +8943,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F941C	472	84		767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::pre_begin_play	usables	
 002F95F4	1028	60		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::prepare_use	usables	
 002F99F8	4			767	world	high	file 767: between 002F941C and 002F9E20			002F99FC
-002F99FC	400	36		767	world	high	file 767: between 002F941C and 002F9E20			
+002F99FC	400	36		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp	usables	
 002F9B8C	4			767	world	high	file 767: between 002F941C and 002F9E20			002F9B90
-002F9B90	92	4		767	world	high	file 767: between 002F941C and 002F9E20			
+002F9B90	92	4		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp	usables	
 002F9BEC	4			767	world	high	file 767: between 002F941C and 002F9E20			
 002F9BF0	444	44		767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.cpp CUsableComponent::leave	usables	
 002F9DAC	4			767	world	high	file 767: between 002F941C and 002F9E20	src/game/world/usable_component.h CUsableComponent	usables	
@@ -8973,7 +8973,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FAB90	8			767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.h CUsableComponent	usables	
 002FAB98	424			767	world	high	class 00792D68: vtable	src/game/world/usable_component.cpp CUsableComponent::player_is_reset	usables	
 002FAD40	4			767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.h CUsableComponent	usables	
-002FAD44	144	8		767	world	high	file 767: between 002FAB98 and 002FB07C			
+002FAD44	144	8		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp	usables	
 002FADD4	48			767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::leave_steps	usables	
 002FAE04	92	4		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
 002FAE60	116	36		767	world	high	file 767: between 002FAB98 and 002FB07C	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
@@ -10580,7 +10580,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
-00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10			
+00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	platforms	
 00361D10	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
 00361D34	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
 00361D58	280	16		704	collision	high	class 00790778: constructor	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -11576,8 +11576,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039F440	16			738	bosses	high	class 00791C40: vtable			
 0039F450	212	4		738	bosses	high	class 00791C40: vtable			
 0039F524	16				unknown	none	no evidence	src/game/world/smart_object.h start_use	level_start	
-0039F534	4				unknown	none	no evidence			
-0039F538	8				unknown	none	no evidence			
+0039F534	4				unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
+0039F538	8				unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
 0039F540	288	8			world	likely	related code 0.87, strength 2.8: callers, neighbors, callees	src/game/world/smart_object.h use	level_start	
 0039F660	124	8		743	world	high	class 00791F08: accessor	src/game/world/smart_object.h set_use_state	level_start	
 0039F6DC	64		create	743	world	high	class 00791F08: create	src/game/world/smart_object.h CSmartObjectComponent	level_start	
@@ -11585,7 +11585,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039F734	4			743	world	high	file 743: between 0039F71C and 0039F738	src/game/world/smart_object.h was_accepted	level_start	
 0039F738	24			743	world	high	class 00791F08: accessor	src/game/world/smart_object.h declined	level_start	
 0039F750	4			743	world	high	file 743: between 0039F738 and 0039F7D8	src/game/world/smart_object.h was_declined	level_start	
-0039F754	132	8		743	world	high	file 743: between 0039F738 and 0039F7D8			
+0039F754	132	8		743	world	high	file 743: between 0039F738 and 0039F7D8	src/game/world/smart_object.cpp	platforms	
 0039F7D8	24			743	world	high	class 00791F08: accessor	src/game/world/smart_object.h continued	level_start	
 0039F7F0	4			743	world	high	file 743: between 0039F7D8 and 0039F7F4	src/game/world/smart_object.h was_continued	level_start	
 0039F7F4	788	260	fields	743	world	high	class 00791F08: fields	src/game/world/smart_object.h CSmartObjectComponent::declare	registrations	
@@ -11882,24 +11882,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AFB90	24			580	enemies	high	class 0078B4E4: vtable			
 003AFBA8	16			580	enemies	high	class 0078B4E4: vtable			
 003AFBB8	188	8			world	weak	related code 0.71, strength 2.5: callers, neighbors			
-003AFC74	568	108			world	likely	related code 0.85, strength 2.8: callees, shared data, neighbors			
-003AFEAC	16				world	weak	related code 1.00, strength 1.5: neighbors			
-003AFEBC	56				world	weak	related code 1.00, strength 1.5: neighbors			
-003AFEF4	100	8	create	765	world	high	class 00792C0C: create			
-003AFF58	40			765	world	high	file 765: between 003AFEF4 and 003B03FC			
-003AFF80	520	44		765	world	high	file 765: between 003AFEF4 and 003B03FC			
-003B0188	88			765	world	high	file 765: between 003AFEF4 and 003B03FC			
-003B01E0	512	108		765	world	high	file 765: between 003AFEF4 and 003B03FC			
-003B03E0	28			765	world	high	file 765: between 003AFEF4 and 003B03FC			
-003B03FC	4		fields	765	world	high	class 00792C0C: fields			
+003AFC74	568	108			world	likely	related code 0.85, strength 2.8: callees, shared data, neighbors	src/game/world/ship_recharge_component.cpp	usables	
+003AFEAC	16				world	weak	related code 1.00, strength 1.5: neighbors	src/game/world/ship_recharge_component.cpp	usables	
+003AFEBC	56				world	weak	related code 1.00, strength 1.5: neighbors	src/game/world/ship_recharge_component.cpp	usables	
+003AFEF4	100	8	create	765	world	high	class 00792C0C: create	src/game/world/ship_recharge_component.cpp	usables	
+003AFF58	40			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003AFF80	520	44		765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003B0188	88			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003B01E0	512	108		765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003B03E0	28			765	world	high	file 765: between 003AFEF4 and 003B03FC	src/game/world/ship_recharge_component.cpp	usables	
+003B03FC	4		fields	765	world	high	class 00792C0C: fields	src/game/world/ship_recharge_component.cpp	usables	
 003B0400	16			765	world	high	file 765: between 003B03FC and 003B0834			
-003B0410	132	24		765	world	high	file 765: between 003B03FC and 003B0834			
-003B0494	88			765	world	high	file 765: between 003B03FC and 003B0834			
-003B04EC	132	24		765	world	high	file 765: between 003B03FC and 003B0834			
-003B0570	528	84		765	world	high	file 765: between 003B03FC and 003B0834			
+003B0410	132	24		765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
+003B0494	88			765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
+003B04EC	132	24		765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
+003B0570	528	84		765	world	high	file 765: between 003B03FC and 003B0834	src/game/world/ship_recharge_component.cpp	usables	
 003B0780	48	4		765	world	high	file 765: between 003B03FC and 003B0834			
 003B07B0	132	8		765	world	high	file 765: between 003B03FC and 003B0834			
-003B0834	40	4		765	world	high	class 00792C0C: vtable			
+003B0834	40	4		765	world	high	class 00792C0C: vtable	src/game/world/ship_recharge_component.cpp	usables	
 003B085C	424	4			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CSkeletalAnimationNode::make	animation_trees, animation_trees_real	
 003B0A04	84	4	create	124	graphics-engine	high	class 0077A44C: create	src/game/graphics/animation_nodes.h CSkeletalAnimationNode	animation_trees, animation_trees_real, registrations	
 003B0A58	4		fields	124	graphics-engine	high	class 0077A44C: fields	src/game/graphics/animation_nodes.cpp CSkeletalAnimationNode::declare	registrations	
@@ -14298,8 +14298,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00430294	76	4	create	579	enemies	high	class 0078B458: create			
 004302E0	4		fields	579	enemies	high	class 0078B458: fields			
 004302E4	16			579	enemies	high	class 0078B458: vtable			
-004302F4	84	4	create	764	world	high	class 00792B8C: create			
-00430348	168	92	fields	764	world	high	class 00792B8C: fields			
+004302F4	84	4	create	764	world	high	class 00792B8C: create	src/game/world/ship_recharge_component.cpp	usables	
+00430348	168	92	fields	764	world	high	class 00792B8C: fields	src/game/world/ship_recharge_component.cpp	usables	
 004303F0	44	4		764	world	high	class 00792B8C: vtable			
 0043041C	220	12			world	weak	related code 0.84, strength 2.3: neighbors, shared data			
 004304F8	96	8	create	674	world	high	class 0078EEA4: create			
@@ -16452,44 +16452,44 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00518A2C	64	4	create	638	bosses	high	class 0078D724: create			
 00518A6C	4		fields	638	bosses	high	class 0078D724: fields			
 00518A70	16			638	bosses	high	class 0078D724: vtable			
-00518A80	260	12			bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/smart_object.cpp CWeightActivatedPlatformSmartObjectComponent::start_use	level_start	
-00518B84	124	8			unknown	none	no evidence			
-00518C00	36				world	weak	related code 0.75, strength 1.0: neighbors			
+00518A80	260	12			bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/smart_object.cpp	level_start platforms	
+00518B84	124	8			unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
+00518C00	36				world	weak	related code 0.75, strength 1.0: neighbors	src/game/world/smart_object.cpp	platforms	
 00518C24	8				world	likely	related code 0.89, strength 2.0: callers, neighbors			
-00518C2C	160	4			world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/smart_object.cpp CWeightActivatedPlatformSmartObjectComponent::use	level_start	
+00518C2C	160	4			world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/smart_object.cpp	level_start platforms	
 00518CCC	64		create	746	world	high	class 0079211C: create	src/game/world/smart_object.h CWeightActivatedPlatformSmartObjectComponent	level_start	
-00518D0C	196	16		746	world	high	file 746: between 00518CCC and 00518DD0			
-00518DD0	460	72		746	world	high	class 0079211C: vtable			
-00518F9C	408	24		746	world	high	file 746: between 00518DD0 and 005197E8			
-00519134	32			746	world	high	file 746: between 00518DD0 and 005197E8			
+00518D0C	196	16		746	world	high	file 746: between 00518CCC and 00518DD0	src/game/world/smart_object.cpp	platforms	
+00518DD0	460	72		746	world	high	class 0079211C: vtable	src/game/world/smart_object.cpp	platforms	
+00518F9C	408	24		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+00519134	32			746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
 00519154	8			746	world	high	file 746: between 00518DD0 and 005197E8			
-0051915C	476	28		746	world	high	file 746: between 00518DD0 and 005197E8			
-00519338	164	16		746	world	high	file 746: between 00518DD0 and 005197E8			
-005193DC	204	20		746	world	high	file 746: between 00518DD0 and 005197E8			
-005194A8	32			746	world	high	file 746: between 00518DD0 and 005197E8			
-005194C8	96	12		746	world	high	file 746: between 00518DD0 and 005197E8			
-00519528	144	16		746	world	high	file 746: between 00518DD0 and 005197E8			
-005195B8	104			746	world	high	file 746: between 00518DD0 and 005197E8			
-00519620	456	16		746	world	high	file 746: between 00518DD0 and 005197E8			
+0051915C	476	28		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+00519338	164	16		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+005193DC	204	20		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+005194A8	32			746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+005194C8	96	12		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+00519528	144	16		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+005195B8	104			746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
+00519620	456	16		746	world	high	file 746: between 00518DD0 and 005197E8	src/game/world/smart_object.cpp	platforms	
 005197E8	8			746	world	high	class 0079211C: vtable			
 005197F0	8			746	world	high	file 746: between 005197E8 and 00519960			
-005197F8	136	4		746	world	high	file 746: between 005197E8 and 00519960			
-00519880	152	4		746	world	high	file 746: between 005197E8 and 00519960			
-00519918	72	4		746	world	high	file 746: between 005197E8 and 00519960			
+005197F8	136	4		746	world	high	file 746: between 005197E8 and 00519960	src/game/world/smart_object.cpp	platforms	
+00519880	152	4		746	world	high	file 746: between 005197E8 and 00519960	src/game/world/smart_object.cpp	platforms	
+00519918	72	4		746	world	high	file 746: between 005197E8 and 00519960	src/game/world/smart_object.cpp	platforms	
 00519960	68	28	fields	746	world	high	class 0079211C: fields	src/game/world/smart_object.h CWeightActivatedPlatformSmartObjectComponent::declare	registrations	
 005199A4	4			746	world	high	class 0079211C: vtable			
-005199A8	148			746	world	high	file 746: between 005199A4 and 00519A88			
-00519A3C	76	4		746	world	high	file 746: between 005199A4 and 00519A88			
+005199A8	148			746	world	high	file 746: between 005199A4 and 00519A88	src/game/world/smart_object.cpp	platforms	
+00519A3C	76	4		746	world	high	file 746: between 005199A4 and 00519A88	src/game/world/smart_object.cpp	platforms	
 00519A88	4			746	world	high	class 0079211C: vtable			
-00519A8C	236			746	world	high	class 0079211C: vtable			
+00519A8C	236			746	world	high	class 0079211C: vtable	src/game/world/smart_object.cpp	platforms	
 00519B78	4			746	world	high	class 0079211C: vtable			
-00519B7C	132	20		746	world	high	file 746: between 00519B78 and 00519C84			
+00519B7C	132	20		746	world	high	file 746: between 00519B78 and 00519C84	src/game/world/smart_object.cpp	platforms	
 00519C00	132	4		746	world	high	file 746: between 00519B78 and 00519C84			
-00519C84	16			746	world	high	class 0079211C: vtable			
+00519C84	16			746	world	high	class 0079211C: vtable	src/game/world/smart_object.cpp	platforms	
 00519C94	96	4		746	world	high	file 746: between 00519C84 and 00519CF4			
-00519CF4	624	12		746	world	high	class 0079211C: vtable			
-00519F64	220	4		746	world	high	file 746: between 00519CF4 and 0051A180			
-0051A040	320	16		746	world	high	file 746: between 00519CF4 and 0051A180			
+00519CF4	624	12		746	world	high	class 0079211C: vtable	src/game/world/smart_object.cpp	platforms	
+00519F64	220	4		746	world	high	file 746: between 00519CF4 and 0051A180	src/game/world/smart_object.cpp	platforms	
+0051A040	320	16		746	world	high	file 746: between 00519CF4 and 0051A180	src/game/world/smart_object.cpp	platforms	
 0051A180	444	28		746	world	high	class 0079211C: constructor			
 0051A33C	16			746	world	high	class 0079211C: vtable			
 0051A34C	296	12		746	world	high	class 0079211C: vtable			
@@ -18752,11 +18752,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC388	12	4	returns constant	534	bosses	high	class 00789A18: vtable			
 005AC394	84	4		852	samus	high	class 00799010: vtable			
 005AC3E8	12	4		852	samus	high	class 00799010: vtable			
-005AC3F4	8			852	samus	high	file 852: between 005AC3E8 and 005AC4DC			005AC3FC
+005AC3F4	8			852	samus	high	file 852: between 005AC3E8 and 005AC4DC	src/game/world/usable_component.cpp	usables	005AC3FC
 005AC3FC	216	8		852	samus	high	file 852: between 005AC3E8 and 005AC4DC			
-005AC4D4	8			852	samus	high	file 852: between 005AC3E8 and 005AC4DC			
+005AC4D4	8			852	samus	high	file 852: between 005AC3E8 and 005AC4DC	src/game/world/usable_component.cpp	usables	
 005AC4DC	12	4	returns constant	852	samus	high	class 00799078: vtable			
-005AC4E8	8			852	samus	high	file 852: between 005AC4DC and 005AC4F0			
+005AC4E8	8			852	samus	high	file 852: between 005AC4DC and 005AC4F0	src/game/world/usable_component.cpp	usables	
 005AC4F0	12	4	returns constant	852	samus	high	class 00799010: vtable			
 005AC4FC	36				engine	weak	related code 0.67, strength 2.0: callers, neighbors			
 005AC520	28				engine	weak	related code 0.80, strength 2.7: callers, neighbors			
@@ -18770,7 +18770,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC59C	12				engine	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.cpp CUsableComponent::use_action	usables	
 005AC5A8	288	32			unknown	none	no evidence			
 005AC6C8	112	4			unknown	none	no evidence			
-005AC738	524	36			unknown	none	no evidence			
+005AC738	524	36			unknown	none	no evidence	src/game/world/usable_component.cpp	usables	
 005AC944	48				unknown	none	no evidence	src/game/world/usable_component.h CUsableComponent	usables	
 005AC974	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
 005AC980	12				unknown	none	no evidence			
@@ -18984,7 +18984,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::find_moving	samus_low_edges samus_low_edges_in_first_level	
 005B37F8	120				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::is_over	frozen	
 005B3870	52	4			engine	weak	related code 0.60, strength 0.9: callers	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
-005B38A4	92	4			world	weak	related code 0.75, strength 1.5: callers			
+005B38A4	92	4			world	weak	related code 0.75, strength 1.5: callers	src/game/world/smart_object.cpp	platforms	
 005B3900	56	4			samus	weak	related code 0.60, strength 1.5: callers			
 005B3938	1332	84		922	graphics-engine	high	file 922: reads its variable 0079B908	src/game/world/animation_component.cpp CAnimationComponent::motion	actions, actions_real	
 005B3E6C	148	4		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/animation_component.cpp CAnimationComponent::asked_for	frozen	
@@ -19198,7 +19198,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BB908	232	16		538	bosses	high	class 00789C48: vtable			
 005BB9F0	12	4	returns constant	538	bosses	high	class 00789C48: vtable			
 005BB9FC	12	4	returns constant	738	bosses	high	class 00791C40: vtable			
-005BBA08	368	24		743	world	high	file 743: reads its variable 00791F08			
+005BBA08	368	24		743	world	high	file 743: reads its variable 00791F08	src/game/world/smart_object.cpp	platforms	
 005BBB78	12	4	returns constant	743	world	high	class 00791F08: vtable			
 005BBB84	12	4	returns constant	792	samus	high	class 00793AF4: vtable			
 005BBB90	12	4	returns constant	656	enemies	high	class 0078E0B8: vtable			
@@ -19253,7 +19253,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCC78	12	4	returns constant	572	bosses	high	class 0078AFB4: vtable			
 005BCC84	44				unknown	none	no evidence			
 005BCCB0	12	4	returns constant	580	enemies	high	class 0078B4E4: vtable			
-005BCCBC	28				unknown	none	no evidence			
+005BCCBC	28				unknown	none	no evidence	src/game/world/ship_recharge_component.cpp	usables	
 005BCCD8	12	4	returns constant	765	world	high	class 00792C0C: vtable			
 005BCCE4	12	4	returns constant	124	graphics-engine	high	class 0077A44C: vtable			
 005BCCF0	4			323	bosses	high	class 00781DA4: vtable			
@@ -20270,7 +20270,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3694	12	4	returns constant	62	game-sound	high	class 00771EA0: vtable			
 005E36A0	12	4	returns constant	62	game-sound	high	class 00771E80: vtable			
 005E36AC	116				unknown	none	no evidence			
-005E3720	92				unknown	none	no evidence			
+005E3720	92				unknown	none	no evidence	src/game/world/smart_object.cpp	platforms	
 005E377C	12	4	returns constant	893	graphics-engine	high	class 0079A238: vtable			
 005E3788	12	4	returns constant	870	world	high	class 00799788: vtable			
 005E3794	12	4	returns constant	850	world	high	class 00798EF8: vtable			

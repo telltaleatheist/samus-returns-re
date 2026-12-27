@@ -525,12 +525,12 @@ void CMorphBallMovement::round_done(const MoveRound& round) {
     Touch found;
     const bool holds = find_ground_at(round.m_options, state, 20, found) && !gives_way(found);
     if (on_ground != holds) on_ground = holds, ground_changed();
-    if (!lands) return;
-    landed();
-    if (!stands()) return;
-    // What it had along x goes along the floor now. Left out: a smart object under it is told (0x002DD420).
-    const Vector3 along = along_floor(false, kept_touch);
-    for (Vector3* const each : {&state.m_speed, &state.m_way_speed}) *each = plus(*each, times(along, canonical(dot(*each, before) - dot(*each, along))));
+    if (lands) landed();
+    if (lands && stands()) {                         // what it had along x goes along the floor now
+        const Vector3 along = along_floor(false, kept_touch);
+        for (Vector3* const each : {&state.m_speed, &state.m_way_speed}) *each = plus(*each, times(along, canonical(dot(*each, before) - dot(*each, along))));
+    }
+    if (holds) stand_on(kept_touch.m_collider.get());
 }
 
 void CMorphBallMovement::done(const MoveOptions& options, const Motion&, MoveState& state) {

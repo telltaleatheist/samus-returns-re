@@ -48,6 +48,7 @@ class CCollisionComponent : public CComponent {
     void place(const Collider& which, bool always);
     // All that are on any layer. Without `always` only when its file has them follow. @ 0x0014B368
     void place_all(bool always);
+    void follow(bool on);                                            // or not; when they do again they are put there at once. @ 0x00361CF4
 
     std::vector<ColliderRow> m_rows;                 // +0x30
     bool m_in_space = false;                         // +0x48

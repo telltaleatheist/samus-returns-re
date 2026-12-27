@@ -4,6 +4,7 @@
 
 #include "game/math/vector2.h"
 #include "game/world/character_movement.h"
+#include "game/world/entity.h"
 #include "game/world/player_stick.h"
 
 namespace msr::game {
@@ -23,13 +24,14 @@ class CPlayerMovement : public CCharacterMovement {
     void step(float delta) override;                                 // @ 0x002DEEF8
     void take_step(float delta) override;                            // @ 0x002DCF14
     void stop(bool starts_action) override;                          // @ 0x002DCD54
-    // It takes over what the one before stands in and how long that one was in the air or on the ground. Left out: whose smart object it stood on
-    // (+0x23C), which 0x002DD420 keeps. @ 0x002DCF78, 0x0032A1B0
+    // It takes over what the one before stands in and on, and how long that one was in the air or on the ground. @ 0x002DCF78, 0x0032A1B0
     void begins_to_play(CEntity* before) override;
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002DD93C
     void level_changed() override;                                   // @ 0x002DD950
     void use_collider(Collider* to) override;                        // takes the layers of a player's from the one before. @ 0x002DD97C
     void ground_changed() override;                                  // @ 0x002DEB20
+
+    void happened(int16_t kind);                                     // an action's event 33. @ 0x002DD5A8
 
     virtual void let_run(bool on) = 0;                               // vtable +0x120
     virtual Collider* harmed_collider() { return collider(); }       // vtable +0x15C, for a trigger that harms; null: it doesn't. @ 0x001EB9F8
@@ -64,10 +66,11 @@ class CPlayerMovement : public CCharacterMovement {
     float m_hard_impact_x = 500;                     // +0x230
     float m_hard_impact_y = 1500;                    // +0x234
     float m_hard_impact_air_y = 1000;                // +0x238
-    // +0x23C not kept, 4 bytes: whose smart object it stands on, kept as that is told of it (0x002DD420)
+    EntityHandle m_uses;                             // +0x23C, whose smart object it stood on last
     Collider* m_hittable = nullptr;                  // +0x240, the first of its colliders that is marked and can be hit as a player's
 
  protected:
+    void stand_on(const Collider* which);                            // a smart object is told. @ 0x002DD420
     // The stick doesn't move it in the air. vtable +0x160. @ 0x005AB1C0
     virtual bool cannot_steer() const;
     // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214

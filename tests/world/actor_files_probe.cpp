@@ -25,6 +25,7 @@
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/ship_recharge_component.h"
 
 #include "printing_cartridge.h"
 
@@ -73,6 +74,12 @@ void show_part(const CCharClassComponent& part) {
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})
             std::printf(" %08x", bits(x));
     if (const auto* const p = dynamic_cast<const CCharClassDoorShieldLifeComponent*>(&part)) std::printf(" %d %08x", p->m_by_material, bits(p->m_goes_after));
+    if (const auto* const p = dynamic_cast<const CCharClassShipRechargeComponent*>(&part)) {
+        for (const String* const text : {&p->m_question, &p->m_can_not_use, &p->m_success, &p->m_save_success, &p->m_save_question}) std::printf(" '%s'", text->c_str());
+        for (const StringId* const name : {&p->m_prepare_left, &p->m_prepare_right, &p->m_use_begins, &p->m_usable_begins, &p->m_use, &p->m_usable, &p->m_use_leaves, &p->m_usable_leaves, &p->m_use_ends, &p->m_usable_ends, &p->m_use_idle})
+            std::printf(" %s", name->c_str());
+        std::printf(" %08x %08x", bits(p->m_grab_seconds), bits(p->m_use_seconds));
+    }
     if (const auto* const p = dynamic_cast<const CCharClassEnemyLifeComponent*>(&part)) {
         for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})

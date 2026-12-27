@@ -16,6 +16,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
+#include "game/world/smart_object.h"
 
 namespace msr::game {
 
@@ -80,9 +81,26 @@ void CPlayerMovement::begins_to_play(CEntity* before) {
     renew();
     const auto* const other = before ? dynamic_cast<const CPlayerMovement*>(before->way(Way::kMovement)) : nullptr;
     if (!other) return;
+    m_uses = other->m_uses;
     smart_object = other->smart_object;
     seconds_in_air = other->seconds_in_air;
     seconds_on_ground = other->seconds_on_ground;
+}
+
+void CPlayerMovement::stand_on(const Collider* which) {
+    static const StringId kSmartObject("SMARTOBJECT");
+    CEntity* const whose = which && which->m_part ? which->m_part->entity : nullptr;
+    CComponent* const part = whose ? whose->part(kSmartObject) : nullptr;
+    if (!part || !is_a(*part, &CSmartObjectComponent::s_class)) return;
+    m_uses = EntityHandle(whose);
+    static_cast<CSmartObjectComponent*>(part)->stood_on(*which);
+}
+
+// Left out: event 37, which goes on to the usable part and is nothing to the ship's, and the rest of the original's (0x00344918).
+void CPlayerMovement::happened(int16_t kind) {
+    static const StringId kSmartObject("SMARTOBJECT");
+    const CEntity* const whose = m_uses.get();
+    if (CComponent* const part = kind == 33 && whose ? whose->part(kSmartObject) : nullptr; part && is_a(*part, &CSmartObjectComponent::s_class)) static_cast<CSmartObjectComponent*>(part)->player_is_ready();
 }
 
 // Left out: its interpolation part is told (+0x50).

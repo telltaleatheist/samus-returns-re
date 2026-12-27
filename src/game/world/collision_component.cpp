@@ -237,6 +237,12 @@ void CCollisionComponent::place_all(bool always) {
         if (row.m_collider->m_layers) place(row, always);
 }
 
+void CCollisionComponent::follow(bool on) {
+    if (m_follows == on) return;
+    m_follows = on;
+    place_all(false);
+}
+
 void CCollisionComponent::place(ColliderRow& row, bool always) {
     if (!always && row.m_placed_at >= g_step_count) return;
     static const StringId kNone("");

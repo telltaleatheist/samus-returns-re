@@ -1,4 +1,4 @@
-// The part of a thing that the player uses, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
+// The part of a thing that the player uses, and the one of Samus's ship, on the requests of tests/world/usables.py, which has the original's side. stdin: a request to a line, its parts apart by tabs; stdout: what it does and
 // keeps, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -23,8 +23,13 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
+#include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
+#include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/usable_component.h"
 
@@ -34,7 +39,10 @@ using namespace msr::game;
 namespace {
 
 constexpr const char* kKnown[] = {"", "a", "b", "c", "d", "e", "leftuseinit", "rightuseinit", "waiting", "useend", "relax"};
-std::set<std::string> g_can, g_plays, g_its_plays;
+constexpr const char* kItems[] = {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSILE_CURRENT", "ITEM_WEAPON_SUPER_MISSILE_MAX", "ITEM_WEAPON_SUPER_MISSILE_CURRENT", "ITEM_WEAPON_POWER_BOMB_MAX", "ITEM_WEAPON_POWER_BOMB_CURRENT"};
+constexpr const char* kTanks[] = {"ITEM_RESERVE_TANK_LIFE_ACTIVE", "ITEM_RESERVE_TANK_LIFE_FULL", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_ACTIVE", "ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", "ITEM_RESERVE_TANK_MISSILE_ACTIVE",
+                                  "ITEM_RESERVE_TANK_MISSILE_FULL"};
+std::set<std::string> g_can, g_plays, g_its_plays, g_whole;
 const CEntity* g_samus;
 bool g_may;
 
@@ -48,16 +56,24 @@ std::set<std::string> some(uint32_t which) {
 }
 
 // The state's own functions are asked for from outside, as the original's table is.
-struct OpenUsable : CUsableComponent {
-    void hears(const std::string& what) {
-        if (what == "accepted") was_accepted();
-        else if (what == "declined") was_declined();
-        else if (what == "refused") was_refused();
-        else if (what == "told") was_told();
+struct Open {
+    virtual ~Open() = default;
+    virtual void hears(const std::string& what) = 0;
+    virtual void show() const = 0;
+};
+template <class Of>
+struct OpenUsable : Of, Open {
+    void hears(const std::string& what) override {
+        if (what == "accepted") this->was_accepted();
+        else if (what == "declined") this->was_declined();
+        else if (what == "refused") this->was_refused();
+        else if (what == "told") this->was_told();
+        else if constexpr (std::is_same_v<Of, CShipRechargeComponent>) this->m_has_saved = true;
     }
-    void show() const {
-        std::printf("state %u moves %d %x %x %x %x %x player %d timed %d %x found %d active %d\n", state(), m_moves_player, bits(m_move_seconds), bits(m_moved_for), bits(m_moves_from.x), bits(m_moves_from.y), bits(m_moves_from.z),
-                    bool(m_player), m_is_timed, bits(m_seconds_left), m_was_found, m_is_active);
+    void show() const override {
+        std::printf("state %u moves %d %x %x %x %x %x player %d timed %d %x found %d active %d", this->state(), this->m_moves_player, bits(this->m_move_seconds), bits(this->m_moved_for), bits(this->m_moves_from.x), bits(this->m_moves_from.y),
+                    bits(this->m_moves_from.z), bool(this->m_player), this->m_is_timed, bits(this->m_seconds_left), this->m_was_found, this->m_is_active);
+        if constexpr (std::is_same_v<Of, CShipRechargeComponent>) std::printf(" asked %d waits %d saved %d %x", this->m_asked_to_save, this->m_only_waits, this->m_has_saved, bits(this->m_leaves_for));
     }
 };
 
@@ -65,8 +81,18 @@ struct Smart : CSmartObjectComponent {
     void usable_was_found() override { std::puts("the thing is told"); }
 };
 
+struct Life : CLifeComponent {
+    void set_life(float life, bool tells) override { std::printf("life %x %d\n", bits(life), tells); }
+    HitResult hit(Hit&) override { return {}; }
+};
+
 struct Level {
-    explicit Level(const std::vector<std::string>& given) {
+    explicit Level(const std::vector<std::string>& given) : is_ship(given[1] == "ship"), kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : std::make_unique<OpenUsable<CUsableComponent>>()), part(*kept_part) {
+        gun_its.name = StringId("GUN"), gun.settings = &gun_its;
+        player.name = StringId("Samus"), input.entity = &player;
+        player.ways[size_t(Way::kLife)] = &life, player.ways[size_t(Way::kInventory)] = &items;
+        for (const char* const each : kTanks) g_game->m_board.set(StringId("GAME").hash(), StringId(each), false);
+        its.m_save_success.set(given[6].c_str() + 1), its.m_save_question.set(given[7].c_str() + 1);
         part.entity = &thing, smart.entity = &thing, script.entity = &thing;
         script.m_name.set("S");
         thing.name = StringId(given[2].c_str());
@@ -88,7 +114,7 @@ struct Level {
         g_samus = &player;
     }
     ~Level() {
-        thing.parts.clear(), player.ways.fill(nullptr), thing.ways.fill(nullptr);
+        thing.parts.clear(), player.parts.clear(), player.ways.fill(nullptr), thing.ways.fill(nullptr);
         game_entities().m_player = {}, game_entities().m_first_player = {};
     }
 
@@ -98,9 +124,15 @@ struct Level {
     CAimComponent aim;
     CScriptComponent script;
     Smart smart;
-    CCharClassUsableComponent its;
-    CCharClassComponent smart_its;
-    OpenUsable part;
+    CCharClassShipRechargeComponent its;
+    CCharClassComponent smart_its, gun_its;
+    Life life;
+    CInventoryComponent items;
+    CInputComponent input;
+    CGunComponent gun;
+    bool is_ship;
+    std::unique_ptr<CUsableComponent> kept_part;
+    CUsableComponent& part;
 };
 
 void keep(uint32_t value) {
@@ -113,20 +145,29 @@ void obey(Level& level, const std::vector<std::string>& given) {
     const std::string& what = given[0];
     const auto number = [&given](size_t i) { return uint32_t(std::stoul(given.at(i), nullptr, 16)); };
     const auto real = [&number](size_t i) { return std::bit_cast<float>(number(i)); };
-    OpenUsable& part = level.part;
+    CUsableComponent& part = level.part;
     CEntity& player = level.player;
     if (what == "around") {
         game_entities().m_player = number(1) & 1 ? EntityHandle(&player) : EntityHandle();
         game_entities().m_first_player = number(1) & 2 ? EntityHandle(&player) : EntityHandle();
         level.thing.ways[size_t(Way::kScript)] = number(2) ? &level.script : nullptr;
         part.m_belongs_to = number(3) ? EntityHandle(&level.thing) : EntityHandle();
-        g_may = number(4), g_can = some(number(5)), g_plays = some(number(6)), g_its_plays = some(number(7));
+        g_may = number(4), g_can = some(number(5)), g_plays = some(number(6)), g_its_plays = some(number(7)), g_whole = some(number(14));
         player.ways[size_t(Way::kAim)] = number(8) ? &level.aim : nullptr;
         level.aim.m_state = AimState(number(8));
         player.place.m_angles.y = real(9);
         level.movement.look = {real(10), 0, 0};
         level.animations[0].m_motion.rows[0][0] = real(11);
         level.thing.place.m_matrix.rows[0][3] = real(12), level.thing.place.m_matrix.rows[1][3] = 7, level.thing.place.m_matrix.rows[2][3] = real(13);
+    } else if (what == "goods") {
+        level.life.m_life = real(1), level.life.m_most = real(2);
+        for (size_t i = 0; i < 6; ++i) g_game->m_board.set(StringId("GAME").hash(), StringId(kTanks[i]), bool(number(3) >> i & 1));
+        for (size_t i = 0; i < 6; ++i) level.items.set(StringId(kItems[i]), number(4) ? real(9 + i) : 0.0f);
+        level.movement.real_speed.x = real(5);
+        player.ways[size_t(Way::kInput)] = number(6) ? &level.input : nullptr;
+        level.input.m_is_deaf = level.input.m_ignores_all = number(7);
+        player.parts.clear();
+        if (number(8)) player.parts.append(&level.gun);
     } else if (what == "begin") part.pre_begin_play();
     else if (what == "renew") part.renew();
     else if (what == "reset") keep(number(1)), part.player_is_reset(g_game->m_board);
@@ -144,7 +185,7 @@ void obey(Level& level, const std::vector<std::string>& given) {
         const uint8_t on = uint8_t(number(1));
         if (on < 2) values.write(&on, 1);
         part.activate(values);
-    } else part.hears(what);
+    } else dynamic_cast<Open&>(part).hears(what);
 }
 
 // A script's table with functions that say that they are called, and with what text.
@@ -153,7 +194,10 @@ void add_calls(lua_State* L, const char* table, std::initializer_list<const char
     for (const char* const function : functions) {
         lua_pushstring(L, std::string(table) == "S" ? function : (std::string(table) + "." + function).c_str());
         lua_pushcclosure(L, [](lua_State* state) {
-            std::printf("script %s %s\n", lua_tostring(state, lua_upvalueindex(1)), lua_tostring(state, -1));
+            std::printf("script %s", lua_tostring(state, lua_upvalueindex(1)));
+            for (int i = 1; i <= lua_gettop(state); ++i)
+                if (lua_type(state, i) == LUA_TSTRING) std::printf(" %s", lua_tostring(state, i));
+            std::puts("");
             return 0;
         }, 1);
         lua_setfield(L, -2, function);
@@ -167,7 +211,7 @@ void add_calls(lua_State* L, const char* table, std::initializer_list<const char
 namespace msr::game {
 const ActionCall::Span* action_tag(const CEntity&, const char*) { return nullptr; }
 bool action_has(const CEntity&, const char*) { return false; }
-bool plays_action(const CEntity&, const char*) { return false; }
+bool plays_action(const CEntity& entity, const char* name) { return &entity == g_samus && g_whole.contains(name); }
 bool action_goes_on(const CEntity& entity, const StringId& name) { return (&entity == g_samus ? g_plays : g_its_plays).contains(name.c_str()); }
 bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t) {
     std::printf("play %s '%s' %u\n", &entity == g_samus ? "player" : "thing", name, flags);
@@ -184,7 +228,8 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;
     lua::g_state = lua::new_state();
-    add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess"});
+    add_calls(lua::g_state, "S", {"ShowDialogCanNotUse", "ShowDialogChoice", "ShowDialogUseSuccess", "OnLevelChangeUse", "OnLevelChangeUseEnd"});
+    add_calls(lua::g_state, "guicallbacks", {"OnPlayerSecondaryGunsFire"});
     add_calls(lua::g_state, "Scenario", {"OnLevelChangeUse"});
     std::unique_ptr<Level> level;
     for (std::string line; std::getline(std::cin, line);) {
@@ -193,7 +238,15 @@ int main() {
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
         if (given[0] == "new") keep(2), level.reset(), level = std::make_unique<Level>(given);
         else obey(*level, given);
-        level->part.show();
+        dynamic_cast<Open&>(level->part).show();
+        if (level->is_ship) {
+            uint32_t tanks = 0;
+            for (size_t i = 0; i < 6; ++i)
+                if (bool on = false; g_game->m_board.get(StringId("GAME").hash(), StringId(kTanks[i]), &on)) tanks |= uint32_t(on) << i;
+            std::printf(" deaf %d tanks %u items", level->input.m_is_deaf, tanks);
+            for (const char* const each : kItems) std::printf(" %x", bits(level->items.amount(StringId(each))));
+        }
+        std::puts("");
         const Vector3 at = level->player.place.place();
         bool value = false;
         std::printf("at %x %x %x kept %s\n.\n", bits(at.x), bits(at.y), bits(at.z), !g_game->m_board.get(StringId().hash(), StringId(), &value) ? "-" : value ? "1" : "0");

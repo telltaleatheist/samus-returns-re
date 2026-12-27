@@ -40,7 +40,7 @@ An action that carries her is asked how far for the whole time (0x344EFC with 0x
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
 - the collider that an action may ask for ("Change Character Collider");
-- what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+- what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), most events (0x344918), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
 the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base
@@ -131,7 +131,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), the state of the Grapple Beam, and
-0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
+0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
 the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
 
@@ -455,7 +455,7 @@ a block that gives way under it. While the player is slowed it jumps at 0.72 of 
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
+**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
 and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 

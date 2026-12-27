@@ -1,6 +1,7 @@
 #include "game/world/usable_component.h"
 
 #include <bit>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
@@ -14,6 +15,8 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
@@ -226,6 +229,60 @@ void CUsableComponent::end_use(bool says_so) {
     start_actions(kEnds);
     ask(kEnds);
     if (says_so) show_dialog("ShowDialogUseSuccess", success_text());
+}
+
+namespace {
+
+struct Ammunition { StringId most, now; };
+const Ammunition (&ammunition())[3] {
+    static const Ammunition kAll[] = {{StringId("ITEM_WEAPON_MISSILE_MAX"), StringId("ITEM_WEAPON_MISSILE_CURRENT")}, {StringId("ITEM_WEAPON_SUPER_MISSILE_MAX"), StringId("ITEM_WEAPON_SUPER_MISSILE_CURRENT")},
+                                      {StringId("ITEM_WEAPON_POWER_BOMB_MAX"), StringId("ITEM_WEAPON_POWER_BOMB_CURRENT")}};
+    return kAll;
+}
+
+// Of a reserve tank, which the game's blackboard keeps: whether the player has it, and whether it is full. @ 0x005AC4D4, 0x005AC3F4
+bool kept_of_tank(const char* tank, const char* what) {
+    bool on = false;
+    return g_game && g_game->m_board.get(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + tank + what).c_str()), &on) && on;
+}
+bool tank_is_full(const char* tank) { return !kept_of_tank(tank, "_ACTIVE") || kept_of_tank(tank, "_FULL"); }
+void fill_tank(const char* tank) {                   // @ 0x005AC4E8
+    if (kept_of_tank(tank, "_ACTIVE")) g_game->m_board.set(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + tank + "_FULL").c_str()), true);
+}
+
+}  // namespace
+
+// Left out: the special energy itself, whose part of the player isn't ported. FIX (A): without the player's items the original reads through null.
+bool CUsableComponent::is_all_full() const {
+    const CEntity* const player = m_player.get();
+    const CLifeComponent* const life = player ? life_of(*player) : nullptr;
+    if (!life || !(life->most() <= life->life()) || !tank_is_full("LIFE")) return false;
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(player->way(Way::kInventory));
+    if (!items) return false;
+    for (const Ammunition& each : ammunition()) {
+        const float most = items->amount(each.most);
+        if (most != items->amount(each.now) && (&each == ammunition() || !(most < 0))) return false;
+    }
+    return tank_is_full("MISSILE") && tank_is_full("SPECIAL_ENERGY");
+}
+
+void CUsableComponent::fill_life() {
+    const CEntity* const player = m_player.get();
+    if (CLifeComponent* const life = player ? life_of(*player) : nullptr; life && life->most() > 0 && life->life() < life->most()) life->set_life(canonical(life->life() + life->most()), true);   // 0x00145114
+    fill_tank("LIFE");
+}
+
+// Left out: the special energy itself (0x003BC410), as above.
+void CUsableComponent::fill_special_energy() { fill_tank("SPECIAL_ENERGY"); }
+
+void CUsableComponent::fill_ammunition() {
+    const CEntity* const player = m_player.get();
+    auto* const items = player ? dynamic_cast<CInventoryComponent*>(player->way(Way::kInventory)) : nullptr;
+    if (!items) return;
+    for (const Ammunition& each : ammunition())
+        if (const float most = items->amount(each.most); most > 0) items->set(each.now, most);
+    fill_tank("MISSILE");
+    if (const CComponent* const gun = player->part(StringId("GUN")); gun && is_a(*gun, &CGunComponent::s_class)) script::call("guicallbacks.OnPlayerSecondaryGunsFire");   // 0x0015D9BC
 }
 
 void CUsableComponent::activate(MemoryStream& given) {

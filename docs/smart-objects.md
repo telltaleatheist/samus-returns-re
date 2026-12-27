@@ -3,7 +3,7 @@
 A thing in a level that the player uses by being in the right place. Its part `SMARTOBJECT` leads to an entity with the part `USABLE`, its own or another. The cartridge has two kinds: a platform that goes down under the player (the ship and one more actor), and the one that takes
 the player back to an area. A third class, for unlocking an area, is in no actor file.
 
-Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and of the platform's class what the start of the first level needs. What all `USABLE` parts share is in `src/game/world/usable_component.h`; the classes made from it aren't ported.
+Ours: `src/game/world/smart_object.h`, with the base class whole but for what is named below, and the platform's. What all `USABLE` parts share is in `src/game/world/usable_component.h`, and the ship's own class in `src/game/world/ship_recharge_component.h`; the other classes made from it aren't ported.
 
 | | record, table | size |
 |---|---|---:|
@@ -11,14 +11,35 @@ Ours: `src/game/world/smart_object.h`, with the base class whole but for what is
 | `CWeightActivatedPlatformSmartObjectComponent` | 0x79211C, 0x6E04F8 | 0x254 |
 | `CUsableComponent` | 0x792D68, 0x6CFC44 | 0x204 |
 | `CCharClassUsableComponent`, its settings | 0x79269C, 0x6DA220 | 0xA0 |
+| `CShipRechargeComponent` | 0x792C0C, 0x6D7940 | 0x214 |
+| `CCharClassShipRechargeComponent`, its settings | 0x792B8C, 0x6DEB7C | 0xC8 |
 
 - **The level tells it** (0x39FB0C): whether it is on; three script functions, of which only the first is used (+0x34); the usable entity's name (+0x70; the ship names itself); the player's action as the use begins (+0x74) and as it ends early (+0x78). An empty text leaves what was
   there. Of each action it makes two more names, with "left" and "right" before it. A truth value and a number may follow, which are read and not used.
 - **It finds the entity** by that name among the level's actors as play begins, and again whenever it is asked while the entity isn't there (0x39FEBC).
 - **Scripts and the usable part call** `SetUseState` (0x39F660: the script function is called with the entity and the player), `OnStartUse`, `RefreshUsableEntity`, and three that do nothing in either class: `OnUseAccepted`, `OnUseDeclined`, `OnUseContinued`.
 
-**At the start of the first level** `OnShipStartPointTeleport` gives Samus an action and calls the ship's `OnStartUse` without a text (0x518A80). There the original tells the usable part that the use begins (its table +0x88), and the platform goes into state 3 of 7 (0x6A8750). Nothing is seen of it: it keeps the ship from offering
-its use until Samus has moved.
+**At the start of the first level** `OnShipStartPointTeleport` gives Samus an action and calls the ship's `OnStartUse` without a text (0x518A80). The usable part is told that another level follows, here none, and the platform is down at once. Nothing else is seen of it: it keeps the ship from filling her up until she has walked, and the top comes up behind her.
+
+- **The player's movement tells it** (0x2DD420): after each round in which Samus or the ball has ground under it, whose collider that is. A collider called "smartobject" makes the part begin its use (0x39F754), and the movement keeps whose it is (+0x23C). An event of the player's action, 33, then says
+  that they are ready (0x2DD5A8).
+
+## The platform
+
+Six states of the same machine as the next section's (0x518DD0). "On it" (0x5BBA08) means that the player's place is over the collider, or beside it by no more than 90% of half their own width, and less than 50 off the height at which they would stand.
+
+| state | what happens | goes on to |
+|---|---|---|
+| 1 stood on | the player has to stay on it for 0.3 seconds | 2; 4 when they leave |
+| 2 goes down | "press"; a material's color passes over to yellow with the square of the action's share, another's fades; the dust ends | once "pressed" plays, 3, as soon as Samus stands still and the usable part takes her; 4 when they leave |
+| 3 is down | "pressed" | 4, once the thing can be used again and the player is off it |
+| 4 comes up | "release", and the colors go back; the dust begins | 5, once "released" plays; 2 when the player stands on it for 0.3 seconds |
+| 5 is up | "released" | 1, when it is stood on; 3 when the thing can't be used |
+| 6 finished | "pressed", for good: the level's section of the blackboard has "entity_<name>_finished" | |
+
+- **The ball is made Samus first** (0x518F9C): standing on the platform as the ball asks for her, and her input is off until her action is over.
+- **In 3 and 5 its colliders stay where they are**, while in the others they go with its action.
+- **Lights and dust show only once the thing was found.**
 
 ## The part that is used
 
@@ -40,11 +61,18 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 
 **Left out** of it: the player's part for being held, with which the player is taken along by the thing (0x2BDBEC, about 10 KB); what the lower screen's menu is told (0x2FAED4); that the grapple beam lets go (0x2C8638).
 
+## The ship
+
+- **It fills up everything at once as its use begins** (0x3AFC74), not little by little: energy (0x2F9B90), special energy (0x2FAD44), missiles, super missiles and power bombs (0x2F99FC), and each reserve tank that the player has. With all of it full it says so instead (0x5AC738). The use still lasts as long as its settings say, two seconds.
+- **Then it asks whether to save** (0x3B0410, 0x3B04EC), once in a use, when the player has read either message. Accepted, the game is saved under the start point "ST_SamusShip" (0x26F074), and the use ends once that is done; declined, it ends at once.
+- **On the way to another level** (0x3AFF80) its script's `OnLevelChangeUse` is called. As its actions are over the player's input is off, and once a piece of music has ended, or after 10 seconds, `OnLevelChangeUseEnd` is called and the input is on again (0x3B0570). The part is idle once the player walks.
+
+**Left out:** that it saves: accepted, the use ends as if declined; its two sounds, the music it waits for, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424); the special energy, whose part of the player isn't ported. Its script shows the messages by `GUI.LaunchMessage`
+(0x2290DC), which isn't ported either: so in play nothing is asked, and the use goes through to its end.
+
 ## Left out of the smart objects
 
+- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); events 37 and 89, which reach the usable part (0x3A0520, 0x3A0578, 0x519C00, 0x519C94); the ship's makes nothing of them.
 
-- of the base: the player is moved to the entity by their interpolation part (0x2BDBEC); the player's movement keeps whose smart object it is (its +0x23C, 0x2DCE28) and calls the part as they stand on it (0x39F754); the scenario's list of such parts (its +0x14; 0x3A0358, 0x3A0474); two questions passed on to the
-  usable part (0x3A0520, 0x3A0578);
-- of the platform, all that its usable part has to do with: its states (0x518DD0, 0x519CF4, 0x519C84), what the blackboard keeps of it (0x519A8C, 0x519A3C), its lights (0x519F64, 0x51A040) and its dust, and 0x518B84, 0x518C00, 0x519C00, 0x519C94.
-
-**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `new_game_in_play` has the ship itself. `usables` compares the shared part with the original's, on drawn settings, requests and players: what is asked of the actions and the scripts is noted down, not carried out.
+**Tests:** `level_start` has both classes among made-up actors, told and called by scripts, 100 runs. `usables` compares the shared part and the ship's with the original's, on drawn settings, requests and players, and `platforms` the platform's: what is asked of the actions and the scripts is noted down,
+not carried out. `new_game_in_play` has the ship itself: with too little energy and too few missiles Samus walks onto it, is filled up, and walks off again.

@@ -939,11 +939,13 @@ void CSamusMovement::round_done(const MoveRound& round) {
     if ((last || crt::le_or_nan(state.m_seconds_left, 0)) && !state.m_ground.m_collider) touched(found, round);
     keep_touch(found);
     if (!on_ground) on_ground = true, ground_changed();
-    if (action_has(*entity, "Ignore Fall End")) return;
-    const Vector3 along = along_floor(in_air, kept_touch);
-    state.m_way_speed = within(0, state.m_way_speed, along);
-    state.m_speed = within(0, state.m_speed, along);
-    // Left out: a smart object under her is told (0x002DD420), and round ground that turns with her (0x002DDD08, 0x002DD7F4).
+    if (!action_has(*entity, "Ignore Fall End")) {
+        const Vector3 along = along_floor(in_air, kept_touch);
+        state.m_way_speed = within(0, state.m_way_speed, along);
+        state.m_speed = within(0, state.m_speed, along);
+    }
+    stand_on(kept_touch.m_collider.get());
+    // Left out: round ground that turns with her (0x002DDD08, 0x002DD7F4).
 }
 
 // Left out: the blocks that she breaks by touching them (0x0034CEB4).

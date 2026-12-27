@@ -311,6 +311,7 @@ add_library(msr_game STATIC
   src/game/world/bomb_movement.cpp
   src/game/world/fake_physics_movement.cpp
   src/game/world/flying_pieces.cpp
+  src/game/world/ship_recharge_component.cpp
   src/game/world/smart_object.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
@@ -658,6 +659,8 @@ add_executable(tutorials_probe EXCLUDE_FROM_ALL tests/world/tutorials_probe.cpp)
 target_link_libraries(tutorials_probe PRIVATE msr_game)
 add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
 target_link_libraries(usables_probe PRIVATE msr_game)
+add_executable(platforms_probe EXCLUDE_FROM_ALL tests/world/platforms_probe.cpp)
+target_link_libraries(platforms_probe PRIVATE msr_game)
 add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)
 target_link_libraries(level_sounds_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
