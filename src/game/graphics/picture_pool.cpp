@@ -65,6 +65,22 @@ void draw_color(PooledPicture& picture, const PictureGroupSettings& settings) {
     take_color(picture.m_color_now, color);
 }
 
+template <typename Banks, typename Kept>
+void add_to(Banks& banks, const StringId& bank, const Kept& one) {
+    auto at = std::ranges::find(banks, bank, [](const auto& each) { return each.m_name; });
+    if (at == banks.end()) at = banks.insert(at, {bank, {}});
+    at->m_all.push_back(one);
+}
+
+template <typename Banks>
+auto find_in(const Banks& banks, const StringId& bank, const StringId& name) -> decltype(&banks.front().m_all.front()) {
+    for (const auto& each : banks)
+        if (each.m_name == bank)
+            for (const auto& one : each.m_all)
+                if (one.m_name == name) return &one;
+    return nullptr;
+}
+
 }  // namespace
 
 void MovementPlayer::reset() { *this = MovementPlayer(); }
@@ -130,6 +146,17 @@ void PooledPicture::start_strip(const PictureStrip* strip, uint32_t frame) {
     if (same(m_strip, strip)) return;
     m_strip = strip;
     m_strip_time = canonical(static_cast<float>(frame) * kFrameToStart);
+}
+
+void PooledPicture::set_color(const float (&color)[4]) {
+    take_color(m_color, color);
+    take_color(m_color_now, color);
+    m_fade_left = 0.0f;
+}
+
+void PooledPicture::set_alpha(float alpha) {
+    m_color_now[3] = unit(alpha);
+    m_fade_left = 0.0f;
 }
 
 void PooledPicture::fade(float seconds, const float (&from)[4], const float (&to)[4], bool show, bool then_hide) {
@@ -220,6 +247,11 @@ void PictureGroup::step(float delta) {
     m_held->give(m_drawn.data(), static_cast<uint32_t>(m_drawn.size()));
 }
 
+void PictureGroup::turn(bool to_on) {
+    if (m_held) m_held->m_object.set_on(to_on);
+    m_on = to_on;
+}
+
 int32_t PicturePool::add(const StringId& texture, const PictureGroupSettings& settings) {
     if (settings.m_count == 0 || texture.empty() || settings.m_columns == 0 || settings.m_rows == 0) return -1;
     auto made = std::make_unique<PictureGroup>();
@@ -254,6 +286,17 @@ int32_t PicturePool::add(const StringId& texture, const PictureGroupSettings& se
 
 PictureGroup* PicturePool::group(int32_t id) const {
     return id >= 0 && static_cast<size_t>(id) < m_groups.size() ? m_groups[static_cast<size_t>(id)].get() : nullptr;
+}
+
+void PicturePool::add_strip(const StringId& bank, const PictureStrip& strip) { add_to(m_strips, bank, strip); }
+void PicturePool::add_movement(const StringId& bank, const PictureMovement& movement) { add_to(m_movements, bank, movement); }
+const PictureStrip* PicturePool::strip(const StringId& bank, const StringId& name) const { return find_in(m_strips, bank, name); }
+const PictureMovement* PicturePool::movement(const StringId& bank, const StringId& name) const { return find_in(m_movements, bank, name); }
+
+void PicturePool::end() {
+    m_groups.clear();
+    m_strips.clear();
+    m_movements.clear();
 }
 
 void PicturePool::step(float delta) {

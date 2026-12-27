@@ -214,6 +214,6 @@ An optional interpolated mode would need:
 
 - Frame times on real hardware, and which scenes slow down (the emulator can't show this).
 - Which components set an update period, and the values.
-- Whether the draw pass uses the random generator outside effects, and where the generator is seeded.
+- Whether the draw pass uses the random generator outside effects. (It is seeded with 0 at the start and again at the end of set-up, [drops.md](drops.md); no script seeds it.)
 - Whether game logic waits on sound playback.
 - Whole-frame counters outside the 193 functions scanned.

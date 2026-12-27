@@ -1202,8 +1202,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00123240	12	4	returns constant	758	world	high	file 758: reads its variable 0079279C			
 0012324C	12	4	returns constant	783	bosses	high	file 783: reads its variable 0079362C			
 00123258	12	4	returns constant	678	world	high	file 678: reads its variable 0078F14C			
-00123264	760	48		845	world	high	file 845: reads its variable 00798BC0			
-0012355C	8348	500		845	world	high	file 845: reads its variable 00798C84			
+00123264	760	48		845	world	high	file 845: reads its variable 00798BC0	src/game/graphics/picture_pool.cpp PicturePool::end		
+0012355C	8348	500		845	world	high	file 845: reads its variable 00798C84	src/game/world/drop_looks.cpp FlyingDrops::make_pictures	drop_looks	
 001255F8	144	8			engine	weak	related code 0.75, strength 1.5: callers	src/game/world/drops_in_play.cpp FlyingDrops::step	drops_taken drops_in_play	
 00125688	144	4			unknown	none	no evidence			
 00125718	12	4	returns constant	494	enemies	high	file 494: reads its variable 00788218			
@@ -1715,19 +1715,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001357C4	232	12		852	graphics-engine	high	read: sets the range of the light that follows the player			
 001358AC	504	8		852	samus	high	file 852: between 001353F4 and 00135AA4	src/game/graphics/surroundings.cpp		
 00135AA4	132	20		852	samus	high	class 00799010: sets its vtable			
-00135B28	204	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
+00135B28	204	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.h PictureMovement	drop_looks	
 00135BF4	272	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/world/blocks.cpp Blocks::~Blocks		
 00135D04	504	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 00135EFC	992	20		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 001362DC	140	8		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-00136368	708			852	samus	high	file 852: between 00135AA4 and 00136AD4			
-0013662C	456	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-001367F4	736	12		852	samus	high	file 852: between 00135AA4 and 00136AD4			
+00136368	708			852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::end		
+0013662C	456	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::add_movement	drop_looks	
+001367F4	736	12		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::end		
 00136AD4	132	20		852	samus	high	class 00799010: sets its vtable			
 00136B58	2396	128			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::step_one	drops_taken drops_in_play	
-001374B4	276	8			world	weak	related code 0.67, strength 1.5: callers			
-001375C8	216	16			unknown	none	no evidence			
-001376A0	256	4			unknown	none	no evidence			
+001374B4	276	8			world	weak	related code 0.67, strength 1.5: callers	src/game/world/drop_looks.cpp make_group	drop_looks	
+001375C8	216	16			unknown	none	no evidence	src/game/world/drop_looks.cpp add_strip	drop_looks	
+001376A0	256	4			unknown	none	no evidence	src/game/world/drop_looks.cpp kLooks	drop_looks	
 001377A0	336	16			unknown	none	no evidence	src/game/world/flying_drops.h FlyingDrops	flying_drops	
 001378F0	12	4	returns constant	354	enemies	high	file 354: reads its variable 00782EC0			
 001378FC	136	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
@@ -1792,7 +1792,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013C7D8	200	16			unknown	none	no evidence			
 0013C8A0	212	4			world	weak	related code 0.69, strength 1.0: neighbors			
 0013C974	132	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
-0013C9F8	136	16		676	world	high	class 0078EFBC: sets its vtable			
+0013C9F8	136	16		676	world	high	class 0078EFBC: sets its vtable	src/game/world/drop_looks.cpp kLooks	drop_looks	
 0013CA80	76	8		676	world	high	class 0078EFBC: vtable			
 0013CACC	1048	4			engine	high	read: builds a class's field table	src/game/reflection/class.cpp CClass::build	registrations	
 0013CEE4	16				unknown	none	no evidence			0013CEF4
@@ -1875,7 +1875,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00141584	232	12			graphics-engine	weak	related code 0.76, strength 2.0: shared data			
 0014166C	232	12			graphics-engine	weak	related code 0.75, strength 2.0: shared data			
 00141754	232	12			graphics-engine	weak	related code 0.74, strength 2.0: shared data			
-0014183C	452	4			unknown	none	no evidence			
+0014183C	452	4			unknown	none	no evidence	src/game/graphics/picture_pool.h PictureMovement	drop_looks	
 00141A00	320	12			unknown	none	no evidence			
 00141B40	484	4			world	weak	related code 0.64, strength 1.0: neighbors	src/game/base/pair_list.h	menu_manager_add_stage_00127068	
 00141D24	228	20		845	world	high	file 845: reads its variable 00757F94	src/game/world/drops_in_play.cpp give_energy	drops_taken drops_in_play	
@@ -1976,14 +1976,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014B698	68	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
 0014C0C0	444	20			world	weak	related code 0.79, strength 3.0: neighbors, callers	src/game/world/start_point.cpp	samus_starts samus_in_play	
-0014C27C	1068	4			unknown	none	no evidence			
+0014C27C	1068	4			unknown	none	no evidence	src/game/graphics/picture_pool.h PictureMovement	drop_looks	
 0014C6A8	1156	36		830	world	high	file 830: reads its variable 00756F74			
 0014CB2C	320				unknown	none	no evidence			
 0014CC6C	260	20		24	world	high	file 24: reads its variable 00705350			
 0014CD70	496	60			unknown	none	no evidence			
 0014CF60	80				unknown	none	no evidence			
 0014CFB0	2176	52			unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::add	picture_pool	
-0014D830	672	4			unknown	none	no evidence			
+0014D830	672	4			unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::add_strip	drop_looks	
 0014DAD0	12	4	returns constant	747	samus	high	file 747: reads its variable 007921A8			
 0014DADC	240	16		845	world	high	file 845: reads its variable 00757FAC			
 0014DBCC	128	4		845	world	high	file 845: between 0014DADC and 0014DD78			
@@ -2192,11 +2192,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers	src/game/engine/fades.cpp MenuFade::fade_in	menu_fades_in_00156C4C	
 00156CA8	1076	36			unknown	none	no evidence			
 001570DC	28				unknown	none	no evidence	src/game/world/flying_drops.cpp FlyingDrop::leave_group	drops_taken drops_in_play	
-001570F8	96				world	weak	related code 0.77, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::put_at	flying_drops	
+001570F8	96				world	weak	related code 0.77, strength 0.9: callers	src/game/world/drop_looks.cpp FlyingDrop::put_at	drop_looks flying_drops	
 00157158	160	8			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::take	drops_taken drops_in_play	
-001571F8	176	8			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::step_one	drops_taken drops_in_play	
-001572A8	60				world	weak	related code 0.64, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::set_size	flying_drops	
-001572E4	60				world	weak	related code 0.60, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::show	flying_drops	
+001571F8	176	8			unknown	none	no evidence	src/game/world/drop_looks.cpp FlyingDrop::set_opacity	drop_looks drops_in_play drops_taken	
+001572A8	60				world	weak	related code 0.64, strength 0.9: callers	src/game/world/drop_looks.cpp FlyingDrop::set_size	drop_looks flying_drops	
+001572E4	60				world	weak	related code 0.60, strength 0.9: callers	src/game/world/drop_looks.cpp FlyingDrop::show	drop_looks flying_drops	
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers	src/game/world/level_loading_steps.cpp read_level_ways		
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
@@ -2638,7 +2638,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001761BC	8144	168			world	high	read: loads cutscenes			
 0017818C	784	32			world	likely	related code 0.89, strength 2.3: neighbors, callers			
 0017849C	1228	24			world	likely	related code 0.86, strength 4.3: shared data, neighbors, callers			
-00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers	src/game/world/flying_drops.cpp FlyingDrop::use	flying_drops	
+00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers	src/game/world/drop_looks.cpp FlyingDrop::use	drop_looks flying_drops	
 001789EC	572	4			world	likely	related code 1.00, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp turn_group	entity_steps entity_steps_real level_real	
 00178C28	564	4			world	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/world/scenario_entities.cpp turn_group	entity_steps entity_steps_real level_real	
 00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/level_shapes.cpp	collision_spaces	
@@ -4040,7 +4040,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001D8540	36				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	ways ways_real	
 001D8564	136	8		132	samus	high	file 132: reads its variable 0077B1B8			
-001D85EC	156				unknown	none	no evidence			
+001D85EC	156				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::strip	drop_looks	
 001D8688	556	40			sdk	high	same code as A Link Between Worlds 005613D4			
 001D88B4	200	4			unknown	none	no evidence	src/game/graphics/vertex_numbers.cpp	set_rows_001B4DB8	
 001D897C	336	12			unknown	none	no evidence	src/game/menus/placement.cpp	placement_origin_in_001D897C	
@@ -12345,12 +12345,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C7ED8	456	12		678	world	high	file 678: between 003C7E30 and 003C80A0			
 003C80A0	16			678	world	high	class 0078F14C: vtable			
 003C80B0	124	4			world	weak	related code 0.62, strength 2.5: neighbors, callees	src/game/world/drops_in_play.cpp FlyingDrops::take_all	drops_taken	
-003C812C	464	16		845	world	high	file 845: reads its variable 00798BC0			
+003C812C	464	16		845	world	high	file 845: reads its variable 00798BC0	src/game/world/drop_looks.cpp take_picture	drop_looks	
 003C82FC	8		create	845	world	high	class 00798C64: create			
 003C8304	2900	1732	fields	845	world	high	class 00798C64: fields	src/game/tunables/world_tunables.cpp CTunableDroppableBillboard::declare	registrations	
 003C8E58	76	4		845	world	high	class 00798C64: vtable			
 003C8EA4	72	4		845	world	high	class 00798C64: vtable			
-003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors	src/game/world/flying_drops.cpp FlyingDrops::start	flying_drops	
+003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors	src/game/world/flying_drops.cpp FlyingDrops::start	drop_looks flying_drops	
 003C9340	96	8	create	494	enemies	high	class 00788218: create			
 003C93A0	4		fields	494	enemies	high	class 00788218: fields			
 003C93A4	484	16		494	enemies	high	file 494: between 003C93A0 and 003C9588			
@@ -18202,7 +18202,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059CD54	64		create	850	world	high	class 00798EF8: create			
 0059CD94	4		fields	850	world	high	class 00798EF8: fields			
-0059CD98	36			850	world	high	file 850: between 0059CD94 and 0059CDBC			
+0059CD98	36			850	world	high	file 850: between 0059CD94 and 0059CDBC	src/game/world/drop_looks.cpp FlyingDrops::take_pictures	drop_looks	
 0059CDBC	480	16		850	world	high	file 850: reads its variable 00798F18	src/game/world/flying_drops.cpp FlyingDrops::start	flying_drops	
 0059CF9C	80	4		850	world	high	class 00798EF8: vtable			
 0059CFEC	472	8			unknown	none	no evidence			
@@ -19225,7 +19225,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BC208	12	4	returns constant	705	world	high	class 00790804: vtable			
 005BC214	120	8			world	weak	related code 0.80, strength 2.0: neighbors			
 005BC28C	12	4	returns constant	759	world	high	class 00792828: vtable			
-005BC298	164				unknown	none	no evidence			
+005BC298	164				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::movement	drop_looks	
 005BC33C	100				gui	weak	related code 0.69, strength 1.5: callers			
 005BC3A0	48				world	weak	related code 0.90, strength 1.8: callers, neighbors			
 005BC3D0	32	4			game-sound	weak	related code 0.75, strength 1.5: callers			

@@ -2,7 +2,7 @@
 
 Energy, missiles, Super Missiles, power bombs and Aeion fly out of a creature that dies, and Samus takes them. A drop is no entity but one of 40 places in one object (`*0x76F2AC`, made at 0x1377A0), each a few small flat pictures.
 
-What falls is ported (`src/game/world/drop_component.h`), how it gets a place and starts to fly (`fly_out.cpp`, `flying_drops.h`), and how it flies and is taken (`drops_in_play.cpp`). It isn't seen yet.
+What falls is ported (`src/game/world/drop_component.h`), how it gets a place and starts to fly (`fly_out.cpp`, `flying_drops.h`), how it flies and is taken (`drops_in_play.cpp`), and what is seen of it (`drop_looks.cpp`).
 
 ## The part
 
@@ -102,11 +102,35 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 
 **What it gives** (0x157158): energy (0x141D24, 0x145114), if she lacks any; missiles, Super Missiles or power bombs up to the most (0x14DD78), and the menus are told. At most three effects of taking begin at once, one more each step (0x16888C).
 
+## What is seen of it (0x12355C, 0x3C812C)
+
+At the program's start two groups are made in the [pool of pictures](pictures.md): 60 pictures of `droppables00`, and 300 of `droppables01`, whose light is added. Both stay off until something falls.
+
+Each kind has two to four pictures that lie on top of each other, in this order. They are flat and always face the camera. The color is multiplied with the texture's: violet for energy, orange for Aeion, none for the rest.
+
+| Kind | Pictures, by the names of their strips |
+|---|---|
+| energy | `Life2`, `Life1` (added), `Life0` |
+| big energy | `LifeBig0`; `LifeBig1`, `LifeBig2`, `LifeBig3` (added) |
+| missiles | `Missile1` at half strength, `Missile0` |
+| Super Missiles | `SuperMissile1` at half strength, `SuperMissile0` |
+| power bombs | `Powerbomb1` at half strength, `PowerBomb0` |
+| Aeion | `SpecialEnergy2`, `SpecialEnergy1` (added), `SpecialEnergy0` |
+| big Aeion | `SpecialEnergyBig0`; `SpecialEnergyBig1`, `SpecialEnergyBig4`, `SpecialEnergyBig6` (added) |
+| DNA | none |
+
+Each strip is a single picture of the texture. What moves is the size, by one of two movements that repeat: `Scl` swells by a tenth and back in a third of a second; `SpinScl` grows from 0.75 to 1.73, turns by half and fades away, in 50 steps. The missiles and bombs themselves have none.
+
+**As it falls**, each of its pictures takes the first of its group that isn't in use; when all are, the drop has one less. Random numbers are drawn for each: one for its turn if that is by chance (`LifeBig2`, `SpecialEnergy0`, `SpecialEnergyBig4`), one for the strip's first frame though there is only one, and one more, just as idle, if the movement's start is by chance.
+From then on they do as the drop does: its place, its size, shown or not as it blinks, and how clear it is.
+
+**The random numbers begin anew with 0** when all that is set up (0x1098FC, `run_game.cpp`), so what the start drew changes nothing that comes later.
+
 ## Left out
 
 - **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
 - **Aeion gives nothing** (0x141E80, 0x144C58, 0x168714): the part "SPECIALENERGY" that has hers isn't ported.
-- **Its pictures** (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264; the [pool](pictures.md) they are in is ported), with the random numbers that they draw, **and its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
+- **Its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
 - That the drops don't get older while +0x3310 is 0, which only the camera sets.
 - **DNA**, which is an actor of its own (0x5469C8, 0x546590).
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.
@@ -119,6 +143,8 @@ It flies through walls. Whether it is in the rock is turned over at each wall it
 `drop_directions`: drawn creatures against the original's: which directions are shut. Not covered: NaN in its angles, with which the original never ends.
 
 `flying_drops`: drawn places, turns, joints and colliders against the original's, until all 40 places are used: what each keeps, and how many the group counts. Not covered: NaN in a joint's matrix.
+
+`drop_looks`: the groups, strips and movements of the program's start against the original's, with the random numbers; then drops of every kind that begin, blink, grow, fade, move and go, until no picture is left, step by step. Not covered: how the two textures look.
 
 `drops_taken`: drawn places, numbers of the balance file, walls and players against the original's, step by step: what each place keeps, what she has, and that the group waits no longer. Not covered: Aeion that is taken.
 

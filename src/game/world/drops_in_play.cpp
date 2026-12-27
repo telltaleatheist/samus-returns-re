@@ -155,8 +155,7 @@ void FlyingDrops::step_one(FlyingDrop& its, float delta) {
     if (its.m_fades) {
         const float left = canonical(its.m_opacity - canonical(delta * CTunableDropComponent::s_tunable.time_to_fade));
         if (!(left > 0)) return its.go();
-        its.m_opacity = left;                        // 0x001571F8
-        return;
+        return its.set_opacity(left);
     }
 
     its.m_flies_out = false, its.m_age = 0;

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/combat/shots.h"
 #include "game/engine/frame.h"
@@ -111,6 +112,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     object->start();
     game::mount_player_pack();
     game::g_shots.start();   // in 0x0010F86C
+    crt::seed_random(0);     // 0x001098FC: what was drawn so far changes nothing that comes
     object->ask_for_mode(String("MAINMENU"));
     game::Surroundings surroundings;
     game::g_surroundings = &surroundings;

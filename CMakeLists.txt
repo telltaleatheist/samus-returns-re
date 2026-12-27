@@ -325,7 +325,7 @@ add_library(msr_game STATIC
   src/game/world/door_life.cpp
   src/game/world/drop_component.cpp
   src/game/world/flying_drops.cpp
-  src/game/world/fly_out.cpp src/game/world/drop_directions.cpp src/game/world/drops_in_play.cpp
+  src/game/world/fly_out.cpp src/game/world/drop_directions.cpp src/game/world/drops_in_play.cpp src/game/world/drop_looks.cpp
   src/game/world/door_shield_life.cpp
   src/game/world/ai_component.cpp
   src/game/world/ai_attack_component.cpp

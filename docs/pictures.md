@@ -2,7 +2,7 @@
 
 What a creature drops is no model but a few small flat pictures that change, move and fade. Their groups are in one object (`*0x76F2A4`, 0x94 bytes, 0x189320), made when it is first asked for. `src/game/graphics/picture_pool.h` has them.
 
-Ported: the groups, their pictures and what these do in a step. Not yet: how strips and movements are looked for by their names and made (0x14D830, 0x1D85EC, 0x13662C, 0x5BC298), and what makes a group: the drops (0x1374B4, [drops.md](drops.md)), 0x356964 and 0x38F61C. So nothing is in the pool so far.
+Ported: the groups, their pictures and what these do in a step, the strips and movements by their names, and the first that use them, the [drops](drops.md). Not yet: what else makes a group (0x356964, 0x38F61C).
 
 ## A group (0x14CFB0)
 
@@ -10,6 +10,8 @@ A group is a number of pictures out of one texture, which is cut into columns an
 
 **Each picture's color may be drawn by chance** as the group is made: one number for all three colors together, then one for each of red, green, blue and alpha, each added or taken away up to a limit; a limit of 0 or less draws nothing.
 The drops draw four or five for each of their 360 pictures at the program's start and then give every picture a color of its own (0x3C8EEC), so nothing is seen of it. Nor do later random numbers depend on it: the game seeds them anew, with 0, when that is over (0x1098FC, [startup.md](startup.md)).
+
+**Strips and movements** are kept apart from the groups, in banks: a strip is looked for by the name of its bank and its own (0x1D85EC), a movement the same way (0x5BC298). They are added at the program's start (0x14D830, 0x13662C) and go at its end (0x123264).
 
 ## A step
 

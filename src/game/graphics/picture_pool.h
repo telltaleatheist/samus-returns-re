@@ -2,6 +2,7 @@
 // creature drops is made of them. docs/pictures.md.
 #pragma once
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -87,6 +88,8 @@ struct PooledPicture {
     void set_turn(uint8_t turn);                             // @ 0x002DB3C4
     // From that frame on. Nothing if it shows the one of that name. @ 0x001C68C4
     void start_strip(const PictureStrip* strip, uint32_t frame);
+    void set_color(const float (&color)[4]);                 // now, and for its next uses. In 0x003C8EEC
+    void set_alpha(float alpha);                             // now. In 0x001571F8
     void fade(float seconds, const float (&from)[4], const float (&to)[4], bool show, bool then_hide);   // @ 0x001C6960
     bool is_shown() const { return m_shown && (!m_carrier || m_carrier->m_shown); }   // @ 0x005AA89C
     void step(float delta);                                  // @ 0x002DB6FC
@@ -146,6 +149,7 @@ struct PictureGroup {
     using MovementEnded = std::function<bool(PooledPicture&, const PictureMovement&)>;
 
     void step(float delta);              // in 0x003A8108
+    void turn(bool to_on);               // seen and stepped, or not. In 0x003C8EEC
 
     int32_t m_id = -1;                           // +0x00
     std::vector<PooledPicture> m_pictures;       // +0x08
@@ -165,10 +169,23 @@ class PicturePool {                              // *0x0076F2A4 @ 0x00189320
     int32_t add(const StringId& texture, const PictureGroupSettings& settings);
     PictureGroup* group(int32_t id) const;       // or null. @ 0x001C8ED8
     void step(float delta);                      // @ 0x003A8108
-    void end() { m_groups.clear(); }             // out of the world's pass
+    void end();                                  // out of the world's pass
+
+    // Strips and movements are kept in banks, by a bank's name and their own; of two with one name the first is found. The original's banks have room for 16.
+    void add_strip(const StringId& bank, const PictureStrip& strip);               // @ 0x0014D830
+    void add_movement(const StringId& bank, const PictureMovement& movement);      // @ 0x0013662C
+    const PictureStrip* strip(const StringId& bank, const StringId& name) const;   // or null. @ 0x001D85EC
+    const PictureMovement* movement(const StringId& bank, const StringId& name) const;   // or null. @ 0x005BC298
 
  private:
+    template <typename Kept>
+    struct Bank {
+        StringId m_name;
+        std::deque<Kept> m_all;                  // where each is stays the same: pictures point to them
+    };
     std::vector<std::unique_ptr<PictureGroup>> m_groups;   // +0x00, by their numbers; a map there
+    std::deque<Bank<PictureStrip>> m_strips;               // +0x34, the same
+    std::deque<Bank<PictureMovement>> m_movements;         // +0x64, the same
     uint32_t m_next_order = 1;                   // *0x00705518
 };
 PicturePool& picture_pool();

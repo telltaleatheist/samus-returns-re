@@ -1,4 +1,4 @@
-// Our shared pool of pictures, on the requests of tests/world/picture_pool.py, which has the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, to a line too.
+// Our shared pool of pictures, and the pictures of our drops, on the requests of tests/world/picture_pool.py and drop_looks.py, which have the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, to a line too.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
@@ -15,6 +15,7 @@
 #include "game/graphics/scene.h"
 #include "game/reflection/class_table.h"
 #include "game/world/entity.h"
+#include "game/world/flying_drops.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -70,6 +71,34 @@ void say_item(const HeldBillboards& its) {
     say(item.m_color), say(uint32_t(item.m_turned)), say(item.m_node.m0C);
     const resource::MaterialState& state = item.m_material.m_state;
     say(state.flags), say(uint32_t(state.depth_test)), say(uint32_t(state.depth_write)), say(state.blending);
+}
+
+// Of a drop's picture: all but what has no place in a line of numbers, whose strip and movement are said by their names.
+void say_group(const PictureGroup& group, bool all) {
+    for (const PooledPicture& p : group.m_pictures) {
+        if (!all && !p.m_shown) continue;
+        const MovementPlayer& m = p.m_moves;
+        say(uint32_t(&p - group.m_pictures.data()));
+        told += std::string(p.m_strip ? p.m_strip->m_name.c_str() : "-") + " " + (m.m_movement ? std::to_string(m.m_movement->m_places.size()) : "-") + " ";
+        say(uint32_t(p.m_steps)), say(p.m_place), say(uint32_t(p.m_turn)), say(p.m_strip_time), say(p.m_size), say(m.m_time), say(m.m_factor), say(m.m_size), say(uint32_t(m.m_turn)), say(m.m_alpha);
+        say(uint32_t(p.m_place_is_own)), say(p.m_color), say(p.m_color_now), say(p.m_fade_left), say_drawn(*p.m_drawn);
+    }
+}
+
+void say_groups(bool all) {
+    for (const int32_t id : {flying_drops().m_plain_pictures, flying_drops().m_lit_pictures}) {
+        const PictureGroup& group = *picture_pool().group(id);
+        say(uint32_t(id)), say(uint32_t(group.m_on)), say(uint32_t(group.m_held->m_object.m_on)), say_group(group, all);
+    }
+}
+
+void say_movement(const char* bank) {
+    const PictureMovement* const its = picture_pool().movement(StringId(bank), StringId("relax"));
+    say(uint32_t(its->m_loops)), say(uint32_t(its->m_places.size())), say(uint32_t(its->m_sizes.size())), say(uint32_t(its->m_turns.size())), say(uint32_t(its->m_alphas.size()));
+    for (const Vector3& each : its->m_places) say(each);
+    for (const float each : its->m_sizes) say(each);
+    for (const uint8_t each : its->m_turns) say(uint32_t(each));
+    for (const float each : its->m_alphas) say(each);
 }
 
 }  // namespace
@@ -133,6 +162,39 @@ int main() {
             its.m_shown = next(), its.m_scale = real(), its.m_place = three(), its.m_turn = uint8_t(next()), its.m_shift = three();
         } else if (what == "stays") {
             strip_stays = next(), movement_stays = next();
+        } else if (what == "looks") {                        // all that the drops are given at the program's start
+            crt::seed_random(next());
+            flying_drops().make_pictures();
+            for (const int32_t id : {flying_drops().m_plain_pictures, flying_drops().m_lit_pictures}) {
+                say_item(*pool.group(id)->m_held);
+                say(pool.group(id)->m_held->m_object.m_item->m_mix[1]);
+            }
+            say_groups(true);
+            for (const char* const each : {"Spin", "Scl", "Sclfadein", "SpinScl"}) say_movement(each);
+            say(uint32_t(crt::random()));
+        } else if (what == "has") {
+            std::string bank, name;
+            words >> bank >> name;
+            const PictureStrip* const its = pool.strip(StringId(bank.c_str()), StringId(name.c_str()));
+            if (its) say(its->m_count), say(its->m_column), say(its->m_row), say(uint32_t(its->m_loops)), say(uint32_t(its->m_across)), say(uint32_t(its->m_up)), say(its->m_speed);
+        } else if (what == "fly") {
+            const DropKind kind = DropKind(next());
+            const Vector3 toward = three();
+            const float distance = real(), seconds = real();
+            const Vector3 at = three();
+            flying_drops().start({kind, &entities[0], toward, distance, StringId(""), {0, 0, 0}, {0, 0, 0}, seconds, false, false, false}, at, nullptr);
+            say_groups(false), say(uint32_t(crt::random()));
+        } else if (what == "drop") {
+            FlyingDrop& its = flying_drops().m_drops[next()];
+            const uint32_t how = next();
+            if (how == 0) its.use(next());
+            if (how == 1) its.show(next());
+            if (how == 2) its.set_size(real());
+            if (how == 3) its.set_opacity(real());
+            if (how == 4) its.put_at(three());
+            say(uint32_t(its.m_used)), say(uint32_t(its.m_shown)), say(its.m_at), say(its.m_opacity), say(its.m_size), say(uint32_t(its.m_pictures.size()));
+        } else if (what == "all") {
+            pool.step(real()), say_groups(false);
         } else if (what == "step") {
             pool.step(real());
             const BillboardsInPass& object = group->m_held->m_object;

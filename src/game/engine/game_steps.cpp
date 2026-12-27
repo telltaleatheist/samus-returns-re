@@ -31,7 +31,7 @@ void read_language_texts() {
 }
 
 void read_item_drops() {}
-void load_item_drop_models() { flying_drops().read_amounts(); }
+void load_item_drop_models() { flying_drops().make_pictures(), flying_drops().read_amounts(); }
 void give_renderer_its_callbacks() {}
 void unload_all(unsigned) {
     flying_drops().forget();                         // in 0x001329FC

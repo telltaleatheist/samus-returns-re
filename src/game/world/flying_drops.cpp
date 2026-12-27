@@ -15,8 +15,6 @@ FlyingDrops& flying_drops() {
     return drops;
 }
 
-void FlyingDrop::use(bool on) { m_used = m_shown = on; }
-
 void FlyingDrop::leave_group() {
     CSpawnGroupComponent* const its = m_group.get();
     if (its) its->drop_is_gone();
@@ -40,6 +38,7 @@ void FlyingDrops::start(const DropAsked& asked, const Vector3& from, CSpawnGroup
         ++group->m_others;
         its.m_group = group;
     }
+    take_pictures(its, at);
     its.put_at(at);
     its.m_aims_at = asked.raw_offset;
     its.m_attracted = asked.attracted, its.m_fades = asked.fades, its.m_taken_at_once = asked.taken_at_once;
