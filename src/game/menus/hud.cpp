@@ -5,6 +5,7 @@
 #include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
+#include "game/menus/menu_manager.h"
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
 #include "game/world/component.h"
@@ -19,6 +20,12 @@ constinit CClass CHUD::s_class = a_class<CHUD, CDisplayObjectContainer>("CHUD");
 
 namespace {
 
+constexpr float kNear = 0x1.4f8b58p-17f;                 // 1e-5
+
+CDisplayObject* harm_light(const CHUD* hud) {
+    return part_of<CDisplayObject>(part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(hud, "UpperComposition"), "StatusComposition"), "UpperScreenHighlight");
+}
+
 const CLifeComponent* life_of_player() {
     const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
     return player ? life_of(*player) : nullptr;
@@ -26,11 +33,12 @@ const CLifeComponent* life_of_player() {
 
 }  // namespace
 
-// Left out: the flash for steady harm (0x004F952C), and that it hears of the beams, the abilities and Aeion (four more listeners).
+// Left out: that it hears of the beams, the abilities and Aeion (four more listeners).
 void CHUD::on_start() {
     CDisplayObjectContainer::on_start();
     m_locked = false;
     mF0 = true;
+    change_harm(Harm::kNone);                            // in 0x004F952C
     m_hears_items = {this, [](void* who, const ItemChange& change) { return static_cast<CHUD*>(who)->hear_of_item(change), true; }};
     m_hears_second_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_ammo(), true; }};   // @ 0x004F9A54
     m_hears_life = {this, [](void* who) { return static_cast<CHUD*>(who)->show_energy(false), true; }};   // @ 0x004F88BC
@@ -57,10 +65,67 @@ void CHUD::show_energy(bool always) {
 }
 
 void CHUD::show_energy(float energy, float most, bool always) {
-    constexpr float kNear = 0x1.4f8b58p-17f;             // 1e-5
     if (!always && !(m_energy - kNear > energy) && m_energy + kNear >= energy) return;
     m_energy = energy;
     if (m_menu) m_menu->set_energy(energy, most);         // FIX (A): the original reads through null
+}
+
+// What goes on harming her shows nothing. Nor does low energy: nothing was found that sets either of its two values. docs/menus.md, "The HUD".
+void CHUD::choose_harm() { change_harm(m_harm_goes_on || m_energy - kNear > m_least_energy ? Harm::kGoesOn : m_energy_is_low ? Harm::kLowEnergy : Harm::kNone); }
+
+void CHUD::change_harm(Harm next) {
+    m_next_harm = next;
+    if (!m_steps_harm) change_harm();
+}
+
+void CHUD::change_harm() {
+    if (m_next_harm == Harm::kNothing) return;
+    if (m_harm != m_next_harm) {
+        if (m_harm == Harm::kLowEnergy) leave_low_energy();
+        if (m_harm == Harm::kHit) m_hit_goes_on = -1;
+        m_harm = m_next_harm;
+        if (m_harm == Harm::kHit) m_hit_goes_on = m_hit_seconds;
+    }
+    m_next_harm = Harm::kNothing;
+}
+
+void CHUD::step_harm(float) {
+    m_steps_harm = true;
+    change_harm();
+    for (int changes = 0; changes < 10 && m_harm != Harm::kNothing; ++changes) {
+        if (m_harm == Harm::kLowEnergy) step_low_energy();
+        if (m_harm == Harm::kGoesOn && !m_harm_goes_on) choose_harm();
+        if (m_next_harm == Harm::kNothing) break;
+        change_harm();
+    }
+    m_steps_harm = false;
+}
+
+// Not known to happen in the game; preserved. The light pulses.
+void CHUD::step_low_energy() {
+    if (!m_energy_is_low || !(m_energy - kNear <= m_least_energy)) return choose_harm();
+    CDisplayObject* const light = harm_light(this);
+    if (!light || light->is_fading()) return;
+    paint(light, {0.6f, 0.2f, 0.2f, 1});
+    light->fade_to({0, 0, 0, 1});
+    light->start_fading(0.35f);
+}
+
+// The same.
+void CHUD::leave_low_energy() {
+    CDisplayObject* const light = harm_light(this);
+    if (!light) return;
+    paint(light, {0, 0, 0, 1});
+    light->start_fading(-1);
+}
+
+// Left out: that it waits while the pause menu is open (its +0x151), the abilities' cross (0x004F7CE0) and Aeion that is used up (0x004F8930).
+void CHUD::step(float seconds) {
+    if (m_menu && g_menus && !g_menus->m_pauses_game && !g_menus->m_pauses_game_too) {
+        if ((m_next_harm == Harm::kNothing ? m_harm : m_next_harm) == Harm::kNone) choose_harm();
+        step_harm(seconds);
+    }
+    CDisplayObjectContainer::step(seconds);
 }
 
 // Left out: the tanks, which only the menu sets, and the cross of the abilities (0x004FA808).
@@ -119,6 +184,13 @@ CallAnswer CHUD::call(uint32_t name, const CallArguments* arguments) {
             if (arguments->yes(0)) show_energy(true);
             break;
         case "UpdateSecondaryGunsInfo"_name: show_ammo(); break;
+        case "OnContinuousDamageStart"_name:
+            if (!m_harm_goes_on) m_harm_goes_on = true, choose_harm();
+            break;
+        case "OnContinuousDamageEnd"_name: case "ResetContinuousDamage"_name:
+            if (m_harm_goes_on) m_harm_goes_on = false, choose_harm();
+            break;
+        case "StartImpactDamageAnimation"_name: m_hit_seconds = arguments->number(0), change_harm(Harm::kHit); break;
         case "OnPlayerDead"_name: break;
         default: log_once("Scripts call functions of the HUD that do nothing yet");
     }

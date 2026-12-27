@@ -881,7 +881,7 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 ### The HUD
 
 `CHUD` hears of changes and the menu has the numbers. It is one of those who listen in the game ([game-object.md](game-object.md), "Who listens"): in ours to Samus's energy (0x4F88BC), to her secondary guns (0x4F9A54) and to what she has (0x4FA29C, for "ITEM_MAX_LIFE").
-Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
+Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the secondary guns (`UpdateSecondaryGunsInfo`), for steady harm, for `LockEnabled` and `UnlockEnabled` work, the others do nothing in ours.
 
 - **Three panels** come and go with state 2, by its time: the upper from above, the lower from below, the one at the side from the right (0x472264). They aren't seen before.
 - **A number counts** to its new amount (0x478D54, 0x47F864). It waits for 0.15 seconds, in which its flare comes, and then goes 2.5 in each 30th of a second. A loss of 75 or a gain of 150 and more is counted faster, by how much it is.
@@ -893,9 +893,18 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
   asked for.
 
+- **Steady harm** has four states of its own (0x4FC67C, 0x6A96B0, 0x6A97A4), and none of them shows anything in play:
+  - 0, nothing; 2, something goes on harming her, by the scripts' `OnContinuousDamageStart` and `...End`. Their functions are empty.
+  - 1, her energy is low: a light, `UpperScreenHighlight`, pulses in red, 0.35 seconds each time (0x4F8740). That needs the flag +0x1F4, and a value at +0x1EC that isn't below her energy. The constructor (0x4FD444) sets the second to -1
+    and leaves the first out. **Nothing was found that sets either.** Searched: all stores to these offsets in the menus' code, the HUD's code for sums that give them, the registered fields (it has none), and the three places that take a widget as
+    a `CHUD` (0x109E74, 0x251C84, 0x45648C). Not searched: a store by an address worked out elsewhere. With -1 there the HUD is in state 2 as soon as it has her energy.
+  - 3, a hit, for a time (`StartImpactDamageAnimation`): it keeps the time and does nothing with it. No script of the game calls it; the abilities' listener asks for the same state (0x4F7808, not ported), and lights the same part in red by itself.
+
+  Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end, the areas that harm (0x3BD0D0, 0x3BCF58), isn't ported.
+
 **Not ported**, and not seen in ours:
 
-- the flash while something harms her steadily (0x4FC67C, 0x4F952C), and what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
+- what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
 - Aeion's bar (0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0) and the cross of its abilities (0x4F7CE0, 0x4F8930, 0x4FA3D0, 0x4F7804, 0x4FA808);
 - the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);

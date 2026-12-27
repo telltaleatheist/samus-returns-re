@@ -2,7 +2,8 @@
 """The HUD in play, ours against the original's: the pause menu made by its script from your own dump (MSR_DUMP), its state 2 (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264) coming, going and
 making way for a cutscene, and Samus's energy, step by step: what the HUD hears (0x4F88BC, 0x4FA29C) and what scripts call (0x4F6EE4), how it counts to a new amount, its flare, its
 tanks and the two alarms (0x4F9994, 0x44F788, 0x478D54, 0x47F864, 0x49CE54, 0x16A0A8). The same of the missiles, super missiles and power bombs, by what she has and which of them she is about to
-fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188).
+fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
+values set by hand; it fails if anything of what runs here sets them.
 
 Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
 import random
@@ -12,6 +13,7 @@ import ingame_menu as im
 import menu_scripts as ms
 from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
+from unicorn import UC_HOOK_MEM_WRITE
 
 PLAYER, LIFE, HAS, GUN = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10)
 scene = {"cutscene": 0, "gun": 0}
@@ -55,7 +57,7 @@ def bits(value):
 
 
 LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x48ACC0, 0x475A00, 0x498900, 0x470CF8, 0x4787D8, 0x46D95C,
-            0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x4FC67C, 0x49E2A4, 0x480BD8)
+            0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x49E2A4, 0x480BD8)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: 0, 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
 
@@ -78,6 +80,13 @@ def make():
     uc.mem_write(take, bytes(0x110))
     put(word(CUTSCENES), take)
     call(0x4F6DEC, hud(), menu())
+    call(0x4F952C, hud())                           # of the HUD's start, which is stood in for
+    for value in hud() + 0x1EC, hud() + 0x1F4:
+        uc.hook_add(UC_HOOK_MEM_WRITE, set_by_the_game, begin=value, end=value + 3 if value == hud() + 0x1EC else value)
+
+
+def set_by_the_game(*of_it):
+    raise SystemExit(f"the original sets a value of the HUD that was thought to be set by nothing, at 0x{uc.reg_read(sc.PC):08X}")
 
 
 def life(energy, most, there=1):
@@ -133,13 +142,30 @@ def seen():
     look(*SHOWN)
 
 
+def harm(least=None, low=None):
+    """The HUD's own step, after the two values are set by hand."""
+    at = hud()
+    if least is not None:
+        put(at + 0x1EC, bits(least))
+        uc.mem_write(at + 0x1F4, bytes([low]))
+    if 0x4FC7AC in im.OWN:
+        uc.hook_del(im.OWN.pop(0x4FC7AC))
+    uc.mem_write(menu() + 0x151, b"\1")              # the pause menu isn't open
+    call(0x4FC7AC, at, floats=(bits(0.0625),))
+    now, before = (word(at + o) for o in (0x1B4, 0x1B8))
+    out.append(f"harm {word(now + 8) if now else 4} {word(at + 0x1E0)} {uc.mem_read(at + 0x1E4, 1)[0]} {uc.mem_read(at + 0x1F5, 1)[0]} {word(at + 0x1F8):08x} {word(at + 0x1FC):08x}\n")
+    fade = call(0x4A8944, im.part(STATUS + "UpperScreenHighlight"))
+    call(word(word(fade) + 0xC), fade, floats=(bits(0.0625),))
+    look(STATUS + "UpperScreenHighlight")
+
+
 def steps(count):
     for _ in range(count):
         call(0x49DFDC, menu(), floats=struct.unpack("<I", struct.pack("<f", 0.0625)))
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
 
 
 def script(number, line):
@@ -185,8 +211,8 @@ def commands():
     yield "hud_life", 99, 299
     yield "hud_hears", "ITEM_MAX_LIFE"
     yield "hud_steps", 3
-    yield from script(0, "hud.UpdatePlayerMaxEnergy()")
-    yield from script(1, "hud.UpdatePlayerEnergy(true)")
+    yield from script(0, "hud:UpdatePlayerMaxEnergy()")
+    yield from script(1, "hud:UpdatePlayerEnergy(true)")
     yield "hud_steps", 2
     yield "hud_life", 299, 299
     yield "hud_hears", "ITEM_MAX_LIFE"
@@ -206,11 +232,11 @@ def commands():
     yield "ingame_rest",
     yield "hud_steps", 22
     yield "hud_life", 1099, 1099
-    yield from script(2, "hud.OnPlayerRevived()")
+    yield from script(2, "hud:OnPlayerRevived()")
     yield "hud_play",
     yield "hud_play",
     yield "hud_steps", 40
-    for i, line in enumerate(("hud.LockEnabled(false)", "hud.UnlockEnabled()", "hud.LockEnabled(true)", "hud.UpdatePlayerEnergy(false)", "hud.UpdatePlayerEnergy()", "hud.OnPlayerDead()", "hud.OnPlayerRevived(1)")):
+    for i, line in enumerate(("hud:LockEnabled(false)", "hud:UnlockEnabled()", "hud:LockEnabled(true)", "hud:UpdatePlayerEnergy(false)", "hud:UpdatePlayerEnergy()", "hud:OnPlayerDead()", "hud:OnPlayerRevived(1)")):
         yield from script(3 + i, line)
         yield "hud_steps", 1
     # What is fired: none yet, then missiles, a shot, a drop, all kinds.
@@ -219,9 +245,17 @@ def commands():
         yield "hud_fires", *given
         yield "hud_hears", "second gun"
         yield "hud_steps", 14
-    yield from script(20, "hud.UpdateSecondaryGunsInfo()")
-    yield from script(21, "hud.UpdateSecondaryGunsInfo(1)")
+    yield from script(20, "hud:UpdateSecondaryGunsInfo()")
+    yield from script(21, "hud:UpdateSecondaryGunsInfo(1)")
     yield "hud_steps", 60
+    # Steady harm, by the scripts and by the two values.
+    for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
+                                         ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),
+                                         ("", 2000, 1), ("", -1, 1), ("hud:StartImpactDamageAnimation()", -1, 0), ("hud:ResetContinuousDamage()", 2000, 0))):
+        if line:
+            yield from script(30 + i, line)
+        yield "hud_harm", *values
+    yield "hud_harm", -1, 0
     for _ in range(60):
         if rng.random() < 0.7:
             yield "hud_fires", rng.choice(("Missile", "SuperMissile", "PowerBomb", "-")), *(x for most in (rng.choice((0, 24, 99, 255)), rng.choice((0, 10, 30)), rng.choice((0, 5, 15))) for x in (rng.choice((0, most, rng.randint(0, most), rng.randint(0, most))), most))

@@ -913,6 +913,17 @@ int main() {
             set_cutscene(part[1] == "1");
         } else if (what == "hud_play") {
             ingame_menu(ingame).play_with_hud();
+        } else if (what == "hud_harm") {
+            CHUD& hud = hud_of(ingame_menu(ingame));
+            if (!part[1].empty()) hud.m_least_energy = std::stof(part[1]), hud.m_energy_is_low = part[2] == "1";
+            hud.step(0.0625f);
+            std::printf("harm %u %u %d %d", unsigned(hud.m_harm), unsigned(hud.m_next_harm), hud.m_steps_harm, hud.m_harm_goes_on);
+            show(hud.m_hit_seconds), show(hud.m_hit_goes_on);
+            std::printf("\n");
+            CDisplayObject& light = *hud.find(String("UpperComposition.StatusComposition.UpperScreenHighlight"));
+            light.is_fading();                           // makes the effect
+            light.m_effects[0]->step(0.0625f);
+            show_ingame_part("UpperComposition.StatusComposition.UpperScreenHighlight");
         } else if (what == "hud_steps") {
             step_hud(ingame_menu(ingame), std::stoi(part[1]));
         } else if (what == "ingame_go") {

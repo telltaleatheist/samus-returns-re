@@ -20,7 +20,21 @@ class CHUD : public CDisplayObjectContainer {
     ~CHUD() override;                                     // @ 0x004FD694
     void on_start() override;                             // @ 0x004FB1E8
     void on_entered(const WidgetEvent& event) override;   // @ 0x004FC894
+    void step(float seconds) override;                    // @ 0x004FC7AC
     CallAnswer call(uint32_t name, const CallArguments* arguments) override;   // @ 0x004F6EE4
+
+    // What harms her, for a red light. docs/menus.md, "The HUD".
+    enum class Harm : uint32_t { kNone, kLowEnergy, kGoesOn, kHit, kNothing };
+    Harm m_harm = Harm::kNothing;                         // ours alone: for +0x1B4, one of four objects
+    Harm m_next_harm = Harm::kNothing;                    // +0x1E0
+    bool m_steps_harm = false;                            // +0x1E4, a change waits for the step's end
+    float m_least_energy = -1;                            // +0x1EC, nothing found sets it
+    bool m_energy_is_low = false;                         // +0x1F4, the same; the original doesn't begin it either
+    bool m_harm_goes_on = false;                          // +0x1F5, by scripts
+    float m_hit_seconds = -1;                             // +0x1F8
+    float m_hit_goes_on = -1;                             // +0x1FC
+    void step_harm(float seconds);                        // @ 0x006A97A4
+    void step_low_energy();                               // @ 0x004F8740
 
     CIngameMenu* m_menu = nullptr;                        // +0x394, that it is in. Set at 0x004F6DEC
 
@@ -36,6 +50,10 @@ class CHUD : public CDisplayObjectContainer {
  private:
     void show_energy(bool always);                        // of the one who plays
     void show_energy(float energy, float most, bool always);   // unless it is what is shown, or `always`. @ 0x004F9994
+    void choose_harm();                                   // @ 0x004FC67C
+    void change_harm(Harm next);
+    void change_harm();                                   // @ 0x006A96B0
+    void leave_low_energy();                              // @ 0x004F8680
     void show_ammo();                                     // @ 0x004F9A64
     void hear_of_item(const ItemChange& change);          // @ 0x004FA29C
 
