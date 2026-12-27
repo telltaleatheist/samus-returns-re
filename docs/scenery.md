@@ -26,6 +26,11 @@ Eight bytes of head, which nothing looks at, then six lists (0x195EA4). A list i
 - **Without one of the models in many places, no group is read** (0x195EA4), so nothing would ever be turned on. In the player's files all are there.
 - **One group is turned on at once**, if there is one with the name `sg_ALWAYS_ENABLED` (0x5F2DA8, 0x7663D0). None of the files has it.
 
+**The purple patches below the first level's acid pool are scenery**: `hazarousmud01` to `04`, 53 lumps of dried acid that the level's file puts on stones and ledges, in the groups of four rooms around the pool. Each is a small solid model in one texture, `mud0701_d`,
+dark purple with faint folds. Where no lamp is near only the light that lies on everything falls on it, so it looks flat.
+
+**A material also names a table's texture** (`hazarousmud03_lookup`). No such texture is in any of the cartridge's packs, so nothing is missing for it in ours.
+
 ## Turning a group
 
 0x1D6224 and 0x1D4D24 answer 0 without such a group, 1 when it is done and 2 when it is to be asked again. The first call lists the group's members (0x1E8648), and each call turns a third of them, but at least 255

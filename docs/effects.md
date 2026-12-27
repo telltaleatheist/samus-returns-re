@@ -154,6 +154,9 @@ folder too. Nothing shows of it: all 2,002 things that the game's effects draw h
 **A blocky patch of smoke is the file's own.** The texture `soft`, 32 by 32, holds sixteen pictures of 8 by 8 points that aren't clear at their edges, and `doorchargecharge_heatopenfx` draws one some 60 points wide. Blend, wrap, filter and the turn of the
 texture were compared with what the original sets. Seven parts of other effects cut their texture across without a turn; those weren't looked at.
 
+**A breaking block's flash looks square in a passage** that is one block high. The flash is a round star, two blocks wide and more, 100 in front of the middle of things. All four materials of `breakable_block_undefined/fx/explosion.bcptl` ask for a depth test ("less") and write no depth,
+so the ceiling, the floor and the next block, whose fronts are nearer, cut it off, and only the opening is filled with white. Drawn without that test it is round. Read from the file and seen in ours; no picture of the original was taken.
+
 **Tests of this:** `effect_in_pass` (200 made-up files, 10,671 things done with them) and `effect_in_pass_real` (every file) move, turn, switch, fade and step ours and the original's alike. `effect_in_level` fires the level's own effect in the
 first level: in the order among a shot's pictures, another effect and the level, behind her ship's hull, out of view and back. Then the game fires a hard hit's, and those of a hundred bombs, which leave nothing behind. With `MSR_PICTURES` it also counts the points of the picture that are the effect's.
 
