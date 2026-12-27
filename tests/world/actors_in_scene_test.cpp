@@ -195,7 +195,7 @@ int main() {
 
         const auto look_through = [&](const View& view) {
             CLogicCamera wanted;
-            wanted.controller = StringId("BOSS");
+            wanted.controller = StringId("FREECAMERA");   // whose own ways are not ported: it stays where it is put
             wanted.is_static = true;
             wanted.position = view.from;
             const float x = view.to.x - view.from.x, y = view.to.y - view.from.y, z = view.to.z - view.from.z, away = std::sqrt(x * x + y * y + z * z);
