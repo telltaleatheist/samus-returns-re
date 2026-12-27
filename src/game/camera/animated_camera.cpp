@@ -1,19 +1,30 @@
 #include "game/camera/animated_camera.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstring>
 #include <string>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/camera/camera_component.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/camera_animation.h"
+#include "game/graphics/held_model.h"
 #include "game/graphics/scene_layers.h"
 #include "game/math/ease.h"
 #include "game/math/matrix.h"
+#include "game/math/vector2.h"
 #include "game/reflection/declare.h"
+#include "game/resource/model_file.h"
 #include "game/script/arguments.h"
 #include "game/script/script_host.h"
+#include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/model_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/shared_animations.h"
 #include "game/world/sub_areas.h"
 
@@ -80,6 +91,14 @@ Vector3 by_sine(float share, const Vector3& from, const Vector3& to) {   // @ 0x
     return kept({from.x * rest + to.x * sine, from.y * rest + to.y * sine, from.z * rest + to.z * sine});
 }
 
+// Which of the file's cameras has that name, or -1. @ 0x001BE2F4
+int32_t camera_named(const KeptCameraAnimation* animation, const char* name) {
+    if (!animation || !animation->m_file) return -1;
+    const std::vector<resource::MovedCamera>& cameras = animation->m_file->cameras();
+    const auto its = std::ranges::find_if(cameras, [name](const resource::MovedCamera& each) { return !std::strcmp(each.name, name); });
+    return its == cameras.end() ? -1 : static_cast<int32_t>(its - cameras.begin());
+}
+
 }  // namespace
 
 constinit CClass CAnimatedCameraCtrl::s_class = a_class<CAnimatedCameraCtrl, CCameraBoundaryCtrl>("CAnimatedCameraCtrl");
@@ -92,13 +111,14 @@ void CAnimatedCameraCtrl::let_go() {
     m_animation = nullptr;
 }
 
-void CAnimatedCameraCtrl::take_file(const script::Properties& options, const StringId& file) {
+void CAnimatedCameraCtrl::take_file(const script::Properties& options, const StringId& file, CEntity* around) {
     static const StringId kEntity("Entity"), kByHand("ManuallyControlled"), kAtStart("StartCallback"), kAtEnd("EndCallback"), kRaw("RawChange"),
         kExitTime("ExitInterpTime"), kEnterCurve("InitInterpCurve"), kExitCurve("ExitInterpCurve"), kExitKeeps("ExitInterpStoringValues"), kFrame("IniFrame"),
         kFactor("InitInterpFactor"), kEnterTime("InitInterpTime"), kDuration("Duration"), kNextEases("ResetInterpOnPossess"), kX("AnimPosOffsetX"),
-        kY("AnimPosOffsetY"), kZ("AnimPosOffsetZ");
+        kY("AnimPosOffsetY"), kZ("AnimPosOffsetZ"), kBoundaries("UseBoundaries");
     let_go();
-    if (!options.get(kEntity, std::string()).empty()) log_once("Not ported yet: a file that moves the camera around somebody (0x00185954)");
+    if (const std::string name = options.get(kEntity, std::string()); !around && !name.empty()) around = game_entities().find(StringId(name.c_str()), EntityLists::kAsScripts);
+    m_keeps_to_region = options.get(kBoundaries, true) && around;
     m_by_hand = options.get(kByHand, false);
     m_at_start = String(options.get(kAtStart, std::string()).c_str());
     m_at_end = String(options.get(kAtEnd, std::string()).c_str());
@@ -115,12 +135,58 @@ void CAnimatedCameraCtrl::take_file(const script::Properties& options, const Str
     m_offset = {options.number(kX, 0), options.number(kY, 0), options.number(kZ, 0)};
     m_file = file;
     m_animation = KeptCameraAnimation::load(g_shared_animations->resources(), file).release();
-    m_which = 0;                                         // "AnimID" and the side are only asked for somebody
+    m_around = EntityHandle(around);
+    m_turn = {0, 0, 0};
+    m_which = 0;
+    if (around) take_side(options, *around);
     m_file_time = frame > 0 ? static_cast<float>(frame) * 0x1.111112p-5f : 0.0f;   // a 30th
     m_since = 0;
     if (!m_camera || m_part->first() != this) return;
     start();
     m_from = m_now;
+}
+
+// By the camera's name; else the side that somebody looks to chooses.
+// FIX (A): without a model part or a file the original reads through null. docs/fixes.md
+void CAnimatedCameraCtrl::take_side(const script::Properties& options, CEntity& around) {
+    static const StringId kCamera("AnimID"), kOtherSide("InvertSide"), kOtherWay("InvertAng");
+    constexpr float kQuarter = 0x1.921fb6p+0f;                       // at 0x001867F4, 0x001867F0
+    if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(around.way(game::Way::kModelUpdater)); model && model->m_held) model->m_held->step_at_once(0, false);
+    const std::string given = options.get(kCamera, std::string());
+    const bool left = given.empty() && crt::le_or_nan(around.place.matrix().rows[0][2], 0.0f) != options.get(kOtherSide, false);
+    const bool other_way = options.get(kOtherWay, false);
+    const int32_t which = camera_named(m_animation, !given.empty() ? given.c_str() : left ? "CameraLeft" : "CameraRight");
+    m_which = which < 0 ? 0 : static_cast<uint32_t>(which);
+    if (which >= 0) m_turn.y = left == other_way ? kQuarter : -kQuarter;
+    else if (other_way) m_turn.y = -kQuarter;
+}
+
+void CAnimatedCameraCtrl::forget_ground() {
+    m_stays = false;
+    m_ground = {0, 0, 0};
+    m_action = StringId();
+}
+
+// Where it stands, as its action has it, for as long as it does the same.
+void CAnimatedCameraCtrl::find_ground(CEntity& around) {
+    static const StringId kFloor("DC_Floor");
+    constexpr const char* kWhole = "FullBody";
+    const CAnimationComponent* const its = animation_of(around);
+    if (!its) {
+        place_of_joint(around, kFloor, &m_ground);
+        return;
+    }
+    const Action* const action = its->action_in(kWhole);
+    const StringId name = action ? action->name : StringId();
+    if (m_action.empty()) m_action = name;
+    if (m_stays) return;
+    if (m_action != name) {
+        m_stays = true;
+    } else if (!action_has(around, "Camera Ignore DC_Floor Offset Update")) {
+        Matrix joint = scale_matrix(1, 1, 1);
+        its->joint_in(its->seconds_in(kWhole), action, kFloor, &joint);
+        m_ground = {joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]};
+    }
 }
 
 void CAnimatedCameraCtrl::play_now() {
@@ -132,6 +198,7 @@ void CAnimatedCameraCtrl::play_now() {
 
 void CAnimatedCameraCtrl::start() {
     m_has_exit = m_has_next = false;
+    forget_ground();
     const SubAreaState* const area = g_sub_areas ? g_sub_areas->now() : nullptr;
     m_sub_area = area ? area->m_area->m_name : StringId();
     if (!m_sub_area.empty()) g_sub_areas->keep(m_sub_area, kAllSubAreaParts, true);
@@ -163,10 +230,14 @@ void CAnimatedCameraCtrl::stop() {
 }
 
 void CAnimatedCameraCtrl::begin(CameraObject& camera) {
-    if (is_over()) m_has_exit = m_has_next = false;
+    if (is_over()) {
+        m_has_exit = m_has_next = false;
+        forget_ground();
+    }
     m_camera = &camera;
     stand_as_camera();
     m_from = m_now;                                      // CCameraCtrl::begin already looks where to go
+    if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = player->place.place();
     CCameraCtrl::begin(camera);
     start();
     m_from = m_now;
@@ -188,12 +259,16 @@ void CAnimatedCameraCtrl::look_for() {
         Vector3 place{0, 0, 0}, target{0, 0, 0};
         float field = m_part->m_field, roll = m_part->m_roll;
         m_animation->at(m_file_time, m_which, place, target, field, roll);
-        place = sum(place, m_offset);
-        target = sum(target, m_offset);
+        place = msr::turned(sum(place, m_offset), m_turn);
+        target = msr::turned(sum(target, m_offset), m_turn);
+        if (CEntity* const around = m_around.get()) find_ground(*around);
+        place = sum(place, m_ground);
+        target = sum(target, m_ground);
         if (m_camera) {
             const CameraView& view = *m_camera->m_object.m_view;
             m_wanted.position = sum(placed(turn_by(view.m_carrier_angles), place), view.m_carrier);
         }
+        if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = player->place.place();
         const Vector3 ahead = way(place, target);
         const float by = canonical(1.0f / canonical(long_is(ahead) + 0x1.a36e2ep-14f));   // 0.0001
         m_wanted.direction = kept({ahead.x * by, ahead.y * by, ahead.z * by});
@@ -234,12 +309,29 @@ void CAnimatedCameraCtrl::look_for() {
     }
 }
 
+void CAnimatedCameraCtrl::look_at_followed(bool jumps) {
+    if (m_stands_still) return;
+    const auto go_there = [this] { m_now.position = m_wanted.position, m_now.direction = m_wanted.direction; };
+    if (jumps) go_there();
+    if (Vector3 target = m_followed; m_keeps_to_region) keep_inside(target);
+    if (jumps) go_there();
+    m_last_wanted = m_wanted.position;
+}
+
 void CAnimatedCameraCtrl::step(float delta) {
+    static const StringId kSpeed("Anim Speed"), kTimes("Speed Multiplier");
     const float all = length();
     if (!m_by_hand) {
-        m_since = canonical(m_since + delta);
-        if (!m_time_of_other) {
-            m_file_time = canonical(m_file_time + delta);
+        const CEntity* const around = m_around.get();
+        const CAnimationComponent* const its = around ? animation_of(*around) : nullptr;
+        float times = 1.0f;
+        if (its) its->tag_number(kSpeed, kTimes, &times);
+        const float passes = canonical(its && its->m_back ? -(delta * times) : delta * times);
+        m_since = canonical(m_since + passes);
+        if (m_time_of_other) {
+            if (its) m_file_time = its->seconds_in("FullBody");
+        } else {
+            m_file_time = canonical(m_file_time + passes);
             if (m_loops && m_file_time >= all) m_file_time = canonical(m_file_time - all);
         }
     }

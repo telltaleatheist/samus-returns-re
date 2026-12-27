@@ -1,4 +1,4 @@
-// Our side of tests/world/camera.py and, after "fresh files", of camera_files.py, after "fresh shakes" of camera_shakes.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
+// Our side of tests/world/camera.py and, after "fresh files", of camera_files.py, after "fresh around" of camera_around.py, after "fresh shakes" of camera_shakes.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -9,25 +9,34 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/camera/animated_camera.h"
+#include "game/camera/camera_around.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/camera_animation.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/scene_layers.h"
+#include "game/graphics/shader_list.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/resource/graphics_resource.h"
 #include "game/script/arguments.h"
+#include "game/world/actor_classes.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
 #include "game/world/shared_animations.h"
@@ -93,6 +102,54 @@ void show_file(const CAnimatedCameraCtrl& c) {
     c.m_animation ? say(&c.m_animation->m_seconds, 1) : void(std::printf(" -"));
     std::puts("");
 }
+
+void show_around(const CAnimatedCameraCtrl& c) {
+    std::printf("around %d %u", c.m_around.get() != nullptr, c.m_which);
+    say(&c.m_turn, 3);
+    std::printf(" %s %d", c.m_action.c_str(), c.m_stays);
+    say(&c.m_ground, 3);
+    std::printf(" %d", c.m_keeps_to_region);
+    say(&c.m_followed, 3), say(&c.m_wants_to_follow, 3), say(&c.m_last_wanted, 3);
+    std::puts("");
+}
+
+struct ModelPart : CComponent {
+    DrawnModel* drawn_model() override { return &thing; }
+    DrawnModel thing;
+};
+
+// Whom a file is played around: as in actions_probe.cpp.
+struct Creature {
+    AnimationTreeFiles trees;
+    ActorClasses actors;
+    ModelPart model;
+    CEntity entity;
+    CAnimationComponent part;
+    CCharClassComponent settings;
+
+    Creature(file::Registry& devices, resource::ResourceManager& resources) : trees(devices), actors(devices) {
+        g_animation_tree_files = &trees;
+        model.thing.show(resources.load(StringId("one.bcmdl"), resource::Group::Graphics, resource::kPlain));
+        entity.actor_class = actors.use(StringId("creature"), "creature.bmsad");
+        entity.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+        part.entity = model.entity = &entity;
+        part.start();
+        part.settings = &settings;
+        part.m_tree = trees.make(StringId("t.bmsat")).release();
+        entity.place.take_angles({0.3f, 0, 0});   // as tree_steps.py makes the original's
+        model.thing.move(entity.place);
+        part.m_tree->belong_to(entity);
+        acts(true);
+    }
+    ~Creature() {
+        delete std::exchange(part.m_tree, nullptr);
+        entity.ways = {};
+        entity.actor_class = nullptr;
+        g_animation_tree_files = nullptr;
+    }
+    bool acts() const { return entity.way(Way::kAnimation); }
+    void acts(bool on) { entity.ways[static_cast<size_t>(Way::kAnimation)] = on ? &part : nullptr; }
+};
 
 // Which shake it, what each preset keeps, and the next random number.
 void show_shakes(const CCameraComponent& part) {
@@ -167,12 +224,21 @@ int main() {
     g_frame_drawing = drawing;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only its speed
+    GameClock clock;
+    clock.m_delta = 1.0f / 30;
+    g_clock = &clock;
     bool with_files = false;
     Kept rom, save;
-    const auto files = file::start_files(&rom, &save);
-    const auto resources = resource::start_resources(&files->devices);
-    resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
-    SharedAnimations shared(*resources);
+    auto files = file::start_files(&rom, &save);
+    std::unique_ptr<resource::ResourceManager> resources;
+    std::unique_ptr<SharedAnimations> shared;
+    const auto start_resources = [&] {
+        resources = resource::start_resources(&files->devices);
+        resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
+        shared = std::make_unique<SharedAnimations>(*resources);
+        g_shared_animations = shared.get();
+    };
+    start_resources();
     lua::g_state = lua::new_state();
     add_calls(lua::g_state, "cutscene", {"OnAnimatedCameraStarted", "OnAnimatedCameraFinished"});
     add_calls(lua::g_state, "Cut", {"Begins", "Ends"});
@@ -180,7 +246,8 @@ int main() {
     std::unique_ptr<EntityLists> lists;
     std::deque<CLogicCamera> cameras;
     CEntity player;
-    bool with_shakes = false;
+    bool with_shakes = false, with_around = false;
+    std::unique_ptr<Creature> creature;
     CEntity* entity = nullptr;
     CCameraComponent* part = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
@@ -201,14 +268,66 @@ int main() {
             entity = nullptr, part = nullptr;
             cameras.clear();
             rom.files.clear();
+            creature.reset();
             what.clear();
             words >> what;
-            with_files = what == "files", with_shakes = what == "shakes";
+            with_around = what == "around";
+            with_files = what == "files" || with_around, with_shakes = what == "shakes";
             drop_camera_presets();
-            g_game->m_entities = with_shakes ? lists.get() : nullptr;
+            g_game->m_entities = with_shakes || with_around ? lists.get() : nullptr;
             crt::seed_random(1);
             g_game->m_speed = 1.0f;
             continue;
+        } else if (what == "store") {
+            words >> what >> name;
+            std::vector<uint8_t>& bytes = rom.files[what];
+            bytes.clear();
+            for (size_t i = 0; i < name.size(); i += 2) bytes.push_back(uint8_t(std::stoul(name.substr(i, 2), nullptr, 16)));
+            continue;
+        } else if (what == "creature") {
+            // Nothing of the last one's files is kept.
+            delete std::exchange(g_shader_list, nullptr);
+            shared.reset();
+            resources.reset();
+            files.reset();
+            files = file::start_files(&rom, &save);
+            start_resources();
+            g_shader_list = new ShaderList(files->devices, *resources);
+            creature = std::make_unique<Creature>(files->devices, *resources);
+            continue;
+        } else if (what == "looks") {
+            Matrix place = scale_matrix(1, 1, 1);
+            for (int i = 0; i < 12; ++i) place.rows[i / 4][i % 4] = number();
+            creature->entity.place.take_matrix(place);
+            creature->model.thing.move(creature->entity.place);
+        } else if (what == "gone") {
+            creature->entity.m_link.renew();
+        } else if (what == "acts") {
+            creature->acts(flag());
+        } else if (what == "around") {
+            words >> name;
+            part->play_file(options_of(words), StringId(name.c_str()), &creature->entity);
+        } else if (what == "seal") {
+            game::CameraAround how{.file = text()};
+            how.camera = text(), how.exit_seconds = number(), how.other_side = flag(), how.loops = flag();
+            play_camera_around(&creature->entity, how);
+        } else if (what == "starts") {
+            words >> name;
+            if (creature->acts()) {
+                std::printf("may %d\n", creature->part.may_play(StringId(name.c_str()), kAgain));
+                const bool started = creature->part.play(StringId(name.c_str()), 0.0f, kAgain, 0);
+                std::printf("started %d\n", started);
+            }
+        } else if (what == "advance") {
+            double seconds = 0;
+            words >> seconds;
+            if (creature->acts()) {
+                creature->part.step(float(seconds));
+                ++g_step_count;
+                creature->model.thing.step_at_once(float(seconds), true);
+            }
+        } else if (what == "backward") {
+            creature->part.m_back = flag();
         } else if (what == "make") {
             words >> name;
             make_camera_entity(*lists, name.c_str());
@@ -306,13 +425,15 @@ int main() {
             part->stop_shaking();
         } else if (what == "player") {
             player.place.put_at(vector());
-            player.mC8 = number();
-            lists->m_player = flag() ? &player : nullptr;
+            if (with_shakes) player.mC8 = number();
+            lists->m_player = with_around || flag() ? &player : nullptr;
         } else if (what == "carrier") {
             part->m_camera->m_object.m_view->m_carrier = vector(), part->m_camera->m_object.m_view->m_carrier_angles = vector();
         }
         show(*entity, part);
         if (with_shakes && part) show_shakes(*part);
-        if (with_files && part) show_file(*static_cast<const CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED"))));
+        const auto* const animated = with_files && part ? static_cast<const CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED"))) : nullptr;
+        if (animated) show_file(*animated);
+        if (animated && with_around) show_around(*animated);
     }
 }

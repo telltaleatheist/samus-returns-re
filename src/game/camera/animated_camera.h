@@ -6,6 +6,7 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/camera/boundary_camera.h"
+#include "game/world/entity.h"
 
 namespace msr::script { struct Properties; }
 
@@ -25,14 +26,14 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     ~CAnimatedCameraCtrl() override;                                 // @ 0x0035112C
 
     // That file is what moves it from now on, as the options say, which a script gives. When it has the camera it starts at once.
-    // @ 0x00185954, without somebody it is played around
-    void take_file(const script::Properties& options, const StringId& file);
+    // around: whom it is played around, or null: then the options may name it. @ 0x00185954
+    void take_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr);
     void stop();                                                     // @ 0x00163DB8, if it is under way
 
     void begin(CameraObject& camera) override;                       // @ 0x00350D60
     void end() override;                                             // @ 0x00350EF4
     void look_for() override;                                        // @ 0x00350054
-    void look_at_followed(bool) override {}                          // @ 0x003509C0, which does nothing without somebody
+    void look_at_followed(bool jumps) override;                      // @ 0x003509C0
     void step(float delta) override;                                 // @ 0x00350A9C
     bool is_over() const override { return m_state == kOver; }       // @ 0x0034FFF8
 
@@ -63,21 +64,29 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     // +0x2E4 not kept, 1 byte: "ExitWantsToForceEntitiesInFOV"
     bool m_next_eases = false;               // +0x2E5, "ResetInterpOnPossess": at the end every controller eases again
     Vector3 m_offset{0, 0, 0};               // +0x2E8, "AnimPosOffsetX", Y and Z
-    // +0x2F4 not kept, 32 bytes: whom it is played around, the turn that takes, and where the file's camera looks
+    EntityHandle m_around;                   // +0x2F4, whom it is played around
+    Vector3 m_turn{0, 0, 0};                 // +0x2F8, angles: how the file's places are turned for that
+    // +0x304 not kept, 16 bytes: where the file's camera looks, which nothing was seen to read, and four bytes not known
     uint16_t m_state = kNotStarted;          // +0x314
     CameraStand m_from;                      // +0x318, where it was when the file started
+    StringId m_action;                       // +0x33C, what whom it is played around did as it began
     bool m_has_exit = false;                 // +0x340, m_exit_from is kept
     CameraStand m_exit_from;                 // +0x344
     bool m_has_next = false;                 // +0x368, m_next is kept
     CameraStand m_next;                      // +0x36C, where the next controller wants to be
-    // +0x390 not kept, 17 bytes: for whom it is played around, and "SoundListener"
+    bool m_stays = false;                    // +0x390, m_ground doesn't change any more, as another action began
+    Vector3 m_ground{0, 0, 0};               // +0x394, where its joint "DC_Floor" is: the file's places are from there
+    // +0x3A0 not kept, 1 byte: "SoundListener"
     bool m_next_moves = false;               // +0x3A1, "UpdateGoalParamsOnExitInterpolation": m_next is looked for again in every step
     bool m_loops = false;                    // +0x3A2, "LoopAnim"
-    bool m_time_of_other = false;            // +0x3A3, "UseRelativeAnimTime": its time is that of whom it is played around, so without somebody it stands
+    bool m_time_of_other = false;            // +0x3A3, "UseRelativeAnimTime": its time is that of m_around's action, and without one it stands
     StringId m_sub_area;                     // +0x3A4, whose parts stay on while it plays
 
  private:
     void let_go();                           // of the file
+    void take_side(const script::Properties& options, CEntity& around);   // which of the file's cameras, and how it is turned. Inline in take_file
+    void find_ground(CEntity& around);       // inline in look_for
+    void forget_ground();                    // inline in two
     void start();                            // @ 0x001A8F5C
     void finish();                           // @ 0x001A9218
     void play_now();                         // inline in both and the step: no more going there

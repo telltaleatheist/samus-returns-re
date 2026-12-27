@@ -67,6 +67,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     const Collider* m_last_region = nullptr;   // +0x150, only compared
 
  protected:
+    void keep_inside(Vector3& target);                               // @ 0x0035C85C
     using Corners = std::array<Vector3, 4>;
     static constexpr Vector2 kUnminded{40.0f, 24.0f};                // so much at each side of what it sees isn't counted. @ 0x00746DA8
     Corners seen_from(const Vector3& eye, float level);              // what a camera there sees at that depth, less that. @ 0x0035C260
@@ -75,7 +76,6 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
  private:
     enum Way : uint32_t { kUpAndDown = 1, kAcross = 2, kBoth = 3 };
 
-    void keep_inside(Vector3& target);                               // @ 0x0035C85C
     Vector2 push_in(Way way) const;                                  // @ 0x0035B0F8
     void move_corners(float x, float y);                             // inline in keep_inside
 };

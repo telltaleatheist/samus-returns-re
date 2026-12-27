@@ -27,8 +27,9 @@ class CCharClassMetroidDNAUsableComponent : public CCharClassUsableComponent {
     StringId m_waits_after;                          // +0xC0, what she does as it is over; m_use_idle once it has all
 };
 
-// vtable 0x006DBA7C. Left out: its cameras, which go around Samus (0x002FA4A0); its sounds and music (0x00593378, 0x005933E0, 0x001B5CB0, 0x001CF684); and that the lower screen shows where the next
-// Metroid is while it wants more (0x00335BF4, 0x00335B40), for which nothing is found here, as where the original has nothing left to show.
+// vtable 0x006DBA7C. Left out: its sounds and music (0x00593378, 0x005933E0, 0x001B5CB0, 0x001CF684); and that the lower screen shows where the next
+// Metroid is while it wants more (0x00335BF4, 0x00335B40), for which nothing is found here, as where the original has nothing left to show;
+// and with that its camera meanwhile (in 0x003F488C).
 class CMetroidDNAUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x270;
@@ -68,6 +69,9 @@ class CMetroidDNAUsableComponent : public CUsableComponent {
     void end_steps(float delta) override;                            // @ 0x003F488C
 
  private:
+    using Its = CCharClassMetroidDNAUsableComponent;
+    // A file that moves the camera is played around her, unless the settings have none.
+    void around_samus(StringId Its::* file, StringId Its::* camera, float exit_seconds, bool loops, const StringId& instead = StringId("")) const;
     const CCharClassMetroidDNAUsableComponent* own() const;          // its settings, or null
     int32_t has(int32_t without) const;                              // how much DNA it has; `without` when nothing is kept of it
     bool should_be_explained() const;                                // she has DNA, and wasn't shown. @ 0x005C2C30

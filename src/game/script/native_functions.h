@@ -31,6 +31,7 @@ int play_camera_fx_preset(lua_State* L);             // @ 0x002340B8
 int play_directional_camera_fx_preset(lua_State* L); // @ 0x00243D84
 int play_music_stream(lua_State* L);                 // @ 0x0022DF04
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
+int play_relative_camera_animation(lua_State* L);    // @ 0x00240E04
 int set_current_environment_preset(lua_State* L);             // @ 0x002424AC
 int set_collision_camera_locked(lua_State* L);                // @ 0x0023EC88
 int set_collision_camera_transition_override(lua_State* L);   // @ 0x002454BC

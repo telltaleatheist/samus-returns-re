@@ -4,7 +4,7 @@ found and lights up (0x3F4F70, 0x3F4FB0), explained (0x3F5A44), used, and takes 
 0x2FB07C. Compared after each: what both do, which of the parts of its model are there with which colors, its effects, how much DNA she has, the pools, what the blackboard has, and all that the part keeps.
 
 Stood in for: actions (0x1E1FF8, 0x203F64, 0x19E888), her inventory (0x1C895C, 0x1A9FE0), the model's own part (0x3AB26C, 0x3AB28C, 0x5BC3A0, 0x586048, 0x586214, 0x5E0D98, 0x1BD000), effects (0x17FF4C, 0x26A488, 0x1B6054, 0x577320), the pools' own part (0x3A7340, 0x3A72A4), what fills
-her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. Left out, as in ours: cameras (0x2FA4A0), sounds and music, the lower screen (0x478138,
+her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. How the camera's file is played (0x2FA4A0) is only looked at, too, and compared in camera_around.py. Left out, as in ours: sounds and music, the lower screen (0x478138,
 0x480BD8, 0x50FF88), and where the next Metroid is (0x335BF4, which finds none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -153,8 +153,11 @@ def approaches():
 
 
 def camera():
+    """0x2FA4A0: around whom, which file, which of its cameras, how long back, to the other side, again and again"""
+    assert guest.arg(1) == now["samus"]
     found["camera"] += 1
-    return 0
+    other, loops = guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 2)
+    return say(f"camera '{guest.text_at(word(word(guest.arg(2)))).decode()}' '{guest.text_at(word(guest.arg(3))).decode()}' {uc.reg_read(S0):x} {other} {loops}")
 
 
 def no_sound():

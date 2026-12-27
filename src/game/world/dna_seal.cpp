@@ -4,6 +4,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "game/camera/camera_around.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
@@ -266,6 +267,13 @@ void CMetroidDNAUsableComponent::take_one() {
     fill_place(now - 1, true, 0x1.f33332p-2f);       // 0.4875
 }
 
+void CMetroidDNAUsableComponent::around_samus(StringId Its::* file, StringId Its::* camera, float exit_seconds, bool loops, const StringId& instead) const {
+    const Its* const its = own();
+    if (!its) return;
+    const StringId& played = instead.empty() ? its->*file : instead;
+    if (!played.empty()) play_camera_around(game_entities().m_first_player.get(), {.file = played, .camera = its->*camera, .exit_seconds = exit_seconds, .loops = loops});
+}
+
 void CMetroidDNAUsableComponent::takes_on(float before) {
     constexpr float kTaken = 0.65f, kNext = 0.9f, kLast = 1.5f;
     if (!is_past(m_since, kTaken)) return;
@@ -283,8 +291,8 @@ void CMetroidDNAUsableComponent::takes_on(float before) {
     glow(0, 1);
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_receive_effect, false, true);
     m_has_all = m_wants == used;
-    log_once("Not ported yet: the cameras that go around Samus as she gives the DNA (0x002FA4A0)");
-    CAnimationComponent* const animation = m_has_all ? animation_of(*entity) : nullptr;
+    if (!m_has_all) return around_samus(&Its::m_end_camera, &Its::m_end_camera_id, -1.0f, false);
+    CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;
     animation->set_default(open_action());
     start_action(*entity, "activating", 0);
@@ -292,7 +300,8 @@ void CMetroidDNAUsableComponent::takes_on(float before) {
 
 void CMetroidDNAUsableComponent::has_all_steps(float before) {
     static const StringId kSmartObject("SMARTOBJECT");
-    constexpr float kDrains = 1.4f, kIsOver = 4.6f;
+    constexpr float kLooks = 0.15f, kDrains = 1.4f, kIsOver = 4.6f;
+    if (is_past(m_since, kLooks) && !is_past(before, kLooks)) around_samus(&Its::m_all_camera, &Its::m_all_camera_id, 1.1f, false, StringId(m_own_camera.c_str()));
     if (is_past(m_since, kDrains) && !is_past(before, kDrains)) {
         drain_pool();
         const CEntity* const platform = m_belongs_to.get();
@@ -307,6 +316,7 @@ void CMetroidDNAUsableComponent::use_steps(float delta) {
     if (m_takes) return takes_on(before);
     if (m_has_all) return has_all_steps(before);
     if (!is_past(m_since, 0x1.ccccccp+0f)) return;
+    around_samus(&Its::m_checking_camera, &Its::m_checking_camera_id, 0, true);
     m_since = 4.6f;
     end_use(true);
 }

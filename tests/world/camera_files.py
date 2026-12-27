@@ -6,7 +6,7 @@ the player's dump that moves a camera, each of its cameras played from its start
 
 ANIMATED has its own functions here, the others that are drawn those of the class that all share, as in camera.py. Written here in place of the original: finding
 the file (0x1B17B8), giving a thing of the scene back (0x19B120) and calling a script (0x18406C). Left empty, so not compared: whom a file is played
-around, whom the camera follows, the player, and the sub-area, whose test is sub_area_parts."""
+around (camera_around.py), whom the camera follows, the player, and the sub-area, whose test is sub_area_parts."""
 import os
 from pathlib import Path
 import struct
@@ -25,7 +25,7 @@ WORDS = {0x708254: "Entity", 0x70882C: "ManuallyControlled", 0x708DD0: "StartCal
          0x708F30: "UpdateGoalParamsOnExitInterpolation", 0x70880C: "LoopAnim", 0x707C98: "UseRelativeAnimTime", 0x708230: "-", 0x7049F8: "-"}
 CURVES = ("Smooth", "Linear", "EaseInOutQuadratic", "EaseOutCubic", "EaseOutQuadratic", "EaseInQuadratic", "Other")
 YES, HEADER = files.RETURN + 0x500, files.RETURN + 0x504
-loaded = {}
+loaded, HOOKS = {}, {}
 
 
 def load():
@@ -40,7 +40,7 @@ def script():
 
 for address, answer in {0x1B17B8: load, 0x19B120: lambda: 0, 0x18406C: script, YES: lambda: 1, HEADER: lambda: files.arg(0)}.items():
     files.CALLED[address] = answer
-    uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
+    HOOKS[address] = uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
 
 def fresh(_files):
@@ -76,7 +76,7 @@ def file(name, content):
     loaded[name] = held
 
 
-def animate(name, *options):
+def animate(name, *options, around=0):
     table = files.allocate(0x100)
     call(0x57CA80, table, 0x3D)
     for option in options:
@@ -92,7 +92,7 @@ def animate(name, *options):
             call({"b": 0x218A3C, "i": 0x6BCCCC}[kind], table, files.SCRATCH + 0x740, int(value))
     nothing = zeros(8)
     files.name_of(name, files.SCRATCH + 0x744)
-    call(0x2EA308, at["part"], table, 0, files.SCRATCH + 0x744, nothing, nothing)
+    call(0x2EA308, at["part"], table, around, files.SCRATCH + 0x744, nothing, nothing)
 
 
 def show():
@@ -120,7 +120,7 @@ files.show = show
 
 # --- the draws ---------------------------------------------------------------------------------------------------------------
 
-def a_file(rng, most=60):
+def a_file(rng, most=60, names=("Camera0", "Camera1")):
     data = bytearray(struct.pack("<4s2I", b"MCAN", 0x30001, 0))
 
     def add(form, *numbers):
@@ -147,7 +147,7 @@ def a_file(rng, most=60):
         singles = [some(-1, 1, length, 0.5), some(0.1, 2, length, 0.5), *(some(1, 9, length, 0.2) for _ in range(3))]
         target = add("3f", *(rng.uniform(-900, 900) for _ in range(3)))
         name = len(data)
-        data.extend(b"Camera%d\0\0" % i + bytes(-(len(data) + 9) % 4))
+        data.extend(names[i].encode() + b"\0\0" + bytes(-(len(data) + len(names[i]) + 2) % 4))
         entries.append(add("2I10fI5f7I", name, 0, length, *(rng.uniform(-900, 900) for _ in range(3)), *(rng.uniform(-3, 3) for _ in range(3)), 1, 1, 1, target,
                            rng.uniform(-1, 1), rng.uniform(0.1, 2), 1.6, 1, 1000, groups, targets, *singles))
     following = 0

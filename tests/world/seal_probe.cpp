@@ -12,6 +12,7 @@
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
+#include "game/camera/camera_around.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
@@ -121,6 +122,7 @@ struct Level {
         usable_its.m_prepare_left = StringId("a6c"), usable_its.m_prepare_right = StringId("a70"), usable_its.m_use_begins = StringId("a74"), usable_its.m_usable_begins = StringId("a78"), usable_its.m_use = StringId("a7c");
         usable_its.m_usable = StringId("a80"), usable_its.m_use_leaves = StringId("a84"), usable_its.m_usable_leaves = StringId("a88"), usable_its.m_use_ends = StringId("a8c"), usable_its.m_usable_ends = StringId("a90");
         usable_its.m_use_idle = StringId("a94"), usable_its.m_use_seconds = 0, usable_its.m_ends_with_all = StringId("aa0"), usable_its.m_waits_after = StringId("ac0");
+        usable_its.m_all_camera = StringId("aa4"), usable_its.m_all_camera_id = StringId("aa8"), usable_its.m_end_camera = StringId("aac"), usable_its.m_end_camera_id = StringId("ab0"), usable_its.m_checking_camera = StringId("ab8"), usable_its.m_checking_camera_id = StringId("abc");
         part.take_settings(&usable_its, false), part.entity = &seal, seal.parts.append(&part);
         MemoryStream values;
         if (const int32_t wants = int32_t(std::stoul(given[1], nullptr, 16)); wants >= 0) {
@@ -237,8 +239,11 @@ struct Level {
 
 }  // namespace
 
-// In place of the game's, which would need an animation tree, and a model with joints.
+// In place of the game's, which would need an animation tree, a model with joints, and a camera.
 namespace msr::game {
+void play_camera_around(CEntity* around, const CameraAround& what) {
+    if (around == g_samus) std::printf("camera '%s' '%s' %x %d %d\n", what.file.c_str(), what.camera.c_str(), bits(what.exit_seconds), what.other_side, what.loops);
+}
 const ActionCall::Span* action_tag(const CEntity&, const char*) { return nullptr; }
 bool action_has(const CEntity&, const char*) { return false; }
 bool plays_action(const CEntity&, const char*) { return g_busy; }

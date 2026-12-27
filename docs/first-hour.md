@@ -81,5 +81,5 @@ Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but 
 | `Game.HUDAvailabilityGoOn` 0x235984, `HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C (0x480BD8, 0x47BD2C, 0x49DFD0) | the lower screen's parts that come and go |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48 (0x1E2FB8) | the sign of a Metroid nearby |
 | `Game.ScanningPulseTutorialSE_A` 0x23F5B0, `ScanningPulseTutorialSE_XY` 0x2401B4, `LockAeionReserveTank` 0x237714 | the bar of Aeion, and an ability's use (above) |
-| `Game.PlayRelativeCameraAnimation` 0x240E04 | a camera's own animation beside a thing: the statues and the seal. Not read further |
+| `Game.PlayRelativeCameraAnimation` 0x240E04 | a camera's file played around a thing: the statues and the seal. Ported ([scene.md](scene.md)) |
 | `Game.ActivateTotalMissileDrop` 0x23DFB0 (0x2B5F54), `OnTeleportApproached` 0x237778 | what falls, and the teleporter: each small, and nothing ported reads what they set |

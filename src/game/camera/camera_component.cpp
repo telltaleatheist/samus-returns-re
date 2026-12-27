@@ -228,12 +228,12 @@ void CCameraComponent::play_melee(CEntity& who, const Vector3& way, float second
     play(*melee, false);
 }
 
-void CCameraComponent::play_file(const script::Properties& options, const StringId& file) {
+void CCameraComponent::play_file(const script::Properties& options, const StringId& file, CEntity* around) {
     static const StringId kAnimated("ANIMATED"), kReplaces("ReplaceCurrentCameraAnimation"), kRaw("RawChange"), kNextMoves("UpdateGoalParamsOnExitInterpolation"),
         kLoops("LoopAnim"), kTimeOfOther("UseRelativeAnimTime");
     auto* const animated = dynamic_cast<CAnimatedCameraCtrl*>(controller(kAnimated));
     if (!animated || (animated->m_has_camera && !options.get(kReplaces, true))) return;
-    animated->take_file(options, file);
+    animated->take_file(options, file, around);
     animated->m_next_moves = options.get(kNextMoves, false);
     animated->m_loops = options.get(kLoops, false);
     animated->m_time_of_other = options.get(kTimeOfOther, false);

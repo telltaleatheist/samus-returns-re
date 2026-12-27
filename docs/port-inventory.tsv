@@ -2794,7 +2794,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00185488	892	4			world	weak	related code 0.75, strength 1.5: callers	src/game/world/entity_store.cpp EntityStore::forget_unused	entity_store entity_store_real	
 00185804	324	4			samus	weak	related code 0.65, strength 1.8: callers			
 00185948	12	4	returns constant	889	graphics-engine	high	file 889: reads its variable 00799FFC			
-00185954	3776	196		889	graphics-engine	high	file 889: reads its variable 0075B65C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::take_file	camera_files camera_files_real	
+00185954	3776	196		889	graphics-engine	high	file 889: reads its variable 0075B65C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::take_file	camera_files camera_files_real camera_around	
 00186814	48				unknown	none	no evidence	src/game/world/player_in_water.cpp play_for_water	samus_in_water	
 00186844	276	4			world	weak	related code 0.75, strength 4.9: callees, callers, neighbors	src/game/world/blocks.cpp Blocks::turn	blocks blocks_real	
 00186958	160	12		828	world	high	class 00798340: constructor	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
@@ -3307,7 +3307,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A89C8	1404	16			unknown	none	no evidence			
 001A8F44	12	4	returns constant	725	samus	high	file 725: reads its variable 00791458			
 001A8F50	12	4	returns constant	886	engine	high	file 886: reads its variable 00799DEC			
-001A8F5C	700	100		889	graphics-engine	high	file 889: reads its variable 0079A01C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::start	camera_files camera_files_real	
+001A8F5C	700	100		889	graphics-engine	high	file 889: reads its variable 0079A01C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::start	camera_files camera_files_real camera_around	
 001A9218	520	80			unknown	none	no evidence	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::finish	camera_files camera_files_real	
 001A9420	144	4			unknown	none	no evidence			
 001A94B0	12	4	returns constant	922	graphics-engine	high	file 922: reads its variable 0079B8E8			
@@ -3647,7 +3647,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE1CC	44				unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001BE1F8	20				unknown	none	no evidence			
 001BE20C	232	24			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
-001BE2F4	548				graphics-engine	weak	related code 0.82, strength 1.5: callers			
+001BE2F4	548				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/camera/animated_camera.cpp camera_named	camera_around	
 001BE518	212	4			unknown	none	no evidence			
 001BE5EC	292				engine	weak	related code 0.62, strength 1.0: neighbors	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
 001BE710	8			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::is_in_view	entity_scripts	001BE718
@@ -5786,7 +5786,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240D48	60	8		677	lua	high	in the script function table 006C6BE8			
 00240D84	64	4		677	lua	high	in the script function table 006C6BE8			
 00240DC4	64	4		677	lua	high	in the script function table 006C6BE8			
-00240E04	348	16		677	lua	high	in the script function table 006C6BE8			
+00240E04	348	16		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_relative_camera_animation	camera_around_in_play	
 00240F60	5452	1112		677	lua	high	in the script function table 006C6BE8			
 002424AC	152	8		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	title_in_play	
 00242544	68	12		677	lua	high	in the script function table 006C6BE8			
@@ -8706,7 +8706,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9F2C	60	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/camera_component.cpp CCameraComponent::next	camera_files camera_files_real	
 002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
-002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real	
+002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/camera/camera_component.cpp CCameraComponent::play_file	camera_files camera_files_real camera_around	
 002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0	src/game/combat/shot_hits.cpp	shot_hits	
 002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
 002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::show_by_name		
@@ -8962,7 +8962,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FA1BC	4			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
 002FA1C0	4			767	world	high	file 767: between 002F9E20 and 002FA1C4	src/game/world/usable_component.h CUsableComponent	usables	
 002FA1C4	732	224	fields	767	world	high	class 00792D68: fields	src/game/world/usable_component.cpp CUsableComponent::declare	registrations	
-002FA4A0	1056	96		767	world	high	file 767: between 002FA1C4 and 002FAB98			
+002FA4A0	1056	96		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/camera/camera_around.cpp play_camera_around	camera_around camera_around_in_play seal	
 002FA8C0	96	4		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::found_begins	usables	
 002FA920	232	12		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::prepare_steps	usables	
 002FAA08	100	4		767	world	high	file 767: between 002FA1C4 and 002FAB98	src/game/world/usable_component.cpp CUsableComponent::use_is_over	usables	
@@ -10390,14 +10390,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034FFF8	24			889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.h is_over	camera_files camera_files_real	
 00350010	4			889	graphics-engine	high	class 00799FFC: vtable			
 00350014	64		create	889	graphics-engine	high	class 00799FFC: create			
-00350054	2256	40		889	graphics-engine	high	file 889: between 00350014 and 003509A8	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::look_for	camera_files camera_files_real	
+00350054	2256	40		889	graphics-engine	high	file 889: between 00350014 and 003509A8	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::look_for	camera_files camera_files_real camera_around	
 00350924	132	36		889	graphics-engine	high	file 889: between 00350014 and 003509A8	src/game/camera/animated_camera.cpp on_curve	camera_files camera_files_real	
 003509A8	4		fields	889	graphics-engine	high	class 00799FFC: fields	src/game/camera/animated_camera.h declare	camera_files camera_files_real	
 003509AC	12	4		889	graphics-engine	high	file 889: between 003509A8 and 00350A9C			
 003509B8	8			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C			
-003509C0	220			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C			
-00350A9C	708	28		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::step	camera_files camera_files_real	
-00350D60	404	20		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::begin	camera_files camera_files_real	
+003509C0	220			889	graphics-engine	high	file 889: between 003509A8 and 00350A9C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::look_at_followed	camera_around camera_files	
+00350A9C	708	28		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::step	camera_files camera_files_real camera_around	
+00350D60	404	20		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::begin	camera_files camera_files_real camera_around	
 00350EF4	100	4		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::end	camera_files camera_files_real	
 00350F58	468	20		889	graphics-engine	high	class 00799FFC: constructor	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::CAnimatedCameraCtrl	camera_files camera_files_real	
 0035112C	224	12		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::~CAnimatedCameraCtrl	camera_files camera_files_real	

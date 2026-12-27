@@ -199,8 +199,19 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
   name, and the functions named by "StartCallback" and "EndCallback". The loading of a level stops it (0x1344BC).
 - **Meanwhile the parts of the sub-area** that is entered stay as they are (0x1A6D74).
 
-**Not ported:** a file played around somebody ("Entity", with the side that is chosen by "InvertSide" and "AnimID"); the log says so when a script asks for it. What the game's own code gives beside the table:
-a thing and functions to call (0x13FFB4, 0x1BA3F4).
+**Around somebody:** `PlayRelativeCameraAnimation` (0x240E04) gives the name of an entity before the table, "Entity" in the table names one too, and so does the seal (0x2FA4A0, `camera_around.cpp`).
+
+- **Which camera of the file:** the one that "AnimID" names; else "CameraLeft" when the entity looks to the left, and "CameraRight" when it looks to the right, or the other way round with "InvertSide". Without that camera in
+  the file it is the first (0x1BE2F4).
+- **How the file is turned:** a quarter to one side for "CameraRight" or a named one, to the other for "CameraLeft"; "InvertAng" turns that round. A file without that camera isn't turned, but with "InvertAng" it is.
+- **From where:** the entity's joint "DC_Floor", as the action that it plays has it at that time. When it begins another action, the place stays as it is, and also under the tag "Camera Ignore DC_Floor Offset Update", or
+  when the entity goes. One without an animation part: where its model has that joint now.
+- **Its time** goes as fast as the entity's action does (the tag "Anim Speed"), and back when that goes back. With "UseRelativeAnimTime" it is that action's own.
+- **It keeps to the region** of the camera that Samus is in, unless "UseBoundaries" is false (0x3509C0, 0x35C85C). A file played around nobody never does.
+
+`camera_around` compares it with the original, with a drawn creature. `camera_around_in_play` has the first level's script show the seal, and Samus give it her DNA.
+
+**Not ported:** what the game's own code gives beside the table: functions to call (0x13FFB4, 0x1BA3F4). What "SoundListener" is for wasn't looked for.
 
 ## The pools
 
@@ -234,7 +245,7 @@ make, in order, with what is handed over: colors, depth, view, place, items.
 `test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
 
 `tests/world/camera.py` has the game's own camera on both sides: made, its controllers played, told and stepped, a level's camera shown. `metroid_camera.py` follows a drawn Samus on both sides, `boss_camera.py` her and a boss, and `samus_in_play` has the camera follow her in the first level. Its head says what stands in for the original's parts.
-`tests/world/camera_files.py` does the same for ANIMATED, with drawn files and options, or with every file of the player's.
+`tests/world/camera_files.py` does the same for ANIMATED, with drawn files and options, or with every file of the player's, and `tests/world/camera_around.py` for files played around somebody.
 
 `scene_models.py` gives a thing two models and an animation in the original and in ours, and compares the sphere, the place, the frame, the joints and the uses of the files after each step, with drawn models and
 some of the player's. `test_model_in_pass.py` has its places, its switches and the rest. `models_in_scene_test.cpp` puts models of the player's, solid and see-through, in the world's pass and compares what the

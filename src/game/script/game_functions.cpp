@@ -53,6 +53,18 @@ int play_camera_animation(lua_State* L) {
     return 0;
 }
 
+// Around the thing of that name; without one nothing is played.
+int play_relative_camera_animation(lua_State* L) {
+    static const StringId kFile("AnimationPath");
+    game::CCameraComponent* const camera = game::game_camera(game::game_entities());
+    const char* name = nullptr;
+    Properties options;
+    if (!camera || !read_arguments(L, "st", &name, &options)) return 0;
+    if (game::CEntity* const around = game::game_entities().find(StringId(name), game::EntityLists::kAsScripts))
+        camera->play_file(options, StringId(options.get(kFile, std::string()).c_str()), around);
+    return 0;
+}
+
 // Its group and how it is played, which is given too, count for nothing until something plays it.
 int play_music_stream(lua_State* L) {
     int32_t numbers[5];

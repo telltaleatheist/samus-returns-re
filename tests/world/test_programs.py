@@ -27,6 +27,7 @@ program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
+program("camera_around_in_play", target="camera_around_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("drops_in_play", target="drops_in_play_probe", needs=["MSR_DUMP"])
@@ -68,6 +69,9 @@ CAMERA_FILES = dict(target="camera_probe", script="tests/world/camera_files.py")
 CAMERA_PARTS = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py", "tests/world/camera.py"]
 program("camera_files", **CAMERA_FILES, needs=["MSR_CODE_BIN"], files=CAMERA_PARTS)
 program("camera_files_real", **CAMERA_FILES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=CAMERA_PARTS)
+CAMERA_AROUND_FILES = [*CAMERA_PARTS, "tests/world/camera_files.py", "tests/world/actions.py", "tests/file/device_requests.py", *(f"tests/resource/{each}_requests.py" for each in ("resource", "graphics", "model")),
+                       "tests/resource/model_files.py", *(f"tests/graphics/{each}.py" for each in ("shader_files", "model_object", "animations", "scene_models", "animation_trees", "tree_steps"))]
+program("camera_around", target="camera_probe", script="tests/world/camera_around.py", needs=["MSR_CODE_BIN"], files=CAMERA_AROUND_FILES)
 program("camera_shakes", target="camera_probe", script="tests/world/camera_shakes.py", needs=["MSR_CODE_BIN"], files=CAMERA_PARTS)
 BOUNDARY = dict(target="boundary_camera_probe", script="tests/world/boundary_camera.py")
 BOUNDARY_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", "tests/collision/colliders.py", "tests/collision/space.py"]
