@@ -408,7 +408,7 @@ void at_step(uint32_t frame) {
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
-    if (frame == kPut) g_renderer = &keeper;
+    if (frame == kPut) g_renderer = &keeper, start_action(*samus, "relax", kOnlyAfter);   // at this start the level's script has her wait as one who uses the ship: so she can't jump, fire or strike
     look_at_shakes(frame);
     const auto* const melee = dynamic_cast<const CAbilityComponent*>(samus->part(StringId("ABILITY")));
     if (!melee) return check(false, "she has the part"), leg = Leg::kDone, void();

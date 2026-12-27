@@ -18,6 +18,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/cover_in_pass.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
@@ -612,7 +613,7 @@ void at_step(uint32_t frame) {
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
-    if (frame == kPut) g_renderer = &keeper;
+    if (frame == kPut) g_renderer = &keeper, start_action(*samus, "relax", kOnlyAfter);   // at this start the level's script has her wait as one who uses the ship: so she can't jump, fire or strike
     if (CEntity* const it = hornoad()) it->way(Way::kAI)->is_enabled = false;
     if (frame == kStarts) {
         at = samus->place.place();

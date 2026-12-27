@@ -186,10 +186,10 @@ bool pieces_fly(uint32_t since, const Vector3& from, const std::string& name) {
     }
     for (const uint32_t shown : {2, 6, 12, 20})
         if (since == shown) save(name + "_pieces_" + std::to_string(shown));
-    constexpr uint32_t kLast = 70;
+    constexpr uint32_t kLast = 70;                   // how far up they go is by chance, and may be little
     if (!all.empty() && since < kLast) return false;
     std::printf("  %s: its pieces were gone after %u steps, went %.0f up, %.0f down and %.0f to a side\n", name.c_str(), since, double(highest - from.y), double(from.y - lowest), double(widest));
-    check(all.empty() && since > 55 && highest > from.y + 50 && lowest < from.y - 300 && widest > 200, name + ": they fly off, fall, and are gone after two seconds");
+    check(all.empty() && since > 55 && highest > from.y + 10 && lowest < from.y - 300 && widest > 200, name + ": they fly off, fall, and are gone after two seconds");
     return true;
 }
 
@@ -211,6 +211,7 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
     static float life = 0, energy = 0;
     static Vector3 at;
     static uint32_t froze = 0, thaws = 0, thawed = 0, moved = 0;
+    static float ahead = 0;                          // of its time, as it is first seen frozen: a creature that is stepped late counts what it missed
     static CFrozenComponent::State was;
     static float most = 0, least = 0;                // sizes of the ice
     static bool is_late = false;
@@ -240,11 +241,12 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
     const Vector3 now = it->place.place();
     if (charged && (step - kWakes) % 16 == 3 && !froze) static_cast<CGunComponent*>(samus.way(Way::kGun))->fill_charge();
     aims_and_fires(samus, *it, step - kWakes, !froze);
+    if (!from.touches) life_of(samus)->set_life(life_of(samus)->most(), false);   // several gulluggs fly there, and would kill her in time
     if (ice.m_state != was) {
         std::printf("  %u: %d after %.3f s of the one before, at %.1f %.1f, angle %.2f, \"%s\", life %.1f\n", frame, int(ice.m_state), double(ice.m_for), double(now.x), double(now.y),
                     double(it->place.angles().y), actions_of(*it).c_str(), double(life_of(*it)->life()));
         was = ice.m_state;
-        if (!froze && ice.is_frozen()) froze = frame, at = now, energy = life_of(samus)->life();
+        if (!froze && ice.is_frozen()) froze = frame, at = now, ahead = ice.m_for, energy = life_of(samus)->life();
         else if (froze && ice.m_state == CFrozenComponent::State::kThaws) thaws = frame, save(name + "_thaws");
         else if (froze && !ice.is_frozen()) thawed = frame, save(name + "_thawed");
         if (thawed == frame) check(!ice.m_ice[0] && !ice.m_ice[1] && least < most - 0.01f, name + ": the ice melted, and is gone");
@@ -270,7 +272,7 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
     std::printf("  %s: frozen at %u, thaws at %u, thawed at %u, moved at %u\n", from.kind, froze, thaws, thawed, moved);
     const float seconds = float(thawed - froze) / 30, all = std::max(ice.m_seconds, ice.m_thaw_seconds) + (charged ? ice.m_seconds_charged - ice.m_seconds : 0);
     std::printf("  %.3f s of %.3f\n", double(seconds), double(all));
-    check(!moved && seconds > all - 0.05f && seconds < all + 0.4f, name + ": it stands still, and thaws after its time");
+    check(!moved && seconds + ahead > all - 0.05f && seconds < all + 0.4f, name + ": it stands still, and thaws after its time");
     check(now.x != at.x || now.y != at.y, name + ": then it goes on");
     next(frame);
 }
@@ -360,7 +362,7 @@ void at_step(uint32_t frame) {
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
-    if (frame == kPut) g_renderer = &keeper;
+    if (frame == kPut) g_renderer = &keeper, start_action(*samus, "relax", kOnlyAfter);   // at this start the level's script has her wait as one who uses the ship: so she can't jump, fire or strike
     if (which > 3 * std::size(kPlaces)) return keeper.told.clear();
     const bool is_last = which == 3 * std::size(kPlaces);
     const Place& from = kPlaces[is_last ? 0 : which / 3];

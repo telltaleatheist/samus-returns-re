@@ -61,7 +61,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1700, kThinks = 90;   // the last: how long the first question waits for its answer
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1700, kThinks = 90, kTurns = 15;   // the last two: how long the first question waits for its answer, and she for her fall
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
 std::string wrong_ones;
@@ -374,8 +374,9 @@ void at_step(uint32_t frame) {
     if (frame == kPut) {
         script::call("Game.SetItemAmount", {"Samus", kBall.c_str(), 1.0f});
         game.m_board.set(section_of_level(), kMark, true);
+        start_action(*samus, "relax", kOnlyAfter);     // at this start the level's script has her wait as one who uses the ship, turned to the camera
     }
-    if (!next && !first.died) fall_into_spikes(*samus, frame - kPut);
+    if (!next && !first.died) frame < kPut + kTurns ? push_stick(*samus, -1) : fall_into_spikes(*samus, frame - kPut - kTurns);   // she falls to the side only as she looks there
     if (!next && first.watch(frame, *samus, 99, false, "StartPoint0")) {
         next = frame;
         bool mark = false;
