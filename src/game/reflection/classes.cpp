@@ -58,9 +58,11 @@
 #include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
+#include "game/world/pickable_component.h"
 #include "game/world/placed_sound.h"
 #include "game/world/player_life.h"
 #include "game/world/player_movement.h"
+#include "game/world/power_up_life.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
@@ -249,6 +251,7 @@ std::span<CClass* const> all_classes() {
         &game::CDoorSpazerBeamLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
+        &game::CPowerUpLifeComponent::s_class,
         &game::CMeleeCameraCtrl::s_class,
         &game::CCharClassMenuAnimationChangeComponent::s_class,
         &game::CMetroidCameraCtrl::s_class,
@@ -261,6 +264,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharacterMovement::s_class,
         &game::CCharClassMovementComponent::s_class,
         &game::CSideEnemyMovement::s_class,
+        &game::CPickableComponent::s_class,
+        &game::CPickableItemComponent::s_class,
         &game::CSamusMovement::s_class,
         &game::CSmartObjectComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,

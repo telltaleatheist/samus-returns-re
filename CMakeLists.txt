@@ -314,6 +314,7 @@ add_library(msr_game STATIC
   src/game/world/player_movement.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp
+  src/game/world/power_up_life.cpp
   src/game/world/projectile_movement.cpp
   src/game/world/samus_model.cpp
   src/game/world/samus_hanging.cpp
@@ -336,6 +337,7 @@ add_library(msr_game STATIC
   src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
   src/game/world/level_sounds.cpp
+  src/game/world/pickable_component.cpp
   src/game/world/placed_sound.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
@@ -605,6 +607,9 @@ target_include_directories(samus_dies_probe PRIVATE tests/graphics)
 add_executable(ball_in_play_probe EXCLUDE_FROM_ALL tests/world/ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
+add_executable(items_in_play_probe EXCLUDE_FROM_ALL tests/world/items_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(items_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(items_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
@@ -681,6 +686,8 @@ add_executable(tutorials_probe EXCLUDE_FROM_ALL tests/world/tutorials_probe.cpp)
 target_link_libraries(tutorials_probe PRIVATE msr_game)
 add_executable(usables_probe EXCLUDE_FROM_ALL tests/world/usables_probe.cpp)
 target_link_libraries(usables_probe PRIVATE msr_game)
+add_executable(items_probe EXCLUDE_FROM_ALL tests/world/items_probe.cpp)
+target_link_libraries(items_probe PRIVATE msr_game)
 add_executable(platforms_probe EXCLUDE_FROM_ALL tests/world/platforms_probe.cpp)
 target_link_libraries(platforms_probe PRIVATE msr_game)
 add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)

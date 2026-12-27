@@ -176,6 +176,7 @@ const Blocks::Groups* Blocks::find(const StringId& name) const {
 bool Blocks::read(data::Bytes bytes) {
     data::FileReader file(bytes);
     file.skip(kHead);
+    const size_t before = m_groups.size();           // those that hide items
     const auto count = file.take<int32_t>();
     for (int32_t i = 0; i < count && file.good(); ++i) {
         const auto room = file.take<uint32_t>();
@@ -214,9 +215,21 @@ bool Blocks::read(data::Bytes bytes) {
         const StringId name(file.text());
         Groups& named = name_group(name);
         for (auto left = file.take<int32_t>(); left > 0 && file.good(); --left)
-            if (const auto index = file.take<uint32_t>(); index < m_groups.size()) named.push_back(m_groups[index].get());
+            if (const auto index = file.take<uint32_t>(); index < m_groups.size() - before) named.push_back(m_groups[before + index].get());
     }
     return file.good();
+}
+
+Block* Blocks::hide_item(BlockKind kind, const Vector3& at, const StringId& cover) {
+    const auto whole = [](float x) { return float(crt::to_s32(x > 0 ? x + 0.1f : x - 0.1f)); };
+    BlockGroup& group = make_group(1);
+    turn(group, true);
+    Block& block = *group.add(kind, {whole(crt::canonical(at.x - 50.0f)), whole(at.y), at.z});
+    block.m_group = &group;
+    block.m_cover = cover;
+    set_state(block, cover.empty() ? BlockState::kStanding : BlockState::kCovered, true);
+    group.finish();
+    return &block;
 }
 
 void Blocks::put_covers_on() {

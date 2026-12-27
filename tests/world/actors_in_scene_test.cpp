@@ -37,6 +37,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
+#include "game/world/pickable_component.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
 #include "platform/fs/storages.h"
@@ -208,7 +209,7 @@ int main() {
             look_through(view);
             step();
             step();                                    // the part asks what the step before saw
-            int shown = 0, in_view = 0;
+            int shown = 0, in_view = 0, behind_blocks = 0;
             for (const EntityHandle& actor : level.m_actors) {
                 const CEntity& one = *actor.get();
                 CModelUpdaterComponent* const part = model_of(one);
@@ -223,11 +224,17 @@ int main() {
                 const auto& entity = one.place.m_matrix.rows;
                 const auto& model = part->drawn_model()->m_place.m_matrix.rows;
                 const Vector3& more = part->m_place_offset;
+                if (std::ranges::any_of(level.m_hidden_items, [&](const CPickableItemComponent* item) { return item->entity == &one; })) {
+                    CHECK(pass_of(part->m_held->m_marks) == pass_of(kNoPass));
+                    ++behind_blocks;
+                    continue;
+                }
                 CHECK(pass_of(part->m_held->m_marks) == kPassWorld);
                 CHECK(entity[0][3] + more.x == model[0][3] && entity[1][3] + more.y == model[1][3] && entity[2][3] + more.z == model[2][3]);
                 if (one.actor_class->name == StringId(view.actor)) CHECK(part->m_in_view);
             }
             CHECK(shown > 40 && in_view > 0 && in_view < shown / 4);
+            CHECK(behind_blocks > 0 && behind_blocks == int(level.m_hidden_items.size()));   // seen once their block breaks
             CHECK(keeper.told.size() > size_t(in_view));
             save(view, keeper.told);
         }

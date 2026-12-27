@@ -18,7 +18,7 @@ Eight bytes of head, which nothing looks at, then two lists (0x14B6DC). A text e
 | text | the scenery that covers it |
 | text | scenery that covers several blocks |
 
-- **The names:** a name, a count, and that many numbers of groups. A sub-area's setup names one of these. Of several with one name the last counts (0x188A44).
+- **The names:** a name, a count, and that many numbers of groups, counted from the file's first: those that hide items ([items.md](items.md)) are made before. A sub-area's setup names one of these. Of several with one name the last counts (0x188A44).
 
 **The kinds** (0x179F3C): `power_beam`, `bomb`, `missile`, `super_missile`, `power_bomb`, `screw_attack`, `weight` and `baby`; any other name is the kind `undefined`.
 

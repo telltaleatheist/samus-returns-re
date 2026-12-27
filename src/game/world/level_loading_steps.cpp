@@ -42,6 +42,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/level_sounds.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/pickable_component.h"
 #include "game/world/player_change.h"
 #include "game/world/player_movement.h"
 #include "game/world/players.h"
@@ -305,10 +306,6 @@ void read_placed_sounds(const String& path) {
     read_file(path.c_str(), [](data::Bytes bytes) { return read_level_sounds(bytes, game_entities(), *level->scenario); });
 }
 
-void read_level_actors(const String& path) {
-    read_file(path.c_str(), [](data::Bytes bytes) { return level->scenario->read_list(bytes, *classes); });
-}
-
 // @ 0x001215BC, which the original does once at its start
 void make_block_models() {
     for (uint32_t kind = 0; kind < kBlockKinds; ++kind) {
@@ -322,12 +319,21 @@ void make_block_models() {
     }
 }
 
-void read_level_blocks(const String& path) {
+void make_level_blocks() {
     make_block_models();
     level->blocks = std::make_unique<Blocks>(level->shapes.m_space);
+    g_level_blocks = level->blocks.get();
+}
+
+// The blocks before items are made with those, before the level's own are read.
+void read_level_actors(const String& path) {
+    if (g_game->m_mode->m_name == "INGAME") make_level_blocks();
+    read_file(path.c_str(), [](data::Bytes bytes) { return level->scenario->read_list(bytes, *classes); });
+}
+
+void read_level_blocks(const String& path) {
     read_file(path.c_str(), [](data::Bytes bytes) { return level->blocks->read(bytes); });
     level->blocks->put_covers_on();
-    g_level_blocks = level->blocks.get();
     leave_out("which blocks a save has as broken (0x0014C6A8), and the lower screen's map of them");
 }
 void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
@@ -534,7 +540,7 @@ bool turn_block_group(const StringId& name, bool on, const StringId* staying) {
 // --- what blocks need (blocks.h) ---
 
 void turn_scenery_at_once(const StringId& name, bool on) {
-    if (level->scenery) level->scenery->turn_at_once(name, on);
+    if (level && level->scenery) level->scenery->turn_at_once(name, on);
 }
 
 PoolItem* show_block(BlockKind kind, const Matrix& place) {
@@ -545,6 +551,12 @@ PoolItem* show_block(BlockKind kind, const Matrix& place) {
 void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, item); }
 
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
+    if (block.m_state == BlockState::kBroken && game_entities().m_scenario)
+        for (CPickableItemComponent* const item : game_entities().m_scenario->m_hidden_items)
+            if (item->m_block == &block) {
+                item->uncover();
+                break;
+            }
     show_block_change(block, from, quiet);
     if (block.m_state != BlockState::kCovered) leave_out("the sounds of a block that changes (0x00180FC4)");
 }

@@ -1,0 +1,432 @@
+// The game itself, without a window, in the first level: what Samus finds on her way there. A shot breaks the sphere with the Morph Ball, she walks into the item and has it, the game keeps a checkpoint,
+// and she rolls through the passage below. Missile and energy tanks give her more, which the HUD shows; one lies behind a block until a shot breaks that. With the Charge Beam from its sphere a held
+// shot opens the door that a plain one doesn't. What was taken is gone as the level is entered again, after a checkpoint and in a save; what was taken after a checkpoint is there again.
+// With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <optional>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "app/run_game.h"
+#include "check.h"
+#include "game/engine/game_modes.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/draw.h"
+#include "game/engine/fades.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/world_drawer.h"
+#include "game/input/inputs.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/widget_event.h"
+#include "game/reflection/class.h"
+#include "game/script/script_host.h"
+#include "game/tunables/balance_file.h"
+#include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
+#include "game/world/blocks.h"
+#include "game/world/door_life.h"
+#include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
+#include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
+#include "game/world/level_loading.h"
+#include "game/world/model_component.h"
+#include "game/world/player_life.h"
+#include "game/world/samus_movement.h"
+#include "game/world/start_point.h"
+#include "game/world/scenario.h"
+#include "game/world/trigger_component.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 3500;
+int right = 0, wrong = 0;
+std::string wrong_ones;
+
+void check(bool good, const std::string& what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
+    ++(good ? right : wrong);
+    if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+std::string actions_of(const CEntity& one) {
+    std::string all;
+    if (const CAnimationComponent* const its = animation_of(one); its && its->m_tree)
+        for (const CAnimatedNode* const node : its->m_tree->m_animated)
+            if (node->m_runs && node->m_playing.m28) all += (all.empty() ? "" : " ") + std::string(node->m_playing.m28->name.c_str());
+    return all;
+}
+
+const char* const pictures = std::getenv("MSR_PICTURES");
+
+struct Told {
+    std::optional<gfx::ScreenClear> clear;           // or a draw
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({{}, settings, draw}); }
+    void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
+} keeper;
+
+// The level, less the menus.
+void save(const std::string& name) {
+    if (!pictures) return;
+    keeper.told.clear();
+    gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
+    ScenePass& world = *g_frame_drawing->m_scene->m_passes[kPassWorld];
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    world.draw();
+    g_renderer = before;
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(gfx::SettingsRenderer::kAcross, gfx::SettingsRenderer::kTopLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
+        for (Told one : keeper.told) {
+            if (one.clear) {
+                renderer.clear(*one.clear);
+                continue;
+            }
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/items_" + name + ".png")) check(false, "a picture is saved");
+}
+
+CEntity& who() { return *game_entities().m_player.get(); }
+bool is_ball() { return &who() == game_entities().m_second_player.get(); }
+Vector3 at() { return who().place.place(); }
+
+// What a player does with the stick and the jump button. As the console's input tells it: pressed, held, and released once it is let go.
+Vector2 stick{0, 0};
+void push(float x, float y) { stick = {x, y}; }
+void send_stick() {
+    static Vector2 before{0, 0};
+    auto& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
+    const auto send = [&to](std::initializer_list<uint64_t> keys, float now, float was) {
+        for (const uint64_t key : keys) {
+            if (now != 0 && was == 0) to.take({key, InputEvent::kPressed, 0.0f, now});
+            if (now != 0) to.take({key, InputEvent::kHeld, 0.0f, now});
+            if (now == 0 && was != 0) to.take({key, InputEvent::kReleased, 0.0f, 0.0f});
+        }
+    };
+    send({kInputStickX, kInputStickXFull}, stick.x, before.x);
+    send({kInputStickY, kInputStickYFull}, stick.y, before.y);
+    before = std::exchange(stick, {0, 0});
+}
+// Pressed, held, and let go. After that nothing.
+void fire(uint32_t since) {
+    if (since < 3) dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(since + 1), 0.0f, 1.0f});
+}
+bool model_is_seen(const CEntity* of) { return of && static_cast<const CModelUpdaterComponent*>(of->way(Way::kModelUpdater))->m_held->m_object.m_on && static_cast<const CModelUpdaterComponent*>(of->way(Way::kModelUpdater))->m_held->m_object.m_shown; }
+
+void hold_fire(uint32_t since, uint32_t last) {
+    if (since <= last) dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputY, since == 0 ? InputEvent::kPressed : since == last ? InputEvent::kReleased : InputEvent::kHeld, 0.0f, 1.0f});
+}
+
+CEntity* one_called(const char* name) {
+    CEntity* const its = game_entities().find(StringId(name), 0xFF);
+    return its && !its->is_going ? its : nullptr;
+}
+bool is_on(const char* name) {
+    const CEntity* const its = one_called(name);
+    return its && its->on;
+}
+bool is_open(const char* door) {
+    CEntity* const its = one_called(door);
+    return its && static_cast<const CDoorLifeComponent*>(its->way(Way::kLife))->state() == CDoorLifeComponent::State::kOpen;
+}
+float has(const char* item) { return static_cast<const CInventoryComponent*>(who().way(Way::kInventory))->amount(StringId(item)); }
+CLifeComponent& life() { return *dynamic_cast<CLifeComponent*>(who().way(Way::kLife)); }
+void put(Vector3 to, float facing = 1) { who().put_at(ground_under(who(), to)), who().place.take_angles({0, facing * 1.5707964f, 0}); }
+
+const char* const kSphere = "LE_PowerUP_Morphball";
+const char* const kBall = "powerup_morphball";
+const char* const kMissilesMost = "ITEM_WEAPON_MISSILE_MAX";
+const char* const kMissilesNow = "ITEM_WEAPON_MISSILE_CURRENT";
+const char* const kTank = "LE_Item_011";
+const char* const kLater = "LE_Item_005";
+const char* const kEnergyTank = "LE_Item_010";
+const char* const kHidden = "HiddenPowerup001";
+const char* const kChargeSphere = "LE_PowerUP_ChargeBeam";
+const char* const kChargeItem = "powerup_chargebeam";
+const char* const kCharge = "ITEM_WEAPON_CHARGE_BEAM";
+const char* const kDoor = "Door004";
+
+const CIngameMenu& menu() { return *static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()); }
+std::string kept_start() {
+    String start("");
+    g_game->m_checkpoint_board.get(StringId("PLAYER").hash(), StringId("StartPoint"), &start);
+    return start.c_str();
+}
+void enter(const char* start) { g_game->ask_for_scenario(String("c10_samus"), String("s000_surface"), String(start), StringId("samus"), 0, String(""), String("")); }
+
+// One after another; each is over when it says so.
+struct Part {
+    const char* name;
+    uint32_t most;                                   // steps
+    bool (*step)(uint32_t since);
+};
+constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kStands = 126.6f;
+
+// She runs from one side into what lies there.
+bool walks_into(uint32_t since, const char* what, Vector3 from, float to, uint32_t settles = 40) {
+    if (since == 0) put(from, to);
+    if (since == 20) check(is_on(what), std::string(what) + " is there");
+    if (since > settles) push(to, 0);
+    return since > settles + 5 && !one_called(what);
+}
+
+// From standing to the ball.
+void roll_from(uint32_t since) {
+    if (since < 4 || (since >= 12 && since < 16)) push(0, -1);
+}
+
+// What she took is gone where it was, and what she took later is there again. She is put near each, as they only begin to play then.
+bool looks_around(uint32_t since, bool later_is_there, const std::string& when) {
+    static const struct { const char* name; Vector3 near; } kTaken[] = {
+        {kTank, {-1700, -4300, 0}}, {kEnergyTank, {950, -10200, 0}}, {kHidden, {-850, -7400, 0}}, {kSphere, {10600, -3600, 0}}, {kChargeSphere, {2400, -10100, 0}}, {kLater, {5450, -7900, 0}},
+    };
+    const uint32_t at = since / 50, part = since % 50;
+    if (at == std::size(kTaken)) return true;
+    if (part == 0) put(kTaken[at].near);
+    if (part == 49) {
+        const CEntity* const its = one_called(kTaken[at].name);
+        const bool is_there = its && its->on && model_is_seen(its);
+        if (kTaken[at].name == kLater) check(is_there == later_is_there, when + ": " + kLater + ", which was taken after the checkpoint, is there");
+        else check(!is_there, when + ": " + kTaken[at].name + " is gone");
+    }
+    return false;
+}
+float kept_missiles = 0;
+
+const Part kParts[] = {
+    {"the sphere", 120, [](uint32_t since) {
+        if (!since) put({10600, -3600, 0});
+        if (since == 58) check(is_on(kSphere) && one_called(kBall) && !is_on(kBall) && has("ITEM_MORPH_BALL") == 0, "a sphere is there, and in it an item that isn't on yet"), save("sphere");
+        if (since >= 60) fire(since - 60);
+        if (since > 60 && since < 90 && since % 3 == 0) save("sphere_" + std::to_string(since));
+        if (since < 110) return false;
+        check(!is_on(kSphere) && is_on(kBall), "a shot breaks it, and the item is seen");
+        save("sphere_open");
+        return true;
+    }},
+    {"the Morph Ball", 100, [](uint32_t since) {
+        push(1, 0);
+        if (has("ITEM_MORPH_BALL") == 0) return false;
+        check(!one_called(kBall), "she walks into it, has the Morph Ball, and it is gone");
+        std::printf("  taken after %u steps at %.0f %.0f, a checkpoint at %s\n", since, double(at().x), double(at().y), kept_start().c_str());
+        const CEntity* const start = one_called(kept_start().c_str());
+        check(start && std::hypot(start->place.place().x - at().x, start->place.place().y - at().y) < 400, "the game keeps a checkpoint at the nearest start point");
+        return true;
+    }},
+    {"the passage", 260, [](uint32_t since) {
+        if (!since) who().put_at({kPassage - 60, kFloor + kStands, at().z}), who().place.take_angles({0, 1.5707964f, 0});
+        if (since >= 30 && since < 34) push(0, -1);
+        if (since >= 40 && since < 120) fire((since - 40) % 10);
+        if (since >= 125 && since < 129) push(0, -1);
+        if (since > 140) push(1, 0);
+        if (since == 140) check(is_ball(), "down makes her the ball");
+        if (since > 140 && since % 4 == 0 && at().x < kEdge) save("rolls_" + std::to_string(since));
+        if (at().x < kEdge) return false;
+        check(is_ball(), "and she rolls through the passage behind the blocks");
+        return true;
+    }},
+    {"up again", 200, [](uint32_t since) {
+        if (since > 60) push(0, 1);
+        return !is_ball() && since > 80;
+    }},
+    {"a missile tank", 200, [](uint32_t since) {
+        static float most = 0, now = 0;
+        if (!since) most = has(kMissilesMost), now = has(kMissilesNow);
+        if (since == 38) save("tank");
+        if (!walks_into(since, kTank, {-1400 - 300, -4300, 0}, 1)) return false;
+        std::printf("  %.0f of %.0f missiles, before %.0f of %.0f\n", double(has(kMissilesNow)), double(has(kMissilesMost)), double(now), double(most));
+        check(has(kMissilesMost) == most + 3 && has(kMissilesNow) == now + 3, "a missile tank gives three missiles, and room for them");
+        return true;
+    }},
+    {"the HUD", 60, [](uint32_t since) {
+        if (since < 50) return false;
+        check(menu().m_ammo[0].m_shown == has(kMissilesNow), "and the HUD shows them");
+        return true;
+    }},
+    {"an energy tank", 200, [](uint32_t since) {
+        static float most = 0;
+        if (!since) most = life().m_most, life().set_life(40, true);
+        if (since >= 25) roll_from(since - 25);
+        if (!walks_into(since, kEnergyTank, {650 + 300, -10200, 0}, -1, 70)) return false;
+        std::printf("  energy %.0f of %.0f, before 40 of %.0f\n", double(life().m_life), double(life().m_most), double(most));
+        check(life().m_most == most + 100 && life().m_life == life().m_most, "an energy tank fills her up, and there is room for a hundred more");
+        return true;
+    }},
+    {"the HUD's tank", 200, [](uint32_t since) {
+        if (since < 60) return false;
+        int seen = 0;
+        for (const auto& each : menu().m_energy_tanks) seen += each.get() && each.get()->m_own.m_visible && each.get()->m_own.m_enabled;
+        std::printf("  the HUD shows %d energy tanks and %.0f\n", seen, double(menu().m_energy.m_shown));
+        check(seen == 1 && menu().m_energy.m_shown == 199, "the HUD shows one more tank, and all of her energy");
+        return true;
+    }},
+    {"out of there", 200, [](uint32_t since) {
+        if (!since) put({950, -10200, 0});
+        if (since > 20) push(0, 1);
+        return !is_ball() && since > 60;
+    }},
+    {"behind a block", 260, [](uint32_t since) {
+        static float most = 0;
+        if (!since) put({-850, -7400, 0}), most = has(kMissilesMost);
+        if (since >= 30 && since < 34) push(0, -1);
+        if (since == 45) check(one_called(kHidden) && !model_is_seen(one_called(kHidden)), "a tank behind a block isn't seen"), save("hidden");
+        if (since >= 50 && since < 70) fire((since - 50) % 10);
+        if (since == 75) check(one_called(kHidden) && model_is_seen(one_called(kHidden)) && has(kMissilesMost) == most, "until a shot breaks the block"), save("uncovered");
+        if (since >= 80 && since < 84) push(0, -1);
+        if (since > 100) push(1, 0);
+        if (has(kMissilesMost) == most) return false;
+        check(is_ball() && has(kMissilesMost) == most + 3, "then she rolls in and has it");
+        return true;
+    }},
+    {"up once more", 200, [](uint32_t since) {
+        if (since < 30) push(-1, 0);
+        if (since > 60) push(0, 1);
+        return !is_ball() && since > 80;
+    }},
+    {"before the door", 200, [](uint32_t since) {
+        if (!since) put({4600 - 400, -5300, 0});
+        if (since >= 60) fire(since - 60);
+        if (since < 100) return false;
+        check(one_called(kDoor) && !is_open(kDoor), "a plain shot doesn't open the door for charged ones");
+        return true;
+    }},
+    {"the Charge Beam", 260, [](uint32_t since) {
+        if (!since) put({2400, -10100, 0});
+        if (since == 58) check(is_on(kChargeSphere), "the next sphere is there");
+        if (since >= 60) fire(since - 60);
+        if (since > 100) push(1, 0);
+        if (has(kCharge) == 0) return false;
+        std::printf("  a checkpoint at %s\n", kept_start().c_str());
+        check(!is_on(kChargeSphere) && !one_called(kChargeItem), "she has the Charge Beam from it");
+        kept_missiles = has(kMissilesMost);
+        return true;
+    }},
+    {"opens the door", 260, [](uint32_t since) {
+        if (!since) put({4600 - 400, -5300, 0});
+        if (since >= 60) hold_fire(since - 60, 60);
+        if (since == 119) check(static_cast<CGunComponent*>(who().way(Way::kGun))->mC8, "a held shot charges now"), save("charges");
+        if (since < 160) return false;
+        check(is_open(kDoor), "and it opens the door");
+        return true;
+    }},
+    {"a tank after the checkpoint", 200, [](uint32_t since) {
+        if (!walks_into(since, kLater, {5250 + 200, -7900, 0}, -1)) return false;
+        check(has(kMissilesMost) == kept_missiles + 3, "a tank gives three more missiles after the checkpoint");
+        g_game->go_back_to_checkpoint();
+        return true;
+    }},
+    {"back at the checkpoint", 200, [](uint32_t since) {
+        if (since < 100) return false;
+        const CEntity* const start = one_called(kept_start().c_str());
+        std::printf("  she is at %.0f %.0f with room for %.0f missiles\n", double(at().x), double(at().y), double(has(kMissilesMost)));
+        check(start && std::hypot(start->place.place().x - at().x, start->place.place().y - at().y) < 60 && kept_start() == "ST_CheckPoint_003", "back at the checkpoint she stands near where the Charge Beam was");
+        check(has(kCharge) == 1 && has("ITEM_MORPH_BALL") == 1 && has(kMissilesMost) == kept_missiles && life().m_most == 199, "with what she had there, and not what came later");
+        return true;
+    }},
+    {"what is gone then", 400, [](uint32_t since) { return looks_around(since, true, "after a checkpoint"); }},
+    {"a save", 200, [](uint32_t since) {
+        if (!since) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved");
+        if (since < 60) return false;
+        check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "and goes on from its files");
+        return true;
+    }},
+    {"after Continue", 200, [](uint32_t since) {
+        if (since < 100) return false;
+        check(has(kCharge) == 1 && has("ITEM_MORPH_BALL") == 1 && has(kMissilesMost) == kept_missiles && life().m_most == 199, "she has all of it");
+        return true;
+    }},
+    {"what is gone then", 400, [](uint32_t since) { return looks_around(since, true, "after Continue"); }},
+};
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    if (frame == kAsk) {
+        game.begin_profile(String("profile0"));
+        check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
+        game.ask_for_mode(String("INGAME"));
+        enter("StartPoint0");
+        game.m_skip_recovery_once = true;            // the game would restart first
+    }
+    if (frame < kPut || !game_entities().m_player.get()) return;
+    static size_t now = 0;
+    static uint32_t began = kPut;
+    if (now == std::size(kParts)) return;
+    const Part& part = kParts[now];
+    if (std::getenv("MSR_TRACE") && (frame - began) % 5 == 0)
+        std::printf("%u %s %u: %s %.1f %.1f %s energy %.0f\n", frame, part.name, frame - began, is_ball() ? "ball" : "samus", double(at().x), double(at().y), actions_of(who()).c_str(), double(life().m_life));
+    const bool late = frame - began >= part.most;
+    if (late) check(false, std::string(part.name) + ": it takes too long");
+    const bool over = late || part.step(frame - began);
+    send_stick();
+    if (!over) return;
+    ++now, began = frame + 1;
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main() {
+    std::setvbuf(stdout, nullptr, _IOLBF, 0);
+    if (pictures && !start_unseen()) return 1;
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-items-in-play-" + std::to_string(std::random_device()()));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        saving().keep_in(saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(kFrames, input, *files, nullptr, &looks);
+        saving().keep_in(nullptr);
+    }
+    std::filesystem::remove_all(folder);
+    std::printf("%d right, %d wrong\n", right, wrong);
+    if (right != 40 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 40 && !wrong ? 0 : 1;
+}

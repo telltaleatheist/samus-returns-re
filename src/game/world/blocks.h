@@ -128,6 +128,9 @@ class Blocks {
     bool turn_group(const StringId& name, bool on);
     // The same, but for what `staying` has too; without such a group, all. @ 0x00166038
     bool turn_group(const StringId& name, bool on, const StringId& staying);
+    void turn(BlockGroup& group, bool on);           // @ 0x00186844, less what the Scan Pulse shows
+    // One more, in a group of its own that is on, before an item that lies there; with scenery before it that is covered. In 0x003ACE04
+    Block* hide_item(BlockKind kind, const Vector3& at, const StringId& cover);
 
     void set_state(Block& block, BlockState state, bool quiet);   // @ 0x0015D7AC
     // A weapon hits it: `breaks` has a bit for each kind that it breaks, `weapon` is what it is (Shot::m_bits). In 0x00547980 and 0x002E3234
@@ -157,7 +160,6 @@ class Blocks {
     BlockGroup& make_group(uint32_t room);           // @ 0x001662DC
     Groups& name_group(const StringId& name);        // @ 0x00188A44
     const Groups* find(const StringId& name) const;
-    void turn(BlockGroup& group, bool on);           // @ 0x00186844, less what the Scan Pulse shows
     void turn_off(Block& block);                     // @ 0x001A62A8
     void turn_on(Block& block);                      // @ 0x001A63CC
     void turn_shared_cover(const StringId& name);    // @ 0x001C8AA0, as it is remembered

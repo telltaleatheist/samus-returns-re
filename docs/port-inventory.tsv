@@ -3342,7 +3342,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AB1DC	28				world	weak	related code 0.71, strength 2.5: callers, neighbors			
 001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74			
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
-001ABD74	464	28			unknown	none	no evidence			
+001ABD74	464	28			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::uncover	items_in_play	
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
 001ABF58	2496	24			unknown	none	no evidence	src/game/world/level_sounds.cpp read_area_shape	level_sounds level_sounds_real	
 001AC918	836	36			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp stand	scenario_list scenario_list_real level_real	
@@ -10229,25 +10229,25 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00346940	752	40		886	engine	high	class 00799DEC: constructor			
 00346C30	120	4		886	engine	high	class 00799DEC: vtable			
 00346CA8	112	4		886	engine	high	class 00799DEC: vtable			
-00346D18	272	56			unknown	none	no evidence			
-00346E28	144	12	create	732	world	high	class 007918F8: create			
+00346D18	272	56			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableComponent::taken	items items_in_play	
+00346E28	144	12	create	732	world	high	class 007918F8: create	src/game/world/pickable_component.h	registrations	
 00346EB8	144	8		732	world	high	file 732: between 00346E28 and 003470EC			
 00346F48	376	64		732	world	high	file 732: between 00346E28 and 003470EC			
 003470C0	4			732	world	high	file 732: between 00346E28 and 003470EC			003470C4
-003470C4	40	4		732	world	high	file 732: between 00346E28 and 003470EC			
-003470EC	36	4		732	world	high	class 007918F8: vtable			
+003470C4	40	4		732	world	high	file 732: between 00346E28 and 003470EC	src/game/world/pickable_component.cpp CPickableComponent::step	items items_in_play	
+003470EC	36	4		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::renew	items	
 00347110	12				world	likely	related code 1.00, strength 3.5: neighbors, callers			
-0034711C	4			733	world	high	class 00791984: vtable			00347120
-00347120	152	8		732	world	high	class 007918F8: vtable			
-003471B8	96	56	fields	732	world	high	class 007918F8: fields			
+0034711C	4			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play	00347120
+00347120	152	8		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::put_away	items_in_play	
+003471B8	96	56	fields	732	world	high	class 007918F8: fields	src/game/world/pickable_component.cpp CPickableComponent::declare	registrations	
 00347218	16			732	world	high	file 732: between 003471B8 and 00347248			
 00347228	16			732	world	high	file 732: between 003471B8 and 00347248			
 00347238	16			732	world	high	file 732: between 003471B8 and 00347248			
-00347248	556	16		732	world	high	class 007918F8: vtable			
-00347474	156	16		732	world	high	file 732: between 00347248 and 00347510			
-00347510	100	8		732	world	high	class 007918F8: vtable			
-00347574	188	4		732	world	high	class 007918F8: vtable			
-00347630	100	12		732	world	high	class 007918F8: sets its vtable			
+00347248	556	16		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::step	items items_in_play	
+00347474	156	16		732	world	high	file 732: between 00347248 and 00347510	src/game/world/pickable_component.cpp CPickableComponent::show_taken	items_in_play	
+00347510	100	8		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::call	items	
+00347574	188	4		732	world	high	class 007918F8: vtable	src/game/world/pickable_component.cpp CPickableComponent::set_params	items_in_play	
+00347630	100	12		732	world	high	class 007918F8: sets its vtable	src/game/world/pickable_component.h	items items_in_play	
 00347694	68	4		732	world	high	class 007918F8: vtable			
 003476D8	64	4		732	world	high	class 007918F8: vtable			
 00347718	876	68		778	samus	high	file 778: reads its variable 007525EC	src/game/world/bomb_movement.cpp CPowerBombMovement::go_off	bombs bombs_hurt ball_in_play	
@@ -11515,16 +11515,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039BD14	32	4		731	world	high	class 0079186C: vtable			
 0039BD34	24			731	world	high	class 0079186C: vtable			
 0039BD4C	16			731	world	high	class 0079186C: vtable			
-0039BD5C	100	8	create	717	world	high	class 00791000: create			
-0039BDC0	36			717	world	high	class 00791000: vtable			
-0039BDE4	380	16		717	world	high	file 717: between 0039BDC0 and 0039BF60			
-0039BF60	588	60		717	world	high	file 717: reads its variable 0074C9AC			
-0039C1AC	80	4		717	world	high	file 717: between 0039BF60 and 0039C1FC			
-0039C1FC	156	48	fields	717	world	high	class 00791000: fields			
-0039C298	108	4		717	world	high	class 00791000: vtable			
-0039C304	52	4		717	world	high	class 00791000: vtable			
-0039C338	56	8		717	world	high	class 00791000: sets its vtable			
-0039C370	112	4		717	world	high	class 00791000: vtable			
+0039BD5C	100	8	create	717	world	high	class 00791000: create	src/game/world/power_up_life.h	registrations	
+0039BDC0	36			717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::pre_begin_play	items_in_play	
+0039BDE4	380	16		717	world	high	file 717: between 0039BDC0 and 0039BF60	src/game/world/power_up_life.cpp CPowerUpLifeComponent::make_item	items_in_play	
+0039BF60	588	60		717	world	high	file 717: reads its variable 0074C9AC	src/game/world/power_up_life.cpp CPowerUpLifeComponent::breaks	items items_in_play	
+0039C1AC	80	4		717	world	high	file 717: between 0039BF60 and 0039C1FC	src/game/world/power_up_life.cpp CPowerUpLifeComponent::take_actor	items_in_play	
+0039C1FC	156	48	fields	717	world	high	class 00791000: fields	src/game/world/power_up_life.cpp CPowerUpLifeComponent::declare	registrations	
+0039C298	108	4		717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::player_is_reset	items items_in_play	
+0039C304	52	4		717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::begin_play	items_in_play	
+0039C338	56	8		717	world	high	class 00791000: sets its vtable	src/game/world/power_up_life.h	items items_in_play	
+0039C370	112	4		717	world	high	class 00791000: vtable	src/game/world/power_up_life.cpp CPowerUpLifeComponent::~CPowerUpLifeComponent	items_in_play	
 0039C3E0	4			892	graphics-engine	high	class 0079A1AC: vtable			
 0039C3E4	120	8		892	graphics-engine	high	class 0079A1AC: vtable			
 0039C45C	88	8	create	892	graphics-engine	high	class 0079A1AC: create			
@@ -11803,27 +11803,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003AC558	56			510	bosses	high	class 00788AD8: vtable			
 003AC590	60	8		510	bosses	high	class 00788AD8: sets its vtable			
 003AC5CC	16			510	bosses	high	class 00788AD8: vtable			
-003AC5DC	416	92			unknown	none	no evidence			
-003AC77C	1608	92			world	high	read: picking up an ability			
-003ACDC4	64		create	733	world	high	class 00791984: create			
-003ACE04	472	32		733	world	high	class 00791984: vtable			
-003ACFDC	132			733	world	high	file 733: between 003ACE04 and 003AD074			
+003AC5DC	416	92			unknown	none	no evidence	src/game/world/pickable_component.cpp CPickableItemComponent::taken	items items_in_play	
+003AC77C	1608	92			world	high	read: picking up an ability	src/game/world/pickable_component.cpp CPickableItemComponent::give	items items_in_play	
+003ACDC4	64		create	733	world	high	class 00791984: create	src/game/world/pickable_component.h	registrations	
+003ACE04	472	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play	
+003ACFDC	132			733	world	high	file 733: between 003ACE04 and 003AD074	src/game/world/pickable_component.cpp CPickableItemComponent::give_and_go	items items_in_play	
 003AD060	20			733	world	high	file 733: between 003ACE04 and 003AD074			
-003AD074	28	4		733	world	high	class 00791984: vtable			
-003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210			
+003AD074	28	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::renew	items	
+003AD090	380	24		733	world	high	file 733: between 003AD074 and 003AD210	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
 003AD20C	4			733	world	high	file 733: between 003AD074 and 003AD210			
-003AD210	232	100	fields	733	world	high	class 00791984: fields			
-003AD2F8	436	40		733	world	high	class 00791984: vtable			
-003AD4AC	224	8		733	world	high	class 00791984: vtable			
-003AD58C	724	12		733	world	high	class 00791984: vtable			
-003AD860	72			733	world	high	class 00791984: vtable			
-003AD8A8	60	4		733	world	high	file 733: between 003AD860 and 003AD968			
-003AD8E4	132	20		733	world	high	file 733: between 003AD860 and 003AD968			
-003AD968	172	4		733	world	high	class 00791984: vtable			
-003ADA14	32	4		733	world	high	class 00791984: vtable			
-003ADA34	380	32		733	world	high	class 00791984: vtable			
-003ADBB0	440	24		733	world	high	file 733: between 003ADA34 and 003ADD68			
-003ADD68	236	20		733	world	high	class 00791984: constructor			
+003AD210	232	100	fields	733	world	high	class 00791984: fields	src/game/world/pickable_component.cpp CPickableItemComponent::declare	registrations	
+003AD2F8	436	40		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::set_scenario_params	items_in_play	
+003AD4AC	224	8		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::entered	items items_in_play	
+003AD58C	724	12		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::player_is_reset	items items_in_play	
+003AD860	72			733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::left	items items_in_play	
+003AD8A8	60	4		733	world	high	file 733: between 003AD860 and 003AD968	src/game/world/pickable_component.cpp CPickableItemComponent::player_has_it	items items_in_play	
+003AD8E4	132	20		733	world	high	file 733: between 003AD860 and 003AD968	src/game/world/pickable_component.cpp CPickableItemComponent::pre_begin_play	items items_in_play	
+003AD968	172	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::step	items items_in_play	
+003ADA14	32	4		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::begin_play	items_in_play	
+003ADA34	380	32		733	world	high	class 00791984: vtable	src/game/world/pickable_component.cpp CPickableItemComponent::call	items	
+003ADBB0	440	24		733	world	high	file 733: between 003ADA34 and 003ADD68	src/game/world/pickable_component.cpp CPickableItemComponent::take_item	items items_in_play	
+003ADD68	236	20		733	world	high	class 00791984: constructor	src/game/world/pickable_component.h	items items_in_play	
 003ADE54	92	4		733	world	high	class 00791984: vtable			
 003ADEB0	88	4		733	world	high	class 00791984: vtable			
 003ADF08	64	4	create	735	world	high	class 00791A9C: create			
@@ -18219,7 +18219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059DAFC	4		fields	934	world	high	class 0079BF74: fields			
 0059DB00	236	44		934	world	high	file 934: between 0059DAFC and 0059DDC8			
 0059DBEC	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			
-0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8			
+0059DC24	172			934	world	high	file 934: between 0059DAFC and 0059DDC8	src/game/world/pickable_component.cpp CPickableItemComponent::stop_hiding	items items_in_play	
 0059DCD0	192			934	world	high	file 934: between 0059DAFC and 0059DDC8			
 0059DD90	56			934	world	high	file 934: between 0059DAFC and 0059DDC8			
 0059DDC8	2020	52		934	world	high	class 0079BF74: constructor			

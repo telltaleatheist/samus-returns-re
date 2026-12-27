@@ -65,7 +65,7 @@ Three things that the reading showed:
 | 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | the first two. `.bmsev` is ported (docs/graphics.md) |
 | 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part, and the areas with a sound or music ([placed-sounds.md](placed-sounds.md)) | 0x157940, 0x168444 | about 9 | yes |
-| 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)) | yes |
+| 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)); in INGAME the level's object for blocks is there before, for the items that hide behind one ([items.md](items.md)) | yes |
 | 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | ported ([blocks.md](blocks.md)) | no |
 | 13 | `.bmsnav` | where creatures can walk and fly; part of the scenario, +0x3A4 | 0x157320, 0x16EE2C | ported ([ways.md](ways.md)), but for the list at its end | no |
 
