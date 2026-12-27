@@ -1,0 +1,66 @@
+#include "upgrades/panel.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <utility>
+
+#include "game/graphics/texture_units.h"
+
+namespace msr {
+
+using namespace game;
+
+void Panel::add(float x, float y, float width, float height, const SpriteFrame& part, const Color& color) {
+    if (x >= float(at_.width) || y >= float(at_.height) || x + width <= 0 || y + height <= 0) return;
+    const auto first = static_cast<uint16_t>(corners_.size());
+    for (const auto& [right, down] : {std::pair{0, 0}, {0, 1}, {1, 0}, {1, 1}})
+        corners_.push_back({{(x + float(right) * width) / float(at_.width) * 2 - 1, 1 - (y + float(down) * height) / float(at_.height) * 2},
+                            {part.u + float(right) * part.width, part.v + float(down) * part.height}, {color.r, color.g, color.b, color.a}});
+    for (const int each : {0, 1, 2, 2, 1, 3}) indices_.push_back(static_cast<uint16_t>(first + each));
+}
+
+void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height) {
+    if (indices_.empty()) return;
+    gfx::DrawSettings s = {};
+    s.changed = ~0u;
+    s.program = "shader_hud_ctr";
+    s.viewport = {uint32_t(at_.x), uint32_t(height - at_.y - at_.height), uint32_t(at_.width), uint32_t(at_.height)};
+    s.blend = {0, 0, 6, 1, 7, 7, {}};                            // by its alpha
+    s.alpha_test.compare = 1;
+    s.depth = {false, false, 1, 15};
+    s.target_writes = {true, false, false};
+    s.textures[0].kind = 5;
+    if (texture) s.textures[0] = {0, texture->m_texels, texture->m_width, texture->m_height, chip_texture_format(texture->m_format), 0, 0, false, 0, 0, 0, 0, {}};
+    for (gfx::Stage& stage : s.stages) stage.color_sources[0] = stage.alpha_sources[0] = 15;   // the stage before
+    gfx::Stage& first = s.stages[0];
+    first.color_sources[0] = first.alpha_sources[0] = 0;         // the corners' color
+    if (texture) {
+        first.combine[0] = first.combine[1] = 1;                 // times
+        first.color_sources[1] = first.alpha_sources[1] = 3;     // the texture
+    }
+    s.numbers.rows[25][1] = -1;                                  // as GameWindow puts the screens together
+    s.numbers.rows[26][0] = 1;
+    const auto bytes = static_cast<uint32_t>(corners_.size() * sizeof(Corner));
+    s.inputs[0] = {2, 3, corners_[0].place, sizeof(Corner), bytes, {}};
+    s.inputs[1] = {4, 3, corners_[0].color, sizeof(Corner), bytes - uint32_t(offsetof(Corner, color)), {}};
+    s.inputs[2] = {2, 3, corners_[0].uv, sizeof(Corner), bytes - uint32_t(offsetof(Corner, uv)), {}};
+    renderer.draw(s, {indices_.data(), static_cast<uint32_t>(indices_.size()), true});
+}
+
+void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height) {
+    Panel ground(at);
+    ground.add(0, 0, float(at.width), float(at.height), {}, {kDarkGround.r, kDarkGround.g, kDarkGround.b, hides});
+    ground.draw(renderer, nullptr, height);
+}
+
+void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height) {
+    constexpr Color kEdge{0.35f, 0.62f, 0.78f, 0.8f};
+    const auto wide = float(at.width), high = float(at.height), line = std::max(1.0f, std::round(float(view_height) / 480));   // half a point of the console's
+    Panel edge(at);
+    edge.add(0, 0, wide, line, {}, kEdge), edge.add(0, high - line, wide, line, {}, kEdge);
+    edge.add(0, line, line, high - 2 * line, {}, kEdge), edge.add(wide - line, line, line, high - 2 * line, {}, kEdge);
+    edge.draw(renderer, nullptr, height);
+}
+
+}  // namespace msr

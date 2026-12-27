@@ -4,6 +4,20 @@
 
 namespace msr::gfx {
 
+namespace {
+
+// The game's rule for colors stays; the alpha becomes how much of what is below is hidden, in place of whatever the console kept there.
+void keep_what_is_hidden(SDL_GPUColorTargetBlendState& blend) {
+    const SDL_GPUBlendFactor below = blend.dst_color_blendfactor;
+    if (below == SDL_GPU_BLENDFACTOR_ZERO) return;   // all of it: the drawn one's own
+    const bool hides = below == SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    blend.src_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE : SDL_GPU_BLENDFACTOR_ZERO;   // light that is added hides nothing
+    blend.dst_alpha_blendfactor = hides ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : SDL_GPU_BLENDFACTOR_ONE;
+}
+
+}  // namespace
+
 SettingsRenderer::~SettingsRenderer() {
     for (const auto& [key, texture] : textures_)
         card_->forget_texture(texture);
@@ -63,15 +77,23 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
     bool found = target >= 0;
     for (int i = 0; i < 3 && found; ++i)
         found = !(read >> i & 1) || find_source(settings.textures[i], &sources[i]);
-    if (!found || !card_->draw(target, make_shader_draw(settings, draw, program_, uint32_t(card_->height(target))), sources))
+    if (!found) {
         ++failed_, ++refused_;
-    else
-        ++drawn_;
+        return;
+    }
+    const bool over = sees_through_ && settings.touch_screen;
+    ShaderDraw made = make_shader_draw(settings, draw, program_, uint32_t(over ? kBottomLength : card_->height(target)));
+    if (over) {
+        keep_what_is_hidden(made.rules.blend);
+        const float larger = float(card_->height(target)) / kBottomLength;
+        for (float* const each : {&made.viewport.x, &made.viewport.y, &made.viewport.w, &made.viewport.h}) *each *= larger;
+    }
+    card_->draw(target, made, sources) ? ++drawn_ : (++failed_, ++refused_);
 }
 
 void SettingsRenderer::clear(const ScreenClear& what) {
     const GraphicsCard::Picture target = what.touch_screen ? touch_ : top_;
-    if (target < 0 || !card_->clear(target, {what.color, what.depth, {what.rgba[0], what.rgba[1], what.rgba[2], what.rgba[3]}, what.to_depth}))
+    if (target < 0 || !card_->clear(target, {what.color, what.depth, {what.rgba[0], what.rgba[1], what.rgba[2], sees_through_ && what.touch_screen ? 0 : what.rgba[3]}, what.to_depth}))
         ++failed_;
 }
 

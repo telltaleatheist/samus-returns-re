@@ -2,16 +2,13 @@
 #pragma once
 #include "platform/gfx/draw_settings.h"
 #include "platform/settings/settings.h"
+#include "upgrades/panel.h"
 
 namespace msr::resource {
 class Resource;
 }
 
 namespace msr {
-
-struct ViewRect {
-    int x, y, width, height;   // in pixels, from the upper left corner
-};
 
 class MapView {
 public:
@@ -35,6 +32,8 @@ private:
     resource::Resource* file_ = nullptr;
 };
 
+bool view_is_black();              // or it becomes so: not by a power bomb's flash, which is white
+bool goes_into_dark_door();        // one that makes the picture black for a moment
 extern const MapView* g_map_view;   // the one of the game that runs, or null
 
 }  // namespace msr

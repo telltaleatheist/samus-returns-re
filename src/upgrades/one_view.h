@@ -1,0 +1,40 @@
+// Ours: what the game shows on the 3DS's lower screen, over its view: what Samus has in the upper left corner while she plays, and the menus over the whole. docs/one-view.md.
+#pragma once
+#include <vector>
+
+#include "platform/settings/settings.h"
+#include "upgrades/map_view.h"
+#include "upgrades/panel.h"
+
+namespace msr {
+
+struct TouchPart {
+    ViewRect part;   // of the lower screen, in the console's points
+    ViewRect to;     // in pixels, as the view is
+};
+
+class OneView {
+public:
+    enum class Shown { kNothing, kHud, kTitle, kMenu, kRide, kLoading };
+
+    explicit OneView(const ViewSettings& settings);
+    ~OneView();
+    OneView(const OneView&) = delete;
+    OneView& operator=(const OneView&) = delete;
+
+    void step(const MapView& map);                                                   // once a step, by what the game has just drawn
+    Shown shown() const { return shown_; }
+    float ground() const { return ground_; }                                         // how much of the view is hidden under what lies there, 0 to 1
+    void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;      // the ground
+    std::vector<TouchPart> parts(const ViewRect& view) const;                        // what of the lower screen lies over the view now
+
+private:
+    ViewSettings settings_;
+    Shown shown_ = Shown::kNothing;
+    bool goes_through_door_ = false;
+    float ground_ = 0;
+};
+
+extern const OneView* g_one_view;   // the one of the game that runs, or null
+
+}  // namespace msr

@@ -31,6 +31,16 @@ fails instead of writing among a player's files.
 | `[map] whole_width`, `whole_height` | 92, 90 | how large the whole map is, in percent of the view, 20 to 100 |
 | `[map] whole_zoom` | 160 | how large its squares get at most, to fill it, in percent of those on the 3DS, 25 to 400 |
 | `[map] whole_ground` | 88 | how much its background hides of the game, in percent, 0 to 100 |
+| `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
+| `[view] hud` | `true` | energy, missiles and Aeion are seen while you play |
+| `[view] hud_size` | 75 | how large they are, in percent of their size on the 3DS beside a view as high, 25 to 200 |
+| `[view] hud_across`, `hud_down` | 1, 2 | how far they are from the view's left and upper edges, in percent, 0 to 95 |
+| `[view] menu_size` | 100 | how high a menu is, in percent of the view's height, 25 to 100 |
+| `[view] menu_ground` | 70 | how much of the view is hidden under a menu, in percent, 0 to 100 |
+| `[view] title_down` | 82 | where the title's line that says what to press is, from the view's upper edge, in percent, 5 to 95 |
+| `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
+| `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
+| `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |

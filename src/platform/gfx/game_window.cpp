@@ -16,6 +16,19 @@ struct Corner {
 constexpr Corner kStoodUp[4] = {{{-1, 1}, {1, 0}}, {{-1, -1}, {0, 0}}, {{1, 1}, {1, 1}}, {{1, -1}, {0, 1}}};
 constexpr uint8_t kIndices[6] = {0, 1, 2, 2, 1, 3};
 
+struct Corners {
+    Corner at[4];
+};
+Corners corners_of(const Rect& part, int across, int length) {
+    Corners out;
+    for (int i = 0; i < 4; ++i) {
+        const Corner& c = kStoodUp[i];
+        const float down = 1 - c.uv[0], right = c.uv[1];
+        out.at[i] = {{c.place[0], c.place[1]}, {1 - (float(part.y) + down * float(part.height)) / float(across), (float(part.x) + right * float(part.width)) / float(length)}};
+    }
+    return out;
+}
+
 DrawSettings stood_up(const void* texels, int across, int length, const Rect& to, int height) {
     DrawSettings s = {};
     s.changed = ~0u;
@@ -68,6 +81,13 @@ std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char*
     made->renderer_->draw_in(made->top_, made->touch_);
     made->together_ = std::make_unique<SettingsRenderer>(&card);
     made->together_->draw_in(made->whole_);
+    if (layout.touch_lies_over) {
+        made->renderer_->see_through_touch(true);
+        if (!made->fit_touch()) {
+            *why = card.problem();
+            return nullptr;
+        }
+    }
     made->together_->read_as_picture(&made->top_, made->top_);
     made->together_->read_as_picture(&made->touch_, made->touch_);
     if (shown) {
@@ -100,11 +120,30 @@ bool GameWindow::put_together() {
     const uint64_t failed = together_->failed();
     const Draw draw = {kIndices, 6, false};
     together_->draw(stood_up(&top_, SettingsRenderer::kAcross, SettingsRenderer::kTopLength, layout_.top, layout_.height), draw);
-    if (layout_.touch.width)
+    if (layout_.touch.width && !layout_.touch_lies_over)
         together_->draw(stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, layout_.touch, layout_.height), draw);
     if (draw_over)
         draw_over(*together_, layout_.top, layout_.height);
     return together_->failed() == failed;
+}
+
+void GameWindow::draw_touch(const Rect& part, const Rect& to) {
+    if (part.width < 1 || part.height < 1 || to.width < 1 || to.height < 1) return;
+    const Corners corners = corners_of(part, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength);
+    DrawSettings s = stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, to, layout_.height);
+    s.blend.color_target = s.blend.alpha_target = 7;   // its colors are multiplied by its alpha already
+    s.stages[0].alpha_sources[0] = 3;                  // the picture's
+    s.inputs[0].data = corners.at[0].place;
+    s.inputs[2].data = corners.at[0].uv;
+    together_->draw(s, {kIndices, 6, false});
+}
+
+bool GameWindow::fit_touch() {
+    const auto pixels = [&](int points) { return int(int64_t(points) * layout_.top.height / SettingsRenderer::kAcross); };
+    if (pixels(SettingsRenderer::kAcross) < 1) return true;
+    if (!card_->resize_picture(touch_, pixels(SettingsRenderer::kAcross), pixels(SettingsRenderer::kBottomLength))) return false;
+    renderer_->clear({true, true, true, {0, 0, 0, 0}, 1});
+    return true;
 }
 
 void GameWindow::fit(int width, int height) {
@@ -117,7 +156,8 @@ void GameWindow::fit(int width, int height) {
         const auto y = [&](int at) { return int(int64_t(at) * to.height / first_.height); };
         return Rect{x(r.x), y(r.y), x(r.x + r.width) - x(r.x), y(r.y + r.height) - y(r.y)};
     };
-    layout_ = {to.width, to.height, scaled(first_.top), scaled(first_.touch)};
+    layout_ = {to.width, to.height, scaled(first_.top), scaled(first_.touch), first_.touch_lies_over};
+    if (layout_.touch_lies_over) fit_touch();   // empty until the game draws again
 }
 
 bool GameWindow::show() {

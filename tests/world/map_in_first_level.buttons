@@ -1,19 +1,22 @@
 # The map over the view, in the first level: the small one while she plays, the whole one on its button, and when neither is there. The way is first_level.buttons's, whose head says how this is written, up to
-# a door after the first save station. `map` is the map's button; sees: which of the two is over the view, small, whole or nothing, else the run fails. While the whole one is there the game's steps don't count, only the lines'.
+# a door after the first save station. `map` is the map's button; sees: which of the two is over the view, small, whole or nothing, else the run fails; came: what of the lower screen lay over the view since the last time, one after another (docs/one-view.md). While the whole one is there the game's steps don't count, only the lines'.
 
 # The title, an empty file, the story and the landing; right, past the first creature
 a* free 3000
+came loading title menu hud
 none 22
 sees small
 # It opens, she stays where she is whatever is pressed, and B closes it
 map 1
 none 2
 sees whole
+came nothing     # what she has isn't under it
 right 30
 sees whole
 none 2
 b 3
 sees small
+came hud
 none x<-9340 1
 # And by its own button, which only opens it once however long it is held
 map 20
@@ -325,3 +328,5 @@ left 1
 sees small
 left 1
 sees small
+# The whole one was opened twice more, and no door took away what she has
+came nothing hud nothing hud

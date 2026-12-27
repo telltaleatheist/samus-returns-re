@@ -14,7 +14,12 @@ struct ScreenLayout {
     int width = 400, height = 480;
     Rect top = {0, 0, 400, 240};
     Rect touch = {40, 240, 320, 240};
+    // The touch screen has no place of its own: `draw_over` puts parts of it where it likes (draw_touch). It is seen through where the game draws nothing on it, and is as sharp as the picture.
+    bool touch_lies_over = false;
 };
+
+// The top screen fills the picture.
+inline constexpr ScreenLayout kOneView = {400, 240, {0, 0, 400, 240}, {}, true};
 
 class GameWindow {
 public:
@@ -27,6 +32,8 @@ public:
     SettingsRenderer& renderer() { return *renderer_; }   // what the game draws with
     // Asked each time the screens have been put together: draws over them. Where the top one lies, and the picture's height, in pixels.
     std::function<void(Renderer& renderer, const Rect& top, int height)> draw_over;
+    // For `draw_over`: that part of the touch screen, in the console's points, over what is there, at `to` in the picture's pixels.
+    void draw_touch(const Rect& part, const Rect& to);
     // Shows what the game drew last. True when it waited for the screen's refresh; false without `vsync`, or when nothing was shown.
     bool show();
     // The picture gets as many pixels as it takes in a window of that size. `show` asks for its own.
@@ -38,6 +45,7 @@ public:
 private:
     GameWindow() = default;
     bool put_together();
+    bool fit_touch();
 
     ScreenLayout first_;    // as it was asked for
     ScreenLayout layout_;   // and in the picture's pixels now

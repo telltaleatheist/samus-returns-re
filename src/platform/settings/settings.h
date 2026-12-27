@@ -26,6 +26,20 @@ struct MapSettings {
     int whole_ground = 88;
 };
 
+// One view in place of the 3DS's two screens, ours. In whole percents of the view's height, if nothing else is said.
+struct ViewSettings {
+    bool one = true;                       // false: the two screens, one below the other
+    bool hud = true;                       // energy, missiles and Aeion are seen
+    int hud_size = 75;                     // of the size that they have on the 3DS
+    int hud_across = 1, hud_down = 2;      // from the view's upper left corner, in percent of its width and height
+    int menu_size = 100;                   // how high the lower screen's menus are
+    int menu_ground = 70;                  // how much of the view is hidden under them
+    int title_down = 82;                   // where the middle of the title's line is, from the view's upper edge
+    int ride_size = 45;                    // how high the map of the world is as an elevator rides
+    int ride_across = 2, ride_down = 3;    // from the view's right and upper edges
+    int ride_ground = 55;                  // how much its background hides
+};
+
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
     int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
@@ -33,6 +47,7 @@ struct Settings {
     bool vsync = true;          // [video] vsync: each picture waits for the screen's refresh
     MessagePlace messages;      // [messages]
     MapSettings map;            // [map]
+    ViewSettings view;          // [view]
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,

@@ -1,0 +1,39 @@
+// Ours: what is drawn over the game's view into one rectangle, and cut off at its edges. docs/map-view.md.
+#pragma once
+#include <cstdint>
+#include <vector>
+
+#include "game/graphics/texture_pool.h"
+#include "game/menus/placement.h"
+#include "game/menus/sprite_sheet.h"
+#include "platform/gfx/draw_settings.h"
+
+namespace msr {
+
+struct ViewRect {
+    int x, y, width, height;   // in pixels, from the upper left corner
+};
+
+class Panel {
+public:
+    explicit Panel(const ViewRect& at) : at_(at) {}
+    // In pixels from the rectangle's upper left corner.
+    void add(float x, float y, float width, float height, const game::SpriteFrame& part, const game::Color& color);
+    // `texture` null: the colors alone. `height`: the whole picture's.
+    void draw(gfx::Renderer& renderer, const game::Texture* texture, int height);
+
+private:
+    struct Corner {
+        float place[2], uv[2], color[4];
+    };
+    ViewRect at_;
+    std::vector<Corner> corners_;
+    std::vector<uint16_t> indices_;
+};
+
+// The dark ground of a map, and the line around it. `view_height` says how wide the line is.
+inline constexpr game::Color kDarkGround{0.01f, 0.03f, 0.06f, 1};
+void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height);
+void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height);
+
+}  // namespace msr

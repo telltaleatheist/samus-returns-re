@@ -563,6 +563,40 @@ void one_above_the_other() {
     CHECK(window->read(&got) && got.width == 1000);
 }
 
+// The touch screen over the top one: what the game drew there hides as much of the view as it says, light is added, and where nothing is drawn the view is seen.
+void one_over_the_other() {
+    std::string why;
+    const auto window = GameWindow::open(false, false, "", &why, kOneView);
+    CHECK(window != nullptr);
+    if (!window) return;
+    window->fit(800, 600);
+    SettingsRenderer& game = window->renderer();
+    game.clear({false, true, true, {0, 0, 1, 1}, 1});
+    game.clear({true, true, true, {0, 0, 0, 1}, 1});              // the game's own black
+    DrawSettings s = plain_settings(240, 320);
+    s.touch_screen = true;
+    s.blend = {0, 0, 6, 6, 7, 7, {}};                             // by its alpha, and that by itself, as the game's menus do
+    // Standing up: the right half, down to half a point above the middle.
+    game.draw(s, Quad({1, 1, 1, 0.5f}, 0.5f + 0.5f / 240, 0, 1, 0.5f).draw(s));
+    s.blend = {0, 0, 6, 6, 1, 1, {}};
+    game.draw(s, Quad({0.2f, 0, 0, 1}, 0.75f, 0, 1, 0.5f).draw(s));   // light, on its upper half
+    s.blend = {0, 0, 6, 6, 7, 7, {}};
+    game.draw(s, Quad({0, 1, 0, 1}, 0, 0.5f, 0.25f, 1).draw(s));  // at the bottom left, and hides all
+    CHECK(game.drawn() == 3 && game.refused() == 0 && game.failed() == 0);
+    window->draw_over = [&window](Renderer&, const Rect& top, int height) {
+        CHECK(top.x == 0 && top.y == 0 && top.width == 800 && top.height == 480 && height == 480);
+        window->draw_touch({160, 0, 160, 120}, {100, 50, 320, 240});
+        window->draw_touch({0, 0, 160, 240}, {500, 0, 160, 240});
+    };
+    Image got;
+    CHECK(window->read(&got) && got.width == 800 && got.height == 480);
+    const Color blue = {0, 0, 255, 255}, half = {128, 128, 255, 255}, lit = {179, 128, 255, 255}, green = {0, 255, 0, 255};
+    const struct { int x, y; Color wanted; } points[] = {{99, 60, blue}, {101, 60, lit}, {418, 60, lit}, {420, 60, blue}, {200, 49, blue}, {200, 168, lit}, {200, 171, half}, {200, 288, half}, {200, 289, blue},
+                                                         {510, 60, blue}, {600, 170, blue}, {600, 190, green}, {600, 239, green}, {600, 240, blue}};
+    int number = 0;
+    for (const auto& p : points) expect("one screen over the other", number++, got, p.x, p.y, p.wanted, 2);
+}
+
 // Many frames that are neither shown nor read: the card gets its work all the same, and what was drawn before and after stays.
 void never_shown() {
     SettingsRenderer renderer(card);
@@ -824,6 +858,7 @@ int main(int count, char** arguments) {
     pipelines_kept();
     each_screen();
     one_above_the_other();
+    one_over_the_other();
     never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());

@@ -1,0 +1,104 @@
+#include "upgrades/one_view.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "game/engine/game_modes.h"
+#include "game/engine/game_object.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu.h"
+#include "game/menus/menu_parts.h"
+
+namespace msr {
+
+using namespace game;
+
+namespace {
+
+constexpr ViewRect kWhole = {0, 0, 320, 240};
+constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
+constexpr ViewRect kPressStart = {0, 100, 320, 40};
+constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
+constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
+
+int part_of(double whole, double percent) { return static_cast<int>(std::lround(whole * percent / 100)); }
+
+using Shown = OneView::Shown;
+
+const CLowerScreenMenu* main_menu() {
+    const auto* const mode = g_game ? static_cast<const MainMenuMode*>(g_game->find_mode(String("MAINMENU"))) : nullptr;
+    return mode ? static_cast<const CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
+}
+CIngameMenu* menu_of_play() { return g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr; }
+
+Shown what_is_shown() {
+    if (!g_game || !g_game->m_mode) return Shown::kLoading;
+    if (g_game->m_mode->m_name == "MAINMENU") {
+        const auto* const menu = main_menu();
+        return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : Shown::kMenu;
+    }
+    const auto* const menu = menu_of_play();
+    if (g_game->m_mode->m_name != "INGAME" || g_game->m_scenario_is_loading || !menu) return Shown::kLoading;
+    if (menu->m_state == CIngameMenu::kRide) return Shown::kRide;
+    return menu->m_state == CIngameMenu::kPlay || menu->m_state == CIngameMenu::kResting ? Shown::kHud : Shown::kMenu;
+}
+
+}  // namespace
+
+const OneView* g_one_view = nullptr;
+
+OneView::OneView(const ViewSettings& settings) : settings_(settings) { g_one_view = this; }
+OneView::~OneView() { g_one_view = nullptr; }
+
+void OneView::step(const MapView& map) {
+    if (!settings_.one) return;
+    const Shown before = shown_;
+    shown_ = what_is_shown();
+    goes_through_door_ = goes_into_dark_door() || (goes_through_door_ && view_is_black());
+    if (shown_ == Shown::kHud && (!settings_.hud || map.is_open() || (view_is_black() && !goes_through_door_))) shown_ = Shown::kNothing;
+    // The lower screen's own ground would hide all of the view.
+    if (auto* const menu = menu_of_play()) menu->m_ground_unseen = true;
+    if (const auto* const menu = main_menu()) {
+        for (const char* const name : {"Background", "BackgroundLogo"})
+            if (auto* const part = part_of<CDisplayObject>(menu->m_composition.get(), name)) part->set_visible(false);
+        if (auto* const circle = menu->m_circle.get()) circle->set_visible(shown_ != Shown::kTitle);   // only a strip of the title's screen is seen
+    }
+    const float wanted = float(shown_ == Shown::kMenu ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
+    if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide)) ground_ = 0;   // it has another place
+    ground_ += std::clamp(wanted - ground_, -kGroundStep, kGroundStep);
+}
+
+void OneView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
+    if (ground_ <= 0) return;
+    if (shown_ != Shown::kRide) return draw_ground(renderer, view, ground_, height);
+    const ViewRect at = parts(view)[0].to;
+    draw_ground(renderer, at, ground_, height);
+    draw_edge(renderer, at, view.height, height);
+}
+
+std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
+    if (!settings_.one || shown_ == Shown::kNothing) return {};
+    const double point = double(view.height) / kWhole.height;
+    // Its middle, or its corner, is put in place below.
+    const auto sized = [&](const ViewRect& part, int percent) { return ViewRect{view.x, view.y, part_of(part.width * point, percent), part_of(part.height * point, percent)}; };
+    if (shown_ == Shown::kHud) {
+        ViewRect to = sized(kHud, settings_.hud_size);
+        to.x += part_of(view.width, settings_.hud_across), to.y += part_of(view.height, settings_.hud_down);
+        return {{kHud, to}};
+    }
+    if (shown_ == Shown::kTitle) {
+        ViewRect to = sized(kPressStart, settings_.menu_size);
+        to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.title_down) - to.height / 2;
+        return {{kPressStart, to}};
+    }
+    if (shown_ == Shown::kRide) {
+        ViewRect to = sized(kWhole, settings_.ride_size);
+        to.x += view.width - to.width - part_of(view.width, settings_.ride_across), to.y += part_of(view.height, settings_.ride_down);
+        return {{kWhole, to}};
+    }
+    ViewRect to = sized(kWhole, settings_.menu_size);
+    to.x += (view.width - to.width) / 2, to.y += (view.height - to.height) / 2;
+    return {{kWhole, to}};
+}
+
+}  // namespace msr

@@ -39,6 +39,7 @@
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 #include "upgrades/map_view.h"
+#include "upgrades/one_view.h"
 
 namespace msr {
 
@@ -56,7 +57,7 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -125,14 +126,21 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::set_before_sleep(game::wait_for_save);
 
     auto map_view = std::make_unique<MapView>(map);
+    auto one_view = std::make_unique<OneView>(view_settings);
     if (window)
-        window->draw_over = [&map_view](gfx::Renderer& renderer, const gfx::Rect& view, int height) { map_view->draw(renderer, {view.x, view.y, view.width, view.height}, height); };
+        window->draw_over = [&map_view, &one_view, window](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
+            one_view->draw(renderer, {view.x, view.y, view.width, view.height}, height);
+            for (const TouchPart& each : one_view->parts({view.x, view.y, view.width, view.height}))
+                window->draw_touch({each.part.x, each.part.y, each.part.width, each.part.height}, {each.to.x, each.to.y, each.to.width, each.to.height});
+            map_view->draw(renderer, {view.x, view.y, view.width, view.height}, height);
+        };
 
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     game::run_main_loop(game::run_frame, [&] {
         do {   // the whole map holds the game still: its next frame comes once it is closed
+            one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
@@ -157,6 +165,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     if (window)
         window->draw_over = nullptr;
     map_view.reset();
+    one_view.reset();
     game::wait_for_save();
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);

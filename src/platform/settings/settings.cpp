@@ -40,6 +40,7 @@ constexpr const char* kMessagesSection =
     "# The window at the bottom of the view with a message that teaches you something.\n"
     "[messages]\n";
 constexpr const char* kMapTable = "map";
+constexpr const char* kViewTable = "view";
 constexpr const char* kSmall = "small";
 constexpr const char* kMapSection =
     "\n"
@@ -47,6 +48,14 @@ constexpr const char* kMapSection =
     "[map]\n"
     "# true: the small one is there. false: it isn't.\n"
     "small = true\n";
+constexpr const char* kViewSection =
+    "\n"
+    "# The game in one view. What was on the 3DS's lower screen lies over it: what Samus has in the upper left corner, and the menus.\n"
+    "[view]\n"
+    "# true: one view. false: the 3DS's two screens, one below the other.\n"
+    "one = true\n"
+    "# true: energy, missiles and Aeion are seen while you play. false: they aren't.\n"
+    "hud = true\n";
 constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
@@ -111,6 +120,25 @@ constexpr MapSetting kMapNumbers[] = {
     {"whole_height", "", &MapSettings::whole_height, 20, 100},
     {"whole_zoom", "How large its squares get at most, to fill it.", &MapSettings::whole_zoom, 25, 400},
     {"whole_ground", "", &MapSettings::whole_ground, 0, 100},
+};
+
+struct ViewSetting {
+    const char* name;
+    const char* comment;
+    int ViewSettings::* value;
+    int least, most;
+};
+constexpr ViewSetting kViewNumbers[] = {
+    {"hud_size", "How large they are, in percent of their size on the 3DS, beside a view as high.", &ViewSettings::hud_size, 25, 200},
+    {"hud_across", "How far they are from the view's left edge, in percent of its width.", &ViewSettings::hud_across, 0, 95},
+    {"hud_down", "How far they are from the view's upper edge, in percent of its height.", &ViewSettings::hud_down, 0, 95},
+    {"menu_size", "How high a menu is, in percent of the view's height.", &ViewSettings::menu_size, 25, 100},
+    {"menu_ground", "How much of the view is hidden under a menu, in percent.", &ViewSettings::menu_ground, 0, 100},
+    {"title_down", "Where the title's line that says what to press is, from the view's upper edge, in percent of its height.", &ViewSettings::title_down, 5, 95},
+    {"ride_size", "How high the map of the world in the upper right corner is, as an elevator rides, in percent of the view's height.", &ViewSettings::ride_size, 10, 100},
+    {"ride_across", "How far that map is from the view's right edge, in percent of its width.", &ViewSettings::ride_across, 0, 95},
+    {"ride_down", "How far it is from the view's upper edge, in percent of its height.", &ViewSettings::ride_down, 0, 95},
+    {"ride_ground", "How much its background hides of the view, in percent.", &ViewSettings::ride_ground, 0, 100},
 };
 
 bool read_file(const std::string& path, std::string* text) {
@@ -184,6 +212,9 @@ std::string default_file() {
     text += kMapSection;
     for (const MapSetting& m : kMapNumbers)
         text += (*m.comment ? std::string("# ") + m.comment + "\n" : "") + m.name + " = " + std::to_string(MapSettings{}.*m.value) + "\n";
+    text += kViewSection;
+    for (const ViewSetting& v : kViewNumbers)
+        text += std::string("# ") + v.comment + "\n" + v.name + " = " + std::to_string(ViewSettings{}.*v.value) + "\n";
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, c.key);
@@ -304,6 +335,11 @@ const MapSetting* map_named(const std::string& table, const std::string& name) {
     return table != kMapTable || at == std::end(kMapNumbers) ? nullptr : at;
 }
 
+const ViewSetting* view_named(const std::string& table, const std::string& name) {
+    const auto at = std::find_if(std::begin(kViewNumbers), std::end(kViewNumbers), [&](const ViewSetting& v) { return name == v.name; });
+    return table != kViewTable || at == std::end(kViewNumbers) ? nullptr : at;
+}
+
 bool is_control_setting(const std::string& table, const std::string& name) {
     return (table == kKeyboard && control_named(name)) ||
            (table == kGamepad && (control_named(name) || number_named(name) || name == kCirclePad));
@@ -394,7 +430,9 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const PlaceSetting* const place = place_named(table, read.name);
             const MapSetting* const map = map_named(table, read.name);
             const bool small = table == kMapTable && read.name == kSmall;
-            if (!dump && !vsync && !language && !place && !map && !small && !is_control_setting(table, read.name))
+            const ViewSetting* const view = view_named(table, read.name);
+            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "hud" ? &settings.view.hud : nullptr;
+            if (!dump && !vsync && !language && !place && !map && !small && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -402,6 +440,10 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_whole_number(line, read, at, key, place->least, place->most, &(settings.messages.*place->value), problems);
             else if (map)
                 read_whole_number(line, read, at, key, map->least, map->most, &(settings.map.*map->value), problems);
+            else if (view)
+                read_whole_number(line, read, at, key, view->least, view->most, &(settings.view.*view->value), problems);
+            else if (view_switch)
+                read_switch(line, read, at, key, view_switch, problems);
             else if (small)
                 read_switch(line, read, at, key, &settings.map.small, problems);
             else if (vsync)

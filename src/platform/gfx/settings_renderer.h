@@ -26,6 +26,8 @@ public:
     // Every draw goes there, or each screen's to its own.
     void draw_in(GraphicsCard::Picture picture) { top_ = touch_ = picture; }
     void draw_in(GraphicsCard::Picture top, GraphicsCard::Picture touch) { top_ = top, touch_ = touch; }
+    // The touch screen's picture keeps how much each pixel hides, for one who puts it over something: its colors are then multiplied by that. It may also have more pixels than the console's.
+    void see_through_touch(bool on) { sees_through_ = on; }
     void draw(const DrawSettings& settings, const Draw& draw) override;
     void clear(const ScreenClear& what) override;
 
@@ -56,6 +58,7 @@ private:
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
     Program program_ = Program::kNone;
+    bool sees_through_ = false;
     uint64_t failed_ = 0, drawn_ = 0, refused_ = 0;
 };
 

@@ -158,6 +158,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
+    bool m_ground_unseen = false;                         // ours alone: the pictures behind the whole of the lower screen aren't seen
     // Of what isn't ported, and only shown or hidden here. In the original each part has a member of its own.
     std::array<PartRef<CDisplayObject>, 3> m_of_play;     // +0x160, +0x298, +0x3B4: the HUD's upper, lower and side panel
     std::vector<PartRef<CDisplayObject>> m_of_map;        // +0xD18, +0x12EC

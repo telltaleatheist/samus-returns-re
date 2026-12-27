@@ -53,6 +53,7 @@
 #include "platform/gfx/settings_renderer.h"
 #include "platform/system/close_request.h"
 #include "upgrades/map_view.h"
+#include "upgrades/one_view.h"
 
 // The time that run_game goes by: each step is due at once.
 namespace { uint64_t now_ns = 0; }
@@ -334,6 +335,38 @@ void sees(const std::string& which) {
     std::printf("ok: step %u: of the map %s is seen\n", step_now, which.c_str());
 }
 
+// What of the lower screen lies over the view, and where in one of 1800 by 1080 that begins at 60: worked out by hand from the settings' defaults.
+struct Lies {
+    const char* name;
+    ViewRect part, to;
+    float ground;                                    // how dark the view gets under it
+};
+constexpr Lies kLies[] = {{"nothing", {}, {}, 0}, {"hud", {52, 0, 268, 64}, {78, 22, 905, 216}, 0}, {"title", {0, 100, 320, 40}, {240, 796, 1440, 180}, 0},
+                          {"menu", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0.7f}, {"ride", {0, 0, 320, 240}, {1176, 32, 648, 486}, 0.55f}, {"loading", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0}};
+std::string came;                                    // which came one after another since it was last asked for
+
+void look_at_view() {
+    static int before = -1;
+    static uint32_t since_then = 0;
+    if (!g_one_view) return;
+    const int now_shown = int(g_one_view->shown());
+    const Lies& wanted = kLies[now_shown];
+    if (now_shown != before) came += (came.empty() ? "" : " ") + std::string(wanted.name), before = now_shown, since_then = 0;
+    const auto parts = g_one_view->parts({60, 0, 1800, 1080});
+    const auto same = [](const ViewRect& a, const ViewRect& b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; };
+    if (now_shown == 0 ? !parts.empty() : parts.size() != 1 || !same(parts[0].part, wanted.part) || !same(parts[0].to, wanted.to)) fail("step " + std::to_string(step_now) + ": " + wanted.name + " lies in another place");
+    if (++since_then == 10 && std::fabs(g_one_view->ground() - wanted.ground) > 1e-4f) fail("step " + std::to_string(step_now) + ": the view under " + wanted.name + " isn't as dark");
+}
+
+// The words after it are what came since the last time.
+void expect_came(std::istringstream& words) {
+    std::string all;
+    for (std::string one; words >> one;) all += (all.empty() ? "" : " ") + one;
+    if (all != came) return fail("step " + std::to_string(step_now) + ": over the view came: " + came);
+    std::printf("ok: step %u: over the view came: %s\n", step_now, came.c_str());
+    came.clear();
+}
+
 // Words that take no step. False for one that isn't known.
 bool obeys(const std::string& line) {
     std::istringstream words(line);
@@ -345,6 +378,7 @@ bool obeys(const std::string& line) {
         return true;
     }
     if (what == "sees") return words >> name, sees(name), done.push_back(line), true;
+    if (what == "came") return expect_came(words), done.push_back(line), true;
     if (what == "expect") return expect(words), done.push_back(line), true;
     if (!asks) return false;
     float across = 2000, up = 900, wide = 50;
@@ -382,6 +416,7 @@ bool next_command() {
 
 void at_step(uint32_t frame) {
     step_now = frame;
+    look_at_view();
     static float energy_before = 0;
     if (who() && energy() < energy_before && asks) std::printf("  step %u: energy %.0f\n", frame, double(energy()));
     energy_before = energy();

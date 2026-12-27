@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
         std::unique_ptr<msr::gfx::GameWindow> window;
         if (arguments.window || !arguments.picture.empty()) {
             if (start_video(arguments.window))
-                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail);
+                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, settings.view.one ? msr::gfx::kOneView : msr::gfx::ScreenLayout{});
             else
                 detail = SDL_GetError();
             if (!window) {
@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, settings.controls, input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, settings.controls, input.playing(), strings)); };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map);
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

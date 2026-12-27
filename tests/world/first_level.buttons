@@ -3,10 +3,12 @@
 #   a, b, x, y, l, r, zl, zr, start, select; left, right, up, down or @45, the stick to an angle; none; with * pressed again and again.
 #   x>5, x<5, y>5, y<5, energy>5, missiles>5: her place and what she has; ground, air, free (the buttons are hers), ball, stands, message, area (another level);
 #   clear<900: no creature that lives is as near.
+# came: what of the lower screen lay over the view since the last time, one after another (docs/one-view.md), else the run fails.
 # mark: a picture of that name, with MSR_PICTURES. expect: what she has by then, area (another level) or light (the picture isn't dark), else the run fails.
 
 # The title, an empty file, the story and the landing; right, past the first creature
 a* free 3000
+came loading title menu hud     # what of the lower screen lies over the view, one after another
 none 30
 right 100
 right+b* x>-1900 300
@@ -581,6 +583,7 @@ mark last_room
 right+y* x>7360 90
 none message 200
 mark elevator_asks
+came nothing hud nothing hud ride     # the picture was black twice
 none 20
 a* area 1200
 none 30
@@ -592,3 +595,4 @@ expect seen 139                # squares of the map; the original's step sees th
 expect energy 1
 expect ITEM_MORPH_BALL 1
 expect ITEM_WEAPON_CHARGE_BEAM 1
+came nothing hud ride hud

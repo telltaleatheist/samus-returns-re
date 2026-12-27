@@ -34,7 +34,8 @@ A texture that the game made by drawing is told with `read_as_picture`. When a t
 ## The window
 
 `GameWindow` puts the two screens upright into one picture, the touch screen under the middle of the top one, and shows it as large as the window allows, with its proportions kept and black around it.
-Where the screens lie is `ScreenLayout`, all of it values in one place. How players see them in the end is still to be decided.
+Where the screens lie is `ScreenLayout`, all of it values in one place. Players get `kOneView` by default ([one-view.md](one-view.md)): the top screen fills the picture and has no touch screen beside it.
+The touch screen's picture then has as many pixels as it takes in a view that high, and is cleared to nothing in place of black. Its alpha is kept as how much of what is below is hidden (`see_through_touch`), whatever the game's own rule for the alpha says, so `draw_touch` can put any part of it over the view, just as if the game had drawn there.
 The picture has as many pixels as it takes in the window (`fit`), so what is drawn over the screens is sharp in a window of any size (`draw_over`: the map, [map-view.md](map-view.md)). The two screens themselves are still as small as the console's, and are enlarged.
 
 The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, else once for each step.
