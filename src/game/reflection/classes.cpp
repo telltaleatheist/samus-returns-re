@@ -76,6 +76,7 @@
 #include "game/world/life_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
@@ -262,6 +263,7 @@ std::span<CClass* const> all_classes() {
         &game::CSmartObjectComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CWeightActivatedPlatformSmartObjectComponent::s_class,
+        &game::CSpecialEnergyComponent::s_class,
         &game::CSynchronizedBlockCameraCtrl::s_class,
         &game::CTutorialAimingComponent::s_class,
         &game::CTutorialComponent::s_class,

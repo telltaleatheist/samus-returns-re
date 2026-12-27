@@ -33,6 +33,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_life.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 
@@ -77,7 +78,8 @@ struct Samus {
     CInventoryComponent items;
     CAimComponent aims;
     CGunComponent* gun = nullptr;
-    CCharClassComponent gun_settings, fire_settings;
+    CSpecialEnergyComponent* aeion = nullptr;
+    CCharClassComponent gun_settings, fire_settings, aeion_settings;
 };
 
 const char* const kItems[] = {"ITEM_A", "ITEM_A_MOST", "ITEM_B", "ITEM_B_MOST", "ITEM_C", "ITEM_C_MOST"};
@@ -97,6 +99,7 @@ void show(const World& of) {
     std::printf("%d %x %d %d", of.group->m_others, bits(of.group->m_since_made), all.m_effects_left, told);
     std::printf(" %x", bits(of.samus.life.m_life));
     for (const char* const each : kItems) std::printf(" %x", bits(of.samus.items.amount(StringId(each))));
+    std::printf(" %x", bits(of.samus.aeion->m_amount));
     std::printf("\n");
     for (size_t i = 0; i < FlyingDrops::kCount; ++i) {
         const FlyingDrop& d = all.m_drops[i];
@@ -172,6 +175,9 @@ int main() {
     samus.gun = gun, gun->settings = &samus.gun_settings, fires->settings = &samus.fire_settings;
     world.player.add(std::unique_ptr<CComponent>(gun)), world.player.add(std::unique_ptr<CComponent>(fires));
 
+    samus.aeion = new CSpecialEnergyComponent, samus.aeion->settings = &samus.aeion_settings;
+    world.player.add(std::unique_ptr<CComponent>(samus.aeion));
+
     CEntity* from = &world.creature;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
@@ -234,6 +240,7 @@ int main() {
             samus.gun->m_charge_fires_at = real(), samus.gun->m_charge_full_at = real(), samus.gun->m_charge = real();
             samus.life.m_life = real(), samus.life.m_most = real();
             for (const char* const each : kItems) samus.items.set(StringId(each), real());
+            samus.aeion_settings.name = StringId(how & 512 ? "SPECIALENERGY" : "other"), samus.aeion->m_amount = real(), samus.aeion->m_most = real();
         } else if (what == "poke") {
             FlyingDrop& d = flying_drops().m_drops[next()];
             d.m_flies_out = next(), d.m_toward = three(), d.m_to_go = real(), d.m_seconds_out = real(), d.m_age = real(), d.m_speed = real(), d.m_way = three(), d.m_in_rock = next();

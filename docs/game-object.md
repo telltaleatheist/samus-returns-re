@@ -118,15 +118,16 @@ Some objects want to hear of it when something about the player changes. Each ki
 - **Who comes or goes while a group is called** waits for the end of that: first those who go are taken out, then those who came are added, at the end. Of a coming and a going in the meantime the later one holds.
 - One who comes twice is called twice.
 
-The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). Ours: `src/game/engine/listeners.h`. **Ported are three groups**, for which something in ours listens, the HUD ([menus.md](menus.md), "The HUD"):
+The code for it is inline everywhere (0x4FB1E8, 0x4FD694, 0x1A9FE0, 0x3840C4). Ours: `src/game/engine/listeners.h`. **Ported are four groups**. The HUD listens to three of them ([menus.md](menus.md), "The HUD"):
 
 | group | what for | who tells |
 |---|---|---|
 | +0x15BC | she readied a secondary gun or put it away | 0x2AB228, at the end of her gun part's step (0x2AC8D4) |
 | +0x16AC | her energy, or the most that she can have | 0x3840C4, if it is asked to |
+| +0x16FC | her Aeion | 0x18A6B8, at each change |
 | +0x179C | the amount of something that she has: which, and how much there is now; only of the one who plays | 0x1A9FE0, if it is asked to |
 
-The HUD listens to four more: of the beams, the abilities and Aeion.
+The HUD listens to the others too: of Aeion, the beams and the abilities.
 
 **Checked:** `script_items` has five listeners, among them one who hears once only, one who goes while all are called and one who comes then; `player_life` has two; `guns` compares when the secondary guns' listeners and scripts are called.
 

@@ -187,6 +187,8 @@ program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MS
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("special_energy", target="special_energy_probe", script="tests/world/special_energy.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 TRIGGERS = dict(target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],

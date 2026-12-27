@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The drops in play, ours (src/game/world/drops_in_play.cpp) against the original's: their step (0x1255F8, 0x136B58), how Samus takes one (0x157158) or all (0x3C80B0), what she gets (0x141D24, 0x145114, 0x14DD78
-from 0x141E08, 0x141E30 and 0x141E58), and that their creatures' group counts them and waits no longer (0x1570DC, 0x165F2C). The places are drawn anew before a step, near to her and far, in and out of what the
+from 0x141E08, 0x141E30 and 0x141E58; Aeion: 0x141E80), and that their creatures' group counts them and waits no longer (0x1570DC, 0x165F2C). The places are drawn anew before a step, near to her and far, in and out of what the
 code compares with, NaN among them; so are the balance file's numbers, her energy, missiles, beam and aim. Compared bit by bit: all that the places keep, the group's count and time, and what she has.
 
 Stood in for: a wall (0x158E4C: one line, here by its formula), her parts by name (0x1E9878, 0x1EB828), her action's tag (0x1ED38C), the setting of her energy (her vtable's +0x80) and amounts (0x1C895C, 0x1A9FE0), that
-the menus are told (0x15D9BC), the effect (0x1A058C), and the sounds (0x16C948, 0x14DADC, 0x14DBCC, 0x14DC4C). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the menus are told (0x15D9BC) and those who listen for Aeion (0x18A6B8), the effect (0x1A058C), and the sounds (0x16C948, 0x14DADC, 0x14DBCC, 0x14DC4C). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
 from pathlib import Path
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flying_drops as flying  # noqa: E402
 from flying_drops import KINDS, S, bits, byte, found, guest, hers, now, room, uc, word  # noqa: E402
 
-LIFE_SET = guest.RETURN + 0x980
+LIFE_SET, NO_TANK = guest.RETURN + 0x980, guest.RETURN + 0x990
 ITEMS = (b"ITEM_A", b"ITEM_A_MOST", b"ITEM_B", b"ITEM_B_MOST", b"ITEM_C", b"ITEM_C_MOST")
 real = lambda value: struct.unpack("<f", struct.pack("<I", value))[0]   # noqa: E731
 
@@ -35,8 +35,15 @@ def amount():
 
 
 def set_amount():
+    if guest.arg(1) == guest.hash_of(b"ITEM_CURRENT_SPECIAL_ENERGY"):
+        return 0
     hers["items"][[guest.hash_of(each) for each in ITEMS].index(guest.arg(1))] = uc.reg_read(S[0])
     found["missiles given"] += 1
+    return 0
+
+
+def aeion_given():
+    found["Aeion given"] += 1
     return 0
 
 
@@ -56,14 +63,14 @@ def no_sound():
     return 0
 
 
-for at, its in {LIFE_SET: set_life, 0x1C895C: amount, 0x1A9FE0: set_amount, 0x15D9BC: tell, 0x158E4C: crosses, 0x16C948: no_sound, 0x14DADC: lambda: 1, 0x14DBCC: lambda: 0, 0x14DC4C: lambda: 0,
+for at, its in {LIFE_SET: set_life, NO_TANK: lambda: 0, 0x1C895C: amount, 0x1A9FE0: set_amount, 0x15D9BC: tell, 0x18A6B8: aeion_given, 0x158E4C: crosses, 0x16C948: no_sound, 0x14DADC: lambda: 1, 0x14DBCC: lambda: 0, 0x14DC4C: lambda: 0,
                 0x1A058C: lambda: 0, 0x1ED38C: lambda: int(now["melee"]), 0x1E9878: lambda: now.get(guest.said(guest.arg(1)), 0)}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 uc.mem_map(0, 0x1000)       # for the loudness of the sound the original reads the charge through null when she has no beam; ours has no sound
-TAKERS = {1: 0x141D24, 2: 0x141D24, 3: 0x141E08, 4: 0x141E58, 5: 0x141E30}
+TAKERS = {1: 0x141D24, 2: 0x141D24, 3: 0x141E08, 4: 0x141E58, 5: 0x141E30, 6: 0x141E80, 7: 0x141E80}
 
 
 class Original(flying.Original):
@@ -73,7 +80,7 @@ class Original(flying.Original):
         guest.put(0x76F218, room(0x71F4))
         for i, each in enumerate(ITEMS):
             guest.new_name(0x798BD4 + 0x50 + 4 * i, each)
-        self.life, table, self.items, self.aims, self.aim, self.gun, self.fires, self.plays = room(0xF8), room(0x100), room(0x64), room(0x200), room(0x10), room(0x178), room(0x44), room(0x40)
+        self.life, table, self.items, self.aims, self.aim, self.gun, self.fires, self.plays, self.aeion = room(0xF8), room(0x100), room(0x64), room(0x200), room(0x10), room(0x178), room(0x44), room(0x40), room(0x3C)
         guest.put(table + 0x80, LIFE_SET)
         guest.put(self.life, table)
         guest.put(self.aims + 0x38, self.aim)
@@ -81,6 +88,11 @@ class Original(flying.Original):
         guest.put(self.player + 0x11C, bits(1))
         for kind, taker in TAKERS.items():
             guest.put(self.kinds[kind] + 0xC, taker)
+        guest.new_name(0x708D8C, b"SPECIALENERGY"), guest.new_name(0x7086C8, b"ITEM_CURRENT_SPECIAL_ENERGY")
+        self.handle, tank = room(0x10), room(0x20)
+        guest.put(self.handle, 0, 1, self.player)
+        guest.put(tank + 0x18, NO_TANK)
+        guest.put(guest.GAME + 0x170, tank)
 
     def tunables(self, *given):
         guest.put(0x798BD4 + 0x38, *given[:6])
@@ -94,10 +106,10 @@ class Original(flying.Original):
         uc.mem_write(self.group + 0xB8, bytes([waits]))
         guest.put(self.group + 0x98, since, pause)
 
-    def samus(self, how, at, charge, life, items):
+    def samus(self, how, at, charge, life, items, aeion):
         for i in range(3):
             guest.put(self.player + 0x70 + 16 * i, at[i])
-        now.update(player=self.player if how & 1 else 0, melee=how & 128, GUN=self.gun if how & 32 else 0, FIRE=self.fires if how & 64 else 0)
+        now.update(player=self.player if how & 1 else 0, melee=how & 128, GUN=self.gun if how & 32 else 0, FIRE=self.fires if how & 64 else 0, SPECIALENERGY=self.aeion if how & 512 else 0)
         uc.mem_write(self.life + 0x51, bytes([2 if how & 2 else 1]))
         guest.put(self.life + 0x34, life[1], life[0])
         guest.put(self.player + 0x12C, self.life)
@@ -107,7 +119,9 @@ class Original(flying.Original):
         guest.put(self.gun + 0xC0, *charge[:2])
         guest.put(self.gun + 0xCC, charge[2])
         uc.mem_write(self.gun + 0xD0, bytes([how >> 8 & 1]))
-        hers.update(life=life[0], items=list(items))
+        guest.put(guest.GAME + 0xFC, self.handle if how & 1 else 0)
+        guest.put(self.aeion + 0x30, aeion[1], aeion[0])
+        hers.update(life=life[0], items=list(items), aeion=lambda: word(self.aeion + 0x34))
 
     def poke(self, which, out, toward, to_go, seconds, age, speed, way, in_rock, at, aims, attracted, fades, opacity, size, at_once):
         its = self.holds + 4 + 0xB0 * which
@@ -162,10 +176,11 @@ def main():
             group = (int(rng.random() < 0.7), a((0, bits(2), bits(2), bits(math.nan))), bits(rng.uniform(1, 5)))
             theirs.of_group(*group)
             send("group", group)
-            how = sum(1 << i for i, p in enumerate((0.98, 0.03, 0.95, 0.8, 0.1, 0.9, 0.8, 0.1, 0.7)) if rng.random() < p)
+            how = sum(1 << i for i, p in enumerate((0.98, 0.03, 0.95, 0.8, 0.1, 0.9, 0.8, 0.1, 0.7, 0.9)) if rng.random() < p)
             her = [rng.uniform(-400, 400), rng.uniform(-400, 400), 0.0]
             most = float(rng.randrange(20, 100))
-            samus = (how, [bits(each) for each in her], (bits(a((0.5, 0.5, 0.5, 1.2))), bits(1.2), number(0, 1.4)), (number(0, most * 1.1), bits(most)), [number(0, 40) for _ in ITEMS])
+            samus = (how, [bits(each) for each in her], (bits(a((0.5, 0.5, 0.5, 1.2))), bits(1.2), number(0, 1.4)), (number(0, most * 1.1), bits(most)), [number(0, 40) for _ in ITEMS],
+                     (number(0, 1100), bits(1000)))
             theirs.samus(*samus)
             send("samus", samus)
             beyond = {}
@@ -201,7 +216,7 @@ def main():
                     found["fades"] += is_[5] != was[5]
                     found["blinks"] += is_[6] != was[6]
             found["the group goes on"] += group[0] and group[1] == bits(2) and waited > 0 and word(theirs.group + 0xBC) == 0 and word(theirs.group + 0x98) == 0
-    for each in ("steps", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "through a wall"):
+    for each in ("steps", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "Aeion given", "through a wall"):
         if found[each] < 25:
             sys.exit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in sorted(found.items())))

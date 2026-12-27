@@ -274,6 +274,7 @@ add_library(msr_game STATIC
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
   src/game/world/inventory_component.cpp
+  src/game/world/special_energy_component.cpp
   src/game/world/ability_component.cpp
   src/game/world/aim_component.cpp
   src/game/world/auto_aim.cpp
@@ -700,6 +701,8 @@ add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
 target_link_libraries(melee_probe PRIVATE msr_game)
 add_executable(melee_hits_probe EXCLUDE_FROM_ALL tests/world/melee_hits_probe.cpp)
 target_link_libraries(melee_hits_probe PRIVATE msr_game)
+add_executable(special_energy_probe EXCLUDE_FROM_ALL tests/world/special_energy_probe.cpp)
+target_link_libraries(special_energy_probe PRIVATE msr_game)
 add_executable(player_life_probe EXCLUDE_FROM_ALL tests/world/player_life_probe.cpp)
 target_link_libraries(player_life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)

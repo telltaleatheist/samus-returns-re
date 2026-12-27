@@ -31,6 +31,7 @@
 #include "game/world/script_component.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/usable_component.h"
 
 using namespace msr;
@@ -89,6 +90,7 @@ struct Life : CLifeComponent {
 struct Level {
     explicit Level(const std::vector<std::string>& given) : is_ship(given[1] == "ship"), kept_part(is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : std::make_unique<OpenUsable<CUsableComponent>>()), part(*kept_part) {
         gun_its.name = StringId("GUN"), gun.settings = &gun_its;
+        aeion_its.name = StringId("SPECIALENERGY"), aeion.settings = &aeion_its, aeion.entity = &player;
         player.name = StringId("Samus"), input.entity = &player;
         player.ways[size_t(Way::kLife)] = &life, player.ways[size_t(Way::kInventory)] = &items;
         for (const char* const each : kTanks) g_game->m_board.set(StringId("GAME").hash(), StringId(each), false);
@@ -125,11 +127,12 @@ struct Level {
     CScriptComponent script;
     Smart smart;
     CCharClassShipRechargeComponent its;
-    CCharClassComponent smart_its, gun_its;
+    CCharClassComponent smart_its, gun_its, aeion_its;
     Life life;
     CInventoryComponent items;
     CInputComponent input;
     CGunComponent gun;
+    CSpecialEnergyComponent aeion;
     bool is_ship;
     std::unique_ptr<CUsableComponent> kept_part;
     CUsableComponent& part;
@@ -167,6 +170,7 @@ void obey(Level& level, const std::vector<std::string>& given) {
         player.ways[size_t(Way::kInput)] = number(6) ? &level.input : nullptr;
         level.input.m_is_deaf = level.input.m_ignores_all = number(7);
         player.parts.clear();
+        player.parts.append(&level.aeion), level.aeion.m_most = 1000, level.aeion.m_amount = real(15);
         if (number(8)) player.parts.append(&level.gun);
     } else if (what == "begin") part.pre_begin_play();
     else if (what == "renew") part.renew();
@@ -245,6 +249,7 @@ int main() {
                 if (bool on = false; g_game->m_board.get(StringId("GAME").hash(), StringId(kTanks[i]), &on)) tanks |= uint32_t(on) << i;
             std::printf(" deaf %d tanks %u items", level->input.m_is_deaf, tanks);
             for (const char* const each : kItems) std::printf(" %x", bits(level->items.amount(StringId(each))));
+            std::printf(" Aeion %x", bits(level->aeion.m_amount));
         }
         std::puts("");
         const Vector3 at = level->player.place.place();

@@ -26,6 +26,7 @@
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "game/world/special_energy_component.h"
 #include "game/world/start_point.h"
 #include "platform/fs/storages.h"
 
@@ -35,7 +36,7 @@ using namespace msr::game;
 namespace {
 
 constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 1100;
-constexpr float kFewLife = 30, kFewMissiles = 2;
+constexpr float kFewLife = 30, kFewMissiles = 2, kFewAeion = 240;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -106,7 +107,7 @@ bool hud_shows_missiles(float missiles, bool readied) {
     return std::string(text->m_given.begin(), text->m_given.end()) == std::to_string(int(missiles)) && text->m_own.m_color.a == (readied ? 1.0f : 0.6f);
 }
 
-enum class Leg { kKills, kLies, kTakes, kFires, kDone } leg = Leg::kKills;
+enum class Leg { kKills, kLies, kTakes, kFires, kAeion, kDone } leg = Leg::kKills;
 uint32_t began = kPut;
 
 void next(uint32_t frame, bool good) { leg = good ? Leg(int(leg) + 1) : Leg::kDone, began = frame + 1; }
@@ -196,6 +197,31 @@ void fires(uint32_t frame, CEntity& samus) {
     next(frame, true);
 }
 
+// One that doesn't fade, as if she had an ability, for which none is ported.
+void takes_aeion(uint32_t frame, CEntity& samus) {
+    const uint32_t step = frame - began;
+    CSpecialEnergyComponent* const aeion = aeion_of(samus);
+    if (!aeion) return check(false, "she has the part for her Aeion"), next(frame, false);
+    if (step == 0) {
+        check(aeion->most() == 1000 && aeion->amount() == aeion->most(), "a new game gives her all of 1000 Aeion");
+        aeion->use(1000 - kFewAeion);
+        check(aeion->amount() == kFewAeion, "what is used up is gone");
+        DropAsked asked{};
+        asked.kind = DropKind::kAeion, asked.from = &samus, asked.toward = {1, 0, 0}, asked.distance = 100, asked.seconds = 0.2f;
+        const Vector3 her = samus.place.place();
+        return fly_out_from(asked, {her.x + 250, her.y + 60, her.z});
+    }
+    if (fallen(true)) {
+        if (step > 200) check(false, "the Aeion comes to her"), next(frame, false);
+        return;
+    }
+    const auto* const items = static_cast<const CInventoryComponent*>(samus.way(Way::kInventory));
+    std::printf("  %u: she has %.0f Aeion\n", frame, double(aeion->amount()));
+    check(step > 5 && aeion->amount() == kFewAeion + CTunableDroppableBillboard::s_tunable.energy_amount, "a drop of Aeion fills up by just what it gives");
+    check(items->amount(StringId("ITEM_CURRENT_SPECIAL_ENERGY")) == aeion->amount(), "and her items keep it");
+    next(frame, true);
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -211,6 +237,7 @@ void at_step(uint32_t frame) {
     else if (leg == Leg::kLies) lies(frame, *samus);
     else if (leg == Leg::kTakes) takes(frame, *samus);
     else if (leg == Leg::kFires) fires(frame, *samus);
+    else if (leg == Leg::kAeion) takes_aeion(frame, *samus);
 }
 
 }  // namespace
@@ -238,6 +265,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 16 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 16 && !wrong ? 0 : 1;
+    if (right != 20 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 20 && !wrong ? 0 : 1;
 }

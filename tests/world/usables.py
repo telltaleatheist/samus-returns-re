@@ -4,7 +4,7 @@ is found, prepared, used, asked, left and stopped (0x2FB17C, 0x2F95F4, 0x2FB350,
 is kept of the game (0x2FAB98), made anew (0x2F9E20) and stepped (0x2FB07C, 0x6A65F8, 0x6A6504, 0x6A676C, with the states' own functions), while the player is there or not, can do some of the actions,
 and actions play or are over. The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC). Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
 
-Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), the special energy, always full, the ship's sounds and music, that the game is saved (0x26F074), after which the
+Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074), after which the
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
 blackboard's section (0x1C5428). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) and what the lower screen is told (0x480BD8) isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -83,6 +83,12 @@ def saves():
     return 0
 
 
+def fills():
+    found["Aeion filled"] += word(guest.arg(0) + 0x34) != word(guest.arg(0) + 0x30)
+    guest.put(guest.arg(0) + 0x34, word(guest.arg(0) + 0x30))
+    return 0
+
+
 def no_sound():
     guest.put(guest.arg(0), 0, 0)
     return 0
@@ -95,7 +101,7 @@ def part_of():
 for at, its in {0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["can"]), 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
                 SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: lambda: 0, 0x26F074: saves, 0x1A4D30: lambda: now["screen"],
-                0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: lambda: 0, 0x2A7CE4: lambda: 0,
+                0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
                 0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x480BD8: lambda: 0, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
     if at in guest.HOOKS:
@@ -132,6 +138,7 @@ class Original:
         self.movement, self.aim, self.aims, self.animation, gun, smart, own = room(0xA0), room(0x40), room(0xC), room(0x140), room(8), room(8), room(0x100)
         now.update(animation=self.animation, tree=room(0x150), its_animation=room(0x140), its_tree=room(0x150), script=room(8), smart=smart, camera=room(8), section=room(0x5C), can=set(), plays=(set(), set()), whole=set(), may=1,
                    there=0, tanks=room(0x5C), screen=room(0x3000), energy=room(0x40), gun=0, items={})
+        guest.put(now["energy"] + 0x30, bits(-1), bits(-1))
         self.life, self.input, table = room(0x40), room(0xC40), room(0xA0)
         guest.put(table + 0x80, SET_LIFE)
         guest.put(self.life, table)
@@ -206,6 +213,7 @@ class Original:
             guest.put(self.player + 0x13C, self.input if input_ else 0)
             uc.mem_write(self.input + 0xC33, bytes([deaf]))
             now["gun"] = now["energy"] if gun else 0
+            guest.put(now["energy"] + 0x30, bits(1000), given[14])
         elif what == "saved":
             uc.mem_write(self.part + 0x206, b"\1")
         elif what == "begin":
@@ -253,7 +261,7 @@ class Original:
     def more(self):
         if self.kind != "ship":
             return ""
-        return f" asked {byte(self.part + 0x204)} waits {byte(self.part + 0x205)} saved {byte(self.part + 0x206)} {word(self.part + 0x208):x} deaf {byte(self.input + 0xC33)} tanks {self.kept_tanks()} items " + " ".join(f"{now['items'].get(each, 0):x}" for each in ITEMS)
+        return f" asked {byte(self.part + 0x204)} waits {byte(self.part + 0x205)} saved {byte(self.part + 0x206)} {word(self.part + 0x208):x} deaf {byte(self.input + 0xC33)} tanks {self.kept_tanks()} items " + " ".join(f"{now['items'].get(each, 0):x}" for each in ITEMS) + f" Aeion {word(now['energy'] + 0x34):x}"
 
     def keep_tanks(self, value):
         section = now["tanks"]
@@ -319,8 +327,8 @@ def goods(rng):
     for _ in range(3):
         most = a((0, bits(5), bits(24), bits(-1), bits(-1)))
         items += [most, a((most, most, most, most, most, 0, bits(3)))]
-    return ("goods", *a(((bits(99), bits(99)), (bits(99), bits(99)), (bits(30), bits(99)), (0, bits(99)), (0, 0), (bits(100), bits(99)), (bits(-1), bits(-1)), (bits(2.5), NAN))), a((0, 63, 0x15, 0x3F, 1, 7, rng.randrange(64))), int(rng.random() < 0.9),
-            a((0, 0, bits(0.005), bits(0.0051), bits(-0.0051), bits(-300), NAN)), a((1, 1, 1, 0)), a((0, 1)), a((0, 1)), *items)
+    return ("goods", *a((*((bits(99), bits(99)),) * 4, (bits(30), bits(99)), (0, bits(99)), (0, 0), (bits(100), bits(99)), (bits(-1), bits(-1)), (bits(2.5), NAN))), a((0, 63, 0x15, 0x3F, 1, 7, rng.randrange(64))), int(rng.random() < 0.9),
+            a((0, 0, bits(0.005), bits(0.0051), bits(-0.0051), bits(-300), NAN)), a((1, 1, 1, 0)), a((0, 1)), a((0, 1)), *items, a((bits(1000),) * 6 + (bits(240), 0)))
 
 
 def requests(rng, ship):

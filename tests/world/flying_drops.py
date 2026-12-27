@@ -23,8 +23,8 @@ OTHER = guest.RETURN + 0x970
 KINDS = {1: 2, 2: 3, 3: 6, 4: 7, 5: 8, 6: 4, 7: 5}   # which of the ten in the object, by our number
 NAMES = {0x7081F8: b"DROP", 0x708D7C: b"SPAWNPOINT", 0x708D70: b"SPAWNGROUP"}
 found, now = collections.Counter(), {}
-# What Samus has: her energy, the three kinds of missiles and bombs with the most of each, and how often the menus were told. Drops that only fly out leave it alone.
-hers = dict(life=bits(-1), items=[0] * 6, told=0)
+# What Samus has: her energy and Aeion, the three kinds of missiles and bombs with the most of each, and how often the menus were told. Drops that only fly out leave it alone.
+hers = dict(life=bits(-1), items=[0] * 6, told=0, aeion=lambda: bits(-1))
 
 
 def joint():
@@ -123,7 +123,7 @@ class Original:
         return at if has_joint else self.empty
 
     def lines(self):
-        out = [" ".join(f"{each:x}" if i == 1 or i > 3 else str(each) for i, each in enumerate((signed(self.group + 0xBC), word(self.group + 0x98), word(self.holds + 0x3314), hers["told"], hers["life"], *hers["items"])))]
+        out = [" ".join(f"{each:x}" if i == 1 or i > 3 else str(each) for i, each in enumerate((signed(self.group + 0xBC), word(self.group + 0x98), word(self.holds + 0x3314), hers["told"], hers["life"], *hers["items"], hers["aeion"]())))]
         for i in range(40):
             at = self.holds + 4 + 0xB0 * i
             if byte(at + 0x7D):

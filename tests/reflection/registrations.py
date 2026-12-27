@@ -159,6 +159,8 @@ def original_defaults(reader, names):
                 m.uc.mem_write(at + f["offset"], b"\xA5" * {"v": 12, "b": 1, "s": 1}.get(f["type"], 4))
         if c["name"] == "CPlayerLifeComponent":     # it keeps a life that is as good as the new one: the -1 of its constructor
             m.put(at + 0x38, 0xBF800000)
+        if c["name"] == "CSpecialEnergyComponent":  # none, as the -1 of its constructor becomes: to change it asks for her reserve tank
+            m.put(at + 0x34, 0)
         if not m.run(0x001337E8, (at,)):
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue

@@ -129,7 +129,6 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 ## Left out
 
 - **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
-- **Aeion gives nothing** (0x141E80, 0x144C58, 0x168714): the part "SPECIALENERGY" that has hers isn't ported.
 - **Its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
 - That the drops don't get older while +0x3310 is 0, which only the camera sets.
 - **DNA**, which is an actor of its own (0x5469C8, 0x546590).
@@ -146,6 +145,20 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 
 `drop_looks`: the groups, strips and movements of the program's start against the original's, with the random numbers; then drops of every kind that begin, blink, grow, fade, move and go, until no picture is left, step by step. Not covered: how the two textures look.
 
-`drops_taken`: drawn places, numbers of the balance file, walls and players against the original's, step by step: what each place keeps, what she has, and that the group waits no longer. Not covered: Aeion that is taken.
+`drops_taken`: drawn places, numbers of the balance file, walls and players against the original's, step by step: what each place keeps, what she has, and that the group waits no longer. `drops_in_play` has her take one of Aeion in the game: one that doesn't fade, which the test itself lets fly, as she has no ability.
+
+`special_energy`: her Aeion part, below.
 
 `drops_in_play`: in the first level a hornoad that is shot drops energy or missiles; it stays while she is far away, comes when she is near, and she has more by what it gives.
+
+## Aeion: what Samus has
+
+`CSpecialEnergyComponent` (0x7921A8, vtable 0x6D8AF0, 0x3C bytes) is her part "SPECIALENERGY" (`src/game/world/special_energy_component.h`): the most she can have (+0x30), what she has (+0x34) and whether it is locked (+0x38).
+
+- **It takes both from her items** (0x3BC14C) as the level begins, as she becomes who plays and as the game is reset: `ITEM_MAX_SPECIAL_ENERGY`, 1000 at least, and `ITEM_CURRENT_SPECIAL_ENERGY`, or all of it if she has no such item.
+- **Set** (0x168724) it stays between none and all, and less than a half is none. A change of 0.00001 or less is no change. Else the item is set, her abilities are told (0x1A7AF0), and then those who listen (the game's group +0x16FC, [game-object.md](game-object.md)).
+- **A drop adds to it** (0x141E80, 0x168714).
+- **Used up** (0x3BC088): she needs only to have some; what costs more than she has takes the rest. While it is locked nothing is used up, and an ability gets the answer no.
+- **Filled** by the script function `Fill` (0x3BC3F8) and by the ship (0x2FAD44, 0x3BC410).
+
+**Left out:** her reserve tank of Aeion (the game's +0x170), which fills it once as the last is used up; that her abilities are told, as none is ported; what the melee's electric blow costs (0x3BC088); and what scripts can ask (`Game.GetPlayerSpecialEnergyStatus`, 0x242F34; no script on the cartridge was found that does).

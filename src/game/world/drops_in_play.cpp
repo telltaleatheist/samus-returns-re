@@ -18,6 +18,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/spawn_group.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr::game {
 
@@ -91,6 +92,11 @@ void give_energy(CEntity& player, float amount) {
     if (life && amount > 0 && life->life() < life->most()) life->set_life(canonical(life->life() + amount), true);   // 0x00145114
 }
 
+// @ 0x00141E80
+void give_aeion(float amount) {
+    if (CSpecialEnergyComponent* const its = aeion_of_player()) its->add(amount);
+}
+
 // @ 0x0014DD78, and 0x00141E08, 0x00141E30, 0x00141E58
 void give_ammo(CEntity& player, float amount, const StringId& item, const StringId& most_of) {
     static const StringId kFire("FIRE");
@@ -111,7 +117,7 @@ void give(CEntity& player, const FlyingDrop& its) {
         case DropKind::kSuperMissile: return give_ammo(player, its.m_amount, numbers.super_missile_current, numbers.super_missile_max);
         case DropKind::kPowerBomb: return give_ammo(player, its.m_amount, numbers.power_bomb_current, numbers.power_bomb_max);
         case DropKind::kAeion:
-        case DropKind::kBigAeion: return log_once("Aeion that Samus takes gives her none: her part that has it isn't ported");   // 0x00141E80
+        case DropKind::kBigAeion: return give_aeion(its.m_amount);
         default: return;
     }
 }

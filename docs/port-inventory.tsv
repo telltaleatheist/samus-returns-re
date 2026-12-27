@@ -1882,7 +1882,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00141E08	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
 00141E30	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
 00141E58	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
-00141E80	240	24		845	world	high	file 845: reads its variable 00757FA4			
+00141E80	240	24		845	world	high	file 845: reads its variable 00757FA4	src/game/world/drops_in_play.cpp give_aeion	drops_taken drops_in_play	
 00141F70	336	8			unknown	none	no evidence	src/game/graphics/held_billboards.cpp hold_billboards	samus_in_play	
 001420C0	316	8			world	likely	related code 0.86, strength 2.0: callers, neighbors			
 001421FC	20				sdk	weak	related code 0.67, strength 2.0: callers, neighbors			00142210
@@ -1922,7 +1922,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00144938	180	32			unknown	none	no evidence	src/game/world/players.cpp reset_players	players players_real	
 001449EC	372	24			unknown	none	no evidence	src/game/world/players.cpp make_ball	players players_real	
 00144B60	248	12			unknown	none	no evidence			
-00144C58	88	4			unknown	none	no evidence			
+00144C58	88	4			unknown	none	no evidence	src/game/world/special_energy_component.cpp aeion_of_player	drops_taken drops_in_play	
 00144CB0	56	16			unknown	none	no evidence			
 00144CE8	632	4			unknown	none	no evidence	src/game/world/entity_lists.cpp camera	entity_steps entity_steps_real level_real	
 00144F60	12	4	returns constant	866	graphics-engine	high	file 866: reads its variable 00799590			
@@ -2368,8 +2368,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00166868	96	8			world	likely	related code 0.90, strength 2.8: callers, neighbors			
 001668C8	7036	100			world	high	read: reads a level's actors	src/game/world/scenario.cpp read_list	scenario_list scenario_list_real level_real	
 00168444	720	32			world	high	read: reads a level's sounds in places	src/game/world/level_sounds.cpp read_level_sounds	level_sounds level_sounds_real	
-00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers			00168724
-00168724	360	16			unknown	none	no evidence			
+00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::add	special_energy	00168724
+00168724	360	16			unknown	none	no evidence	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::set_amount	special_energy	
 0016888C	160	20		845	world	high	file 845: reads its variable 00798C84	src/game/world/drops_in_play.cpp FlyingDrops::take	drops_taken drops_in_play	
 0016892C	236	40			unknown	none	no evidence	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00168A18	364	12			enemies	weak	related code 0.83, strength 3.4: callers, neighbors, callees			
@@ -2822,7 +2822,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00189A4C	1184	64			world	weak	related code 0.74, strength 2.9: callers, neighbors, callees	src/game/world/level_sounds.cpp read_sound_area	level_sounds level_sounds_real	
 00189EEC	1652	84			world	high	read: makes one sound in a place	src/game/world/level_sounds.cpp read_placed_sound	level_sounds level_sounds_real	
 0018A560	344	12			world	high	read: reads one actor of a level	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
-0018A6B8	2092	8			unknown	none	no evidence			
+0018A6B8	2092	8			unknown	none	no evidence	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::set_amount	special_energy	
 0018AEE4	524	32			unknown	none	no evidence			
 0018B0F0	1028	64		354	enemies	high	file 354: reads its variable 0072508C			
 0018B4F4	468	28			unknown	none	no evidence			
@@ -12131,16 +12131,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BBF7C	100			125	graphics-engine	high	file 125: between 003BBF78 and 003BBFE0	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::play	tree_steps, tree_steps_real	
 003BBFE0	56	8		125	graphics-engine	high	class 0077A4CC: constructor			
 003BC018	112	4		125	graphics-engine	high	class 0077A4CC: vtable			
-003BC088	76	4			samus	weak	related code 0.66, strength 2.4: callers, neighbors			
-003BC0D4	92	8	create	747	samus	high	class 007921A8: create			
-003BC130	24			747	samus	high	class 007921A8: vtable			
-003BC148	4			747	samus	high	class 007921A8: vtable			003BC14C
-003BC14C	308	24		747	samus	high	file 747: between 003BC148 and 003BC280			
-003BC280	372	156	fields	747	samus	high	class 007921A8: fields			
-003BC3F4	4			747	samus	high	class 007921A8: vtable			
-003BC3F8	24			747	samus	high	class 007921A8: accessor			
-003BC410	12			747	samus	high	file 747: between 003BC3F8 and 003BC41C			
-003BC41C	16			747	samus	high	class 007921A8: vtable			
+003BC088	76	4			samus	weak	related code 0.66, strength 2.4: callers, neighbors	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::use	special_energy	
+003BC0D4	92	8	create	747	samus	high	class 007921A8: create	src/game/world/special_energy_component.h	special_energy	
+003BC130	24			747	samus	high	class 007921A8: vtable	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::renew	special_energy	
+003BC148	4			747	samus	high	class 007921A8: vtable	src/game/world/special_energy_component.h	special_energy	003BC14C
+003BC14C	308	24		747	samus	high	file 747: between 003BC148 and 003BC280	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::take_from_items	special_energy	
+003BC280	372	156	fields	747	samus	high	class 007921A8: fields	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::declare	registrations	
+003BC3F4	4			747	samus	high	class 007921A8: vtable	src/game/world/special_energy_component.h	special_energy	
+003BC3F8	24			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::fill	special_energy	
+003BC410	12			747	samus	high	file 747: between 003BC3F8 and 003BC41C	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::fill	special_energy	
+003BC41C	16			747	samus	high	class 007921A8: vtable	src/game/world/special_energy_component.h	special_energy	
 003BC42C	64	4	create	584	enemies	high	class 0078B714: create			
 003BC46C	140	8		584	enemies	high	class 0078B714: vtable			
 003BC4F8	324	4		584	enemies	high	class 0078B714: vtable			
@@ -20589,12 +20589,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E6854	40			421	bosses	high	class 0078579C: accessor			
 005E687C	24	4		421	bosses	high	class 0078579C: accessor			
 005E6894	40			421	bosses	high	class 0078579C: accessor			
-005E68BC	8			747	samus	high	class 007921A8: accessor			
-005E68C4	8			747	samus	high	class 007921A8: accessor			
-005E68CC	8			747	samus	high	class 007921A8: accessor			
-005E68D4	140	12		747	samus	high	class 007921A8: accessor			
-005E6960	8			747	samus	high	class 007921A8: accessor			
-005E6968	8			747	samus	high	class 007921A8: accessor			
+005E68BC	8			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.h	special_energy	
+005E68C4	8			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::set_amount	special_energy	
+005E68CC	8			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.h	special_energy	
+005E68D4	140	12		747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::set_most	special_energy	
+005E6960	8			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::declare	registrations	
+005E6968	8			747	samus	high	class 007921A8: accessor	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::declare	registrations	
 005E6970	8			779	samus	high	class 00793414: accessor	src/game/world/projectile_movement.h		
 005E6978	48			779	samus	high	class 00793414: accessor	src/game/world/projectile_movement.h		
 005E69A8	92	24		779	samus	high	class 00793414: accessor			

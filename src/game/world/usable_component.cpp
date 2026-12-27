@@ -20,6 +20,7 @@
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr::game {
 
@@ -252,7 +253,7 @@ void fill_tank(const char* tank) {                   // @ 0x005AC4E8
 
 }  // namespace
 
-// Left out: the special energy itself, whose part of the player isn't ported. FIX (A): without the player's items the original reads through null.
+// FIX (A): without the player's items the original reads through null.
 bool CUsableComponent::is_all_full() const {
     const CEntity* const player = m_player.get();
     const CLifeComponent* const life = player ? life_of(*player) : nullptr;
@@ -263,7 +264,9 @@ bool CUsableComponent::is_all_full() const {
         const float most = items->amount(each.most);
         if (most != items->amount(each.now) && (&each == ammunition() || !(most < 0))) return false;
     }
-    return tank_is_full("MISSILE") && tank_is_full("SPECIAL_ENERGY");
+    if (!tank_is_full("MISSILE")) return false;
+    const CSpecialEnergyComponent* const aeion = aeion_of(*player);
+    return aeion && aeion->most() <= aeion->amount() && tank_is_full("SPECIAL_ENERGY");
 }
 
 void CUsableComponent::fill_life() {
@@ -272,8 +275,11 @@ void CUsableComponent::fill_life() {
     fill_tank("LIFE");
 }
 
-// Left out: the special energy itself (0x003BC410), as above.
-void CUsableComponent::fill_special_energy() { fill_tank("SPECIAL_ENERGY"); }
+void CUsableComponent::fill_special_energy() {
+    const CEntity* const player = m_player.get();
+    if (CSpecialEnergyComponent* const aeion = player ? aeion_of(*player) : nullptr) aeion->fill();
+    fill_tank("SPECIAL_ENERGY");
+}
 
 void CUsableComponent::fill_ammunition() {
     const CEntity* const player = m_player.get();
