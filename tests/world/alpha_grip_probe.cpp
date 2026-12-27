@@ -66,7 +66,7 @@ const Part kParts[] = {
         static uint32_t around = 0;
         const Alpha it = alpha();
         if (since == 0) stood = here(), had = it.life->life(), hers = energy(), left = missiles(), around = 0, side = it.own->place.angles().y;
-        press(since % 26 < 3 ? std::vector{kMissiles, kFires} : std::vector{kMissiles});
+        press(since % 26 >= 3 && since % 26 < 6 ? std::vector{kMissiles, kFires} : std::vector{kMissiles});   // let go first: it may be down from before
         if (since == 14 || since == 30 || since == 60) save("grip_" + std::to_string(since));
         around += camera_is_around(*it.own);
         if (grab_of(*it.own)->is_in_grab()) return false;
