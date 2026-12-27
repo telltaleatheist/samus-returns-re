@@ -406,12 +406,6 @@ bool is_seen(const CEntity& entity) {
     return !model || !model->is_out_of_view();
 }
 
-bool is_on_screen(const Vector3& at) {
-    ScreenPoint on;
-    if (!find_on_screen(at, kPassWorld, on)) return false;   // FIX (A): the original takes what the memory held
-    return on.x >= 0 && on.x <= 400 && on.y >= 0 && on.y <= 240;
-}
-
 }  // namespace
 
 bool stands_on_screen(const CEntity& entity) { return is_seen(entity) && is_on_screen(entity.place.place()); }

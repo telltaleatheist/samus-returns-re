@@ -52,9 +52,20 @@ struct PathOrder {
     std::optional<bool> ignores_collision;           // +0x83, while it is near the line
 };
 
-// What its AI wants. vtables 0x006E441C, to stand 0x006E4794, and to follow a path 0x006E47C4
+// How to stay within a path, over or under Samus. What isn't given is as said.
+struct WithinOrder {
+    enum class Along : int32_t { kNone = 0, kAcross = 1, kUpAndDown = 2, kAsItLies = 3 };   // as it lies: the way that the path is longer
+
+    std::optional<const LevelPath*> path;            // +0x2C of the order
+    // +0x34 not kept, 5 bytes: a number that nothing found gives
+    std::optional<Along> along;                      // +0x3C; as it lies when it isn't given
+    std::optional<bool> to_place;                    // +0x41, it goes to the next, not to be level with Samus
+    std::optional<Vector3> place;                    // +0x44
+};
+
+// What its AI wants. vtables 0x006E441C, to stand 0x006E4794, to follow a path 0x006E47C4, and to stay within one 0x006E4C38
 struct NavigationOrder {
-    enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kNone = 5 };   // 3 and 4 are left out
+    enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kWithinPath = 3, kNone = 5 };   // 4 is left out
 
     std::optional<Vector3> look;                     // +0x04
     std::optional<float> how_much;                   // +0x14, of its speed, 0 to 1
@@ -62,6 +73,7 @@ struct NavigationOrder {
     Kind kind = Kind::kAny;                          // +0x28
     std::optional<Vector3> place;                    // +0x2C, of one to stand: where
     PathOrder follow;                                // +0x2C, of one to follow a path
+    WithinOrder within;                              // +0x2C, of one to stay within a path
 };
 
 // One of the ways to go. @ 0x00326D18
@@ -106,7 +118,7 @@ class StandingMode : public NavigationMode {
     NavigationOrder m_to_stand;                      // +0x64, of the orders of its own kind
 };
 
-// vtable 0x006D6A5C. Left out: the modes 3 and 4 (0x0042C048, 0x004461B8).
+// vtable 0x006D6A5C. Left out: the mode 4 (0x004461B8).
 class CAINavigationComponent : public CComponent {
  public:
     using Kind = NavigationOrder::Kind;

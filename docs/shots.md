@@ -182,6 +182,16 @@ Ported: the primary guns' groups, the choice, the secondary guns, the classes of
 its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
+### What a hornoad spits
+
+`CHornoadSpit` (`src/game/world/hornoad_spit.h`, vtable 0x6CC4C0) is what the stronger hornoads spit and what the drivel's drop falls by. It flies as a missile does, and bursts at the first wall, block or creature that it meets, but not at the one it came from (0x271DD4, 0x271EFC, 0x271F14).
+
+- **The burst** (0x27241C) hurts whom it met, and then everyone else within a radius (`m_fExplosionRadius`), unless the first kept it off with her blow or her shield.
+- **It is seen** (0x271F2C) at the place where it met them, turned away from them or from the wall; one that was kept off, at the edge of what kept it off. Its script's `OnDestroy` is told.
+- **It can be shot:** each hit has it burst to look at, and it is gone once no life is left (0x271D5C).
+
+Nothing was found that reads the times `m_fTimeStopped`, `m_fMinTimeToExplode` and `m_fMaxTimeToExplode`.
+
 ## The ball's bombs
 
 The Morph Ball has a gun part of its own, of the plain class. Its primary gun is "Bomb" (`CBombGun`), its secondary one the Power Bomb ([below](#the-power-bomb)). So the fire button lays a bomb as it is pressed, on the same way through "GUN" and "FIRE" as a shot; none of the ball's actions has
@@ -246,6 +256,8 @@ within blocks of every kind, covered or not, with hits locked or not and under e
 
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. An electric mine of a Metroid is flown among shapes too, where a step looks for Samus first. All that it keeps, its place and its angles are compared after each call.
 Stood in for: the action's tag, the hit test, the effects, and what deletes it. And whose side an entity is on, by the names that its actor file may give it.
+
+`spits`: the spit among drawn shapes, at creatures, blocks and her blow, and hit itself: what each part is told, bit by bit, and how the burst is seen. Stood in for: her shield, which is never on, and the scripts.
 
 `missiles_among_shapes`: the missile and the plain class out of the gun and through their steps among the drawn shapes of `shots`, with a collider of their own of each plain kind or without one, on every side, for a shooter who walks, falls or stands: where it ends, and what it keeps
 of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. `missiles_hurt`: at four in a row with a character's life part, a thing's or none, dead, about to go or not to be met: what each part is told, bit by bit, whether it flies on, ends or bounces, and what it keeps.

@@ -23,7 +23,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 5 | `Door002`, for a charged shot; a shaft with moheeks and a gravitt | [doors.md](doors.md), [ai.md](ai.md) | played |
 | 6 | beside the way: `Door009` and `Door010`, a hot room with lava, `LE_Item_001`, `HiddenPowerup002` and the three **tsumuri** | the Varia Suit; "The tsumuri" | the tsumuri stand still. The way leads over this room |
 | 7 | `LE_SaveStation001`, a tunnel for the ball under water, blocks for the Power Beam | [blocks.md](blocks.md), [movement.md](movement.md) | played |
-| 8 | **the Bomb**: `Door004` behind `LE_DoorShieldMissile`, the **drivels** 001 and 002, `LE_PowerUp_Bomb`, its cloud; out by blocks for bombs | [items.md](items.md), [shots.md](shots.md); "The drivel" | played: a missile and a shot open the door, the sphere breaks, she takes the item, the message comes, two bombs open the way. The drivels do nothing |
+| 8 | **the Bomb**: `Door004` behind `LE_DoorShieldMissile`, the **drivels** 001 and 002, `LE_PowerUp_Bomb`, its cloud; out by blocks for bombs | [items.md](items.md), [shots.md](shots.md); "The drivel" | played: a missile and a shot open the door, the sphere breaks, she takes the item, the message comes, two bombs open the way. The first drivel flies along its path, comes over her and drops acid on her |
 | 9 | up a shaft with gulluggs and weight blocks to `LE_SaveStation`; `TG_Event_01` with `LE_Event_01a` to `c`; the cloud `TG_SpecialEnergyCloud_001` | [blocks.md](blocks.md) | half played, see above; the event and the cloud: things there, not looked at |
 | 10 | **Metroid**, `Alpha_003`, behind `Door015`. It asks for no item, so it can come before row 8 | [alpha.md](alpha.md) | tried: it fights |
 | 11 | `LE_EnergyCharge001`; **Metroid**, `Alpha_002`, behind `Door014`, past blocks for bombs | as 10 | tried: it fights |
@@ -56,15 +56,7 @@ Ported: [ai.md](ai.md), "The chute leech". Fifteen spawn points; the level's scr
 
 ### The drivel
 
-| | record | KB |
-|---|---|---|
-| `CDrivelAIComponent`, its settings | 0x783D3C, 0x783CB0 | 0.8, 1.5 |
-| nodes of its tree: `CFollowInPathAction`, `CGotoFarthestPathSideFromPlayer`, `CIsTargetUnderPathCondition`, `CRotateToPlayer`, `CSpeedModifierAction` | 0x77D358, 0x77D688, 0x7808E0, 0x77DE98, 0x77DA50 | 5.2, 3.3, 2.4, 1.3, 0.8 |
-| `CSideEnemyMovement`, 1.2 ported | 0x791754 | 0.9 left |
-| `CDrivelAcidBombAttack`, its settings | 0x783C24, 0x783B98 | 1.7, 0.9 |
-| what the bomb (`drivelacidbomb`) flies by: `CHornoadSpit`, its settings | 0x7937C4, 0x793744 | 3.3, 0.5 |
-
-22.6 KB: 16.2 for the creature, 6.4 for its bomb. The classes `CDrivelStrong...` aren't used here.
+Ported: [ai.md](ai.md), "The drivel", and [attacks.md](attacks.md), "The drivel's acid". Four spawn points; the level's script gives each its path. The classes `CDrivelStrong...` aren't used here.
 
 ### The tsumuri
 
@@ -130,12 +122,10 @@ Each is one story. None was found that stops the way, so the order is hers alone
 
 | | what | KB | after |
 |---|---|---|---|
-| 2 | the drivel: its AI, its movement and the five nodes | 16.2 | |
-| 3 | the drivel's bomb, with `CHornoadSpit`, which stronger hornoads need too | 6.4 | 2 |
 | 4 | the sounds of the Spider Ball | 3 | sound |
 | 7 | the teleporter, with `OnTeleportApproached` | 5.7 | another place to go to |
 | 8 | the tsumuri without its trail: in the hot room, on the side | 12.1 | |
 | 9 | the tsumuri's trail | 14.2 | 8 |
 | 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-62.2 KB in all. The Grapple Beam belongs to the area that gives it.
+39.6 KB in all. The Grapple Beam belongs to the area that gives it.

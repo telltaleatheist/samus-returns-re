@@ -36,6 +36,7 @@
 #include "game/world/blocks.h"
 #include "game/world/ball_movement.h"
 #include "game/world/electric_mine_movement.h"
+#include "game/world/hornoad_spit.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -232,6 +233,11 @@ template <class T> void read_numbers(T& its) {           // as beam_guns.py send
         *each = read_one<float>();
 }
 
+// It says where its burst is shown.
+struct Spits : CHornoadSpit {
+    void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
+};
+
 // A missile, or the plain one that it derives from, with a collider of its own that is in no space.
 struct Flying {
     CEntity entity;
@@ -240,9 +246,10 @@ struct Flying {
     CCollisionComponent shapes;
     CCharClassCollisionComponent shapes_settings;
     CComponent plays;
+    CItemLifeComponent life;                                         // a spit's, once it is hit
     std::unique_ptr<CProjectileMovement> moves;
-    Flying(bool missile, bool mine, const Collider* like) {
-        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else moves = std::make_unique<CProjectileMovement>();
+    Flying(bool missile, bool mine, bool spit, const Collider* like) {
+        if (missile) moves = std::make_unique<CMissileMovement>(); else if (mine) moves = std::make_unique<CAlphaElectricMineMovement>(); else if (spit) moves = std::make_unique<Spits>(); else moves = std::make_unique<CProjectileMovement>();
         moves->take_settings(&settings, false);
         moves->entity = shapes.entity = &entity;
         shapes.settings = &shapes_settings;
@@ -263,6 +270,7 @@ struct Flying {
     }
 };
 std::unique_ptr<Flying> flying;
+const Collider* blow = nullptr;                                      // the shape of her blow, that all have
 
 // A bomb whose fuse is nearly burnt.
 struct Laid {
@@ -348,7 +356,7 @@ int main() {
             case 'f':                                             // the level's two files; no shot is left
                 all.clear(), creatures.clear();
                 g_level_blocks = nullptr, blocks.reset();
-                level = std::make_unique<LevelShapes>();
+                level = std::make_unique<LevelShapes>(), blow = nullptr;
                 g_level_shapes = level.get();
                 if (!level->read_walls(bytes(step.a)) || !level->read_cameras(bytes(step.b))) return 1;
                 for (ColliderRow& row : level->m_walls) all.push_back(row.m_collider.get());
@@ -377,6 +385,11 @@ int main() {
                 its->entity.ways[size_t(Way::kAI)] = step.a & 32 ? &its->part : nullptr;   // any will do
                 its->thing.m_open_to = read_one<uint32_t>(), its->answer = HitResult(read_one<int32_t>());
                 c->m_part = &its->part;
+                if (blow && !its->part.find(StringId("Melee"))) {
+                    ColliderRow& row = its->part.m_rows.emplace_back();
+                    row.m_name = StringId("Melee"), row.m_collider = std::make_unique<Collider>();
+                    row.m_collider->m_shape = blow->m_shape->copy(), row.m_collider->m_place = blow->m_place;
+                }
                 continue;
             }
             case 'Q': {                                           // what a shot does; a: more of its kinds
@@ -460,11 +473,11 @@ int main() {
                 break;
             }
             case 'E': g_shots.end_all(); continue;
-            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine), looks before, whose side it is on
+            case 'm': {                                           // a missile leaves the gun; a: its layers; b, bits: a missile (128: an electric mine, 256: a spit), looks before, whose side it is on
                 const Vector3 muzzle = read_one<Vector3>(), direction = read_one<Vector3>(), added = read_one<Vector3>();
                 const uint32_t kinds = read_one<uint32_t>(), breaks = read_one<uint32_t>();
                 game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
-                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, c);
+                flying = std::make_unique<Flying>(step.b & 1, step.b & 128, step.b & 256, c);
                 CProjectileMovement& moves = *flying->moves;
                 flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2 & 7);
                 actions_start = step.b & 32, started_action.clear();
@@ -479,6 +492,19 @@ int main() {
                 const bool ends = gun.ends_in_gun(flying->entity, moves, muzzle, direction);
                 moves.begin_play();
                 said += "ends", say(ends), said += "\n", flying->say_all();
+                break;
+            }
+            case 'j': blow = c; continue;
+            case 'J': {                                           // the spit is hit; a: it is going. Its life, the damage, which collider, and the contact
+                auto& its = dynamic_cast<CHornoadSpit&>(*flying->moves);
+                flying->entity.is_going = step.a, flying->life.entity = &flying->entity, flying->entity.ways[size_t(Way::kLife)] = step.b ? &flying->life : nullptr;
+                flying->life.m_life = read_one<float>(), flying->life.m_most = 100;
+                Hit hit;
+                hit.m_damage = read_one<float>(), hit.m_touched = c, hit.m_by = shooter ? &shooter->entity : nullptr;
+                hit.m_contact.m_at = read_one<Vector3>();
+                const bool breaks = its.breaks(hit);
+                said += "breaks", say(uint32_t(breaks), flying->life.m_life), said += "\n";
+                flying->entity.is_going = false, flying->entity.ways[size_t(Way::kLife)] = nullptr;
                 break;
             }
             case 'M': ++g_step_count, flying->moves->step(read_one<float>()), flying->say_all(); break;

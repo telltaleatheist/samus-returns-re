@@ -25,6 +25,7 @@ program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"]
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("chute_leech_in_play", target="chute_leech_in_play_probe", needs=["MSR_DUMP"])
 program("spider_ball_in_play", target="spider_ball_in_play_probe", needs=["MSR_DUMP"])
@@ -58,6 +59,8 @@ program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR
 program("crawl", target="ai_probe", script="tests/world/crawl.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py"])
 program("gotos", target="ai_probe", script="tests/world/gotos.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
+program("within", target="ai_probe", script="tests/world/within.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py", "tests/world/patrol.py", "tests/world/crawl.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
@@ -176,6 +179,7 @@ program("shots_into_blocks", **SHOTS, arguments=["blocks"], needs=["MSR_CODE_BIN
 program("beam_guns", target="shots_probe", script="tests/world/beam_guns.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("missiles_among_shapes", **SHOTS, arguments=["missiles"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("spits", **SHOTS, arguments=["spits"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 program("bombs_hurt", **SHOTS, arguments=["bombs_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("bombs_into_blocks", **SHOTS, arguments=["bombs_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
@@ -214,6 +218,8 @@ program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg
 program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad_jump.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gravitt_claws", target="gravitt_claws_probe", script="tests/world/gravitt_claws.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bomb.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",

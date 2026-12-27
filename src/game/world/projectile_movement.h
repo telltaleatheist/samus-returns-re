@@ -115,7 +115,7 @@ class CProjectileMovement : public CWeaponMovement {
     // vtable +0xF8. Left out: the rumble, that the gun hears of it (its +0x78 to +0x80), and what scripts are told ("OnCollision"). @ 0x0036C5AC
     HitResult strike(CEntity& whom) override;
     // vtable +0x124: the effect of a hit, `name` or, if that is empty, its own; none at all without one of its own. Then the camera shakes. @ 0x0036AD98
-    void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name);
+    virtual void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name);
     virtual void did_no_harm(const Vector3& at, const Vector3& angles);   // vtable +0x128, the effect of a hit that does nothing. @ 0x0036AC98
     virtual bool hit_entity(const Touch& touch, CEntity& whom);      // vtable +0x11C, it stands where it hit if it ends there. @ 0x0036AF6C
     // vtable +0x114, +0x118. Both end it.

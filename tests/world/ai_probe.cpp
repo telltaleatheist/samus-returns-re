@@ -1,4 +1,4 @@
-// The AI part on the requests of tests/world/ai.py, patrol.py, crawl.py and gotos.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
+// The AI part on the requests of tests/world/ai.py, patrol.py, crawl.py, gotos.py and within.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
 // what it keeps, and a line with a dot.
 #include <algorithm>
 #include <bit>
@@ -20,18 +20,21 @@
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/goto_behaviors.h"
+#include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
+#include "game/graphics/animation_tree.h"
 #include "game/graphics/screen_point.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
+#include "game/world/ai_within_path.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -173,6 +176,16 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CGotoBlcPosAction*>(each))
             std::printf(" %d '%s' %x %x %x %x '%s' %d %x '%s' %d", its->m_looks, its->m_place.c_str(), bits(its->m_there_within), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z),
                         its->m_offset_name.c_str(), its->m_looks_to_player, bits(its->m_speed), its->m_speed_name.c_str(), its->m_stopped);
+        if (const auto* its = dynamic_cast<const CSpeedModifierAction*>(each)) std::printf(" %x", bits(its->m_speed));
+        if (const auto* its = dynamic_cast<const CRotateToPlayer*>(each)) std::printf(" %d", its->m_goes_on);
+        if (const auto* its = dynamic_cast<const CIsTargetUnderPathCondition*>(each)) std::printf(" %x %d %x %x", unsigned(its->m_side), its->m_on_screen, bits(its->m_wider), bits(its->m_higher));
+        if (const auto* its = dynamic_cast<const CGotoFarthestPathSideFromPlayer*>(each))
+            std::printf(" %d %x %x %x %x '%s' %d %x '%s' %x %x %x %d", its->m_looks, bits(its->m_there_within), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z), its->m_offset_name.c_str(),
+                        its->m_looks_to_player, bits(its->m_speed), its->m_speed_name.c_str(), bits(its->m_goal.x), bits(its->m_goal.y), bits(its->m_goal.z), its->m_stopped);
+        if (const auto* its = dynamic_cast<const CFollowInPathAction*>(each))
+            std::printf(" %x '%s' %x '%s' %d %s %x %x %x %x %d %x %x %x %x", bits(its->m_change_after), its->m_type.c_str(), bits(its->m_speed), its->m_action.c_str(), its->m_goes_to_last,
+                        its->m_path ? its->m_path->name.c_str() : "none", bits(its->m_time), bits(its->m_share), bits(its->m_brakes_at), bits(its->m_by_brake), its->m_across, unsigned(its->m_along),
+                        bits(its->m_goal.x), bits(its->m_goal.y), bits(its->m_goal.z));
         if (const auto* its = dynamic_cast<const CStoreBoolInBlcAction*>(each)) std::printf(" '%s' %d", its->m_value.c_str(), its->m_is);
         if (const auto* its = dynamic_cast<const CRandomCondition*>(each)) std::printf(" %x '%s'", bits(its->m_chance), its->m_chance_name.c_str());
         if (const auto* its = dynamic_cast<const CElectrifiedTimeLeftLessEqualsThan*>(each)) std::printf(" %x '%s'", bits(its->m_seconds), its->m_seconds_name.c_str());
@@ -247,6 +260,12 @@ void show_way(const CAINavigationComponent& its, const CEnemyMovement& movement)
             for (const Vector3& each : on->m_way_to_path) std::printf(" %x %x", bits(each.x), bits(each.y));
         }
     }
+    if (const auto* const in = dynamic_cast<const WithinMode*>(its.mode())) {
+        const auto number = [](uint32_t value) { char text[9]; std::snprintf(text, sizeof text, "%x", value); return std::string(text); };
+        std::printf("\nwithin %s %s %s %s %s", in->m_wanted ? number(bits(*in->m_wanted)).c_str() : "-", !in->m_within.path ? "-" : *in->m_within.path ? (*in->m_within.path)->name.c_str() : "none",
+                    in->m_within.along ? number(uint32_t(*in->m_within.along)).c_str() : "-", !in->m_within.to_place ? "-" : *in->m_within.to_place ? "1" : "0", in->m_within.place ? "" : "-");
+        if (const auto& at = in->m_within.place) std::printf("%x %x %x", bits(at->x), bits(at->y), bits(at->z));
+    }
     std::puts("");
 }
 
@@ -284,6 +303,7 @@ bool msr::game::has_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return on_screen_now; }
+bool msr::game::is_on_screen(const Vector3&) { return on_screen_now; }
 
 int main() {
     build_classes();
@@ -292,6 +312,11 @@ int main() {
     CCharClassAIComponent idle;
     CCharClassBehaviorTreeAIComponent tree;
     CAnimationComponent animation;
+    const AnimationTreeFile no_file{StringId("none")};   // for within.py: a tree with one action at play
+    auto& plays = *new AnimationTree{no_file};       // it is the animation part's from then on
+    CAnimatedNode played;
+    Action action{1};
+    played.m_runs = true, played.m_playing.m28 = &action, plays.m_animated = {&played};
     Looks looks;
     std::unique_ptr<CEntity> entity, hers;
     std::unique_ptr<Life> life, her_life;
@@ -432,6 +457,27 @@ int main() {
             for (uint32_t blocks = next(), i = 0; i < ai->m_path.m_points.size(); ++i) ai->m_path.m_points.begin()[i].of = blocks >> i & 1 ? GroundPath::Of::kBlock : GroundPath::Of::kWall;
             tree.m_electrified_end_action = StringId("ends");
             hers->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kEnemyMovement)] = walks.get();
+        } else if (what == "flies") {            // for within.py: how it turns, how fast it is, whether its AI is ignored, and the name of what plays
+            walks_so.turns_as_it_moves = next(), walks_so.least_speed_to_turn = real(), walks_so.full_speed_to_turn = real(), walks_so.most_turn_y = real(), walks_so.most_turn_z = real();
+            walks->how_much = real(), ai->m_speed_factor = real(), ai->m_ignored = next();
+            words >> text;
+            action.name = StringId(text.c_str()), animation.m_tree = &plays;
+        } else if (what == "within") {           // an order to stay within a path: whether it is all, and what it says, each or not
+            NavigationOrder order;
+            order.kind = NavigationOrder::Kind::kWithinPath;
+            const bool every = next(), much = next();
+            const float how_much = real();
+            words >> text;
+            if (much) order.how_much = how_much;
+            const LevelPath* const path = find(scenario->m_paths, StringId(text.c_str()));
+            if (next()) order.within.path = path;
+            const auto along = WithinOrder::Along(next());
+            if (next()) order.within.along = along;
+            const bool to_place = next();
+            if (next()) order.within.to_place = to_place;
+            const float x = real(), y = real(), z = real();
+            if (next()) order.within.place = Vector3{x, y, z};
+            navigation->order(order, every);
         } else if (what == "speed") {
             std::printf("speed %x\n", bits(ai->m_speed_factor));
         } else if (what == "side") {             // a moheek is pushed

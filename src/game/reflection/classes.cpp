@@ -5,6 +5,7 @@
 #include "game/behavior/behaviors.h"
 #include "game/behavior/boss_behaviors.h"
 #include "game/behavior/goto_behaviors.h"
+#include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/composites.h"
@@ -46,6 +47,8 @@
 #include "game/world/finish_in_limits_attack.h"
 #include "game/world/alpha_ai.h"
 #include "game/world/electric_mine_movement.h"
+#include "game/world/drivel_ai.h"
+#include "game/world/hornoad_spit.h"
 #include "game/world/electric_mines.h"
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
@@ -174,16 +177,20 @@ std::span<CClass* const> all_classes() {
         &game::CDoNothingAction::s_class,
         &game::CSetFXAction::s_class,
         &game::CFollowIdlePathAction::s_class,
+        &game::CFollowInPathAction::s_class,
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
         &game::CGotoBlcPosAction::s_class,
+        &game::CGotoFarthestPathSideFromPlayer::s_class,
         &game::CGotoSideAction::s_class,
         &game::CGotoTargetAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
+        &game::CSpeedModifierAction::s_class,
         &game::CIdleAction::s_class,
         &game::CSetPathLimitAction::s_class,
         &game::CLogAction::s_class,
         &game::CTurnAction::s_class,
+        &game::CRotateToPlayer::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
@@ -213,6 +220,7 @@ std::span<CClass* const> all_classes() {
         &game::CIsTargetInFront::s_class,
         &game::CIsTargetOnLeftCondition::s_class,
         &game::CIsTargetReachableCondition::s_class,
+        &game::CIsTargetUnderPathCondition::s_class,
         &game::CTargetDistanceBoxCondition::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
@@ -248,6 +256,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassBossAIComponent::s_class,
         &game::CCharClassChuteLeechAIComponent::s_class,
         &game::CChuteLeechAIComponent::s_class,
+        &game::CCharClassDrivelAcidBombAttack::s_class,
+        &game::CDrivelAcidBombAttack::s_class,
+        &game::CCharClassDrivelAIComponent::s_class,
+        &game::CDrivelAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
@@ -389,6 +401,8 @@ std::span<CClass* const> all_classes() {
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,
+        &game::CCharClassHornoadSpit::s_class,
+        &game::CHornoadSpit::s_class,
         &game::CMissileMovement::s_class,
         &game::CCharClassProjectileMovement::s_class,
         &game::CProjectileMovement::s_class,

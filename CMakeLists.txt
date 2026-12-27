@@ -107,6 +107,7 @@ add_library(msr_game STATIC
   src/game/behavior/boss_behaviors.cpp
   src/game/behavior/composites.cpp
   src/game/behavior/goto_behaviors.cpp
+  src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/behavior/value_behaviors.cpp
@@ -159,6 +160,7 @@ add_library(msr_game STATIC
   src/game/graphics/flat_objects.cpp
   src/game/graphics/flat_pass.cpp
   src/game/graphics/fog.cpp
+  src/game/graphics/is_on_screen.cpp
   src/game/graphics/light_in_pass.cpp
   src/game/graphics/lights.cpp
   src/game/graphics/frame_drawing.cpp
@@ -394,6 +396,7 @@ add_library(msr_game STATIC
   src/game/world/attack_turns.cpp
   src/game/world/ai_navigation.cpp
   src/game/world/ai_path_following.cpp
+  src/game/world/ai_within_path.cpp
   src/game/world/model_joint.cpp
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
@@ -414,6 +417,8 @@ add_library(msr_game STATIC
   src/game/world/alpha_ai.cpp
   src/game/world/alpha_mines.cpp
   src/game/world/electric_mine_movement.cpp
+  src/game/world/drivel_ai.cpp
+  src/game/world/hornoad_spit.cpp
   src/game/world/electric_mines.cpp
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
@@ -671,6 +676,9 @@ target_include_directories(elevator_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(drivel_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(drivel_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
 add_executable(gravitt_in_play_probe EXCLUDE_FROM_ALL tests/world/gravitt_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gravitt_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
@@ -815,6 +823,8 @@ add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_prob
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
 add_executable(gravitt_claws_probe EXCLUDE_FROM_ALL tests/world/gravitt_claws_probe.cpp)
 target_link_libraries(gravitt_claws_probe PRIVATE msr_game)
+add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.cpp)
+target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
 add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)

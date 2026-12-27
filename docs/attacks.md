@@ -185,6 +185,16 @@ It waits for 0.2 seconds between two, and the first comes no sooner than 0.33 se
 
 **Its shell** (0x368310). A hit while it lies in the ground hurts it, whatever it is. Any other sends it into its shell, by the action "block". There missiles, bombs, the Plasma Beam and what is stronger than these still hurt it, and the Wave Beam does from below. All else does it no harm.
 
+## The drivel's acid (0x783C24)
+
+A drivel has one attack, `ACIDBOMB`, with one preset (0x3FD0AC): by the action "attackacidbombing" it lets a drop fall. It may (0x5BAC58) when what holds for all attacks does, it flies, and she is less than 100 to its left or right; how high it is above her isn't asked. It waits 0.7 to 1.4 seconds between two, and 3.5 seconds after a blow of hers
+pushed it.
+
+**The drop** (0x395AC4) is made by the action's event 148, if the drivel is at least partly on the screen: an actor of its own, `drivelacidbomb`, at the joint "DC_Shot". It falls straight down, or as the joint points if the action has the tag "Use DC_Shot Orientation". One that would begin inside something is gone at once.
+It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 1800 a second and with a gravity of 1400.
+
+`drivel_bomb` compares all that with the original's code. A drop along the joint isn't in it.
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
@@ -201,7 +211,7 @@ It waits for 0.2 seconds between two, and the first comes no sooner than 0.33 se
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
-- Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
+- Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram and the gravitt's claws: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram, the gravitt's claws and the drivel's acid: its list is empty, and no attack begins.

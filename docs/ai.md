@@ -74,7 +74,7 @@ The part `CAINavigationComponent` (`ai_navigation.h`, vtable 0x6D6A5C) is betwee
 use, to which place. An order takes the place of the one before, or changes only what it says. From its first order on it tells the movement in each step (0x3A1C68) the way to the place, in the plane, the look and
 how much.
 
-There is one mode for each kind of order. Ported are the second, [along a path](#along-a-path), and the first, to stand: it goes to the place and stays there. Only those whose AI goes by the settings' speed (the gullugg's does) slow down for the last bit, so that
+There is one mode for each kind of order. Ported are the third, [within a path](#within-a-path), the second, [along a path](#along-a-path), and the first, to stand: it goes to the place and stays there. Only those whose AI goes by the settings' speed (the gullugg's does, and the drivel's while it flies, 0x5B0320) slow down for the last bit, so that
 they get there exactly (0x3FC430). In a step that would take it past the place it ends there (0x3FC2E0).
 
 It stands while it is dead or its action has the tag "Ignore AI Navigation". That tag can name a joint ("SpeedSampleNode"): when the action lets the creature go, how fast the joint went on average is told to the
@@ -135,6 +135,24 @@ if it dies of that it is as by a counter in time.
 
 `CTargetDistanceBoxCondition` (0x297A84, `target_distance_condition.h`) asks whether its target is within a box or outside it: so wide, so high, and moved from the creature's place. Each of the three is a number, or the name of a value of the AI, which a script can set for one spawn point.
 
+## The drivel
+
+It flies along a [path](#paths) of the level under the ceiling (`CFollowPathAction`), at the speed of its settings. When Samus is under the path, with no wall between, it screams and comes, 2.5 times as fast, to be over her, and drops acid on her as often as it may: [attacks.md](attacks.md), "The drivel's acid". It stays
+[within its path](#within-a-path) meanwhile. It screams only once, until it has gone along its path for 2 seconds again. A hit while she isn't under the path sends it to the path's far end, where it stays for 7 seconds.
+`src/game/world/drivel_ai.h`: what a blow is to it (0x5C3960) is always a hit, unless it is frozen, so nothing that it does can be countered.
+
+At the end of a scream it sags some twenty units under its path: the scream's tag "Flying" ends a frame or two before the scream does, and so long it falls.
+
+The nodes that it has besides are in `level_path_behaviors.h`:
+
+| node | what it does |
+|---|---|
+| `CFollowInPathAction` | stays within its path, level with its target; its share of its speed grows by 1 a second, and with `m_fBrakeDistance` falls again near there. Changes paths as `CFollowPathAction` does. With `m_bGoToLastTargetPosWhenAbort` it first goes on to where its target was last (0x283F4C) |
+| `CGotoFarthestPathSideFromPlayer` | goes to the end of its path that is farther from its target; fails when something stops it |
+| `CIsTargetUnderPathCondition` | whether its target is under the path, over it or either, between its ends, with no wall between it and the place of the path that is over it; also whether that place is on the screen, if the file says so |
+| `CRotateToPlayer` | turns it to its target and tilts it, the more the farther that is, by the settings with which it also turns as it flies |
+| `CSpeedModifierAction` | sets how many times as fast as its settings say it goes |
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -181,6 +199,11 @@ an action that moved it the way first leads on to that side.
 
 For a gullugg that is every time that it takes a path: its collider is 120 by 120, so it looks for a way beyond 7.75. Of the first level's gulluggs, the 23 that were made in a visit to each spawn point begin 59 to 562 away from their paths. After its dive it goes back that way too.
 
+## Within a path
+
+The navigation's mode 3 (`ai_within_path.h`, vtable 0x6DE1E4) keeps a creature on the first line of a path, as near to Samus as that lets it (0x42B93C). In each step it takes the two places of the line that the creature is between, by left and right or by height: the order says which, or that it is the way that the
+path is longer. Between those two it goes to where the line is level with Samus, or with a place that the order gives; past them, to the nearer of the two. Less than 200 from there it slows down, the more the nearer it is.
+
 ## Its life and its death
 
 Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
@@ -191,7 +214,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
 - **Paths:** that the settings' +0x118, which is 0 and which nothing found sets, is added to the height within which a target can be reached while Samus hangs; the sight along a curve (0x5A39D4 with 3); a path
   along the ground, for those who walk (0x25A344).
-- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
+- **Of its navigation:** the mode 4 (0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), and the electrified.
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
@@ -202,5 +225,6 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
-`gotos`: the nodes of the gravitt's and the chute leech's trees, as `crawl`. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+`within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
+ground; missiles kill it. `gotos`: the nodes of the gravitt's and the chute leech's trees, as `crawl`. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
