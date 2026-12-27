@@ -180,6 +180,12 @@ std::pair<size_t, size_t> points_of(PassObject& object, const std::string& name)
 
 PassObject* const* things(uint32_t* count) { return g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(count); }
 
+bool is_in_pass(const PassObject* its) {
+    uint32_t count = 0;
+    PassObject* const* const all = things(&count);
+    return std::find(all, all + count, its) != all + count;
+}
+
 bool is_file(const HeldEffect& its, const char* name) { return its.m_file->name() == StringId(name).hash(); }
 
 HeldEffect* flying(const char* name) {
@@ -467,6 +473,7 @@ void acts(uint32_t since, CEntity& samus) {
 // What the game itself fires.
 void in_play(uint32_t frame, CEntity& samus) {
     static constexpr const char *kHardHit = "system/fx/hits/hardimpact.bcptl", *kExplosion = "actors/weapons/bomb/fx/explosion.bcptl";
+    static const PassObject* of_hit = nullptr;
     static uint32_t before = 0, over = 0, went_off = 0, seen = 0, most = 0;
     static Vector3 where;
     std::vector<HeldEffect*>& fired = shared_effects().m_fired;
@@ -475,7 +482,6 @@ void in_play(uint32_t frame, CEntity& samus) {
     things(&count);
     if (frame == kHit) {
         for (const int32_t strength : {1, 2}) {
-            before = count;
             where = samus.place.place(), where.y += 60;
             Hit hit;
             hit.m_damage = 5, hit.m_whatever = hit.m_always_reacts = true, hit.m_strength = strength;
@@ -484,7 +490,8 @@ void in_play(uint32_t frame, CEntity& samus) {
             if (strength == 1) check(!flying(kHardHit), "a hit that isn't hard shows none");
         }
         held = flying(kHardHit);
-        check(held && fired.size() == 1, "a hard hit on Samus fires its effect");
+        of_hit = held ? &held->m_object : nullptr;
+        check(held && fired.size() == 1 && is_in_pass(of_hit), "a hard hit on Samus fires its effect");
         if (held) check(held->m_object.m_place.place().x == where.x && held->m_object.m_place.place().y == where.y, "where she was hit");
     }
     if (frame == kHit + 4 && held) {
@@ -492,7 +499,7 @@ void in_play(uint32_t frame, CEntity& samus) {
         check(held->m_object.m_seen && alive(*held->m_object.particles()) > 0 && its.its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(held->m_object, "hard_hit").first > 100, "the picture has it");
     }
-    if (frame > kHit && frame < kMissile && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
+    if (frame > kHit && frame < kMissile && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, check(!is_in_pass(of_hit), "over, it leaves nothing in the pass");
     if (frame >= kMissile && frame < kShot) breaks_blocks(frame - kMissile, samus);
     if (frame >= kShot && frame < kActions) shows_hits(frame - kShot, samus);
     if (frame >= kActions && frame < kBall) acts(frame - kActions, samus);
