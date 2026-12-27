@@ -853,22 +853,26 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: what the questions need.** Nothing in ours makes the menu yet.
+entered (0x250CAC) and has the focus from then on. **Ported so far: what the questions need**, and the window with messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD`. Its own work, the energy
-  and all else that it keeps up to date, isn't ported (0x4FB1E8, 0x4FC7AC, 0x4F6EE4, 0x4FC894, 0x4F6D5C): in ours it is a container.
+  and all else that it keeps up to date, isn't ported (0x4FB1E8, 0x4FC7AC, 0x4FC894, 0x4F6D5C): in ours it is a container. Scripts call 15 functions of it by name (0x4F6EE4), some of them each time Samus lives again. Ours
+  knows their names and what each is given, and does nothing.
 - **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
   but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the effect of an elevator, the amiibo reader's two windows and the text that says how to skip a scene; and all that
   it sets on parts of the states that aren't ported.
 - **The buttons are the main menu's**: the large ones in their wide kind, without marks (0x474468, 0x491260, 0x491B58, 0x492EDC), and the small ones (0x485F18, 0x48672C).
 - **A touch** of a button does nothing in ours.
+- **At rest nothing of its screen is seen in ours**, but for the black of the upper screen: the HUD and the map would show the pictures and numbers that their files begin with. The map isn't seen under the questions either.
 
 ### Its states
 
 There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 6 and 25. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
-- **State 1, play** (0x44D00C, 0x49EE4C, 0x47265C). After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round background. That background takes a quarter of a second to come and
+- **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out leads. Once play has begun the original goes on from it to **state 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48), which isn't ported:
+  ours stays in state 1, and the window with messages has its steps there. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round background. That background takes a quarter of a second to come and
   go.
 - **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
 
@@ -880,7 +884,23 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
 - Each comes in a quarter of a second: the bar at the top from above, the one at the bottom from below, the middle from the side. The one that follows comes from the right, and the one that is gone back to from the left.
 - "Go on" is chosen at first, and "leave" for a player who comes back from the second question. That one begins with "no".
 - Once the first question is there, the game's own picture fades to black in another quarter (0x14369C), and the player's input is held for as long.
+- **The answers are done in state 1**, by its step (0x44F90C), which looks at the state before. After state 25 the game goes on at the checkpoint (0x471570, then 0x24F23C). After state 6 the scripts' `logiccallbacks.OnQuit` is called with an empty text,
+  and then the mode MAINMENU is asked for (0x4512BC). On that way the end after her death is already over (0x49FCD8).
 - State 6 is that of the pause menu's own way out, too. Then the upper screen's black goes from 0.8 to whole as play comes.
+
+### Its buttons
+
+| Button | In state 25 | In state 6 |
+|---|---|---|
+| A (0x44FD3C) | go on, or the second question (0x4720DC) | leave, or back to the question before (0x4524D4) |
+| B (0x49E5B0) | nothing (0x472260) | back to the question before (0x4525C0) |
+| up, down (0x4796E0, 0x484368) | the other button | the other button |
+
+"The question before" is state 25 after her death, and else state 3, the pause menu's options, which isn't ported.
+
+**A button pressed while a state comes is kept** (+0x14C) and done as soon as the state is there (0x471904), only the first of them. One pressed while a state goes is lost.
+
+`ingame_menu_of_the_dump` presses them all in ours and in the original's code, in both states and in the midst of a change, and compares every widget after each. `samus_dies` does it in play, with a gamepad.
 
 ## Not checked
 

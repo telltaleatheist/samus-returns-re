@@ -7,6 +7,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
+#include "game/menus/tutorial_window.h"
 
 namespace msr::game {
 
@@ -21,6 +22,8 @@ struct IngameMenuState {
     Steps m_step;      // +0x10, unless the state is about to change
     Steps m_change_a;  // +0x18, in its place while it does: m_goes_by_a and m_is_leaving say which of the two
     Steps m_change_b;  // +0x20
+    Does m_back;       // +0x28
+    Does m_accept;     // +0x30. The four after it are a touched large button's
 };
 
 // vtable 0x006E4C98. Its 29 states are numbered as the original's; members that no ported code uses aren't here yet.
@@ -31,7 +34,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     static void declare(Declare<CIngameMenu>&) {}
     const CClass* get_class() const override { return &s_class; }
 
-    enum StateNumber : int32_t { kPlay = 1, kSureToLeave = 6, kAfterDeath = 25 };
+    enum StateNumber : int32_t { kResting = 1, kSureToLeave = 6, kAfterDeath = 25 };
 
     ~CIngameMenu() override;
     void on_start() override;                             // @ 0x0045648C
@@ -40,21 +43,40 @@ class CIngameMenu : public CDisplayObjectContainer {
     void on_selected(const WidgetEvent&) override {}      // @ 0x0044E028
     void on_unselected(const WidgetEvent&) override {}    // @ 0x00452440
     void step(float seconds) override;                    // @ 0x0049DFDC
+    // The buttons. Each stops here, whether or not anything is done.
+    void on_activated(WidgetEvent& event) override;       // @ 0x0044FD3C
+    void on_cancel(WidgetEvent& event) override;          // @ 0x0049E5B0
+    void on_start_button(WidgetEvent& event) override;    // @ 0x00488C30
+    void on_r_button(WidgetEvent& event) override;        // @ 0x00476DD0
+    void on_l_button(WidgetEvent& event) override;        // @ 0x00476C04
+    void on_go_left(WidgetEvent& event) override;         // @ 0x00484FD4
+    void on_go_right(WidgetEvent& event) override;        // @ 0x00488A0C
+    void on_go_up(WidgetEvent& event) override;           // @ 0x004796E0
+    void on_go_down(WidgetEvent& event) override;         // @ 0x00484368
 
     // Goes to a state, at once or by way of what both states do while it changes. One that isn't ported isn't gone to: the log says which.
     // @ 0x0049E630
     void go_to_state(int32_t number, bool by_a, bool at_once, bool waits_longer);
 
+    void rest();                                          // goes to state 1, unless it is there. @ 0x00451400
+    void hide_rest();                                     // ours alone, with m_rests_unseen
+    void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
+
     BigMenuButtons big_buttons();
 
-    int32_t m_state = kPlay;          // +0x134
-    int32_t m_state_before = kPlay;   // +0x138
-    int32_t m_next_state = kPlay;     // +0x13C
+    // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
+    enum KeptInput : int32_t { kKeptNone = 0, kKeptAccept = 1, kKeptBack = 2, kKeptStart = 3, kKeptL = 9, kKeptR = 10, kKeptRight = 17, kKeptLeft = 18,
+                               kKeptUp = 19, kKeptDown = 20 };
+
+    int32_t m_state = kResting;       // +0x134
+    int32_t m_state_before = kResting;// +0x138
+    int32_t m_next_state = kResting;  // +0x13C
     bool m_is_changing = false;       // +0x140, from one state to the next
     bool m_goes_by_a = false;         // +0x141, which of a state's two functions for a change is called
     bool m_is_leaving = false;        // +0x142, the old state isn't left yet
     float m_change_seconds = 0;       // +0x144
     int32_t m_change_wait = 0;        // +0x148, 2: the old state is done, 1: the next step enters the new one
+    int32_t m_kept_input = kKeptNone; // +0x14C
     bool m_waits_longer = false;      // +0x150, begins that with 2
     PartRef<CDisplayObjectContainer> m_composition;       // +0x15C, the widget its script makes, with all the parts
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
@@ -76,11 +98,13 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_circle;                            // +0x21A0
     PartRef<CSprite> m_background_logo;                   // +0x21A4
     PartRef<CSprite> m_top_fade;                          // +0x21A8, over the whole upper screen
+    TutorialWindow m_tutorial;                            // +0x23C4
     float m_state_seconds = 0;                            // +0x23FC
     bool m_accepted = false;                              // +0x2400
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
+    bool m_rests_unseen = false;                          // ours alone: nothing of the HUD and the map is seen, as neither is ported
     // Of what isn't ported, and only shown or hidden here. In the original each part has a member of its own.
     std::vector<PartRef<CDisplayObject>> m_of_play;       // +0x160, the HUD's three
     std::vector<PartRef<CDisplayObject>> m_of_map;        // +0xD18, +0x12EC
@@ -93,6 +117,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     void enter_next_state();
     void end_change();                                    // inline in each function for a change
     void step_state(float seconds);
+    // In ingame_menu_input.cpp.
+    bool keeps(KeptInput input);                          // whether the menu changes, and so nothing is done now
+    void accept();
+    void go_back();
+    void go_along(bool down);
+    void do_kept_input();                                 // @ 0x00471904
     // The parts of on_start, in ingame_menu_parts.cpp.
     void make_screen();
     void find_top();
@@ -106,7 +136,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     void show_play();                                     // @ 0x00473710
     void show_map_alone();                                // @ 0x0047B374
     void leave_play();                                    // @ 0x0049EE4C
-    void step_play(float) {}
+    void step_play(float);                                // @ 0x0044F90C
+    void go_on();                                         // @ 0x00471570
+    void leave_game();                                    // @ 0x004512BC
+    void ignore() {}                                      // @ 0x00453EC8, 0x00453ECC, 0x00472260
     void change_play_a(float) { end_change(); }           // @ 0x00478D20
     void change_play_b(float seconds);                    // @ 0x0047265C
     void enter_after_death();                             // @ 0x0046AB58
@@ -114,11 +147,15 @@ class CIngameMenu : public CDisplayObjectContainer {
     void step_after_death(float seconds);                 // @ 0x0046FE30
     void change_after_death_a(float seconds);             // @ 0x00487000
     void change_after_death_b(float seconds);             // @ 0x004806AC
+    void accept_after_death();                            // @ 0x004720DC
     void enter_sure_to_leave();                           // @ 0x0044E194
     void leave_sure_to_leave();                           // @ 0x0049FCD8
     void step_sure_to_leave(float seconds);               // @ 0x00450650
     void change_sure_to_leave_a(float seconds);           // @ 0x00477258
     void change_sure_to_leave_b(float) { end_change(); }  // @ 0x00474068
+    void accept_sure_to_leave();                          // @ 0x004524D4
+    void go_back_sure_to_leave();                         // @ 0x004525C0
+    void go_to_question_before();
     // What both questions do alike.
     struct Texts {
         const char *title, *info, *first, *second;
@@ -133,5 +170,13 @@ class CIngameMenu : public CDisplayObjectContainer {
 
 // Makes the pause menu under the menus' root and keeps it in `menu`. @ 0x00250CAC
 void make_ingame_menu(ObjectRef& menu);
+
+// While a level is played; without the menus, as in tests, there is none, and these do nothing. 0x00251C84, 0x0024EFA0
+void make_menu_of_play(ObjectRef& menu);
+void take_away_menu_of_play(ObjectRef& menu);
+// For the player's end.
+void rest_menu_of_play(const ObjectRef& menu);
+void cover_upper_screen(const ObjectRef& menu, const Color& color);
+bool ask_whether_to_go_on(const ObjectRef& menu);         // false: there is no menu that could ask
 
 }  // namespace msr::game

@@ -1,6 +1,5 @@
 #include "game/menus/tutorial_window.h"
 
-#include "game/menus/menu_manager.h"
 #include "game/menus/widget_requests.h"
 #include "game/text/button_signs.h"
 
@@ -47,24 +46,6 @@ constexpr const char* kTexts[] = {nullptr, "#GUI_TUTORIAL_MISSILE_00", "#GUI_TUT
 
 // A place or a size in the window for how large it is. Its parts have it themselves, as one that is moved later doesn't take the window's scale again: docs/menus.md, "Place".
 Vector2 sized(const Vector2& by) { return {by.x * g_tutorial_window_place.size, by.y * g_tutorial_window_place.size}; }
-
-// Its step comes once a step of the game, whatever has changed, as the menu's does.
-class MenuOfPlay : public CDisplayObjectContainer {
- public:
-    MenuOfPlay() {
-        mF0 = true;
-        g_tutorial_window = &m_tutorial;
-    }
-    ~MenuOfPlay() override {
-        if (g_tutorial_window == &m_tutorial) g_tutorial_window = nullptr;
-    }
-    void step(float seconds) override {
-        m_tutorial.step(seconds);
-        CDisplayObjectContainer::step(seconds);
-    }
-
-    TutorialWindow m_tutorial;
-};
 
 }  // namespace
 
@@ -171,22 +152,6 @@ void TutorialWindow::fit(uint32_t lines) {
     put(m_pieces[kTopLeft].get(), {kLeft, fits.top});
     put(m_pieces[kTopRight].get(), {kMiddle, fits.top});
     put(m_text.get(), {0.0625f, fits.text});
-}
-
-void make_menu_of_play(ObjectRef& menu) {
-    take_away_menu_of_play(menu);
-    if (!g_menus || !g_menus->m_root) return;            // nothing is shown, as in the tests
-    auto* const made = new MenuOfPlay;
-    start_widget(*made, StringId("IngameMenuRoot"), nullptr);
-    menu = ObjectRef(made);
-    made->set_focusable(false);
-    made->m_tutorial.make(*made);
-    g_menus->m_root->add_first(*made);
-}
-
-void take_away_menu_of_play(ObjectRef& menu) {
-    if (auto* const there = static_cast<CDisplayObject*>(menu.get())) delete_widget(*there);
-    menu.clear();
 }
 
 }  // namespace msr::game

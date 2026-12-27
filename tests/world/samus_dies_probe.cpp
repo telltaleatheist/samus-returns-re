@@ -1,6 +1,7 @@
 // The game itself, without a window, in the first level, as a new game begins it. Samus loses her last energy to spikes, plays her end, the world stands still after half a second,
-// and after four she stands at the beginning again, with what the new game gave her. Then the level's script makes a checkpoint further on, and she dies once more: she is back there with
-// the energy, the items and what the blackboard had then, and what came after it is gone. Both times she hears the stick again.
+// and after four the pause menu asks whether to go on. The game waits until a made-up gamepad's A says so, and she stands at the beginning again, with what the new game gave her. Then the level's
+// script makes a checkpoint further on, and she dies once more: she is back there with the energy, the items and what the blackboard had then, and what came after it is gone. Both times she hears
+// the stick again. The third time the answer is to leave: the menu asks once more, and the game goes back to the title.
 // On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of that end are saved there, which asks the graphics card: dies_1 to dies_11 the level gets dark, dies_30 and dies_46 she
 // flashes alone, dies_63 to dies_118 the third player and the fog. The dump is MSR_DUMP's; saves go into a folder made for this.
@@ -34,6 +35,9 @@
 #include "game/graphics/item_pools.h"
 #include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu.h"
+#include "game/menus/menu_manager.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -49,6 +53,7 @@
 #include "game/world/start_point.h"
 #include "game/world/trigger_component.h"
 #include "platform/fs/storages.h"
+#include "platform/input/controls.h"
 #include "platform/gfx/settings_renderer.h"
 
 using namespace msr;
@@ -56,8 +61,9 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1100;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1700, kThinks = 90;   // the last: how long the first question waits for its answer
 int right = 0, wrong = 0;
+SDL_Joystick* pad = nullptr;
 std::string wrong_ones;
 
 void check(bool good, const std::string& what) {
@@ -80,6 +86,22 @@ const StringId kBall("ITEM_MORPH_BALL"), kLife("ITEM_CURRENT_LIFE"), kMark("Prob
 
 void push_stick(CEntity& samus, float x) {
     for (const uint64_t key : {kInputStickX, kInputStickXFull}) dynamic_cast<CInputComponent*>(samus.way(Way::kInput))->m_listener.take({key, InputEvent::kHeld, 0.0f, x});
+}
+
+void press(const char* control, bool down) {
+    const size_t at = size_t(std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return std::string(each.name) == control; }) - kControls.begin());
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[at][0]), down);
+}
+
+const CIngameMenu* play_menu() { return static_cast<const CIngameMenu*>(static_cast<const IngameMode*>(g_game->find_mode(String("INGAME")))->m_menu.get()); }
+
+// Of the menu's screen: how many widgets are seen, but for the cover of the upper screen.
+int seen_of_menu(const CDisplayObject& widget) {
+    if (!widget.m_own.m_enabled || !widget.m_own.m_visible || widget.m_name == StringId("TopScreenFade")) return 0;
+    int seen = dynamic_cast<const CDisplayObjectContainer*>(&widget) == nullptr;
+    if (const auto* const box = dynamic_cast<const CDisplayObjectContainer*>(&widget))
+        for (const WidgetNode* n = box->m_children.m_first; n; n = n->m_next) seen += seen_of_menu(*n->m_widget);
+    return seen;
 }
 
 const char* const pictures = std::getenv("MSR_PICTURES");
@@ -183,7 +205,7 @@ struct Seen {
 // One death and the way back from it.
 struct Death {
     const char* name;
-    uint32_t died = 0, back = 0;
+    uint32_t died = 0, asked = 0, back = 0;
     Vector3 lies{0, 0, 0}, stands{0, 0, 0};
     bool moved_late = false;
     static const Death& watched();
@@ -209,13 +231,27 @@ struct Death {
         if (!back) {
             if (since == 20) lies = at;
             if (since > 20 && hers.is_dead() && far(at, lies) != 0) moved_late = true;
+            const CIngameMenu& menu = *play_menu();
+            if (!asked && menu.m_state == CIngameMenu::kAfterDeath && !menu.m_is_changing) {
+                asked = frame;
+                std::printf("%u: %u steps later the menu asks\n", frame, since);
+                check(since >= 130 && since <= 160, of + "the question comes once the original's end is over");
+                check(g_menus->m_focus.get() == &menu && menu.m_composition.get()->m_own.m_enabled && menu.m_middle.get()->m_own.m_color.a == 1, of + "it is seen, and has the buttons");
+                check(seen_of_menu(*menu.m_composition.get()) > 10 && !menu.m_composition.get()->find(String("IngameMinimap"))->m_own.m_visible, of + "and no map that isn't there lies over it");
+            }
+            if (this == &watched() && asked) press("a", frame == asked + kThinks);
+            else if (asked) press("a", frame == asked + 2);
             if (hers.is_dead()) {
-                if (since > 300) check(false, of + "she comes back"), back = frame;
+                if (since > 400) check(false, of + "she comes back"), back = frame;
                 return false;
             }
             back = frame;
+            press("a", false);
+            check(seen_of_menu(*menu.m_composition.get()) == 0, of + "and nothing of the menu is seen in play");
             std::printf("%u: %u steps later she lives, at %.1f %.1f\n", frame, since, double(at.x), double(at.y));
-            check(since >= 120 && since <= 135, of + "that takes as long as the original's end");
+            const uint32_t waited = asked + (this == &watched() ? kThinks : 2);
+            check(asked && frame > waited && frame <= waited + 30, of + "she comes back as the answer says so, and not before");
+            check(menu.m_state == CIngameMenu::kResting && !static_cast<const IngameMode*>(game.m_mode)->m_end, of + "the question is gone, and her end is over");
             check(!moved_late, of + "from half a second on the world stood still");
         }
         const uint32_t after = frame - back;
@@ -236,11 +272,47 @@ struct Death {
         return after >= 80;
     }
 } first{"first death"}, second{"second death"};
+
+// The third: to the question whether to go on, no, and to the next, yes. Told by the menu's state, a button at a time.
+struct Leaving {
+    uint32_t died = 0, last = 0;
+    int pressed = 0;
+
+    void watch(uint32_t frame, const CEntity* samus) {
+        const CIngameMenu* const menu = play_menu();
+        if (!died) {
+            if (samus && dynamic_cast<const CPlayerLifeComponent*>(samus->way(Way::kLife))->is_dead()) died = frame, std::printf("%u: third death, she dies\n", frame);
+            return;
+        }
+        for (const char* const button : {"a", "up", "down"}) press(button, false);
+        if (g_game->m_mode->m_name == "MAINMENU") {
+            if (!left) {
+                left = frame;
+                std::printf("%u: back at the title\n", frame);
+                check(pressed == 4, "third death: it takes both answers to leave");
+                check(!menu && !g_tutorial_window, "third death: the level's menu is gone");
+            }
+            if (frame != left + 60) return;
+            const auto* const title = static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode*>(g_game->m_mode)->m_menu.get());
+            check(title && title->m_came_from == CLowerScreenMenu::kFromAMode && title->m_own.m_enabled, "third death: the title's menu is there");
+            return;
+        }
+        if (!menu || menu->m_is_changing || frame < last + 10) return;
+        const bool sure = menu->m_state == CIngameMenu::kSureToLeave;
+        if (!sure && menu->m_state != CIngameMenu::kAfterDeath) return;
+        static constexpr struct { bool sure; const char* button; int chosen; } kPresses[] = {{false, "down", 0}, {false, "a", 1}, {true, "up", 1}, {true, "a", 0}};
+        if (pressed == 4 || kPresses[pressed].sure != sure) return;
+        if (menu->m_chosen != &menu->m_big_buttons[size_t(kPresses[pressed].chosen)]) return check(false, "third death: the button that was to be chosen is"), void(pressed = 4);
+        press(kPresses[pressed++].button, true);
+        last = frame;
+    }
+    uint32_t left = 0;
+} third;
 const Death& Death::watched() { return first; }
 
-// Between two walls with spikes of the first level, with so little energy that they end her. She steers to the left ones as she falls.
-void fall_into_spikes(CEntity& samus, uint32_t step) {
-    push_stick(samus, -1);
+// Between two walls with spikes of the first level, with so little energy that they end her. She steers to those of one side as she falls.
+void fall_into_spikes(CEntity& samus, uint32_t step, float side = -1) {
+    push_stick(samus, side);
     if (step) return;
     struct Open : CTriggerComponent {
         using CTriggerComponent::middle;
@@ -263,6 +335,8 @@ std::string nearest_start(const CEntity& samus) {
     return name;
 }
 
+bool done = false;                                   // the first two deaths
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     // As Init.CreateNewGameData does, less the profile. That the level is asked for here, and not by the title's menu, is this test's own way.
@@ -276,7 +350,9 @@ void at_step(uint32_t frame) {
         game.m_skip_recovery_once = true;            // the game would restart first
     }
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
-    if (!samus || !samus->way(Way::kSamusMovement)) return;
+    if (done) third.watch(frame, samus);
+    SDL_UpdateJoysticks();
+    if (third.died || !samus || !samus->way(Way::kSamusMovement)) return;
     static uint32_t next = 0;                        // the frame of the second part
     static std::string start;
     if (frame == kPut) {
@@ -305,12 +381,12 @@ void at_step(uint32_t frame) {
         check(start == kept.c_str(), "one more of the same name changes nothing");
     }
     if (next && !second.died && frame >= next + 5) fall_into_spikes(*samus, frame - next - 5);
-    static bool done = false;
     if (next && !done && second.watch(frame, *samus, 40, true, start.c_str())) {
         bool mark = false;
         check(game.m_board.get(section_of_level(), kMark, &mark) && mark, "what the level's section had at the checkpoint is there");
-        done = true;
+        done = true, next = frame;
     }
+    if (done && !third.died && frame >= next + 5) fall_into_spikes(*samus, frame - next - 5, 1);   // to the left she would hang from an edge
 }
 
 }  // namespace
@@ -333,12 +409,25 @@ int main() {
         const auto files = file::start_files(rom.get(), saves.get());
         build_classes();
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");   // none of the ones on the desk
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
         PcInput input{ControlSettings{}};
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !input.start()) return std::fprintf(stderr, "SDL has no gamepads: %s\n", SDL_GetError()), 1;
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
+        pad = id ? SDL_OpenJoystick(id) : nullptr;
+        if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
+        for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
+        SDL_CloseJoystick(pad);
+        SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
+    constexpr int kChecks = 54;
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 41 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 41 && !wrong ? 0 : 1;
+    if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == kChecks && !wrong ? 0 : 1;
 }

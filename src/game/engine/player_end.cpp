@@ -14,6 +14,7 @@
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
+#include "game/menus/ingame_menu.h"
 #include "game/world/animation_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
@@ -93,15 +94,25 @@ void put_third_away() {
     if (const CAnimationComponent* const its = animation_of(*third); its && its->m_tree) its->m_tree->start_again();
 }
 
+// `first` once t is 0, `last` while it is 1 or more. @ 0x001CF60C, 0x001CF640
+Color shared_out(const Color& first, const Color& last, float t) {
+    if (t >= 1) return last;
+    if (t < 0) return first;
+    const float rest = 1 - t;
+    return {canonical(first.r * rest) + canonical(last.r * t), canonical(first.g * rest) + canonical(last.g * t), canonical(first.b * rest) + canonical(last.b * t),
+            canonical(first.a * rest) + canonical(last.a * t)};
+}
+
 }  // namespace
 
-// Left out: the sounds and the music, and a call to the lower screen's menu (0x00451400).
+// Left out: the sounds and the music.
 void IngameMode::begin_end() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->play(StringId("death"), false);
     if (m_end) return;
     let_boss_be_hurt(false);
     m_end = 1, m_end_seconds = kSeconds[1];
     g_game->ease_speed(1.0f, 0.0f);
+    rest_menu_of_play(m_menu);
     tell_renderer_of_menu(true);
 }
 
@@ -110,8 +121,7 @@ void IngameMode::drop_end() {
     m_end = 0;
 }
 
-// Left out: the lower screen's picture, which in the fifth part turns white and in the sixth black (0x0047A678), and what comes at the end of the fifth: there the original
-// opens a menu that asks whether to go on, and does so by its button (0x00489ABC). Ours goes on by itself.
+// The sixth part has no end: the menu asks, and its answer leads on (0x00471570, 0x004512BC).
 void IngameMode::step_end(float delta) {
     EntityLists& lists = game_entities();
     CEntity* const player = lists.m_player.get();
@@ -129,14 +139,17 @@ void IngameMode::step_end(float delta) {
         } else if (m_end == 3) {
             const float light = 1 - std::max(m_end_seconds, 0.0f) * 5;
             set_world_fog_color({light, light, light, 1});
+        } else if (m_end == 5) {
+            cover_upper_screen(m_menu, shared_out({1, 1, 1, 1}, {1, 1, 1, 0}, m_end_seconds));
+        } else if (m_end == 6) {
+            cover_upper_screen(m_menu, shared_out({0, 0, 0, 1}, {1, 1, 1, 1}, m_end_seconds * 2.5f));
         }
     }
     if (is_over && m_end == 5) {
+        m_end = 6, m_end_seconds = kSeconds[6];
         put_third_away();
-        log_once("After Samus's death the game goes on at the checkpoint by itself, as the menu that asks for it isn't ported");
-        return go_on();
-    }
-    if (is_over && m_end < 5) {
+        if (!ask_whether_to_go_on(m_menu)) return go_on();   // FIX (A): the original reads through null
+    } else if (is_over && m_end < 5) {
         ++m_end, m_end_seconds = kSeconds[m_end];
         // FIX (A): without a player nothing is shown. The original reads through null
         if (m_end == 2 && player) leave_her_alone(*player);

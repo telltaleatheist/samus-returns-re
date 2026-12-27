@@ -196,6 +196,7 @@ add_library(msr_game STATIC
   src/game/menus/hud.cpp
   src/game/menus/ingame_menu.cpp
   src/game/menus/ingame_menu_parts.cpp
+  src/game/menus/ingame_menu_input.cpp
   src/game/menus/ingame_menu_question.cpp
   src/game/menus/menu_buttons.cpp
   src/game/menus/main_menu.cpp

@@ -45,8 +45,7 @@ All three parts ask for their message anew at each step. `g_tutorial_message` ke
 ### The window
 
 It is 14 widgets of the big menu's 430, made in the middle of the function that makes them all (0x45648C, from 0x458530 to 0x459EA4): a container, a frame of twelve pieces, and the text. The frame has an upper and a lower edge and four rows between them,
-each a picture for the left half and the same one the other way around for the right. Ours makes them from a table. **Nothing else of that menu is there.** A widget of our own stands for it in the tree while a level is played: it is made and deleted when the menu is
-(0x251C84, 0x24EFA0), and gives the window its steps.
+each a picture for the left half and the same one the other way around for the right. Ours makes them from a table, in that menu too ([menus.md](menus.md), "The pause menu"), which gives the window its steps. In the original one more container lies between the two (+0x2260), as large as the upper screen.
 
 - **As high as the text:** one to four rows, and the upper edge and the text go up with them. A text of more lines leaves the window as the last one had it.
 - **It fades** in 0.2 seconds each way. One that is asked for while another is there waits until that one is gone. A message that is taken away while it still comes turns around where it is.

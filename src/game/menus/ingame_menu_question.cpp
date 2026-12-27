@@ -1,15 +1,23 @@
 // The pause menu's states 1, 25 and 6: play, the question whether to go on after Samus's death, and whether the player is sure to leave.
 // docs/menus.md, "The question after Samus's death".
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/script/script_host.h"
 
 namespace msr::game {
 
 namespace {
 
 constexpr float kChangeSeconds = 0.25f;
+constexpr const char* kAcceptSound = "gui/hud_ok.wav";   // of 0x00755560
+constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755564
+
+// The mode that plays: the menu's +0x154.
+IngameMode* playing() { return static_cast<IngameMode*>(g_game->find_mode(String("INGAME"))); }
 
 void enable_all(bool enabled, const std::vector<PartRef<CDisplayObject>>& parts) {
     for (const PartRef<CDisplayObject>& part : parts) enable(enabled, part);
@@ -88,6 +96,23 @@ void CIngameMenu::change_play_b(float seconds) {
     end_change();
 }
 
+// After a question: its answer. Left out: the sounds of both, and that the original goes on to state 2 once play has begun.
+void CIngameMenu::step_play(float) {
+    if (m_state_before == kAfterDeath) go_on();
+    if (m_state_before == kSureToLeave) leave_game();
+}
+
+void CIngameMenu::go_on() {
+    show_play();
+    m_state_before = kResting;
+    if (IngameMode* const mode = playing()) mode->go_on();
+}
+
+void CIngameMenu::leave_game() {
+    script::call("logiccallbacks.OnQuit", {""});
+    g_game->ask_for_mode(String("MAINMENU"));
+}
+
 float CIngameMenu::step_change(float seconds) {
     m_change_seconds += seconds;
     if (is_change_over()) m_change_seconds = kChangeSeconds;
@@ -134,6 +159,20 @@ void CIngameMenu::leave_after_death() {
     g_menus->set_focus(this, false);
 }
 
+// Left out, here and wherever a question follows another: what becomes of the sounds (0x001BCF10, 0x001510D8).
+void CIngameMenu::accept_after_death() {
+    m_accept.press(false);
+    if (m_chosen == &m_big_buttons[0]) {
+        play_menu_sound(kAcceptSound);
+        big_buttons().go_to(m_big_buttons[0], false, true, false);
+        rest();
+    } else if (m_chosen == &m_big_buttons[1]) {
+        play_menu_sound(kAcceptSound);
+        big_buttons().go_to(m_big_buttons[1], false, true, false);
+        go_to_state(kSureToLeave, true, false, true);
+    }
+}
+
 void CIngameMenu::enter_sure_to_leave() {
     show_question({"#GUI_QUIT_TITLE", "#GUI_QUIT_CONFIRMATION", "#GUI_YES", "#GUI_NO"});
     enable(true, m_back);
@@ -145,7 +184,31 @@ void CIngameMenu::enter_sure_to_leave() {
     g_menus->set_focus(this, false);
 }
 
+void CIngameMenu::accept_sure_to_leave() {
+    m_accept.press(false);
+    if (m_chosen == &m_big_buttons[0]) {
+        play_menu_sound(kAcceptSound);
+        big_buttons().go_to(m_big_buttons[0], false, true, false);
+        rest();
+    } else if (m_chosen == &m_big_buttons[1]) {
+        play_menu_sound(kBackSound);
+        big_buttons().go_to(m_big_buttons[1], false, true, false);
+        go_to_question_before();
+    }
+}
+
+void CIngameMenu::go_back_sure_to_leave() {
+    m_back.press(false);
+    play_menu_sound(kBackSound);
+    go_to_question_before();
+}
+
+// The pause menu's options, or the question after her death.
+void CIngameMenu::go_to_question_before() { go_to_state(m_state_before == kAfterDeath ? kAfterDeath : 3, false, false, true); }
+
 void CIngameMenu::leave_sure_to_leave() {
+    IngameMode* const mode = playing();
+    if (mode && m_next_state == kResting && m_state_before == kAfterDeath) mode->drop_end();
     put_big_buttons_back();
     g_menus->set_focus(this, false);
 }
@@ -174,7 +237,7 @@ void CIngameMenu::move_question(float shown, float from_across, bool with_circle
 
 // Once it is there the game's own picture is black.
 void CIngameMenu::change_after_death_a(float seconds) {
-    if (m_next_state == kPlay) return change_after_death_b(seconds);
+    if (m_next_state == kResting) return change_after_death_b(seconds);
     const float shown = step_change(seconds);
     step_buttons(seconds, false);
     move_question(shown, 0.09375f, true);
@@ -187,14 +250,14 @@ void CIngameMenu::change_after_death_a(float seconds) {
 void CIngameMenu::change_after_death_b(float seconds) {
     const float shown = step_change(seconds);
     step_buttons(seconds, false);
-    move_question(shown, -0.09375f, m_next_state == kPlay);
+    move_question(shown, -0.09375f, m_next_state == kResting);
     if (is_change_over()) end_change();
 }
 
 void CIngameMenu::change_sure_to_leave_a(float seconds) {
     const float shown = step_change(seconds);
     step_buttons(seconds, true);
-    const bool to_play = m_next_state == kPlay;
+    const bool to_play = m_next_state == kResting;
     if (to_play && m_state_before != kAfterDeath) {
         enable(true, m_top_fade);
         set_alpha(m_top_fade.get(), 0.8f + (1.0f - shown) * 0x1.999998p-3f);

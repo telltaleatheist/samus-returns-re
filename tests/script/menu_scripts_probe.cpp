@@ -515,7 +515,7 @@ void show_ingame_part(const std::string& path) {
 }
 
 void show_ingame_kept(const CIngameMenu& m) {
-    std::printf("menu %d %d %d %d %d%d%d%d%d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving,
+    std::printf("menu %d %d %d %d %d %d%d%d%d%d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_kept_input, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving,
                 m.m_waits_longer, m.m_accepted);
     for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
     std::printf(" %d %d\n", m.m_chosen ? int(m.m_chosen - m.m_big_buttons.data()) : -1, g_menus->m_focus.get() == &m);
@@ -526,11 +526,28 @@ void show_ingame_kept(const CIngameMenu& m) {
     }
 }
 
+void press_ingame(CIngameMenu& menu, const std::string& button) {
+    static const std::map<std::string, void (CDisplayObject::*)(WidgetEvent&)> buttons{
+        {"a", &CDisplayObject::on_activated}, {"b", &CDisplayObject::on_cancel}, {"start", &CDisplayObject::on_start_button}, {"r", &CDisplayObject::on_r_button},
+        {"l", &CDisplayObject::on_l_button}, {"left", &CDisplayObject::on_go_left}, {"right", &CDisplayObject::on_go_right}, {"up", &CDisplayObject::on_go_up},
+        {"down", &CDisplayObject::on_go_down}};
+    WidgetEvent event{ObjectRef(), EventKind::kEntered, nullptr, false, EventPhase::kAtWidget};
+    (menu.*buttons.at(button))(event);
+    std::printf("stopped %d\n", event.m_stopped);
+    show_ingame_kept(menu);
+}
+
 void step_ingame(CIngameMenu& m, const std::vector<std::string>& paths, int count) {
     while (count-- > 0) {
         ScreenFade& fade = g_game->m_first_fade;
         fade.m_is_out = false;
+        auto& playing = *static_cast<IngameMode*>(g_game->find_mode(String("INGAME")));
+        playing.m_end = 6;
+        g_game->m_request.m59 = g_game->m_mode_is_asked_for = false;
         m.step(0.0625f);
+        if (g_game->m_request.m59) std::printf("goes on\n");         // which ends her end as well
+        else if (!playing.m_end) std::printf("end is over\n");
+        if (g_game->m_mode_is_asked_for) std::printf("mode %s\n", g_game->m_mode_asked_for.c_str());
         if (fade.m_is_out) {
             const FadeColor& to = fade.m_rectangle->m_to;
             std::printf("fades out");
@@ -804,9 +821,16 @@ int main() {
             auto* const menu = static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             left ? menu->on_left(event) : menu->on_entered(event);
         } else if (what == "ingame") {
+            GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
         } else if (what == "ingame_go") {
             ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
+        } else if (what == "ingame_rest") {
+            ingame_menu(ingame).rest();
+        } else if (what == "ingame_top") {
+            ingame_menu(ingame).color_top({std::stof(part[1]), std::stof(part[2]), std::stof(part[3]), std::stof(part[4])});
+        } else if (what == "ingame_press") {
+            press_ingame(ingame_menu(ingame), part[1]);
         } else if (what == "ingame_from") {
             ingame_menu(ingame).m_state_before = std::stoi(part[1]);
         } else if (what == "ingame_row") {

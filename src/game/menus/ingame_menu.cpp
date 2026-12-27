@@ -15,18 +15,20 @@ namespace msr::game {
 constinit CClass CIngameMenu::s_class = a_class<CIngameMenu, CDisplayObjectContainer>("CIngameMenu");
 
 CIngameMenu::~CIngameMenu() {
+    if (g_tutorial_window == &m_tutorial) g_tutorial_window = nullptr;
     if (CDisplayObject* const made = m_composition.get()) delete_widget(*made);
 }
 
 const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     using M = CIngameMenu;
-    static constexpr IngameMenuState play{&M::enter_play, &M::leave_play, &M::step_play, &M::change_play_a, &M::change_play_b};
+    static constexpr IngameMenuState play{&M::enter_play, &M::leave_play, &M::step_play, &M::change_play_a, &M::change_play_b,
+                                          &M::ignore, &M::ignore};
     static constexpr IngameMenuState sure_to_leave{&M::enter_sure_to_leave, &M::leave_sure_to_leave, &M::step_sure_to_leave, &M::change_sure_to_leave_a,
-                                                   &M::change_sure_to_leave_b};
+                                                   &M::change_sure_to_leave_b, &M::go_back_sure_to_leave, &M::accept_sure_to_leave};
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
-                                                 &M::change_after_death_b};
+                                                 &M::change_after_death_b, &M::ignore, &M::accept_after_death};
     switch (number) {
-        case kPlay: return &play;
+        case kResting: return &play;
         case kSureToLeave: return &sure_to_leave;
         case kAfterDeath: return &after_death;
         default: return nullptr;
@@ -68,10 +70,23 @@ void CIngameMenu::enter_next_state() {
     (this->*now().m_enter)();
 }
 
+void CIngameMenu::rest() {
+    if (m_state != kResting) go_to_state(kResting, false, false, true);
+}
+
+void CIngameMenu::color_top(const Color& color) {
+    enable(true, m_top_fade);
+    paint(m_top_fade.get(), color);
+}
+
 // The change of the old state has the menu wait before the new one comes; that of the new one ends the change.
 void CIngameMenu::end_change() {
-    if (m_is_leaving) m_change_wait = m_waits_longer ? 2 : 1;
-    else m_is_changing = false;
+    if (m_is_leaving) {
+        m_change_wait = m_waits_longer ? 2 : 1;
+        return;
+    }
+    m_is_changing = false;
+    do_kept_input();
 }
 
 void CIngameMenu::step_state(float seconds) {
@@ -84,14 +99,24 @@ void CIngameMenu::step_state(float seconds) {
     (this->*(m_goes_by_a == m_is_leaving ? now().m_change_b : now().m_change_a))(seconds);
 }
 
-// Not by the time that has passed. Left out: the amiibo reader, as in the main menu.
+// FIX (A): play's HUD and the map would show what their files begin with.
+void CIngameMenu::hide_rest() {
+    const CDisplayObjectContainer* const screen = m_composition.get();
+    if (!m_rests_unseen || !screen) return;
+    for (const WidgetNode* n = screen->m_children.m_first; n; n = n->m_next)
+        if (n->m_widget != m_top_fade.get()) n->m_widget->set_visible(m_state != kResting && n->m_widget->m_name.hash() != "IngameMinimap"_name);
+}
+
+// Not by the time that has passed. Left out: the amiibo reader, as in the main menu. The window with messages has its step in state 2 in the original (0x0044CC48).
 void CIngameMenu::step(float) {
     constexpr float kStep = 0x1.111112p-5f;   // a 30th of a second, at 0x0049E298
-    if (CSprite* const circle = m_circle.get(); circle && circle->m_own.m_enabled && m_state != 2 && m_state != kPlay) {
+    if (CSprite* const circle = m_circle.get(); circle && circle->m_own.m_enabled && m_state != 2 && m_state != kResting) {
         circle->m_own.m_angle += kStep;
         circle->changed(kAngleChanged);
     }
+    if (m_state == kResting && !m_is_changing) m_tutorial.step(kStep);
     step_state(kStep);
+    hide_rest();
     CDisplayObject::step(kStep);
 }
 
@@ -109,6 +134,34 @@ void make_ingame_menu(ObjectRef& menu) {
     made->set_stage(kStageDown);
     made->set_enabled(true);
     g_menus->set_focus(made, false);
+}
+
+void make_menu_of_play(ObjectRef& menu) {
+    take_away_menu_of_play(menu);
+    if (!g_menus || !g_menus->m_root) return;
+    make_ingame_menu(menu);
+    CIngameMenu& made = *static_cast<CIngameMenu*>(menu.get());
+    made.m_rests_unseen = true;
+    made.hide_rest();
+}
+
+void take_away_menu_of_play(ObjectRef& menu) {
+    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) delete_widget(*there);
+    menu.clear();
+}
+
+void rest_menu_of_play(const ObjectRef& menu) {
+    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->rest();
+}
+
+void cover_upper_screen(const ObjectRef& menu, const Color& color) {
+    if (auto* const there = static_cast<CIngameMenu*>(menu.get())) there->color_top(color);
+}
+
+bool ask_whether_to_go_on(const ObjectRef& menu) {
+    auto* const there = static_cast<CIngameMenu*>(menu.get());
+    if (there) there->go_to_state(CIngameMenu::kAfterDeath, true, false, true);
+    return there;
 }
 
 }  // namespace msr::game

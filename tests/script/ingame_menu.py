@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The pause menu's two questions after Samus's death, ours against the original's: the menu made by its script from your own dump (MSR_DUMP),
-the ways into and out of the states 25 and 6, and all that they show, step by step.
+the ways into and out of the states 25 and 6, all that they show, step by step, what the buttons do there, and what becomes of each answer.
 
 The original runs in Unicorn with what menu_scripts.py sets up for it. Run by the test ledger (docs/testing.md)."""
 import struct
@@ -30,9 +30,18 @@ def sound():
     return 0
 
 
-# The map's marks, and the end that is over are what ours leaves out or does elsewhere.
+def told(what):
+    def tell():
+        out.append(what() + "\n")
+        return 0
+    return tell
+
+
+# The map's marks and what becomes of the sounds are left out in ours. The renderer says that a cutscene plays, so that the menu rests.
 sc.CALLED[0x16C948] = sound   # which menu_scripts.py has hooked
-for address, does in {0x14369C: fades_out, **dict.fromkeys((0x4966CC, 0x250980), lambda: 0)}.items():
+for address, does in {0x14369C: fades_out, 0x13FA98: lambda: 1, 0x250980: told(lambda: "end is over"), 0x24F23C: told(lambda: "goes on"),
+                      0x12F7C8: told(lambda: f"mode {text_at(word(arg(1)))}"),
+                      **dict.fromkeys((0x4966CC, 0x1BCF10, 0x1510D8, 0x57A988, 0x172CA4, 0x51CA14), lambda: 0)}.items():
     sc.CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
@@ -48,6 +57,27 @@ def make():
 
 def go(state, by_a, at_once, waits_longer):
     call(0x49E630, menu(), state, by_a, at_once, waits_longer)
+
+
+def rest():
+    call(0x451400, menu())
+
+
+def color_top(*color):
+    at = allocate(16)
+    uc.mem_write(at, struct.pack("<4f", *color))
+    call(0x47A678, menu(), at)
+
+
+BUTTONS = {"a": 0x44FD3C, "b": 0x49E5B0, "start": 0x488C30, "r": 0x476DD0, "l": 0x476C04, "left": 0x484FD4, "right": 0x488A0C, "up": 0x4796E0, "down": 0x484368}
+
+
+def press(button):
+    event = allocate(0x20)
+    uc.mem_write(event, bytes(0x20))
+    call(BUTTONS[button], menu(), event)
+    out.append(f"stopped {uc.mem_read(event + 0xE, 1)[0]}\n")
+    kept()
 
 
 def came_from(state):
@@ -106,7 +136,7 @@ def others(*paths):
 def kept():
     at = menu()
     chosen = word(at + 0x2488)
-    out.append("menu " + " ".join(str(signed(word(at + o))) for o in (0x134, 0x138, 0x13C, 0x148)) + " "
+    out.append("menu " + " ".join(str(signed(word(at + o))) for o in (0x134, 0x138, 0x13C, 0x148, 0x14C)) + " "
                + "".join(str(uc.mem_read(at + o, 1)[0]) for o in (0x140, 0x141, 0x142, 0x150, 0x2400))
                + "".join(f" {word(at + o):08x}" for o in (0x144, 0x23FC, 0x2498, 0x249C))
                + f" {ROWS.index(chosen - at) if chosen else -1} {int(word(word(MENUS) + 0x270) and word(word(word(MENUS) + 0x270) + 8) == at)}\n")
@@ -114,15 +144,30 @@ def kept():
         out.append(f"hint {word(at + hint + 0xC) & 0xFFFF:x} {word(at + hint + 0x10):08x}\n")
 
 
+# What the probe sees of ours only once a step is over, in its order.
+LATE = "goes on", "end is over", "mode", "fades out"
+
+
 def steps(count):
     for _ in range(count):
+        before = len(out)
         call(0x49DFDC, menu(), floats=struct.unpack("<I", struct.pack("<f", 0.0625)))   # which it doesn't go by
+        said = out[before:]
+        out[before:] = [one for one in said if not one.startswith(LATE)] + [one for late in LATE for one in said if one.startswith(late)]
         kept()
         look(*WHOLE)
 
 
 ms.COMMANDS.update({"ingame": make, "ingame_go": go, "ingame_from": came_from, "ingame_row": row, "ingame_look": look, "ingame_others": others,
-                    "ingame_kept": kept, "ingame_steps": steps})
+                    "ingame_kept": kept, "ingame_steps": steps, "ingame_rest": rest, "ingame_top": color_top, "ingame_press": press})
+
+
+# Each of the HUD's functions is there for scripts, and one that isn't its own isn't.
+FUNCTIONS = b"""local hud = GUI.GetDisplayObject('IngameMenuRoot.IngameMenuComposition')
+for name in ('LockEnabled UnlockEnabled UpdateAbilitySelector UpdateDNACounter UpdateSecondaryGunsInfo UpdateWeaponsSelector OnPlayerDead OnPlayerRevived UpdatePlayerEnergy '..
+  'UpdatePlayerMaxEnergy OnContinuousDamageStart OnContinuousDamageEnd ResetContinuousDamage StartImpactDamageAnimation UpdatePlayerSpecialEnergy GetChild Nothing'):gmatch('%a+') do
+  print(name, pcall(function() return type(hud[name]) end))
+end"""
 
 
 def commands():
@@ -130,6 +175,8 @@ def commands():
     yield from ms.scripts_of_the_dump()
     yield "root_off",
     yield "ingame",
+    yield "file", "hud_functions.lc", FUNCTIONS
+    yield "run", "hud_functions.lua"
     yield "ingame_kept",
     yield from everything
     # Shown once play is over, with a moment to rest in, and another row chosen, back and forth and then accepted.
@@ -150,7 +197,7 @@ def commands():
     yield "ingame_steps", 24
     yield "ingame_row", 0, 0, 1, 0
     yield "ingame_go", 1, 0, 0, 1
-    yield "ingame_steps", 17   # until play is there, whose own step isn't compared here
+    yield "ingame_steps", 19   # it leaves the game with each step at rest
     yield from everything
     # On with the game, at once and by a change; and the second question by another way than the first.
     yield "ingame_go", AFTER_DEATH, 0, 1, 0
@@ -166,6 +213,58 @@ def commands():
     yield "ingame_go", 1, 0, 1, 0
     yield "ingame_kept",
     yield from everything
+    yield from by_the_buttons()
+
+
+def by_the_buttons():
+    everything = ("ingame_look", *WHOLE), ("ingame_others", *OTHERS)
+    def presses(*buttons):
+        for button in buttons:
+            yield "ingame_press", button
+            yield "ingame_steps", 2
+    for button in BUTTONS:                                   # at rest none does anything
+        yield "ingame_press", button
+    yield "ingame_rest",
+    for color in (1, 1, 1, 0.25), (0, 0.5, 1, 1):            # what her end does before it asks
+        yield "ingame_top", *color
+        yield "ingame_look", *WHOLE
+    yield "ingame_go", AFTER_DEATH, 1, 0, 1
+    yield "ingame_steps", 4
+    yield "ingame_press", "a"                                # while the menu leaves the old state nothing is kept
+    yield "ingame_steps", 8
+    yield "ingame_press", "l"                                # and as the new one comes only the first
+    yield "ingame_press", "down"
+    yield "ingame_steps", 10
+    yield from presses("up", "up", "up", "down", "down", "down", "b", "l", "r", "left", "right", "start")
+    yield "ingame_press", "a"                                # to leave
+    yield "ingame_steps", 12
+    yield "ingame_press", "up"                               # kept until the second question is there
+    yield "ingame_steps", 10
+    yield from presses("down", "down", "up", "l", "left")
+    yield "ingame_press", "a"                                # no
+    yield "ingame_steps", 24
+    yield "ingame_press", "a"                                # to leave once more, and back
+    yield "ingame_steps", 12
+    yield "ingame_press", "b"
+    yield "ingame_steps", 40
+    yield "ingame_press", "a"                                # and then really
+    yield "ingame_steps", 24
+    yield "ingame_press", "up"
+    yield "ingame_steps", 3
+    yield "ingame_press", "a"
+    yield "ingame_steps", 20
+    yield from everything
+    yield "ingame_go", AFTER_DEATH, 1, 0, 1                  # or on with the game
+    yield "ingame_steps", 24
+    yield "ingame_press", "up"
+    yield "ingame_steps", 3
+    yield "ingame_press", "a"
+    yield "ingame_steps", 24
+    yield from everything
+    yield "ingame_go", AFTER_DEATH, 1, 1, 1
+    yield "ingame_steps", 4
+    yield "ingame_rest",
+    yield "ingame_steps", 20
 
 
 if __name__ == "__main__":

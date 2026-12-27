@@ -1,6 +1,6 @@
 """What the player's end shows and how long each part lasts, against the original's beginning (0x0024F68C) and step of it (0x0024FD90): the calls that each step makes, with what they
-are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. Not compared: the effect, the sounds and the lower screen's picture, which ours leaves out; and the end of the fifth part, where the original
-asks whether to go on and ours goes on by itself, only up to there."""
+are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. The menu is stood in for:
+what it is told and asked for, and the color of the upper screen, are compared too. Not compared: the effect and the sounds, which ours leaves out."""
 import itertools
 import struct
 
@@ -17,7 +17,7 @@ PLAYER, THIRD, LIFE, BOSS_LIFE, CONTROLLER, TREE = (PAGE + 0x7000 + 0x1000 * i f
 ITS, MODELS, HANDLES = {PLAYER: PAGE + 0xD000, THIRD: PAGE + 0xD400}, {PLAYER: PAGE + 0xE000, THIRD: PAGE + 0xE400}, PAGE + 0xF000
 WHO = {PLAYER: "player", THIRD: "third", CAMERA: "camera"}
 DEATH, PLACE = 0x708164, 0x64
-LEFT_OUT = """0x12b8b4 0x1510d8 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cf60c 0x1cf640 0x1cfed0 0x1d4054 0x27109c 0x451400 0x47a678 0x51d560""".split()
+LEFT_OUT = """0x12b8b4 0x1510d8 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cfed0 0x1d4054 0x27109c 0x51d560""".split()
 
 
 def before(calls, case):
@@ -92,27 +92,16 @@ def plays(calls):
     calls.note(f"plays {calls.text(calls.word(calls.word(calls.reg('r1'))))} {calls.reg('s0'):08X} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}")
 
 
-def goes_on(calls):
-    calls.note("menu 00000000")                                     # the renderer's, which ours tells as it goes on (0x0024F254)
-    calls.note("goes on")
-    calls.uc.mem_write(calls.object + 0x68, b"\0")                   # ours is done with the end then, and nobody steps any more
-    calls.write(calls.object + 0x6C, calls.left)
-
-
 def steps(calls):
     calls.note(f"steps {who(calls)} {calls.reg('s0'):08X}")
 
 
-def begins(calls):
-    calls.left = calls.word(calls.reg("r0") + 0x6C)
-    return Calls.RUN
-
-
-CALLS = {NOTHING: (None, ""), 0x24FD90: begins, 0x1A5654: lambda calls: PLAYER, 0x26A488: lambda calls: ANYTHING, 0x5A4228: lambda calls: 1, 0x1802CC: lambda calls: 1, 0x1826E8: lambda calls: CONTROLLER,
+CALLS = {NOTHING: (None, ""), 0x1A5654: lambda calls: PLAYER, 0x26A488: lambda calls: ANYTHING, 0x5A4228: lambda calls: 1, 0x1802CC: lambda calls: 1, 0x1826E8: lambda calls: CONTROLLER,
          0x144CE8: lambda calls: CAMERA, 0x19B850: steps, 0x1EB828: lambda calls: 1, WANT: said("wants", "r1/3"), AGAIN: said("starts again"), 0x198D28: said("picture", "r2/4"), 0x1D80A0: said("hides level"),
          0x382CBC: said("flash", "s0", "r1"), 0x382CF0: said("flashes", "s0"), 0x382BBC: said("flash ends"), 0x1B9B64: said("turn", "who", "r1"), 0x1D73E0: said("put", "who", "r1/3", "r2"),
          0x1D7200: said("face", "who", "r1/3"), 0x1E1FF8: plays, 0x1D6480: said("show", "who", "r1"), 0x1B73A8: said("fog", "r1"), 0x12BB44: said("fog's range", "s0", "s1"), 0x13FDD4: said("fog's color", "r1/4"),
-         0x1EF544: along, 0x49E630: goes_on, **{int(at, 16): (None, "") for at in LEFT_OUT}}
+         0x1EF544: along, 0x47A678: said("covers", "r1/4"),
+         0x49E630: lambda calls: calls.note(f"asks {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}"), **{int(at, 16): (None, "") for at in LEFT_OUT}}
 
 
 class ProgramNames(Names):
@@ -165,7 +154,7 @@ def step_player_end_0024FD90(rng):
         yield one(part, 0.0 if part > 1 else 0.02, 1 / 30, samus, level, known)
 
 
-BEGIN = {0x1802CC: lambda calls: 1, 0x1826E8: (None, ""), 0x1A4D30: (None, ""), 0x451400: (None, ""), 0x13CEE4: said("menu", "r1"), 0x1809DC: said("speed", "s0", "s1"),
+BEGIN = {0x1802CC: lambda calls: 1, 0x1826E8: (None, ""), 0x1A4D30: (None, ""), 0x451400: said("menu rests"), 0x13CEE4: said("menu", "r1"), 0x1809DC: said("speed", "s0", "s1"),
          0x1C6B84: lambda calls: calls.note(f"camera {calls.text(calls.word(calls.reg('r1')))} {calls.reg('r2')}")}
 
 

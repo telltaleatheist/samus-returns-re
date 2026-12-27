@@ -22,6 +22,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
+#include "game/menus/ingame_menu.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading_steps.h"
@@ -151,6 +152,9 @@ void set_world_fog_range(float start, float end) { said("fog's range" + numbers(
 void set_world_fog_color(const float (&color)[4]) { said("fog's color" + numbers(color, 4)); }
 void set_picture_color(const FadeColor& color) { said("picture" + numbers(&color.r, 4)); }
 void tell_renderer_of_menu(bool open) { said("menu" + number(open)); }
+void rest_menu_of_play(const ObjectRef&) { said("menu rests"); }
+void cover_upper_screen(const ObjectRef&, const Color& color) { said("covers" + numbers(&color.r, 4)); }
+bool ask_whether_to_go_on(const ObjectRef&) { return said("asks 25 1 0 1"), true; }
 void GameObject::go_back_to_checkpoint() { said("goes on"); }
 void GameObject::ease_speed(float to, float seconds) { said("speed" + numbers(&to, 1) + numbers(&seconds, 1)); }
 void log_once(const std::string&) {}

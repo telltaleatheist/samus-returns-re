@@ -39,8 +39,8 @@ Samus's death ([life.md](life.md), "Her death") begins an end in the mode INGAME
 | 2 | 1.5 | from here on the level stands still but for the camera and the third player. The whole level is hidden, and she alone flashes white before black |
 | 3 | 0.2 | the third player, Samus in her Zero Suit, is in her place, in a fog that turns from black to white |
 | 4 | 0.25 | white |
-| 5 | 1.75 | in the last second a picture of the lower screen's menu turns white; which screen it covers: not checked |
-| 6 | 0.4 | that menu asks whether to go on, while the white turns black |
+| 5 | 1.75 | in the last second a plain picture over the upper screen, the menu's `TopScreenFade`, turns from clear to white (0x47A678) |
+| 6 | 0.4 | the menu asks whether to go on, while the white turns black. This part doesn't end by itself |
 
 Each part but the first lasts one step longer than its seconds. During the end the last boss can't be hurt.
 
@@ -55,7 +55,10 @@ Each part but the first lasts one step longer than its seconds. During the end t
 - **The third player** (`samuszero`) is turned on, put where she is, turned as she is, and plays `death`. She is hidden, and shown again when the level starts (0x12FEEC).
 - **The fog** goes from 10 to 7000. Its color is 0 to 1 in the 0.2 seconds of the third part. The screen is cleared to it, so all is white but the third player.
 
-**Going on** (0x24F23C, by the menu's button at 0x489ABC) does this:
+**The question** is state 25 of the pause menu ([menus.md](menus.md), "The question after Samus's death"), which the fifth part asks for as it ends (0x49E630). "Go on" leads back to play. "Leave" asks once more; "no" leads back to the first
+question, and "yes" ends it and leads to the title screen, with all since the last save lost.
+
+**Going on** (0x24F23C, by the menu's state 1, 0x471570) does this:
 
 1. The boss can be hurt again, and the end is over (0x250980).
 2. The checkpoint gets a number for her energy, 0 if it had none (0x270138). It reads the most she can have, too, and does nothing with it. So she comes back with the energy she had at the checkpoint, not with all of it.
@@ -67,10 +70,8 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
 
 ## What isn't ported
 
-- **The question.** Ours goes on by itself when the fifth part is over, and says so once in the log. The menu that asks can run on a PC; it only isn't written yet.
 - **An effect at the third player** as she comes, in the color of Samus's suit (in 0x24FD90, from 0x250418 on). It needs the effects' component, which isn't ported.
 - **The sounds and the music of the end** (0x172CA4, 0x1B5CB0, 0x1510D8, 0x57A988, 0x51D560, 0x51CC58).
-- **The picture of the lower screen's menu** in the fifth and sixth parts (0x47A678), and what its menu is told as the end begins (0x451400).
 - **A mode of the picture** (0x12B8B4, the renderer's +0x234): it is 0 from the second part until she goes on, which sets two numbers of the shaders to 0. The names of these numbers weren't found, so what one sees of it: not checked.
 - **What a checkpoint doesn't keep yet:** which blocks are broken (written at 0x1AB1F8, read at 0x14C6A8), which husks were found (0x1A89C8), the minimap (written at 0x18F934, read at 0x5106AC), and the line of text that a save is shown with (0x1A4F4C).
   So after her death all blocks are whole again, where the original reads which stay broken.
@@ -82,5 +83,4 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
 ## Open
 
 - What sets the game's +0x154. Not checked.
-- How the player gets from the end to the title screen. 0x4714E0 asks for something to be confirmed; that it is this is a guess.
-- What the texts are for whose names begin with GAME_OVER. Not checked.
+- What 0x4714E0 asks for, which looks like a question too. Not checked.

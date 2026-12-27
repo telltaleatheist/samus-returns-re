@@ -1,0 +1,65 @@
+// What the pause menu does with the buttons. Left out: what only states do that aren't ported, and touches. docs/menus.md, "The pause menu".
+#include "game/menus/ingame_menu.h"
+#include "game/menus/sprite.h"
+#include "game/menus/widget_event.h"
+
+namespace msr::game {
+
+bool CIngameMenu::keeps(KeptInput input) {
+    if (!m_is_changing) return false;
+    if (!m_is_leaving && m_kept_input == kKeptNone) m_kept_input = input;
+    return true;
+}
+
+void CIngameMenu::accept() {
+    if (!keeps(kKeptAccept)) (this->*now().m_accept)();
+}
+
+void CIngameMenu::go_back() {
+    if (!keeps(kKeptBack)) (this->*now().m_back)();
+}
+
+// To the first that is there of those that the original asks for, from each button in its own order. Which of two sounds: some ways
+// around the end have that of the other way.
+void CIngameMenu::go_along(bool down) {
+    if (keeps(down ? kKeptDown : kKeptUp)) return;
+    if (m_state != kSureToLeave && m_state != kAfterDeath) return;
+    struct Way {
+        int8_t to[3];                                 // from 0, -1: none
+        int8_t with_down;                             // how many of them, from the first on, have the sound of down
+    };
+    static constexpr Way kWays[2][4] = {{{{3, 2, 1}, 0}, {{0, -1, -1}, 0}, {{1, -1, -1}, 0}, {{2, -1, -1}, 0}},
+                                        {{{1, -1, -1}, 1}, {{2, 3, 0}, 1}, {{3, 0, 1}, 1}, {{0, 1, 2}, 0}}};
+    for (uint32_t from = 0; from < 4; ++from) {
+        if (m_chosen != &m_big_buttons[from]) continue;
+        const Way& way = kWays[down][from];
+        for (int i = 0; i < 3 && way.to[i] >= 0; ++i) {
+            BigMenuButton& to = m_big_buttons[uint32_t(way.to[i])];
+            if (to.m_base && to.m_base->m_own.m_enabled) return big_buttons().go_to(to, false, false, i < way.with_down);
+        }
+        return;
+    }
+}
+
+// What is done finds the input still kept.
+void CIngameMenu::do_kept_input() {
+    switch (m_kept_input) {
+        case kKeptAccept: accept(); break;
+        case kKeptBack: go_back(); break;
+        case kKeptUp: case kKeptDown: go_along(m_kept_input == kKeptDown); break;
+        default: break;
+    }
+    m_kept_input = kKeptNone;
+}
+
+void CIngameMenu::on_activated(WidgetEvent& event) { accept(), event.m_stopped = true; }
+void CIngameMenu::on_cancel(WidgetEvent& event) { go_back(), event.m_stopped = true; }
+void CIngameMenu::on_start_button(WidgetEvent& event) { keeps(kKeptStart), event.m_stopped = true; }
+void CIngameMenu::on_r_button(WidgetEvent& event) { keeps(kKeptR), event.m_stopped = true; }
+void CIngameMenu::on_l_button(WidgetEvent& event) { keeps(kKeptL), event.m_stopped = true; }
+void CIngameMenu::on_go_left(WidgetEvent& event) { keeps(kKeptLeft), event.m_stopped = true; }
+void CIngameMenu::on_go_right(WidgetEvent& event) { keeps(kKeptRight), event.m_stopped = true; }
+void CIngameMenu::on_go_up(WidgetEvent& event) { go_along(false), event.m_stopped = true; }
+void CIngameMenu::on_go_down(WidgetEvent& event) { go_along(true), event.m_stopped = true; }
+
+}  // namespace msr::game

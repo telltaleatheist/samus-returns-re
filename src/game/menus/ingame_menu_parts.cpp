@@ -29,6 +29,9 @@ void CIngameMenu::on_start() {
     find_background();
     find_others();
     show_map_alone();
+    mF0 = true;                                           // its step comes once a step of the game, whatever has changed
+    m_tutorial.make(*this);                               // in the original in one more container, over the whole upper screen
+    g_tutorial_window = &m_tutorial;
 }
 
 void CIngameMenu::make_screen() {
@@ -81,7 +84,7 @@ void CIngameMenu::find_middle() {
 
 void CIngameMenu::find_background() {
     CDisplayObjectContainer* const screen = m_composition.get();
-    if (CSprite* const background = part_of<CSprite>(screen, "Background")) background->set_second_color(false);
+    if (auto* const background = part_of<CSprite>(screen, "Background")) background->set_second_color(false);
     if (CSprite* const circle = keep_part(m_circle, screen, "CircleBackground")) {
         circle->set_position({0, 0}, Edge::kMiddle, Edge::kMiddle);
         one_color(circle, {0, 0.4f, 0.6f, 0});

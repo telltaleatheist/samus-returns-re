@@ -5,7 +5,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
-#include "game/menus/tutorial_window.h"
+#include "game/menus/ingame_menu.h"
 #include "game/script/script_host.h"
 #include "game/world/level_loading_steps.h"
 

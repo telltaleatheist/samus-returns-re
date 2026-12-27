@@ -17,7 +17,7 @@ struct TutorialWindowPlace {
 };
 extern TutorialWindowPlace g_tutorial_window_place;
 
-// In the original part of the big menu of play (CIngameMenu, the game's +0x17FC), of which nothing else is there yet.
+// Part of the big menu of play (CIngameMenu, ingame_menu.h).
 class TutorialWindow {
  public:
     enum Piece {
@@ -47,9 +47,5 @@ class TutorialWindow {
     void fade_out();
 };
 extern TutorialWindow* g_tutorial_window;                // ours alone: the menu's, null without one
-
-// Stands for the big menu in the tree of widgets while a level is played, and has the window. Made and deleted as the menu is: 0x00251C84, 0x0024EFA0
-void make_menu_of_play(ObjectRef& menu);
-void take_away_menu_of_play(ObjectRef& menu);
 
 }  // namespace msr::game
