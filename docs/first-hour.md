@@ -26,7 +26,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
-| 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | **stops: it takes the DNA and drains the pool (tried), but nothing leads her to it yet, before which it is of no use** ([seal.md](seal.md)) |
+| 20 | **the seal** again, with the Metroid's DNA; it drains `LE_HazarousPool` | "The seal" | does it: she is shown it after the fight, it takes the DNA and drains the pool (each tried; the way back to it isn't) ([seal.md](seal.md)) |
 | 21 | `Door011`, the drained pool's way | the pool hurts while it is full, [seal.md](seal.md) | it hurts, drains by the seal, and is gone (tried) |
 | 22 | `LE_Teleporter_00_01`, on the side | `CTeleporterUsableComponent` (5.6 KB), `Game.OnTeleportApproached` 0x237778 | stops |
 | 23 | **the elevator**, `LE_Elevator_FromArea01_down` | [smart-objects.md](smart-objects.md), "The elevator" | does it: down to `s010_area1` and back (tried, with the pool of 20 taken away) |
@@ -62,7 +62,7 @@ It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns o
 | a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C, ported | 3.5 |
 
-68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, of which what holds two together is there ([smart-objects.md](smart-objects.md), "Held by a thing"), and `CADNScannerUserComponent` (19.9 KB). The second takes in the DNA; it is ported but for the scene of the death and what explains the first DNA. Which of the attacks a newborn uses: [alpha.md](alpha.md), "Its attacks".
+68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, of which what holds two together is there ([smart-objects.md](smart-objects.md), "Held by a thing"), and `CADNScannerUserComponent` (19.9 KB). The second takes in the DNA; it is ported but for the scene of the death. Which of the attacks a newborn uses: [alpha.md](alpha.md), "Its attacks".
 
 ## The seal
 

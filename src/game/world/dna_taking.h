@@ -32,13 +32,12 @@ class CADNScannerUserComponent : public CComponent {
     void dna_is_there(CEntity& dna);                                 // it came out of that. @ 0x003BEF04
     void dna_came();                                                 // to her hand. @ 0x003C124C
     Vector3 hand() const;                                            // where it flies to. @ 0x005BDB64
-    void let_go() { m_goes_in = 0.5f; }                              // as the last DNA that a seal needs is hers; the seal says so, which isn't ported. @ 0x003C2004
+    void let_go() { m_goes_in = 0.5f; }                              // as the last DNA that a seal needs is hers; the lower screen says so once it has shown which seal (0x00480128), which isn't ported. @ 0x003C2004
     bool is_busy() const { return m_state != State::kNone && m_state != State::kIdle; }   // ours alone
     // Whether she has as much DNA as the seal that is next needs, with so many more. @ 0x005BE2D0
     bool has_enough(int32_t more) const;
 
-    // 6 is left out: with the first DNA in the first level the original shows the picture in which it is explained, and keeps the game after that (0x003C0FE4, 0x003C08BC, 0x003C0794).
-    enum class State : int32_t { kIdle = 1, kCreatureDies = 2, kDnaIsThere = 3, kHoldsOut = 4, kTakesIn = 5, kHasEnough = 7, kNone = 8 };
+    enum class State : int32_t { kIdle = 1, kCreatureDies = 2, kDnaIsThere = 3, kHoldsOut = 4, kTakesIn = 5, kSeesSeal = 6, kHasEnough = 7, kNone = 8 };
 
     // +0x30 not kept, 8 bytes: its states' machine
     State m_state = State::kNone;                    // +0x38, there a pointer to one of seven
@@ -59,7 +58,12 @@ class CADNScannerUserComponent : public CComponent {
     EntityHandle m_dna;                              // +0x1CC
     StringId m_defeated{""};                         // +0x1D0, by which the dead are counted
     StringId m_group{""};                            // +0x1D4, of the spawn point that made the creature
-    // +0x1D8 not kept, 96 bytes: what the scene of the death needs
+    // +0x1D8 not kept, 56 bytes: what the scene of the death needs
+    int32_t m_seal_step = 0;                         // +0x210, of kSeesSeal: it gets dark, the seal is shown, it gets dark again
+    float m_seal_for = 0;                            // +0x214, seconds
+    float m_seal_seconds = 0;                        // +0x218, of the camera's file
+    bool m_seal_is_known = false;                    // +0x21C
+    // +0x21D not kept, 27 bytes: what the scene of the death needs
     bool m_counted = false;                          // +0x238
     float m_ends_in = 0;                             // +0x23C, seconds
     float m_goes_in = 0;                             // +0x240, seconds
@@ -78,6 +82,9 @@ class CADNScannerUserComponent : public CComponent {
     void step_holding_out(float delta);              // @ 0x003BFE60
     void step_taking_in(float delta);                // @ 0x003BF27C
     void end_taking_in();                            // @ 0x003BF134
+    void begin_seeing_seal();                        // the first DNA in the first level leads her there. @ 0x003C0FE4
+    void step_seeing_seal(float delta);              // @ 0x003C08BC
+    void end_seeing_seal();                          // @ 0x003C0794
     void begin_has_enough();                         // @ 0x003C03F0
     void step_has_enough(float delta);               // @ 0x003C0014
 
@@ -85,7 +92,7 @@ class CADNScannerUserComponent : public CComponent {
     Vector2 way_to_creature() const;                 // or to the DNA, when that is gone
     void show(const StringId& effect);
     void take();                                     // she has it
-    void keep_game();
+    void keep_game() const;
     void camera_back(bool at_once);                  // @ 0x003BED90
 };
 

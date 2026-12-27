@@ -6,11 +6,13 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/dna_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/camera_animation.h"
 #include "game/graphics/held_effect.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
@@ -20,6 +22,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/dna_movement.h"
+#include "game/world/dna_seal.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/input_component.h"
@@ -30,6 +33,7 @@
 #include "game/world/script_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::game {
 namespace {
@@ -38,6 +42,9 @@ using crt::canonical;
 
 const StringId kDna("ITEM_ADN"), kMetroids("ITEM_METROID_COUNT"), kCatches("dnadata_catch"), kTakesIn("dna_absorb"), kCamera("ADN");
 
+const StringId kAreaOfSeal("collision_camera_004");
+
+constexpr float kFadeAlpha = 0.25f, kBlack[3] = {0, 0, 0};
 constexpr float kHalfTurn = 0x1.921fb6p+1f, kTurn = 0x1.921fb6p+2f;
 
 CADNCameraCtrl* dna_camera() {
@@ -114,6 +121,7 @@ void CADNScannerUserComponent::enter(State before) {
         case State::kIdle: return begin_idle(before);
         case State::kHoldsOut: return begin_holding_out();
         case State::kTakesIn: m_takes_for = 0, m_took = m_counted = false; return;   // @ 0x003BFCCC
+        case State::kSeesSeal: return begin_seeing_seal();
         case State::kHasEnough: return begin_has_enough();
         default: return;
     }
@@ -122,6 +130,7 @@ void CADNScannerUserComponent::enter(State before) {
 void CADNScannerUserComponent::leave() {
     if (m_state == State::kIdle) end_idle();
     if (m_state == State::kTakesIn) end_taking_in();
+    if (m_state == State::kSeesSeal) end_seeing_seal();
 }
 
 void CADNScannerUserComponent::step_state(float delta) {
@@ -129,6 +138,7 @@ void CADNScannerUserComponent::step_state(float delta) {
         case State::kDnaIsThere: return step_dna_is_there(delta);
         case State::kHoldsOut: return step_holding_out(delta);
         case State::kTakesIn: return step_taking_in(delta);
+        case State::kSeesSeal: return step_seeing_seal(delta);
         case State::kHasEnough: return step_has_enough(delta);
         default: return;
     }
@@ -318,20 +328,19 @@ void CADNScannerUserComponent::step_taking_in(float delta) {
         }
     }
     if (std::bit_cast<int32_t>(m_for) < std::bit_cast<int32_t>(kLasts)) return;
-    keep_game();
-    go_to(has_enough(0) ? State::kHasEnough : State::kIdle);
-}
-
-// FIX (A): after the first DNA in the first level, too, where the original first shows what it is, and keeps the game at the end of that.
-void CADNScannerUserComponent::keep_game() {
     static const StringId kDefeated("DEFEATED_ENEMIES");
-    if (!g_game) return;
-    if (!m_defeated.empty()) {
+    if (g_game && !m_defeated.empty()) {
         int32_t count = 0;
         g_game->m_board.get(kDefeated.hash(), m_defeated, &count);
         g_game->m_board.set(kDefeated.hash(), m_defeated, count + 1);
     }
-    g_game->keep(String("AfterADNScan"), String(start_point_after(m_group.c_str()).c_str()), {});
+    if (in_first_level()) return go_to(State::kSeesSeal);
+    keep_game();
+    go_to(has_enough(0) ? State::kHasEnough : State::kIdle);
+}
+
+void CADNScannerUserComponent::keep_game() const {
+    if (g_game) g_game->keep(String("AfterADNScan"), String(start_point_after(m_group.c_str()).c_str()), {});
 }
 
 void CADNScannerUserComponent::end_taking_in() {
@@ -358,6 +367,52 @@ bool CADNScannerUserComponent::has_enough(int32_t more) const {
     board.get(StringId(level.c_str()).hash(), StringId(("entity_" + std::string(seal.c_str()) + "_usedDNA").c_str()), &used);
     const CInventoryComponent* const items = items_of_player();
     return int32_t(items ? items->amount(kDna) : 0.0f) + used + more >= needs;   // FIX (A): the original reads through null without them
+}
+
+void CADNScannerUserComponent::begin_seeing_seal() {
+    const auto& settings = CTunableADNScannerUserComponent::s_tunable;
+    const float dark = settings.first_time_fade_step_time;
+    g_game->m_first_fade.fade_out(dark, kFadeAlpha, kBlack, true);
+    g_game->m_first_fade.fade_in(canonical(dark + settings.first_time_faded_idle_time), dark, kFadeAlpha, kBlack);
+    m_seal_step = 0;
+    m_seal_for = 0;
+    m_seal_is_known = m_camera_is_back = false;
+    if (g_sub_areas) g_sub_areas->turn_area(kAreaOfSeal, true, true);
+    if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, true);
+}
+
+// Left out: the lower screen's map goes meanwhile, with a sound (0x0051053C, 0x001E472C, 0x00510704); the HUD (0x00480BD8, 0x00478138, 0x0016B900, 0x0018C940).
+void CADNScannerUserComponent::step_seeing_seal(float delta) {
+    const auto& settings = CTunableADNScannerUserComponent::s_tunable;
+    const float dark = settings.first_time_fade_step_time, stays_dark = settings.first_time_faded_idle_time;
+    ScreenFade& fade = g_game->m_first_fade;
+    m_seal_for = canonical(m_seal_for + delta);
+    if (m_seal_step == 0) {
+        if (!(canonical(dark + canonical(stays_dark * 0.5f)) < m_seal_for)) return;
+        script::call("FirstTimeDNAStatueHint.OnEnterWithDNA");
+        m_seal_step = 1;
+        const CCameraComponent* const camera = game_camera(game_entities());
+        const auto* const file = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
+        if (file && file->m_animation) m_seal_seconds = file->m_animation->m_seconds, m_seal_for = 0;   // FIX (A): the original reads through null without a file
+    } else if (m_seal_step == 1) {
+        if (!m_seal_is_known && std::bit_cast<int32_t>(m_seal_for) > std::bit_cast<int32_t>(2.0f)) {
+            script::call("FirstTimeDNAStatueHint.SetHintUseDNAExecuted");
+            approach_seal("LE_ChozoUnlockAreaDNA", 1);
+            m_seal_is_known = true;
+        }
+        if (!(canonical(canonical(m_seal_seconds - dark) - stays_dark) < m_seal_for)) return;
+        fade.fade_out(dark, kFadeAlpha, kBlack, true);
+        m_seal_step = 2;
+        keep_game();
+    } else if (m_seal_step == 2 && !fade.m_fade_in_waits && !fade.m_rectangle->m_is_fading) {
+        fade.fade_in(stays_dark, dark, kFadeAlpha, kBlack);
+        go_to(State::kIdle);
+    }
+}
+
+void CADNScannerUserComponent::end_seeing_seal() {
+    if (!m_camera_is_back) camera_back(false);
+    if (g_sub_areas) g_sub_areas->keep(kAreaOfSeal, kAllSubAreaParts, false);
 }
 
 void CADNScannerUserComponent::begin_has_enough() {

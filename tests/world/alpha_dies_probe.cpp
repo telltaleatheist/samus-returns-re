@@ -1,12 +1,15 @@
 // The game itself, without a window, with the end of the first Metroid. Samus comes past where the checkpoint before it is prepared and to its introduction, and the fight begins. She dies in it: she is back at
-// the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted and
-// the checkpoint kept, the door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
+// the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted.
+// It gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
 #include "alpha_in_play.h"
 
+#include "game/camera/animated_camera.h"
 #include "game/camera/dna_camera.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/boss_checkpoints.h"
+#include "game/world/dna_seal.h"
 #include "game/world/dna_taking.h"
 #include "game/world/flying_drops.h"
 #include "game/world/inventory_component.h"
@@ -178,20 +181,44 @@ const Part kParts[] = {
         std::printf("  it was thrown by %.0f %.0f, and is gone %u steps after its death\n", double(thrown.x), double(thrown.y), since - died);
         return true;
     }},
-    {"she takes its DNA", 400, [](uint32_t since) {
+    {"she takes its DNA", 200, [](uint32_t since) {
         if (!since) check(seen.out && seen.from_body < 150 && takes().m_state == Taking::kDnaIsThere, "its DNA has come out of its body, and hangs in the air");
-        if (takes().m_state != Taking::kIdle) return watch({}), false;
+        if (takes().m_state != Taking::kSeesSeal && takes().m_state != Taking::kIdle) return watch({}), false;
         std::printf("  it came out %.0f from the body's place, and flew %.0f in %u steps\n", double(seen.from_body), double(seen.went), seen.flew);
         check(seen.flew > 10 && seen.went > 500, "it flies to her");
         check(!seen.others_camera, "the camera is the DNA's all the time");
         check(seen.held && !seen.ages, "until she has it she can neither act nor be hurt, and nothing else that lies about grows old");
         check(seen.not_counted && !seen.kept_early, "before that nothing is counted, and the checkpoint is the one before the fight");
         check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one, and the Metroid is counted");
-        check(start_of(GameObject::Kept::kCheckpoint) == "ST_Alpha_001_Checkpoint", "and the checkpoint is the one after the fight");
+        return true;
+    }},
+    {"she is shown the seal", 500, [](uint32_t since) {
+        static bool held = true, dark = false;
+        static uint32_t shown = 0, last = 0, known = 0, kept = 0;
+        const CEntity* const seal = thing("LE_ChozoUnlockAreaDNA");
+        const auto* const its = dynamic_cast<const CMetroidDNAUsableComponent*>(seal->part(StringId("USABLE")));
+        const auto* const file = dynamic_cast<const CAnimatedCameraCtrl*>(game_camera(game_entities())->first());
+        const bool shows = file && file->m_around.get() == seal;
+        if (!since) check(takes().m_state == Taking::kSeesSeal && g_game->m_first_fade.m_is_out && !its->m_is_explained, "it gets dark, and nothing is kept yet");
+        if (takes().m_state != Taking::kIdle) held &= is_ignored() && life_of(her())->m_cannot_be_hurt;
+        if (shows && !shown) shown = since, dark = g_game->m_first_fade.m_is_out || g_game->m_first_fade.m_rectangle->m_is_fading;
+        if (shows) last = since;
+        if (shows && (since - shown) % 30 == 15) save("dna_seal_" + std::to_string(since - shown));
+        if (its->m_is_explained && !known) known = since;
+        if (!kept && start_of(GameObject::Kept::kCheckpoint) == "ST_Alpha_001_Checkpoint") kept = since;
+        if (takes().m_state != Taking::kIdle) return false;
+        std::printf("  the camera goes around the seal from step %u to %u, it is of use from %u, the checkpoint is made at %u, she is back at %u\n", shown, last, known, kept, since);
+        check(shown && dark && last - shown > 180, "in the dark the camera goes to the seal, and around it");
+        check(known > shown && known < last && its->may_be_used() && its->can_be_used(), "meanwhile it lights up, and is of use to her");
+        check(kept > known && kept < since, "as it gets dark again the checkpoint is made, the one after the fight");
+        check(held, "until she is back she can neither act nor be hurt");
+        String which("");
+        g_game->m_board.get(StringId("GAME").hash(), StringId("CurrentDNAMechID"), &which);
+        check(std::string(which.c_str()) == "LE_ChozoUnlockAreaDNA", "it is the seal that she needs DNA for now");
         return true;
     }},
     {"after it", 100, [](uint32_t since) {
-        if (since < 40) return false;                // the original leaves her a second more after the first DNA
+        if (since < 40) return false;                // she can't act for a second more after the first DNA
         check(!is_ignored() && !life_of(her())->m_only_reacts, "she can act and be hurt again");
         check(door_is(CDoorLifeComponent::State::kClosed) && !fight_camera(), "the door is no longer locked, and the usual camera is back");
         check(deaths() == 1, "where it was made knows that it is dead");
@@ -240,4 +267,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1500, 48); }
+int main() { return play(1900, 53); }

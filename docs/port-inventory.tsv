@@ -12208,9 +12208,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C046C	336	32		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::happened	alpha_dies	
 003C05BC	4			137	samus	high	class 0077B56C: vtable			
 003C05C0	468	28		137	samus	high	file 137: between 003C05BC and 003C0794			
-003C0794	296	32		137	samus	high	file 137: reads its variable 0070F174			
-003C08BC	1832	204		137	samus	high	file 137: reads its variable 0077B58C			
-003C0FE4	616	48		137	samus	high	file 137: reads its variable 0077B58C			
+003C0794	296	32		137	samus	high	file 137: reads its variable 0070F174	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_seeing_seal	alpha_dies	
+003C08BC	1832	204		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::step_seeing_seal	alpha_dies	
+003C0FE4	616	48		137	samus	high	file 137: reads its variable 0077B58C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_seeing_seal	alpha_dies	
 003C124C	40			137	samus	high	file 137: between 003C0FE4 and 003C1274	src/game/world/dna_taking.cpp CADNScannerUserComponent::dna_came	alpha_dies	
 003C1274	496	32		137	samus	high	file 137: reads its variable 0077B58C			
 003C1464	432	24		137	samus	high	file 137: between 003C1274 and 003C1884	src/game/world/dna_taking.cpp seconds_toward	dna alpha_dies	
