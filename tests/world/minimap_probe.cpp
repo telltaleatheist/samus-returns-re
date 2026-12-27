@@ -14,6 +14,7 @@
 #include "game/engine/blackboard.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
 #include "game/minimap/minimap.h"
 #include "game/graphics/scene_layers.h"
 #include "game/world/ball_movement.h"

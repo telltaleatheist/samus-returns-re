@@ -3,13 +3,15 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <vector>
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
-#include "game/file/devices.h"
 #include "game/math/vector2.h"
 #include "game/math/vector3.h"
+
+namespace msr::file { class File; }
 
 namespace msr::game {
 
@@ -75,7 +77,7 @@ struct MinimapData {
     bool holds(int32_t column, int32_t row, const Vector2& from_low) const;   // @ 0x001FB954
 };
 
-using OpenFile = std::function<file::FilePtr(const char* path)>;
+using OpenFile = std::function<std::unique_ptr<file::File>(const char* path)>;
 
 // All maps that belong to a group of levels ("c10_samus"). A map with a file that is missing isn't among them; FIX (A): so with one that is damaged. @ 0x001AE714
 std::vector<MinimapData> read_minimaps(const char* group, const OpenFile& open);

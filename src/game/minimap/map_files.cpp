@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "game/data/file_reader.h"
+#include "game/file/devices.h"
 
 namespace msr::game {
 
