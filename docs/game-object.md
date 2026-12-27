@@ -295,7 +295,7 @@ Where each mode's functions are, with sizes:
 So the map and the pause menu are the game paused, in a mode that steps all the same. That is what the draw's +0x24 question is for.
 
 **INGAME.** Step: whether the world's objects step (0x19B2E4; not in a pause, unless the free camera is on; they are drawn either way); the scripts' timers (0x3E0F28), told whether it is
-paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then the creatures' turns to attack (0x27498C), the cutscene if there is
+paused; the time played, by raw time of at most 1 s, only while the menu of play is in its state 2 and shows no new item (+0x25D4), and not in most cutscenes; paused, it ends here. Then the creatures' turns to attack (0x27498C), the cutscene if there is
 one, else the entities (0x26DBD4), then the [shots](shots.md) (0x273E94) and the pool of [pictures](pictures.md) (0x3A8108). When byte +0x68 is above 0, 0x24FD90 runs too: Samus's end, begun by
 her death, and from its second part on the entities and shots stand still ([checkpoints.md](checkpoints.md), "After her death").
 Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and

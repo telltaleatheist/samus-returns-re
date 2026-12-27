@@ -59,6 +59,7 @@ void take_away_menu_of_play(ObjectRef&) {}                       // its enter an
 bool cutscene_is_playing() { return false; }
 void step_played_cutscene(float) {}
 void call_59CD00() {}
+void count_time_played() {}                                      // after the calls too: tests/world/new_game_in_play_probe.cpp
 void step_entities(float) {}                                     // after the calls, so not compared
 void step_shots(float) {}
 void step_pooled_pictures(float) {}
@@ -91,7 +92,7 @@ def steps(address, kind, **members):
                  additions=[Calls(CALLS, at=address, before=begin), Names()], glue=GLUE.replace("KIND", kind))(cases)
 
 
-steps(0x002513FC, "IngameMode", m_paused=(0, 1))
+steps(0x002513FC, "IngameMode", m_paused=(0, 1), m_menu=(dict(link_=None),))
 steps(0x002AEFBC, "MainMenuMode")
 steps(0x002A68DC, "CutsceneMode", m_paused=(0, 1))
 steps(0x00262E98, "CreditsMode")

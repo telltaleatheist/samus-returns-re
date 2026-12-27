@@ -13,6 +13,8 @@ namespace msr::game {
 
 void IngameMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
+    // Left out: a cutscene that this goes on in (0x0059C40C, 0x0059CCC8), and that it doesn't while a new item is shown (the menu's +0x25D4).
+    if (const auto* const menu = static_cast<const CIngameMenu*>(m_menu.get()); menu && menu->m_state == CIngameMenu::kPlay && !cutscene_is_playing()) count_time_played();
     if (is_paused()) return;
     if (m_end < 2) {                                               // then the world stands still
         step_attack_turns(delta);
@@ -43,6 +45,7 @@ void MainMenuMode::v44() {}
 void CutsceneMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
     if (cutscene_is_playing()) step_played_cutscene(delta);
+    count_time_played();                                           // left out: unless the cutscenes' +0x7D is set, here and in LOADING
 }
 void CutsceneMode::enter(const String&) {}
 void CutsceneMode::leave(const String&) {}
@@ -64,7 +67,10 @@ void IntroLogosMode::set_up() {}
 void RecoveryMode::step(float) {}
 void RecoveryMode::enter(const String&) {}
 
-void LoadingMode::step(float delta) { script::make_delayed_calls(delta, is_paused()); }
+void LoadingMode::step(float delta) {
+    script::make_delayed_calls(delta, is_paused());
+    count_time_played();
+}
 void LoadingMode::enter(const String&) {}
 void LoadingMode::leave(const String&) {}
 

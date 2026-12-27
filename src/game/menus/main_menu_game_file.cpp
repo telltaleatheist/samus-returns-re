@@ -1,11 +1,17 @@
 // The main menu's screen for a file that has a game in it, state 18: go on, a new game, or the options. docs/menus.md, "A file with a game".
+#include <bit>
+#include <tuple>
+
 #include "crt/arm_float.h"
 #include "game/base/string.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/main_menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/world/component.h"
 
 namespace msr::game {
 
@@ -190,8 +196,24 @@ void CLowerScreenMenu::accept_game_file() {
     else if (m_chosen_big_button == &m_big_buttons[2]) press_options();
 }
 
+// Reads the three files anew, and shows them so if the chosen one isn't what it was.
+bool CLowerScreenMenu::save_is_as_shown() {
+    if (!saving().has_folder()) return true;
+    const FileSummary& file = *m_chosen_slot->m_file;
+    const auto what = [&file] { return std::tuple(file.m_is_there, std::bit_cast<uint32_t>(file.m_seconds), std::bit_cast<uint32_t>(file.m_energy), std::bit_cast<uint32_t>(file.m_percent)); };
+    const auto shown = what();
+    read_save_summaries();
+    if (what() == shown) return true;
+    for (uint32_t i = 0; i < m_slots.size(); ++i) show_file(i);
+    return false;
+}
+
 // @ 0x004E0EA8
 void CLowerScreenMenu::press_continue() {
+    if (!save_is_as_shown()) {   // FIX (A): the original starts the game even so
+        log_once("The file isn't as the title showed it any more, so the game doesn't start: the title shows it as it is now");
+        return leave_game_file_for_files();
+    }
     play_menu_sound("gui/hud_play.wav");   // of 0x00755A30
     go_to_big_button(m_big_buttons[0], false, true, false);
     choose_menu_music(true, false, false);

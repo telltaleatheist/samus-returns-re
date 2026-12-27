@@ -3,6 +3,7 @@
 #include "game/camera/camera_component.h"
 #include "game/combat/shots.h"
 #include "game/engine/fades.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/saving.h"
@@ -52,6 +53,10 @@ void load_cutscenes_asked_for() {}
 void tell_renderer_of_pause(bool) {}
 bool cutscene_is_playing() { return g_cutscenes.plays(); }
 void step_played_cutscene(float) { g_cutscenes.step(); }
+void count_time_played() {
+    const float passed = g_clock->elapsed_seconds();
+    g_game->m_time_played += 1.0f < passed ? 1.0f : passed;
+}
 void set_motion_blur(float) {}
 bool free_camera_has_controls() { return false; }
 void step_free_camera(float) {}

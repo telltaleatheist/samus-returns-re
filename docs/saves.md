@@ -55,7 +55,22 @@ In the original each file is read by the thread, and what follows is called when
 - **As the game starts** (state 34 of the menu) the same is done again, then the mode INGAME is asked for and the last save read (0x26FA3C, 0x270928).
 - **With the save** (0x271264): the seven values of the reserve tanks and amiibo go back from the profile's `SETTINGS` to the save's `GAME`, false where there is none. The save becomes the checkpoint, and the script function
   `Scenario.OnLoadGameFromSaveData` is called. Then (0x27067C) Samus is taken out of the level, the checkpoint becomes the game now, and the rest is what happens after her death too: the checkpoint's level is asked for ([checkpoints.md](checkpoints.md)).
-- **If a file is gone or damaged by then,** because someone changed the folder since the title: the original asks for the mode even so and waits for good. Ours says so in the log and doesn't start the game: nothing more happens until the program is started again (read, not tried).
+- **If the save changed since the title,** because someone worked in the folder: the original asks for the mode even so, and with a file it can't read waits for good. In ours, Continue first reads the three files again. If the chosen one is gone,
+  damaged or another one, the menu goes back to the files and shows them as they are now.
+
+### What stops working at the place
+
+Going on puts Samus in places where a new game doesn't begin. At `ST_SaveStation_001` of the first level four functions of the scripts stop with an error, each at something that isn't ported:
+
+| the script's function | what it needs | what is missing in play |
+|---|---|---|
+| `CurrentScenario.OnGravittBuried_Generated` | `AddBlackboardParam` of `CGravittAIComponent` | the gravitts have no behavior at all yet; from this call they get the action they come out of the ground with |
+| `CurrentScenario.OnGenericCrawler_Generated` | the same of `CMoheekAIComponent` | the moheeks have none either; from this call they get two offsets for turning at edges, by their names |
+| `SaveStation.OnStart` | an entity's `sName` | the station doesn't tell its platform that it is used, so that doesn't go down. The station's own part, `CSaveStationUsableComponent`, isn't ported either, so she can't save there |
+| `SpecialEnergyCloud.BeginPlay` | an entity's `PlayEntityLoop`, then its `sName` | the cloud's sound; and it isn't switched off while she has no ability |
+
+The last two are one gap: what scripts can ask of any entity (0x592AB0, the class at 0x798904). It has the fields `sName`, `bIsInFrustum`, `vPos` and `vAng`, and the functions `PlayEntityLoop`, `StopEntityLoop`, `StopEntityLoopWithFade`, `DelMe`,
+`DelMeIn`, `Enable`, `Disable` and `SetVisible`. Ours has only an entity's parts, by their names (`CEntity::push_script_field`). Every script that reads an entity's name or place stops there.
 
 ## Not ported
 
@@ -72,5 +87,5 @@ Not checked: how long the original takes for a save on the console, and so how l
 ## Tests
 
 `save_0026F074` compares the request with the original's: all boards, and the order of what is called. `saves` is ours alone: a write is stopped after each of its steps, each byte of a save is changed and each length cut, and the same runs once on
-the disk. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title, and presses A on the damaged one. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
+the disk. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title, and presses A on the damaged one. It also damages one save and replaces another while their screens are on, and presses Continue. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
 away with energy and items of its own. Then the program is started afresh, and by A alone she stands at that place with all of it.

@@ -23,6 +23,7 @@ class Saving {
 
     // Where saves are kept; null: nowhere, and nothing can be asked for.
     void keep_in(file::Storage* storage);
+    bool has_folder() const { return keeper_ != nullptr; }
 
     // The boards are to be written as `profile`'s save. False: it can't be, and `finished` isn't called. @ 0x002F722C, kinds 1 and 4
     bool ask(const String& profile, std::span<Blackboard* const> boards, Finished finished);

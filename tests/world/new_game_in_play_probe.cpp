@@ -316,6 +316,7 @@ int main(int argc, char** argv) {
             check(last.is_whole && before.is_whole, "the game is saved, and can be read");
             check(last.all.has_section(StringId("PLAYER").hash()) && last.profile.get(StringId("GAME").hash(), StringId("CreatedBuildVersionNumber"), &version) && version, "the save has what is kept of her, and the profile what is kept of the game");
             check(last.is_game && last.shown.m_energy == kEnergy, "the title would show it");
+            check(last.shown.m_seconds > 10 && last.shown.m_seconds < 20, "with the time that was played: " + std::to_string(last.shown.m_seconds) + " seconds");
             check(std::distance(std::filesystem::directory_iterator(folder), {}) == 2, "the last save and the one before are there, and nothing beside them");
             check(before.start == "ST_SamusShip" && last.start == later_place, "the one before is the ship's");
         }
@@ -323,7 +324,7 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = goes_on ? 6 : 20;
+    const int checks = goes_on ? 6 : 21;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;

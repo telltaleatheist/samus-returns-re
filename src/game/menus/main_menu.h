@@ -417,6 +417,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void leave_game_file_for_files();
     void accept_game_file();
     void press_continue();
+    bool save_is_as_shown();
     void press_new_game();
     void press_options();
     // State 14, in main_menu_new_game.cpp.
