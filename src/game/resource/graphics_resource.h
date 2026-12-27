@@ -58,6 +58,9 @@ class TextureFile {
     // +0x20 not kept, 8 bytes: the file's bytes and the resource
 };
 
+// The text at an offset of the file's; none at 0 or past the end.
+StringId name_at(file::Bytes bytes, uint32_t at);
+
 // Which glyph of a font a character has (MUCT).
 class GlyphTable {
  public:

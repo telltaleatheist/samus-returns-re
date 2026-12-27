@@ -403,6 +403,7 @@ add_library(msr_data STATIC
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
   src/game/file/save_keeper.cpp
+  src/game/resource/font_file.cpp
   src/game/resource/graphics_resource.cpp
   src/game/resource/model.cpp
   src/game/resource/model_file.cpp

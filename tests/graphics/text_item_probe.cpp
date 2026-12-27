@@ -22,8 +22,9 @@ const Texture* const kSomeTexture = reinterpret_cast<const Texture*>(0x5550);   
 
 void msr::game::find_seen_large_items(const CameraView*) {}   // the texts' stage has no scenery; the real one brings in the font's file
 
-// --- a made-up font's file ---
+// --- a made-up font's file: all that src/game/resource/font_file.cpp has ---
 namespace msr::resource {
+GlyphTable::GlyphTable(file::Bytes) {}
 uint32_t GlyphTable::glyph(char16_t c) const { return c % (kGlyphs + 2); }
 FontFile::FontFile(GraphicsResource*) {
     texture_ = kSomeTexture;

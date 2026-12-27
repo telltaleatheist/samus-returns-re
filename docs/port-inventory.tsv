@@ -17119,9 +17119,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054D8FC	252	32			unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 0054D9F8	840	40			graphics-engine	weak	related code 1.00, strength 1.3: callees, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
 0054DD40	28	4			graphics-engine	weak	related code 1.00, strength 1.2: shared data, neighbors			
-0054DD5C	240				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
-0054DE4C	24				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
-0054DE64	156				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+0054DD5C	240				unknown	none	no evidence	src/game/resource/font_file.cpp	graphics_requests	
+0054DE4C	24				unknown	none	no evidence	src/game/resource/font_file.cpp	graphics_requests	
+0054DE64	156				unknown	none	no evidence	src/game/resource/font_file.cpp	graphics_requests	
 0054DF00	272				unknown	none	no evidence	src/game/resource/model_file.cpp LightFile::LightFile	scenery scenery_real	
 0054E010	196				unknown	none	no evidence	src/game/resource/model_file.cpp LightFile::LightFile	scenery scenery_real	
 0054E0D4	92				unknown	none	no evidence	src/game/resource/model_file.cpp LightFile::LightFile	scenery scenery_real	
@@ -17150,8 +17150,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00550B20	56				graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callees	src/game/resource/model_file.cpp AnimationFile	model_files	
 00550B58	16				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
 00550B68	56				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
-00550BA0	552				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
-00550DC8	68				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+00550BA0	552				unknown	none	no evidence	src/game/resource/font_file.cpp	graphics_requests	
+00550DC8	68				unknown	none	no evidence	src/game/resource/font_file.cpp	graphics_requests	
 00550E0C	224				unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00550EEC	1112				unknown	none	no evidence	src/game/resource/particle_file.cpp ParticleFile	particle_files particle_files_real	
 00551344	232				unknown	none	no evidence	src/game/resource/particle_file.cpp Particles	particle_files particle_files_real	
