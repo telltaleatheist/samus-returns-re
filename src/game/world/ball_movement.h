@@ -1,16 +1,23 @@
-// How the Morph Ball moves: it rolls. docs/movement.md, "The ball rolls".
+// How the Morph Ball moves: it rolls, and as the Spider Ball it holds on to walls and ceilings. docs/movement.md, "The ball rolls" and "The Spider Ball".
 #pragma once
 #include <cstdint>
+#include <vector>
 
+#include "game/collision/collider.h"
+#include "game/collision/edges.h"
 #include "game/world/input_component.h"
 #include "game/world/player_change.h"
 #include "game/world/player_movement.h"
 
 namespace msr::game {
 
-// vtable 0x006D2208. Left out: the Spider Ball and its boost (+0x284 is 2 to 5), what holds the ball inside the queen (+0x4A8),
-// sounds and effects. Most of the class's own functions branch by +0x284; what is here is the way of 1, that it rolls.
-class CMorphBallMovement : public CPlayerMovement {
+// How the ball goes about now, +0x284. Left out: 3, the Spider Ball's boost.
+enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kSlides = 4, kRidesAlong = 5 };   // on a surface; on oil; on something round that turns
+
+// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8), sounds and effects.
+// What only the Spider Ball does is in spider_ball.cpp.
+class CMorphBallMovement : public CPlayerMovement,   // +0x000
+                           public ColliderListener { // +0x244, to what the Spider Ball is on
  public:
     static constexpr uint32_t k3dsSize = 0x4EC;
     static CClass s_class;   // @ 0x00791458
@@ -39,13 +46,15 @@ class CMorphBallMovement : public CPlayerMovement {
     void dies() override;                                            // it is Samus who does. @ 0x00342DF0
     void input_ends() override;                                      // @ 0x0033CC68
     void input_begins() override;                                    // @ 0x0033C170
+    void collider_changed(const Collider& which, bool only_layers) override;   // @ 0x0033D3F8
+    void level_changed() override;                                   // @ 0x00343180
+    void start_over_from_here() override;                            // put somewhere else, it holds on no longer. @ 0x00338AA0
 
     Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch) override;   // @ 0x0033894C
     bool is_samus() const { return false; }                          // @ 0x005E569C
     bool is_ball() const { return true; }                            // @ 0x005E5694
     bool is_inside_queen() const { return false; }                   // what +0x4A8 leads to
 
-    // +0x244 not kept, 4 bytes: the table of a listener to a collider, the Spider Ball's
     float running_x = 560;                           // +0x248, speeds
     float walking_x = 400;                           // +0x24C
     float spider_running_x = 350;                    // +0x250
@@ -61,7 +70,7 @@ class CMorphBallMovement : public CPlayerMovement {
     float usual_rise = 2.5f;                         // +0x278, gravity's factor on the way up
     float hit_without_stick = 0.45f;                 // +0x27C, seconds
     float hit_without_friction = 0.45f;              // +0x280
-    // +0x284 not kept, 4 bytes: the way it moves, and padding
+    BallWay moves_as = BallWay::kRolls;              // +0x284
     PlayerActionListener m_hears;                    // +0x288
     CInputComponent* m_heard = nullptr;              // +0x2AC, whom it hears; its movement itself there
     Vector3 m_way{0, 0, 0};                          // +0x2B0, what the stick asked for last
@@ -74,28 +83,59 @@ class CMorphBallMovement : public CPlayerMovement {
     // +0x2F8 not kept, 4 bytes: the same for the stick, of the Spider Ball
     float friction = 6;                              // +0x2FC, the share of its speed that it loses in a second
     float no_stick_seconds = -1;                     // +0x300, that are left after a hit
-    // +0x304 not kept, 2 bytes: the Spider Ball's boost
+    bool jumped_off = false;                         // +0x304, a wall or a ceiling: it takes the stick anew as it lands
+    bool stops_once_it_holds = false;                // +0x305
     bool loses_speed = true;                         // +0x306, when nothing asks it to go. Not after a bomb threw it, and then again
     bool loses_on_ground = false;                    // +0x307, once it lies on something
     bool loses_once_turned = false;                  // +0x308, or once the stick turns it round in the air
-    // +0x309 not kept, 163 bytes: two lists of actions; where and when it jumped, and how far it came, which nothing of its own reads; the Spider Ball
+    // +0x309 not kept, 75 bytes: two lists of actions; where and when it jumped, and how far it came, which nothing of its own reads
+    // The outline that the Spider Ball is on: the edge under it, and the next one the way it goes. Places are the level's.
+    const PolygonsShape* m_polygons = nullptr;       // +0x354
+    const Polygon* m_polygon = nullptr;              // +0x358
+    uint32_t m_edge = kNoEdge;                       // +0x35C, the corner it begins at
+    uint32_t m_next_edge = kNoEdge;                  // +0x360
+    plane::Edge m_on{};                              // +0x364
+    plane::Edge m_next{};                            // +0x374
+    Vector3 m_next_normal{0, 0, 0};                  // +0x384
+    Vector3 m_normal{0, 0, 0};                       // +0x390, away from the edge
+    uint32_t m_made_of = 0;                          // +0x39C, Polygon::Corner::m_surface
+    uint32_t m_next_made_of = 0;                     // +0x3A0
+    bool m_goes_forward = false;                     // +0x3A4, from the edge's first corner to its second
+    float spider_flattest = 1;                       // +0x3A8, in place of the -0.3 of who stands: any direction is ground
     bool takes_stick = false;                        // +0x3AC, in the next step, however little it moved
-    // +0x3AD not kept, 16 bytes: the same for the Spider Ball's button, the way along the floor, and that the stick was pushed to a side
+    bool takes_button = false;                       // +0x3AD, the Spider Ball's, though it is only held
+    Vector3 m_goes{0, 0, 0};                         // +0x3B0, the way along the surface that it is asked to go
+    bool pushed_x = false;                           // +0x3BC, the stick was pushed to a side, and a ball on a surface didn't take it yet
     bool pushed_y = false;                           // +0x3BD, the stick was pushed up or down, and it wasn't taken yet
     // +0x3BE not kept, 2 bytes: padding
     Vector2 stick_taken{0, 0};                       // +0x3C0
     Vector2 stick_last{0, 0};                        // +0x3C8
-    // +0x3D0 not kept, 12 bytes: the Spider Ball's
+    Vector2 stick_followed{0, 0};                    // +0x3D0, that a ball on a surface went by last
+    float since_turned = 0;                          // +0x3D8, seconds since the stick was let go or went to the other side
     float since_x = 0;                               // +0x3DC, seconds since the stick was pushed to a side
     float since_y = 0;                               // +0x3E0, or up or down
-    // +0x3E4 not kept, 84 bytes: the way before, a touch and waits of the Spider Ball
-    float spider_waits = 0.2f;                       // +0x438
-    // +0x43C not kept, 8 bytes: the Spider Ball's
+    // +0x3E4 not kept, 4 bytes: that the stick was pushed to one side alone, which nothing reads
+    Vector3 m_way_before{0, 0, 0};                   // +0x3E8, the way as the stick was turned
+    Touch m_meets;                                   // +0x3F4, what it goes on to, in a move
+    bool m_has_met = false;                          // +0x42C
+    // +0x430 not kept, 4 bytes: seconds in which that doesn't change; nothing sets it but to 0
+    float no_hold_seconds = 0;                       // +0x434, in which it doesn't hold on
+    float spider_waits = 0.12f;                      // +0x438
+    // +0x43C not kept, 4 bytes: seconds after the boost
+    bool holds_what_is_new = false;                  // +0x440, in that time: what lies another way than what it was on
     StandsUp asks_for_samus = StandsUp::kNothing;    // +0x444
     float before_samus_seconds = 0;                  // +0x448, that must go by before it may
-    // +0x44C not kept, 16 bytes: the Spider Ball's
+    bool m_holds_on = false;                         // +0x44C, the button is held, and it has the Spider Ball
+    bool m_asks_to_hold = false;                     // +0x44D, it was pressed
+    bool m_is_spider = false;                        // +0x44E, and looks like it
+    float spider_seconds = 0;                        // +0x450
+    bool m_lost_it = false;                          // +0x454, what it is on isn't there any more, or it goes from oil to a side that has none
+    bool m_at_corner = false;                        // +0x455
+    float in_oil_seconds = 0;                        // +0x458, that are left
     float oil_seconds = 0.25f;                       // +0x45C, at least
-    // +0x460 not kept, 20 bytes: the Spider Ball's
+    bool slides_back = false;                        // +0x460, on oil, though the stick says up
+    // +0x464 not kept, 12 bytes: the boost's
+    bool was_thrown_now = false;                     // +0x470, by a bomb, in this step
     StringId moving_effect{"rolldust"};              // +0x474
     StringId oil_effect{"rolloil"};                  // +0x478
     StringId sliding_effect{"rolloilsliding"};       // +0x47C
@@ -106,7 +146,7 @@ class CMorphBallMovement : public CPlayerMovement {
     StringId oil_fall_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x490
     // +0x494 not kept, 28 bytes: effects, and what holds it inside the queen
     StringId impulse_shake;                          // +0x4B0
-    // +0x4B4 not kept, 8 bytes: the Spider Ball's
+    // +0x4B4 not kept, 8 bytes: a function that nothing gives it
     uint32_t throws_since_ground = 0;                // +0x4BC, by bombs. It counts only while the player is slowed
     // +0x4C0 not kept, 16 bytes: the speed before a touch, which nothing reads
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
@@ -115,7 +155,10 @@ class CMorphBallMovement : public CPlayerMovement {
     // +0x4DC not kept, 16 bytes: sounds, and what holds it inside the queen
 
  private:
-    void begin_rolling();                                            // @ 0x0033B1D0, its case 1
+    // To another way of going about. `shows`: that it looks like the Spider Ball begins or ends with it, if that may be.
+    void move_as(BallWay to, bool shows);                            // @ 0x003431A4
+    void begin_moving_as(BallWay to, bool shows);                    // @ 0x0033B1D0
+    void go_on_from_ceiling();                                       // @ 0x00342864
     void lose_speed_again();                                         // a part of several
     void ask_for_nothing();                                          // @ 0x0033AE0C
     void find_ground_below();                                        // @ 0x0033C208
@@ -124,21 +167,66 @@ class CMorphBallMovement : public CPlayerMovement {
     // The way it is asked to go. vtable +0xC8. @ 0x0033E674
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     bool cannot_steer() const override { return CPlayerMovement::cannot_steer() || rises_off_wall; }   // @ 0x005B2314
-    void roll(float delta);                                          // @ 0x0033B980
+    void roll(float delta);                                          // @ 0x0033B980, whatever way it moves
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x0033D7C4
     bool find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const;
     void look_below(const MoveOptions& options, const MoveState& state);
+    void come_to_ground(const MoveRound& round);                     // a part of 0x00341EC8
+    void let_go_in_move(MoveState& state);                           // a part of that
+    void find_outline(const Touch& given, const Collider& on);       // a part of 0x0033F73C
     void fall_into_gap();                                            // @ 0x00342974
-    void ask_to_stand_up();                                          // by the stick pushed up. A part of 0x0033EF2C
+    void change_or_hold();                                           // to Samus, by the stick pushed up, or on to a wall, by the button. @ 0x0033EF2C
     void count(float delta);                                         // @ 0x0033C40C
     bool stands() const;                                             // @ 0x005AFC1C
+    float running_speed() const;                                     // @ 0x005B2348
     void go_faster(const Vector3& along, float delta);               // @ 0x003376E8
     void slow_down(const Vector3& along, float delta);               // @ 0x0033B0D4
     void add_its_gravity(const Vector3& along);                      // @ 0x00339420
     bool may_jump();                                                 // with the Spring Ball, from a floor that holds it. @ 0x00342FD0
     void jump();                                                     // vtable +0x128. @ 0x00342B48
     void jump_began();                                               // @ 0x00342E78
-    Vector3 turned_by_rolling(const Vector3& angles, float to_x) const;   // @ 0x00340100
+    Vector3 turned_by_rolling(const Vector3& angles, const Vector3& to, float turned) const;   // @ 0x00340100
+
+    // --- the Spider Ball ---
+    static constexpr uint32_t kNoEdge = 0xFFFFFFFF;
+    bool is_on_surface() const { return moves_as != BallWay::kRolls; }
+    bool has_spider_ball() const;
+    void set_holds_on(bool on) { m_holds_on = on && has_spider_ball(); }   // @ 0x0033C3C0
+    void look_like_spider(bool on);                                  // @ 0x0033E830
+    float flattest() const;                                          // @ 0x00341E98
+    Vector3 surface_normal() const;                                  // @ 0x005B2038
+    Vector3 along_surface(bool as_on_ground) const;                  // @ 0x005B2220
+    Vector3 toward_ground() const;                                   // where the ground is looked for; a part of several
+    bool may_hold(const Touch& touch) const;                         // @ 0x005B1788
+    bool may_begin_to_hold(const Touch& touch);                      // a part of 0x00337A2C and 0x0033EF2C
+    Touch in_its_way(const Vector3& place, const Vector3& from);     // a wall that a slightly smaller ball there touches. @ 0x005B1C44
+    Touch in_its_way(const Touch& on);                               // the same where it would be on that. @ 0x005B1A38
+    bool find_surface(float below, const Vector3& down, Touch& found);   // @ 0x0033FF40
+    void hold(const Touch& touch);                                   // @ 0x00341238
+    void listen_to_what_it_meets();                                  // @ 0x0033FD98
+    std::vector<Handle<Collider>> m_listens_to;                      // ours alone: it may still be one that it left long ago
+    void begin_to_hold(const Touch& touch);                          // a part of 0x00337A2C
+    void look_for_something_to_hold();                               // a part of 0x0033EF2C
+    bool stops_at(const Touch& touch);                               // @ 0x0033F860
+    bool goes_on_to(const Touch& touch);                             // @ 0x00340668
+    bool find_edges(const Touch& touch, bool goes_on);               // of the outline that is touched. False: there is none. @ 0x00338B0C
+    void forget_edges() { m_polygons = nullptr, m_polygon = nullptr, m_edge = kNoEdge; }
+    void stay_on_surface();                                          // @ 0x003380EC
+    void stay_on_box(const CircleShape& its, const Collider& on);    // a part of it
+    void put_on(const Vector2& at, const Vector2& away, float radius, float depth);   // its own place; a part of it
+    void turn_contacts(uint32_t edge, const Contact& to);            // what is kept and the ground, but not what they are made of. @ 0x00541DAC
+    void push_out_of_corner();                                       // @ 0x00341568
+    void find_oil();                                                 // @ 0x0033D224
+    void slide_on_oil();                                             // @ 0x0033DBF4
+    static Vector3 one_of_eight(const Vector3& way);                 // up, down, a side, or half way between two of them. @ 0x005B1DF8
+    static float turn_of(const Collider& of);                        // about z
+    float ride_along();                                              // what it is on turns, by so much. @ 0x00340FF0
+    bool follow_stick(float& much);                                  // to a way along the surface. A part of 0x003395C4
+    // Which edge comes next when the stick is pushed straight at the surface or away from it, and how far that one goes along with the stick.
+    bool choose_edge(const Vector2& along, const Vector2& stick, bool met_another, float& goes, float& much);
+    float along_box(const BoxShape& box, const Vector2& stick) const;
+    void step_on_surface(float delta);                               // @ 0x0033AE60, 0x003432AC
+    void jump_off(float speed);                                      // a part of 0x00342B48
 };
 
 }  // namespace msr::game

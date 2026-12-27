@@ -40,18 +40,8 @@ Vector3 times(const Vector3& a, float by) { return {canonical(a.x * by), canonic
 int side(float of) { return (of > 0) - (of < 0); }
 Vector3 over_length(const Vector3& of) { return times(of, canonical(1.0f / canonical(canonical(std::sqrt(dot(of, of))) + 0x1.a36e2ep-14f))); }   // and 0.0001. @ 0x00522F8C
 
-// Up, down, a side, or half way between two of them. Up or down and the sides only for what hardly differs. @ 0x005B1DF8
-Vector3 one_of_eight(const Vector3& way) {
-    const auto unless_small = [](float x) { return std::abs(x) < 0.995f ? 0.0f : x; };
-    const Vector3 slant_right = over_length({1, 1, 0}), slant_left = over_length({-1, 1, 0});
-    const std::pair<float, Vector3> all[] = {{unless_small(way.y), {0, 1, 0}}, {unless_small(way.x), {1, 0, 0}}, {dot(slant_right, way), slant_right}, {dot(slant_left, way), slant_left}};
-    float most = std::abs(all[0].first);
-    for (const auto& [much, axis] : all)
-        if (most < std::abs(much)) most = std::abs(much);
-    for (const auto& [much, axis] : all)
-        if (std::abs(much) == most) return times(axis, static_cast<float>(side(much)));
-    return {0, 1, 0};
-}
+// How much of its speed the stick asks for.
+float how_far(float pushed) { return whole(pushed) <= whole(0.1f) ? 0.0f : whole(pushed) <= whole(0.7f) ? 0.5f : 1.0f; }
 
 }  // namespace
 
@@ -97,6 +87,8 @@ CMorphBallMovement::CMorphBallMovement() {
 }
 
 CMorphBallMovement::~CMorphBallMovement() {
+    for (const Handle<Collider>& each : m_listens_to)
+        if (Collider* const its = each.get()) its->remove(*this);
     if (m_heard) m_heard->remove(m_hears);
 }
 
@@ -114,23 +106,80 @@ void CMorphBallMovement::begins_to_play(CEntity* before) {
     if (hers && hers->jumps_off_wall) rises_off_wall = true;
 }
 
-void CMorphBallMovement::begin_rolling() {
+void CMorphBallMovement::move_as(BallWay to, bool shows) {
+    if (moves_as != to) return begin_moving_as(to, shows);
+    if (to != BallWay::kRolls || !m_holds_on) return;
+    set_holds_on(false);
+    if (shows) look_like_spider(false);
+}
+
+void CMorphBallMovement::begin_moving_as(BallWay to, bool shows) {
+    const BallWay before = std::exchange(moves_as, to);
+    if (shows) look_like_spider(is_on_surface());
+    slides_back = false;
     use_collider(usual_collider());
     m_hittable = usual_collider();
-    // Left out: from under a ceiling (0x00342864), where only the Spider Ball is.
-    takes_stick = true;
-    const bool holds = kept_touch.m_collider && whole(kept_touch.m_contact.m_normal.y) > whole(-kFlattest);
-    if (in_air != !holds) in_air = !holds, air_changed();
-    if (on_ground != holds) on_ground = holds, ground_changed();
-    if (!holds) seconds_in_air = canonical(late_jump + 0x1.4f8b58p-17f);   // too late for a jump
+    if (is_on_surface() && in_air) in_air = false, air_changed();
+    switch (to) {
+        case BallWay::kRolls: {
+            m_lost_it = m_at_corner = false;
+            in_oil_seconds = 0;
+            set_holds_on(false);
+            const bool touches = kept_touch.m_collider.get() != nullptr;
+            const float up = kept_touch.m_contact.m_normal.y;
+            const bool is_ceiling = touches && up < 0;
+            if (is_ceiling) go_on_from_ceiling(), jumped_off = true;
+            else takes_stick = true;
+            const bool holds = touches && whole(up) > whole(-kFlattest);
+            const auto air = [&] { if (in_air != !holds) in_air = !holds, air_changed(); };
+            if (!is_ceiling) air();
+            if (on_ground != holds) on_ground = holds, ground_changed();
+            if (is_ceiling) air();
+            if (!holds) seconds_in_air = canonical(late_jump + 0x1.4f8b58p-17f);   // too late for a jump
+            if (is_ceiling) return;
+            break;
+        }
+        case BallWay::kHolds:
+            no_hold_seconds = in_oil_seconds = 0;
+            takes_stick = true;
+            if (before == BallWay::kSlides) return;
+            if (!on_ground) on_ground = true, ground_changed();
+            stops_once_it_holds = true;
+            break;
+        case BallWay::kSlides:
+            no_hold_seconds = 0;
+            return ask_for_nothing();
+        case BallWay::kRidesAlong:
+            m_ground_angle = kept_touch.m_collider ? turn_of(*kept_touch.m_collider.get()) : 0;
+            return;
+    }
     ask_for_nothing();
     find_ground_below();
+}
+
+void CMorphBallMovement::level_changed() {
+    CPlayerMovement::level_changed();
+    move_as(BallWay::kRolls, true);
+}
+
+void CMorphBallMovement::start_over_from_here() {
+    CPlayerMovement::start_over_from_here();
+    if (moves_as == BallWay::kHolds) move_as(BallWay::kRolls, true);
+}
+
+// The stick still says to go on, now by the side to which the ball went.
+void CMorphBallMovement::go_on_from_ceiling() {
+    const float to = static_cast<float>(side(m_goes.x)), much = std::abs(stick_taken.x);
+    m_way = {whole(std::abs(m_goes.x)) > whole(0.3f) ? to : 0, 0, 0};
+    m_way_much = how_far(much);
+    ask_to_go(m_way, nullptr, m_way_much);
+    m_stick_x = canonical(much * to), m_stick_y = 0;
 }
 
 void CMorphBallMovement::turned_on() {
     find_ground_below();
     takes_stick = true;
-    begin_rolling();
+    begin_moving_as(BallWay::kRolls, true);
     use_collider(usual_collider());
     m_hittable = usual_collider();
 }
@@ -149,12 +198,16 @@ Vector3 CMorphBallMovement::drop_from(const Vector3& from, float below, bool* to
 }
 
 void CMorphBallMovement::turned_off() {
+    move_as(BallWay::kRolls, true);
     use_collider(usual_collider());
     m_hittable = usual_collider();
+    look_like_spider(false);
     stick_last = stick_taken = {0, 0};
     m_stick_x = m_stick_y = 0;
     asks_for_samus = StandsUp::kNothing;
     before_samus_seconds = 0;
+    m_holds_on = m_is_spider = false;
+    spider_seconds = 0;
 }
 
 void CMorphBallMovement::stop(bool starts_action) {
@@ -176,11 +229,11 @@ void CMorphBallMovement::lose_speed_again() {
 
 void CMorphBallMovement::input_ends() {
     lose_speed_again();
-    how_much = 0;
+    how_much = since_turned = 0;
     m_stick_x = m_stick_y = 0;
     stick_last = stick_taken = {0, 0};
     way = real_speed = {0, 0, 0};
-    takes_stick = true;
+    takes_stick = takes_button = true;
 }
 
 void CMorphBallMovement::input_begins() {
@@ -219,19 +272,39 @@ void CMorphBallMovement::find_ground_below() {
     Collider* const usual = usual_collider();
     // FIX (A): without a level or a collider the original reads through null.
     const bool holds = g_level_shapes && usual &&
-                       find_ground(g_level_shapes->m_space, m1C8, *usual, entity->place.place(), {kDown, 20, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &found);
+                       find_ground(g_level_shapes->m_space, m1C8, *usual, entity->place.place(), {toward_ground(), 20, std::numeric_limits<float>::max(), 0, flattest()}, nullptr, &found);
     if (gives_way(found)) {
         if (on_ground) on_ground = false, ground_changed();
         keep_touch(Touch());
-        return;
+    } else {
+        if (!in_air && on_ground != holds) on_ground = holds, ground_changed();
+        keep_touch(found);
     }
-    if (!in_air && on_ground != holds) on_ground = holds, ground_changed();
-    keep_touch(found);
+    forget_edges();
 }
 
 void CMorphBallMovement::keep_touch(const Touch& given) {
     if (gives_way(given)) return find_ground_below();
+    if (const Collider* const its = given.m_collider.get()) find_outline(given, *its);
     CPlayerMovement::keep_touch(given);
+}
+
+// The outline that it lies on, if it isn't the one before.
+void CMorphBallMovement::find_outline(const Touch& given, const Collider& on) {
+    if (!on.m_shape || on.m_shape->kind() != ShapeKind::kPolygons) {
+        m_polygons = nullptr, m_polygon = nullptr;
+        m_made_of = 1;
+        return;
+    }
+    m_polygons = static_cast<const PolygonsShape*>(on.m_shape.get());
+    const uint32_t number = given.m_edge >> 16 & 0x7FFF;
+    const Polygon* const its = number < m_polygons->m_polygons.size() ? m_polygons->m_polygons.begin() + number : nullptr;
+    if (its == m_polygon) return;
+    const Vector3& normal = given.m_contact.m_normal;
+    if (kept_touch.m_collider && dot(m_goes, {-normal.y, normal.x, 0}) == 0) m_goes = kept_touch.m_contact.m_normal;
+    m_polygon = its;
+    m_edge = kNoEdge;
+    find_edges(given, true);
 }
 
 void CMorphBallMovement::take_step(float delta) {
@@ -256,37 +329,51 @@ void CMorphBallMovement::hear_forced_stick() {
     }
 }
 
-// Left out: the Spider Ball's button and the free aim's stick, which it goes by.
+// Left out: that something forbids the Spider Ball (the game's +0x144), which nothing ported does; and the free aim's stick, which only its boost goes by.
 void CMorphBallMovement::hear(float delta) {
     const auto* const input = dynamic_cast<const CInputComponent*>(entity->way(Way::kInput));
     if (!input || input->m_is_deaf) {
         m_hears.m_messages.clear();
     } else {
+        since_turned = canonical(since_turned + delta);
         since_x = canonical(since_x + delta);
         since_y = canonical(since_y + delta);
+        if (!m_hears.m_messages.empty()) set_holds_on(false);
     }
     if (m_stick_is_forced) hear_forced_stick();
     bool asked = false, held = false;
-    for (const PlayerActionMessage& message : std::exchange(m_hears.m_messages, {})) {
+    const auto turns = [this] { m_way_before = m_way, since_turned = 0; };
+    const auto turns_round = [](float last, float now) { return std::abs(last) > 0 && std::abs(now) > 0 && side(last) != side(now); };
+    for (size_t i = 0; i < m_hears.m_messages.size(); ++i) {   // the rest is lost when its input ignores something from now on
+        const PlayerActionMessage message = m_hears.m_messages[i];
         const float value = message.value;
         const bool to_side = message.action == PlayerAction::kMove;
         if (message.action == PlayerAction::kLoosingInputs && message.event == InputEvent::kPressed) input_ends();
         if (message.action == PlayerAction::kJump) {
             if (message.event == InputEvent::kPressed && may_jump()) jump();
-            if (message.event == InputEvent::kHeld) held = true;
+            if (message.event == InputEvent::kHeld && !is_on_surface()) held = true;
+        }
+        if (message.action == PlayerAction::kAim) {
+            if (message.event == InputEvent::kHeld) set_holds_on(true);
+            if (message.event == InputEvent::kPressed || (message.event == InputEvent::kHeld && takes_button)) m_asks_to_hold = true;
+            if (message.event == InputEvent::kReleased) m_asks_to_hold = false;
         }
         if (!to_side && message.action != PlayerAction::kLook) continue;
         switch (message.event) {
             case InputEvent::kPressed:
-                if (to_side) since_x = 0; else pushed_y = true, since_y = 0;
+                if (to_side) pushed_x = true, since_x = 0; else pushed_y = true, since_y = 0;
                 break;
             case InputEvent::kHeld:
                 if (to_side) {
-                    stick_last.x = stick_taken.x = value;
+                    if (turns_round(stick_last.x, value)) pushed_x = true, turns();
+                    stick_last.x = value;
+                    if (!takes_stick && is_on_surface() && !(pushed_x && whole(std::abs(value)) >= whole(0.75f))) break;
+                    stick_taken.x = value;
+                    pushed_x = false;
                     asked = true;
                     break;
                 }
-                if (std::abs(stick_last.y) > 0 && std::abs(value) > 0 && side(stick_last.y) != side(value)) pushed_y = true;
+                if (turns_round(stick_last.y, value)) pushed_y = true, turns();
                 stick_last.y = value;
                 if (!takes_stick && !(pushed_y && whole(std::abs(value)) >= whole(0.75f))) break;
                 stick_taken.y = value;
@@ -294,20 +381,27 @@ void CMorphBallMovement::hear(float delta) {
                 asked = true;
                 break;
             case InputEvent::kReleased:
+                turns();
                 (to_side ? stick_taken.x : stick_taken.y) = (to_side ? stick_last.x : stick_last.y) = 0;
                 asked = true;
                 break;
         }
     }
-    takes_stick = false;
+    m_hears.m_messages.clear();
+    takes_stick = takes_button = false;
     if (!held) holds_jump = false;
     if (!asked) {
         m_stick_x = m_stick_y = 0;
         return;
     }
-    const float x = stick_taken.x, much = std::abs(x);
-    m_way = times({x, 0, 0}, canonical(1.0f / canonical(canonical(std::sqrt(canonical(x * x))) + 0x1.a36e2ep-14f)));   // 0.0001
-    m_way_much = whole(much) <= whole(0.1f) ? 0.0f : whole(much) <= whole(0.7f) ? 0.5f : 1.0f;
+    float much = std::abs(stick_taken.x);
+    if (is_on_surface()) {
+        if (!follow_stick(much)) return;
+    } else {
+        const float x = stick_taken.x;
+        m_way = times({x, 0, 0}, canonical(1.0f / canonical(canonical(std::sqrt(canonical(x * x))) + 0x1.a36e2ep-14f)));   // 0.0001
+    }
+    m_way_much = how_far(much);
     ask_to_go(m_way, whole(much) > whole(0.3f) ? &m_way : nullptr, m_way_much);
     constexpr float kFresh = 0.2f;
     m_stick_x = whole(since_x) < whole(kFresh) ? stick_taken.x : 0;
@@ -319,6 +413,7 @@ bool CMorphBallMovement::may_jump() {
     auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
     if (!items || items->whole_amount(kSpringBall) < 1 || in_air) return false;
     if (kept_touch.m_collider) return std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) <= 0xBF7AE148 || !gives_way(kept_touch);   // -0.98: a floor that is nearly level
+    if (is_on_surface()) return true;
     Touch found;
     const Collider* const its = collider();
     if (!g_level_shapes || !its) return false;       // FIX (A): the original reads through null
@@ -329,8 +424,10 @@ void CMorphBallMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
     if (!on_ground && crt::gt_or_nan(seconds_in_air, late_jump)) return;
     auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
-    speed.y = items && items->whole_amount(kBoots) >= 1 ? high_jump_y : jump_y;
-    if (is_slowed()) speed.y = canonical(CTunablePlayerMovement::s_tunable.slow_down_impulse_factor * speed.y);
+    float speed_up = items && items->whole_amount(kBoots) >= 1 ? high_jump_y : jump_y;
+    if (is_slowed()) speed_up = canonical(CTunablePlayerMovement::s_tunable.slow_down_impulse_factor * speed_up);
+    if (is_on_surface()) jump_off(speed_up);
+    else speed.y = speed_up;
     jump_began();
 }
 
@@ -343,14 +440,21 @@ void CMorphBallMovement::jump_began() {
 }
 
 // Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
-// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; and the Spider Ball, which lets go when the bomb is near enough.
+// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; and one part of a boss,
+// on which a bomb does nothing to the Spider Ball (0x005B4BCC).
 void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
+    if (moves_as == BallWay::kRidesAlong) return;
     ++throws_since_ground;
     constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
     const Vector3& toward = kept_touch.m_contact.m_toward;
     const Vector3 up = kept_touch.m_collider ? one_of_eight({-toward.x, -toward.y, -toward.z}) : Vector3{0, 1, 0};
     const Vector3 at = entity->place.place(), off{canonical(at.x - from.x), canonical(at.y - from.y), 0};
+    if (is_on_surface()) {                           // it lets go, if the bomb is near enough
+        if (CTunableMorphBallMovement::s_tunable.squared_distance_to_spider_jump_with_bomb < dot(off, off)) return;
+        move_as(BallWay::kRolls, false);
+        set_holds_on(true);
+    }
     Vector3 then{0, 0, 0};
     const auto keeps_speed = [this] { loses_speed = false, loses_on_ground = loses_once_turned = true; };
     if (dot(off, up) > 0) {
@@ -382,7 +486,21 @@ void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
     }
     if (then.y < -kFastestFall) then.y = -kFastestFall, then = times(over_length(then), kFastestFall);
     speed = then;
+    was_thrown_now = true;
     jumps = false;
+}
+
+// Up, down, a side, or half way between two of them. Up or down and the sides only for what hardly differs.
+Vector3 CMorphBallMovement::one_of_eight(const Vector3& way) {
+    const auto unless_small = [](float x) { return std::abs(x) < 0.995f ? 0.0f : x; };
+    const Vector3 slant_right = over_length({1, 1, 0}), slant_left = over_length({-1, 1, 0});
+    const std::pair<float, Vector3> all[] = {{unless_small(way.y), {0, 1, 0}}, {unless_small(way.x), {1, 0, 0}}, {dot(slant_right, way), slant_right}, {dot(slant_left, way), slant_left}};
+    float most = std::abs(all[0].first);
+    for (const auto& [much, axis] : all)
+        if (most < std::abs(much)) most = std::abs(much);
+    for (const auto& [much, axis] : all)
+        if (std::abs(much) == most) return times(axis, static_cast<float>(side(much)));
+    return {0, 1, 0};
 }
 
 void CMorphBallMovement::ask_to_go(const Vector3& to, const Vector3* to_look, float much) {
@@ -411,6 +529,11 @@ void CMorphBallMovement::count(float delta) {
     };
     runs_out(slides_seconds);
     runs_out(through_creatures_seconds);
+    if (in_oil_seconds > 0) {
+        in_oil_seconds = canonical(in_oil_seconds - delta);
+        if (in_oil_seconds < 0) in_oil_seconds = 0, move_as(BallWay::kHolds, true);
+    }
+    runs_out(no_hold_seconds);
     if (!in_air) {
         jumps = holds_jump = false;
         falling_seconds = 0;
@@ -426,12 +549,22 @@ bool CMorphBallMovement::stands() const {
     return on_ground || (m1B4 == 0 && !(near(way.x, 0, kNothing) && near(way.y, 0, kNothing) && near(way.z, 0, kNothing)));
 }
 
+float CMorphBallMovement::running_speed() const {
+    const float its = is_on_surface() ? spider_running_x : running_x;
+    return is_slowed() ? canonical(g_slowed_time * its) : its;
+}
+
 void CMorphBallMovement::go_faster(const Vector3& along, float delta) {
-    if (!(how_much > 0)) return;
+    const bool is_asked = how_much > 0;
+    if (!is_asked && !(is_on_surface() && in_oil_seconds > 0 && !m_lost_it)) return;
     const float goes = dot(along, speed), kept = std::abs(canonical(goes * (in_air ? 0.75f : 0.0f)));
     float then = way.x > 0 && goes < 0 ? kept : way.x < 0 && goes > 0 ? -kept : goes;
     then = canonical(then + canonical(way.x * canonical(delta * 2000.0f)));
-    const float most = !stands() ? air_running_x : is_slowed() ? canonical(g_slowed_time * running_x) : running_x;   // @ 0x005B2348
+    float most = !stands() ? air_running_x : running_speed();
+    if (!is_asked) {
+        most = !stands() ? air_walking_x : is_on_surface() ? spider_walking_x : walking_x;
+        if (stands() && is_slowed()) most = canonical(g_slowed_time * most);
+    }
     then = then <= -most ? -most : then >= most ? most : then;
     speed = plus(speed, times(along, canonical(then - goes)));
 }
@@ -445,24 +578,33 @@ void CMorphBallMovement::slow_down(const Vector3& along, float delta) {
     speed = plus(speed, times(along, canonical(left - goes)));
 }
 
-// More of it on the way up of a jump whose button was let go.
+// Toward the surface that it holds on to. More of it on the way up of a jump whose button was let go.
 void CMorphBallMovement::add_its_gravity(const Vector3& along) {
     constexpr float kPull = 3700;                    // from 0x00339574
     if (!falls()) return;
-    Vector3 down = times(kDown, !holds_jump && jumps && speed.y > 0 ? canonical(usual_rise * kPull) : kPull);
+    const Vector3 up = is_on_surface() ? surface_normal() : Vector3{0, 1, 0};
+    Vector3 down = times({-up.x, -up.y, -up.z}, !holds_jump && jumps && speed.y > 0 ? canonical(usual_rise * kPull) : kPull);
     if (stands()) down = plus(down, times(along, -dot(along, down)));
     added = plus(added, down);
 }
 
-// One turn for each length of its edge, by how wide the entity is. Left out: on ground that turns itself (+0x208), and six times as much
-// while +0x460 is set, which its way 1 never leaves set.
-Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, float to_x) const {
+// One turn for each length of its edge, by how wide the entity is; six times as much where it slides back on oil. As it comes from oil to what is
+// none, it doesn't turn. Left out: on ground that turns itself (+0x208), for a ball that only rolls.
+Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, const Vector3& to, float turned) const {
     constexpr float kTurn = 0x1.921fb6p+2f;          // 6.283185
-    const float turns = canonical(std::abs(canonical(to_x - origin.x)) / canonical(entity->mC0 * kTurn));
-    float z = angles.z;
-    if (to_x > origin.x) z = canonical(z - canonical(turns * kTurn));
-    else if (to_x < origin.x) z = canonical(z + canonical(turns * kTurn));
-    return within_half_turn({angles.x, angles.y, z});
+    const Vector3 goes{canonical(to.x - origin.x), canonical(to.y - origin.y), canonical(to.z - origin.z)};
+    const bool oils = in_oil_seconds > 0;
+    float far = std::abs(goes.x);
+    int way = side(goes.x);
+    if (is_on_surface() && kept_touch.m_collider && (oils || !was_in_air)) {
+        const Vector3& toward = kept_touch.m_contact.m_toward;
+        far = canonical(std::sqrt(dot(goes, goes)));
+        way = oils && m_made_of != 2 ? 0 : -side(canonical(-toward.x * goes.y - -toward.y * goes.x));
+    }
+    float turns = canonical(far / canonical(entity->mC0 * kTurn));
+    if (slides_back) turns = canonical(turns * 6);
+    const float z = canonical(angles.z - static_cast<float>(way) * canonical(turns * kTurn));
+    return within_half_turn({angles.x, angles.y, canonical(z + turned)});
 }
 
 void CMorphBallMovement::fall_into_gap() {
@@ -482,12 +624,16 @@ void CMorphBallMovement::move_through_level(StepFrame& frame) {
     if (!options.m_thing) return;                    // FIX (A): the original reads through null
     options.m_layers = options.m_pushing = goes_through_creatures() ? stopping : stopping_too;
     options.m_pushing_last = stopping;
+    if (is_on_surface()) {
+        const Vector3 up = surface_normal();
+        options.m_down = {-up.x, -up.y, -up.z};
+    }
     Motion motion;
     motion.m_seconds = frame.seconds;
     motion.m_place = frame.from.place(), motion.m_angles = frame.from.angles(), motion.m_angles.z = 0;
     motion.m_more_speed = more_speed, motion.m_speed = speed, motion.m_added = added;
     motion.m40 = frame.m60, motion.m_carried = frame.carried;
-    motion.m_flattest = kFlattest;
+    motion.m_flattest = flattest();
     MoveState state;
     const Moved moved = move(options, motion, &state, this);
     frame.to.put_at(moved.m_place);
@@ -495,29 +641,48 @@ void CMorphBallMovement::move_through_level(StepFrame& frame) {
     find_crushing(state);
 }
 
-// A block that gives way under the ball lets it through, and it falls.
+// A block that gives way under the ball lets it through, and it falls. With the button held it holds on to what it meets, unless a bomb just threw it off that.
 bool CMorphBallMovement::touched(const Touch& touch, const MoveRound& round) {
     if (is_crushed_by(touch)) return false;
+    if (is_on_surface() && !stops_at(touch)) {
+        if (touch.m_collider) remember_crushing(touch.m_collider, 0.05f);   // from 0x00337D6C
+        return false;
+    }
     CCharacterMovement::touched(touch, round);
     const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
     const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
     Block* const block = find_block(touch, &toward);
-    if (!block || block->m_kind != BlockKind::kWeight) return true;
-    if (std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) > 0xB4000000 || whole(touch.m_contact.m_toward.y) > 0x34000000) return true;
-    g_level_blocks->stand_on(*block);
-    if (whole(g_time_speed) < whole(1.0f)) return true;
-    fall_into_gap();
-    round.m_state.m_speed = speed;
+    if (block && block->m_kind == BlockKind::kWeight && std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) <= 0xB4000000 &&
+        whole(touch.m_contact.m_toward.y) <= 0x34000000) {
+        g_level_blocks->stand_on(*block);
+        const bool falls_now = whole(g_time_speed) >= whole(1.0f);
+        if (falls_now) fall_into_gap(), round.m_state.m_speed = speed;
+        if (falls_now || !is_on_surface()) return true;
+    }
+    if (is_on_surface()) return true;
+    const auto was_on_it = [&] {
+        constexpr uint32_t kSays = Contact::kNormal;
+        const Contact &stood = ground.m_contact, &its = touch.m_contact;
+        return !ground.m_collider || !(stood.m_says & kSays) || !(its.m_says & kSays) || (near(stood.m_normal.x, its.m_normal.x, kNothing) &&
+               near(stood.m_normal.y, its.m_normal.y, kNothing) && near(stood.m_normal.z, its.m_normal.z, kNothing));
+    };
+    if (!m_holds_on || !has_spider_ball() || (was_thrown_now && was_on_it())) {
+        set_holds_on(false);
+    } else if (may_begin_to_hold(touch)) {
+        begin_to_hold(touch);
+        round.m_state.m_speed = round.m_state.m_way_speed = {0, 0, 0};
+    }
     return true;
 }
 
 bool CMorphBallMovement::find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const {
-    return find_ground(g_level_shapes->m_space, m1C8, *options.m_thing, state.m_place, {kDown, below, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &found);
+    const Vector3 down = is_on_surface() && may_hold(m_meets) ? toward_ground() : kDown;
+    return find_ground(g_level_shapes->m_space, m1C8, *options.m_thing, state.m_place, {down, below, std::numeric_limits<float>::max(), 0, flattest()}, nullptr, &found);
 }
 
 // Nothing holds it up. If it was on the ground, there may still be some a little below.
 void CMorphBallMovement::look_below(const MoveOptions& options, const MoveState& state) {
-    if (in_air) return;
+    if (in_air || is_on_surface()) return;
     Touch found;
     if (const bool holds = find_ground_at(options, state, 40, found); on_ground != holds) on_ground = holds, ground_changed();
     if (on_ground) return;
@@ -525,43 +690,103 @@ void CMorphBallMovement::look_below(const MoveOptions& options, const MoveState&
     kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
 }
 
+// What it is on is lost, or a smart object's: it rolls off, and may hold on again after a little.
+void CMorphBallMovement::let_go_in_move(MoveState& state) {
+    if (m_made_of == 2 && std::bit_cast<uint32_t>(m_normal.y) < 0xB4000000) {
+        state.m_speed = state.m_way_speed = {0, -400, state.m_speed.z};
+    }
+    move_as(BallWay::kRolls, true);
+    look_like_spider(true);
+    set_holds_on(true);
+    m_lost_it = holds_what_is_new = false;
+    no_hold_seconds = spider_waits;
+    constexpr uint16_t kActions = uint16_t(PlayerAction::kJump) | uint16_t(PlayerAction::kMove) | uint16_t(PlayerAction::kLook);
+    if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_for(spider_waits, {.actions = kActions, .to_right = true, .to_left = true}, false);
+}
+
 void CMorphBallMovement::round_done(const MoveRound& round) {
     keep_smart_object(round);
     MoveState& state = round.m_state;
-    if (!state.m_ground.m_collider) return look_below(round.m_options, state);
+    if (m_lost_it && !state.m_ground.m_collider) state.m_ground = kept_touch;
+    if (state.m_ground.m_collider) come_to_ground(round);
+    else look_below(round.m_options, state);
+    if (moves_as == BallWay::kHolds && kept_touch.m_collider && (kept_touch.m_collider->m_layers & kRotating)) move_as(BallWay::kRidesAlong, true);
+}
+
+void CMorphBallMovement::come_to_ground(const MoveRound& round) {
+    MoveState& state = round.m_state;
     // Left out: the queen's mouth, which holds the ball (+0x4E4).
     constexpr uint32_t kSmart = 0x40;
-    const Vector3 before = along_floor(in_air, kept_touch);
-    if (state.m_ground.m_collider->m_layers & (m1C8 | kSmart)) keep_touch(state.m_ground);
+    const Vector3 before = along_surface(false);
+    m_goes = times(before, way.x);
+    if (const uint32_t layers = state.m_ground.m_collider->m_layers; layers & (m1C8 | kSmart)) {
+        if (!is_on_surface()) keep_touch(state.m_ground);
+        else if (m_lost_it || (layers & kSmart)) let_go_in_move(state);
+    }
     const bool lands = in_air;
-    if (lands) in_air = false, air_changed();
+    if (lands && !is_on_surface() && !m_holds_on) in_air = false, air_changed();
     Touch found;
-    const bool holds = find_ground_at(round.m_options, state, 20, found) && !gives_way(found);
+    const bool holds = ((m_has_met && may_hold(m_meets)) || find_ground_at(round.m_options, state, 20, found)) && !gives_way(found);
+    if (holds) {
+        if (jumped_off) {
+            jumped_off = false, takes_stick = true;
+            if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_nothing();
+        }
+        if (m_is_spider && stops_once_it_holds) {    // left out: the dust, or drops of oil, that are seen
+            state.m_speed = state.m_way_speed = {0, 0, 0};
+            m_lost_it = is_on_surface() && state.m_ground.m_surface == 3;
+            stops_once_it_holds = false;
+        }
+        if (in_air) in_air = false, air_changed();
+    }
     if (on_ground != holds) on_ground = holds, ground_changed();
+    m_goes = state.m_way_speed;
     if (lands) landed();
     if (lands && stands()) {                         // what it had along x goes along the floor now
-        const Vector3 along = along_floor(false, kept_touch);
+        const Vector3 along = along_surface(true);
         for (Vector3* const each : {&state.m_speed, &state.m_way_speed}) *each = plus(*each, times(along, canonical(dot(*each, before) - dot(*each, along))));
     }
     if (holds) stand_on(kept_touch.m_collider.get());
 }
 
 void CMorphBallMovement::done(const MoveOptions& options, const Motion&, MoveState& state) {
+    if (m_lost_it && !state.m_ground.m_collider) state.m_ground = kept_touch;
     if (!state.m_ground.m_collider) return look_below(options, state);
-    Touch found;
-    const bool holds = find_ground_at(options, state, 20, found);
+    bool holds = m_has_met && may_hold(m_meets);
+    if (!holds) {
+        Touch found;
+        holds = find_ground_at(options, state, 20, found);
+        if (holds) m_meets = found;
+    }
+    if (holds && jumped_off) jumped_off = false, takes_stick = true;
     if (holds && in_air) in_air = false, air_changed();
     if (on_ground != holds) on_ground = holds, ground_changed();
+    if (!holds || !m_has_met || gives_way(m_meets)) return;
+    listen_to_what_it_meets();
+    keep_touch(m_meets);
 }
 
-void CMorphBallMovement::ask_to_stand_up() {
+void CMorphBallMovement::change_or_hold() {
     if (asks_for_samus == StandsUp::kNothing && whole(m_stick_y) >= whole(0.65f)) asks_for_samus = StandsUp::kCrouched;
     const StandsUp how = std::exchange(asks_for_samus, StandsUp::kNothing);
-    if (before_samus_seconds <= 0 && how != StandsUp::kNothing) ask_for_samus(*g_game, true, false, how, StringId(), false);
+    if (before_samus_seconds <= 0 && how != StandsUp::kNothing && !m_holds_on) ask_for_samus(*g_game, true, false, how, StringId(), false);
+    if (!is_on_surface() && !was_thrown_now && m_asks_to_hold && has_spider_ball()) {
+        look_for_something_to_hold();
+    } else {
+        was_thrown_now = false;
+        look_like_spider(m_holds_on);
+    }
+    m_asks_to_hold = false;
 }
 
-// Left out: the boost, which only some hits end.
+// From a wall or a ceiling the Spider Ball only drops. Left out: that one boss's hits throw it from there too; the boost, which only some hits end.
 void CMorphBallMovement::thrown(const Vector3& by) {
+    const bool drops = is_on_surface() && kept_touch.m_collider && std::bit_cast<uint32_t>(kept_touch.m_contact.m_toward.y) < 0xBF333333;   // -0.7
+    move_as(BallWay::kRolls, true);
+    if (drops) {
+        takes_stick = true;
+        return;
+    }
     ask_for_nothing();
     set_speed(by);
     constexpr uint16_t kActions = uint16_t(PlayerAction::kJump) | uint16_t(PlayerAction::kMove) | uint16_t(PlayerAction::kLook);
@@ -577,6 +802,7 @@ void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::
 // Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4).
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
+    const float turned = moves_as == BallWay::kRidesAlong ? ride_along() : 0;
     count_through_creatures(delta);
     if (!loses_speed && loses_on_ground && !in_air) lose_speed_again();
     count(delta);
@@ -585,29 +811,39 @@ void CMorphBallMovement::roll(float delta) {
     frame.from = frame.to = entity->place;
     origin = frame.from.place();
     origin_angles = frame.from.angles();
-    const Vector3 along = along_floor(in_air, kept_touch);
+    const Vector3 along = along_surface(false);
     go_faster(along, delta);
-    const float wanted_x = canonical(origin.x + canonical(speed.x * delta));   // it turns as if nothing were in its way
+    m_goes = times(along, way.x);
+    if (is_on_surface()) find_edges(kept_touch, true);
+    const Vector3 wanted = plus(origin, times(speed, delta));   // it turns as if nothing were in its way
     add_its_gravity(along);
     slow_down(along, delta);
     constexpr float kFastestDown = -10000;           // from 0x0033BCE0
     speed.y = speed.y <= kFastestDown ? kFastestDown : speed.y >= fastest_up ? fastest_up : speed.y;
+    if (is_on_surface() && in_oil_seconds > 0 && !m_lost_it) slide_on_oil();
     frame.go(entity->actor_class->scale, speed, added);
-    if (!goes_through_all()) move_through_level(frame);
+    if (!goes_through_all()) {
+        m_has_met = false;
+        m_meets = Touch();
+        move_through_level(frame);
+    }
     if (!(jumps && speed.y != 0) && is_over_gap()) {
         fall_into_gap();
         const Vector3 there = frame.to.place(), here = frame.from.place();
         frame.to.put_at(times(plus(there, here), 0.5f));
     }
     find_ground_height(frame);
-    frame.to.take_angles(turned_by_rolling(frame.to.angles(), wanted_x));
+    frame.to.take_angles(turned_by_rolling(frame.to.angles(), wanted, turned));
     frame.put(*entity);
     find_real_speed(delta);
     if (no_stick_seconds > 0) {
         no_stick_seconds = canonical(no_stick_seconds - delta);
         if (no_stick_seconds < 0) takes_stick = true;
     }
-    ask_to_stand_up();
+    if (!is_on_surface()) return change_or_hold();
+    const bool slides = moves_as == BallWay::kSlides;
+    step_on_surface(delta);
+    if (!slides || moves_as == BallWay::kSlides) find_oil();
 }
 
 }  // namespace msr::game

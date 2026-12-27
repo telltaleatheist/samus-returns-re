@@ -54,11 +54,12 @@ void Collider::set_layers(uint16_t layers) {
     const uint16_t before = m_layers;
     m_layers = layers;
     if (m_space) m_space->change_layers(*this, before, layers);
-    tell_of_change();
+    tell_of_change(true);
 }
 
-void Collider::tell_of_change() const {
-    for (ColliderListener* const each : m_listeners) each->collider_changed();
+void Collider::tell_of_change(bool only_layers) const {
+    const auto listeners = m_listeners;              // one may stop listening now
+    for (ColliderListener* const each : listeners) each->collider_changed(*this, only_layers);
 }
 
 void Collider::add(ColliderListener& listener) {

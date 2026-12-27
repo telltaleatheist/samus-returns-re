@@ -357,7 +357,12 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         say(b->falling_seconds, b->loses_speed, b->loses_on_ground, b->loses_once_turned, b->through_creatures_seconds, b->through_creatures, wants(PlayerChange::kToSamus));
         if (const auto* const its = dynamic_cast<const CInputComponent*>(entity.way(Way::kInput)))
             say(its->m_ignored_seconds, uint32_t(its->m_ignored.actions), its->m_ignored.to_right, its->m_ignored.to_left, uint32_t(its->m_hearers.size()));
-        said += "\n";
+        said += "\nspider", say(uint32_t(b->moves_as), b->jumped_off, b->stops_once_it_holds, b->takes_button, b->pushed_x), say_all({b->m_goes, b->m_way_before});
+        say(b->stick_followed.x, b->stick_followed.y, b->since_turned, b->m_has_met, b->no_hold_seconds, b->holds_what_is_new, b->m_holds_on, b->m_asks_to_hold, b->m_is_spider, b->spider_seconds);
+        say(b->m_lost_it, b->m_at_corner, b->in_oil_seconds, b->slides_back, b->was_thrown_now, b->m_ground_angle), said += "\n";
+        said += "edges", say(b->m_polygons != nullptr, b->m_polygon != nullptr, b->m_edge, b->m_next_edge, b->m_on.from.x, b->m_on.from.y, b->m_on.to.x, b->m_on.to.y);
+        say(b->m_next.from.x, b->m_next.from.y, b->m_next.to.x, b->m_next.to.y), say_all({b->m_next_normal, b->m_normal}), say(b->m_made_of, b->m_next_made_of, b->m_goes_forward), said += "\n";
+        say_touch("meets", b->m_meets);
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
@@ -409,7 +414,7 @@ void with_ball(std::unique_ptr<GameObject>& game) {
 // What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit.
 void fill(CInventoryComponent& bag, uint32_t has) {
     uint32_t bit = 1;
-    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL", "ITEM_SPRING_BALL", "ITEM_GRAVITY_SUIT"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
+    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL", "ITEM_SPRING_BALL", "ITEM_GRAVITY_SUIT", "ITEM_SPIDER_BALL"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
 }
 
 }  // namespace
@@ -439,6 +444,7 @@ int main() {
     static TestInput test_input;
     static Locked locked;
     static CInputComponent balls_input;
+    struct BallsLife : CLifeComponent { HitResult hit(Hit&) override { return HitResult::kNothing; } } balls_life;
     CInventoryComponent bag;
     std::unique_ptr<CCharClassAimComponent> its_aim;
     CCharClassComponent its_gun;
@@ -582,7 +588,10 @@ int main() {
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
             case 'I':
-                fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball
+                fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 32, the Spider Ball
+                balls_life.m_cannot_be_hurt = step.b != 0;
+                if (dynamic_cast<CMorphBallMovement*>(movement)) entity->ways[static_cast<size_t>(Way::kLife)] = &balls_life;
+                break;
             case 'Y': {                                           // she has an aim and a gun, with five of the aim's settings
                 its_aim = std::make_unique<CCharClassAimComponent>();
                 its_aim->name = StringId("AIM"), its_gun.name = StringId("GUN");
@@ -750,6 +759,7 @@ int main() {
                 break;
             }
             case 'L': level->m_walls[step.a].m_collider->set_layers(uint16_t(step.b)); break;       // a wall is on other layers
+            case '%': level->m_walls[step.a].m_collider->m_place = read_one<Matrix>(); break;       // a wall is turned
             case 'U': level->m_walls[step.a].m_collider->m_whose = Whose::kEntitys; break;          // a wall is someone's
             case ',': {                                           // the ball that she could be goes about in one of her own colliders
                 static CMorphBallMovement balls;

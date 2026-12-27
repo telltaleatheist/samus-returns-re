@@ -35,7 +35,7 @@ struct SamusHanging :                                // @ 0x003BBD34
     static constexpr uint32_t k3dsSize = 0x58;
 
     explicit SamusHanging(CSamusMovement* whose) : SamusWay(whose, MovesAs::kHangs) {}
-    void collider_changed() override;                // whether the edge is still there. Its other vtable's +0x00. @ 0x005E3B70
+    void collider_changed(const Collider& which, bool only_layers) override;   // whether the edge is still there. Its other vtable's +0x00. @ 0x005E3B70
 
     Vector3 m_stand{0, 0, 0};                        // +0x10, where she stands after she climbed
     Vector3 m_edge{0, 0, 0};                         // +0x1C, as high as it, and her width beside it

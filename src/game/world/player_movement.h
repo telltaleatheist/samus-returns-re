@@ -58,7 +58,9 @@ class CPlayerMovement : public CCharacterMovement {
 
     float m_stick_x = 0;                             // +0x1F4, in the last step
     float m_stick_y = 0;                             // +0x1F8
-    // +0x1FC not kept, 24 bytes: the other stick's in the last step, and not known; all but +0x204, which is -0.3, and +0x208 are set back by stop()
+    // +0x1FC not kept, 16 bytes: the other stick's in the last step, -0.3, and whether the ground turns
+    float m_ground_angle = 0;                        // +0x20C, of what the ball rides along with
+    // +0x210 not kept, 4 bytes: how large that is
     bool m_stick_is_forced = false;                  // +0x214
     Vector2 m_stick{0, 0};                           // +0x218, in place of the real one's
     float m220 = 0;                                  // +0x220, seconds in which the stick doesn't move her in the air; they run out while there is a level

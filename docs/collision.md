@@ -26,8 +26,8 @@ Polygons: a count; for each its count of corners, a number (+0x18, close to 0), 
 around it. Then the box around all, and a byte that says whether the boxes of the edges follow (0x1919E4): a tree of them, below.
 
 What an edge is made of: 1 almost always, 2 for 607 of 23,318 corners in 17 files, 3 for three and 0 for eight. The ball's movement keeps the number of the edge it is on and of the next one
-(0x338B0C, in +0x39C and +0x3A0; 1 on any other shape, 0x33F73C). On 2 and 3 the Spider Ball lets go (0x33D224), and on 2 one of two sounds plays whose names begin with "spiderball_oil_out"
-(0x33D5F4). So 2 is most likely the oil it can't hold on to. Samus can't jump off a wall of it either (0x2C5E70). Whoever is told of a contact with an edge gets the number too (0x5CE14C). What sets 3 and 0 apart: not checked.
+(0x338B0C, in +0x39C and +0x3A0; 1 on any other shape, 0x33F73C). On 2 and 3 the Spider Ball slides, and overhead it drops (0x33D224; [movement.md](movement.md), "The Spider Ball"), and on 2 one of two sounds plays whose names begin with "spiderball_oil_out"
+(0x33D5F4). So 2 is most likely the oil it slides on. Samus can't jump off a wall of it either (0x2C5E70). Whoever is told of a contact with an edge gets the number too (0x5CE14C). What sets 3 and 0 apart: not checked.
 
 ## The layers (0x1B3F1C)
 

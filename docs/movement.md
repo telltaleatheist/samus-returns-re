@@ -343,7 +343,7 @@ Checked by `samus_locks` and `samus_locks_in_first_level` against the original, 
 
 ### What the ball needs
 
-Ported is the way there and back, below, and the ball while it rolls. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Ball, climbing into gaps, and becoming the ball by a hit.
+Ported is the way there and back, below, the ball while it rolls, and the Spider Ball. Bombs are in [shots.md](shots.md), "The ball's bombs". Not ported: the Spider Boost, climbing into gaps, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
@@ -357,7 +357,7 @@ Sizes are bytes of the original's code.
   uses at 0x33D1DC). So it belongs to the ball, not to climbing. Three more calls through +0xD4 (0x3A056C, 0x519C78, 0x4A85F4) weren't looked into.
 - **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8) and 0x5AFB00 (284; also 0x398514, 0x399A7C), the last three ported. It ends as the ball,
   by "climb1m2mb" and "climb2m2mb", so it comes after it.
-- **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, round a corner and on something
+- **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, on oil and on something
   round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
 
 Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands", but for the two sounds; "The ball rolls" below says how it goes.
@@ -381,7 +381,7 @@ Each function with its size. "Part" says how much of a function rolling reaches,
 |---|---|
 | jumps, with "ITEM_SPRING_BALL" | 0x342FD0 (384) may, 0x342B48 (680) and its end 0x342E78 (344), 0x34320C (12), 0x341EC0 (8) |
 | bombs | 0x33C760 (1,288) thrown by one, 0x5B23C0 (224) whether it may be, 0x5B1DF8 (576) which way |
-| the Spider Ball | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) seen and heard, 0x340FF0 (564) on something round |
+| the Spider Ball, ported but for what is seen and heard ("The Spider Ball" below) | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) the last six seen and heard, 0x340FF0 (564) on something round |
 | the Spider Boost | 0x33FFEC (124) begins, 0x33C69C (196), 0x341684 (1,096), 0x34145C (268), 0x33F458 (740) ends at a wall |
 | names | 0x33DD6C, 0x340928, 0x341224, 0x341ACC (20 each) |
 
@@ -448,15 +448,33 @@ along x goes along the floor.
 - **Nothing slows it** without the stick (+0x306) until it is on the ground or the stick turns it round in the air (+0x307, +0x308).
 
 While the player is slowed the speed is 0.72 of that, and less with each throw before the ball is on the ground again (+0x4BC, `CTunableMorphBallMovement`'s five factors). Left out: that something may forbid it (the game's +0x130 and +0x134, which hold off the Spider Ball too; what sets them wasn't
-found); and what a bomb does to the Spider Ball, which lets go when it is near enough.
+found). The Spider Ball lets go when the bomb is near enough, and is thrown like any other.
 
 **The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
 a block that gives way under it. While the player is slowed it jumps at 0.72 of that. Left out: the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
+**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
 and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
+
+### The Spider Ball
+
+`src/game/world/spider_ball.cpp`; what it shares with the ball that rolls is in `ball_movement.cpp`. With the item "ITEM_SPIDER_BALL" the ball holds on to what it touches for as long as **L** is held. That is the button for the free aim, which the ball has no use for; [config.md](config.md) has the keys for it. No touch and no button of its own.
+
+- **It takes hold** (0x337A2C, 0x33EF2C) of anything it hits while the button is down, whatever way that lies. As the button is pressed in the air it also takes a floor, or a wall to the right or left, up to 20 away. A ball a little smaller (0.97) must have room there. Not while it can't be hurt, so not in the moments after a hit.
+- **It goes along** the surface at up to 350 a second, with no gravity but toward it. The game knows the edge under it and the next one (0x338B0C), puts it right on the edge after each move (0x3380EC), and turns it about the corner between two.
+- **The stick** (0x3395C4) counts along the surface: on a wall up is up. Pushed straight at the wall or away from it, it goes on to the next edge round the nearer corner that lies another way, or to a wall within 400 on either side. Turned round within 0.2 seconds, it turns the ball round, however the wall lies by then.
+- **It lets go** with the button, by a hit, by a bomb near enough, and when what it is on goes away and nothing else is within 5. By a hit on a wall or a ceiling it only drops. Off a ceiling the stick goes on to the same side as the ball went.
+- **The jump**, with the Spring Ball, goes away from the surface in one of eight directions, half as strong to the side, and half as strong downward. For 0.01 seconds it doesn't take the same surface again, and for 0.2 the stick does nothing.
+- **On oil** (an edge of kind 2 or 3) it slides (0x33DBF4): the way 4, pulled down by 15,000, 25,000 or 5,000 by how the stick and the slope lie, for 0.25 seconds after the last oil. On a level piece it holds; on oil overhead it drops.
+- **On a circle that turns**, on a collider of the layer "ROTATING", it is carried round (0x340FF0).
+- **A quirk on boxes:** when the ball lies just on a box, the search for the surface under it (0x33FF40, 20 deep) may miss by a rounding. Then the original puts it at the box's nearest corner, however far. The walls of levels are polygons, where this doesn't happen; which things have boxes that it may hold on to wasn't looked at.
+
+In Area 1 it climbs the shaft to the last save station: up the left wall, along under the ledge, round its edge ([area1.md](area1.md)).
+
+**Left out:** what is seen and heard (its look and effects in 0x33E830, dust and drops in 0x341EC8, 0x33AE60 and 0x3432AC, 0x33F2DC, the splash 0x34034C, the sounds 0x33D5F4, 0x33DD80, 0x33F990); the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
+walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); and the game's +0x130 and +0x144, which forbid it.
 
 
 ## Samus walks and runs
@@ -583,6 +601,8 @@ After these: the grapple, water, being hit, the ball
 - `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back, turned off and on, jumping, and thrown by bombs beside it from every side, with what holds it lying any way. Nothing stops it: +0x140 is set. Answered
   with "no": effects and sounds. Skipped: what its model is told (0x343240 to 0x343270).
 - `ball_in_level`: the same between walls and steps, on a floor of lines with slopes, under ceilings as low as the ball, on shelves, with creatures, over gaps a little wider or narrower than the ball, and over blocks that give way, at any speed of time.
+- `spider_ball`: the ball with the Spider Ball and its button, 180 runs of 90 steps on drawn floors, rocks and caves of polygons, a third of all with oil, on boxes, and on circles, two of which turn; with all that `ball_rolls` does to it, and walls that change their layers. After each step the edges it is on, what it meets and all its waits are compared too. Answered with "no": what is seen and heard, and the Energy Shield. Not drawn: blocks that give way under it.
+- `spider_ball_in_play`: the game itself in Area 1, by the keys that the settings have. Samus takes the item, rolls up a wall, lets go, and climbs the shaft to the last save station. The gulluggs there are off, as their hits make it let go. Ours alone.
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.

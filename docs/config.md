@@ -49,7 +49,7 @@ fails instead of writing among a player's files.
 | Control | Key | Gamepad |
 |---|---|---|
 | A, B, X, Y | L, K, I, J | the right, bottom, top and left face button, by place and not by letter |
-| L, R | Q, E | the shoulder buttons |
+| L, R (L held: aims freely, and as a ball holds on to walls with the Spider Ball) | Q, E | the shoulder buttons |
 | ZL, ZR | U, O | the triggers |
 | START, SELECT | Return, Backspace | start, none: SELECT does what START does |
 | the whole map, which the 3DS has no button for | M | back |

@@ -40,9 +40,9 @@ template <class See> void visit_edges(const PolygonsShape& shape, const Bounds2&
 
 // Puts a contact with polygons where they are, and tells of it. vtable 0x006E7710
 struct EdgeTeller {
-    ShapeListener* const listener;
-    const Vector3 at;
-    const bool swaps = false;                        // whether a contact's two directions change places
+    ShapeListener* const listener;                   // +0x18
+    const Vector3 at;                                // +0x04
+    const bool swaps = false;                        // +0x10, bit 0x2: whether a contact's two directions change places
 
     uint32_t tell(const Polygon& polygon, uint32_t edge, Contact contact) const {   // @ 0x00545740
         if (!listener) return kTouched;

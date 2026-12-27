@@ -163,7 +163,7 @@ bool CSamusMovement::take_hold(StepFrame& frame) {
     return true;
 }
 
-void SamusHanging::collider_changed() {
+void SamusHanging::collider_changed(const Collider&, bool) {
     CSamusMovement::Edge edge;
     if (!m_whose->find_edge(m_edge, negated(m_away), &edge)) m_gone = true;
 }

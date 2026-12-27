@@ -30,11 +30,13 @@ uint16_t layers_of(std::string_view names);          // @ 0x001B3F1C
 // By the class of the part whose it is: 0x00790778, 0x0079BF74 and 0x00798340.
 enum class Whose : uint8_t { kNobodys, kEntitys, kLevels, kBlocks };
 
+class Collider;
+
 class ColliderListener {
  public:
     static constexpr uint32_t k3dsSize = 4;
     virtual ~ColliderListener() = default;
-    virtual void collider_changed() = 0;             // table +0x00; there it is told which one, and what of it: 1, its shape, 2, its layers
+    virtual void collider_changed(const Collider& which, bool only_layers) = 0;   // table +0x00; there it is told what of it: 1, its shape, 2, its layers
 };
 
 // vtable 0x006E776C
@@ -45,7 +47,7 @@ class Collider {                                     // @ 0x001D279C
 
     // Its groups change too. In a tree its new layers count from the next sort on.
     void set_layers(uint16_t layers);                // @ 0x001D2730
-    void tell_of_change() const;                     // @ 0x001ED054
+    void tell_of_change(bool only_layers = false) const;   // @ 0x001ED054
     void add(ColliderListener& listener);            // once at most. In 0x003BBB80
     void remove(ColliderListener& listener);         // in 0x003BAEF8
     // The shape's box, or the place alone without a shape.

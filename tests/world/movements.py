@@ -40,6 +40,7 @@ ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
 landed = 0
+TURNS = 180                                                     # of the Spider Ball
 wet = None                                                      # chance, for runs in which what is on the move is slowed now and then
 current = None                                                  # the original's level that is asked
 
@@ -68,9 +69,9 @@ def amount_of():
 
 
 def has_ball():
-    """0x1C895C, asked for the ball, for the Gravity Suit, or by the ball for the Spider Ball, which nobody has."""
+    """0x1C895C, asked for the ball, for the Gravity Suit, or by the ball for the Spider Ball."""
     asked = word(guest.arg(1))
-    with_float(1 if current.items & (16 if asked == word(0x7086CC) else 4) and asked != word(0x708700) else 0)
+    with_float(1 if current.items & {word(0x7086CC): 16, word(0x708700): 32}.get(asked, 4) else 0)
     return 0
 
 
@@ -100,6 +101,12 @@ def ignores():
     return 0
 
 
+def ignores_nothing():
+    """0x2D7F64."""
+    current.ignored = (0, 0, 0, 0)
+    return 0
+
+
 def hears():
     """0x2D8FC0."""
     current.hearers = *(each for each in current.hearers if each != guest.arg(1)), guest.arg(1)
@@ -118,7 +125,7 @@ def begins_ball(*_):
 
 
 for at, its in ((0x186F58, amount_of), (0x1C895C, has_ball), (0x5A46E4, lambda: 1), (0x1F2074, to_ball), (0x593378, lambda: 0), (0x2AAA18, lambda: 0), (0x2A1A94, lambda: 0), (0x29EB7C, lambda: 0),
-                (0x2D7D80, ignores), (0x2D8FC0, hears), (0x2D906C, deaf_to)):
+                (0x2D7D80, ignores), (0x2D7F64, ignores_nothing), (0x2D8FC0, hears), (0x2D906C, deaf_to), (0x5A9960, lambda: current.unhurt)):
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 uc.hook_add(guest.UC_HOOK_CODE, begins_ball, begin=0x2CA734, end=0x2CA734)
@@ -169,6 +176,7 @@ class Original(moves.Original):
     wants_samus = 0                                             # and 0x1A52D8
     has_actions = False
     ignored, hearers = (0, 0, 0, 0), ()                         # of the ball's input
+    unhurt = 0                                                  # 0x5A9960
     wants_ball = 0                                              # 0x1F2074 was called since the last answer, and with what
 
     def __init__(self, walls, in_use):
@@ -183,7 +191,7 @@ class Original(moves.Original):
         guest.put(0x791D04, 0, 0, 0)
         global current
         current = self
-        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x7086CC, b"ITEM_GRAVITY_SUIT"), (0x708704, b"ITEM_SPRING_BALL"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
+        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x7086CC, b"ITEM_GRAVITY_SUIT"), (0x708704, b"ITEM_SPRING_BALL"), (0x708700, b"ITEM_SPIDER_BALL"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
                          (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708DA8, b"spinfall"), (0x70854C, b"Ignore Crouch"), (0x74EDA0, b"spinfall2mb"), (0x74EDA4, b"Ignore Morphball"),
                          (0x74ED98, b"Need Smallest Hittable"), (0x74ED9C, b"To Morph Collider"),
                          (0x74EDA8, b"Ignore Crouch End"), (0x74EDAC, b"Instant Morphball Conversion"), (0x7086DC, b"ITEM_MORPH_BALL"), (0x7080E4, b"crouch2relax"), (0x7080E8, b"crouch2relaxshot"),
@@ -192,6 +200,9 @@ class Original(moves.Original):
         guest.put(word(0x32A9B0), 3)                              # what of a place isn't known any more, 0x634E24
         guest.put(word(0x344218) + 0x44, 0, 0xBF800000, 0)        # CMovementComponent's way down
         guest.put(0x791D1C, 0, 0x3F800000, 0, 0, 0xBF800000, 0)   # and Samus's up and down (0x619780)
+        guest.put(0x791500, 0, 0x3F800000, 0, 0, 0xBF800000, 0)   # the ball's, and in two dimensions up, down, right and left
+        guest.put(0x74D584, 0, 0)
+        guest.put(0x74D594, 0, 0x3F800000, 0, 0xBF800000, 0x3F800000, 0, 0xBF800000, 0)
         for at, text in ((0x74ED88, b"CharacterNotSupported"), (word(0x2CAD0C), b"Stand Collider"), (word(0x36EA84), b"fall")):   # 0x619908
             guest.new_name(at, text)
         guest.put(word(0x2CD098), word(word(0x2CD09C)) + 4)       # a sound's name that is none
@@ -257,7 +268,7 @@ class Original(moves.Original):
         put_floats(self.kind + 0xF4, scale)
         if player == BALL:
             guest.put(self.entity + 0x13C, self.stick)
-            guest.put(self.entity + 0x130, self.aim)             # its life part, where it says whether it is the Spider Ball
+            guest.put(self.entity + 0x12C, self.aim, self.aim)   # its life part
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
         self.heard, self.items = self.room("heard", 0x18 * 20), 0
@@ -359,7 +370,7 @@ class Original(moves.Original):
             self.its(0x138 if a else 0x134)
         elif what == "5":
             put_floats(self.vector, *numbers)
-            guest.call(0x34093C, self.moving, self.vector, 0)
+            guest.call(0x34093C, self.moving, self.vector, self.room("a hit that nobody gave", 0x40))
         elif what == "8":                # a bomb goes off beside it, 0x33C760. a: what holds it lies another way
             if a and behind(word(self.moving + 0xA0)):
                 uc.mem_write(self.moving + 0xB4, more[12:])
@@ -372,8 +383,8 @@ class Original(moves.Original):
             found["bombs that throw it aside"] += abs(now[0]) >= 600
         elif what in "67":
             guest.call({"6": 0x342DF0, "7": 0x33D17C}[what], self.moving)
-        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit
-            self.items = a
+        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball, 16, the Gravity Suit, 32, the Spider Ball; b: nothing hurts it
+            self.items, self.unhurt = a, b
             guest.put(self.entity + 0x18C, self.stick)
         elif what == "~":                # what slows whoever plays, a: how many places; b: 1, the chest is under, 2, in water, 4, this one plays; how much time, the impulse and five throws by bombs keep
             game = word(finds.THE_GAME)
@@ -396,6 +407,10 @@ class Original(moves.Original):
             has_room = uc.reg_read(guest.R[0])
             found[("no room", "room")[has_room] + (", moved" if has_room and bytes(uc.mem_read(self.vector, 12)) != more else "")] += 1
             return [*self.lines(), "room" + bits(has_room, *words(self.vector, 3))]
+        elif what == "L":
+            guest.call(0x1D2730, self.colliders[a], b)
+        elif what == "%":
+            uc.mem_write(self.colliders[a] + 0x34, more)
         elif what == "=":                # it is put on the ground there
             put_floats(self.vector, *numbers[:3])
             guest.put(self.entity + 0x160, model := self.room("model", 0x40))
@@ -623,6 +638,10 @@ class Original(moves.Original):
             lines.append("ball" + bits(*words(at + 0x2B0, 4), *words(at + 0x1F4, 2), *words(at + 0x3C0, 4), *words(at + 0x3DC, 2), byte(at + 0x3AC), byte(at + 0x3BD), word(at + 0x2F4), word(at + 0x300),
                                        word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), byte(at + 0x2E9), byte(at + 0x2EA), word(at + 0x4D8), *uc.mem_read(at + 0x306, 3), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
             self.wants_samus = 0
+            lines.append("spider" + bits(word(at + 0x284), byte(at + 0x304), byte(at + 0x305), byte(at + 0x3AD), byte(at + 0x3BC), *words(at + 0x3B0, 3), *words(at + 0x3E8, 3), *words(at + 0x3D0, 3), byte(at + 0x42C), word(at + 0x434),
+                                         *uc.mem_read(at + 0x440, 1), *uc.mem_read(at + 0x44C, 3), word(at + 0x450), byte(at + 0x454), byte(at + 0x455), word(at + 0x458), byte(at + 0x460), byte(at + 0x470), word(at + 0x20C)))
+            lines.append("edges" + bits(*(int(each != 0) for each in words(at + 0x354, 2)), *words(at + 0x35C, 18), byte(at + 0x3A4)))
+            lines.append(self.touched("meets", at + 0x3F4))
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
@@ -861,12 +880,17 @@ def lets_play(_uc, _address, _size, _data):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
 
-BALLS_LOOK = 0x33E830, 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840, 0x103580   # its effects and sounds, and the chance that chooses one
+BALLS_LOOK = 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840, 0x103580, 0x5A47DC, 0x34034C, 0x33D5F4, 0x33DD80, 0x17FF4C, 0x26A488   # its effects and sounds, and the chance that chooses one; and the Energy Shield
 
 
 def without_model(*_):
     """0x343240 to 0x343270: its model is told to look like the ball."""
     uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x343274)
+
+
+def unseen(*_):
+    """0x33E8EC to 0x33EB04: that it is the Spider Ball is seen and heard."""
+    uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x33EB08)
 
 
 def samus_wanted():
@@ -876,6 +900,7 @@ def samus_wanted():
 
 def answers_nothing(*functions):
     if 0x343240 not in guest.HOOKS:
+        guest.HOOKS[0x33E8EC] = uc.hook_add(guest.UC_HOOK_CODE, unseen, begin=0x33E8EC, end=0x33E8EC)
         guest.HOOKS[0x343240] = uc.hook_add(guest.UC_HOOK_CODE, without_model, begin=0x343240, end=0x343240)
     for at in functions:
         guest.CALLED[at] = lambda: 0
@@ -939,21 +964,24 @@ def begins_jump(*_):
     found["jumps"] += 1
 
 
-def roll_about(both, rng, steps, through):
-    """What the ball hears and what is done to it before each step. `through`: 2, nothing stops it."""
+def roll_about(both, rng, steps, through, spider=False, often=1):
+    """What the ball hears and what is done to it before each step. `through`: 2, nothing stops it. `spider`: it has the Spider Ball, and its button is held most of the time.
+    `often`: how much of what isn't its stick or that button."""
     move, look, pressed, held, released = 1, 2, 1, 2, 3
     pushes = (-1, 1, 0.05, -0.1, 0.1001, 0.3, -0.31, 0.5, 0.7, -0.71, 0.75, -0.75, 0.9, 0)
     now, button = {move: 0, look: 0}, False
-    both.do("I", rng.choice((8, 8, 9, 9, 1)))
+    has = rng.choice((8, 8, 9, 9, 1)) | spider * 32
+    both.do("I", has)
+    holds = False
     for step in range(steps):
-        what = rng.random()
+        what = rng.random() / often
         said = []
-        if rng.random() < 0.02:
+        if rng.random() < 0.02 * often:
             both.do("5", more=floats(rng.choice((-1, 1)) * rng.uniform(100, 700), rng.uniform(0, 900), 0))
             found["throws"] += 1
-        elif rng.random() < 0.01:
+        elif rng.random() < 0.01 * often:
             both.do(rng.choice("67"))
-        if rng.random() < 0.05:
+        if rng.random() < 0.05 * often:
             turn = rng.choice((0, math.pi / 4, math.pi / 2, math.pi, -math.pi / 2, rng.uniform(-4, 4)))   # how what holds it lies, now and then
             both.do("8", rng.random() < 0.5, more=floats(rng.choice((0, 0, 20, -20, 21, -30, 60, -90)), rng.choice((-13, -13, -13, -90, 30, 0)), rng.choice((0, 50)), -math.sin(turn), -math.cos(turn), 0))
             found["bombs"] += 1
@@ -972,9 +1000,20 @@ def roll_about(both, rng, steps, through):
             said.insert(rng.randrange(len(said) + 1), (0x20, released, 0))
         elif button:
             said.insert(rng.randrange(len(said) + 1), (0x20, held, 1))
-        elif rng.random() < 0.12:
+        elif rng.random() < 0.12 * often:
             button = True
             said += [(0x20, pressed, 1)] + [(0x20, held, 1)] * (rng.random() < 0.9)
+        if spider:
+            if holds and rng.random() < 0.03:
+                holds = False
+                said.insert(rng.randrange(len(said) + 1), (0x40, released, 0))
+            elif holds:
+                said.insert(rng.randrange(len(said) + 1), (0x40, held, 1))
+            elif rng.random() < 0.4:
+                holds = True
+                said += [(0x40, pressed, 1)] * (rng.random() < 0.9) + [(0x40, held, 1)] * (rng.random() < 0.9)
+            if rng.random() < 0.02 * often:
+                both.do("I", has ^ rng.choice((0, 0, 32)), rng.random() < 0.2)
         if rng.random() < 0.02:
             said.insert(rng.randrange(len(said) + 1), (0x4000, pressed, 0))
         if said and rng.random() < 0.95:
@@ -1121,6 +1160,10 @@ def a_circle(name, radius, y):
     return name + b"\0\0\0NONE\0\1CIRCLE\0" + floats(0, y, 0, radius)
 
 
+def a_wheel(name, radius, x, y, layer):
+    return name + b"\0\0\0" + layer + b"\0\1CIRCLE\0" + floats(x, y, 0, radius)
+
+
 def made_up_samus(*more):
     radius, length, short = HERS
     high = length / 2 + radius
@@ -1132,7 +1175,8 @@ def a_floor(*corners, name=b"floor", layer=b"GENERIC", surface=0):
     """One of polygons, closed, its corners in the order that has the ground outside of it."""
     xs, ys = zip(*corners)
     box = floats(min(xs), min(ys), max(xs), max(ys))
-    data = struct.pack("<IIf?", 1, len(corners), 7, True) + b"".join(struct.pack("<2fI", *each, surface) for each in corners) + box + box + b"\0"
+    each_of = surface if isinstance(surface, list) else [surface] * len(corners)
+    data = struct.pack("<IIf?", 1, len(corners), 7, True) + b"".join(struct.pack("<2fI", *each, its) for each, its in zip(corners, each_of)) + box + box + b"\0"
     return name + b"\0\0\0" + layer + b"\0\1POLYCOLLECTION2D\0" + floats(0, 0, 0) + data
 
 
@@ -1429,10 +1473,57 @@ def samus_on_blocks(rng):
     return summary()
 
 
+def spiders(rng):
+    """As the Spider Ball, with its button (0x40): over floors, walls, ceilings and round corners, of polygons, boxes and circles, on oil, on what turns and what goes away."""
+    samus_wanted()
+    answers_nothing(*BALLS_LOOK)
+    guest.CALLED.pop(0x1ED054)
+    uc.hook_del(guest.HOOKS.pop(0x1ED054))
+    ground = a_box(b"ground", b"GENERIC", 9000, 200)
+    for turn in range(TURNS):
+        bumpy = [rng.choice((0, 0, 0, 30, -40, 120)) for _ in range(8)]
+        rock = [(-300, 200 + bumpy[0]), (-300, 500), (-150 + bumpy[1], 600), (0, 600 + bumpy[2]), (200, 600), (300, 450 + bumpy[3]), (300, 200), (100, 200 + bumpy[4]), (0, 260), (-100, 200)]
+        cave = [(-700, -300), (-700, 1000), (700, 1000), (700, -300), (400, -300), (400, 100), (500, 200 + bumpy[5]), (500, 600), (300, 800), (-300, 800 + bumpy[6]), (-500, 600), (-500, 300), (-350, 100), (-350, -300)][::-1]
+        oily = [rng.choice((1, 2, 2, 3)) for _ in range(14)] if turn % 12 >= 6 else [1] * 14
+        boxes = [a_box(b"box_%d" % i, b"GENERIC", rng.uniform(60, 400), rng.uniform(60, 400), rng.uniform(-500, 500), rng.uniform(150, 700)) for i in range(4)]
+        wheels = [a_wheel(b"wheel_%d" % i, rng.uniform(50, 200), 500 * i - 500, rng.uniform(250, 420), b"GENERIC|ROTATING" if i < 2 else b"GENERIC") for i in range(3)]
+        kind = turn % 6
+        walls = ((a_floor(*rock, name=b"rock", surface=oily), ground), (a_floor(*cave, name=b"cave", surface=oily), a_floor(*rock[::1], name=b"rock", surface=oily)), (*boxes, ground), (*wheels, ground),
+                 (a_floor(*cave, name=b"cave", surface=oily), *boxes[:2]), (a_floor(*rock, name=b"rock", surface=oily), a_box(b"wall", b"GENERIC", 100, 1000, 330, 500), ground))[kind]
+        both = Both(a_file(*walls), False)
+        both.make(a_file(a_circle(b"Character", 40, 0)), player=BALL, greatest=rng.choice((60, 38)), follows=1)
+        start(both, rng, (rng.uniform(-450, 450), rng.choice((141, 141, 150, 700, 750, rng.uniform(141, 750))), 0), rng.choice((-1, 1)))
+        both.do("3", 0, more=floats(0, -1, 0, 0, 0))
+        angle = 0
+        for step in roll_about(both, rng, 90, 0, spider=True, often=(1, 0.15, 0.15)[turn // 6 % 3]):
+            if kind == 3:
+                angle += rng.choice((0.02, 0.02, 0.05))
+                c, s = math.cos(angle), math.sin(angle)
+                for i in (0, 1):
+                    x, y = struct.unpack("<2f", wheels[i][-16:-8])
+                    both.do("%", i, more=floats(c, -s, 0, x - c * x + s * y, s, c, 0, y - s * x - c * y, 0, 0, 1, 0, 0, 0, 0, 1))
+            if rng.random() < 0.01:
+                which = rng.randrange(len(walls))
+                both.do("L", which, rng.choice((0x40, 9)))
+                both.do("L", which, 1)
+            both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
+            moving = both.original.moving
+            way = word(moving + 0x284)
+            found[f"steps, way {way}"] += 1
+            if way != 1:
+                up = -real(moving + 0xB8)
+                found["steps on " + ("a floor" if up > 0.7 else "a ceiling" if up < -0.7 else "a wall")] += 1
+                found["steps round a corner"] += byte(moving + 0x455)
+                found["steps that slide back"] += byte(moving + 0x460)
+    if min(found[each] for each in ("steps, way 2", "steps, way 4", "steps, way 5", "steps on a wall", "steps on a ceiling", "steps round a corner", "steps that slide back")) < 20:
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
+
+
 def summary():
     return ", ".join(f"{count} {what}" for what, count in found.items())
 
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water, "spider": spiders}[sys.argv[1]](random.Random(sys.argv[1])))
