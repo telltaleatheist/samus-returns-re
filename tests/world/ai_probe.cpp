@@ -183,6 +183,10 @@ void show_tree(const CBehaviorTree& tree) {
             for (const float number : {its->offset.x, its->offset.y, its->offset.z}) std::printf(" %x", bits(number));
             std::printf(" %d %d %d", int(its->compare), int(its->side), int(its->axis));
         }
+        if (const auto* its = dynamic_cast<const CTargetDistanceBoxCondition*>(each))
+            std::printf(" %x '%s' %x '%s' %x %x %x '%s' %d", bits(its->m_height), its->m_height_name.c_str(), bits(its->m_width), its->m_width_name.c_str(), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z),
+                        its->m_offset_name.c_str(), int(its->m_mode));
+        if (const auto* its = dynamic_cast<const CDoNothingAction*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_waits_forever, int(its->m_next));
         if (const auto* its = dynamic_cast<const CIsNavPathRegenerated*>(each)) std::printf(" %x", bits(its->m_seconds));
         if (const auto* its = dynamic_cast<const CPosOnPathCondition*>(each)) std::printf(" '%s' %x", its->m_place.c_str(), bits(its->m_within));
         if (const auto* its = dynamic_cast<const CIsNewHomeEstablished*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());

@@ -19,6 +19,8 @@ class CBombMovement : public CWeaponMovement {
 
     CBombMovement() = default;                                       // @ 0x002A5A38
     void renew() override;                                           // @ 0x002A5060
+    void entered(ScenarioEntities& to) override;                     // the fans find it there. @ 0x002A5410
+    void left(ScenarioEntities& from) override;                      // @ 0x002E2F64
     void take_step(float delta) override;                            // @ 0x002A4C24
     // Where the one who lays it leaves it, and how it is turned: not at all. vtable +0x10C. @ 0x002A5488
     virtual void where_laid(const CEntity& by, Vector3* at, Vector3* angles) const;
@@ -31,8 +33,8 @@ class CBombMovement : public CWeaponMovement {
     virtual void go_off();                                           // vtable +0x110. @ 0x002A48C4
     virtual bool breaks(BlockKind kind) const;                       // vtable +0x114. @ 0x005A8538
 
-    // Left out: the lists of bombs that it enters and leaves (0x002A59C4, 0x002A4818; the scenario's +0x20C, 0x002A5410, 0x002E2F64), which nothing ported
-    // goes through, and that a creature sets it off before its time (0x002A4AEC).
+    // Left out: another list of all bombs, that it enters and leaves as it is turned on and off (0x002A59C4, 0x002A4818), which nothing ported goes through, and that a creature
+    // sets it off before its time (0x002A4AEC).
 
     StringId m_effect{""};                           // +0x2AC, as it goes off; a power bomb's isn't ported
     bool m_is_held = false;                          // +0x2B0, then it neither moves nor goes off by itself; nothing ported sets it
@@ -44,7 +46,7 @@ class CBombMovement : public CWeaponMovement {
     float m_radius = 0;                              // +0x2C8, the blast's now
     float m_waited = 0;                              // +0x2CC
     float m_stayed = 0;                              // +0x2D0, since it went off
-    float m_turns = 0;                               // +0x2D4, about z in a second; nothing ported sets it
+    float m_turns = 0;                               // +0x2D4, about z in a second; a fan sets it
     // +0x2D8 not kept, 8 bytes: the ground that turns itself under it, and that one's angle, with which it would go round
 };
 

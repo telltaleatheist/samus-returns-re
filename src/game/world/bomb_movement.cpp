@@ -1,6 +1,7 @@
 #include "game/world/bomb_movement.h"
 
 #include <cmath>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/camera/camera_presets.h"
@@ -21,6 +22,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/scenario_entities.h"
 
 namespace msr::game {
 
@@ -52,6 +54,16 @@ void CBombMovement::renew() {
     added = {0, 0, 0};
     m_went_off = m_is_held = false;
     m_radius = m_waited = m_stayed = m_turns = 0;
+}
+
+void CBombMovement::entered(ScenarioEntities& to) {
+    CWeaponMovement::entered(to);
+    to.m_bombs.push_back(this);
+}
+
+void CBombMovement::left(ScenarioEntities& from) {
+    std::erase(from.m_bombs, this);
+    CWeaponMovement::left(from);
 }
 
 // Left out: it goes round with ground that turns itself (its last part).

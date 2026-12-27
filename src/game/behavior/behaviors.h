@@ -1,6 +1,7 @@
 // The nodes of behavior trees that ask how things are, and those that have the creature do something. docs/ai.md.
 #pragma once
 #include <string>
+#include <utility>
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
@@ -98,6 +99,21 @@ class CIdleAction : public CBaseAction {
     BehaviorStatus run(float delta) override;                        // @ 0x00279BA8
 
     bool m_looks_at_target = true;                   // +0x18, else to where it was told to look last
+};
+
+// For a step, or for good: then the tree goes on beside it. vtable 0x006E14A0
+class CDoNothingAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0077D09C
+    static void declare(Declare<CDoNothingAction>& d);               // @ 0x0027D324
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override { m_next = m_waits_forever ? BehaviorStatus::kSuspended : m_waits ? BehaviorStatus::kRunning : BehaviorStatus::kSuccess; }   // @ 0x0027D38C
+    BehaviorStatus run(float) override { return std::exchange(m_next, BehaviorStatus::kSuccess); }   // @ 0x0027D308
+
+    bool m_waits = true;                             // +0x18
+    bool m_waits_forever = false;                    // +0x19
+    BehaviorStatus m_next = BehaviorStatus::kNone;   // +0x1A, how it is with it at its next step
 };
 
 // vtable 0x006E0F48

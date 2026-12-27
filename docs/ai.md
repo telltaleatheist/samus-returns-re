@@ -127,6 +127,14 @@ The nodes that it has besides those above are in `goto_behaviors.h`, `value_beha
 
 The tree also asks for an attack `PINCER`, which the gravitt doesn't have.
 
+## The chute leech
+
+It sits where it was made and does nothing (`CDoNothingAction`) until Samus is in a box around it or it is hit. Then it jumps by the action for the side on which she is, some 590 up, spreads flat and glides down, up to 160 to either side,
+back to its place. If she is still there it jumps again. It doesn't go to her: only its actions move it, by the [dummy's movement](enemy-movement.md). `src/game/world/chute_leech_ai.h`: its part has nothing of its own but what a blow is to it (0x5C8664), always a hit, unless it is frozen, and
+if it dies of that it is as by a counter in time.
+
+`CTargetDistanceBoxCondition` (0x297A84, `target_distance_condition.h`) asks whether its target is within a box or outside it: so wide, so high, and moved from the creature's place. Each of the three is a number, or the name of a value of the AI, which a script can set for one spawn point.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -194,5 +202,5 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
-`gotos`: the nodes of the gravitt's tree, as `crawl`. `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+`gotos`: the nodes of the gravitt's and the chute leech's trees, as `crawl`. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.

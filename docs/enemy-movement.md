@@ -101,6 +101,11 @@ last. The gullugg's [dive](attacks.md) ends by that. In the original the attack 
 A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +0x168, +0x174, in 0x345384): over the way that its action moves it, of which a share is left. It also turns one that follows the ground to her
 (vtable +0x124, 0x2BC69C): its path runs her way from then on, the next step goes by the side she is on, and its navigation has it stand.
 
+## The dummy
+
+`CDummyMovement` (`dummy_movement.h`, vtable 0x6CD630) is for what only its action moves, such as the chute leech: nothing stops it, and it has no weight. A step (0x2B6A50) takes it on by the speed that it had in the step before (+0x90), which nothing of its own changes, and by its action.
+Or it hangs on another entity, so far from it (0x2B6E00), and goes where that one goes; two classes that aren't ported ask for that. With the setting `m_bCanFall` off it doesn't go below where it began: it stops there if it comes from above, else it stays where it is.
+
 ## Not ported yet
 
 - How an interpolation part goes to new angles.
@@ -116,6 +121,8 @@ A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +
 `ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
 
 `ground_steps`: creatures of drawn boxes on drawn paths, step by step: forward and back around corners, turned round, kept on their path, and falling on to it. NaNs are drawn for the last step, but not on a curve, where the original's sine never ends with one.
+
+`dummy_movement`: the dummy with drawn places, speeds and settings, on another and by itself, all that it keeps bit by bit after each call. How its action carries it is drawn; `chute_leech_in_play` has it as it is.
 
 `enemy_movement`: the three classes with drawn settings, tags, places and orders; whole steps in the air and every call. All that ours keeps is compared after each, bit by bit. What is stood in for is named in the
 test's head. NaNs are drawn for a creature's last step only, as the original's sine never ends with one.

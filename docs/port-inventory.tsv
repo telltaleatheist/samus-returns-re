@@ -6798,12 +6798,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027D22C	88	48	fields	210	enemies	high	class 0077DE98: fields			
 0027D284	32			210	enemies	high	file 210: between 0027D22C and 0027D2A4			
 0027D2A4	16			210	enemies	high	class 0077DE98: vtable			
-0027D2B4	84	4	create	184	enemies	high	class 0077D09C: create			
-0027D308	20			184	enemies	high	file 184: between 0027D2B4 and 0027D324			
-0027D31C	8			184	enemies	high	file 184: between 0027D2B4 and 0027D324			
-0027D324	104	28	fields	184	enemies	high	class 0077D09C: fields			
-0027D38C	52			184	enemies	high	file 184: between 0027D324 and 0027D3C0			
-0027D3C0	16			184	enemies	high	class 0077D09C: vtable			
+0027D2B4	84	4	create	184	enemies	high	class 0077D09C: create	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
+0027D308	20			184	enemies	high	file 184: between 0027D2B4 and 0027D324	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
+0027D31C	8			184	enemies	high	file 184: between 0027D2B4 and 0027D324	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
+0027D324	104	28	fields	184	enemies	high	class 0077D09C: fields	src/game/behavior/behaviors.cpp CDoNothingAction::declare	gotos chute_leech_in_play	
+0027D38C	52			184	enemies	high	file 184: between 0027D324 and 0027D3C0	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
+0027D3C0	16			184	enemies	high	class 0077D09C: vtable	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
 0027D3D0	232	12			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
 0027D4B8	64		create	414	bosses	high	class 00785228: create			
 0027D4F8	1288	36		414	bosses	high	file 414: between 0027D4B8 and 0027DCA8			
@@ -7403,11 +7403,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00297364	944	16		288	enemies	high	file 288: between 002971EC and 002977E8			
 00297714	212			288	enemies	high	file 288: between 002971EC and 002977E8			
 002977E8	16			288	enemies	high	class 007808E0: vtable			
-002977F8	164	12	create	290	enemies	high	class 007809F8: create			
-0029789C	488	256	fields	290	enemies	high	class 007809F8: fields			
-00297A84	348	8		290	enemies	high	file 290: between 0029789C and 00297C30			
+002977F8	164	12	create	290	enemies	high	class 007809F8: create	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
+0029789C	488	256	fields	290	enemies	high	class 007809F8: fields	src/game/behavior/target_distance_condition.cpp CTargetDistanceBoxCondition::declare	gotos chute_leech_in_play	
+00297A84	348	8		290	enemies	high	file 290: between 0029789C and 00297C30	src/game/behavior/target_distance_condition.cpp CTargetDistanceBoxCondition::holds	gotos chute_leech_in_play	
 00297BE0	80	8		290	enemies	high	file 290: between 0029789C and 00297C30			
-00297C30	52	4		290	enemies	high	class 007809F8: vtable			
+00297C30	52	4		290	enemies	high	class 007809F8: vtable	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
 00297C64	64	4	create	251	enemies	high	class 0077F4B0: create			
 00297CA4	72	40	fields	251	enemies	high	class 0077F4B0: fields			
 00297CEC	172	12		251	enemies	high	file 251: between 00297CA4 and 00297D98			
@@ -7768,7 +7768,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A5100	392	12		775	samus	high	file 775: between 002A5060 and 002A5288	src/game/world/bomb_movement.cpp CBombMovement::blast_hits	bombs_hurt ball_in_play	
 002A5288	88	48	fields	775	samus	high	class 007931A4: fields	src/game/world/bomb_movement.cpp CBombMovement::declare	registrations	
 002A52E0	304	4		775	samus	high	file 775: between 002A5288 and 002A5410			
-002A5410	120			775	samus	high	class 007931A4: vtable			
+002A5410	120			775	samus	high	class 007931A4: vtable	src/game/world/bomb_movement.cpp CBombMovement::entered	fans chute_leech_in_play	
 002A5488	204	8		775	samus	high	file 775: between 002A5410 and 002A5554	src/game/world/bomb_movement.cpp CBombMovement::where_laid	bombs ball_in_play	
 002A5554	620	20		775	samus	high	file 775: reads its variable 00793204	src/game/world/bomb_movement.cpp CBombMovement::blast	bombs_hurt bombs_into_blocks ball_in_play	
 002A57C0	316	12		775	samus	high	file 775: between 002A5554 and 002A59C4	src/game/world/bomb_movement.cpp CBombMovement::blast_blocks	bombs_into_blocks ball_in_play	
@@ -8008,18 +8008,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B67E4	244	16		677	world	high	file 677: reads its variable 007485DC	src/game/world/drop_component.cpp read_first_statue	go_back_to_checkpoint_00270138	
 002B68D8	220	24		677	world	high	class 0078F048: constructor	src/game/world/drop_component.h	drops	
 002B69B4	36	4		677	world	high	class 0078F048: vtable			
-002B69D8	120	8	create	883	engine	high	class 00799C48: create			
-002B6A50	668	4		883	engine	high	file 883: between 002B69D8 and 002B6CEC			
-002B6CEC	64			883	engine	high	class 00799C48: vtable			
-002B6D2C	4		fields	883	engine	high	class 00799C48: fields			
-002B6D30	156	4		883	engine	high	file 883: between 002B6D2C and 002B6F4C			
-002B6DCC	52			883	engine	high	file 883: between 002B6D2C and 002B6F4C			
-002B6E00	332	4		883	engine	high	file 883: between 002B6D2C and 002B6F4C			
-002B6F4C	28			883	engine	high	class 00799C48: vtable			
-002B6F68	24			883	engine	high	class 00799C48: vtable			
-002B6F80	68	8		883	engine	high	class 00799C48: constructor			
-002B6FC4	80	4		883	engine	high	class 00799C48: vtable			
-002B7014	72	4		883	engine	high	class 00799C48: vtable			
+002B69D8	120	8	create	883	engine	high	class 00799C48: create	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B6A50	668	4		883	engine	high	file 883: between 002B69D8 and 002B6CEC	src/game/world/dummy_movement.cpp CDummyMovement::go	dummy_movement chute_leech_in_play	
+002B6CEC	64			883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.cpp CDummyMovement::renew	dummy_movement chute_leech_in_play	
+002B6D2C	4		fields	883	engine	high	class 00799C48: fields	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B6D30	156	4		883	engine	high	file 883: between 002B6D2C and 002B6F4C	src/game/world/dummy_movement.cpp CDummyMovement::place_on	dummy_movement chute_leech_in_play	
+002B6DCC	52			883	engine	high	file 883: between 002B6D2C and 002B6F4C	src/game/world/dummy_movement.cpp CDummyMovement::place_by_speed	dummy_movement chute_leech_in_play	
+002B6E00	332	4		883	engine	high	file 883: between 002B6D2C and 002B6F4C	src/game/world/dummy_movement.cpp CDummyMovement::hang_on	dummy_movement	
+002B6F4C	28			883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B6F68	24			883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B6F80	68	8		883	engine	high	class 00799C48: constructor	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B6FC4	80	4		883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
+002B7014	72	4		883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
 002B705C	280	8			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::touched	enemy_contacts	
 002B7174	84	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::find_ground_height	enemy_movement	
 002B71C8	4				unknown	none	no evidence			002B71CC
@@ -8561,7 +8561,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E2ED8	80	4		810	samus	high	class 007944DC: accessor	src/game/world/projectile_movement.cpp CWeaponMovement::set_collision_params		
 002E2F28	40	4		810	samus	high	class 007944DC: vtable			
 002E2F50	20				samus	weak	related code 0.76, strength 2.9: neighbors, callers			
-002E2F64	196			775	samus	high	class 007931A4: vtable			002E3028
+002E2F64	196			775	samus	high	class 007931A4: vtable	src/game/world/bomb_movement.cpp CBombMovement::left	chute_leech_in_play	002E3028
 002E3028	52	4		810	samus	high	class 007944DC: vtable			
 002E305C	472	16		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::hit_whom	missiles_hurt missiles_among_shapes	
 002E3234	276	8		810	samus	high	file 810: between 002E3028 and 002E3450	src/game/world/projectile_movement.cpp CWeaponMovement::hit_block_of	missiles_into_blocks	
@@ -9476,14 +9476,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030D97C	360	12		319	bosses	high	class 007819C4: constructor	src/game/world/alpha_ai.h CAlphaAIComponent	alpha_ai	
 0030DAE4	16			319	bosses	high	class 007819C4: vtable			
 0030DAF4	212	4		319	bosses	high	class 007819C4: vtable			
-0030DBC8	120	8	create	658	samus	high	class 0078E23C: create			
-0030DC40	436	8		658	samus	high	class 0078E23C: vtable			
-0030DDF4	60	4		658	samus	high	class 0078E23C: accessor			
-0030DE30	836	84		658	samus	high	file 658: reads its variable 0078E2D8			
-0030E174	496	40		658	samus	high	file 658: reads its variable 007469D0			
-0030E364	208	72	fields	658	samus	high	class 0078E23C: fields			
-0030E434	1036	60		658	samus	high	class 0078E23C: vtable			
-0030E840	52	4		658	samus	high	class 0078E23C: vtable			
+0030DBC8	120	8	create	658	samus	high	class 0078E23C: create	src/game/world/bomb_fan.h	fans chute_leech_in_play	
+0030DC40	436	8		658	samus	high	class 0078E23C: vtable	src/game/world/bomb_fan.cpp CBombFanComponent::pre_begin_play	fans chute_leech_in_play	
+0030DDF4	60	4		658	samus	high	class 0078E23C: accessor	src/game/world/bomb_fan.cpp CBombFanComponent::set_working	fans chute_leech_in_play	
+0030DE30	836	84		658	samus	high	file 658: reads its variable 0078E2D8	src/game/world/bomb_fan.cpp CBombFanComponent::set_working	fans chute_leech_in_play	
+0030E174	496	40		658	samus	high	file 658: reads its variable 007469D0	src/game/world/bomb_fan.cpp CBombFanComponent::swallow	fans chute_leech_in_play	
+0030E364	208	72	fields	658	samus	high	class 0078E23C: fields	src/game/world/bomb_fan.cpp CBombFanComponent::declare	fans chute_leech_in_play	
+0030E434	1036	60		658	samus	high	class 0078E23C: vtable	src/game/world/bomb_fan.cpp CBombFanComponent::step	fans chute_leech_in_play	
+0030E840	52	4		658	samus	high	class 0078E23C: vtable	src/game/world/bomb_fan.h	fans chute_leech_in_play	
 0030E874	132				world	weak	related code 0.60, strength 1.5: callers			
 0030E8F8	20				lua	weak	related code 0.75, strength 1.5: callers			
 0030E90C	228				lua	weak	related code 0.82, strength 1.5: callers			
@@ -11707,9 +11707,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A4A24	64	4	create	631	bosses	high	class 0078D264: create			
 003A4A64	4		fields	631	bosses	high	class 0078D264: fields			
 003A4A68	16			631	bosses	high	class 0078D264: vtable			
-003A4A78	68	8	create	370	enemies	high	class 007838DC: create			
-003A4ABC	4		fields	370	enemies	high	class 007838DC: fields			
-003A4AC0	16			370	enemies	high	class 007838DC: vtable			
+003A4A78	68	8	create	370	enemies	high	class 007838DC: create	src/game/world/chute_leech_ai.h	chute_leech_in_play	
+003A4ABC	4		fields	370	enemies	high	class 007838DC: fields	src/game/world/chute_leech_ai.h	chute_leech_in_play	
+003A4AC0	16			370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 003A4AD0	1072	32	create	844	engine	high	class 00798B40: create			
 003A4F00	1984			844	engine	high	file 844: between 003A4AD0 and 003A56C0			
 003A56C0	4		fields	844	engine	high	class 00798B40: fields			
@@ -11977,10 +11977,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B3A78	2200	1156	fields	675	world	high	class 0078EF30: fields	src/game/world/drop_component.cpp CCharClassDropComponent::declare	registrations actor_files	
 003B4310	276	40		675	world	high	class 0078EF30: constructor	src/game/world/drop_component.h	drops	
 003B4424	44	4		675	world	high	class 0078EF30: vtable			
-003B4450	76	4	create	663	engine	high	class 0078E840: create			
-003B449C	84	32	fields	663	engine	high	class 0078E840: fields			
-003B44F0	32	4		663	engine	high	class 0078E840: constructor			
-003B4510	16			663	engine	high	class 0078E840: vtable			
+003B4450	76	4	create	663	engine	high	class 0078E840: create	src/game/world/dummy_movement.h	dummy_movement actor_files	
+003B449C	84	32	fields	663	engine	high	class 0078E840: fields	src/game/world/dummy_movement.cpp CCharClassDummyMovement::declare	actor_files	
+003B44F0	32	4		663	engine	high	class 0078E840: constructor	src/game/world/dummy_movement.h	dummy_movement actor_files	
+003B4510	16			663	engine	high	class 0078E840: vtable	src/game/world/dummy_movement.h	dummy_movement actor_files	
 003B4520	64		create	726	enemies	high	class 00791560: create			
 003B4560	64			726	enemies	high	file 726: between 003B4520 and 003B45A0			
 003B45A0	4632	3072	fields	726	enemies	high	class 00791560: fields	src/game/world/enemy_movement_settings.cpp CCharClassEnemyMovement::declare	registrations	
@@ -12820,9 +12820,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E7644	4			321	bosses	high	class 00781C8C: vtable			
 003E7648	316	40		321	bosses	high	class 00781AEC: constructor	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::set_defaults	alpha_ai	
 003E7784	108	4		321	bosses	high	class 00781AEC: vtable			
-003E77F0	80	8	create	659	samus	high	class 0078E2E8: create			
-003E7840	60	28	fields	659	samus	high	class 0078E2E8: fields			
-003E787C	16			659	samus	high	class 0078E2E8: vtable			
+003E77F0	80	8	create	659	samus	high	class 0078E2E8: create	src/game/world/bomb_fan.h	fans actor_files	
+003E7840	60	28	fields	659	samus	high	class 0078E2E8: fields	src/game/world/bomb_fan.cpp CCharClassBombFanComponent::declare	fans actor_files	
+003E787C	16			659	samus	high	class 0078E2E8: vtable	src/game/world/bomb_fan.h	fans actor_files	
 003E788C	4			367	enemies	high	class 00783750: vtable			
 003E7890	164			367	enemies	high	class 00783750: vtable			
 003E7934	64	4	create	367	enemies	high	class 00783750: create			
@@ -13190,7 +13190,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FF600	260	156	fields	728	engine	high	class 007916D4: fields	src/game/world/movement.cpp	movements movements_real	
 003FF704	36	8		728	engine	high	class 007916D4: constructor			
 003FF728	16			728	engine	high	class 007916D4: vtable			
-003FF738	4			663	engine	high	class 0078E840: vtable			003FF73C
+003FF738	4			663	engine	high	class 0078E840: vtable	src/game/world/dummy_movement.h	dummy_movement actor_files	003FF73C
 003FF73C	4			728	engine	high	class 007916D4: vtable			
 003FF740	336	24		576	bosses	high	class 0078B1E4: vtable			
 003FF890	60			576	bosses	high	class 0078B1E4: vtable			
@@ -14255,12 +14255,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042FA18	48	4		345	enemies	high	class 007829C0: sets its vtable			
 0042FA48	52	4		345	enemies	high	class 007829C0: vtable			
 0042FA7C	48	4		345	enemies	high	class 007829C0: vtable			
-0042FAAC	4			369	enemies	high	class 00783850: vtable			
-0042FAB0	4			369	enemies	high	class 00783850: vtable			
-0042FAB4	164			369	enemies	high	class 00783850: vtable			
-0042FB58	64	4	create	369	enemies	high	class 00783850: create			
-0042FB98	4		fields	369	enemies	high	class 00783850: fields			
-0042FB9C	16			369	enemies	high	class 00783850: vtable			
+0042FAAC	4			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
+0042FAB0	4			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
+0042FAB4	164			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
+0042FB58	64	4	create	369	enemies	high	class 00783850: create	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
+0042FB98	4		fields	369	enemies	high	class 00783850: fields	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
+0042FB9C	16			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 0042FBAC	96	8	create	683	samus	high	class 0078F594: create			
 0042FC0C	288	168	fields	683	samus	high	class 0078F594: fields			
 0042FD2C	52	8		683	samus	high	class 0078F594: sets its vtable			
@@ -18388,7 +18388,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5100	12	4	returns constant	197	enemies	high	class 0077D794: vtable	src/game/behavior/path_behaviors.h	registrations	
 005A510C	12	4	returns constant	295	enemies	high	class 00780C90: vtable			
 005A5118	12	4	returns constant	210	enemies	high	class 0077DE98: vtable			
-005A5124	12	4	returns constant	184	enemies	high	class 0077D09C: vtable			
+005A5124	12	4	returns constant	184	enemies	high	class 0077D09C: vtable	src/game/behavior/behaviors.h	gotos chute_leech_in_play	
 005A5130	12	4	returns constant	414	bosses	high	class 00785228: vtable			
 005A513C	12	4	returns constant	277	enemies	high	class 007802DC: vtable			
 005A5148	12	4	returns constant	279	enemies	high	class 007803F4: vtable	src/game/behavior/path_behaviors.h	registrations	
@@ -18486,7 +18486,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5BEC	12	4	returns constant	287	enemies	high	class 00780854: vtable	src/game/behavior/path_behaviors.h	registrations	
 005A5BF8	12	4	returns constant	288	enemies	high	class 007808E0: vtable			
 005A5C04	44	12			enemies	likely	related code 1.00, strength 2.0: neighbors			
-005A5C30	12	4	returns constant	290	enemies	high	class 007809F8: vtable			
+005A5C30	12	4	returns constant	290	enemies	high	class 007809F8: vtable	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
 005A5C3C	12	4	returns constant	251	enemies	high	class 0077F4B0: vtable			
 005A5C48	12	4	returns constant	225	enemies	high	class 0077E6C0: vtable			
 005A5C54	12	4	returns constant	209	enemies	high	class 0077DE0C: vtable			
@@ -18593,7 +18593,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8F30	12	4	returns constant	135	graphics-engine	high	class 0077B3F0: vtable			
 005A8F3C	12	4	returns constant	677	world	high	class 0078F0C0: vtable			
 005A8F48	12	4	returns constant	677	world	high	class 0078F048: vtable			
-005A8F54	12	4	returns constant	883	engine	high	class 00799C48: vtable			
+005A8F54	12	4	returns constant	883	engine	high	class 00799C48: vtable	src/game/world/dummy_movement.h	dummy_movement chute_leech_in_play	
 005A8F60	12				unknown	none	no evidence	src/game/world/drop_directions.cpp way_into_ground	drop_directions	
 005A8F6C	112	8			enemies	weak	related code 0.66, strength 1.4: callers			
 005A8FDC	60				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::looks_along	crawl moheek_ram	
@@ -18815,7 +18815,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD914	12				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::ground_touch	alpha_in_play	
 005AD920	8				bosses	weak	related code 1.00, strength 1.0: neighbors			
 005AD928	12	4	returns constant	319	bosses	high	class 007819C4: vtable			
-005AD934	12	4	returns constant	658	samus	high	class 0078E23C: vtable			
+005AD934	12	4	returns constant	658	samus	high	class 0078E23C: vtable	src/game/world/bomb_fan.h	fans chute_leech_in_play	
 005AD940	20				unknown	none	no evidence			
 005AD954	20				unknown	none	no evidence			
 005AD968	12	4	returns constant	303	enemies	high	class 00781104: vtable			
@@ -19216,7 +19216,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBD1C	12	4	returns constant	548	bosses	high	class 0078A294: vtable			
 005BBD28	96	4		631	bosses	high	class 0078D264: vtable			
 005BBD88	12	4	returns constant	631	bosses	high	class 0078D264: vtable			
-005BBD94	12	4	returns constant	370	enemies	high	class 007838DC: vtable			
+005BBD94	12	4	returns constant	370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 005BBDA0	12	4	returns constant	844	engine	high	class 00798B40: vtable			
 005BBDAC	296	12			samus	weak	related code 0.83, strength 4.8: callers, shared data, neighbors			
 005BBED4	132	12			samus	weak	related code 0.82, strength 2.9: callers, neighbors			
@@ -19267,7 +19267,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCE38	12	4	returns constant	358	enemies	high	class 007830E4: vtable			
 005BCE44	12	4	returns constant	897	graphics-engine	high	class 0079A468: vtable			
 005BCE50	12	4	returns constant	675	world	high	class 0078EF30: vtable			
-005BCE5C	12	4	returns constant	663	engine	high	class 0078E840: vtable			
+005BCE5C	12	4	returns constant	663	engine	high	class 0078E840: vtable	src/game/world/dummy_movement.h	dummy_movement actor_files	
 005BCE68	8			726	enemies	high	class 00791560: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::stopped_action	enemy_contacts	
 005BCE70	12	4	returns constant	726	enemies	high	class 00791560: vtable			
 005BCE7C	12	4	returns constant	421	bosses	high	class 0078579C: vtable			
@@ -19431,7 +19431,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C1DB8	12	4	returns constant	321	bosses	high	class 00781C6C: vtable			
 005C1DC4	12	4	returns constant	321	bosses	high	class 00781C8C: vtable			
 005C1DD0	12	4	returns constant	321	bosses	high	class 00781AEC: vtable			
-005C1DDC	12	4	returns constant	659	samus	high	class 0078E2E8: vtable			
+005C1DDC	12	4	returns constant	659	samus	high	class 0078E2E8: vtable	src/game/world/bomb_fan.h	fans actor_files	
 005C1DE8	12	4	returns constant	367	enemies	high	class 00783750: vtable			
 005C1DF4	176	12		420	bosses	high	class 00785570: vtable			
 005C1EA4	356			420	bosses	high	class 00785570: vtable			
@@ -19699,8 +19699,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8630	20	4			enemies	weak	related code 0.83, strength 2.5: callers, neighbors			
 005C8644	20	4			enemies	likely	related code 0.88, strength 2.5: callers, neighbors			
 005C8658	12	4	returns constant	345	enemies	high	class 007829C0: vtable			
-005C8664	52			369	enemies	high	class 00783850: vtable			
-005C8698	12	4	returns constant	369	enemies	high	class 00783850: vtable			
+005C8664	52			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.cpp CCharClassChuteLeechAIComponent::struck	dummy_movement	
+005C8698	12	4	returns constant	369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 005C86A4	12	4	returns constant	683	samus	high	class 0078F594: vtable			
 005C86B0	12	4	returns constant	665	graphics-engine	high	class 0078E94C: vtable			
 005C86BC	12	4	returns constant	501	bosses	high	class 007885EC: vtable			
@@ -20350,8 +20350,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E4E80	104	12		287	enemies	high	class 00780854: accessor			
 005E4EE8	60	16		288	enemies	high	class 007808E0: accessor			
 005E4F24	104	12		288	enemies	high	class 007808E0: accessor			
-005E4F8C	44	12		290	enemies	high	class 007809F8: accessor			
-005E4FB8	76	8		290	enemies	high	class 007809F8: accessor			
+005E4F8C	44	12		290	enemies	high	class 007809F8: accessor	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
+005E4FB8	76	8		290	enemies	high	class 007809F8: accessor	src/game/behavior/target_distance_condition.h	gotos chute_leech_in_play	
 005E5004	76	20		206	enemies	high	class 0077DC74: accessor			
 005E5050	132	16		206	enemies	high	class 0077DC74: accessor			
 005E50D4	60	16		629	bosses	high	class 0078CFAC: accessor			
@@ -20477,8 +20477,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5CAC	8			139	samus	high	class 0077B818: accessor	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
 005E5CB4	96	24		685	samus	high	class 0078F710: accessor			
 005E5D14	4			685	samus	high	class 0078F710: accessor			
-005E5D18	8			663	engine	high	class 0078E840: accessor			
-005E5D20	8			663	engine	high	class 0078E840: accessor			
+005E5D18	8			663	engine	high	class 0078E840: accessor	src/game/world/dummy_movement.h	dummy_movement actor_files	
+005E5D20	8			663	engine	high	class 0078E840: accessor	src/game/world/dummy_movement.h	dummy_movement actor_files	
 005E5D28	8			726	enemies	high	class 00791560: accessor			
 005E5D30	8			726	enemies	high	class 00791560: accessor			
 005E5D38	24	4		726	enemies	high	class 00791560: accessor			

@@ -61,8 +61,10 @@
 #include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/area_components.h"
+#include "game/world/bomb_fan.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/chute_leech_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/fire_component.h"
@@ -90,6 +92,7 @@
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/drop_component.h"
+#include "game/world/dummy_movement.h"
 #include "game/world/elevator_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
@@ -168,6 +171,7 @@ std::span<CClass* const> all_classes() {
         &game::CStoreBoolInBlcAction::s_class,
         &game::CStorePosInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
+        &game::CDoNothingAction::s_class,
         &game::CSetFXAction::s_class,
         &game::CFollowIdlePathAction::s_class,
         &game::CFollowPathAction::s_class,
@@ -209,6 +213,7 @@ std::span<CClass* const> all_classes() {
         &game::CIsTargetInFront::s_class,
         &game::CIsTargetOnLeftCondition::s_class,
         &game::CIsTargetReachableCondition::s_class,
+        &game::CTargetDistanceBoxCondition::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
         &game::CRepeat::s_class,
@@ -241,6 +246,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,
         &game::CCharClassBossAIComponent::s_class,
+        &game::CCharClassChuteLeechAIComponent::s_class,
+        &game::CChuteLeechAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
@@ -278,10 +285,13 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
+        &game::CBombFanComponent::s_class,
+        &game::CCharClassBombFanComponent::s_class,
         &game::CBossCameraCtrl::s_class,
         &game::CCameraBoundaryCtrl::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
         &game::CCharClassAttackComponent::s_class,
+        &game::CCharClassDummyMovement::s_class,
         &game::CCharClassFXComponent::s_class,
         &game::CCharClassModelUpdaterComponent::s_class,
         &game::CColliderTriggerComponent::s_class,
@@ -401,6 +411,7 @@ std::span<CClass* const> all_classes() {
         &game::CLogicCamera::s_class,
         &game::CTunableCutscene::s_class,
         &game::CComponent::s_class,
+        &game::CDummyMovement::s_class,
         &game::CEnemyMovement::s_class,
         &game::CFakePhysicsMovement::s_class,
         &game::CMovementComponent::s_class,

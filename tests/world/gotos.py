@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The nodes that a creature on walls has besides those of `crawl`, ours (src/game/behavior/goto_behaviors.h, value_behaviors.h, path_behaviors.h, CSetElectrifiedEndAnimAction in behaviors.h) against
+"""The nodes that a creature on walls and a chute leech have besides those of `crawl`, ours (src/game/behavior/goto_behaviors.h, value_behaviors.h, path_behaviors.h, CSetElectrifiedEndAnimAction in behaviors.h) against
 the original's: going to its target (0x280A74, 0x2802C8, 0x280958) and to a place that a value has (0x27FFCC, 0x27F9A4, 0x27FE98), what they ask (0x27E630, 0x29B61C, 0x291270, 0x28BA44, 0x288408,
-0x28BB78 with 0x5A5578, 0x2919D8), and what they store, count and play (0x28C198, 0x279AB0, 0x2799E4, 0x282E74, 0x298068), in trees that are read from drawn files and run by the original's own code. The
+0x28BB78 with 0x5A5578, 0x2919D8, 0x297A84), doing nothing (0x27D38C, 0x27D308), and what they store, count and play (0x28C198, 0x279AB0, 0x2799E4, 0x282E74, 0x298068), in trees that are read from drawn files and run by the original's own code. The
 paths and places are drawn as in `crawl`; besides them which lines of the path are blocks, how wide the two are, and the times that the AI keeps.
 
 Stood in for: what `crawl` names. Not in it: a node that waits for the end of its action, which `frozen` has. The target has the creature's own parts, so that a home at another's place has a path to look at.
@@ -32,13 +32,17 @@ KINDS = {
     "CStoreBoolInBlcAction": (0x6E2258, 0x77CD54, "CBaseAction", 0x28C13C, 0x28C1B8, lambda at, b, text: [name(text, at + 0x18), *b(0x1C)]),
     "CDebugAttackAction": (0x6E1A18, 0x77CB24, "CBaseAction", 0x282E20, 0x282E84, lambda at, b, text: [text(at + 0x18)]),
     "CTargetDistanceCondition": (0x6E2E18, 0x780A84, "CBaseCondition", 0x29176C, 0x2917FC, lambda at, b, text: [*several(at, 0x1C), name(text, at + 0x20), *several(at, 0x24, 0x28, 0x2C), *b(0x30, 0x31, 0x32)]),
+    "CTargetDistanceBoxCondition": (0x6E32E0, 0x7809F8, "CBaseCondition", 0x2977F8, 0x29789C, lambda at, b, text: [*several(at, 0x1C), name(text, at + 0x20), *several(at, 0x24), name(text, at + 0x28),
+                                                                                                                *several(at, 0x2C, 0x30, 0x34), name(text, at + 0x38), *b(0x3C)]),
+    "CDoNothingAction": (0x6E14A0, 0x77D09C, "CBaseAction", 0x27D2B4, 0x27D324, lambda at, b, text: b(0x18, 0x19, 0x1A)),
     "CIsTargetOnLeftCondition": (0x6E2CB0, 0x78073C, "CBaseCondition", 0x29122C, 0x29126C, lambda at, b, text: []),
 }
 for its, (table, record, base, makes, declares, keeps) in KINDS.items():
     ai.TABLES[its], ai.VTABLES[its], ai.BY_HASH[guest.hash_of(its.encode())], ai.NAME_AT[record], ai.MORE[its] = (record, base, makes, declares), table, record, its, keeps
 ai.NAMES[0x712B74] = "Allow Electrified End"
-for at, its in {0x280420: "went to its target", 0x5A58D4: "no new home", 0x5A58BC: "a new home"}.items():
+for at, its in {0x280420: "went to its target", 0x5A58D4: "no new home", 0x5A58BC: "a new home", 0x297B80: "right of a box's left", 0x297B90: "within its width", 0x297BA0: "above its bottom"}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda _uc, at, _size, its: found.update([its]), its, begin=at, end=at)
+uc.hook_add(guest.UC_HOOK_CODE, lambda *_: found.update(["in it" if uc.reg_read(guest.R[0]) else "not in it"]), begin=0x297BB8, end=0x297BB8)
 
 
 class Original(crawl.Original):
@@ -95,6 +99,9 @@ def some_node(rng, depth=0):
         "CStoreBoolInBlcAction": lambda: [("sPropName", a(("bYes", "bDamaged")))] + some(("bValue", a((0, 1)))),
         "CDebugAttackAction": lambda: some(("sAttack", "some")),
         "CIsTargetOnLeftCondition": asks,
+        "CDoNothingAction": lambda: some(("bWait", a((0, 1))), ("bWaitForever", a((0, 0, 1)))),
+        "CTargetDistanceBoxCondition": lambda: asks() + [("fWidth", a((300.0, 900.0, 3000.0, number()))), ("fHeight", a((300.0, 900.0, 3000.0, number())))] + some(("vOffset", place()), ("sWidth", a(NUMBERS))) + ([] if rng.random() < 0.6 else some(("sHeight", a(NUMBERS)),
+                                                             ("sOffset", a(PLACES)))) + some(("eMode", a(("IN", "OUT")))),
         "CTargetDistanceCondition": lambda: asks() + some(("fDistance", number()), ("sDistance", a(NUMBERS)), ("vOffset", place()), ("eCompareOperator", a(("<", "<=", "==", ">=", ">"))),
                                                           ("eMode", a(("ALL", "UP", "DOWN", "LEFT", "RIGHT"))), ("eAxis", a(("BOTH", "X", "Y")))),
     }
@@ -137,7 +144,7 @@ def main():
             if wanted != got:
                 pairs = [(a, b) for a, b in zip(wanted, got) if a != b] or [(wanted, got)]
                 raise SystemExit(f"request {count}: {past[-3:]}\n  original {pairs[0][0]}\n  ours     {pairs[0][1]}")
-    cases = ("went to its target", "no new home", "a new home", "at its speed", "at another speed", "plays")
+    cases = ("right of a box's left", "within its width", "above its bottom", "in it", "not in it", "went to its target", "no new home", "a new home", "at its speed", "at another speed", "plays")
     if min(found[each] for each in cases) < 20 or min(found[each] for each in KINDS) < 40:
         raise SystemExit(f"hardly any of something: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))

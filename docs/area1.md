@@ -10,7 +10,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 ## In short
 
-**Nothing was found that stops the way for good.** What ours lacks makes it easier or poorer: three kinds of creatures stay where they are and do nothing, and five fans don't blow. **The way out doesn't seem to need the Spider Ball:** from the seal it goes down through the drained pool, and by the map the highest climb on it is some 350, out of the pit below weight blocks. It wasn't gone on foot. **The shaft up to `LE_SaveStation`** (row 9) can be climbed with it. Without it Samus came to 7380 by jumps off its walls in a long search by a program, some 240 below the ledge's top, so it isn't known whether she can do without.
+**Nothing was found that stops the way for good.** What ours lacks makes it easier or poorer: two kinds of creatures stay where they are and do nothing. **The way out doesn't seem to need the Spider Ball:** from the seal it goes down through the drained pool, and by the map the highest climb on it is some 350, out of the pit below weight blocks. It wasn't gone on foot. **The shaft up to `LE_SaveStation`** (row 9) can be climbed with it. Without it Samus came to 7380 by jumps off its walls in a long search by a program, some 240 below the ledge's top, so it isn't known whether she can do without.
 
 ## The way
 
@@ -18,7 +18,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 |---|---|---|---|
 | 1 | the elevator, `LE_Elevator_FromArea00_up`; a shaft down with gravitts and gulluggs | [smart-objects.md](smart-objects.md), [ai.md](ai.md) | played |
 | 2 | `LE_SaveStation003` | [smart-objects.md](smart-objects.md) | stands there; not used |
-| 3 | `HazardousPuddle_001`; the first **chute leeches**, 001 to 004; a hornoad | [triggers.md](triggers.md); "The chute leech" | the puddle hurts; the leeches appear and do nothing |
+| 3 | `HazardousPuddle_001`; the first **chute leeches**, 001 to 004; a hornoad | [triggers.md](triggers.md); "The chute leech" | the puddle hurts; the leech was tried farther on: it waits, jumps and floats down |
 | 4 | the seal, `LE_ChozoUnlockAreaDNA`, and its pool, `LE_HazarousPool` | [seal.md](seal.md) | played past; it wants the DNA of four Metroids |
 | 5 | `Door002`, for a charged shot; a shaft with moheeks and a gravitt | [doors.md](doors.md), [ai.md](ai.md) | played |
 | 6 | beside the way: `Door009` and `Door010`, a hot room with lava, `LE_Item_001`, `HiddenPowerup002` and the three **tsumuri** | the Varia Suit; "The tsumuri" | the tsumuri stand still. The way leads over this room |
@@ -34,7 +34,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 16 | **the Ice Beam**, `LE_PowerUp_IceBeam`, behind `Door003` with `LE_DoorShieldMissile001`; its cloud | [items.md](items.md), [shots.md](shots.md), [freezing.md](freezing.md) | its gun and the ice work; this item wasn't taken in the try, and has the same parts as the Bomb's |
 | 17 | **the Spider Ball**, `LE_PowerUp_SpiderBall`, past `Door005` and a block for bombs, or from above through `Door017`, which opens from one side | [movement.md](movement.md), "The Spider Ball" | played: she takes it and climbs with it, and it is seen. It isn't heard yet |
 | 18 | **the seal** again, with the DNA of all four; the pool drains | [seal.md](seal.md) | tried: it takes all of it, the pool drains, a checkpoint is kept |
-| 19 | the drained pool's way: blocks for weight, missiles or bombs, the Power Beam; `LE_Fan_001`. A shorter one has blocks for the Screw Attack | [blocks.md](blocks.md); "The fans" | not tried on foot. While the pool is full it kills her down here |
+| 19 | the drained pool's way: blocks for weight, missiles or bombs, the Power Beam; `LE_Fan_001`, which swallows bombs. A shorter one has blocks for the Screw Attack | [blocks.md](blocks.md); [shots.md](shots.md), "The fans" | not tried on foot. While the pool is full it kills her down here |
 | 20 | **the elevator down**, `LE_Elevator_FromArea02_down` | [smart-objects.md](smart-objects.md) | tried: she rides, and stands in `s028_area2c` |
 
 The Metroids of rows 10 to 14 may come in another order. The rest of the 16 doors: `Door012`, `Door013`, `Door016` and `Door017` open from one side.
@@ -52,15 +52,7 @@ The Metroids of rows 10 to 14 may come in another order. The rest of the 16 door
 
 ### The chute leech
 
-By its tree it waits until Samus is in a box around it, or until it is hit, and then jumps to the side on which she is. Fifteen spawn points; the level's script tells seven of them how wide and high that box is.
-
-| | record | KB |
-|---|---|---|
-| `CChuteLeechAIComponent`, its settings | 0x7838DC, 0x783850 | 0.7, 0.9 |
-| `CDummyMovement`, its settings | 0x799C48, 0x78E840 | 2.3, 0.6 |
-| nodes of its tree: `CTargetDistanceBoxCondition`, `CDoNothingAction` | 0x7809F8, 0x77D09C | 1.8, 0.9 |
-
-7.2 KB, nothing ported.
+Ported: [ai.md](ai.md), "The chute leech". Fifteen spawn points; the level's script tells seven of them how wide and high the box is in which they notice her.
 
 ### The drivel
 
@@ -96,7 +88,7 @@ Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbi
 
 | what | record | KB left | ours |
 |---|---|---|---|
-| `fan`, five of them: `CBombFanComponent`, its settings. While on, it pushes her away along its own direction, the more the nearer she is (0x30E434), and shows a wind (0x30DE30) | 0x78E23C, 0x78E2E8 | 4.0, 0.5 | stands there, doesn't blow |
+| `fan`, five of them: it does nothing to her, but draws her bombs in and swallows them | 0x78E23C, 0x78E2E8 | | ported, [shots.md](shots.md), "The fans"; not heard |
 | `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | does nothing |
 | `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | 0.9, 2.3 | don't move |
 | `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | stands there; the beam comes in a later area. Her own state for it isn't counted here |
@@ -138,14 +130,12 @@ Each is one story. None was found that stops the way, so the order is hers alone
 
 | | what | KB | after |
 |---|---|---|---|
-| 1 | the chute leech | 7.2 | |
 | 2 | the drivel: its AI, its movement and the five nodes | 16.2 | |
 | 3 | the drivel's bomb, with `CHornoadSpit`, which stronger hornoads need too | 6.4 | 2 |
 | 4 | the sounds of the Spider Ball | 3 | sound |
-| 5 | the fans | 4.5 | |
 | 7 | the teleporter, with `OnTeleportApproached` | 5.7 | another place to go to |
 | 8 | the tsumuri without its trail: in the hot room, on the side | 12.1 | |
 | 9 | the tsumuri's trail | 14.2 | 8 |
 | 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-89.7 KB in all. The Grapple Beam belongs to the area that gives it.
+62.2 KB in all. The Grapple Beam belongs to the area that gives it.

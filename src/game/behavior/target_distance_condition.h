@@ -25,4 +25,23 @@ class CTargetDistanceCondition : public CBaseCondition {
     Axis axis = Axis::kBoth;                   // +0x32
 };
 
+// The target is in a box around the creature, or with Mode::kOutside it is not. vtable 0x006E32E0
+class CTargetDistanceBoxCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x40;
+    static CClass s_class;   // @ 0x007809F8
+    static void declare(Declare<CTargetDistanceBoxCondition>& d);    // @ 0x0029789C
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00297A84
+
+    float m_height = 0;                        // +0x1C
+    StringId m_height_name{""};                // +0x20, a value's that is used instead, as the next two
+    float m_width = 0;                         // +0x24
+    StringId m_width_name{""};                 // +0x28
+    Vector3 m_offset{0, 0, 0};                 // +0x2C, of its middle from the creature
+    StringId m_offset_name{""};                // +0x38
+    enum class Mode : uint8_t { kInside = 0, kOutside = 1 };
+    Mode m_mode = Mode::kInside;               // +0x3C
+};
+
 }  // namespace msr::game

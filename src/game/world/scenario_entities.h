@@ -9,6 +9,7 @@
 
 namespace msr::game {
 
+class CBombMovement;
 class CPickableItemComponent;
 class EntityLists;
 
@@ -43,6 +44,7 @@ class ScenarioEntities {
     Pointers m_leaving;                                  // +0x168
     Pointers m_triggers;                                 // +0x1A8, those in it that are triggers, in the order they came
     Pointers m_unlisted;                                 // ours alone: those in it for which m_inside had no room
+    std::vector<CBombMovement*> m_bombs;                 // +0x20C, those in it, a chain there
     std::vector<CPickableItemComponent*> m_hidden_items; // +0x2A0, those in it that lie behind a block, a chain there
     Handles m_actors;                                    // +0x514, of the level's list
 

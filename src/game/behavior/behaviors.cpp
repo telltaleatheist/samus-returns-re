@@ -37,6 +37,7 @@ constinit CClass CHasTrackAtCondition::s_class = a_class<CHasTrackAtCondition, C
 constinit CClass CCanAttackCondition::s_class = a_class<CCanAttackCondition, CBaseCondition>("CCanAttackCondition");
 constinit CClass CBaseAction::s_class = an_abstract_class<CBaseAction, CBehavior>("CBaseAction");
 constinit CClass CIdleAction::s_class = a_class<CIdleAction, CBaseAction>("CIdleAction");
+constinit CClass CDoNothingAction::s_class = a_class<CDoNothingAction, CBaseAction>("CDoNothingAction");
 constinit CClass CWaitAction::s_class = a_class<CWaitAction, CBaseAction>("CWaitAction");
 constinit CClass CSetEndAnimAction::s_class = an_abstract_class<CSetEndAnimAction, CBaseAction>("CSetEndAnimAction");
 constinit CClass CSetCrazyEndAnimAction::s_class = a_class<CSetCrazyEndAnimAction, CSetEndAnimAction>("CSetCrazyEndAnimAction");
@@ -90,6 +91,10 @@ void CCanAttackCondition::declare(Declare<CCanAttackCondition>& d) {
     d.field<&CCanAttackCondition::m_takes_other>("m_bUseSuitableAttack", false);
 }
 void CBaseAction::declare(Declare<CBaseAction>&) {}
+void CDoNothingAction::declare(Declare<CDoNothingAction>& d) {
+    d.field<&CDoNothingAction::m_waits>("m_bWait", true);
+    d.field<&CDoNothingAction::m_waits_forever>("m_bWaitForever", false);
+}
 void CIdleAction::declare(Declare<CIdleAction>& d) { d.field<&CIdleAction::m_looks_at_target>("m_bUpdateViewDirection", true); }
 void CWaitAction::declare(Declare<CWaitAction>& d) {
     d.field<&CWaitAction::m_seconds>("m_fTime", 1.0f);

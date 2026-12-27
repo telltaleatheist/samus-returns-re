@@ -198,7 +198,7 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **Creatures and things** (0x2A5100): their life part is hit away from the bomb, by its damage. One that was hurt isn't hit again; one that answers anything else is hit again in the next step.
 - **Whoever plays** isn't hurt (0x2A58FC), but the ball is thrown, once by each bomb: [movement.md](movement.md), "The bomb jump".
 
-**Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
+**Left out:** that it goes round with ground that turns itself (0x2A52E0), a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
 ("OnExplosion"), which make the sounds, the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
 
 ### The power bomb
@@ -216,7 +216,21 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 
 **Left out:** the effect that it carries (0x26A488), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
 
+## The fans
+
+A fan (`CBombFanComponent`, `src/game/world/bomb_fan.h`) does nothing to Samus. It swallows her bombs, power bombs too.
+
+- **As it begins** (0x30DC40) it keeps the way that it blows, which is its z axis, and the way across, its y axis, and moves 52 nearer to the eye.
+- **On or off** (0x30DE30, for scripts "SetIsWorking"): its wind, the effect that its settings name, begins or runs out, and two materials are drawn or not.
+- **In each step while it is on** (0x30E434) it goes through the bombs in the level. One counts that is up to 50 beside its middle, and before it up to the length that its settings give and 20 more. Its place is taken 20 behind itself for that. It gives the bomb a speed towards itself, by 1000 to 5000 a second,
+  the more the nearer the bomb is, and one to its middle. The bomb's time begins anew in each step, so **it never goes off** while it is drawn in.
+- **At the fan** (0x30E174) the bomb is deleted, the fan's script hears "OnBombSwallowed", and an effect is fired, another one for a power bomb.
+
+**Left out:** its sound (0x593378, 0x20EEBC). What the levels' scripts do when a bomb was swallowed wasn't looked at.
+
 ## How it is checked
+
+`fans`: drawn fans with up to three bombs about them, step by step until they are swallowed, turned on and off: all that is kept, and what is asked of the wind, the colors, the script and the effects, bit by bit. `chute_leech_in_play` has a fan of Area 1 swallow a bomb and a power bomb; one behind it goes off, and one before it when it is off.
 
 `shot_pictures`: the set-up's numbers, and Samus's shots of all five beams, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
 `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.

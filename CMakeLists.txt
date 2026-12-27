@@ -344,7 +344,10 @@ add_library(msr_game STATIC
   src/game/world/spider_ball_look.cpp
   src/game/world/samus_movement.cpp
   src/game/world/ball_movement.cpp
+  src/game/world/bomb_fan.cpp
   src/game/world/bomb_movement.cpp
+  src/game/world/chute_leech_ai.cpp
+  src/game/world/dummy_movement.cpp
   src/game/world/fake_physics_movement.cpp
   src/game/world/flying_pieces.cpp
   src/game/world/ship_recharge_component.cpp
@@ -671,6 +674,9 @@ target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
 add_executable(gravitt_in_play_probe EXCLUDE_FROM_ALL tests/world/gravitt_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gravitt_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
+add_executable(chute_leech_in_play_probe EXCLUDE_FROM_ALL tests/world/chute_leech_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(chute_leech_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(chute_leech_in_play_probe PRIVATE tests/graphics)
 add_executable(spider_ball_in_play_probe EXCLUDE_FROM_ALL tests/world/spider_ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spider_ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spider_ball_in_play_probe PRIVATE tests/graphics)
@@ -759,6 +765,10 @@ add_executable(flying_drops_probe EXCLUDE_FROM_ALL tests/world/flying_drops_prob
 target_link_libraries(flying_drops_probe PRIVATE msr_game)
 add_executable(pieces_probe EXCLUDE_FROM_ALL tests/world/pieces_probe.cpp)
 target_link_libraries(pieces_probe PRIVATE msr_game)
+add_executable(fans_probe EXCLUDE_FROM_ALL tests/world/fans_probe.cpp)
+target_link_libraries(fans_probe PRIVATE msr_game)
+add_executable(dummy_movement_probe EXCLUDE_FROM_ALL tests/world/dummy_movement_probe.cpp)
+target_link_libraries(dummy_movement_probe PRIVATE msr_game)
 add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)
 target_link_libraries(bombs_probe PRIVATE msr_game)
 add_executable(fired_effects_probe EXCLUDE_FROM_ALL tests/world/fired_effects_probe.cpp)
