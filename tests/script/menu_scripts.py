@@ -19,6 +19,11 @@ from unicorn import arm_const as arm
 import script_calls as sc
 from script_calls import CALLED, SCRATCH, STATE, allocate, arg, call, out, put, signed, slot, string_of, text_at, text_in, uc, word
 
+# The dump's scripts need more than the test's memory has.
+MORE = 0x1000000
+uc.mem_map(sc.MEMORY + sc.MEMORY_SIZE, MORE)
+sc.MEMORY_SIZE += MORE
+
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_MENU = 0x623184
 # The static initializers of the widgets' classes, base first: the common base, container, sprite, label, text. And of the menus' names.
@@ -825,7 +830,7 @@ def tree(at=None, depth=0):
 # The window with messages (docs/tutorials.md, "The window"), in the big menu of play. Only its part of the function that makes that menu is run: up to there each call is left out,
 # and what is between them sets the registers. The word that the label is first given is left out too, as it is in ours.
 PLAY_MENU_FROM, WINDOW_FROM, WINDOW_END, FIRST_WORD = 0x45648C, 0x458530, 0x459EA4, 0x459E3C
-PLAY_MENU, NOTHING = (allocate(0x2700), allocate(0x4000)) if sys.argv[1:] == ["window"] else (0, 0)   # the dump's scripts need all of the heap
+PLAY_MENU, NOTHING = (allocate(0x2700), allocate(0x4000)) if sys.argv[1:] == ["window"] else (0, 0)
 WINDOW_PARTS = range(0x23C4, 0x23FC, 4)
 
 
