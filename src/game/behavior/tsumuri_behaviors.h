@@ -25,27 +25,27 @@ class CSetRotationAction : public CBaseAction {
     float m_z = 0;                                   // +0x24
 };
 
-// It may leave a trail from now on. Left out: the attack that it asks, ACID_DROOL, so the answer is no. vtable 0x006E2A90
+// It may leave a trail now: it has none, doesn't turn, and there is room. vtable 0x006E2A90
 class CCanDoAcidDroolCondition : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x30;
     static CClass s_class;   // @ 0x0077F5C8
     static void declare(Declare<CCanDoAcidDroolCondition>& d);       // @ 0x00290778
     const CClass* get_class() const override { return &s_class; }
-    bool holds() const override { return false; }                    // @ 0x002907F8
+    bool holds() const override;                                     // @ 0x002907F8
 
     bool m_value = false;                            // +0x1B; nothing found reads it, as the next
     String m_value_name{""};                         // +0x1C
 };
 
-// The trail that it would leave has room on its path. Left out as above. vtable 0x006E3900
+// The trail that it would leave has room on its path. vtable 0x006E3900
 class CIsAcidDroolInsidePathCondition : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x1C;
     static CClass s_class;   // @ 0x0077F76C
     static void declare(Declare<CIsAcidDroolInsidePathCondition>&) {}   // @ 0x0029AC4C
     const CClass* get_class() const override { return &s_class; }
-    bool holds() const override { return false; }                    // @ 0x0029AC50
+    bool holds() const override;                                     // @ 0x0029AC50
 };
 
 }  // namespace msr::game

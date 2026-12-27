@@ -6585,18 +6585,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00274C6C	4			163	enemies	high	class 0077C52C: vtable			
 00274C70	64		create	164	enemies	high	class 0077C5B8: create			
 00274CB0	4			164	enemies	high	class 0077C5B8: vtable			
-00274CB4	1036	36		164	enemies	high	class 0077C5B8: vtable			
-002750C0	24			164	enemies	high	file 164: between 00274CB4 and 002750D8			
+00274CB4	1036	36		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::make_trail	tsumuri_in_play	
+002750C0	24			164	enemies	high	file 164: between 00274CB4 and 002750D8	src/game/world/trail_attack.cpp CTrailAttack::stepped	tsumuri_in_play	
 002750D8	4		fields	164	enemies	high	class 0077C5B8: fields			
-002750DC	56			164	enemies	high	class 0077C5B8: vtable			
-00275114	360	8		164	enemies	high	class 0077C5B8: vtable			
-0027527C	72			164	enemies	high	class 0077C5B8: vtable			
+002750DC	56			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::end_effect	tsumuri_in_play	
+00275114	360	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::extend	tsumuri_in_play	
+0027527C	72			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::event_148		
 002752C4	4			532	bosses	high	class 00789900: vtable			002752C8
-002752C8	112			164	enemies	high	class 0077C5B8: vtable			
+002752C8	112			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::ends	tsumuri_in_play	
 00275338	4			584	enemies	high	class 0078B714: vtable			0027533C
-0027533C	516	8		164	enemies	high	class 0077C5B8: vtable			
-00275540	440	8		164	enemies	high	class 0077C5B8: vtable			
-002756F8	56			164	enemies	high	class 0077C5B8: vtable			
+0027533C	516	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::step	tsumuri_in_play	
+00275540	440	8		164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::begins	tsumuri_in_play	
+002756F8	56			164	enemies	high	class 0077C5B8: vtable	src/game/world/trail_attack.cpp CTrailAttack::take_settings	tsumuri_in_play	
 00275730	140	16		164	enemies	high	class 0077C5B8: constructor			
 002757BC	156	8		164	enemies	high	class 0077C5B8: vtable			
 00275858	4			584	enemies	high	class 0078B714: vtable			0027585C
@@ -8538,14 +8538,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E03F0	300	20		925	engine	high	class 0079BA8C: vtable			
 002E051C	80	16		925	engine	high	class 0079BA8C: sets its vtable			
 002E056C	36	4		925	engine	high	class 0079BA8C: vtable			
-002E0590	556	8			enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
+002E0590	556	8			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/trail_collision.cpp CTrailCollision::shorten	tsumuri_trail tsumuri_in_play	
 002E07BC	64		create	806	enemies	high	class 007942B8: create			
-002E07FC	52	8		806	enemies	high	class 007942B8: vtable			
-002E0830	244			806	enemies	high	file 806: between 002E07FC and 002E0924			
-002E0924	132			806	enemies	high	class 007942B8: vtable			
+002E07FC	52	8		806	enemies	high	class 007942B8: vtable	src/game/world/trail_collision.cpp CTrailCollision::renew	tsumuri_in_play	
+002E0830	244			806	enemies	high	file 806: between 002E07FC and 002E0924	src/game/world/trail_collision.cpp CTrailCollision::extend	tsumuri_trail tsumuri_in_play	
+002E0924	132			806	enemies	high	class 007942B8: vtable	src/game/world/trail_collision.cpp CTrailCollision::put_away	tsumuri_in_play	
 002E09A8	4		fields	806	enemies	high	class 007942B8: fields			
-002E09AC	1624	180		806	enemies	high	file 806: between 002E09A8 and 002E1004			
-002E1004	376	8		806	enemies	high	class 007942B8: vtable			
+002E09AC	1624	180		806	enemies	high	file 806: between 002E09A8 and 002E1004	src/game/world/trail_collision.cpp CTrailCollision::begin	tsumuri_in_play	
+002E1004	376	8		806	enemies	high	class 007942B8: vtable	src/game/world/trail_collision.cpp CTrailCollision::step	tsumuri_trail tsumuri_in_play	
 002E117C	380	24		806	enemies	high	class 007942B8: constructor			
 002E12F8	16			806	enemies	high	class 007942B8: vtable			
 002E1308	228	12		806	enemies	high	class 007942B8: vtable			
@@ -10879,7 +10879,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037166C	24			590	enemies	high	file 590: between 00371668 and 00371684			
 00371684	292	8		590	enemies	high	class 0078BA58: vtable	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::step	tsumuri tsumuri_in_play	
 003717A8	448	24		590	enemies	high	file 590: between 00371684 and 00371968	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::met_hit	tsumuri tsumuri_in_play	
-00371968	152			590	enemies	high	class 0078BA58: vtable			
+00371968	152			590	enemies	high	class 0078BA58: vtable	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::take_settings	tsumuri_in_play	
 00371A00	64	4		590	enemies	high	class 0078BA58: vtable			
 00371A40	164	8			enemies	weak	related code 0.82, strength 2.0: neighbors	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 00371AE4	40			640	enemies	high	class 0078D830: vtable	src/game/behavior/behavior_tree.cpp CBehaviorTree::belong_to	ai	
@@ -11160,7 +11160,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038684C	4			573	bosses	high	class 0078B040: vtable			
 00386850	724	4		903	world	high	class 0079A818: vtable			
 00386B24	64		create	903	world	high	class 0079A818: create			
-00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4			
+00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::belongs	tsumuri_in_play	
 00386C7C	1400	24		903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::creature_died	spawns spawns_in_play	
 003871F4	180	12		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::pre_begin_play	spawns spawns_in_play	
 003872A8	468			903	world	high	file 903: between 003871F4 and 0038747C	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	spawns spawns_in_play	
@@ -11170,7 +11170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003875F4	268	60	fields	903	world	high	class 0079A818: fields	src/game/world/spawn_group.cpp CSpawnGroupComponent::declare	registrations	
 00387700	1820	64		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::set_scenario_params	spawns spawns_in_play	
 00387E1C	60	4		903	world	high	file 903: between 00387700 and 00387FA8			
-00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8			
+00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp		
 00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::take_away	spawns spawns_in_play	
 00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play	
 00387FE0	504	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is_reset	spawns spawns_in_play	
@@ -11180,7 +11180,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003884F8	96			903	world	high	file 903: between 003881D8 and 003885B4			
 00388558	92			903	world	high	file 903: between 003881D8 and 003885B4			
 003885B4	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::left		
-003885EC	380			903	world	high	file 903: between 003885B4 and 00388BC0			
+003885EC	380			903	world	high	file 903: between 003885B4 and 00388BC0	src/game/world/spawn_group.cpp		
 00388768	872			903	world	high	file 903: between 003885B4 and 00388BC0	src/game/world/spawn_group.cpp CSpawnGroupComponent::keep_death	spawns	
 00388AD0	196	28		903	world	high	file 903: between 003885B4 and 00388BC0			
 00388B94	44	4		903	world	high	file 903: between 003885B4 and 00388BC0			
@@ -12142,25 +12142,25 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BC410	12			747	samus	high	file 747: between 003BC3F8 and 003BC41C	src/game/world/special_energy_component.cpp CSpecialEnergyComponent::fill	special_energy	
 003BC41C	16			747	samus	high	class 007921A8: vtable	src/game/world/special_energy_component.h	special_energy	
 003BC42C	64	4	create	584	enemies	high	class 0078B714: create			
-003BC46C	140	8		584	enemies	high	class 0078B714: vtable			
-003BC4F8	324	4		584	enemies	high	class 0078B714: vtable			
+003BC46C	140	8		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::is_over	tsumuri_in_play	
+003BC4F8	324	4		584	enemies	high	class 0078B714: vtable	src/game/world/trail_attack.cpp CTrailAttack::make_trail	tsumuri_in_play	
 003BC63C	4		fields	584	enemies	high	class 0078B714: fields			
-003BC640	68	12		584	enemies	high	class 0078B714: vtable			
-003BC684	1716	32		584	enemies	high	class 0078B714: vtable			
-003BCD38	80			584	enemies	high	class 0078B714: vtable			
-003BCD88	68			584	enemies	high	class 0078B714: vtable			
-003BCDCC	72			584	enemies	high	class 0078B714: vtable			
+003BC640	68	12		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::draw_wait	tsumuri_in_play	
+003BC684	1716	32		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::event_148	tsumuri_in_play	
+003BCD38	80			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::ends	tsumuri_in_play	
+003BCD88	68			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::begins	tsumuri_in_play	
+003BCDCC	72			584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::take_settings	tsumuri_in_play	
 003BCE14	24	4		584	enemies	high	class 0078B714: sets its vtable			
 003BCE2C	16			584	enemies	high	class 0078B714: vtable			
 003BCE3C	112	12	create	591	enemies	high	class 0078BAE4: create			
-003BCEAC	52	8		591	enemies	high	class 0078BAE4: vtable			
-003BCEE0	116			591	enemies	high	class 0078BAE4: vtable			
+003BCEAC	52	8		591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::renew	tsumuri_in_play	
+003BCEE0	116			591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::put_away	tsumuri_in_play	
 003BCF54	4		fields	591	enemies	high	class 0078BAE4: fields			
-003BCF58	376	84		591	enemies	high	file 591: reads its variable 0073F4A8			
-003BD0D0	812	88		591	enemies	high	file 591: reads its variable 0073F4A8			
-003BD3FC	272	12		591	enemies	high	class 0078BAE4: vtable			
-003BD50C	152	4		591	enemies	high	file 591: between 003BD3FC and 003BD5A4			
-003BD5A4	60	4		591	enemies	high	class 0078BAE4: vtable			
+003BCF58	376	84		591	enemies	high	file 591: reads its variable 0073F4A8	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::tell_harm_ended	tsumuri_trail	
+003BD0D0	812	88		591	enemies	high	file 591: reads its variable 0073F4A8	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::tell_harm	tsumuri_trail	
+003BD3FC	272	12		591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::step	tsumuri_trail tsumuri_in_play	
+003BD50C	152	4		591	enemies	high	file 591: between 003BD3FC and 003BD5A4	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::hurt	tsumuri_trail tsumuri_in_play	
+003BD5A4	60	4		591	enemies	high	class 0078BAE4: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAttackComponent::take_settings	tsumuri_in_play	
 003BD5E0	40	4		591	enemies	high	class 0078BAE4: vtable			
 003BD608	76	4	create	598	enemies	high	class 0078BEB8: create			
 003BD654	4		fields	598	enemies	high	class 0078BEB8: fields			
@@ -13089,7 +13089,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FBF00	32	4		766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.cpp begin_play	teleporter_in_play	
 003FBF20	16			766	world	high	class 00792CC8: vtable	src/game/world/teleporter_component.h		
 003FBF30	76	4	create	807	enemies	high	class 00794344: create			
-003FBF7C	88			807	enemies	high	class 00794344: vtable			
+003FBF7C	88			807	enemies	high	class 00794344: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolCollision::put_away	tsumuri_in_play	
 003FBFD4	4		fields	807	enemies	high	class 00794344: fields			
 003FBFD8	80	4		807	enemies	high	class 00794344: vtable			
 003FC028	96	4	create	619	bosses	high	class 0078CA34: create			
@@ -14423,7 +14423,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004330F8	84	24		583	enemies	high	class 0078B688: sets its vtable			
 0043314C	16			583	enemies	high	class 0078B688: vtable			
 0043315C	96	12	create	588	enemies	high	class 0078B938: create			
-004331BC	212	120	fields	588	enemies	high	class 0078B938: fields			
+004331BC	212	120	fields	588	enemies	high	class 0078B938: fields	src/game/world/tsumuri_trail.cpp CCharClassTsumuriAttackComponent::declare	actor_files actor_files_real registrations	
 00433290	36	4		588	enemies	high	class 0078B938: vtable			
 004332B4	112	16	create	596	enemies	high	class 0078BDA0: create			
 00433324	4		fields	596	enemies	high	class 0078BDA0: fields			
@@ -18697,7 +18697,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AB424	28	4			unknown	none	no evidence			
 005AB440	68	8			unknown	none	no evidence			
 005AB484	12	4	returns constant	925	engine	high	class 0079BA8C: vtable			
-005AB490	52	4			unknown	none	no evidence			
+005AB490	52	4			unknown	none	no evidence	src/game/world/trail_collision.h CTrailCollision::goes	tsumuri_trail tsumuri_in_play	
 005AB4C4	12	4	returns constant	806	enemies	high	class 007942B8: vtable			
 005AB4D0	12	4	returns constant	810	samus	high	class 007944DC: vtable			
 005AB4DC	64			614	bosses	high	class 0078C778: vtable			
@@ -19134,7 +19134,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B9760	12	4	returns constant	132	samus	high	class 0077B238: vtable			
 005B976C	12	4	returns constant	132	samus	high	class 0077B198: vtable			
 005B9778	12	4	returns constant	331	bosses	high	class 00782204: vtable			
-005B9784	3176	40		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::allows	attack_choice	
+005B9784	3176	40		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::allows	attack_choice tsumuri_trail	
 005BA3EC	60	4		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::pause	attack_choice	
 005BA428	304	8		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::chance	attack_choice	
 005BA558	12	4	returns constant	162	enemies	high	class 0077C4A0: vtable			
@@ -19300,11 +19300,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD528	12	4	returns constant	125	graphics-engine	high	class 0077A4CC: vtable			
 005BD534	92	4			samus	weak	related code 0.66, strength 3.1: callers, neighbors, callees			
 005BD590	12	4	returns constant	747	samus	high	class 007921A8: vtable			
-005BD59C	396	12		584	enemies	high	class 0078B714: vtable			
-005BD728	48	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0			
-005BD758	104	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0			
+005BD59C	396	12		584	enemies	high	class 0078B714: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::may_be_chosen	tsumuri_in_play	
+005BD728	48	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::has_trail	tsumuri_in_play	
+005BD758	104	4		584	enemies	high	file 584: between 005BD59C and 005BD7C0	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::has_room	tsumuri_trail tsumuri_in_play	
 005BD7C0	12	4	returns constant	584	enemies	high	class 0078B714: vtable			
-005BD7CC	60	4			enemies	likely	related code 1.00, strength 3.5: neighbors, callers			
+005BD7CC	60	4			enemies	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolAttack::turns	tsumuri_in_play	
 005BD808	12	4	returns constant	591	enemies	high	class 0078BAE4: vtable			
 005BD814	4			598	enemies	high	class 0078BEB8: vtable			
 005BD818	12	4	returns constant	598	enemies	high	class 0078BEB8: vtable			
@@ -20227,10 +20227,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E26D4	36	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::action	attack_choice	
 005E26F8	20			140	enemies	high	file 140: between 005E26D4 and 005E270C			
 005E270C	240	8		140	enemies	high	class 0077B898: vtable			
-005E27FC	232	4			enemies	likely	related code 1.00, strength 4.3: neighbors, callers, callees			
+005E27FC	232	4			enemies	likely	related code 1.00, strength 4.3: neighbors, callers, callees	src/game/world/tsumuri_trail.cpp path_goes_on	tsumuri_trail tsumuri_in_play	
 005E28E4	4			461	enemies	high	class 00786DAC: vtable			005E28E8
 005E28E8	84	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::pause_after	attack_choice	
-005E293C	1076	16		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
+005E293C	1076	16		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/tsumuri_trail.cpp path_goes_on	tsumuri_trail tsumuri_in_play	
 005E2D70	252	8		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
 005E2E6C	24	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::name	attack_choice	
 005E2E84	128	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::preset	attack_choice	
@@ -20240,8 +20240,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E2F94	12				unknown	none	no evidence			
 005E2FA0	84				enemies	weak	related code 0.82, strength 2.2: callers, neighbors			
 005E2FF4	12				unknown	none	no evidence			
-005E3000	196	16			enemies	weak	related code 0.61, strength 1.7: callers, neighbors			
-005E30C4	152	12			enemies	weak	related code 0.86, strength 1.5: callers			
+005E3000	196	16			enemies	weak	related code 0.61, strength 1.7: callers, neighbors	src/game/world/tsumuri_trail.cpp harmed_by_place	tsumuri_trail	
+005E30C4	152	12			enemies	weak	related code 0.86, strength 1.5: callers	src/game/world/tsumuri_trail.cpp harmed_by_place	tsumuri_trail	
 005E315C	52	8			unknown	none	no evidence	src/game/world/entity.cpp time_factor	entity_steps entity_steps_real	
 005E3190	64				unknown	none	no evidence	src/game/world/entity_for_scripts.cpp CEntity::its_angles	entity_scripts	
 005E31D0	232				unknown	none	no evidence	src/game/graphics/object_place.cpp ObjectPlace::matrix	drop_directions	

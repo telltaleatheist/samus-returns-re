@@ -10,7 +10,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 ## In short
 
-**Nothing was found that stops the way for good.** What ours lacks makes it easier or poorer: the tsumuri leave no trail. **The way out doesn't seem to need the Spider Ball:** from the seal it goes down through the drained pool, and by the map the highest climb on it is some 350, out of the pit below weight blocks. It wasn't gone on foot. **The shaft up to `LE_SaveStation`** (row 9) can be climbed with it. Without it Samus came to 7380 by jumps off its walls in a long search by a program, some 240 below the ledge's top, so it isn't known whether she can do without.
+**Nothing was found that stops the way for good.** What ours lacks makes it poorer, mostly in sounds. **The way out doesn't seem to need the Spider Ball:** from the seal it goes down through the drained pool, and by the map the highest climb on it is some 350, out of the pit below weight blocks. It wasn't gone on foot. **The shaft up to `LE_SaveStation`** (row 9) can be climbed with it. Without it Samus came to 7380 by jumps off its walls in a long search by a program, some 240 below the ledge's top, so it isn't known whether she can do without.
 
 ## The way
 
@@ -21,7 +21,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 3 | `HazardousPuddle_001`; the first **chute leeches**, 001 to 004; a hornoad | [triggers.md](triggers.md); "The chute leech" | the puddle hurts; the leech was tried farther on: it waits, jumps and floats down |
 | 4 | the seal, `LE_ChozoUnlockAreaDNA`, and its pool, `LE_HazarousPool` | [seal.md](seal.md) | played past; it wants the DNA of four Metroids |
 | 5 | `Door002`, for a charged shot; a shaft with moheeks and a gravitt | [doors.md](doors.md), [ai.md](ai.md) | played |
-| 6 | beside the way: `Door009` and `Door010`, a hot room with lava, `LE_Item_001`, `HiddenPowerup002` and the three **tsumuri** | the Varia Suit; "The tsumuri" | the tsumuri go along their walls, but leave no trail yet. The way leads over this room |
+| 6 | beside the way: `Door009` and `Door010`, a hot room with lava, `LE_Item_001`, `HiddenPowerup002` and the three **tsumuri** | the Varia Suit; "The tsumuri" | the tsumuri go along their walls and leave their trail. The way leads over this room |
 | 7 | `LE_SaveStation001`, a tunnel for the ball under water, blocks for the Power Beam | [blocks.md](blocks.md), [movement.md](movement.md) | played |
 | 8 | **the Bomb**: `Door004` behind `LE_DoorShieldMissile`, the **drivels** 001 and 002, `LE_PowerUp_Bomb`, its cloud; out by blocks for bombs | [items.md](items.md), [shots.md](shots.md); "The drivel" | played: a missile and a shot open the door, the sphere breaks, she takes the item, the message comes, two bombs open the way. The first drivel flies along its path, comes over her and drops acid on her |
 | 9 | up a shaft with gulluggs and weight blocks to `LE_SaveStation`; `TG_Event_01` with `LE_Event_01a` to `c`; the cloud `TG_SpecialEnergyCloud_001` | [blocks.md](blocks.md) | half played, see above; the event and the cloud: things there, not looked at |
@@ -60,15 +60,7 @@ Ported: [ai.md](ai.md), "The drivel", and [attacks.md](attacks.md), "The drivel'
 
 ### The tsumuri
 
-| | record | KB |
-|---|---|---|
-| `CTsumuriAttackComponent`, its settings | 0x78BAE4, 0x78B938 | 2.7, 0.7 |
-| nodes of its tree, `CCanDoAcidDroolCondition` and `CIsAcidDroolInsidePathCondition`: what they ask | 0x77F5C8, 0x77F76C | 0.2 |
-| the trail that it leaves: `CTsumuriAcidDroolAttack`, its settings | 0x78B714, 0x78B688 | 3.8, 0.8 |
-| their parents, `CTrailAttack` and its settings | 0x77C5B8, 0x77BF28 | 3.8, 1.2 |
-| `CTsumuriAcidDroolCollision` of `CTrailCollision` | 0x794344, 0x7942B8 | 0.9, 3.7 |
-
-17.8 KB, all for the trail. The rest is ported: [ai.md](ai.md), "The tsumuri".
+Ported: [ai.md](ai.md), "The tsumuri", and [attacks.md](attacks.md), "The tsumuri's trail".
 
 ## The Spider Ball
 
@@ -121,7 +113,6 @@ Each is one story. None was found that stops the way, so the order is hers alone
 | | what | KB | after |
 |---|---|---|---|
 | 4 | the sounds of the Spider Ball | 3 | sound |
-| 9 | the tsumuri's trail, in the hot room, on the side | 17.8 | |
 | 10 | small things: the arena's floor, `GetGravitySuitOn`, the damage plants | 4.6 | |
 
-25.4 KB in all. The Grapple Beam belongs to the area that gives it.
+7.6 KB in all. The Grapple Beam belongs to the area that gives it.

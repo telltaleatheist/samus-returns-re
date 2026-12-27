@@ -28,6 +28,7 @@
 #include "game/world/dummy_movement.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/tsumuri_ai.h"
+#include "game/world/tsumuri_trail.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
@@ -149,6 +150,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassAttackComponent*>(&part))
         std::printf(" %s %s %08x %d %d %d %d %d %s %s %s %s", p->m_damage.c_str(), p->source(), p->m_source.kinds, p->m_without_turn, p->m_turns_to_collider, p->m_without_reaction, p->m_always_reacts,
                     int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassTsumuriAttackComponent*>(&part)) std::printf(" %08x %08x %s", bits(p->m_damage_every), bits(p->m_dies_after), p->m_cloud.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
         const auto real = [](float x) { std::printf(" %08x", bits(x)); };
         const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };

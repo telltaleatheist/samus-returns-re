@@ -138,14 +138,17 @@ void CSpawnGroupComponent::ended() {
     if (is_any_time(m_pause)) m_left_at = game_entities().game_time();
 }
 
-// Left out: that what else belongs to its creatures goes with them (0x00387E58), and that scripts are told that she went out (0x00203D84).
+// Left out: that scripts are told that she went out (0x00203D84).
 void CSpawnGroupComponent::player_is(bool inside) {
     if (inside == m_player_inside) return;
     m_player_inside = inside;
     if (inside) return make_from_each();
     for (const EntityHandle& each : m_made)
         if (CEntity* const creature = each.get()) take_away(*creature);
+    for (const EntityHandle& each : m_belongings)
+        if (CEntity* const thing = each.get()) game_entities().delete_later(*thing);   // 0x00387E58
     m_made.clear();
+    m_belongings.clear();
     m_there = 0;
     if (is_any_time(m_pause)) m_left_at = game_entities().game_time();
 }
@@ -163,7 +166,7 @@ void CSpawnGroupComponent::take_away(CEntity& creature) {
     game_entities().delete_later(creature);
 }
 
-// Left out: the same for what else belongs to its creatures, scripts that are told of a death and of the last (0x00203D84, 0x00213FA4), and what the last death
+// Left out: scripts that are told of a death and of the last (0x00203D84, 0x00213FA4), and what the last death
 // in an arena does (0x002A417C): the arena is noted as over, and its other group stops.
 void CSpawnGroupComponent::creature_died(const CEntity& creature) {
     const auto its = std::ranges::find_if(m_made, [&creature](const EntityHandle& each) { return each.get() == &creature; });
@@ -277,6 +280,11 @@ void CSpawnGroupComponent::creature_came(CEntity& creature) {
     m_made.emplace_back(&creature);
     ++m_there, ++m_count;
     if (m_again) m_since_made = 0;
+}
+
+void CSpawnGroupComponent::belongs(CEntity& thing) {
+    std::erase_if(m_belongings, [](const EntityHandle& each) { return !each; });   // 0x003885EC
+    m_belongings.emplace_back(&thing);
 }
 
 void CSpawnGroupComponent::drop_is_gone() {

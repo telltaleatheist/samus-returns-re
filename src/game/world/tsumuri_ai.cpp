@@ -67,6 +67,25 @@ void CCharClassTsumuriAIComponent::add_attacks() {
 
 Struck CCharClassTsumuriAIComponent::struck(const CEntity& own) const { return is_frozen(own) ? m_struck_frozen : Struck::kPushed; }
 
+void CTsumuriAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBehaviorTreeAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassTsumuriAIComponent*>(its);
+    m_attacks.append(&m_drool);
+    m_drool.take_settings(own ? &own->m_drool : nullptr);
+    m_attacks.append(&m_scared);
+    m_scared.take_settings(own ? &own->m_scared : nullptr);
+}
+
+void CTsumuriAIComponent::renew() {
+    CBehaviorTreeAIComponent::renew();
+    m_has_trail = false;
+}
+
+void CTsumuriAIComponent::put_away() {
+    CBehaviorTreeAIComponent::put_away();
+    m_has_trail = false;
+}
+
 void CTsumuriAIComponent::step(float delta) {
     CBehaviorTreeAIComponent::step(delta);
     const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity->way(Way::kMovement));

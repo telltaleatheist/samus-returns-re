@@ -1,13 +1,33 @@
 #include "game/behavior/tsumuri_behaviors.h"
 
 #include "game/reflection/declare.h"
+#include "game/world/ai_component.h"
 #include "game/world/entity.h"
+#include "game/world/tsumuri_trail.h"
 
 namespace msr::game {
 
 constinit CClass CSetRotationAction::s_class = a_class<CSetRotationAction, CBaseAction>("CSetRotationAction");
 constinit CClass CCanDoAcidDroolCondition::s_class = a_class<CCanDoAcidDroolCondition, CBaseCondition>("CCanDoAcidDroolCondition");
 constinit CClass CIsAcidDroolInsidePathCondition::s_class = a_class<CIsAcidDroolInsidePathCondition, CBaseCondition>("CIsAcidDroolInsidePathCondition");
+
+namespace {
+
+const CTsumuriAcidDroolAttack* trail_of(const CEntity& entity) {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity.way(Way::kAI));
+    return ai ? dynamic_cast<const CTsumuriAcidDroolAttack*>(ai->attack_named(String("ACID_DROOL"))) : nullptr;
+}
+
+}  // namespace
+
+bool CCanDoAcidDroolCondition::holds() const {
+    const CTsumuriAcidDroolAttack* const its = trail_of(*m_entity);
+    return its && !its->has_trail() && !its->turns() && its->has_room();
+}
+bool CIsAcidDroolInsidePathCondition::holds() const {
+    const CTsumuriAcidDroolAttack* const its = trail_of(*m_entity);
+    return its && its->has_room();
+}
 
 void CSetRotationAction::declare(Declare<CSetRotationAction>& d) {
     using C = CSetRotationAction;

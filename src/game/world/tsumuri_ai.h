@@ -5,6 +5,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/moheek_ai.h"
 #include "game/world/trail_attack.h"
+#include "game/world/tsumuri_trail.h"
 
 namespace msr::game {
 
@@ -41,7 +42,7 @@ class CCharClassTsumuriAIComponent : public CCharClassBehaviorTreeAIComponent {
     CCharClassTsumuriAcidDroolAttack m_scared;       // +0x1D8, once its target has been within reach for a time, when it looks away from it
 };
 
-// Left out: the trail; that it turns as the lightning armor pushes it (its vtable +0xF0, 0x0037166C); and that a part "DROOL" falls asleep with it, which its file doesn't have
+// Left out: that it turns as the lightning armor pushes it (its vtable +0xF0, 0x0037166C); and that a part "DROOL" falls asleep with it, which its file doesn't have
 // (in 0x00371684). vtable 0x006D45B8
 class CTsumuriAIComponent : public CBehaviorTreeAIComponent {
  public:
@@ -49,16 +50,22 @@ class CTsumuriAIComponent : public CBehaviorTreeAIComponent {
     static CClass s_class;   // @ 0x0078BA58
     static void declare(Declare<CTsumuriAIComponent>&) {}            // @ 0x00371668
     const CClass* get_class() const override { return &s_class; }
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00371968
+    void renew() override;                                           // @ 0x00371638
+    void put_away() override;                                        // @ 0x00371650
     void step(float delta) override;                                 // @ 0x00371684
     void pushed(CEntity& by) override;                               // @ 0x00371620
     HitResult met_hit(Hit& hit) override;                            // its shell keeps off what isn't strong. @ 0x003717A8
     // The way to the nearer of two places of its target: where it stands and its top; or, when it touches nothing, its place and its middle. @ 0x005B7170
     float path_distance(bool only_ahead, bool unreached_too) const override;
 
+    bool m_has_trail = false;                        // +0x8E8, or is about to
     bool m_sees = false;                             // +0x8E9, its target, from its front and back
     float m_sees_for = 0;                            // +0x8EC, seconds
     // +0x8F0 not kept, 4 bytes: its settings once more
     CTsumuriRamAttack m_rams[2];                     // +0x8F4
+    CTsumuriAcidDroolAttack m_drool;                 // +0x91C, when it is hit
+    CTsumuriAcidDroolAttack m_scared;                // +0x980, by itself
 };
 
 }  // namespace msr::game

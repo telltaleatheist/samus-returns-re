@@ -979,7 +979,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
     a `CHUD` (0x109E74, 0x251C84, 0x45648C). Not searched: a store by an address worked out elsewhere. With -1 there the HUD is in state 2 as soon as it has her energy.
   - 3, a hit, for a time (`StartImpactDamageAnimation`): it keeps the time and does nothing with it. No script of the game calls it; the abilities' listener asks for the same state (0x4F7808, not ported), and lights the same part in red by itself.
 
-  Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end, the areas that harm (0x3BD0D0, 0x3BCF58), isn't ported.
+  Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end is a tsumuri's trail ([attacks.md](attacks.md)).
 
 **Not ported**, and not seen in ours:
 

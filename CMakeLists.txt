@@ -414,7 +414,9 @@ add_library(msr_game STATIC
   src/game/world/electric_area.cpp
   src/game/world/gravitt_ai.cpp
   src/game/world/trail_attack.cpp
+  src/game/world/trail_collision.cpp
   src/game/world/tsumuri_ai.cpp
+  src/game/world/tsumuri_trail.cpp
   src/game/world/moheek_ai.cpp
   src/game/world/boss_ai.cpp
   src/game/world/boss_checkpoints.cpp
@@ -841,6 +843,8 @@ add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cp
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
 add_executable(tsumuri_probe EXCLUDE_FROM_ALL tests/world/tsumuri_probe.cpp)
 target_link_libraries(tsumuri_probe PRIVATE msr_game)
+add_executable(tsumuri_trail_probe EXCLUDE_FROM_ALL tests/world/tsumuri_trail_probe.cpp)
+target_link_libraries(tsumuri_trail_probe PRIVATE msr_game)
 add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)
 target_link_libraries(boss_checkpoints_probe PRIVATE msr_game)
 add_executable(boss_fight_probe EXCLUDE_FROM_ALL tests/world/boss_fight_probe.cpp)

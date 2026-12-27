@@ -43,6 +43,7 @@ class CSpawnGroupComponent : public CComponent {
     const char* arena() const { return m_arena.c_str(); }            // @ 0x005E5A0C
     void creature_came(CEntity& creature);                           // one of its points made it. @ 0x00216BC4
     void creature_died(const CEntity& creature);                     // the same. @ 0x00386C7C
+    void belongs(CEntity& thing);                                    // to one of them, and goes with them. @ 0x00386B64
     void drop_is_gone();                                             // what one of them dropped was taken, or went. @ 0x00165F2C
     bool touches_player() const;                                     // its area does. @ 0x001F3480
     void player_is(bool inside);                                     // @ 0x003881E0
@@ -50,7 +51,7 @@ class CSpawnGroupComponent : public CComponent {
     HandleLink<CSpawnGroupComponent> m_link;         // +0x04
     std::vector<CSpawnPointComponent*> m_points;     // +0x30, in the order they came
     std::vector<EntityHandle> m_made;                // +0x48
-    // +0x60 not kept, 24 bytes: what else belongs to its creatures, in a list like that one
+    std::vector<EntityHandle> m_belongings;          // +0x60, what else is of its creatures, such as a trail
     bool m_on = false;                               // +0x78, it has begun
     bool m_again = false;                            // +0x79, it makes one after the other, for as long as Samus is there
     bool m_no_limit = false;                         // +0x7A, the two "most" don't count
@@ -68,7 +69,7 @@ class CSpawnGroupComponent : public CComponent {
     int32_t m_most_at_once = 0;                      // +0xB0, the same
     int32_t m_there = 0;                             // +0xB4
     bool m_waits_for_others = false;                 // +0xB8, it makes no other while the next number isn't 0
-    int32_t m_others = 0;                            // +0xBC, what its creatures dropped and nobody took (flying_drops.h), and those of the list at +0x60, which nothing ported counts
+    int32_t m_others = 0;                            // +0xBC, what its creatures dropped and nobody took (flying_drops.h)
     std::unique_ptr<Collider> m_area;                // +0xC0
     bool m_area_is_levels = false;                   // ours alone: its shape is one of the level's list, which deletes it. Colliders keep that at their +0x8B
     bool m_player_inside = false;                    // +0xC4

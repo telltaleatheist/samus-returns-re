@@ -12,9 +12,10 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CCharClassAttack` | `CTypedObject` | `attack_settings.h` (0x77BAC8, vtable 0x6CF294, 0x84 bytes): the settings of one attack |
 | `CAttackPreset_Default` | `CAttackPreset`, `CTypedObject` | `attack_settings.h` (0x77C4A0, vtable 0x6D59E0, 0xA0 bytes): one of the presets in them |
 | `CGulluggDiveAttack` | `CAttack` | `gullugg_ai.h` (0x7864E4, vtable 0x6D1AF8, 0x44 bytes): the gullugg's one attack. Its settings are a `CCharClassGulluggDiveAttack` (0x786458, vtable 0x6DC1F4) |
-| `CTsumuriAttackComponent` (of the trail that a tsumuri leaves), `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
+| `CTsumuriAttackComponent` | `CAIAttackComponent` | `tsumuri_trail.h` (0x78BAE4, vtable 0x6D8BD8, 0x20C bytes): of the trail that a tsumuri leaves |
+| `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
 
-Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
+Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the tsumuri's trail and the first of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
 
 ## Who touches her (0x2EDFC8)
 
@@ -197,7 +198,20 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 
 ## The tsumuri's trail
 
-Not ported but for its settings, `trail_attack.h`: how long the trail may get, how long it lasts and how fast it goes. The tsumuri has them twice: once for when it is hit, and once for when its target has been within its reach for 1.5 seconds, when it looks away from it.
+`trail_attack.h` (the attack, as any creature could have it), `trail_collision.h` (the line on the ground), `tsumuri_trail.h` (what the tsumuri does with them).
+
+- **Two attacks, one trail.** One is for a target that it looks at; when it is hit it comes to this one, too. The other is for a target that it looks away from (in 0x5B9784) and that has been within its reach for 1.5 seconds. Both begin with the action "scared", and their trails are as long and last as long as its settings say: 400 and 3 seconds in Area 1.
+- **When it may** (0x5BD59C): it has no trail, isn't turning, has seen its target for 0.1 to 0.5 seconds (drawn anew each time), and its path goes on for the trail's whole length, away from its target (0x5BD758). A closed path always does.
+- **How it begins** (0x3BC684): number 148 of the action "scared" starts "attackaciddrool", or "turntoacid" and a turn if its target is ahead. So the trail always leads away from her. The same number of "attackaciddrool" makes the trail's own actor, at its foot.
+- **How it grows** (0x27533C): the line's end goes with the creature, and gets one more corner in each step in which the creature turned. After its length, or when something stops it, the creature walks on (0x3BC46C) and the line stays.
+- **How it goes** (0x2E1004): 3 seconds after it began, it gets shorter from its beginning on, 100 a second in Area 1, over all its corners. When nothing is left and its effect is over, the actor is deleted, and the tsumuri may leave another.
+- **What it does to her** (0x3BD50C): it hurts when she touches it, then not again for as long as its settings say, 0.5 seconds in Area 1. That time only goes on while she touches it. She doesn't react to the hit, and isn't thrown back.
+- **Steady harm** (0x3BD0D0, 0x3BCF58): the scripts hear when it begins to hurt her and when she is out of it, but not the second while lava or heat goes on hurting her. By a slip heat counts only for one with the Gravity Suit and without the Varia Suit. The scripts' functions show nothing.
+- **It belongs to the group** that made its tsumuri (0x386B64), and goes when she leaves the group's area.
+
+`tsumuri_trail` compares the line, the room on the path, the hurting and what the scripts hear with the original's. That the attack begins, grows with the creature and ends is seen in `tsumuri_in_play` only.
+
+Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while it hurts (in 0x3BD0D0, 0x3BCF58), and that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
 
 ## Not ported yet
 
@@ -213,9 +227,9 @@ Not ported but for its settings, `trail_attack.h`: how long the trail may get, h
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
-- In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
+- In 0x5B9784: places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram, the gravitt's claws and the drivel's acid: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), the moheek's ram, the gravitt's claws, the drivel's acid and the tsumuri's trail: its list is empty, and no attack begins.

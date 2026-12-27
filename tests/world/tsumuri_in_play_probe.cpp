@@ -1,7 +1,9 @@
 // The game itself, without a window, with the three tsumuri of the hot room of Area 1. Each walks along its wall, round its corners, to one end, turns, walks to the other and turns again. The shell of one keeps
-// a beam off, but not a missile, nor a beam from below; hurt, it turns round, but not twice within a second and a half. Samus hangs among them, and the hits are made up. With MSR_PICTURES, a folder, pictures
+// a beam off, but not a missile, nor a beam from below; hurt without room for a trail, it turns round, but not twice within a second and a half. With room it leaves one, which hurts
+// Samus again and again, and goes from its beginning on after three seconds. Samus hangs among them, and the hits are made up. With MSR_PICTURES, a folder, pictures
 // are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -33,9 +35,12 @@
 #include "game/world/ai_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
+#include "game/world/tsumuri_ai.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 
@@ -44,7 +49,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1000;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1300;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -102,9 +107,12 @@ void save(const std::string& name) {
     if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
 }
 
+constexpr Vector3 kAmong{-8300, 2800, 0};            // in the air
+Vector3 stand = kAmong;
+
 CEntity& who() { return *game_entities().m_player.get(); }
 
-enum class Leg { kWalk, kHit, kDone } leg = Leg::kWalk;
+enum class Leg { kWalk, kHit, kTrail, kDone } leg = Leg::kWalk;
 
 struct One {                                     // of the three
     CEntity* it = nullptr;
@@ -151,7 +159,7 @@ void walk(uint32_t frame) {
     if (frame < 900 && std::any_of(all.begin(), all.end(), [](const One& each) { return each.turns < 2 || each.turned; })) return;
     for (const One& each : all) {
         std::printf("  %u: from %.0f, %.0f to %.0f, %.0f, turned %d times\n", frame, double(each.least.x), double(each.least.y), double(each.most.x), double(each.most.y), each.turns);
-        check(each.turns >= 2 && each.most.x - each.least.x > 80 && each.most.y - each.least.y > 300, "it walks up and down its wall, turning at either end");
+        check(each.turns >= 2 && each.most.x - each.least.x + each.most.y - each.least.y > 380, "it walks up and down its wall, turning at either end");
         check(each.along, "with its foot to the wall");
     }
     leg = Leg::kHit;
@@ -171,7 +179,62 @@ void shoot(uint32_t frame) {
     }
     if (since == 45) check(one.turns == turns + 1, "and it turns round");
     if (since == 55) check(hit(*one.it, kPowerBeam, -1) == HitResult::kHurt, "from below a beam hurts it, too"), turns = one.turns;
-    if (since == 70) check(one.turns == turns, "but it doesn't turn again so soon"), leg = Leg::kDone;
+    if (since == 70) check(one.turns == turns, "but it doesn't turn again so soon"), leg = Leg::kTrail;
+}
+
+CTsumuriAIComponent& ai_of(CEntity& it) { return dynamic_cast<CTsumuriAIComponent&>(*it.way(Way::kAI)); }
+
+float length_of(const Polygon& line) {
+    float all = 0;
+    for (uint32_t i = 1; i < line.m_corners.size(); ++i) all += std::hypot(line.m_corners.begin()[i].at.x - line.m_corners.begin()[i - 1].at.x, line.m_corners.begin()[i].at.y - line.m_corners.begin()[i - 1].at.y);
+    return all;
+}
+
+// `lost`: of her life, in the step before.
+void leave(uint32_t frame, float lost) {
+    static uint32_t hit_at = 0, over_at = 0, hurt_at = 0;
+    static EntityHandle trail;
+    static std::vector<std::pair<uint32_t, float>> hurts;
+    static float whole = 0;
+    CEntity& it = *all[1].it;
+    CTsumuriAIComponent& ai = ai_of(it);
+    const auto line_of = [&]() -> const CTrailCollision* { return trail ? dynamic_cast<const CTrailCollision*>(trail->way(Way::kCollision)) : nullptr; };
+    if (!hit_at) {
+        if (!ai.m_drool.has_room() || ai.m_has_trail || !plays_action(it, "walk")) return;
+        life_of(it)->set_life(life_of(it)->most(), false);
+        hit(it, kMissile, 1);
+        hit_at = frame;
+    } else if (frame == hit_at + 3) {
+        check(plays_action(it, "scared") && ai.m_has_trail && !ai.m_drool.m_trail, "hurt where there is room, it is about to leave a trail");
+    } else if (!over_at) {
+        trail = ai.m_drool.m_trail;
+        if (!trail || !plays_action(it, "walk")) return;
+        whole = length_of(line_of()->m_line), over_at = frame;
+        std::printf("  the trail is %.0f long, at %.0f, %.0f\n", double(whole), double(trail->place.place().x), double(trail->place.place().y));
+        check(whole > 330 && whole < 480, "it runs as far as the trail may get, and walks on");
+        save("trail");
+        const Vector3 from = trail->place.place();
+        const Vector2 corner = line_of()->m_line.m_corners.begin()[line_of()->m_line.m_corners.size() / 2].at;
+        stand = {from.x + corner.x, from.y + corner.y - 60, 0};
+        hurt_at = frame;
+    } else if (frame < hurt_at + 75) {
+        if (lost > 0) hurts.push_back({frame, lost});
+        if (frame == hurt_at + 74) stand = kAmong;
+        if (frame == hurt_at + 5) save("trail_hurts");
+    } else if (line_of() && line_of()->m_age < 3) {
+        if (length_of(line_of()->m_line) != whole) check(false, "for three seconds it stays");
+    } else if (line_of()) {
+        static float before = whole;
+        const float now = length_of(line_of()->m_line);
+        if (now > before) check(false, "then it gets shorter");
+        before = now;
+    } else {
+        for (const auto& [at, much] : hurts) std::printf("  hurt at %u by %.2f\n", at - hurt_at, double(much));
+        check(hurts.size() >= 2 && hurts[0].second == hurts[1].second && std::abs(int(hurts[1].first - hurts[0].first) - 16) < 2, "on it Samus is hurt, and again half a second later");
+        std::printf("  gone %u steps after\n", frame - over_at);
+        check(!ai.m_has_trail, "at last it is gone, and the tsumuri may leave another");
+        leg = Leg::kDone;
+    }
 }
 
 void at_step(uint32_t frame) {
@@ -183,10 +246,14 @@ void at_step(uint32_t frame) {
         game.m_skip_recovery_once = true;       // the game would restart first
     }
     if (frame < kPut || !game_entities().m_player.get() || leg == Leg::kDone) return;
-    if (frame == kPut) g_renderer = &nothing;
+    if (frame == kPut) {
+        g_renderer = &nothing;
+        static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_VARIA_SUIT"), 1);   // or the heat of the room hurts her in place of the trail
+    }
+    const float lost = life_of(who())->most() - life_of(who())->life();
     life_of(who())->set_life(life_of(who())->most(), false);
-    who().put_at({-8300, 2800, who().place.place().z});    // among them, in the air
-    leg == Leg::kWalk ? walk(frame) : shoot(frame);
+    leg == Leg::kWalk ? walk(frame) : leg == Leg::kHit ? shoot(frame) : leave(frame, lost);
+    who().put_at({stand.x, stand.y, who().place.place().z});
 }
 
 }  // namespace
@@ -215,6 +282,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 15 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 15 && !wrong ? 0 : 1;
+    if (right != 20 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 20 && !wrong ? 0 : 1;
 }

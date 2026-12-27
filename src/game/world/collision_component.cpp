@@ -176,8 +176,8 @@ void CCollisionComponent::create_collider(MemoryStream& given) {
     if (enabled() && m_in_space && g_level_shapes) g_level_shapes->m_space.add(collider);
 }
 
-Collider& CCollisionComponent::add(const StringId& name, const StringId& kind, uint16_t layers, const char* shape) {
-    ColliderRow row{.m_name = name, .m_kind = kind, .m_goes_along = false, .m_layers = layers, .m_collider = std::make_unique<Collider>()};
+Collider& CCollisionComponent::add(const StringId& name, const StringId& kind, uint16_t layers, const char* shape, bool goes_along) {
+    ColliderRow row{.m_name = name, .m_kind = kind, .m_goes_along = goes_along, .m_layers = layers, .m_collider = std::make_unique<Collider>()};
     Collider& collider = *row.m_collider;
     collider.m_part = this, collider.m_whose = Whose::kEntitys;
     collider.m_name = name;

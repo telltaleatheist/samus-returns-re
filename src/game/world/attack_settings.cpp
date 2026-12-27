@@ -14,6 +14,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack.h"
 #include "game/world/attack_turns.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_movement.h"
@@ -107,6 +108,19 @@ bool looks_to(const CEntity& own, const CEntity& target) {
     return is_turning(own) ? std::bit_cast<int32_t>(along) <= 0x33FFFFFF : std::bit_cast<uint32_t>(along) <= 0xB3FFFFFF;
 }
 
+// It looks away from its target. One whose turn about y is between the two ways looks to both, unless it only goes to a side.
+bool looks_away(const CEntity& own, const CEntity& target) {
+    constexpr float kAside = 1.5f;                   // radians
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(own.way(Way::kMovement));
+    if (!moves) return true;
+    const bool to_side = dynamic_cast<const CSideEnemyMovement*>(moves);
+    const float here = own.place.place().x, there = target.place.place().x;
+    ObjectPlace its_place = own.place;               // a copy, as its angles may have to be found first
+    const float angle = its_place.angles().y;
+    if (((!to_side && angle > -kAside) || moves->look.x > 0) && there > here) return false;
+    return !(((!to_side && angle < kAside) || moves->look.x < 0) && there < here);
+}
+
 bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
     float least = its.least_distance(own), most = its.most_distance(own);
     least = least >= 0 ? canonical(least + target.mC0) : -1.0f;
@@ -124,6 +138,7 @@ bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAtt
     const CEntity* const target = asked.m_own ? target_of(*asked.m_own) : nullptr;
     if (m_player_is && !player_is_right(m_player_is, target)) return false;
     if (asked.m_minds_look && target && m_looks_to_target && !looks_to(*asked.m_own, *target)) return false;
+    if (asked.m_minds_look && target && !m_looks_to_target && m_looks_away && !looks_away(*asked.m_own, *target)) return false;
     return !m_minds_distance || !target || distance_is_right(its, *asked.m_own, *target);
 }
 
