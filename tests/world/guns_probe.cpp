@@ -113,8 +113,8 @@ void show(const CGunComponent& part) {
             if (part.m_groups[g][i].get() == part.m_gun) in_use = std::to_string(g) + " " + std::to_string(i);
     for (size_t i = 0; i < part.m_seconds.size(); ++i)
         if (part.m_seconds[i].get() == part.m_second) in_use += " " + std::to_string(i);
-    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
-                part.m_charge_stays, part.m_charge_given);
+    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
+                part.m_charge_stays, part.m_charge_given, part.m_charge_shows);
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
             std::printf("gun %zu %s %s %x %x %d %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),

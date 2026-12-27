@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """A drop flies out, ours (src/game/world/flying_drops.h) against the original's: where from (0x546D20 with 0x5468AC; 0x546738 and 0x54654C from a place that is given), what is kept of it in one of the 40 places
 (0x3C8EEC, 0x59CDBC, made at 0x1377A0), and that all go with the level (0x14DF28). Drawn places, turns, joints and colliders, NaN among them, until every place is used. All that the places keep is compared bit by bit,
-with how many its creatures' group counts. The two offsets that are turned are never NaN: without a turn about z the original leaves them alone, and our turned() doesn't. Nor is a
-joint's matrix: whether our angles_of() is right for one isn't checked here.
+with how many its creatures' group counts. A joint's matrix is never NaN: whether our angles_of() is right for one isn't checked here.
 
 Stood in for: the kinds of drops without their pictures (0x13C9F8, 0x1337E8), the groups of pictures (0x1C8ED8), who plays (0x1A5654), the parts and entities by name (0x1E9878, 0x1EB828, 0x1C5E0C) and where a joint is
 (0x19DFBC). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -24,6 +23,8 @@ OTHER = guest.RETURN + 0x970
 KINDS = {1: 2, 2: 3, 3: 6, 4: 7, 5: 8, 6: 4, 7: 5}   # which of the ten in the object, by our number
 NAMES = {0x7081F8: b"DROP", 0x708D7C: b"SPAWNPOINT", 0x708D70: b"SPAWNGROUP"}
 found, now = collections.Counter(), {}
+# What Samus has: her energy, the three kinds of missiles and bombs with the most of each, and how often the menus were told. Drops that only fly out leave it alone.
+hers = dict(life=bits(-1), items=[0] * 6, told=0)
 
 
 def joint():
@@ -38,6 +39,10 @@ for at, its in {0x13C9F8: lambda: guest.arg(0), 0x1337E8: lambda: 0, 0x1C8ED8: l
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
+def signed(at):
+    return (word(at) ^ 0x80000000) - 0x80000000
 
 
 class Original:
@@ -118,7 +123,7 @@ class Original:
         return at if has_joint else self.empty
 
     def lines(self):
-        out = [f"{word(self.group + 0xBC)} {word(self.holds + 0x3314)}"]
+        out = [" ".join(f"{each:x}" if i == 1 or i > 3 else str(each) for i, each in enumerate((signed(self.group + 0xBC), word(self.group + 0x98), word(self.holds + 0x3314), hers["told"], hers["life"], *hers["items"])))]
         for i in range(40):
             at = self.holds + 4 + 0xB0 * i
             if byte(at + 0x7D):
@@ -142,7 +147,6 @@ def main():
 
     some = lambda most: bits(rng.uniform(-most, most) if rng.random() < 0.99 else math.nan)   # noqa: E731
     three = lambda most: [some(most) for _ in range(3)]                                       # noqa: E731
-    whole = lambda most: [bits(rng.uniform(-most, most)) for _ in range(3)]                   # noqa: E731
     for turn in range(12):
         amounts = [bits(rng.uniform(1, 90)) for _ in range(7)]
         theirs = Original(amounts)
@@ -153,11 +157,11 @@ def main():
                 mine = send("forget")
             else:
                 how = sum(1 << i for i, p in enumerate((0.8, 0.7, 0.7, 0.7, 0.8, 0.8, 0.8, 0.6, 0.6)) if rng.random() < p)
-                around = (three(3000), three(3), some(50), [bits(rng.uniform(-2, 2)) for _ in range(12)] + [0, 0, 0, bits(1)], [bits(rng.uniform(-9, 9)) for _ in range(64)], whole(60) if rng.random() < 0.5 else [0] * 3)
+                around = (three(3000), three(3), some(50), [bits(rng.uniform(-2, 2)) for _ in range(12)] + [0, 0, 0, bits(1)], [bits(rng.uniform(-9, 9)) for _ in range(64)], three(60) if rng.random() < 0.5 else [0] * 3)
                 theirs.around(how, *around)
                 send("around", how, *around[0], *around[1], around[2], *around[3], *around[4], *around[5])
                 what = a(("fly", "fly", "fly", "turned", "placed"))
-                given = (a(list(KINDS)), rng.randrange(2), three(1), some(90), whole(20), a(([0] * 3, three(20))), some(1), rng.randrange(2), rng.randrange(2), rng.randrange(2), three(500), three(3))
+                given = (a(list(KINDS)), rng.randrange(2), three(1), some(90), three(20), a(([0] * 3, three(20))), some(1), rng.randrange(2), rng.randrange(2), rng.randrange(2), three(500), three(3))
                 theirs.fly(what, *given)
                 mine = send(what, *(x for each in given for x in (each if isinstance(each, list) else [each])))
                 found[what] += 1

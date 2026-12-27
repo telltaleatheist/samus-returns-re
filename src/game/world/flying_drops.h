@@ -65,6 +65,8 @@ struct FlyingDrop {
     void show(bool on) { m_shown = on; }             // @ 0x001572E4
     void put_at(const Vector3& to) { m_at = to; }    // @ 0x001570F8
     void set_size(float to) { m_size = to; }         // @ 0x001572A8
+    void leave_group();                              // it counts one less. @ 0x001570DC
+    void go() { use(false), leave_group(); }
 };
 
 // All of them: *0x0076F2AC, 0x3318 bytes. @ 0x001377A0
@@ -76,12 +78,23 @@ class FlyingDrops {
     // Nothing when all places are used. Left out: its pictures, and the random numbers that they take. @ 0x003C8EEC, 0x0059CDBC
     void start(const DropAsked& asked, const Vector3& from, CSpawnGroupComponent* group);
     void forget();                                   // the level goes. @ 0x0014DF28
+    void step(float delta);                          // @ 0x001255F8
+    // Samus takes all of them, wherever they are: the scripts' "PickUpAllDroppedItems". Left out, as elsewhere: the sounds. @ 0x003C80B0
+    void take_all();
 
     bool m_grow_old = true;                          // +0x00
     std::array<FlyingDrop, kCount> m_drops;          // +0x04
     // +0x1B84 not kept, 16 bytes: the two groups of pictures, and the sound of one that flies to Samus
+    bool m_attracts = true;                          // +0x1BBC, from as far as the next number says; else from 400
+    float m_attraction_radius = 800.0f;              // +0x1BC0
+    float m_attraction_acceleration = 160.0f;        // +0x1BC4, of those that come from farther
     std::array<float, 9> m_amounts{};                // of a DropKind. From +0x1BC8 on, where all is that a kind has
+    // +0x3310 not kept, 1 byte: 0 while the camera's own step, which isn't ported, has them go by the time without slow motion
     int32_t m_effects_left = 0;                      // +0x3314, so many more may be shown as one is taken
+
+ private:
+    void step_one(FlyingDrop& its, float delta);     // @ 0x00136B58
+    void take(FlyingDrop& its, CEntity& player);     // @ 0x00157158
 };
 FlyingDrops& flying_drops();
 

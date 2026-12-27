@@ -175,7 +175,7 @@ class Original:
             guest.call(0x2DB884, gun)
             last.append(f"second {guest.said(gun + 0x10)} {guest.said(gun + 8)} {guest.said(gun + 0x14) or '-'} {guest.said(gun + 0x15AC)} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x15A9)} {can} {left:x} {uc.reg_read(guest.arm.UC_ARM_REG_S0):x}")
         out += [*last, "shown " + " ".join(str(shown[each]) for each in PARTS)]
-        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)}", *out]
+        return [f"part {in_use} {byte(part + 0xA4)} {byte(part + 0xA5)} {word(part + 0xA8):x} {byte(part + 0xAC)} {word(part + 0xB0)} {byte(part + 0xC8)} {byte(part + 0xDA)} {byte(part + 0xAD)} {word(part + 0xCC):x} {byte(part + 0xD1)} {byte(part + 0xD9)} {byte(part + 0xD0)}", *out]
 
 
 def main():

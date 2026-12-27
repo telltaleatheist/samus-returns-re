@@ -43,6 +43,7 @@ class CSpawnGroupComponent : public CComponent {
     const char* arena() const { return m_arena.c_str(); }            // @ 0x005E5A0C
     void creature_came(CEntity& creature);                           // one of its points made it. @ 0x00216BC4
     void creature_died(const CEntity& creature);                     // the same. @ 0x00386C7C
+    void drop_is_gone();                                             // what one of them dropped was taken, or went. @ 0x00165F2C
     bool touches_player() const;                                     // its area does. @ 0x001F3480
     void player_is(bool inside);                                     // @ 0x003881E0
 

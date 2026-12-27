@@ -323,7 +323,7 @@ add_library(msr_game STATIC
   src/game/world/door_life.cpp
   src/game/world/drop_component.cpp
   src/game/world/flying_drops.cpp
-  src/game/world/fly_out.cpp
+  src/game/world/fly_out.cpp src/game/world/drops_in_play.cpp
   src/game/world/door_shield_life.cpp
   src/game/world/ai_component.cpp
   src/game/world/ai_attack_component.cpp
@@ -577,6 +577,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
 add_executable(melee_in_play_probe EXCLUDE_FROM_ALL tests/world/melee_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(melee_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(melee_in_play_probe PRIVATE tests/graphics)

@@ -1204,7 +1204,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00123258	12	4	returns constant	678	world	high	file 678: reads its variable 0078F14C			
 00123264	760	48		845	world	high	file 845: reads its variable 00798BC0			
 0012355C	8348	500		845	world	high	file 845: reads its variable 00798C84			
-001255F8	144	8			engine	weak	related code 0.75, strength 1.5: callers			
+001255F8	144	8			engine	weak	related code 0.75, strength 1.5: callers	src/game/world/drops_in_play.cpp FlyingDrops::step	drops_taken drops_in_play	
 00125688	144	4			unknown	none	no evidence			
 00125718	12	4	returns constant	494	enemies	high	file 494: reads its variable 00788218			
 00125724	12	4	returns constant	507	bosses	high	file 507: reads its variable 00788934			
@@ -1724,7 +1724,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013662C	456	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
 001367F4	736	12		852	samus	high	file 852: between 00135AA4 and 00136AD4			
 00136AD4	132	20		852	samus	high	class 00799010: sets its vtable			
-00136B58	2396	128			unknown	none	no evidence			
+00136B58	2396	128			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::step_one	drops_taken drops_in_play	
 001374B4	276	8			world	weak	related code 0.67, strength 1.5: callers			
 001375C8	216	16			unknown	none	no evidence			
 001376A0	256	4			unknown	none	no evidence			
@@ -1878,10 +1878,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014183C	452	4			unknown	none	no evidence			
 00141A00	320	12			unknown	none	no evidence			
 00141B40	484	4			world	weak	related code 0.64, strength 1.0: neighbors	src/game/base/pair_list.h	menu_manager_add_stage_00127068	
-00141D24	228	20		845	world	high	file 845: reads its variable 00757F94			
-00141E08	40	4		845	world	high	file 845: reads its variable 00798BD4			
-00141E30	40	4		845	world	high	file 845: reads its variable 00798BD4			
-00141E58	40	4		845	world	high	file 845: reads its variable 00798BD4			
+00141D24	228	20		845	world	high	file 845: reads its variable 00757F94	src/game/world/drops_in_play.cpp give_energy	drops_taken drops_in_play	
+00141E08	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
+00141E30	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
+00141E58	40	4		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
 00141E80	240	24		845	world	high	file 845: reads its variable 00757FA4			
 00141F70	336	8			unknown	none	no evidence	src/game/graphics/held_billboards.cpp hold_billboards	samus_in_play	
 001420C0	316	8			world	likely	related code 0.86, strength 2.0: callers, neighbors			
@@ -1929,7 +1929,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00144F6C	28				unknown	none	no evidence			
 00144F88	384	28			unknown	none	no evidence	src/game/world/blocks.cpp Blocks::step	blocks	
 00145108	12	4	returns constant	688	graphics-engine	high	file 688: reads its variable 0078F92C			
-00145114	80	4			unknown	none	no evidence			
+00145114	80	4			unknown	none	no evidence	src/game/world/drops_in_play.cpp give_energy	drops_taken drops_in_play	
 00145164	132	8			unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::ignore_all	input_part samus_in_play	
 001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees	src/game/world/input_component.cpp find_deafness	input_part	
 001458E4	60	4			unknown	none	no evidence			
@@ -1988,7 +1988,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014DADC	240	16		845	world	high	file 845: reads its variable 00757FAC			
 0014DBCC	128	4		845	world	high	file 845: between 0014DADC and 0014DD78			
 0014DC4C	300	16		845	world	high	file 845: between 0014DADC and 0014DD78			
-0014DD78	432	28		845	world	high	file 845: reads its variable 00757FAC			
+0014DD78	432	28		845	world	high	file 845: reads its variable 00757FAC	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
 0014DF28	76	4			world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/flying_drops.cpp FlyingDrops::forget	flying_drops	
 0014DF74	188	8			world	weak	related code 0.75, strength 2.0: callers, neighbors			
 0014E030	496				unknown	none	no evidence	src/game/world/entity_lists.cpp drop_enemy	entity_lists entity_steps entity_steps_real level_real	
@@ -2191,10 +2191,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156BFC	80				gui	weak	related code 0.68, strength 0.9: callers	src/game/world/entity.cpp begin_play	entity_lists	
 00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers	src/game/engine/fades.cpp MenuFade::fade_in	menu_fades_in_00156C4C	
 00156CA8	1076	36			unknown	none	no evidence			
-001570DC	28				unknown	none	no evidence			
+001570DC	28				unknown	none	no evidence	src/game/world/flying_drops.cpp FlyingDrop::leave_group	drops_taken drops_in_play	
 001570F8	96				world	weak	related code 0.77, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::put_at	flying_drops	
-00157158	160	8			unknown	none	no evidence			
-001571F8	176	8			unknown	none	no evidence			
+00157158	160	8			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::take	drops_taken drops_in_play	
+001571F8	176	8			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::step_one	drops_taken drops_in_play	
 001572A8	60				world	weak	related code 0.64, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::set_size	flying_drops	
 001572E4	60				world	weak	related code 0.60, strength 0.9: callers	src/game/world/flying_drops.h FlyingDrop::show	flying_drops	
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers	src/game/world/level_loading_steps.cpp read_level_ways		
@@ -2305,7 +2305,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015D704	100	4			world	weak	related code 0.69, strength 1.0: neighbors			
 0015D768	68				world	likely	related code 1.00, strength 2.8: callers, neighbors			
 0015D7AC	528	12		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real	
-0015D9BC	112	84			world	weak	related code 0.83, strength 2.2: neighbors, callers			
+0015D9BC	112	84			world	weak	related code 0.83, strength 2.2: neighbors, callers	src/game/world/drops_in_play.cpp give_ammo	drops_taken	
 0015DA2C	224				world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/input_component.cpp find_deafness	input_part	
 0015DB0C	448				unknown	none	no evidence	src/game/world/input_component.cpp find_deafness	input_part	
 0015DCCC	264	16			world	weak	related code 0.62, strength 0.8: neighbors			
@@ -2356,7 +2356,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00164A64	252	48			game-sound	weak	related code 0.61, strength 1.0: neighbors	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00164B60	3200	20			game-sound	high	read: reads a level's environment music			
 001657E0	1868	20			game-sound	high	read: reads a level's environment sounds			
-00165F2C	72	4			unknown	none	no evidence			
+00165F2C	72	4			unknown	none	no evidence	src/game/world/spawn_group.cpp CSpawnGroupComponent::drop_is_gone	drops_taken drops_in_play	
 00165F74	12	4	returns constant	918	world	high	file 918: reads its variable 0079B2B8			
 00165F80	184				world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
 00166038	676				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/blocks.cpp Blocks::turn_group	blocks	
@@ -2370,7 +2370,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00168444	720	32			world	high	read: reads a level's sounds in places	src/game/world/level_sounds.cpp read_level_sounds	level_sounds level_sounds_real	
 00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers			00168724
 00168724	360	16			unknown	none	no evidence			
-0016888C	160	20		845	world	high	file 845: reads its variable 00798C84			
+0016888C	160	20		845	world	high	file 845: reads its variable 00798C84	src/game/world/drops_in_play.cpp FlyingDrops::take	drops_taken drops_in_play	
 0016892C	236	40			unknown	none	no evidence	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00168A18	364	12			enemies	weak	related code 0.83, strength 3.4: callers, neighbors, callees			
 00168B84	444	44		354	enemies	high	file 354: reads its variable 00725088			
@@ -5640,7 +5640,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023AB2C	272	36			lua	high	in the script function table 006C6BE8			
 0023AC3C	128	12			lua	high	in the script function table 006C6BE8			
 0023ACBC	188	20			lua	high	in the script function table 006C6BE8			
-0023AD78	100	12			lua	high	in the script function table 006C6BE8			
+0023AD78	100	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp take_all_drops		
 0023ADDC	32	8			lua	high	in the script function table 006C6BE8			
 0023ADFC	120	12			lua	high	in the script function table 006C6BE8			
 0023AE74	140	12			lua	high	in the script function table 006C6BE8			
@@ -5802,7 +5802,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00242934	56	8		677	lua	high	in the script function table 006C6BE8			
 0024296C	892	16		677	lua	high	in the script function table 006C6BE8	src/game/script/slow_motion_end.cpp	script_calls	
 00242CE8	116	12		677	lua	high	in the script function table 006C6BE8			
-00242D5C	108	12		677	lua	high	in the script function table 006C6BE8			
+00242D5C	108	12		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp enable_drops_attraction	script_calls	
 00242DC8	24	8		677	lua	high	in the script function table 006C6BE8			
 00242DE0	304	12			lua	high	in the script function table 006C6BE8			
 00242F10	36	12			lua	high	in the script function table 006C6BE8			
@@ -5840,14 +5840,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024402C	948	48			lua	high	in the script function table 006C6BE8			
 002443E0	92	8			lua	high	in the script function table 006C6BE8			
 0024443C	32	4			lua	high	in the script function table 006C7E18			
-0024445C	92	12			lua	high	in the script function table 006C6BE8			
+0024445C	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_attraction_radius	script_calls	
 002444B8	64	12			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
 002444F8	136	12			lua	high	in the script function table 006C6BE8			
 00244580	84	8			lua	high	in the script function table 006C6BE8			
 002445D4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002445DC	256	8			lua	high	in the script function table 006C6BE8			
 002446DC	140	16			lua	high	in the script function table 006C6BE8			
-00244768	108	12			lua	high	in the script function table 006C6BE8			
+00244768	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_radius	script_calls	
 002447D4	108	8			lua	high	in the script function table 006C6BE8			
 00244840	120	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_scenario_blackboard_section	script_calls	
 002448B8	84	8			lua	high	in the script function table 006C6BE8			
@@ -5856,7 +5856,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244A3C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00244A44	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00244A4C	36	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp block_hits_are_locked	script_calls	
-00244A70	88	16			lua	high	in the script function table 006C6BE8			
+00244A70	88	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_are_attracted	script_calls	
 00244AC8	48	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp		
 00244AF8	72	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_block_hits_locked	script_calls	
 00244B40	296	20			lua	high	in the script function table 006C6BE8			
@@ -5881,10 +5881,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002451AC	108	8			lua	high	in the script function table 006C6BE8			
 00245218	444	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset_with_exception_list	script_calls	
 002453D4	28	4			lua	high	in the script function table 006C6BE8			
-002453F0	92	12			lua	high	in the script function table 006C6BE8			
+002453F0	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp drops_attraction_acceleration	script_calls	
 0024544C	112	12			lua	high	in the script function table 006C6BE8			
 002454BC	192	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_collision_camera_transition_override	script_calls	
-0024557C	108	12			lua	high	in the script function table 006C6BE8			
+0024557C	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_acceleration	script_calls	
 002455E8	116	12			lua	high	in the script function table 006C6BE8			
 0024565C	28	4			lua	high	in the script function table 006C6BE8			
 00245678	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5923,7 +5923,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00247038	172				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 002470E4	280	16			lua	high	in the script function table 006C7E18			
 002471FC	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
-0024722C	236	8			unknown	none	no evidence	src/game/math/vector2.cpp turned	hornoad_jump camera_shakes	
+0024722C	236	8			unknown	none	no evidence	src/game/math/vector2.cpp turned	hornoad_jump camera_shakes flying_drops	
 00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 00247420	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
 002474D8	232	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lauxlib.c		
@@ -5943,7 +5943,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00247964	172	16			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247A10	140	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247A9C	1324	76			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
-00247FC8	260	8			unknown	none	no evidence	src/game/math/vector2.cpp turned	hornoad_jump camera_shakes	
+00247FC8	260	8			unknown	none	no evidence	src/game/math/vector2.cpp turned	hornoad_jump camera_shakes flying_drops	
 002480CC	280	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 002481E4	444	92			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 002483A0	92				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -12344,7 +12344,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C7EBC	28	4		678	world	high	file 678: between 003C7E30 and 003C80A0			
 003C7ED8	456	12		678	world	high	file 678: between 003C7E30 and 003C80A0			
 003C80A0	16			678	world	high	class 0078F14C: vtable			
-003C80B0	124	4			world	weak	related code 0.62, strength 2.5: neighbors, callees			
+003C80B0	124	4			world	weak	related code 0.62, strength 2.5: neighbors, callees	src/game/world/drops_in_play.cpp FlyingDrops::take_all	drops_taken	
 003C812C	464	16		845	world	high	file 845: reads its variable 00798BC0			
 003C82FC	8		create	845	world	high	class 00798C64: create			
 003C8304	2900	1732	fields	845	world	high	class 00798C64: fields	src/game/tunables/world_tunables.cpp CTunableDroppableBillboard::declare	registrations	

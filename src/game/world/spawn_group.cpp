@@ -279,4 +279,9 @@ void CSpawnGroupComponent::creature_came(CEntity& creature) {
     if (m_again) m_since_made = 0;
 }
 
+void CSpawnGroupComponent::drop_is_gone() {
+    --m_others;
+    if (m_waits_for_others && m_others <= 0 && m_pause > 0) m_others = 0, m_since_made = 0;
+}
+
 }  // namespace msr::game

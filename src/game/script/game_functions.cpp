@@ -1,6 +1,7 @@
 // The native functions that hand what a script gives to another part of the game.
 #include <string_view>
 
+#include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
@@ -10,6 +11,7 @@
 #include "game/text/texts.h"
 #include "game/world/blocks.h"
 #include "game/world/component.h"
+#include "game/world/flying_drops.h"
 #include "game/world/husks.h"
 #include "game/world/sub_areas.h"
 
@@ -150,6 +152,37 @@ int block_hits_are_locked(lua_State* L) { return push_values(L, {game::g_block_r
 int set_block_hits_locked(lua_State* L) {
     bool locked = false;
     if (read_arguments(L, "b", &locked)) game::g_block_rules.m_hits_are_locked = locked;
+    return 0;
+}
+
+int enable_drops_attraction(lua_State* L) {
+    bool on = false;
+    if (read_arguments(L, "b", &on)) game::flying_drops().m_attracts = on;
+    return 0;
+}
+
+int drops_are_attracted(lua_State* L) { return push_values(L, {game::flying_drops().m_attracts}); }
+
+int drops_attraction_radius(lua_State* L) { return push_values(L, {crt::to_s32(game::flying_drops().m_attraction_radius)}); }
+
+int set_drops_attraction_radius(lua_State* L) {
+    int32_t radius = 0;
+    if (read_arguments(L, "i", &radius)) game::flying_drops().m_attraction_radius = static_cast<float>(radius);
+    return 0;
+}
+
+int drops_attraction_acceleration(lua_State* L) { return push_values(L, {crt::to_s32(game::flying_drops().m_attraction_acceleration)}); }
+
+int set_drops_attraction_acceleration(lua_State* L) {
+    int32_t faster = 0;
+    if (read_arguments(L, "i", &faster)) game::flying_drops().m_attraction_acceleration = static_cast<float>(faster);
+    return 0;
+}
+
+// What it is given only says whether they are heard.
+int take_all_drops(lua_State* L) {
+    bool heard = false;
+    if (read_arguments(L, "b", &heard)) game::flying_drops().take_all();
     return 0;
 }
 

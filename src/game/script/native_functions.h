@@ -39,6 +39,13 @@ int reveal_tiles_mode(lua_State* L);                 // @ 0x00233E40
 int set_reveal_tiles_mode(lua_State* L);             // @ 0x00234944
 int block_hits_are_locked(lua_State* L);             // @ 0x00244A4C
 int set_block_hits_locked(lua_State* L);             // @ 0x00244AF8
+int enable_drops_attraction(lua_State* L);           // @ 0x00242D5C
+int drops_are_attracted(lua_State* L);               // @ 0x00244A70
+int drops_attraction_radius(lua_State* L);           // @ 0x0024445C
+int set_drops_attraction_radius(lua_State* L);       // @ 0x00244768
+int drops_attraction_acceleration(lua_State* L);     // @ 0x002453F0
+int set_drops_attraction_acceleration(lua_State* L); // @ 0x0024557C
+int take_all_drops(lua_State* L);                    // @ 0x0023AD78
 int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844

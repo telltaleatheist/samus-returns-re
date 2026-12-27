@@ -79,7 +79,7 @@ class CGunComponent : public CComponent {
     float m_charge_full_at = 1.2f;                   // +0xC4, and counts as a charged shot
     bool mC8 = false;                                // +0xC8, it charges. With the stick pushed ahead she always aims ahead then
     float m_charge = 0;                              // +0xCC, seconds
-    // +0xD0 not kept, 1 byte: its effects are on
+    bool m_charge_shows = false;                     // +0xD0, it is far enough to be fired: it has its effects, and pulls what creatures dropped
     bool m_charge_stays = false;                     // +0xD1, whether the button is held or not
     // +0xD4 not kept, 5 bytes: a time that the locked aim asks for (0x002A0944), and a switch that nothing turns on
     bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100

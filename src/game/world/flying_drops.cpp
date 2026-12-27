@@ -17,6 +17,11 @@ FlyingDrops& flying_drops() {
 
 void FlyingDrop::use(bool on) { m_used = m_shown = on; }
 
+void FlyingDrop::leave_group() {
+    CSpawnGroupComponent* const its = m_group.get();
+    if (its) its->drop_is_gone();
+}
+
 void FlyingDrops::read_amounts() {
     const CTunableDroppableBillboard& numbers = CTunableDroppableBillboard::s_tunable;
     m_amounts = {0, numbers.life_amount, numbers.life_big_amount, numbers.missile_amount, numbers.super_missile_amount, numbers.power_bomb_amount, numbers.energy_amount, numbers.energy_big_amount, numbers.life_amount};

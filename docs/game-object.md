@@ -426,12 +426,12 @@ Calls of script functions go to the script host (`src/game/script`).
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
-The smaller of 0x1255F8 (3.4), 0x1211E8 (0.3), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
+0x1255F8 is ported ([drops](drops.md)). The smaller of 0x1211E8 (0.3), 0x273E94 (5.9) and 0x3A8108 (0.1) go with sound and graphics.
 
 ## Not checked
 
 - Members marked (?), and every byte the rest row only names.
-- What 0x1255F8 and 0x1211E8 step. They were read, but only their callees would say.
+- What 0x1211E8 steps. It was read, but only its callees would say.
 - What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
 - Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.

@@ -58,7 +58,7 @@ void step_menus(float delta) { if (g_menus && g_menus->m_root) g_menus->step(del
 void step_blocks(float delta) {
     if (g_level_blocks && game_entities().m_player.get()) g_level_blocks->step(delta);
 }
-void step_1255F8(float) {}
+void step_1255F8(float delta) { flying_drops().step(delta); }
 void step_1211E8(float) {}
 void step_effects() { shared_effects().step(); }
 void step_sound_manager(float) {}

@@ -222,7 +222,7 @@ class Original(movements.Original):
     def fired(self):
         gun, fires, byte = self.real_gun, self.fires, movements.byte
         yield "gun" + movements.bits(byte(gun + 0xA6), word(gun + 0xA8), byte(gun + 0xAC), word(gun + 0xB0), byte(gun + 0xC8), byte(gun + 0xDA), word(self.beam + 0x20))
-        yield "charge" + movements.bits(byte(gun + 0xAD), *guest.words(gun + 0xC0, 2), word(gun + 0xCC), byte(gun + 0xD1), byte(gun + 0xD9))
+        yield "charge" + movements.bits(byte(gun + 0xAD), *guest.words(gun + 0xC0, 2), word(gun + 0xCC), byte(gun + 0xD1), byte(gun + 0xD9), byte(gun + 0xD0))
         yield "fires" + movements.bits(int(word(fires + 0x30) != 0), byte(fires + 0x34), word(fires + 0x38), byte(fires + 0x3C), byte(fires + 0x3D))
         yield from self.shots_now()
 

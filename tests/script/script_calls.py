@@ -25,6 +25,7 @@ R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
 TAKE, GIVE_BACK, SIZE_OF, GOES = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108, RETURN + 0x10C
+DROPS = 0x76F2AC
 STATE, HOST, DELAYED, GAME, HUSKS, MENUS, SUB_AREAS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278, 0x76F32C, 0x76F240
 GLOBALS = -10002
 CLASS_REGISTRY = 0x76F230
@@ -286,6 +287,7 @@ def set_up():
     put(GAME, game)
     for at, name in SHEET_NAMES.items():
         call(0x1B2D94, at, text_in(SCRATCH, name))
+    put(DROPS, allocate(0x3318))   # the places of the drops, of which only the three numbers on what pulls them are used
     menus = allocate(0xE98)   # the menus' manager, of which only the sheets, the symbols and one stage are used
     put(menus + TOP, menus + 0x20)   # a root whose slot +0x3C does nothing
     put(menus + 0x20, menus + 0x24)
@@ -850,6 +852,12 @@ RULE_SCRIPTS = (
     b"for _, l in ipairs({true, false, true}) do print(Game.SetBreakableTileWeaponHitLocked(l)) print(Game.GetBreakableTileWeaponHitLocked()) end",
     b"Game.SetBreakableTileWeaponHitLocked(0)", b"print(Game.GetBreakableTileWeaponHitLocked()) Game.SetBreakableTileWeaponHitLocked()",
     b"print(Game.GetBreakableTileWeaponHitLocked(1))",
+    # What pulls the drops. The same: each is set before it is asked for.
+    b"for _, on in ipairs({true, false, true}) do print(Game.EnableDroppedItemsAttraction(on)) print(Game.IsDroppedItemsAttractionEnabled()) end",
+    b"for _, n in ipairs({0, 7, 1200, 2.75, -3.5, 16777217}) do print(Game.SetDroppedItemAttractionRadius(n), Game.SetDroppedItemAttractionAcceleration(n + 1))"
+    b" print(Game.GetDroppedItemAttractionRadius(), Game.GetDroppedItemAttractionAcceleration()) end",
+    b"Game.SetDroppedItemAttractionRadius('5')", b"print(Game.GetDroppedItemAttractionRadius()) Game.SetDroppedItemAttractionAcceleration()",
+    b"print(Game.GetDroppedItemAttractionAcceleration(1)) Game.EnableDroppedItemsAttraction(1)", b"print(Game.IsDroppedItemsAttractionEnabled(0))",
 )
 
 

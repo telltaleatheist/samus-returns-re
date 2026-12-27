@@ -304,7 +304,7 @@ void say_shots() {
 
 void say_gun(const CGunComponent& gun, const CFireComponent& fires) {
     said += "gun", say(gun.mA6, gun.mA8, gun.mAC, uint32_t(gun.mB0), gun.mC8, gun.mDA, gun.in_use()->m_fired_at), said += "\n";
-    said += "charge", say(gun.m_charge_waits, gun.m_charge_fires_at, gun.m_charge_full_at, gun.m_charge, gun.m_charge_stays, gun.m_charge_given), said += "\n";
+    said += "charge", say(gun.m_charge_waits, gun.m_charge_fires_at, gun.m_charge_full_at, gun.m_charge, gun.m_charge_stays, gun.m_charge_given, gun.m_charge_shows), said += "\n";
     said += "fires", say(fires.waits(), fires.m_second, uint32_t(fires.m_how.m_kind), fires.m_how.m_charged, fires.m_how.m5), said += "\n";
 }
 

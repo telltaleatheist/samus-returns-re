@@ -2,7 +2,7 @@
 
 Energy, missiles, Super Missiles, power bombs and Aeion fly out of a creature that dies, and Samus takes them. A drop is no entity but one of 40 places in one object (`*0x76F2AC`, made at 0x1377A0), each a few small flat pictures.
 
-What falls is ported (`src/game/world/drop_component.h`), and that it gets a place and starts to fly (`fly_out.cpp`, `flying_drops.h`). That it moves, is seen and is taken isn't: so far it stays in its place until the level goes.
+What falls is ported (`src/game/world/drop_component.h`), how it gets a place and starts to fly (`fly_out.cpp`, `flying_drops.h`), and how it flies and is taken (`drops_in_play.cpp`). It isn't seen yet.
 
 ## The part
 
@@ -52,7 +52,7 @@ and half of the creature's smaller side is added (0x2B6700; 50 for one without a
 **The place it gets** (0x3C8EEC, 0x59CDBC) is the first of the 40 that is free; if none is, nothing falls. It begins a tenth of its way out and 1 nearer to the camera, with nine tenths to go and a third of its size. What it gives is the kind's number in the balance file, read at the
 start of the program (in 0x12355C).
 
-**Its creature's group** (0x5468AC, by the spawn point that made it) counts it, at +0xBC. Some groups send no other creature while something that fell from theirs isn't taken (`m_waits_for_others`, [spawning.md](spawning.md)). As nothing is taken yet, such a group sends no more once one of its creatures has dropped something.
+**Its creature's group** (0x5468AC, by the spawn point that made it) counts it, at +0xBC. Some groups send no other creature while something that fell from theirs isn't taken (`m_waits_for_others`, [spawning.md](spawning.md)). Once one is taken or gone it counts one less (0x165F2C); at none, such a group begins its pause anew.
 
 As the level goes, all go (0x14DF28).
 
@@ -70,12 +70,29 @@ As the level goes, all go (0x14DF28).
 | +0xA0, +0xA4 | how clear and how large it is |
 | +0xAC | its creature's group |
 
+## In play (0x1255F8, 0x136B58)
+
+Each step, for each place that is used:
+
+1. It grows to its full size, ten times that in a second, and gets older. Past `m_fMaxTimeAlive` it goes; before that it blinks from `m_fTimeToStartBlinking` on.
+2. **Less than 50 from the middle of Samus it is taken**, unless it fades. (It aims beside her middle if the action that made it said so, until it is within 200.)
+3. **It comes to her** from less than 800 away; from anywhere if it is taken at once; always if it was made to come. Scripts can change the 800, or turn that off: then it is 400. One that still flies out comes only after `m_fTimeToBeCollectible`, and from more than 141 away
+   only after its time to fly out, which is longer the nearer she is, by half at most.
+4. **Her charging beam pulls it** from as far as the square root of `m_fMaxSqrDistanceToAbsorb`, faster with more charge. Not while she aims locked, nor in an action with the tag "Melee Camera Allowed".
+5. One that comes or is pulled is young again and shown. One that fades doesn't move: it gets clearer instead until it is gone.
+6. Else it flies out further, or drifts on as it last flew, slower by 15 % each step.
+
+It flies through walls. Whether it is in the rock is turned over at each wall it crosses, and only matters for the drift: in the rock it doesn't get slower.
+
+**What it gives** (0x157158): energy (0x141D24, 0x145114), if she lacks any; missiles, Super Missiles or power bombs up to the most (0x14DD78), and the menus are told. At most three effects of taking begin at once, one more each step (0x16888C).
+
 ## Left out
 
 - **Which directions are shut** (0x2B3FB4): by the ground (`m_bRestrictFloorSectors`) and by the side that the settings ask for. In ours all are open.
 - **The other kinds of an action:** 29, 241 and 248 (in 0x2B4BF4).
-- **The drop in play:** its step (0x1255F8, 0x136B58), how it is taken (0x157158, 0x16888C, 0x14DD78, 0x141D24, 0x3C80B0), its pictures (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264), with the random numbers that they draw, and its sounds (0x14DADC,
-  0x14DBCC, 0x14DC4C).
+- **Aeion gives nothing** (0x141E80, 0x144C58, 0x168714): the part "SPECIALENERGY" that has hers isn't ported.
+- **Its pictures** (0x12355C, 0x1374B4, 0x1375C8, 0x1376A0, 0x3C812C, 0x123264), with the random numbers that they draw, **and its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
+- That the drops don't get older while +0x3310 is 0, which only the camera sets.
 - **DNA**, which is an actor of its own (0x5469C8, 0x546590).
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.
 - `m_fSpringBallProbability` and `m_fProbabilityMultiplierForSEWhenDieInCrazy` are read from the file; nothing found uses them.
@@ -84,4 +101,8 @@ As the level goes, all go (0x14DF28).
 
 `drops`: drawn settings, hits, amounts and random numbers against the original's: what is asked to fly out, and what is kept. A player with an Aeion ability isn't covered, as ours has none. `actor_files_real`: the settings of the player's own files.
 
-`flying_drops`: drawn places, turns, joints and colliders against the original's, until all 40 places are used: what each keeps, and how many the group counts. Not covered: NaN in an offset that is turned and in a joint's matrix.
+`flying_drops`: drawn places, turns, joints and colliders against the original's, until all 40 places are used: what each keeps, and how many the group counts. Not covered: NaN in a joint's matrix.
+
+`drops_taken`: drawn places, numbers of the balance file, walls and players against the original's, step by step: what each place keeps, what she has, and that the group waits no longer. Not covered: Aeion that is taken.
+
+`drops_in_play`: in the first level a hornoad that is shot drops energy or missiles; it stays while she is far away, comes when she is near, and she has more by what it gives.

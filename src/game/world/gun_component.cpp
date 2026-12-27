@@ -157,7 +157,7 @@ void CGunComponent::fire_nothing() {
 }
 
 void CGunComponent::forget_charge() {
-    mC8 = m_charge_stays = m_charge_given = false;
+    mC8 = m_charge_stays = m_charge_given = m_charge_shows = false;
     m_charge = 0;
 }
 
@@ -191,7 +191,7 @@ bool CGunComponent::fill_charge() {
         m_charge_fires_at = times_of(mB0).fires_at, m_charge_full_at = times_of(mB0).full_at;
         mC8 = m_charge_stays = true;
     }
-    m_charge_given = true;
+    m_charge_given = m_charge_shows = true;
     m_charge = m_charge_full_at;
     return true;
 }
@@ -211,9 +211,11 @@ void CGunComponent::hold_charge(bool may) {
 void CGunComponent::step_charge(float delta) {
     if (!mC8) return;
     if (m_charge_waits) return end_charge(true);
+    const float before = m_charge;
     m_charge = crt::canonical(m_charge + delta);
     if (m_charge <= 0) m_charge = 0;
     else if (!crt::lt_or_nan(m_charge, m_charge_full_at)) m_charge = m_charge_full_at;
+    if (in_use() && (m_charge_fires_at == 0 || m_charge_fires_at > before) && m_charge >= m_charge_fires_at) m_charge_shows = true;
 }
 
 void CGunComponent::fire_charge(bool fires) {
