@@ -142,7 +142,8 @@ class CAIComponent : public CComponent {
     void add_idle_path(const char* path);                            // @ 0x00256898
     void add_value(MemoryStream& given);                             // the name's first letter says of what kind. @ 0x002571C4
     void use_polygons(bool on) { m_uses_polygons = on; }             // @ 0x00259D98
-    bool shown_placeholder() const { return false; }                 // a boss says its own. @ 0x005E3E20
+    // Whether it is one still, which a boss alone can be. @ 0x005E3E20, 0x005A079C
+    virtual bool shown_placeholder() const { return false; }
     void set_placeholder(bool on) { m_placeholder = on; }            // @ 0x005E3E44
 
     // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
@@ -151,6 +152,11 @@ class CAIComponent : public CComponent {
     // Left out: paths along the edges of polygons (0x00259DC0, 0x0025A344), and what gets electric along it (0x005A3060). @ 0x002590FC
     virtual void find_path_along_ground();
 
+    // What it stands on: its movement's, or null without one. vtable +0x114. @ 0x005A303C
+    virtual const Touch* ground_touch() const;
+    // Within the shape that its spawn point has for it, by its place, and with `whole` by its collider; true when there is no shape. @ 0x0025B0FC
+    bool is_inside_spawn_shape(const CEntity& who, bool whole) const;
+
     virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
 
     // Its creature is hit; what isn't kNothing is the hit's answer. Here it wakes. vtable +0x9C. @ 0x0025BC1C
@@ -158,7 +164,7 @@ class CAIComponent : public CComponent {
     // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
     virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
 
-    void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
+    virtual void attack_ended() { m810 = 0; }                        // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
@@ -193,6 +199,7 @@ class CAIComponent : public CComponent {
     // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
     // Null without one. @ 0x005A22F8
     const LevelPath* choose_path() const;
+    const LevelPath* choose_idle_path() const;                       // any of those; null without one. In 0x005A54CC
     // Where its path along the ground ends to that side; none for one that doesn't walk along the ground, or without a path. @ 0x005A04F4, 0x005A0714
     std::optional<float> path_end(bool to_left) const;
     const LevelPath* path_in_front() const;                          // the one whose middle is nearest, on the side that it looks to. @ 0x005A51CC
@@ -217,6 +224,9 @@ class CAIComponent : public CComponent {
     // Whether there is a target, and whether it could be reached; for one that goes along the ground, whether it is above a line of its path, and
     // no higher than the two are tall, with that line's number. Left out: one that goes along walls. vtable +0x168. @ 0x00259580
     virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
+
+ protected:
+    static bool is_level_path(const char* name);
 
  private:
     bool push(CEntity& by);                                          // whether it had an action for it. @ 0x0025BC64

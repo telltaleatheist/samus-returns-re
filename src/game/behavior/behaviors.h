@@ -228,6 +228,9 @@ class CFollowPathAction : public CGotoAction {
     bool m_ignores_collision = false;                // +0x35
     bool m_goes_on = false;                          // +0x36, on a path in front of it, as an action had it move that way
 
+    virtual const LevelPath* choose_path() const;    // vtable +0x50. @ 0x005A51AC
+    virtual bool stays_on_path() const;              // or it may change at any time, not only after m_change_after. vtable +0x58. @ 0x005A5178
+
  private:
     void follow();                                   // vtable +0x4C. @ 0x0027F2A4
 };

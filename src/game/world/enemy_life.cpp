@@ -21,6 +21,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_turns.h"
+#include "game/world/boss_ai.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -142,9 +143,9 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
     navigation->order(back, false);
 }
 
-// Left out, as those parts aren't ported: what its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, that a boss (CBossAIComponent)
-// doesn't die of a charged shot in its charge and that its AI doesn't hear of hits while it is a placeholder (0x005A079C), the next of its AI's ways to attack (0x00257F68; the ported
-// ones have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most), the sound and the spark of a hit that does nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
+// Left out, as those parts aren't ported: what its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
+// ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most), the sound and the spark of a hit that does
+// nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
     static const StringId kImpacted("bImpacted"), kDamaged("bDamaged");
     CAIComponent* const ai = ai_of(*entity);
@@ -160,13 +161,14 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     if (its && its->m_dies_of_power_bombs && hit.m_kinds & kPowerBomb) {
         hit.m_damage = m_life;
         hit.m6C = hit.m70 = 1.0f;
-    } else if (hit.m_kinds & kChargeBeam && !(hit.m_kinds & kIceBeam) && action_has(*entity, "Crazy")) {
+    } else if (!dynamic_cast<const CBossAIComponent*>(ai) && hit.m_kinds & kChargeBeam && !(hit.m_kinds & kIceBeam) && action_has(*entity, "Crazy")) {
         hit.m_damage = m_life;
     }
     CFrozenComponent* const ice = frozen_of(*entity);
-    if (ice && g_game->m_ice_first)
+    const bool hears = !ai || !ai->shown_placeholder();
+    if (hears && ice && g_game->m_ice_first)
         if (const HitResult answer = ice->hit(hit); answer != HitResult::kNothing) return answer;
-    if (minds && minds->asks_about(*entity, hit)) {
+    if (hears && minds && minds->asks_about(*entity, hit)) {
         if (minds->ignores(*entity, hit)) return HitResult::kNoHarm;
         if (const HitResult answer = ai->met_hit(hit); answer != HitResult::kNothing) return answer;
     }
@@ -195,7 +197,7 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     }
     if (result != HitResult::kHurt) return result;
     if (ai) {
-        ai->was_hurt(hit);
+        if (!ai->shown_placeholder()) ai->was_hurt(hit);
         float so_far = 0;
         ai->m_values.set(CAIComponent::section(), kDamaged, true);
         ai->m_values.get(CAIComponent::section(), damage_so_far(), &so_far);

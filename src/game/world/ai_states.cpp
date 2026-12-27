@@ -40,10 +40,10 @@ bool is_dead(const CEntity* entity) {
     return life && life->m_state == CLifeComponent::State::kDead;
 }
 
-// The last that holds counts, also when it names none. Left out: that a boss is ignored while it is a placeholder (0x005A079C).
+// The last that holds counts, also when it names none.
 void CAIState::choose_next() {
     const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
-    if (ai && ai->m_ignored) m_next = m_when_ignored;
+    if (ai && (ai->m_ignored || ai->shown_placeholder())) m_next = m_when_ignored;
     if (is_dead(target_of(*m_entity))) m_next = m_when_target_dead;
     if (is_dead(m_entity)) m_next = m_when_dead;
 }

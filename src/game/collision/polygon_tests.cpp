@@ -60,20 +60,6 @@ bool is_far(const Polygon& polygon, const Vector2& point) {
     return point.x > bounds.most.x + 0.1f || point.x < bounds.least.x - 0.1f || point.y > bounds.most.y + 0.1f || point.y < bounds.least.y - 0.1f;
 }
 
-// Whether a point is inside, by how many edges are to its right.
-bool holds(const Polygon& polygon, const Vector2& point) {
-    const Polygon::Corner* const corners = polygon.m_corners.begin();
-    const uint32_t count = polygon.m_corners.size();
-    if (count < 3 || is_far(polygon, point)) return false;
-    bool inside = false;
-    for (uint32_t i = 0, last = count - 1; i < count; last = i++) {
-        const Vector2 &a = corners[i].at, &b = corners[last].at;
-        if (!(a.y <= point.y && b.y > point.y) && !(b.y <= point.y && a.y > point.y)) continue;
-        if ((b.x - a.x) * (point.y - a.y) / (b.y - a.y) > point.x - a.x) inside = !inside;
-    }
-    return inside;
-}
-
 }  // namespace
 
 bool segments_cross(const Vector2& a, const Vector2& a_to, const Vector2& b, const Vector2& b_to, Contact& contact) {
@@ -141,6 +127,19 @@ bool Crossed::look(const Polygon& polygon, const Vector2& point) {
 }
 
 }  // namespace
+
+bool polygon_holds(const Polygon& polygon, const Vector2& point) {
+    const Polygon::Corner* const corners = polygon.m_corners.begin();
+    const uint32_t count = polygon.m_corners.size();
+    if (count < 3 || is_far(polygon, point)) return false;
+    bool inside = false;
+    for (uint32_t i = 0, last = count - 1; i < count; last = i++) {
+        const Vector2 &a = corners[i].at, &b = corners[last].at;
+        if (!(a.y <= point.y && b.y > point.y) && !(b.y <= point.y && a.y > point.y)) continue;
+        if ((b.x - a.x) * (point.y - a.y) / (b.y - a.y) > point.x - a.x) inside = !inside;
+    }
+    return inside;
+}
 
 bool polygons_hold(const PolygonsShape& polygons, const Vector2& point) {
     Crossed all;
@@ -217,7 +216,7 @@ uint32_t polygons_meet_polygons(const PolygonsShape& a, const Matrix& a_place, c
             if (!inside || first.m_corners.size() == 0 || second.m_corners.size() == 0) continue;
             // Whether the first corner of one is inside the other, even if edges cross and enough is known.
             const auto tell_inside = [&](const Polygon& outer, const Vector2& at, const Polygon& inner, uint32_t number) {
-                if (!outer.m_closed || !holds(outer, at)) return;
+                if (!outer.m_closed || !polygon_holds(outer, at)) return;
                 Contact contact;
                 contact.m_at = {at.x, at.y, inner.m18};
                 contact.m_says = Contact::kAt;

@@ -6292,8 +6292,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00259D98	40	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::use_polygons	ai	
 00259DC0	1412	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025A344	3500	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
-0025B0F0	12			900	enemies	high	file 900: between 00259D98 and 0025B5A8			0025B0FC
-0025B0FC	1144	16		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
+0025B0F0	12			900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	0025B0FC
+0025B0FC	1144	16		900	enemies	high	file 900: between 00259D98 and 0025B5A8	src/game/world/ai_component.cpp CAIComponent::is_inside_spawn_shape	alpha_ai	
 0025B574	48			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B5A4	4			900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50			
@@ -6832,13 +6832,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027E630	112	8		249	enemies	high	file 249: between 0027E5B4 and 0027E6A0			
 0027E6A0	56	12		249	enemies	high	class 0077F398: sets its vtable			
 0027E6D8	36	4		249	enemies	high	class 0077F398: vtable			
-0027E6FC	84	4	create	296	enemies	high	class 00780D10: create			
-0027E750	88			296	enemies	high	file 296: between 0027E6FC and 0027E7A8			
-0027E7A8	28			296	enemies	high	class 00780D10: vtable			
-0027E7C4	48			296	enemies	high	file 296: between 0027E7A8 and 0027E7F4			
-0027E7F4	44			296	enemies	high	class 00780D10: vtable			
-0027E820	84	44	fields	296	enemies	high	class 00780D10: fields			
-0027E874	28			296	enemies	high	file 296: between 0027E820 and 0027E890			
+0027E6FC	84	4	create	296	enemies	high	class 00780D10: create	src/game/behavior/composites.cpp CRepeatIfSuccess::s_class	registrations	
+0027E750	88			296	enemies	high	file 296: between 0027E6FC and 0027E7A8	src/game/behavior/composites.cpp CRepeatIfSuccess::run	ai	
+0027E7A8	28			296	enemies	high	class 00780D10: vtable	src/game/behavior/composites.cpp CRepeatIfSuccess::child_aborted	ai	
+0027E7C4	48			296	enemies	high	file 296: between 0027E7A8 and 0027E7F4	src/game/behavior/composites.cpp CRepeatIfSuccess::abort	ai	
+0027E7F4	44			296	enemies	high	class 00780D10: vtable	src/game/behavior/composites.cpp CRepeatIfSuccess::child_ended	ai	
+0027E820	84	44	fields	296	enemies	high	class 00780D10: fields	src/game/behavior/composites.cpp CRepeatIfSuccess::declare	registrations	
+0027E874	28			296	enemies	high	file 296: between 0027E820 and 0027E890	src/game/behavior/composites.h CRepeatIfSuccess::begin	ai	
 0027E890	16			296	enemies	high	class 00780D10: vtable			
 0027E8A0	152	12	create	229	enemies	high	class 0077E8F0: create			
 0027E938	136	4		229	enemies	high	file 229: between 0027E8A0 and 0027E9C8			
@@ -7032,7 +7032,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028A898	36	4		237	enemies	high	class 0077ED14: vtable			
 0028A8BC	64	4	create	244	enemies	high	class 0077F0E8: create			
 0028A8FC	4		fields	244	enemies	high	class 0077F0E8: fields			
-0028A900	68	4		244	enemies	high	file 244: between 0028A8FC and 0028A944			
+0028A900	68	4		244	enemies	high	file 244: between 0028A8FC and 0028A944	src/game/behavior/boss_behaviors.cpp CIsInCombatCondition::holds	alpha_ai	
 0028A944	16			244	enemies	high	class 0077F0E8: vtable			
 0028A954	80	8	create	202	enemies	high	class 0077DA50: create			
 0028A9A4	8			202	enemies	high	file 202: between 0028A954 and 0028A9B4			
@@ -7047,9 +7047,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028ABE4	132	56	fields	180	enemies	high	class 0077CE6C: fields	src/game/behavior/behaviors.cpp CStorePosInBlcAction::declare	registrations ai	
 0028AC68	48	8		180	enemies	high	class 0077CE6C: sets its vtable			
 0028AC98	44	4		180	enemies	high	class 0077CE6C: vtable			
-0028ACC4	64	4	create	188	enemies	high	class 0077D2CC: create			
-0028AD04	4		fields	188	enemies	high	class 0077D2CC: fields			
-0028AD08	116	8		188	enemies	high	class 0077D2CC: vtable			
+0028ACC4	64	4	create	188	enemies	high	class 0077D2CC: create	src/game/behavior/boss_behaviors.h CFollowIdlePathAction	registrations	
+0028AD04	4		fields	188	enemies	high	class 0077D2CC: fields	src/game/behavior/boss_behaviors.h CFollowIdlePathAction	registrations	
+0028AD08	116	8		188	enemies	high	class 0077D2CC: vtable	src/game/behavior/boss_behaviors.h CFollowIdlePathAction	registrations	
 0028AD7C	88	8	create	415	bosses	high	class 007852B4: create			
 0028ADD4	996	28		415	bosses	high	file 415: between 0028AD7C and 0028B1C0			
 0028B1B8	8			415	bosses	high	file 415: between 0028AD7C and 0028B1C0			
@@ -7536,9 +7536,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029B2F8	4		fields	318	bosses	high	class 00781938: fields			
 0029B2FC	76			318	bosses	high	file 318: between 0029B2F8 and 0029B348			
 0029B348	16			318	bosses	high	class 00781938: vtable			
-0029B358	64	4	create	245	world	high	class 0077F174: create			
+0029B358	64	4	create	245	world	high	class 0077F174: create	src/game/behavior/boss_behaviors.cpp CIsInsideSpawnPointShapeCondition	registrations	
 0029B398	4		fields	245	world	high	class 0077F174: fields			
-0029B39C	116	4		245	world	high	file 245: between 0029B398 and 0029B410			
+0029B39C	116	4		245	world	high	file 245: between 0029B398 and 0029B410	src/game/behavior/boss_behaviors.cpp CIsInsideSpawnPointShapeCondition::holds	alpha_ai	
 0029B410	16			245	world	high	class 0077F174: vtable			
 0029B420	64	4	create	222	enemies	high	class 0077E51C: create			
 0029B460	8			222	enemies	high	file 222: between 0029B420 and 0029B470			
@@ -8645,7 +8645,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E6C5C	304	8		302	bosses	high	file 302: between 002E6A78 and 002E6D8C			
 002E6D8C	64	4		302	bosses	high	class 0078101C: accessor			
 002E6DCC	4			302	bosses	high	file 302: between 002E6D8C and 002E6EC0			
-002E6DD0	32	4		302	bosses	high	file 302: between 002E6D8C and 002E6EC0			
+002E6DD0	32	4		302	bosses	high	file 302: between 002E6D8C and 002E6EC0	src/game/world/boss_ai.cpp CBossAIComponent::attack_ended	alpha_ai	
 002E6DF0	4			302	bosses	high	file 302: between 002E6D8C and 002E6EC0			002E6DF4
 002E6DF4	204			302	bosses	high	file 302: between 002E6D8C and 002E6EC0			
 002E6EC0	68	4	create	302	bosses	high	class 0078101C: create			
@@ -8656,14 +8656,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E71E4	68	4		302	bosses	high	class 0078101C: accessor			
 002E7228	88	4		302	bosses	high	file 302: between 002E71E4 and 002E7284			
 002E7280	4			302	bosses	high	file 302: between 002E71E4 and 002E7284			
-002E7284	488	16		302	bosses	high	class 0078101C: vtable			
+002E7284	488	16		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::renew	alpha_ai	
 002E746C	28	4			bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
 002E7488	1332	52			bosses	weak	related code 0.69, strength 2.4: neighbors, callers			
 002E79BC	408	16			bosses	weak	related code 0.81, strength 4.0: callers, neighbors, shared data			
 002E7B54	4			632	bosses	high	class 0078D328: vtable			002E7B58
 002E7B58	800	60		302	bosses	high	class 0078101C: vtable			
 002E7E78	1116	56		302	bosses	high	file 302: reads its variable 0071F260			
-002E82D4	1020	432	fields	302	bosses	high	class 0078101C: fields			
+002E82D4	1020	432	fields	302	bosses	high	class 0078101C: fields	src/game/world/boss_ai.cpp CBossAIComponent::declare	registrations	
 002E86D0	4			302	bosses	high	file 302: between 002E82D4 and 002E86D4			
 002E86D4	240	12		302	bosses	high	file 302: reads its variable 0071F25C			
 002E87C4	8			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
@@ -8690,10 +8690,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9174	252	16		302	bosses	high	file 302: between 002E8E60 and 002E941C			
 002E9270	4			302	bosses	high	file 302: between 002E8E60 and 002E941C			002E9274
 002E9274	424	24		302	bosses	high	file 302: between 002E8E60 and 002E941C			
-002E941C	972	32		302	bosses	high	class 0078101C: vtable			
+002E941C	972	32		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::step	alpha_ai	
 002E97E8	4			302	bosses	high	file 302: between 002E941C and 002E98F8			002E97EC
 002E97EC	244	20		302	bosses	high	file 302: between 002E941C and 002E98F8			
-002E98E0	24	4		302	bosses	high	file 302: between 002E941C and 002E98F8			
+002E98E0	24	4		302	bosses	high	file 302: between 002E941C and 002E98F8	src/game/world/boss_ai.cpp CBossAIComponent::met_hit	alpha_ai	
 002E98F8	572	40		302	bosses	high	class 0078101C: vtable			
 002E9B34	24			302	bosses	high	class 0078101C: vtable			
 002E9B4C	272	16		302	bosses	high	class 0078101C: constructor			
@@ -9447,13 +9447,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030A10C	100	8		319	bosses	high	file 319: between 00309F34 and 0030A170			
 0030A170	68	4	create	319	bosses	high	class 007819C4: create			
 0030A1B4	640	52		319	bosses	high	file 319: reads its variable 00721124			
-0030A434	376	28		319	bosses	high	class 007819C4: vtable			
+0030A434	376	28		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::renew	alpha_ai	
 0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658			
 0030A658	196	8		319	bosses	high	class 007819C4: vtable			
 0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4			
 0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10			
-0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields			
-0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
+0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	registrations	
+0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::factor	alpha_ai	
 0030B7FC	24			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
 0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
 0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
@@ -9467,13 +9467,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030BD74	88	8		319	bosses	high	class 007819C4: accessor			
 0030BDCC	152			319	bosses	high	file 319: between 0030BD74 and 0030BF84			
 0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84			
-0030BF84	1356	40		319	bosses	high	class 007819C4: vtable			
+0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai	
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C			
-0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C			
+0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai	
 0030D5C0	448	20		319	bosses	high	class 007819C4: vtable			
 0030D780	316			319	bosses	high	class 007819C4: vtable			
 0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C			
-0030D97C	360	12		319	bosses	high	class 007819C4: constructor			
+0030D97C	360	12		319	bosses	high	class 007819C4: constructor	src/game/world/alpha_ai.h CAlphaAIComponent	alpha_ai	
 0030DAE4	16			319	bosses	high	class 007819C4: vtable			
 0030DAF4	212	4		319	bosses	high	class 007819C4: vtable			
 0030DBC8	120	8	create	658	samus	high	class 0078E23C: create			
@@ -9848,9 +9848,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00329B2C	468	24		776	bosses	high	file 776: reads its variable 007932B4			
 00329D00	84	8		776	bosses	high	class 00793270: vtable			
 00329D54	16			776	bosses	high	class 00793270: vtable			
-00329D64	64	4	create	707	bosses	high	class 0079091C: create			
-00329DA4	8			707	bosses	high	file 707: between 00329D64 and 00329DAC			
-00329DAC	4		fields	707	bosses	high	class 0079091C: fields			
+00329D64	64	4	create	707	bosses	high	class 0079091C: create	src/game/world/boss_ai.h CBossLifeComponent	registrations	
+00329DA4	8			707	bosses	high	file 707: between 00329D64 and 00329DAC	src/game/world/boss_ai.h CBossLifeComponent::lets_through	alpha_in_play	
+00329DAC	4		fields	707	bosses	high	class 0079091C: fields	src/game/world/boss_ai.h CBossLifeComponent	registrations	
 00329DB0	16			707	bosses	high	class 0079091C: vtable			
 00329DC0	72				unknown	none	no evidence			
 00329E08	288	16			unknown	none	no evidence	src/game/world/character_movement.cpp CCharacterMovement::find_ground_height	enemy_movement samus_falls samus_falls_in_levels	
@@ -11193,7 +11193,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003898C0	1088	20		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::~CSpawnGroupComponent	spawns spawns_in_play	
 00389D00	144	4		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.cpp CSpawnPointComponent::deactivate	spawns	
 00389D90	920	32		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::may_make	spawns spawns_in_play	
-0038A128	500	4		904	world	high	file 904: between 00389D00 and 0038A31C			
+0038A128	500	4		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::fight_within	alpha_in_play	
 0038A31C	64		create	904	world	high	class 0079A8A4: create			
 0038A35C	296	12		904	world	high	file 904: between 0038A31C and 0038A50C	src/game/world/spawn_point.cpp CSpawnPointComponent::died	spawns spawns_in_play	
 0038A484	136	12		904	world	high	file 904: between 0038A31C and 0038A50C			
@@ -11314,21 +11314,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00390628	16			162	enemies	high	class 0077C4A0: vtable			
 00390638	272	8		162	enemies	high	class 0077C4A0: vtable			
 00390748	192	20	create	320	bosses	high	class 00781A60: create			
-00390808	292	4		320	bosses	high	class 00781A60: vtable			
-0039092C	180	72	fields	320	bosses	high	class 00781A60: fields			
+00390808	292	4		320	bosses	high	class 00781A60: vtable	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::renew	alpha_ai	
+0039092C	180	72	fields	320	bosses	high	class 00781A60: fields	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::declare	registrations	
 003909E0	764	40			bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
 00390CDC	252	4			bosses	likely	related code 1.00, strength 2.3: callers, neighbors			
 00390DD8	108				bosses	likely	related code 1.00, strength 2.9: callers, neighbors			
 00390E44	80				bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
 00390E94	1384	28		307	bosses	high	class 00781334: vtable			003913FC
 003913FC	80				bosses	likely	related code 1.00, strength 3.5: neighbors, callers			
-0039144C	168	12		320	bosses	high	class 00781A60: accessor			
-003914F4	152			320	bosses	high	file 320: between 0039144C and 003916E4			
+0039144C	168	12		320	bosses	high	class 00781A60: accessor	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::add_mine_path	alpha_ai	
+003914F4	152			320	bosses	high	file 320: between 0039144C and 003916E4	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::add_mine_path	alpha_ai	
 0039158C	344	32		320	bosses	high	file 320: between 0039144C and 003916E4			
 003916E4	988	20		320	bosses	high	file 320: reads its variable 00781A98			
 00391AC0	640	12		320	bosses	high	class 00781A60: vtable			
 00391D40	24			320	bosses	high	class 00781A60: vtable			
-00391D58	144	16		320	bosses	high	class 00781A60: sets its vtable			
+00391D58	144	16		320	bosses	high	class 00781A60: sets its vtable	src/game/world/alpha_ai.h CBaseAlphaAIComponent	alpha_ai	
 00391DE8	16			320	bosses	high	class 00781A60: vtable			
 00391DF8	196	4		320	bosses	high	class 00781A60: vtable			
 00391EBC	112				unknown	none	no evidence			
@@ -12506,11 +12506,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D233C	76	4		662	enemies	high	class 0078E48C: vtable	src/game/world/attack_component.h CCharClassAttackComponent		
 003D2388	72	4		662	enemies	high	class 0078E48C: vtable			
 003D23D0	4			332	bosses	high	class 00782290: vtable			003D23D4
-003D23D4	40			366	bosses	high	class 007836C4: vtable			
-003D23FC	1816	1208	fields	366	bosses	high	class 007836C4: fields			
+003D23D4	40			366	bosses	high	class 007836C4: vtable	src/game/world/boss_ai.cpp CCharClassBossAIComponent::after_reading	alpha_ai	
+003D23FC	1816	1208	fields	366	bosses	high	class 007836C4: fields	src/game/world/boss_ai.cpp CCharClassBossAIComponent::declare	registrations	
 003D2B14	56	8		366	bosses	high	file 366: between 003D23FC and 003D2B60			
 003D2B4C	20			366	bosses	high	file 366: between 003D23FC and 003D2B60			
-003D2B60	172	24		366	bosses	high	class 007836C4: constructor			
+003D2B60	172	24		366	bosses	high	class 007836C4: constructor	src/game/world/boss_ai.cpp CCharClassBossAIComponent::set_defaults	alpha_ai	
 003D2C0C	72	8		366	bosses	high	class 007836C4: vtable			
 003D2C54	68	8		366	bosses	high	class 007836C4: vtable			
 003D2C98	188	24	create	680	enemies	high	class 0078F264: create			
@@ -12800,10 +12800,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E550C	224	108	fields	133	samus	high	class 0077B2C4: fields	src/game/world/ability_component.cpp CCharClassAbilityComponent::declare	registrations	
 003E55EC	60	8		133	samus	high	class 0077B2C4: sets its vtable			
 003E5628	44	4		133	samus	high	class 0077B2C4: vtable			
-003E5654	68	8		321	bosses	high	class 00781AEC: vtable			
+003E5654	68	8		321	bosses	high	class 00781AEC: vtable	src/game/world/alpha_ai.h CCharClassAlphaAIComponent::add_presets	alpha_ai	
 003E5698	68	4	create	321	bosses	high	class 00781AEC: create			
-003E56DC	24			321	bosses	high	class 00781AEC: vtable			
-003E56F4	1508	904	fields	321	bosses	high	class 00781AEC: fields			
+003E56DC	24			321	bosses	high	class 00781AEC: vtable	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::after_reading	alpha_ai	
+003E56F4	1508	904	fields	321	bosses	high	class 00781AEC: fields	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::declare	registrations	
 003E5CD8	300	12		321	bosses	high	class 00781AEC: vtable			
 003E5E04	684	172		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
 003E60B0	336	60		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
@@ -12818,7 +12818,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E6EBC	1912	916	fields	321	bosses	high	class 00781C8C: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassAlphaEvolvedAIComponent::declare	registrations	
 003E7634	16			321	bosses	high	class 00781C8C: vtable			
 003E7644	4			321	bosses	high	class 00781C8C: vtable			
-003E7648	316	40		321	bosses	high	class 00781AEC: constructor			
+003E7648	316	40		321	bosses	high	class 00781AEC: constructor	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::set_defaults	alpha_ai	
 003E7784	108	4		321	bosses	high	class 00781AEC: vtable			
 003E77F0	80	8	create	659	samus	high	class 0078E2E8: create			
 003E7840	60	28	fields	659	samus	high	class 0078E2E8: fields			
@@ -14112,8 +14112,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042C138	4		fields	142	enemies	high	class 0077B9B0: fields			
 0042C13C	52	8		142	enemies	high	class 0077B9B0: sets its vtable			
 0042C170	44	4		142	enemies	high	class 0077B9B0: vtable			
-0042C19C	624	348	fields	322	bosses	high	class 00781D18: fields			
-0042C40C	152	48		322	bosses	high	class 00781D18: sets its vtable			
+0042C19C	624	348	fields	322	bosses	high	class 00781D18: fields	src/game/world/alpha_ai.cpp CCharClassBaseAlphaAIComponent::declare	registrations	
+0042C40C	152	48		322	bosses	high	class 00781D18: sets its vtable	src/game/world/alpha_ai.h CCharClassBaseAlphaAIComponent	alpha_ai	
 0042C4A4	44	4		322	bosses	high	class 00781D18: vtable			
 0042C4D0	40	4		322	bosses	high	class 00781D18: vtable			
 0042C4F8	124	16	create	375	enemies	high	class 00783B98: create			
@@ -18427,8 +18427,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A54A0	12	4	returns constant	244	enemies	high	class 0077F0E8: vtable			
 005A54AC	12	4	returns constant	202	enemies	high	class 0077DA50: vtable			
 005A54B8	12	4	returns constant	180	enemies	high	class 0077CE6C: vtable			
-005A54C4	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
-005A54CC	124	4			enemies	weak	related code 1.00, strength 1.5: neighbors			
+005A54C4	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/boss_behaviors.h CFollowIdlePathAction::stays_on_path	ai	
+005A54CC	124	4			enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/world/ai_component.cpp CAIComponent::choose_idle_path	ai	
 005A5548	12	4	returns constant	188	enemies	high	class 0077D2CC: vtable			
 005A5554	12	4	returns constant	415	bosses	high	class 007852B4: vtable			
 005A5560	12	4	returns constant	198	world	high	class 0077D820: vtable			
@@ -18716,7 +18716,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ABB08	8				unknown	none	no evidence			
 005ABB10	264	8			unknown	none	no evidence			
 005ABC18	12	4	returns constant		enemies	weak	related code 0.62, strength 1.1: shared data, neighbors			
-005ABC24	8				bosses	weak	related code 0.83, strength 1.0: neighbors			
+005ABC24	8				bosses	weak	related code 0.83, strength 1.0: neighbors	src/game/world/boss_ai.h CBossAIComponent::can_be_blocked		
 005ABC2C	48				bosses	likely	related code 0.94, strength 2.4: callers, neighbors			
 005ABC5C	48				bosses	likely	related code 1.00, strength 2.6: callers, neighbors			
 005ABC8C	28				bosses	weak	related code 0.74, strength 1.2: neighbors			
@@ -18804,15 +18804,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD58C	304	16		128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play	
 005AD6BC	212			128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play	
 005AD790	12	4	returns constant	128	samus	high	class 0077A658: vtable			
-005AD79C	8				samus	weak	related code 1.00, strength 1.0: neighbors			
+005AD79C	8				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/world/alpha_ai.h CAlphaAIComponent::can_be_blocked		
 005AD7A4	60				unknown	none	no evidence			
 005AD7E0	64				unknown	none	no evidence			
-005AD820	44				unknown	none	no evidence			
+005AD820	44				unknown	none	no evidence	src/game/world/alpha_ai.cpp CAlphaAIComponent::goes_by_motion_speed	alpha_ai	
 005AD84C	60				unknown	none	no evidence			
 005AD888	64				unknown	none	no evidence			
 005AD8C8	68				unknown	none	no evidence			
 005AD90C	8				unknown	none	no evidence			
-005AD914	12				unknown	none	no evidence			
+005AD914	12				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::ground_touch	alpha_in_play	
 005AD920	8				bosses	weak	related code 1.00, strength 1.0: neighbors			
 005AD928	12	4	returns constant	319	bosses	high	class 007819C4: vtable			
 005AD934	12	4	returns constant	658	samus	high	class 0078E23C: vtable			
@@ -19376,7 +19376,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C00D4	12	4	returns constant	662	enemies	high	class 0078E7C0: vtable			
 005C00E0	12	4	returns constant	662	enemies	high	class 0078E48C: vtable			
 005C00EC	8			366	bosses	high	class 007836C4: vtable			
-005C00F4	8			366	bosses	high	class 007836C4: vtable			
+005C00F4	8			366	bosses	high	class 007836C4: vtable	src/game/world/boss_ai.h CCharClassBossAIComponent::asks_about		
 005C00FC	12	4	returns constant	366	bosses	high	class 007836C4: vtable			
 005C0108	12	4	returns constant	680	enemies	high	class 0078F264: vtable			
 005C0114	80	4		495	enemies	high	class 007882A4: vtable			
@@ -19426,7 +19426,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C1BFC	12	4	returns constant	603	enemies	high	class 0078C174: vtable			
 005C1C08	12	4	returns constant	768	bosses	high	class 00792DF4: vtable			
 005C1C14	12	4	returns constant	133	samus	high	class 0077B2C4: vtable			
-005C1C20	52	4		321	bosses	high	class 00781AEC: vtable			
+005C1C20	52	4		321	bosses	high	class 00781AEC: vtable	src/game/world/alpha_ai.cpp CCharClassAlphaAIComponent::struck	alpha_ai	
 005C1C54	356			321	bosses	high	class 00781AEC: vtable			
 005C1DB8	12	4	returns constant	321	bosses	high	class 00781C6C: vtable			
 005C1DC4	12	4	returns constant	321	bosses	high	class 00781C8C: vtable			

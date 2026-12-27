@@ -10,8 +10,11 @@
 #include "crt/random.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
+#include "game/collision/polygon_tests.h"
 #include "game/collision/shape.h"
+#include "game/collision/shape_tests.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -368,6 +371,25 @@ void CAIComponent::remember(const CAttack& attack) {
     m_done.append({&attack, game_entities().game_time()});
 }
 
+const Touch* CAIComponent::ground_touch() const {
+    const auto* const movement = dynamic_cast<const CEnemyMovement*>(entity->way(Way::kEnemyMovement));
+    return movement ? &movement->kept_touch : nullptr;
+}
+
+// Among polygons each closed one counts by itself.
+bool CAIComponent::is_inside_spawn_shape(const CEntity& who, bool whole) const {
+    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
+    Collider* const area = point ? point->m_area.get() : nullptr;
+    if (!area) return true;
+    auto* const moves = dynamic_cast<CCharacterMovement*>(who.way(Way::kMovement));
+    Collider* const its = moves ? moves->collider() : nullptr;
+    if (area->m_shape->kind() != ShapeKind::kPolygons) return its && shapes_touch(*area, *its, 0);
+    const Vector3 place = who.place.place();
+    const List<Polygon>& polygons = static_cast<const PolygonsShape&>(*area->m_shape).m_polygons;
+    if (std::ranges::none_of(polygons, [&place](const Polygon& each) { return each.m_closed && polygon_holds(each, {place.x, place.y}); })) return false;
+    return !whole || (its && !shapes_touch(*area, *its, kOutlinesOnly));
+}
+
 // FIX (A): without settings, or a file of the level's polygons, the original reads through null.
 void CAIComponent::find_path_along_ground() {
     using Follows = CCharClassAIComponent::Follows;
@@ -377,8 +399,9 @@ void CAIComponent::find_path_along_ground() {
     m_path.clear();
     auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement));
     if (!m_own || m_own->m_follows == Follows::kNothing || m_uses_polygons || !g_nav_mesh) return;
-    if (!movement || !movement->its || !movement->kept_touch.m_collider) return;
-    const Contact& ground = movement->kept_touch.m_contact;
+    const Touch* const under = ground_touch();
+    if (!movement || !movement->its || !under || !under->m_collider) return;
+    const Contact& ground = under->m_contact;
     const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
     GroundAsked asked;
     asked.stands_at = movement->its->along_ground ? movement->walk.m_at : Vector2{ground.m_at.x, ground.m_at.y};
@@ -505,6 +528,13 @@ const LevelPath* CAIComponent::choose_path() const {
     if (which < 0) which = crt::divide(crt::random() & 0x7FFF, int32_t(names.size())).remainder;
     return level_path(names.begin()[which].c_str());
 }
+
+const LevelPath* CAIComponent::choose_idle_path() const {
+    if (m_idle_paths.empty()) return nullptr;
+    return level_path(m_idle_paths.begin()[crt::divide(crt::random() & 0x7FFF, int32_t(m_idle_paths.size())).remainder].c_str());
+}
+
+bool CAIComponent::is_level_path(const char* name) { return level_path(name); }
 
 const LevelPath* CAIComponent::path_in_front() const {
     const float x = entity->place.place().x, angle = entity->place.angles().y;

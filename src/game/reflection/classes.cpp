@@ -3,6 +3,7 @@
 #include "game/behavior/base_condition.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
+#include "game/behavior/boss_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
@@ -36,6 +37,8 @@
 #include "game/world/ball_movement.h"
 #include "game/world/fake_physics_movement.h"
 #include "game/world/finish_in_limits_attack.h"
+#include "game/world/alpha_ai.h"
+#include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/ai_navigation.h"
@@ -136,6 +139,7 @@ std::span<CClass* const> all_classes() {
         &game::CAttackAction::s_class,
         &game::CStorePosInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
+        &game::CFollowIdlePathAction::s_class,
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
@@ -149,24 +153,36 @@ std::span<CClass* const> all_classes() {
         &game::CComposite::s_class,
         &game::CHasTrackAtCondition::s_class,
         &game::CCanAttackCondition::s_class,
+        &game::CIsInCombatCondition::s_class,
+        &game::CIsInsideSpawnPointShapeCondition::s_class,
         &game::CIsAIIgnored::s_class,
         &game::CIsDead::s_class,
         &game::CIsElectrified::s_class,
         &game::CIsFrozen::s_class,
+        &game::CIsInGrab::s_class,
         &game::CWasImpacted::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CDecorator::s_class,
         &game::CRepeat::s_class,
         &game::CRepeatIfFailed::s_class,
+        &game::CRepeatIfSuccess::s_class,
         &game::CParallel::s_class,
         &game::CSelector::s_class,
         &game::CSequence::s_class,
         &game::CBehaviorTree::s_class,
+        &game::CBossAIComponent::s_class,
+        &game::CAlphaCheckMultiLayerChangeAction::s_class,
+        &game::CAlphaHasMultiLayerArenaCondition::s_class,
+        &game::CAlphaAIComponent::s_class,
+        &game::CBaseAlphaAIComponent::s_class,
+        &game::CCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
+        &game::CCharClassBaseAlphaAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,
+        &game::CCharClassBossAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
@@ -243,6 +259,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableWaveBeam::s_class,
         &game::CCollisionComponent::s_class,
         &game::CInputComponent::s_class,
+        &game::CBossLifeComponent::s_class,
         &game::CCharClassDoorShieldLifeComponent::s_class,
         &game::CCharClassEnemyLifeComponent::s_class,
         &game::CCharClassItemLifeComponent::s_class,

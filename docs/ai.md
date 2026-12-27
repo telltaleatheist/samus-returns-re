@@ -107,8 +107,8 @@ what kind it is: `i`, `f`, `b`, `s`. `AddLandmark` (0x255A14) names a place, and
 ## Paths
 
 The level's list has paths, by name ([scenario.md](scenario.md)). The level's script gives them to its creatures. `AddPresetLogicPath` (0x257A54) names one for one of the attack's presets, by number. The
-gulluggs have one preset, 0, and fly along its paths while they don't attack. `AddIdleLogicPath` (0x256898) names one for creatures whose tree has a `CFollowIdlePathAction`, which isn't
-ported. A path that the level doesn't have, or a preset that the creature doesn't have, is passed over. Taking a creature into use anew forgets them all.
+gulluggs have one preset, 0, and fly along its paths while they don't attack. `AddIdleLogicPath` (0x256898) names one for creatures whose tree has a `CFollowIdlePathAction`, bosses all
+([alpha.md](alpha.md)). A path that the level doesn't have, or a preset that the creature doesn't have, is passed over. Taking a creature into use anew forgets them all.
 
 **Which one it takes** (0x5A22F8, 0x5A1AFC). Those of its preset are gone through once, beginning at a random one. A path with one line whose left and right ends its target is between comes first; of several, the
 one whose middle is nearest to the target. If there is none, it is the one whose middle is nearest among the others; and if no path has one line, or there is no target, any.
@@ -151,10 +151,10 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Paths:** whether a target can be reached by one along walls (the settings' +0x99 at 2, in 0x259580; and that the settings' +0x118, which is 0 and which nothing found sets, is added to that height while Samus hangs); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
-- **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
+- **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
-- A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); a boss that is a placeholder (0x5A079C), and a placeholder's look (0x553F20); whether one without a model is
+- A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); a placeholder's look (0x553F20); whether one without a model is
   in view (0x1BE718), which ours takes to be.
 
 ## Tests

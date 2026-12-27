@@ -21,4 +21,7 @@ bool polygons_hold(const PolygonsShape& polygons, const Vector2& point);   // @ 
 // The same for each of them alone: whether any holds it. With one polygon both say the same.
 bool one_polygon_holds(const PolygonsShape& polygons, const Vector2& point);   // @ 0x001700FC
 
+// Whether one alone holds it, by how many of its edges are to the point's right. Inline at 0x0025B0FC, 0x001FDF10
+bool polygon_holds(const Polygon& polygon, const Vector2& point);
+
 }  // namespace msr::game

@@ -153,6 +153,7 @@ bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vec
 
 // Whether two colliders touch where they are, in a space or not.
 bool colliders_touch(Collider& a, Collider& b);      // @ 0x001F3480, less finding Samus's
+bool shapes_touch(const Collider& a, const Collider& b, uint32_t flags);   // the same without a look at their boxes first
 
 // Whether a line between two points touches the walls an odd number of times: so one of the points is in the rock, and the other isn't.
 bool wall_between(Space& space, const Vector2& a, const Vector2& b);   // @ 0x00158E4C

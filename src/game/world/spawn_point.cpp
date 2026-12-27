@@ -61,16 +61,26 @@ void CSpawnPointComponent::turn(bool on) {
 CSpawnPointComponent::CSpawnPointComponent() = default;
 
 CSpawnPointComponent::~CSpawnPointComponent() {
-    if (m_edge) (void)m_edge->m_shape.release();
+    for (Collider* const each : {m_area.get(), m_edge.get()})
+        if (each) (void)each->m_shape.release();
     if (CSpawnGroupComponent* const its = spawn_group()) its->forget(*this);   // FIX (A): the original's group goes on with it
 }
 
+namespace {
+std::unique_ptr<Collider> collider_of(Shape& shape) {
+    auto made = std::make_unique<Collider>();
+    made->m_in_tree = true;
+    made->m_shape.reset(&shape);
+    made->m_layers = kAi;
+    made->m8A = true;
+    return made;
+}
+}  // namespace
+
+void CSpawnPointComponent::fight_within(Shape& shape) { m_area = collider_of(shape); }
+
 void CSpawnPointComponent::stay_within(Shape& shape) {
-    m_edge = std::make_unique<Collider>();
-    m_edge->m_in_tree = true;
-    m_edge->m_shape.reset(&shape);
-    m_edge->m_layers = kAi;
-    m_edge->m8A = true;
+    m_edge = collider_of(shape);
     m_within = std::make_unique<Space>(StringId(entity->name));
     m_within->add(*m_edge);
 }
@@ -86,7 +96,7 @@ CSpawnGroupComponent* CSpawnPointComponent::spawn_group() const {
     return its ? dynamic_cast<CSpawnGroupComponent*>(its->part(kSpawnGroup)) : nullptr;
 }
 
-// "sssssb", then what may be missing: "b", "fi", "s", "s", "bb", "s". Left out: the first of the two shapes (0x0038A128), and the function that is asked first.
+// "sssssb", then what may be missing: "b", "fi", "s", "s", "bb", "s". Left out: the function that is asked first.
 void CSpawnPointComponent::set_scenario_params(MemoryStream& given) {
     CComponent::set_scenario_params(given);
     m_was_on = StringId((std::string("entity_") + entity->name.c_str() + "_enabled").c_str());
@@ -105,11 +115,11 @@ void CSpawnPointComponent::set_scenario_params(MemoryStream& given) {
     m_tells.set(text);
     flag(m_on_ground), flag(m_needs_room);
     if (given.has_more()) given.read(&m_not_before, 4), given.read(&m_most, 4);
-    if (given.has_more()) given.read_text(text);
-    if (given.has_more()) {
+    const auto* const level = static_cast<const Scenario*>(entity->group ? entity->group : game_entities().m_scenario);
+    for (const auto take : {&CSpawnPointComponent::fight_within, &CSpawnPointComponent::stay_within}) {
+        if (!given.has_more()) break;
         given.read_text(text);
-        const auto* const its = static_cast<const Scenario*>(entity->group ? entity->group : game_entities().m_scenario);
-        if (const LevelShape* const shape = *text && its ? msr::game::find(its->m_shapes, StringId(text)) : nullptr) stay_within(*shape->shape);
+        if (const LevelShape* const shape = *text && level ? msr::game::find(level->m_shapes, StringId(text)) : nullptr) (this->*take)(*shape->shape);
     }
     bool is_on = true;
     flag(is_on), flag(m_is_kept);

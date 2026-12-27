@@ -104,6 +104,7 @@ add_library(msr_game STATIC
   src/game/behavior/base_condition.cpp
   src/game/behavior/behavior_tree.cpp
   src/game/behavior/behaviors.cpp
+  src/game/behavior/boss_behaviors.cpp
   src/game/behavior/composites.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/camera/animated_camera.cpp
@@ -369,6 +370,8 @@ add_library(msr_game STATIC
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
   src/game/world/hornoad_ai.cpp
+  src/game/world/boss_ai.cpp
+  src/game/world/alpha_ai.cpp
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
   src/game/world/ground_path.cpp
@@ -614,6 +617,9 @@ target_include_directories(items_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(alpha_in_play_probe EXCLUDE_FROM_ALL tests/world/alpha_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(alpha_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(alpha_in_play_probe PRIVATE tests/graphics)
 add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
@@ -705,6 +711,8 @@ add_executable(attack_turns_probe EXCLUDE_FROM_ALL tests/world/attack_turns_prob
 target_link_libraries(attack_turns_probe PRIVATE msr_game)
 add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_probe.cpp)
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
+add_executable(alpha_ai_probe EXCLUDE_FROM_ALL tests/world/alpha_ai_probe.cpp)
+target_link_libraries(alpha_ai_probe PRIVATE msr_game)
 add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)
 target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)

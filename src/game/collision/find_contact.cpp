@@ -116,9 +116,12 @@ bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vec
 bool colliders_touch(Collider& a, Collider& b) {
     for (Collider* each : {&a, &b})
         if (each->m_bounds_are_old) each->find_bounds();
-    if (!overlap(a.m_bounds, b.m_bounds)) return false;
+    return overlap(a.m_bounds, b.m_bounds) && shapes_touch(a, b, 0);
+}
+
+bool shapes_touch(const Collider& a, const Collider& b, uint32_t flags) {
     const auto place = [](const Collider& each) { return each.m_shape ? product(each.m_place, each.m_shape->m_place) : each.m_place; };   // 0x001FDFD0
-    return test_shapes(a.m_shape.get(), place(a), b.m_shape.get(), place(b), nullptr, 0) & kTouched;
+    return test_shapes(a.m_shape.get(), place(a), b.m_shape.get(), place(b), nullptr, flags) & kTouched;
 }
 
 bool wall_between(Space& space, const Vector2& a, const Vector2& b) {

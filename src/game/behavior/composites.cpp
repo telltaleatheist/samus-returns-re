@@ -16,6 +16,7 @@ constinit CClass CSequence::s_class = a_class<CSequence, CComposite>("CSequence"
 constinit CClass CDecorator::s_class = an_abstract_class<CDecorator, CBehavior>("CDecorator");
 constinit CClass CRepeat::s_class = a_class<CRepeat, CDecorator>("CRepeat");
 constinit CClass CRepeatIfFailed::s_class = a_class<CRepeatIfFailed, CDecorator>("CRepeatIfFailed");
+constinit CClass CRepeatIfSuccess::s_class = a_class<CRepeatIfSuccess, CDecorator>("CRepeatIfSuccess");
 
 void CComposite::declare(Declare<CComposite>&) {}
 void CParallel::declare(Declare<CParallel>&) {}
@@ -24,6 +25,7 @@ void CSequence::declare(Declare<CSequence>&) {}
 void CDecorator::declare(Declare<CDecorator>&) {}
 void CRepeat::declare(Declare<CRepeat>& d) { d.field<&CRepeat::m_waits>("m_bWait", false); }
 void CRepeatIfFailed::declare(Declare<CRepeatIfFailed>& d) { d.field<&CRepeatIfFailed::m_waits>("m_bWait", false); }
+void CRepeatIfSuccess::declare(Declare<CRepeatIfSuccess>& d) { d.field<&CRepeatIfSuccess::m_waits>("m_bWait", false); }
 
 CComposite::~CComposite() {
     for (CBehavior* const child : m_children) delete child;
@@ -234,5 +236,32 @@ BehaviorStatus CRepeatIfFailed::run(float) {
 }
 
 BehaviorStatus CRepeatIfFailed::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
+
+void CRepeatIfSuccess::child_ended(CBehavior&, BehaviorStatus how) {
+    if (how == kSuccess) {
+        m_begun = true;
+        m_child_runs = false;
+        how = kRunning;
+    }
+    m_tree->go_on(*this, how);
+}
+
+void CRepeatIfSuccess::child_aborted(CBehavior&) {
+    m_child_runs = false;
+    m_tree->go_on(*this, kAborting);
+}
+
+BehaviorStatus CRepeatIfSuccess::run(float) {
+    if (m_begun && m_waits) {
+        m_begun = false;
+        return kRunning;
+    }
+    if (!m_child) return kFailed;
+    m_tree->begin(m_child);
+    m_begun = m_child_runs = true;
+    return kSuspended;
+}
+
+BehaviorStatus CRepeatIfSuccess::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
 
 }  // namespace msr::game

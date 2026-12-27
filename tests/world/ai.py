@@ -20,7 +20,7 @@ an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888)
 What stores a place in a value (0x28AAAC with 0x29CBA0) finds the other creature by a stand-in (0x1C5E0C). `patrol` has the node that goes to and fro on the ground.
 Of two nodes only the settings are compared here, and what they do without an attack is stood in for: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8). attack_choice runs them.
 That the movement tells the behavior tree of its steps (0x2BA5B8, 0x2B90FC) is stood in for too.
-CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C).
+CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C), and so are those of the one that takes a path for when it doesn't fight (0x5A54CC, 0x5A54C4).
 Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, effects, a script part, which the entity here doesn't
 have; a node that waits for the end of its action (`frozen` has it); that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -121,13 +121,15 @@ TABLES = {"CTypedObject": (0x7994B0, None, 0, 0), "CCharClassComponent": (0x79C2
           "CBehavior": (0x77EB88, "CTypedObject", 0, 0x29D39C), "CComposite": (0x77EC14, "CBehavior", 0, 0x279274), "CDecorator": (0x780B10, "CBehavior", 0, 0x27967C),
           "CBaseCondition": (0x77EB08, "CBehavior", 0, 0x27B93C), "CBaseAction": (0x77EA88, "CBehavior", 0, 0x279B24), "CGotoAction": (0x77D4FC, "CBaseAction", 0, 0x279B58),
           "CSetEndAnimAction": (0x77C98C, "CBaseAction", 0, 0x28107C), "CParallel": (0x780E10, "CComposite", 0x29D748, 0x29DFFC), "CSelector": (0x780E90, "CComposite", 0x29E1AC, 0x29E314),
-          "CSequence": (0x780F10, "CComposite", 0x29E348, 0x29E4A0), "CRepeat": (0x780C10, "CDecorator", 0x29CA04, 0x29CB20), "CRepeatIfFailed": (0x780C90, "CDecorator", 0x27CE9C, 0x27CFA4), "CStorePosInBlcAction": (0x77CE6C, "CBaseAction", 0x28AA50, 0x28ABE4),
+          "CSequence": (0x780F10, "CComposite", 0x29E348, 0x29E4A0), "CRepeat": (0x780C10, "CDecorator", 0x29CA04, 0x29CB20), "CRepeatIfFailed": (0x780C90, "CDecorator", 0x27CE9C, 0x27CFA4),
+          "CRepeatIfSuccess": (0x780D10, "CDecorator", 0x27E6FC, 0x27E820), "CStorePosInBlcAction": (0x77CE6C, "CBaseAction", 0x28AA50, 0x28ABE4),
           "CIsDead": (0x77FB40, "CBaseCondition", 0x29C984, 0x29C9C4),
           "CIsElectrified": (0x77FBCC, "CBaseCondition", 0x27BC24, 0x27BC64), "CIsAIIgnored": (0x77FA28, "CBaseCondition", 0x27A2B0, 0x27A2F0),
           "CHasTrackAtCondition": (0x77ED14, "CBaseCondition", 0x28A7A0, 0x28A7F4), "CCanAttackCondition": (0x77EDA0, "CBaseCondition", 0x28347C, 0x2834E4),
           "CIdleAction": (0x77DADC, "CBaseAction", 0x279B5C, 0x279D8C), "CWaitAction": (0x77E97C, "CBaseAction", 0x27A034, 0x27A0F4),
           "CSetCrazyEndAnimAction": (0x77C874, "CSetEndAnimAction", 0x28D358, 0x28D3E0), "CAttackAction": (0x77CA98, "CBaseAction", 0x27A7D0, 0x27A95C),
-          "CFollowPathAction": (0x77D3E4, "CGotoAction", 0x27ED5C, 0x27F0A0)}
+          "CFollowPathAction": (0x77D3E4, "CGotoAction", 0x27ED5C, 0x27F0A0), "CFollowIdlePathAction": (0x77D2CC, "CFollowPathAction", 0x28ACC4, 0x28AD04)}
+REPEATS, FOLLOWS = ("CRepeat", "CRepeatIfFailed", "CRepeatIfSuccess"), ("CFollowPathAction", "CFollowIdlePathAction")
 BY_HASH = {guest.hash_of(each.encode()): its[0] for each, its in TABLES.items()}
 NAME_AT = {its[0]: each for each, its in TABLES.items()}
 FILES = 0x76F2BC                              # the owner of the trees' files, made at its first use
@@ -206,7 +208,7 @@ class Original:
                 first, count = guest.words(at + 0x18, 2)
                 for i in range(count):
                     yield from below(word(first + 4 * i))
-            elif kind in ("CRepeat", "CRepeatIfFailed"):
+            elif kind in REPEATS:
                 yield from below(word(at + 0x18))
         return list(below(word(tree + 0x4C)))
 
@@ -230,7 +232,7 @@ class Original:
                     active = word(active + 4)
             elif kind in ("CSelector", "CSequence"):
                 its = [str(signed(at + 0x30)), *b(0x34)]
-            elif kind in ("CRepeat", "CRepeatIfFailed"):
+            elif kind in REPEATS:
                 its = b(0x1C, 0x1D, 0x1E)
             elif kind == "CHasTrackAtCondition":
                 its.append(text(word(at + 0x1C)))
@@ -254,7 +256,7 @@ class Original:
                 its = [f"{word(at + 0x18):x}", text(word(at + 0x1C)), f"{word(at + 0x20):x}", text(word(at + 0x24))]
             elif kind == "CPatrolBlcPosAction":
                 its = [*b(0x18), *(f"{each:x}" for each in (*guest.words(at + 0x1C, 3), *guest.words(at + 0x2C, 3), word(at + 0x3C), word(at + 0x44))), *(text(word(at + each)) for each in (0x28, 0x38, 0x40, 0x48)), *b(0x4C, 0x4D)]
-            elif kind == "CFollowPathAction":
+            elif kind in FOLLOWS:
                 its = [f"{word(at + 0x18):x}", f"{word(at + 0x1C):x}", *b(0x20), str(signed(at + 0x24)), *b(0x34, 0x35), self.paths[word(at + 0x28)], *(f"{each:x}" for each in guest.words(at + 0x2C, 2)), *b(0x36)]
             yield " ".join(["node", str(i), kind, *its])
 
@@ -458,13 +460,13 @@ LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) 
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
 DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
 TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Ignore_Follow_Path", "Ignore_Follow_Path_Speed_Interpolation", "Ignore_Follow_Path_Action_Speed_Interpolation", "Names_Joint", "Names_Other", "Refused", "Plays")   # the last four are the test's own
-VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CRepeatIfFailed": 0x6E13E8, "CStorePosInBlcAction": 0x6E1FEC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
+VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CRepeatIfFailed": 0x6E13E8, "CRepeatIfSuccess": 0x6E165C, "CStorePosInBlcAction": 0x6E1FEC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
-           "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704}
+           "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704, "CFollowIdlePathAction": 0x6E2040}
 BY_HASH = {guest.hash_of(each.encode()): TABLES[each][0] for each in VTABLES}    # those that a file may have
 STATUSES = ("Running", "Success", "Success", "Failed", "Failed", "Aborted", "Suspended", "Invalid", "Aborting", "Other")
 ASKS = {"bNegate": (0, 1), "eReturnStatusSuccess": STATUSES, "eReturnStatusFailed": STATUSES}
-FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CRepeatIfFailed": {"bWait": (0, 1, 1)}, "CStorePosInBlcAction": {"sEntityNameBlc": ("sText", "sText", "", "fCrazyTime"), "sPropName": ("InitialPos", "vPlace", "iCount")},
+FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CRepeatIfFailed": {"bWait": (0, 1, 1)}, "CRepeatIfSuccess": {"bWait": (0, 1, 1)}, "CStorePosInBlcAction": {"sEntityNameBlc": ("sText", "sText", "", "fCrazyTime"), "sPropName": ("InitialPos", "vPlace", "iCount")},
           "CIsDead": ASKS, "CIsElectrified": ASKS, "CIsAIIgnored": ASKS, "CHasTrackAtCondition": {**ASKS, "sTrack": ("Crazy", "Electrified", "None")},
           "CCanAttackCondition": {**ASKS, "sAttack": ("ONE", ""), "bCheckRotation": (0, 1), "bIgnoreDistance": (0, 1), "bUseSuitableAttack": (0, 1)},
           "CIdleAction": {"bUpdateViewDirection": (0, 1)},
@@ -474,14 +476,17 @@ FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CRepeatIfFailed": {"bWait": (0, 1, 1
                                 "bStartGoingToThePlayer": (0, 1), "bIgnoreCollisionInPath": (0, 1)}}
 
 
+FIELDS["CFollowIdlePathAction"] = FIELDS["CFollowPathAction"]
+
+
 def in_file(kind, value):
     return {"b": lambda: bytes([value]), "f": lambda: struct.pack("<f", value), "i": lambda: struct.pack("<i", value),
             "v": lambda: struct.pack("<3f", *value), "s": lambda: value.encode() + b"\0", "e": lambda: value.encode() + b"\0"}[kind]()
 
 
 def node(rng, depth):
-    leaves = [each for each in VTABLES if each not in ("CParallel", "CSelector", "CSequence", "CRepeat", "CRepeatIfFailed")]
-    kind = rng.choice(("CParallel", "CParallel", "CSelector", "CSequence", "CRepeat", "CRepeatIfFailed")) if depth < 2 or depth < 4 and rng.random() < 0.4 else rng.choice(leaves)
+    leaves = [each for each in VTABLES if each not in ("CParallel", "CSelector", "CSequence", *REPEATS)]
+    kind = rng.choice(("CParallel", "CParallel", "CSelector", "CSequence", *REPEATS)) if depth < 2 or depth < 4 and rng.random() < 0.4 else rng.choice(leaves)
     fields = [each for each in FIELDS.get(kind, {}).items() if rng.random() < 0.4]
     below = 0 if kind in leaves else 1 if kind[:7] == "CRepeat" else rng.choice((0, 1, 2, 2, 3, 3, 4))
     return b"".join((struct.pack("<II", guest.hash_of(kind.encode()), len(fields)),
@@ -609,13 +614,14 @@ def some_ways(rng):
 def along(rng):
     """One whose tree only follows paths, awake and near them, with a target that goes about; an action often has it move as it begins."""
     a = rng.choice
-    kind = "CFollowPathAction"
+    kind = a((*FOLLOWS, FOLLOWS[0]))
     fields = [(name, a(values)) for name, values in FIELDS[kind].items() if rng.random() < 0.6]
     yield ("new", 1, 0, 1, a((0, 1)), bits(a((1, 120, 300))), b"BTRE" + struct.pack("<IIII", 1, 0, guest.hash_of(kind.encode()), len(fields))
            + b"".join(struct.pack("<I", guest.hash_of(name.encode())) + in_file(name[0], value) for name, value in fields) + bytes(4))
     yield from (("start",), ("pre_begin_play",), ("nav_begins",), level(rng, True), some_ways(rng))
     for name in ("PATH_a", *(each for each in PATHS[1:] if rng.random() < 0.8)):
         yield "calls", "AddPresetLogicPath", struct.pack("<f", 0) + name.encode() + b"\0"
+        yield "calls", "AddIdleLogicPath", name.encode() + b"\0"
     hers = [rng.uniform(-200, 200), 0, 0]
     yield "order", 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
     for i in range(20):
@@ -639,7 +645,7 @@ def requests(rng):
     has_file = tree and rng.random() < 0.6
     file = tree_file(rng) if has_file else b""
     # An action that follows a path. The original reads through null for it without a navigation, an animation, a path when it was let go, and a target when it begins toward that.
-    follows = struct.pack("<I", guest.hash_of(b"CFollowPathAction")) in file
+    follows = any(struct.pack("<I", guest.hash_of(each.encode())) in file for each in FOLLOWS)
     toward = struct.pack("<IB", guest.hash_of(b"bStartGoingToThePlayer"), 1) in file
     navigates = a((0, 1, 1)) or follows
     yield ("new", tree, a((0, 1, 1)), navigates, a((0, 1)), bits(a((0, 1, 120, 300))), *((file,) if has_file else ()))
@@ -653,9 +659,9 @@ def requests(rng):
         yield ("came",)
     yield level(rng, follows)
     yield some_ways(rng)
-    its_path = ("calls", "AddPresetLogicPath", struct.pack("<f", 0) + b"PATH_a\0")
+    its_paths = ("calls", "AddPresetLogicPath", struct.pack("<f", 0) + b"PATH_a\0"), ("calls", "AddIdleLogicPath", b"PATH_a\0")
     if follows:
-        yield its_path
+        yield from its_paths
     given_path = lambda name: ("calls", name, (struct.pack("<f", a((0, 0, 0, 0, 0, 1, 2, 0.75))) if name[:9] == "AddPreset" else b"") + a((*PATHS, *PATHS, "PATH_none")).encode() + b"\0")   # noqa: E731
     named = 3
     for _ in range(named):
@@ -709,7 +715,7 @@ def requests(rng):
             else:
                 yield (what,)
                 if what == "renew" and follows:                                     # which forgets them
-                    yield its_path
+                    yield from its_paths
                     named = 1
 
 
@@ -734,7 +740,7 @@ def main():
             found[line[0]] += 1
             goes = next((each.partition(" held ")[2].partition(" on ") for each in wanted if each[:5] == "goes "), ("", "", ""))
             on, before, joint, held = goes[2].split(), [] if line[0] == "new" else on, goes[0][:2] != "''" and goes[0] != "", False if line[0] == "new" else joint
-            old, nodes = {} if line[0] == "new" else nodes, {each.split()[1]: each.split()[9:] for each in wanted if "CFollowPathAction" in each}
+            old, nodes = {} if line[0] == "new" else nodes, {each.split()[1]: each.split()[9:] for each in wanted if any(kind in each for kind in FOLLOWS)}
             changes = [(old.get(at, its), its) for at, its in nodes.items()]
             for case, there in (("asks", wanted[0][:5] == "asks "), ("goes by itself", wanted[0][:5] == "asks " and wanted[0].split()[1] not in ("0", "80000000")),
                                 ("chose", wanted[0][:6] == "chose " and wanted[0] != "chose none"), ("held", line[0] == "goes" and any(each[:5] == "goes " and each.split()[12] == "1" for each in wanted)), ("may go", wanted[0][:5] == "may 1"), ("slows down", wanted[0][:5] == "asks " and wanted[0].split()[7] not in ("0", "3f000000", "3f800000")),

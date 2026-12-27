@@ -190,10 +190,9 @@ bool CIsElectrified::holds() const {
 
 bool CIsFrozen::holds() const { return m_entity && is_frozen(*m_entity); }
 
-// Left out: that a boss is while it is a placeholder (0x005A079C).
 bool CIsAIIgnored::holds() const {
     const CAIComponent* const ai = ai_of(m_entity);
-    return ai && ai->m_ignored;
+    return ai && (ai->m_ignored || ai->shown_placeholder());
 }
 
 bool CHasTrackAtCondition::holds() const { return m_entity && action_has(*m_entity, m_tag.c_str()); }
@@ -259,13 +258,23 @@ void CFollowPathAction::follow() {
     navigation->order(order, true);
 }
 
+const LevelPath* CFollowPathAction::choose_path() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai ? ai->choose_path() : nullptr;
+}
+
+bool CFollowPathAction::stays_on_path() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->target_is_over(*m_path);
+}
+
 // When an action has just had it move, it goes on to a path on the side that it looks to, if its own is behind it.
 void CFollowPathAction::begin() {
     const CAIComponent* const ai = ai_of(m_entity);
     if (!ai) return;
     m_time = m_share = 0;
     m_goes_on = false;
-    m_path = ai->choose_path();
+    m_path = choose_path();
     const CAINavigationComponent* const navigation = navigation_of(*m_entity);
     if (navigation && navigation->m_is_held && *navigation->m_joint.c_str()) {
         if (const std::optional<float> middle = middle_of(m_path)) {
@@ -296,7 +305,7 @@ BehaviorStatus CFollowPathAction::run(float delta) {
     m_time = canonical(m_time + delta);
     if (!ai) return kRunning;
     if (m_goes_on) {                                 // until the one that it would choose is in front of it, or is this one
-        const LevelPath* const better = ai->choose_path();
+        const LevelPath* const better = choose_path();
         if (better == m_path) {
             m_goes_on = false;
         } else {
@@ -313,8 +322,8 @@ BehaviorStatus CFollowPathAction::run(float delta) {
         }
     }
     // Its AI may change paths always, by its vtable's +0x108. @ 0x005A057C
-    if (ai->target_is_over(*m_path) && !(m_time >= m_change_after)) return kRunning;
-    const LevelPath* const better = ai->choose_path();
+    if (stays_on_path() && !(m_time >= m_change_after)) return kRunning;
+    const LevelPath* const better = choose_path();
     if (better && better != m_path) {
         m_path = better;
         m_time = 0;

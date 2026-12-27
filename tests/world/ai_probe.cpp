@@ -126,6 +126,7 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CSequence*>(each)) std::printf(" %d %d", its->m_at, int(its->m_last));
         if (const auto* its = dynamic_cast<const CRepeat*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CRepeatIfFailed*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CRepeatIfSuccess*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CStorePosInBlcAction*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());
         if (const auto* its = dynamic_cast<const CWasImpacted*>(each)) std::printf(" %x %d", bits(its->m_within), its->m_from_behind);
         if (const auto* its = dynamic_cast<const CTurnWhenImpacted*>(each)) std::printf(" %x", bits(its->m_within));

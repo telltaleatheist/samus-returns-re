@@ -10,7 +10,8 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CCharacterLifeComponent` | `CLifeComponent` | `life_component.h` (0x79AF34, vtable 0x6D80C0, 0xC0 bytes): creatures and players |
 | `CItemLifeComponent` | `CLifeComponent` | `item_life.h` (0x790ED0, vtable 0x6D1F14, 0xC8 bytes): things |
 | `CEnemyLifeComponent` | `CCharacterLifeComponent` | `enemy_life.h` (0x79AFC0, vtable 0x6D347C, 0xF4 bytes): the creatures that fight Samus |
-| `CBossLifeComponent` and `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
+| `CBossLifeComponent` | `CEnemyLifeComponent` | nothing goes through it ([alpha.md](alpha.md)) |
+| `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
 | `CPlayerLifeComponent` | `CCharacterLifeComponent` | `player_life.h` (0x79B154, vtable 0x6D4F98, 0xF8 bytes): Samus, and the same part goes along to the ball |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent` | `CItemLifeComponent` | `door_shield_life.h`: [doors.md](doors.md), "Shields" |
@@ -107,7 +108,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 ## What isn't ported
 
-- **Of the enemies:** that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge, and flashes its own way (0x2E7228); what its shield, its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
+- **Of the enemies:** that a boss flashes its own way (0x2E7228); what its shield, its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.

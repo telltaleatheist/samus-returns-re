@@ -22,7 +22,7 @@ played through. "Tried" means that ours was run without a window with Samus put 
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message can come, but whether it does there wasn't tried |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
-| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **stops: it is made, but does nothing and has no life; the door isn't kept shut** |
+| 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | **in part: it is there, flies about and hurts by its touch, but no fight begins; the door stays open** ([alpha.md](alpha.md)) |
 | 17 | `LE_AmmoRecharge` | as 6 | does it |
 | 18 | `LE_MissileShield_Door_006`, behind it **`LE_PowerUP_ChargeBeam`** | as 7 and 8 | does it |
 | 19 | out again and back up, through `Door007`, `Door005` and `Door004` | the charged shot, [shots.md](shots.md), [doors.md](doors.md) | does it (tried: `Door004`); with the plain shot they stay shut |
@@ -51,18 +51,18 @@ Nothing on this way needs it.
 
 ## The first Metroid
 
-It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. Ours passes the cutscene over and turns the group on; then the level's script fails, as the AI has no `AddBossDoor`.
+It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. Ours passes the cutscene over and turns the group on. What is ported of it and what is missing: [alpha.md](alpha.md).
 
 | what | KB |
 |---|---|
-| `CAlphaAIComponent`, `CBaseAlphaAIComponent`, `CBossAIComponent` (0x781A60, 0x78101C) | 16.9, 4.0, 12.6 |
-| `CBossLifeComponent` 0x79091C | 0.7 |
+| `CAlphaAIComponent`, `CBaseAlphaAIComponent`, `CBossAIComponent` (0x781A60, 0x78101C), in part ported | 16.9, 4.0, 12.6 |
+| `CBossLifeComponent` 0x79091C, ported | 0.7 |
 | its rams: `CAerialRammingAttack`, `CAlphaAerialRammingAttack`, `CAlphaTripleAerialRammingAttack` | 10.2, 1.1, 1.5 |
 | its mines: `CBaseAlphaElectricMinesAttack`, `CAlphaElectricMinesAttack`, `CBaseAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineAttack`; `CAlphaElectricMineMovement`, `CAlphaGiantElectricMineMovement` | 2.6, 2.3, 2.1, 3.3; 2.0, 3.7 |
-| a condition and an action of its behavior, 0x781938, 0x7818AC | 0.8, 0.9 |
+| a condition and an action of its behavior, 0x781938, 0x7818AC, for arenas of several layers | 0.8, 0.9 |
 | the DNA that it leaves: `CADNMovementComponent` 0x77B47C | 3.5 |
 
-68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, and `CADNScannerUserComponent` (19.9 KB). By its scripts the second is what shows how near a Metroid is and takes in the DNA; its code wasn't read. Which of the attacks a newborn uses: not checked.
+68 KB in all. Beside these: `CGrabComponent` (14.0 KB), for the grip after a counter, and `CADNScannerUserComponent` (19.9 KB). By its scripts the second is what shows how near a Metroid is and takes in the DNA; its code wasn't read. Which of the attacks a newborn uses: [alpha.md](alpha.md), "Its attacks".
 
 ## The seal
 
