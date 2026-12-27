@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
+#include "game/world/dna_taking.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -149,6 +150,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 3: case 111: case 179:   // 0x00359EBC
             if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->happened(kind, arguments);
+            return;
+        case 43: case 138:   // 0x0035A92C
+            if (CADNScannerUserComponent* const takes = dna_taking_of(*entity)) takes->happened(kind);
             return;
         case 35:   // 0x00357DE4
             if (CLifeComponent* const life = life_of(*entity)) life->happened(kind, arguments);

@@ -9,6 +9,7 @@
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/dna_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
@@ -45,7 +46,7 @@ const Kind& kind(size_t i) {
     static const Kind kKinds[] = {
         {StringId("METROID"), 1, false, kByTime, 0, -1.0f, [] () -> CCameraCtrl* { return new CMetroidCameraCtrl; }},   // @ 0x0033737C
         {StringId("PUREFOLLOW")},                                        // @ 0x0039C6BC
-        {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f},               // @ 0x002B3524
+        {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CADNCameraCtrl; }},   // @ 0x002B3524
         {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
         {StringId("ANIMATED"), 5, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CAnimatedCameraCtrl; }},   // @ 0x00350F58
         {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC

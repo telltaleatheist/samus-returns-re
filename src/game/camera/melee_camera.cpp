@@ -1,16 +1,12 @@
 #include "game/camera/melee_camera.h"
 
-#include <bit>
-#include <cmath>
-
 #include "crt/arm_float.h"
-#include "crt/float_math.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_presets.h"
+#include "game/camera/framing.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
-#include "game/graphics/screen_point.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
@@ -23,26 +19,8 @@ namespace msr::game {
 namespace {
 
 using crt::canonical;
-
-constexpr float kPi = 0x1.921fb6p+1f, kHalfTurnInverse = 0x1.6c16c2p-8f, kPiInverse = 0x1.45f306p-2f;
-constexpr float kWidthByHeight = 1.6666666f;         // @ 0x001B2650
-
-// What the two take up along one axis.
-struct Extent {
-    float least, most;
-    void take(float at) {
-        if (crt::ge_or_nan(least, at)) least = at;
-        if (crt::le_or_nan(most, at)) most = at;
-    }
-};
-
-// Nearer by a share that is the greater the farther it is.
-float nearer(float from, float to, float by) {
-    const float share = canonical(std::fabs(canonical(from - to)) * by);
-    if (std::bit_cast<int32_t>(share) >= 0x3F800000) return to;
-    if (share < 0) return from;
-    return canonical(canonical(canonical(1.0f - share) * from) + canonical(to * share));
-}
+using framing::Extent;
+using framing::nearer;
 
 }  // namespace
 
@@ -118,11 +96,7 @@ void CSynchronizedBlockCameraCtrl::look_for() {
         across.take(canonical(its.x + its_wide)), across.take(canonical(its.x - its_wide));
         up.take(canonical(its_middle + its_tall)), up.take(canonical(its_middle - its_tall));
     }
-    const float half = canonical(canonical(canonical(m_part->m_field * kPi) * kHalfTurnInverse) * 0.5f);
-    const float for_width = canonical(canonical(canonical(across.most - across.least) * 0.5f) / crt::f32_tan(half));
-    const float down = field_down(canonical(canonical(half * 180.0f) * kPiInverse), kWidthByHeight);
-    const float for_height = canonical(canonical(canonical(up.most - up.least) * 0.5f) / crt::f32_tan(canonical(canonical(down * kPi) * kHalfTurnInverse)));
-    m_wants_distance = crt::le_or_nan(for_width, for_height) ? for_height : for_width;
+    m_wants_distance = framing::distance_for(across, up, m_part->m_field);
     if (m_least_distance >= 0 && m_least_distance > m_wants_distance) m_wants_distance = m_least_distance;
     m_wanted.direction = m_looks_along;
     const auto off = [](const Extent& its, float from) { return canonical(canonical(canonical(its.least + its.most) * 0.5f) - from); };

@@ -1,7 +1,7 @@
 # The first Metroid, and bosses
 
 The first Metroid is an `alphanewborn`, the smallest of three kinds of Alpha: `CCharClassAlphaAIComponent`'s `m_eType` is `Newborn`, `Normal` or `Evolved`. Its code: `src/game/world/boss_ai.h`, `alpha_ai.h` and
-`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus, and it dies. Its other attacks aren't there yet, and its DNA doesn't fly to Samus.** Where it comes in the game: [first-hour.md](first-hour.md).
+`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus, and it dies and leaves its DNA, which Samus takes. Its other attacks aren't there yet, nor is the scene that the original shows of its death.** Where it comes in the game: [first-hour.md](first-hour.md).
 
 | class | base | what it is |
 |---|---|---|
@@ -59,12 +59,30 @@ At each step (0x2E941C) the AI looks whether both, Samus and itself, are within 
 2. It is thrown the way the shot flew, or without that away from Samus, at `m_fDeathImpulse` (0x30BE64).
 3. Its action of dying takes 150 frames. At frame 22 it calls a script that begins the camera for the DNA, at 113 the DNA comes out of it, and at 148 it is deleted. The place where it was made hears of its end only from the DNA (0x3BEF04, its AI's +0x224 is off, 0x391D58).
 4. As it is put away (0x2E7B58) the doors open and the level's camera comes back. Samus can be hurt and act again, the latter after 0.1 seconds, unless a camera is on whose file has "death" in its name.
-5. The DNA flies to Samus and she takes it in. Then the creature is counted (`DEFEATED_ENEMIES`, by the name that its settings give), and a checkpoint is made (0x3BF27C): `SG_Name` has the start point `ST_Name_Checkpoint`, and a level without that takes the nearest.
+5. The DNA flies to Samus and she takes it in ("Its DNA" below). Then the creature is counted (`DEFEATED_ENEMIES`, by the name that its settings give), and a checkpoint is made: `SG_Name` has the start point `ST_Name_Checkpoint`, and a level without that takes the nearest.
 6. The level's own scripts do the rest, by triggers that ask how often its group has died: the part around it changes its setup.
 
 The fight's camera ends by itself a while after its boss is dead ([scene.md](scene.md)); by then the original's DNA camera is on.
 
-**Ours has her take the DNA as it comes out** (`src/game/world/metroid_dna.cpp`), as its flight and its camera aren't ported: so the view goes back to Samus before the creature is gone.
+## Its DNA
+
+It is an actor of its own, "adn". It moves by `CADNMovementComponent` (0x77B47C, `dna_movement.cpp`). What Samus does meanwhile is a part of hers, `CADNScannerUserComponent` (0x77B56C, `dna_taking.cpp`), which goes from one state to the next (0x3C2634):
+
+| | What happens | Until |
+|---|---|---|
+| 1 | nothing | the creature's action of dying calls a script, 22 frames in |
+| 2 | she stands still, and can neither act nor be hurt; the camera is ADN | the DNA comes out of the creature: from its middle, or a joint that its settings name (0x5469C8) |
+| 3 | the DNA hangs in the air and turns. What else creatures dropped doesn't grow old while it is there. The place where the creature was made hears that it is dead | the creature has been gone for a second |
+| 4 | she turns to it and points her hand at it. It flies to her hand: at 200 at first, and at 1,200 once it has come 500; the faster it is, the faster it turns (0x38CBA8). After 0.7 seconds, and when less than seven tenths of the way are left, she draws at it | it is within 50 of her hand, or past it |
+| 5 | she takes it in. After 1.4 seconds she has one more `ITEM_ADN` and one more `ITEM_METROID_COUNT`; after 1.6 the creature is counted and the checkpoint made | 1.6 seconds |
+| 6 | after the first DNA in the first level: what it is for is explained, and the checkpoint is made only then. *Not ported* | |
+| 7 | when she has as much as the next seal needs (0x5BE2D0): the camera goes to her side, near and with a field of 25 degrees (0x2B348C) | the seal says so (0x3C2004), and her action after that is over |
+
+Then she can be hurt again, and act again after 0.1 seconds; in the first level with her first DNA after a whole second.
+
+**The camera** is the controller ADN (`dna_camera.cpp`, 0x77B3F0). It looks at the DNA at first, from 500 away, and in about two seconds draws back until both fit into the picture and 300 more; then it looks at the middle between them. So it comes nearer as the DNA does.
+
+**Ours** shows no scene of the death: the camera goes to the dying creature at once, and jumps to the DNA as that comes out, as the original's does from the scene. The checkpoint comes at the end of 5 even with the first DNA. She can't act or be hurt between 5 and 6, so nothing is lost by that.
 
 ## Its attacks
 
@@ -87,7 +105,7 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 ## Not ported
 
 - **The fight:** its attacks but the ram: the triple ram (settings +0x2FC on), the mines, single mines and the giant mine; and the floor and the ceiling of the camera (`AddBossCameraFloorLandmark`, `AddBossCameraCeilingLandmark`), which are named in the log.
-- **Of its death:** the DNA's flight, its camera and the counter on the lower screen (0x3C1614, 0x3BEF04, 0x3BF27C, 0x4A3878); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55. Its settings name a camera file for its death: what plays it wasn't found.
+- **Of its death:** its scene, for which the camera plays a file and Samus and the creature are put where there is room (0x3BE2E0, 0x3BFA68, 0x5BE8D4, 0x5BDC30, 0x3C1274, 0x3C201C); state 6 (0x3C0FE4, 0x3C08BC, 0x3C0794); that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** arenas of several layers (0x30A830; `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath` and two more, which do nothing and are named in the log), so `CAlphaHasMultiLayerArenaCondition` always says no and `CAlphaCheckMultiLayerChangeAction` never ends; what plasma keeps off (`FX Control`, in
@@ -98,5 +116,6 @@ mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAt
 ## Tests
 
 `alpha_ai`: its settings, what a hit and a blow do, whether something is inside, a boss's step, its ground and its paths for mines, against the original. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
-`ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, the door, the checkpoint, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
+`ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, its DNA until Samus has it, what is counted and when, the door, the checkpoint, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own.
+`dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.
 `alpha_rams`: all by the player's keys: the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.

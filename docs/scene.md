@@ -148,7 +148,7 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 **Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4).
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
-**Not ported:** what the other controllers do of their own, so all but METROID, BOSS, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
+**Not ported:** what the other controllers do of their own, so all but METROID, BOSS, ADN, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
 played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
 "CompositeLights", which FREECAMERA sets in the renderer.
 

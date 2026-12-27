@@ -1,11 +1,15 @@
 // The game itself, without a window, with the end of the first Metroid. Samus comes past where the checkpoint before it is prepared and to its introduction, and the fight begins. She dies in it: she is back at
-// the start point before it, and it begins again. Then missiles take all its life: it dies, she can neither act nor be hurt meanwhile, the door opens, where it was made knows that it is dead, and the level's
-// part around it changes as its script says. It stays dead at the checkpoint after it, and after a save and Continue.
+// the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted and
+// the checkpoint kept, the door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
 #include "alpha_in_play.h"
 
+#include "game/camera/dna_camera.h"
 #include "game/engine/game_modes.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/boss_checkpoints.h"
+#include "game/world/dna_taking.h"
+#include "game/world/flying_drops.h"
+#include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
 
 namespace {
@@ -52,6 +56,15 @@ std::string setup_there() {
     return its.c_str();
 }
 
+using Taking = CADNScannerUserComponent::State;
+CADNScannerUserComponent& takes() { return *dna_taking_of(*game_entities().m_first_player.get()); }
+CEntity* dna() { return takes().m_dna.get(); }
+float amount(const char* item) { return items_of_player()->amount(StringId(item)); }
+bool dna_camera_plays() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    return camera && dynamic_cast<const CADNCameraCtrl*>(camera->first());
+}
+
 // A shot that it is open to from one side at least.
 void shoot_door() {
     auto& life = dynamic_cast<CDoorLifeComponent&>(*life_of(*thing("Door013")));
@@ -79,8 +92,35 @@ bool finds_it_dead(uint32_t since, const std::string& when) {
     if (since < 150) return false;
     check(!alpha() && deaths() == 1 && count() == 1, when + ": it is dead, and counted");
     check(door_is(CDoorLifeComponent::State::kClosed) && !fight_camera() && !is_ignored(), when + ": no fight begins, and the door isn't locked");
+    check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1, when + ": she still has its DNA");
     check(setup_there() == "PostAlpha_001", when + ": the part around it is as after the fight");
     return true;
+}
+
+// From its death until she has its DNA: what must stay as it is until then, and when what comes.
+struct {
+    bool out = false, held = true, not_counted = true, kept_early = false, ages = false, others_camera = false;
+    float from_body = 0, went = 0;
+    uint32_t flew = 0;
+    Vector3 last{0, 0, 0};
+} seen;
+
+void watch(const Alpha& it) {
+    seen.held &= is_ignored() && (life_of(her())->m_cannot_be_hurt || life_of(her())->m_only_reacts);
+    seen.kept_early |= start_of(GameObject::Kept::kCheckpoint) != "ST_SG_Alpha_001";
+    if (takes().m_state != Taking::kIdle) seen.others_camera |= !dna_camera_plays();
+    if (takes().m_state != Taking::kTakesIn) seen.not_counted &= amount("ITEM_ADN") == 0 && amount("ITEM_METROID_COUNT") == 0 && count() == 0;
+    const CEntity* const its = dna();
+    if (!its) return;
+    const Vector3 at = its->place.place();
+    if (!seen.out && it) seen.from_body = std::hypot(at.x - it.at().x, at.y - it.at().y);
+    if (!seen.out) save("dna_out");
+    seen.ages |= seen.out && flying_drops().m_grow_old;
+    if (takes().m_state == Taking::kHoldsOut) {
+        if (seen.flew++) seen.went += std::hypot(at.x - seen.last.x, at.y - seen.last.y);
+        if (seen.flew % 8 == 0) save("dna_flies_" + std::to_string(seen.flew));
+    }
+    seen.out = true, seen.last = at;
 }
 
 // One after another; each is over when it says so.
@@ -131,17 +171,31 @@ const Part kParts[] = {
             const Vector3 hers = her().place.place();
             check(thrown.x * (fell.x - hers.x) + thrown.y * (fell.y - hers.y) > 0, "it is thrown away from her");
         }
+        if (since == 70) check(takes().m_state == Taking::kCreatureDies && dna_camera_plays(), "Samus waits for its DNA, and the camera goes to it");
+        if (since > 30) watch(it);
         if (since > 30 && since % 15 == 0) save("alpha_dies_" + std::to_string(since));
         if (since <= 30 || (it && !it.own->is_going)) return false;
         std::printf("  it was thrown by %.0f %.0f, and is gone %u steps after its death\n", double(thrown.x), double(thrown.y), since - died);
         return true;
     }},
+    {"she takes its DNA", 400, [](uint32_t since) {
+        if (!since) check(seen.out && seen.from_body < 150 && takes().m_state == Taking::kDnaIsThere, "its DNA has come out of its body, and hangs in the air");
+        if (takes().m_state != Taking::kIdle) return watch({}), false;
+        std::printf("  it came out %.0f from the body's place, and flew %.0f in %u steps\n", double(seen.from_body), double(seen.went), seen.flew);
+        check(seen.flew > 10 && seen.went > 500, "it flies to her");
+        check(!seen.others_camera, "the camera is the DNA's all the time");
+        check(seen.held && !seen.ages, "until she has it she can neither act nor be hurt, and nothing else that lies about grows old");
+        check(seen.not_counted && !seen.kept_early, "before that nothing is counted, and the checkpoint is the one before the fight");
+        check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one, and the Metroid is counted");
+        check(start_of(GameObject::Kept::kCheckpoint) == "ST_Alpha_001_Checkpoint", "and the checkpoint is the one after the fight");
+        return true;
+    }},
     {"after it", 100, [](uint32_t since) {
-        if (since < 20) return false;
+        if (since < 40) return false;                // the original leaves her a second more after the first DNA
         check(!is_ignored() && !life_of(her())->m_only_reacts, "she can act and be hurt again");
         check(door_is(CDoorLifeComponent::State::kClosed) && !fight_camera(), "the door is no longer locked, and the usual camera is back");
         check(deaths() == 1, "where it was made knows that it is dead");
-        check(start_of(GameObject::Kept::kCheckpoint) == "ST_Alpha_001_Checkpoint", "the checkpoint is the one after the fight");
+        check(!dna() && flying_drops().m_grow_old, "the DNA is gone, and what lies about grows old again");
         shoot_door();
         return true;
     }},
@@ -186,4 +240,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1180, 39); }
+int main() { return play(1500, 48); }

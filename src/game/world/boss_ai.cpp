@@ -15,6 +15,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
+#include "game/world/dna_taking.h"
 #include "game/world/door_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -314,6 +315,7 @@ void CBossAIComponent::give_her_back() {
     if (const auto* const plays = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr; plays && std::strstr(plays->m_file.c_str(), "death")) return;
     CEntity* const player = game_entities().m_player.get();
     if (!player) return;
+    if (const CADNScannerUserComponent* const takes = dna_taking_of(*player); takes && takes->is_busy()) return;   // FIX (A): that camera isn't ported, and she still takes its DNA
     if (CLifeComponent* const life = life_of(*player)) life->m_cannot_be_hurt = life->m_only_reacts = false;
     auto* const input = dynamic_cast<CInputComponent*>(player->way(Way::kInput));
     if (!input || !input->is_input_ignored()) return;

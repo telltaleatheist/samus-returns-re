@@ -184,4 +184,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1950, 11); }
+int main() { return play(2300, 11); }

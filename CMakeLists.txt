@@ -115,6 +115,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_fx.cpp
   src/game/camera/camera_presets.cpp
   src/game/camera/death_camera.cpp
+  src/game/camera/dna_camera.cpp
   src/game/camera/melee_camera.cpp
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
@@ -356,6 +357,8 @@ add_library(msr_game STATIC
   src/game/world/script_component.cpp
   src/game/world/item_life.cpp
   src/game/world/door_life.cpp
+  src/game/world/dna_movement.cpp
+  src/game/world/dna_taking.cpp
   src/game/world/drop_component.cpp
   src/game/world/flying_drops.cpp
   src/game/world/fly_out.cpp src/game/world/drop_directions.cpp src/game/world/drops_in_play.cpp src/game/world/drop_looks.cpp
@@ -382,7 +385,6 @@ add_library(msr_game STATIC
   src/game/world/hornoad_ai.cpp
   src/game/world/boss_ai.cpp
   src/game/world/boss_checkpoints.cpp
-  src/game/world/metroid_dna.cpp
   src/game/world/aerial_ramming.cpp
   src/game/world/alpha_ai.cpp
   src/game/world/nav_mesh.cpp
@@ -589,6 +591,8 @@ add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camer
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
 target_link_libraries(melee_camera_probe PRIVATE msr_data)
+add_executable(dna_probe EXCLUDE_FROM_ALL tests/world/dna_probe.cpp)
+target_link_libraries(dna_probe PRIVATE msr_data)
 add_executable(boss_camera_probe EXCLUDE_FROM_ALL tests/world/boss_camera_probe.cpp)
 target_link_libraries(boss_camera_probe PRIVATE msr_data)
 add_executable(metroid_camera_probe EXCLUDE_FROM_ALL tests/world/metroid_camera_probe.cpp)

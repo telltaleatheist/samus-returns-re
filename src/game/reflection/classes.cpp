@@ -11,6 +11,7 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/dna_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/graphics/animation_nodes.h"
@@ -36,6 +37,8 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/dna_movement.h"
+#include "game/world/dna_taking.h"
 #include "game/world/fake_physics_movement.h"
 #include "game/world/finish_in_limits_attack.h"
 #include "game/world/alpha_ai.h"
@@ -126,7 +129,10 @@ std::span<CClass* const> all_classes() {
         &game::CTunableAbilityPhaseDisplacement::s_class,
         &game::CTunableAbilityScanningPulse::s_class,
         &game::CCharClassAbilityComponent::s_class,
+        &game::CADNCameraCtrl::s_class,
+        &game::CADNMovementComponent::s_class,
         &game::CTunableADNComponent::s_class,
+        &game::CADNScannerUserComponent::s_class,
         &game::CTunableADNScannerUserComponent::s_class,
         &game::CAimComponent::s_class,
         &game::CTunableAim::s_class,

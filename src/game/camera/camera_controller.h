@@ -10,6 +10,7 @@
 namespace msr::game {
 
 class CCameraComponent;
+class CEntity;
 struct CameraObject;
 
 // How a camera stands and looks.
@@ -79,8 +80,9 @@ class CCameraCtrl : public CTypedObject {
     float m_interp = -1.0f;                  // +0x98, how fast it goes; 0 or less: as its part says
 
  protected:
-    // How deep it looks: as far as the player is away, less 500.
-    float wanted_depth() const;                                      // left out: one that is set (the part's +0x38). @ 0x0024CADC, 0x002E9D80
+    // How deep it looks: as far as the player is away, less 500. Or as far as another, less so much; 1 without one.
+    float wanted_depth() const;
+    float wanted_depth(const CEntity* whose, float less) const;      // left out: one that is set (the part's +0x38). @ 0x0024CADC, 0x002E9D80
 };
 
 }  // namespace msr::game

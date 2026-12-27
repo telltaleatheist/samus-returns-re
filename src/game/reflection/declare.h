@@ -150,6 +150,14 @@ template <class C> class Declare {
                                      [](CTypedObject& object, MemoryStream& given) { (static_cast<C&>(object).*F)(given); }});
     }
 
+    // One that a script gives an object, and nothing else.
+    template <auto F> void with_object(const char* name) {
+        const StringId id(name);
+        if (table_.function(id)) return;
+        table_.functions->push_back({id, "o", [](CTypedObject&, const Value*) { return std::optional<Value>(); }, nullptr,
+                                     [](CTypedObject& object, CTypedObject* given) { (static_cast<C&>(object).*F)(given); }});
+    }
+
  private:
     // @ 0x005490A8
     static StringId id_of(const char* name) { return StringId(name[0] == 'm' && name[1] == '_' ? name + 2 : name); }

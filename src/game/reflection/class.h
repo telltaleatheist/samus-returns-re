@@ -43,6 +43,7 @@ struct Function {
     // The same, given what an actor file has for it, which isn't always what `letters` says (docs/entities.md). It reads that by
     // itself. Null when no file calls it.
     void (*told)(CTypedObject& object, MemoryStream& arguments) = nullptr;
+    void (*with_object)(CTypedObject& object, CTypedObject* given) = nullptr;   // one that a script gives an object, null when that is gone. Null for all others
 };
 
 // The two of a class's functions that its record has.

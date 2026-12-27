@@ -133,11 +133,13 @@ void CCameraCtrl::ease(float share) {
     m_now.depth = between(share, m_now.depth, m_wanted.depth);
 }
 
-float CCameraCtrl::wanted_depth() const {
+float CCameraCtrl::wanted_depth() const { return wanted_depth(game_entities().m_player.get(), 500.0f); }
+
+float CCameraCtrl::wanted_depth(const CEntity* whose, float less) const {
+    if (!whose) return 1.0f;
     const CEntity* const player = game_entities().m_player.get();
-    if (!player) return 1.0f;
-    const float z = action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : player->place.place().z;
-    const float depth = canonical(std::fabs(z - m_wanted.position.z) - 500.0f);
+    const float z = player && action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : whose->place.place().z;
+    const float depth = canonical(std::fabs(z - m_wanted.position.z) - less);
     return crt::le_or_nan(1.0f, depth) ? depth : 1.0f;
 }
 

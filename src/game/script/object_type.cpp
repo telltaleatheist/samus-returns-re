@@ -64,7 +64,8 @@ int call_function(lua_State* L) {
     if (!object)
         return 0;
     std::vector<Value> given;
-    bool objects = false;   // no ported function takes one
+    int objects = 0;
+    CTypedObject* last = nullptr;
     for (int argument = 2; lua_type(L, argument) != LUA_TNONE; ++argument) {
         if (argument == 2 + kMost - 1)   // the original gives up at its 16th, whatever follows
             return 0;
@@ -76,7 +77,7 @@ int call_function(lua_State* L) {
                 if (const auto* v = static_cast<const Vector3*>(userdata_of(L, argument, kVectorType)))
                     given.insert(given.end(), {Value(v->x), Value(v->y), Value(v->z)});
                 else if (userdata_of(L, argument, kObjectType) || userdata_of(L, argument, kDisplayObjectType))
-                    objects = true;
+                    ++objects, last = check_object(L, argument);
                 break;
             default: break;   // others are left out
         }
@@ -85,6 +86,10 @@ int call_function(lua_State* L) {
     const Function* const function = own ? own->function(StringId(name)) : nullptr;
     if (!function)
         return 0;
+    if (function->with_object && objects == 1 && given.empty()) {
+        function->with_object(*object, last);
+        return 0;
+    }
     if (function->told && !objects) {
         MemoryStream values;
         for (const Value& each : given) write_value(values, each);

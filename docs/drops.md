@@ -126,12 +126,12 @@ From then on they do as the drop does: its place, its size, shown or not as it b
 
 **The random numbers begin anew with 0** when all that is set up (0x1098FC, `run_game.cpp`), so what the start drew changes nothing that comes later.
 
+**DNA** is an actor of its own (0x5469C8, 0x546590): [alpha.md](alpha.md), "Its DNA". While it is there, the drops don't get older (+0x00 of theirs).
+
 ## Left out
 
 - **Which blow countered an attack** (the attack part's +0x1C4, set in 0x325634): nothing sets it, so the kinds 241 and 248 never hold back for it.
 - **Its sounds** (0x14DADC, 0x14DBCC, 0x14DC4C, 0x16C948).
-- That the drops don't get older while +0x3310 is 0, which only the camera sets.
-- **DNA**, which is an actor of its own (0x5469C8, 0x546590): Samus has it at once ([alpha.md](alpha.md), "When it dies").
 - Drops from a place that is given (0x2B3D84, called only from 0x3E30C0), and what a swarm's part "CONTROLLER" (0x78E144) says of who killed it.
 - `m_fSpringBallProbability` and `m_fProbabilityMultiplierForSEWhenDieInCrazy` are read from the file; nothing found uses them.
 

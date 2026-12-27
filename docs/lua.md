@@ -299,8 +299,8 @@ the script is loaded under that name and its main is called. As the actor goes, 
 - **One that isn't there** is remembered (+0x30) and never looked for again by that part, even if a script adds it later. One that stops with an error is called again the next time.
 
 **A typed object's functions** read their arguments from a stream in the original (0x228618), each as it likes. Ours take
-the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3
-registered functions have, isn't there yet, as none of the three is ported.
+the ones they were registered with; other types are reported and the function isn't called. Of the 3 registered functions
+with the letter `o`, an object, one is ported (0x3C1884, as a creature with DNA dies).
 
 ### The player's info
 
