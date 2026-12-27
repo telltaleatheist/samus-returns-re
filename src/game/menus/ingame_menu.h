@@ -117,6 +117,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     std::array<HudNumber, kAmmo.size()> m_ammo;           // +0x1B4, of kAmmo
     std::array<PartRef<CSprite>, 10> m_energy_tanks;      // +0x22C
     PartRef<CDisplayObjectContainer> m_aeion_parts;       // +0x260, all of the bar
+    void show_abilities(bool on);                         // the cross and the bar. @ 0x001AF6D4
     PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
     AeionBar m_aeion_bar;                                 // +0x268
     Minimap m_minimap;                                    // +0x550, one of its widgets in the original

@@ -24,6 +24,11 @@ In play (0x2513FC) after the entities' and the [shots'](shots.md), so while a cu
 
 A strip or a movement that is given again under the same name goes on where it is.
 
+## Boxes
+
+A group can be of boxes (its settings' +0x34, 0x155810): each picture is then on all sides of one. Only the hidden blocks of the Scan Pulse are drawn so ([abilities.md](abilities.md)). A box is ten pictures, as the four long sides are there twice, with the picture turned the other way (0x5872D8). It goes twice its half
+width to the front and four times to the back, where its corners are fully transparent, so the sides fade away. The drawing stops while there is still room for exactly one box, so of 40 only 39 are seen. `shot_picture_boxes` compares the corners.
+
 ## Left out
 
 - The other way to fill the corners (the settings' +0x34, the item's +0x2AC). The drops don't use it.

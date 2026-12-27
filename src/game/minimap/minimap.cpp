@@ -47,7 +47,7 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
 }
 
 void Minimap::put_away() {
-    if (m_shown) keep(g_game->m_board);
+    if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
     m_shown = nullptr;
 }
 
@@ -64,6 +64,42 @@ MinimapScenario* Minimap::find(const StringId& level) {
     for (MinimapScenario& each : m_maps)
         if (each.m_data.has(level)) found = &each;
     return found;
+}
+
+// --- the Scan Pulse. Left out: the faint ring that goes out from her mark (0x00508A5C, 0x0018F3F0) ---
+
+void Minimap::begin_wave() {
+    if (!m_shown) return;
+    const auto is_inside = [](int32_t at, int32_t of) { return at > 3 && at < of - 4; };
+    if (!is_inside(m_last_column, m_shown->m_data.m_columns) || !is_inside(m_last_row, m_shown->m_data.m_rows)) return;
+    m_wave_is_on = true;
+    m_shown->m_wave_clock = 1;
+    m_shown->send_wave(m_last_column, m_last_row);
+}
+
+void Minimap::move_wave(int32_t column, int32_t row) {
+    if (!m_wave_is_on) return;
+    m_shown->take_wave_back();
+    m_shown->send_wave(column, row);
+    m_shown->settle_lit();
+}
+
+void Minimap::wave_is_done() {
+    if (!m_shown) return;
+    m_wave_is_on = false;
+    m_shown->keep_wave();
+}
+
+void Minimap::end_wave(bool all_lights) {
+    if (!m_shown) return;
+    m_wave_is_on = false;
+    m_shown->m_wave_clock = -1;
+    if (all_lights) m_shown->end_lights();
+    else m_shown->take_wave_back();
+}
+
+void Minimap::stop_wave_clock() {
+    if (m_shown) m_shown->m_wave_clock = -1;
 }
 
 void Minimap::follow_camera(float seconds) {
@@ -157,6 +193,7 @@ void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) 
     }
     m_jumps = false;
     if (!m_follows_camera && (column != m_last_column || row != m_last_row)) {
+        move_wave(column, row);
         m_last_column = column, m_last_row = row;
         m_last = map.square(column, row);
     }

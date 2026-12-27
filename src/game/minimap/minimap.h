@@ -22,6 +22,15 @@ struct MinimapCell {
     bool been_there() const { return m_state & kBeenThere; }
 };
 
+// A square that lights up, for a time. One square may be there more than once.
+struct LitSquare {
+    static constexpr uint32_t k3dsSize = 0x0C;
+    MinimapCell* m_cell = nullptr;             // +0x00
+    float m_seconds = -1;                      // +0x04, until it is done
+    bool m_is_steady = true;                   // +0x08, something was known of it
+    float m_progress = 1;                      // ours alone: how far it is, by which the original colors it at each step
+};
+
 // A map and what is known of it. The original's CMinimapScenario, vtable 0x006E5384, without what draws it.
 class MinimapScenario {
  public:
@@ -32,6 +41,7 @@ class MinimapScenario {
     MinimapSquare* square_at(int32_t column, int32_t row);     // null also where there is none
     // Been there or not. @ 0x00204B2C
     void set_seen(MinimapCell& cell, bool seen);
+    void light(MinimapCell& cell, float seconds, bool is_steady) { m_lit.push_back({&cell, seconds, is_steady}); }   // @ 0x0020FAA0
     void visit_all();                                          // @ 0x004E6494, inline in 0x004E6C6C
     void visit_and_scan_all(bool is_shown);                    // @ 0x004E6DE4, with 0x004A355C
     // Into its section of the board, if anything has changed, and back. What isn't there, or is of another size, is as at the start of a game. @ 0x0018D56C, 0x0018D72C
@@ -49,18 +59,31 @@ class MinimapScenario {
     MinimapCell* cell_with(uint32_t kind, const StringId& entity);
     std::pair<uint32_t, uint32_t> count_items() const;         // all, and those taken. @ 0x005CB974
 
+    // What the Scan Pulse lights up. docs/minimap.md, "The Scan Pulse"
+    void send_wave(int32_t column, int32_t row);               // the 81 squares about that one, the nearer the sooner. In 0x004E802C, 0x004E9B5C
+    void step_lit(float seconds);                              // @ 0x004EDA44
+    void settle_lit();                                         // each is colored as far as it is. In 0x004E9B5C
+    void take_wave_back();                                     // what it lit up is as it was. @ 0x004EB870
+    void keep_wave();                                          // it is known once it has lit up. In 0x004E7EA8
+    void end_lights();                                         // at once, all of them. @ 0x0018DCC4
+
     MinimapData m_data;                                        // +0x134
     bool m_cells_changed = true;                               // +0x138
     bool m_pins_changed = true;                                // +0x139
     std::vector<MinimapCell> m_cells;                          // +0x13C, row after row
+    std::vector<LitSquare> m_lit;                              // +0x154
     // The ten marks that a player can put on it: columns, rows, kinds.
     static constexpr size_t kPins = 10;
     std::array<uint8_t, kPins> m_pin_columns{};                // +0x1CC
     std::array<uint8_t, kPins> m_pin_rows{};                   // +0x1D6
     std::array<uint8_t, kPins> m_pin_kinds{};                  // +0x1E0
     uint32_t m_level = 0;                                      // +0x20C, which of its levels she is in
+    float m_wave_clock = -1;                                   // +0x210, from 1 on down to -0.5; -1: none was sent
 
  private:
+    bool step_one(LitSquare& one, float seconds);              // true: it is done. @ 0x004EF484
+    void know_scanned(MinimapCell& cell);                      // one that was at 4 to 7. In 0x001B1144, 0x004EF484
+    void go_on(size_t& at, float seconds);                     // steps the one there; the last takes the place of one that is done
     static bool has_sign_of(const MinimapCell& cell, const StringId& entity);
     void find_pictures();                                      // @ 0x001CBC24
     void find_picture(const MinimapSquare& square, MinimapSign& sign);
@@ -101,6 +124,14 @@ class Minimap {
     void take_back(Blackboard& board);                         // @ 0x005106AC
     MinimapScenario* find(const StringId& level);              // the map that has it. @ 0x00506DA0
 
+    // The Scan Pulse's wave: it goes along with her until it is done or broken off.
+    void begin_wave();                                         // not within four squares of the map's edge. @ 0x004E802C
+    void move_wave(int32_t column, int32_t row);               // she is there now. @ 0x004E9B5C
+    void wave_is_done();                                       // @ 0x004E7EA8
+    void end_wave(bool all_lights);                            // @ 0x004EB7FC
+    void stop_wave_clock();                                    // @ 0x004ED9F0
+    void step_lights(float seconds) { if (m_shown) m_shown->step_lit(seconds); }
+
     void lock(bool locked) { m_is_locked = locked; }           // it stays where it is. @ 0x00508660, 0x0050885C
     void follow_camera(float seconds);                         // it shows where the camera is, once it has gone there. @ 0x0051053C
     void go_back_to_her(float seconds);                        // @ 0x00510704
@@ -135,6 +166,7 @@ class Minimap {
     bool m_stays_there = false;                                // +0x28C, with the camera
     bool m_first_poison = false;                               // +0x2B4, squares that look 4 are poisoned
     bool m_second_poison = false;                              // +0x2B5, and those that look 8
+    bool m_wave_is_on = false;                                 // +0x2BC
 
  private:
     void look_around(const CEntity& player, float seconds, uint32_t level);

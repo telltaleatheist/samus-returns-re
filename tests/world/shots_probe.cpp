@@ -539,12 +539,13 @@ int main() {
                 game_entities().m_waiting = {&eye};
                 continue;
             }
-            case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
+            case 'G': {                                           // pictures to be filled; a: how many, b: 1 they are turned, 2 they are boxes
                 HeldBillboards& of = held(step.which);
                 BillboardItem& item = *of.m_object.m_item;
                 item.m_piece[0] = read_one<float>(), item.m_piece[1] = read_one<float>(), item.m_times = read_one<float>();
                 for (float& part : item.m_color) part = read_one<float>();
-                item.m_turned = step.b != 0;
+                item.m_turned = step.b & 1;
+                if (step.b & 2 && !item.m_are_boxes) item.m_are_boxes = true, item.set_room(40);
                 pictures.resize(step.a);
                 for (Billboard& each : pictures) each = read_one<Billboard>();
                 of.give(pictures.data(), step.a);

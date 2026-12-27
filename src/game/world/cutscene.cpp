@@ -11,12 +11,14 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
+#include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
+#include "game/world/player_change.h"
 
 namespace msr::game {
 
@@ -48,6 +50,15 @@ void call_as_actors(const String& take) {
         if (take == each.take) script::call(each.function, {each.thing});
 }
 
+// An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
+void change_player_for(const Take& take) {
+    static const StringId kSamus("Samus"), kBall("morphball");
+    for (const StringId& each : take.m_actors) {
+        if (each == kSamus) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
+        else if (each == kBall) ask_for_ball(*g_game, true, true);
+    }
+}
+
 CInputComponent* input_of_player() {
     const CEntity* const player = game_entities().m_player.get();
     return player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr;
@@ -66,24 +77,40 @@ bool Take::read(data::Bytes file) {
     for (String* const each : {&its.m_start_script, &its.m_end_script, &its.m_skip_script, &its.m_last_script}) each->set(from.text());
     from.flag();                                     // +0x108
     its.m_can_be_skipped = from.flag();
+    from.flag();                                     // +0x208
+    from.skip(3 * sizeof(float));                    // +0x10C, its place
+    from.flag();                                     // +0x12E
+    from.skip(3 * sizeof(float));                    // +0x148
+    from.flag(), from.flag();                        // +0x12C, +0x12D
+    for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) {
+        from.text();                                 // who plays it
+        from.flag();
+        const StringId name(from.text());
+        if (const bool is_made = from.flag(); !is_made && !name.empty()) its.m_actors.append(name);   // one that is made for it isn't the game's own
+        from.text(), from.text();                    // the action it has after the take, and the joint where it is then
+        from.take<int32_t>();
+    }
     if (!from.good()) return false;
     *this = its;
     return true;
 }
 
 bool Cutscenes::launch(const String& name) {
-    CEntity* const player = game_entities().m_player.get();
-    if (const auto* const life = player ? static_cast<const CLifeComponent*>(player->way(Way::kLife)) : nullptr; life && !(life->m_life > 0)) return false;
+    const CEntity* const before = game_entities().m_player.get();
+    if (const auto* const life = before ? static_cast<const CLifeComponent*>(before->way(Way::kLife)) : nullptr; life && !(life->m_life > 0)) return false;
     Take take;
     take.m_name = name;
     m_plays = m_read && m_read(name, take);
     if (!m_plays) return true;
     m_take = take;
     call(take.m_start_script);
+    change_player_for(take);
+    CEntity* const player = game_entities().m_player.get();
     if (!std::exchange(m_player_told, true) && player) {
-        // Left out: of the parts with input of their own, those for her abilities (0x003054FC) and her guns (0x002AA260, 0x0034C198), and what 0x002C753C does to her movement.
+        // Left out: of the parts with input of their own, those for her guns (0x002AA260, 0x0034C198), and what 0x002C753C does to her movement.
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
+        if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();
     }
     script::call("guicallbacks.OnCutsceneStarted", {name.c_str(), false});
     return true;
@@ -91,7 +118,9 @@ bool Cutscenes::launch(const String& name) {
 
 void Cutscenes::finish() {
     m_player_told = false;
-    if (CInputComponent* const its = input_of_player()) its->hear_again();   // left out: her abilities (0x00305BB0)
+    if (CInputComponent* const its = input_of_player()) its->hear_again();
+    const CEntity* const player = game_entities().m_player.get();
+    if (CAbilityComponent* const its = player ? abilities_of(*player) : nullptr) its->cutscene_is_over();
     script::call("guicallbacks.OnCutsceneFinished", {false});
     m_plays = false;
 }

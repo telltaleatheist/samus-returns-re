@@ -26,6 +26,7 @@ bool turn_scenery_group(const StringId&, bool, const StringId*) { return true; }
 void turn_scenery_at_once(const StringId&, bool) {}
 PoolItem* show_block(BlockKind, const Matrix&) { return nullptr; }
 void hide_block(PoolItem&) {}
+void block_group_has_turned(BlockGroup&, bool) {}
 void block_has_changed(const Block&, BlockState, bool) {}
 bool block_may_come_back(const Block&) { return true; }
 float seconds_of_blocks() { return 0; }

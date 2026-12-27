@@ -99,6 +99,8 @@ void CIngameMenu::draw_aeion_cost(const Vector2& right) {
     paint(strip, {interpolate(kCostLight.r, kCostDark.r, t), interpolate(kCostLight.g, kCostDark.g, t), interpolate(kCostLight.b, kCostDark.b, t), m_aeion_cost_alpha});
 }
 
+void CIngameMenu::show_abilities(bool on) { enable(on, m_abilities, m_aeion_parts); }
+
 // Less is shown at once, unless the bar grows just then; what is lost goes in red. More is counted up to.
 void CIngameMenu::set_aeion(float has, float most) {
     HudNumber& its = m_aeion;

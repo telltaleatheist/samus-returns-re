@@ -17,6 +17,7 @@ namespace {
 
 constexpr ViewRect kWhole = {0, 0, 320, 240};
 constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
+constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
@@ -84,7 +85,11 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
     if (shown_ == Shown::kHud) {
         ViewRect to = sized(kHud, settings_.hud_size);
         to.x += part_of(view.width, settings_.hud_across), to.y += part_of(view.height, settings_.hud_down);
-        return {{kHud, to}};
+        const CDisplayObject* const cross = menu_of_play() ? menu_of_play()->m_abilities.get() : nullptr;
+        if (!cross || !cross->m_own.m_enabled) return {{kHud, to}};
+        ViewRect below = sized(kCross, settings_.hud_size);
+        below.x = to.x, below.y = to.y + to.height;
+        return {{kHud, to}, {kCross, below}};
     }
     if (shown_ == Shown::kTitle) {
         ViewRect to = sized(kPressStart, settings_.menu_size);

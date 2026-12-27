@@ -1,9 +1,11 @@
-// Samus's melee: what strikes when its button is pressed. The original has her Aeion abilities in the same part; none of them is ported. docs/melee.md.
+// Samus's melee: what strikes when its button is pressed; docs/melee.md. And her Aeion abilities, which are in the same part: docs/abilities.md.
 #pragma once
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 #include "game/base/string_id.h"
+#include "game/world/ability.h"
 #include "game/world/ai_component.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
@@ -28,7 +30,7 @@ class CCharClassAbilityComponent : public CCharClassComponent {
     StringId m_kill_sound{""};                       // +0x38
 };
 
-// vtable 0x006CFF78. Left out: all that is about the abilities; docs/melee.md has them by address.
+// vtable 0x006CFF78. docs/abilities.md has what is left out of the abilities, by address.
 class CAbilityComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xD4;
@@ -40,15 +42,30 @@ class CAbilityComponent : public CComponent {
     ~CAbilityComponent() override;                                   // @ 0x00309D9C
 
     void prepare() override;                                         // hears her input part. @ 0x00302A44
+    void begins_to_play(CEntity* before) override;                   // @ 0x00304884
     void stops_playing(CEntity* next) override;                      // hears the next one's. @ 0x00305BBC
+    void left(ScenarioEntities& from) override;                      // @ 0x00308418
+    void player_is_reset(Blackboard& kept) override;                 // @ 0x0030771C
+    void level_changed() override;                                   // @ 0x00306978
+    void turned_off() override;                                      // @ 0x003009BC
     void step(float delta) override;                                 // @ 0x00309840
-    int32_t call(FunctionCall& given) override;                      // "AddAbility", which does nothing. @ 0x00309B9C
+    int32_t call(FunctionCall& given) override;                      // "AddAbility". @ 0x00309B9C
 
-    // By name, for scripts. Without abilities none is active, and none can be chosen.
-    void unlock_ability(const char*, bool) {}                    // @ 0x00305D48
-    bool is_ability_active(const char*) { return false; }        // @ 0x00302968
-    bool has_any_ability() { return false; }                         // @ 0x00306860
-    bool choose_ability(const char*, bool, bool) { return false; }   // @ 0x0030761C
+    // By name, for scripts.
+    void unlock_ability(const char* name, bool unlocked);            // @ 0x00305D48
+    bool is_ability_active(const char* name);                        // @ 0x00302968
+    bool has_any_ability();                                          // @ 0x00306860
+    bool choose_ability(const char* name, bool sounds, bool tells);  // whether she has it. The sound is left out. @ 0x0030761C, 0x00307364
+
+    CAbility* ability(const StringId& name) const;                   // null: she can't have it. @ 0x001C84BC
+    void choose(CAbility* next, bool tells);                         // null: none. @ 0x00305E14
+    void choose_any();                                               // the first that she has, when there is none. @ 0x00308ED4
+    void turn_all_off(bool in_any_case);                             // or those that can be. @ 0x003080C0
+    void cutscene_begins();                                          // @ 0x003054FC
+    void cutscene_is_over() { see_whether_allowed(); }               // @ 0x00305BB0
+    void use_aeion(float amount);                                    // or what she has. @ 0x00306760
+    HeldEffect* show_effect(const Color& color);                     // her effect "specialab", from now on; null: she has none. @ 0x00309588
+    void hide_effect(HeldEffect& effect);                            // if one of her effects parts still has it
 
     // What the blow does to those that its collider touches, each once; and to one of them. @ 0x00304934, 0x00302DFC
     void strike_all(Collider& hers, const EightTouches& touches);
@@ -61,17 +78,23 @@ class CAbilityComponent : public CComponent {
     bool counters(CEntity& who, const Collider* its) const;
     void counter(CEntity& who);
 
+    std::vector<std::unique_ptr<CAbility>> m_abilities;   // +0x30
+    CAbility* m_chosen = nullptr;                    // +0x48
+    bool m_was_refused = false;                      // +0x4C, a number there: the button does nothing for a moment
+    float m_refused_for = 0;                         // +0x50, seconds since
     PlayerActionListener m_hears;                    // +0x54, "ABILITY_INPUT"
-    // +0x7C not kept, 9 bytes: the abilities' button, how long it is held, and the one that fires
+    bool m_button_is_down = false;                   // +0x7C, the abilities'
+    float m_button_seconds = 0;                      // +0x80
+    bool m_aims = false;                             // +0x84, she holds a button to aim or for the missiles
     bool m_is_allowed = true;                        // +0x85, as the game's +0x13CC is
-    // +0x86 not kept, 1 byte: not known; on from the start
+    bool m_can_be_used = true;                       // +0x86, the abilities now
     bool m_begun = false;                            // +0x87, a blow whose action goes on
     float m_seconds = 0x1.fffffep127f;               // +0x88, since it began
     uint32_t m_blow = 0;                             // +0x8C: 1 a blow, 2 an electric one, which is an ability's; 0 none
     float m_struck_at = -1;                          // +0x90, the game's time. kAgainAtOnce: the next one waits for nothing
     float m_struck_angle = 0;                        // +0x94, hers about y as it began
     bool m_waits = false;                            // +0x98, the button was pressed when she couldn't: she does as soon as she can
-    // +0x99 not kept, 1 byte: the abilities'
+    bool m_began_to_aim = false;                     // +0x99
     bool m_accurate_aiming = false;                  // +0x9A
     bool m_electric_costs = true;                    // +0x9B, an electric blow Aeion
     // +0x9C not kept, 8 bytes: how long a tutorial waits, her part "SPECIALENERGY"
@@ -83,6 +106,13 @@ class CAbilityComponent : public CComponent {
     static constexpr float kAgainAtOnce = -0x1.fffffep127f;
 
  private:
+    void hear_of(CEntity* next);                                     // her input part from now on
+    void hear_abilities();                                           // the rest of 0x00301174
+    void release_button();                                           // the chosen one goes on or off. @ 0x003092A0
+    void step_button(float delta);                                   // @ 0x00307A68
+    void refuse();
+    void see_whether_allowed();                                      // @ 0x00308514
+    void allow(bool allowed);                                        // @ 0x00306410
     void hear_input();                                               // @ 0x00301174
     bool may_strike();                                               // or it waits. @ 0x003017F0
     void strike();                                                   // the ball becomes Samus first. @ 0x003009F0
@@ -98,5 +128,7 @@ class CAbilityComponent : public CComponent {
     void aim_at(CEntity& who);                                       // from now on, with a full charge for her gun at once
     void follow_up(CEntity& who);                                    // her own action after a blow in time. In 0x00302DFC
 };
+
+CAbilityComponent* abilities_of(const CEntity& player);              // null: she has no such part
 
 }  // namespace msr::game

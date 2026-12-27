@@ -1,9 +1,11 @@
 #include "game/world/ability_component.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <numbers>
 #include <string_view>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
@@ -16,9 +18,12 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/shared_effects.h"
+#include "game/menus/placement.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
@@ -40,11 +45,16 @@
 #include "game/world/model_joint.h"
 #include "game/world/player_change.h"
 #include "game/world/samus_movement.h"
+#include "game/world/scanning_pulse.h"
+#include "game/world/special_energy_component.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::game {
 namespace {
 
 CInputComponent* input_of(const CEntity* entity) { return entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr; }
+
+const StringId& her_effect() { static const StringId kIt("specialab"); return kIt; }
 
 bool plays_samus() {
     const CEntity* const player = game_entities().m_player.get();
@@ -85,6 +95,15 @@ void CAbilityComponent::prepare() {
 }
 
 void CAbilityComponent::stops_playing(CEntity* next) {
+    hear_of(next);
+    for (const auto& each : m_abilities) each->stops_playing(next);
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && effects->effect(her_effect())) {
+        effects->activate(her_effect(), false, false);
+        effects->enable(her_effect(), false, true);
+    }
+}
+
+void CAbilityComponent::hear_of(CEntity* next) {
     if (CInputComponent* const heard = m_hears.m_part ? input_of(m_hears.m_part->entity) : nullptr) heard->remove(m_hears);
     m_hears.m_part = nullptr;
     CInputComponent* const theirs = input_of(next);          // FIX (A): the original reads through null without a next one
@@ -96,17 +115,30 @@ void CAbilityComponent::stops_playing(CEntity* next) {
 int32_t CAbilityComponent::call(FunctionCall& given) {
     static const StringId kAdd("AddAbility");
     if (given.function != kAdd) return CComponent::call(given);
-    log_once("A call that does nothing yet, as no ability is ported: AddAbility");
-    return 1;
+    char name[MemoryStream::kText + 1];
+    given.arguments.read_text(name);
+    const StringId its(name);
+    CAbility* one = ability(its);
+    if (!one) {
+        std::unique_ptr<CAbility> made = make_ability(its);
+        if (!made) return 0;
+        made->begin(*this);
+        one = m_abilities.emplace_back(std::move(made)).get();
+    }
+    return one->take_arguments(given);
 }
 
 void CAbilityComponent::step(float delta) {
     CComponent::step(delta);
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || cutscene_is_playing()) return;
-    m_is_allowed = g_game->m13CC;
+    if (std::exchange(m_is_allowed, g_game->m13CC) && !m_is_allowed) choose(nullptr, true), turn_all_off(true);
+    see_whether_allowed();
     const CInputComponent* const input = input_of(entity);
     if (input && !input->is_input_ignored()) hear_input();
+    if (std::exchange(m_began_to_aim, false) && m_was_refused) m_was_refused = false, m_refused_for = 0;
+    step_button(delta);
     step_blow(delta);
+    for (const auto& each : m_abilities) each->step(delta);
 }
 
 void CAbilityComponent::hear_input() {
@@ -114,9 +146,203 @@ void CAbilityComponent::hear_input() {
         bool pressed = false;
         for (const PlayerActionMessage& each : m_hears.m_messages) pressed = pressed || (each.event == InputEvent::kPressed && each.action == PlayerAction::kMelee);
         if ((pressed || m_waits) && may_strike()) m_waits = false, strike();
+        hear_abilities();
     }
     m_hears.m_messages.clear();
 }
+
+// --- the abilities ---
+
+CAbilityComponent* abilities_of(const CEntity& player) {
+    static const StringId kPart("ABILITY");
+    return dynamic_cast<CAbilityComponent*>(player.part(kPart));
+}
+
+void CAbilityComponent::begins_to_play(CEntity*) {
+    renew();
+    for (const auto& each : m_abilities) each->begins_to_play();
+}
+
+void CAbilityComponent::left(ScenarioEntities&) {
+    for (const auto& each : m_abilities) each->left();
+}
+
+// Left out: that her effects and her guns begin anew (0x0026656C, 0x003A8288).
+void CAbilityComponent::player_is_reset(Blackboard&) {
+    turn_all_off(true);
+    for (const auto& each : m_abilities) each->settle();
+    choose(nullptr, false);
+    choose_any();
+}
+
+// Left out: the ball's effect "sedebuf", which nothing ported shows.
+void CAbilityComponent::level_changed() {
+    if (!g_game->m13CC) choose(nullptr, true), turn_all_off(true);
+    for (const auto& each : m_abilities) each->renew();
+    m_button_seconds = 0;
+}
+
+void CAbilityComponent::turned_off() {
+    if (m_was_refused) m_was_refused = false, m_refused_for = 0;
+}
+
+CAbility* CAbilityComponent::ability(const StringId& name) const {
+    for (const auto& each : m_abilities)
+        if (each->m_kind->m_name == name) return each.get();
+    return nullptr;
+}
+
+void CAbilityComponent::unlock_ability(const char* name, bool unlocked) {
+    if (CAbility* const its = ability(StringId(name))) its->unlock(unlocked);
+}
+
+bool CAbilityComponent::is_ability_active(const char* name) {
+    const CAbility* const its = ability(StringId(name));
+    return its && its->state() == CAbility::kActive;
+}
+
+bool CAbilityComponent::has_any_ability() {
+    return std::ranges::any_of(m_abilities, [](const auto& each) { return each->is_unlocked(); });
+}
+
+// Left out: her script's "OnAbilityTypeChanged", which sounds.
+bool CAbilityComponent::choose_ability(const char* name, bool, bool tells) {
+    CAbility* const its = ability(StringId(name));
+    if (!its || !its->m_can_be_chosen || !its->is_unlocked()) return false;
+    if (its != m_chosen) choose(its, tells);
+    return true;
+}
+
+// Left out: that her guns and her aim hear of it (0x002BE470, 0x0033DD6C), for the Beam Burst.
+void CAbilityComponent::choose(CAbility* next, bool tells) {
+    if ((next && !next->is_unlocked()) || next == m_chosen) return;
+    m_chosen = next;
+    if (tells) script::call("guicallbacks.OnSelectedAbilityChanged", {entity->name.c_str(), next ? next->m_kind->m_name.c_str() : ""});
+}
+
+void CAbilityComponent::choose_any() {
+    static const StringId kInOrder[] = {StringId("EnergyWave"), StringId("EnergyShield"), StringId("PhaseDisplacement"), StringId("ScanningPulse")};
+    if (m_chosen && m_chosen->is_unlocked()) return;
+    m_chosen = nullptr;
+    for (const StringId& name : kInOrder)
+        if (CAbility* const its = ability(name); its && its->is_unlocked()) return choose(its, true);
+}
+
+void CAbilityComponent::turn_all_off(bool in_any_case) {
+    const auto are_on = std::ranges::count_if(m_abilities, [](const auto& each) { return each->is_on(); });
+    if (!are_on) return;
+    for (const auto& each : m_abilities)
+        if (in_any_case || each->can_be_turned_off()) each->turn_off(are_on <= 1);
+    if (are_on > 1) show_effect({1, 1, 1, 1});
+}
+
+void CAbilityComponent::use_aeion(float amount) {
+    constexpr float kLeast = 0x1p-23f;                       // of which the bits are compared
+    CSpecialEnergyComponent* const aeion = aeion_of(*entity);
+    if (!aeion) return;
+    if (aeion->amount() <= amount) amount = aeion->amount();
+    if (std::bit_cast<int32_t>(amount) > std::bit_cast<int32_t>(kLeast)) aeion->use(amount);
+}
+
+HeldEffect* CAbilityComponent::show_effect(const Color& color) {
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    HeldEffect* const its = effects ? effects->effect(her_effect()) : nullptr;
+    if (!its || !its->m_object.particles()) return nullptr;
+    effects->enable(her_effect(), true, true);
+    effects->activate(her_effect(), true, false);
+    its->m_object.m_with_scene = false;
+    its->m_object.set_mix_color(0, {color.r, color.g, color.b, color.a});
+    return its;
+}
+
+// FIX (A): the original keeps a pointer, which nothing says is still good.
+void CAbilityComponent::hide_effect(HeldEffect& effect) {
+    for (const EntityHandle& one : {game_entities().m_first_player, game_entities().m_second_player}) {
+        const CEntity* const whose = one.get();
+        const auto* const effects = whose ? dynamic_cast<const CFXComponent*>(whose->way(Way::kFX)) : nullptr;
+        if (effects && std::ranges::any_of(effects->m_kept, [&](const CFXComponent::Kept& each) { return each.m_effect == &effect; })) return effect.set_on(false);
+    }
+}
+
+void CAbilityComponent::cutscene_begins() {
+    static const StringId kPulse("ScanningPulse");
+    allow(false);
+    if (auto* const its = dynamic_cast<CAbilityScanningPulse*>(ability(kPulse)); its && its->is_unlocked()) its->hide(false);
+}
+
+// Left out: a tutorial's lock (+0x9C), which nothing found sets.
+void CAbilityComponent::see_whether_allowed() {
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return allow(false);                        // FIX (A): the original reads through null
+    const CInputComponent* const input = input_of(player);
+    const bool is_deaf = input && input->is_input_ignored() && !(g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kSmooth);
+    allow(!action_has(*player, "Ignore Ability Activation") && !is_deaf && !scenario_is_loading() && !g_game->m_request.m_asked);
+}
+
+void CAbilityComponent::allow(bool allowed) {
+    if (m_can_be_used == allowed) return;
+    if (!allowed) m_button_seconds = 0, m_button_is_down = false;
+    m_can_be_used = allowed;
+    for (const auto& each : m_abilities) each->settle();
+}
+
+// The last of the messages chooses.
+void CAbilityComponent::hear_abilities() {
+    const char* name = nullptr;
+    bool is_pressed = false, is_held = false, aims = false;
+    for (const PlayerActionMessage& each : m_hears.m_messages) {
+        if (each.event == InputEvent::kPressed) {
+            if (each.action == PlayerAction::kActivateAbility) is_pressed = true;
+            if (each.action == PlayerAction::kSelectAbilityLeftRight) name = each.value > 0 ? "EnergyWave" : "EnergyShield";
+            if (each.action == PlayerAction::kSelectAbilityUpDown) name = each.value > 0 ? "ScanningPulse" : "PhaseDisplacement";
+        } else if (each.event == InputEvent::kHeld) {
+            const auto action = static_cast<uint16_t>(each.action);
+            if (action == 0x10 || action == 0x40) aims = true;
+            if (each.action == PlayerAction::kActivateAbility) is_held = true;
+        }
+    }
+    if (!std::exchange(m_aims, aims) && aims) m_began_to_aim = true;
+    const bool was_down = std::exchange(m_button_is_down, m_button_is_down ? is_held : is_pressed);
+    if (was_down && !m_button_is_down && !m_was_refused) release_button();
+    m_button_seconds = m_button_is_down ? crt::canonical(m20 / game_speed() + m_button_seconds) : 0;
+    if (name && !m_was_refused) choose_ability(name, true, true);
+}
+
+// Left out: what a refusal sounds like and shows (0x00309044), and that her guns and aim hear of it.
+void CAbilityComponent::release_button() {
+    constexpr float kLeast = 0x1.4f8b58p-17f;                // 1e-5
+    if (!(CTunableAbilityComponent::s_tunable.hold_to_start_deactivating_all > m_button_seconds) || !m_chosen) return;
+    if (m_chosen->is_on()) {
+        if (m_chosen->can_be_turned_off()) m_chosen->turn_off(true);
+        else refuse();
+        return;
+    }
+    const CSpecialEnergyComponent* const aeion = aeion_of(*entity);
+    if (!aeion || aeion->amount() < std::max(m_chosen->m_cost, kLeast)) return;   // FIX (A): without the part the original reads through null
+    if (m_chosen->can_be_turned_on()) m_chosen->turn_on();
+    else refuse();
+}
+
+void CAbilityComponent::refuse() {
+    if (m_was_refused) return;
+    m_was_refused = true;
+    m_refused_for = 0;
+}
+
+void CAbilityComponent::step_button(float delta) {
+    m_refused_for = crt::canonical(m_refused_for + delta);
+    if (m_was_refused) {
+        if (m_refused_for > 0.1f) m_was_refused = false, m_refused_for = 0;
+        return;
+    }
+    if (!m_button_is_down || !(m_button_seconds >= CTunableAbilityComponent::s_tunable.hold_to_complete_deactivating_all)) return;
+    if (std::ranges::count_if(m_abilities, [](const auto& each) { return each->is_unlocked(); }) < 2) return;
+    turn_all_off(false);
+    m_button_is_down = false;
+    m_button_seconds = 0;
+}
+
+// --- the blow ---
 
 // As the ball she needs room to stand up, and doesn't strike from what it holds on to. Left out: nor during its boost (+0x284 at 3).
 bool CAbilityComponent::may_strike() {

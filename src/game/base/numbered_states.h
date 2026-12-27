@@ -13,8 +13,8 @@ class NumberedStates {
     static constexpr uint32_t k3dsSize = 0x3C;
     struct State {
         uint32_t number;                             // +0x08
-        void (Owner::*begins)();                     // +0x0C; the original says which came before, and nothing ported asks
-        void (Owner::*ends)();                       // +0x14
+        void (Owner::*begins)();                     // +0x0C; the original says which came before: before()
+        void (Owner::*ends)();                       // +0x14; and here which comes: soon()
         void (Owner::*steps)(float delta);           // +0x1C
     };
     NumberedStates() = default;
@@ -25,6 +25,8 @@ class NumberedStates {
         if (!find(state.number)) m_all.push_back(state);
     }
     uint32_t now() const { return m_now; }
+    uint32_t before() const { return m_before; }     // the one that it came from; kNone: none
+    uint32_t soon() const { return m_asked < kNone ? m_asked : m_now; }   // the one that is asked for and hasn't begun, or else the one now
 
     // From now on, or once the step it is in is over. @ 0x006A67CC, and inline
     void ask(Owner& owner, uint32_t number) {
@@ -54,6 +56,7 @@ class NumberedStates {
         if (m_asked >= kNone) return;
         if (const State* const next = find(m_asked); next && m_now != m_asked) {
             if (const State* const before = find(m_now); before && before->ends) (owner.*before->ends)();
+            m_before = m_now;
             m_now = next->number;
             if (next->begins) (owner.*next->begins)();
         }
@@ -61,7 +64,7 @@ class NumberedStates {
     }
 
     uint32_t m_now = kNone;                          // +0x08, a pointer to it in the original
-    // +0x0C not kept, 4 bytes: the one before; nothing ported asks
+    uint32_t m_before = kNone;                       // +0x0C, the same
     std::vector<State> m_all;                        // +0x10, room for eight in the original
     uint32_t m_asked = kNone;                        // +0x34
     bool m_steps = false;                            // +0x38

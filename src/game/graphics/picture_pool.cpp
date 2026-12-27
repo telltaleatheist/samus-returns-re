@@ -263,6 +263,7 @@ int32_t PicturePool::add(const StringId& texture, const PictureGroupSettings& se
     BillboardItem& item = *made->m_held->m_object.m_item;
     item.m_piece[0] = canonical(1.0f / static_cast<float>(settings.m_columns));
     item.m_piece[1] = canonical(1.0f / static_cast<float>(settings.m_rows));
+    item.m_are_boxes = settings.m_are_boxes;
     item.set_room(settings.m_count);
     item.set_adds(settings.m_adds);
     item.set_depth_test(settings.m_depth_test);
@@ -300,7 +301,16 @@ void PicturePool::end() {
 }
 
 void PicturePool::step(float delta) {
-    for (const std::unique_ptr<PictureGroup>& each : m_groups) each->step(delta);
+    for (const std::unique_ptr<PictureGroup>& each : m_groups)
+        if (each) each->step(delta);
+}
+
+void PicturePool::drop(int32_t id) {
+    if (id >= 0 && static_cast<size_t>(id) < m_groups.size()) m_groups[static_cast<size_t>(id)].reset();
+}
+
+void PicturePool::drop_strips(const StringId& bank) {
+    std::erase_if(m_strips, [&](const Bank<PictureStrip>& each) { return each.m_name == bank; });
 }
 
 PicturePool& picture_pool() {

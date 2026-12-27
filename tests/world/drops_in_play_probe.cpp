@@ -17,6 +17,7 @@
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
@@ -209,15 +210,23 @@ void fires(uint32_t frame, CEntity& samus) {
     next(frame, true);
 }
 
-// One that doesn't fade, as if she had an ability, for which none is ported.
+// One that doesn't fade, now that she has an ability; before that the bar isn't seen.
 void takes_aeion(uint32_t frame, CEntity& samus) {
     static uint32_t taken = 0;
+    constexpr uint32_t kSeen = 3;
     const uint32_t step = frame - began;
     CSpecialEnergyComponent* const aeion = aeion_of(samus);
     if (!aeion) return check(false, "she has the part for her Aeion"), next(frame, false);
     if (step == 0) {
         check(aeion->most() == 1000 && aeion->amount() == aeion->most(), "a new game gives her all of 1000 Aeion");
-        check(hud_shows_aeion(1000, 1000), "the HUD's bar of Aeion is full");
+        CAbilityComponent* const abilities = abilities_of(samus);
+        check(abilities && !hud_shows_aeion(1000, 1000), "without an ability the HUD has no bar of Aeion");
+        if (abilities) abilities->unlock_ability("ScanningPulse", true);
+        return;
+    }
+    if (step < kSeen) return;
+    if (step == kSeen) {
+        check(hud_shows_aeion(1000, 1000), "with one its bar is there and full");
         aeion->use(1000 - kFewAeion);
         check(aeion->amount() == kFewAeion, "what is used up is gone");
         DropAsked asked{};
@@ -225,7 +234,7 @@ void takes_aeion(uint32_t frame, CEntity& samus) {
         const Vector3 her = samus.place.place();
         return fly_out_from(asked, {her.x + 250, her.y + 60, her.z});
     }
-    if (step == 3) check(hud_shows_aeion(kFewAeion, 1000), "the bar goes down at once");
+    if (step == kSeen + 3) check(hud_shows_aeion(kFewAeion, 1000), "the bar goes down at once");
     if (fallen(true)) {
         taken = frame;
         if (step > 200) check(false, "the Aeion comes to her"), next(frame, false);
@@ -234,7 +243,7 @@ void takes_aeion(uint32_t frame, CEntity& samus) {
     if (frame < taken + 60) return;
     const auto* const items = static_cast<const CInventoryComponent*>(samus.way(Way::kInventory));
     std::printf("  %u: she has %.0f Aeion\n", frame, double(aeion->amount()));
-    check(step > 5 && aeion->amount() == kFewAeion + CTunableDroppableBillboard::s_tunable.energy_amount, "a drop of Aeion fills up by just what it gives");
+    check(step > kSeen + 5 && aeion->amount() == kFewAeion + CTunableDroppableBillboard::s_tunable.energy_amount, "a drop of Aeion fills up by just what it gives");
     check(items->amount(StringId("ITEM_CURRENT_SPECIAL_ENERGY")) == aeion->amount(), "and her items keep it");
     check(hud_shows_aeion(aeion->amount(), 1000) && play_menu()->m_aeion.m_shown == play_menu()->m_aeion.m_wanted, "and the bar has grown to it");
     next(frame, true);
@@ -283,6 +292,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 23 && !wrong ? 0 : 1;
+    if (right != 24 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 24 && !wrong ? 0 : 1;
 }

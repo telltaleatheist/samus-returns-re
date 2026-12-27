@@ -49,7 +49,7 @@ struct BillboardItem : DrawnItem {      // @ 0x001B9708
     BillboardItem(const BillboardItem&) = delete;
     BillboardItem& operator=(const BillboardItem&) = delete;
 
-    void set_room(uint32_t count) { m_room = count < kMost ? count : kMost; }   // @ 0x00155810
+    void set_room(uint32_t count);                     // for so many of them, boxes or flat ones. @ 0x00155810
     void set_adds(bool adds);                          // @ 0x001729D4, its light is added to what is behind it, or covers it
     void set_depth_test(bool on) { m_material.m_state.depth_test = on; }   // @ 0x00174A18, the item's +0x2F5 too
     void set_mix_color(uint32_t which, const float (&color)[4]);   // 0x001BE018 and before it
@@ -70,6 +70,7 @@ struct BillboardItem : DrawnItem {      // @ 0x001B9708
     int32_t m_blend[3] = {0, 6, 7};                    // +0x258, the way, and the shares of the picture and of what is behind
     resource::TextureSettings m_texture{0, {1, 1}, 0, {0, 0}, 0, 0, {1}};   // +0x264
     Shader* m_shader = nullptr;                        // +0x2A0
+    bool m_are_boxes = false;                          // +0x2AC, a number there: each is a box with the picture on all sides
     float m_color[4] = {1, 1, 1, 1};                   // +0x2B4, of all
     float m_mix[3][4] = {{1, 1, 1, 1}, {0, 0, 0, 0}, {0.5f, 0.5f, 0.5f, 0.8f}};   // +0x2D4, +0x2E4, +0x2C4
     bool m_twice = false;                              // +0x2F4, drawn once more before, with the last of those colors

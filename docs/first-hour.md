@@ -18,7 +18,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 9 | `LE_SaveStation_001` | [smart-objects.md](smart-objects.md) | does it |
 | 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball, and an edge from which only the ball has room ([movement.md](movement.md)) | does it |
-| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | half: the statue, the item and the cloud are there, and she has the ability then, but can't use it yet |
+| 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | there, and she can use it: [abilities.md](abilities.md). Its sounds are missing |
 | 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message comes |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
@@ -46,7 +46,7 @@ The sphere, the item and what is kept of it are ported: [items.md](items.md).
 - **Taking it:** the item's script begins a cutscene and lets the cloud fill up Aeion. `Game.ScanningPulseTutorialSE_A` (0x23F5B0) and `ScanningPulseTutorialSE_XY` (0x2401B4) act on the bar of Aeion in the meantime ([menus.md](menus.md), "The scene of the Scan Pulse"). Three messages in a row (0x487470) follow, which are ported.
 - **The statue** has a part that lets it glow when it is used, which nothing does here: [smart-objects.md](smart-objects.md), "The statue".
 - **It doesn't come again:** [entities.md](entities.md), "There only once".
-- **Using it:** `CAbilityScanningPulse` (record 0x77B198, 11.4 KB left), `CAbility` (record 0x77A5CC, 3.7), and of `CAbilityComponent` the choice of an ability and what it costs (24.8 KB left in all, for every ability). It shows hidden blocks (0x1AACA0) and draws on the map, which isn't ported.
+- **Using it:** [abilities.md](abilities.md). It shows hidden blocks and the squares of the map around her.
 
 Nothing on this way needs it.
 

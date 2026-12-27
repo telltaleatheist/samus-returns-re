@@ -1,7 +1,10 @@
 // What is known of one map: the squares she has been in, and how they are kept.
 #include <algorithm>
+#include <cstdint>
 #include <span>
+#include <utility>
 
+#include "crt/arm_float.h"
 #include "game/engine/blackboard.h"
 #include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
@@ -33,10 +36,10 @@ MinimapSquare* MinimapScenario::square_at(int32_t column, int32_t row) {
     return its ? its->m_square : nullptr;
 }
 
-// Left out: that it lights up (0x0020FAA0).
 void MinimapScenario::set_seen(MinimapCell& cell, bool seen) {
     if (!cell.m_square || cell.been_there() == seen) return;
     cell.m_state = static_cast<uint8_t>(seen ? cell.m_state + 1 : cell.m_state - 1);
+    light(cell, -1, true);                           // which is over at the next step
     update(cell);
     m_cells_changed = true;
 }
@@ -96,6 +99,117 @@ void MinimapScenario::take_back(Blackboard& board) {
         keep(board);
     }
     m_cells_changed = m_pins_changed = false;
+}
+
+// --- what the Scan Pulse lights up ---
+
+// FIX (A): squares outside the map are passed over. The original writes through null for them, and keeps clear of that only as the wave begins.
+void MinimapScenario::send_wave(int32_t column, int32_t row) {
+    constexpr float kPerSquare = 0x1.333334p-3f;     // 0.15, at 0x006C6A3C
+    // How far each is, as the original has it written, and in its order: straight, across the corners, and the rest.
+    constexpr struct { int32_t a, b; float far; } kRings[] = {
+        {0, 0, 0},       {0, 1, 1},       {1, 1, 1.4142f}, {0, 2, 2},       {2, 2, 2.8284f}, {0, 3, 3},       {3, 3, 4.2426f}, {0, 4, 4},
+        {4, 4, 5.6568f}, {1, 2, 2.236f},  {1, 3, 3.1622f}, {1, 4, 4.1231f}, {2, 3, 3.6055f}, {2, 4, 4.4721f}, {3, 4, 5}};
+    const auto go = [&](int32_t across, int32_t up, float far) {
+        MinimapCell* const its = cell(column + across, row + up);
+        if (!its) return;
+        its->m_state = static_cast<uint8_t>(its->m_state + 8);
+        light(*its, crt::canonical(kPerSquare * far), its->m_state > 8);
+    };
+    for (const auto& ring : kRings) {
+        const int32_t a = ring.a, b = ring.b;
+        if (b == 0) {
+            go(0, 0, ring.far);
+        } else if (a == 0) {
+            go(b, 0, ring.far), go(-b, 0, ring.far), go(0, b, ring.far), go(0, -b, ring.far);
+        } else {
+            const auto corners = [&](int32_t x, int32_t y) { go(x, y, ring.far), go(-x, -y, ring.far), go(-x, y, ring.far), go(x, -y, ring.far); };
+            corners(a, b);
+            if (a != b) corners(b, a);
+        }
+    }
+}
+
+void MinimapScenario::know_scanned(MinimapCell& cell) {
+    cell.m_state = static_cast<uint8_t>(MinimapCell::kScanned | (cell.m_state & MinimapCell::kBeenThere));
+    if (cell.m_square) update(cell);
+    m_cells_changed = true;
+}
+
+// Left out: while a pool goes down (CMinimap +0x2B8) a square is done sooner.
+bool MinimapScenario::step_one(LitSquare& one, float seconds) {
+    constexpr float kRate = 0x1.d1745ep+0f, kFades = 0x1.19999ap-1f;   // 1 / 0.55, 0.55
+    MinimapCell& cell = *one.m_cell;
+    const uint8_t state = cell.m_state;
+    if (state >= 8) {
+        one.m_is_steady = state > 8;
+        const float at = crt::canonical(1.0f - m_wave_clock);
+        one.m_progress = one.m_is_steady || !(at > 0) ? 0.0f : std::min(at, 1.5f);
+        return false;
+    }
+    if (state >= 4) {
+        if (std::exchange(one.m_is_steady, state > 4) != one.m_is_steady) one.m_progress = 0;
+        one.m_seconds = crt::canonical(one.m_seconds - seconds);
+        if (one.m_seconds < 0) {
+            const float left = crt::canonical(kFades + one.m_seconds);
+            know_scanned(cell);
+            light(cell, left, state > 4);            // it may move the list, and `one` with it
+            return true;
+        }
+        if (!one.m_is_steady) one.m_progress = 1.5f;
+        return false;
+    }
+    one.m_seconds = crt::canonical(one.m_seconds - seconds);
+    if (one.m_seconds < 0) return true;
+    one.m_progress = crt::canonical(1.0f - std::min(crt::canonical(one.m_seconds * kRate), 1.0f));
+    return false;
+}
+
+void MinimapScenario::go_on(size_t& at, float seconds) {
+    if (!step_one(m_lit[at], seconds)) {
+        ++at;
+        return;
+    }
+    m_lit[at] = m_lit.back();
+    m_lit.pop_back();
+}
+
+// One that is done makes way for another, which takes its step too.
+void MinimapScenario::step_lit(float seconds) {
+    if (m_wave_clock > -0.5f) m_wave_clock = std::max(crt::canonical(m_wave_clock - seconds), -0.5f);
+    for (size_t at = 0; at < m_lit.size();) go_on(at, seconds);
+}
+
+void MinimapScenario::settle_lit() {
+    for (size_t at = 0; at < m_lit.size(); ++at) step_one(m_lit[at], 0);
+}
+
+void MinimapScenario::take_wave_back() {
+    constexpr float kLongEnough = 100;
+    for (size_t at = 0; at < m_lit.size();) {
+        MinimapCell& cell = *m_lit[at].m_cell;
+        if (cell.m_state < 8) {
+            ++at;
+            continue;
+        }
+        cell.m_state = static_cast<uint8_t>(cell.m_state - 8);
+        go_on(at, kLongEnough);
+    }
+}
+
+void MinimapScenario::keep_wave() {
+    m_cells_changed = true;
+    for (const LitSquare& each : m_lit)
+        if (each.m_cell->m_state >= 8) each.m_cell->m_state = static_cast<uint8_t>(each.m_cell->m_state - 4);
+}
+
+void MinimapScenario::end_lights() {
+    for (const LitSquare& each : m_lit) {
+        MinimapCell& cell = *each.m_cell;
+        if (cell.m_state >= 8) cell.m_state = static_cast<uint8_t>(cell.m_state - 8);
+        else if (cell.m_state >= 4) know_scanned(cell);
+    }
+    m_lit.clear();
 }
 
 }  // namespace msr::game

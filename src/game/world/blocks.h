@@ -131,7 +131,7 @@ class Blocks {
     bool turn_group(const StringId& name, bool on);
     // The same, but for what `staying` has too; without such a group, all. @ 0x00166038
     bool turn_group(const StringId& name, bool on, const StringId& staying);
-    void turn(BlockGroup& group, bool on);           // @ 0x00186844, less what the Scan Pulse shows
+    void turn(BlockGroup& group, bool on);           // and the Scan Pulse hears of it. @ 0x00186844
     // One more, in a group of its own that is on, before an item that lies there; with scenery before it that is covered. In 0x003ACE04
     Block* hide_item(BlockKind kind, const Vector3& at, const StringId& cover);
 
@@ -145,6 +145,7 @@ class Blocks {
     Block* find(uint32_t group, uint32_t number);    // of the group of that id, null when there is none. @ 0x001BCF98, 0x001D8540
 
     using Groups = std::vector<BlockGroup*>;
+    const Groups* find(const StringId& name) const;               // null: none of that name
     std::vector<std::unique_ptr<BlockGroup>> m_groups;            // +0x58, in the order they were made
     std::vector<std::pair<StringId, Groups>> m_named;             // +0x04, the last of a name counts
     BlockListener* m_listener = nullptr;                          // +0x94, told of each that breaks
@@ -162,7 +163,6 @@ class Blocks {
 
     BlockGroup& make_group(uint32_t room);           // @ 0x001662DC
     Groups& name_group(const StringId& name);        // @ 0x00188A44
-    const Groups* find(const StringId& name) const;
     void turn_off(Block& block);                     // @ 0x001A62A8
     void turn_on(Block& block);                      // @ 0x001A63CC
     void turn_shared_cover(const StringId& name);    // @ 0x001C8AA0, as it is remembered
@@ -199,6 +199,7 @@ BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon);
 void turn_scenery_at_once(const StringId& name, bool on);          // 0x001D6224 with its last argument 1
 PoolItem* show_block(BlockKind kind, const Matrix& place);         // 0x001E96A8, null without its model
 void hide_block(PoolItem& item);                                   // 0x001D61E4
+void block_group_has_turned(BlockGroup& group, bool on);     // the Scan Pulse of who plays hears of it: 0x001AACA0
 void block_has_changed(const Block& block, BlockState from, bool quiet);   // 0x00180FC4
 void show_block_change(const Block& block, BlockState from, bool quiet);   // its effects
 bool block_may_come_back(const Block& block);                      // block_has_room, there

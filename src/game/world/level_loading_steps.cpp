@@ -34,6 +34,7 @@
 #include "game/minimap/minimap.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
@@ -587,6 +588,12 @@ PoolItem* show_block(BlockKind kind, const Matrix& place) {
 }
 
 void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, item); }
+
+void block_group_has_turned(BlockGroup& group, bool on) {
+    const CEntity* const player = game_entities().m_player.get();
+    if (const CAbilityComponent* const its = player ? abilities_of(*player) : nullptr)
+        for (const auto& each : its->m_abilities) each->blocks_have_turned(group, on);
+}
 
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
     if (g_minimap && block.m39 && from != BlockState::kBroken && block.m_state != BlockState::kCovered) g_minimap->way_is_open({block.m_at.x + 50, block.m_at.y + 50});

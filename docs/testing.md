@@ -298,6 +298,8 @@ what is due after each.
 `first_level` plays the first level as a player does, from the title and a new game to Area 1: a made-up gamepad presses what `tests/world/first_level.buttons` says, and nothing is given to Samus, moved or switched. Its time is made up too, so the six and a
 half minutes take about a second. Everything drawn by chance is the same each time, so the same buttons lead to the same place, until something on the way changes. Then it says at which line it stopped, where she is, and shows a map of the walls around her.
 
+`pulse_in_first_level` goes the same way up to the mark `scan_message` and on by `scanning_pulse.buttons`: the program takes a second file and the mark after which it is read.
+
 A line of the file is what is pressed and for how many steps, or until when; its head says how. To mend or lengthen it, give the lines one by one: `build/first_level_probe -` (under `capped.py`, as every program) reads them as they are typed, says after each where she is and which
 creature is near, and doesn't stop when a condition isn't reached. More words work there:
 

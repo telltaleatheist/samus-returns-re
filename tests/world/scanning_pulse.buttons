@@ -1,0 +1,28 @@
+# The Scan Pulse as it is used, right after its statue. The way there is first_level.buttons up to `mark scan_message`, which goes on here: its head says how this is written.
+# lit: squares of the map that the wave shows; shown: hidden blocks that it shows.
+
+none 20
+a* free 700
+expect ITEM_SPECIAL_ENERGY_SCANNING_PULSE 1
+expect ITEM_CURRENT_SPECIAL_ENERGY 1000   # she is Samus again for the cutscene, which gives her room for Aeion, and the message fills it
+up stands 20
+none 20
+mark before_pulse
+a 4
+none 20
+mark pulse_charges
+none 34                        # it charges for a second and a half
+mark pulse_begins
+expect lit 5
+none 10
+mark pulse_spreads
+none 40
+expect shown 1
+mark blocks_shown
+left 60
+mark blocks_nearer
+expect shown 1
+none 300                       # ten seconds in all, then they are hidden again
+expect gone
+mark blocks_hidden
+expect light

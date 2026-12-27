@@ -4,7 +4,7 @@ with (0x117F34), how those of three beams grow and fade (0x5AB7C8, 0x5AB830, 0x5
 made of them (0x587194, 0x5872D8, the turns 0x1E94F4). All bit by bit.
 
 "shots": Samus's shots, charged ones and the three at once too, among drawn shapes, as in shots.py, which has the rest of it. "corners": drawn pictures, mirrored,
-of no size, turned and not. With both, the material that they are drawn in (0x174B44, 0x1729D4) and what is told to it. Stood in for: the pass's object made from a
+of no size, turned and not. "boxes": pictures that are on all sides of a box (0x155810), as many as fit and more. With all, the material that they are drawn in (0x174B44, 0x1729D4) and what is told to it. Stood in for: the pass's object made from a
 texture (0x141F70: one without a texture and without a pass), the shader's file and the buffers for the chip.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
@@ -17,6 +17,7 @@ import shots
 from shots import MOST, SHOT, bits, byte, floats, guest, space, uc, word, words
 
 BEAMS, LOOKS, ROOM = 5, 3, 125
+BOXES = 40                                                   # as many as the blocks that the Scan Pulse shows
 PICTURED = [(beam, look) for beam in range(BEAMS) for look in range(LOOKS) if beam > 1 or look < 2]   # the others have no pictures
 ready, corners_drawn = [], 0
 
@@ -115,9 +116,12 @@ class Original(shots.Original):
         if what == "G":
             held = self.all_held()[which]
             item = word(held + 0xEC)
+            if b & 2 and not word(item + 0x2AC):
+                guest.put(item + 0x2AC, 1)
+                guest.call(0x155810, item, BOXES)
             uc.mem_write(item + 0x24C, more[:12])
             uc.mem_write(item + 0x2B4, more[12:28])
-            uc.mem_write(item + 0x2F6, bytes([b]))
+            uc.mem_write(item + 0x2F6, bytes([b & 1]))
             self.drawn = self.room(len(more))
             uc.mem_write(self.drawn, more[28:])
             guest.call(0x13E1FC, item, self.drawn, a)
@@ -169,20 +173,20 @@ def fly(rng):
     both.do("T", more=floats(1 / 60))
 
 
-def corners(rng):
+def corners(rng, boxes=False):
     both = shots.walls(rng, (9000, 0, 1, 1))
     both.do("P")
-    size = lambda: rng.choice((0, 1, -1, 127, -128, rng.randrange(-128, 128)))   # noqa: E731
-    for i in range(120):
-        count = rng.choice((0, 1, 3, 30, ROOM, ROOM + 1))
+    size = lambda: rng.choice((*(() if boxes and i % 2 else (0,)), 1, -1, 127, -128, rng.randrange(-128, 128)))   # noqa: E731
+    for i in range(24 if boxes else 120):
+        count = rng.choice((1, 3, BOXES - 1, BOXES, BOXES + 1) if boxes else (0, 1, 3, 30, ROOM, ROOM + 1))
         flat = 1e30 if i % 40 == 39 else 1
         pictures = b"".join(floats(*(rng.uniform(-9000, 9000) * flat for _ in range(3)), *(rng.choice((0, 1, rng.uniform(-0.5, 1.5), float("nan"))) for _ in range(4)))
                             + struct.pack("<2B2bB3x", rng.randrange(256), rng.randrange(256), *((0, 0) if i % 10 == 9 else (size(), size())), rng.randrange(256)) for _ in range(count))
-        both.do("G", rng.randrange(2 * len(PICTURED)), count, rng.random() < 0.6, floats(rng.choice((0.5, 1)), rng.choice((0.125, 1, 0.3)), rng.choice((1, 1.2, 2)),
+        both.do("G", rng.randrange(2 * len(PICTURED)), count, (rng.random() < 0.6) + 2 * boxes, floats(rng.choice((0.5, 1)), rng.choice((0.125, 1, 0.3)), rng.choice((1, 1.2, 2)),
                                                                        *(rng.choice((1, rng.uniform(-0.5, 1.5))) for _ in range(4))) + pictures)
 
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"shots": fly, "corners": corners}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"shots": fly, "corners": corners, "boxes": lambda rng: corners(rng, True)}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(shots.found.items())))

@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/world/ability_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -73,8 +74,7 @@ void CSpecialEnergyComponent::set_most(float most) {
     keep(*this, id_of_most(), most);
 }
 
-// Less than a half is none. Left out: when none is left, that her reserve tank of Aeion (the game's +0x170) fills it again; and
-// that each of her abilities is told how much there is (0x001A7AF0).
+// Less than a half is none. Left out: when none is left, that her reserve tank of Aeion (the game's +0x170) fills it again.
 void CSpecialEnergyComponent::set_amount(float amount) {
     if (amount <= 0) amount = 0;
     else if (amount >= m_most) amount = m_most;
@@ -82,6 +82,9 @@ void CSpecialEnergyComponent::set_amount(float amount) {
     if (!differs(amount, m_amount)) return;
     m_amount = amount;
     keep(*this, id_of_amount(), amount);
+    if (!entity) return;
+    if (const CAbilityComponent* const its = abilities_of(*entity))   // @ 0x001A7AF0
+        for (const auto& each : its->m_abilities) each->aeion_has_changed();
     if (g_game) g_game->m_aeion_listeners.tell();    // 0x0018A6B8
 }
 

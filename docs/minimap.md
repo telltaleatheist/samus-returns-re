@@ -48,7 +48,7 @@ in the list (0x5CB934) finds the first.
 One byte. Bit 0: she has been there. Bit 1: the Scan Pulse has shown it. As the pulse goes out the state is raised by 4, and then by 8, for as long as the square lights up;
 those are kept as what they are below.
 
-`0x204B2C` sets or takes bit 0. The original then also lights the square up, and changes its signs (0x1F5AEC).
+`0x204B2C` sets or takes bit 0. The square then lights up for a step, and its signs change (0x1F5AEC).
 
 ## Where she is
 
@@ -157,7 +157,7 @@ Places and sizes are parts of the lower screen, as the original counts them, fro
 
 - **Which picture** (0x1AEFE0): one of 16 by its walls (the table at 0x6C85C4; ways that a block hides count as walls), in three sets: poisoned, hot, usual. Squares that look 4 or 8 are of the poisoned set only while that pool has poison. A square she
   doesn't know is the faint grid's.
-- **Its color** (0x1AF148): white; six tenths of it where the Scan Pulse saw what she hasn't been in. While a square lights up it is brighter, or comes and goes: `progress`, for the Scan Pulse.
+- **Its color** (0x1AF148): white; six tenths of it where the Scan Pulse saw what she hasn't been in. While a square lights up it is brighter, or comes and goes ("The Scan Pulse").
 - The original hands on a quarter of each color (0x6C841C), as all menus do; the console multiplies it by four again.
 
 **The signs** (0x1CBC24, 0x16A954) are in the middle of their square, by the size of their first picture. A door is three tenths of a square to its side. An elevator that goes up begins a square higher, one that goes down a square lower; one
@@ -170,16 +170,27 @@ with nothing at its other end is a line two screens long, 0.0125 wide. The place
 
 **Her own mark** (0x511B24, 0x506F30) is three squares wide around the one she is in, above all else, and comes and goes in two thirds of a second each way, down to a tenth.
 
+## The Scan Pulse
+
+A list has the squares that light up (+0x154), each with its seconds and whether anything was known of it before. One square may be there more than once.
+
+- **As the pulse charges** (0x4E802C) the 81 squares around her are put into it, up to four away to each side, with 0.15 seconds for each square of distance, and their state goes up by 8. Nothing happens if she is within four squares of the map's edge.
+- **If she comes to another square meanwhile** (0x4E9B5C) they are taken back (0x4EB870) and sent out from there. In the original that writes past the map near its edge; ours passes over what lies outside.
+- **As the pulse goes off** (0x4E7EA8) the state goes down by 4, and now the seconds count: a square whose time is over is known as shown (bit 1), and lights up for 0.55 seconds less what it was late (0x4EF484). So the light runs outward.
+- **Broken off** (0x4EB7FC) they are what they were.
+
+Left out: that squares are done sooner while a pool goes down.
+
 ## What is left
 
 About 111 KB in all, by the functions' sizes; about half of them are what is described above.
 
 | What | KB | Where |
 |---|---|---|
-| **How it moves** on the lower screen, and how a square lights up as she comes to it | 12 | the rest of 0x506F30, 0x16B774, 0x18EFFC, 0x20FAA0, 0x4EF484 |
+| **How it moves** on the lower screen | 12 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **What flashes** as a Metroid or a husk is found | 3 | 0x18F484, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
 | **The map in the pause menu**, with the player's marks | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
-| **The Scan Pulse's wave** over it | 17 | 0x4E9B5C, 0x4E802C, 0x4EB870 |
+| **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
 | **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 

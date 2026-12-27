@@ -16,6 +16,7 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/world/ability_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -248,7 +249,7 @@ bool CPickableItemComponent::player_has_it() const {
 }
 
 // Of an item that isn't there yet the amount counts whatever is known of it: a negative one is what she can't use yet.
-// Left out: that an Aeion ability is chosen when she has none in use (0x00308ED4), and that the menu shows which came last (0x0048EA6C).
+// Left out: that the menu shows which came last (0x0048EA6C).
 void CPickableItemComponent::give() {
     static const StringId kGame("GAME"), kProgress("GAME_PROGRESS");
     m_was_given = true;
@@ -274,6 +275,7 @@ void CPickableItemComponent::give() {
         else if (m_kind == Other::kAsMuch) set_by_name(*part, m_other, canonical(m_amount + number_of(*part, m_other)));
     }
     if (m_function.length()) script::call(m_function.c_str(), {player->name.c_str()});
+    if (CAbilityComponent* const its = abilities_of(*player)) its->choose_any();
     script::call("guicallbacks.OnPlayerReinit");
     Blackboard& board = g_game->m_board;
     if (!m_is_ability) {

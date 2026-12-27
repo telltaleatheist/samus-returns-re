@@ -175,7 +175,7 @@ A counter ([melee.md](melee.md), "A counter against a boss") only makes the crea
 | how far above the ground each may be, as no file of the game's says | 0x5B24AC |
 | the list of all these parts, and a script's "GrabbedCharClass" | 0x2BEBC4, 0x2C0954 |
 
-What its settings say of each kind of creature (0x3B5FD4) is read already. Left out of every hold: that her abilities end (0x3084C0, 0x308480, 0x306054, 0x307340), as there are none yet, and a number of the renderer's (0x19B320).
+What its settings say of each kind of creature (0x3B5FD4) is read already. Left out of every hold: that her abilities end (0x3084C0, 0x308480, 0x306054, 0x307340), and a number of the renderer's (0x19B320).
 
 ## Left out of the smart objects
 

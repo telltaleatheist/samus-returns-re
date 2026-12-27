@@ -295,12 +295,13 @@ void CPlayerLifeComponent::step_flash(float delta) {
 
 Passes CPlayerLifeComponent::lets_through(uint32_t, const Collider*) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
 
-// Left out: her abilities end (0x003080C0), the hit's own action for it (its +0x5C, which nothing
+// Left out: the hit's own action for it (its +0x5C, which nothing
 // ported sets), the script's "OnPlayerDeadControl" in a room that brings her back on the spot (the game's +0x154), two lists of a boss's checkpoint (0x003A3984),
 // and that a script of hers hears of it.
 void CPlayerLifeComponent::died(State before, const Hit* hit) {
     CCharacterLifeComponent::died(before, hit);
     end_flash();
+    if (CAbilityComponent* const its = abilities_of(*entity)) its->turn_all_off(true);
     if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
     if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     if (entity->way(Way::kAnimation) && !hit->m_without_action && !m_death_action.empty()) play(m_death_action, -1, kOnlyAfter);

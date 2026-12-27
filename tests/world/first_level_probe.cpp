@@ -41,6 +41,7 @@
 #include "game/script/report.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/ability_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/character_movement.h"
@@ -49,6 +50,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/scanning_pulse.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 #include "platform/system/close_request.h"
@@ -142,6 +144,12 @@ float squares_seen() {
     if (g_minimap)
         for (const MinimapScenario& each : g_minimap->m_maps) all += size_t(std::ranges::count_if(each.m_cells, &MinimapCell::been_there));
     return float(all);
+}
+size_t squares_lit() { return g_minimap && g_minimap->m_shown ? g_minimap->m_shown->m_lit.size() : 0; }
+size_t blocks_shown() {
+    const CAbilityComponent* const abilities = who() ? abilities_of(*who()) : nullptr;
+    const auto* const pulse = abilities ? dynamic_cast<const CAbilityScanningPulse*>(abilities->ability(StringId("ScanningPulse"))) : nullptr;
+    return pulse && pulse->m_shows_for > 0 ? pulse->m_blocks.size() - size_t(std::ranges::count(pulse->m_blocks, nullptr)) : 0;
 }
 float energy() { return who() && life_of(*who()) ? life_of(*who())->life() : 0; }
 
@@ -315,13 +323,15 @@ bool read_command(const std::string& line, Command& to) {
 }
 
 std::ifstream lines;
+std::string goes_on_in, goes_on_after;               // another file, and the mark that it is read from
 
 void expect(std::istringstream& words) {
     std::string what;
     float least = 0;
     words >> what >> least;
+    if (what == "gone") return blocks_shown() ? fail("step " + std::to_string(step_now) + ": hidden blocks are still shown") : void(std::printf("ok: step %u: no hidden blocks are shown\n", step_now));
     const bool is_light = !g_game->m_first_fade.m_is_out && !g_game->m_first_fade.m_fade_in_waits;
-    const bool good = what == "light" ? is_light : what == "area" ? !(g_game->m_scenario == StringId("s000_surface")) : what == "energy" ? energy() >= least : what == "seen" ? squares_seen() >= least : amount(what.c_str()) >= least;
+    const bool good = what == "light" ? is_light : what == "area" ? !(g_game->m_scenario == StringId("s000_surface")) : what == "energy" ? energy() >= least : what == "seen" ? squares_seen() >= least : what == "lit" ? float(squares_lit()) >= least : what == "shown" ? float(blocks_shown()) >= least : amount(what.c_str()) >= least;
     if (!good && what == "light") return fail("step " + std::to_string(step_now) + ": the picture is dark");
     if (!good) return fail("step " + std::to_string(step_now) + ": there isn't as much " + what);
     what == "area" || what == "light" ? std::printf("ok: step %u: %s\n", step_now, what == "area" ? "another level" : "the picture isn't dark") : std::printf("ok: step %u: at least %.0f of %s\n", step_now, double(least), what.c_str());
@@ -354,7 +364,10 @@ void look_at_view() {
     if (now_shown != before) came += (came.empty() ? "" : " ") + std::string(wanted.name), before = now_shown, since_then = 0;
     const auto parts = g_one_view->parts({60, 0, 1800, 1080});
     const auto same = [](const ViewRect& a, const ViewRect& b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; };
-    if (now_shown == 0 ? !parts.empty() : parts.size() != 1 || !same(parts[0].part, wanted.part) || !same(parts[0].to, wanted.to)) fail("step " + std::to_string(step_now) + ": " + wanted.name + " lies in another place");
+    // With an ability its cross is there too, below the rest.
+    constexpr ViewRect kCross{0, 0, 55, 60}, kCrossTo{78, 238, 186, 203};
+    const bool has_cross = wanted.name == std::string("hud") && parts.size() == 2 && same(parts[1].part, kCross) && same(parts[1].to, kCrossTo);
+    if (now_shown == 0 ? !parts.empty() : (parts.size() != 1 && !has_cross) || !same(parts[0].part, wanted.part) || !same(parts[0].to, wanted.to)) fail("step " + std::to_string(step_now) + ": " + wanted.name + " lies in another place");
     if (++since_then == 10 && std::fabs(g_one_view->ground() - wanted.ground) > 1e-4f) fail("step " + std::to_string(step_now) + ": the view under " + wanted.name + " isn't as dark");
 }
 
@@ -375,6 +388,7 @@ bool obeys(const std::string& line) {
     if (what == "mark") {
         words >> name;
         std::printf("-- %s: ", name.c_str()), tell_state(), save(name), done.push_back(line);
+        if (!goes_on_in.empty() && name == goes_on_after) lines.close(), lines.open(goes_on_in), goes_on_in.clear();
         return true;
     }
     if (what == "sees") return words >> name, sees(name), done.push_back(line), true;
@@ -451,6 +465,7 @@ int main(int argc, char** argv) {
     asks = std::string(argv[1]) == "-";
     if (!asks) lines.open(argv[1]);
     if (!asks && !lines) return std::fprintf(stderr, "%s can't be read\n", argv[1]), 1;
+    if (argc > 3) goes_on_in = argv[2], goes_on_after = argv[3];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;

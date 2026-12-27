@@ -1,5 +1,5 @@
 // What is shown on both screens in play: the widget that the pause menu's script has everything in. It hears of what changes, and tells the menu, which has the numbers.
-// Its own work for the abilities and the rest isn't ported: scripts can call its functions, and nothing comes of them. docs/menus.md, "The HUD".
+// Some of its own work isn't ported: scripts can call its functions, and nothing comes of them. docs/menus.md, "The HUD".
 #pragma once
 #include "game/engine/game_object.h"
 #include "game/menus/display_container.h"
@@ -47,7 +47,21 @@ class CHUD : public CDisplayObjectContainer {
     };
     std::array<Ammo, kAmmo.size()> m_ammo;                // +0x314
 
+    // The cross of her abilities: a frame with an icon each, and what closes the corners between them.
+    static constexpr size_t kAbilities = 4;
+    struct AbilitySign {
+        PartRef<CDisplayObjectContainer> m_parts;         // +0x00
+        uint32_t m_frame = 0;                             // +0x04, of what glows over it; the original has one of them for all but the Scan Pulse, at +0x134
+        uint32_t m_steps = 0;                             // +0x08, that this frame has been seen; at +0x138
+    };
+    std::array<AbilitySign, kAbilities> m_ability_signs;  // +0x338
+    std::array<PartRef<CDisplayObject>, 4> m_cancel_signs;    // +0x368, for all of them at once, which takes two that are on
+    std::array<PartRef<CDisplayObject>, 4> m_corners;     // +0x378, above at the left and the right, then below
+
  private:
+    void find_ability_signs();                            // @ 0x004FA808
+    void show_abilities();                                // of the one who plays; and the cross and the bar of Aeion only once she has one. @ 0x004F8930
+    void step_ability_signs();                            // @ 0x004FA3D0
     void show_energy(bool always);                        // of the one who plays
     void show_energy(float energy, float most, bool always);   // unless it is what is shown, or `always`. @ 0x004F9994
     void choose_harm();                                   // @ 0x004FC67C

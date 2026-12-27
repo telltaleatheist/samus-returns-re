@@ -21,6 +21,9 @@ Ours: `src/game/world/cutscene.h`. The reading of the file is in `src/game/world
 
 After the texts come a byte (+0x108), and **a byte that says whether the take can be skipped** (+0x109, 0x59C40C).
 
+Then a byte, three floats, a byte, three floats and two bytes, and **its actors**: a count, and for each of them who plays it, a byte, **whom of the game it stands for** (none for most), whether that one is made for the take, the
+action that one has afterwards, the joint of the actor where it is then, and a number.
+
 **Its pack** is `packs/cutscenes/<name>.pkg`: the file's name, or without its last two letters, or without its last three (0x19C5C8). A sub-area brings the packs of its cutscenes along ([sub-areas.md](sub-areas.md)), locked; ours opens one
 only to read the take. The original has the takes of a sub-area loaded before, and nothing plays for one that isn't.
 
@@ -28,7 +31,8 @@ only to read the take. The original has the takes of a sub-area loaded before, a
 
 A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x162A1C). While the player's life is at 0 nothing happens. Otherwise, at once (0x182740):
 
-1. the take's start script (in 0x1BA3F4);
+1. the take's start script (in 0x1BA3F4). Then its actors (0x1EB080): one that stands for "Samus" has her play from here on, room or not, and one for "morphball" the ball (`change_player_for`). **She may count on it:** the script of the
+   Scan Pulse takes all Aeion from her, and its room with it; only as she comes back from being the ball does she have room for 1000 again (0x3BC130), which the message then fills;
 2. for the first take only, each part of the player is told that input ends (table +0x60, 0x1B9C24);
 3. `guicallbacks.OnCutsceneStarted`, with the take's file.
 
@@ -59,9 +63,9 @@ takes, `introteleporterarea0101`) and for the first level's seal (`introdnastatu
 - **Other calls by actors aren't made:** `Teleporter.DiscoverFX` for the two stations, which being found does too; the first level's slow blinking of the Metroid radar; the egg of `introalpha`; and two of the digger's last cutscene, `SetAfterChaseSubAreaSetup` and `UpdateMinimapItemsphereIcon`, which its level will need.
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **Where someone stands at the end.** A take's actor may stand for one of the game's. As the take ends that one is put where a joint of the actor is, turned, and given an action (0x1FA324). The original's skip does this too, as the take runs to its end. Ours doesn't: after
-  the arrival Samus stays at the level's start point. Whether that is the same place: not checked.
+  the arrival Samus stays at the level's start point, and after the statue's gift she stands where the ball was. Whether that is the same place: not checked.
 - **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects and the sounds, and that a named sound ends (0x37FEE8).
-- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144) and the aim (0x2A0B80). Left out are the abilities (0x3054FC, 0x305BB0), the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
+- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Left out are the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
   0x1BB5A0).
 
 ## Tests

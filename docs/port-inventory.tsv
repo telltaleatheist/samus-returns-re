@@ -1720,9 +1720,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00135D04	504	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 00135EFC	992	20		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 001362DC	140	8		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-00136368	708			852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::end		
+00136368	708			852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp drop_strips		
 0013662C	456	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::add_movement	drop_looks	
-001367F4	736	12		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp PicturePool::end		
+001367F4	736	12		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/graphics/picture_pool.cpp drop		
 00136AD4	132	20		852	samus	high	class 00799010: sets its vtable			
 00136B58	2396	128			unknown	none	no evidence	src/game/world/drops_in_play.cpp FlyingDrops::step_one	drops_taken drops_in_play	
 001374B4	276	8			world	weak	related code 0.67, strength 1.5: callers	src/game/world/drop_looks.cpp make_group	drop_looks	
@@ -2157,7 +2157,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00155634	264	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/graphics/camera.cpp	make_camera_00150770	
 0015573C	192	16		90	graphics-engine	high	file 90: reads its variable 00779568	src/game/graphics/camera.cpp	camera_looks_back_0015573C	
 001557FC	20				graphics-engine	weak	related code 0.71, strength 2.2: neighbors, callers, callees	src/game/graphics/picture_object.cpp step	picture_step_0057F51C	
-00155810	68	4			unknown	none	no evidence	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
+00155810	68	4			unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::set_room	shot_pictures, shot_picture_corners, shot_picture_boxes	
 00155854	180	8			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
 00155908	44				graphics-engine	likely	related code 1.00, strength 2.8: callers, neighbors			
 00155934	212	4			graphics-engine	likely	related code 0.88, strength 2.1: neighbors, callers			
@@ -2890,7 +2890,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018D72C	828	8			gui	likely	related code 1.00, strength 5.0: shared data, callers, neighbors	src/game/minimap/minimap_scenario.cpp take_back	minimap minimap_real	
 0018DA68	524				gui	likely	related code 0.94, strength 3.4: neighbors, callers	src/game/minimap/minimap_signs.cpp cell_with	minimap_signs minimap_signs_real	
 0018DC74	80				gui	likely	related code 1.00, strength 2.2: callers, neighbors, callees			0018DCC4
-0018DCC4	384	4			gui	likely	related code 0.93, strength 2.7: callers, neighbors			
+0018DCC4	384	4			gui	likely	related code 0.93, strength 2.7: callers, neighbors	src/game/minimap/minimap_scenario.cpp end_lights	minimap_wave	
 0018DE44	296	8			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018DF6C	380	4			gui	likely	related code 1.00, strength 3.2: callers, neighbors			
 0018E0E8	48				gui	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/minimap/map_files.cpp number_of		
@@ -3297,7 +3297,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A7ACC	12	4	returns constant	681	enemies	high	file 681: reads its variable 0078F2FC			
 001A7AD8	12	4	returns constant	924	engine	high	file 924: reads its variable 0079BA00			
 001A7AE4	12	4	returns constant	128	samus	high	file 128: reads its variable 0077A658			
-001A7AF0	72				unknown	none	no evidence			
+001A7AF0	72				unknown	none	no evidence	src/game/world/special_energy_component.cpp	abilities	
 001A7B38	1880	168			engine	high	read: finds the file of a character class	src/game/world/actor_classes.cpp ActorClasses::path_of	actor_files	
 001A8290	1612	44			engine	high	read: makes an entity from its actor file	src/game/world/entity.cpp make_entity	entities entities_real entity_lists entity_steps entity_steps_real entity_store entity_store_real	
 001A88DC	12	4	returns constant	907	engine	high	file 907: reads its variable 0079AA48			
@@ -3338,7 +3338,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AAC7C	12	4	returns constant	920	samus	high	file 920: reads its variable 0079B3D0			
 001AAC88	12	4	returns constant	917	samus	high	file 917: reads its variable 0079B154			
 001AAC94	12	4	returns constant	132	samus	high	file 132: reads its variable 0077B198			
-001AACA0	1340	28		132	samus	high	file 132: reads its variable 0077B1B8			
+001AACA0	1340	28		132	samus	high	file 132: reads its variable 0077B1B8	src/game/world/scanning_pulse.cpp blocks_have_turned	pulse_in_first_level	
 001AB1DC	28				world	weak	related code 0.71, strength 2.5: callers, neighbors			
 001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74	src/game/world/kept_blocks.cpp Blocks::keep	keep_blocks_001AB1F8 samus_dies	
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
@@ -3398,7 +3398,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AF110	56	4			gui	likely	related code 1.00, strength 3.7: neighbors, callers, callees			
 001AF148	456	36			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/minimap/minimap_drawing.cpp square_color	minimap_drawing minimap_drawing_real	
 001AF310	964	24		1086	gui	high	file 1086: reads its variable 007C41AC	src/game/minimap/minimap_drawing.cpp ways_color	minimap_drawing minimap_drawing_real	
-001AF6D4	64				gui	likely	related code 1.00, strength 2.7: callers, neighbors			001AF714
+001AF6D4	64				gui	likely	related code 1.00, strength 2.7: callers, neighbors	src/game/menus/ingame_menu_aeion.cpp show_abilities	pulse_in_first_level	001AF714
 001AF714	340	4			gui	likely	related code 0.97, strength 7.4: callers, neighbors	src/game/menus/display_object.cpp	widget_set_enabled_001AF714	
 001AF868	96	4			gui	likely	related code 1.00, strength 3.8: callers, neighbors	src/game/menus/display_object.cpp	widget_set_visible_001AF868	
 001AF8C8	96	4			gui	likely	related code 1.00, strength 4.4: callers, neighbors	src/game/menus/display_object.cpp	widget_set_autosize_001AF8C8	
@@ -4039,7 +4039,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D849C	108				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag_number	actions, actions_real	
 001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001D8540	36				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	ways ways_real	
-001D8564	136	8		132	samus	high	file 132: reads its variable 0077B1B8			
+001D8564	136	8		132	samus	high	file 132: reads its variable 0077B1B8	src/game/world/scanning_pulse.cpp is_near	pulse_in_first_level	
 001D85EC	156				unknown	none	no evidence	src/game/graphics/picture_pool.cpp PicturePool::strip	drop_looks	
 001D8688	556	40			sdk	high	same code as A Link Between Worlds 005613D4			
 001D88B4	200	4			unknown	none	no evidence	src/game/graphics/vertex_numbers.cpp	set_rows_001B4DB8	
@@ -4780,7 +4780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020F974	12	4	returns constant		sdk	likely	related code 0.96, strength 3.7: neighbors, callers			
 0020F980	260	4		1184	sdk	high	same code as A Link Between Worlds 003DDA44			
 0020FA84	28				unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp set_seen	minimap minimap_real	
-0020FAA0	172				unknown	none	no evidence			
+0020FAA0	172				unknown	none	no evidence	src/game/minimap/minimap.h light	minimap_wave	
 0020FB4C	64	8			unknown	none	no evidence	src/game/math/matrix.cpp	camera_works_out_00586974	
 0020FB8C	100				unknown	none	no evidence	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0020FBF0	88	8			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
@@ -9189,13 +9189,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00300280	520	16		632	bosses	high	class 0078D328: vtable			
 00300488	20				sdk	high	Thumb code: only the libraries have any			
 0030049C	28				sdk	high	Thumb code: only the libraries have any			
-003004B8	596	8		128	samus	high	file 128: reads its variable 0070E3BC			
+003004B8	596	8		128	samus	high	file 128: reads its variable 0070E3BC	src/game/world/ability.cpp	pulse_in_first_level	
 0030070C	496	8		128	sdk	high	Thumb code: only the libraries have any			
 003008FC	44			128	sdk	high	same code as A Link Between Worlds 00300028			
 00300928	36	2		128	sdk	high	Thumb code: only the libraries have any			
 0030094C	44			128	sdk	high	same code as A Link Between Worlds 003000A4			
 00300978	68			128	sdk	high	Thumb code: only the libraries have any			
-003009BC	36	4		128	samus	high	class 0077A658: vtable			
+003009BC	36	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp turned_off	abilities	
 003009E0	16			128	sdk	high	Thumb code: only the libraries have any			
 003009F0	824	36		128	samus	high	file 128: reads its variable 0070E1C8	src/game/world/ability_component.cpp CAbilityComponent::strike	melee melee_in_play samus_in_play	
 00300D28	12	2		128	sdk	high	Thumb code: only the libraries have any			
@@ -9242,7 +9242,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003026A0	632	12		128	sdk	high	Thumb code: only the libraries have any			
 00302918	12	4	returns constant	128	samus	high	file 128: between 00301920 and 00302968			
 00302924	68			128	samus	high	file 128: between 00301920 and 00302968			
-00302968	152	4		128	samus	high	class 0077A658: accessor			
+00302968	152	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp is_ability_active		
 00302A00	68	2		128	sdk	high	Thumb code: only the libraries have any			
 00302A44	476	8		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::prepare	melee_in_play samus_in_play	
 00302C20	104	50		128	sdk	high	Thumb code: only the libraries have any			
@@ -9295,7 +9295,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030545C	56	6		1200	sdk	high	Thumb code: only the libraries have any			
 00305494	28	10			sdk	high	Thumb code: only the libraries have any			
 003054B0	76				sdk	high	Thumb code: only the libraries have any			
-003054FC	132	4		128	samus	high	class 0077A658: vtable			
+003054FC	132	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp cutscene_begins	abilities	
 00305580	32	4		128	sdk	high	Thumb code: only the libraries have any			
 003055A0	916	480	fields	128	samus	high	class 0077A658: fields	src/game/world/ability_component.cpp CAbilityComponent::declare	registrations	
 00305934	12			128	sdk	high	Thumb code: only the libraries have any			
@@ -9305,7 +9305,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00305A48	16	6		128	sdk	high	Thumb code: only the libraries have any			
 00305A58	36	2		128	sdk	high	Thumb code: only the libraries have any			
 00305A7C	308	32		128	samus	high	file 128: reads its variable 0070E18C	src/game/world/ability_component.cpp CAbilityComponent::start_action_of_blow	melee melee_in_play samus_in_play	
-00305BB0	12	4		128	samus	high	class 0077A658: vtable			
+00305BB0	12	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.h cutscene_is_over	abilities	
 00305BBC	248	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::stops_playing	ball_in_play samus_in_play	
 00305CB4	8			128	sdk	high	Thumb code: only the libraries have any			
 00305CBC	12			128	samus	high	file 128: between 00305BBC and 00305D48			
@@ -9313,7 +9313,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00305CD8	76			128	samus	high	file 128: between 00305BBC and 00305D48			
 00305D24	16			128	samus	high	file 128: between 00305BBC and 00305D48			
 00305D34	20	2		128	sdk	high	Thumb code: only the libraries have any			
-00305D48	108	4		128	samus	high	class 0077A658: accessor			
+00305D48	108	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp unlock_ability		
 00305DB4	96	6		128	sdk	high	Thumb code: only the libraries have any			
 00305E14	296	52		128	samus	high	file 128: between 00305D48 and 003060D0			
 00305F3C	8			128	sdk	high	Thumb code: only the libraries have any			
@@ -9346,11 +9346,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306798	36	6		128	sdk	high	Thumb code: only the libraries have any			
 003067BC	128	6		128	sdk	high	Thumb code: only the libraries have any			
 0030683C	36			128	sdk	high	Thumb code: only the libraries have any			
-00306860	116			128	samus	high	class 0077A658: accessor			
+00306860	116			128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp has_any_ability		
 003068D4	8			128	sdk	high	Thumb code: only the libraries have any			
 003068DC	140			128	samus	high	file 128: between 00306860 and 00306978			
 00306968	16			128	sdk	high	Thumb code: only the libraries have any			
-00306978	244	16		128	samus	high	class 0077A658: vtable			
+00306978	244	16		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp level_changed	abilities	
 00306A6C	16			128	sdk	high	Thumb code: only the libraries have any			
 00306A7C	308	8		128	sdk	high	Thumb code: only the libraries have any			
 00306BB0	16	2		128	sdk	high	Thumb code: only the libraries have any			
@@ -9359,15 +9359,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306D40	12				sdk	high	Thumb code: only the libraries have any			
 00306D4C	1524	60		725	samus	high	file 725: reads its variable 00791554			00307340
 00307340	36				samus	weak	related code 0.63, strength 2.4: neighbors, callers, callees			
-00307364	260	28			samus	weak	related code 0.67, strength 3.0: callers, callees, neighbors			
+00307364	260	28			samus	weak	related code 0.67, strength 3.0: callers, callees, neighbors	src/game/world/ability_component.cpp choose_ability	abilities	
 00307468	20	6			sdk	high	Thumb code: only the libraries have any			
 0030747C	232	8			sdk	high	Thumb code: only the libraries have any			
 00307564	28	2			sdk	high	Thumb code: only the libraries have any			
 00307580	136	42			sdk	high	Thumb code: only the libraries have any			
 00307608	20	2			sdk	high	Thumb code: only the libraries have any			
-0030761C	132	4		128	samus	high	class 0077A658: accessor			
+0030761C	132	4		128	samus	high	class 0077A658: accessor	src/game/world/ability_component.cpp choose_ability		
 003076A0	124	10		128	sdk	high	Thumb code: only the libraries have any			
-0030771C	108			128	samus	high	class 0077A658: vtable			00307788
+0030771C	108			128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp player_is_reset		00307788
 00307788	284	12		128	samus	high	file 128: reads its variable 0070E1C0			
 003078A4	16	4		128	sdk	high	Thumb code: only the libraries have any			
 003078B4	96	12		128	sdk	high	Thumb code: only the libraries have any			
@@ -9376,7 +9376,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003079C4	16	4		128	sdk	high	Thumb code: only the libraries have any			
 003079D4	96	14		128	sdk	high	Thumb code: only the libraries have any			
 00307A34	52	6		128	sdk	high	Thumb code: only the libraries have any			
-00307A68	260	12		128	samus	high	file 128: reads its variable 0077A678			
+00307A68	260	12		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp step_button	abilities	
 00307B6C	6			128	sdk	high	Thumb code: only the libraries have any			
 00307B72	6			128	sdk	high	Thumb code: only the libraries have any			
 00307B78	16			128	samus	high	file 128: between 00307A68 and 003080C0	src/game/world/ability_component.cpp CAbilityComponent::counter	countered alpha_grip	00307B88
@@ -9391,7 +9391,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308080	24	2		128	sdk	high	Thumb code: only the libraries have any			
 00308098	20	6		128	sdk	high	Thumb code: only the libraries have any			
 003080AC	20	2		128	sdk	high	Thumb code: only the libraries have any			
-003080C0	588	8		128	samus	high	file 128: reads its variable 0070E1C4			
+003080C0	588	8		128	samus	high	file 128: reads its variable 0070E1C4	src/game/world/ability_component.cpp turn_all_off	abilities	
 0030830C	10			128	sdk	high	Thumb code: only the libraries have any			
 00308316	14			128	sdk	high	Thumb code: only the libraries have any			
 00308324	12			128	sdk	high	Thumb code: only the libraries have any			
@@ -9407,7 +9407,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003084C0	36				unknown	none	no evidence			
 003084E4	20				sdk	high	Thumb code: only the libraries have any			
 003084F8	28	10		1202	sdk	high	Thumb code: only the libraries have any			
-00308514	396	28		128	samus	high	file 128: reads its variable 0070E1B8			
+00308514	396	28		128	samus	high	file 128: reads its variable 0070E1B8	src/game/world/ability_component.cpp see_whether_allowed	abilities	
 003086A0	18			128	sdk	high	Thumb code: only the libraries have any			
 003086B2	24			128	sdk	high	Thumb code: only the libraries have any			
 003086CA	28			128	sdk	high	Thumb code: only the libraries have any			
@@ -9427,10 +9427,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308D00	16			128	samus	high	class 0077A6DC: vtable			
 00308D10	4			128	samus	high	class 0077A6DC: vtable			
 00308D14	448	8		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::answer	melee_hits melee_in_play	
-00308ED4	368	16		128	samus	high	file 128: between 00308D10 and 003092A0			
+00308ED4	368	16		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp choose_any	abilities	
 00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0			
 003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0			
-003092A0	504	28		128	samus	high	file 128: reads its variable 0077A678			
+003092A0	504	28		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp release_button	abilities	
 00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play samus_in_play	
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
@@ -11274,33 +11274,33 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038D43C	136	4			enemies	weak	related code 0.60, strength 1.5: callers	src/game/world/ground_path.cpp GroundPath::clear	ways ways_real	
 0038D4C4	540				enemies	weak	related code 0.68, strength 1.9: callers	src/game/world/ground_path.cpp GroundPath::add	ways ways_real	
 0038D6E0	204	4			enemies	weak	related code 0.61, strength 1.8: callers			
-0038D7AC	92	8		132	samus	high	class 0077B198: vtable			
+0038D7AC	92	8		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp turn_off	abilities, pulse_in_first_level	
 0038D808	4			132	samus	high	class 0077B198: vtable			
 0038D80C	64		create	132	samus	high	class 0077B198: create			
 0038D84C	4			132	samus	high	class 0077B198: vtable			
-0038D850	560	56		132	samus	high	class 0077B198: vtable			
-0038DA80	344	36		132	samus	high	class 0077B198: vtable			
-0038DBD8	292	12		132	samus	high	class 0077B198: vtable			
-0038DCFC	228	28		132	samus	high	class 0077B198: vtable			
-0038DDE0	116			132	samus	high	class 0077B198: vtable			
-0038DE54	232	8		132	samus	high	file 132: between 0038DDE0 and 0038DF3C			
+0038D850	560	56		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin_active	abilities, pulse_in_first_level	
+0038DA80	344	36		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp end_charging	abilities, pulse_in_first_level	
+0038DBD8	292	12		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp step_charging	abilities, pulse_in_first_level	
+0038DCFC	228	28		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin_charging	abilities, pulse_in_first_level	
+0038DDE0	116			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begins_to_play		
+0038DE54	232	8		132	samus	high	file 132: between 0038DDE0 and 0038DF3C	src/game/world/scanning_pulse.cpp ~CAbilityScanningPulse		
 0038DF3C	4		fields	132	samus	high	class 0077B198: fields			
-0038DF40	412	20		132	samus	high	file 132: between 0038DF3C and 0038E0DC			
-0038E0DC	112			132	samus	high	class 0077B198: vtable			
-0038E14C	16			132	samus	high	class 0077B198: vtable			
-0038E15C	1096	96		132	samus	high	file 132: reads its variable 0077B1FC			
-0038E5A4	276	8		132	samus	high	class 0077B198: vtable			
+0038DF40	412	20		132	samus	high	file 132: between 0038DF3C and 0038E0DC	src/game/world/scanning_pulse.cpp hide	abilities, pulse_in_first_level	
+0038E0DC	112			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp stops_playing		
+0038E14C	16			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.h renew	abilities, pulse_in_first_level	
+0038E15C	1096	96		132	samus	high	file 132: reads its variable 0077B1FC	src/game/world/scanning_pulse.cpp show_blocks	pulse_in_first_level	
+0038E5A4	276	8		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp left	pulse_in_first_level	
 0038E6B8	8		create	132	samus	high	class 0077B238: create			
 0038E6C0	1456	516	fields	132	samus	high	class 0077B238: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityScanningPulse::declare	registrations	
 0038EC70	44	4		132	samus	high	class 0077B238: vtable			
 0038EC9C	40	4		132	samus	high	class 0077B238: vtable			
-0038ECC4	376	40		132	samus	high	file 132: between 0038EC9C and 0038EE3C			
-0038EE3C	2016	188		132	samus	high	class 0077B198: vtable			
-0038F61C	520	80		132	samus	high	class 0077B198: vtable			
-0038F824	448	28		132	samus	high	class 0077B198: vtable			
-0038F9E4	352	40		132	samus	high	class 0077B198: constructor			
+0038ECC4	376	40		132	samus	high	file 132: between 0038EC9C and 0038EE3C	src/game/world/scanning_pulse.cpp lay_on	pulse_in_first_level	
+0038EE3C	2016	188		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp step	abilities, pulse_in_first_level	
+0038F61C	520	80		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp begin	abilities, pulse_in_first_level	
+0038F824	448	28		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp take_arguments	pulse_in_first_level	
+0038F9E4	352	40		132	samus	high	class 0077B198: constructor	src/game/world/scanning_pulse.cpp CAbilityScanningPulse	abilities, pulse_in_first_level	
 0038FB44	16			132	samus	high	class 0077B198: vtable			
-0038FB54	492	24		132	samus	high	class 0077B198: vtable			
+0038FB54	492	24		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp ~CAbilityScanningPulse		
 0038FD40	4			331	bosses	high	class 00782204: vtable			
 0038FD44	96	8	create	331	bosses	high	class 00782204: create			
 0038FDA4	684	20		331	bosses	high	file 331: reads its variable 007226D8			
@@ -15935,15 +15935,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E7D18	96	4			gui	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
 004E7D78	208				gui	likely	inside the block of GUI code			
 004E7E48	96	4			gui	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
-004E7EA8	388	4			gui	likely	inside the block of GUI code			
-004E802C	6960	60			gui	likely	inside the block of GUI code			
-004E9B5C	7328	64			gui	likely	related code 1.00, strength 2.0: callers, callees			
-004EB7FC	116	4			gui	likely	inside the block of GUI code			
-004EB870	1252	8			gui	likely	inside the block of GUI code			
+004E7EA8	388	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp keep_wave	minimap_wave	
+004E802C	6960	60			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp send_wave	minimap_wave	
+004E9B5C	7328	64			gui	likely	related code 1.00, strength 2.0: callers, callees	src/game/minimap/minimap.cpp send_wave	minimap_wave	
+004EB7FC	116	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp end_wave	minimap_wave	
+004EB870	1252	8			gui	likely	inside the block of GUI code	src/game/minimap/minimap_scenario.cpp take_wave_back	minimap_wave	
 004EBD54	148				gui	likely	inside the block of GUI code	src/game/minimap/minimap_signs.cpp open_way_between	minimap_signs minimap_signs_real	
 004EBDE8	7176	64			gui	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
-004ED9F0	84	4			gui	likely	inside the block of GUI code			
-004EDA44	1104	12		822	gui	high	class 00797FE8: vtable			
+004ED9F0	84	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp stop_wave_clock	minimap_wave	
+004EDA44	1104	12		822	gui	high	class 00797FE8: vtable	src/game/minimap/minimap_scenario.cpp step_lit	minimap_wave	
 004EDE94	112			822	gui	high	file 822: between 004EDA44 and 004EDF04			
 004EDF04	100			822	gui	high	class 00797FE8: vtable			
 004EDF68	16			822	gui	high	class 00797FE8: vtable			
@@ -15972,7 +15972,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EF448	4				gui	likely	inside the block of GUI code			
 004EF44C	24				gui	likely	inside the block of GUI code			
 004EF464	32				gui	likely	inside the block of GUI code			
-004EF484	536	24			gui	likely	inside the block of GUI code			
+004EF484	536	24			gui	likely	inside the block of GUI code	src/game/minimap/minimap_scenario.cpp step_one	minimap_wave	
 004EF69C	372	8			gui	likely	inside the block of GUI code			
 004EF810	832	36			gui	likely	inside the block of GUI code			
 004EFB50	692	28			gui	likely	inside the block of GUI code			
@@ -16095,7 +16095,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F88B4	8			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F88BC	68	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
 004F8900	48			945	gui	high	file 945: between 004F7CC8 and 004F8930			004F8930
-004F8930	3036	76		945	gui	high	file 945: reads its variable 0079C69C			
+004F8930	3036	76		945	gui	high	file 945: reads its variable 0079C69C	src/game/menus/hud.cpp show_abilities	pulse_in_first_level	
 004F950C	8			945	gui	high	file 945: between 004F8930 and 004F9744			
 004F9514	24			945	gui	high	file 945: between 004F8930 and 004F9744	src/game/menus/hud.cpp CHUD::step_harm	hud_of_the_dump	
 004F952C	536	36		945	gui	high	file 945: between 004F8930 and 004F9744	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
@@ -16107,8 +16107,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F9A50	20			945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump, drops_in_play	
 004F9A64	2104	56		945	gui	high	file 945: between 004F9744 and 004FA3D0	src/game/menus/hud.cpp CHUD::show_ammo	hud_of_the_dump, drops_in_play	
 004FA29C	308	36		945	gui	high	file 945: between 004F9744 and 004FA3D0			
-004FA3D0	1080	44		945	gui	high	file 945: reads its variable 0079C600			
-004FA808	2388	204		945	gui	high	file 945: between 004FA3D0 and 004FB1E8			
+004FA3D0	1080	44		945	gui	high	file 945: reads its variable 0079C600	src/game/menus/hud.cpp step_ability_signs	pulse_in_first_level	
+004FA808	2388	204		945	gui	high	file 945: between 004FA3D0 and 004FB1E8	src/game/menus/hud.cpp find_ability_signs	pulse_in_first_level	
 004FB15C	140	20		945	gui	high	file 945: between 004FA3D0 and 004FB1E8	src/game/menus/hud.cpp CHUD::show_aeion	hud_of_the_dump, drops_in_play	
 004FB1E8	5268	32		945	gui	high	class 0079C574: vtable			
 004FC67C	180	4		945	gui	high	file 945: between 004FB1E8 and 004FC7AC	src/game/menus/hud.cpp CHUD::choose_harm	hud_of_the_dump	
@@ -17830,7 +17830,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005871F4	148	4			graphics-engine	likely	related code 1.00, strength 2.2: callers, shared data, neighbors			
 00587288	20				unknown	none	no evidence			
 0058729C	60	4			graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
-005872D8	6116	28		89	graphics-engine	high	file 89: reads its variable 00777CA8			
+005872D8	6116	28		89	graphics-engine	high	file 89: reads its variable 00777CA8	src/game/graphics/billboards.cpp	shot_picture_corners, shot_picture_boxes	
 00588ABC	400	12			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::show	effect_in_level	
 00588C4C	216	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::add_part	cover_in_pass	
 00588D24	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors	src/game/graphics/cover_in_pass.h CoverInPass::stop	cover_in_pass	00588D2C
@@ -18050,45 +18050,45 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00593CD0	48	4		902	enemies	high	class 0079A78C: constructor			
 00593D00	160	4		902	enemies	high	class 0079A78C: vtable			
 00593DA0	152	4		902	enemies	high	class 0079A78C: vtable			
-00593E38	156	4		127	samus	high	class 0077A5CC: vtable			
+00593E38	156	4		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp turn_off	abilities	
 00593ED4	4			127	samus	high	class 0077A5CC: vtable			
-00593ED8	192	8			samus	likely	related code 1.00, strength 3.8: neighbors, callers, callees			
+00593ED8	192	8			samus	likely	related code 1.00, strength 3.8: neighbors, callers, callees	src/game/world/ability.cpp unlock	abilities	
 00593F98	4			132	samus	high	class 0077B198: vtable			00593F9C
 00593F9C	4			127	samus	high	class 0077A5CC: vtable			
 00593FA0	4			127	samus	high	class 0077A5CC: vtable			
 00593FA4	4			127	samus	high	class 0077A5CC: vtable			
-00593FA8	132	8		127	samus	high	class 0077A5CC: vtable			
+00593FA8	132	8		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp begin_active	abilities	
 0059402C	4			127	samus	high	class 0077A5CC: vtable			
 00594030	4			127	samus	high	class 0077A5CC: vtable			
-00594034	60			127	samus	high	class 0077A5CC: vtable			
-00594070	8			127	samus	high	file 127: between 00594034 and 005941F8			00594078
+00594034	60			127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp step_charging	abilities	
+00594070	8			127	samus	high	file 127: between 00594034 and 005941F8	src/game/world/ability.cpp turn_on	abilities	00594078
 00594078	384	4		127	samus	high	file 127: between 00594034 and 005941F8			
-005941F8	12			127	samus	high	class 0077A5CC: vtable			
+005941F8	12			127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp begin_charging	abilities	
 00594204	4			127	samus	high	class 0077A5CC: vtable			
 00594208	4			127	samus	high	class 0077A5CC: vtable			
 0059420C	168			127	samus	high	file 127: between 00594208 and 005943B8			
-005942B4	260	40		127	samus	high	file 127: between 00594208 and 005943B8			
+005942B4	260	40		127	samus	high	file 127: between 00594208 and 005943B8	src/game/world/ability.cpp begin	abilities	
 005943B8	4			127	samus	high	class 0077A5CC: vtable			
 005943BC	8			127	samus	high	class 0077A5CC: vtable			
 005943C4	4		fields	127	samus	high	class 0077A5CC: fields			
 005943C8	4			127	samus	high	class 0077A5CC: vtable			
 005943CC	4			127	samus	high	class 0077A5CC: vtable			
-005943D0	40			132	samus	high	class 0077B198: vtable			005943F8
-005943F8	392	84			samus	likely	related code 1.00, strength 4.7: callers, neighbors			
+005943D0	40			132	samus	high	class 0077B198: vtable	src/game/world/ability.cpp begin_unavailable	abilities	005943F8
+005943F8	392	84			samus	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/world/ability.cpp tell	abilities	
 00594580	4			127	samus	high	class 0077A5CC: vtable			
 00594584	4			127	samus	high	class 0077A5CC: vtable			
 00594588	4			129	samus	high	class 0077A768: vtable			0059458C
-0059458C	280			127	samus	high	class 0077A5CC: vtable			
-005946A4	180	4		127	samus	high	file 127: between 0059458C and 0059489C			
-00594758	64			127	samus	high	file 127: between 0059458C and 0059489C			
+0059458C	280			127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp aeion_has_changed	abilities	
+005946A4	180	4		127	samus	high	file 127: between 0059458C and 0059489C	src/game/world/ability.cpp settle	abilities	
+00594758	64			127	samus	high	file 127: between 0059458C and 0059489C	src/game/world/ability.cpp show_on_her	pulse_in_first_level	
 00594798	260	4		127	samus	high	file 127: between 0059458C and 0059489C			
-0059489C	44			127	samus	high	class 0077A5CC: vtable			
+0059489C	44			127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp step	abilities	
 005948C8	4			130	samus	high	class 0077AE38: vtable			005948CC
-005948CC	68	4		127	samus	high	class 0077A5CC: vtable			
+005948CC	68	4		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp begin	abilities	
 00594910	8			127	samus	high	class 0077A5CC: vtable			
-00594918	368	16		127	samus	high	class 0077A5CC: constructor			
+00594918	368	16		127	samus	high	class 0077A5CC: constructor	src/game/world/ability.cpp CAbility	abilities	
 00594A88	16			127	samus	high	class 0077A5CC: vtable			
-00594A98	252	12		127	samus	high	class 0077A5CC: vtable			
+00594A98	252	12		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.h CAbility	pulse_in_first_level	
 00594B94	212	44			unknown	none	no evidence	src/game/engine/fades.cpp	menu_fades_out_00594B94	
 00594C68	4		fields	686	samus	high	class 0078F79C: fields	src/game/combat/guns.h	registrations	
 00594C6C	676	24		690	samus	high	file 690: reads its variable 0078FAC4	src/game/combat/shots.cpp leave_gun	shots shots_in_levels	
@@ -19127,10 +19127,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B944C	12	4	returns constant	136	world	high	class 0077B47C: vtable			
 005B9458	56	4			unknown	none	no evidence	src/game/world/ground_path.h GroundPath::length	ground_walk	
 005B9490	100			132	samus	high	class 0077B198: vtable			
-005B94F4	76	12		132	samus	high	class 0077B198: vtable			
-005B9540	52			132	samus	high	class 0077B198: vtable			
+005B94F4	76	12		132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.cpp color	pulse_in_first_level	
+005B9540	52			132	samus	high	class 0077B198: vtable	src/game/world/scanning_pulse.h can_be_turned_off	abilities, pulse_in_first_level	
 005B9574	40			132	samus	high	class 0077B198: vtable			
-005B959C	452	12		132	samus	high	file 132: between 005B9574 and 005B9760			
+005B959C	452	12		132	samus	high	file 132: between 005B9574 and 005B9760	src/game/world/scanning_pulse.cpp find_blocks	pulse_in_first_level	
 005B9760	12	4	returns constant	132	samus	high	class 0077B238: vtable			
 005B976C	12	4	returns constant	132	samus	high	class 0077B198: vtable			
 005B9778	12	4	returns constant	331	bosses	high	class 00782204: vtable			
@@ -20248,12 +20248,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E32B8	12	4	returns constant	839	engine	high	class 00798904: vtable			
 005E32C4	12				enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
 005E32D0	12	4	returns constant	902	enemies	high	class 0079A78C: vtable			
-005E32DC	52			127	samus	high	class 0077A5CC: vtable			
-005E3310	68	4		127	samus	high	class 0077A5CC: vtable			
+005E32DC	52			127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp can_be_turned_on	abilities	
+005E3310	68	4		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp color	pulse_in_first_level	
 005E3354	48	4		127	samus	high	file 127: between 005E3310 and 005E3384			
-005E3384	84	4		127	samus	high	class 0077A5CC: vtable			
+005E3384	84	4		127	samus	high	class 0077A5CC: vtable	src/game/world/ability.cpp has_enough_aeion	abilities	
 005E33D8	4			127	samus	high	class 0077A5CC: vtable			005E33DC
-005E33DC	56			127	samus	high	file 127: between 005E33D8 and 005E3414			
+005E33DC	56			127	samus	high	file 127: between 005E33D8 and 005E3414	src/game/world/ability.cpp can_be_turned_off	abilities	
 005E3414	12	4	returns constant	127	samus	high	class 0077A5CC: vtable			
 005E3420	12	4	returns constant	686	samus	high	class 0078F79C: vtable			
 005E342C	12	4	returns constant	687	samus	high	class 0078F8A0: vtable			

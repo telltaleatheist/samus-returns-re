@@ -3,7 +3,9 @@
 #pragma once
 #include <functional>
 
+#include "game/base/list.h"
 #include "game/base/string.h"
+#include "game/base/string_id.h"
 #include "game/data/pack_files.h"
 
 namespace msr::game {
@@ -20,6 +22,7 @@ struct Take {
     String m_skip_script;                            // +0x0CC
     String m_last_script;                            // +0x0E0
     bool m_can_be_skipped = false;                   // +0x109; 0x0059C40C asks
+    List<StringId> m_actors;                         // of a list of the original's: whom of the game each of its actors stands for (its +0x08), without those that are made for it (its +0x30)
 };
 
 // *0x0076F320

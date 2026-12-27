@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Samus's Aeion abilities, ours (src/game/world/ability.h, scanning_pulse.h, ability_component.h) against the original's: the whole step of her part (0x309840) with what its
+buttons ask (0x301174, 0x3092A0, 0x307A68, 0x307364), whether they may be used (0x308514), and the states that the Scan Pulse (0x38F9E4) and a plain ability (0x594918) go through
+as they are given to her, chosen, turned on, run out of Aeion, and are turned off by what happens to her. After each request her part, both abilities and the Aeion are compared.
+
+There are no effects, pictures, map or blocks: what the pulse shows is left out, and that she keeps them while she goes from one sub-area to another. Stood in for: her items, the action's tag (0x1ED38C), who plays (0x1A5654), the blow
+(0x3017F0, 0x300E40), scripts (0x18406C, 0x20F0F0), the menus and sounds. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import collections
+import os
+from pathlib import Path
+import random
+import struct
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import life as base  # noqa: E402
+from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
+
+NAMES = {0x707D2C: b"ABILITY", 0x708C6C: b"ScanningPulse", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708D8C: b"SPECIALENERGY",
+         0x708514: b"Ignore Ability Activation", 0x7086C8: b"ITEM_CURRENT_SPECIAL_ENERGY", 0x7086D8: b"ITEM_MAX_SPECIAL_ENERGY", 0x708D98: b"Spin Jump", 0x70E1C4: b"specialab",
+         0x708230: b"", 0x768660: b""}
+PULSE, WAVE = b"ScanningPulse", b"EnergyWave"
+ITEMS = {PULSE: b"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", WAVE: b"ITEM_SPECIAL_ENERGY_ENERGY_WAVE"}
+COST, CHARGES = bits(300), bits(0.5)      # as good as any
+NO_TANK = guest.RETURN + 0x910
+found, now = collections.Counter(), {}
+
+
+def give_item():
+    named = {guest.hash_of(each): each.decode() for each in (*ITEMS.values(), b"ITEM_CURRENT_SPECIAL_ENERGY")}
+    amounts[named[guest.arg(1)]] = uc.reg_read(base.S0)
+    return 0
+
+
+STANDS = {each: lambda: 0 for each in (0x3017F0, 0x300E40, 0x18406C, 0x20F0F0, 0x2499C8, 0x1A4D30, 0x1AE62C, 0x270C3C, 0x1A3BEC, 0x6A3ED0, 0x14CFB0, 0x14D830, 0x189320, 0x1C8ED8,
+                                       0x5B959C, 0x4A48E0, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x49DFC4, 0x47BD24, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x103580, 0x1B1CA8, 0x19BB6C)} | {
+    0x1A5654: lambda: now["entity"], 0x1A9FE0: give_item, 0x1ED38C: lambda: now["ignores"], 0x1300C8: lambda: now["loading"],
+    0x1E9878: lambda: {"ABILITY": now["part"], "SPECIALENERGY": now["aeion"]}.get(guest.said(guest.arg(1)), 0), 0x1EB828: lambda: 1, NO_TANK: lambda: 0}
+for at, its in STANDS.items():
+    if at in guest.HOOKS:
+        uc.hook_del(guest.HOOKS.pop(at))
+    guest.CALLED[at] = its
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
+class Original:
+    def __init__(self):
+        guest.begin()
+        for at, text in NAMES.items():
+            guest.new_name(at, text)
+        uc.mem_write(guest.GAME, bytes(0x1C00))
+        guest.put(guest.GAME + 0x374, bits(1))
+        uc.mem_write(guest.GAME + 0x13CC, b"\1")
+        guest.put(guest.GAME + 0x170, table := room(0x40))
+        guest.put(table + 0x18, NO_TANK)                    # no reserve of Aeion
+        amounts.clear()
+        guest.put(0x77B1B8 + 0x38, COST)                    # the pulse's tunables
+        guest.put(0x77B1B8 + 0x3C, bits(6), bits(1500))
+        guest.put(0x77B1B8 + 0x74, CHARGES)
+        guest.put(0x77A678 + 0x50, bits(0.25), bits(1.0))
+        guest.put(0x76F320, room(0xC70))
+        guest.put(0x76F240, room(0x1C8))
+        self.entity, self.aeion, self.input, self.items, self.part = (room(size) for size in (0x1C8, 0x40, 0xCC0, 0x64, 0xD4))
+        now.update(entity=self.entity, part=self.part, aeion=self.aeion, ignores=0, loading=0)
+        guest.call(0x309C48, self.part)
+        for each in (self.part, self.aeion, self.input, self.items):
+            guest.put(each + 8, self.entity)
+        guest.put(self.aeion + 0x30, bits(1000), bits(1000))
+        handle = room(12)
+        guest.put(handle, 0, 1, self.aeion)
+        guest.put(self.part + 0xA0, handle)
+        guest.put(self.part + 0x74, room(24 * 20))
+        guest.put(self.entity + 0x13C, self.input)
+        guest.put(self.entity + 0x15C, room(0x40))
+        guest.put(self.entity + 0x18C, self.items)
+        guest.put(self.entity + 0x3C, guest.name(b"samus"))
+        uc.mem_write(self.entity + 0x1C4, b"\1")
+        self.abilities = []
+        for its, size, begins, slot in ((PULSE, 0x260, 0x38F9E4, 0x38F61C), (WAVE, 0x140, 0x594918, 0x5948CC)):
+            kind, one = room(0x18), room(size)
+            guest.new_name(kind, its)
+            guest.new_name(kind + 0x14, ITEMS[its])
+            guest.call(begins, one)
+            if its == WAVE:
+                guest.put(one + 0x4C, bits(100))
+            guest.call(slot, one, self.part, kind)
+            self.abilities.append(one)
+        listed = room(8)
+        guest.put(listed, *self.abilities)
+        guest.put(self.part + 0x30, listed, 2, 2)
+
+    def state(self, one):
+        return word(one + 0x3C) if word(one + 0x3C) != 7 else word(word(one + 0x10) + 8)
+
+    def do(self, what, *given):
+        part = self.part
+        if what == "item":
+            amounts[ITEMS[(PULSE, WAVE)[given[0]]].decode()] = bits(given[1])
+        elif what == "aeion":
+            uc.reg_write(base.S0, given[0])
+            guest.call(0x168724, self.aeion)
+        elif what == "unlock":
+            guest.call(0x593ED8, self.abilities[given[0]], given[1])
+        elif what == "step":
+            now["ignores"], deaf, now["loading"], allowed, delta, count, *messages = given
+            uc.mem_write(self.input + 0xC33, bytes([deaf]))
+            uc.mem_write(guest.GAME + 0x13CC, bytes([allowed]))
+            guest.put(part + 0x70, count)
+            for i in range(count):
+                action, event, value = messages[3 * i:3 * i + 3]
+                uc.mem_write(word(part + 0x74) + 24 * i, struct.pack("<HB17xI", action, event, value))
+            uc.reg_write(base.S0, delta)
+            guest.call(0x309840, part)
+        else:
+            guest.call({"any": 0x308ED4, "off": 0x3080C0, "level": 0x306978, "turned": 0x3009BC, "begins": 0x3054FC, "over": 0x305BB0}[what], part, *given)
+        chosen = word(part + 0x48)
+        w = lambda at: f"{word(at):x}"            # noqa: E731
+        lines = [f"part {self.abilities.index(chosen) if chosen else -1} {word(part + 0x4C)} {w(part + 0x50)} {byte(part + 0x7C)} {w(part + 0x80)} {byte(part + 0x84)} "
+                 f"{byte(part + 0x85)} {byte(part + 0x86)} {byte(part + 0x99)} aeion {w(self.aeion + 0x34)}"]
+        lines += [f"ability {self.state(one)} {byte(one + 0x55)} {w(one + 0x5C)}" for one in self.abilities]
+        pulse = self.abilities[0]
+        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)}"]
+
+
+def requests(rng):
+    a = rng.choice
+    some = lambda chance: int(rng.random() < chance)     # noqa: E731
+    for i in (0, 1):
+        if some(0.85):
+            yield ("unlock", i, 1)
+    if some(0.9):
+        yield ("any",)
+    down = 0
+    for _ in range(rng.randrange(20, 60)):
+        way = rng.random()
+        if way < 0.91:
+            messages = []
+            if down:
+                down -= 1
+                messages += [0x100, 2 if down else 3, 0]
+            elif some(0.3):
+                down = a((1, 2, 3, 4, 12))
+                messages += [0x100, 1, 0]
+            if some(0.1):
+                messages += [*a(((0x400, 1, bits(1)), (0x400, 1, bits(1)), (0x200, 1, bits(1)), (0x200, 1, bits(-1)), (0x400, 1, bits(-1))))]
+            if some(0.05):
+                messages += [a((0x10, 0x40)), 2, 0]
+            yield ("step", some(0.02), some(0.02), some(0.01), 1 - some(0.01), bits(a((1 / 30, 1 / 30, 0.1, 0.2))), len(messages) // 3, *messages)
+        elif way < 0.95:
+            yield ("aeion", bits(a((1000, 1000, 450, 299, 90, 0))))
+        elif way < 0.96:
+            yield ("item", a((0, 1)), a((0, 1, 1)))
+        elif way < 0.97:
+            yield ("unlock", a((0, 1)), a((0, 1, 1)))
+        else:
+            yield a((("any",), ("off", 0), ("off", 1), ("level",), ("turned",), ("begins",), ("over",)))
+
+
+def main():
+    rng = random.Random("abilities")
+    ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def send(*line):
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        said = []
+        while (its := ours.stdout.readline()) not in (".\n", ""):
+            said.append(its.rstrip("\n"))
+        return said
+
+    count, before = 0, None
+    for _ in range(80):
+        theirs = Original()
+        send("new")
+        for line in requests(rng):
+            wanted, got = theirs.do(*line), send(*line)
+            count += 1
+            if wanted != got:
+                raise SystemExit(f"request {count}: {line}\n  before   {before}\n  original {wanted}\n  ours     {got}")
+            states = [each.split(" ")[1] for each in wanted[1:3]]
+            for i, state in enumerate(states):
+                if before and state != before[i]:
+                    found[f"{'pulse' if i == 0 else 'wave'} {state}"] += 1
+            found["refused"] += wanted[0].split(" ")[2] == "1"
+            before = states
+    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused"):
+        if found[each] < 3:
+            raise SystemExit(f"hardly any case of {each}: {found}")
+    print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))
+
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 #include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
@@ -9,6 +10,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/widget_call.h"
 #include "game/reflection/declare.h"
+#include "game/world/ability_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
@@ -31,6 +33,53 @@ CDisplayObject* harm_light(const CHUD* hud) {
 const CLifeComponent* life_of_player() {
     const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
     return player ? life_of(*player) : nullptr;
+}
+
+// What the cross has at the top, the left, the right and below, and how each icon looks: when she lacks it, when it can't be used now, and else. @ 0x00761818
+struct AbilityLook {
+    const char* m_name;
+    Color m_colors[3];
+};
+constexpr AbilityLook kAbilityLooks[CHUD::kAbilities] = {
+    {"ScanningPulse", {{0.0667f, 0.2549f, 0.3412f, 1}, {0.0274f, 0.8068f, 0.996f, 0.6f}, {0.0274f, 0.8068f, 0.996f, 1}}},
+    {"EnergyShield", {{0.0667f, 0.2549f, 0.3412f, 1}, {0, 1, 0, 0.6f}, {0, 1, 0, 1}}},
+    {"EnergyWave", {{0.0667f, 0.2549f, 0.3412f, 1}, {1, 0.75f, 0, 0.6f}, {1, 0.75f, 0, 1}}},
+    {"PhaseDisplacement", {{0.0667f, 0.2549f, 0.3412f, 1}, {0.9882f, 0.3058f, 1, 0.6f}, {0.9882f, 0.3058f, 1, 1}}},
+};
+constexpr Color kHasNone{0.062f, 0.219f, 0.298f, 1}, kHasIt{0.298f, 0.407f, 0.529f, 1};
+constexpr uint32_t kGlowFrames = 21, kBurstFrames = 15, kBurstPictures = 13;
+constexpr float kGlowAlpha[kGlowFrames] = {0.1f, 0.1f, 0.15f, 0.15f, 0.15f, 0.25f, 0.25f, 0.3f, 0.35f, 0.4f, 0.4f, 0.4f, 0.4f, 0.5f, 0.45f, 0.4f, 0.3f, 0.25f, 0.2f, 0.15f, 0.15f};   // @ 0x006C8420
+constexpr float kFxAlpha = 0.8f;
+
+// Of one that is on. The burst's last frames have the same picture, and go out. @ 0x006C8474, 0x0079C600
+void glow(const CHUD::AbilitySign& sign, const AbilityLook& look, const CAbility& its) {
+    auto* const still = part_of<CDisplayObject>(sign.m_parts.get(), "FX_Static");
+    auto* const moves = part_of<CSprite>(sign.m_parts.get(), "FX_Dynamic");
+    Color color = look.m_colors[2];
+    if (its.state() == CAbility::kCharging) {
+        color.a = crt::canonical((its.m_wait > 0 ? 1.0f - crt::canonical(crt::canonical(its.m_wait - its.m_seconds) / its.m_wait) : 1.0f) * kFxAlpha);
+        if (still) still->set_enabled(true), still->set_color(color);
+        if (moves) moves->set_enabled(false);
+        return;
+    }
+    const uint32_t frame = sign.m_frame;
+    if (still) {
+        still->set_enabled(frame < kGlowFrames);
+        if (frame < kGlowFrames) color.a = kGlowAlpha[frame], still->set_color(color);
+    }
+    if (!moves) return;
+    moves->set_enabled(frame < kBurstFrames);
+    if (frame >= kBurstFrames) return;
+    color.a = (frame == 13 ? 0.66f : frame == 14 ? 0.33f : 1.0f) * kFxAlpha;
+    moves->set_color(color);
+    const uint32_t picture = std::min(frame + 1, kBurstPictures);
+    const char name[] = {'F', 'X', '_', static_cast<char>('0' + picture / 10), static_cast<char>('0' + picture % 10), 0};
+    moves->set_picture(String(name));
+}
+
+const CAbilityComponent* abilities_of_player() {
+    const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
+    return player ? abilities_of(*player) : nullptr;
 }
 
 }  // namespace
@@ -134,16 +183,19 @@ void CHUD::leave_low_energy() {
     light->start_fading(-1);
 }
 
-// Left out: that it waits while the pause menu is open (its +0x151), the abilities' cross (0x004F7CE0) and Aeion that is used up (0x004F8930).
+// Left out: that it waits while the pause menu is open (its +0x151), and the circle that fills as she ends two abilities at once (in 0x004F7CE0): there is one.
 void CHUD::step(float seconds) {
     if (m_menu && g_menus && !g_menus->m_pauses_game && !g_menus->m_pauses_game_too) {
         if ((m_next_harm == Harm::kNothing ? m_harm : m_next_harm) == Harm::kNone) choose_harm();
         step_harm(seconds);
+        for (const auto& each : m_cancel_signs)          // in 0x004F7CE0
+            if (each.get()) each.get()->set_enabled(false);
+        step_ability_signs();
     }
     CDisplayObjectContainer::step(seconds);
 }
 
-// Left out: the tanks, which only the menu sets, and the cross of the abilities (0x004FA808).
+// Left out: the tanks, which only the menu sets.
 void CHUD::on_entered(const WidgetEvent& event) {
     CDisplayObjectContainer::on_entered(event);
     if (event.m_widget.get() != this) return;
@@ -152,6 +204,65 @@ void CHUD::on_entered(const WidgetEvent& event) {
         keep_part(m_ammo[kind].m_icon, status, kAmmo[kind].m_icon);
         keep_part(m_ammo[kind].m_counter, status, kAmmo[kind].m_counter);
         keep_part(m_ammo[kind].m_selection, status, kAmmo[kind].m_selection);
+    }
+    find_ability_signs();
+}
+
+void CHUD::find_ability_signs() {
+    const auto* const cross = part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(part_of<CDisplayObjectContainer>(this, "UpperComposition"), "SpecialAbilitiesIconsComposition"), "AbilitiesSelector");
+    for (size_t i = 0; i < kAbilities; ++i) keep_part(m_ability_signs[i].m_parts, cross, kAbilityLooks[i].m_name);
+    static constexpr const char* kCorners[] = {"TL", "TR", "BL", "BR"};
+    for (size_t i = 0; i < m_corners.size(); ++i) {
+        keep_part(m_cancel_signs[i], cross, std::string("Cancel") + kCorners[i]);
+        keep_part(m_corners[i], cross, std::string("Closure") + kCorners[i]);
+    }
+}
+
+// One that isn't ported is one that she lacks. Left out: how it blinks while a tutorial locks the abilities.
+void CHUD::show_abilities() {
+    const CAbilityComponent* const part = abilities_of_player();
+    if (!part) return;
+    bool has_any = false;
+    for (size_t i = 0; i < kAbilities; ++i) {
+        AbilitySign& sign = m_ability_signs[i];
+        const AbilityLook& look = kAbilityLooks[i];
+        const CAbility* const its = part->ability(StringId(look.m_name));
+        const bool has = its && its->is_unlocked();
+        has_any = has_any || has;
+        if (i == 1) paint(m_corners[0].get(), has ? kHasIt : kHasNone);
+        if (i == 2) paint(m_corners[1].get(), has ? kHasIt : kHasNone);
+        if (i == 3) paint(m_corners[2].get(), has ? kHasIt : kHasNone), paint(m_corners[3].get(), has ? kHasIt : kHasNone);
+        const bool chosen = has && its == part->m_chosen;
+        if (auto* const frame = part_of<CSprite>(sign.m_parts.get(), "Frame")) {
+            frame->set_color(chosen ? Color{1, 1, 1, 1} : has ? kHasIt : kHasNone);
+            frame->set_picture(String(chosen ? "ButtonSpecialHabilities_Selected" : "ButtonSpecialHabilities_Normal"));
+        }
+        if (auto* const icon = part_of<CDisplayObject>(sign.m_parts.get(), "Icon")) {
+            icon->set_enabled(has);
+            const Color& color = look.m_colors[!has || its->state() < CAbility::kReady ? 0 : its->is_on() ? 2 : 1];
+            if (has && icon->is_fading()) icon->fade_to(color);
+            else if (has) icon->set_color(color);
+        }
+        if (has && its->is_on()) {
+            glow(sign, look, *its);
+            continue;
+        }
+        for (const char* const name : {"FX_Static", "FX_Dynamic"})
+            if (auto* const fx = part_of<CDisplayObject>(sign.m_parts.get(), name)) fx->set_enabled(false);
+        sign.m_frame = sign.m_steps = 0;
+    }
+    if (m_menu) m_menu->show_abilities(has_any);
+}
+
+void CHUD::step_ability_signs() {
+    const CAbilityComponent* const part = abilities_of_player();
+    if (!part) return;
+    for (size_t i = 0; i < kAbilities; ++i) {
+        AbilitySign& sign = m_ability_signs[i];
+        const CAbility* const its = part->ability(StringId(kAbilityLooks[i].m_name));
+        if (!its || !its->is_on()) continue;
+        glow(sign, kAbilityLooks[i], *its);
+        if (its->state() == CAbility::kActive && ++sign.m_steps == 2) sign.m_frame = (sign.m_frame + 1) % kGlowFrames, sign.m_steps = 0;
     }
 }
 
@@ -200,6 +311,7 @@ CallAnswer CHUD::call(uint32_t name, const CallArguments* arguments) {
             break;
         case "UpdatePlayerSpecialEnergy"_name: show_aeion(); break;
         case "UpdateSecondaryGunsInfo"_name: show_ammo(); break;
+        case "UpdateAbilitySelector"_name: show_abilities(); break;
         case "OnContinuousDamageStart"_name:
             if (!m_harm_goes_on) m_harm_goes_on = true, choose_harm();
             break;

@@ -313,6 +313,29 @@ int main() {
             const int32_t column = static_cast<int32_t>(words.next()), row = static_cast<int32_t>(words.next());
             const Vector2 at = her_mark_place(map.m_shown->m_data, column, row);
             std::printf("%x %x %x %x %x %x\n", std::bit_cast<uint32_t>(color.r), std::bit_cast<uint32_t>(color.g), std::bit_cast<uint32_t>(color.b), std::bit_cast<uint32_t>(color.a), std::bit_cast<uint32_t>(at.x), std::bit_cast<uint32_t>(at.y));
+        } else if (what == "lights") {
+            map.m_shown = &map.m_maps.at(words.next());
+            MinimapScenario& its = *map.m_shown;
+            set_states(its, bytes_of(words.text()));
+            its.m_lit.clear(), its.m_wave_clock = -1, its.m_cells_changed = false;
+            map.m_wave_is_on = false;
+            map.m_last_column = static_cast<int32_t>(words.next()), map.m_last_row = static_cast<int32_t>(words.next());
+        } else if (what == "wave") {
+            const std::string which = words.text();
+            MinimapScenario& its = *map.m_shown;
+            if (which == "begins") map.begin_wave();
+            if (which == "done") map.wave_is_done();
+            if (which == "ends") map.end_wave(words.next());
+            if (which == "stops") map.stop_wave_clock();
+            if (which == "steps") map.step_lights(words.real());
+            if (which == "moves") {
+                const int32_t column = static_cast<int32_t>(words.next()), row = static_cast<int32_t>(words.next());
+                map.move_wave(column, row);
+                map.m_last_column = column, map.m_last_row = row;
+            }
+            std::printf("wave %d %x %d %s\n", map.m_wave_is_on, std::bit_cast<uint32_t>(its.m_wave_clock), its.m_cells_changed, hex_of(states_of(its)).c_str());
+            for (const LitSquare& each : its.m_lit)
+                std::printf("lit %d %x %d %x\n", static_cast<int>(each.m_cell - its.m_cells.data()), std::bit_cast<uint32_t>(each.m_seconds), each.m_is_steady, std::bit_cast<uint32_t>(each.m_progress));
         } else if (what == "do") {
             const std::string which = words.text();
             MinimapScenario& its = *map.m_shown;

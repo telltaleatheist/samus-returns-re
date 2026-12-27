@@ -279,7 +279,7 @@ struct Death {
             check(menu.m_state == CIngameMenu::kPlay && !menu.m_is_changing && (shown.m_shown == wanted_life || (shown.m_phase == HudNumber::kComes && shown.m_wanted == wanted_life)), of + "the HUD is there, with her energy");
             const CDisplayObject* const aeion = menu.m_composition.get()->find(String("UpperComposition.StatusComposition.SpecialEnergyBarComponents"));
             const int of_aeion = aeion ? seen_of_menu(*aeion) : 0;
-            check(of_aeion > 0 && seen_of_menu(*menu.m_composition.get()) == 3 + of_aeion && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled, of + "and of the menu nothing but her energy, the missiles and their icon, and the bar of Aeion is seen");
+            check(aeion && of_aeion == 0 && seen_of_menu(*menu.m_composition.get()) == 3 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled, of + "and of the menu nothing but her energy, the missiles and their icon is seen: no bar of Aeion, as she has no ability");
             stands = at;
             seen.after(samus);
         }

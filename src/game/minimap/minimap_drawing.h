@@ -22,7 +22,7 @@ struct MapPicture {
 inline constexpr const char* kMapTexture = "gui/textures/texturehud.bctex";
 inline constexpr Vector2 kMapSquare{0.03125f, 0x1.5553fp-5f};   // CMinimap +0x17C, 10 pixels each way
 
-// `progress`: 1 once a square that lights up is done. `is_steady`: what the Scan Pulse lit up is left out. @ 0x001AF148
+// `progress`: 1 once a square that lights up is done. `is_steady`: it isn't one of which nothing was known before the Scan Pulse. @ 0x001AF148
 Color square_color(const MinimapCell& cell, float progress, bool is_steady);
 // Where on the texture the square's picture is. @ 0x001AEFE0
 Vector2 square_part(const Minimap& map, const MinimapCell& cell, bool is_steady);
@@ -39,7 +39,7 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
 
-// All of the map that is shown, without what a Scan Pulse lights up, the player's own marks and the flashes about something that was found. `seconds` moves her mark. Empty
+// All of the map that is shown, without the player's own marks and the flashes about something that was found. `seconds` moves her mark. Empty
 // without a map. @ 0x0016A454, 0x0016A700, 0x0016A954
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds);
 

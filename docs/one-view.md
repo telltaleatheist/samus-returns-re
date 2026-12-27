@@ -5,7 +5,7 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 
 | the game shows | what of the lower screen is seen | where |
 |---|---|---|
-| play, a scene, a message | the HUD's upper panel: energy, tanks, missiles, Aeion ([menus.md](menus.md), "The HUD") | the upper left corner; not while the whole map is open, and not while the picture is black or becomes so, but for a door that does it for a moment: there it stays, as the small map does |
+| play, a scene, a message | the HUD's upper panel: energy, tanks, missiles, and once she has an ability Aeion and the cross of the abilities, which is at the left on the 3DS and below the rest here ([menus.md](menus.md), "The HUD") | the upper left corner; not while the whole map is open, and not while the picture is black or becomes so, but for a door that does it for a moment: there it stays, as the small map does |
 | the title | the line that says what to press | below the game's name, `title_down` |
 | the files, the story, the questions after her death | all of it | the middle, and the view is darkened under it |
 | an elevator's ride | the map of the world | the upper right corner, on a dark ground of its own |

@@ -1,6 +1,6 @@
 # Samus's melee: the blow with her cannon
 
-Her part "ABILITY" does it (`CAbilityComponent`, `ability_component.h`; record 0x77A658, vtable 0x6CFF78, 0xD4 bytes), the same that holds her Aeion abilities in the original. It hears the button by a listener of its own at the
+Her part "ABILITY" does it (`CAbilityComponent`, `ability_component.h`; record 0x77A658, vtable 0x6CFF78, 0xD4 bytes), the same that holds her Aeion abilities ([abilities.md](abilities.md)). It hears the button by a listener of its own at the
 input part ([input.md](input.md)), and goes over to whoever plays, Samus or the ball ([entities.md](entities.md)). Its settings are a `CCharClassAbilityComponent` (record 0x77B2C4, vtable 0x6DB0DC, 0x3C bytes): whether she aims at what
 a blow threw back, and an effect and a sound for a kill.
 
@@ -77,8 +77,6 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
   "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
-- **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
-  there, so none is ever active.
 - **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3): the boost isn't ported. While it holds on to a wall (2) she can't either, and that is asked; on oil and on something that turns she may.
 - What the tutorial of the melee waits for (0x22DB04).
 

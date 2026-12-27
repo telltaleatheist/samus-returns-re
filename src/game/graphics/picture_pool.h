@@ -138,7 +138,7 @@ struct PictureGroupSettings {
     float m_any_brightness = 0.0f;       // +0x1C, by chance up to so much is added to all three colors of a picture, or taken from them
     float m_any_color[4] = {0, 0, 0, 0};   // +0x20, the same for each part
     bool m_adds = false;                 // +0x30, their light is added to what is behind them
-    // +0x34 not kept, 4 bytes: the item's +0x2AC (BillboardItem::fill)
+    bool m_are_boxes = false;            // +0x34, a number there: boxes with the picture on each side, not flat ones
     bool m_depth_test = true;            // +0x38
     bool m_turned = false;               // +0x39, their turns count
     bool m_on = true;                    // +0x3A
@@ -170,6 +170,8 @@ class PicturePool {                              // *0x0076F2A4 @ 0x00189320
     PictureGroup* group(int32_t id) const;       // or null. @ 0x001C8ED8
     void step(float delta);                      // @ 0x003A8108
     void end();                                  // out of the world's pass
+    void drop(int32_t id);                       // that group is gone; its number stays its own. @ 0x001367F4
+    void drop_strips(const StringId& bank);      // @ 0x00136368
 
     // Strips and movements are kept in banks, by a bank's name and their own; of two with one name the first is found. The original's banks have room for 16.
     void add_strip(const StringId& bank, const PictureStrip& strip);               // @ 0x0014D830
@@ -183,7 +185,7 @@ class PicturePool {                              // *0x0076F2A4 @ 0x00189320
         StringId m_name;
         std::deque<Kept> m_all;                  // where each is stays the same: pictures point to them
     };
-    std::vector<std::unique_ptr<PictureGroup>> m_groups;   // +0x00, by their numbers; a map there
+    std::vector<std::unique_ptr<PictureGroup>> m_groups;   // +0x00, by their numbers, null: gone; a map there
     std::deque<Bank<PictureStrip>> m_strips;               // +0x34, the same
     std::deque<Bank<PictureMovement>> m_movements;         // +0x64, the same
     uint32_t m_next_order = 1;                   // *0x00705518

@@ -294,6 +294,7 @@ void Blocks::turn(BlockGroup& group, bool on) {
         for (Block& block : group.m_blocks) turn_off(block);
         m_space.remove(group.m_collider);
     }
+    block_group_has_turned(group, on);
 }
 
 void Blocks::turn_off(Block& block) {

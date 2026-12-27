@@ -129,6 +129,7 @@ PoolItem* show_block(BlockKind kind, const Matrix& place) {
     return model ? add_large_item(*layer, *model, place, true) : nullptr;
 }
 void hide_block(PoolItem& item) { drop_large_item(*layer, item); }
+void block_group_has_turned(BlockGroup&, bool) {}
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
     add("changed %u %td %d %d", block.m_group->m_id, &block - block.m_group->m_blocks.data(), int(from), int(block.m_state));
     if (block.m_state != BlockState::kCovered) add(" %d", quiet);

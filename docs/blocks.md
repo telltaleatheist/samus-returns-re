@@ -83,6 +83,8 @@ Both rules outlast a level: nothing sets them back.
 
 **What is seen of a block** is a copy of the model for its kind, `maps/blocks/breakable_block_<kind>/`, in the large pool (docs/scene.md). As it comes back it grows out of its middle (0x1EB854); placing the copy again (0x1E9680) also makes its bounds as large as it is.
 
+**The Scan Pulse** is told of each group that is turned (0x1AACA0): [abilities.md](abilities.md), "The Scan Pulse".
+
 **Blocks that no sub-area has** (0x161094) get a group of their own, `bg_SubArea__NO_SUBAREA_RUNTIME`. For the actors there is such a group too, and that is turned on; for the blocks nothing was found that does. On the cartridge no level has such a block.
 
 **Creatures' ways:** a block can fill a polygon of the air that creatures go through ([ways.md](ways.md)), and opens it while it is broken (+0x48, 0x1E51BC).
@@ -108,7 +110,6 @@ other blocks are whole again whenever the level is loaded. Both have room for 32
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - **Sounds** of a change (0x180FC4). What the lower screen's map is told of it is ported: [minimap.md](minimap.md), "Hidden ways". The effects are ported: [effects.md](effects.md), "Fired once".
 - **What 0x1BCE0C is told** of each block that stands again: an object of its own at the game object's +0x1464, not the lower screen's map.
-- **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.
 
 **Tests:** `take_blocks_back_0014C6A8` and `keep_blocks_001AB1F8` (what is saved), `samus_dies` and `elevator_in_play` (that a block stays broken after a death, a ride there and back, and Continue), `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `missiles_into_blocks` (the same for what flies as an actor of its own, through 0x2E3234), `bombs_into_blocks` (the blast of bombs, through 0x2A5554), `blocks_real` (the player's 17 files, each group turned on and off),
 `samus_on_blocks` (Samus falls on blocks of weights and bombs, goes over them, stands on them while time is slow and falls through as it is itself again, through her whole step 0x2C6478 with 0x2CA028, 0x5AB214 and 0x2DE6F4; no action has a tag there, so hanging and climbing aren't covered),

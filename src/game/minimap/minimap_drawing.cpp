@@ -158,16 +158,22 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     if (!map.m_shown) return {};
     MinimapScenario& its = *map.m_shown;
     const SpriteItem* const no_ways = item_of(kNoWays);
+    const auto look_of = [&](const MinimapCell& cell) {      // the last of its lights is what the original leaves it with
+        const auto its_light = std::find_if(its.m_lit.rbegin(), its.m_lit.rend(), [&](const LitSquare& each) { return each.m_cell == &cell; });
+        return its_light == its.m_lit.rend() ? LitSquare{} : *its_light;
+    };
     for (int32_t row = 0; row < its.m_data.m_rows; ++row)
         for (int32_t column = 0; column < its.m_data.m_columns; ++column) {
             const MinimapCell& cell = *its.cell(column, row);
-            const Vector2 part = square_part(map, cell, true), place{canonical(kMapSquare.x * static_cast<float>(column)), canonical(kMapSquare.y * static_cast<float>(its.m_data.m_rows - row - 1))};
-            layers[0].push_back({place, kMapSquare, {part.x, part.y, kPart, kPartDown, 0}, square_color(cell, 1, true)});
+            const LitSquare look = look_of(cell);
+            const Vector2 part = square_part(map, cell, look.m_is_steady), place{canonical(kMapSquare.x * static_cast<float>(column)), canonical(kMapSquare.y * static_cast<float>(its.m_data.m_rows - row - 1))};
+            layers[0].push_back({place, kMapSquare, {part.x, part.y, kPart, kPartDown, 0}, square_color(cell, look.m_progress, look.m_is_steady)});
         }
     for (const MinimapSquare& square : its.m_data.m_squares) {
         const MinimapCell* const cell = its.cell(square.m_column, square.m_row);
         if (!cell || cell->m_square != &square) continue;
-        const Color color = square_color(*cell, 1, true);
+        const LitSquare look = look_of(*cell);
+        const Color color = square_color(*cell, look.m_progress, look.m_is_steady);
         for (const MinimapSign& sign : square.m_signs) {
             if (!sign.m_has_picture || !sign.m_is_shown) continue;
             const SpriteItem *const shows = item_of(sign.m_shows), *const first = item_of(sign.m_placed_as);

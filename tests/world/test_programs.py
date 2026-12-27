@@ -51,6 +51,8 @@ program("water_in_play", target="water_in_play_probe", needs=["MSR_DUMP"])
 program("sounds_in_play", target="sounds_in_play_probe", needs=["MSR_DUMP"])
 program("scripts_in_play", target="scripts_in_play_probe", arguments=["shared/strings.csv"], files=["shared/strings.csv"], needs=["MSR_DUMP"])
 program("first_level", target="first_level_probe", arguments=["tests/world/first_level.buttons"], files=["tests/world/first_level.buttons"], needs=["MSR_DUMP"])
+program("pulse_in_first_level", target="first_level_probe", arguments=["tests/world/first_level.buttons", "tests/world/scanning_pulse.buttons", "scan_message"],
+        files=["tests/world/first_level.buttons", "tests/world/scanning_pulse.buttons"], needs=["MSR_DUMP"])
 program("map_in_first_level", target="first_level_probe", arguments=["tests/world/map_in_first_level.buttons"], files=["tests/world/map_in_first_level.buttons"], needs=["MSR_DUMP"])
 program("new_game_in_play", target="new_game_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
@@ -192,6 +194,7 @@ program("shots_hurt", **SHOTS, arguments=["hurts"], needs=["MSR_CODE_BIN"], file
 PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
+program("shot_picture_boxes", **PICTURES, arguments=["boxes"])
 program("shot_hits", target="shots_probe", script="tests/world/shot_hits.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, *(f"tests/world/{each}.py" for each in ("shots", "shot_pictures", "effects_noted"))])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
@@ -254,6 +257,7 @@ program("minimap_drawing", target="minimap_probe", script="tests/world/minimap_d
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py"])
 program("minimap_drawing_real", target="minimap_probe", script="tests/world/minimap_drawing.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tools/packs.py"])
+program("minimap_wave", target="minimap_probe", script="tests/world/minimap_wave.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py"])
 program("boss_checkpoints", target="boss_checkpoints_probe", script="tests/world/boss_checkpoints.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_fight", target="boss_fight_probe", script="tests/world/boss_fight.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
@@ -263,6 +267,8 @@ program("ways_real", **WAYS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUM
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

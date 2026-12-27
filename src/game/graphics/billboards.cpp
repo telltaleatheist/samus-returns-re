@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 
 #include "crt/arm_float.h"
 #include "game/graphics/shader_list.h"
@@ -89,7 +90,29 @@ void BillboardItem::give(const Billboard* all, uint32_t count) {
     m_given = true;
 }
 
-// 0x005872D8, less its other way to fill (+0x2AC is 1, with room for ten times as many), which no beam uses that is ported.
+// The sides of a box: its corners by their signs, and the way each side looks. The four long sides are there twice, with the picture turned the other way. The front is as far
+// ahead of the picture's place as the box is wide, and the back twice as far behind it and not to be seen: the sides fade towards it. In 0x005872D8
+struct BoxSide {
+    int8_t corners[4][3];                            // the third: 1 the front, -1 the back
+    Vector3 normal;
+};
+constexpr BoxSide kBox[] = {
+    {{{1, -1, -1}, {-1, -1, -1}, {-1, 1, -1}, {1, 1, -1}}, {0, 0, -1}},
+    {{{-1, 1, 1}, {1, 1, 1}, {1, 1, -1}, {-1, 1, -1}}, {0, 1, 0}},
+    {{{1, -1, -1}, {1, -1, 1}, {-1, -1, 1}, {-1, -1, -1}}, {0, -1, 0}},
+    {{{-1, -1, -1}, {-1, -1, 1}, {-1, 1, 1}, {-1, 1, -1}}, {-1, 0, 0}},
+    {{{1, -1, 1}, {1, -1, -1}, {1, 1, -1}, {1, 1, 1}}, {1, 0, 0}},
+    {{{-1, 1, 1}, {-1, 1, -1}, {1, 1, -1}, {1, 1, 1}}, {0, 1, 0}},
+    {{{1, -1, -1}, {-1, -1, -1}, {-1, -1, 1}, {1, -1, 1}}, {0, -1, 0}},
+    {{{-1, -1, -1}, {-1, 1, -1}, {-1, 1, 1}, {-1, -1, 1}}, {-1, 0, 0}},
+    {{{1, -1, 1}, {1, 1, 1}, {1, 1, -1}, {1, -1, -1}}, {1, 0, 0}},
+    {{{-1, -1, 1}, {-1, 1, 1}, {1, 1, 1}, {1, -1, 1}}, {0, 0, 1}},
+};
+constexpr uint32_t kSides = static_cast<uint32_t>(std::size(kBox));
+
+void BillboardItem::set_room(uint32_t count) { m_room = std::min(m_are_boxes ? count * kSides : count, kMost); }
+
+// Boxes leave the last ten pictures' worth of their room empty, so of forty only 39 are seen. @ 0x005872D8
 void BillboardItem::fill() {
     if (m_room != 0 && !m_given) return;
     m_in_use ^= 1;
@@ -112,6 +135,23 @@ void BillboardItem::fill() {
         float top = m_piece[1] * float(each->m_row), bottom = m_piece[1] * float(each->m_row + 1);
         if (each->m_across < 0) std::swap(left, right);
         if (each->m_up < 0) std::swap(top, bottom);
+        if (m_are_boxes) {
+            if (filled.m_count / 4 + kSides >= m_room) break;
+            const float ahead = canonical(across * 2.0f), behind = canonical(across * -4.0f), us[] = {left, left, right, right}, vs[] = {bottom, top, top, bottom};
+            const float alpha = corner.m_color[3];
+            const Vector3& at = each->m_at;
+            for (const BoxSide& side : kBox) {
+                corner.m_toward = side.normal;
+                for (int i = 0; i < 4; ++i) {
+                    const auto& [x, y, z] = side.corners[i];
+                    corner.m_at = {canonical(at.x + float(x) * across), canonical(at.y + float(y) * up), canonical(at.z + (z > 0 ? ahead : behind))};
+                    corner.m_on_texture[0] = us[i], corner.m_on_texture[1] = vs[i];
+                    corner.m_color[3] = z > 0 ? alpha : 0;
+                    filled.m_corners[filled.m_count++] = corner;
+                }
+            }
+            continue;
+        }
         const auto add = [&](float x, float y, float u, float v) {
             const Vector3& at = each->m_at;
             corner.m_at = m_turned ? Vector3{canonical(at.x + way.right.x * x + way.up.x * y), canonical(at.y + way.right.y * x + way.up.y * y),
