@@ -93,7 +93,7 @@ void CLowerScreenMenu::choose_slot(FileSlot& slot) {
     if (slot.m_container) place_icon(*slot.m_container), lines().place(*slot.m_container, kSlotLines);
     step_lines(false, true, nullptr);
     for (FileSlot& other : m_slots)
-        if (other.m_container && other.m_container->m_own.m_enabled && &other != m_chosen_slot) wear_at_once(other, false);
+        if (other.m_background && other.m_background->m_own.m_enabled && &other != m_chosen_slot) wear_at_once(other, false);
 }
 
 void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) {

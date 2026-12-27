@@ -629,6 +629,17 @@ uc.hook_add(sc.UC_HOOK_CODE, reads_profile, begin=0x26C11C, end=0x26C11C)
 uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.mem_write(main_menu_at() + 0x155, b"\0"), begin=0x4CE6B4, end=0x4CE6B4)
 
 
+def erases_file(*_):
+    """A file is erased (0x0026D2C4) at once, as in ours: the mode is told of it (0x00133B64), and the change needn't wait."""
+    name = uc.reg_read(sc.R[1])
+    for register, value in zip(sc.R, (MODE, 0, name)):
+        uc.reg_write(register, value)
+    uc.reg_write(sc.PC, 0x133B64)
+
+
+uc.hook_add(sc.UC_HOOK_CODE, erases_file, begin=0x26D2C4, end=0x26D2C4)
+
+
 def opened():
     """What the screen of a file with a game shows besides: its large button's data, the marks, the message, and what comes for the game."""
     menu = main_menu_at()
@@ -642,14 +653,14 @@ def opened():
 
 
 def files():
-    """What the three files' buttons show, their parts from +0xF8 on, and the flags of their summaries."""
+    """What the three files' buttons show, their parts from +0xF8 on, and the flags and difficulty of their summaries."""
     slots = word(main_menu_at() + 0xFE4)
     for number in range(3):
         at, file = slots + 0x158 * number, MODE + 0x60 + 0xA4 * number
         around = word(word(word(at + 0xF8) + 8) + 0xC8)
         out.append(f"file {number_of_file(at)} {uc.mem_read(around + 0x84, 1)[0]} {' '.join(str(word(at + 0x94 + 4 * i)) for i in range(10))}"
                    + "".join(f" '{text_at(word(at + o))}'" for o in (0x80, 0xBC, 0xD0, 0xE4)) + " "
-                   + "".join(str(uc.mem_read(file + o, 1)[0]) for o in RECORD_FLAGS[:5]) + "\n")
+                   + "".join(str(uc.mem_read(file + o, 1)[0]) for o in RECORD_FLAGS[:5]) + f" {word(file + 0x7C)}\n")
         for o in range(0xF8, 0x154, 4):
             part = word(word(at + o) + 8)
             shows = f" '{text_at(word(part + 0x140))}'" if text_at(word(slot(part, 8))) == "CSprite" else f" {swapped(wide(part + 0x108))}"
@@ -1215,6 +1226,8 @@ def of_the_dump():
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_new_game_questions()
     yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_erasing()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_story()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from game_starts()
@@ -1588,6 +1601,70 @@ def the_new_game_questions():
         yield "steps", count, 0.0625, 0
         yield from show()
     yield ("tree",)
+
+
+def the_erasing():
+    """A file is erased: the question twice, from and to each state that it tells apart, and every way on and back."""
+    FILES, GAME_FILE, ERASING = 13, 18, 22
+    ACCEPT, BACK, UP, DOWN, YES, NO, ERASE = 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, 0x4CB2F4, 0x4CB39C, 0x4D1708
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("opened",)
+        yield ("look",)
+
+    def fill():
+        yield "record", 0, "1" + "0" * 10, *bits(99, 99, 40, 60, 0), 0
+        yield "record", 1, "1" * 11, *bits(1099, 1099, 0, 359999.9, 100), 2
+        yield "record", 2, "10101010101", *bits(350.6, 700, 39.9, 3661, 12.25), 1
+    yield "plain", 14, GAME_FILE, ERASING
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield from fill()
+    yield "go", FILES, 1, 0
+    yield "steps", 20, 0.0625, 0
+    for file in range(3):
+        for other in GAME_FILE, ERASING, FILES:
+            for a145 in 0, 1:
+                yield "screen", other, 11, ERASING, 1, 1, a145, 1, 0.0, file, 0.25, 0, *at_rest   # entered, and the change's first step
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+                for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.48, 0.6, float("nan"):
+                    for leaves in 0, 1:
+                        yield "screen", ERASING, 11 if leaves else other, other if leaves else ERASING, 1, leaves, a145, 0, done, file, -0.3, 0, *at_rest
+                        yield "steps", 1, 0.03125, 0
+                        yield from show()
+            yield ("tree",)
+        for to in GAME_FILE, FILES:   # left at once
+            yield "screen", ERASING, GAME_FILE, to, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest
+            yield "go", to, 0, 1
+            yield from show()
+    for before in GAME_FILE, ERASING:
+        for file in range(3):
+            for function in BACK, UP, DOWN, NO, ACCEPT, YES:
+                for big in 0, 1:
+                    yield "screen", ERASING, before, ERASING, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest
+                    yield "answer", function, ERASING, 0, 0, 0, big, file, 3, 0, 0, 0, 7
+                    yield from show()
+                    yield ("files",)
+    # All of it as it is played, for each file.
+    for file in range(3):
+        yield ("begin",)
+        yield "steps", TITLE_STEPS, 0.0625, 0
+        yield from fill()
+        yield "go", FILES, 1, 0
+        yield "steps", 20, 0.0625, 0
+        yield "screen", FILES, 12, FILES, 0, 0, 0, 0, 0.0, file, -0.3, 0, *at_rest
+        for state, function in (FILES, ACCEPT), (GAME_FILE, ERASE), (ERASING, YES), (ERASING, YES):
+            yield "answer", function, state, 0, 0, 0, 0 if state == ERASING else -1, file, 3 if state == ERASING else 15, 0, 0, 0, 7
+            for count in 1, 4, 5, 5, 1, 1, 10, 20:
+                yield "steps", count, 0.0625, 0
+                yield from show()
+            yield ("files",)
+            yield ("tree",)
 
 
 def the_story():

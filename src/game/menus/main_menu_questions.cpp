@@ -1,6 +1,7 @@
-// The main menu's messages and questions about a file, states 39 to 41: whether a new game is to take the place of the one in it. docs/menus.md, "A new game over a file".
+// The main menu's messages and questions about a file, states 22 and 39 to 41: whether it is to be erased, or a new game to take the place of the one in it. docs/menus.md, "A new game over a file", "Erasing a file".
 #include "crt/arm_float.h"
 #include "game/base/string.h"
+#include "game/engine/game_object.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/main_menu_looks.h"
@@ -12,6 +13,7 @@ namespace {
 
 constexpr float kChangeSeconds = 0.25f;
 constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755A38
+constexpr const char* kEraseSound = "gui/hud_erase.wav";   // of 0x00755A4C
 
 void place_label(CLabel* label, float down) {
     if (label) place(label, {label->m_own.place_of_edge(Edge::kNear, Edge::kNear).x, down});
@@ -178,6 +180,59 @@ void CLowerScreenMenu::press_yes_to_start_over() {
     play_menu_camera(kZoomCamera);
     go_to_big_button(m_big_buttons[0], false, true, false);
     go_to_state(35, true, false);
+}
+
+// The state asks twice, and goes from the first time to the second as from another. @ 0x004DF3FC
+void CLowerScreenMenu::enter_erase_question() {
+    enter_question(String(m_state_before == 22 ? "#GUI_MSG_ERASE_THIS_DATA_CONFIRMATION" : "#GUI_MSG_ERASE_THIS_DATA"));   // of 0x00707AC4, 0x00707AC0
+}
+
+// @ 0x004DE568
+void CLowerScreenMenu::leave_erase_question() {
+    leave_question();
+    if (m_next_state == 13)
+        for (CDisplayObject* const part : slot_data()) set_alpha(part, 1);
+    g_menus->set_focus(m_composition.get(), false);
+}
+
+// The erased file closes, and what it had goes with it; the menu waits until it is gone. @ 0x004E26D8
+void CLowerScreenMenu::change_erase_question(float seconds) {
+    step_big_button_screen(seconds, 2);
+    if (m_next_state == 22) return close_question(seconds);
+    const bool is_over = open_file(seconds, false, false);
+    const float shown = m_is_leaving ? 1.0f - m_change_seconds * 2.0f : m_change_seconds * 2.0f;
+    const bool is_open = crt::ge_or_nan(shown, 0.5f);
+    enable(true, m_slot_new_game);
+    set_alpha(m_slot_new_game.get(), 1.0f - (is_open ? 1.0f : shown * 2.0f));
+    for (CDisplayObject* const part : slot_data()) set_alpha(part, is_open ? (shown - 0.5f) * 2.0f : 0.0f);
+    if (is_over && !m155) end_change();
+}
+
+// @ 0x004E39B8
+void CLowerScreenMenu::press_yes_to_erase() {
+    const bool is_second = m_state_before == 22;
+    for (uint32_t i = 0; is_second && i < 3; ++i) {
+        if (&m_slots[i] != m_chosen_slot) continue;
+        m155 = true;
+        if (g_game->erase_file(profile_of(m_slots[i]))) file_is_erased(i);
+        m155 = false;   // FIX (A): one that can't be erased stays as it is, and the menu goes on
+    }
+    play_menu_sound(is_second ? kEraseSound : kAcceptSound);
+    go_to_big_button(m_big_buttons[0], false, true, false);
+    go_to_state(is_second ? 13 : 22, true, false);
+}
+
+void CLowerScreenMenu::file_is_erased(uint32_t number) {
+    if (!m155) return;
+    m155 = false;
+    FileSlot& slot = m_slots[number];
+    FileSummary& file = *slot.m_file;
+    file.m_is_there = file.m_is_damaged = false;
+    file.m_difficulty = 0;
+    slot.m80 = slot.mBC[0] = slot.mBC[1] = String("");
+    slot.m94 = {};
+    say_new_game(false);
+    show_file(number);
 }
 
 }  // namespace msr::game

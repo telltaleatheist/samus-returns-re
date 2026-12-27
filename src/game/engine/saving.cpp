@@ -116,6 +116,16 @@ Saving::Found Saving::look_into(const String& profile, Blackboard& settings, Bla
     return found;
 }
 
+bool Saving::erase(const String& profile) {
+    if (!keeper_ || !*profile.c_str()) return false;
+    if (!keeper_->erase(profile.c_str())) {
+        say("The save \"%s\" could not be erased: its folder can't be moved. It is as it was.\n", profile.c_str());
+        return false;
+    }
+    if (set_aside_ == profile.c_str()) set_aside_.clear();
+    return true;
+}
+
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
     set_aside_.clear();
     for (Blackboard* const board : boards) board->clear();

@@ -34,6 +34,8 @@ class Saving {
     void finish();                                                   // it is written now. @ 0x0011FB00
     void tell();                                                     // whoever asked hears of it, once. @ 0x00116CB0
 
+    // All that is there of its saves is set aside. False: it couldn't be, and is as it was.
+    bool erase(const String& profile);
     // Fills the boards from the newest whole save. False, and they are empty, if there is none.
     bool read(const String& profile, std::span<Blackboard* const> boards);
     // The same save as read takes, but only what the title shows: the profile's file and the package "common".

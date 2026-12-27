@@ -1,6 +1,8 @@
 // The main menu's screen for a file that has a game in it, state 18: go on, a new game, or the options. docs/menus.md, "A file with a game".
 #include <bit>
+#include <initializer_list>
 #include <tuple>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/base/string.h"
@@ -78,13 +80,48 @@ void CLowerScreenMenu::enter_game_file() {
     }
     m_accept.turn_off(true);
     m_back.turn_off(true);
-    if (!from_files) m_copy.turn_off(false), m_erase.turn_off(false);
+    if (!from_files) {
+        if (!file.m_is_damaged) m_copy.turn_off(false);
+        m_erase.turn_off(false);
+    }
     go_to_big_button(m_big_buttons[m_state_before == 23 ? 2 : from_later ? 1 : 0], true, false, false);
+    say_new_game(file.m_is_damaged);
+    if (file.m_is_damaged) show_damaged_file();
     g_menus->set_focus(m_composition.get(), false);
     if (m_state_before != 13) return;
     m155 = true;
     g_game->read_profile_file(profile_of(*m_chosen_slot));
     m155 = false;   // the original's thread takes a while, and the menu waits for it. @ 0x001501FC
+}
+
+bool CLowerScreenMenu::chosen_is_damaged() const { return m_chosen_slot && m_chosen_slot->m_file && m_chosen_slot->m_file->m_is_damaged; }
+
+// FIX (A): such a file can only be erased. The original shows it as empty.
+void CLowerScreenMenu::show_damaged_file() {
+    for (const BigMenuButton& button : m_big_buttons) enable(false, button);
+    enable(false, m_highlight_top, m_highlight_bottom);
+    for (CDisplayObject* const part : slot_data())
+        if (part) part->set_enabled(false);
+    enable(true, m_slot_new_game);
+    set_alpha(m_slot_new_game.get(), 1);
+}
+
+// What stands on the large button of a file without a game: that a new one can begin, or that its save is damaged.
+void CLowerScreenMenu::say_new_game(bool is_damaged) {
+    CLabel* const label = m_slot_new_game.get();
+    if (!label || is_damaged == !m_new_game_text.empty()) return;
+    if (is_damaged) m_new_game_text = label->m_given;
+    label->set_text(is_damaged ? g_damaged_save_text : std::exchange(m_new_game_text, {}));
+}
+
+// Its parts that a file without a game doesn't have.
+std::vector<CDisplayObject*> CLowerScreenMenu::slot_data() const {
+    std::vector<CDisplayObject*> parts{m_slot_energy.get()};
+    for (const PartRef<CSprite>& tank : m_slot_tanks) parts.push_back(tank.get());
+    for (CDisplayObject* const part : std::initializer_list<CDisplayObject*>{m_slot_reserve_energy.get(), m_slot_reserve_special.get(), m_slot_reserve_missiles.get(), m_slot_icon.get(), m_slot_metroids.get(),
+                                                                              m_slot_difficulty.get(), m_slot_completion.get(), m_slot_time.get(), m_slot_federation.get(), m_slot_weave.get()})
+        parts.push_back(part);
+    return parts;
 }
 
 // The chosen file's data on its large button.
@@ -188,6 +225,7 @@ void CLowerScreenMenu::leave_game_file_for_files() {
 
 // The original has the three buttons' functions written out in it. @ 0x004D3E94
 void CLowerScreenMenu::accept_game_file() {
+    if (chosen_is_damaged()) return;   // FIX (A)
     m_accept.press(false);
     if (m_chosen_big_button == &m_big_buttons[0]) press_continue();
     else if (m_chosen_big_button == &m_big_buttons[1]) press_new_game();

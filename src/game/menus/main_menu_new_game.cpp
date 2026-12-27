@@ -75,6 +75,7 @@ void CLowerScreenMenu::enter_new_file() {
     enable(false, m_slot_reserve_energy, m_slot_reserve_special, m_slot_reserve_missiles, m_slot_icon, m_slot_metroids, m_slot_difficulty,
            m_slot_completion, m_slot_time, m_slot_federation, m_slot_weave, m_fade);
     enable(true, m_slot_new_game, m_samus_icon);
+    say_new_game(false);
     start_button_lines();
     m_accept.turn_off(true);
     m_back.turn_off(true);
@@ -111,11 +112,11 @@ bool CLowerScreenMenu::open_file(float seconds, bool with_icon, bool with_game) 
     const bool is_over = crt::ge_or_nan(m_change_seconds, kOpenSeconds);
     if (is_over) m_change_seconds = kOpenSeconds;
     const float shown = m_is_leaving ? 1.0f - m_change_seconds * 2.0f : m_change_seconds * 2.0f;
-    if (m_is_leaving && !with_game) step_big_button_screen(seconds);
     const bool is_open = crt::ge_or_nan(shown, 0.5f);
     const float open = is_open ? 1.0f : shown * 2.0f, late = is_open ? (shown - 0.5f) * 2.0f : 0.0f;
     if (with_game && is_open && !m_is_leaving)
-        for (MenuButton* const button : {&m_copy, &m_erase}) button->turn_off(false), button->step(seconds);
+        for (MenuButton* const button : {&m_copy, &m_erase})
+            if (button != &m_copy || !chosen_is_damaged()) button->turn_off(false), button->step(seconds);
     for (uint32_t i = 0; i < 3; ++i) {
         if (&m_slots[i] != m_chosen_slot) continue;
         if (i > 0) {
@@ -138,6 +139,7 @@ bool CLowerScreenMenu::open_file(float seconds, bool with_icon, bool with_game) 
 
 // @ 0x004E0994
 void CLowerScreenMenu::open_new_file(float seconds) {
+    if (m_is_leaving) step_big_button_screen(seconds);
     if (open_file(seconds, false, false)) end_change();
 }
 

@@ -213,6 +213,76 @@ void other_games() {
     another_game("another game over one of the console", foreign, first, "p.erased-1");
 }
 
+// A save is erased: nothing is read any more, and all that was there is found under `aside`, whatever stops or fails on the way.
+void erased(const std::string& what, const Memory& before, const std::string& aside, const std::string& last) {
+    const std::vector<std::string> endings = {"", ".before", ".new"};
+    const auto place_of = [&](const std::string& ending) { return ending == last ? aside : aside + ending; };
+    const auto erase = [](Memory& storage) { return SaveKeeper(storage, reads).erase("p"); };
+    const auto is_gone = [&](Memory& storage) {
+        for (const std::string& ending : endings) {
+            const auto had = folder_in(before.held, "p" + ending);
+            if (storage.has_folder("p" + ending) || (!had.empty() && folder_in(storage.held, place_of(ending)) != had)) return false;
+        }
+        return look(storage).which == Which::kNone && storage.held.size() == before.held.size();
+    };
+    Memory good = before;
+    check(erase(good) && is_gone(good), what + ": it is set aside, and nothing is read");
+    check(SaveKeeper(good, reads).write("p", save_number(60)) && look(good).files == save_number(60) && !good.has_folder("p.before"), what + ": a new game can be saved there");
+    int stops = 0, failures = 0;
+    for (bool ended = false; !ended; ++stops) {
+        Memory storage = before;
+        storage.changes = 0, storage.stops_at = stops;
+        const bool said = erase(storage);
+        ended = !storage.broken;
+        storage.broken = false, storage.stops_at = -1;
+        const std::string where = what + ", stopped at " + std::to_string(stops);
+        check(!ended || said, where + ": it says that it worked");
+        for (const std::string& ending : endings) {
+            const auto had = folder_in(before.held, "p" + ending);
+            check(folder_in(storage.held, "p" + ending) == had || folder_in(storage.held, place_of(ending)) == had, where + ": nothing is lost of p" + ending);
+        }
+    }
+    for (bool ended = false; !ended; ++failures) {
+        Memory storage = before;
+        storage.changes = 0, storage.fails_at = failures;
+        ended = erase(storage);
+        if (ended) break;
+        const std::string where = what + ", with a failure at " + std::to_string(failures);
+        check(storage.held == before.held, where + ": all is where it was");
+        storage.fails_at = -1;
+        check(erase(storage) && is_gone(storage), where + ": and the next time it works");
+    }
+    std::printf("%s: %d stops, %d failures\n", what.c_str(), stops, failures);
+}
+
+void erasing() {
+    Memory one, foreign;
+    check(SaveKeeper(one, reads).write("p", save_number(1)), "one is written");
+    erased("erasing one save", one, "p.erased-1", "");
+    Memory two = one;
+    check(SaveKeeper(two, reads).write("p", save_number(2)), "and a second");
+    erased("erasing two saves", two, "p.erased-1", "");
+    Memory damaged = two;
+    for (const std::string& name : damaged.in("p.before")) damaged.held["p.new" + name.substr(8)] = damaged.held[name];
+    damaged.held["p/a"][5] ^= 1;
+    erased("erasing a damaged one, with a whole one before it and a new one", damaged, "p.erased-1", "");
+    damaged.held["p.before/a"][5] ^= 1, damaged.held["p.new/a"][5] ^= 1;
+    erased("erasing three damaged ones", damaged, "p.erased-1", "");
+    Memory only_before = two;
+    std::erase_if(only_before.held, [](const auto& each) { return each.first.starts_with("p/"); });
+    erased("erasing where only the one before is left", only_before, "p.erased-1", ".before");
+    Memory taken = two;
+    taken.held["p.erased-1.new/a"] = bytes_of("an older one");
+    Memory with_names = taken;
+    check(SaveKeeper(with_names, reads).erase("p") && with_names.has_folder("p.erased-2") && with_names.has_folder("p.erased-2.before") && with_names.held.at("p.erased-1.new/a") == bytes_of("an older one"),
+          "a name that is taken is left");
+    for (const auto& [name, bytes] : save_number(1)) foreign.held["p/" + name] = bytes;
+    foreign.held["p/of the console.txt"] = bytes_of("x");
+    erased("erasing one of the console", foreign, "p.erased-1", "");
+    Memory nothing;
+    check(SaveKeeper(nothing, reads).erase("p") && nothing.held.empty(), "where nothing is, nothing is erased");
+}
+
 void damage() {
     Memory good;
     const Files first = save_number(1), second = save_number(2);
@@ -335,6 +405,7 @@ int main() {
     const auto folder = std::filesystem::temp_directory_path() / ("msr_saves_" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(folder);
     stops();
+    erasing();
     other_games();
     damage();
     on_the_disk(folder);

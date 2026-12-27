@@ -132,6 +132,16 @@ void GameObject::start_over(const String& name) {
     saving().set_aside_with_next(name);
 }
 
+// The end of it is in 0x00116CB0, for the request's kind 3.
+bool GameObject::erase_file(const String& name) {
+    saving().finish();
+    saving().tell();
+    if (!saving().erase(name)) return false;
+    script::call("slots.SetDirtyByProfileID", {name.c_str()});
+    if (m_profile == name.c_str()) m_profile = String("");
+    return true;
+}
+
 // @ 0x0026FA3C, 0x00270928
 bool GameObject::go_on_from_save() {
     saving().finish();

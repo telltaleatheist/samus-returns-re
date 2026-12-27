@@ -385,7 +385,7 @@ void show_files(CLowerScreenMenu& m, const MainMenuMode& mode) {
         for (const uint32_t x : s.m94) std::printf(" %u", x);
         std::printf(" '%s' '%s' '%s' '%s'", s.m80.c_str(), s.mBC[0].c_str(), s.mBC[1].c_str(), s.mBC[2].c_str());
         const FileSummary& f = mode.m_files[i];
-        std::printf(" %d%d%d%d%d\n", f.m_is_there, f.m_is_completed, f.m_metroid_2_unlocked, f.m_concept_art_unlocked, f.m_music_unlocked);
+        std::printf(" %d%d%d%d%d %u\n", f.m_is_there, f.m_is_completed, f.m_metroid_2_unlocked, f.m_concept_art_unlocked, f.m_music_unlocked, uint32_t(f.m_difficulty));
         show_one(s.m_number), show_one(s.m_energy);
         for (const auto& tank : s.m_tanks) show_one(tank);
         const auto show_all = [&](const auto&... part) { (show_one(part), ...); };
@@ -881,7 +881,10 @@ int main() {
         } else if (what == "answer") {
             std::vector<int> given;
             for (size_t i = 1; i < part.size() && !part[i].empty(); ++i) given.push_back(std::stoi(part[i]));
+            OneSave nowhere;   // without a save, which can be erased even so
+            if (given[1] == 22) saving().keep_in(&nowhere);
             show_answer(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), *mode, given);
+            saving().keep_in(nullptr);
         } else if (what == "ready") {
             mode->m_files_are_read = part[1] == "1";
         } else if (what == "record") {

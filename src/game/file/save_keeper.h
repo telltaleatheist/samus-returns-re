@@ -25,6 +25,8 @@ class SaveKeeper {
     // False when any of it fails: then what could be read still can.
     // `sets_aside`: what was there is another game's, and is set aside with its .before, for good.
     bool write(const std::string& folder, const Files& files, bool sets_aside = false);
+    // Sets aside all that is there of a save, for good. False: something couldn't be moved, and it is as it was.
+    bool erase(const std::string& folder);
     // All files of the newest save that is whole and has `names`, which share an ending. Changes nothing in the storage. `damaged`: a newer one was passed over.
     Which read(const std::string& folder, const std::vector<std::string>& names, Files* out, bool* damaged);
 

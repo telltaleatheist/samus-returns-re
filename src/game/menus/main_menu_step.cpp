@@ -71,14 +71,18 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4D7DE8: return [](Menu& m, float) { m.accept_message(40); };
         case 0x4DDD44: return [](Menu& m, float) { m.enter_question(String("#GUI_MSG_NEW_GAME")); };   // of 0x00707AD4
         case 0x4D2E94: case 0x4DE318: return [](Menu& m, float) { m.leave_question(); };
-        case 0x4D7D58: case 0x4DFEA4: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds, 2); };
-        case 0x4DF474: case 0x4E3240: return [](Menu& m, float seconds) { m.open_question(seconds); };
+        case 0x4D7D58: case 0x4DFEA4: case 0x4DFF38: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds, 2); };
+        case 0x4DF474: case 0x4E3240: case 0x4E33D8: return [](Menu& m, float seconds) { m.open_question(seconds); };
         case 0x4DEB60: return [](Menu& m, float seconds) { m.close_question(seconds); };
-        case 0x4DF29C: case 0x4E0930: return [](Menu& m, float) { m.accept_question(); };
-        case 0x4DBDB0: return [](Menu& m, float) { m.go_back_from_question(18); };
+        case 0x4DF29C: case 0x4E0930: case 0x4E0968: return [](Menu& m, float) { m.accept_question(); };
+        case 0x4DBDB0: case 0x4E0988: return [](Menu& m, float) { m.go_back_from_question(18); };
         case 0x4E0954: return [](Menu& m, float) { m.go_back_from_question(m.m_state_before == 42 ? 42 : 18); };
         case 0x4E33E0: return [](Menu& m, float) { m.press_yes_to_new_game(); };
-        case 0x4E1C30: return [](Menu& m, float) { m.press_no(18); };
+        case 0x4E1C30: case 0x4E3B40: return [](Menu& m, float) { m.press_no(18); };
+        case 0x4DF3FC: return [](Menu& m, float) { m.enter_erase_question(); };
+        case 0x4DE568: return [](Menu& m, float) { m.leave_erase_question(); };
+        case 0x4E26D8: return [](Menu& m, float seconds) { m.change_erase_question(seconds); };
+        case 0x4E39B8: return [](Menu& m, float) { m.press_yes_to_erase(); };
         case 0x4DF32C: return [](Menu& m, float) { m.enter_new_game_question(); };
         case 0x4E2450: return [](Menu& m, float seconds) { m.change_to_story(seconds, 2); };
         case 0x4E3814: return [](Menu& m, float) { m.press_yes_to_start_over(); };

@@ -138,6 +138,11 @@ bool SaveKeeper::set_all_aside(const std::string& save, bool with_new, Moves* mo
     return false;
 }
 
+bool SaveKeeper::erase(const std::string& folder) {
+    Moves moved;
+    return set_all_aside(folder, true, &moved);
+}
+
 bool SaveKeeper::write(const std::string& folder, const Files& files, bool sets_aside) {
     std::vector<std::string> names;
     for (const auto& each : files) names.push_back(each.first);

@@ -105,8 +105,8 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
     if (!slot) return;   // FIX (A): the original goes on with none
     if (m_state == 13) {
         if (slot != current) return go_to_slot(*slot, false, true);
-        if (slot->m_file->m_is_damaged) return;   // FIX (A): the original shows it as empty, and a new game takes its place
-        go_to_state(slot->m_file->m_is_there ? 18 : 14, true, false);
+        const bool has_save = slot->m_file->m_is_there || slot->m_file->m_is_damaged;   // FIX (A): the original shows a damaged one as empty, and a new game takes its place
+        go_to_state(has_save ? 18 : 14, true, false);
         if (!m_is_changing) return;   // can_go_to: the state isn't ported
         go_to_slot(*slot, true, false);
         play_menu_sound(kOpenSound);
@@ -125,7 +125,7 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
 }
 
 void CLowerScreenMenu::touch_copy() {
-    if (keeps(kKeptCopy) || m_state != 18 || !can_go_to(36, true, false)) return;
+    if (keeps(kKeptCopy) || m_state != 18 || chosen_is_damaged() || !can_go_to(36, true, false)) return;
     m_copy.press(true);
     m_erase.turn_on(false);
     play_menu_sound(kAcceptSound);

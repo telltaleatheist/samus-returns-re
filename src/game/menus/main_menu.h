@@ -162,6 +162,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void on_go_down(WidgetEvent& event) override;         // @ 0x004CB684
     // A touch of a part, by the function that the original has for it.
     void touched(MenuFunction function, WidgetEvent& event);
+    // The file is empty from now on, if the menu waits for that. @ 0x00150210, by the mode's 0x00133B64
+    void file_is_erased(uint32_t number);
 
     // Puts every member at its value for the start and enters the first state. @ 0x004A92A0
     void begin();
@@ -247,6 +249,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_slot_completion;                         // +0x874
     PartRef<CLabel> m_slot_time;                               // +0x878
     PartRef<CLabel> m_slot_new_game;                           // +0x87C
+    std::u16string m_new_game_text;                            // ours alone: for +0x87C, its own text while it says that a save is damaged
     PartRef<CSprite> m_slot_federation;                        // +0x880
     PartRef<CSprite> m_slot_weave;                             // +0x884
     PartRef<CSprite> m_huge_middle;                            // +0x888
@@ -410,6 +413,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     // State 18, in main_menu_game_file.cpp.
     void enter_game_file();
     void show_file_on_top(bool all_reserves);
+    void show_damaged_file();
+    bool chosen_is_damaged() const;
+    void say_new_game(bool is_damaged);
+    std::vector<CDisplayObject*> slot_data() const;
     void leave_game_file();
     void step_game_file(float seconds);
     void open_game_file(float seconds);
@@ -420,7 +427,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool save_is_as_shown();
     void press_new_game();
     void press_options();
-    // States 39 to 41, in main_menu_questions.cpp.
+    // States 22 and 39 to 41, in main_menu_questions.cpp.
     void enter_question_text(const String& text, float down);
     void enter_message(const String& text);
     void leave_message();
@@ -439,6 +446,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void enter_new_game_question();
     void press_yes_to_new_game();
     void press_yes_to_start_over();
+    void enter_erase_question();
+    void leave_erase_question();
+    void change_erase_question(float seconds);
+    void press_yes_to_erase();
     // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
     void leave_new_file();

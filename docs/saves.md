@@ -30,7 +30,7 @@ The game's own files are the same, byte for byte, so a save can go either way. T
 | `profile0.before/` | the save before it |
 | `profile0.new/` | a save that is being written; it is there only after a write that was cut off |
 | `profile0.aside-1/`, ... | a save that was damaged, or came from the console, when newer ones took its place. Ours never deletes these |
-| `profile0.erased-1/`, `profile0.erased-1.before/`, ... | the game that a new game took the place of, and the save before it. Ours never deletes these either |
+| `profile0.erased-1/`, `profile0.erased-1.before/`, ... | a game that was erased, or that a new game took the place of, and the save before it. Ours never deletes these either |
 
 `check.txt` has a line for each file with its CRC-32 and its length, and at its end one for itself.
 
@@ -40,6 +40,9 @@ save is there. A folder is only ever deleted if `check.txt` is in it.
 **A new game over another** ([menus.md](menus.md), "A new game over a file"). The old game stays where it is until the new one is saved for the first time, once its first level is there. The new save is written beside it and read back; then `profile0.before` becomes
 `profile0.erased-1.before`, `profile0` becomes `profile0.erased-1`, and the new one takes its place. The number is the first that is free. If one of these moves can't be made, those before it are taken back, the log says so, the old game is still in the file, and the next save tries again. These folders are only
 ever moved, whole. The original writes over the old save.
+
+**Erasing** ([menus.md](menus.md), "Erasing a file"). Nothing is deleted. All that is there of the file goes to the next free number: `profile0.before` to `profile0.erased-1.before`, `profile0.new` to `profile0.erased-1.new`, and `profile0` last. So nothing old comes back in a file that was erased. If one of the moves
+can't be made, those before it are taken back, the log says so, and the title still shows the file. The original deletes the save (0x26D2C4).
 
 **To get an old game back:** close the game and open the folder `save`. If the file is in use again, give its folders another name first (`profile0` and, if it is there, `profile0.before`). Then rename `profile0.erased-1` to `profile0`, and `profile0.erased-1.before`, if it is there, to `profile0.before`. If there are more numbers, the dates of the folders
 tell which is which. `profile0` is the first file on the title, `profile1` the second, `profile2` the third. To have the space back, delete the folders with `erased` in their names.
@@ -51,7 +54,7 @@ game can read each `.bmssv` file. If it isn't the last that is taken, the log sa
 sleeps, a save that is waiting is written.
 
 **At the title** each file shows the save that going on with it would take, by the same reading. The original reads the profile's file and `common` of each folder (0x3FA2D4, 0x3F9C1C), and what can't be read is shown as empty, so a new game
-begins over it. In ours a file with a save of which none is whole says "Damaged save", and A on it does nothing. To use that file again, the player moves its folder out of `save`.
+begins over it. In ours a file with a save of which none is whole says "Damaged save". A opens it, and there it can only be erased, which sets it aside like any other. Then a new game can begin in it.
 
 **If it fails,** the log says so, the script function is called as in the original, and the ship lets her go without the message that it has saved.
 
@@ -83,7 +86,7 @@ The last two are one gap: what scripts can ask of any entity (0x592AB0, the clas
 ## Not ported
 
 
-- Copying a save (0x4AC00C, 0x26BF10) and erasing one (0x26D2C4).
+- Copying a save (0x4AC00C, 0x26BF10).
 - A script's use of 0x26C11C (0x228208).
 - Of what the title reads of a file (0x3F8B98): whether the amiibo's tutorial was played, and how many suits are unlocked. Nothing in ours shows them yet.
 - The scripts' `slots.SetDirtyByProfileID` is called, but no script with that table is in the game's files.
@@ -95,5 +98,5 @@ Not checked: how long the original takes for a save on the console, and so how l
 ## Tests
 
 `save_0026F074` compares the request with the original's: all boards, and the order of what is called. `saves` is ours alone: a write is stopped after each of its steps, each byte of a save is changed and each length cut, and the same runs once on
-the disk. A new game over another is stopped after each step, and has each move fail alone. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title, and presses A on the damaged one. It also damages one save and replaces another while their screens are on, and presses Continue. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
+the disk. A new game over another is stopped after each step, and has each move fail alone; so is erasing. `summarize_003F8B98` compares what the title takes from a save with the original's. `files_at_title` has a damaged save, one whose last is damaged and one without `check.txt` shown at the title. The damaged one is opened and erased by A and touches, the first time in a folder in which nothing can be moved, then for good. It also damages one save and replaces another while their screens are on, and presses Continue. `go_on_with_save_00271264` compares what becomes of a save that was read. `new_game_in_play` has a new game saved, saved again at the ship, and a third time far
 away with energy and items of its own. Then the program is started afresh, and by A alone she stands at that place with all of it. At a third start a new game is begun over that one, and the old one is found set aside.

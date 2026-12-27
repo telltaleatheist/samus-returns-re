@@ -1,5 +1,5 @@
 // What the title shows of the saves in a folder of the test's own: one that is damaged, one whose last is damaged and the one before whole, and one from the console, without our proof.
-// Then a made-up gamepad's A is pressed on the damaged one: no new game may begin over it, and nothing in the folder may change. The second is opened, and damaged while its screen is on: Continue
+// Then the damaged one is opened and erased, by a made-up gamepad and touches. The second is opened, and damaged while its screen is on: Continue
 // leads back to the files, which show it so. The third is opened, and another save takes its place: the same, with that one's energy. The dump is MSR_DUMP's.
 #include <cstdio>
 #include <cstdlib>
@@ -8,7 +8,6 @@
 #include <iterator>
 #include <map>
 #include <random>
-#include <set>
 #include <string>
 
 #include "app/run_game.h"
@@ -30,15 +29,14 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kSteps = 1200, kEvery = 8, kOnDamaged = 100;
+constexpr uint32_t kSteps = 2000, kEvery = 8, kTries = 40;
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
-std::set<int32_t> seen;
-bool looked = false;
+std::map<int32_t, int> visits;   // how often the menu came to rest in each state
+std::map<std::string, std::string> before;   // what is in the folder
+bool looked = false, failed = false, erased = false;
 std::filesystem::path folder;
-std::map<std::string, std::string> before;
-uint32_t looked_at = 0;
-uint32_t opened = 0, came_back = 0;     // how many files were opened, and led back
+uint32_t opened = 0, came_back = 0;   // the file that was opened last, and how often Continue led back
 
 void check(bool good, const std::string& what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
@@ -76,6 +74,38 @@ std::map<std::string, std::string> all_in(const std::filesystem::path& folder) {
     return found;
 }
 
+std::string with_new_name(std::string name) {
+    for (const std::string folder : {"profile0.before", "profile0"}) {
+        const size_t at = name.find("/" + folder + "/");
+        if (at != std::string::npos) return name.replace(at + 9, 0, ".erased-1");
+    }
+    return name;
+}
+
+void keep_counts(const CLowerScreenMenu& menu, uint32_t frame) {
+    static int32_t last = -1;
+    if (menu.m_is_changing) return void(last = -1);
+    if (menu.m_state == last) return;
+    last = menu.m_state, ++visits[last];
+    std::printf("  step %u: the menu is in state %d\n", frame, last);
+}
+
+void at_files(const MainMenuMode& mode, CLowerScreenMenu& menu) {
+    const FileSummary* const files = mode.m_files;
+    check(!files[0].m_is_there && files[0].m_is_damaged, "the first is damaged");
+    check(files[1].m_is_there && !files[1].m_is_damaged && files[1].m_energy == 150, "the second shows the save before its damaged one, which going on would take");
+    check(files[2].m_is_there && !files[2].m_is_damaged && files[2].m_energy == 350 && files[2].m_difficulty == 1, "the third, without a proof, is shown too");
+    const auto text_of = [&menu](uint32_t i) { return menu.m_slots[i].m_new_game.get(); };
+    check(text_of(0) && text_of(0)->m_own.m_enabled && text_of(0)->m_text == g_damaged_save_text, "the first says that it is damaged");
+    check(text_of(1) && !text_of(1)->m_own.m_enabled && text_of(2) && !text_of(2)->m_own.m_enabled, "the others don't offer a new game");
+    check(menu.m_chosen_slot == &menu.m_slots[0], "the first is the chosen one");
+}
+
+void touch(PcInput& input, const MenuButton& button, bool down) {
+    const Vector2 at = button.m_base->on_stage().place_of_edge(Edge::kMiddle, Edge::kMiddle);
+    input.touch(down, at.x * 320, at.y * 240);
+}
+
 // With a file's screen on, what is in the folder changes; then Continue is pressed, and the files must be there again. One press each time the menu has rested for a while.
 void open_the_others(CLowerScreenMenu& menu, const FileSummary* files) {
     static const int accept = gamepad_source(ControlSettings{}.buttons[0][0]);
@@ -100,32 +130,59 @@ void open_the_others(CLowerScreenMenu& menu, const FileSummary* files) {
     SDL_SetJoystickVirtualButton(pad, menu.m_state == 13 && menu.m_chosen_slot != &menu.m_slots[now] ? int(SDL_GAMEPAD_BUTTON_DPAD_DOWN) : accept, true);
 }
 
-void at_step(uint32_t frame) {
-    const bool on_damaged = !looked || frame < looked_at + kOnDamaged;
-    if (on_damaged) SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), frame % kEvery == 0);
-    SDL_UpdateJoysticks();
+// A on the damaged file; there A, then a touch of the copying one, of which nothing comes; the erasing one, and Yes twice. The first time the folder can't be moved. Then the others.
+void at_step(uint32_t frame, PcInput& input) {
     auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")));
     auto* const menu = mode ? static_cast<CLowerScreenMenu*>(mode->m_menu.get()) : nullptr;
+    if (menu) keep_counts(*menu, frame);
+    const bool rests = menu && !menu->m_is_changing, in_file = rests && menu->m_state == 18, asks = rests && menu->m_state == 22;
+    static uint32_t in_file_since = 0, touched_at = 0;
+    if (!in_file) in_file_since = 0;
+    else if (!in_file_since) in_file_since = frame;
+    const uint32_t in_it = in_file ? frame - in_file_since : 0;
+    const bool now = frame % kEvery == 0, up = asks && menu->m_chosen_big_button == &menu->m_big_buttons[1], a = !up && (!menu || rests) && visits[13] < 3 && in_it < kTries;
+    if (erased) {
+        if (menu) open_the_others(*menu, mode->m_files);
+        return SDL_UpdateJoysticks();
+    }
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP, now && up);
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), now && a);
+    SDL_UpdateJoysticks();
     if (!menu) return;
-    if (seen.insert(menu->m_state).second) std::printf("  step %u: the menu is in state %d\n", frame, menu->m_state);
-    if (looked && frame == looked_at + kOnDamaged) check(!seen.contains(14) && !seen.contains(18) && all_in(folder) == before, "A on the damaged one begins no new game, and nothing in the folder is changed");
-    if (!on_damaged) return open_the_others(*menu, mode->m_files);
-    if (looked || menu->m_state != 13 || menu->m_is_changing) return;
-    looked = true, looked_at = frame;
-    const FileSummary* const files = mode->m_files;
-    check(!files[0].m_is_there && files[0].m_is_damaged, "the first is damaged");
-    check(files[1].m_is_there && !files[1].m_is_damaged && files[1].m_energy == 150, "the second shows the save before its damaged one, which going on would take");
-    check(files[2].m_is_there && !files[2].m_is_damaged && files[2].m_energy == 350 && files[2].m_difficulty == 1, "the third, without a proof, is shown too");
-    const auto text_of = [menu](uint32_t i) { return menu->m_slots[i].m_new_game.get(); };
-    check(text_of(0) && text_of(0)->m_own.m_enabled && text_of(0)->m_text == g_damaged_save_text, "the first says that it is damaged");
-    check(text_of(1) && !text_of(1)->m_own.m_enabled && text_of(2) && !text_of(2)->m_own.m_enabled, "the others don't offer a new game");
-    check(menu->m_chosen_slot == &menu->m_slots[0], "the first is the chosen one");
+    if (rests && menu->m_state == 13 && !looked) looked = true, at_files(*mode, *menu);
+    const bool is_first = visits[13] == 1;   // of two times: at first the folder lets nothing be moved
+    if (in_it == kTries && is_first) {
+        const CLabel* const label = menu->m_slot_new_game.get();
+        check(label->m_own.m_enabled && label->m_text == g_damaged_save_text && !menu->m_big_buttons[0].m_base->m_own.m_enabled, "its screen says so too, and has no large buttons");
+        check(visits[18] == 1 && visits.size() <= 4, "A does nothing there");
+        touch(input, menu->m_copy, true), touched_at = frame;
+    }
+    if (in_it == 2 * kTries) {
+        std::filesystem::permissions(folder, std::filesystem::perms::owner_write, is_first ? std::filesystem::perm_options::remove : std::filesystem::perm_options::add);
+        touch(input, menu->m_erase, true), touched_at = frame;
+    }
+    if (touched_at && frame == touched_at + 3) input.touch(false, 0, 0);
+    if (rests && menu->m_state == 13 && visits[13] == 2 && !failed) {
+        failed = true;
+        const CLabel* const label = menu->m_slots[0].m_new_game.get();
+        check(visits[22] == 2 && mode->m_files[0].m_is_damaged && label->m_own.m_enabled && label->m_text == g_damaged_save_text, "where its folder can't be moved, it is still there, and says that it is damaged");
+    }
+    if (rests && menu->m_state == 13 && visits[13] == 3 && !erased) {
+        erased = true;
+        const CLabel* const label = menu->m_slots[0].m_new_game.get();
+        check(!mode->m_files[0].m_is_there && !mode->m_files[0].m_is_damaged && label->m_own.m_enabled && label->m_text != g_damaged_save_text, "once erased it is empty, and offers a new game");
+        check(mode->m_files[1].m_is_there && mode->m_files[2].m_is_there, "the others are as they were");
+        check(visits[22] == 4 && !visits.contains(36), "it was asked twice each time, and nothing is copied");
+        std::map<std::string, std::string> wanted;
+        for (const auto& [name, bytes] : before) wanted[with_new_name(name)] = bytes;
+        check(all_in(folder) == wanted, "the damaged save and the one before it are set aside, and nothing else is changed");
+    }
 }
 
 }  // namespace
 
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { at_step(frame, input); }
 
 int main() {
     const char* const dump = std::getenv("MSR_DUMP");
@@ -140,10 +197,10 @@ int main() {
         build_classes();
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         saving().keep_in(saves.get());
-        write_save("profile0", 50);
+        write_save("profile0", 40), write_save("profile0", 50);
         write_save("profile1", 150), write_save("profile1", 250);
         write_save("profile2", 350);
-        damage(folder / "profile0" / "common.bmssv"), damage(folder / "profile1" / "common.bmssv");
+        damage(folder / "profile0" / "common.bmssv"), damage(folder / "profile0.before" / "common.bmssv"), damage(folder / "profile1" / "common.bmssv");
         std::filesystem::remove(folder / "profile2" / file::SaveKeeper::kProof);
         before = all_in(folder);
         g_damaged_save_text = u"made up";
@@ -161,13 +218,13 @@ int main() {
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
-        check(came_back == 2 && !seen.contains(34) && !seen.contains(14), "Continue led back to the files twice, and no game started");
+        check(came_back == 2 && !visits.contains(34) && !visits.contains(14), "Continue led back to the files twice, and no game started");
         saving().keep_in(nullptr);
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 10;
+    constexpr int kChecks = 16;
     std::printf("%d right, %d wrong\n", right, wrong);
     return right == kChecks && !wrong ? 0 : 1;
 }
