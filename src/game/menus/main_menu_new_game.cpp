@@ -141,13 +141,13 @@ void CLowerScreenMenu::open_new_file(float seconds) {
     if (open_file(seconds, false, false)) end_change();
 }
 
-// The whole screen goes, and the upper one turns black, for the story's text. @ 0x004DFF3C
-void CLowerScreenMenu::change_new_file_and_story(float seconds) {
+// The whole screen goes, and the upper one turns black, for the story's text. @ 0x004DFF3C, 0x004E2450
+void CLowerScreenMenu::change_to_story(float seconds, uint32_t buttons) {
     m_change_seconds += seconds;
     const bool is_over = crt::ge_or_nan(m_change_seconds, kStorySeconds);
     if (is_over) m_change_seconds = kStorySeconds;
     const float shown = m_is_leaving ? 1.0f - m_change_seconds : m_change_seconds;
-    step_big_button_screen(seconds);
+    step_big_button_screen(seconds, buttons);
     const float bars = crt::ge_or_nan(shown, 0.75f) ? (shown - 0.75f) * 4.0f : 0.0f;
     place(m_top.get(), {0, interpolate(-0.125f, 0, bars)});
     set_alpha(m_top.get(), bars);
@@ -187,7 +187,7 @@ void CLowerScreenMenu::press_play() {
 }
 
 // The sound's part of it does nothing yet: besides what is called here, all of it goes down to nothing in 0.4 seconds (+0x1D70 to +0x1DA0 of the player).
-// A file without a game, but not by Play (0x0026C11C, 0x001DB19C), isn't ported.
+// Without a game, but not by Play: one that is started over.
 void CLowerScreenMenu::start_game() {
     report_menu_call(0x1510D8, "0 1");
     call_51D388(false);
@@ -202,11 +202,8 @@ void CLowerScreenMenu::start_game() {
             if (!is_read || !g_game->go_on_from_save()) log_once("The game doesn't start: the file's save was there at the title, and can't be read now");
             continue;
         }
-        if (!m_begins_new_game) {
-            report_menu_call(0x26C11C);
-            continue;
-        }
-        g_game->begin_profile(profile_of(slot));   // @ 0x0026CD54
+        if (m_begins_new_game) g_game->begin_profile(profile_of(slot));   // @ 0x0026CD54
+        else g_game->start_over(profile_of(slot));
         script::call("Init.CreateAndInitNewGame", {slot.m_file->m_difficulty});
     }
 }

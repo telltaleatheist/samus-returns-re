@@ -400,7 +400,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     BigMenuButtons big_buttons();
     MenuLines lines();
     bool has_narrow_buttons() const;
-    void step_big_button_screen(float seconds);
+    void step_big_button_screen(float seconds, uint32_t buttons = 1);
     // A file's large button, for the states 14 and 18, in main_menu_new_game.cpp.
     const char* letter_of(const FileSlot& slot);
     String profile_of(const FileSlot& slot);
@@ -420,11 +420,30 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool save_is_as_shown();
     void press_new_game();
     void press_options();
+    // States 39 to 41, in main_menu_questions.cpp.
+    void enter_question_text(const String& text, float down);
+    void enter_message(const String& text);
+    void leave_message();
+    void step_message(float seconds);
+    void open_message(float seconds);
+    void change_message(float seconds);
+    void accept_message(int32_t next_state);
+    void enter_question(const String& text);
+    void leave_question();
+    bool fade_question(float seconds, bool goes, uint32_t stepped, bool buttons);
+    void open_question(float seconds);
+    void close_question(float seconds);
+    void accept_question();
+    void go_back_from_question(int32_t next_state);
+    void press_no(int32_t next_state);
+    void enter_new_game_question();
+    void press_yes_to_new_game();
+    void press_yes_to_start_over();
     // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
     void leave_new_file();
     void open_new_file(float seconds);
-    void change_new_file_and_story(float seconds);
+    void change_to_story(float seconds, uint32_t buttons);
     void leave_new_file_for_files();
     void accept_new_file();
     void press_play();

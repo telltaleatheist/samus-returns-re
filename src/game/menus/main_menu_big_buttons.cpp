@@ -17,9 +17,9 @@ BigMenuButtons CLowerScreenMenu::big_buttons() {
 void CLowerScreenMenu::go_to_big_button(BigMenuButton& button, bool at_once, bool accepted, bool down) { big_buttons().go_to(button, at_once, accepted, down); }
 void CLowerScreenMenu::step_big_button(BigMenuButton& button, float seconds) { big_buttons().step(button, seconds); }
 
-// A screen with one large button. @ 0x004DD144
-void CLowerScreenMenu::step_big_button_screen(float seconds) {
-    step_big_button(m_big_buttons[0], seconds);
+// A screen with one large button, two or three. @ 0x004DD144, 0x004D7D5C, 0x004D1D54
+void CLowerScreenMenu::step_big_button_screen(float seconds, uint32_t buttons) {
+    for (uint32_t i = 0; i < buttons; ++i) step_big_button(m_big_buttons[i], seconds);
     for (MenuButton* const button : {&m_back, &m_accept, &m_copy, &m_erase}) button->step(seconds);
     step_lines(true, true, nullptr);
 }

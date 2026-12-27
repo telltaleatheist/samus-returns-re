@@ -27,6 +27,8 @@ class Saving {
 
     // The boards are to be written as `profile`'s save. False: it can't be, and `finished` isn't called. @ 0x002F722C, kinds 1 and 4
     bool ask(const String& profile, std::span<Blackboard* const> boards, Finished finished);
+    // The save that is there is another game's: the next write of `profile` that works sets it aside, with the one before it. Reading any save forgets it.
+    void set_aside_with_next(const String& profile) { set_aside_ = profile.c_str(); }
     void step();                                                     // what is waiting is written, from the second step on
     bool is_going_on() const { return waits_; }                      // @ 0x001348F0
     void finish();                                                   // it is written now. @ 0x0011FB00
@@ -42,7 +44,7 @@ class Saving {
     Found find(const String& profile, const std::vector<std::string>& names, file::SaveKeeper::Files* files);
     void write();                                                    // @ 0x003F9ACC
     std::unique_ptr<file::SaveKeeper> keeper_;
-    std::string profile_;
+    std::string profile_, set_aside_;
     std::vector<Blackboard*> boards_;
     Finished finished_;
     bool waits_ = false, is_new_ = false, is_done_ = false, good_ = false;

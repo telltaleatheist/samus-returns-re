@@ -210,6 +210,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_input.cpp
   src/game/menus/main_menu_new_game.cpp
   src/game/menus/main_menu_game_file.cpp
+  src/game/menus/main_menu_questions.cpp
   src/game/menus/main_menu_story.cpp
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp

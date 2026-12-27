@@ -87,7 +87,9 @@ class GameObject {
     // As keep, and then into the player's file. `finished` is told in a later step; false: nothing is written. @ 0x0026F074
     bool save(const String& key, const String& start_point, bool same_too, std::function<void(bool)> finished);
     bool write_save(std::function<void(bool)> finished);             // the last save and the profile, all of both
-    bool read_profile_file(const String& name);                      // every board is emptied, and the profile's is the file's. @ 0x0026C11C
+    // Every board is emptied, and the profile's is the file's; `with_save`: the last save, too. @ 0x0026C11C
+    bool read_profile_file(const String& name, bool with_save = false);
+    void start_over(const String& name);                             // as begin_profile, but what the file has of the profile stays. In 0x004A94C0
     bool go_on_from_save();                                          // the next step loads the level of the profile's last save. @ 0x0026FA3C
     void go_on_from_saved_board();
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138

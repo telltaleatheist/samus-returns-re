@@ -31,7 +31,7 @@ void check(bool good, const std::string& what) {
 // Files in memory. From the n-th change on nothing works any more; the change at which it stops leaves a file cut in half, or a folder half removed.
 struct Memory : file::Storage {
     std::map<std::string, Bytes> held;
-    int changes = 0, stops_at = -1;
+    int changes = 0, stops_at = -1, fails_at = -1;   // one change fails, and what comes after it works
     bool broken = false;
 
     bool stops() { return changes++ == stops_at; }
@@ -66,6 +66,7 @@ struct Memory : file::Storage {
     }
     bool has_folder(const std::string& folder) override { return !in(folder).empty(); }
     Status move(const std::string& folder, const std::string& to) override {
+        if (changes == fails_at) return ++changes, Status::NoSize;
         if (broken || has_folder(to) || (broken = stops())) return Status::NoSize;
         for (const std::string& name : in(folder)) held[to + name.substr(folder.size())] = std::move(held[name]), held.erase(name);
         return Status::Ok;
@@ -142,6 +143,74 @@ void stops() {
     for (const auto& [name, bytes] : first) foreign.held["p/" + name] = bytes;
     every_stop("over one of the console", foreign, &first, second);
     check(SaveKeeper(foreign, reads).write("p", second) && SaveKeeper(foreign, reads).write("p", third) && foreign.in("p.aside-1").size() == 2, "the console's is never deleted");
+}
+
+// All bytes of the folder, by the names in it.
+std::map<std::string, Bytes> folder_in(const std::map<std::string, Bytes>& held, const std::string& folder) {
+    std::map<std::string, Bytes> its;
+    for (const auto& [name, bytes] : held)
+        if (name.starts_with(folder + "/")) its[name.substr(folder.size() + 1)] = bytes;
+    return its;
+}
+
+// Another game takes the place of the one in `before`: what was there is set aside as `aside`, whatever stops or fails on the way.
+void another_game(const std::string& what, const Memory& before, const Files& had, const std::string& aside) {
+    const Files next = save_number(50);
+    const auto last = folder_in(before.held, "p"), older = folder_in(before.held, "p.before");
+    const auto write = [&](Memory& storage) { return SaveKeeper(storage, reads).write("p", next, true); };
+    const auto all_is_aside = [&](const Memory& storage) {
+        return look(const_cast<Memory&>(storage)).files == next && folder_in(storage.held, aside) == last && folder_in(storage.held, aside + ".before") == older && folder_in(storage.held, "p.before").empty();
+    };
+    Memory good = before;
+    check(write(good) && all_is_aside(good), what + ": it is set aside");
+    int stops = 0, failures = 0;
+    for (bool ended = false; !ended; ++stops) {
+        Memory storage = before;
+        storage.changes = 0, storage.stops_at = stops;
+        const bool is_written = write(storage);
+        ended = !storage.broken;
+        storage.broken = false, storage.stops_at = -1;
+        const std::string where = what + ", stopped at " + std::to_string(stops);
+        check(is_written == ended, where + ": it says whether it worked");
+        const Found found = look(storage);
+        check(found.which != Which::kNone && (found.files == had || found.files == next), where + ": the old game or the new one is read");
+        check(folder_in(storage.held, "p") == last || folder_in(storage.held, aside) == last, where + ": nothing of the old one is lost");
+        check(older.empty() || folder_in(storage.held, "p.before") == older || folder_in(storage.held, aside + ".before") == older, where + ": nor of the one before it");
+    }
+    for (bool ended = false; !ended; ++failures) {
+        Memory storage = before;
+        storage.changes = 0, storage.fails_at = failures;
+        ended = write(storage) && storage.changes <= failures;
+        if (ended) break;
+        const std::string where = what + ", with a failure at " + std::to_string(failures);
+        if (look(storage).files == next) continue;   // that change was no move
+        auto kept = storage.held;
+        std::erase_if(kept, [](const auto& each) { return each.first.starts_with("p.new/"); });
+        check(kept == before.held, where + ": all is where it was");
+        storage.fails_at = -1;
+        check(write(storage) && all_is_aside(storage), where + ": and the next time it works");
+    }
+    std::printf("%s: %d stops, %d failures\n", what.c_str(), stops, failures);
+    check(stops >= 5 && failures >= 5, what + ": it was stopped");
+}
+
+void other_games() {
+    Memory one, two, taken, foreign;
+    const Files first = save_number(1), second = save_number(2);
+    check(SaveKeeper(one, reads).write("p", first), "one is written");
+    another_game("another game over one save", one, first, "p.erased-1");
+    two = one;
+    check(SaveKeeper(two, reads).write("p", second), "and a second");
+    another_game("another game over two saves", two, second, "p.erased-1");
+    taken = two;
+    taken.held["p.erased-1.before/a"] = taken.held["p.erased-2/a"] = bytes_of("an older one");
+    another_game("another game, with two names taken", taken, second, "p.erased-3");
+    Memory damaged = two;
+    damaged.held["p/a"][5] ^= 1;
+    another_game("another game, with the last save damaged", damaged, first, "p.erased-1");
+    for (const auto& [name, bytes] : first) foreign.held["p/" + name] = bytes;
+    foreign.held["p/of the console.txt"] = bytes_of("x");
+    another_game("another game over one of the console", foreign, first, "p.erased-1");
 }
 
 void damage() {
@@ -240,6 +309,21 @@ void request() {
     check(told == "good good good bad " && scripts == "1 5" && !saving().is_going_on(), "that it failed is told as well");
     storage.broken = false;
     check(saving().read(String("p"), again) && board_again.get(kHers.hash(), kIt, &x) && x == 13.5f, "and the save before is there");
+
+    const auto ask_again = [&](bool works) {
+        storage.stops_at = works ? -1 : storage.changes;
+        saving().ask(String("p"), boards, finished);
+        step(), step();
+        storage.broken = false;
+        return storage.has_folder("p.erased-1");
+    };
+    saving().set_aside_with_next(String("q"));
+    check(!ask_again(true), "what was there is set aside for its own profile only");
+    saving().set_aside_with_next(String("p"));
+    check(!ask_again(false) && ask_again(true), "and with the first write that works");
+    check(ask_again(true) && !storage.has_folder("p.erased-2") && storage.has_folder("p.before"), "once");
+    saving().set_aside_with_next(String("p"));
+    check(saving().read(String("p"), again) && ask_again(true) && !storage.has_folder("p.erased-2"), "and not after the save was read again");
     saving().keep_in(nullptr);
     lua_close(L);
     lua::g_state = nullptr;
@@ -251,6 +335,7 @@ int main() {
     const auto folder = std::filesystem::temp_directory_path() / ("msr_saves_" + std::to_string(std::random_device{}()));
     std::filesystem::create_directories(folder);
     stops();
+    other_games();
     damage();
     on_the_disk(folder);
     request();

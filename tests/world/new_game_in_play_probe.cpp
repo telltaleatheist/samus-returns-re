@@ -1,7 +1,8 @@
 // A new game by buttons alone: a made-up gamepad's A leads from the title to an empty file, through the story's ten pages and into the first level, whose own scripts run to their ends, its cutscene
 // passed over; then the stick has Samus walk there, and back onto her ship, which fills up her energy and missiles.
 // The new game is saved, and again at the ship, into a folder of the test's own. Then the test has her saved at the start point farthest from the ship, with energy and items of its own, and the
-// program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that. The dump is MSR_DUMP's; the folder is made for this.
+// program is started afresh on that folder: A leads to the file, and on with it, and she stands there with all of that. At a third start a new game is begun over it: the title asks twice, and
+// the old save is set aside. The dump is MSR_DUMP's; the folder is made for this.
 // With MSR_PICTURES, a folder, pictures are saved there: new_game, as the first level is there, and ship_use, as the ship fills her up.
 #include <algorithm>
 #include <cmath>
@@ -62,7 +63,7 @@ uint32_t filled_since = 0, over_since = 0;
 const char* const pictures = std::getenv("MSR_PICTURES");
 std::filesystem::path folder;           // the saves'
 std::string later_place;                // the start point of the last save
-bool goes_on = false;                   // the second start of the program
+bool goes_on = false, starts_over = false;   // the second start of the program, and the third
 constexpr float kEnergy = 57, kMissiles = 11;
 const StringId kMissilesNow("ITEM_WEAPON_MISSILE_CURRENT"), kMorphBall("ITEM_MORPH_BALL");
 
@@ -146,6 +147,8 @@ void save_far_away(const CEntity& samus) {
     life_of(samus)->set_life(kEnergy, true);
     auto* const items = dynamic_cast<CInventoryComponent*>(samus.way(Way::kInventory));
     items->set(kMissilesNow, kMissiles), items->set(kMorphBall, 1);
+    g_game->m_board.set(StringId("GAME").hash(), StringId("ITEM_RESERVE_TANK_LIFE_ACTIVE"), true);
+    g_game->m_profile_board.set(StringId("SETTINGS").hash(), StringId("GalleryMusicUnlocked"), true);
     std::printf("  saved at %s, %.0f from the ship\n", later_place.c_str(), double(most));
     check(most > 3000 && g_game->save(String("far away"), String(later_place.c_str()), true, {}), "she is saved far from the ship");
 }
@@ -266,14 +269,38 @@ void at_later_step(uint32_t frame) {
     save("gone_on");
 }
 
+// The program's third start: the file's second button, and Yes to both questions, until the new game is saved.
+void at_new_start(uint32_t frame) {
+    const GameObject& game = *g_game;
+    const bool in_level = game.m_mode && game.m_mode->m_name == "INGAME";
+    const auto* const menu = static_cast<const CLowerScreenMenu*>(static_cast<const MainMenuMode*>(g_game->find_mode(String("MAINMENU")))->m_menu.get());
+    const auto chosen = [menu](size_t number) { return menu && menu->m_chosen_big_button == &menu->m_big_buttons[number]; };
+    const bool down = menu && menu->m_state == 18 && chosen(0), up = menu && (menu->m_state == 40 || menu->m_state == 41) && chosen(1), now = !in_level && frame % kEvery == 0;
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN, now && down);
+    SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP, now && up);
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), now && !down && !up);
+    SDL_UpdateJoysticks();
+    if (menu && seen.insert(menu->m_state).second) {
+        std::printf("  step %u: the menu is in state %d\n", frame, menu->m_state);
+        if (menu->m_state == 35) check(!std::filesystem::exists(folder / "profile0.erased-1"), "until the new game is saved the old one stays where it is");
+    }
+    const CEntity* const samus = in_level && !game.m_scenario_is_loading ? game_entities().m_player.get() : nullptr;
+    if (!samus) return;
+    if (!level_since) level_since = frame;
+    if (frame != level_since + kSettles) return;
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(samus->way(Way::kInventory));
+    check(seen.contains(18) && seen.contains(39) && seen.contains(40) && seen.contains(41) && seen.contains(35) && !seen.contains(14), "the title warns, asks twice and tells the story");
+    check(life_of(*samus)->life() == 99 && items->amount(kMorphBall) == 0, "she begins with nothing of the old game");
+}
+
 }  // namespace
 
 // The run asks this one each step what is pressed: here it presses by what it sees.
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { goes_on ? at_later_step(frame) : at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { starts_over ? at_new_start(frame) : goes_on ? at_later_step(frame) : at_step(frame); }
 
 int main(int argc, char** argv) {
-    goes_on = argc > 2;
+    goes_on = argc > 2, starts_over = argc > 3;
     if (goes_on) later_place = argv[2];
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
@@ -307,7 +334,14 @@ int main(int argc, char** argv) {
         MadeUpInput presses{{}};
         run_game(kSteps, input, *files, nullptr, &presses);
         script::on_report = {};
-        if (goes_on) {
+        if (starts_over) {
+            Kept now, old, before;
+            read_kept("profile0", now), read_kept("profile0.erased-1", old), read_kept("profile0.erased-1.before", before);
+            check(now.is_whole && now.is_game && now.start == "StartPoint0" && now.shown.m_energy == 99, "the file has the new game");
+            check(old.is_whole && old.start == later_place && old.shown.m_energy == kEnergy && before.is_whole && before.start == "ST_SamusShip", "the old one is set aside, with the one before it");
+            check(old.shown.m_music_unlocked && old.shown.m_has_energy_tank && now.shown.m_music_unlocked && !now.shown.m_has_energy_tank, "what was won stays with the file, and the reserve tank doesn't");
+            check(std::distance(std::filesystem::directory_iterator(folder), {}) == 3, "and nothing else is there");
+        } else if (goes_on) {
             check(level_since > 0, "she is there");
         } else {
             Kept last, before;
@@ -324,15 +358,15 @@ int main(int argc, char** argv) {
         SDL_CloseJoystick(pad);
         SDL_DetachVirtualJoystick(id);
     }
-    const int checks = goes_on ? 6 : 21;
+    const int checks = starts_over ? 7 : goes_on ? 6 : 21;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != checks || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
     const bool good = right == checks && !wrong;
-    if (good && !goes_on) {
+    if (good && !starts_over) {
         std::fflush(stdout);
-        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), nullptr);   // comes back only if it can't
+        execl(argv[0], argv[0], folder.c_str(), later_place.c_str(), goes_on ? "over" : nullptr, nullptr);   // comes back only if it can't
         std::fprintf(stderr, "the program can't be started afresh\n");
     }
     std::filesystem::remove_all(folder);
-    return good && goes_on ? 0 : 1;
+    return good && starts_over ? 0 : 1;
 }

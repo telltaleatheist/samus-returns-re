@@ -839,8 +839,8 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. None of that is heard in ours yet. Then the chosen file goes one of three ways:
   - **Without a game, and Play was pressed** (+0xF9C). Ported, about 0.6 KB of the 3.8. The profile gets its name, `profile0` to `profile2` (0x26CD54), and is begun (0x26D13C): the five boards are emptied, the script `Init.InitDefaultSettings` fills the settings, and the
     version goes into the profile's GAME as `CreatedBuildVersionNumber`. Then the script `Init.CreateAndInitNewGame` gets the difficulty. It calls `Game.SaveNewGame` and `Game.ResetTotalPlayTime`, and `Game.LoadScenario` (0x229AB0), which asks for INGAME, unless that is on, and for the level.
-  - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. Not ported. What leads there: not checked.
-  - **With a game:** its "ProfileID", 0x26C11C, the mode INGAME, then 0x26FA3C (108). Ported: [saves.md](saves.md), "Going on". Not ported: the same for a file that is chosen without a game.
+  - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. That is a new game over the one in the file: "A new game over a file", below.
+  - **With a game:** its "ProfileID", 0x26C11C, the mode INGAME, then 0x26FA3C (108). Ported: [saves.md](saves.md), "Going on".
 - **0x26C11C** (532) empties the boards and has a thread read the profile's file. **0x116CB0** (4,460) is no step of a new game: it returns at once unless a save or a load has just ended (+0x3B4 on, +0x3B5 off), and then tells the scripts and MAINMENU what came of it. By its kind (+0x3DC): 2 read,
   3 saved, 4 deleted, 5 the three files' summary, which is most of it.
 - **Nothing is written by the start of a game itself:** 0x26D13C writes the file (0x26C330) only when its last argument isn't 0, and here it is. `Game.SaveNewGame` does have the original write (0x26C330 with 2). Ours too: [saves.md](saves.md).
@@ -862,9 +862,21 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
   (14 in state 29), once while the program runs (+0x157).
 - **The gallery's eleven images** (0x3FA034): nine areas', one for all of them, and the last. Each has 0 to 4 quarters, by the area's steps from the save's section `GAME_PROGRESS`. The last one is there once the tenth is whole and was seen whole.
 - **Go on** (0x4E0EA8) takes a second (0x4DD578): the bars and the circle go first, then the logo's background comes, and state 34 starts the game.
-- **Not ported:** where the other buttons lead, states 39 (a new game), 23 (the options), 36 (copy), 22 (erase) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
+- **Not ported:** where the other buttons lead, states 23 (the options), 36 (copy), 22 (erase) and 29 (the message). `can_go_to` keeps the menu where it is, and they do nothing.
 - **Checked:** `menu_scripts_of_the_dump` compares all of it: each file and back, each way on, entering from ten states with eleven kinds of marks, and both changes to and from eleven states at twelve times of their way. Stood in for: the reading of the
   profile, which `new_game_in_play` has.
+
+### A new game over a file
+
+**Ported** (`main_menu_questions.cpp`): the states 39 to 41, and what they share with later ones.
+
+- **State 39** warns ("#GUI_MSG_NEW_GAME_WARNING"). Only A does anything, and leads on.
+- **State 40** asks ("#GUI_MSG_NEW_GAME"), with Yes and No, and No is chosen. **State 41** asks once more ("#GUI_MSG_NEW_GAME_CONFIRMATION"). B and No lead back to the file (18). The text and the buttons take a quarter of a second to come and to go; the bars stay.
+- **Yes to the second** (0x4E3814): the difficulty is Normal, the file counts as one without a game, and the story begins (35), as from an empty file.
+- **When state 34 then starts the game,** the file's profile and its last save are read first (0x26C11C with 1 and 1), and only the six values of the reserve tanks are taken back. So what the profile has stays with the file: that the game was completed, what is unlocked, and which
+  buttons and images were looked at. What becomes of the old save: [saves.md](saves.md).
+- **After a completed game** the first Yes leads to the ways to play instead (42: Normal, Hard, Fusion), from there to 41, 43 or 45, and back there with No. Not ported. Until it is, that Yes does nothing but tell the log, and No and B lead back.
+- **Checked:** `menu_scripts_of_the_dump` compares the three states from and to each state that they tell apart, at thirteen times of each change; the buttons in them; all of it in a row; and the start of the game with the reserve tanks there and not. `new_game_in_play` goes that way by buttons.
 
 ## 13. The pause menu
 

@@ -67,7 +67,9 @@ void Saving::write() {
             else files.emplace_back(name, std::move(held));
         }
     waits_ = false;
-    good_ = keeper_->write(profile_, files);
+    const bool sets_aside = !set_aside_.empty() && set_aside_ == profile_;
+    good_ = keeper_->write(profile_, files, sets_aside);
+    if (good_ && sets_aside) set_aside_.clear();
     is_done_ = true;
 }
 
@@ -115,6 +117,7 @@ Saving::Found Saving::look_into(const String& profile, Blackboard& settings, Bla
 }
 
 bool Saving::read(const String& profile, std::span<Blackboard* const> boards) {
+    set_aside_.clear();
     for (Blackboard* const board : boards) board->clear();
     std::vector<std::string> names;
     for (Blackboard* const board : boards)

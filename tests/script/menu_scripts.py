@@ -319,15 +319,40 @@ def show_game():
             out.append(f"board {i} {name} {uc.mem_read(section + 0x58, 1)[0]}" + "".join(f" {id:08x}{chr(kind)}" for id, _, kind in entries) + f" {values.hex()}\n")
 
 
-def game_begins(number, difficulty, mode):
-    """State 34 is entered (0x004A94C0), for a file without a game that Play was pressed on."""
+TANKS = [f"ITEM_RESERVE_TANK_{tank}_{what}" for tank in ("LIFE", "SPECIAL_ENERGY", "MISSILE") for what in ("ACTIVE", "FULL")]
+
+
+def file_is_read(number, first_tank):
+    """The game's boards as 0x0026C11C leaves them for a file with a game: all empty but the profile's and the last save. The reserve tanks from that one on are there."""
+    game = word(GAME)
+
+    def has(board, section, name, function, value):
+        at, value_at = allocate(4), allocate(4)
+        put(at, word(word(name_id(section)) + 0x10))
+        put(value_at, value)
+        call(function, game + board, at, name_id(name), value_at)
+        uc.mem_write(call(0x1C5428, game + board, at) + 0x58, b"\0")   # not changed since
+    for board in BEGUN_BOARDS:
+        call(0x1433CC, game + board)
+    string_of(f"profile{number}", game + 0x414)
+    has(0x428, "GAME", "Won", 0x1DB444, 5)
+    has(0x428, "SETTINGS", "Difficulty", 0x1DB444, 1)
+    for tank in TANKS[first_tank:]:
+        has(0x428, "SETTINGS", tank, 0x1DB19C, 1)
+    has(0x5A8, "GAME", "Left", 0x1DB444, 7)
+
+
+def game_begins(number, difficulty, mode, over=0, first_tank=0):
+    """State 34 is entered (0x004A94C0), for a file without a game that Play was pressed on, or for one that is started `over`."""
     menu, file = main_menu_at(), MODE + 0x60 + 0xA4 * number
     put(file + 0x7C, difficulty)
     uc.mem_write(file + 0x54, b"\0")
     put(word(menu + 0xFE4) + 0x158 * number + 0x154, file)
     put(menu + 0xF50, word(menu + 0xFE4) + 0x158 * number)
-    uc.mem_write(menu + 0xF9C, b"\1")
+    uc.mem_write(menu + 0xF9C, bytes([not over]))
     fill_boards_and_mode(mode)
+    if over:
+        file_is_read(number, first_tank)
     call(0x4A94C0, menu)
     show_game()
 
@@ -472,11 +497,11 @@ def screen(state, before, next_state, changes, leaves, a145, wait, change_second
         put(menu + o + 0x10, *bits(left, *(0.03125 * (n + i) for n in range(24))))
 
 
-def plain(first=14, but=-1):
-    """Every state from that one on, `but` one, is entered, stepped, changed and left as by the common functions, so that what comes before or after the file screen is that alone."""
+def plain(first=14, *but):
+    """Every state from that one on, `but` those, is entered, stepped, changed and left as by the common functions, so that what comes before or after the file screen is that alone."""
     states = word(main_menu_at() + 0xFCC)
     for state in range(first, 50):
-        if state != but:
+        if state not in but:
             put(states + 0x58 * state, 0x4AC264, 0, 0x4A8F64, 0, 0x4AD018, 0, 0x4C76E0, 0, 0x4C8990, 0)
 
 
@@ -1188,6 +1213,8 @@ def of_the_dump():
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_game_file()
     yield from (*begun, ("root_off",), ("enter", "", 0))
+    yield from the_new_game_questions()
+    yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from the_story()
     yield from (*begun, ("root_off",), ("enter", "", 0))
     yield from game_starts()
@@ -1505,6 +1532,64 @@ def the_game_file():
             yield from show()
 
 
+def the_new_game_questions():
+    """A new game over a file: its message and its two questions, from and to each state that they tell apart, and every way on and back."""
+    GAME_FILE, WARNING, QUESTION, SURE, WAYS_TO_PLAY, STORY = 18, 39, 40, 41, 42, 35
+    ACCEPT, BACK, UP, DOWN, YES, NO = 0x4AC7A0, 0x4E4028, 0x4C7E40, 0x4CB684, 0x4CB2F4, 0x4CB39C
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+
+    def show():
+        yield ("big_shown",)
+        yield ("shown",)
+        yield ("look",)
+    yield "plain", 14, WARNING, QUESTION, SURE
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    for completed in 0, 1:
+        yield "record", completed, "1" + str(completed) + "0" * 9, *["0"] * 5, 2
+    yield "go", GAME_FILE, 1, 1
+    for state, others in (WARNING, (GAME_FILE, QUESTION)), (QUESTION, (WARNING, GAME_FILE, SURE, WAYS_TO_PLAY)), (SURE, (QUESTION, GAME_FILE, WAYS_TO_PLAY, STORY)):
+        for other in others:
+            for a145 in 0, 1:
+                yield "screen", other, 11, state, 1, 1, a145, 1, 0.0, 0, 0.25, 0, *at_rest   # entered, and the change's first step
+                yield "steps", 1, 0.0625, 0
+                yield from show()
+                yield ("tree",)
+                for done in 0.0, 0.06, 0.12, 0.2, 0.24, 0.3, 0.45, 0.6, 0.7, 0.8, 0.93, 0.97, float("nan"):
+                    for leaves in 0, 1:
+                        yield "screen", state, 11 if leaves else other, other if leaves else state, 1, leaves, a145, 0, done, 1, -0.3, 0, *at_rest
+                        yield "steps", 1, 0.03125, 0
+                        yield from show()
+        yield "screen", state, others[0], state, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest[:3], 1, 0, 0.12
+        yield "steps", 2, 0.0625, 0
+        yield from show()
+        yield "screen", state, others[0], GAME_FILE, 0, 0, 0, 0, 0.0, 1, 0.1, 0, *at_rest   # left at once
+        yield "go", GAME_FILE, 0, 1
+        yield from show()
+        yield ("tree",)
+        for before in others:
+            for file in 0, 1:
+                for function in ACCEPT, BACK, UP, DOWN, YES, NO:
+                    for big in 0, 1:
+                        yield "screen", state, before, state, 0, 0, 0, 0, 0.0, file, 0.1, 0, *at_rest
+                        yield "answer", function, state, 0, 0, 0, big, file, 3, 0, 0, 0, 7
+                        yield from show()
+                        yield ("files",)
+    # All of it as it is played.
+    yield "screen", GAME_FILE, 13, GAME_FILE, 0, 0, 0, 0, 0.0, 0, 0.1, 0, *at_rest
+    yield "go", WARNING, 1, 0
+    for state, function in (WARNING, ACCEPT), (QUESTION, YES), (SURE, YES):
+        for count in 1, 4, 5, 5, 10:
+            yield "steps", count, 0.0625, 0
+            yield from show()
+        yield ("tree",)
+        yield "answer", function, state, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1
+    for count in 1, 4, 5, 5, 10:
+        yield "steps", count, 0.0625, 0
+        yield from show()
+    yield ("tree",)
+
+
 def the_story():
     """The story's ten pages: each typed to its end or shown at once by A, at rest and gone on from; B; and the way from the last one
     to the game."""
@@ -1556,6 +1641,8 @@ def game_starts():
     yield "run", "t.lua"
     for number, difficulty, mode in (0, 0, 1), (1, 1, 1), (2, 2, 1), (0, 0, 0), (1, 0, 2):
         yield "game_begins", number, difficulty, mode
+    for number, difficulty, mode, first_tank in (0, 0, 1, 0), (1, 1, 1, 3), (2, 2, 0, 6), (2, 0, 2, 1):
+        yield "game_begins", number, difficulty, mode, 1, first_tank
     for mode in range(3):
         for given in b"'l', 's', 'p', 'who', 0", b"'', '', '', '', 258", b"'l', 's', 'p', 'who', 1, 2", b"'l', 's', 'p', 'who'", b"1, 2, 3, 4, 5", b"'l', 's', {}, 'who', 1":
             yield "file", "t.lc", b"print(pcall(Game.LoadScenario, " + given + b"))"

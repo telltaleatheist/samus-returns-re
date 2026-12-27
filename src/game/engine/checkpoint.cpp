@@ -112,16 +112,24 @@ bool GameObject::save(const String& key, const String& start_point, bool same_to
 }
 
 // For a script (0x00228208) it reads the last save too, which isn't ported. A file that can't be read leaves no profile. @ 0x0026C11C, 0x0026FFB4
-bool GameObject::read_profile_file(const String& name) {
+bool GameObject::read_profile_file(const String& name, bool with_save) {
     saving().finish();
     saving().tell();
     m_profile = name;
     for (Blackboard* const board : {&m_profile_board, &m_board, &m_checkpoint_board, &m_saved_board, &m628}) board->clear();
-    Blackboard* const boards[] = {&m_profile_board};
-    if (saving().read(name, boards)) return true;
+    Blackboard* const boards[] = {&m_profile_board, &m_saved_board};
+    if (saving().read(name, std::span(boards).first(with_save ? 2 : 1))) return true;
     m_profile = String("");
     m_profile_board.clear();
+    m_saved_board.clear();
     return false;
+}
+
+// The gallery and what was won stay with the file; its reserve tanks don't. The save that was in it is set aside once the new game is saved.
+void GameObject::start_over(const String& name) {
+    if (!read_profile_file(name, true)) begin_profile(name);   // FIX (A): the original goes on without a profile
+    for (const StringId& tank : std::span(kShared).first<6>()) m_profile_board.set(kSettings.hash(), tank, false);
+    saving().set_aside_with_next(name);
 }
 
 // @ 0x0026FA3C, 0x00270928

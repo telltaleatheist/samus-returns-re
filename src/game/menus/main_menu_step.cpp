@@ -49,7 +49,7 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4D662C: return [](Menu& m, float) { m.leave_new_file(); };
         case 0x4DD144: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds); };
         case 0x4E0994: return [](Menu& m, float seconds) { m.open_new_file(seconds); };
-        case 0x4DFF3C: return [](Menu& m, float seconds) { m.change_new_file_and_story(seconds); };
+        case 0x4DFF3C: return [](Menu& m, float seconds) { m.change_to_story(seconds, 1); };
         case 0x4DD4F4: return [](Menu& m, float) { m.leave_new_file_for_files(); };
         case 0x4E30A8: return [](Menu& m, float) { m.accept_new_file(); };
         case 0x4E30C8: return [](Menu& m, float) { m.press_play(); };
@@ -63,6 +63,26 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4E0EA8: return [](Menu& m, float) { m.press_continue(); };
         case 0x4E0F90: return [](Menu& m, float) { m.press_new_game(); };
         case 0x4E1058: return [](Menu& m, float) { m.press_options(); };
+        case 0x4DD268: return [](Menu& m, float) { m.enter_message(String("#GUI_MSG_NEW_GAME_WARNING")); };   // of 0x00707AE8
+        case 0x4D1494: return [](Menu& m, float) { m.leave_message(); };
+        case 0x4DDD80: return [](Menu& m, float seconds) { m.step_message(seconds); };
+        case 0x4DEC60: return [](Menu& m, float seconds) { m.open_message(seconds); };
+        case 0x4DE0D4: return [](Menu& m, float seconds) { m.change_message(seconds); };
+        case 0x4D7DE8: return [](Menu& m, float) { m.accept_message(40); };
+        case 0x4DDD44: return [](Menu& m, float) { m.enter_question(String("#GUI_MSG_NEW_GAME")); };   // of 0x00707AD4
+        case 0x4D2E94: case 0x4DE318: return [](Menu& m, float) { m.leave_question(); };
+        case 0x4D7D58: case 0x4DFEA4: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds, 2); };
+        case 0x4DF474: case 0x4E3240: return [](Menu& m, float seconds) { m.open_question(seconds); };
+        case 0x4DEB60: return [](Menu& m, float seconds) { m.close_question(seconds); };
+        case 0x4DF29C: case 0x4E0930: return [](Menu& m, float) { m.accept_question(); };
+        case 0x4DBDB0: return [](Menu& m, float) { m.go_back_from_question(18); };
+        case 0x4E0954: return [](Menu& m, float) { m.go_back_from_question(m.m_state_before == 42 ? 42 : 18); };
+        case 0x4E33E0: return [](Menu& m, float) { m.press_yes_to_new_game(); };
+        case 0x4E1C30: return [](Menu& m, float) { m.press_no(18); };
+        case 0x4DF32C: return [](Menu& m, float) { m.enter_new_game_question(); };
+        case 0x4E2450: return [](Menu& m, float seconds) { m.change_to_story(seconds, 2); };
+        case 0x4E3814: return [](Menu& m, float) { m.press_yes_to_start_over(); };
+        case 0x4E39A4: return [](Menu& m, float) { m.press_no(m.m_state_before == 42 ? 42 : 18); };
         case 0x4A94C0: return [](Menu& m, float) { m.start_game(); };
         case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
         case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };

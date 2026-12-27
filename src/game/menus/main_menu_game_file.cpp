@@ -131,9 +131,7 @@ void CLowerScreenMenu::leave_game_file() {
 
 // @ 0x004D1D54
 void CLowerScreenMenu::step_game_file(float seconds) {
-    for (size_t i = 0; i < 3; ++i) step_big_button(m_big_buttons[i], seconds);
-    for (MenuButton* const button : {&m_back, &m_accept, &m_copy, &m_erase}) button->step(seconds);
-    step_lines(true, true, nullptr);
+    step_big_button_screen(seconds, 3);
 }
 
 // From the files, or back to them. The profile must be read before the screen is there. @ 0x004DDF60

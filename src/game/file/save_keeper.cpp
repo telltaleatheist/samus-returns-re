@@ -10,7 +10,7 @@
 namespace msr::file {
 namespace {
 
-constexpr const char *kHeader = "MSR save 1", *kNew = ".new", *kBeforeIt = ".before", *kAside = ".aside-";
+constexpr const char *kHeader = "MSR save 1", *kNew = ".new", *kBeforeIt = ".before", *kAside = ".aside-", *kErased = ".erased-";
 constexpr int kMostAside = 1000;
 
 struct Proven {
@@ -116,17 +116,41 @@ bool SaveKeeper::clear(const std::string& folder, const std::string& save) {
     return storage_.remove_folder(folder, kProof) == Status::Ok;
 }
 
-bool SaveKeeper::write(const std::string& folder, const Files& files) {
+void SaveKeeper::move_back(const Moves& moved) {
+    for (auto it = moved.rbegin(); it != moved.rend(); ++it) storage_.move(it->second, it->first);
+}
+
+// The one that is moved last, the newest, gets the plain name. Until then it stays where it is, so the file keeps its game.
+bool SaveKeeper::set_all_aside(const std::string& save, bool with_new, Moves* moved) {
+    std::vector<std::string> endings;
+    for (const std::string ending : {kBeforeIt, kNew, ""})
+        if ((with_new || ending != kNew) && storage_.has_folder(save + ending)) endings.push_back(ending);
+    for (int i = 1; i < kMostAside; ++i) {
+        const std::string to = save + kErased + std::to_string(i);
+        if (storage_.has_folder(to) || storage_.has_folder(to + kBeforeIt) || storage_.has_folder(to + kNew)) continue;
+        for (size_t n = 0; n < endings.size(); ++n) {
+            const std::string from = save + endings[n], its = n + 1 == endings.size() ? to : to + endings[n];
+            if (storage_.move(from, its) != Status::Ok) return move_back(*moved), moved->clear(), false;
+            moved->emplace_back(from, its);
+        }
+        return true;
+    }
+    return false;
+}
+
+bool SaveKeeper::write(const std::string& folder, const Files& files, bool sets_aside) {
     std::vector<std::string> names;
     for (const auto& each : files) names.push_back(each.first);
     const std::string fresh = folder + kNew, before = folder + kBeforeIt;
 
     State last = look(folder, names, false, nullptr);
-    if (last == State::kDamaged || (last == State::kMissing && storage_.has_folder(folder))) {
+    const bool was_cut_off = last != State::kWhole && look(fresh, names, true, nullptr) == State::kWhole;   // a write that stopped before its last step
+    const bool is_no_save = last == State::kDamaged || (last == State::kMissing && storage_.has_folder(folder));
+    if (is_no_save && (!sets_aside || was_cut_off)) {   // else it goes with the rest, below
         if (!set_aside(folder, folder)) return false;
         last = State::kMissing;
     }
-    if (last == State::kMissing && look(fresh, names, true, nullptr) == State::kWhole) {   // a write that stopped before its last step
+    if (was_cut_off) {
         if (storage_.move(fresh, folder) != Status::Ok) return false;
         last = State::kWhole;
     }
@@ -142,6 +166,12 @@ bool SaveKeeper::write(const std::string& folder, const Files& files) {
     Files again;
     if (look(fresh, names, true, &again) != State::kWhole || again != files) return false;
 
+    if (sets_aside) {
+        Moves moved;
+        if (!set_all_aside(folder, false, &moved)) return false;
+        if (storage_.move(fresh, folder) == Status::Ok) return true;
+        return move_back(moved), false;
+    }
     if (last == State::kWhole && (!clear(before, folder) || storage_.move(folder, before) != Status::Ok)) return false;
     return storage_.move(fresh, folder) == Status::Ok;
 }

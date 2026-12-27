@@ -18,6 +18,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
@@ -286,6 +287,43 @@ void fill_boards_and_mode(int which, MainMenuMode& title) {
     g_game->m_mode = which == 0 ? nullptr : which == 1 ? static_cast<GameMode*>(&title) : in_game;
     g_game->m_mode_is_asked_for = g_game->m_request.m_asked = false;
     g_game->m_mode_asked_for = String("");
+}
+
+// The files of one save, in memory.
+struct OneSave : file::Storage {
+    std::map<std::string, std::vector<uint8_t>> held;
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        const auto it = held.find(path);
+        return it == held.end() ? file::Status::NotFound : (*out = it->second, file::Status::Ok);
+    }
+    file::Status size(const std::string& path, uint64_t* out) override {
+        const auto it = held.find(path);
+        return it == held.end() ? file::Status::NotFound : (*out = it->second.size(), file::Status::Ok);
+    }
+    file::Status write(const std::string& path, const uint8_t* data, size_t size) override { return held[path].assign(data, data + size), file::Status::Ok; }
+    file::Status move(const std::string& folder, const std::string& to) override {
+        decltype(held) moved;
+        for (auto& [path, bytes] : held) moved[path.starts_with(folder + "/") ? to + path.substr(folder.size()) : path] = std::move(bytes);
+        return held = std::move(moved), file::Status::Ok;
+    }
+};
+
+// A save with what file_is_read has.
+void put_save(const std::string& profile, size_t first_tank, OneSave& save) {
+    for (int i = 0; i < 5; ++i) begun_boards()[i]->clear();
+    g_game->m_board.lock(false);
+    const uint32_t game = StringId("GAME").hash(), settings = StringId("SETTINGS").hash();
+    g_game->m_profile_board.set(game, StringId("Won"), int32_t{5});
+    g_game->m_profile_board.set(settings, StringId("Difficulty"), int32_t{1});
+    size_t number = 0;
+    for (const char* const tank : {"LIFE", "SPECIAL_ENERGY", "MISSILE"})
+        for (const char* const has : {"_ACTIVE", "_FULL"})
+            if (number++ >= first_tank) g_game->m_profile_board.set(settings, StringId((std::string("ITEM_RESERVE_TANK_") + tank + has).c_str()), true);
+    g_game->m_saved_board.set(game, StringId("Left"), int32_t{7});
+    saving().keep_in(&save);
+    Blackboard* const boards[] = {&g_game->m_profile_board, &g_game->m_saved_board};
+    saving().ask(String(profile.c_str()), boards, {});
+    saving().finish(), saving().tell();
 }
 
 void show_game() {
@@ -802,10 +840,13 @@ int main() {
             file.m_difficulty = std::stoi(part[2]), file.m_is_there = false;
             menu.m_chosen_slot = &menu.m_slots[uint32_t(std::stoul(part[1]))];
             menu.m_chosen_slot->m_file = &file;
-            menu.m_begins_new_game = true;
+            menu.m_begins_new_game = part[4] != "1";
+            OneSave save;
+            if (part[4] == "1") put_save("profile" + part[1], size_t(std::stoul(part[5])), save);
             fill_boards_and_mode(std::stoi(part[3]), *mode);
             menu.start_game();
             show_game();
+            saving().keep_in(nullptr);
         } else if (what == "game_script") {
             fill_boards_and_mode(std::stoi(part[1]), *mode);
             std::printf("ran %d\n", host->run_file("t.lua", nullptr, true));
@@ -851,9 +892,8 @@ int main() {
             menu.step_lines(part[4] == "1", part[5] == "1", slot >= 0 ? &menu.m_slots[uint32_t(slot)] : nullptr);
         } else if (what == "plain") {
             auto& states = static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_states;
-            const uint32_t but = part[2].empty() ? 50 : uint32_t(std::stoi(part[2]));
             for (uint32_t i = part[1].empty() ? 14 : uint32_t(std::stoi(part[1])); i < 50; ++i) {
-                if (i == but) continue;
+                if (std::find(part.begin() + 2, part.end(), std::to_string(i)) != part.end()) continue;
                 states[i].m_enter = 0x4AC264, states[i].m_leave = 0x4A8F64, states[i].m_step = 0x4AD018;
                 states[i].m_change_a = 0x4C76E0, states[i].m_change_b = 0x4C8990;
             }

@@ -23,7 +23,8 @@ class SaveKeeper {
 
     // Writes them beside the save in `folder`, reads them back, and only then puts them in its place; that one becomes the one before.
     // False when any of it fails: then what could be read still can.
-    bool write(const std::string& folder, const Files& files);
+    // `sets_aside`: what was there is another game's, and is set aside with its .before, for good.
+    bool write(const std::string& folder, const Files& files, bool sets_aside = false);
     // All files of the newest save that is whole and has `names`, which share an ending. Changes nothing in the storage. `damaged`: a newer one was passed over.
     Which read(const std::string& folder, const std::vector<std::string>& names, Files* out, bool* damaged);
 
@@ -33,6 +34,10 @@ class SaveKeeper {
     bool is_there(const std::string& path);
     bool set_aside(const std::string& folder, const std::string& save);
     bool clear(const std::string& folder, const std::string& save);
+    // All that is there of a save, the last one last. `moved`: from where to where. False: a move failed, and it is as it was.
+    using Moves = std::vector<std::pair<std::string, std::string>>;
+    bool set_all_aside(const std::string& save, bool with_new, Moves* moved);
+    void move_back(const Moves& moved);
 
     Storage& storage_;
     Reads reads_;
