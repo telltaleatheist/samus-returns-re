@@ -165,7 +165,7 @@ void IngameMode::go_on() {
     const EntityHandle player = game_entities().m_player;
     tell_renderer_of_menu(false);
     drop_end();
-    if (auto* const sounds = player.get() ? dynamic_cast<CAudioComponent*>(player.get()->way(Way::kAudio)) : nullptr) sounds->stop_all();
+    if (player.get()) stop_all_sounds_of(*player.get());
     g_game->go_back_to_checkpoint();
     if (auto* const life = player.get() ? static_cast<CPlayerLifeComponent*>(life_of(*player.get())) : nullptr) life->revived();
     play_with_hud_again(m_menu);

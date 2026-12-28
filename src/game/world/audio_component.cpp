@@ -48,6 +48,10 @@ void stop_sounds_of(const CEntity& entity, bool with_action, bool with_entity) {
     if (auto* const sounds = dynamic_cast<CAudioComponent*>(entity.way(Way::kAudio))) sounds->stop_those(with_action, with_entity);
 }
 
+void stop_all_sounds_of(const CEntity& entity) {
+    if (auto* const sounds = dynamic_cast<CAudioComponent*>(entity.way(Way::kAudio))) sounds->stop_all();
+}
+
 CAudioComponent::~CAudioComponent() { stop_those(true, true); }
 
 // Not while the screen goes dark on the way to another area, for the player; for all others not while the game ends with the player's death. 0x0019DBB0, 0x005A4244

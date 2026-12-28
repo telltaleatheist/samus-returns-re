@@ -70,5 +70,7 @@ class CAudioComponent : public EntitySounds {        // @ 0x002D0E40
 
 // The same of an entity's part, if it has one. @ 0x0019B834
 void stop_sounds_of(const CEntity& entity, bool with_action, bool with_entity);
+// The same with CAudioComponent::stop_all.
+void stop_all_sounds_of(const CEntity& entity);
 
 }  // namespace msr::game

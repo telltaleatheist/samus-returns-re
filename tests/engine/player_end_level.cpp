@@ -23,6 +23,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
+#include "game/world/audio_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading_steps.h"
@@ -159,6 +160,7 @@ bool ask_whether_to_go_on(const ObjectRef&) { return said("asks 25 1 0 1"), true
 void GameObject::go_back_to_checkpoint() { said("goes on"); }
 void GameObject::ease_speed(float to, float seconds) { said("speed" + numbers(&to, 1) + numbers(&seconds, 1)); }
 void log_once(const std::string&) {}
+void stop_all_sounds_of(const CEntity&) {}
 // The rest of a controller, so that it can be made:
 CClass CCameraCtrl::s_class;
 void CCameraCtrl::begin(CameraObject&) {}
