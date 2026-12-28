@@ -109,7 +109,7 @@ const std::vector<Native> kGameNatives = {
     {"GetPlayerEnergyStatus", 0x23A440},
     {"GetPlayerCurrentModeGuns", 0x23E7A4},
     {"GetPlayerSpecialEnergyStatus", 0x242F34},
-    {"OnPrimaryGunsPropertiesChanged", 0x2445DC},
+    {"OnPrimaryGunsPropertiesChanged", 0x2445DC, on_primary_guns_changed},
     {"GetPlayerAbilityStatus", 0x23C7F0},
     {"GetVariaSuitOn", 0x22C6D0, varia_suit_on},
     {"GetGravitySuitOn", 0x22FBD4, gravity_suit_on},

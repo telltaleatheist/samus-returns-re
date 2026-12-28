@@ -53,6 +53,7 @@ class CGunComponent : public CComponent {
     void choose_no_more(const StringId& name);       // that is over. @ 0x002A89AC
     void go_back();                                  // to the gun before. @ 0x002A8DC8
     bool select_second(const StringId& name);        // the same of the secondary ones
+    void use_strongest();                            // of the first group, the one that she has of the greatest rank. vtable +0x84. @ 0x002AC024
     CGun* gun_of(const StringId& name) const;        // the last primary one of that name, or the first secondary one. @ 0x006A6194
     bool uses_second() const { return !m_uses_first; }               // @ 0x0020A348
     // A jump begins: what her part "FIRE" would fire next isn't fired. @ 0x002AB1A0
@@ -124,7 +125,6 @@ class CGunComponent : public CComponent {
     FireKind how() const;                            // inline at 0x002AC270, 0x002ABEAC
     void take(CGun& gun, bool tells = true);                   // vtable +0x94, less the displays and the sound. @ 0x002A9680
     void put_down(CGun* gun);                        // vtable +0x98. @ 0x002AA838
-    void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
     void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0
     void fire_charge(bool fires);                    // the gun is put away: the charge ends as it is. @ 0x002ABEAC
     void forget_charge();                            // inline

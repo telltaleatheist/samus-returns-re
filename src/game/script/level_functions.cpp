@@ -195,6 +195,13 @@ int on_melee_tutorial(lua_State* L) {
     return 0;
 }
 
+// She has another beam: Samus and the ball each take the strongest one of their first group.
+int on_primary_guns_changed(lua_State*) {
+    for (const game::CEntity* const player : {game::game_entities().m_first_player.get(), game::game_entities().m_second_player.get()})
+        if (auto* const gun = player ? dynamic_cast<game::CGunComponent*>(player->way(game::Way::kGun)) : nullptr) gun->use_strongest();
+    return 0;
+}
+
 int set_entity_effect_enabled(lua_State* L) {
     const char *entity = nullptr, *name = nullptr;
     bool on = false, restarts = false, then_off = false;

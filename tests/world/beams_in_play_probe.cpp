@@ -100,13 +100,16 @@ struct Fired {
 constexpr Fired kFired[] = {{"power", nullptr, Beam::kPower, 1, false}, {"ice", "ITEM_WEAPON_ICE_BEAM", Beam::kIce, 1, false}, {"wave", "ITEM_WEAPON_WAVE_BEAM", Beam::kWave, 1, true},
                             {"spazer", "ITEM_WEAPON_SPAZER_BEAM", Beam::kSpazer, 3, true}, {"plasma", "ITEM_WEAPON_PLASMA_BEAM", Beam::kPlasma, 3, true}};
 
-// The one she fires is the best of the first group, or of the second the ice beam's when that is chosen.
+// She finds it. The one she fires is the best of the first group, or of the second the ice beam's when that is chosen.
 void takes_beam(CEntity& samus, const Fired& which) {
     auto& guns = *static_cast<CGunComponent*>(samus.way(Way::kGun));
+    auto& has = *static_cast<CInventoryComponent*>(samus.way(Way::kInventory));
     for (const Fired& each : kFired)
-        if (each.item) static_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(StringId(each.item), each.beam == which.beam);
+        if (each.item) has.set(StringId(each.item), 0);
     Blackboard none;
-    guns.player_is_reset(none);
+    guns.player_is_reset(none);                      // the power beam
+    if (which.item) has.set(StringId(which.item), 1);
+    script::call("Game.OnPrimaryGunsPropertiesChanged");   // as an item's script does
     if (which.beam == Beam::kIce) guns.next_gun();
     check(guns.in_use() && (which.item ? guns.in_use()->m_item == StringId(which.item) : guns.in_use()->m_item.empty()), std::string("she fires the beam: ") + guns.in_use()->m_name.c_str());
 }

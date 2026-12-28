@@ -5845,7 +5845,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002444F8	136	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00244580	84	8			lua	high	in the script function table 006C6BE8			
 002445D4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-002445DC	256	8			lua	high	in the script function table 006C6BE8			
+002445DC	256	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp on_primary_guns_changed	beams_in_play	
 002446DC	140	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp remove_entity_to_update_in_cutscene		
 00244768	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_radius	script_calls	
 002447D4	108	8			lua	high	in the script function table 006C6BE8			
@@ -7864,7 +7864,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor			
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
 002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns	
-002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns	
+002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns beams_in_play	
 002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::leave_empty	guns super_missiles_in_play	
 002AC270	1608	108		691	samus	high	file 691: reads its variable 0078FBA0	src/game/world/gun_component.cpp CGunComponent::shoot	samus_shoots samus_shoots_in_first_level	
 002AC8B8	28			691	samus	high	file 691: between 002AC270 and 002AC8D4			

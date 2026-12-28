@@ -140,6 +140,7 @@ int entity_from_spawn_point(lua_State* L);           // @ 0x0023DB50
 int add_made_entity_to_update_in_cutscene(lua_State* L);      // @ 0x002455E8
 int remove_made_entity_to_update_in_cutscene(lua_State* L);   // @ 0x00245874
 int on_melee_tutorial(lua_State* L);                 // @ 0x0022DB04
+int on_primary_guns_changed(lua_State* L);           // @ 0x002445DC
 int set_entity_effect_enabled(lua_State* L);         // @ 0x00234670
 int play_entity_sound(lua_State* L);                 // @ 0x0022DD0C
 int play_entity_sound_continue_on_dead(lua_State* L); // @ 0x00243DF8

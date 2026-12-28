@@ -111,7 +111,7 @@ what scripts are told.
 Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an object of a class of its own that her actor file names in a call (0x2A874C).
 
 - **Primary guns come in groups** (+0x6C), one for each beam that can be chosen: 0 power, wave, spazer and plasma, of ranks 0 to 3; 1 ice; 2 the Grapple Beam. The ball's bomb is a primary gun of its own part. **The first gun of a group is the one that
-  counts.** After each reset of the player (0x2A7CAC) the gun of group 0 with the greatest rank among those she has comes to the front (0x2AC024). So a better beam takes the place of the one before. A gun is hers when
+  counts.** After each reset of the player (0x2A7CAC) the gun of group 0 with the greatest rank among those she has comes to the front (0x2AC024). The scripts ask for the same of Samus and the ball as she gets something (`Game.OnPrimaryGunsPropertiesChanged`, 0x2445DC). So a better beam takes the place of the one before. A gun is hers when
   the item it names is in the inventory, or when it names none, as the power beam does (0x5CC004).
 - **A primary gun has a color** (+0x158C), three numbers from 0 to 1 at the end of its call. Without them it is black. The glow of a spin with a full charge takes it.
 - **Secondary guns** (+0x84) are the missiles, the Super Missile and the Power Bomb.
@@ -281,7 +281,7 @@ too, among the walls of the first level. Stood in for in both: the charge's effe
 
 `beam_guns`: 960 times one of the five beams' guns fires, made by the original's own functions, with drawn numbers, from before, at and in a wall, with her aim, speed and action drawn; each shot it makes is compared, and what it is told to do. In some there is place for two
 shots, one or none. The burst isn't compared, as ours leaves it out.
-`beams_in_play`: in the first level she is given each beam and fires it, plain and charged: how many shots fly, with which look, and whether they grow.
+`beams_in_play`: in the first level she is given each beam, the scripts' function brings it to the front, and she fires it, plain and charged: how many shots fly, with which look, and whether they grow.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
 with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels. `shots_into_blocks`: into blocks ([blocks.md](blocks.md)).
