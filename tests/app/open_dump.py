@@ -204,7 +204,7 @@ class RealDrawing(Program):
         self.assertRegex(out, r"Pieces of the picture drawn: \d+\. Left out: 0\.")
         self.assertNotIn("Not drawn yet", err)
         head = picture.read_bytes()[:24]
-        self.assertEqual((head[:4], int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (b"\x89PNG", 400, 480))
+        self.assertEqual((head[:4], int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (b"\x89PNG", 426, 240))   # one view, the wider one
 
 
 if __name__ == "__main__":
