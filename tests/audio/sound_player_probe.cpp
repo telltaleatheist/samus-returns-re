@@ -90,7 +90,9 @@ int main() {
         } else if (what == "goes") {
             player->m_goes_on = number() != 0;
         } else if (what == "step") {
-            player->step(real());
+            const float delta = real();
+            player->frame(delta);
+            player->step(delta);
         } else if (what == "mix") {
             for (uint32_t frames = number(); frames; --frames, ++mixed) {
                 int16_t out[2 * audio::kFramePairs];

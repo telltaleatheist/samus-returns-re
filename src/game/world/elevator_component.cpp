@@ -9,6 +9,7 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -72,6 +73,7 @@ void CElevatorUsableComponent::go_on_using() {
     CUsableComponent::go_on_using();
     if (plays_action(*entity, "initopenelevator")) {
         if (g_minimap) g_minimap->lock(true);
+        stop_music(sound::kAllMusic & ~(1u << sound::kLoading), sound::kStopClears | sound::kNorWaiting, 1.5f);
         if (g_game) keep_level_blocks(g_game->m_board, section_of_level());   // 0x00270EA8
     }
     ignore_input(true);

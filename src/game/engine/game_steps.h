@@ -60,7 +60,7 @@ void finish_save_or_load();                    // 0x00116CB0
 enum SoundGroup : unsigned { kSoundGroup0 = 0, kSoundGroup5 = 5 };
 float sound_volume(SoundGroup group);          // the sound player's +0x1D70, a float for each: the volume now
 void set_sound_volume(SoundGroup group, float volume, float seconds);   // 0x0013AF84
-void pause_sound_group(SoundGroup group);      // 0x0013B028. Only streams, which ours has none of yet
+void pause_sound_group(SoundGroup group);      // 0x0013B028. Only its streams
 void resume_sound_group(SoundGroup group);     // 0x0051D434. The same
 void pause_sounds(bool paused);                // 0x001274E8: those of group 0 stand still
 void set_music_volume(float volume);           // 0x0013CF08, of the object at 0x0076F2C8, unless its +0x4ED is set
@@ -93,7 +93,7 @@ void tell_renderer_speed_is_kept();            // the renderer's +0x20C, set to 
 
 // Entering and leaving the main menu, and asking for a scenario. docs/menus.md, "What the title still misses".
 void call_39AEC4();                            // 0x0039AEC4 with 0: a shader's number, on the object at 0x0076F2A0 (made by 0x00122E90)
-void call_51D388(bool on);                     // 0x0051D388 with 5 and that, on the sound player
+void hold_surroundings(bool on);                // 0x0051D388 with 5: the streams of the surroundings
 void read_profile();                           // 0x0026E958
 void read_save_summaries();                    // 0x0026FAA8
 void make_main_camera();                       // 0x0026C724 with "MainCamera"

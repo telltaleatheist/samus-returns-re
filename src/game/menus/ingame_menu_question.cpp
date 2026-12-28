@@ -9,6 +9,7 @@
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 
 namespace msr::game {
 
@@ -118,7 +119,7 @@ void CIngameMenu::step_skip_text(float seconds) {
     }
 }
 
-// After a question: its answer. Left out: the sounds of both.
+// After a question: its answer.
 void CIngameMenu::step_play(float seconds) {
     step_skip_text(seconds);
     if (m_state_before == kAfterDeath) go_on();
@@ -128,12 +129,14 @@ void CIngameMenu::step_play(float seconds) {
 }
 
 void CIngameMenu::go_on() {
+    end_music_of_play();
     show_play();
     m_state_before = kResting;
     if (IngameMode* const mode = playing()) mode->go_on();
 }
 
 void CIngameMenu::leave_game() {
+    end_music_of_play();
     script::call("logiccallbacks.OnQuit", {""});
     g_game->ask_for_mode(String("MAINMENU"));
 }

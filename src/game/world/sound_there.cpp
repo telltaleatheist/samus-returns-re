@@ -10,6 +10,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/file/devices.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 
 namespace msr::game {
@@ -45,22 +46,44 @@ std::deque<AreaSoundAsked> g_area_sounds;
 Vector3 g_ear{0, 0, 0};
 
 void begin_area_music(const String& preset, MusicChange change) {
-    if (*preset.c_str()) g_area_music = {preset, change};
+    if (!*preset.c_str()) return;
+    g_area_music = {preset, change};
+    play_music(preset.c_str(), sound::kTrigger, sound::kResumes, -1, -1, uint32_t(change));
 }
 
-void end_area_music() { g_area_music = {}; }
+void end_area_music() {
+    g_area_music = {};
+    stop_music(1u << sound::kTrigger, sound::kThenNext | sound::kNorWaiting);
+}
 
 // The scripts' names end in .wav, the files' in .bcwav (0x001EC650).
 void play_music_stream(const char* path) {
+    sound::Piece piece;
+    piece.fade_in = 1.0f / 30;
+    piece.change = 2;
+    piece.follows_volume = false;
+    play_music_stream(path, 0, piece, sound::kResumes | sound::kNeverHeld);
+}
+
+void play_music_stream(const char* path, size_t place, sound::Piece piece, uint32_t way) {
+    piece.file = StringId(path);
+    piece.importance = sound::kScript;
+    play_music_file(place, std::move(piece), way);
     const std::string name(path);
     file::FilePtr sound;
     if (!g_clock || !g_sound_files || !name.ends_with(".wav") || !g_sound_files->open_file("rom:sounds/" + name.substr(0, name.size() - 4) + ".bcwav", &sound)) return;
     g_music_stream = {String(path), g_clock->m_total + seconds_of(sound->bytes())};
 }
 
-void end_music_stream() { g_music_stream = {}; }
+void end_music_stream() {
+    g_music_stream = {};
+    stop_music(sound::kAllMusic & ~(1u << sound::kLoading), sound::kNorWaiting, 0);
+}
 
-bool music_stream_is_there(const char* path) { return g_clock && *path && g_music_stream.m_path == path && g_clock->m_total < g_music_stream.m_ends_at; }
+bool music_stream_is_there(const char* path) {
+    if (g_sounds) return g_sounds->streams().is_there(StringId(path));
+    return g_clock && *path && g_music_stream.m_path == path && g_clock->m_total < g_music_stream.m_ends_at;
+}
 
 bool waits_for_arrival_music(float has_waited) { return music_stream_is_there("streams/music/matad_jintojo_32728k.wav") && has_waited < 10; }
 

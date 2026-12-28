@@ -1,7 +1,8 @@
-// The game's one player of effects, for all that asks for a sound, and its mixing in the game's step. docs/audio.md
+// The game's one player of sounds, for all that asks for an effect (game_music.h: for music), and its mixing in the game's step. docs/audio.md
 #pragma once
 #include <memory>
 
+#include "game/sound/music_keeper.h"
 #include "game/sound/sound_player.h"
 #include "platform/audio/mixer.h"
 #include "platform/audio/step_sound.h"
@@ -43,6 +44,7 @@ class GameSound {
  private:
     audio::Mixer m_mixer;
     sound::SoundPlayer m_player;
+    sound::MusicKeeper m_music;
     audio::StepSound m_steps;
 };
 

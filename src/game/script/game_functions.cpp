@@ -8,6 +8,7 @@
 #include "game/engine/game_steps.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/sound/music_keeper.h"
 #include "game/text/texts.h"
 #include "game/world/blocks.h"
 #include "game/world/boss_checkpoints.h"
@@ -65,12 +66,13 @@ int play_relative_camera_animation(lua_State* L) {
     return 0;
 }
 
-// Its group and how it is played, which is given too, count for nothing until something plays it.
 int play_music_stream(lua_State* L) {
-    int32_t numbers[5];
-    float reals[2];
+    int32_t place = 0, loop_from = 0, loop_to = 0, change = 0;   // the original keeps the loop, and nothing looks at it
+    sound::Piece piece;
     const char* path = nullptr;
-    if (read_arguments(L, "isiiiffi", &numbers[0], &path, &numbers[1], &numbers[2], &numbers[3], &reals[0], &reals[1], &numbers[4]) && path && *path) game::play_music_stream(path);
+    if (!read_arguments(L, "isiiiffi", &place, &path, &loop_from, &loop_to, &piece.repeats, &piece.fade_out, &piece.fade_in, &change) || !path || !*path) return 0;
+    piece.change = uint32_t(change);
+    game::play_music_stream(path, size_t(place), piece, 0);
     return 0;
 }
 

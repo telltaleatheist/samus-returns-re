@@ -11,3 +11,6 @@ program("sound_player", target="sound_player_probe", script="tests/audio/sound_p
 program("wave_files", target="wave_files_probe", script="tests/audio/wave_files.py", files=["tests/audio/cwav.py", "tests/harness/original.py"], needs=["MSR_CODE_BIN"])
 program("wave_files_real", target="wave_files_probe", script="tests/audio/wave_files.py", arguments=["real"],
         files=["tests/audio/cwav.py", "tests/harness/original.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("music", target="music_probe", script="tests/audio/music.py", files=["tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
+        needs=["MSR_CODE_BIN"])
+program("music_loop", target="music_loop_probe", needs=["MSR_DUMP"])

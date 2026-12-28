@@ -12,6 +12,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
 #include "game/minimap/minimap.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/text/texts.h"
 #include "game/world/attack_turns.h"
@@ -76,7 +77,9 @@ void step_blocks(float delta) {
 void step_1255F8(float delta) { flying_drops().step(delta); }
 void step_1211E8(float) {}
 void step_effects() { shared_effects().step(); }
-void step_sound_manager(float) {}
+void step_sound_manager(float) {
+    if (g_music) g_music->step();
+}
 void step_sound_player(float delta) {
     if (g_sounds) g_sounds->step(delta);
 }
@@ -106,13 +109,21 @@ float sound_volume(SoundGroup group) { return g_sounds ? g_sounds->group_volume(
 void set_sound_volume(SoundGroup group, float volume, float seconds) {
     if (g_sounds) g_sounds->set_group_volume(sound::Group(group), volume, seconds);
 }
-void pause_sound_group(SoundGroup) {}
-void resume_sound_group(SoundGroup) {}
+void pause_sound_group(SoundGroup group) {
+    if (g_sounds) g_sounds->streams().pause_group(sound::Group(group));
+}
+void resume_sound_group(SoundGroup group) {
+    if (g_sounds) g_sounds->streams().go_on(sound::Group(group));
+}
 void pause_sounds(bool paused) {
     if (g_sounds) g_sounds->hold_groups(1u << sound::kEffects, paused);
 }
-void set_music_volume(float) {}
-void let_music_volume_change() {}
+void set_music_volume(float volume) {
+    if (g_music) g_music->set_volume(volume);
+}
+void let_music_volume_change() {
+    if (g_music) g_music->m_volume_is_kept = false;
+}
 bool cutscene_holds_fades() { return g_cutscenes.is_skipping(); }
 void hold_player_input(float seconds) {
     const CEntity* const player = game_entities().m_player.get();
@@ -143,7 +154,9 @@ void show_displaced_time(bool) {}
 void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {}
 void call_39AEC4() {}
-void call_51D388(bool) {}
+void hold_surroundings(bool on) {
+    if (g_sounds) g_sounds->streams().hold_group(sound::kSurroundings, on);
+}
 // Left out: who is told of the slots (0x00271AC4).
 void read_profile() {
     g_game->m_saved_board.set_file(String("game"), String(".bmssv"));

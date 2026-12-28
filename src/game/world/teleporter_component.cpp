@@ -9,6 +9,7 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_music.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading.h"
@@ -144,6 +145,7 @@ void CTeleporterUsableComponent::accepted_station(MemoryStream& given) {
 
 void CTeleporterUsableComponent::ride_begins() {
     if (CScriptComponent* const script = script_of(*entity); script && *destination().c_str()) script->call_own("TeleportToDestination", {destination().c_str()});
+    stop_music(sound::kAllMusic, sound::kThenNext, 0.3f);
     destination().set("");
 }
 

@@ -200,8 +200,8 @@ void CLowerScreenMenu::start_game() {
         g_sounds->silence_groups(1u << sound::kEffects, false);
         g_sounds->set_group_volume(sound::kEffects, 0, 0.4f);
     }
-    call_51D388(false);
-    report_menu_call(0x172CA4, "1 12");
+    hold_surroundings(false);
+    end_menu_music(1);
     if (!g_game->find_mode(String("MAINMENU"))) return;
     for (uint32_t i = 0; i < 3; ++i) {
         const FileSlot& slot = m_slots[i];

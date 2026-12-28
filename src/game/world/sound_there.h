@@ -1,4 +1,4 @@
-// How it is to sound where the player is, as the level's triggers and areas ask for. The sounds are heard; no music and no room is yet. docs/triggers.md, "Areas with music or a sound"
+// How it is to sound where the player is, as the level's triggers and areas ask for. No room is heard yet. docs/triggers.md, "Areas with music or a sound"
 #pragma once
 #include <cstdint>
 #include <deque>
@@ -9,6 +9,8 @@
 #include "game/math/vector3.h"
 
 namespace msr::file { class Registry; }
+
+namespace msr::sound { struct Piece; }
 
 namespace msr::game {
 
@@ -37,9 +39,11 @@ struct MusicStream {
 };
 extern MusicStream g_music_stream;                   // ours alone: the last one
 extern const file::Registry* g_sound_files;          // ours alone: where the sounds are; null: a piece has no length
-void play_music_stream(const char* path);            // asks 0x001E7F4C
-void end_music_stream();                             // and the level's own is there again, which nothing plays yet. 0x00365CF4
-// Whether that piece still plays. FIX (A): as nothing plays it, it is there for as long as its file says.
+// Over the music of the level, which goes on where it was, and as loud whatever the music's volume is: how a new ability is told.
+void play_music_stream(const char* path);
+void play_music_stream(const char* path, size_t place, sound::Piece piece, uint32_t way);   // Asks 0x001E7F4C
+void end_music_stream();                             // with all other music but a loading screen's. Left out: the level's own that begins then (0x00186A88). 0x00365CF4
+// Whether that piece still plays. Without a player of sounds, in tests, for as long as its file says.
 bool music_stream_is_there(const char* path);        // @ 0x001B21C0
 // Samus stays where she came into a level while that music plays, for 10 seconds at the most. In 0x003B0570, 0x00405750
 bool waits_for_arrival_music(float has_waited);

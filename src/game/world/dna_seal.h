@@ -27,7 +27,7 @@ class CCharClassMetroidDNAUsableComponent : public CCharClassUsableComponent {
     StringId m_waits_after;                          // +0xC0, what she does as it is over; m_use_idle once it has all
 };
 
-// vtable 0x006DBA7C. Left out: its sounds and music (0x00593378, 0x005933E0, 0x001B5CB0, 0x001CF684); and that the lower screen shows where the next
+// vtable 0x006DBA7C. Left out: its sounds (0x00593378, 0x005933E0, 0x001CF684); and that the lower screen shows where the next
 // Metroid is while it wants more (0x00335BF4, 0x00335B40), for which nothing is found here, as where the original has nothing left to show;
 // and with that its camera meanwhile (in 0x003F488C).
 class CMetroidDNAUsableComponent : public CUsableComponent {

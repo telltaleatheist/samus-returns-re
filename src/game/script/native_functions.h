@@ -30,6 +30,22 @@ int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
 int play_camera_fx_preset(lua_State* L);             // @ 0x002340B8
 int play_directional_camera_fx_preset(lua_State* L); // @ 0x00243D84
 int play_music_stream(lua_State* L);                 // @ 0x0022DF04
+// In music_functions.cpp.
+int play_music(lua_State* L);                        // @ 0x00224E10
+int play_music_from_loop_start(lua_State* L);        // @ 0x0023CDEC
+int play_music_from_second(lua_State* L);            // @ 0x00235F40
+int play_loading_music(lua_State* L);                // @ 0x0022FDDC
+int play_custom_music(lua_State* L);                 // @ 0x0022DC04
+int play_stream(lua_State* L);                       // @ 0x00226BDC
+int play_loading_stream(lua_State* L);               // @ 0x00232CD0
+int stop_music(lua_State* L);                        // @ 0x00224FAC
+int stop_music_with_fade(lua_State* L);              // @ 0x00233350
+int stop_stream(lua_State* L);                       // @ 0x00226E28
+int fade_out_stream(lua_State* L);                   // @ 0x0022B988
+int set_music_volume(lua_State* L);                  // @ 0x0022D1B4
+int enable_music(lua_State* L);                      // @ 0x00227958
+int is_music_enabled(lua_State* L);                  // @ 0x0022C7A4
+int is_music_playing(lua_State* L);                  // @ 0x0022C7F0
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
 int play_relative_camera_animation(lua_State* L);    // @ 0x00240E04
 int set_current_environment_preset(lua_State* L);             // @ 0x002424AC

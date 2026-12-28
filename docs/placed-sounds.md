@@ -2,7 +2,7 @@
 
 A level's `.bmsnd` has the sounds that belong to its places: water that falls, a machine that hums, and areas with a sound or music of their own. `src/game/world/level_sounds.h` reads it,
 `placed_sound.h` is the part of a sound that stands somewhere, and the areas are triggers ([triggers.md](triggers.md), "Areas with music or a sound"). What they ask for is kept in
-`sound_there.h`. The sounds are heard ([audio.md](audio.md)), the music isn't yet.
+`sound_there.h`. Both are heard: [audio.md](audio.md).
 
 ## The file
 

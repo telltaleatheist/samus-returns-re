@@ -133,6 +133,7 @@ std::string left_player(), left_boss();
 void said(const std::string& what) { note("%s", what.c_str()); }
 uint32_t answer(const char* of) { return given(of); }
 void calls_during(const char*) {}
+namespace msr::game { void begin_music_of_her_end() {} }                 // the music is left out here, on both sides
 """
 
 

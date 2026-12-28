@@ -29,7 +29,7 @@ class DrawnFile : public file::File {
 
 class DrawnFiles : public file::Device {
  public:
-    DrawnFiles() : Device(StringId("drawn")) {}
+    explicit DrawnFiles(const char* name = "drawn") : Device(StringId(name)) {}
     bool open() override { return true; }
     void close() override {}
     bool is_open() const override { return true; }
@@ -54,7 +54,7 @@ std::string word() {
 }
 uint32_t number() { return uint32_t(std::stoul(word(), nullptr, 16)); }
 float real() { return std::bit_cast<float>(number()); }
-Vector3 vector() {
+[[maybe_unused]] Vector3 vector() {
     const float x = real(), y = real();
     return {x, y, real()};
 }

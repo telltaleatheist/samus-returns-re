@@ -8,6 +8,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/script/arguments.h"
 #include "game/script/report.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
@@ -102,12 +103,27 @@ void LoopedMenuSound::stop() {
     m_sound = 0;
 }
 
+constexpr uint32_t kTuneWay = sound::kClearsWaiting | 8;   // the 8 counts for nothing
+
 void choose_menu_music(bool on, bool at_title, bool with_tune) {
     note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));
-    if (g_sounds) g_sounds->silence_groups(1u << sound::kEffects, on);   // the scene behind the menu
+    if (g_sounds) {
+        if (on) g_sounds->streams().fade_groups(1u << sound::kSurroundings, at_title ? 0 : 0.3f, 0);
+        g_sounds->silence_groups(1u << sound::kEffects, on);   // the scene behind the menu
+        if (!on) g_sounds->streams().hold_group(sound::kSurroundings, false);
+    }
+    if (with_tune) play_music(on ? "m_title99" : "m_select99", sound::kScript, kTuneWay);
 }
 
-void play_menu_tune(const char* name) { note(0x1B5CB0, name); }
+void play_menu_tune(const char* name) {
+    note(0x1B5CB0, name);
+    play_music(name, sound::kScript, kTuneWay);
+}
+
+void end_menu_music(float seconds) {
+    note(0x172CA4, as_text(seconds) + " 12");
+    stop_music(sound::kAllMusic, sound::kStopClears | sound::kNorWaiting, seconds);
+}
 
 void play_menu_camera(const MenuCamera& camera) {
     char numbers[64];

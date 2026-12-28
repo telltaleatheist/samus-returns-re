@@ -176,7 +176,7 @@ void CLowerScreenMenu::press_no_to_overwrite() {
 
 void CLowerScreenMenu::copy_file() {
     m155 = true;
-    report_menu_call(0x172CA4, "0.5 12");
+    end_menu_music(0.5f);
     for (uint32_t i = 0; i < 3; ++i)
         if (&m_slots[i] == m_chosen_slot && g_game->copy_file(profile_of(*m_chosen_slot), profile_of(target()))) file_is_copied(i, m154);
     m155 = false;   // FIX (A): where it can't be copied both files stay as they are, and the menu goes on

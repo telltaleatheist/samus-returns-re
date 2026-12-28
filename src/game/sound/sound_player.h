@@ -1,5 +1,5 @@
 // The game's sound effects: who asks for one, what is refused, and which voice of the mixer each has. docs/audio.md, "The way of an effect".
-// The object at 0x0076F340 (0x001275C8), and in it from +0x04 on the one that has the voices (0x00156CA8). Its streams aren't here.
+// The object at 0x0076F340 (0x001275C8), and in it from +0x04 on the one that has the voices (0x00156CA8). Its streams are in stream_player.h.
 #pragma once
 #include <array>
 #include <cstdint>
@@ -8,7 +8,10 @@
 
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
+#include "game/sound/sound_group.h"
 #include "game/sound/sound_id.h"
+#include "game/sound/stream_player.h"
+#include "game/sound/voice_settings.h"
 #include "game/sound/wave_file.h"
 #include "platform/audio/mixer.h"
 
@@ -18,8 +21,6 @@ class ResourceManager;
 }  // namespace msr::resource
 
 namespace msr::sound {
-
-enum Group : uint32_t { kEffects = 0, kMusic = 1, kCaptions = 2, kMenus = 4, kSurroundings = 5, kGroups = 6 };   // nobody was found who asks for 3
 
 // How many may be heard at once of each name, from system/snd/soundlimits.blsnd.
 class SoundLimits {
@@ -85,6 +86,13 @@ class SoundPlayer {
     // Where it is heard from, where it looks, and which way is up there. 0x001B2090
     void place_ear(const Vector3& at, const Vector3& looks_at, const Vector3& up);
 
+    StreamPlayer& streams() { return m_streams; }
+    const StreamPlayer& streams() const { return m_streams; }
+    uint32_t streams_at_once(Group group) const { return m_groups[group].streams; }                // 0x0013AF74
+    float group_share(Group group) const { return m_groups[group].now * m_groups[group].by_music; }
+    int32_t muffling(Group group) const { return m_muffled >> group & 1 ? m_filter : kUnfiltered; }   // hertz
+
+    void frame(float delta);                    // before each frame of the mixer's: the groups' volumes and the streams. 0x00597A60
     void step(float delta);                     // 0x0051D620
     bool m_goes_on = true;                      // +0x1EE6: no loading screen is up. Else a step only clears away what is over
 
@@ -117,8 +125,7 @@ class SoundPlayer {
         Sound* sound = nullptr;                 // +0x04
         SoundId id = 0;                         // +0x0C
     };
-    struct Voice {                              // 100 bytes each at +0x04
-        int voice = -1;                         // +0x00: the mixer's
+    struct Voice : HeardVoice {                 // 100 bytes each at +0x04, whose +0x00 is the mixer's voice
         audio::BufferStatus status[2] = {audio::BufferStatus::Done, audio::BufferStatus::Done};   // +0x15, +0x2D: the whole one, and the loop's
         Vector3 at{0, 0, 0};                    // +0x34
         bool placed = false, muffled = false;   // +0x40, +0x42
@@ -126,17 +133,13 @@ class SoundPlayer {
         float near = 0, far = 10000;            // +0x4C, +0x50
         bool free = true;                       // +0x55
         bool held = false;                      // +0x60
-        // The mixer voice's own, which it isn't asked for:
-        float heard_volume = 1, heard_pitch = 1;   // nn::snd's +0x64, +0x1C
-        float left = 0, right = 0;                 // its +0x34 on
-        bool filtered = false;                     // its +0x07
-        int16_t filter[2] = {0, 0};                // its +0x08: how much of what comes in, and of what went out before
     };
 
  private:
     friend struct SoundPlayerLook;              // the tests'
     struct GroupState {
         float loudest = 1, between = 0;         // +0x2130, +0x2160
+        uint32_t streams = 0;                   // +0x2178: how many at once
         float last_began = 0;                   // +0x2148
         float now = 1, speed = 0, to = 1;       // +0x1D70, +0x1D88, +0x1DA0
         float by_music = 1;                     // +0x1DB8
@@ -157,11 +160,6 @@ class SoundPlayer {
     void step_voices(float delta);              // 0x00598300
     bool place(Sound& sound, Voice& voice);     // 0x00598C94
     bool fade(float delta, Sound& sound, Voice& voice);   // 0x00599D74
-    void step_groups(float delta);              // the start of 0x00597A60
-    void set_voice_state(Voice& voice, audio::State state);   // 0x001BA110
-    void set_voice_volume(Voice& voice, float volume);        // 0x001BA174
-    void set_voice_sides(Voice& voice, float left, float right);   // 0x001BA1E8
-    void set_voice_filter(Voice& voice, int32_t hertz, bool on);   // 0x0059A758
 
     audio::Mixer& m_mixer;
     std::array<Voice, 16> m_voices;             // +0x04
@@ -175,6 +173,7 @@ class SoundPlayer {
     SoundId m_last_id = 1;                      // at 0x0076F370
     SoundLimits m_limits;                       // +0x1F70
     std::array<GroupState, kGroups> m_groups;
+    StreamPlayer m_streams;
     uint32_t m_silent = 0, m_held = 0;          // +0x2190, +0x2194
     uint32_t m_muffled = 0;                     // +0x1EF4: the groups that the low-pass is over
     int32_t m_filter = 16000, m_filter_from = 16000, m_filter_to = 16000;   // +0x1EF8, +0x1EFC, +0x1F00: hertz

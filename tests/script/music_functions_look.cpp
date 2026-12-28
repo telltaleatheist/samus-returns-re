@@ -1,0 +1,49 @@
+// In the place of the game's music, for tests/script/music_functions.py: what it is told is said.
+#include <bit>
+#include <cstdio>
+
+#include "game/sound/game_music.h"
+#include "game/sound/sound_player.h"
+
+namespace {
+unsigned bits(float value) { return value == 0 ? 0 : std::bit_cast<uint32_t>(value); }
+}  // namespace
+
+namespace msr::sound {
+
+float MusicKeeper::volume_of(const StringId&) const { return 0.75f; }
+
+void MusicKeeper::play(size_t place, const Piece& piece, uint32_t way) {
+    std::printf("piece %d %s repeats %d importance %u volume %x fades %x %x change %u follows %d way %x\n", int(place), piece.file.c_str(), piece.repeats, piece.importance, bits(piece.volume), bits(piece.fade_out), bits(piece.fade_in), piece.change, piece.follows_volume, way);
+}
+bool MusicKeeper::play(const StringId&, uint32_t, uint32_t, float, float, uint32_t, int32_t) { return false; }
+void MusicKeeper::stop(uint32_t, uint32_t, float) {}
+void MusicKeeper::step() {}
+void MusicKeeper::read(data::Bytes) {}
+void MusicKeeper::set_volume(float volume) { std::printf("volume %x\n", bits(volume)); }
+void MusicKeeper::enable(bool on) { std::printf("enable %d\n", on); }
+
+}  // namespace msr::sound
+
+namespace msr::game {
+
+static audio::Mixer mixer;
+static sound::SoundPlayer player(mixer);
+static sound::MusicKeeper keeper(player);
+sound::MusicKeeper* g_music = &keeper;
+
+void play_music(const char* name, uint32_t importance, uint32_t way, float fade_out, float fade_in, uint32_t change, int32_t from) {
+    std::printf("play %s importance %u way %x fades %x %x change %u from %d\n", name, importance, way, bits(fade_out), bits(fade_in), change, from);
+}
+void play_music_file(size_t place, sound::Piece piece, uint32_t way) {
+    piece.volume = keeper.volume_of(piece.file);
+    keeper.play(place, piece, way);
+}
+void stop_music(uint32_t importances, uint32_t how, float fade_out) { std::printf("stop %x how %x fade %x\n", importances, how, bits(fade_out)); }
+bool music_is_heard() { return false; }
+void end_all_streams_of_music() { std::printf("end streams 1 %x\n", bits(-1)); }
+void fade_all_streams_of_music(float seconds) { std::printf("fade streams 1 %x 0\n", bits(seconds)); }
+void end_music_of_play() {}
+void begin_music_of_her_end() {}
+
+}  // namespace msr::game

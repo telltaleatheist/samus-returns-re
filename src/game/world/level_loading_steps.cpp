@@ -1,4 +1,5 @@
 #include "game/world/fx_component.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/husks.h"
 #include "game/world/level_loading_steps.h"
@@ -237,7 +238,7 @@ void take_player_out_of_scenario() {
 }
 
 bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherwise
-void end_music(float) { leave_out("the end of the music (0x00172CA4)"); }
+void end_music(float seconds) { stop_music(sound::kAllMusic, sound::kThenNext, seconds); }
 void reset_12F4EC() { leave_out("0x0012F4EC"); }
 
 void leave_scenario() {
@@ -479,7 +480,7 @@ void start_player_music() {
     if (a_player_is_there()) leave_out("the music for the player (0x001544DC)");
 }
 
-void hold_level_sounds() { leave_out("the holding of the streams (0x0016CBF4)"); }
+void hold_level_sounds() {}   // the streams are open from the start on: docs/audio.md, "Streams"
 
 // --- the start ---
 

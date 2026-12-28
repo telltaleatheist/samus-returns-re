@@ -13,6 +13,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_music.h"
 #include "game/world/action_by_name.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
@@ -293,6 +294,7 @@ void CMetroidDNAUsableComponent::takes_on(float before) {
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_receive_effect, false, true);
     m_has_all = m_wants == used;
     if (!m_has_all) return around_samus(&Its::m_end_camera, &Its::m_end_camera_id, -1.0f, false);
+    play_music("k_matad_jinchozo", sound::kEvent, sound::kResumes, 0, 0, 2);
     CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;
     animation->set_default(open_action());

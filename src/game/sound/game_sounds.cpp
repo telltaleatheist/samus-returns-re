@@ -4,6 +4,7 @@
 
 #include "game/engine/game_clock.h"
 #include "game/file/devices.h"
+#include "game/sound/game_music.h"
 #include "game/world/component.h"
 #include "platform/clock/step_pacer.h"
 
@@ -58,15 +59,21 @@ void unload_sound(const StringId& file) {
 }
 
 GameSound::GameSound(const file::Registry& files, resource::ResourceManager& resources, audio::SoundDevice* device, int ahead_milliseconds)
-    : m_player(m_mixer), m_steps(m_mixer, device, ahead_milliseconds, int(kStepsPerSecond)) {
+    : m_player(m_mixer), m_music(m_player), m_steps(m_mixer, device, ahead_milliseconds, int(kStepsPerSecond)) {
     file::FilePtr limits;
     if (files.open_file("system/snd/soundlimits.blsnd", &limits)) m_player.start(limits->bytes());
     m_player.on_not_loaded = [](const StringId& file) { log_once(std::string("A sound was asked for that isn't loaded: ") + file.c_str()); };
+    m_player.streams().take_files(&files);
+    file::FilePtr pieces;
+    if (files.open_file("system/snd/scenariomusicdefs.bmdefs", &pieces)) m_music.read(pieces->bytes());
+    m_steps.before_frame = [this] { m_player.frame(float(audio::kFramePairs / audio::kDspRate)); };
     sound_files = &resources;
     g_sounds = &m_player;
+    g_music = &m_music;
 }
 
 GameSound::~GameSound() {
+    g_music = nullptr;
     g_sounds = nullptr;
     sound_files = nullptr;
 }

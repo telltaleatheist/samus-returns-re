@@ -141,7 +141,7 @@ TOLD = {0x16C948: sound_told,
 
 def told(address):
     def tell():
-        out.append(f"{'call' if address == 0x16C948 else 'not ported'} {address:x} {TOLD[address](main_menu_at())}\n")
+        out.append(f"{'call' if address in (0x16C948, 0x172CA4) else 'not ported'} {address:x} {TOLD[address](main_menu_at())}\n")
         return 0
     return tell
 

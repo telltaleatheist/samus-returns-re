@@ -22,6 +22,7 @@ void StepSound::hold() {
 
 void StepSound::mix(float to) {
     int16_t samples[2 * kFramePairs];
+    if (before_frame) before_frame();
     m_mixer.mix_frame(samples);
     if (m_loudness != to)
         for (uint32_t i = 0; i < kFramePairs; ++i) {

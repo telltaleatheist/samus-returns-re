@@ -15,6 +15,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/world/animation_component.h"
 #include "game/world/audio_component.h"
@@ -111,7 +112,6 @@ Color shared_out(const Color& first, const Color& last, float t) {
 
 }  // namespace
 
-// Left out: the music.
 void IngameMode::begin_end() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->play(StringId("death"), false);
     if (m_end) return;
@@ -119,6 +119,7 @@ void IngameMode::begin_end() {
     m_end = 1, m_end_seconds = kSeconds[1];
     g_game->ease_speed(1.0f, 0.0f);
     rest_menu_of_play(m_menu);
+    begin_music_of_her_end();
     tell_renderer_of_menu(true);
 }
 

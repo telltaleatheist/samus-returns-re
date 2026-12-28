@@ -838,7 +838,7 @@ is new. Most screens after the files use them.
   textures: the left eye's, the right eye's, and one for both. The page before's are freed as the next one's are asked for, the last ones as the state is left (0x4C76E4).
 - **The small sign that A leads on** stands below the text, halfway to the label's end, while a page rests, and comes and goes three times in two seconds (0x4CA3A8).
 - **From the last page to the game** (0x4DBE48) it takes three quarters of a second: text, picture and circle go in the first half second or so, then the logo's background comes.
-- **The calls for the music** (0x4C1570, 0x1B5CB0) do nothing in ours, and those for the scene behind the menu (0x4C5C04, 0x1E1FF8, 0x1B9B64) do nothing in this test, which has none. It compares that they are made, in order, and with what (`on_menu_call`).
+- **The calls for the music** (0x4C1570, 0x1B5CB0) do nothing in this test, which has no player of it, and those for the scene behind the menu (0x4C5C04, 0x1E1FF8, 0x1B9B64) do nothing in this test, which has none. It compares that they are made, in order, and with what (`on_menu_call`).
 
 The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
 
@@ -851,7 +851,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The way:** B in state 14 leads back to 13. Its button (0x4E30C8) sets +0xF9C, moves the camera in ("zoom.bccam") and goes to 35. There is nothing else to choose. A on the last page in 35 goes to 34 (0x4D16D4).
 - **The menu's own helpers that they need:** 0x4C41B8 1,308 (a large button is chosen) with 0x4D6F38 428, 0x4C840C 164, 0x4D74F4 1,636; for 35, 0x4CA3A8 276, 0x4D70E4 228 and 0x4D71C8 508. That is 4,548, and 17,368 with the three states.
 - **Outside the menu:** 0x1B237C 240 (the typing sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
-- **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. Ours has no music yet. Then the chosen file goes one of three ways:
+- **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. Then the chosen file goes one of three ways:
   - **Without a game, and Play was pressed** (+0xF9C). Ported, about 0.6 KB of the 3.8. The profile gets its name, `profile0` to `profile2` (0x26CD54), and is begun (0x26D13C): the five boards are emptied, the script `Init.InitDefaultSettings` fills the settings, and the
     version goes into the profile's GAME as `CreatedBuildVersionNumber`. Then the script `Init.CreateAndInitNewGame` gets the difficulty. It calls `Game.SaveNewGame` and `Game.ResetTotalPlayTime`, and `Game.LoadScenario` (0x229AB0), which asks for INGAME, unless that is on, and for the level.
   - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. That is a new game over the one in the file: "A new game over a file", below.
@@ -915,7 +915,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The copy is made as the screen goes** (0x4AC00C): at the end of the change to the files (13), which then waits until it is done (+0x155). The menu takes over what it shows of the one file for the other (0x4DC728, 0x4C003C), and that one is the chosen one. Ours copies at once: [saves.md](saves.md), "What ours does".
 - **If it can't be copied,** ours goes back to the files too, which are as they were.
 - **A damaged file** can't be copied. Over one, ours asks as over a game; the original has it as empty.
-- **Left out:** the end of the music, half a second (0x172CA4), as all of the menu's music.
+- **The music** ends in half a second (0x172CA4) as the copy is made.
 - **Checked:** `menu_scripts_of_the_dump` compares the three states for each two files, from and to each state that they tell apart, at ten times of each change; their buttons; and all of it in a row, onto an empty file and one with a game. Stood in for: the wait, and the save itself. `files_at_title` copies by buttons alone onto an empty
   file, onto a damaged one, and where nothing can be written. `saves` stops the copy at each of its steps.
 
@@ -1032,7 +1032,7 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
   for what is new".
 - As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
 
-**Left out:** the pieces of music are only asked for; that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
+**Left out:** that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
 that the counter of Metroid DNA lights up and blinks for one text, "#GUI_USEDNA_CANNOTUSE" (0x4887A8), and that what the menu's screen plays is stopped (0x4FC730).
 
 `message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the

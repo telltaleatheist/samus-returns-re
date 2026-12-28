@@ -1,4 +1,5 @@
-// The game itself without a window, and what it mixes, which no device plays: at the title nothing is heard until a button is pressed, and then the button. The dump is MSR_DUMP's; saves go
+// The game itself without a window, and what it mixes, which no device plays: at the title its music, and a button as it is pressed; at the files theirs. In between the
+// music is off, so that a button is heard alone. The dump is MSR_DUMP's; saves go
 // into a folder made for this. With MSR_WAV, a file outside the repository, all of it is written there.
 #include <algorithm>
 #include <cstdint>
@@ -14,7 +15,7 @@
 #include "app/run_game.h"
 #include "game/file/pack_manager.h"
 #include "game/reflection/class.h"
-#include "game/sound/game_sounds.h"
+#include "game/sound/game_music.h"
 #include "game/tunables/balance_file.h"
 #include "platform/audio/step_sound.h"
 #include "platform/clock/step_pacer.h"
@@ -26,6 +27,7 @@ using namespace msr::game;
 namespace {
 
 constexpr double kStep = audio::kDspRate / double(kStepsPerSecond);
+constexpr int kMusicOff = 36, kMusicOn = 95;
 int right = 0, wrong = 0;
 std::vector<int16_t> mixed;
 
@@ -71,7 +73,11 @@ int main(int argc, char** argv) {
         PcInput input{ControlSettings{}};
         MadeUpInput made_up{presses};
         if (!input.start() || !made_up.start(ControlSettings{})) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
-        audio::on_mixed = [](const int16_t* samples, uint32_t pairs) { mixed.insert(mixed.end(), samples, samples + 2 * pairs); };
+        audio::on_mixed = [own](const int16_t* samples, uint32_t pairs) {
+            mixed.insert(mixed.end(), samples, samples + 2 * pairs);
+            const auto step = int(double(mixed.size() / 2) / kStep);
+            if (!own && g_music) g_music->enable(step < kMusicOff || step >= kMusicOn);
+        };
         run_game(own ? uint32_t(std::atoi(argv[2])) : 120, input, *files, nullptr, &made_up);
         audio::on_mixed = nullptr;
     }
@@ -80,12 +86,14 @@ int main(int argc, char** argv) {
     std::printf("\n");
     if (!own) {
         check(std::abs(double(mixed.size() / 2) - 120 * kStep) < audio::kFramePairs, "the steps mix as much as they last");
-        check(loudest(0, 40) == 0, "the title is silent until a button is pressed");
+        check(loudest(10, 36) > 5000, "the title's music is heard");
+        check(loudest(38, 40) == 0, "and can be turned off");
         check(loudest(40, 45) > 3000, "START, or A, is heard as it is pressed");
         check(loudest(62, 70) == 0, "and is over then");
         check(loudest(70, 75) > 3000, "so is A on a file");
+        check(loudest(100, 120) > 1000, "and that of the files is heard once there is music again");
         check(loudest(0, 120) < 32767, "nothing is louder than a sample can be");
-        if (right != 6) ++wrong;
+        if (right != 8) ++wrong;
     }
     if (const char* const path = std::getenv("MSR_WAV")) write_wav(path);
     std::printf("%d right, %d wrong\n", right, wrong);

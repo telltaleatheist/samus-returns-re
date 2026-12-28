@@ -17,6 +17,7 @@
 #include "game/file/pack_manager.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/component.h"
@@ -76,6 +77,7 @@ struct Heard {
 void at_step(uint32_t frame) {
     if (frame == kAsk) {
         GameObject& game = *g_game;
+        stop_music(sound::kAllMusic, sound::kStopClears | sound::kNorWaiting, 1);   // as the menu does it
         check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
         game.ask_for_mode(String("INGAME"));
         game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
@@ -83,6 +85,7 @@ void at_step(uint32_t frame) {
     }
     if (frame < kStart || !game_entities().m_player.get()) return;
     uint32_t t = frame - kStart;
+    if (const char* const music = std::getenv("MSR_MUSIC"); music && t == 0) play_music(music, sound::kScript, sound::kForgets);   // for a look: the effects under a piece
     static bool rolled = false, jumped = false;
     if (std::getenv("MSR_TRACE")) std::printf("%u: %s heard %zu loudest %d\n", t, is_ball() ? "ball" : "samus", g_sounds->heard(), loudest_since(mixed.size() - std::min(mixed.size(), size_t(2 * kStep))));
     if (t == 0) who().put_at({kQuiet.x, kQuiet.y, who().place.place().z}), script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f});

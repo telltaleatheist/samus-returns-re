@@ -31,6 +31,7 @@ class LoopedMenuSound {
 };
 void choose_menu_music(bool on, bool at_title, bool with_tune = true);   // 0x004C1570
 void play_menu_tune(const char* name);               // 0x001B5CB0
+void end_menu_music(float seconds);                  // 0x00172CA4
 
 // The way of the camera through the scene behind the menu, in a file; the names are those of the values that go with it.
 struct MenuCamera {

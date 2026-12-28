@@ -7,7 +7,7 @@ namespace msr::game {
 // The section of the game's blackboard with the stations that she has found: each one's name, and the level that it is in. It has its own id besides, first.
 StringId teleport_locations();   // @ 0x00708E68
 
-// vtable 0x006DBCF0. Left out: its sound as it is switched on, those before it that end as she goes (0x00593378, 0x00172CA4), and what the lower screen's HUD is told (0x00480BD8, 0x00470424).
+// vtable 0x006DBCF0. Left out: its sound as it is switched on, those before it that end as she goes (0x00593378), and what the lower screen's HUD is told (0x00480BD8, 0x00470424).
 class CTeleporterUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x210;

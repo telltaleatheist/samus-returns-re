@@ -25,6 +25,8 @@ class StepSound {
     void step();   // once in each step of the game
     void hold();   // the game stands still: the sound goes in one frame, and nothing is mixed until the next step
 
+    std::function<void()> before_frame;   // each that is mixed
+
  private:
     void mix(float to);   // one frame, on its way to that loudness
 

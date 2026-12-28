@@ -7,7 +7,6 @@
 
 #include "crt/arm_float.h"
 #include "game/data/file_reader.h"
-#include "game/math/vector2.h"
 #include "game/resource/resource_manager.h"
 
 namespace msr::sound {
@@ -23,11 +22,7 @@ struct SoundPlayer::Loaded {
 
 namespace {
 
-constexpr float kNearly = 1e-5f;                     // what a voice is told of is only what differs by more
-constexpr int32_t kUnfiltered = 16000;               // hertz: from here on the low-pass is off
 constexpr int kVoicePriority = 0x80;
-
-bool differs(float a, float b) { return a < b - kNearly || b + kNearly < a; }
 
 // 0x001EC514: "sounds/", small letters, and .bcwav for .wav. FIX (A): for a name without .wav the original writes at no address; it is empty here.
 std::string file_name(const char* name) {
@@ -86,12 +81,15 @@ void SoundLimits::uncount(uint32_t name) {
 
 // ---- start and files
 
-SoundPlayer::SoundPlayer(audio::Mixer& mixer) : m_mixer(mixer) {
+SoundPlayer::SoundPlayer(audio::Mixer& mixer) : m_mixer(mixer), m_streams(mixer, *this) {
     m_groups[kEffects].loudest = m_groups[3].loudest = 0.6f;
     m_groups[3].between = 10;
+    m_groups[kEffects].streams = m_groups[kCaptions].streams = 1, m_groups[kMusic].streams = 4, m_groups[kSurroundings].streams = 2;
     m_mixer.set_event_callback([](void* user, int voice, uint32_t id, BufferStatus status) {
-        for (Voice& each : static_cast<SoundPlayer*>(user)->m_voices)
+        auto& player = *static_cast<SoundPlayer*>(user);
+        for (Voice& each : player.m_voices)
             if (each.voice == voice && (id == 1 || id == 2)) each.status[id - 1] = status;
+        player.m_streams.heard(voice, id, status);
     }, this);
     for (Voice& each : m_voices) each.voice = m_mixer.alloc_voice(kVoicePriority, nullptr, nullptr);   // in 0x0059ACA8
     m_mixer.set_master_volume(0);
@@ -267,7 +265,7 @@ bool SoundPlayer::give_voice(Sound& sound, bool repeats) {
     voice->muffled = m_muffled >> sound.group & 1;
     voice->held = sound.held;
     voice->heard_volume = 1, voice->heard_pitch = 1, voice->left = voice->right = 1, voice->filtered = false;
-    set_voice_volume(*voice, 0);
+    set_voice_volume(m_mixer, *voice, 0);
     // A file that loops but is asked for once isn't played: the voice has nothing (in 0x001ADEF4), and is over in the next step.
     if (repeats || !wave.loops) {
         ready_wave(m_mixer, voice->voice, wave, 0);
@@ -278,7 +276,7 @@ bool SoundPlayer::give_voice(Sound& sound, bool repeats) {
             m_mixer.append(voice->voice, buffer);
         }
     }
-    if (!voice->placed) set_voice_sides(*voice, 0.99f, 0.99f);
+    if (!voice->placed) set_voice_sides(m_mixer, *voice, 0.99f, 0.99f);
     sound.voice = m_last_voice;
     m_heard.push_back(&sound);
     return true;
@@ -289,8 +287,8 @@ void SoundPlayer::take_voice(Sound& sound) {
     Voice& voice = m_voices[size_t(sound.voice)];
     voice.free = true;
     voice.volume = 0;
-    set_voice_volume(voice, 0);
-    set_voice_state(voice, audio::State::Stop);
+    set_voice_volume(m_mixer, voice, 0);
+    set_voice_state(m_mixer, voice, audio::State::Stop);
     sound.voice = -1;
     std::erase(m_heard, &sound);
 }
@@ -361,7 +359,7 @@ void SoundPlayer::set_group_volume(Group which, float volume, float seconds) {
     else group.speed = (volume - group.now) / seconds;
 }
 
-void SoundPlayer::step_groups(float delta) {
+void SoundPlayer::frame(float delta) {
     for (GroupState& group : m_groups) {
         if (!differs(0, group.speed)) continue;
         const float now = group.now + delta * group.speed;
@@ -369,6 +367,7 @@ void SoundPlayer::step_groups(float delta) {
         group.now = there ? group.to : now;
         if (there) group.speed = 0;
     }
+    m_streams.frame(delta);
 }
 
 void SoundPlayer::hold_groups(uint32_t groups, bool held) {
@@ -418,7 +417,6 @@ uint32_t SoundPlayer::heard_of(const StringId& file) const {
 
 // Left out: that the whole is louder or softer with headphones in the 3DS (0x004284C0, and the number at 0x00771E7C).
 void SoundPlayer::step(float delta) {
-    step_groups(delta);                              // the original does it with its streams, for each frame of its sound processor
     for (size_t i = 0; i < m_playing.size();) {
         Handle& each = *m_playing[i];
         if (heard(*each.sound)) {
@@ -457,15 +455,16 @@ void SoundPlayer::step_voices(float delta) {
             goes_on = fade(delta, sound, voice) && near_enough;
         }
         if (goes_on && !(voice.status[0] == BufferStatus::Done && voice.status[1] == BufferStatus::Done)) {
-            set_voice_state(voice, voice.held ? audio::State::Pause : audio::State::Play);
+            set_voice_state(m_mixer, voice, voice.held ? audio::State::Pause : audio::State::Play);
             ++i;
             continue;
         }
         voice.free = true;
         sound.voice = -1;
         m_heard.erase(m_heard.begin() + std::ptrdiff_t(i));
-        set_voice_state(voice, audio::State::Stop);
+        set_voice_state(m_mixer, voice, audio::State::Stop);
     }
+    m_streams.set_states();
 }
 
 bool SoundPlayer::place(Sound& sound, Voice& voice) {
@@ -474,7 +473,7 @@ bool SoundPlayer::place(Sound& sound, Voice& voice) {
         const Vector3 to{m_ear.x - voice.at.x, m_ear.y - voice.at.y, m_ear.z - voice.at.z};
         const float distance = length_of(to);
         if (voice.far < distance) {
-            set_voice_state(voice, audio::State::Stop);
+            set_voice_state(m_mixer, voice, audio::State::Stop);
             return false;
         }
         if (voice.near < distance) {
@@ -489,15 +488,15 @@ bool SoundPlayer::place(Sound& sound, Voice& voice) {
         if (side < 0) right = side + 1;
         else left = 1 - side;
     }
-    if (by_distance > 0) set_voice_sides(voice, left * 0.99f, right * 0.99f);
-    else set_voice_sides(voice, 0, 0);
+    if (by_distance > 0) set_voice_sides(m_mixer, voice, left * 0.99f, right * 0.99f);
+    else set_voice_sides(m_mixer, voice, 0, 0);
     voice.by_distance = by_distance;
     const float pitch = sound.keeps_pitch ? sound.pitch : m_pitch * sound.pitch;
     if (differs(pitch, voice.heard_pitch)) {         // 0x00599464
         voice.heard_pitch = pitch < 0 ? 0 : pitch;   // 0x004286D0
         m_mixer.set_pitch(voice.voice, voice.heard_pitch);
     }
-    set_voice_filter(voice, m_filter, voice.muffled && m_filter < kUnfiltered);
+    set_voice_filter(m_mixer, voice, m_filter, voice.muffled && m_filter < kUnfiltered);
     return true;
 }
 
@@ -515,7 +514,7 @@ bool SoundPlayer::fade(float delta, Sound& sound, Voice& voice) {
     const float by_group = group.now * group.by_music, own = voice.volume * voice.by_distance;
     if (!(has_length && is_over && !goes)) {         // so one with a length that comes in slowly ends at once
         if (!comes && !goes) {
-            set_voice_volume(voice, by_group * own);
+            set_voice_volume(m_mixer, voice, by_group * own);
             return true;
         }
         float share = 1;
@@ -527,48 +526,11 @@ bool SoundPlayer::fade(float delta, Sound& sound, Voice& voice) {
             share = 1 - sound.fading_out / sound.fade_out;
         }
         share = !(share >= 0) ? 0 : share > 1 ? 1 : share;
-        set_voice_volume(voice, by_group * (own * share));
+        set_voice_volume(m_mixer, voice, by_group * (own * share));
         if ((!is_over && !goes) || share > 0) return true;
     }
-    set_voice_state(voice, audio::State::Stop);
+    set_voice_state(m_mixer, voice, audio::State::Stop);
     return false;
-}
-
-// ---- a voice's settings
-
-void SoundPlayer::set_voice_state(Voice& voice, audio::State state) {
-    if (m_mixer.state(voice.voice) == state) return;
-    if (state == audio::State::Stop) {
-        voice.heard_volume = 0;
-        m_mixer.set_volume(voice.voice, 0);
-    }
-    m_mixer.set_state(voice.voice, state);
-}
-
-void SoundPlayer::set_voice_volume(Voice& voice, float volume) {
-    if (!differs(volume, voice.heard_volume)) return;
-    voice.heard_volume = volume;
-    m_mixer.set_volume(voice.voice, volume);
-}
-
-// The front and the rear alike. Left out: the reverb, on the first bus.
-void SoundPlayer::set_voice_sides(Voice& voice, float left, float right) {
-    voice.left = left, voice.right = right;
-    const float gains[audio::kMixGains] = {left, right, left, right};
-    m_mixer.set_mix(voice.voice, gains);
-}
-
-void SoundPlayer::set_voice_filter(Voice& voice, int32_t hertz, bool on) {
-    if (!on && !voice.filtered) return;
-    voice.filtered = on;
-    if (on) {                                        // 0x00428644
-        float sine, cosine;
-        table_sin_cos(float(uint32_t(hertz) & 0xFFFF) * 0.008f, sine, cosine);
-        const float k = 2 - cosine, share = std::sqrt(k * k - 1) - k;
-        voice.filter[0] = int16_t(crt::to_s32((share + 1) * 32768));
-        voice.filter[1] = int16_t(-crt::to_s32(share * 32768));
-    }
-    m_mixer.set_mono_filter(voice.voice, on, voice.filter[0], voice.filter[1]);
 }
 
 }  // namespace msr::sound

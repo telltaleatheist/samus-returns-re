@@ -6,11 +6,11 @@ def size_of(how, samples):
     return samples if how == 0 else 2 * samples if how == 1 else samples // 14 * 8 + (1 + (samples % 14 + 1) // 2 if samples % 14 else 0)
 
 
-def drawn(rng, how):
+def drawn(rng, how, count=None, end=None, rate=None):
     """A file, its parts in any order that its places allow."""
-    count, end = rng.randrange(1, 4), rng.randrange(20, 300)
+    count, end = count or rng.randrange(1, 4), end or rng.randrange(20, 300)
     start = rng.randrange(end - 1) // 14 * 14 if how == 2 else rng.randrange(end - 1)
-    loops, rate = rng.random() < 0.6, rng.randrange(1, 50000)
+    loops, rate = rng.random() < 0.6, rate or rng.randrange(1, 50000)
     around = lambda: bytes(rng.randrange(3) * 4)  # noqa: E731
     channels, places, numbers = bytearray(), [], []
     samples, firsts = bytearray(24) + around(), []

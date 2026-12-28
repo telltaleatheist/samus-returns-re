@@ -1,6 +1,6 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, and what an entity's actions and scripts ask for. Music isn't yet, nor what the code of Samus, creatures and doors asks for by itself.
+What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, what an entity's actions and scripts ask for, and Samus. Music plays where the menus, areas, messages and scripts ask for it; which music a level has by itself, and that of the cutscenes, isn't there yet.
 
 | file | what |
 |---|---|
@@ -10,7 +10,10 @@ What plays the game's sound on a PC, and how the original does it. The menus are
 | `src/platform/audio/sound_output` | the computer's sound device, through SDL |
 | `src/game/sound/wave_file` | the game's sound files, and what a voice plays of one |
 | `src/game/sound/sound_player` | the game's effects: what is asked for, refused, and heard by which voice |
-| `src/game/sound/game_sounds` | the game's one player, and how the rest of the game asks it for a sound |
+| `src/game/sound/stream_player` | the long files, four at once: music, voices, a level's surroundings |
+| `src/game/sound/voice_settings` | what an effect and a stream tell their voices alike |
+| `src/game/sound/music_keeper` | which piece of music plays and which waits |
+| `src/game/sound/game_sounds`, `game_music` | the game's one player and one keeper, and how the rest of the game asks them |
 | `tools/sound_to_wav.py` | one sound of your own dump, by our mixer, into a WAV file outside the repository |
 
 **Where it comes from:** the A Link Between Worlds rebuild, by the same author, MIT. The mixer's interface, the order of a frame's steps
@@ -132,13 +135,45 @@ A stream is a loose `.bcwav`, read from the cartridge while it plays: four at on
 voices of the highest priority, one for each side, and for each side four buffers of 0x4000 bytes (0x598F84, 0x599A90). What the game asks of one is
 queued: open, start, stop, pause, go on (0x597A60). It fades by itself in the same function, and one that has faded out ends.
 
-Above it is **the music's keeper** (0x4F0 bytes, 0x15454C), which has two places, for the music and for the surroundings:
+**In ours** (`stream_player`) all of that is done on the frame it is asked for, before the frame is mixed, by the game's one thread:
+
+- **No thread reads.** The file is there as a whole when it begins, and a buffer is given to a voice as it gets free, four at once. The original asks its threads for the next one after each that is over.
+- **Asking** takes effect at the next frame of the DSP's, in the order asked; while its group has none free, one more begins only in the place of the softest that is fading to silence.
+- **A loop** goes back to the file's loop point behind the last whole 32 samples (0x599A90 cuts each buffer to them): up to 31 samples before the end are never heard, 15 of them with the title's music.
+  The decoder goes on with its last two samples there, not with those that the file names. Both are the original's.
+- **Measured** (`music_loop`), on the title's music as it is mixed, 152.7 seconds and 4 more behind the seam: what is heard behind it is what was heard behind the loop point the first time, each sample the same;
+  the largest step at the seam is 3,608, and 4,572 within a second of it; no sample is silent. All 47 pieces that repeat were measured: at most 629 off in the first 0.06 seconds, less than 1 on average, no gap, no step above the music's own.
+- **When the level's sounds are held or let go on** (0x16CBF4) nothing happens in ours: that opens and closes the 3DS's four streams, which are always open here.
+
+## The music's keeper
+
+An object of 0x4F0 bytes (0x15454C), which has two places, for the music and for the surroundings:
 
 - `.bmdefs` (0x129034) names the pieces: for each a file, volume, where it loops, fades in and out, and how loud group 5 is under it. A second list says
   which belongs to which level and part of it.
 - **What comes next** is a list for each place, by importance, 0 to 9 (0x1E7F4C, 0x1B57D4): a piece that matters less waits until the other is over, and may go on where it was (0x1E8140).
+  An area's music is 4, a new ability's and a script's 8, a loading screen's 9.
 - **What is going on** is a small machine of its own (0x17CE24, 0x159934), four states inside of seven; 0x57A988 asks for one of the four, 0x172CA4 stops pieces by importance.
 - A level's surroundings have files of their own: `.bmsev`, `.bmses`, `.bmsem` (0x1644F4, 0x1657E0, 0x164B60).
+
+**What asks for music in ours:** the title, the files and the staff's list; the scripts' functions (below); a level's areas; the messages about what is new, and the arrival at a save station; Samus's end; the seal that has all its DNA.
+It ends as a game is begun, copied, left or begun again, as a level loads, and as she leaves by an elevator or a Teleport Station.
+Not yet: what is going on (0x17CE24), so the level's own music (0x1544DC); a cutscene's; the surroundings.
+
+| function of the scripts | native | what it does |
+|---|---|---|
+| `PlayMusic`, `PlayMusicFromLoopStart`, `PlayMusicFromSecond` | 0x224E10, 0x23CDEC, 0x235F40 | a piece by its name: whether the one before may go on later, whether they cross, whether it plays while music is held, how much it matters (8) |
+| `PlayLoadingMusic`, `PlayCustomMusic` | 0x22FDDC, 0x22DC04 | a piece for loading, by 9; one with its own fades |
+| `PlayMusicStream`, `PlayStream`, `PlayLoadingStream` | 0x22DF04, 0x226BDC, 0x232CD0 | a file |
+| `StopMusic`, `StopMusicWithFade` | 0x224FAC, 0x233350 | what is of an importance, or all. The second always stops all, as its slip has it |
+| `StopStream`, `StopStreamSound`, `FadeOutStream`, `FadeOutStreamSound` | 0x226E28, 0x22B988 | all streams of music |
+| `SetMusicVolume`, `EnableMusic`, `IsMusicEnabled`, `IsMusicPlaying` | 0x22D1B4, 0x227958, 0x22C7A4, 0x22C7F0 | |
+
+`PlayMusicStreamOnSaveStation` (0x2431F4) isn't bound.
+
+**How loud music and effects are together.** A minute of the first level with Samus's shots, a missile and a bomb: alone, 1 sample goes past 16 bits. Under the first level's piece 4 do, under three louder ones 60 to 96 of nearly four million,
+nearly all as a charged shot or a bomb goes off (`MSR_MUSIC=<piece>`, below). What keeps them low in the original is there: effects are at most 0.6 and most pieces 0.6 to 0.9 as loud as their files, everything at most 0.95 of that.
+What still goes past is cut off by the DSP, and by ours. Whether it does so on a 3DS as often depends on the rear, above.
 
 ## The files
 
@@ -170,7 +205,8 @@ settings), and never more. Without a device, as in tests, it mixes as much as a 
 - **What it costs:** 16 voices, all with ADPCM and the filter, take 0.35 ms of a step's 33 on an M-series Mac (`step_sound` prints it).
 - **A step that takes longer,** as when a level loads: what was ready is heard to its end, then the last sample goes down to silence in 5 ms, so it doesn't click. The step after
   it mixes 70 ms again and no more. So nothing piles up, and each sound goes on where it stopped.
-- **While the game stands still** under the whole map or the page of the controls, the sound goes in 5 ms and comes back in 5 ms, where it was.
+- **While the game stands still** under the whole map or the page of the controls, the sound goes in 5 ms and comes back in 5 ms, where it was. Music too, as those pages are ours; under the game's own pause menu it plays on.
+- **While a level loads** a step takes longer than what is ready, so music stops for that long and goes on where it was. On the 3DS its threads play on.
 - **The device** is SDL's for playing, and SDL follows when the player chooses another. Only the game in its window opens one. Without any the log says so once and the game goes on.
 
 ## How much there is
@@ -194,7 +230,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- The music and all other streams, and the calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
+- What music a level has by itself, a boss's, a cutscene's, and the surroundings: 0x17CE24, 0x1544DC, 0x186A88, 0x1644F4.
+- The calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
 - Of Samus: a shot that strikes a wall (0x24DBA0, 0x254360) or a creature (0x5CC1B0), what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her other abilities, the aim that finds a creature, and spikes (0x2C19B8).
 - A rumble or a named sound that a cutscene ends with.
 
@@ -203,9 +240,13 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `mixer`: the rules, on samples worked out by hand.
 - `step_sound`: by a made-up device, how much each step mixes, the long step and the standing still; and how long mixing takes.
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
-- `heard_in_play`: the game from its start, without a device: silence at the title, and the buttons in the mixed samples. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
+- `heard_in_play`: the game from its start, without a device: the music of the title and of the files, and the buttons in the mixed samples, for which the music is turned off. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
-- `samus_heard_in_play`: the first level, without a device: Samus's shot and jump, the ball as it rolls and jumps, and a bomb. With `MSR_WAV=<file>` a minute of it is written there.
+- `samus_heard_in_play`: the first level, without a device: Samus's shot and jump, the ball as it rolls and jumps, and a bomb. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
+- `music`: 8,000 drawn calls to the original's streams and keeper and to ours: drawn files and a drawn `.bmdefs`; begun, faded, paused, held, ended, frames and steps. After each, all that either keeps is
+  compared, and of each buffer its samples and what the decoder begins with. Left out: the threads, which are woken by hand, and what is going on.
+- `music_loop`: the title's music from the player's dump past its loop, as measured above; `music_loop_probe <piece> ...` for others.
+- `music_functions`: what the scripts' functions tell the keeper and the streams, 500 drawn scripts.
 - `audio_component`: 10,000 drawn calls of an entity's part, on the original's whole player.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the

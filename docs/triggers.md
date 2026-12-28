@@ -103,7 +103,7 @@ Lava is "water" here too: both flags are set for each, and only the sound differ
 ## Areas with music or a sound
 
 Two more kinds of trigger notice the player in the same way, and do nothing else: no condition, no water, no harm. No actor file and no script makes one; a level's `.bmsnd` does ([placed-sounds.md](placed-sounds.md)), which gives each a name, a place, a shape and the numbers below.
-What they ask for is kept in `src/game/world/sound_there.h`, beside the reverb and the filter, and nothing plays it yet.
+What they ask for is kept in `src/game/world/sound_there.h`, beside the reverb and the filter. The music plays ([audio.md](audio.md)).
 
 - **Music** (`CAreaMusicComponent`, record 0x78D93C, table 0x6D2E30, 0x1F0 bytes). On the way in (0x3557F4) it asks for its preset (+0x1DC) with priority 4 and with its kind of change (+0x1D4: 1 the default, 2 a cross-fade); nothing without a preset. On the way out (0x355780)
   all music of priority 4 is taken off the list of those that wait (0x1B5B3C), and if one of that priority plays, the last of the list takes its place (0x172A80): the level's own, as long as nothing else was asked for. So who leaves one of two areas that overlap hears the level's, though they are still in the other. The fades' four lengths (+0x1C4 to +0x1D0) and the change on the

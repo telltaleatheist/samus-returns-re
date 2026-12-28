@@ -101,7 +101,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 - **The sign for save stations is in the map's legend** from the first time that one could be used (0x5C3FB4): "savestation" in the blackboard's section "Legend" becomes 2 (0x1E472C). Ours keeps that ([minimap.md](minimap.md), "The legend"); nothing shows it until the map is drawn.
 - **As the use ends the HUD is there again** (0x470424).
 
-**The music isn't played yet.** Ours waits all the same, for as long as the file in the player's copy lasts: its samples by its rate, by the game's clock (`music_stream_is_there` in `src/game/world/sound_there.cpp`). The ship waits by the same function.
+Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.cpp`, for the ship too.
 
 **Left out:** its sound (0x593378, 0x5933E0), what the lower screen's menu is told (0x480BD8, 0x49ADC8), and that the level's own music begins after the wait (0x365CF4).
 
@@ -125,7 +125,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 3. **An event of the elevator's own action, 89, begins the ride** (0x357CBC, 0x3C75E8): the function in the platform's settings is called with the platform, Samus and the elevator, and that loads the other level. The event goes to the usable part of the entity whose action it is, else to its smart object, which passes it on while it is in use (0x3A0520, 0x519C00), else to the player's movement.
 4. **There she starts on the other elevator**, which plays the end of its ride, with the energy, missiles and items that she had. As that is over she hears the pad again (0x3C7678), the HUD comes back, and a checkpoint is kept under the level's name (0x3C7364), so Continue leads there.
 
-**Left out:** the music and the level's sounds (0x172CA4, 0x365CF4), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
+**Left out:** the level's own music and sounds (0x365CF4), an elevator inside one level (`GUI.ElevatorStartUseActionStep1InnerArea`, 0x2450A8), and the picture of an elevator while the level loads (`Game.SetLoadScreenType`, 0x23318C, with 0x113DF8 and 0x110918): ours shows no loading screen.
 
 **The ride itself** is about 800 to 900 units long, down or up, before the other level comes, and as long again there. Samus goes along with it all the way, as it holds her.
 
@@ -142,7 +142,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 4. **Event 89 of its action begins the ride** (0x3FB714): the script's `TeleportToDestination` loads the other level, at that station's start point.
 5. **There she comes out**, and as that is over a checkpoint is kept (0x3FB404), as the elevator does.
 
-**Left out:** its sound as it is switched on (0x593378), the sounds that end as she goes (0x172CA4, and 0x3FB110's own fading), what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
+**Left out:** its sound as it is switched on (0x593378), the sounds that end as she goes (0x3FB110's own fading), what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
 
 ## Held by a thing
 

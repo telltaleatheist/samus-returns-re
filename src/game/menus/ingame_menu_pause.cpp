@@ -14,6 +14,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
+#include "game/sound/game_music.h"
 #include "game/text/texts.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
@@ -277,8 +278,8 @@ void CIngameMenu::enter_restart_at_save() {
     enter_yes_or_no({"#GUI_RESTART_FROM_SAVE_STATION_TITLE", "#GUI_RESTART_FROM_SAVE_STATION_DESC", "#GUI_YES", "#GUI_NO"});
 }
 
-// Left out: what becomes of the sounds and the music (0x001510D8, 0x0057A988, 0x00172CA4, 0x0051CA14).
 void CIngameMenu::restart(bool at_save) {
+    end_music_of_play();
     g_game->ask_for_mode(String("INGAME"));
     enable(false, m_top_fade);
     go_to_state(kResting, true, true, true);

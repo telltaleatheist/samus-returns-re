@@ -277,6 +277,7 @@ add_library(msr_game STATIC
   src/game/script/game_functions.cpp
   src/game/script/camera_functions.cpp
   src/game/script/level_functions.cpp
+  src/game/script/music_functions.cpp
   src/game/script/item_functions.cpp
   src/game/script/gui_functions.cpp
   src/game/script/natives.cpp
@@ -573,7 +574,11 @@ add_library(msr_data STATIC
   src/game/graphics/surroundings_file.cpp
   src/game/graphics/world_drawer.cpp
   src/game/graphics/world_entries.cpp
+  src/game/sound/game_music.cpp
+  src/game/sound/music_keeper.cpp
   src/game/sound/sound_player.cpp
+  src/game/sound/stream_player.cpp
+  src/game/sound/voice_settings.cpp
   src/game/sound/wave_file.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
@@ -654,6 +659,10 @@ add_executable(samus_heard_in_play_probe EXCLUDE_FROM_ALL tests/audio/samus_hear
 target_link_libraries(samus_heard_in_play_probe PRIVATE msr_data msr_platform)
 add_executable(sound_output_test EXCLUDE_FROM_ALL tests/audio/sound_output_test.cpp)
 target_link_libraries(sound_output_test PRIVATE msr_platform)
+add_executable(music_probe EXCLUDE_FROM_ALL tests/audio/music_probe.cpp)
+target_link_libraries(music_probe PRIVATE msr_data)
+add_executable(music_loop_probe EXCLUDE_FROM_ALL tests/audio/music_loop_probe.cpp)
+target_link_libraries(music_loop_probe PRIVATE msr_data msr_platform)
 add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)
 target_link_libraries(sound_player_probe PRIVATE msr_data)
 add_executable(audio_component_probe EXCLUDE_FROM_ALL tests/world/audio_component_probe.cpp)
@@ -1112,6 +1121,8 @@ add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)
 add_executable(script_calls_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp)
 target_link_libraries(script_calls_probe PRIVATE msr_game)
+add_executable(music_functions_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp tests/script/music_functions_look.cpp)
+target_link_libraries(music_functions_probe PRIVATE msr_game)
 add_executable(menu_scripts_probe EXCLUDE_FROM_ALL tests/script/menu_scripts_probe.cpp)
 target_link_libraries(menu_scripts_probe PRIVATE msr_data)
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
