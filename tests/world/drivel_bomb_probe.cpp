@@ -102,6 +102,7 @@ void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return has_joint && (*out = joint_now, true); }
+const msr::StringId* msr::game::second_joint(const CEntity&) { return nullptr; }   // of the same file, so that it isn't linked
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return on_screen_now; }
 bool msr::game::is_on_screen(const Vector3&) { return on_screen_now; }

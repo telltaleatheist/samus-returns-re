@@ -302,6 +302,7 @@ const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char*
     return action_has(entity, tag) ? &its : nullptr;
 }
 bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, true; }
+const msr::StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
 bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.

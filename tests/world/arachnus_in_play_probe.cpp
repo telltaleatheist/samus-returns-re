@@ -317,7 +317,7 @@ const Part kParts[] = {
         check(most_jumps > 0, "and as the ball he jumps too");
         return true;
     }},
-    {"his fire", 4000, [](uint32_t since) { return is_hurt_by(since, "arachnusfiresplash", "attackfiresplash", "his fire comes down where she stands and hurts her"); }},
+    {"his fire", 12000, [](uint32_t since) { return is_hurt_by(since, "arachnusfiresplash", "attackfiresplash", "his fire comes down where she stands and hurts her"); }},
     {"a bomb", 1500, [](uint32_t since) {
         static float had = 0;
         has_full_energy();

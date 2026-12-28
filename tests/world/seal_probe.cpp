@@ -254,6 +254,7 @@ bool action_may_have(const CEntity&, const char*, const char*) { return false; }
 void start_action_at_end(const CEntity&, const char*) {}
 bool names_action(NamedValues&, StringId*) { return false; }
 bool place_of_joint(const CEntity&, const StringId& name, Vector3*) { return std::printf("flash at %s\n", name.c_str()), true; }
+const StringId* second_joint(const CEntity&) { return nullptr; }   // of the same file, so that it isn't linked
 }  // namespace msr::game
 
 int main() {
