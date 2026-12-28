@@ -52,7 +52,7 @@ void at_step(uint32_t frame) {
         std::printf("  it flew from %.0f to %.0f across and %.0f to %.0f up; %u steps off its paths\n", double(least.x), double(most.x), double(least.y), double(most.y), away);
         check(away == 0 && most.x - least.x > 1000 && most.y - least.y > 100, "it flies along the paths of its first preset, within its place, and the fight goes on");
         check(it.ai->m_ground.m_collider.get() && it.ai->m_ground.m_contact.m_at.y < least.y && it.ai->m_path.lines() > 0, "it knows the ground under it and the path along that");
-        stands_at(*samus, least.x - 350, least.y);
+        stands_at(*samus, least.x, least.y);     // farther to the left the Metroid can be too far from her for the camera, which then keeps only her in view (0x002D3884)
     }
     if (step == 500) {
         const HitResult by_missile = shoot(it, kMissile, "core"), by_beam = shoot(it, kPowerBeam, "core");

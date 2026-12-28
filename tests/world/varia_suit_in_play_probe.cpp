@@ -25,6 +25,9 @@ const CPickableSuitComponent* the_suit() {
 }
 bool in_heat(uint32_t since) {
     if (!since) put(kHeat), life().set_life(life().m_most, false);
+    // An icicle hangs there whose creature would fall on her and hurt her too.
+    for (CEntity* const one : game_entities().m_stepped.m_entities)
+        if (one->on && std::string_view(one->name.c_str()).find("rockicicle") != std::string_view::npos) one->turn(false);
     return since > 90;
 }
 
