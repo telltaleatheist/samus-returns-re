@@ -332,6 +332,7 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_drawing.cpp
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
+  src/upgrades/behind_map.cpp
   src/upgrades/map_view.cpp
   src/upgrades/one_view.cpp
   src/upgrades/panel.cpp
@@ -768,6 +769,9 @@ target_include_directories(moheek_in_play_probe PRIVATE tests/graphics)
 add_executable(alpha_in_play_probe EXCLUDE_FROM_ALL tests/world/alpha_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_in_play_probe PRIVATE tests/graphics)
+add_executable(map_gives_way_probe EXCLUDE_FROM_ALL tests/world/map_gives_way_probe.cpp src/app/run_game.cpp)
+target_link_libraries(map_gives_way_probe PRIVATE msr_data msr_platform)
+target_include_directories(map_gives_way_probe PRIVATE tests/graphics)
 add_executable(alpha_rams_probe EXCLUDE_FROM_ALL tests/world/alpha_rams_probe.cpp src/app/run_game.cpp)
 target_link_libraries(alpha_rams_probe PRIVATE msr_data msr_platform)
 target_include_directories(alpha_rams_probe PRIVATE tests/graphics)

@@ -74,12 +74,12 @@ void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int h
     ground.draw(renderer, nullptr, height);
 }
 
-void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height) {
-    constexpr Color kEdge{0.35f, 0.62f, 0.78f, 0.8f};
+void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float stays) {
+    const Color color{0.35f, 0.62f, 0.78f, 0.8f * stays};
     const auto wide = float(at.width), high = float(at.height), line = std::max(1.0f, std::round(float(view_height) / 480));   // half a point of the console's
     Panel edge(at);
-    edge.add(0, 0, wide, line, {}, kEdge), edge.add(0, high - line, wide, line, {}, kEdge);
-    edge.add(0, line, line, high - 2 * line, {}, kEdge), edge.add(wide - line, line, line, high - 2 * line, {}, kEdge);
+    edge.add(0, 0, wide, line, {}, color), edge.add(0, high - line, wide, line, {}, color);
+    edge.add(0, line, line, high - 2 * line, {}, color), edge.add(wide - line, line, line, high - 2 * line, {}, color);
     edge.draw(renderer, nullptr, height);
 }
 

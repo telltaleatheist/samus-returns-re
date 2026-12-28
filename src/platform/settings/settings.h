@@ -22,6 +22,7 @@ struct MapSettings {
     int small_across = 2, small_down = 3;         // from its right and upper edges
     int small_zoom = 110;                         // of the squares as large as on the 3DS
     int small_ground = 55;                        // how much its background hides
+    int small_behind = 40;                        // how much of it is left while a creature that fights her is behind it; 100: it never gives way
     int whole_width = 92, whole_height = 90;
     int whole_zoom = 160;                         // the largest that it gets to fill its place
     int whole_ground = 88;

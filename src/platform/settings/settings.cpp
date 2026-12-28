@@ -126,6 +126,7 @@ constexpr MapSetting kMapNumbers[] = {
     {"small_down", "How far it is from the view's upper edge, in percent of its height.", &MapSettings::small_down, 0, 95},
     {"small_zoom", "How large its squares are, in percent of those on the 3DS.", &MapSettings::small_zoom, 25, 400},
     {"small_ground", "How much its background hides of the game, in percent.", &MapSettings::small_ground, 0, 100},
+    {"small_behind", "How much of it is left while a creature that fights you is behind it, in percent. 100: it never gives way.", &MapSettings::small_behind, 0, 100},
     {"whole_width", "The same for the whole one, which is in the middle of the view.", &MapSettings::whole_width, 20, 100},
     {"whole_height", "", &MapSettings::whole_height, 20, 100},
     {"whole_zoom", "How large its squares get at most, to fill it.", &MapSettings::whole_zoom, 25, 400},

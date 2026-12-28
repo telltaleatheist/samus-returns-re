@@ -102,6 +102,11 @@ MapView::~MapView() {
     if (file_) g_shader_list->resources().give_back(file_);
 }
 
+ViewPart MapView::small_place() const {
+    const float right = 1 - float(settings_.small_across) / 100, top = float(settings_.small_down) / 100;
+    return {right - float(settings_.small_width) / 100, top, right, top + float(settings_.small_height) / 100};
+}
+
 void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
     choice_.step(pad);
     seconds_ = std::fmod(seconds_ + kStep, 4.0f);                    // three times there and back
@@ -115,6 +120,10 @@ void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
     else
         is_open_ = free && pressed && life_of(*her) && !life_of(*her)->is_dead();
     shows_in_pause_ = is_paused_by_start();
+    if (shows_small_ && settings_.small_behind < 100)
+        gives_way_.step(small_place());
+    else
+        gives_way_.forget();
     if (!file_ && (there || shows_in_pause_)) file_ = g_shader_list->resources().load(StringId(kMapTexture), resource::Group::Graphics, 3);
 }
 
@@ -137,7 +146,7 @@ void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height
     names.draw_text(renderer, *font, height);
 }
 
-void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
+void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
     if ((!is_open() && !shows_small_ && !shows_in_pause_) || !g_minimap || !g_minimap->m_shown) return;
     const auto* const loaded = dynamic_cast<const resource::GraphicsResource*>(file_);
     const Texture* const texture = loaded && loaded->texture_file() ? loaded->texture_file()->texture() : nullptr;
@@ -148,6 +157,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
     float square = 0;
     Vector2 middle{0, 0};
     int solid = 0;
+    float stays = 1;                                 // of it all, but her mark
     if (is_open() || shows_in_pause_) {
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
@@ -164,15 +174,19 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
         square = float(view.height) / kOriginalHeight * 10 * float(settings_.small_zoom) / 100;
         middle = {float(g_minimap->m_last_column) + 0.5f, float(data.m_rows - g_minimap->m_last_row) - 0.5f};
         solid = settings_.small_ground;
+        stays = 1 - gives_way_.share() * (1 - float(settings_.small_behind) / 100);
     }
     if (at.width < 1 || at.height < 1) return;
     square = std::max(1.0f, std::floor(square));                     // whole pixels, so that the squares' lines are all as wide
     const float left = std::round(float(at.width) / 2 - middle.x * square), top = std::round(float(at.height) / 2 - middle.y * square);
 
-    draw_ground(renderer, at, float(solid) / 100, height);
+    draw_ground(renderer, at, float(solid) / 100 * stays, height);
     Panel map(at);
-    for (const MapPicture& each : map_pictures(*g_minimap, seconds_))
-        map.add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, each.m_color);
+    for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
+        Color color = each.m_color;
+        if (!each.m_is_her) color.a *= stays;
+        map.add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
+    }
     map.draw(renderer, texture, height);
     if (choice_.is_open() && !choice_.stations().empty()) {
         const StationChoice::Station& its = choice_.chosen();
@@ -185,7 +199,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
         frame.draw(renderer, nullptr, height);
         draw_names(renderer, at, height);
     }
-    draw_edge(renderer, at, view.height, height);
+    draw_edge(renderer, at, view.height, height, stays);
 }
 
 }  // namespace msr

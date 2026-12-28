@@ -27,6 +27,16 @@ A cutscene that isn't ported is passed over within one step, and hides the small
 What was pressed while it was open isn't shown to the game until it is let go and pressed again, so the B that closes it is no jump. What the game knew as held before and is still held goes on: a charge isn't let go. The sticks count at once
 (`PcInput::game_waits`, `game_goes_on`).
 
+## When a creature is behind it
+
+A creature that fights her can be behind the small one: the first Metroid begins its fight there. While one is, the map gives way (`src/upgrades/behind_map.h`): 40 percent of its background, its squares and its line are left (`small_behind` in `[map]`; 100: it never gives way). The mark of where she is stays as it is.
+
+- **Which creature:** a boss while its fight is on; any other that is alive and has her as its target.
+- **Where it is seen:** the box around those of its colliders that can be hit, put on the view by the world's camera. The size that a creature has of its own can be much less: 80 for the first Metroid, which is about 240 long. For one that can't be hit just then it has to do.
+- **Not to flicker:** it counts from 2 percent of the view beside the map, and as it leaves until it is 5 percent away and half a second is over. The map goes within 8 steps and comes back in 24.
+
+It only looks at the game and changes nothing in it.
+
 ## The choice of a Teleport Station
 
 On the 3DS the station to go to is touched on the lower screen: first an area on the map of the world, then a station on the area's map (0x493598, 0x47C024). Here it is chosen on the whole map, by buttons (`src/upgrades/station_choice.h`):
@@ -43,6 +53,7 @@ As it closes, the map is that of her level again, and she is on it. **Left out:*
 - **`teleporter_in_play`** has the choice, by the gamepad's buttons.
 
 - **`map_in_first_level`** plays the first level to a door after its first save station, by buttons alone, and says at each place of the table but a cutscene, another level and her death which of the two maps is there. She doesn't move while the whole one is open, and B doesn't make her jump.
+- **`map_gives_way`** has the first Metroid in play: the map gives way each time it flies behind it, stays so as it moves along the edge, and is as ever once it is away. It also looks at how much of each part is left, at her mark, and at the setting 100.
 - **`pc_input`** has the buttons that are held as it opens and closes, and the settings.
 - **`minimap_drawing`** compares what is drawn with the original's.
 - Not tested: how it looks. It was looked at in pictures of the first level.

@@ -2,6 +2,7 @@
 #pragma once
 #include "platform/gfx/draw_settings.h"
 #include "platform/settings/settings.h"
+#include "upgrades/behind_map.h"
 #include "upgrades/panel.h"
 #include "upgrades/station_choice.h"
 
@@ -23,15 +24,18 @@ public:
     bool shows_small() const { return shows_small_; }
     bool shows_in_pause() const { return shows_in_pause_; }   // the whole one, between the bars of the opened pause menu
     bool is_open() const { return is_open_ || choice_.is_open(); }   // the whole one is there: the game stands still
+    float gives_way() const { return gives_way_.share(); }    // the small one, to a creature behind it: 1 as far as it does
+    ViewPart small_place() const;                             // where the small one lies
     const StationChoice& choice() const { return choice_; }
     // Over what is there: `view` is where the game's view lies in a picture of that height.
-    void draw(gfx::Renderer& renderer, const ViewRect& view, int height);
+    void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;
 
 private:
     void draw_names(gfx::Renderer& renderer, const ViewRect& at, int height) const;   // which station is chosen, and what the buttons do
 
     MapSettings settings_;
     StationChoice choice_;
+    GivesWay gives_way_;
     bool is_open_ = false, shows_small_ = false, shows_in_pause_ = false;
     bool goes_through_door_ = false;   // through one with the picture black meanwhile, until it is light again
     float seconds_ = 0;      // her mark's time

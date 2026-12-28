@@ -190,7 +190,7 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
         if (const SpriteItem* const mark = item_of(kHerMark)) {
             Color color = her_mark_color(seconds);
             color.a = std::clamp(color.a, 0.0f, 1.0f);
-            layers[3].push_back({her_mark_place(its.m_data, map.m_last_column, map.m_last_row), kHerMarkSize, *mark->m_frames.begin(), color});
+            layers[3].push_back({her_mark_place(its.m_data, map.m_last_column, map.m_last_row), kHerMarkSize, *mark->m_frames.begin(), color, true});
         }
     std::vector<MapPicture> all;
     for (const auto& layer : layers) all.insert(all.end(), layer.begin(), layer.end());

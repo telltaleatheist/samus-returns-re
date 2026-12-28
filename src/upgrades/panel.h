@@ -38,9 +38,9 @@ private:
     std::vector<uint16_t> indices_;
 };
 
-// The dark ground of a map, and the line around it. `view_height` says how wide the line is.
+// The dark ground of a map, and the line around it. `view_height` says how wide the line is, `stays` how much of its color there is.
 inline constexpr game::Color kDarkGround{0.01f, 0.03f, 0.06f, 1};
 void draw_ground(gfx::Renderer& renderer, const ViewRect& at, float hides, int height);
-void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height);
+void draw_edge(gfx::Renderer& renderer, const ViewRect& at, int view_height, int height, float stays = 1);
 
 }  // namespace msr

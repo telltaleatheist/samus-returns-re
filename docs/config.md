@@ -28,6 +28,7 @@ fails instead of writing among a player's files.
 | `[map] small_across`, `small_down` | 2, 3 | how far it is from the view's right and upper edges, in percent, 0 to 95 |
 | `[map] small_zoom` | 110 | how large its squares are, in percent of those on the 3DS, 25 to 400 |
 | `[map] small_ground` | 55 | how much its background hides of the game, in percent, 0 to 100 |
+| `[map] small_behind` | 40 | how much of it is left while a creature that fights her is behind it, in percent, 0 to 100. 100: it never gives way |
 | `[map] whole_width`, `whole_height` | 92, 90 | how large the whole map is, in percent of the view, 20 to 100 |
 | `[map] whole_zoom` | 160 | how large its squares get at most, to fill it, in percent of those on the 3DS, 25 to 400 |
 | `[map] whole_ground` | 88 | how much its background hides of the game, in percent, 0 to 100 |

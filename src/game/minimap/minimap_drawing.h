@@ -17,6 +17,7 @@ struct MapPicture {
     Vector2 m_size{0, 0};
     SpriteFrame m_part;         // of the texture
     Color m_color{1, 1, 1, 1};
+    bool m_is_her = false;      // ours alone: the mark of where she is
 };
 
 inline constexpr const char* kMapTexture = "gui/textures/texturehud.bctex";

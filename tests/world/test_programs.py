@@ -36,6 +36,7 @@ program("moheek_electric_in_play", target="moheek_electric_in_play_probe", needs
 program("moheek_in_play", target="moheek_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_in_play", target="alpha_in_play_probe", needs=["MSR_DUMP"])
+program("map_gives_way", target="map_gives_way_probe", needs=["MSR_DUMP"])
 program("camera_around_in_play", target="camera_around_in_play_probe", needs=["MSR_DUMP"])
 program("alpha_dies", target="alpha_dies_probe", needs=["MSR_DUMP"])
 program("alpha_dies_near", target="alpha_dies_probe", arguments=["near"], needs=["MSR_DUMP"])
