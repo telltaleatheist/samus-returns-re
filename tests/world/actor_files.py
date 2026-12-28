@@ -35,7 +35,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
           "CCharClassGammaAIComponent", "CCharClassGammaMovement",
           "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent",
-          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent"]
+          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent", "CCharClassArachnusFireSplash"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
@@ -51,6 +51,7 @@ CAMERAS_FIELDS = [("b", 0), ("b", 1), ("b", 2), ("f", 4)] + [(letter, camera + a
 GAMMA_FIELDS += [(letter, cameras + at) for cameras in (0x124, 0x288) for letter, at in CAMERAS_FIELDS]
 ARACHNUS_BALL_FIELDS = [("s", 0x218), ("s", 0x21C), ("f", 0x220), ("f", 0x224), ("s", 0x33C), ("f", 0x340), ("s", 0x344), ("s", 0x348), ("s", 0x34C), ("s", 0x350)]   # the first four of his ram
 ARACHNUS_FIELDS = [("s", 0x3B4), ("f", 0x3B8), ("f", 0x3BC), ("f", 0x3C0), ("s", 0x3C4), ("s", 0x3C8)]
+ARACHNUS_FIELDS += [("f", 0x218), ("s", 0x240), ("v", 0x244), ("f", 0x2D4), ("f", 0x2FC), ("s", 0x300), ("v", 0x304), ("f", 0x318), ("f", 0x3AC)]   # what his attacks have from here: the rest of them is left out too
 FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998]   # the tables of an Alpha's, a Gamma Metroid's and both Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CGlowflyFrozenComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
@@ -187,12 +188,14 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
-    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement"):
+    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusFireSplash"):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind != PORTED[13]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
         if kind in (PORTED[31], "CCharClassAlphaGiantElectricMineMovement"):
             says += hexed(part + 0x74, 1)
+        if kind == "CCharClassArachnusFireSplash":
+            says += f"{hexed(part + 0x74, 1)} {byte(part + 0x78)}{hexed(part + 0x7C, 3)}"
     elif kind in (PORTED[17], "CCharClassTsumuriAttackComponent"):
         says += f" {text_at(word(part + 0x30))} {text_at(word(part + 0x44))}{hexed(part + 0x58, 1)} {' '.join(str(byte(part + at)) for at in (0x5C, 0x5D, 0x64, 0x65))} {word(part + 0x60)}"
         says += "".join(" " + text_at(word(part + at)) for at in (0x68, 0x7C, 0x90, 0xA4))

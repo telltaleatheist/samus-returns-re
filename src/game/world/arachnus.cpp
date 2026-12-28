@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <cmath>
+#include <memory>
 #include <numbers>
 
 #include "crt/arm_float.h"
@@ -91,6 +92,52 @@ bool CCharClassArachnusAIComponent::ignores(const CEntity& own, const Hit& hit) 
 }
 
 Bounds3 CCharClassArachnusAIComponent::fight_box(const CEntity& own) const { return with_room_around(CCharClassBossAIComponent::fight_box(own), own.place.place()); }
+
+void CCharClassArachnusAIComponent::add_attacks() {
+    constexpr float kAny = -1.0f;
+    const auto set_up = [](CCharClassAttack& attack, const char* name, const char* action) {
+        attack.m_name = StringId(name);
+        attack.m_action = StringId(action);
+        attack.m_flying = CCharClassAttack::Flying::kNot;
+        attack.m_after_fight_began = 0.5f;
+        auto preset = std::make_unique<CAttackPreset_Default>();
+        preset->set_defaults();
+        preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+        attack.add_preset(std::move(preset));
+    };
+    set_up(m_wave, "ENERGYWAVE", "attackenergywave1");
+    m_wave.m_most = 600.0f;
+    m_wave.add_choice(StringId("attackenergywavejumpback3"), kAny, 800.0f, kAny);
+    m_wave.add_choice(StringId("attackenergywavejumpback2"), kAny, 700.0f, kAny);
+    m_wave.add_choice(StringId("attackenergywavejumpback1"), kAny, 600.0f, kAny);
+    m_wave.add_choice(StringId("attackenergywave1"), kAny, 0, kAny);
+
+    set_up(m_fire, "FIRESPLASH", "attackfiresplashinit");
+    m_fire.m_most = 600.0f;
+    m_fire.add_choice(StringId("attackfiresplashjumpback3"), kAny, 800.0f, kAny);
+    m_fire.add_choice(StringId("attackfiresplashjumpback2"), kAny, 700.0f, kAny);
+    m_fire.add_choice(StringId("attackfiresplashjumpback1"), kAny, 600.0f, kAny);
+    m_fire.add_choice(StringId("attackfiresplashinit"), kAny, 0, 1.0f);
+    m_fire.m_end = StringId("attackfiresplashend");
+
+    set_up(m_stomp, "STOMP", "attackstomp");
+    m_stomp.m_near = StringId("attackstomp2");
+    m_stomp.m_running = StringId("attackstomprun");
+    m_stomp.m_running_near = StringId("attackstomprun2");
+    m_stomp.m_most = 700.0f;
+}
+
+void CArachnusAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBossAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassArachnusAIComponent*>(its);
+    const auto add = [&](CAttack& attack, const CCharClassAttack* of) {
+        m_attacks.append(&attack);
+        attack.take_settings(of);
+    };
+    add(m_wave, own ? &own->m_wave : nullptr);
+    add(m_fire, own ? &own->m_fire : nullptr);
+    add(m_stomp, own ? &own->m_stomp : nullptr);
+}
 
 void CArachnusAIComponent::renew() {
     CBossAIComponent::renew();

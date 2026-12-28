@@ -263,6 +263,7 @@ program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_min
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])
 program("arachnus", target="arachnus_probe", script="tests/world/arachnus.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus_ball.py"])
+program("arachnus_attacks", target="arachnus_attacks_probe", script="tests/world/arachnus_attacks.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/arachnus_ball.py"])
 program("arachnus_ball", target="arachnus_ball_probe", script="tests/world/arachnus_ball.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("death_scene", target="death_scene_probe", script="tests/world/death_scene.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("minimap", target="minimap_probe", script="tests/world/minimap.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])

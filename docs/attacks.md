@@ -225,6 +225,21 @@ Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while i
 - **It is near the end of its path,** within 128 units, with a wall in front of its collider "bump": "attackchargewall", and it turns round. In the other actions of the attack, too.
 - **Something stops its step:** "attackchargeend" (0x2A64B4). The attack part hears that from [its movement](enemy-movement.md) (0x3253D0, 0x325560).
 
+## One with several beginnings (0x77BD84)
+
+Arachnus's wave and fire have a list of actions that they can begin with (`CCharClassInitSelectorAttack`), each with the room that it needs before and behind him, and with how long Samus must have been in a spin jump.
+
+- **She is far enough off:** its usual action, whatever room there is (0x5C4F0C).
+- **She isn't:** the first of the list that there is room for, up to a wall or the end of his path (0x5C50D4). With none it can't be chosen (0x5B6B88).
+
+| what there is, in this order | the wave | the fire |
+|---|---|---|
+| more than 600 between them | where he stands | where he stands |
+| 800, 700 or 600 behind him | after three, two or one jump back | the same |
+| less | where he stands | where he stands, if she has been spinning for a second |
+
+The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and

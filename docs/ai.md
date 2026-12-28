@@ -117,6 +117,7 @@ The nodes that it has besides those above are in `goto_behaviors.h`, `value_beha
 | node | what it does |
 |---|---|
 | `CGotoTargetAction` | goes to its target, or beside it by an offset, no nearer than both are wide |
+| `CGotoSpawnPointAction` | goes to where its spawn point is, looking to where its target was as it began; once there it stands, and goes back when it is 200 off |
 | `CGotoBlcPosAction` | goes to the place that a value has; fails when something stops it |
 | `CTargetDistanceCondition` | compares how far off its target is, also along x or y alone, or only on one side of it (0x2919D8) |
 | `CIsTargetOnLeftCondition`, `CPosOnPathCondition`, `CIsNavPathRegenerated` | whether its target is on its left, a place is on its path, and its path was made anew just now |

@@ -419,7 +419,10 @@ add_library(msr_game STATIC
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
   src/game/world/arachnus.cpp
+  src/game/world/arachnus_attacks.cpp
   src/game/world/arachnus_ball.cpp
+  src/game/world/arachnus_shots.cpp
+  src/game/world/init_selector_attack.cpp
   src/game/world/gamma_ai.cpp
   src/game/world/gamma_attacks.cpp
   src/game/world/gamma_electric_pulse.cpp
@@ -937,6 +940,8 @@ add_executable(gamma_lightning_probe EXCLUDE_FROM_ALL tests/world/gamma_lightnin
 target_link_libraries(gamma_lightning_probe PRIVATE msr_game)
 add_executable(arachnus_probe EXCLUDE_FROM_ALL tests/world/arachnus_probe.cpp)
 target_link_libraries(arachnus_probe PRIVATE msr_game)
+add_executable(arachnus_attacks_probe EXCLUDE_FROM_ALL tests/world/arachnus_attacks_probe.cpp)
+target_link_libraries(arachnus_attacks_probe PRIVATE msr_game)
 add_executable(arachnus_ball_probe EXCLUDE_FROM_ALL tests/world/arachnus_ball_probe.cpp)
 target_link_libraries(arachnus_ball_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)

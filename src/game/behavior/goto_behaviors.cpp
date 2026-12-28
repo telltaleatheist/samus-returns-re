@@ -8,6 +8,7 @@
 #include "game/collision/plane.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -15,6 +16,7 @@ using enum BehaviorStatus;
 using crt::canonical;
 
 constinit CClass CGotoTargetAction::s_class = a_class<CGotoTargetAction, CGotoAction>("CGotoTargetAction");
+constinit CClass CGotoSpawnPointAction::s_class = a_class<CGotoSpawnPointAction, CGotoAction>("CGotoSpawnPointAction");
 constinit CClass CGotoBlcPosAction::s_class = a_class<CGotoBlcPosAction, CGotoAction>("CGotoBlcPosAction");
 
 namespace {
@@ -32,6 +34,12 @@ NavigationOrder order_to(const Vector3& place, float how_much) {
     order.place = place;
     return order;
 }
+NavigationOrder order_of(float how_much) {           // without a place: it goes on to the one that it has
+    NavigationOrder order;
+    order.kind = NavigationOrder::Kind::kStand;
+    order.how_much = how_much;
+    return order;
+}
 }  // namespace
 
 void CGotoTargetAction::declare(Declare<CGotoTargetAction>& d) {
@@ -46,6 +54,10 @@ void CGotoTargetAction::declare(Declare<CGotoTargetAction>& d) {
     d.field<&C::m_keeps_x>("m_bLockXPos", false);
     d.field<&C::m_keeps_y>("m_bLockYPos", true);
     d.field<&C::m_speed>("m_fSpeedModifier", 1.0f);
+}
+void CGotoSpawnPointAction::declare(Declare<CGotoSpawnPointAction>& d) {
+    d.field<&CGotoSpawnPointAction::m_looks_along>("m_bUpdateViewDirection", true);
+    d.choice<&CGotoSpawnPointAction::m_when_there, kStatusChoices>("m_eReturnStatusOnDestinationReached", "Success");
 }
 void CGotoBlcPosAction::declare(Declare<CGotoBlcPosAction>& d) {
     using C = CGotoBlcPosAction;
@@ -108,6 +120,36 @@ void CGotoTargetAction::ends(BehaviorStatus) {
         navigation->order(order_to({canonical(target->place.place().x + m_from_target.x), here.y, here.z}, 0), true);
     }
     if (ai) ai->m_speed_factor = 1.0f;
+}
+
+void CGotoSpawnPointAction::begin() {
+    m_is_there = false;
+    if (!m_entity) return;
+    const CEntity* const target = target_of(*m_entity);
+    const CSpawnPointComponent* const point = point_of(*m_entity);
+    const Vector3 here = m_entity->place.place();
+    if (CAINavigationComponent* const navigation = navigation_for(m_entity); navigation && target && point) {
+        NavigationOrder order = order_to({point->entity->place.place().x, here.y, here.z}, 1.0f);
+        order.look = Vector3{target->place.place().x < here.x ? -1.0f : 1.0f, 0, 0};
+        navigation->order(order, false);
+    }
+    m_was_at = here;
+}
+
+BehaviorStatus CGotoSpawnPointAction::run(float) {
+    CAINavigationComponent* const navigation = navigation_for(m_entity);
+    const NavigationMode* const mode = navigation ? navigation->mode() : nullptr;
+    if (!mode || mode->m_kind != NavigationOrder::Kind::kStand) return kFailed;
+    const Vector3 goal = mode->m_place, here = m_entity->place.place(), left = minus(goal, here);
+    const float within = m_is_there ? m_stays_within : m_there_within;
+    m_is_there = canonical(within * within) >= dot(left, left) || dot(left, minus(goal, m_was_at)) < 0;   // or it has gone past it
+    m_was_at = here;
+    navigation->order(order_of(m_is_there ? 0.0f : 1.0f), false);
+    return m_is_there ? m_when_there : kRunning;
+}
+
+void CGotoSpawnPointAction::ends(BehaviorStatus) {
+    if (CAINavigationComponent* const navigation = navigation_for(m_entity)) navigation->order(order_of(0), false);
 }
 
 void CGotoBlcPosAction::listen_to(CEnemyMovement* moves) {

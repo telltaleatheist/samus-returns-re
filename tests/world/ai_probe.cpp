@@ -46,6 +46,7 @@
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -174,6 +175,9 @@ void show_tree(const CBehaviorTree& tree) {
                         bits(its->m_speed), its->m_is_there);
             put(its->m_to_side), put(its->m_from_target), put(its->m_was_at);
         }
+        if (const auto* its = dynamic_cast<const CGotoSpawnPointAction*>(each))
+            std::printf(" %d %d %x %x %d %x %x %x", its->m_looks_along, int(its->m_when_there), bits(its->m_stays_within), bits(its->m_there_within), its->m_is_there, bits(its->m_was_at.x), bits(its->m_was_at.y),
+                        bits(its->m_was_at.z));
         if (const auto* its = dynamic_cast<const CGotoBlcPosAction*>(each))
             std::printf(" %d '%s' %x %x %x %x '%s' %d %x '%s' %d", its->m_looks, its->m_place.c_str(), bits(its->m_there_within), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z),
                         its->m_offset_name.c_str(), its->m_looks_to_player, bits(its->m_speed), its->m_speed_name.c_str(), its->m_stopped);
@@ -340,6 +344,12 @@ int main() {
     CEnemyMovement her_moves;
     for (Collider* const each : {&wall, &own_box, &her_box}) each->m_shape = std::make_unique<BoxShape>();
     const auto box = [](Collider& of, const Vector2& least, const Vector2& most) { auto& its = static_cast<BoxShape&>(*of.m_shape); its.m_least = least, its.m_most = most, of.m_bounds_are_old = true; };
+    auto& maker = *new CEntity;                      // for gotos.py: its spawn point
+    auto& point = *new CSpawnPointComponent;
+    auto& point_so = *new CCharClassComponent;
+    point_so.name = StringId("SPAWNPOINT");
+    point.settings = &point_so, point.entity = &maker, maker.name = StringId("its point"), maker.parts.append(&point);
+    game_entities().m_waiting.push_back(&maker);
     wall.m8A = true;
     level.m_space.add(wall);
     for (std::string line; std::getline(std::cin, line);) {
@@ -453,10 +463,15 @@ int main() {
         } else if (what == "crawls") {           // its tree alone
             if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
             std::printf("looks %x %d\n", bits(entity->place.angles().y), entity->was_turned);
-        } else if (what == "lately") {           // for gotos.py: a seed, seconds since its path was made and left of its being electrified, how wide the two are, and which lines of its path are blocks; its target has its parts too
+        } else if (what == "lately") {           // for gotos.py: a seed, seconds since its path was made and left of its being electrified, how wide the two are, which lines of its path are blocks, and whether and where its spawn point is; its target has its parts too
             crt::seed_random(next());
             ai->m1B8 = real(), ai->m_electrified_for = real(), entity->mC0 = real(), hers->mC0 = real();
             for (uint32_t blocks = next(), i = 0; i < ai->m_path.m_points.size(); ++i) ai->m_path.m_points.begin()[i].of = blocks >> i & 1 ? GroundPath::Of::kBlock : GroundPath::Of::kWall;
+            entity->made_by = StringId(next() ? "its point" : "");
+            {
+                const float x = real(), y = real();
+                maker.place.put_at({x, y, 0});
+            }
             tree.m_electrified_end_action = StringId("ends");
             hers->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kEnemyMovement)] = walks.get();
         } else if (what == "flies") {            // for within.py: how it turns, how fast it is, whether its AI is ignored, and the name of what plays

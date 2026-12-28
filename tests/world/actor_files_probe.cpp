@@ -15,6 +15,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/arachnus.h"
+#include "game/world/arachnus_shots.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/attack_component.h"
 #include "game/world/dna_seal.h"
@@ -148,6 +149,8 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
     if (const auto* const p = dynamic_cast<const CCharClassAlphaElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
     if (const auto* const p = dynamic_cast<const CCharClassAlphaGiantElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
+    if (const auto* const p = dynamic_cast<const CCharClassArachnusFireSplash*>(&part))
+        show_one(p->m_blast_radius), show_one(p->m_spreads), show_one(p->m_spreads_to), show_one(p->m_spreads_for), show_one(p->m_burns_for);
     if (const auto* const p = dynamic_cast<const CCharClassAINavigationComponent*>(&part))
         show_one(p->m_looks_up), show_one(p->m_full_look_up_at), show_one(p->m_most_look_up), show_one(p->m_reached_at), show_one(p->m_looks_ahead);
     if (const auto* const p = dynamic_cast<const CCharClassEnemyMovement*>(&part)) {
@@ -206,6 +209,9 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassArachnusAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->m_to_ball, p->m_attacks_to_ball, p->m_least_to_stomp, p->m_most_to_stomp, p->m_death_camera, p->m_death_close_camera);
+        const auto place = [&show](const Vector3& at) { show(at.x, at.y, at.z); };
+        show(p->m_wave.m_least, p->m_wave.m_actor), place(p->m_wave.m_offset);
+        show(p->m_fire.m_least, p->m_fire.m_falls_by, p->m_fire.m_actor), place(p->m_fire.m_offset), show(p->m_fire.m_least_speed, p->m_stomp.m_least);
     }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {

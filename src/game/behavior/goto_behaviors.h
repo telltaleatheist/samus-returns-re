@@ -32,6 +32,26 @@ class CGotoTargetAction : public CGotoAction {
     Vector3 m_was_at{0, 0, 0};                       // +0x5C, at its last step
 };
 
+// Goes back to the point that made it, level with where it is, and stands there. vtable 0x006E20F8
+class CGotoSpawnPointAction : public CGotoAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x34;
+    static CClass s_class;   // @ 0x0077D820
+    static void declare(Declare<CGotoSpawnPointAction>& d);          // @ 0x0028B6B4
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override;                                           // it looks to its target as it goes. @ 0x0028B83C
+    BehaviorStatus run(float delta) override;                        // @ 0x0028B4A4
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028B6AC
+    void ends(BehaviorStatus how) override;                          // it stands. @ 0x0028B7A0
+
+    bool m_looks_along = true;                       // +0x18, which nothing reads
+    BehaviorStatus m_when_there = BehaviorStatus::kSuccess;   // +0x19
+    float m_stays_within = 200.0f;                   // +0x1C, once it is there
+    float m_there_within = 10.0f;                    // +0x20
+    bool m_is_there = false;                         // +0x24
+    Vector3 m_was_at{0, 0, 0};                       // +0x28, at its last step
+};
+
 // Goes to a place that a value has. Fails when something stops it. vtable 0x006E1768
 class CGotoBlcPosAction : public CGotoAction,        // +0x00
                           public StepListener {      // +0x44, there three words: itself and its function

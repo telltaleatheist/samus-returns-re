@@ -71,6 +71,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/arachnus.h"
 #include "game/world/arachnus_ball.h"
+#include "game/world/arachnus_shots.h"
 #include "game/world/area_components.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/bomb_movement.h"
@@ -176,11 +177,13 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassChargeAttack::s_class,
         &game::CCharClassElectrifyFloorAttack::s_class,
         &game::CCharClassFinishInLimitsAttack::s_class,
+        &game::CCharClassInitSelectorAttack::s_class,
         &game::CCharClassRamAttack::s_class,
         &game::CCharClassTrailAttack::s_class,
         &game::CChargeAttack::s_class,
         &game::CElectrifyFloorAttack::s_class,
         &game::CFinishInLimitsAttack::s_class,
+        &game::CInitSelectorAttack::s_class,
         &game::CRamAttack::s_class,
         &game::CAttackPreset::s_class,
         &game::CAttackPreset_Default::s_class,
@@ -207,6 +210,7 @@ std::span<CClass* const> all_classes() {
         &game::CGotoBlcPosAction::s_class,
         &game::CGotoFarthestPathSideFromPlayer::s_class,
         &game::CGotoSideAction::s_class,
+        &game::CGotoSpawnPointAction::s_class,
         &game::CGotoTargetAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
         &game::CSpeedModifierAction::s_class,
@@ -293,6 +297,12 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusBallAIComponent::s_class,
         &game::CArachnusBallMovement::s_class,
         &game::CCharClassArachnusBallAIComponent::s_class,
+        &game::CArachnusEnergyWaveAttack::s_class,
+        &game::CArachnusFireSplashAttack::s_class,
+        &game::CArachnusStompAttack::s_class,
+        &game::CCharClassArachnusEnergyWaveAttack::s_class,
+        &game::CCharClassArachnusFireSplashAttack::s_class,
+        &game::CCharClassArachnusStompAttack::s_class,
         &game::CArachnusChaseTargetAction::s_class,
         &game::CArachnusAIComponent::s_class,
         &game::CCharClassArachnusAIComponent::s_class,
@@ -505,6 +515,9 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAlphaElectricMineMovement::s_class,
         &game::CAlphaGiantElectricMineMovement::s_class,
         &game::CCharClassAlphaGiantElectricMineMovement::s_class,
+        &game::CArachnusEnergyWaveMovement::s_class,
+        &game::CArachnusFireSplash::s_class,
+        &game::CCharClassArachnusFireSplash::s_class,
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,

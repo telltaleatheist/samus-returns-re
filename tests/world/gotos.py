@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The nodes that a creature on walls and a chute leech have besides those of `crawl`, ours (src/game/behavior/goto_behaviors.h, value_behaviors.h, path_behaviors.h, CSetElectrifiedEndAnimAction in behaviors.h) against
-the original's: going to its target (0x280A74, 0x2802C8, 0x280958) and to a place that a value has (0x27FFCC, 0x27F9A4, 0x27FE98), what they ask (0x27E630, 0x29B61C, 0x291270, 0x28BA44, 0x288408,
+the original's: going to its target (0x280A74, 0x2802C8, 0x280958), to its spawn point (0x28B83C, 0x28B4A4, 0x28B7A0) and to a place that a value has (0x27FFCC, 0x27F9A4, 0x27FE98), what they ask (0x27E630, 0x29B61C, 0x291270, 0x28BA44, 0x288408,
 0x28BB78 with 0x5A5578, 0x2919D8, 0x297A84), doing nothing (0x27D38C, 0x27D308), and what they store, count and play (0x28C198, 0x2902F0, 0x279AB0, 0x2799E4, 0x282E74, 0x298068), in trees that are read from drawn files and run by the original's own code. The
 paths and places are drawn as in `crawl`; besides them which lines of the path are blocks, how wide the two are, and the times that the AI keeps.
 
@@ -9,6 +9,7 @@ Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import random
+import struct
 import subprocess
 import sys
 
@@ -16,10 +17,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crawl  # noqa: E402
 from crawl import ai, bits, byte, found, guest, name, nan, node, said, uc, word  # noqa: E402
 
+real = lambda each: struct.unpack("<f", struct.pack("<I", each))[0]              # noqa: E731
 several = lambda at, *all: [f"{word(at + each):x}" for each in all]             # noqa: E731
 KINDS = {
     "CGotoTargetAction": (0x6E17BC, 0x77D8AC, "CGotoAction", 0x280288, 0x2805CC, lambda at, b, text: [
         *b(0x18), *several(at, 0x1C, 0x20, 0x24), name(text, at + 0x28), *b(0x2C, 0x2D), *several(at, 0x30, 0x34), *b(0x38, 0x39), *several(at, 0x3C), *b(0x40), *several(at, *range(0x44, 0x68, 4))]),
+    "CGotoSpawnPointAction": (0x6E20F8, 0x77D820, "CGotoAction", 0x28B418, 0x28B6B4, lambda at, b, text: [*b(0x18, 0x19), *several(at, 0x1C, 0x20), *b(0x24), *several(at, 0x28, 0x2C, 0x30)]),
     "CGotoBlcPosAction": (0x6E1768, 0x77D57C, "CGotoAction", 0x27F964, 0x27FC80, lambda at, b, text: [
         *b(0x18), name(text, at + 0x1C), *several(at, 0x20, 0x24, 0x28, 0x2C), name(text, at + 0x30), *b(0x34), *several(at, 0x38), name(text, at + 0x3C), *b(0x40)]),
     "CLogAction": (0x6E0D9C, 0x77DBF4, "CBaseAction", 0x279988, 0x279A28, lambda at, b, text: [str(ai.signed(at + 0x18)), text(at + 0x1C), str(word(at + 0x30))]),
@@ -42,7 +45,7 @@ KINDS = {
 for its, (table, record, base, makes, declares, keeps) in KINDS.items():
     ai.TABLES[its], ai.VTABLES[its], ai.BY_HASH[guest.hash_of(its.encode())], ai.NAME_AT[record], ai.MORE[its] = (record, base, makes, declares), table, record, its, keeps
 ai.NAMES[0x712B74] = "Allow Electrified End"
-for at, its in {0x280420: "went to its target", 0x5A58D4: "no new home", 0x5A58BC: "a new home", 0x297B80: "right of a box's left", 0x297B90: "within its width", 0x297BA0: "above its bottom"}.items():
+for at, its in {0x280420: "went to its target", 0x28B7A0: "stands at its spawn point", 0x5A58D4: "no new home", 0x5A58BC: "a new home", 0x297B80: "right of a box's left", 0x297B90: "within its width", 0x297BA0: "above its bottom"}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda _uc, at, _size, its: found.update([its]), its, begin=at, end=at)
 uc.hook_add(guest.UC_HOOK_CODE, lambda *_: found.update(["in it" if uc.reg_read(guest.R[0]) else "not in it"]), begin=0x297BB8, end=0x297BB8)
 
@@ -53,7 +56,7 @@ class Original(crawl.Original):
             return super().do(what, *given)
         said.clear()
         if what == "lately":
-            seed, since, left, wide, hers, blocks = given
+            seed, since, left, wide, hers, blocks, has_point, *point = given
             guest.call(0x101000 | 1, seed)
             guest.put(self.ai + 0x1B8, since)
             guest.put(self.ai + 0x2D4, left)
@@ -64,6 +67,12 @@ class Original(crawl.Original):
                 guest.put(first + 12 * i + 8, 1 + (blocks >> i & 1))
             half, high = crawl.now["boxes"][self.shapes[0]]
             guest.put(word(self.movement + 0x1BC) + 0x78, *map(bits, (-half, 0, half, high)))
+            life, handle, its, maker = (ai.room(0x80) for _ in range(4))
+            guest.put(life + 0x30, handle)
+            guest.put(handle + 8, its)
+            guest.put(its + 8, maker)
+            guest.put(maker + 0x70, *point, 0)
+            guest.put(self.entity + 0x138, life if has_point else 0)
             guest.new_name(self.settings + 0xD4, b"ends")
             guest.put(self.hers + 0x16C, self.ai)
             guest.put(self.hers + 0x158, self.movement)
@@ -89,6 +98,7 @@ def some_node(rng, depth=0):
         "CGotoTargetAction": lambda: some(("vOffset", place()), ("sOffset", a(PLACES)), ("bClampOffset", a((0, 1))), ("bUpdateViewDirection", a((0, 1))), ("bLockXPos", a((0, 0, 1))), ("bLockYPos", a((0, 1))),
                                           ("eReturnStatusOnDestinationReached", a(STATUSES)), ("fMaxDestinationDistance", a((60.0, 300.0, number()))), ("fMinDestinationDistance", a((20.0, 100.0, number()))),
                                           ("fSpeedModifier", a((0.5, 2.0)))),
+        "CGotoSpawnPointAction": lambda: some(("bUpdateViewDirection", a((0, 1))), ("eReturnStatusOnDestinationReached", a(STATUSES))),
         "CGotoBlcPosAction": lambda: [("sPropName", a(PLACES))] + some(("bUpdateViewDirection", a((0, 1))), ("bLookToPlayer", a((0, 1))), ("fArriveDist", a((100.0, 300.0, number()))), ("vOffset", place()), ("sOffset", a(PLACES)),
                                                                        ("fSpeed", number()), ("sSpeed", a(NUMBERS))),
         "CLogAction": lambda: some(("iCount", a((-1, 0, 1, 2, 3))), ("sText", "some")),
@@ -109,7 +119,7 @@ def some_node(rng, depth=0):
         "CTargetDistanceCondition": lambda: asks() + some(("fDistance", number()), ("sDistance", a(NUMBERS)), ("vOffset", place()), ("eCompareOperator", a(("<", "<=", "==", ">=", ">"))),
                                                           ("eMode", a(("ALL", "UP", "DOWN", "LEFT", "RIGHT"))), ("eAxis", a(("BOTH", "X", "Y")))),
     }
-    kind = a((*KINDS, "CGotoTargetAction", "CGotoTargetAction", "CGotoBlcPosAction", "CGotoBlcPosAction", "CIsNewHomeEstablished", "CPosOnPathCondition"))
+    kind = a((*KINDS, "CGotoTargetAction", "CGotoTargetAction", "CGotoSpawnPointAction", "CGotoBlcPosAction", "CGotoBlcPosAction", "CIsNewHomeEstablished", "CPosOnPathCondition"))
     found[kind] += 1
     return node(kind, fields[kind]())
 
@@ -117,13 +127,19 @@ def some_node(rng, depth=0):
 def requests(rng):
     a = rng.choice
     crawl.some_node = some_node
+    stands = None
     for line in crawl.requests(rng):
         if line[0] in ("asks", "side"):
             continue
+        if line[0] == "at":
+            stands = line
+        elif line[0] == "crawls" and rng.random() < 0.3:   # it has moved
+            stands = ("at", bits(real(stands[1]) + a((5.0, 40.0, -40.0, 150.0, -150.0))), *stands[2:])
+            yield stands
         yield (*line, "Allow_Electrified_End") if line[0] == "there" and rng.random() < 0.6 else line
         if line[0] == "crawl":
             blocks = rng.getrandbits(8) if rng.random() < 0.2 else 0
-            yield "lately", rng.randrange(1, 1 << 31), *(bits(each) for each in (a((-1.0, 0.0, 0.3, 2.0, nan)), a((0.0, 0.3, 2.0, nan)), a((0.0, 30.0, 80.0)), a((40.0, 40.0, nan)))), blocks
+            yield "lately", rng.randrange(1, 1 << 31), *(bits(each) for each in (a((-1.0, 0.0, 0.3, 2.0, nan)), a((0.0, 0.3, 2.0, nan)), a((0.0, 30.0, 80.0)), a((40.0, 40.0, nan)))), blocks, int(rng.random() < 0.9), bits(real(stands[1]) + a((0.0, 5.0, 60.0, -60.0, 300.0))), bits(real(stands[2]) + a((0.0, 0.0, 50.0)))
         elif line[0] == "crawls":
             yield ("speed",)
 
@@ -148,7 +164,7 @@ def main():
             if wanted != got:
                 pairs = [(a, b) for a, b in zip(wanted, got) if a != b] or [(wanted, got)]
                 raise SystemExit(f"request {count}: {past[-3:]}\n  original {pairs[0][0]}\n  ours     {pairs[0][1]}")
-    cases = ("right of a box's left", "within its width", "above its bottom", "in it", "not in it", "went to its target", "no new home", "a new home", "at its speed", "at another speed", "plays")
+    cases = ("right of a box's left", "within its width", "above its bottom", "in it", "not in it", "went to its target", "stands at its spawn point", "no new home", "a new home", "at its speed", "at another speed", "plays")
     if min(found[each] for each in cases) < 20 or min(found[each] for each in KINDS) < 40:
         raise SystemExit(f"hardly any of something: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))
