@@ -32,7 +32,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
 | 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
 | 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | done: she takes it, and it keeps hits off (`lightning_armor_in_play`) |
-| 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides (tried); the parabites flock about their rest |
+| 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides (tried); the parabites flock about their rest and go for her when hit |
 
 ### `s020_area2`, the hall and the shafts
 
@@ -101,7 +101,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | rock icicle | 11 in 02, 10 in 02b | | | ported, [ai.md](ai.md) |
 | the normal Alpha | five | | | ported, [alpha.md](alpha.md) |
 | Evolved Alphas | three | below | 0 | fight |
-| parabites | 2 in 02c, 1 in 02b | below | 45.5 | can be killed, hurt who touches them, flock about their rest |
+| parabites | 2 in 02c, 1 in 02b | below | 45.5 | done |
 | fleech swarm | 1 in 02c, 1 in 02b | | | ported, [fleech-swarm.md](fleech-swarm.md) |
 | wallfires | 17 and 7 black ones in 02b | | | ported, below |
 | blocking plant | 1 in 02 | | | ported, below |
@@ -115,11 +115,7 @@ The stronger moto (0x788218, 0x78818C, 3.5) isn't in this area. The rock icicle 
 
 ### The parabites
 
-A swarm drawn as many small pictures, not as models: [swarms.md](swarms.md). It is seen, each can be hit and dies by itself, and may leave something; it flocks, and hurts who touches it. Left:
-
-| what | record | KB left |
-|---|---|---|
-| that a hit from inside a shape sends it along that shape's path (0x43AD9C) | 0x78DF34 | 1.2 |
+A swarm drawn as many small pictures, not as models: [swarms.md](swarms.md). It is seen, each can be hit and dies by itself, and may leave something; it flocks, hurts who touches it, and a hit sends it along a path on her side. Her Screw Attack takes it too, once that hurts at all.
 
 ### The fleech swarm
 
@@ -265,7 +261,7 @@ Each row is one hand-in. The first four open the way.
 | 13 | done: the Lightning Armor, and what it does to those that touch her | 10 | 12 |
 | 14 | done: the fleech swarm | 10 | |
 | 15 | done: swarms: the pictures, their life, who of them is hit, what they leave | 32 | |
-| 16 | the parabites: their harm, how they flock: done; that a hit sends them | 1 | 15 |
+| 16 | the parabites: done | | 15 |
 | 17 | the glowfly's puzzle | 20 | |
 
 Some 310 KB in all; the Gamma alone is 96 of it. The Gamma's valve (5.9) belongs to Area 3, the Grapple Beam and the Super Missile to the areas that give them.

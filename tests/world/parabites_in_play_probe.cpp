@@ -71,33 +71,52 @@ void has_plasma(bool on) {
     static_cast<CGunComponent*>(who().way(Way::kGun))->player_is_reset(none);   // it looks what she has
 }
 
-// Until then she stands aside, and is over what happened to her before.
+const CFlockingSwarmControllerComponent& flock() { return dynamic_cast<const CFlockingSwarmControllerComponent&>(leader()); }
+// Until they are back from where a hit has sent them she stands aside, and she is over what happened to her before.
 bool rests(uint32_t& since) {
-    constexpr uint32_t kRests = 40;
-    if (since < kRests) return stay({kAway.x - 500, kAway.y, 0}), life().m_not_hurt_for = 0, true;
-    since -= kRests;
+    static uint32_t began = 0;
+    if (!since) began = 0;
+    if (!began) {
+        stay({kAway.x - 500, kAway.y, 0}), life().m_not_hurt_for = 0;
+        if (since < 40 || flock().m_goes != CFlockingSwarmControllerComponent::Goes::kIdle) return true;
+        began = since;
+    }
+    since -= began;
     return false;
 }
+
+// How they go for her: she keeps her life, so that she sees all of it.
+struct Came {
+    float nearest = 1e6f, lost = 0;
+    void look() {
+        lost += 99 - life().m_life, life().m_life = 99;
+        nearest = std::min(nearest, std::hypot(flock().m_target.x - at().x, flock().m_target.y - at().y));
+    }
+} came;
 
 bool she_strikes(uint32_t since, bool electric) {
     if (rests(since)) return false;
     static int before = 0;
-    static float paid = 0;
+    static float had = 0, paid = 0;
     CAbilityComponent& abilities = *dynamic_cast<CAbilityComponent*>(who().part(StringId("ABILITY")));
     if (!since) {
         script::call("Game.SetItemAmount", {"Samus", "ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", 1.0f});
         abilities.unlock_ability("EnergyShield", true), abilities.choose_any();
         electric ? lightning_armor_of_player()->turn_on() : lightning_armor_of_player()->turn_off(true);
-        aeion_of(who())->fill(), before = left(), paid = 0;
+        aeion_of(who())->fill(), before = left(), had = aeion_of(who())->amount(), paid = 0;
     }
-    paid = std::max(paid, 1000 - aeion_of(who())->amount());   // what they leave gives some back
+    // Of one step: those that fly against her armor meanwhile cost their own price, and what they leave gives some back.
+    const auto& prices = CTunableAbilityEnergyShield::s_tunable;
+    const float of_touch = prices.default_impact_consumption * prices.parabite_default, of_blow = prices.default_impact_consumption * prices.melee_parabite_default;
+    const float cost = had - aeion_of(who())->amount();
+    if (cost > 0 && std::abs(std::fmod(cost, of_touch) - of_blow) < 0.01f) paid = of_blow;
+    had = aeion_of(who())->amount();
     if (const Vector3 its = first_one(); since < 20) stay({its.x - 130, its.y - kGun, 0}), life().m_not_hurt_for = 0.5f;
     tap("x", since, 5);
     if (since == 12 || since == 16) save((electric ? "electric" : "plain") + std::to_string(since));
     if (since < 60) return false;
-    const auto& prices = CTunableAbilityEnergyShield::s_tunable;
     std::printf("  %d of them, for %.0f Aeion\n", before - left(), double(paid));
-    if (electric) check(left() < before && std::abs(std::fmod(paid, prices.default_impact_consumption * prices.parabite_default) - prices.default_impact_consumption * prices.melee_parabite_default) < 0.01f, "an electric blow takes some of them, for the Aeion that they cost");
+    if (electric) check(left() < before && paid > 0, "an electric blow takes some of them, for the Aeion that they cost");
     else check(left() == before, "a plain blow goes through them");
     lightning_armor_of_player()->turn_off(true);
     return true;
@@ -183,20 +202,34 @@ const std::vector<Part> kParts = {
         if (left() < least) std::printf("  %u: %d left\n", since, left()), least = left();
         static int hit = -1;
         if (hit < 0 && left() < before) hit = int(since);
+        if (since >= 14) came.look();
+        if (hit >= 0 && (since - uint32_t(hit)) % 6 == 0) save("comes" + std::to_string(since - uint32_t(hit)));
         if (hit >= 0 && since <= uint32_t(hit) + 12 && (since - uint32_t(hit)) % 4 == 0) save("beam" + std::to_string(since - uint32_t(hit)));
         if (since < 60) return false;
         check(left() == before - 1 && shown() == left(), "a shot of her beam takes one of them");
         return true;
     }},
-    {"the Plasma Beam", 200, [](uint32_t since) {
+    {"they come", 600, [](uint32_t since) {          // she stays where she has shot from
+        static uint32_t back = 0;
+        const bool goes = flock().m_goes == CFlockingSwarmControllerComponent::Goes::kAttack;
+        came.look();
+        if (!since) check(goes && flock().m_attack_along == flock().m_attacks[1].m_path, "the hit has sent them along the path on her side");
+        if (!back && !goes) back = since;
+        if (!back || since < back + 20) return false;
+        std::printf("  they came as near as %.0f, took %.0f, and were back %u steps later\n", double(came.nearest), double(came.lost), back);
+        check(came.nearest < 200 && came.lost > 0, "they fly over her and hurt her");
+        check(flock().m_goes == CFlockingSwarmControllerComponent::Goes::kIdle, "and go back to rest");
+        return true;
+    }},
+    {"the Plasma Beam", 900, [](uint32_t since) {
+        if (rests(since)) return false;
         static int before = 0;
         static std::vector<int> lived;
-        static Vector3 its;
         if (!since) {
-            has_plasma(true), before = left(), its = first_one();
+            has_plasma(true), before = left();
             for (const auto& each : leader().m_groups) lived.push_back(each.m_left);
         }
-        if (since < 30) stay({its.x - 260, its.y - kGun, 0});
+        if (const Vector3 its = first_one(); since < 30) stay({its.x - 260, its.y - kGun, 0});
         tap("y", since, 20);
         if (since == 24) save("plasma");
         if (since < 70) return false;
@@ -206,11 +239,12 @@ const std::vector<Part> kParts = {
         has_plasma(false);
         return true;
     }},
-    {"a plain blow", 200, [](uint32_t since) { return she_strikes(since, false); }},
-    {"their harm", 200, [](uint32_t since) { return she_touches(since, false); }},
-    {"her armor", 200, [](uint32_t since) { return she_touches(since, true); }},
-    {"an electric one", 200, [](uint32_t since) { return she_strikes(since, true); }},
-    {"a missile", 200, [](uint32_t since) {
+    {"a plain blow", 900, [](uint32_t since) { return she_strikes(since, false); }},
+    {"their harm", 900, [](uint32_t since) { return she_touches(since, false); }},
+    {"her armor", 900, [](uint32_t since) { return she_touches(since, true); }},
+    {"an electric one", 900, [](uint32_t since) { return she_strikes(since, true); }},
+    {"a missile", 900, [](uint32_t since) {
+        if (rests(since)) return false;
         static int before = 0, hit = -1;
         if (!since) {
             for (const char* const item : {"ITEM_WEAPON_MISSILE_MAX", "ITEM_WEAPON_MISSILE_CURRENT"}) script::call("Game.SetItemAmount", {"Samus", item, 10.0f});
@@ -256,4 +290,4 @@ void each_step() { if (wrong && !std::getenv("MSR_TRACE")) request_close(); }
 const std::vector<Part>& parts() { return kParts; }
 }  // namespace
 
-int main() { return play("parabites-in-play", 4400, 13); }
+int main() { return play("parabites-in-play", 7000, 16); }

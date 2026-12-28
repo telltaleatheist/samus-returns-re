@@ -257,9 +257,21 @@ class Original:
             now["given"] = ("shape", name) if kind == 3 else (name,)
             c((0x3E10AC, 0x3E1110, 0x3E13D4, 0x43959C)[kind], self.controller, room(4))
             return []
+        if what == "shape":
+            kind, corners, closed = given
+            self.shape = room(0x90) if kind else 0
+            if kind:
+                guest.put(self.shape, 0x6E7610 if kind == 2 else 0x6E74E0)
+            if kind == 2:
+                guest.put(self.shape + 0x44, all_ := room(0x30 * len(corners) + 4), len(corners), len(corners))
+                for i, line in enumerate(corners):
+                    guest.put(all_ + 0x30 * i, at := room(0xC * len(line) + 4), len(line), len(line)), flags(all_ + 0x30 * i + 0x1C, closed, 1)
+                    for k, corner in enumerate(line):
+                        guest.put(at + 0xC * k, *corner, 1)
+            return []
         if what == "flocks":
             guest.put(self.of_controller + 0x30, given[0]), guest.put(self.of_controller + 0xD8, *given[1:8]), flags(self.of_controller + 0xF4, given[8])
-            for at in (0x80, 0xAC, 0xB8, 0xBC):
+            for at in (0x80, 0x84, 0xAC, 0xB8, 0xBC):
                 guest.put(self.slots + at, word(0x6DF730 + at))
             return []
         if what == "made":
@@ -358,7 +370,7 @@ class Original:
             g = word(c + 0x44) + 0x2C * i
             way = guest.words(word(c + 0x74) + 0xC * i, 3) if i < word(c + 0x78) else ()
             lines.append(f"lives{hexes((byte(g), byte(g + 1), word(g + 0x28), *guest.words(g + 4, 3), *guest.words(word(g + 0x10), word(g + 0x14)), *way))}")
-        lines.append(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3), *guest.words(c + 0x90, 6), word(c + 0x8C), *guest.words(c + 0xA8, 5), word(word(c + 0xC8) + 8), int(word(c + 0x144) != 0)))}")
+        lines.append(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3), *guest.words(c + 0x90, 6), word(c + 0x8C), *guest.words(c + 0xA8, 5), word(word(c + 0xC8) + 8)))} {next((name for name, at in self.paths.items() if at == word(c + 0x144)), chr(45))}")
         guest.call(0x103580 | 1)
         lines.append(f"drew {uc.reg_read(guest.R[0]):x}")
         return lines
@@ -395,6 +407,11 @@ class Course:
                 found[f"round {goes}"] += following < now.get("following", 0)
                 found[f"flocks {goes}"] += 1
                 now["following"] = following
+            if what == "controller" and now["flocks"]:
+                state = each.split()[17:]
+                if line.startswith("hit") and state != now.get("goes") and state[0] == "2":
+                    found["goes along a shape's path" if int(state[1][-1]) > 2 else "goes along its own path"] += 1
+                now["goes"] = state
             if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "drew") or (what == "group" and each.endswith("died")):
                 found["a group died" if what == "group" else what if what != "answer" else "answer " + each.split()[1]] += 1
         return expected
@@ -410,6 +427,7 @@ def text(value):
 def swarm(course, rng):
     a, flag = rng.choice, lambda chance=0.5: int(rng.random() < chance)
     some = lambda low, high: bits(rng.uniform(low, high))   # noqa: E731
+    value = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
     now["bank"] = now.get("bank", 0) + 1
     bank = f"bank{now['bank']}"
     strips = [each for each in ("relax", "death", "impact", "impact2", "fly", "turn") if flag(0.9)]
@@ -432,7 +450,7 @@ def swarm(course, rng):
     names = ["a/texture" if flag(0.97) else "-", "relax" if flag(0.9) else "-", a(("-", *movements)), a(("-", "none", *movements)), a(("-", "many.wav", "many.wav")), a(("-", "few.wav", "few.wav")), a(("-", "impact_0", "impact_0"))]
     lives = [a((bits(1), bits(1), bits(30), some(5, 100))), a((-1, 0, 1, 2, 3, 5, 40)), some(20, 200)]
     tunables = [some(20, 90) for _ in range(5)]
-    mode, place, drift = rng.randrange(1, 5), [some(-300, 300) for _ in range(3)], some(0.2, 1)
+    mode, place, drift = a((1, 2, 2, 2, 2, 3, 3, 4)), [some(-300, 300) for _ in range(3)], some(0.2, 1)
     seed = rng.randrange(1 << 32)
     course.theirs = Original(seed, pictures, numbers, names, controller, lives, tunables, mode, place, drift)
     line = " ".join(["new", f"{seed:x}", (bytes(4) + pictures).hex(), *(f"{each:x}" for each in numbers), *names, (bytes(4) + controller).hex(), *(f"{each & 0xFFFFFFFF:x}" for each in (*lives, *tunables, mode, *place, drift))])
@@ -442,12 +460,19 @@ def swarm(course, rng):
     now["flocks"] = flocks
     if flocks:
         course.say("flocks", some(100, 900), rng.randrange(1, 4), some(1, 12), *(some(0, 3) for _ in range(5)), flag())
-    for kind in range(4):
+    for i, kind in enumerate((0, 1, 2, 3, 3, 3, 3)):
         if flag(0.4 + 0.3 * flocks):
+            name = f"path{now['bank']}_{i}"
             most = 2 + 3 * flocks                  # in one place alone a target that moves never arrives, in the original
             wide = a((30, 120, 300)) if flocks else 300
             lines = [[[some(-wide, wide) for _ in range(3)] for _ in range(rng.randrange(2 if flocks else int(kind < 2), most + 1))] for _ in range(rng.randrange(3))]   # a line without a place the original reads past
-            course.ask(" ".join(["path", f"path{now['bank']}_{kind}", f"{kind:x}", f"{len(lines):x}", *(" ".join([f"{len(each):x}", *(f"{x:x}" for point in each for x in point)]) for each in lines)]), f"path{kind}", kind, lines)
+            if kind == 3:                          # around where the swarm is, so that who hits it is often inside
+                of_kind, closed, home = a((0, 1, *[2] * 8)), flag(0.85), [value(each) for each in place] if flag() else [0, 0]
+                corners = [[[bits(home[k] + rng.uniform(-400, 400)) for k in range(2)] for _ in range(a((2, 3, 4, 6, 9)))] for _ in range(a((0, *[1] * 8, 2)) if of_kind == 2 else 0)]
+                if corners and flag():
+                    corners[0] = [[some(300, 600) if right else some(-600, -300), some(300, 600) if up else some(-600, -300)] for right, up in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                course.ask(" ".join(["shape", f"shape_{name}", f"{of_kind:x} {len(corners):x} {closed:x}", *(" ".join([f"{len(line):x}", *(f"{x:x}" for corner in line for x in corner)]) for line in corners)]), of_kind, corners, closed)
+            course.ask(" ".join(["path", name, f"{kind:x}", f"{len(lines):x}", *(" ".join([f"{len(each):x}", *(f"{x:x}" for point in each for x in point)]) for each in lines)]), name, kind, lines)
     return bool(all(numbers[i] for i in (0, 2, 5, 6)) and names[0] != "-"), groups, place
 
 
@@ -515,7 +540,7 @@ def main():
     ours.stdin.close()
     if ours.wait():
         sys.exit(f"ours ended with {ours.returncode}")
-    wanted = ("made", "none made", "begins", "once", "stops", "fades", "loudness", "effect", "falls", "dies", "arrived", "a group died", "round at rest", "round along its path", "answer 0", "answer 1", "answer 12", "blow 0", "blow 1", *(f"hit of kind {each:x}" for each in set(KINDS)))
+    wanted = ("made", "none made", "begins", "once", "stops", "fades", "loudness", "effect", "falls", "dies", "arrived", "a group died", "round at rest", "round along its path", "goes along a shape's path", "goes along its own path", "answer 0", "answer 1", "answer 12", "blow 0", "blow 1", *(f"hit of kind {each:x}" for each in set(KINDS)))
     print(f"{len(course.done)} requests: " + ", ".join(f"{each}: {count}" for each, count in sorted(found.items())))
     if turns >= 90 and (few := [each for each in wanted if found[each] < 3]):
         sys.exit(f"hardly any case of {few}")

@@ -58,6 +58,7 @@ struct Controller : CFlockingSwarmControllerComponent {
     using CSwarmControllerComponent::its;
     float speed_of(int32_t which) const override { return flocks ? CFlockingSwarmControllerComponent::speed_of(which) : speed; }   // one that does not flock has the way of going that other kinds give the base
     Vector3 target_of(int32_t which) const override { return flocks || speed == 0 ? CFlockingSwarmControllerComponent::target_of(which) : target; }
+    HitResult hit(BillboardGroup& group, Hit& hit) override { return flocks ? CFlockingSwarmControllerComponent::hit(group, hit) : CSwarmControllerComponent::hit(group, hit); }
     void lead(float delta) override { if (flocks) CFlockingSwarmControllerComponent::lead(delta); }
     void turn_creatures(float delta, int32_t which) override { if (flocks) CFlockingSwarmControllerComponent::turn_creatures(delta, which); }
     void arrived(int32_t which) override { std::printf("arrived %d\n", which); }
@@ -148,7 +149,7 @@ struct World {
             if (i < c.m_ways.size()) say(c.m_ways[i]);
             std::puts("");
         }
-        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds), say(c.m_home), say(c.m_target), say(c.m_seconds), whole(c.m_next), say(c.m_until_next), say(c.m_target_way), whole(c.m_goes, c.m_attack_along != nullptr), std::puts("");
+        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds), say(c.m_home), say(c.m_target), say(c.m_seconds), whole(c.m_next), say(c.m_until_next), say(c.m_target_way), whole(c.m_goes), std::printf(" %s", c.m_attack_along ? c.m_attack_along->name.c_str() : "-"), std::puts("");
         std::printf("drew %x\n", static_cast<uint32_t>(crt::random()));
     }
 };
@@ -293,11 +294,29 @@ int main() {
                 for (uint32_t each = 0; each < count; ++each) path.lines.back().push_back(three());
             }
             level.m_paths.push_back(std::move(path));
-            level.m_shapes.clear(), level.m_shapes.push_back({StringId("shape"), nullptr});
             if (kind == 0) w.controller->set_idle_path(name.c_str());
             if (kind == 1) w.controller->set_logic_path(name.c_str());
             if (kind == 2) w.controller->set_attack_path(name.c_str());
-            if (kind == 3) w.controller->add_shape_path("shape", name.c_str());
+            if (kind == 3) w.controller->add_shape_path(level.m_shapes.back().name.c_str(), name.c_str());
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "shape") {                // for the next path of an attack
+            std::string name;
+            words >> name;
+            const uint32_t kind = next(), count = next(), closed = next();
+            std::unique_ptr<Shape> shape;
+            if (kind == 1) shape = std::make_unique<CircleShape>();
+            if (kind == 2) {
+                auto polygons = std::make_unique<PolygonsShape>();
+                for (uint32_t i = 0; i < count; ++i) {
+                    Polygon one;
+                    one.m_closed = closed;
+                    for (uint32_t each = next(); each != 0; --each) one.m_corners.append({{real(), real()}, 1});
+                    polygons->m_polygons.append(one);
+                }
+                shape = std::move(polygons);
+            }
+            level.m_shapes.push_back({StringId(name.c_str()), std::move(shape)});
             std::puts("."), std::fflush(stdout);
             continue;
         } else if (what == "flocks") {

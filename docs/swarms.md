@@ -44,7 +44,9 @@ At first each group is around the first place of its path, by chance, within 0.8
 
 ## How they flock
 
-**The target** (0x6A8270) goes along a path, at the groups' own speed, from one place to the next and round again; without a path it stays at home. In the mode `Loop` that is the path that the swarm lives on (0x439778), in the others the one for its rest (0x439300). The parabites' mode is `StaticAttack`: they rest, until they are hit by someone in one of their shapes, and then go once along the shape's path and back to rest. That a hit sends them is not ported (0x43AD9C).
+**The target** (0x6A8270) goes along a path, at the groups' own speed, from one place to the next and round again; without a path it stays at home. In the mode `Loop` that is the path that the swarm lives on (0x439778), in the others the one for its rest (0x439300). 
+
+**A hit sends them** (0x43AD9C), in the modes `StaticAttack` and `StaticAttackLoop`, when they rest: along the path of the first shape that who has hit them stands in, or else along the path that they live on, if they have one. In `StaticAttack`, the parabites' mode, they go through it once and then back to rest; in the other round and round. So they don't look for her: they fly along the path on her side, whether she is still there or not, and nothing but a hit that does something sends them.
 
 **Where a group wants to go** (0x5C9854) is a sum of directions, each 1 long times a factor of the settings:
 
@@ -77,5 +79,5 @@ It asks the attack part for the name of its damage, which has its own price ([ab
 
 - `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. More than half of the swarms flock, about a target at rest or along a path. Stood in for: for the others, what other kinds of controllers have of their own (speed, target); and the effect.
 - `drops`: what a creature leaves. `melee_hits`: whom a blow strikes. `lightning_armor`: that a swarm that is kept off is told.
-- `parabites_in_play`: Area 2's first swarm, which flies about its rest, with her beams, her blows, a missile, their harm and her armor, until none is left.
+- `parabites_in_play`: Area 2's first swarm, which flies about its rest, with her beams, her blows, a missile, their harm and her armor, until none is left; that her first hit sends them over her and back to rest.
 - Not compared by themselves: the lists of who a shot has met.

@@ -8,6 +8,7 @@
 #include "crt/arm_int.h"
 #include "crt/float_math.h"
 #include "crt/random.h"
+#include "game/collision/polygon_tests.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/combat/damage_source.h"
@@ -425,7 +426,7 @@ void CFlockingSwarmControllerComponent::declare(Declare<CFlockingSwarmController
 void CFlockingSwarmControllerComponent::add_shape_path(const char* shape, const char* path) {
     const LevelShape* const where = level_shape(shape);
     const LevelPath* const along = level_path(path);
-    if (where && along) m_attacks.push_back({along, where});
+    if (where && where->shape && along) m_attacks.push_back({along, where});
 }
 
 void CFlockingSwarmControllerComponent::renew() {
@@ -434,6 +435,22 @@ void CFlockingSwarmControllerComponent::renew() {
     m_target = m_target_way = {0, 0, 0};
     m_next = 0, m_until_next = 0;
     m_attack_along = nullptr;
+}
+
+// Only from their rest. Along the path of the first shape that who has hit them is in, or, in none, along the one that they live on.
+HitResult CFlockingSwarmControllerComponent::hit(BillboardGroup& group, Hit& hit) {
+    const HitResult result = CSwarmControllerComponent::hit(group, hit);
+    if (result != HitResult::kHurt || (m_mode != Mode::kStaticAttack && m_mode != Mode::kStaticAttackLoop) || m_goes != Goes::kIdle) return result;
+    const auto holds = [&hit](const Attack& each) {
+        const Shape& shape = *each.m_shape->shape;
+        if (shape.kind() != ShapeKind::kPolygons) return false;
+        const List<Polygon>& polygons = static_cast<const PolygonsShape&>(shape).m_polygons;
+        return polygons.size() == 1 && polygons.begin()->m_closed && polygon_holds(*polygons.begin(), flat(hit.m_by->place.place()));
+    };
+    const LevelPath* along = m_logic_path;
+    if (const auto found = hit.m_by ? std::ranges::find_if(m_attacks, holds) : m_attacks.end(); found != m_attacks.end()) along = found->m_path;
+    if (along) m_attack_along = along, m_next = 0, m_goes = Goes::kAttack;
+    return result;
 }
 
 const CCharClassFlockingSwarmControllerComponent* CFlockingSwarmControllerComponent::flocks() const {

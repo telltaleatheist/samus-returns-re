@@ -140,7 +140,7 @@ class CSwarmControllerComponent : public CComponent {
     bool strip_ended(PooledPicture& picture, const PictureStrip& strip);   // @ 0x003E30BC
 };
 
-// The parabites. Their groups fly about a target, which goes along a path. vtable 0x006DF730. Left out: that they go for who has hit them (0x0043AD9C).
+// The parabites. Their groups fly about a target, which goes along a path. vtable 0x006DF730
 class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
  public:
     enum class Mode : int32_t { kStatic = 1, kStaticAttack = 2, kStaticAttackLoop = 3, kLoop = 4 };
@@ -159,6 +159,7 @@ class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
     CFlockingSwarmControllerComponent() = default;                   // @ 0x0043B2B0
     void add_shape_path(const char* shape, const char* path);        // @ 0x0043959C
     void renew() override;                                           // @ 0x0043A810
+    HitResult hit(BillboardGroup& group, Hit& hit) override;         // and they go for who has hit them. @ 0x0043AD9C
 
     std::vector<Vector3> m_ways;                     // +0x74, that each group flies, 1 long; at first to its home
     float m_seconds = 0;                             // +0x8C, that it has played

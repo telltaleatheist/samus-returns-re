@@ -14576,7 +14576,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043A810	76	4		653	enemies	high	class 0078DF34: vtable	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::renew	swarm_controller parabites_in_play	
 0043A85C	1088	20		653	enemies	high	file 653: between 0043A810 and 0043AC9C	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::begin_places	swarm_controller parabites_in_play	
 0043AC9C	256	116	fields	653	enemies	high	class 0078DF34: fields	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::declare	swarm_controller parabites_in_play	
-0043AD9C	1268	12		653	enemies	high	file 653: between 0043AC9C and 0043B298			
+0043AD9C	1268	12		653	enemies	high	file 653: between 0043AC9C and 0043B298	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::hit	swarm_controller parabites_in_play	
 0043B290	8			653	enemies	high	file 653: between 0043AC9C and 0043B298	src/game/world/swarm_controller.h CSwarmControllerComponent::begins_to_wait	swarm_controller parabites_in_play	
 0043B298	24			653	enemies	high	class 0078DF34: vtable			
 0043B2B0	584	24		653	enemies	high	class 0078DF34: constructor	src/game/world/swarm_controller.h CFlockingSwarmControllerComponent::CFlockingSwarmControllerComponent	swarm_controller parabites_in_play	
