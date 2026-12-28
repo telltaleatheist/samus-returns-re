@@ -72,7 +72,7 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 
 - **A creature that isn't frozen and takes a hit** instead of being pushed (its AI's vtable +0xE8, 0x255E08 with 0x2560EC, and +0xF4, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
-- **Of a counter against a boss:** what the Energy Shield does besides (0x372264), and the script "OnShieldSynchronizedBlock". And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
+- **Of a counter against a boss:** what the Energy Shield does besides (0x372264), and the script "OnShieldSynchronizedBlock".
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394).

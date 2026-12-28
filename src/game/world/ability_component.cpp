@@ -33,6 +33,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
@@ -654,11 +655,30 @@ void CAbilityComponent::counter(CEntity& who) {
     mark(false);
 }
 
-// Left out, docs/melee.md has them: what the abilities keep off (0x005B7588, 0x0037A508).
-HitResult CAbilityComponent::keeps_off(const Hit& hit) const {
-    if (hit.m_whatever || !hit.m_by) return HitResult::kNothing;
-    if (counters(*hit.m_by, hit.m_by_collider)) return HitResult::kCountered;
-    return blocks(hit) ? HitResult::kBlocked : HitResult::kNothing;
+HitResult CAbilityComponent::keeps_off(Hit& hit) {
+    if (!hit.m_whatever && hit.m_by) {
+        if (counters(*hit.m_by, hit.m_by_collider)) return HitResult::kCountered;
+        if (blocks(hit)) return HitResult::kBlocked;
+    }
+    // Hers must keep it off, and then that of who plays does.
+    static const StringId kArmor("EnergyShield");
+    const auto* const hers = dynamic_cast<const CAbilityEnergyShield*>(ability(kArmor));
+    CAbilityEnergyShield* const armor = hers && hers->shields(hit) ? lightning_armor_of_player() : nullptr;
+    return armor ? armor->keep_off(hit) : HitResult::kNothing;
+}
+
+bool CAbilityComponent::strikes_who_touches(CEntity& who) {
+    static const StringId kBlow("Melee"), kElectric("ElectricMelee");
+    auto* const his = dynamic_cast<CCollisionComponent*>(who.way(Way::kCollision));
+    bool checks = false;
+    const ActionCall::Span* const tag = his ? action_tag(*entity, "Melee Damage") : nullptr;
+    if (!tag || !tag->arguments || !tag->arguments->get(name_hash("CheckCollider"), &checks) || !checks) return false;
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    Collider* const hers = colliders ? colliders->find(m_blow == 2 ? kElectric : kBlow) : nullptr;
+    FirstTouch first;
+    // FIX (A): the original reads the shape through null
+    if (!hers || !hers->m_shape || !his->test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &first)) return false;
+    return reaches(who, who.place.place()) && strike_one(who, hers, first.m_touch) != Struck::kNothing;
 }
 
 bool CAbilityComponent::blocks(const Hit& hit) const {

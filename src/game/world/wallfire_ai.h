@@ -75,7 +75,7 @@ class CCharClassWallfireFlameAIComponent : public CCharClassRobotAIComponent {
     const CClass* get_class() const override { return &s_class; }
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x004425B8
     void add_attacks() override;                                     // @ 0x00442360
-    // Left out: that the lightning armor does nothing to it by its fire (vtable +0x40, 0x005CAC70), as that isn't ported.
+    ElectrifiedReaction reaction_to_armor(const Hit& hit) const override;   // not of its fire. @ 0x005CAC70, 0x005CAC6C
 
     float m_between = 3.0f;                          // +0x128, seconds; its behavior tree has its own
     float m_prepares_for = 0.5f;                     // +0x12C, which nothing found reads

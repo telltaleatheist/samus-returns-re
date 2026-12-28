@@ -74,6 +74,7 @@ struct ItsSound {
     float volume, near, far, pitch;
     float fade_in = 0;
     bool loops = false, ends_with_action = false;
+    const StringId* group = nullptr;                 // null: "DEFAULT"
 };
 // Which it is from now on; 0: none. One that loops ends as the entity goes. @ 0x00593378
 sound::SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& how);

@@ -158,6 +158,21 @@ bool Space::test_shape(uint32_t layers, Shape& shape, const Matrix& place, Touch
     });
 }
 
+bool test_colliders(std::span<Collider* const> colliders, uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener) {
+    const Matrix at = product(place, shape.m_place);
+    const Bounds3 around_it = shape.box(at);
+    const Bounds2 box{plane::xy(around_it.least), plane::xy(around_it.most)};
+    uint32_t answer = 0;
+    for (Collider* const each : colliders) {
+        if (each->m_bounds_are_old) each->find_bounds();
+        if (!overlap(each->m_bounds, box) || !each->m8A || !(each->m_layers & layers) || !each->m_shape || each->m_shape.get() == &shape) continue;
+        ForCollider told(*each, listener);
+        answer |= test_shapes(&shape, at, each->m_shape.get(), product(each->m_place, each->m_shape->m_place), listener ? &told : nullptr, 0);
+        if (answer & kEnough) break;
+    }
+    return answer & kTouched;
+}
+
 bool Space::test_way(uint32_t layers, Shape& shape, const Matrix& place, const Vector2& way, TouchListener* listener) {
     const Matrix at = product(place, shape.m_place);
     Matrix there = at;

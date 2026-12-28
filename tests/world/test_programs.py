@@ -174,6 +174,7 @@ program("area_scenes_in_play", target="area_scenes_in_play_probe", needs=["MSR_D
 program("arrival_in_play", target="arrival_in_play_probe", needs=["MSR_DUMP"])
 program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cutscene_takes.py", needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py"])
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
+program("lightning_armor_in_play", target="lightning_armor_in_play_probe", needs=["MSR_DUMP"])
 program("blocking_plant_in_play", target="blocking_plant_in_play_probe", needs=["MSR_DUMP"])
 program("wallfires_in_play", target="wallfires_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
@@ -255,6 +256,8 @@ program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gravitt_claws", target="gravitt_claws_probe", script="tests/world/gravitt_claws.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("lightning_armor", target="lightning_armor_probe", script="tests/world/lightning_armor.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/abilities.py", "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
 program("blocking_plant", target="blocking_plant_probe", script="tests/world/blocking_plant.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/pool.py"])
 program("wallfires", target="wallfires_probe", script="tests/world/wallfires.py", needs=["MSR_CODE_BIN"],

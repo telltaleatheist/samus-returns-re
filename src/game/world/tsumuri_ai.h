@@ -19,7 +19,7 @@ class CTsumuriRamAttack : public CRamAttack {
     void has_hurt(CEntity& own, CEntity& who, Hit& hit) override;    // @ 0x00324910
 };
 
-// Left out: that it hurts who touches its electric ground, when it has any (its vtable +0x40, 0x005C547C). vtable 0x006DD03C
+// vtable 0x006DD03C
 class CCharClassTsumuriAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x274;
@@ -31,6 +31,7 @@ class CCharClassTsumuriAIComponent : public CCharClassBehaviorTreeAIComponent {
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x004138BC
     void add_attacks() override;                                     // @ 0x00413C20, 0x00413D20
     Struck struck(const CEntity& own) const override;                // @ 0x005C545C
+    ElectrifiedReaction reaction_to_armor(const Hit& hit) const override;   // not of its electricity. @ 0x005C547C
 
     float m_trail_length = 5000.0f;                  // +0x124
     float m_trail_between = 50.0f;                   // +0x128, its effects; nothing found reads it

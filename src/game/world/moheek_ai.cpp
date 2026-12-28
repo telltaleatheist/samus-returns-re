@@ -154,6 +154,11 @@ float CRamAttack::carries() const {
     return canonical(std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z));
 }
 
+ElectrifiedReaction CCharClassMoheekAIComponent::reaction_to_armor(const Hit& hit) const {
+    static const StringId kElectricity("electrify");
+    return hit.m_by_collider && hit.m_by_collider->m_name == kElectricity ? ElectrifiedReaction::kNoneFromHer : m_electrified_reaction;
+}
+
 void CCharClassMoheekAIComponent::add_attacks() {
     m_electricity.m_name = StringId("ELECTRIFYING");
     m_electricity.m_action = StringId("attackspecialinit");

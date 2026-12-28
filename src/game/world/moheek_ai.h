@@ -105,6 +105,7 @@ class CCharClassMoheekAIComponent : public CCharClassBehaviorTreeAIComponent {
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x003FF2C0
     void add_attacks() override;                                     // @ 0x003FF15C
     Struck struck(const CEntity& own) const override { return struck_by_action(own); }   // @ 0x005C3C0C
+    ElectrifiedReaction reaction_to_armor(const Hit& hit) const override;   // not of its electricity. @ 0x005C3C5C
 
     CCharClassElectrifyFloorAttack m_electricity;    // +0x124
     CCharClassRamAttack m_ram;                       // +0x1B8

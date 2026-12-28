@@ -11,6 +11,8 @@ namespace msr::file { class Registry; }
 
 namespace msr::game {
 
+class TouchListener;
+
 // vtable 0x006D3360
 class CCollisionComponent : public CComponent {
  public:
@@ -44,6 +46,8 @@ class CCollisionComponent : public CComponent {
     // The same for the first with its mark (Collider::m8A) that is on one of the layers. @ 0x005B51F8
     Collider* find_marked(uint32_t layers);
     std::vector<Collider*> all_marked(uint32_t layers);              // the same for all of those. @ 0x005B5268
+    // Whether a shape there touches one with its mark that is on one of the layers; told of each until it has enough. @ 0x005B4C1C
+    bool test_shape(uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener);
     // The first of that name is on these layers too: which that is, or null. Or all of that name are on them no more. @ 0x00360B38, 0x003618A0
     Collider* add_layers(const StringId& name, uint32_t layers);
     void take_layers(const StringId& name, uint32_t layers);

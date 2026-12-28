@@ -48,7 +48,7 @@ A part of an actor, `SCENEANIM` (`CSceneModelAnimationComponent`, 0x791DFC), cha
 
 Only the plants that hurt have it, `damageplants`: when Samus comes among them their script asks for `default`, and for `damageblocked` while the Lightning Armor keeps them off. Until she has been there they move by their models' own animations.
 
-`plants_in_play` has it in Area 1; the Lightning Armor isn't ported, so there the second name is asked for by the test. The settings are compared with the original's by `actor_files`, the rest was only read.
+`plants_in_play` has it in Area 1; there the second name is asked for by the test, not by a script that sees the Lightning Armor. The settings are compared with the original's by `actor_files`, the rest was only read.
 
 ## The lights
 

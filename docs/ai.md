@@ -167,7 +167,7 @@ charged shot while the creature is at its craziest. A hit that comes from below 
 
 - **Its trail** of acid: [attacks.md](attacks.md), "The tsumuri's trail". Two nodes of its tree ask whether it may leave one.
 
-Left out: that it turns when the Lightning Armor pushes it (0x37166C); that who touches the electric ground of a hit one is hurt (0x5C547C).
+Left out: that it turns when the Lightning Armor pushes it (0x37166C).
 
 ## The moto
 
@@ -208,7 +208,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 
 Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
 
-Left out: the sound of a hit that does no harm (its settings' +0x48), what the Lightning Armor does to it (+0x40; 0x34CAF8), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
+Left out: the sound of a hit that does no harm (its settings' +0x48), what the Lightning Armor does to it (0x34CAF8), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
 
 ## The blocking plant
 

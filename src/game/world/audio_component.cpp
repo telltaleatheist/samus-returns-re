@@ -221,7 +221,7 @@ SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& ho
     auto* const its = dynamic_cast<EntitySounds*>(entity.way(Way::kAudio));
     if (!its) return 0;
     SoundAsked asked;
-    asked.sound = file, asked.joint = kNoJoint, asked.group = kGroup;
+    asked.sound = file, asked.joint = kNoJoint, asked.group = how.group ? *how.group : kGroup;
     asked.volume = how.volume, asked.nearest = how.near, asked.farthest = how.far, asked.pitch = how.pitch;
     asked.fade_in = how.fade_in, asked.loops = how.loops, asked.stops_with_action = how.ends_with_action, asked.stops_with_entity = true;
     return its->play(asked);

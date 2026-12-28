@@ -10,6 +10,7 @@
 #include "game/script/script_host.h"
 #include "game/world/ability_component.h"
 #include "game/world/component.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -47,7 +48,7 @@ void CAbility::begin(CAbilityComponent& part) {
     m_states.add({kTooLittleAeion, &A::begin_any, nullptr, nullptr});
     m_states.add({kReady, &A::begin_any, nullptr, nullptr});
     m_states.add({kCharging, &A::begin_charging, &A::end_charging, &A::step_charging});
-    m_states.add({kActive, &A::begin_active, nullptr, nullptr});
+    m_states.add({kActive, &A::begin_active, &A::end_active, &A::step_active});
     settle();
 }
 
@@ -129,10 +130,12 @@ void CAbility::show_on_her() {
     m_effect = m_part->show_effect(color());
 }
 
-// Not ported: the Lightning Armor (class at 0x006E95A0), the Beam Burst (0x006E95D0) and the Phase Drift (0x006E95EC).
+// Not ported: the Beam Burst (0x006E95D0) and the Phase Drift (0x006E95EC).
 std::unique_ptr<CAbility> make_ability(const StringId& name) {
     static const AbilityKind kPulse{StringId("ScanningPulse"), StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE")};
+    static const AbilityKind kShield{StringId("EnergyShield"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_SHIELD")};
     if (name == kPulse.m_name) return std::make_unique<CAbilityScanningPulse>(kPulse);
+    if (name == kShield.m_name) return std::make_unique<CAbilityEnergyShield>(kShield);
     log_once("An Aeion ability that isn't ported: " + std::string(name.c_str()));
     return nullptr;
 }

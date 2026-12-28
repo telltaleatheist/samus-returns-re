@@ -103,6 +103,11 @@ void CCharClassWallfireFlameAIComponent::declare(Declare<CCharClassWallfireFlame
     d.field<&C::m_short>("m_fShortFlameDistance", 450.0f);
 }
 
+ElectrifiedReaction CCharClassWallfireFlameAIComponent::reaction_to_armor(const Hit& hit) const {
+    const Collider* const by = hit.m_by_collider;
+    return by && (by->m_name == long_fire() || by->m_name == short_fire()) ? ElectrifiedReaction::kNoneFromHer : m_electrified_reaction;
+}
+
 void CCharClassWallfireFlameAIComponent::add_attacks() {
     m_flame.m_name = StringId("FLAME");
     m_flame.m_action = StringId("attackflameopen");

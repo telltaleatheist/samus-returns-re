@@ -106,6 +106,7 @@ void Space::remove(Collider&) {}
 bool Space::has(const Collider&) const { return false; }
 void Space::change_layers(Collider&, uint32_t, uint32_t) {}
 void Space::sort() {}
+bool msr::game::test_colliders(std::span<Collider* const>, uint32_t, Shape&, const Matrix&, TouchListener*) { return false; }
 bool Space::test_line(uint32_t layers, const Line& line, TouchListener* listener) {
     std::printf("line %x %x %x %x %x %x %x\n", layers, bits(line.from.x), bits(line.from.y), bits(line.to.x), bits(line.to.y), bits(line.along.x), bits(line.along.y));
     Touch touch;

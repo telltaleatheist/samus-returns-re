@@ -340,6 +340,9 @@ void SoundPlayer::fade_out(SoundId id, float seconds, float after) {
 void SoundPlayer::set_volume(SoundId id, float volume) {
     if (Handle* const handle = find(id)) (handle->sound->silent ? handle->sound->volume_kept : handle->sound->volume) = volume;
 }
+void SoundPlayer::keep_pitch(SoundId id) {
+    if (Handle* const handle = find(id)) handle->sound->keeps_pitch = true;
+}
 void SoundPlayer::set_pitch(SoundId id, float pitch) {
     if (Handle* const handle = find(id)) handle->sound->pitch = pitch;
 }

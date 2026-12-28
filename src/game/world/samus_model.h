@@ -64,6 +64,8 @@ class CSamusModelUpdaterComponent : public CMultiModelUpdaterComponent {
     int32_t call(FunctionCall& given) override;                      // @ 0x0040507C
     void choose_model() override;                                    // by the suit. @ 0x00404CAC
     void model_changed(const char* alias) override;                  // the ball's too. @ 0x00404894
+    // Two of the colors that are mixed into each of her suit's materials, at once or over that time. @ 0x00404920
+    void mix_suit_colors(const float (&one)[4], const float (&two)[4], float seconds = 0);
     void update_gun_color();                                         // "UpdateCurrentPrimaryWeaponColor". @ 0x00404EB4, not ported: it says so in the log
 
     StringId m_gun;                                  // +0x318, whose color the arm cannon has; none: the gun in use

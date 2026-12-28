@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <deque>
+#include <span>
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
@@ -54,5 +55,8 @@ class Space {
     List<Collider*> m_in_tree;                       // +0x40, those with +0x8C set. Null for one that was removed since
     List<ColliderGroup> m_groups{0, 4, false};       // +0x58, room for four
 };
+
+// The same as Space::test_shape of just those, in their order. In 0x005B4C1C
+bool test_colliders(std::span<Collider* const> colliders, uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener);
 
 }  // namespace msr::game

@@ -24,6 +24,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/audio_component.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
@@ -44,18 +45,19 @@ namespace {
 
 CInventoryComponent* items_of(const CEntity* entity) { return entity ? static_cast<CInventoryComponent*>(entity->way(Way::kInventory)) : nullptr; }
 
-enum class Look { kUsual, kWhite, kRed };
+enum class Look { kUsual, kWhite, kRed, kArmored };
 
-// Two mix colors of each of her suit's materials, on whichever model she has. Left out: the look with the Energy Shield on. @ 0x00404920
+// The colors of her suit, on whichever model she has. @ 0x00404920
 void show(const CEntity& entity, Look look) {
-    static const StringId kMaterials[] = {StringId("MP_SamusMtl00_00"), StringId("MP_SamusMtl00_01"), StringId("MP_SamusMtl00_02"), StringId("MP_SamusMtl00_11"),
-                                          StringId("MP_SamusMtl00_12"), StringId("MP_SamusMtl00_21"), StringId("MP_SamusMtl00_22"), StringId("MP_SamusMtl00_31")};
-    static constexpr float kColors[3][2][4] = {{{0, 0, 0, 1}, {0x1.191918p-1f, 0x1.191918p-2f, 0x1.191918p-2f, 0.5f}}, {{1, 1, 1, 0.6f}, {0, 0, 0, 0.25f}}, {{1, 0, 0, 0.6f}, {0, 0, 0, 0.25f}}};
-    auto* const updater = dynamic_cast<CSamusModelUpdaterComponent*>(entity.way(Way::kModelUpdater));
-    DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
-    if (!drawn) return;
-    for (const StringId& each : kMaterials)
-        for (uint32_t which : {1u, 2u}) drawn->set_mix_color(each, which, kColors[int(look)][which - 1]);
+    static constexpr float kColors[4][2][4] = {{{0, 0, 0, 1}, {0x1.191918p-1f, 0x1.191918p-2f, 0x1.191918p-2f, 0.5f}}, {{1, 1, 1, 0.6f}, {0, 0, 0, 0.25f}}, {{1, 0, 0, 0.6f}, {0, 0, 0, 0.25f}},
+                                               {{0, 1, 0.2f, 0.6f}, {0, 0, 0, 0.5f}}};
+    if (auto* const its = dynamic_cast<CSamusModelUpdaterComponent*>(entity.way(Way::kModelUpdater))) its->mix_suit_colors(kColors[int(look)][0], kColors[int(look)][1]);
+}
+
+// As she looks while nothing flashes.
+Look usual_look() {
+    const CAbilityEnergyShield* const armor = lightning_armor_of_player();   // 0x002711DC
+    return armor && armor->state() == CAbility::kActive ? Look::kArmored : Look::kUsual;
 }
 
 }  // namespace
@@ -161,8 +163,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
     return 1.0f;
 }
 
-// Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); her abilities, of which some keep a hit off or answer it (0x005B7620), and the Energy Shield
-// (0x005A4760); that in the ball with both ways shut nothing at all counts as with her;
+// Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); that in the ball with both ways shut nothing at all counts as with her;
 // that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what scripts and others hear (0x002C19B8, +0x1750 of the game's object); and what comes of no life with "Ignore Death".
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
@@ -176,7 +177,8 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (never) return HitResult::kCannotBeHurt;
     if (suits != 1.0f) hit.m_damage = canonical(hit.m_damage * suits);
 
-    if (!m_only_reacts && ((!hit.m_whatever && (cannot_be_hurt() || action_has(*entity, "Ignore Impact"))) || is_dead())) return HitResult::kCannotBeHurt;
+    const CAbilityEnergyShield* const armor = lightning_armor_of_player();
+    if (!m_only_reacts && ((!hit.m_whatever && (cannot_be_hurt() || action_has(*entity, "Ignore Impact") || (armor && armor->was_just_hit_by(hit)))) || is_dead())) return HitResult::kCannotBeHurt;
     const CLifeComponent* const its_life = hit.m_by ? life_of(*hit.m_by) : nullptr;
     if (its_life && its_life->is_dead()) return HitResult::kCannotBeHurt;
     if (hit.m_by && is_frozen(*hit.m_by)) return HitResult::kCannotBeHurt;
@@ -191,10 +193,12 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     auto* const melee = dynamic_cast<CAbilityComponent*>(entity->part(kAbility));
     HitResult result = HitResult::kNothing;
     if (!m_only_reacts) result = melee ? melee->keeps_off(hit) : HitResult::kNothing;
+    if (result == HitResult::kCannotBeHurt) return result;
     if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {
         if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds, which are left out (0x002C19B8)
-        if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
+        if (armor_gives_back(*entity, hit)) {}                     // nothing is seen of it. 0x005A99A4
+        else if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);
     }
 
@@ -210,7 +214,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (reacts) react(hit);
     if (counters) return melee->counter(*hit.m_by), result;
     if (result == HitResult::kBlocked) return melee->answer(hit), result;
-    if (result != HitResult::kNoHarm && !hit.m_without_reaction && is_safe_then) {
+    if (result != HitResult::kNoHarm && result != HitResult::kShielded && !hit.m_without_reaction && is_safe_then) {
         m_not_hurt_for = m_safe_for;
         if (result != HitResult::kHurt) flash(Flash::kUnhurt);
     }
@@ -261,7 +265,7 @@ void CPlayerLifeComponent::flash(Flash how, float seconds) {
 void CPlayerLifeComponent::end_flash() {
     m_flash_left = m_red_left = 0;
     m_flash = Flash::kNone;
-    show(*entity, Look::kUsual);
+    show(*entity, usual_look());
 }
 
 void CPlayerLifeComponent::go_on_flashing() {
@@ -297,7 +301,7 @@ void CPlayerLifeComponent::step_flash(float delta) {
         look = Look::kWhite;
     }
     if (m_red_left > 0 && look == Look::kUsual) look = Look::kRed;
-    show(*entity, look);
+    show(*entity, look == Look::kUsual ? usual_look() : look);
 }
 
 Passes CPlayerLifeComponent::lets_through(uint32_t, const Collider*) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }

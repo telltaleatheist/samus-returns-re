@@ -12,6 +12,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -154,7 +155,6 @@ Passes CLifeComponent::lets_through(uint32_t kinds, const Collider*) const {
     return kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kYes : Passes::kNo;
 }
 
-// Left out: the player's Energy Shield, which gives back what was lost (0x0059F588, 0x005A4760).
 HitResult CLifeComponent::lose_to(const Hit& hit) {
     const float before = m_life;
     const bool nothing_counts = m3C > 0 || action_has(*entity, "Ignore Damage");
@@ -162,6 +162,7 @@ HitResult CLifeComponent::lose_to(const Hit& hit) {
     HitResult result = nothing_counts ? HitResult::kCannotBeHurt : HitResult::kNothing;
     if (damage > 0 && m_life > 0) set_life(canonical(m_life - damage), true);
     if (before > m_life || (action_has(*entity, "Ignore Death") && before <= 0 && damage > 0)) result = HitResult::kHurt;
+    if (armor_gives_back(*entity, hit)) set_life(before, true);
     if (m_keeps_last && m_life <= 0) m_life = 1.0f;
     if (before > 0 && m_life <= 0) lost_all(before, hit);
     return result;

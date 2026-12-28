@@ -107,11 +107,10 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 **Not ported of her part**, by what it does:
 
-- Of a hit's look: the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
+- That a hit may turn her as it likes (its +0x18, a function).
 - Of her death: the end of the Grapple Beam (0x34C9F8), an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
-- What her Aeion abilities do to a hit (0x5B7620, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
 - The ball's Spider Boost, which hurts who hits it (her part's +0xE4).
 - That she becomes the ball by a tag of her action, "Convert To Mb On Damage", or in "crouch2mb" (0x1F2074), and when the ball counts a hit of nothing.
 - The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), sounds, scripts, and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
@@ -121,7 +120,6 @@ This is the way out of spikes. In the test in the first level she drifts against
 - **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
-- The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.
 - That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).
 - That each creature of a swarm counts as met by itself (0x5B4FA0).
 - What the gun hears of a hit (`show_hit_on`, 0x548ABC).

@@ -289,5 +289,5 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, which asks 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
+- What the lightning armor does to a moheek (0x3374D4).
 - Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge and the wallfire's flame: its list is empty, and no attack begins.

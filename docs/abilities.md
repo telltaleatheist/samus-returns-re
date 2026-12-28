@@ -1,7 +1,7 @@
 # Samus's Aeion abilities
 
 There are four: the Scan Pulse, the Lightning Armor, the Beam Burst and the Phase Drift, in the code `ScanningPulse`, `EnergyShield`, `EnergyWave` and `PhaseDisplacement`. Each is a class of its own on `CAbility` (record 0x77A5CC, vtable 0x6E07D8, 0x13C bytes),
-and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse` and `ability_component` in `src/game/world/`. **Only the Scan Pulse is ported.** Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
+and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse`, `energy_shield` and `ability_component` in `src/game/world/`. **The Scan Pulse and the Lightning Armor are ported.** Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
 
 A script gives the part each ability by name ("AddAbility", 0x3004B8), with arguments that the ability reads itself (its +0x30). She has it once its item is hers.
 
@@ -27,6 +27,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 - **Choosing** (0x301174): up is the Scan Pulse, down the Phase Drift, left the Lightning Armor, right the Beam Burst. One that she lacks can't be chosen (0x307364). With none in use the first that she has is taken as she gets an item (0x308ED4), in the order right, left, down, up.
 - **The ability button** counts as it is let go (0x3092A0), and only if it was held for less than `hold_to_start_deactivating_all`. It turns the chosen one on, or off if it is on. If it can't, that is a refusal: for a tenth of a second nothing is heard. With too little Aeion nothing happens at all.
 - **Held** until `hold_to_complete_deactivating_all`, it turns all off, if she has two or more (0x307A68).
+- **Only the D-pad or the arrow keys choose** in play; no touch of the lower screen does. One that she just took is chosen at once: the script that all levels share asks for it.
 - All go off when she dies or is set up anew (0x3080C0, 0x30771C), and when a script forbids abilities (the game's +0x13CC).
 
 ## The Scan Pulse
@@ -42,14 +43,34 @@ With another group of blocks or actors on, they are looked for again; blocks tha
 
 **What is seen of one** is a picture of 4 by 4 frames on all sides of a box ([pictures.md](pictures.md), "Boxes"). There is room for 40 blocks, and the drawing leaves the last one out if all are taken.
 
+## The Lightning Armor
+
+`CAbilityEnergyShield` (record 0x77A768, vtable 0x6D47E0, 0x208 bytes; its numbers at 0x77A788). It has no wait and costs nothing to begin. It costs Aeion for each hit that it keeps off, and goes off when none is left.
+
+**What it keeps off** (0x5B7588): every hit but heat, poison, lava and the drill of the digging machine. Her part "ABILITY" is asked after the counter and the shield of her cannon ([melee.md](melee.md)).
+
+**A hit** (0x37A508), in this order:
+
+1. A blow of hers that is under way, and that reaches who hits, strikes it first (0x3090D8). Then the hit counts for nothing and costs nothing.
+2. **What becomes of who hits** is looked up (0x5B7688): in the tag "Lightning Armor Behavior" of its action, else it hangs on if its action has "Electrified", else its AI's settings say it (their vtable +0x40), or those of its shot. The moheek, the tsumuri and the wallfire have an answer of their own (0x5C3C5C, 0x5C547C, 0x5CAC70).
+3. **The price is taken** (0x37367C, 0x5B77BC): the plain one times the attack's own number, which is found by the attack's name (0x5A4CDC), or one of its own for thorns, leeches, what sucks at her, the inside of the Queen and a tsumuri's acid. What hangs on her costs a small one each time (0x3734F8), and a better suit has a number for only that; in the game's balance both suits' are 1, so they change nothing.
+4. **With too little Aeion** the part of the hit that isn't paid for gets through, times `not_enough_energy_damage_factor`.
+5. She is thrown back or not, by what 2. said. After one that throws her back, others within 0.7 seconds are free and do nothing.
+
+The same one can't hit her again within a tenth of a second (0x5B7620). She isn't safe after a hit that was kept off, as she is after another. What she loses all the same while it is on is given back (0x59F588, 0x5A4760, 0x5A99A4).
+
+**What is seen:** her suit turns green, two more parts of her model are shown, and the ball has an effect of its own (0x3723E8, 0x373228, 0x404920). A hit has lightning about her for 0.7 seconds (0x37A100), and a burst where it struck if who hit is thrown back (0x372858). For 1.5 seconds her shell also changes between two colors, which are the same (0x372934). **What is heard:** on, off, a hum while it is on, and a crackle while thorns or acid are at her (0x372AD4). It begins 0.07 seconds after the button.
+
 ## Left out
+
+- **Of the Lightning Armor:** what it does to those that touch her (their AI's +0xF0, +0xF4 and +0xF8, 0x2592F8, and a swarm's +0x8C), what it makes of her blow (0x3BC088, 0x372264, 0x5A47DC), a reserve of Aeion that would count too (0x5BD534), and the crackle of leeches on her.
 
 - **The sounds:** charging, breaking off, going off, and a Metroid's scream in the distance, now and then while the blocks are shown (0x4A48E0). The scream draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
 - A tutorial's lock on them (the part's +0x9C) and the ball's effect "sedebuf".
-- The other three abilities.
+- The Beam Burst and the Phase Drift.
 
 ## How it was compared
 
@@ -57,4 +78,6 @@ With another group of blocks or actors on, they are looked for again; blocks tha
 - **`minimap_wave`:** the wave on made-up maps, square by square.
 - **`shot_picture_boxes`:** the corners of the boxes, bit by bit.
 - **`pulse_in_first_level`:** she takes the pulse from its statue in the first level and uses it: squares light up, hidden blocks are shown and then no more.
+- **`lightning_armor`:** the armor on and off, hits of every kind by drawn ones who hit, with drawn Aeion, suits and times: what the hit leaves, what it costs, all that the ability counts, the sounds that are asked for, bursts, and actions that begin. Bit by bit. Her blow (1.) is only in `lightning_armor_in_play`.
+- **`lightning_armor_in_play`:** Area 2, from the statue on: she takes it, both abilities are chosen and switched with a gamepad and with the keyboard, and hits, a moto, thorns, a blow, the ball and too little Aeion are tried. The looks were seen on pictures of it.
 - **Not compared:** which blocks are found, and the effects' places.

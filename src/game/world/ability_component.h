@@ -71,9 +71,10 @@ class CAbilityComponent : public CComponent {
     void strike_all(Collider& hers, const EightTouches& touches);
     Struck strike_one(CEntity& who, Collider* hers, const Touch& touch);
 
-    // A hit of hers comes while she strikes: whether the blow counters it (kCountered) or keeps it off her (kBlocked), else kNothing. After the second it strikes who hits. @ 0x003099DC, 0x00308D14
-    HitResult keeps_off(const Hit& hit) const;
+    // A hit of hers comes while she strikes: whether the blow counters it (kCountered) or keeps it off her (kBlocked), else what her lightning armor makes of it. After the second it strikes who hits. @ 0x003099DC, 0x00308D14
+    HitResult keeps_off(Hit& hit);
     void answer(const Hit& hit);
+    bool strikes_who_touches(CEntity& who);                          // with the blow under way, if that one touches its collider. @ 0x003090D8
     // A blow in time against an attack that says "Attack Fail Action": whether this one is, and what comes of it. @ 0x005ACD34; 0x00307B88, for a hit by way of 0x00307B78
     bool counters(CEntity& who, const Collider* its) const;
     void counter(CEntity& who);

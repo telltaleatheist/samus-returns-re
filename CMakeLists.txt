@@ -414,6 +414,7 @@ add_library(msr_game STATIC
   src/game/world/placed_sound.cpp
   src/game/world/players.cpp
   src/game/world/scanning_pulse.cpp
+  src/game/world/energy_shield.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
@@ -824,6 +825,9 @@ target_include_directories(area_scenes_in_play_probe PRIVATE tests/graphics)
 add_executable(arrival_in_play_probe EXCLUDE_FROM_ALL tests/world/arrival_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(arrival_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(arrival_in_play_probe PRIVATE tests/graphics)
+add_executable(lightning_armor_in_play_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(lightning_armor_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(lightning_armor_in_play_probe PRIVATE tests/graphics)
 add_executable(blocking_plant_in_play_probe EXCLUDE_FROM_ALL tests/world/blocking_plant_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(blocking_plant_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(blocking_plant_in_play_probe PRIVATE tests/graphics)
@@ -1022,6 +1026,8 @@ add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_prob
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
 add_executable(gravitt_claws_probe EXCLUDE_FROM_ALL tests/world/gravitt_claws_probe.cpp)
 target_link_libraries(gravitt_claws_probe PRIVATE msr_game)
+add_executable(lightning_armor_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_probe.cpp)
+target_link_libraries(lightning_armor_probe PRIVATE msr_game)
 add_executable(blocking_plant_probe EXCLUDE_FROM_ALL tests/world/blocking_plant_probe.cpp)
 target_link_libraries(blocking_plant_probe PRIVATE msr_game)
 add_executable(wallfires_probe EXCLUDE_FROM_ALL tests/world/wallfires_probe.cpp)

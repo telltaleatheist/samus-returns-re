@@ -267,7 +267,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - A cutscene's music and the sounds of the surroundings: 0x1657E0, 0x16477C, the actions 67, 82, 244 and 237.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
-- Of Samus: a shot that strikes a wall (0x24DBA0, 0x254360) or a creature (0x5CC1B0), what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her other abilities, the aim that finds a creature, and spikes (0x2C19B8).
+- Of Samus: a shot that strikes a wall (0x24DBA0, 0x254360) or a creature (0x5CC1B0), what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her abilities but the Lightning Armor, the aim that finds a creature, and spikes (0x2C19B8).
 - A rumble or a named sound that a cutscene ends with.
 
 ## Tests

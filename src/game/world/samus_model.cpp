@@ -132,6 +132,17 @@ void CSamusModelUpdaterComponent::model_changed(const char* alias) {
     update_gun_color();
 }
 
+void CSamusModelUpdaterComponent::mix_suit_colors(const float (&one)[4], const float (&two)[4], float seconds) {
+    static const StringId kMaterials[] = {StringId("MP_SamusMtl00_00"), StringId("MP_SamusMtl00_01"), StringId("MP_SamusMtl00_02"), StringId("MP_SamusMtl00_11"),
+                                          StringId("MP_SamusMtl00_12"), StringId("MP_SamusMtl00_21"), StringId("MP_SamusMtl00_22"), StringId("MP_SamusMtl00_31")};
+    DrawnModel* const drawn = drawn_model();
+    if (!drawn) return;
+    for (const StringId& each : kMaterials) {
+        if (seconds > 0) drawn->change_mix_color(each, 1, one, seconds), drawn->change_mix_color(each, 2, two, seconds);
+        else drawn->set_mix_color(each, 1, one), drawn->set_mix_color(each, 2, two);
+    }
+}
+
 void CSamusModelUpdaterComponent::update_gun_color() { log_once("The arm cannon keeps the color of its file, as the gun isn't ported"); }
 
 int32_t CSamusModelUpdaterComponent::call(FunctionCall& given) {

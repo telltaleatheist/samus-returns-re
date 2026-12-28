@@ -42,6 +42,11 @@ void CCharClassTsumuriAIComponent::set_defaults() {
     m_chooses_ahead = true;
 }
 
+ElectrifiedReaction CCharClassTsumuriAIComponent::reaction_to_armor(const Hit& hit) const {
+    static const StringId kElectricity("electrify");
+    return hit.m_by_collider && hit.m_by_collider->m_name == kElectricity ? ElectrifiedReaction::kNoneFromHer : m_electrified_reaction;
+}
+
 void CCharClassTsumuriAIComponent::add_attacks() {
     const auto add = [this](CCharClassTsumuriAcidDroolAttack& to, const char* name, bool looks_away) {
         to.m_name = StringId(name);

@@ -1,5 +1,5 @@
 // One of Samus's four Aeion abilities, and the states that each goes through. docs/abilities.md.
-// Of its vtable (0x006E07D8) only the functions that the Scan Pulse needs are here; each says which it is.
+// Of its vtable (0x006E07D8) only the functions that the ported ones need are here; each says which it is.
 #pragma once
 #include <cstdint>
 #include <memory>
@@ -71,6 +71,8 @@ class CAbility {
     virtual void step_charging(float delta);                          // +0x6C @ 0x00594034
     virtual void end_charging() {}                                    // +0x68
     virtual void begin_active();                                      // +0x70 @ 0x00593FA8
+    virtual void end_active() {}                                      // +0x74 @ 0x00593F9C
+    virtual void step_active(float) {}                                // +0x78 @ 0x00593FA0
     void show_on_her();                                               // its effect, from the start. @ 0x00594758
     void tell();                                                      // the scripts, that it is in another state; and its time begins anew. @ 0x005943F8
     CEntity& whose() const;

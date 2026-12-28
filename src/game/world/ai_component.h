@@ -29,7 +29,7 @@ struct LevelPath;
 struct Touch;
 
 // What becomes of a creature that touches the lightning armor.
-enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
+enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer, kUnset };
 
 // What a blow of Samus's melee does to a creature or a thing.
 enum class Struck : int32_t {
@@ -58,6 +58,9 @@ class CCharClassAIComponent : public CCharClassComponent {
 
     // What a blow does to its creature. vtable +0x3C. @ 0x005BAA44
     virtual Struck struck(const CEntity& /*own*/) const { return Struck::kNothing; }
+
+    // What becomes of its creature if that hit of its is stopped by the lightning armor; kUnset as kNone. vtable +0x40. @ 0x005BABB4
+    virtual ElectrifiedReaction reaction_to_armor(const Hit& /*hit*/) const { return m_electrified_reaction; }
 
     // The share of its life at which that preset begins; 0 or less: it never does. In the original each preset has its own (a CEnemyPreset's +0x0C, -1; asked at 0x005A41B4).
     virtual float preset_from(int32_t /*preset*/) const { return 0; }

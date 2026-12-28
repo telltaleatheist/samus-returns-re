@@ -31,7 +31,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | "The fleech swarm" | the swarm isn't there |
 | 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
 | 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
-| 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | tried: she takes the item; it can't be used |
+| 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | done: she takes it, and it keeps hits off (`lightning_armor_in_play`) |
 | 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides (tried); the parabites do nothing |
 
 ### `s020_area2`, the hall and the shafts
@@ -225,7 +225,7 @@ The valve comes only from Area 3 on: this level has none. Which of the attacks t
 
 ## The Lightning Armor
 
-The first ability of Aeion that she needs a button for, if the Scan Pulse isn't made before.
+Ported: [abilities.md](abilities.md), "The Lightning Armor", has how it works and what is left out. The parts of it:
 
 - **For every ability:** `CAbility` 0x77A5CC (3.6) and `CAbilityComponent` 0x77A658 (21.5; settings 0x77B2C4, 0.6): which one is chosen, what it costs, the button.
 - **Its own:** `CAbilityEnergyShield` 0x77A768 (10.4).
@@ -267,8 +267,8 @@ Each row is one hand-in. The first four open the way.
 | 9 | Arachnus as a ball: done | 15 | |
 | 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done | 27 | 1, 9 |
 | 11 | done: the blocking plant | 4 | |
-| 12 | the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
-| 13 | the Lightning Armor | 10 | 12 |
+| 12 | done: the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
+| 13 | done: the Lightning Armor; what it does to those that touch her is missing | 10 | 12 |
 | 14 | the fleech swarm | 15 | |
 | 15 | swarms: the pictures, their life, what of them can be hit | 15 | |
 | 16 | the parabites: the swarm, how it flocks, its harm | 30 | 15 |

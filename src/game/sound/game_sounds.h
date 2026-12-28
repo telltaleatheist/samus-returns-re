@@ -21,6 +21,7 @@ uint32_t sounds_heard_of(const StringId& file);                     // 0x005CC75
 void stop_sound(sound::SoundId sound);                              // 0x001B237C
 void fade_sound_out(sound::SoundId sound, float seconds, float after = -1);   // 0x001E490C
 void set_sound_pitch(sound::SoundId sound, float pitch);            // 0x0019BC68
+void keep_sound_pitch(sound::SoundId sound);                        // 0x0059774C
 void set_sound_loudness(sound::SoundId sound, float volume);        // 0x0019BB6C
 void place_sound(sound::SoundId sound, const Vector3& at);          // 0x0019BC04
 void silence_effects();                                             // 0x001510D8, until let_sound_groups_go_on()

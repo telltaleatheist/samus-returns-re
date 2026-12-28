@@ -26,6 +26,12 @@ constinit CClass CCollisionComponent::s_class = a_class<CCollisionComponent, CCo
 void CCollisionComponent::declare(Declare<CCollisionComponent>& d) { d.told<&CCollisionComponent::create_collider>("CreateCollider", "ssffff"); }
 const file::Registry* CCollisionComponent::s_files = nullptr;
 
+bool CCollisionComponent::test_shape(uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener) {
+    std::vector<Collider*> all;
+    for (const ColliderRow& row : m_rows) all.push_back(row.m_collider.get());
+    return test_colliders(all, layers, shape, place, listener);
+}
+
 namespace {
 
 void take_out(Collider& collider) {
