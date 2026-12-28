@@ -25,6 +25,18 @@ ControlSettings::ControlSettings() {
     }
 }
 
+ControlSettings ControlSettings::on_gamepad(const std::string& guid) const {
+    ControlSettings all = *this;
+    const auto own = gamepads.find(guid);
+    if (own == gamepads.end())
+        return all;
+    for (const auto& [control, names] : own->second.buttons)
+        all.buttons[static_cast<size_t>(control)] = names;
+    if (!own->second.circle_pad.empty())
+        all.circle_pad = own->second.circle_pad;
+    return all;
+}
+
 bool is_key(const std::string& name) {
     return SDL_GetScancodeFromName(name.c_str()) != SDL_SCANCODE_UNKNOWN;
 }

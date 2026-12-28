@@ -1,5 +1,6 @@
 // The player's one settings file, settings.toml. docs/config.md, "Settings".
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,10 @@ struct Settings {
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,
 // and each setting it doesn't give, or gives wrongly, keeps its default. `path` is UTF-8.
 Settings load_settings(const std::string& path, std::vector<Message>* problems);
+
+// As the setup page is closed, so that it doesn't ask again: [keyboard] with these keys, if the file has no such table, and one with its name for each of
+// these gamepads (by SDL's GUID) that has none. Every other line stays as it is. False when the file can't be read or written.
+bool remember_asked(const std::string& path, const ControlSettings::Names& keys, const std::map<std::string, std::string>& gamepads);
 
 // Changes [game] dump in the file and leaves every other line and comment as it is. False when the file can't be read
 // or written; it is then as it was.

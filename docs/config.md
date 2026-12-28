@@ -74,6 +74,31 @@ number and left out of the list. How they become the console's input: docs/input
 **In the game's messages** a button of the 3DS is named as the player's own (`src/platform/input/button_names.h`): the first in its list, of the gamepad if one is connected, or else the key. A face button has the
 name that is printed on it where SDL knows it, and otherwise its place. The names are rows of the table of texts, `button.…`; a key has SDL's name. Where a menu has a picture of a button, a shorter sign stands: [menus.md](menus.md), "Buttons". Both change when a controller is connected or taken away.
 
+## The setup page
+
+A page sets up a controller or the keyboard by asking for each button in turn. It is the setup kit's (`extern/re-kit`, its docs/controls.md), with our list of controls (`src/app/controls_page.h`); the
+game stands still under it.
+
+- **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's guide button held and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
+  there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a guide button has back in its place, which still opens the map when it is let go. Only a run with `--window` has the page.
+- **That button and START held for a second** end the program.
+- **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for SELECT, ZL and ZR, and on the keyboard for the four keys that move the map. SELECT, ZL, ZR and
+  the sticks can be skipped, by holding any button for a second. Last comes the button that opens the page, on a gamepad only; skipped, there is none.
+- **What is skipped keeps what it had,** even a key that was just given to something else.
+- **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.
+- **It writes** a list of one key or button for each into `settings.toml`, and leaves every other line as it is. What it wrote counts at once, in the game's messages too.
+
+| in the file | what it is |
+|---|---|
+| `[keyboard]` | the keys. A new file has this table behind `#`: while it isn't there, nobody has been asked for them yet |
+| `[gamepad]` | the buttons of every gamepad, as the last one that was set up has them |
+| `[gamepad_device.…]`, by the gamepad's number in SDL | that one's own buttons and `circle_pad`. They go before those in `[gamepad]`, so change them here once a gamepad was set up; `name` says which it is |
+| `hotkey`, in both | the button that opens the page |
+| `[gamepad_mapping]` | how the buttons of a gamepad that SDL doesn't know lie |
+
+Keys are written by their place on a US keyboard, as this file reads them, whatever is printed on them. The page's own words are the kit's and only in English; the names of the controls are rows
+of our table, `controls.…`. The menus keep Metroid's: the right button is yes and the bottom one goes back.
+
 ## Text
 
 Every line the program shows is a row of `shared/strings.csv`, copied beside the program: `key`, `context` (a note for

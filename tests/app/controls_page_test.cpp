@@ -1,0 +1,317 @@
+// The page that sets up the controls, walked through with made-up keys and a made-up gamepad, in a hidden window of SDL's driver without a screen: what it
+// writes is what PcInput then goes by. The page itself is the setup kit's and has its tests there.
+#include <SDL3/SDL.h>
+
+#include <cstdio>
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "app/controls_page.h"
+#include "game/input/input_source.h"
+#include "game/input/inputs.h"
+#include "platform/fs/whole_file.h"
+#include "platform/input/button_names.h"
+#include "platform/settings/settings.h"
+#include "platform/system/close_request.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+int checks = 0, failures = 0;
+
+void check(bool right, const char* what, int line) {
+    ++checks;
+    if (!right) {
+        ++failures;
+        std::printf("line %d: %s\n", line, what);
+    }
+}
+#define CHECK(x) check((x), #x, __LINE__)
+
+using Names = std::vector<std::string>;
+
+// The program's side, stepped as run_game does it.
+struct Program {
+    Program(const std::string& folder, const Strings& strings) : folder(folder), input(settings()) {
+        input.start();
+        window = SDL_CreateWindow("", 800, 480, SDL_WINDOW_HIDDEN);
+        page = std::make_unique<ControlsPage>(window, folder, "settings.toml", strings, input);
+    }
+    ~Program() {
+        page.reset();
+        SDL_DestroyWindow(window);
+    }
+    ControlSettings settings() {
+        std::vector<Message> problems;
+        const ControlSettings read = load_settings(folder + "settings.toml", &problems).controls;
+        CHECK(problems.empty());
+        return read;
+    }
+    void step() {
+        SDL_UpdateJoysticks();
+        for (SDL_Event event; SDL_PollEvent(&event);) page->handle_event(event);
+        page->step();
+        input.step();
+    }
+    void key(SDL_Scancode code, bool down, SDL_Keymod with = SDL_KMOD_NONE) {
+        SDL_Event event = {};
+        event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        event.key.scancode = code;
+        event.key.key = code == SDL_SCANCODE_Z ? SDLK_Y : SDL_GetKeyFromScancode(code, SDL_KMOD_NONE, false);   // Z as a German keyboard has it
+        event.key.mod = with;
+        event.key.down = down;
+        SDL_PushEvent(&event);
+        step();
+    }
+    void tap(SDL_Scancode code, SDL_Keymod with = SDL_KMOD_NONE) { key(code, true, with), key(code, false, with); }
+    void hold(SDL_Scancode code) {
+        key(code, true);
+        wait();
+        key(code, false);
+    }
+    void wait() {   // as long as it takes to skip one
+        SDL_Delay(1050);
+        step();
+    }
+    void open_or_close() {
+#ifdef __APPLE__
+        tap(SDL_SCANCODE_F1, SDL_KMOD_LSHIFT | SDL_KMOD_LGUI);
+#else
+        tap(SDL_SCANCODE_F1, SDL_KMOD_LSHIFT | SDL_KMOD_LALT);
+#endif
+    }
+    PadSample pad() {
+        PadSample sample;
+        input.newest_pad(&sample);
+        return sample;
+    }
+
+    std::string folder;
+    PcInput input;
+    SDL_Window* window;
+    std::unique_ptr<ControlsPage> page;
+};
+
+struct MadeUpGamepad {
+    MadeUpGamepad() {
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+        what.naxes = SDL_GAMEPAD_AXIS_COUNT;
+        what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        id = SDL_AttachVirtualJoystick(&what);
+        joystick = SDL_OpenJoystick(id);
+        SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+        SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    }
+    ~MadeUpGamepad() {
+        SDL_CloseJoystick(joystick);
+        SDL_DetachVirtualJoystick(id);
+    }
+    void button(Program& program, SDL_GamepadButton b, bool down) { SDL_SetJoystickVirtualButton(joystick, b, down), program.step(); }
+    void tap(Program& program, SDL_GamepadButton b) { button(program, b, true), button(program, b, false); }
+    void axis(Program& program, SDL_GamepadAxis a, Sint16 v) { SDL_SetJoystickVirtualAxis(joystick, a, v), program.step(); }
+    SDL_JoystickID id;
+    SDL_Joystick* joystick;
+};
+
+// A gamepad that SDL has no layout for.
+struct Unknown {
+    Unknown(const char* name, Uint16 product) {
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_UNKNOWN;
+        what.vendor_id = 0x7E57, what.product_id = product;
+        what.naxes = 2, what.nbuttons = 12, what.nhats = 1;
+        what.name = name;
+        id = SDL_AttachVirtualJoystick(&what);
+        CHECK(id && !SDL_IsGamepad(id));
+    }
+    ~Unknown() { SDL_DetachVirtualJoystick(id); }
+    SDL_JoystickID id;
+};
+
+// A new player without a gamepad: the page is there at once, and asks for the keys.
+void the_keyboard(const std::string& folder, const Strings& strings) {
+    Program program(folder, strings);
+    CHECK(!program.page->holds_game());
+    program.step();
+    CHECK(program.page->holds_game());
+    program.tap(SDL_SCANCODE_RIGHT);    // from the list of pages into this one, where the keyboard comes first
+    program.tap(SDL_SCANCODE_RETURN);
+    CHECK(!program.page->took_new_controls());
+    // Moving, then B, Y, X, A, L, R, the D-pad, START and the map.
+    for (const SDL_Scancode each : {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C,
+                                    SDL_SCANCODE_LSHIFT, SDL_SCANCODE_V, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB})
+        program.tap(each);
+    program.hold(SDL_SCANCODE_F5);   // SELECT is skipped
+    for (const SDL_Scancode each : {SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F})
+        program.tap(each);
+    CHECK(!program.page->took_new_controls());   // one is missing
+    program.tap(SDL_SCANCODE_H);
+    CHECK(program.page->took_new_controls() && !program.page->took_new_controls());
+    CHECK(program.page->holds_game() && !program.pad().held);
+
+    const ControlSettings read = program.settings();
+    const char* const wanted[kControlCount] = {"C", "Space", "X", "Z", "Left Shift", "V", "F6", "F7", "Return", "Backspace", "1", "2", "3", "4",
+                                               "Up", "Down", "Left", "Right", "T", "G", "F", "H", "Tab"};
+    for (int i = 0; i < kControlCount; ++i) CHECK(read.keys[size_t(i)] == Names{wanted[i]} && program.input.in_use().keys[size_t(i)] == Names{wanted[i]});
+    CHECK(read.buttons == ControlSettings{}.buttons && read.gamepads.empty());
+
+    program.open_or_close();
+    CHECK(!program.page->holds_game());
+    program.key(SDL_SCANCODE_SPACE, true);
+    CHECK(program.pad().held == kButtonB);
+    program.key(SDL_SCANCODE_SPACE, false);
+    program.key(SDL_SCANCODE_K, true);   // what it was before
+    CHECK(program.pad().held == 0);
+    program.key(SDL_SCANCODE_K, false);
+    CHECK(button_name(kInputB, program.input.in_use(), nullptr, strings) == "Space");
+}
+
+// Closed without setting anything up it doesn't come again: not for the keyboard, and not for a gamepad that SDL doesn't know, but for another one it does.
+void closed_as_it_is(const std::string& folder, const Strings& strings) {
+    const auto opens = [&](bool was_there) {
+        Program program(folder, strings);
+        program.step();
+        const bool open = program.page->holds_game();
+        if (open) program.tap(SDL_SCANCODE_ESCAPE), program.tap(SDL_SCANCODE_ESCAPE);
+        CHECK(!program.page->holds_game());
+        program.step();
+        CHECK(!program.page->holds_game() && program.settings().keys == ControlSettings{}.keys && program.settings().keyboard_in_file);
+        const auto before = program.settings().gamepads.size();
+        CHECK(before == (was_there ? 1 : 0));
+        return open;
+    };
+    CHECK(opens(false) && !opens(false));
+    std::vector<uint8_t> written;
+    CHECK(read_whole_file(folder + "settings.toml", &written));
+    const std::string text(written.begin(), written.end());
+    CHECK(text.find("\n[keyboard]\n") != std::string::npos && text.find("# [keyboard]\n") == std::string::npos && text.find("\na = ['L']\n") < text.find("\n[gamepad]\n"));
+    CHECK(text.find("# a = ") == std::string::npos && text.find("\n[video]\n") != std::string::npos);
+    {
+        const Unknown odd("Sam's stick", 1);
+        CHECK(opens(true) && !opens(true));
+        Program program(folder, strings);
+        program.step();
+        CHECK(!program.page->holds_game());
+        const Unknown other("Another", 2);   // plugged in while it runs
+        program.step();
+        CHECK(program.page->holds_game());
+        program.open_or_close();
+        CHECK(!program.page->holds_game() && program.settings().gamepads.size() == 2);
+    }
+    // A file of one's own keeps its lines, and gets the table at its end.
+    const std::string mine = "[game]\nlanguage = 'dutch'  # mine\n";
+    write_whole_file(folder + "settings.toml", mine.data(), mine.size());
+    CHECK(opens(false) && !opens(false));
+    CHECK(read_whole_file(folder + "settings.toml", &written) && std::string(written.begin(), written.end()).starts_with(mine + "\n[keyboard]\n"));
+}
+
+// With the keyboard set up it doesn't open by itself. The gamepad's own buttons open it, and are asked for.
+void a_gamepad(const std::string& folder, const Strings& strings) {
+    Program program(folder, strings);
+    program.step();
+    program.step();
+    CHECK(!program.page->holds_game());
+    MadeUpGamepad pad;
+    program.step();
+    CHECK(program.input.playing() && !program.page->holds_game());
+    pad.button(program, SDL_GAMEPAD_BUTTON_SOUTH, true);
+    CHECK(program.pad().held == kButtonB);
+    pad.button(program, SDL_GAMEPAD_BUTTON_GUIDE, true);
+    pad.button(program, SDL_GAMEPAD_BUTTON_NORTH, true);
+    CHECK(program.page->holds_game() && program.pad().held == 0);   // the game's B is let go
+    for (const SDL_GamepadButton each : {SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_GUIDE, SDL_GAMEPAD_BUTTON_SOUTH}) pad.button(program, each, false);
+    program.tap(SDL_SCANCODE_RIGHT);
+    program.tap(SDL_SCANCODE_DOWN);     // below the keyboard
+    program.tap(SDL_SCANCODE_RETURN);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHTX, 30000);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHTX, 0);
+    for (const SDL_GamepadButton each : {SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
+                                         SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT,
+                                         SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_START, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_BACK})
+        pad.tap(program, each);
+    pad.axis(program, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    pad.axis(program, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    CHECK(!program.page->took_new_controls());
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the hotkey is skipped, and what skips it is still held as the page closes
+    program.wait();
+    CHECK(program.page->took_new_controls());
+    program.open_or_close();
+    CHECK(!program.page->holds_game() && program.pad().held == 0);
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);
+
+    const ControlSettings& used = program.input.in_use();
+    CHECK(used.buttons[kB] == Names{"east"} && used.buttons[kY] == Names{"north"} && used.buttons[kX] == Names{"west"} && used.buttons[kA] == Names{"south"});
+    CHECK(used.buttons[kMap] == Names{"leftstick"} && used.buttons[kSelect] == Names{"back"} && used.buttons[kZL] == Names{"lefttrigger"} && used.circle_pad == "right");
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);
+    CHECK(program.pad().held == kButtonB);
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHTX, SDL_JOYSTICK_AXIS_MAX);
+    CHECK(program.pad().x == kFarthest && program.pad().second_x == 0);
+    pad.axis(program, SDL_GAMEPAD_AXIS_RIGHTX, 0);
+    pad.tap(program, SDL_GAMEPAD_BUTTON_LEFT_STICK);
+    program.step();
+
+    const ControlSettings read = program.settings();
+    char guid[33];
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(pad.id), guid, sizeof guid);
+    CHECK(read.gamepads.size() == 1 && read.gamepads.count(guid) && read.on_gamepad(guid).buttons == used.buttons && read.keys[kB] == Names{"Space"});
+}
+
+// The usual hotkey held with START ends the program, and by itself it stays the game's: the back button, where there is no other.
+void the_program_ends(const std::string& folder, const Strings& strings) {
+    const std::string text = "[gamepad]\nhotkey = ['back']\n";
+    write_whole_file(folder + "settings.toml", text.data(), text.size());
+    MadeUpGamepad pad;
+    Program program(folder, strings);
+    program.step();
+    CHECK(!program.page->holds_game());   // a gamepad that SDL knows is enough
+    pad.button(program, SDL_GAMEPAD_BUTTON_BACK, true);
+    CHECK(!program.input.map_pressed());
+    pad.button(program, SDL_GAMEPAD_BUTTON_BACK, false);
+    CHECK(program.input.map_pressed());
+    pad.button(program, SDL_GAMEPAD_BUTTON_BACK, true);
+    pad.button(program, SDL_GAMEPAD_BUTTON_START, true);
+    CHECK(!close_requested() && program.pad().held == 0);
+    program.wait();
+    CHECK(close_requested());
+}
+
+}  // namespace
+
+int main(int count, char** arguments) {
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");   // only the made-up gamepads: none of the ones on the desk
+    SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "RE_KIT_TEST");   // it keeps the page shut
+    Strings strings;
+    if (count < 2 || !strings.load(arguments[1]) || !SDL_Init(SDL_INIT_VIDEO)) {
+        std::printf("no table of texts, or SDL doesn't start: %s\n", SDL_GetError());
+        return 1;
+    }
+    std::error_code error;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr_controls_page_test_" + std::to_string(SDL_GetTicksNS()));
+    std::filesystem::create_directories(folder);
+    const std::string at = folder.string() + "/";
+    closed_as_it_is(at, strings);
+    std::filesystem::remove(folder / "settings.toml");
+    the_keyboard(at, strings);
+    a_gamepad(at, strings);
+    the_program_ends(at, strings);
+    int files = 0;
+    for (const auto& each : std::filesystem::directory_iterator(folder)) files += each.path().filename() != "settings.toml";
+    CHECK(files == 0);
+    std::filesystem::remove_all(folder, error);
+    SDL_Quit();
+    std::printf("%d checks, %d failed\n", checks, failures);
+    return failures != 0;
+}

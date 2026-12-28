@@ -18,6 +18,11 @@ constexpr const char* kLanguage = "language";
 constexpr const char* kKeyboard = "keyboard";
 constexpr const char* kGamepad = "gamepad";
 constexpr const char* kCirclePad = "circle_pad";
+// What the setup page keeps for itself or for one gamepad (docs/config.md, "The setup page").
+constexpr const char* kOneGamepad = "gamepad_device.";
+constexpr const char* kLayouts = "gamepad_mapping";
+constexpr const char* kHotkey = "hotkey";
+constexpr const char* kGamepadName = "name";
 constexpr const char* kVideo = "video";
 constexpr const char* kVsync = "vsync";
 constexpr const char* kMessages = "messages";
@@ -62,7 +67,10 @@ constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
     "# circle_ is the Circle Pad, second_ the right stick (a New 3DS's C-stick).\n"
-    "[keyboard]\n"
+    "# The game's page for them writes them here too.\n"
+    "#\n"
+    "# The keys. A line behind a # does nothing, and the game does what stands there by itself: to change one, take the # from it and from [keyboard].\n"
+    "# [keyboard]\n"
     "# The names on a US keyboard: 'A', '1', 'Return', 'Left Shift', 'Space', 'Up', 'Keypad 8', and so on.\n";
 constexpr const char* kGamepadSection =
     "\n"
@@ -202,8 +210,11 @@ std::string quoted(const std::string& text) {
     return out + '"';
 }
 
-std::string control_line(const char* name, const std::string& value) {
-    return std::string(name) + " = [" + (value.empty() ? "" : quoted(value)) + "]\n";
+std::string control_line(const char* name, const std::vector<std::string>& values) {
+    std::string list;
+    for (const std::string& value : values)
+        list += (list.empty() ? "" : ", ") + quoted(value);
+    return std::string(name) + " = [" + list + "]";
 }
 
 std::string default_file() {
@@ -219,10 +230,10 @@ std::string default_file() {
         text += std::string("# ") + v.comment + "\n" + v.name + " = " + std::to_string(ViewSettings{}.*v.value) + "\n";
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
-        text += control_line(c.name, c.key);
+        text += "# " + control_line(c.name, {c.key}) + "\n";   // the setup page takes a keyboard without its table for one that isn't set up
     text += kGamepadSection;
     for (const ControlDefault& c : kControls)
-        text += control_line(c.name, c.button);
+        text += control_line(c.name, standard.buttons[static_cast<size_t>(&c - kControls.data())]) + "\n";
     text += kStickSection;
     for (const NumberSetting& n : kNumbers)
         text += std::string("# ") + n.comment + "\n" + n.name + " = " + std::to_string(standard.*n.value) + "\n";
@@ -342,8 +353,14 @@ const ViewSetting* view_named(const std::string& table, const std::string& name)
     return table != kViewTable || at == std::end(kViewNumbers) ? nullptr : at;
 }
 
+bool is_one_gamepad(const std::string& table) { return table.starts_with(kOneGamepad); }
+
+bool is_the_pages(const std::string& table, const std::string& name) {
+    return table == kLayouts || (table == kGamepad && name == kHotkey) || (is_one_gamepad(table) && (name == kHotkey || name == kGamepadName));
+}
+
 bool is_control_setting(const std::string& table, const std::string& name) {
-    return (table == kKeyboard && control_named(name)) ||
+    return (is_one_gamepad(table) && (control_named(name) || name == kCirclePad)) || (table == kKeyboard && control_named(name)) ||
            (table == kGamepad && (control_named(name) || number_named(name) || name == kCirclePad));
 }
 
@@ -356,10 +373,11 @@ void read_whole_number(const std::string& line, const Line& read, const std::str
         problems->push_back({"settings.bad_number", {{"line", at}, {"key", key}, {"least", std::to_string(least)}, {"most", std::to_string(most)}}});
 }
 
-// One line of [keyboard] or [gamepad]. A name in a list that isn't a key or a button is left out of it.
+// One line of [keyboard], [gamepad] or one gamepad's table. A name in a list that isn't a key or a button is left out of it.
 void read_control(const std::string& line, const Line& read, const std::string& table, const std::string& at, ControlSettings* out,
                   std::vector<Message>* problems) {
     const std::string key = table + "." + read.name;
+    GamepadControls* const own = is_one_gamepad(table) ? &out->gamepads[table.substr(std::string(kOneGamepad).size())] : nullptr;
     if (const ControlDefault* const control = control_named(read.name)) {
         const auto list = read_list(line, read.value);
         if (!list) {
@@ -367,7 +385,8 @@ void read_control(const std::string& line, const Line& read, const std::string& 
             return;
         }
         const bool keyboard = table == kKeyboard;
-        std::vector<std::string>& names = (keyboard ? out->keys : out->buttons)[static_cast<size_t>(control - kControls.data())];
+        const auto number = control - kControls.data();
+        std::vector<std::string>& names = own ? own->buttons[int(number)] : (keyboard ? out->keys : out->buttons)[static_cast<size_t>(number)];
         names.clear();
         for (const std::string& name : *list) {
             if (keyboard ? is_key(name) : is_gamepad_button(name))
@@ -378,7 +397,7 @@ void read_control(const std::string& line, const Line& read, const std::string& 
     } else if (const NumberSetting* const number = number_named(read.name)) {
         read_whole_number(line, read, at, key, number->least, number->most, &(out->*number->value), problems);
     } else if (read.text && (*read.text == "left" || *read.text == "right")) {
-        out->circle_pad = *read.text;
+        (own ? own->circle_pad : out->circle_pad) = *read.text;
     } else {
         problems->push_back({"settings.bad_side", {{"line", at}, {"key", key}}});
     }
@@ -423,9 +442,14 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
         const Line read = read_line(line);
         if (read.kind == Line::Table) {
             table = read.name;
+            settings.controls.keyboard_in_file |= table == kKeyboard;
+            if (is_one_gamepad(table))
+                settings.controls.gamepads[table.substr(std::string(kOneGamepad).size())];
         } else if (read.kind == Line::Bad) {
             problems->push_back({"settings.bad_line", {{"line", at}}});
         } else if (read.kind == Line::Value) {
+            if (is_the_pages(table, read.name))
+                continue;
             const std::string key = table.empty() ? read.name : table + "." + read.name;
             const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
             const bool language = table == kTable && read.name == kLanguage;
@@ -461,6 +485,47 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
         }
     }
     return settings;
+}
+
+bool remember_asked(const std::string& path, const ControlSettings::Names& keys, const std::map<std::string, std::string>& gamepads) {
+    std::string text;
+    if (!read_file(path, &text))
+        return false;
+    std::vector<std::string> lines = split(text);
+    std::set<std::string> tables;
+    for (const std::string& line : lines)
+        if (const Line read = read_line(line); read.kind == Line::Table)
+            tables.insert(read.name);
+    if (!tables.count(kKeyboard)) {
+        const std::string table = std::string("[") + kKeyboard + "]";
+        size_t header = 0;   // behind a #, as a new file has it, with the keys below
+        while (header < lines.size() && trim(lines[header]) != "# " + table)
+            ++header;
+        if (header == lines.size())
+            lines.insert(lines.end(), {"", ""}), ++header;
+        lines[header] = table;
+        size_t end = header + 1;
+        while (end < lines.size() && read_line(lines[end]).kind != Line::Table)
+            ++end;
+        std::vector<std::string> missing;
+        for (size_t i = 0; i < kControls.size(); ++i) {
+            const std::string line = control_line(kControls[i].name, keys[i]), behind = std::string("# ") + kControls[i].name + " =";
+            const auto last = lines.begin() + static_cast<std::ptrdiff_t>(end);
+            const auto at = std::find_if(lines.begin() + static_cast<std::ptrdiff_t>(header), last, [&](const std::string& l) { return l.starts_with(behind); });
+            if (at == last)
+                missing.push_back(line);
+            else
+                *at = line;
+        }
+        lines.insert(lines.begin() + static_cast<std::ptrdiff_t>(header) + 1, missing.begin(), missing.end());
+    }
+    for (const auto& [guid, name] : gamepads)
+        if (!tables.count(kOneGamepad + guid))
+            lines.insert(lines.end(), {"", std::string("[") + kOneGamepad + guid + "]", std::string(kGamepadName) + " = " + quoted(name)});
+    std::string out;
+    for (const std::string& line : lines)
+        out += line + '\n';
+    return out == text || write_file(path, out);
 }
 
 bool remember_dump(const std::string& path, const std::string& dump) {

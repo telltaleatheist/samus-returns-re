@@ -30,6 +30,13 @@ void SettingsRenderer::read_as_picture(const void* texels, GraphicsCard::Picture
         pictures_[texels] = picture;
 }
 
+void SettingsRenderer::read_as_texture(const void* texels, GraphicsCard::Texture texture) {
+    if (texture < 0)
+        lent_.erase(texels);
+    else
+        lent_[texels] = texture;
+}
+
 void SettingsRenderer::texture_changed(const void* texels) {
     for (auto at = textures_.lower_bound(Key{texels, 0, 0, 0, 0}); at != textures_.end() && std::get<0>(at->first) == texels; at = textures_.erase(at))
         card_->forget_texture(at->second);
@@ -38,6 +45,10 @@ void SettingsRenderer::texture_changed(const void* texels) {
 bool SettingsRenderer::find_source(const TextureUnit& unit, GraphicsCard::Source* out) {
     if (const auto picture = pictures_.find(unit.texels); picture != pictures_.end()) {
         out->picture = picture->second;
+        return true;
+    }
+    if (const auto lent = lent_.find(unit.texels); lent != lent_.end()) {
+        out->texture = lent->second;
         return true;
     }
     const auto [at, fresh] = textures_.try_emplace(Key{unit.texels, unit.format, unit.width, unit.height, unit.last_size}, -1);

@@ -38,6 +38,8 @@ Where the screens lie is `ScreenLayout`, all of it values in one place. Players 
 The touch screen's picture then has as many pixels as it takes in a view that high, and is cleared to nothing in place of black. Its alpha is kept as how much of what is below is hidden (`see_through_touch`), whatever the game's own rule for the alpha says, so `draw_touch` can put any part of it over the view, just as if the game had drawn there.
 The picture has as many pixels as it takes in the window (`fit`), so what is drawn over the screens is sharp in a window of any size (`draw_over`: the map, [map-view.md](map-view.md)). The two screens themselves are still as small as the console's, and are enlarged.
 
+The setup kit's page ([config.md](config.md), "The setup page") comes as a picture of the whole window. `draw_picture` puts the part of it that lies over ours there, and makes a texture of it only when it is another.
+
 The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, else once for each step.
 On a computer too slow for that, every third step's picture is shown (docs/main-loop.md, "Pacing").
 

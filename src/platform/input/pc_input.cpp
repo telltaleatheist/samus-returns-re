@@ -55,12 +55,26 @@ void scale_stick(float x, float y, const ControlSettings& settings, int16_t* out
     *out_y = static_cast<int16_t>(whole(y / length * travel * kFarthest));
 }
 
-PcInput::PcInput(const ControlSettings& settings) : m_settings(settings) {
+PcInput::PcInput(const ControlSettings& settings) : m_given(settings) { bind(); }
+
+void PcInput::use(const ControlSettings& settings) {
+    m_given = settings;
+    bind();
+    refresh();   // by the events: one who holds them back may have a button that is down
+}
+
+void PcInput::bind() {
+    char guid[33] = "";
+    if (!m_gamepads.empty())
+        SDL_GUIDToString(SDL_GetJoystickGUIDForID(m_gamepads.front().id), guid, sizeof guid);
+    m_settings = m_given.on_gamepad(guid);
     for (int i = 0; i < kControlCount; ++i) {
-        for (const std::string& name : settings.keys[i])
+        m_keys_of[i].clear();
+        m_sources_of[i].clear();
+        for (const std::string& name : m_settings.keys[i])
             if (is_key(name))
                 m_keys_of[i].push_back(SDL_GetScancodeFromName(name.c_str()));
-        for (const std::string& name : settings.buttons[i])
+        for (const std::string& name : m_settings.buttons[i])
             if (gamepad_source(name) != kNoSource)
                 m_sources_of[i].push_back(gamepad_source(name));
     }
@@ -108,6 +122,7 @@ void PcInput::close(SDL_JoystickID id) {
 }
 
 void PcInput::read_gamepad() {
+    bind();
     m_source_down.fill(false);
     m_axes.fill(0.0f);
     if (!m_gamepads.empty()) {

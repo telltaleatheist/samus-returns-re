@@ -597,6 +597,41 @@ void one_over_the_other() {
     for (const auto& p : points) expect("one screen over the other", number++, got, p.x, p.y, p.wanted, 2);
 }
 
+// A picture as large as a window with bars at its sides, over all: only its middle is seen, by its alpha, and it is taken anew when its number is another.
+void a_picture_over_all() {
+    std::string why;
+    const auto window = GameWindow::open(false, false, "", &why, kOneView);
+    CHECK(window != nullptr);
+    if (!window) return;
+    window->fit(100, 60);
+    window->renderer().clear({false, true, true, {0, 0, 1, 1}, 1});
+    constexpr int kWide = 120, kHigh = 60, kPitch = kWide * 4 + 16;
+    std::vector<uint8_t> pixels(size_t(kPitch) * kHigh);
+    const auto fill = [&](Color color) {   // clear but for the bar at the left, and a part from 20 to 40 across and 0 to 15 down
+        for (int y = 0; y < kHigh; ++y)
+            for (int x = 0; x < kWide; ++x) {
+                const Color c = x < 10 ? Color{0, 255, 0, 255} : x >= 20 && x < 40 && y < 15 ? color : Color{255, 255, 255, 0};
+                std::copy(c.begin(), c.end(), &pixels[size_t(y) * kPitch + size_t(x) * 4]);
+            }
+    };
+    uint64_t serial = 0;
+    window->draw_over = [&](Renderer&, const Rect&, int) { window->draw_picture({pixels.data(), kWide, kHigh, kPitch, serial}); };
+    const Color blue = {0, 0, 255, 255};
+    int number = 0;
+    const auto look = [&](Color part) {
+        Image got;
+        CHECK(window->read(&got) && got.width == 100 && got.height == 60);
+        const struct { int x, y; Color wanted; } points[] = {{0, 5, blue}, {9, 5, blue}, {10, 0, part}, {29, 14, part}, {30, 5, blue}, {20, 15, blue}, {20, 50, blue}, {99, 59, blue}};
+        for (const auto& p : points) expect("a picture over all", number++, got, p.x, p.y, p.wanted, 2);
+    };
+    fill({255, 0, 0, 128});
+    look({128, 0, 127, 255});
+    fill({255, 255, 0, 255});
+    look({128, 0, 127, 255});   // not known to be another
+    ++serial;
+    look({255, 255, 0, 255});
+}
+
 // Many frames that are neither shown nor read: the card gets its work all the same, and what was drawn before and after stays.
 void never_shown() {
     SettingsRenderer renderer(card);
@@ -859,6 +894,7 @@ int main(int count, char** arguments) {
     each_screen();
     one_above_the_other();
     one_over_the_other();
+    a_picture_over_all();
     never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());

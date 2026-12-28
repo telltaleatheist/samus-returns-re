@@ -53,6 +53,9 @@ public:
     PcInput& operator=(const PcInput&) = delete;
 
     bool start();                                  // SDL's gamepads; false when it has none to give, and the keyboard still works
+    void use(const ControlSettings& settings);     // from now on
+    // What works the controls now: the settings, with what the gamepad that plays has of its own.
+    const ControlSettings& in_use() const { return m_settings; }
     void handle_event(const SDL_Event& event);     // keys, gamepads, and gamepads that come and go
     void touch(bool down, float x, float y);       // on the lower screen, 320 by 240: for whoever shows it
     SDL_Gamepad* playing() const { return m_gamepads.empty() ? nullptr : m_gamepads.front().handle; }   // null: only the keyboard
@@ -75,6 +78,7 @@ public:
 private:
     void open(SDL_JoystickID id);
     void close(SDL_JoystickID id);
+    void bind();             // m_settings, and the keys and buttons in them, for the gamepad that plays
     void read_gamepad();     // the playing one's buttons and sticks as they are now
     void refresh();          // the controls, from the keys and the buttons
     void show();             // the controls that aren't withheld, as the console's
@@ -84,7 +88,7 @@ private:
         SDL_Gamepad* handle;
     };
 
-    ControlSettings m_settings;
+    ControlSettings m_given, m_settings;
     std::array<std::vector<SDL_Scancode>, kControlCount> m_keys_of;
     std::array<std::vector<int>, kControlCount> m_sources_of;
     std::vector<Gamepad> m_gamepads;   // in the order they connected: the first plays

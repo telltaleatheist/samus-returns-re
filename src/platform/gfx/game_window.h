@@ -1,5 +1,6 @@
 // The game's two screens in one picture, and that picture in a window. docs/renderer.md, "The window".
 #pragma once
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -23,6 +24,13 @@ inline constexpr ScreenLayout kOneView = {400, 240, {0, 0, 400, 240}, {}, true};
 // And is so many points longer at each side than on the 3DS (game/graphics/beside_view.h).
 constexpr ScreenLayout wide_view(int beside) { return {400 + 2 * beside, 240, {0, 0, 400 + 2 * beside, 240}, {}, true}; }
 
+// A picture of ours as large as the window, in rows from the top: RGBA, its colors not multiplied by its alpha. `serial` is another when the picture is.
+struct WindowPicture {
+    const uint8_t* pixels = nullptr;
+    int width = 0, height = 0, pitch = 0;
+    uint64_t serial = 0;
+};
+
 class GameWindow {
 public:
     // `shown` false: no window, only the picture. Null when the graphics card or the window can't be had, and `why` says so.
@@ -36,6 +44,9 @@ public:
     std::function<void(Renderer& renderer, const Rect& top, int height)> draw_over;
     // For `draw_over`: that part of the touch screen, in the console's points, over what is there, at `to` in the picture's pixels.
     void draw_touch(const Rect& part, const Rect& to);
+    // For `draw_over`: the part of it that lies over the game's picture, which is in the window's middle.
+    void draw_picture(const WindowPicture& picture);
+    SDL_Window* window() const { return window_; }   // null when none is shown
     // Shows what the game drew last. True when it waited for the screen's refresh; false without `vsync`, or when nothing was shown.
     bool show();
     // The picture gets as many pixels as it takes in a window of that size. `show` asks for its own.
@@ -56,6 +67,8 @@ private:
     std::unique_ptr<GraphicsCard> card_;
     std::unique_ptr<SettingsRenderer> renderer_, together_;
     GraphicsCard::Picture top_ = -1, touch_ = -1, whole_ = -1;
+    GraphicsCard::Texture over_ = -1;   // draw_picture's
+    uint64_t over_serial_ = 0;
 };
 
 }  // namespace msr::gfx

@@ -152,3 +152,22 @@ button.key.Up,The arrow keys.,Up
 button.key.Down,,Dn
 button.key.Left,,Lft
 button.key.Right,,Rgt
+app.game_name,"The game's name in a sentence. It stays as it is.",Metroid: Samus Returns
+app.controls_keys,"Printed as the game starts in a window. {keys} is what opens the page, like Shift + Alt + F1.","To set up a controller or the keyboard, press {keys} in the game."
+controls.circle_pad,"The controls.* rows are on the page that sets up a controller or the keyboard. It asks for each: PRESS B (JUMP, BACK), or for this one: MOVE THE STICK FOR MOVEMENT, or PRESS MOVEMENT UP. In capitals, and short: about 30 letters.",MOVEMENT
+controls.second_stick,"The four keys that move the map: PRESS MAP MOVEMENT UP.",MAP MOVEMENT
+controls.a,"The 3DS's button, then what it does.","A (USE ABILITY, YES)"
+controls.b,"The same.","B (JUMP, BACK)"
+controls.x,"The same.",X (MELEE)
+controls.y,"The same.",Y (FIRE)
+controls.l,"The same. Held, she stands still and aims any way.",L (AIM FREELY)
+controls.r,"The same. Held, she fires missiles.",R (MISSILES)
+controls.zl,"The same. The game doesn't use it.",ZL (NOT USED)
+controls.zr,"The same. The game doesn't use it.",ZR (NOT USED)
+controls.start,"The 3DS's button.",START
+controls.select,"The 3DS's button. It does what START does.",SELECT (AS START)
+controls.up,"The D-pad pushed up. It chooses one of Samus's abilities, as do the next three.",D-PAD UP (ABILITY)
+controls.down,"The same.",D-PAD DOWN (ABILITY)
+controls.left,"The same.",D-PAD LEFT (ABILITY)
+controls.right,"The same.",D-PAD RIGHT (ABILITY)
+controls.map,"Opens the map of the whole area.",WHOLE MAP

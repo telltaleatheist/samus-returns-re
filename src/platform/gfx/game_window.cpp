@@ -1,6 +1,7 @@
 #include "platform/gfx/game_window.h"
 
 #include <cstddef>
+#include <vector>
 
 namespace msr::gfx {
 
@@ -135,6 +136,35 @@ void GameWindow::draw_touch(const Rect& part, const Rect& to) {
     s.stages[0].alpha_sources[0] = 3;                  // the picture's
     s.inputs[0].data = corners.at[0].place;
     s.inputs[2].data = corners.at[0].uv;
+    together_->draw(s, {kIndices, 6, false});
+}
+
+void GameWindow::draw_picture(const WindowPicture& picture) {
+    const Rect seen = fitted(first_.width, first_.height, picture.width, picture.height);
+    if (seen.width < 1 || seen.height < 1) return;
+    if (over_ < 0 || over_serial_ != picture.serial) {
+        const size_t row = size_t(picture.width) * 4;
+        std::vector<uint8_t> rgba;
+        rgba.reserve(row * size_t(picture.height));
+        for (int y = 0; y < picture.height; ++y) {
+            const uint8_t* const from = picture.pixels + ptrdiff_t(y) * picture.pitch;
+            rgba.insert(rgba.end(), from, from + row);
+        }
+        if (over_ >= 0) card_->forget_texture(over_);
+        over_ = card_->make_texture(picture.width, picture.height, rgba.data());
+        over_serial_ = picture.serial;
+        together_->read_as_texture(&over_, over_);
+        if (over_ < 0) return;
+    }
+    const float left = float(seen.x) / float(picture.width), right = float(seen.x + seen.width) / float(picture.width);
+    const float top = 1 - float(seen.y) / float(picture.height), bottom = 1 - float(seen.y + seen.height) / float(picture.height);
+    const Corner upright[4] = {{{-1, 1}, {left, top}}, {{-1, -1}, {left, bottom}}, {{1, 1}, {right, top}}, {{1, -1}, {right, bottom}}};
+    DrawSettings s = stood_up(&over_, 8, 8, {0, 0, layout_.width, layout_.height}, layout_.height);   // its true size is the texture's to know
+    s.blend.color_source = 6, s.blend.color_target = 7;   // by its alpha
+    s.blend.alpha_source = 0, s.blend.alpha_target = 1;   // what is below hides as it did
+    s.stages[0].alpha_sources[0] = 3;
+    s.inputs[0].data = upright[0].place;
+    s.inputs[2].data = upright[0].uv;
     together_->draw(s, {kIndices, 6, false});
 }
 

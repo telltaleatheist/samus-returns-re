@@ -2,6 +2,7 @@
 // docs/config.md, "Controls".
 #pragma once
 #include <array>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,12 @@ struct ControlDefault {
 };
 extern const std::array<ControlDefault, kControlCount> kControls;
 
+// What one gamepad has of its own, in place of what all of them have.
+struct GamepadControls {
+    std::map<int, std::vector<std::string>> buttons;   // by the Control
+    std::string circle_pad;                            // "" when it has none of its own
+};
+
 struct ControlSettings {
     using Names = std::array<std::vector<std::string>, kControlCount>;   // any one of them works the control
     Names keys, buttons;
@@ -30,7 +37,11 @@ struct ControlSettings {
     int full_at = 95;                  // percent of it that already counts as all the way, above the dead zone, to 100
     int trigger = 40;                  // percent of a trigger's travel that presses it, 1 to 100
 
+    std::map<std::string, GamepadControls> gamepads;   // by SDL's GUID of the gamepad: all that the file has a table for
+    bool keyboard_in_file = false;                     // it has one for the keyboard
+
     ControlSettings();                 // the defaults
+    ControlSettings on_gamepad(const std::string& guid) const;   // with what that one has of its own
 };
 
 bool is_key(const std::string& name);

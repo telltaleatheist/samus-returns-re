@@ -359,6 +359,42 @@ void settings_choose_the_controls() {
     CHECK(game.held(kInputA) && game.value(kInputStickX) == 1.0f && game.value(kInputSecondX) == 0.0f);
 }
 
+// What the setup page writes for one gamepad goes before what all have, for that one alone; and new settings count at once.
+void one_gamepad_has_its_own(const std::string& folder) {
+    Game game;
+    CHECK(game.input.start());
+    MadeUpGamepad pad;
+    game.step();
+    char guid[33];
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(pad.id), guid, sizeof guid);
+    const std::string path = folder + "/one.toml";
+    std::vector<Message> problems;
+    for (const bool this_one : {true, false}) {
+        std::ofstream(path) << "[gamepad]\na = [\"west\"]\nb = [\"south\"]\nhotkey = [\"back\"]\n[gamepad_device." << (this_one ? guid : "0300")
+                            << "]\nname = \"A \\\"pad\\\"\"\na = [\"north\", \"nothing\"]\ncircle_pad = \"right\"\nhotkey = []\ndead_zone = 5\n[gamepad_mapping]\n0301 = \"0301,Odd,a:b0\"\n";
+        problems.clear();
+        const ControlSettings read = load_settings(path, &problems).controls;
+        CHECK(problems.size() == 2 && problems[0].key == "settings.no_such_button" && problems[1].key == "settings.unknown_key");
+        CHECK(read.buttons[kA] == std::vector<std::string>{"west"} && read.circle_pad == "left" && read.gamepads.size() == 1);
+        game.input.use(read);
+        CHECK(game.input.in_use().circle_pad == (this_one ? "right" : "left"));
+        for (const auto button : {SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_SOUTH}) {
+            pad.button(button, true);
+            game.step();
+            CHECK(game.held(kInputA) == (button == (this_one ? SDL_GAMEPAD_BUTTON_NORTH : SDL_GAMEPAD_BUTTON_WEST)) && game.held(kInputB) == (button == SDL_GAMEPAD_BUTTON_SOUTH));
+            pad.button(button, false);
+            game.step();
+        }
+    }
+    // A new file leaves the keyboard's table out, by which the page sees that nobody has set one up.
+    std::filesystem::remove(path);
+    load_settings(path, &problems);
+    std::vector<uint8_t> written;
+    CHECK(read_whole_file(path, &written));
+    const std::string text(written.begin(), written.end());
+    CHECK(text.find("\n[gamepad]\n") != std::string::npos && text.find("\n[keyboard]") == std::string::npos && text.find("\n# [keyboard]\n") != std::string::npos);
+}
+
 void the_settings_file(const std::string& folder) {
     const std::string path = folder + "/settings.toml";
     std::vector<Message> problems;
@@ -485,6 +521,7 @@ int main(int count, char** arguments) {
     const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr_pc_input_test_" + std::to_string(SDL_GetTicksNS()));
     std::filesystem::create_directories(folder);
     the_settings_file(folder.string());
+    one_gamepad_has_its_own(folder.string());
     std::filesystem::remove_all(folder, error);
     buttons_have_names(count > 1 ? arguments[1] : "");
     SDL_Quit();

@@ -33,6 +33,8 @@ public:
 
     // A texture whose texels are at this address is that picture, for the effects that read what was drawn. -1: no longer.
     void read_as_picture(const void* texels, GraphicsCard::Picture picture);
+    // The same for a texture of the card's, which stays whose it is.
+    void read_as_texture(const void* texels, GraphicsCard::Texture texture);
     // The texture's bytes changed, or are gone.
     void texture_changed(const void* texels) override;
 
@@ -55,6 +57,7 @@ private:
     GraphicsCard::Picture top_ = -1, touch_ = -1;
     std::map<Key, GraphicsCard::Texture> textures_;
     std::map<const void*, GraphicsCard::Picture> pictures_;
+    std::map<const void*, GraphicsCard::Texture> lent_;
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
     Program program_ = Program::kNone;

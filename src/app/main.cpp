@@ -15,6 +15,7 @@
 #include <system_error>
 #include <vector>
 
+#include "app/controls_page.h"
 #include "app/run_game.h"
 #include "app/script_log.h"
 #include "game/engine/saving.h"
@@ -150,7 +151,7 @@ int main(int argc, char** argv) {
         say(stderr, why);
         return 1;
     }
-    const std::string settings_file = folder + "settings.toml";
+    const std::string settings_name = "settings.toml", settings_file = folder + settings_name;
     std::vector<msr::Message> problems;
     const msr::Settings settings = msr::load_settings(settings_file, &problems);
     for (const msr::Message& problem : problems)
@@ -237,14 +238,19 @@ int main(int argc, char** argv) {
             for (const char* at = utf8.c_str(); const Uint32 each = SDL_StepUTF8(&at, nullptr);) wide += each < 0x10000 ? char16_t(each) : u'?';
             return wide;
         };
-        msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, settings.controls, input.playing(), strings)); };
-        msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, settings.controls, input.playing(), strings)); };
+        msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, input.in_use(), input.playing(), strings)); };
+        msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, input.in_use(), input.playing(), strings)); };
         msr::g_station_choice_help = [&] {
-            const auto name = [&](uint64_t button) { return msr::button_name(button, settings.controls, input.playing(), strings); };
+            const auto name = [&](uint64_t button) { return msr::button_name(button, input.in_use(), input.playing(), strings); };
             return widened(strings.text({"map.station_choice", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}));
         };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view);
+        std::unique_ptr<msr::ControlsPage> controls_page;
+        if (arguments.window) {
+            controls_page = std::make_unique<msr::ControlsPage>(window->window(), folder, settings_name, strings, input);
+            say(stdout, {"app.controls_keys", {{"keys", msr::ControlsPage::keys()}}});
+        }
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

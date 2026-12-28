@@ -45,19 +45,24 @@ namespace msr {
 
 namespace {
 
-void take_events(PcInput& input) {
+void take_events(PcInput& input, OverGame* over) {
     for (SDL_Event event; SDL_PollEvent(&event);) {
         if (event.type == SDL_EVENT_QUIT)
             request_close();
+        else if (over)
+            over->handle_event(event);
         else
             input.handle_event(event);
     }
+    if (over)
+        over->step();
     input.step();
 }
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings,
+                   OverGame* over) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -128,35 +133,39 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     auto map_view = std::make_unique<MapView>(map);
     auto one_view = std::make_unique<OneView>(view_settings);
     if (window)
-        window->draw_over = [&map_view, &one_view, window](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
+        window->draw_over = [&map_view, &one_view, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             one_view->draw(renderer, {view.x, view.y, view.width, view.height}, height);
             for (const TouchPart& each : one_view->parts({view.x, view.y, view.width, view.height}))
                 window->draw_touch({each.part.x, each.part.y, each.part.width, each.part.height}, {each.to.x, each.to.y, each.to.width, each.to.height});
             map_view->draw(renderer, {view.x, view.y, view.width, view.height}, height);
+            if (over)
+                over->draw(*window);
         };
 
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
+    const auto held = [&] { return map_view->is_open() || (over && over->holds_game()); };
     game::run_main_loop(game::run_frame, [&] {
-        do {   // the whole map holds the game still, also as a Teleport Station is chosen on it: its next frame comes once it is closed
+        do {   // the whole map holds the game still, also as a Teleport Station is chosen on it, and so does what is over all: its next frame comes once they are closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
-            take_events(input);
-            const bool was_open = map_view->is_open();
+            const bool was_held = held();
+            take_events(input, over);
             game::PadSample pad;
             input.newest_pad(&pad);
-            map_view->step(input.map_pressed(), input.cancel_pressed(), pad);
-            if (!was_open && map_view->is_open())
+            if (!over || !over->holds_game())
+                map_view->step(input.map_pressed(), input.cancel_pressed(), pad);
+            if (!was_held && held())
                 input.game_waits();
-            if (was_open && !map_view->is_open())
-                input.game_goes_on();   // what closes the map is no jump and no shot
+            if (was_held && !held())
+                input.game_goes_on();   // what closes them is no jump and no shot
             if (pacer.steps_taken() == frames)
                 request_close();
-        } while (map_view->is_open() && !close_requested());
-        if (const SDL_JoystickID now = SDL_GetGamepadID(input.playing()); now != playing) {
+        } while (held() && !close_requested());
+        if (const SDL_JoystickID now = SDL_GetGamepadID(input.playing()); (over && over->took_new_controls()) || now != playing) {
             playing = now;
             menus->buttons_changed();
         }
