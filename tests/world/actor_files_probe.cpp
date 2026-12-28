@@ -145,6 +145,7 @@ void show_part(const CCharClassComponent& part) {
         std::printf(" %s %s %08x %08x %08x %08x", p->m_damage_name.c_str(), p->m_source_names.c_str(), p->m_kinds, uint32_t(p->m_type), uint32_t(p->m_lightning), uint32_t(p->m_strength));
     if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
     if (const auto* const p = dynamic_cast<const CCharClassAlphaElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
+    if (const auto* const p = dynamic_cast<const CCharClassAlphaGiantElectricMineMovement*>(&part)) show_one(p->m_blast_radius);
     if (const auto* const p = dynamic_cast<const CCharClassAINavigationComponent*>(&part))
         show_one(p->m_looks_up), show_one(p->m_full_look_up_at), show_one(p->m_most_look_up), show_one(p->m_reached_at), show_one(p->m_looks_ahead);
     if (const auto* const p = dynamic_cast<const CCharClassEnemyMovement*>(&part)) {

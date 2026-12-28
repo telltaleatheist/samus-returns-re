@@ -34,7 +34,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassGravittAIComponent", "CCharClassDummyMovement", "CCharClassBombFanComponent", "CCharClassChuteLeechAIComponent", "CCharClassHornoadSpit", "CCharClassDrivelAIComponent",
           "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
           "CCharClassGammaAIComponent", "CCharClassGammaMovement",
-          "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent"]
+          "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent",
+          "CCharClassAlphaGiantElectricMineMovement"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
@@ -184,11 +185,11 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
-    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36]):
+    elif kind in (*PORTED[13:15], PORTED[31], PORTED[36], "CCharClassAlphaGiantElectricMineMovement"):
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind != PORTED[13]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
-        if kind == PORTED[31]:
+        if kind in (PORTED[31], "CCharClassAlphaGiantElectricMineMovement"):
             says += hexed(part + 0x74, 1)
     elif kind in (PORTED[17], "CCharClassTsumuriAttackComponent"):
         says += f" {text_at(word(part + 0x30))} {text_at(word(part + 0x44))}{hexed(part + 0x58, 1)} {' '.join(str(byte(part + at)) for at in (0x5C, 0x5D, 0x64, 0x65))} {word(part + 0x60)}"
