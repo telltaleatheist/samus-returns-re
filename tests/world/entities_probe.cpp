@@ -28,6 +28,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/glowfly_parts.h"
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
@@ -388,7 +389,7 @@ int main() {
         table.add(own);
         without_doubles.add(own);
     }
-    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
+    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class, &CGlowflyAnimationComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
     Kept rom, save;
