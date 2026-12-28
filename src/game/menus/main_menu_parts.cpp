@@ -4,6 +4,7 @@
 #include <tuple>
 #include <utility>
 
+#include "game/graphics/flat_items.h"
 #include "game/input/inputs.h"
 #include "game/menus/display_container.h"
 #include "game/menus/label.h"
@@ -347,6 +348,8 @@ void CLowerScreenMenu::make_top_gallery() {
     make_white_square(m_transition_right, complete, "TopScreenTransitionRight", false);
     make_white_square(m_transition_left, complete, "TopScreenTransitionLeft", false);
     make_white_square(m_transition_center, complete, "TopScreenTransitionCenter", false);
+    for (CSprite* const picture : {m_picture_right.get(), m_picture_left.get(), m_picture_center.get()})
+        if (picture) picture->m_beside = Beside::kBlack;
 }
 
 // What is seen when a picture is won. From 0x004B9BDC.
@@ -426,6 +429,7 @@ void CLowerScreenMenu::make_top_text_and_fade() {
     if (!fade) return;
     place_on_top(fade, {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = false});
     fade->set_color({0, 0, 0, 1});
+    fade->m_beside = Beside::kItself;
     fade->set_second_color(false);
     fade->set_order(-24000, false);
     if (screen) screen->add(*fade);

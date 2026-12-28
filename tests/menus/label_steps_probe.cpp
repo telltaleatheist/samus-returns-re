@@ -89,6 +89,7 @@ void set_turning(PictureObject&, float) { std::abort(); }
 void set_smooth(PictureObject&, bool) { std::abort(); }
 void set_shown_to(PictureObject&, int32_t) { std::abort(); }
 void set_per_eye(PictureObject&, bool) { std::abort(); }
+void set_beside(PictureObject&, Beside) { std::abort(); }
 void set_second_color(PictureObject&, bool) { std::abort(); }
 }  // namespace items
 }  // namespace msr::game

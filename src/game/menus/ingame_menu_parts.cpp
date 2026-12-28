@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 
+#include "game/graphics/flat_items.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
@@ -128,6 +129,7 @@ void CIngameMenu::find_background() {
     if (!fade) return;
     place_on_top(fade, {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = false});
     one_color(fade, {0, 0, 0, 1});
+    fade->m_beside = Beside::kItself;
     if (!screen) return;
     screen->add(*fade);
     auto* const skip = new CLabel;

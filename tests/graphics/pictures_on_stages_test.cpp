@@ -1,17 +1,20 @@
 // Pictures, labels and a script's sprites put on the menus' stages, drawn through the game's own frame on the computer's graphics card, without a
-// window, and read back: each on its stage's screen and nowhere else. The textures, the shader, the font and the text are the
+// window, and read back: each on its stage's screen and nowhere else, and what one leaves of the wider view's sides. The textures, the shader, the font and the text are the
 // player's (MSR_DUMP), and so is the menus' first script. With MSR_PICTURES, a folder, some of the frames are saved there.
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "check.h"
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_object.h"
@@ -107,6 +110,69 @@ void on_stages() {
     frame("both gone", false, false);
     CHECK(!make_picture_object(StringId("textures/no_such_picture.bctex"), kStageUp));
     frame("one without a file", false, false);
+}
+
+// A picture over the whole upper screen in the wider view: what it leaves of a blue one below it at the two sides.
+void beside_a_picture() {
+    std::string why;
+    const auto wide = gfx::GameWindow::open(false, false, "", &why, gfx::wide_view(kWideBeside));
+    CHECK(wide);
+    if (!wide) return;
+    gfx::Renderer* const before = g_renderer;
+    g_renderer = &wide->renderer();
+    g_points_beside = kWideBeside;
+    {
+        MenuStage up;
+        up.set_up(StringId("Up"), kStageUp);
+        up.set_on(true);
+        static const std::vector<uint8_t> texels(8 * 8 * 4, 255);
+        static const Texture white{0, 8, 8, 1, texels.data(), 0};
+        const auto put_in = [](std::array<uint8_t, 4> color, Beside beside) {
+            PictureObject* const object = make_picture_object(StringId(kTexture), kStageUp);
+            CHECK(object);
+            if (!object) std::exit(finish("pictures on stages"));
+            ScreenPicture& picture = *object->m_object.m_item->picture();
+            set_second_color(&picture, 1);
+            fill_picture(&picture);
+            picture.m_texture = &white;
+            std::copy(color.begin(), color.end(), picture.m_color);
+            picture.m_beside = beside;
+            return object;
+        };
+        PictureObject* const ground = put_in({0, 0, 255, 255}, Beside::kItself);
+        PictureObject* const object = put_in({255, 0, 0, 255}, Beside::kNothing);
+        ground->m_object.set_order(1);   // the highest is drawn first
+        ScreenPicture& picture = *object->m_object.m_item->picture();
+        using Color = std::array<uint8_t, 3>;
+        const Color black{0, 0, 0}, blue{0, 0, 255}, red{255, 0, 0};
+        const struct { Beside beside; Color sides; } cases[] = {{Beside::kNothing, blue}, {Beside::kItself, red}, {Beside::kBlack, black}};
+        for (const auto& each : cases) {
+            picture.m_beside = each.beside;
+            g_renderer->clear({false, true, true, {0, 0, 0, 1}, 1});
+            g_frame_drawing->begin();
+            g_frame_drawing->prepare(1.0f / 60);
+            g_frame_drawing->draw();
+            g_frame_drawing->present();
+            gfx::Image whole;
+            CHECK(wide->read(&whole) && whole.width == 426);
+            const auto color_at = [&](int x) {
+                const uint8_t* const c = &whole.rgba[size_t((120 * whole.width + x) * 4)];
+                return Color{c[0], c[1], c[2]};
+            };
+            const struct { int x; Color wanted; } points[] = {{0, each.sides}, {12, each.sides}, {13, red}, {212, red}, {412, red}, {413, each.sides}, {425, each.sides}};
+            for (const auto& p : points) {
+                const Color c = color_at(p.x);
+                if (c == p.wanted) continue;
+                std::printf("beside a picture, way %d, %d across: %d %d %d\n", int(each.beside), p.x, c[0], c[1], c[2]);
+                ++failures;
+            }
+            CHECK(picture.m_color[0] == 255 && picture.m_color[3] == 255);
+        }
+        delete_object(object, kStageUp);
+        delete_object(ground, kStageUp);
+    }
+    g_points_beside = 0;
+    g_renderer = before;
 }
 
 CLabel* add_label(int32_t stage, float x, float y) {
@@ -294,6 +360,7 @@ int main() {
     const resource::Resource* const sheet = resources->find(StringId(kTexture).hash());
     const int uses = sheet ? sheet->uses() : 0;
     on_stages();
+    beside_a_picture();
     same("uses of the texture's file", sheet ? sheet->uses() : 0, uses);
     text::Texts texts(&files->devices);
     texts.start(1);

@@ -99,6 +99,7 @@ void CSprite::make_drawn() {
     items::set_second_color(*m_drawn, m_second_color);
     items::set_per_eye(*m_drawn, m_per_eye);
     items::set_shown_to(*m_drawn, m_shown_to);
+    items::set_beside(*m_drawn, m_beside);
     m_picture_changes |= kPictureChanged;
     m_changes = kAllChanged;
 }

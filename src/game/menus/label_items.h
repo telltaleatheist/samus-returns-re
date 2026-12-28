@@ -12,6 +12,7 @@ namespace msr::game {
 struct LineItem;      // text_object.h
 struct PictureObject; // picture_object.h
 struct SpriteFrame;
+enum class Beside : uint8_t;
 
 namespace items {
 
@@ -38,6 +39,7 @@ void set_turning(PictureObject& item, float turning);
 void set_smooth(PictureObject& item, bool smooth);
 void set_shown_to(PictureObject& item, int32_t shown_to);                // flat_items.h, ShownTo
 void set_per_eye(PictureObject& item, bool per_eye);
+void set_beside(PictureObject& item, Beside beside);                    // ours alone
 void set_second_color(PictureObject& item, bool used);
 
 }  // namespace items

@@ -30,6 +30,7 @@ void set_turning(PictureObject& item, float turning) { item.m_object.m_item->m_t
 void set_smooth(PictureObject& item, bool smooth) { set_picture_smooth(item.m_object.m_item->picture(), smooth); }
 void set_shown_to(PictureObject& item, int32_t shown_to) { item.m_object.m_item->picture()->m_shown_to = static_cast<ShownTo>(shown_to); }
 void set_per_eye(PictureObject& item, bool per_eye) { item.m_object.m_item->picture()->m_per_eye = per_eye; }
+void set_beside(PictureObject& item, Beside beside) { item.m_object.m_item->picture()->m_beside = beside; }
 void set_second_color(PictureObject& item, bool used) { game::set_second_color(item.m_object.m_item->picture(), used ? 0 : 1); }
 
 }  // namespace items

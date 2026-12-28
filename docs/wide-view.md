@@ -9,7 +9,8 @@ The 3DS's upper screen is 400 by 240 points, 5 to 3. Ours is 426 by 240, as near
 - **What is at the sides** is found by a second test, with the camera's left and right planes further out. Models, lights and the scenery that stands in many places come from it. They are put after all others, so that where there is room for so many only, these are the ones left out. They are put in the order of drawing apart from the others, too: the original's sorting would else turn round some that are equally far, which shows in what is see-through.
 - **The projection** is made wider as it is told to the renderer. The camera's own matrices stay.
 - **A material keeps its settings from its first draw on.** One that is drawn first at the sides forgets them after the draw, so that it is kept when the original would.
-- **Pictures over the view** (messages, the title) stay in the middle 400 points. A fade covers all of it.
+- **Pictures over the view** (messages, the title) stay in the middle 400 points. A fade covers all of it, and so does the black that the menus lay over the upper screen, as in a pause.
+- **The pictures of the story** before a new game keep their width. The two sides are black, or the title's scene would show there.
 - **The HUD and the small map** are placed from the view's edges, so they are further out by themselves.
 
 ## What stands still at the sides
@@ -23,4 +24,5 @@ In the 13 points at each side, as long as no part of it is in the 400:
 ## Tests
 
 - **`wide_view`** plays three levels with the same keys, once with either view, and compares after each step every actor, what the camera is said to see, the camera and the game's next random number. It also checks that what the 3DS shows is drawn at the same place in the wider view, and that a fade covers all of it.
-- Not tested: how it looks, at the ends of rooms, in scenes and in the menus.
+- **`pictures_on_stages`** has the graphics card draw one picture over the whole upper screen and looks at the sides.
+- Looked at by eye: the first level played through, the menus, and both ends of the rooms of the first three levels. The rock and the dark around the rooms go on at the sides.

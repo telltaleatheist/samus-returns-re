@@ -12,6 +12,9 @@ namespace msr::game {
 
 enum class ShownTo : int32_t { kLeftEye = 0, kRightEye = 1, kBothEyes = 2 };
 
+// What a picture over the whole upper screen does to the wider view's two sides (beside_view.h).
+enum class Beside : uint8_t { kNothing, kItself, kBlack };
+
 // What the fades cover a screen with.
 struct ScreenPicture {
     static constexpr uint32_t k3dsSize = 0x13C;
@@ -37,7 +40,7 @@ struct ScreenPicture {
     bool m_smooth;                   // +0x139
     bool m_settled;                  // +0x13A
     bool m_per_eye;                  // +0x13B, in 3D there is one for each eye; without it, the one for both
-    bool m_goes_beside = false;      // ours alone: it covers the wider view too (beside_view.h)
+    Beside m_beside = Beside::kNothing;   // ours alone: what it does to the wider view's sides
 };
 
 // One picture of the menus, cut from a sheet.

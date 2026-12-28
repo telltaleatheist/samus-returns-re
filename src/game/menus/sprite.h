@@ -13,6 +13,7 @@ namespace msr::game {
 
 class CSprite;
 struct PictureObject;
+enum class Beside : uint8_t;
 
 // Goes through the frames of a sprite's picture.
 // vtable 0x006E6484
@@ -104,6 +105,7 @@ class CSprite : public CDisplayObject {
     bool m_smooth = false;                   // +0x15F
     bool m_per_eye = false;                  // +0x160
     bool m_second_color = true;              // +0x161, what is drawn uses its second constant color
+    Beside m_beside{};                       // ours alone: flat_items.h
     std::unique_ptr<ButtonSign> m_button;    // ours alone: for a picture of a button
 
  private:

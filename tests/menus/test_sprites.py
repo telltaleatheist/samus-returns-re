@@ -72,6 +72,7 @@ void set_turning(PictureObject& drawn, float turning) {{ drawn.m_drawn->m_turnin
 void set_smooth(PictureObject& drawn, bool smooth) {{ drawn.m_drawn->m_picture->m_smooth = smooth; note("smooth"); }}
 void set_shown_to(PictureObject& drawn, int32_t shown_to) {{ drawn.m_drawn->m_picture->m_shown_to = shown_to; }}
 void set_per_eye(PictureObject& drawn, bool per_eye) {{ drawn.m_drawn->m_picture->m_per_eye = per_eye; }}
+void set_beside(PictureObject&, Beside) {{}}
 void set_second_color(PictureObject& drawn, bool used) {{ note("second color %d", !used); }}
 void set_shown(PictureObject&, bool on) {{ note("shown %d", on); }}
 void set_frame(PictureObject& drawn, const SpriteFrame& f) {{

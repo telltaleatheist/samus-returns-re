@@ -1,5 +1,7 @@
 #include "game/graphics/flat_pass.h"
 
+#include <algorithm>
+
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/graphics/beside_view.h"
@@ -105,12 +107,23 @@ void set_flat(Drawer& drawer, bool on, bool always) {
     set_mix_color(1, 255, 0, 0, 0);
 }
 
-// A fade covers the wider view.
-static void draw_picture_beside(Drawer& drawer, ScreenPicture& picture) {
-    const bool wider = picture.m_goes_beside && g_points_beside != 0 && g_draw_request.m_screen != 2;
-    if (wider) add_viewport({0, 0, kTopLength + 2 * g_points_beside, 240});
+static void draw_over_wider_view(Drawer& drawer, ScreenPicture& picture) {
+    add_viewport({0, 0, kTopLength + 2 * g_points_beside, 240});
     draw_screen_picture(drawer, picture);
-    if (wider) take_viewport();
+    take_viewport();
+}
+
+static void draw_picture_beside(Drawer& drawer, ScreenPicture& picture) {
+    const Beside beside = g_points_beside != 0 && g_draw_request.m_screen != 2 ? picture.m_beside : Beside::kNothing;
+    if (beside == Beside::kItself) return draw_over_wider_view(drawer, picture);
+    if (beside == Beside::kBlack) {
+        uint8_t color[4];
+        std::copy_n(picture.m_color, 4, color);
+        std::fill_n(picture.m_color, 3, uint8_t(0));
+        draw_over_wider_view(drawer, picture);
+        std::copy_n(color, 4, picture.m_color);
+    }
+    draw_screen_picture(drawer, picture);
 }
 
 void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count) {

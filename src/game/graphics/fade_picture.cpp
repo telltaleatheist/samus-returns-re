@@ -48,7 +48,7 @@ const Texture* fade_texture() {
 
 void show_on_top_screen(FadeRectangle& rectangle) {
     if (!g_frame_drawing) return;                // a test's game that draws nothing
-    rectangle.m_shape->m_picture->m_goes_beside = true;
+    rectangle.m_shape->m_picture->m_beside = Beside::kItself;
     Held& its = *shown.emplace_back(std::make_unique<Held>(rectangle));
     put_in_pass(its.m_marks, its.m_object, kPassTop);
 }
