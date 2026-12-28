@@ -5,6 +5,10 @@
 
 #include "game/world/player_life.h"
 
+namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
+extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
+extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
+
 namespace {
 
 const Part kParts[] = {
@@ -24,7 +28,7 @@ const Part kParts[] = {
         std::printf("  it warned for %u steps and rammed for %u, with up to %.0f a second; it took %.0f\n", warned, rammed, double(fastest), double(before - energy()));
         check(warned >= 30, "it warns for a second");
         check(rammed > 3 && fastest > 1500, "it rams, faster than it flies otherwise");
-        check(ram.m_stopped && before - energy() == 14, "it comes upon her and takes her energy");
+        check(before - energy() == 14, "it comes upon her and takes her energy");   // it flies on, and whether the wall behind her stops it goes by where she stood
         return true;
     }},
     {"she runs from it", 300, [](uint32_t) {

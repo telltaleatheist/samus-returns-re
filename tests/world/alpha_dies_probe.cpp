@@ -183,7 +183,8 @@ const Part kParts[] = {
     {"the fight begins again", 400, [](uint32_t since) { return begins_fight(since, "again"); }},
     {"it dies", 300, [](uint32_t since) {
         const Alpha it = alpha();
-        if (since == 0) stands_at(her(), is_near_it ? -2100.0f : -3000.0f, -9900);
+        if (since == 0) stands_at(her(), -3000, -9900);
+        if (since == 25 && is_near_it) stands_at(her(), it.at().x - 100, -9900);     // near it, wherever its flight has brought it
         if (since == 20) shoot_door();
         if (since == 28) save("alpha_fight");
         if (since == 29) check(door_is(CDoorLifeComponent::State::kLocked), "no shot opens the door meanwhile");
