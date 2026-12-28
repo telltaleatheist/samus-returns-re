@@ -198,9 +198,9 @@ bool runs(uint32_t since) {
         if (run.second < 0) {                        // it is there after half a second, stays for 2, and goes in another half
             const Placement& text = menu().m_skip_text.get()->m_own;
             const std::vector<TouchPart> over = g_one_view->parts({0, 0, 1920, 1080});
-            const bool in_view = std::any_of(over.begin(), over.end(), [](const TouchPart& each) { return each.part.y == 90 && each.part.height == 60 && each.to.x == 330 && each.to.width == 1260 && each.to.y == 815; });
+            const bool in_view = std::any_of(over.begin(), over.end(), [](const TouchPart& each) { return each.part.y == 90 && each.part.height == 60 && each.to.x == 330 && each.to.width == 1260 && each.to.y == 1080 - 270; });
             if (now == run.first + 30 || now == run.first + 90) check(in_view == (now == run.first + 30), in_view ? "it lies over the view" : "nor is it over the view");
-            if (now == run.first + 30) check(menu().m_tells_of_skip && text.m_enabled && text.m_color.a >= 1, "a text says that START skips it");
+            if (now == run.first + 30) check(menu().m_tells_of_skip && text.m_enabled && text.m_visible && text.m_color.a >= 1, "a text says that START skips it");
             if (now == run.first + 30) {
                 auto& line = *const_cast<CLabel*>(menu().m_skip_text.get());
                 const auto with = [&line](const char16_t* name) {

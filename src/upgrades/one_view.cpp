@@ -91,11 +91,17 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
     const double point = double(view.height) / kWhole.height;
     // Its middle, or its corner, is put in place below.
     const auto sized = [&](const ViewRect& part, int percent) { return ViewRect{view.x, view.y, part_of(part.width * point, percent), part_of(part.height * point, percent)}; };
+    // What reaches over the view's edge isn't drawn at all. `below`: how high what hangs under it is.
+    const auto keep_inside = [&](ViewRect& to, int below) {
+        to.x = std::max(view.x, std::min(to.x, view.x + view.width - to.width));
+        to.y = std::max(view.y, std::min(to.y, view.y + view.height - to.height - below));
+    };
     std::vector<TouchPart> all;
     const CDisplayObject* const skip = shown_ <= Shown::kHud && menu_of_play() ? menu_of_play()->m_skip_text.get() : nullptr;
     if (skip && skip->m_own.m_enabled) {
         ViewRect to = sized(kSkip, settings_.menu_size);
         to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.skip_down) - to.height / 2;
+        keep_inside(to, 0);
         all.push_back({kSkip, to});
     }
     if (shown_ == Shown::kNothing) return all;
@@ -103,9 +109,11 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         ViewRect to = sized(kHud, settings_.hud_size);
         to.x += part_of(view.width, settings_.hud_across), to.y += part_of(view.height, settings_.hud_down);
         const CDisplayObject* const cross = menu_of_play() ? menu_of_play()->m_abilities.get() : nullptr;
-        all.push_back({kHud, to});
-        if (!cross || !cross->m_own.m_enabled) return all;
+        const bool has_cross = cross && cross->m_own.m_enabled;
         ViewRect below = sized(kCross, settings_.hud_size);
+        keep_inside(to, has_cross ? below.height : 0);
+        all.push_back({kHud, to});
+        if (!has_cross) return all;
         below.x = to.x, below.y = to.y + to.height;
         all.push_back({kCross, below});
         return all;
@@ -113,6 +121,7 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
     if (shown_ == Shown::kTitle) {
         ViewRect to = sized(kPressStart, settings_.menu_size);
         to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.title_down) - to.height / 2;
+        keep_inside(to, 0);
         return {{kPressStart, to}};
     }
     if (shown_ == Shown::kRide) {
