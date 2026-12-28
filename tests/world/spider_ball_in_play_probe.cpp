@@ -48,13 +48,14 @@
 #include "game/world/scenario.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
+#include "new_item_page.h"
 
 using namespace msr;
 using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1050;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1150;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -168,8 +169,9 @@ void go_on(uint32_t frame) {
                 check(items().amount(kSpider) == 0, "she comes without the Spider Ball");
                 who().put_at({there.x, there.y + 110, at().z});
             }
-            wants[kA] = since % 16 < 2;                     // it answers the message
-            if (since < 60 || items().amount(kSpider) < 1 || g_game->is_paused()) return;
+            const auto& menu = *static_cast<const CIngameMenu*>(static_cast<const IngameMode*>(g_game->find_mode(String("INGAME")))->m_menu.get());
+            wants[new_page_is_read(menu) ? kB : kA] = since % 16 < 2;   // it answers the message, and leaves the page for what is new
+            if (since < 60 || items().amount(kSpider) < 1 || g_game->is_paused() || is_on_new_page(menu)) return;
             check(items().amount(kSpider) == 1, "she takes it and has it");
             items().set(StringId("ITEM_MORPH_BALL"), 1);
             who().put_at({14000, 4400, at().z});

@@ -244,6 +244,7 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
     if (since >= kReadies && since < kFires + 10) input->m_listener.take({kInputR, since == kReadies ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
     for (const uint32_t fires : {kWall, kFires, kShoots})
         if (since >= fires && since < fires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(since - fires + 1), 0.0f, 1.0f});
+    if (since >= 40 && since < 45) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, -1.0f});   // to the wall
     if (since >= kTurns && since < kTurns + 5) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
     if (since < kTurns && !met && !fired.empty()) met = since, hit = fired[0], std::printf("a missile meets the wall at %.0f %.0f\n", double(place(*hit).x), double(place(*hit).y));
     if (met && since == met + 4) check(fired.size() == 1 && fired[0] == hit && hit->m_object.m_bounds.m_radius == 200, "a missile that meets a wall fires its effect"), is_drawn(hit, "missile_wall");

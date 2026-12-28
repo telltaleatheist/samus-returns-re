@@ -302,7 +302,7 @@ original does the same way again and again, such as the menus' start, it does on
 `harness` is the harness's and the ledger's own test: it makes the changes described above in a scratch copy, and checks
 what is due after each.
 
-**A test that plays the game itself** (`src/app/run_game.cpp` is in its program) doesn't see the arrival, 49 seconds at the beginning of each new game: `CMakeLists.txt` puts `tests/world/arrival_is_passed_over.cpp` into each of them, and it is passed over as if skipped. Only `arrival_in_play` sees it. The tests of the first Alpha's fight get `tests/world/alpha_scene_is_passed_over.cpp` too, for the cutscene before it, which `creature_scenes_in_play` and `first_level` see; those of the first Gamma's get `tests/world/gamma_scene_is_passed_over.cpp`, and `area_scenes_in_play` sees it.
+**A test that plays the game itself** (`src/app/run_game.cpp` is in its program) doesn't see the arrival, 49 seconds at the beginning of each new game: `CMakeLists.txt` puts `tests/world/arrival_is_passed_over.cpp` into each of them, and it is passed over as if skipped. Only `arrival_in_play` sees it. The tests of the first Alpha's fight get `tests/world/alpha_scene_is_passed_over.cpp` too, for the cutscene before it, which `creature_scenes_in_play` and `first_level` see; those of the first Gamma's get `tests/world/gamma_scene_is_passed_over.cpp`, and `area_scenes_in_play` sees it. `water_in_play` begins at the Teleport Station of Area 1 and gets `tests/world/station_scene_is_passed_over.cpp`.
 
 ### The first level in one go
 

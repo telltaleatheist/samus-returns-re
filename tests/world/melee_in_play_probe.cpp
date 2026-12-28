@@ -11,12 +11,15 @@
 #include <string>
 #include <vector>
 
+#include <SDL3/SDL.h>
+
 #include "app/run_game.h"
 #include "check.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/combat/hit.h"
 #include "game/combat/shots.h"
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -29,6 +32,7 @@
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/math/directions.h"
+#include "game/menus/ingame_menu.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -282,6 +286,19 @@ Eye eye_on(const CEntity& samus) {
 bool near(const Vector3& a, const Vector3& b, float most) { return std::abs(a.x - b.x) < most && std::abs(a.y - b.y) < most && std::abs(a.z - b.z) < most; }
 void print(const char* when, const Eye& eye) { std::printf("  %s %s has the camera, %.1f %.1f %.1f from her, time goes at %.3f\n", when, eye.whose.c_str(), double(eye.from_her.x), double(eye.from_her.y), double(eye.from_her.z), double(g_game->m_speed)); }
 
+// After her end the pause menu asks whether to go on: A says so.
+PcInput* keys = nullptr;
+void goes_on(uint32_t frame) {
+    const auto& menu = *static_cast<const CIngameMenu*>(static_cast<const IngameMode*>(g_game->find_mode(String("INGAME")))->m_menu.get());
+    static bool was = false;
+    const bool down = menu.m_state == CIngameMenu::kAfterDeath && !menu.m_is_changing && frame % 16 < 4;
+    if (down == std::exchange(was, down)) return;
+    SDL_Event event{};
+    event.key.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.scancode = SDL_GetScancodeFromName(ControlSettings{}.keys[kA][0].c_str()), event.key.down = down;
+    keys->handle_event(event);
+}
+
 // While the camera is near after a blow, what ends that: she dies, or another level comes. Whether it has.
 enum class Cut { kNothing, kDies, kLeaves } cut = Cut::kNothing;
 bool cut_short(uint32_t frame, uint32_t since, CEntity& samus, const Eye& before) {
@@ -296,6 +313,7 @@ bool cut_short(uint32_t frame, uint32_t since, CEntity& samus, const Eye& before
     }
     if (since > 5 && !dead && (dead = cut == Cut::kDies && eye.whose == "death")) print("as she dies", eye), check(g_game->m_speed == 1, "her end takes the camera, and time goes on");
     const auto* const level = static_cast<const Scenario*>(game_entities().m_scenario);
+    if (dead) goes_on(frame);
     if (since > 30 && !back && eye.whose == "METROID" && level && samus.group == level) back = since;
     if (!back && since < 900) return true;
     if (back && since < back + 90) return true;
@@ -427,7 +445,7 @@ void at_step(uint32_t frame) {
 
 // The run asks this one each step what is pressed; here it looks instead.
 msr::MadeUpInput::~MadeUpInput() = default;
-void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+void msr::MadeUpInput::step(uint32_t frame, PcInput& input) { keys = &input, at_step(frame); }
 
 int main(int argc, char** argv) {
     const std::string how = argc > 1 ? argv[1] : "";
