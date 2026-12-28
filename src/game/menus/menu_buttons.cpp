@@ -217,8 +217,14 @@ void BigMenuButtons::go_to(BigMenuButton& button, bool at_once, bool accepted, b
 }
 
 void BigMenuButtons::step_area(BigMenuButton& area, float seconds) {
-    if (&area != m_chosen || m_seconds > 0) return step(area, seconds);
+    if (&area != m_chosen || (m_seconds > 0 && !m_accepted)) return step(area, seconds);
     const ButtonLooks looks(area);
+    if (const float before = m_seconds; before > 0) {        // the flash's second half goes twice as fast
+        m_seconds -= seconds * (before > 0.5f ? 1.0f : 2.0f);
+        if (before > 0.5f) return wear(area, mix(looks.bright, looks.from, (m_seconds - 0.5f) * 10.0f));
+        const ButtonLook low = mix(looks.faint, looks.on, 0.8f);
+        return wear(area, before > 0.4f ? mix(low, looks.bright, (m_seconds - 0.4f) * 10.0f) : mix(looks.faint, low, m_seconds * 2.5f));
+    }
     m_seconds -= seconds * 2.0f;
     const float share = back_and_forth(m_seconds * -2.0f);
     wear(area, mix(looks.faint, looks.on, ease(m_accepted ? 1.0f - share : share)));

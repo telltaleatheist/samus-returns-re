@@ -43,6 +43,8 @@ struct IngameMenuState {
     Does m_accept;     // +0x30. The four after it are a touched large button's
 };
 
+inline constexpr size_t kLegendSigns = 31;   // of the map, that the legend can have
+
 // vtable 0x006E4C98. Its 29 states are numbered as the original's; members that no ported code uses aren't here yet.
 class CIngameMenu : public CDisplayObjectContainer {
  public:
@@ -180,6 +182,12 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_samus_on_map;                      // +0x1678
     PartRef<CDisplayObjectContainer> m_status_core;       // +0x16DC
     std::array<BigMenuButton, 19> m_items;                // +0x16E0, of kStatusItems, each with its picture as the mark
+    PartRef<CDisplayObjectContainer> m_list;              // +0x2014, the legend's
+    std::array<CSprite*, kLegendSigns> m_list_rows{};     // +0x2018, each sign's strip, text and picture
+    std::array<CLabel*, kLegendSigns> m_list_texts{};     // +0x2094
+    std::array<CSprite*, kLegendSigns> m_list_icons{};    // +0x2110
+    PartRef<CSprite> m_list_start;                        // ours alone: the line above them, which the original doesn't keep
+    PartRef<CSprite> m_list_end;                          // +0x2190, the line below them
     PartRef<CSprite> m_highlight_top;                     // +0x2198
     PartRef<CSprite> m_highlight_bottom;                  // +0x219C
     PartRef<CSprite> m_circle;                            // +0x21A0
@@ -194,7 +202,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     TutorialWindow m_tutorial;                            // +0x23C4
     float m_state_seconds = 0;                            // +0x23FC
     bool m_accepted = false;                              // +0x2400
-    BigMenuButton* m_area = nullptr;                      // +0x2424, where she is; null in one that the map doesn't have
+    BigMenuButton* m_area = nullptr;                      // +0x2424, where she is, or the one that is chosen on the map of the world; null in one that the map doesn't have
+    bool m_area_was_chosen = false;                       // +0x242C, by A there
+    StringId m_her_map;                                   // +0x2430, the first level of the map that she is on, as the menu was opened
     StringId m_new_item;                                  // +0x2460, what an item last gave her
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
     BigMenuButton* m_ability = nullptr;                   // +0x248C, the last that was chosen on the page of abilities
@@ -202,6 +212,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PauseButton m_chosen_in_pause = kPauseWorldMap;       // +0x2494
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
+    float m_list_speed = 0;                               // +0x24BC, of the legend, for a step
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
     bool m_amiibo_is_unlocked = false;                    // +0x2534
     int32_t m_text_page = 0;                              // +0x24E8
@@ -209,6 +220,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_text_letters = 0;                             // +0x24F0, typed so far; -1: the page is whole
     float m_more_seconds = 0;                             // +0x24F4, of how m_more_text blinks
     bool m_typing_is_heard = false;                       // +0x24F8, the original has the sound itself
+    bool m_list_scrolls = false;                          // +0x2518, it is longer than the screen
     float m_on_map_seconds = 0;                           // +0x2530, of how her mark on the map glows
     LoopedMenuSound m_aeion_rises;                        // +0x2544
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
@@ -261,6 +273,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void find_hud();
     void find_others();
     void find_world_map();
+    void find_list();
     void set_title(const char* text);                     // and makes room for it
     // State 2 and the energy, in ingame_menu_play.cpp.
     void go_on_to_play();                                 // the end of 0x0044F90C
@@ -317,7 +330,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void choose_pause_button(PauseButton which, bool at_once, bool accepted, bool up);   // @ 0x0048A04C
     void enter_pause();                                   // @ 0x0049EF60
     void name_area();                                     // of the map that is shown. Of 0x0046DB44
-    void say_what_was_found();                            // in that area. Of 0x00485FD0
+    void say_what_was_found(const StringId* area);        // null: nothing. @ 0x00485FD0
+    void show_her_map();                                  // again, as the menu closes. In 0x0049E4D0, 0x004506E0, 0x00489F44
     void leave_pause();                                   // @ 0x0049E4D0
     void step_pause(float seconds);                       // @ 0x0044DE58
     void change_pause(float seconds);                     // @ 0x00473C68, 0x00470468
@@ -378,6 +392,26 @@ class CIngameMenu : public CDisplayObjectContainer {
     void leave_new_item();                                // @ 0x0047033C
     void go_back_from_new();                              // @ 0x0049A2E8, 0x00479374
     void settle_hud();                                    // of 0x0049E70C and 0x0049C84C, in ingame_menu_play.cpp
+    // State 10, in ingame_menu_world_map.cpp: the map of the world, where an area is chosen.
+    void enter_world_map();                               // @ 0x0046DFAC
+    void leave_world_map();                               // @ 0x00455834
+    void step_world_map(float seconds);                   // @ 0x004711A8
+    void change_world_map_a(float seconds);               // @ 0x0048BD08
+    void change_world_map_b(float) { end_change(); }      // @ 0x00486B40, 0x00479414
+    void go_back_world_map();                             // @ 0x00476124, 0x0046B470
+    void accept_world_map();                              // @ 0x00476088
+    void choose_area(BigMenuButton& area, bool at_once);  // @ 0x0044EA68
+    void go_along_areas(KeptInput way);                   // in 0x004796E4, 0x0048436C, 0x00484FD8, 0x00488A10
+    void name_chosen_area();                              // of 0x0046DB44
+    void place_her_on_map(const WorldMapArea& area);
+    void glow_her_on_map(float seconds);
+    // State 18, in ingame_menu_legend.cpp: what the map's signs mean.
+    void enter_legend();                                  // @ 0x00451428
+    void leave_legend();                                  // @ 0x0044F9FC
+    void step_legend(float seconds);                      // @ 0x004540F8
+    void change_legend_a(float seconds);                  // @ 0x0047BDB0
+    void scroll_list(float seconds);                      // @ 0x0049CF8C
+    void fade_under_bars();                               // ours alone: what of the list would lie under the menu's bars
     // State 26, in ingame_menu_ride.cpp.
     void enter_ride();                                    // @ 0x0046A354
     void leave_ride();                                    // @ 0x00453ED0

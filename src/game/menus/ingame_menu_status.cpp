@@ -194,8 +194,8 @@ void CIngameMenu::show_reserve_tanks() {
     }
 }
 
-// Left out: that the map goes to her again as play follows (0x00150980, 0x00492E30).
 void CIngameMenu::leave_status() {
+    show_her_map();
     place(m_button_ornament.get(), {0.5f, 0.016666f});
     place(m_circle.get(), {0, 0}, Edge::kMiddle, Edge::kMiddle);
     g_menus->set_focus(this, false);

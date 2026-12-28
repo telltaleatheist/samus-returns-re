@@ -220,6 +220,8 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_question.cpp
   src/game/menus/ingame_menu_ride.cpp
   src/game/menus/ingame_menu_status.cpp
+  src/game/menus/ingame_menu_world_map.cpp
+  src/game/menus/ingame_menu_legend.cpp
   src/game/menus/ingame_menu_abilities.cpp
   src/game/menus/world_map_areas.cpp
   src/game/menus/menu_buttons.cpp

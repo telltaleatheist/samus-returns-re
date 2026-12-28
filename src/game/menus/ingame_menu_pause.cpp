@@ -73,8 +73,7 @@ void CIngameMenu::choose_pause_button(PauseButton which, bool at_once, bool acce
     paint(amiibo.m_badge, {icon.r * kDark, icon.g * kDark, icon.b * kDark, icon.a * kDark});
 }
 
-// Without a map it is the level's own name. An area that isn't one of the nine leaves the line as it was. Left out: the same for an area that is chosen on the map of the world,
-// which goes to that page's own line (+0xD18).
+// Without a map it is the level's own name. An area that isn't one of the nine leaves the line as it was.
 void CIngameMenu::name_area() {
     if (!m_title_line.get()) return;
     const StringId* const shown = g_minimap ? g_minimap->area() : nullptr;
@@ -88,17 +87,17 @@ void CIngameMenu::name_area() {
     }
 }
 
-void CIngameMenu::say_what_was_found() {
+void CIngameMenu::say_what_was_found(const StringId* shown) {
     static const StringId kGame("GAME");
-    const StringId* const shown = g_minimap ? g_minimap->area() : nullptr;
-    if (!shown) return;
+    const MinimapScenario* const map = shown && g_minimap ? g_minimap->find(*shown) : nullptr;
+    if (!map) return;                                     // FIX (A): for a chosen area that has no map the original reads through null
     int32_t found = 0;
     g_game->m_board.get(kGame.hash(), StringId((std::string(shown->c_str()) + "_PROGRESS").c_str()), &found);
     const WorldMapArea* const area = world_map_area(*shown);
     char text[16];
     std::snprintf(text, sizeof text, "%.1f%%", crt::to_f64(float(found) / float(area ? area->m_items : 0) * 100.0f));
     set_text(m_percent_text.get(), text::number_in(text::g_texts->language(), text).c_str());
-    std::snprintf(text, sizeof text, "%d", int(MinimapScenario::kPins) - g_minimap->m_shown->count_free_pins());
+    std::snprintf(text, sizeof text, "%d", int(MinimapScenario::kPins) - map->count_free_pins());
     set_text(m_pins_text.get(), text);
 }
 
@@ -113,10 +112,11 @@ void CIngameMenu::enter_pause() {
     enable(true, m_top, m_title_line, m_top_ornament_left, m_top_ornament_right, m_bottom, m_bottom_ornament_left, m_bottom_ornament_right, m_top_fade, m_percent);
     for (const MenuButton* const button : {&m_back, &m_accept, &m_abilities_button, &m_status_button}) enable(true, *button);
     for (const BigMenuButton& button : m_pause_buttons) enable_small(true, button);
-    set_title("#GUI_WORLDMAP");
+    set_title("#GUI_MARKERS_EDITOR_TITLE");
     g_menus->set_focus(this, false);
     if (m_state_before == kPlay) {
         m_chosen_in_pause = kPauseWorldMap;
+        if (const StringId* const shown = g_minimap ? g_minimap->area() : nullptr) m_her_map = *shown;
         m_ability = m_item = nullptr;
     }
     m_amiibo_is_unlocked = false;
@@ -126,15 +126,21 @@ void CIngameMenu::enter_pause() {
     m_accept.turn_off(true);
     m_status_button.turn_off(true);
     has_scan_pulse() ? m_abilities_button.turn_off(true) : m_abilities_button.turn_on(true);
-    say_what_was_found();
+    say_what_was_found(g_minimap ? g_minimap->area() : nullptr);
     name_area();
     if (auto* const sign = static_cast<CSprite*>(m_back.m_icon_b)) sign->set_picture(String(kBackToGameSign));
 }
 
-// Left out: the map's, and what becomes of the touch that a widget has hold of (0x00449CF8).
+// The map may be that of another area, which was chosen on the map of the world.
+void CIngameMenu::show_her_map() {
+    if (m_next_state == kPlay && g_minimap && g_minimap->m_shown) g_minimap->show(String(""), GameObject::blackboard_section_of(g_game->m_scenario), {});
+}
+
+// Left out: what becomes of the touch that a widget has hold of (0x00449CF8).
 void CIngameMenu::leave_pause() {
     g_menus->set_focus(this, false);
     if (m_chosen) m_chosen_in_pause = PauseButton(m_chosen - m_pause_buttons.data());
+    show_her_map();
     if (auto* const sign = static_cast<CSprite*>(m_back.m_icon_b)) sign->set_picture(String(kBackSign));
 }
 

@@ -201,7 +201,7 @@ order they came.
 | input | event | left out |
 |---|---|---|
 | A, by the pad's own choice (+0xE68) | 0x11 "Activated", with "uUserIndex" | after A or B, or START |
-| B (+0xE70) | 0x12 "Cancel" | after A or B |
+| B (+0xE70) | 0x12 "Cancel" | after A or B, also after A was let go |
 | START | 0x21, with "uUserIndex" | after A, B or START |
 | A let go | 0x29 | after A, B or START |
 | D-pad | 5 to 8 | once one along the same axis was answered (stopped) |
@@ -209,7 +209,7 @@ order they came.
 | X, Y | 0x17, 0x18 | after A, B or START |
 | L3, R3, and three the console has no button for | 0x22, 0x23, 0x26, 0x27, 0x28 | after A, B or START |
 
-"After" is within the same step.
+"After" is within the same step. So a B that is pressed in the very 30th of a second in which A is let go isn't heard, in the original as in ours (`menu_scripts`, the pad).
 
 - **L3 held** for 0.4 seconds gives event 0x24, once, while the first stick is pushed less than 0.75. This console never holds it ([input.md](input.md)).
 - **A stick** asks for a direction when it is past 0.3 and was near its rest the step before (0.15, for the second stick 0.21), and every 0.2 seconds of the game's clock after that.
@@ -922,12 +922,12 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the questions before the game is left or goes back. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), **the page of what Samus has** (below, "What Samus has"), **that of her Aeion abilities** (below, "Her Aeion abilities"), both as they come for something new (below, "The pages for what is new"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), **the page of what Samus has** (below, "What Samus has"), **that of her Aeion abilities** (below, "Her Aeion abilities"), both as they come for something new (below, "The pages for what is new"), **the map of the world and the legend** (below, both by these names), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
 - **`on_start` is 82 KB** (0x45648C). Ours finds the parts that the questions show, and by the original's list those that they hide, and turns off what isn't to be seen at the start. **Left out:** all that it makes in code
-  but the black of the upper screen (`TopScreenFade`), so the map, the list of the controls, the amiibo reader's two windows and the text that says how to skip a scene; and all that
+  but the black of the upper screen (`TopScreenFade`), so the map, the page of the controls, the amiibo reader's two windows and the text that says how to skip a scene; and all that
   it sets on parts of the states that aren't ported.
 - **The buttons are the main menu's**: the large ones in their wide kind, without marks (0x474468, 0x491260, 0x491B58, 0x492EDC), and the small ones (0x485F18, 0x48672C).
 - **A touch** of a button does nothing in ours.
@@ -935,7 +935,7 @@ away as the mode is left (0x24EFA0).
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 8, 9, 11, 12, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
 - **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
@@ -1050,10 +1050,10 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
   It asks for the mode MAP_MENU (0x24F168), in which the world stands still and the sounds fade ([game-object.md](game-object.md)); play with the HUD asks for INGAME again as it has come back (0x46FEAC). START or B closes it.
 - **The D-pad's left and right** go along the buttons and around (0x495E64, 0x492610): the map of the world, amiibo, the markers, the legend, the options. It reads the pad itself, so the stick doesn't do it: on the 3DS that moves the map. Amiibo's is dark and passed over until "AMIIBO_MENU_UNLOCKED" is set.
   The one that was chosen is kept while a page is open, and forgotten once the menu is closed.
-- **Ported of the pages: the options, what Samus has** (R, state 9) **and her Aeion abilities** (L, state 8, once she has the Scan Pulse). The map of the world (state 10), amiibo (16), the markers (17) and the legend (18) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
+- **Ported of the pages: the options, the map of the world** (state 10)**, the legend** (18)**, what Samus has** (R, state 9) **and her Aeion abilities** (L, state 8, once she has the Scan Pulse). Amiibo (16) and the markers (17) aren't. The button of the markers is shown and can be chosen; accepting one changes nothing, and the log names the state.
 - **The line at the top names the area** (0x46DB44): one of nine texts by the first level of the map that is shown, `#GUI_AREA_AREA_1_TITLE` and so on; without a map it is the level's own, `#SCENARIO_` and its name in capitals.
 - **Beside it stand what was found and the marks** (0x485FD0): the items that were found in the area ([items.md](items.md), "The count") as a share of all that are there, 14, 14, 18, 21, 21, 23, 12, 13 and 14 from the surface to area 8, and how many of the ten marks she has put on the map (0x4E6794 counts those that are left).
-  **Left out:** the same for an area that is chosen on the map of the world, which isn't ported.
+  On the map of the world both are said of the area that is chosen there.
 - **State 3, the options** (0x44FDB8, 0x44E02C, 0x452444, 0x479E38, 0x476F9C), has four large buttons: the controls, back to the checkpoint, back to the save, and leaving the game. **The first opens our own page for the controls** in place of the 3DS's list ([fixes.md](fixes.md)).
 - **States 19 and 20 ask before a restart** (0x4549D4, 0x44D5B4), and are state 6 with other texts, "no" chosen first. After a yes the menu goes to rest, and from there (0x44F90C, 0x451178) the game goes back as after a death: to the checkpoint (0x27067C) as it was, or to what the last save has (0x270CB8), which is in memory
   all the time ([checkpoints.md](checkpoints.md)). **No file is read or written for either.**
@@ -1083,7 +1083,7 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **The reserve tanks** (0x1E2FEC) are full or empty, by "ITEM_RESERVE_TANK_LIFE_ACTIVE", "..._FULL" and so on in the game's blackboard. The HUD's own, by the same function, aren't there yet.
 - **In our one view** it lies in the middle of the darkened view, as every page does, and our map isn't seen meanwhile.
 
-**Left out:** touches; that the map goes back to where she is as the menu closes (0x150980, 0x492E30).
+**Left out:** touches; that the 3DS's map moves back to where she is as the menu closes (0x492E30). If it was another area's it is hers again (0x150980).
 
 `status_page_of_the_dump` compares the page with the original step by step, with nothing, something and all, each count and picture, the text with one page and more, what each button does, and where the stick leads from each thing for 252 sets of things. Ours alone is asked with every set whether the stick reaches each thing. The texts themselves aren't there: their pages and letters are set by hand.
 `pause_in_play` opens it by a gamepad in the first level, with what a new game has and then with more, and sees that the texts are the game's.
@@ -1134,6 +1134,33 @@ each question with no and with yes, and the title, and compares the bytes of the
 **A button pressed while a state comes is kept** (+0x14C) and done as soon as the state is there (0x471904), only the first of them. One pressed while a state goes is lost.
 
 `ingame_menu_of_the_dump` presses them all in ours and in the original's code, in both states and in the midst of a change, and compares every widget after each. `samus_dies` does it in play, with a gamepad.
+
+### The map of the world
+
+**State 10** ([ingame_menu_world_map.cpp](../src/game/menus/ingame_menu_world_map.cpp); 0x46DFAC, 0x455834, 0x4711A8, 0x48BD08) is what the first of the five buttons opens: the areas where she has been, with their elevators, and her sign on the one where she is.
+
+- **The area whose map was shown is chosen first**, and named at the bottom. The surface's elevator is there once she knows the surface's other part.
+- **The stick or the D-pad goes from area to area** (0x4796E4, 0x48436C, 0x484FD8, 0x488A10, 0x44EA68). Each way leads from an area to one other or to none, by a fixed list, and never to one that she doesn't know: with some of the areas there can be no way on.
+  What was found there and its marks are said at once. The one that is chosen flashes as it is, and glows (0x4916D4).
+- **A shows its map** in the opened pause menu, with its name, what was found and its marks. **B** goes back to the map that was there before. START, L and R do nothing here.
+- **As the menu closes the map is hers again**, from whichever page (0x49E4D0, 0x489F44, 0x4506E0).
+
+**Left out:** touches (the first chooses an area, the second accepts it, 0x483CC0); the marks of the teleporters, which take the color of their area; the place that the 3DS's map moves to, as ours shows all that she knows of the area ([map-view.md](map-view.md)).
+
+### The legend
+
+**State 18** ([ingame_menu_legend.cpp](../src/game/menus/ingame_menu_legend.cpp); 0x451428, 0x44F9FC, 0x4540F8, 0x47BDB0) lists the map's signs, up to 31, each with what it is.
+
+- **A sign has a row once it was on the map**, with "???" until she knows it. That is kept on the board, in the section "Legend": 1 or 2 ([minimap.md](minimap.md)). She herself and her ship are always there.
+- **With more than six rows the list moves** (0x49CF8C), by the stick, faster the further it is pushed, or by the D-pad's up and down, and glides on for a moment. The stick counts from a quarter of its way.
+- **B** goes back. Nothing else does anything.
+- In ours a row goes out where it would come under the bar above or below: over our view these have no ground of their own. That is `fade_under_bars`, and only with `m_ground_unseen`, so not in the comparison.
+
+**Left out:** touches; the map of the level, which lies behind the list on the 3DS, and its signs that the list goes on (0x47AD90).
+
+The comparisons of the pages have no texts of the game, and there a key comes out as itself, so that which text stands where is compared too.
+`world_map_page_of_the_dump` compares both pages with the original step by step: each area as the one where she is, which one is chosen first, what A and B leave shown and that play has her own again, where each way leads from each area with 60 sets of known ones, and the legend with 0 to 31 signs, scrolled by the stick and the D-pad.
+`pause_in_play` does both by a gamepad and by a keyboard in the first level.
 
 ## Not checked
 

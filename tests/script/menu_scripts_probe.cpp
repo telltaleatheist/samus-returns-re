@@ -640,13 +640,56 @@ void show_ingame_kept(const CIngameMenu& m) {
     const auto small = m.m_chosen - m.m_pause_buttons.data();
     const bool is_small = small >= 0 && small < std::ssize(m.m_pause_buttons);
     const auto item = m.m_chosen - m.m_items.data(), ability = m.m_chosen - m.m_ability_buttons.data();
-    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : item >= 0 && item < std::ssize(m.m_items) ? int(item) + 9 : ability >= 0 && ability < std::ssize(m.m_ability_buttons) ? int(ability) + 28 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
+    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : item >= 0 && item < std::ssize(m.m_items) ? int(item) + 9 : ability >= 0 && ability < std::ssize(m.m_ability_buttons) ? int(ability) + 28 : m.m_chosen >= m.m_areas.data() && m.m_chosen < m.m_areas.data() + m.m_areas.size() ? int(m.m_chosen - m.m_areas.data()) + 32 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
     for (const MenuButton* const hint : {&m.m_back, &m.m_accept}) {
         std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8);
         show(hint->m_seconds_left);
         std::printf("\n");
     }
 }
+
+// The map of the world and the legend, on the requests of world_map_page.py.
+struct WorldRequests {
+    static constexpr const char* kSigns[] = {"Samus2020_Small", "item_energytank", "item_missiletank", "item_supermissiletank", "item_powerbombtank", "item_senergytank", "itemsphere", "itemenabled",
+        "itemdisabled", "energyrecharge", "ammorecharge", "savestation", "teleporter", "teleporteroff", "systemmechdna", "systemmechdnaoff", "spenergybestowalstatue", "spenergycloud", "item_ship",
+        "doorpowerright", "doorclosedright", "doorchargeright", "doormissileright", "doorsupermissileright", "doorpowerbombright", "doorwaveright", "doorspazerright", "doorplasmaright", "husk", "Metroid_A",
+        "Metroid_B"};
+    static void know(const std::vector<std::string>& part) {
+        static Minimap& map = *new Minimap;          // for as long as the probe runs
+        if (map.m_maps.empty())
+            for (size_t i = 0; i < kWorldMapAreas.size(); ++i) {
+                MinimapData data;
+                data.m_levels[0] = StringId(kWorldMapAreas[i].m_name);
+                MinimapScenario& its = map.m_maps.emplace_back(std::move(data));
+                for (size_t j = 0; j < MinimapScenario::kPins; ++j) its.m_pin_kinds[j] = j < i ? 0x80 : 0;
+            }
+        g_minimap = &map;
+        for (const WorldMapArea& area : kWorldMapAreas) g_game->m_board.set(StringId(area.m_levels).hash(), StringId((std::string(area.m_name) + "_discovered").c_str()), false);
+        g_game->m_board.set(StringId("s000_surface").hash(), StringId("s110_surfaceb_discovered"), false);
+        for (size_t i = 2; i < part.size(); ++i) {
+            if (part[i] == "s110_surfaceb") g_game->m_board.set(StringId("s000_surface").hash(), StringId("s110_surfaceb_discovered"), true);
+            for (const WorldMapArea& area : kWorldMapAreas)
+                if (part[i] == area.m_name) keep_as_known(StringId(area.m_levels), StringId(area.m_name));
+        }
+        for (size_t i = 0; i < kWorldMapAreas.size(); ++i) g_game->m_board.set(StringId("GAME").hash(), StringId((std::string(kWorldMapAreas[i].m_name) + "_PROGRESS").c_str()), int32_t(i) + 3);
+        g_game->m_scenario = StringId(part[1].c_str());
+        map.m_shown = map.find(g_game->m_scenario);
+    }
+    static void show_ways(CIngameMenu& m) {
+        for (size_t i = 0; i < m.m_areas.size(); ++i) {
+            if (!is_known(kWorldMapAreas[i])) continue;
+            std::string said = "from " + std::to_string(i);   // after its sounds
+            for (const CIngameMenu::KeptInput way : {CIngameMenu::kKeptUp, CIngameMenu::kKeptDown, CIngameMenu::kKeptLeft, CIngameMenu::kKeptRight}) {
+                WidgetEvent event{ObjectRef(), EventKind::kEntered, nullptr, false, EventPhase::kAtWidget};
+                m.m_area = &m.m_areas[i];
+                m.areas().go_to(m.m_areas[i], true, false, false);
+                way == CIngameMenu::kKeptUp ? m.on_go_up(event) : way == CIngameMenu::kKeptDown ? m.on_go_down(event) : way == CIngameMenu::kKeptLeft ? m.on_go_left(event) : m.on_go_right(event);
+                said += " " + std::to_string(m.m_chosen - m.m_areas.data());
+            }
+            std::printf("%s\n", said.c_str());
+        }
+    }
+};
 
 // The page of what she has, on the requests of status_page.py.
 struct StatusRequests {
@@ -1145,8 +1188,13 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             set_cutscene(true);                      // so that the menu rests
-        } else if (what == "hud" || what == "message_hud" || what == "pause" || what == "status" || what == "page") {
-            if (what == "pause" || what == "status" || what == "page") {
+        } else if (what == "hud" || what == "message_hud" || what == "pause" || what == "status" || what == "page" || what == "world") {
+            if (what != "hud" && what != "message_hud") {   // without a text a key comes out as itself, as something to tell the lines apart by
+                static const file::Registry no_files;
+                text::g_texts = new text::Texts(&no_files);
+                text::g_texts->start(0);
+            }
+            if (what == "pause" || what == "world" || what == "status" || what == "page") {
                 GameObject::s_modes.push_back(new MapMenuMode);
                 g_game->m_checkpoint_board.set(StringId("probe").hash(), StringId("from"), String("checkpoint"));
                 g_game->m_saved_board.set(StringId("probe").hash(), StringId("from"), String("save"));
@@ -1286,6 +1334,27 @@ int main() {
             std::printf("\n");
         } else if (what == "ingame_steps") {
             step_ingame(ingame_menu(ingame), ingame_parts, std::stoi(part[1]));
+        } else if (what == "world_knows") {
+            WorldRequests::know(part);
+        } else if (what == "world_map") {
+            std::printf("map %s\n", g_minimap->area() ? g_minimap->area()->c_str() : "-");
+        } else if (what == "world_ways") {
+            WorldRequests::show_ways(ingame_menu(ingame));
+        } else if (what == "world_legend") {
+            for (size_t i = 0; i < kLegendSigns; ++i) g_game->m_board.set(StringId("Legend").hash(), StringId(WorldRequests::kSigns[i]), std::stoi(part[1 + i]));
+        } else if (what == "world_pad") {
+            devices.m_pad.m_status.m_held = uint32_t(std::stoul(part[1]));
+            devices.m_pad.m_status.m_y = int16_t(std::stoi(part[2]));
+        } else if (what == "world_list") {
+            const CIngameMenu& menu = ingame_menu(ingame);
+            std::printf("list"), show(menu.m_list_speed), std::printf(" %d %d\n", menu.m_list_scrolls, menu.m_list.get()->m_focusable);
+        } else if (what == "world_glides") {
+            const_cast<CIngameMenu&>(ingame_menu(ingame)).m_list_speed = std::stof(part[1]);
+        } else if (what == "world_drawn") {
+            const CIngameMenu& menu = ingame_menu(ingame);
+            for (size_t i = 0; i < kLegendSigns; ++i) std::printf("%d%d", int(menu.m_list_rows[i]->m_blending), int(menu.m_list_icons[i]->m_blending));
+            for (const char* const line : {"ListBoundaryTop", "ListBoundaryBot"}) std::printf("%d", int(find_part<CSprite>(*menu.m_list.get(), StringId(line))->m_blending));
+            std::printf("\n");
         } else if (what == "ride_knows") {           // on the requests of ride_state.py
             g_game->m_board.clear();
             for (size_t i = 1; i < part.size(); ++i) {

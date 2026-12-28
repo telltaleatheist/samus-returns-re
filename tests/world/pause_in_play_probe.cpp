@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
-// shown; the pages that aren't there yet are asked for and change nothing. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
+// shown; the map of the world shows another area's map, the legend is scrolled, and the page that isn't there yet is asked for and changes nothing. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
 // checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
 // before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -26,6 +26,9 @@
 #include "game/menus/label.h"
 #include "game/menus/menu_calls.h"
 #include "game/menus/menu_text.h"
+#include "game/menus/menu_looks.h"
+#include "game/menus/world_map_areas.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -47,7 +50,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2600, kTooLong = 500;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 3600, kTooLong = 500;
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
 std::string wrong_ones;
@@ -112,6 +115,26 @@ int asked_for_controls = 0;
 std::map<std::string, std::string> written;
 const std::string kStation = "ST_SaveStation_004";
 bool is_free() { return plays() && samus()->on && !dynamic_cast<const CInputComponent*>(samus()->way(Way::kInput))->is_input_ignored(); }
+
+bool is_area(size_t which) { return menu().m_area == &menu().m_areas[which] && menu().m_chosen == menu().m_area; }
+bool shows_areas(std::initializer_list<size_t> which) {
+    for (size_t i = 0; i < menu().m_areas.size(); ++i)
+        if (menu().m_areas[i].m_base->m_own.m_enabled != (std::ranges::find(which, i) != which.end())) return false;
+    return true;
+}
+bool is_text(const CLabel& line, const char16_t* key) { return line.m_given == key && !line.m_text.empty() && (line.m_text != line.m_given || line.m_given == u"???"); }
+bool is_line(const char16_t* key) {
+    const auto* const line = dynamic_cast<const CLabel*>(menu().m_of_map.front().get());
+    return line && line->m_own.m_enabled && is_text(*line, key);
+}
+bool map_is_of(const char* level) { return g_minimap->area() && *g_minimap->area() == StringId(level); }
+bool is_row(size_t which, const char16_t* key) { return menu().m_list_rows[which]->m_own.m_enabled && menu().m_list_icons[which]->m_own.m_enabled && is_text(*menu().m_list_texts[which], key); }
+float alpha_of_row(size_t which) { return menu().m_list_texts[which]->m_own.m_color.a; }
+float list_is_at() { return menu().m_list.get()->m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin).y; }
+void set_legend(const std::map<std::string, int32_t>& known) {
+    for (const char* const sign : {"savestation", "item_missiletank", "teleporter", "energyrecharge", "doorchargeright", "doormissileright", "item_ship", "doorpowerright", "systemmechdna", "itemsphere", "itemenabled", "husk"})
+        g_game->m_board.set(StringId("Legend").hash(), StringId(sign), known.contains(sign) ? known.at(sign) : int32_t{0});
+}
 
 bool has_only(std::initializer_list<size_t> which) {
     const auto& items = menu().m_items;
@@ -180,8 +203,50 @@ const std::vector<Part>& all_parts() {
              check(title.m_given == u"#GUI_AREA_SURFACE_TITLE" && !title.m_text.empty() && title.m_text != title.m_given && menu().m_percent_text.get()->m_text == u"0.0%" && menu().m_pins_text.get()->m_text == u"0",
                    "the menu names the area, where nothing was found and no mark was put");
          }},
-        {"the pages", {"a", "l", "right", "a", "right", "a"}, for_steps(20), [] {
-             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, nor L while she has no Aeion ability, and the D-pad goes along the buttons, past the amiibo's");
+        {"the map of the world", {"a"}, in(CIngameMenu::kWorldMapPage), [] {
+             check(is_area(0) && shows_areas({0}) && is_line(u"#GUI_AREA_SURFACE"), "A: the map of the world, with the surface alone, which is chosen and named");
+             check(!g_map_view->shows_in_pause() && g_one_view->over_map({0, 0, 1920, 1080}).empty() && menu().m_percent_text.get()->m_text == u"0.0%", "our map makes way, and what was found there is said once");
+         }},
+        {"no other", {"stick up", "stick right", "down"}, for_steps(4), [] {
+             check(is_area(0), "no way leads to an area that she doesn't know");
+             for (const char* const area : {"s010_area1", "s030_area3"}) keep_as_known(g_minimap->find(StringId(area))->m_data.m_name, StringId(area));
+         }},
+        {"B on it", {"b"}, for_steps(20), [] { check(is_in(CIngameMenu::kPause) && map_is_of("s000_surface") && g_map_view->shows_in_pause() && g_game->is_paused(), "B: the menu before, with her own map"); }},
+        {"area 1", {"a", "down"}, for_steps(4), [] {
+             check(is_in(CIngameMenu::kWorldMapPage) && is_area(1) && shows_areas({0, 1, 3}) && is_line(u"#GUI_AREA_AREA_1") && map_is_of("s000_surface"), "the areas that she knows by now are there, and the D-pad's down chooses the next");
+         }},
+        {"its map", {"a"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && map_is_of("s010_area1") && g_map_view->shows_in_pause() && menu().m_title_line.get()->m_given == u"#GUI_AREA_AREA_1_TITLE" && g_game->m_scenario == StringId("s000_surface"), "A: its map is shown, and named, and she is where she was");
+         }},
+        {"B from there", {"b"}, plays, [] { check(map_is_of("s000_surface") && !g_game->is_paused(), "B: the game, with her own map again"); }},
+        {"by the keyboard", {"key Return", "key L", "key S"}, for_steps(4), [] { check(is_in(CIngameMenu::kWorldMapPage) && is_area(1), "by a keyboard as well: Return, L and S choose the area"); }},
+        {"and an arrow", {"key Up", "key Down", "key L"}, in(CIngameMenu::kPause), [] { check(map_is_of("s010_area1"), "the arrows too, and L shows its map"); }},
+        {"what she has there", {"key E"}, in(CIngameMenu::kStatusPage), [] { check(!g_map_view->shows_in_pause(), "from its map to what she has"); }},
+        {"and to play", {"key K"}, plays, [] { check(map_is_of("s000_surface"), "and from there to the game, with her own map"); }},
+        {"the markers", {"start", "l", "right", "a", "right"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the page of the markers isn't there and changes nothing, nor does L while she has no Aeion ability, and the D-pad goes along the buttons, past the amiibo's");
+             set_legend({});
+         }},
+        {"the legend", {"a"}, in(CIngameMenu::kLegendPage), [] {
+             check(is_row(0, u"#GUI_LEGEND_SAMUS") && is_row(1, u"#GUI_LEGEND_SAMUS_STARSHIP") && !menu().m_list_rows[2]->m_own.m_enabled && !menu().m_list_scrolls, "A: the legend; at the start it has her and her ship, and nothing to scroll");
+             check(!g_map_view->shows_in_pause() && g_one_view->over_map({0, 0, 1920, 1080}).empty() && g_one_view->shown() == OneView::Shown::kMenu, "and our map makes way");
+         }},
+        {"B on that", {"b"}, in(CIngameMenu::kPause), [] { set_legend({{"savestation", 1}, {"item_missiletank", 2}, {"teleporter", 2}, {"energyrecharge", 2}, {"doorchargeright", 2}, {"doormissileright", 1}, {"systemmechdna", 2}, {"itemsphere", 2}, {"itemenabled", 2}, {"husk", 2}}); }},
+        {"more signs", {"key L"}, in(CIngameMenu::kLegendPage), [] {
+             check(is_row(1, u"#GUI_LEGEND_MISSILE_POD") && is_row(5, u"???") && menu().m_list_scrolls && list_is_at() == 0, "what was on the map is there, with ??? for what she doesn't know yet, and now it goes on below");
+         }},
+        {"an arrow down", {"key Down", "key S"}, for_steps(10), [] {
+             check(list_is_at() < 0 && list_is_at() > 0.75f - menu().m_list.get()->m_own.m_size.y, "a keyboard's arrow down and S move it on");
+             SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 32767);
+         }},
+        {"down", {}, for_steps(40), [] {
+             SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 0);
+             check(list_is_at() < -0.5f && list_is_at() == 0.75f - menu().m_list.get()->m_own.m_size.y, "the stick, held down, to its end");
+             check(alpha_of_row(4) == 0 && alpha_of_row(6) == 1 && alpha_of_row(11) == 1, "where a row that has gone under the menu's bar isn't seen");
+         }},
+        {"up", {"up"}, for_steps(10), [] { check(list_is_at() > 0.75f - menu().m_list.get()->m_own.m_size.y, "and the D-pad's up back"); }},
+        {"back from it", {"b"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && g_map_view->shows_in_pause() && map_is_of("s000_surface") && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "B: the map again, with the same button chosen");
          }},
         {"what she has", {"r"}, in(CIngameMenu::kStatusPage), [] {
              check(has_only({0, 7}) && picture_of_her() == "Samus_power", "R: what Samus has; at the start the Power Beam and missiles, and her suit without anything");
@@ -379,7 +444,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 66;
+    constexpr int kChecks = 85;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

@@ -140,7 +140,7 @@ struct BigMenuButtons {
     void go_to_item(BigMenuButton& item, bool at_once);
     // How that one glows, or one that no longer is chosen changes back. @ 0x004D74F4, 0x00491B58
     void step(BigMenuButton& button, float seconds);
-    // The same for an area of the map, which is only ever chosen at once: it glows in another time. @ 0x004916D4
+    // The same for an area of the map, which flashes and glows in another time. @ 0x004916D4
     void step_area(BigMenuButton& area, float seconds);
     // The two lines around the chosen one. @ 0x004DA958, 0x00492EDC
     void step_lines() const;

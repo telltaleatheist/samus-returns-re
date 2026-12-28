@@ -43,6 +43,7 @@ def make():
     put(word(ms.GAME) + 0x318, SCENARIO := allocate(0x20))
     put(SCENARIO + 0xC, word(name_id("s010_area1")))
     put(word(word(ms.DEVICES)), 0x6E6B88)             # a pad with nothing held
+    uc.mem_write(word(ms.TEXTS) + 0x3D, b"\1")        # started, with no texts: a key comes out as itself
     for address, does in stands.items():
         known = address in sc.CALLED
         sc.CALLED[address] = does

@@ -35,6 +35,7 @@ void CIngameMenu::on_start() {
     find_status();
     find_abilities();
     find_world_map();
+    find_list();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
 }
@@ -178,7 +179,7 @@ void CIngameMenu::find_hud() {
     for (size_t i = 0; i < m_energy_tanks.size(); ++i) keep_part(m_energy_tanks[i], tanks, "Tank" + std::to_string(i + 1));
 }
 
-// Left out: what the original makes in code of the list of controls (0x2014), the map (0x0540) and the amiibo reader's among it.
+// Left out: what the original makes in code of the page of the controls, the map (0x0540) and the amiibo reader's among it.
 void CIngameMenu::find_others() {
     const auto keep = [](std::vector<PartRef<CDisplayObject>>& kept, const CDisplayObjectContainer* in, std::initializer_list<const char*> names,
                          std::initializer_list<const char*> ends = {""}) {
@@ -200,7 +201,7 @@ void CIngameMenu::find_others() {
     if (CDisplayObject* const reader = part_of<CDisplayObject>(screen, "AmiiboReader")) reader->set_enabled(false);
 }
 
-// Left out: the marks of the teleporters, which nothing that is ported shows. In the original 0x0014F5AC switches them off.
+// Left out: the marks of the teleporters, which the map of the world shows. In the original 0x0014F5AC switches them off.
 void CIngameMenu::find_world_map() {
     CDisplayObjectContainer* const map = keep_part(m_world_map, m_middle.get(), "WorldMapComposition");
     if (map) map->set_size({1, 1});

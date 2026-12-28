@@ -58,7 +58,7 @@ void CIngameMenu::enter_ride() {
     for (size_t i = 0; i < m_areas.size(); ++i) {
         const WorldMapArea& area = kWorldMapAreas[i];
         if (!m_areas[i].m_base || section != StringId(area.m_levels)) continue;
-        place(m_samus_on_map.get(), {area.m_samus.x - 0.025f, area.m_samus.y - 0.025f});
+        place_her_on_map(area);
         for (const PartRef<CDisplayObject>& part : m_of_map)
             if (auto* const label = dynamic_cast<CLabel*>(part.get())) label->set_text(String(area.m_text));
         m_area = &m_areas[i];
@@ -109,8 +109,7 @@ void CIngameMenu::step_elevator() {
 void CIngameMenu::step_ride(float seconds) {
     step_message(seconds);
     step_elevator();
-    m_on_map_seconds += seconds;
-    paint(m_samus_on_map.get(), mix(kWhite, {1.25f, 1.25f, 1.25f, 1.5f}, ease(back_and_forth(m_on_map_seconds * 1.5f))));
+    glow_her_on_map(seconds);
     BigMenuButtons all = areas();
     for (BigMenuButton& area : m_areas)
         if (area.m_base && area.m_base->m_own.m_enabled) all.step_area(area, seconds);

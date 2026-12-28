@@ -45,6 +45,8 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
                                                  &M::change_after_death_b, &M::ignore, &M::accept_after_death};
     static constexpr IngameMenuState ride{&M::enter_ride, &M::leave_ride, &M::step_ride, &M::change_ride, &M::change_ride, &M::decline_message, &M::accept_message};
+    static constexpr IngameMenuState world_map{&M::enter_world_map, &M::leave_world_map, &M::step_world_map, &M::change_world_map_a, &M::change_world_map_b, &M::go_back_world_map, &M::accept_world_map};
+    static constexpr IngameMenuState legend{&M::enter_legend, &M::leave_legend, &M::step_legend, &M::change_legend_a, &M::change_world_map_b, &M::go_back_world_map, &M::ignore};
     switch (number) {
         case kResting: return &play;
         case kPlay: return &hud;
@@ -53,8 +55,10 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
         case kPause: return &pause;
         case kAbilitiesPage: return &abilities;
         case kStatusPage: return &status;
+        case kWorldMapPage: return &world_map;
         case kNewAbilityPage: return &new_ability;
         case kNewItemPage: return &new_item;
+        case kLegendPage: return &legend;
         case kRestartAtCheckpoint: return &restart_at_checkpoint;
         case kRestartAtSave: return &restart_at_save;
         case kAfterDeath: return &after_death;

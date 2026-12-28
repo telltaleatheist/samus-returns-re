@@ -38,6 +38,9 @@ int part_of(int whole, int percent) { return static_cast<int>(std::lround(double
 struct Known {
     float left = 1e9f, top = 1e9f, right = 0, bottom = 0;
 };
+// Samus is on it: the pause menu and a teleporter show other areas too.
+bool is_hers(const Minimap& map) { return g_game && map.m_shown == const_cast<Minimap&>(map).find(GameObject::blackboard_section_of(g_game->m_scenario)); }
+
 Known known_of(const Minimap& map, const StationChoice::Station* station) {
     Known known;
     MinimapScenario& its = *map.m_shown;
@@ -48,7 +51,7 @@ Known known_of(const Minimap& map, const StationChoice::Station* station) {
     for (int32_t row = 0; row < its.m_data.m_rows; ++row)
         for (int32_t column = 0; column < its.m_data.m_columns; ++column)
             if (const MinimapCell& cell = *its.cell(column, row); cell.m_square && cell.m_state & 3) add(column, row);
-    if (map.m_last_column >= 0) add(map.m_last_column, map.m_last_row);
+    if (map.m_last_column >= 0 && is_hers(map)) add(map.m_last_column, map.m_last_row);
     if (station) add(station->column, station->row);
     return known;
 }
@@ -163,7 +166,8 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
         if (shows_in_pause_) at = g_one_view ? g_one_view->map_place(view, settings_.whole_width) : ViewRect{};
         const int strip = choice_.is_open() ? part_of(at.height, kNamesHeight) : 0;
-        const Known known = known_of(*g_minimap, choice_.is_open() && !choice_.stations().empty() ? &choice_.chosen() : nullptr);
+        Known known = known_of(*g_minimap, choice_.is_open() && !choice_.stations().empty() ? &choice_.chosen() : nullptr);
+        if (known.left > known.right) known = {0, 0, float(data.m_columns), float(data.m_rows)};     // nothing of it is
         const float across = known.right - known.left + 2, down = known.bottom - known.top + 2;
         square = std::min({float(at.width) / across, float(at.height - 2 * strip) / down, float(view.height) / kOriginalHeight * 10 * float(settings_.whole_zoom) / 100});
         middle = {(known.left + known.right) / 2, (known.top + known.bottom) / 2};
@@ -180,9 +184,11 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     square = std::max(1.0f, std::floor(square));                     // whole pixels, so that the squares' lines are all as wide
     const float left = std::round(float(at.width) / 2 - middle.x * square), top = std::round(float(at.height) / 2 - middle.y * square);
 
+    const bool hers = is_hers(*g_minimap);
     draw_ground(renderer, at, float(solid) / 100 * stays, height);
     Panel map(at);
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
+        if (each.m_is_her && !hers) continue;
         Color color = each.m_color;
         if (!each.m_is_her) color.a *= stays;
         map.add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);

@@ -69,7 +69,7 @@ void CIngameMenu::show_play() {
 
 // Of all that the states show nothing is left but the map's, and that isn't seen yet.
 void CIngameMenu::show_map_alone() {
-    enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_left, m_bottom_ornament_right, m_middle);
+    enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_left, m_bottom_ornament_right, m_middle, m_elevator_light, m_samus_on_map);
     set_title("#GUI_WORLDMAP");
     for (CDisplayObjectContainer* const part : {m_top.get(), m_bottom.get(), m_middle.get()}) paint(part, {1, 1, 1, 0});
     place(m_middle.get(), {0, 0.125f});

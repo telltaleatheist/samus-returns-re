@@ -14950,7 +14950,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044E194	2212	88		815	gui	high	file 815: between 0044E028 and 0044EA68	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0044EA38	44	4		815	gui	high	file 815: between 0044E028 and 0044EA68			
 0044EA64	4			815	gui	high	file 815: between 0044E028 and 0044EA68			
-0044EA68	2256	20		815	gui	high	file 815: reads its variable 007948B4			
+0044EA68	2256	20		815	gui	high	file 815: reads its variable 007948B4	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::choose_area	world_map_page_of_the_dump pause_in_play	
 0044F338	340	32		815	gui	high	file 815: reads its variable 00794AA4			
 0044F48C	760	80		815	gui	high	file 815: between 0044F338 and 0044F854			
 0044F784	4			815	gui	high	file 815: between 0044F338 and 0044F854			
@@ -14958,21 +14958,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044F824	48			815	gui	high	file 815: between 0044F338 and 0044F854	src/game/menus/ingame_menu.h decline_message	message_window_of_the_dump	
 0044F854	184	28		815	gui	high	file 815: reads its variable 00755564	src/game/menus/message_window.cpp MessageWindow::answer	message_window_of_the_dump	
 0044F90C	240	8		815	gui	high	file 815: between 0044F854 and 0044FA4C	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_play	hud_of_the_dump, ingame_menu_of_the_dump	
-0044F9FC	80	8		815	gui	high	file 815: between 0044F854 and 0044FA4C			
+0044F9FC	80	8		815	gui	high	file 815: between 0044F854 and 0044FA4C	src/game/menus/ingame_menu_legend.cpp CIngameMenu::leave_legend	world_map_page_of_the_dump pause_in_play	
 0044FA4C	608	36		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_pause.cpp CIngameMenu::accept_pause	pause_menu_of_the_dump pause_in_play	
 0044FCAC	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_pause.cpp CIngameMenu::go_back_pause	pause_menu_of_the_dump pause_in_play	
 0044FD3C	124			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp	ingame_menu_of_the_dump	
 0044FDB8	616			815	gui	high	file 815: between 0044FD3C and 004506E0	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_options	pause_menu_of_the_dump pause_in_play	00450020
 00450020	1584	68		815	gui	high	file 815: between 0044FD3C and 004506E0			
 00450650	144			815	gui	high	file 815: between 0044FD3C and 004506E0	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
-004506E0	264	28		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_status.cpp CIngameMenu::leave_status	status_page_of_the_dump pause_in_play	
+004506E0	264	28		815	gui	high	file 815: reads its variable 007951B8	src/game/menus/ingame_menu_status.cpp CIngameMenu::leave_status	status_page_of_the_dump pause_in_play world_map_page_of_the_dump	
 004507E8	2376	88		815	gui	high	file 815: reads its variable 00794A94			
 00451130	68	4	create	815	gui	high	class 00794714: create			
 00451174	4			815	gui	high	file 815: between 00451130 and 00451428			
 00451178	324	28		815	gui	high	file 815: between 00451130 and 00451428	src/game/menus/ingame_menu_pause.cpp CIngameMenu::restart	pause_menu_of_the_dump pause_in_play	
 004512BC	324	60		815	gui	high	file 815: between 00451130 and 00451428	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
 00451400	40			815	gui	high	file 815: between 00451130 and 00451428	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
-00451428	3652	136		815	gui	high	file 815: reads its variable 007957BC			
+00451428	3652	136		815	gui	high	file 815: reads its variable 007957BC	src/game/menus/ingame_menu_legend.cpp CIngameMenu::enter_legend	world_map_page_of_the_dump pause_in_play	
 0045226C	324	28		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_question.cpp CIngameMenu::accept_sure_to_leave	pause_menu_of_the_dump pause_in_play	
 004523B0	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_question.cpp CIngameMenu::go_back_sure_to_leave	pause_menu_of_the_dump pause_in_play	
 00452440	4			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
@@ -14989,7 +14989,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00453ECC	4			815	gui	high	file 815: between 00453638 and 00453ED0	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 00453ED0	240	12		815	gui	high	file 815: reads its variable 007952F8	src/game/menus/ingame_menu_ride.cpp leave_ride	ride_state_of_the_dump elevator_in_play	
 00453FC0	312	36		815	gui	high	file 815: between 00453ED0 and 00454150	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
-004540F8	88	4		815	gui	high	file 815: between 00453ED0 and 00454150			
+004540F8	88	4		815	gui	high	file 815: between 00453ED0 and 00454150	src/game/menus/ingame_menu_legend.cpp CIngameMenu::step_legend	world_map_page_of_the_dump pause_in_play	
 00454150	996	68		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::ask	message_window_of_the_dump new_game_in_play	
 00454534	76			815	gui	high	file 815: between 00454150 and 00454580			
 00454580	532	24		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_pause.cpp CIngameMenu::accept_options	pause_menu_of_the_dump pause_in_play	
@@ -15000,7 +15000,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00455278	440	4		815	gui	high	file 815: between 00454794 and 00455834	src/game/menus/ingame_menu_status.cpp CIngameMenu::step_status	status_page_of_the_dump pause_in_play	
 00455430	412	4		815	gui	high	file 815: between 00454794 and 00455834	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::choose_at_once	new_item_pages_of_the_dump pause_in_play	
 004555CC	616	8		815	gui	high	file 815: between 00454794 and 00455834	src/game/menus/menu_buttons.cpp BigMenuButtons::go_to_item	status_page_of_the_dump pause_in_play	
-00455834	948	68		815	gui	high	file 815: reads its variable 0075561C			
+00455834	948	68		815	gui	high	file 815: reads its variable 0075561C	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::leave_world_map	world_map_page_of_the_dump pause_in_play	
 00455BE8	144	20		815	gui	high	file 815: reads its variable 00755564			
 00455C78	1916	52		815	gui	high	file 815: between 00455BE8 and 0045648C			
 004563F4	152	4		815	gui	high	file 815: between 00455BE8 and 0045648C			
@@ -15008,7 +15008,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046A354	1856	108		815	gui	high	file 815: reads its variable 0079530C	src/game/menus/ingame_menu_ride.cpp enter_ride	ride_state_of_the_dump elevator_in_play	
 0046AA94	196	24		815	gui	high	file 815: between 0046A354 and 0046B470			
 0046AB58	2328	96		815	gui	high	file 815: between 0046A354 and 0046B470	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
-0046B470	144	20		815	gui	high	file 815: reads its variable 00755564			
+0046B470	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_back_world_map	world_map_page_of_the_dump pause_in_play	
 0046B500	16			815	gui	high	file 815: between 0046B470 and 0046B510			0046B510
 0046B510	520	24		815	gui	high	file 815: reads its variable 0075558C	src/game/menus/ingame_menu_status.cpp CIngameMenu::accept_status	status_page_of_the_dump pause_in_play	
 0046B718	928	80		815	gui	high	file 815: reads its variable 0079553C			
@@ -15021,8 +15021,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046DA24	16			815	gui	high	file 815: between 0046D95C and 0046DA34	src/game/menus/ingame_menu_status.cpp CIngameMenu::accept_status	status_page_of_the_dump pause_in_play	
 0046DA34	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_status.cpp CIngameMenu::go_back_status	status_page_of_the_dump pause_in_play	
 0046DAC4	128	24		815	gui	high	file 815: between 0046DA34 and 0046DFAC			
-0046DB44	1128	124		815	gui	high	file 815: between 0046DA34 and 0046DFAC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::name_area	pause_menu_of_the_dump	
-0046DFAC	5784	556		815	gui	high	file 815: reads its variable 00755664			
+0046DB44	1128	124		815	gui	high	file 815: between 0046DA34 and 0046DFAC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::name_area	pause_menu_of_the_dump world_map_page_of_the_dump	
+0046DFAC	5784	556		815	gui	high	file 815: reads its variable 00755664	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::enter_world_map	world_map_page_of_the_dump pause_in_play	
 0046F644	68	4		815	gui	high	class 00794714: vtable			
 0046F688	324	28		815	gui	high	file 815: between 0046F644 and 0046FEAC			
 0046F7CC	1616	64		815	gui	high	file 815: between 0046F644 and 0046FEAC	src/game/menus/ingame_menu_ride.cpp step_ride	ride_state_of_the_dump elevator_in_play	
@@ -15043,7 +15043,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00470CBC	60			815	gui	high	file 815: between 00470A5C and 00470CF8			
 00470CF8	1196	100		815	gui	high	file 815: reads its variable 00794CD4	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::step_aeion	hud_of_the_dump, drops_in_play	
 004711A4	4			815	gui	high	file 815: between 00470CF8 and 004714E0			004711A8
-004711A8	824	20		815	gui	high	file 815: between 00470CF8 and 004714E0			
+004711A8	824	20		815	gui	high	file 815: between 00470CF8 and 004714E0	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::step_world_map	world_map_page_of_the_dump pause_in_play	
 004714E0	144	20		815	gui	high	file 815: reads its variable 00755564			
 00471570	260	20		815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump samus_dies	
 00471674	56			815	gui	high	file 815: between 004714E0 and 004716DC	src/game/menus/ingame_menu.h accept_message		
@@ -15070,8 +15070,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00474468	1128	56		815	gui	high	file 815: reads its variable 00755588	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 004748D0	4400	40		815	gui	high	file 815: reads its variable 00795118			
 00475A00	1672	44		815	gui	high	file 815: between 004748D0 and 00476088			
-00476088	156	24		815	gui	high	file 815: reads its variable 00755560			
-00476124	144	20		815	gui	high	file 815: reads its variable 00755564			
+00476088	156	24		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::accept_world_map	world_map_page_of_the_dump pause_in_play	
+00476124	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_back_world_map	world_map_page_of_the_dump pause_in_play	
 004761B4	52			815	gui	high	file 815: between 00476124 and 00476C04			
 004761E8	52			815	gui	high	file 815: between 00476124 and 00476C04			
 0047621C	144	4		815	gui	high	file 815: between 00476124 and 00476C04	src/game/menus/ingame_menu_ride.cpp set_elevator	ride_state_of_the_dump elevator_in_play	
@@ -15102,12 +15102,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00479354	16			815	gui	high	file 815: between 00478E98 and 00479374	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::set_ammo	hud_of_the_dump, drops_in_play	
 00479364	16			815	gui	high	file 815: between 00478E98 and 00479374	src/game/menus/ingame_menu_status.cpp CIngameMenu::accept_status	new_item_pages_of_the_dump pause_in_play	
 00479374	160	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::go_back_from_new	new_item_pages_of_the_dump pause_in_play	
-00479414	52			815	gui	high	file 815: between 00479374 and 004796E0			
+00479414	52			815	gui	high	file 815: between 00479374 and 004796E0	src/game/menus/ingame_menu.cpp	world_map_page_of_the_dump	
 00479448	340	28		815	gui	high	file 815: between 00479374 and 004796E0			
 0047959C	212	4		815	gui	high	file 815: between 00479374 and 004796E0			
 00479670	112	12		815	gui	high	file 815: between 00479374 and 004796E0			
 004796E0	4			815	gui	high	class 00794714: vtable			004796E4
-004796E4	1120	20		815	gui	high	file 815: reads its variable 00755578			
+004796E4	1120	20		815	gui	high	file 815: reads its variable 00755578	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_along_areas	world_map_page_of_the_dump pause_in_play	
 00479B44	44	4		815	gui	high	file 815: between 004796E4 and 00479BA8			
 00479B70	56			815	gui	high	file 815: between 004796E4 and 00479BA8	src/game/menus/ingame_menu.h accept_message	message_window_of_the_dump new_game_in_play	00479BA8
 00479BA8	352	56		815	gui	high	file 815: reads its variable 00755560	src/game/menus/message_window.cpp MessageWindow::answer	message_window_of_the_dump new_game_in_play	
@@ -15124,12 +15124,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047A6C0	1744	80		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::draw_aeion	hud_of_the_dump, drops_in_play	
 0047AD90	848	4		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047B0E0	660	28		815	gui	high	file 815: between 0047A188 and 0047BC98			
-0047B374	1980	44		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
+0047B374	1980	44		815	gui	high	file 815: between 0047A188 and 0047BC98	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump world_map_page_of_the_dump	
 0047BB30	360	20		815	gui	high	file 815: between 0047A188 and 0047BC98			
 0047BC98	140	20		815	gui	high	file 815: reads its variable 00755568	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::show_new_item	new_item_pages_of_the_dump pause_in_play	
 0047BD24	8			815	gui	high	file 815: between 0047BC98 and 0047C024			0047BD2C
 0047BD2C	132	4		815	gui	high	file 815: between 0047BC98 and 0047C024			
-0047BDB0	628	28		815	gui	high	file 815: between 0047BC98 and 0047C024			
+0047BDB0	628	28		815	gui	high	file 815: between 0047BC98 and 0047C024	src/game/menus/ingame_menu_legend.cpp CIngameMenu::change_legend_a	world_map_page_of_the_dump pause_in_play	
 0047C024	6308	200		815	gui	high	file 815: reads its variable 00795118			
 0047D8C8	4004	68		815	gui	high	file 815: between 0047C024 and 0047E86C			
 0047E86C	3160	160		815	gui	high	file 815: reads its variable 00755684			
@@ -15155,11 +15155,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00484200	180	4		815	gui	high	file 815: between 00483CC0 and 00484368			
 004842B4	180	4		815	gui	high	file 815: between 00483CC0 and 00484368			
 00484368	4			815	gui	high	class 00794714: vtable			0048436C
-0048436C	1188	20		815	gui	high	file 815: reads its variable 00755578			
+0048436C	1188	20		815	gui	high	file 815: reads its variable 00755578	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_along_areas	world_map_page_of_the_dump pause_in_play	
 00484810	4			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp CIngameMenu::on_left_stick_up	status_page_of_the_dump pause_in_play	00484814
 00484814	1984	24		815	gui	high	file 815: reads its variable 00755570	src/game/menus/ingame_menu_status.cpp CIngameMenu::go_along_items	status_page_of_the_dump pause_in_play	
 00484FD4	4			815	gui	high	class 00794714: vtable			00484FD8
-00484FD8	536	20		815	gui	high	file 815: reads its variable 00755578			
+00484FD8	536	20		815	gui	high	file 815: reads its variable 00755578	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_along_areas	world_map_page_of_the_dump pause_in_play	
 004851F0	304	28		815	gui	high	file 815: reads its variable 00755568			
 00485320	96			815	gui	high	file 815: between 004851F0 and 00487330			
 00485380	244	8		815	gui	high	file 815: between 004851F0 and 00487330			
@@ -15171,7 +15171,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00485FD0	1872	80		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_pause.cpp CIngameMenu::say_what_was_found	pause_menu_of_the_dump	
 00486720	12			815	gui	high	file 815: between 004851F0 and 00487330			0048672C
 0048672C	1044	32		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
-00486B40	52			815	gui	high	file 815: between 004851F0 and 00487330			
+00486B40	52			815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu.cpp	world_map_page_of_the_dump	
 00486B74	584	32		815	gui	high	file 815: between 004851F0 and 00487330			
 00486DBC	4			815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_ride.cpp step_ride	ride_state_of_the_dump elevator_in_play	00486DC0
 00486DC0	576	24		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_ride.cpp change_ride	ride_state_of_the_dump elevator_in_play	
@@ -15186,7 +15186,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00488708	160	20		815	gui	high	file 815: reads its variable 00755560			
 004887A8	612	44		815	gui	high	file 815: reads its variable 007555A4	src/game/menus/message_window.cpp MessageWindow::wait_for_button	message_window_of_the_dump items_in_play	
 00488A0C	4			815	gui	high	class 00794714: vtable			00488A10
-00488A10	544	20		815	gui	high	file 815: reads its variable 00755578			
+00488A10	544	20		815	gui	high	file 815: reads its variable 00755578	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_along_areas	world_map_page_of_the_dump pause_in_play	
 00488C30	4			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu_input.cpp CIngameMenu::press_start	pause_menu_of_the_dump pause_in_play	00488C34
 00488C34	656	32		815	gui	high	file 815: reads its variable 00755568	src/game/menus/ingame_menu_input.cpp CIngameMenu::press_start	pause_menu_of_the_dump pause_in_play	
 00488EC4	624	24		815	gui	high	file 815: between 00488C34 and 00489ABC			
@@ -15201,7 +15201,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048A604	1724	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::step	message_window_of_the_dump new_game_in_play	
 0048ACC0	360	16		815	gui	high	file 815: between 0048A604 and 0048AE28	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::step_aeion_back	hud_of_the_dump	
 0048AE28	3808	52		815	gui	high	file 815: reads its variable 00795320			
-0048BD08	644	24		815	gui	high	file 815: between 0048AE28 and 0048C004			
+0048BD08	644	24		815	gui	high	file 815: between 0048AE28 and 0048C004	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::change_world_map_a	world_map_page_of_the_dump pause_in_play	
 0048BF8C	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BF90	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BF94	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
@@ -15246,7 +15246,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00491260	356	16		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 004913C4	480			815	gui	high	file 815: between 00490720 and 004921A4			
 004915A4	304	8		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
-004916D4	1156	48		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/menu_buttons.cpp BigMenuButtons::step_area	ride_state_of_the_dump elevator_in_play	
+004916D4	1156	48		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/menu_buttons.cpp BigMenuButtons::step_area	ride_state_of_the_dump elevator_in_play world_map_page_of_the_dump	
 00491B58	1612	44		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 004921A4	652	60		815	gui	high	file 815: reads its variable 007951B8			
 00492430	84	4		815	gui	high	file 815: between 004921A4 and 00492484	src/game/menus/tutorial_window.cpp TutorialWindow::forget	tutorial_window	
@@ -15339,7 +15339,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049CCB0	356	36		815	gui	high	file 815: reads its variable 00755574	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::go_to_ability	new_item_pages_of_the_dump pause_in_play	
 0049CE14	64	8		815	gui	high	file 815: between 0049CCB0 and 0049CE54			
 0049CE54	312	28		815	gui	high	file 815: reads its variable 007951A4	src/game/menus/ingame_menu_play.cpp CIngameMenu::write_energy	hud_of_the_dump, drops_in_play	
-0049CF8C	972	52		815	gui	high	file 815: between 0049CE54 and 0049DFDC			
+0049CF8C	972	52		815	gui	high	file 815: between 0049CE54 and 0049DFDC	src/game/menus/ingame_menu_legend.cpp CIngameMenu::scroll_list	world_map_page_of_the_dump pause_in_play	
 0049D358	56	8		815	gui	high	file 815: between 0049CE54 and 0049DFDC			
 0049D390	432	36		815	gui	high	file 815: between 0049CE54 and 0049DFDC	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 0049D540	64	8		815	gui	high	file 815: between 0049CE54 and 0049DFDC			
@@ -15361,7 +15361,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049E70C	1856	80		815	gui	high	file 815: reads its variable 007556A4			
 0049EE4C	60	8		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0049EE88	216	28		815	gui	high	file 815: between 0049E70C and 0049EF60	src/game/menus/ingame_menu_question.cpp CIngameMenu::leave_sure_to_leave	pause_menu_of_the_dump pause_in_play	
-0049EF60	3384	84		815	gui	high	file 815: reads its variable 007951CC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_pause	pause_menu_of_the_dump pause_in_play status_page_of_the_dump	
+0049EF60	3384	84		815	gui	high	file 815: reads its variable 007951CC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::enter_pause	pause_menu_of_the_dump pause_in_play status_page_of_the_dump world_map_page_of_the_dump	
 0049FC98	64			815	gui	high	class 00794714: vtable	src/game/menus/ingame_menu.cpp	ingame_menu_of_the_dump	
 0049FCD8	240	28		815	gui	high	file 815: between 0049FC98 and 0049FDC8	src/game/menus/ingame_menu_question.cpp	ingame_menu_of_the_dump	
 0049FDC8	2896	32		815	gui	high	class 00794714: constructor			

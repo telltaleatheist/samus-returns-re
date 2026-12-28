@@ -31,6 +31,7 @@ void CIngameMenu::answer_message(bool yes) {
 // around the end have that of the other way.
 void CIngameMenu::go_along(bool down) {
     if (is_page_of_things() || keeps(down ? kKeptDown : kKeptUp)) return;   // there only the stick chooses
+    if (m_state == kWorldMapPage) return go_along_areas(down ? kKeptDown : kKeptUp);
     if (m_state != kOptions && m_state != kSureToLeave && m_state != kRestartAtCheckpoint && m_state != kRestartAtSave && m_state != kAfterDeath) return;
     struct Way {
         int8_t to[3];                                 // from 0, -1: none
@@ -81,6 +82,7 @@ void CIngameMenu::do_kept_input() {
         case kKeptBack: go_back(); break;
         case kKeptUp: case kKeptDown: case kKeptLeft: case kKeptRight:
             if (is_page_of_things()) go_along_items(KeptInput(m_kept_input));
+            else if (m_state == kWorldMapPage) go_along_areas(KeptInput(m_kept_input));
             else if (m_kept_input == kKeptUp || m_kept_input == kKeptDown) go_along(m_kept_input == kKeptDown);
             break;
         case kKeptStart: press_start(); break;
@@ -100,11 +102,11 @@ void CIngameMenu::on_start_button(WidgetEvent& event) { press_start(), event.m_s
 void CIngameMenu::on_r_button(WidgetEvent& event) { press_side(true), event.m_stopped = true; }
 void CIngameMenu::on_l_button(WidgetEvent& event) { press_side(false), event.m_stopped = true; }
 void CIngameMenu::on_go_left(WidgetEvent& event) {
-    if (!is_page_of_things()) keeps(kKeptLeft);
+    if (!is_page_of_things() && !keeps(kKeptLeft) && m_state == kWorldMapPage) go_along_areas(kKeptLeft);
     event.m_stopped = true;
 }
 void CIngameMenu::on_go_right(WidgetEvent& event) {
-    if (!is_page_of_things()) keeps(kKeptRight);
+    if (!is_page_of_things() && !keeps(kKeptRight) && m_state == kWorldMapPage) go_along_areas(kKeptRight);
     event.m_stopped = true;
 }
 void CIngameMenu::on_left_stick_left(WidgetEvent& event) { go_along_items(kKeptLeft), event.m_stopped = true; }
