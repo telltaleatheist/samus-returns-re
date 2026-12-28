@@ -132,8 +132,8 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), the state of the Grapple Beam, and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
-the dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
-0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
+the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
+[blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
 
 ## Samus jumps
 
@@ -210,7 +210,7 @@ looks to the wall, unless she aims down on a slant.
 
 Then her speed goes, and in the next step (0x36E3D4) she is put there, turned to the edge, plays "borderup" and counts as landed. The bosses' fights and the triggers' switch don't forbid it.
 
-**Left out by name:** what forbids the ball's way from an edge (the game's +0x130), and the blocks that she breaks by touching them (0x34CEB4; 0x5B3070 for a low edge).
+**Left out by name:** what forbids the ball's way from an edge (the game's +0x130).
 
 ## Samus crouches
 
@@ -566,7 +566,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`) |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): how much time and speed she keeps while slowed. Her speeds are fields of the component, not tunables | ported |
-| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count here, the Screw Attack in her gun part ([attacks.md](attacks.md), "What Samus does in a spin"). That it breaks blocks isn't ported: her gun part is asked which kinds it breaks (0x5B3048), by whom wasn't found |
+| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count here, the Screw Attack in her gun part ([attacks.md](attacks.md), "What Samus does in a spin"). The blocks that it breaks: [blocks.md](blocks.md), "The Screw Attack" |
 | her weapon and aim | entity +0x1A4, +0x1A8 | ported for the usual state, the free aim and the power beam ("Where she aims", [shots.md](shots.md)) |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 

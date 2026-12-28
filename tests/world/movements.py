@@ -1453,8 +1453,11 @@ def samus_in_levels(rng):
 
 def with_blocks():
     """From now on the original has the blocks of a level, too."""
+    before, breaks_with = guest.CALLED[0x1EB828], set()
     import blocks
-    of_blocks = lambda: int(guest.arg(1) == 0x798340 and guest.arg(0) in blocks.groups())  # noqa: E731
+
+    def of_blocks():
+        return int(guest.arg(1) == 0x798340 and guest.arg(0) in blocks.groups() or guest.arg(0) in breaks_with or before())
     for at in {*blocks.HOOKED, 0x12091C} & {*guest.HOOKS}:         # blocks.py hooks them once more; and one that is the original's own here
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[0x1EB828], guest.CALLED[0x1ED38C] = of_blocks, lambda: 0
@@ -1483,6 +1486,13 @@ def with_blocks():
                     guest.call(0x188D74, self.blocks, guest.new_name(guest.ARGUMENTS, b"bg_all"), 1)
             elif what == "X":
                 uc.mem_write(blocks.SPEED, more)
+            elif what == "}":                                     # her gun part, which is asked what she breaks (0x5B3048)
+                gun = word(self.entity + 0x1A4) or self.room("gun", 0x178)
+                guest.put(self.entity + 0x1A4, gun)
+                guest.put(gun, 0x6D28C0)
+                uc.mem_write(gun + 0x150, bytes([a]))
+                breaks_with.clear()
+                breaks_with.add(gun)
             elif what == "T":                                     # it wants a player who lives
                 handle, life = self.room("handle", 0x10), self.room("life", 0x60)
                 guest.put(handle + 8, self.entity)
@@ -1502,12 +1512,14 @@ def with_blocks():
             return self.lines()
 
         def lines(self):
-            lines = super().lines()
+            lines = [*super().lines()]
+            last = next((i for i, each in enumerate(lines) if each.startswith("actions ")), len(lines))
+            lines, after = lines[:last], lines[last:]
             for group in blocks.groups() if self.blocks else ():
                 every = [words(word(group + 0x3C) + 0x50 * i, 20) for i in range(word(group + 0x38))]
                 lines.append(f"blocks {word(group + 8)}" + bits(*(each for one in every for each in ((one[1] & 0x3FF) >> 5, one[14] & 0xFF, one[4], one[15], one[16])))
                              + f" walls {len(space.rows(word(group + 0xA4) + 0x44, 0x30))}")
-            return lines
+            return lines + after
 
     globals()["Original"] = WithBlocks
     return blocks
@@ -1616,6 +1628,58 @@ def samus_on_blocks(rng):
     return summary()
 
 
+def breaks_blocks(rng):
+    """The Screw Attack goes on and off as she falls, walks, runs and is thrown into blocks of every kind, from above, below and the sides (0x34CEB4, 0x5B3070)."""
+    blocks = with_blocks()
+    broken, whole = collections.Counter(), collections.Counter()
+
+    def one(what):
+        return lambda *_: found.update([what])
+    for at, what in {0x34CF1C: "blocks that she broke", 0x2C9430: "touches that might not slow her"}.items():
+        uc.hook_add(guest.UC_HOOK_CODE, one(what), begin=at, end=at)
+    level = a_box(b"floor", b"GENERIC", 9000, 200, 0, -500)
+    sides = [a_box(b"left", b"GENERIC", 100, 1400, -200, 200), a_box(b"right", b"GENERIC", 100, 1400, 800, 200)]
+    for turn in range(60):
+        both = Both(a_file(level, *sides), False)
+        both.make(made_up_samus(), player=SAMUS, greatest=90, follows=1)
+        some = blocks.KINDS[:9] if turn % 3 else [b"screw_attack", b"power_beam", b"undefined", b"weight"]
+        cells = [((100.0 * x, 100.0 * y), rng.choice(some)) for x in range(6) for y in range(6) if (y == 0 or rng.random() < 0.35)]
+        file = blocks.written([(len(cells), 1, [(kind, [((*at, 0.0), 0, 0.0, b"", b"")]) for at, kind in cells])], [(b"bg_all", [0])])
+        both.do("Q", len(file), more=file)
+        start(both, rng, (rng.uniform(-50, 650), rng.choice((720, 720, -250)), 0), rng.choice((-1, 1)))
+        both.do("}", 1)
+        on = True
+        for step in range(70):
+            if rng.random() < 0.08:
+                on = not on
+                both.do("}", int(on))
+            if step % 9 == 2:
+                both.do("v", more=floats(rng.choice((0, 300, -500, 900, -900)), rng.choice((0, 400, 900, 1500, -900)), 0))
+            if step % 11 == 5:
+                x = rng.choice((-1, 0, 1))
+                both.do("S", more=stick(x))
+            if step % 13 == 5:
+                both.do("X", more=floats(rng.choice((1, 1, 0.1))))
+            if step % 23 == 22:
+                both.do("R")
+            group, = blocks.groups()
+            state = lambda: [word(word(group + 0x3C) + 0x50 * i + 0x38) & 0xFF for i in range(len(cells))]  # noqa: E731
+            before = state()
+            both.do("T", more=floats(1 / 30))
+            then = found["blocks that she broke"]
+            both.step()
+            now = state()
+            if found["blocks that she broke"] > then:
+                broken.update(kind for (_, kind), was, is_now in zip(cells, before, now) if was != 2 and is_now == 2)
+            elif not on:
+                whole.update(kind for (_, kind), was, is_now in zip(cells, before, now) if was != 2 and is_now == 2)
+        found["runs"] += 1
+    found.update({f"{kind.decode()} broken": count for kind, count in broken.items()})
+    if not all(broken[kind] for kind in (b"screw_attack", b"power_beam", b"undefined")) or {*broken} - {b"screw_attack", b"power_beam", b"undefined", b"weight"} or {*whole} - {b"weight"}:
+        raise SystemExit(f"not what was meant: {broken} {whole} {summary()}")
+    return summary()
+
+
 def spiders(rng):
     """As the Spider Ball, with its button (0x40): over floors, walls, ceilings and round corners, of polygons, boxes and circles, on oil, on what turns and what goes away."""
     samus_wanted()
@@ -1671,4 +1735,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water, "spider": spiders}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "stands": stands, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "breaks": breaks_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level, "water": in_water, "spider": spiders}[sys.argv[1]](random.Random(sys.argv[1])))

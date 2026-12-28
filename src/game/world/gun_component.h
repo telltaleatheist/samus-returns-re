@@ -16,6 +16,7 @@ namespace msr::game {
 class CFireComponent;
 struct HeldEffect;
 struct Touch;
+enum class BlockKind : uint8_t;
 enum class HitResult : int32_t;
 
 // vtable 0x006CCC8C
@@ -54,6 +55,7 @@ class CGunComponent : public CComponent {
     // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects.
     // @ 0x002A7CE4
     void end_charge(bool fires);
+    virtual void cutscene_begins() { end_charge(false); }            // that takes her input. vtable +0x60. Left out: the sound of the ability that fires in bursts. @ 0x002AA260
     // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
     // @ 0x002ABAB4
     bool fill_charge(float locked_seconds = 0);
@@ -129,10 +131,15 @@ class CSamusGunComponent : public CGunComponent {
     void renew() override;                                           // @ 0x0034C0AC
     void step(float delta) override;                                 // @ 0x0034D41C
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
+    void cutscene_begins() override;                                 // @ 0x0034C198
 
     bool strikes_in_spin() const { return m_charged_spin || m_screw; }
     bool has_charged_spin() const { return m_charged_spin; }
     bool has_screw() const { return m_screw; }       // the Screw Attack is on
+    // The blocks that she breaks by touching them, with the Screw Attack alone. Whether that is one, and that it breaks if it is. docs/blocks.md
+    bool breaks(BlockKind kind) const;                               // vtable +0x9C. @ 0x005B3048
+    bool would_break(const Touch& touch) const;                      // @ 0x005B3070
+    bool break_block(const Touch& touch) const;                      // @ 0x0034CEB4
     // A creature is about to hurt her where she touches it: she strikes first. kSurvived: it hurts her all the same, but for the Screw Attack; else what comes of its attack. @ 0x0034BF3C
     HitResult meets(CEntity* who, const Touch& touch);
 

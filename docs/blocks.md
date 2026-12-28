@@ -79,6 +79,13 @@ Both rules outlast a level: nothing sets them back.
 - Unless time is slow or she hangs, she then falls: at 300 a second or faster, too late for a jump, and for 0.6 seconds she looks for a gap to fall into.
 - **Over a gap** (0x2C9DC0, 0x2DE6F4) the same goes for a block that held her until now, if the other side of the gap is 60 to 140 units away.
 
+**The Screw Attack.** While it is on, Samus breaks the blocks of the kinds `screw_attack`, `power_beam` and `undefined` by touching them (0x5B3048, which her gun part answers). A full charge in a spin breaks none. Her movement asks at four places:
+
+- **At the end of a move** (0x2CA028) each block of such a kind that she touched in it breaks (0x34CEB4), covered or not, and comes back as after a shot. The scripts' rules for weapons aren't asked.
+- **On the way** such a block doesn't take her speed (0x5B3070, from 0x2C9384), so she goes on through the gap.
+- **As ground** (0x2CAD70) it breaks before she can land on it.
+- **As an edge** it breaks and doesn't hold her (0x36EAE8), and as a low edge she doesn't step up on it (0x2C8EF4).
+
 **What is in the way** (0x1D8160): any shape on the layer "BREAKABLE_TILE_BLOCKER" that touches the block's cell; and Samus while she hangs on an edge within 110 to the side of the block's middle, on the side toward the block, and up to 100 below it, 200 while she climbs.
 
 **What is seen of a block** is a copy of the model for its kind, `maps/blocks/breakable_block_<kind>/`, in the large pool (docs/scene.md). As it comes back it grows out of its middle (0x1EB854); placing the copy again (0x1E9680) also makes its bounds as large as it is.
@@ -104,13 +111,13 @@ other blocks are whole again whenever the level is loaded. Both have room for 32
 
 ## Not ported yet
 
-- **All that breaks or uncovers a block but the beams, the missiles and the Morph Ball's bombs** ([shots.md](shots.md), "The ball's bombs"). `Blocks::hit` is there for the first two, `BlockGroup::within` for the bombs. Not ported are the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
+- **All that breaks or uncovers a block but the beams, the missiles, the Morph Ball's bombs and the Screw Attack** ([shots.md](shots.md), "The ball's bombs"). `Blocks::hit` is there for the first two, `BlockGroup::within` for the bombs. Not ported are the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
 - **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
-- **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - What the lower screen's map is told of it is ported: [minimap.md](minimap.md), "Hidden ways". The effects are ported: [effects.md](effects.md), "Fired once".
 - **What 0x1BCE0C is told** of each block that stands again: an object of its own at the game object's +0x1464, not the lower screen's map.
 
 **Tests:** `take_blocks_back_0014C6A8` and `keep_blocks_001AB1F8` (what is saved), `samus_dies` and `elevator_in_play` (that a block stays broken after a death, a ride there and back, and Continue), `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `missiles_into_blocks` (the same for what flies as an actor of its own, through 0x2E3234), `bombs_into_blocks` (the blast of bombs, through 0x2A5554), `blocks_real` (the player's 17 files, each group turned on and off),
 `samus_on_blocks` (Samus falls on blocks of weights and bombs, goes over them, stands on them while time is slow and falls through as it is itself again, through her whole step 0x2C6478 with 0x2CA028, 0x5AB214 and 0x2DE6F4; no action has a tag there, so hanging and climbing aren't covered),
+`samus_breaks_blocks` (the Screw Attack goes on and off as she falls, runs and is thrown into blocks of every kind, through the same step), `samus_hangs_on_blocks` (the same at the edges of blocks, with her actions), `spin_attack_in_play` (in Area 2 a full charge does nothing to a row of them, and the Screw Attack goes through it, until they are back),
 `scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship; Samus shoots them, runs through, and they come back; and one that looks like the floor breaks under her, at once and while time is slow). `script_calls` has the four functions of the scripts.

@@ -7842,7 +7842,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A9E9C	192	16		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::begins_to_play	guns	
 002A9F5C	552	16		691	samus	high	file 691: between 002A9E9C and 002AA260	src/game/world/gun_component.cpp CGunComponent::recoil	samus_shoots samus_shoots_in_first_level	
 002AA184	220	16		691	samus	high	file 691: between 002A9E9C and 002AA260	src/game/world/gun_component.cpp CGunComponent::player_is_reset	guns	
-002AA260	188	8		691	samus	high	class 0078FBA0: vtable			
+002AA260	188	8		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.h CGunComponent::cutscene_begins	spin_attack	
 002AA31C	792	284	fields	691	samus	high	class 0078FBA0: fields	src/game/world/gun_component.cpp CGunComponent::declare	registrations	
 002AA634	516			691	samus	high	file 691: between 002AA31C and 002AA838			
 002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_down	guns	
@@ -8228,11 +8228,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C86B4	760	48		739	samus	high	class 00791CE4: vtable			
 002C89AC	1180	48		739	samus	high	file 739: reads its variable 0074EDB0	src/game/world/samus_movement.cpp CSamusMovement::relax_or_run	samus_walks samus_walks_in_first_level	
 002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
-002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_hanging.cpp CSamusMovement::find_low_edge	samus_low_edges samus_low_edges_in_first_level	
-002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
+002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_hanging.cpp CSamusMovement::find_low_edge	samus_low_edges samus_low_edges_in_first_level samus_hangs_on_blocks	
+002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks samus_breaks_blocks	
 002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level ball_in_play	
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
-002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks	
+002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks samus_breaks_blocks	
 002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C	src/game/world/samus_movement.h colliders_are_new		
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/samus_movement.cpp CSamusMovement::fall_end	samus_walks samus_walks_in_first_level	
@@ -8244,7 +8244,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CAD10	8			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
 002CAD18	76			739	samus	high	file 739: between 002CA9B4 and 002CAD70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CAD64	12			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
-002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
+002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks samus_breaks_blocks	
 002CB7B0	2912	260		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play samus_in_water	
 002CC310	120			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_hanging.cpp CSamusMovement::dies	samus_dies	
 002CC388	632	132		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
@@ -10320,7 +10320,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034C0AC	160	12		699	samus	high	class 007902A0: vtable	src/game/world/samus_gun_component.cpp CSamusGunComponent::renew	spin_attack	
 0034C14C	52	4		699	samus	high	file 699: between 0034C0AC and 0034C198			
 0034C180	24			699	samus	high	file 699: between 0034C0AC and 0034C198	src/game/world/samus_gun_component.cpp CSamusGunComponent::player_is_reset		
-0034C198	104	12		699	samus	high	class 007902A0: vtable			
+0034C198	104	12		699	samus	high	class 007902A0: vtable	src/game/world/samus_gun_component.cpp CSamusGunComponent::cutscene_begins	spin_attack	
 0034C200	1884	40		699	samus	high	file 699: reads its variable 007902C0	src/game/world/samus_gun_component.cpp CSamusGunComponent::strike	spin_attack	
 0034C95C	156	80	fields	699	samus	high	class 007902A0: fields	src/game/world/samus_gun_component.cpp CSamusGunComponent::declare	registrations	
 0034C9F8	144			699	samus	high	file 699: between 0034C95C and 0034CA88			
@@ -10328,7 +10328,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320	src/game/world/samus_gun_component.cpp CSamusGunComponent::bounces_off	spin_attack	
 0034CD7C	196	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CE40	116	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
-0034CEB4	120			699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
+0034CEB4	120			699	samus	high	file 699: between 0034CAF8 and 0034CFF4	src/game/world/samus_gun_component.cpp CSamusGunComponent::break_block	samus_breaks_blocks samus_hangs_on_blocks	
 0034CF2C	200	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CFF4	260	24		699	samus	high	file 699: reads its variable 0074AD54	src/game/world/samus_gun_component.cpp CSamusGunComponent::sound_screw	spin_attack	
 0034D0F8	8		create	699	samus	high	class 00790300: create			
@@ -10831,7 +10831,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036EAAC	48			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EADC	8			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAE4	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
-0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level samus_low_edges samus_low_edges_in_first_level	
+0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level samus_low_edges samus_low_edges_in_first_level samus_hangs_on_blocks	
 0036F408	152	12	create	742	world	high	class 00791E7C: create	src/game/world/shock_wave.h		
 0036F4A0	608	36		742	world	high	file 742: reads its variable 00791E7C	src/game/world/shock_wave.cpp send_shock_wave	arachnus_in_play	
 0036F700	4			678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h		0036F704
@@ -18958,8 +18958,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B2F70	192				samus	weak	related code 0.77, strength 1.5: neighbors			
 005B3030	8				samus	weak	related code 1.00, strength 1.5: neighbors			
 005B3038	16				samus	likely	related code 1.00, strength 2.4: callers, neighbors			
-005B3048	40				samus	likely	related code 1.00, strength 2.0: neighbors			
-005B3070	80				samus	likely	related code 1.00, strength 3.0: callers, neighbors			
+005B3048	40				samus	likely	related code 1.00, strength 2.0: neighbors	src/game/world/samus_gun_component.cpp CSamusGunComponent::breaks	samus_breaks_blocks samus_hangs_on_blocks	
+005B3070	80				samus	likely	related code 1.00, strength 3.0: callers, neighbors	src/game/world/samus_gun_component.cpp CSamusGunComponent::would_break	samus_breaks_blocks samus_hangs_on_blocks	
 005B30C0	12	4	returns constant	699	samus	high	class 00790300: vtable			
 005B30CC	12	4	returns constant	699	samus	high	class 007902A0: vtable			
 005B30D8	16				samus	weak	related code 0.61, strength 1.0: neighbors			

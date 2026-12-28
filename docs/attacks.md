@@ -300,6 +300,7 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   At the end it fades over 0.4 seconds. A spin that begins before it is silent doesn't begin it anew: that one goes on fading, and the next step after its end has a new one.
 - **The blow** has a damage of its own, `m_fScrewAttackDamage`, and the kind 0x40 alone. But whether the creature is to be met is asked with the kinds of the gun in use.
 - **Nobody is struck twice within a fifth of a second**; each group of a swarm counts for itself (+0x158). The end of the spin forgets all of them.
+- **Blocks** that it breaks: [blocks.md](blocks.md), "The Screw Attack". A cutscene that takes her input ends it (0x34C198).
 - **Whom she touches doesn't hurt her** while it is on, but for attacks that can't be stopped so. Only what lies on the two layers of enemies is struck, though: a collider that is there only to hurt does nothing, and has nothing done to it.
 - **Who lives on** (0x34CAF8) throws her back, 1300 to the side and 1500 up, and for 0.2 seconds the stick doesn't move her. She keeps spinning, and strikes on. Its attack is told that it hurt her, though it didn't; an autrack is told that she bumped into it, and is heard.
 - **Three end it** though she still turns in the air: a boss, one with an energy shield, and one that takes no harm. It begins anew in the next step, as she still spins. A shot that is one of them hits her instead, and goes.

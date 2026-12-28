@@ -198,7 +198,7 @@ Of one that is passed over:
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **A take without its cast**, as its files can't be had, moves nobody: only its scripts are called.
 - **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects, the sounds, and music and long files that end by themselves. Music that repeats is begun, as it is meant for what comes after.
-- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Left out are the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
+- **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Her gun part ends the charge (0x2AA260) and the Screw Attack (0x34C198). Left out are Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
   0x1BB5A0).
 
 ## What is heard

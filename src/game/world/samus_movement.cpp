@@ -254,6 +254,8 @@ void CSamusMovement::input_begins() {
 const CAimComponent* CSamusMovement::aim() const { return dynamic_cast<const CAimComponent*>(entity->way(Way::kAim)); }
 const CGunComponent* CSamusMovement::gun() const { return dynamic_cast<const CGunComponent*>(entity->way(Way::kGun)); }
 
+const CSamusGunComponent* CSamusMovement::own_gun() const { return dynamic_cast<const CSamusGunComponent*>(entity->way(Way::kGun)); }
+
 AimState CSamusMovement::aim_state() const {
     const CAimComponent* const its = aim();
     return its ? its->m_state : AimState::kUsual;    // FIX (A): the original reads through null
@@ -849,8 +851,10 @@ bool CSamusMovement::is_past_edge(const Touch& touch, const MoveRound& round, co
 }
 
 bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
-    // Left out: her states' own part (+0x754), and a block that she breaks by touching it, which doesn't slow her either (0x005B3070).
+    // Left out: her states' own part (+0x754).
     if (is_crushed_by(touch)) return false;
+    const CSamusGunComponent* const breaks = own_gun();
+    const bool slows = !(breaks && breaks->would_break(touch)) && !gives_way(touch);
     stop_way_into(touch, round);
     MoveState& state = round.m_state;
     const Motion& motion = round.m_motion;
@@ -870,7 +874,7 @@ bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
             state.m_speed.y = canonical(state.m_speed.y - canonical(toward.y * (more < 0 ? 0 : more)));
         }
     } else {
-        if (!gives_way(touch)) lose(state.m_speed, toward, into);
+        if (slows) lose(state.m_speed, toward, into);
         if (whole(toward.y) > whole(0.1f)) {         // from below
             for (Vector3* const each : {&state.m_way_speed, &state.m_speed}) *each = within(motion.m_speed.x, *each, {1, 0, 0});
             state.m_carried_speed = {0, 0, 0};
@@ -945,8 +949,8 @@ void CSamusMovement::round_done(const MoveRound& round) {
     Touch found;
     bool stands = find_ground(g_level_shapes->m_space, layers, *state.m_thing, state.m_place, {kDown, below, 20.0f, 0, kFlattest}, nullptr, &found) &&
                   (on_ground || dot(found.m_contact.m_toward, round.m_step.m_way) >= 0);
-    // Left out: a block that she breaks by touching it (0x0034CEB4).
-    stands = stands && !gives_way(found);
+    const CSamusGunComponent* const breaks = own_gun();
+    stands = stands && !(breaks && breaks->break_block(found)) && !gives_way(found);
     if (stands && state.m_thing->m_name == kNotSupported) stands = stand_up(found, round, *usual, taller);
 
     if (!stands) {
@@ -969,14 +973,15 @@ void CSamusMovement::round_done(const MoveRound& round) {
     // Left out: round ground that turns with her (0x002DDD08, 0x002DD7F4).
 }
 
-// Left out: the blocks that she breaks by touching them (0x0034CEB4).
 void CSamusMovement::done(const MoveOptions&, const Motion& motion, MoveState& state) {
     constexpr float kSeconds = 0.6f, kFastest = -300.0f, kStill = 0x1.0624dep-10f;   // 0.001
     constexpr uint32_t kHardlyLess = 0xB4000000;
     const auto bits = [](float of) { return std::bit_cast<uint32_t>(of); };
     const auto still = [](float by) { return crt::le_or_nan(by - kStill, 0) && crt::ge_or_nan(by + kStill, 0); };
     const std::span<Touch> all(m_touched, m_touched_count);
+    const CSamusGunComponent* const breaks = own_gun();
     for (const Touch& touch : all) {
+        if (breaks) breaks->break_block(touch);
         Block* const block = find_block(touch);
         if (!block || block->m_kind != BlockKind::kWeight) continue;
         const Vector3 &at = touch.m_contact.m_at, &normal = touch.m_contact.m_normal, &toward = touch.m_contact.m_toward;

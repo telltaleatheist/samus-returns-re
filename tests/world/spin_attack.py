@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What Samus does to creatures in a spin, with a full charge or the Screw Attack, ours (src/game/world/samus_gun_component.cpp) against the original's part of the class CSamusGunComponent: how a full charge begins to count
 (0x34BD28 with 0x2A8B10), whom she strikes in a step (0x34D41C) with all that touches her in the level's space, the blow (0x34C200) with the damage and the kinds of each of her guns, how she is
-thrown out of it (0x34BF3C), and that it is gone when she is made new (0x34C0AC). A creature is struck through its own attack: that part's functions are the original's too (0x2E63F8, 0x2E58C4),
+thrown out of it (0x34BF3C), and that it is gone when she is made new (0x34C0AC) or a cutscene takes her input (0x34C198). A creature is struck through its own attack: that part's functions are the original's too (0x2E63F8, 0x2E58C4),
 and so is the part by which she is hurt otherwise (0x2EDFC8). With the Screw Attack also
 who throws her back, and what ends it (0x34CAF8), and its sound (0x34CFF4). Boxes and circles are drawn as in damage.py; numbers are NaN at times.
 
@@ -293,6 +293,8 @@ class Original(base.Original):
             out.append(f"answers {uc.reg_read(guest.R[0])}")
         elif what == "renew":
             guest.call(0x34C0AC, gun)
+        elif what == "cutscene":                         # one that takes her input
+            guest.call(0x34C198, gun)
         elif what == "waits":
             self.waits(*given)
         if self.entities:
@@ -348,7 +350,7 @@ def requests(rng):
         yield ("hers", a((7, 7, 7, 7, 7, 6, 5, 3)), int(rng.random() < 0.85), a((bits(1), bits(1), bits(1), bits(2), 0, NAN) if with_screw else (0, 0, 0, bits(0.5), bits(-1))), rng.randrange(2), int(rng.random() < (0.1 if with_screw else 0.6)), charges,
                a((full, full, full, bits(1.199), bits(1.1985), bits(1.2015), bits(1.19), bits(0.7), NAN)), full, rng.randrange(2), int(rng.random() < (0.6 if with_screw else 0.03)), rng.randrange(2), a((0, 0, bits(0.1), bits(1))))
         for _ in range(5 if with_screw else 3):
-            what = a(("step", "step", "step", "hurts", "hurts", "touch", "touch", "renew") if not with_screw or rng.random() < 0.8 else ("waits",))
+            what = a(("step", "step", "step", "hurts", "hurts", "touch", "touch", "renew", "cutscene") if not with_screw or rng.random() < 0.8 else ("waits",))
             if what == "waits":
                 yield what, a((bits(0.05), bits(0.1), bits(0.21)))
             elif what in ("step", "hurts"):
@@ -383,7 +385,7 @@ def main():
             on = int(state[0].split(" ")[1]) if state else 0
             hits = [each.split(" ") for each in wanted if each.startswith("hit ")]
             strikes, hurts = [each for each in hits if each[1] != "0"], [each for each in hits if each[1] == "0"]
-            if line[0] in ("step", "hurts", "touch", "renew"):
+            if line[0] in ("step", "hurts", "touch", "renew", "cutscene"):
                 found.update({"begins": on and not was, "ends": was and not on, "strikes": len(strikes), "strikes with a full charge": sum(int(each[-1], 16) & 0x400 != 0 for each in strikes),
                               "hurts her": len(hurts), "strikes several": len(strikes) > 1, "strikes and is hurt": bool(strikes and hurts), "falls": any("'fall'" in each for each in wanted),
                               "stands": any("'relax'" in each for each in wanted), "lets by": any(each.startswith("lets") for each in wanted) and not strikes})
@@ -391,6 +393,8 @@ def main():
                 found.update({"the Screw Attack begins": screw[1] == "1" and not had, "it ends": screw[1] == "0" and had, "strikes with it": sum(int(each[-1], 16) == 0x40 for each in strikes),
                               "is thrown": any(each.startswith("thrown") for each in wanted), "bounces off a robot": any(each.startswith("bumped") for each in wanted),
                               "is flown at": any(each.startswith("flies") for each in wanted), "its sound begins": any(each.startswith("begins") for each in wanted)})
+                if line[0] == "cutscene":
+                    found.update({"ended by a cutscene": screw[1] == "0" and had})
             was, had = on, bool(state) and [each for each in wanted if each.startswith("screw ")][0].split(" ")[1] == "1"
     if min(found.values()) < 25:
         raise SystemExit(f"hardly any of something: {found}")

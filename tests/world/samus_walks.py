@@ -1439,6 +1439,78 @@ def low_edges_in_first_level(rng):
     return movements.summary()
 
 
+def hangs_on_blocks(rng):
+    """Edges and low edges of a level's blocks, of every kind, as the Screw Attack goes on and off: one that she breaks doesn't hold her (0x34CEB4, 0x5B3070)."""
+    with_edges()
+    blocks = movements.with_blocks()
+    guest.CALLED[0x1ED38C] = run_there(0x1ED38C)                    # her actions have tags
+    actions.PLAYED[:] = [CLIMBS, *(f"{each}.bcskla" for each in "abcdefghijklmn")]
+    where = {0x36EE88: "edges of blocks asked for", 0x34CF1C: "blocks that she broke", 0x3BBB80: "times she took hold", 0x2C9088: "low edges of blocks asked for", 0x2C930C: "low edges with room asked for"}
+
+    def one(_uc, address, _size, _data):
+        found[where[address]] += 1
+        if address == 0x36EE88 and movements.byte(guest.arg(0) + 0x150):
+            found["of them with the Screw Attack"] += 1
+    for at in where:
+        guest.uc.hook_add(guest.UC_HOOK_CODE, one, begin=at, end=at)
+    for turn in range(16):
+        model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
+        count = actions.joints_of(model)
+        model, mover = with_joint(rng, model, count, b"DC_RootMotion")
+        halves = ("Top", "Bottom")
+        bones = [f"joint{i}" if i != mover else "DC_RootMotion" for i in range(count)]
+        moves = lambda half: trees.listed([trees.text("RootMotion") + b"b\0", trees.text("Bone") + b"s" + trees.text(rng.choice(bones))])  # noqa: E731
+        nodes = [trees.text("n") + trees.text("CNodeFilterNode") + trees.listed([]), *(trees.text(half) + trees.text(trees.ANIMATED[3]) + moves(half) for half in halves)]
+        tree = b"MSAT\1\0\2\0" + trees.listed(nodes) + trees.listed([]) + trees.listed([trees.text(half) + trees.text("n") for half in halves]) + trees.text("n")
+        texts = dict.fromkeys([*ACTIONS, *CROUCHING, *HANGING, *FREELY, "borderup"])
+        actor = actions.head(rng) + trees.listed([trees.text("Default") + trees.listed([]) + trees.listed([trees.text(half) + trees.listed([a_hanging_action(rng, text) for text in texts]) for half in halves])])
+        low = turn % 2
+        tall = 1 if low else 4
+        kinds = (b"screw_attack", b"screw_attack", b"power_beam", b"undefined", b"bomb", b"missile", b"weight")
+        cells, corners = [], []
+        for i in range(5):
+            kind = rng.choice(kinds)
+            cells += [((600.0 * i, 100.0 * y), kind) for y in range(tall)]
+            corners += [(600 * i, 100 * tall, 1), (600 * i + 100, 100 * tall, -1)]
+        both = one_of_her(a_file(a_box(b"floor", b"GENERIC", 9000, 200, 0, -100)), model, tree, actor, {each: actions.with_mover(rng, count) if each != CLIMBS else a_small_climb(rng) for each in actions.PLAYED},
+                          made_up_samus(movements.a_circle(b"Ball", 22, 22)).replace(b"Stand Collider\0\0\0GENERIC\0", b"Stand Collider\0\0\0AI\0"), 1.0, in_use=False, greatest=rng.choice((42, 90)), hangs=True)
+        file = blocks.written([(len(cells), 1, [(kind, [((*at, 0.0), 0, 0.0, b"", b"")]) for at, kind in cells])], [(b"bg_all", [0])])
+        both.do("Q", len(file), more=file)
+        both.do("Y", more=floats(0.4, 1, 0.45, 0.45, 15.7))
+        both.do("}", 1)
+        thrown = low_edges(rng, both, corners) if low else at_edges_of_blocks(rng, both, corners)
+
+        def change(both, step):
+            if rng.random() < 0.06:
+                both.do("}", int(rng.random() < 0.5))
+            if step % 23 == 22:
+                both.do("R")
+            thrown(both, step)
+        walked(both, (300, 102, 0), 90, change)
+    if not all(found[each] for each in (*where.values(), "of them with the Screw Attack")):
+        raise SystemExit(f"not what was meant: {movements.summary()}")
+    return movements.summary()
+
+
+def at_edges_of_blocks(rng, both, corners):
+    """She falls along one corner after another with the stick to it, and lets go again after a few steps."""
+    since, side = 99, 1
+
+    def change(both, _step):
+        nonlocal since, side
+        since += 1
+        if since > 9 or not abs(real(both.original.entity + 0x80)) < 1e6:
+            x, y, side = rng.choice(corners)
+            both.do("p", more=floats(x - side * rng.uniform(15, 70), y - 63.5 + rng.uniform(-30, 45), 0))
+            both.do("f", more=floats(0, side * math.pi / 2, 0))
+            both.do("v", more=floats(side * rng.choice((0, 200)), rng.choice((0.002, 200, -200, -900)), 0))
+            name = rng.choice((b"fall", b"fall", b"spinjumpinit")) + b"\0"
+            both.do("P", rng.choice((2, 0)), len(name), name)
+            both.do("S", more=stick(side))
+            since = 0
+    return change
+
+
 def is_a():
     """0x1EB828, for what the gun, "FIRE" and the shots ask: nothing else here has its class."""
     of, its, now = guest.arg(0), guest.arg(1), movements.current
@@ -1526,6 +1598,6 @@ if __name__ == "__main__":
            "crouches": lambda rng: drawn(rng, low=True), "crouches_real": lambda rng: in_first_level(rng, low=True),
            "water": in_water, "aims": aims_drawn, "aims_real": aims_in_first_level,
            "frees": frees_drawn, "frees_real": frees_in_first_level,
-           "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
+           "hangs": hangs_drawn, "hangs_real": hangs_in_first_level, "hangs_on_blocks": hangs_on_blocks, "low_edges": low_edges_drawn, "low_edges_real": low_edges_in_first_level,
            "locks": locks_drawn, "locks_real": locks_in_first_level,
            "shoots": shoots_drawn, "shoots_real": shoots_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))

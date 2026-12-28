@@ -19,6 +19,7 @@
 #include "game/world/attack_component.h"
 #include "game/world/audio_component.h"
 #include "game/world/billboard_parts.h"
+#include "game/world/blocks.h"
 #include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_shield_component.h"
@@ -63,6 +64,11 @@ void CSamusGunComponent::renew() {
 void CSamusGunComponent::player_is_reset(Blackboard& kept) {
     CGunComponent::player_is_reset(kept);
     m_charged_spin = false;
+}
+
+void CSamusGunComponent::cutscene_begins() {
+    if (m_screw) end_screw();
+    CGunComponent::cutscene_begins();
 }
 
 void CSamusGunComponent::end_charged_spin() {
@@ -217,6 +223,22 @@ HitResult CSamusGunComponent::strike(CEntity* who, const Touch& touch) {
     hit.m_kinds = m_screw ? kScrewAttack : gun->kinds() | (is_full() ? kChargeBeam : 0) | (m_charged_spin ? kSpinAttack : 0);
     const HitResult result = life->hit(hit);
     return result == HitResult::kHurt && (m_screw || is_full()) && life->m_life > 0 ? HitResult::kSurvived : result;
+}
+
+bool CSamusGunComponent::breaks(BlockKind kind) const {
+    return m_screw && (kind == BlockKind::kPowerBeam || kind == BlockKind::kUndefined || kind == BlockKind::kScrewAttack);
+}
+
+bool CSamusGunComponent::would_break(const Touch& touch) const {
+    const Block* const block = find_block(touch);
+    return block && breaks(block->m_kind);
+}
+
+bool CSamusGunComponent::break_block(const Touch& touch) const {
+    Block* const block = find_block(touch);
+    if (!block || !breaks(block->m_kind)) return false;
+    g_level_blocks->set_state(*block, BlockState::kBroken, false);
+    return true;
 }
 
 }  // namespace msr::game

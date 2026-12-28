@@ -12,6 +12,7 @@ namespace msr::game {
 class CAimComponent;
 class CAnimationComponent;
 class CGunComponent;
+class CSamusGunComponent;
 class CSamusMovement;
 struct Block;
 enum class AimState : uint8_t;
@@ -193,6 +194,7 @@ class CSamusMovement : public CPlayerMovement {
  private:
     const CAimComponent* aim() const;
     const CGunComponent* gun() const;
+    const CSamusGunComponent* own_gun() const;                       // which breaks blocks, or null
     AimState aim_state() const;
     bool aims_freely_or_locked() const;
     void begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags, float seconds = -1.0f) const;   // @ 0x002CA734

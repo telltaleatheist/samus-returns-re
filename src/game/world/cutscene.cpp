@@ -25,6 +25,7 @@
 #include "game/world/component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/player_change.h"
@@ -192,9 +193,10 @@ bool Cutscenes::launch(const String& name) {
     }
     CEntity* const player = game_entities().m_player.get();
     if (!std::exchange(m_player_told, true) && player) {
-        // Left out: of the parts with input of their own, those for her guns (0x002AA260, 0x0034C198), and what 0x002C753C does to her movement.
+        // Left out: what 0x002C753C does to her movement.
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
+        if (auto* const its = dynamic_cast<CGunComponent*>(player->way(Way::kGun))) its->cutscene_begins();
         if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();
     }
     if (m_take.is_played()) m_take.step(0);

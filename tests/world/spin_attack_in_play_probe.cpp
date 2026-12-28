@@ -1,6 +1,7 @@
 // The game itself, without a window: Samus with the Charge Beam holds a full charge and jumps in a spin. Its glow comes on, in the color of her beam; as she lands it goes, and the charge is still
 // there to be fired. A hornoad that she meets so takes the charge's harm. One that lives on hurts her and throws her out of the spin; one that dies does nothing to her, and she spins on. In Area 2
-// the same with a swarm of parabites. Then with the Screw Attack: it needs no charge, is heard as long as she spins, hurts her never, and she bounces off who lives on. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+// the same with a swarm of parabites. Then with the Screw Attack: it needs no charge, is heard as long as she spins, hurts her never, and she bounces off who lives on. In a passage of Area 2 with blocks across it a full charge
+// in her spin does nothing to them; with the Screw Attack she goes through, and they come back. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
 #include "game/combat/shots.h"
@@ -11,6 +12,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_group.h"
+#include "game/world/blocks.h"
 #include "game/world/enemy_life.h"
 #include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
@@ -134,6 +136,38 @@ bool meets_swarm(uint32_t since, bool screw) {
     return true;
 }
 
+constexpr Vector3 kPassage{-2350, -1300, 0};         // a row of three blocks to the right of it, across the whole passage, and a shaft behind
+int stand() {
+    int all = 0;
+    for (const auto& group : g_level_blocks->m_groups)
+        for (const Block& each : group->m_blocks) all += each.m_kind == BlockKind::kScrewAttack && each.m_at.x == -1700 && each.m_state != BlockState::kBroken;
+    return all;
+}
+
+bool meets_blocks(uint32_t since, bool screw) {
+    static uint32_t began = 0, back = 0;
+    static float ends_at = 0;
+    if (!since) began = back = 0, ends_at = 0;
+    const bool on = charges_and_spins(since, kPassage, screw);
+    if (since > 10 && since < kRuns) return false;
+    if (on && !began) began = since;
+    if (began && since < began + 48 && (since - began) % 3 == 0) save((screw ? "screw_blocks" : "blocks") + std::to_string(since - began));
+    if (since == kJumps + 60) {
+        press("y", false), ends_at = at().x;
+        std::printf("  she is at %.0f %.0f, %d blocks stand\n", double(at().x), double(at().y), stand());
+        if (!screw) return check(began && stand() == 3 && ends_at < -1700, "a full charge in her spin does nothing to the blocks, and they stop her"), true;
+        check(began && stand() == 0 && ends_at > -1600, "with the Screw Attack she goes through them, and all three break");
+    }
+    if (since == kJumps + 60) put(kPassage);             // else she falls down the shaft
+    if (screw && since >= kJumps + 60) push(0, 0);
+    if (!screw || since < kJumps + 60 || stand() < 3) return false;
+    if (!back) std::printf("  they are back after %u steps\n", (back = since) - began);
+    if (since < back + 30) return false;                 // until the camera is there again
+    save("blocks_are_back");
+    check(true, "and they come back");
+    return true;
+}
+
 const std::vector<Part> kParts = {
     {"the spin", 400, [](uint32_t since) {
         static uint32_t began = 0, ended = 0;
@@ -171,10 +205,16 @@ const std::vector<Part> kParts = {
     }},
     {"the swarm", 700, [](uint32_t since) { return meets_swarm(since, false); }},
     {"the Screw Attack at the swarm", 700, [](uint32_t since) { return meets_swarm(since, true); }},
+    {"another part of Area 2", 900, [](uint32_t since) {
+        if (!since) press("b", false), g_game->ask_for_scenario(String("c10_samus"), String("s025_area2b"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        return since > 60 && is_in("s025_area2b") && since > 130;
+    }},
+    {"a full charge at blocks", 400, [](uint32_t since) { return meets_blocks(since, false); }},
+    {"the Screw Attack at blocks", 1200, [](uint32_t since) { return meets_blocks(since, true); }},
 };
 
 void each_step() { if (wrong && !std::getenv("MSR_TRACE")) request_close(); }
 const std::vector<Part>& parts() { return kParts; }
 }  // namespace
 
-int main() { return play("spin-attack-in-play", 4500, 15); }
+int main() { return play("spin-attack-in-play", 7000, 18); }

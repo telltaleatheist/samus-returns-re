@@ -1005,6 +1005,15 @@ int main() {
                     for (Block& one : group->m_blocks)
                         if (one.m_state == BlockState::kBroken) blocks->set_state(one, BlockState::kStanding, false);
                 break;
+            case '}':                                             // her gun part has the Screw Attack on, or not
+                if (!entity->ways[static_cast<size_t>(Way::kGun)]) {
+                    auto holds = std::make_unique<CSamusGunComponent>();
+                    gun = holds.get();
+                    entity->add(std::move(holds));
+                    entity->ways[static_cast<size_t>(Way::kGun)] = gun;
+                }
+                gun->m_screw = step.a != 0;
+                break;
             case 't': ++g_step_count, colliders->step(read_one<float>()); break;
             case 'e': level->m_space.sort(); break;
             case 'u': clock.m_delta = read_one<float>(), movement->step(clock.m_delta); break;   // a whole step of Samus's

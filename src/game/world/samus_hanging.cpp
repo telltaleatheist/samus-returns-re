@@ -116,7 +116,6 @@ bool CSamusMovement::find_edge(const Vector3& point, const Vector3& way, Edge* e
     return true;
 }
 
-// Left out: no block that she breaks by touching it holds her (0x0034CEB4).
 bool CSamusMovement::take_hold(StepFrame& frame) {
     static const StringId kInit("hanginit"), kInitBack("hanginitback");
     if (m_moves_as == MovesAs::kHangs) return false;
@@ -131,6 +130,7 @@ bool CSamusMovement::take_hold(StepFrame& frame) {
     Touch level = edge.wall;
     level.m_contact.m_toward.y = 0;
     if (const Block* const block = find_block(level); block && block->m_kind == BlockKind::kWeight) return false;
+    if (const CSamusGunComponent* const breaks = own_gun(); breaks && breaks->break_block(edge.wall)) return false;
     if (!g_game->m_edges_hold) return false;
     constexpr float kLeastDeep = 250;
     SegmentShape down;
@@ -215,7 +215,7 @@ bool CSamusMovement::may_step_up() const {
     return !on_ground && in_air && !action_has(*entity, "Hang") && !action_has(*entity, "Climbing") && !(lets_go_seconds > 0) && !action_has(*entity, "Ignore Hang");
 }
 
-// She has to look and move toward it, and what she touches has to be level or upright. Left out: a block that she breaks by touching it is none (0x005B3070).
+// She has to look and move toward it, and what she touches has to be level or upright.
 bool CSamusMovement::find_low_edge(const MoveState& state) {
     static const StringId kUp("borderup");
     constexpr uint32_t kSteep = 0xBF666666;          // -0.9
@@ -227,6 +227,7 @@ bool CSamusMovement::find_low_edge(const MoveState& state) {
     const Vector3 &at = on.m_contact.m_at, &toward = on.m_contact.m_toward, &normal = on.m_contact.m_normal;
     if (crt::le_or_nan(canonical(entity->place.matrix().rows[0][2] * toward.x), 0) || crt::le_or_nan(canonical(look.x * toward.x), 0)) return m_at_low_edge;
     if ((!is_none(normal.x) && !is_none(normal.y)) || gives_way(on)) return m_at_low_edge;
+    if (const CSamusGunComponent* const breaks = own_gun(); breaks && breaks->would_break(on)) return m_at_low_edge;
     if (how_much > 0) {
         const float asked = canonical(way.x * toward.x), moves = canonical(state.m_carried_speed.x + state.m_way_speed.x);
         if (!(0 <= asked)) return m_at_low_edge;
