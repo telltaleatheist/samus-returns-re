@@ -28,6 +28,8 @@ constinit CClass CSetFXAction::s_class = a_class<CSetFXAction, CBaseAction>("CSe
 constinit CClass CIsTargetOnLeftCondition::s_class = a_class<CIsTargetOnLeftCondition, CBaseCondition>("CIsTargetOnLeftCondition");
 constinit CClass CIsNavPathRegenerated::s_class = a_class<CIsNavPathRegenerated, CBaseCondition>("CIsNavPathRegenerated");
 constinit CClass CPosOnPathCondition::s_class = a_class<CPosOnPathCondition, CBaseCondition>("CPosOnPathCondition");
+constinit CClass CIsTargetInLOSCondition::s_class = a_class<CIsTargetInLOSCondition, CBaseCondition>("CIsTargetInLOSCondition");
+constinit CClass CDistanceInPathCondition::s_class = a_class<CDistanceInPathCondition, CBaseCondition>("CDistanceInPathCondition");
 constinit CClass CIsNewHomeEstablished::s_class = a_class<CIsNewHomeEstablished, CBaseCondition>("CIsNewHomeEstablished");
 
 namespace {
@@ -70,6 +72,18 @@ void CIsTargetReachableCondition::declare(Declare<CIsTargetReachableCondition>& 
     d.field<&C::m_in_front>("m_bCheckIsInFront", false);
     d.field<&C::m_behind>("m_bCheckIsInRear", false);
     d.choice<&C::m_sight, kSights>("m_eLOSMode", "None");
+}
+void CIsTargetInLOSCondition::declare(Declare<CIsTargetInLOSCondition>& d) {
+    using C = CIsTargetInLOSCondition;
+    d.choice<&C::m_sight, kSights>("m_eLOSMode", "Position");
+    d.field<&C::m_beside>("m_vOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::m_beside_target>("m_vTargetOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::m_pieces>("m_uParabolicSteps", 3);
+}
+void CDistanceInPathCondition::declare(Declare<CDistanceInPathCondition>& d) {
+    d.field<&CDistanceInPathCondition::m_place>("m_sTargetName", "");
+    d.field<&CDistanceInPathCondition::m_within>("m_fMaxDist", 0.0f);
+    d.field<&CDistanceInPathCondition::m_with_rest>("m_bAddDistanceToPoint", false);
 }
 void CSetFXAction::declare(Declare<CSetFXAction>& d) {
     d.field<&CSetFXAction::m_effect>("m_sFX", "");
@@ -262,4 +276,25 @@ bool CIsNewHomeEstablished::holds() const {
     return true;
 }
 
+bool CIsTargetInLOSCondition::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->sees(m_sight);
+}
+
+bool CDistanceInPathCondition::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    Vector3 place{0, 0, 0};
+    if (m_place.empty() || !find_place(m_entity, m_place, &place) || !ai || ai->m_path.lines() == 0) return false;
+    const Vector2 there = plane::xy(place);
+    float nearest = 0x1.fffffep127f;
+    Vector2 on_path{0, 0};
+    for (uint32_t i = 0; i < ai->m_path.lines(); ++i) {
+        Vector2 at{0, 0};
+        const float far = ai->m_path.distance(i, there, &at);
+        if (far < nearest) nearest = far, on_path = at;
+    }
+    float far = ai->path_distance_to(on_path, true, true);
+    if (m_with_rest) far = canonical(far + nearest);
+    return far < m_within;
+}
 }  // namespace msr::game

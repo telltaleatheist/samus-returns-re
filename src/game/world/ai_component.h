@@ -214,6 +214,7 @@ class CAIComponent : public CComponent {
     virtual void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) { push(by), shocked(by, seconds, damage, touch); }
     virtual void armor_throws(CEntity& by);
     virtual void shocked(CEntity& by, float seconds, float damage, const Touch& touch);
+    virtual void push_begins(CEntity& /*by*/) {}                     // before its action for being pushed does. vtable +0xFC. @ 0x00256080
     virtual void struck(CEntity& by) { struck_away(by), m2CC = 0; }   // a blow that hits it. vtable +0xE8. @ 0x00255E08
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     virtual void countered(CEntity& /*by*/) {}                       // a blow ended its attack. vtable +0x13C. @ 0x00255AC8
@@ -260,6 +261,9 @@ class CAIComponent : public CComponent {
     // How far its target is along its path, below 0 behind it, whichever way is shorter; `only_ahead`: only that way. The greatest number when that doesn't get there, or when it isn't within reach,
     // but for `unreached_too`. vtable +0xC8, +0xCC. @ 0x005A23B8, 0x005A1714
     virtual float path_distance(bool only_ahead, bool unreached_too) const;
+    float path_distance_to(const Vector2& there, bool only_ahead, bool unreached_too) const;   // the second alone, to any place
+    // The same to its target's feet or its top, whichever is nearer: of creatures on walls. @ 0x005B6750, 0x005B7170
+    float path_distance_to_feet_or_top(bool only_ahead, bool unreached_too) const;
     Vector3 looks_along(const CMovementComponent& movement) const;   // on walls the way that it stands; the movement's own, vtable +0xD8. @ 0x005A8FDC, and a CSideEnemyMovement's
     void limit_path(float after, float before);      // how long its path is at most, which is made anew. @ 0x002590C4
     bool sees(Sight how) const;                      // its target. vtable +0x11C. @ 0x005A39D4

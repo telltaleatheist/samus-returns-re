@@ -173,4 +173,32 @@ class CIsNewHomeEstablished : public CBaseCondition {
     bool is_good(const CEntity& whose) const;                        // @ 0x005A5578
 };
 
+// Nothing that stops it is between it and its target. Left out: places beside the two (+0x20, +0x2C), which the trees of what is ported leave at 0. vtable 0x006E2888
+class CIsTargetInLOSCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x3C;
+    static CClass s_class;   // @ 0x00780480
+    static void declare(Declare<CIsTargetInLOSCondition>& d);        // @ 0x0028FCD4
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0028FE2C
+
+    Sight m_sight = Sight::kPosition;                // +0x1C, there four bytes
+    Vector3 m_beside{0, 0, 0};                       // +0x20
+    Vector3 m_beside_target{0, 0, 0};                // +0x2C
+    int32_t m_pieces = 3;                            // +0x38, of a curve
+};
+
+// A place that a value has is no farther ahead on its path than that. vtable 0x006E2AEC
+class CDistanceInPathCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x28;
+    static CClass s_class;   // @ 0x0077EF44
+    static void declare(Declare<CDistanceInPathCondition>& d);       // @ 0x00290934
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00290A48
+
+    StringId m_place{""};                            // +0x1C
+    float m_within = 0;                              // +0x20
+    bool m_with_rest = false;                        // +0x24, how far the place is from the path counts too
+};
 }  // namespace msr::game

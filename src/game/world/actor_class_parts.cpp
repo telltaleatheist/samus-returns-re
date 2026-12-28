@@ -45,8 +45,6 @@ constexpr Known kKnown[] = {
     {"CFactionComponent", kPlain},
     {"CFireComponent", kPlain},
     {"CFloorShockWaveComponent", kPlain},
-    {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
-    {"CGlowflyFrozenComponent", &CCharClassFrozenComponent::s_class},
     {"CGunComponent", kPlain},
     {"CGunzooMovement", &CCharClassEnemyMovement::s_class},
     {"CHazarousPoolComponent", kPlain},

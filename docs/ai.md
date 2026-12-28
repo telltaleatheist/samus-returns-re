@@ -208,6 +208,18 @@ Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActi
 
 What a hit on one sounds like is in [audio.md](audio.md#shots-that-hit). Left out: in `CSetWallfireFrequency` the wallfire that throws balls of fire.
 
+## The glowfly
+
+A bug with a bomb on its back. `src/game/world/glowfly_ai.h`, `glowfly_parts.h`, `src/game/behavior/glowfly_behaviors.h`. There are two: a plain one on a platform, in later areas, and the one of the puzzle in Area 2 ([area2.md](area2.md#the-glowfly)).
+
+- **The one in the tunnels** runs from the hole that it comes out of to the hole that it goes into, and the next one comes. It has two holes that it can go into. Each time its path along the ground is made it looks which of them lies ahead on it and is the nearer (0x3D8908); a hole counts if it is within 40 of the path. It goes in 55 before that place (0x29B6F4, 0x3D8850).
+- **It bursts** when Samus is near enough with nothing between the two (nodes of its tree), when its bomb touches her (0x367C44, 0x3679A8), and where it lands after a fall (0x367F54). The action `explode` says when, by the event 193; if it is pushed out of that action, it goes on with it from the same frame afterward (0x367094, 0x367BA4). The burst is [a shock wave](attacks.md#a-shock-wave-0x791e7c) that hurts only her (0x3670EC), with a light that grows.
+- **It leaves nothing** once it is to burst by itself (0x366F2C).
+- **Ice** stops it, but not once it is to burst (0x3B7590).
+- **The plain one** walks on its platform, and has an attack for when it sees her: it turns to her and runs (0x397744, 0x39729C), and bursts within a distance that its settings name, when something stops it (0x3971BC), or when it couldn't get to her for some seconds. If it doesn't see her for some seconds it walks again. The one in the tunnels has this attack too, but its tree doesn't begin it. The plain one is only compared, not seen in play.
+
+Left out: a second attack of the same kind that the tunnels' one has room for, and doesn't put among its attacks.
+
 ## The blocking plant
 
 `CBlockingPlantAIComponent` (0x783340, `src/game/world/blocking_plant_ai.h`) fills a niche or a passage. It has no tree, no movement and no attack, and the one state that its settings give it is never begun (0x5CA968).
@@ -294,4 +306,5 @@ its states are compared with the original's, bit by bit; and with a drawn file i
 ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
+`glowfly`: what is told above of the glowfly but its wave, its light and its bomb's touch, on drawn paths, with drawn places, times and actions. `glowfly_in_play`: the game itself in Area 2: it runs from hole to hole, bursts at Samus and hurts her, freezes and thaws, takes the other hole once a bomb has opened the floor, and behind it she gets to the tank.
 `blocking_plant`: what a hit does to the plant, that its death is kept, and how it comes back, with drawn names and values on the board. `blocking_plant_in_play`: the game itself in Area 2: the ball can't pass it, only the Beam Burst's hits get through, its place is free then, a bomb opens the rock to the tank, and it is still dead when the level is entered again.

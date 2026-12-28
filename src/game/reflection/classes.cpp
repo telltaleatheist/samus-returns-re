@@ -6,6 +6,7 @@
 #include "game/behavior/behaviors.h"
 #include "game/behavior/boss_behaviors.h"
 #include "game/behavior/gamma_behaviors.h"
+#include "game/behavior/glowfly_behaviors.h"
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
@@ -119,6 +120,8 @@
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_electric_pulse.h"
 #include "game/world/gamma_movement.h"
+#include "game/world/glowfly_ai.h"
+#include "game/world/glowfly_parts.h"
 #include "game/world/grab_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_shield_component.h"
@@ -204,6 +207,7 @@ std::span<CClass* const> all_classes() {
         &game::CTrailAttack::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
         &game::CSetAnimAction::s_class,
+        &game::CSetAnimationForImpact::s_class,
         &game::CSetCrazyEndAnimAction::s_class,
         &game::CSetElectrifiedEndAnimAction::s_class,
         &game::CSetEndAnimAction::s_class,
@@ -236,6 +240,7 @@ std::span<CClass* const> all_classes() {
         &game::CGenerateNavigablePathAction::s_class,
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
+        &game::CSetWantsEnabledAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CFleechSwarmDamageAction::s_class,
         &game::CSetWallfireFrequency::s_class,
@@ -249,6 +254,7 @@ std::span<CClass* const> all_classes() {
         &game::CHasTrackAtCondition::s_class,
         &game::CCanAttackCondition::s_class,
         &game::CBoolCondition::s_class,
+        &game::CDistanceInPathCondition::s_class,
         &game::CFloatCondition::s_class,
         &game::CIsInCombatCondition::s_class,
         &game::CIsInsideSpawnPointShapeCondition::s_class,
@@ -256,6 +262,7 @@ std::span<CClass* const> all_classes() {
         &game::CPosOnPathCondition::s_class,
         &game::CRandomCondition::s_class,
         &game::CCanDoAcidDroolCondition::s_class,
+        &game::CGlowflyShouldEnterBurrowCondition::s_class,
         &game::CIsAcidDroolInsidePathCondition::s_class,
         &game::CIsNewHomeEstablished::s_class,
         &game::CIsAIIgnored::s_class,
@@ -270,9 +277,11 @@ std::span<CClass* const> all_classes() {
         &game::CWasImpacted::s_class,
         &game::CStringEqualsCondition::s_class,
         &game::CDoDamageToTargetRecievedCondition::s_class,
+        &game::CEntityExistsCondition::s_class,
         &game::CIsEntityInFrustum::s_class,
         &game::CIsPlayerInWater::s_class,
         &game::CIsTargetInFront::s_class,
+        &game::CIsTargetInLOSCondition::s_class,
         &game::CIsTargetInsideSpawnPointShapeCondition::s_class,
         &game::CIsTargetOnAirCondition::s_class,
         &game::CIsTargetOnLeftCondition::s_class,
@@ -393,6 +402,15 @@ std::span<CClass* const> all_classes() {
         &game::CGammaAIComponent::s_class,
         &game::CGammaAttackComponent::s_class,
         &game::CGammaMovement::s_class,
+        &game::CCharClassGlowflyExplodeAttack::s_class,
+        &game::CGlowflyExplodeAttack::s_class,
+        &game::CCharClassGlowflyAIComponent::s_class,
+        &game::CCharClassGlowflyMovementComponent::s_class,
+        &game::CGlowflyAIComponent::s_class,
+        &game::CGlowflyAnimationComponent::s_class,
+        &game::CGlowflyFrozenComponent::s_class,
+        &game::CGlowflyMovementComponent::s_class,
+        &game::CGlowflyPuzzleAIComponent::s_class,
         &game::CCharClassGravittClawAttack::s_class,
         &game::CGravittClawAttack::s_class,
         &game::CCharClassGravittAIComponent::s_class,

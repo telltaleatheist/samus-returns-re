@@ -59,7 +59,7 @@ class CTsumuriAIComponent : public CBehaviorTreeAIComponent {
     void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) override;   // @ 0x0037166C
     HitResult met_hit(Hit& hit) override;                            // its shell keeps off what isn't strong. @ 0x003717A8
     // The way to the nearer of two places of its target: where it stands and its top; or, when it touches nothing, its place and its middle. @ 0x005B7170
-    float path_distance(bool only_ahead, bool unreached_too) const override;
+    float path_distance(bool only_ahead, bool unreached_too) const override { return path_distance_to_feet_or_top(only_ahead, unreached_too); }   // @ 0x005B7170
 
     bool m_has_trail = false;                        // +0x8E8, or is about to
     bool m_sees = false;                             // +0x8E9, its target, from its front and back

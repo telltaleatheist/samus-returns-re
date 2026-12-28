@@ -115,6 +115,7 @@ add_library(msr_game STATIC
   src/game/behavior/composites.cpp
   src/game/behavior/arachnus_behaviors.cpp
   src/game/behavior/gamma_behaviors.cpp
+  src/game/behavior/glowfly_behaviors.cpp
   src/game/behavior/goto_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
@@ -465,6 +466,8 @@ add_library(msr_game STATIC
   src/game/world/gamma_lightning.cpp
   src/game/world/gamma_climb.cpp
   src/game/world/gamma_movement.cpp
+  src/game/world/glowfly_ai.cpp
+  src/game/world/glowfly_parts.cpp
   src/game/world/grab_component.cpp
   src/game/world/all_ai.cpp
   src/game/world/frozen_look.cpp
@@ -886,6 +889,11 @@ target_include_directories(chute_leech_in_play_probe PRIVATE tests/graphics)
 add_executable(tsumuri_in_play_probe EXCLUDE_FROM_ALL tests/world/tsumuri_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(tsumuri_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(tsumuri_in_play_probe PRIVATE tests/graphics)
+add_executable(glowfly_probe EXCLUDE_FROM_ALL tests/world/glowfly_probe.cpp)
+target_link_libraries(glowfly_probe PRIVATE msr_game)
+add_executable(glowfly_in_play_probe EXCLUDE_FROM_ALL tests/world/glowfly_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(glowfly_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(glowfly_in_play_probe PRIVATE tests/graphics)
 add_executable(spider_ball_in_play_probe EXCLUDE_FROM_ALL tests/world/spider_ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spider_ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spider_ball_in_play_probe PRIVATE tests/graphics)

@@ -43,7 +43,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | tried: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; the fight goes round after round by itself |
 | 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it fights her in both layers |
 | 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
-| 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | the puzzle doesn't move (tried) |
+| 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | solved as a player would: bomb its floor, wait beside it, up and to the tank (tried) |
 | 14 | **Metroid**, `Alpha_003`, behind `Door021`, by `TG_Alpha_003_Intro` | [alpha.md](alpha.md) | tried: it comes and rams, the door shuts |
 | 15 | **Metroid**, `Alpha_007`, by `TG_Alpha_007_Intro`, past blocks for bombs and `LE_Fan_011` | as 14 | tried: it comes, lays its mines and hurts her |
 | 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | tried: it fights her in both layers |
@@ -105,7 +105,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | fleech swarm | 1 in 02c, 1 in 02b | | | ported, [fleech-swarm.md](fleech-swarm.md) |
 | wallfires | 17 and 7 black ones in 02b | | | ported, below |
 | blocking plant | 1 in 02 | | | ported, below |
-| glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
+| glowfly's puzzle | 1 in 02 | | | ported, [ai.md](ai.md) and below |
 | Arachnus | 02 | below | about 39 | on his feet he has all his attacks; as a ball he rams, jumps and stomps; he can be beaten |
 | the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, rams, stings, makes the floor electric; no lightning beside that |
 
@@ -139,7 +139,12 @@ Here only the kind with a flame, and the black one, which comes of it; the one t
 
 ### The glowfly
 
-The puzzle is a creature of its own, `CGlowflyPuzzleAIComponent` 0x786084 (2.9), over `CGlowflyAIComponent` 0x785E60 (5.9; settings 0x785D48, 2.3). With them its movement 0x785FF8 and settings 0x785DD4 (1.2, 0.9), its animation 0x785EEC (0.8), its freezing 0x785F6C (0.8), how it bursts 0x785CA8 and 0x785C1C (3.7, 0.8), and a condition 0x77F6E0 (0.8). It only guards a missile tank.
+Ported: [ai.md](ai.md), "The glowfly".
+
+- **What it does:** a glowfly comes out of a hole at the right end of a low tunnel, runs through it to the left and goes into another hole, right under the missile tank `LE_Item_006`. Then the next one comes. Samus can only get to the tank through that tunnel, as a ball, and it is faster than she is and bursts at her.
+- **The answer** is in the tunnel's floor: two blocks for bombs, with a side passage below them where she can wait as a ball. With the blocks bombed its path goes down through the gap, past her, to a second hole far below, and no longer to the first.
+- **She has a few seconds** then: up through the gap before the blocks grow back, through the tunnel, up through the opening in its ceiling and round to the tank, before the next one comes along the top again.
+- **Tried in play** both ways: with the blocks standing it runs over her head and into the hole under the tank; with them bombed it goes down, and she gets the tank unhurt, with the Spider Ball along the walls.
 
 ### The Evolved Alphas
 
@@ -262,7 +267,7 @@ Each row is one hand-in. The first four open the way.
 | 14 | done: the fleech swarm | 10 | |
 | 15 | done: swarms: the pictures, their life, who of them is hit, what they leave | 32 | |
 | 16 | the parabites: done | | 15 |
-| 17 | the glowfly's puzzle | 20 | |
+| 17 | done: the glowfly's puzzle | 20 | |
 
 Some 310 KB in all; the Gamma alone is 96 of it. The Gamma's valve (5.9) belongs to Area 3, the Grapple Beam and the Super Missile to the areas that give them.
 

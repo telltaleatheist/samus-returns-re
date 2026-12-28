@@ -34,6 +34,8 @@
 #include "game/world/fleech_swarm.h"
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_movement.h"
+#include "game/world/glowfly_ai.h"
+#include "game/world/glowfly_parts.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/swarm_attack.h"
@@ -169,6 +171,7 @@ void show_part(const CCharClassComponent& part) {
              p->walk_down_blend, p->corner_from, p->corner_until, p->corner_by_distance, p->walk_up_goes_on, p->walk_down_goes_on, p->along_ground, p->on_two_legs,
              p->moves_when_frozen, p->collision_rounds, p->stops_in_last_round, p->only_its_scenery, p->ground_tolerance);
     }
+    if (const auto* const p = dynamic_cast<const CCharClassGlowflyMovementComponent*>(&part)) std::printf(" %s", p->runs.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassGammaMovement*>(&part))
         for (const StringId* const name : {&p->frozen_relax, &p->frozen_front, &p->frozen_back, &p->frozen_front_begins, &p->frozen_back_begins, &p->frozen_front_ends, &p->frozen_back_ends}) show_one(*name);
     if (const auto* const p = dynamic_cast<const CCharClassAttackComponent*>(&part))
@@ -196,6 +199,10 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBlockingPlantAIComponent*>(&part)) std::printf(" %08x", bits(p->m_deactivated_for));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))
         std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
+    if (const auto* const p = dynamic_cast<const CCharClassGlowflyAIComponent*>(&part)) {
+        for (const float each : {p->m_burst_radius, p->m_sight_x, p->m_sight_y, p->m_bursts_within, p->m_unseen_most, p->m_unreached_most, p->m_seen_first}) std::printf(" %08x", bits(each));
+        std::printf(" %s", p->m_damage.c_str());
+    }
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))
         for (const float each : {p->m_trail_length, p->m_trail_between, p->m_trail_lasts, p->m_trail_goes_at, p->m_sight_x, p->m_sight_y}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassGammaAIComponent*>(&part)) {

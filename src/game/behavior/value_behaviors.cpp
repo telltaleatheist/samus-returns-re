@@ -4,6 +4,8 @@
 #include "crt/random.h"
 #include "game/behavior/node_values.h"
 #include "game/reflection/declare.h"
+#include "game/engine/game_steps.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
 
@@ -19,6 +21,7 @@ constinit CClass CStoreStringInBlcAction::s_class = a_class<CStoreStringInBlcAct
 constinit CClass CRandomCondition::s_class = a_class<CRandomCondition, CBaseCondition>("CRandomCondition");
 constinit CClass CElectrifiedTimeLeftLessEqualsThan::s_class = a_class<CElectrifiedTimeLeftLessEqualsThan, CBaseCondition>("CElectrifiedTimeLeftLessEqualsThan");
 constinit CClass CLogAction::s_class = a_class<CLogAction, CBaseAction>("CLogAction");
+constinit CClass CEntityExistsCondition::s_class = a_class<CEntityExistsCondition, CBaseCondition>("CEntityExistsCondition");
 constinit CClass CDebugAttackAction::s_class = a_class<CDebugAttackAction, CBaseAction>("CDebugAttackAction");
 
 namespace {
@@ -43,6 +46,10 @@ void CFloatCondition::declare(Declare<CFloatCondition>& d) {
 void CBoolCondition::declare(Declare<CBoolCondition>& d) {
     d.field<&CBoolCondition::m_usual>("m_bValue", false);
     d.field<&CBoolCondition::m_value>("m_sValue", "");
+}
+void CEntityExistsCondition::declare(Declare<CEntityExistsCondition>& d) {
+    d.field<&CEntityExistsCondition::m_name>("m_sEntityName", "");
+    d.field<&CEntityExistsCondition::m_name_value>("m_sEntityNameBlc", "");
 }
 void CMultiplyBlackboardValueAction::declare(Declare<CMultiplyBlackboardValueAction>& d) {
     d.field<&CMultiplyBlackboardValueAction::m_value>("m_sPropName", "");
@@ -144,4 +151,10 @@ BehaviorStatus CLogAction::run(float) {
     return m_count >= 0 && m_so_far >= m_count ? BehaviorStatus::kSuccess : BehaviorStatus::kRunning;
 }
 
+bool CEntityExistsCondition::holds() const {
+    String name;
+    if (!m_name_value.empty()) find_text(m_entity, m_name_value, &name);
+    if (!name.length()) name = m_name;
+    return name.length() && game_entities().find(StringId(name.c_str()), EntityLists::kAsScripts);
+}
 }  // namespace msr::game

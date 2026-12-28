@@ -380,4 +380,38 @@ class CCheckCancelAttackOrderAction : public CBaseAction {
     bool m_minds_look = true;                        // +0x18, also once it doesn't look to its target
 };
 
+// It turns one of its creature's parts on or off. vtable 0x006E24BC
+class CSetWantsEnabledAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077DFA4
+    static void declare(Declare<CSetWantsEnabledAction>& d);         // @ 0x0028D5B4
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override;                                           // @ 0x0028D66C
+    BehaviorStatus run(float) override { return m_how; }             // @ 0x0028D5A4
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028D5AC
+
+    bool m_on = true;                                // +0x18
+    StringId m_part{""};                             // +0x1C
+    BehaviorStatus m_how = BehaviorStatus::kFailed;  // +0x20
+};
+
+// Starts an action by the side from which the last hit came. vtable 0x006E23B8
+class CSetAnimationForImpact : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x28;
+    static CClass s_class;   // @ 0x0077C7E8
+    static void declare(Declare<CSetAnimationForImpact>& d);         // @ 0x0028D0DC
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override;                                           // @ 0x0028D204
+    BehaviorStatus run(float delta) override;                        // @ 0x0028D038
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028D0D4
+
+    StringId m_front{""};                            // +0x18
+    StringId m_back{""};                             // +0x1C
+    StringId m_action{""};                           // +0x20, of these two
+    bool m_waits_for_end = false;                    // +0x24
+    bool m_waits_if_frozen = true;                   // +0x25, with that
+    bool m_started = false;                          // +0x26
+};
 }  // namespace msr::game

@@ -160,4 +160,16 @@ class CDebugAttackAction : public CBaseAction {
     String m_attack{""};                             // +0x18
 };
 
+// There is one of that name. vtable 0x006E235C
+class CEntityExistsCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x34;
+    static CClass s_class;   // @ 0x00780144
+    static void declare(Declare<CEntityExistsCondition>& d);         // @ 0x0028CDB0
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0028CE34
+
+    String m_name{""};                               // +0x1C
+    StringId m_name_value{""};                       // +0x30, a value's that is used instead, if there is one
+};
 }  // namespace msr::game

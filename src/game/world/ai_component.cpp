@@ -39,6 +39,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/player_movement.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
@@ -188,6 +189,7 @@ void CAIComponent::thrown_back(CEntity&, uint32_t blow) {
 bool CAIComponent::push(CEntity& by) {
     constexpr float kSoon = 0x1.19999ap+1f;              // seconds, 2.2
     if (!entity->way(Way::kAnimation) || action_has(*entity, "Ignore Push")) return false;
+    push_begins(by);
     const Vector3 from = foot_of(by), at = entity->place.place();
     const std::string side = side_away_from({canonical(from.x - at.x), canonical(from.y - at.y)});
     bool of_no_side = false;
@@ -769,12 +771,17 @@ void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side)
 }
 
 float CAIComponent::path_distance(bool only_ahead, bool unreached_too) const {
-    constexpr float kFarthest = 0x1.fffffep127f, kHardly = 0.001f;
     const CEntity* const target = target_of(*entity);
-    const auto* const movement = dynamic_cast<const CEnemyMovement*>(entity->way(Way::kEnemyMovement));   // FIX (A): of another one the original takes what lies there
-    if (!target || (!m_reached && !unreached_too) || !movement || m_path.lines() == 0) return kFarthest;
+    if (!target) return 0x1.fffffep127f;
     Vector2 there = plane::xy(target->place.place());
     if (const auto* const hers = dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement)); hers && hers->kept_touch.m_collider) there = plane::xy(hers->kept_touch.m_contact.m_at);
+    return path_distance_to(there, only_ahead, unreached_too);
+}
+
+float CAIComponent::path_distance_to(const Vector2& there, bool only_ahead, bool unreached_too) const {
+    constexpr float kFarthest = 0x1.fffffep127f, kHardly = 0.001f;
+    const auto* const movement = dynamic_cast<const CEnemyMovement*>(entity->way(Way::kEnemyMovement));   // FIX (A): of another one the original takes what lies there
+    if ((!m_reached && !unreached_too) || !movement || m_path.lines() == 0) return kFarthest;
     const Vector2 middle = plane::xy(entity->place.place());
     GroundPath::OnLine to, from, other;
     Vector2 to_at{0, 0}, from_at = middle;
@@ -794,6 +801,42 @@ float CAIComponent::path_distance(bool only_ahead, bool unreached_too) const {
     if (only_ahead) return ahead;
     const float behind = m_path.along(from, from_at, to, to_at, !movement->walk.m_onward);
     return behind < ahead ? -behind : ahead;
+}
+
+float CAIComponent::path_distance_to_feet_or_top(bool only_ahead, bool unreached_too) const {
+    constexpr float kFarthest = 0x1.fffffep127f;
+    CEntity* const target = target_of(*entity);
+    if (!target || (!m_reached && !unreached_too) || !entity->way(Way::kMovement) || m_path.lines() == 0) return kFarthest;
+    float high = target->mCC.y;
+    if (const auto* const hers = dynamic_cast<const CPlayerMovement*>(target->way(Way::kPlayerMovement)); hers && hers->m_hittable) {
+        if (hers->m_hittable->m_bounds_are_old) hers->m_hittable->find_bounds();
+        high = canonical(hers->m_hittable->m_bounds.most.y - hers->m_hittable->m_bounds.least.y);
+    }
+    Vector2 there = plane::xy(target->place.place()), other = there;
+    if (const auto* const hers = dynamic_cast<const CMovementComponent*>(target->way(Way::kMovement)); hers && hers->kept_touch.m_collider) {
+        there = plane::xy(hers->kept_touch.m_contact.m_at);
+        other = {there.x, canonical(there.y + high)};
+    } else {
+        other.y = canonical(canonical(canonical(high * 0.5f) - entity->mD8) + there.y);
+    }
+    const Vector2 middle = plane::xy(entity->place.place());
+    GroundPath::OnLine to, to_other, from;
+    Vector2 to_at{0, 0}, other_at{0, 0}, from_at = middle;
+    to.line = m_path.nearest(there, &to.share, &to_at);
+    from.line = m_path.nearest(middle, &from.share, &from_at);
+    to_other.line = m_path.nearest(other, &to_other.share, &other_at);
+    if (from.line < 0) return kFarthest;             // FIX (A): for a place that is a NaN the original reads before the path
+    const GroundPath::Line line = m_path.line(uint32_t(from.line));
+    const Vector3 looks = msr::turned(Vector3{0, 0, 1}, entity->place.angles());
+    const bool onward = 0 <= plane::dot(plane::minus(line.to, line.from), plane::xy(looks));
+    const auto nearer = [&](bool way) {
+        const float a = m_path.along(from, from_at, to, to_at, way), b = m_path.along(from, from_at, to_other, other_at, way);
+        return a < b ? a : b;
+    };
+    const float ahead = nearer(onward);
+    if (only_ahead) return ahead;
+    const float behind = nearer(!onward);
+    return ahead <= behind ? ahead : -behind;
 }
 
 Vector3 CAIComponent::looks_along(const CMovementComponent& movement) const {

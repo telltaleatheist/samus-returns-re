@@ -21,6 +21,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/life_component.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -32,6 +33,8 @@ constinit CClass CIsDead::s_class = a_class<CIsDead, CBaseCondition>("CIsDead");
 constinit CClass CIsElectrified::s_class = a_class<CIsElectrified, CBaseCondition>("CIsElectrified");
 constinit CClass CIsFrozen::s_class = a_class<CIsFrozen, CBaseCondition>("CIsFrozen");
 constinit CClass CSetAnimAction::s_class = a_class<CSetAnimAction, CBaseAction>("CSetAnimAction");
+constinit CClass CSetWantsEnabledAction::s_class = a_class<CSetWantsEnabledAction, CBaseAction>("CSetWantsEnabledAction");
+constinit CClass CSetAnimationForImpact::s_class = a_class<CSetAnimationForImpact, CBaseAction>("CSetAnimationForImpact");
 constinit CClass CIsAIIgnored::s_class = a_class<CIsAIIgnored, CBaseCondition>("CIsAIIgnored");
 constinit CClass CCurrentActionCondition::s_class = a_class<CCurrentActionCondition, CBaseCondition>("CCurrentActionCondition");
 constinit CClass CHasTrackAtCondition::s_class = a_class<CHasTrackAtCondition, CBaseCondition>("CHasTrackAtCondition");
@@ -114,6 +117,16 @@ void CSetAnimAction::declare(Declare<CSetAnimAction>& d) {
     d.field<&C::m_goes_on_from>("m_bSyncWithCurrent", false);
     d.field<&C::m_least_suffix>("m_iMinRandSuffix", -1);
     d.field<&C::m_most_suffix>("m_iMaxRandSuffix", -1);
+}
+void CSetWantsEnabledAction::declare(Declare<CSetWantsEnabledAction>& d) {
+    d.field<&CSetWantsEnabledAction::m_part>("m_sComponentName", "");
+    d.field<&CSetWantsEnabledAction::m_on>("m_bEnabled", true);
+}
+void CSetAnimationForImpact::declare(Declare<CSetAnimationForImpact>& d) {
+    d.field<&CSetAnimationForImpact::m_front>("m_sFrontImpact", "");
+    d.field<&CSetAnimationForImpact::m_back>("m_sBackImpact", "");
+    d.field<&CSetAnimationForImpact::m_waits_for_end>("m_bWaitAnimEnd", false);
+    d.field<&CSetAnimationForImpact::m_waits_if_frozen>("m_bWaitIfFrozen", true);
 }
 void CSetEndAnimAction::declare(Declare<CSetEndAnimAction>& d) {
     d.field<&CSetEndAnimAction::m_forced>("m_bForce", false);
@@ -524,6 +537,28 @@ BehaviorStatus CSetAnimAction::run(float) {
     std::string action = asked();
     if (m_suffix >= 0) action += std::to_string(m_suffix);
     return waits_for(m_entity, StringId(action.c_str()), m_waits_if_frozen) ? kRunning : kSuccess;
+}
+
+void CSetWantsEnabledAction::begin() {
+    CComponent* const its = m_entity ? m_entity->part(m_part) : nullptr;
+    if (its) its->enable(m_on);
+    m_how = its ? kSuccess : kFailed;
+}
+
+void CSetAnimationForImpact::begin() {
+    m_started = false;
+    const auto* const life = dynamic_cast<const CLifeComponent*>(m_entity->way(Way::kEnemyLife));
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (!life || !moves || !ai) return;
+    const Vector3 looks = ai->looks_along(*moves), &way = life->m_hit_toward;
+    m_action = looks.x * -way.x + looks.y * -way.y + looks.z * -way.z < 0 ? m_back : m_front;
+    m_started = start_action(*m_entity, m_action.c_str());
+}
+
+BehaviorStatus CSetAnimationForImpact::run(float) {
+    if (!m_started) return kFailed;
+    return m_waits_for_end && waits_for(m_entity, m_action, m_waits_if_frozen) ? kRunning : kSuccess;
 }
 
 BehaviorStatus CSetEndAnimAction::run(float) {

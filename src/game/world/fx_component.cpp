@@ -283,8 +283,8 @@ void CFXComponent::play_to_end(const StringId& name) {
     let_emit(*its, true);
 }
 
-HeldEffect* CFXComponent::begin_once(const StringId& path) {
-    HeldEffect* const its = make(path, true, 0);
+HeldEffect* CFXComponent::begin_once(const StringId& path, bool made_ahead) {
+    HeldEffect* const its = make(path, made_ahead, 0);
     if (!its) return nullptr;
     let_emit(*its, true);
     its->m_object.end_after_last();

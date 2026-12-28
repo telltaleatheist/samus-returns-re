@@ -181,6 +181,7 @@ program("armor_shocks_in_play", target="armor_shocks_in_play_probe", needs=["MSR
 program("lightning_armor_in_play", target="lightning_armor_in_play_probe", needs=["MSR_DUMP"])
 program("blocking_plant_in_play", target="blocking_plant_in_play_probe", needs=["MSR_DUMP"])
 program("wallfires_in_play", target="wallfires_in_play_probe", needs=["MSR_DUMP"])
+program("glowfly_in_play", target="glowfly_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)
@@ -282,6 +283,9 @@ program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.
 program("motos", target="motos_probe", script="tests/world/motos.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("tsumuri", target="tsumuri_probe", script="tests/world/tsumuri.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("glowfly", target="glowfly_probe", script="tests/world/glowfly.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/tsumuri.py"])
 program("tsumuri_trail", target="tsumuri_trail_probe", script="tests/world/tsumuri_trail.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])
