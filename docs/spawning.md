@@ -72,7 +72,6 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 - The Metroids' groups and arenas: 0x59DB00, 0x59DBEC, 0x2A4590, the last death in an arena (0x2A417C), and what a Metroid's point notes on the blackboard (in 0x38A35C). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).
-- The fleech swarm's points, 4 on the cartridge (0x430C14, 0x430D90): they make nothing.
 - Nothing on the cartridge's lists uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84), which
   `OnEnable` and eight more names give it. Who else hears of a group (0x213FA4, 0x272C50, `AddTriggeredAction`): not looked into.
 

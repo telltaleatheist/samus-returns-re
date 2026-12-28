@@ -73,11 +73,11 @@ def original(words):
         name, limit = name_at(given[1]), name_at(given[3])
         at = name_at({"-": "", "_": " "}.get(given[2], given[2]))
         floats = [number(i) for i in range(4, 10)]
-        loops, action, its_own, follows = (number(i) for i in range(10, 14))
+        loops, action, its_own, follows, far_off = (number(i) for i in range(10, 15))
         if follows:
-            call(0x2D12FC, OUT, PART, number(0), name, at, limit, loops, action, its_own, 1, floats=floats)
+            call(0x2D12FC, OUT, PART, number(0), name, at, limit, loops, action, its_own, far_off, floats=floats)
         else:
-            call(0x593220, OUT, ENTITY, number(0), name, at, limit, loops, action, 0, its_own, 1, floats=floats[:5])
+            call(0x593220, OUT, ENTITY, number(0), name, at, limit, loops, action, 0, its_own, far_off, floats=floats[:5])
         return given_back()
     elif what == "part":
         call(0x2D208C, PART, floats=(number(0),))
@@ -126,7 +126,7 @@ class Draw(player.Draw):
         file = "[empty]" if rng.random() < 0.01 else rng.choice(FILES[:6]) if rng.random() < 0.95 else rng.choice(FILES)
         numbers = f"{self.real(0.3, 1) if rng.random() < 0.95 else '0'} {bits(near):x} {bits(far):x} {self.real(0.5, 1, 1.3)} {self.real(0, 0, 0.1)} {self.real(0, 0, 0.1, 0.3) if follows else '0'}"
         return (f"{rng.choice((0, 0, 0, 4)):x} {file} {rng.choice(('-', '_', *JOINTS, 'none'))} {rng.choice(('DEFAULT', 'DEFAULT', 'DEFAULT', 'TWO', 'NEVER'))} {numbers} "
-                f"{int(rng.random() < 0.5)} {int(rng.random() < 0.4)} {int(rng.random() < 0.4)} {int(follows)}")
+                f"{int(rng.random() < 0.5)} {int(rng.random() < 0.4)} {int(rng.random() < 0.4)} {int(follows)} {int(rng.random() < 0.8)}")
 
     def call(self):
         if self.next:

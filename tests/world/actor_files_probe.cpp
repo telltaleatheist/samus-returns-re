@@ -30,6 +30,7 @@
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
+#include "game/world/fleech_swarm.h"
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_movement.h"
 #include "game/world/gravitt_ai.h"
@@ -90,6 +91,7 @@ void show_part(const CCharClassComponent& part) {
     }
     if (const auto* const p = dynamic_cast<const CCharClassMovementComponent*>(&part)) std::printf(" %08x %08x", bits(p->motion_speed), bits(p->friction));
     if (const auto* const p = dynamic_cast<const CCharClassDummyMovement*>(&part)) std::printf(" %d", p->m_can_fall);
+    if (const auto* const p = dynamic_cast<const CCharClassFleechSwarmMovement*>(&part)) std::printf(" %08x %08x", bits(p->m_top_speed), bits(p->m_speed_up));
     if (const auto* const p = dynamic_cast<const CCharClassBombFanComponent*>(&part)) std::printf(" %08x", bits(p->m_length));
     if (const auto* const p = dynamic_cast<const CCharClassAimComponent*>(&part))
         for (const float x : {p->auto_aim_width, p->auto_aim_length, p->auto_aim_cone_length, p->auto_aim_interp, p->lock_on_interp, p->lock_on_prediction, p->lock_after_dead,

@@ -93,7 +93,7 @@ uint32_t CAudioComponent::play(const SoundAsked& asked) {
     its.file = asked.sound, its.joint = asked.joint, its.limited_as = asked.group;
     its.near = asked.nearest, its.far = asked.farthest, its.volume = asked.volume, its.pitch = asked.pitch;
     its.fade_in = asked.fade_in, its.fade_out = asked.fade_out;
-    its.flags = (asked.loops ? kLoops : 0) | (asked.follows ? kFollows : 0) | (asked.stops_with_action ? kWithAction : 0) | (asked.stops_with_entity ? kWithEntity : 0) | kEndsFarOff;
+    its.flags = (asked.loops ? kLoops : 0) | (asked.follows ? kFollows : 0) | (asked.stops_with_action ? kWithAction : 0) | (asked.stops_with_entity ? kWithEntity : 0) | (asked.ends_far_off ? kEndsFarOff : 0);
     if (asked.follows) {
         its.at = place_of(asked.joint);
         // A joint that is still at 0, 0, 0 wasn't placed yet: the second of the model's is followed instead.

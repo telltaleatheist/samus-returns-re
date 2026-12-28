@@ -34,6 +34,7 @@
 #include "game/world/moheek_ai.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/special_energy_component.h"
+#include "game/world/fleech_swarm.h"
 #include "game/world/trigger_component.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
@@ -135,6 +136,9 @@ int main() {
     CInventoryComponent* items = nullptr;
     CSpecialEnergyComponent* aeion = nullptr;
     CAbilityComponent* part = nullptr;
+    CFleechSwarmEffectsComponent* leeches = nullptr;
+    CCharClassComponent of_leeches;
+    of_leeches.name = StringId("FLEECHSWARMEFFECTS");
     CAbilityEnergyShield* armor = nullptr;
     std::vector<Other*> met;
     for (std::string line; std::getline(std::cin, line);) {
@@ -152,11 +156,12 @@ int main() {
             met.clear(), others.clear();
             her = new CEntity;
             her->name = StringId("samus"), her->on = true, her->waits_for_group = false, her->drift_factor = 1;
-            items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent;
+            items = new CInventoryComponent, aeion = new CSpecialEnergyComponent, part = new CAbilityComponent, leeches = new CFleechSwarmEffectsComponent;
+            leeches->settings = &of_leeches;
             auto* const life = new CEnemyLifeComponent;
             auto* const sounds = new Sounds;
-            for (CComponent* const each : std::initializer_list<CComponent*>{items, aeion, part, life, sounds}) each->entity = her;
-            for (CComponent* const each : std::initializer_list<CComponent*>{items, aeion, part}) her->parts.append(each);
+            for (CComponent* const each : std::initializer_list<CComponent*>{items, aeion, part, leeches, life, sounds}) each->entity = her;
+            for (CComponent* const each : std::initializer_list<CComponent*>{items, aeion, part, leeches}) her->parts.append(each);
             her->ways[size_t(Way::kInventory)] = items, her->ways[size_t(Way::kLife)] = life, her->ways[size_t(Way::kAudio)] = sounds;
             aeion->settings = &aeion_settings, part->settings = &ability_settings;
             aeion->m_most = aeion->m_amount = 1000;
@@ -196,6 +201,8 @@ int main() {
             others[&one.entity] = &one, met.push_back(&one);
         } else if (what == "time") {
             g_game->m_game_time = real();
+        } else if (what == "leeches") {
+            leeches->m_state = CFleechSwarmEffectsComponent::State(next());
         } else if (what == "aeion") {
             aeion->set_amount(real());
         } else if (what == "suits") {

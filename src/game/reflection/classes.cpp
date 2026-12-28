@@ -81,6 +81,8 @@
 #include "game/world/callbacks_component.h"
 #include "game/world/charge_attack.h"
 #include "game/world/chute_leech_ai.h"
+#include "game/world/fleech_swarm.h"
+#include "game/behavior/swarm_behaviors.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/fire_component.h"
@@ -209,6 +211,7 @@ std::span<CClass* const> all_classes() {
         &game::CStoreStringInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
         &game::CDoNothingAction::s_class,
+        &game::CParticleEnableEmission::s_class,
         &game::CSetFXAction::s_class,
         &game::CChaseTargetAction::s_class,
         &game::CFollowIdlePathAction::s_class,
@@ -230,6 +233,7 @@ std::span<CClass* const> all_classes() {
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
+        &game::CFleechSwarmDamageAction::s_class,
         &game::CSetWallfireFrequency::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
@@ -244,6 +248,7 @@ std::span<CClass* const> all_classes() {
         &game::CFloatCondition::s_class,
         &game::CIsInCombatCondition::s_class,
         &game::CIsInsideSpawnPointShapeCondition::s_class,
+        &game::CIsMarkedToDelete::s_class,
         &game::CPosOnPathCondition::s_class,
         &game::CRandomCondition::s_class,
         &game::CCanDoAcidDroolCondition::s_class,
@@ -261,6 +266,8 @@ std::span<CClass* const> all_classes() {
         &game::CWasImpacted::s_class,
         &game::CStringEqualsCondition::s_class,
         &game::CDoDamageToTargetRecievedCondition::s_class,
+        &game::CIsEntityInFrustum::s_class,
+        &game::CIsPlayerInWater::s_class,
         &game::CIsTargetInFront::s_class,
         &game::CIsTargetInsideSpawnPointShapeCondition::s_class,
         &game::CIsTargetOnAirCondition::s_class,
@@ -333,8 +340,14 @@ std::span<CClass* const> all_classes() {
         &game::CDrivelAcidBombAttack::s_class,
         &game::CCharClassDrivelAIComponent::s_class,
         &game::CDrivelAIComponent::s_class,
+        &game::CCharClassFleechSwarmAIComponent::s_class,
+        &game::CCharClassFleechSwarmMovement::s_class,
+        &game::CFleechSwarmAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
+        &game::CFleechSwarmEffectsComponent::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
+        &game::CFleechSwarmMovement::s_class,
+        &game::CFleechSwarmNavigationComponent::s_class,
         &game::CCharClassGammaAttack::s_class,
         &game::CCharClassGammaClimbAttack::s_class,
         &game::CCharClassGammaElectricDischargeAirAttack::s_class,

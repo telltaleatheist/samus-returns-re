@@ -69,11 +69,11 @@ What dies of it drops nothing ([drops.md](drops.md)).
 
 The same one can't hit her again within a tenth of a second (0x5B7620). She isn't safe after a hit that was kept off, as she is after another. What she loses all the same while it is on is given back (0x59F588, 0x5A4760, 0x5A99A4).
 
-**What is seen:** her suit turns green, two more parts of her model are shown, and the ball has an effect of its own (0x3723E8, 0x373228, 0x404920). A hit has lightning about her for 0.7 seconds (0x37A100), and a burst where it struck if who hit is thrown back (0x372858). For 1.5 seconds her shell also changes between two colors, which are the same (0x372934). **What is heard:** on, off, a hum while it is on, and a crackle while thorns or acid are at her (0x372AD4). It begins 0.07 seconds after the button.
+**What is seen:** her suit turns green, two more parts of her model are shown, and the ball has an effect of its own (0x3723E8, 0x373228, 0x404920). A hit has lightning about her for 0.7 seconds (0x37A100), and a burst where it struck if who hit is thrown back (0x372858). For 1.5 seconds her shell also changes between two colors, which are the same (0x372934). **What is heard:** on, off, a hum while it is on, and a crackle while thorns, acid or [leeches](fleech-swarm.md) are at her (0x372AD4). It begins 0.07 seconds after the button.
 
 ## Left out
 
-- **Of the Lightning Armor:** what it does to a swarm (its +0x8C), a reserve of Aeion that would count too (0x5BD534), and the crackle of leeches on her: the fleech swarm isn't there yet ([area2.md](area2.md)).
+- **Of the Lightning Armor:** what it does to a swarm of the parabites' kind (their controller's +0x8C; [area2.md](area2.md)), and a reserve of Aeion that would count too (0x5BD534).
 
 - **The sounds:** charging, breaking off, going off, and a Metroid's scream in the distance, now and then while the blocks are shown (0x4A48E0). The scream draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.

@@ -34,7 +34,7 @@ class CDummyMovement : public CMovementComponent {
     void renew() override;                                           // @ 0x002B6CEC
     void take_step(float delta) override;                            // @ 0x002B6A50
     void go(float delta, const Vector3* motion);                     // the same once it is known how its action carries it; null: not at all. Inside 0x002B6A50
-    // It stays so far from that one from now on: as far as it is, or as given. Nothing ported calls it. @ 0x002B6E00
+    // It stays so far from that one from now on: as far as it is, or as given. @ 0x002B6E00
     void hang_on(CEntity& on, const Vector3* off);
 
     EntityHandle m_on;                               // +0x178
@@ -42,9 +42,11 @@ class CDummyMovement : public CMovementComponent {
     // +0x188 not kept, 4 bytes: its settings once more
     Vector3 m_began_at{0, 0, 0};                     // +0x18C
 
+ protected:
+    virtual Vector3 place_by_speed(float delta);                     // vtable +0xF4. @ 0x002B6DCC
+
  private:
     Vector3 place_on(float delta);                                   // vtable +0xF0. @ 0x002B6D30
-    Vector3 place_by_speed(float delta) const;                       // vtable +0xF4. @ 0x002B6DCC
 };
 
 }  // namespace msr::game

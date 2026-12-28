@@ -8,7 +8,7 @@
 
 namespace msr::game {
 
-// A sound as an entity's audio part is asked for it. The original hands it one more number that is always 1: that it ends while it is far off.
+// A sound as an entity's audio part is asked for it.
 struct SoundAsked {
     StringId sound;                                 // its file
     StringId joint;                                 // of the entity's model, where it is heard; "": the entity's place
@@ -19,6 +19,7 @@ struct SoundAsked {
     bool loops = false;                             // until it is stopped, and one that plays already goes on. It is what scripts call a loop
     bool stops_with_action = false, stops_with_entity = false;
     bool follows = true;                            // the entity or its joint; else it stays where it began
+    bool ends_far_off = true;                       // while it is, and goes on once it is near again
 };
 
 // What an entity's audio part (CAudioComponent) has to be for its actions to be heard. No class of the original.

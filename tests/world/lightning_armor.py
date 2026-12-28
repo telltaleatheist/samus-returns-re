@@ -92,6 +92,11 @@ def is_class():
     return 1
 
 
+def part_of_her():
+    name = guest.said(guest.arg(1))
+    return ab.now["leeches"] if name == "FLEECHSWARMEFFECTS" else {"ABILITY": ab.now["part"], "SPECIALENERGY": ab.now["aeion"]}.get(name, 0)
+
+
 def writes():
     form, text = guest.text_at(guest.arg(1)), guest.text_at(guest.arg(2))
     uc.mem_write(guest.arg(0), form.replace(b"%s", text) + b"\0")
@@ -122,7 +127,7 @@ def does(what):                                      # to who hits
     return its
 
 
-STANDS = {0x5B342C: tag_says, 0x1ED38C: has_tag, 0x1EB828: is_class, 0x11F1EC: lambda: WEAPON, 0x125DF8: lambda: DROOL, 0x1E1FF8: plays, 0x593220: sounds(2), 0x593378: sounds(1), 0x1B1CA8: crackles,
+STANDS = {0x5B342C: tag_says, 0x1ED38C: has_tag, 0x1EB828: is_class, 0x126044: lambda: 0, 0x1E9878: part_of_her, 0x11F1EC: lambda: WEAPON, 0x125DF8: lambda: DROOL, 0x1E1FF8: plays, 0x593220: sounds(2), 0x593378: sounds(1), 0x1B1CA8: crackles,
           PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x2E4D80: action_says, 0x19BB40: lambda: 0,
           0x19BC04: lambda: 0, 0x586048: lambda: 0, 0x307608: lambda: 0,
           0x20EEBC: lambda: said.append(f"ends {guest.said(guest.arg(1))} {uc.reg_read(ab.base.S0):x}") or 0}
@@ -160,6 +165,7 @@ class Original(ab.Original):
         uc.mem_write(self.part + 0x9B, b"\1")                    # as its registered field has it
         amounts[ITEM.decode()] = bits(1)
         guest.call(0x5948CC, self.armor, self.part, kind)
+        ab.now["leeches"] = room(0xD8)
         self.who, ab.now["who"], ab.now["parts"], ab.now["ais"], ab.now["her"] = [], {}, {}, {}, self.entity
 
     def meets(self, how, says, settings, reaction, weapon, damage, said_by_action):
@@ -223,6 +229,8 @@ class Original(ab.Original):
             self.meets(*given)
         elif what == "time":
             guest.put(guest.GAME + 0x1860, given[0])
+        elif what == "leeches":
+            guest.put(ab.now["leeches"] + 0x30, given[0])
         elif what == "aeion":
             uc.reg_write(ab.base.S0, given[0])
             guest.call(0x168724, self.aeion)
@@ -297,6 +305,7 @@ def requests(rng):
             yield "aeion", bits(a((1000, 1000, 60, 30, 5, 0)))
         elif what < 0.93:
             yield "costs", a((0, 1, 1))
+            yield "leeches", a((0, 1, 2))
         elif what < 0.94:
             yield "suits", a((0, 1)), a((0, 0, 1))
         elif what < 0.98:

@@ -35,7 +35,7 @@ SoundAsked asked() {
     out.joint = StringId(joint == "-" ? "" : joint == "_" ? " " : joint.c_str());
     out.group = StringId(word().c_str());
     out.volume = real(), out.nearest = real(), out.farthest = real(), out.pitch = real(), out.fade_in = real(), out.fade_out = real();
-    out.loops = number(), out.stops_with_action = number(), out.stops_with_entity = number(), out.follows = number();
+    out.loops = number(), out.stops_with_action = number(), out.stops_with_entity = number(), out.follows = number(), out.ends_far_off = number();
     return out;
 }
 

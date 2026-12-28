@@ -28,7 +28,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 |---|---|---|---|
 | 1 | the elevator; `SaveStation002`; the seal, `LE_ChozoUnlockAreaDNA`, and its pool `LE_HazarousPool` | [smart-objects.md](smart-objects.md), [seal.md](seal.md) | the seal wants eight DNA |
 | 2 | `Door006`, which opens from its left side, and `Door007`, for a charged shot; a great cave with water, gulluggs, moheeks and the first **motos**; the Teleport Station `02_01`; a cutscene, `area2cam01`, by `TG_Area2Cam` | [doors.md](doors.md), [ai.md](ai.md) | the moto walks and charges (tried) |
-| 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | "The fleech swarm" | the swarm isn't there |
+| 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | [fleech-swarm.md](fleech-swarm.md) | tried: it comes over to her and sucks until she is in water |
 | 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
 | 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
 | 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | done: she takes it, and it keeps hits off (`lightning_armor_in_play`) |
@@ -65,7 +65,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | 25 | with it `Door008` back to the start, and `Door019`; from here row 16 | [doors.md](doors.md) | |
 | 26 | `Door012`, `LE_EnergyCharge`, blocks for the Power Beam, the Teleport Station `02_04`; a shaft with three events and three black wallfires | | |
 | 27 | **the High Jump Boots**, behind `Door013` with a shield for missiles | [items.md](items.md), [movement.md](movement.md) | tried: she takes them |
-| 28 | beside the way: `LE_Item_001`, an energy tank; `LE_Item_002`; `Door016`, for the Wave Beam, with the second fleech swarm | | |
+| 28 | beside the way: `LE_Item_001`, an energy tank; `LE_Item_002`; `Door016`, for the Wave Beam, with the second fleech swarm | [fleech-swarm.md](fleech-swarm.md) | |
 
 ### `s028_area2c` again
 
@@ -102,7 +102,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | the normal Alpha | five | | | ported, [alpha.md](alpha.md) |
 | Evolved Alphas | three | below | 0 | fight |
 | parabites | 2 in 02c, 1 in 02b | below | 45.5 | nothing |
-| fleech swarm | 1 in 02c, 1 in 02b | below | 14.9 | nothing |
+| fleech swarm | 1 in 02c, 1 in 02b | | | ported, [fleech-swarm.md](fleech-swarm.md) |
 | wallfires | 17 and 7 black ones in 02b | | | ported, below |
 | blocking plant | 1 in 02 | | | ported, below |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
@@ -129,7 +129,7 @@ The first, second and third rows serve other swarms of the game as well, the bee
 
 ### The fleech swarm
 
-`CFleechSwarmAIComponent` 0x783F6C with its sound 0x783FEC (2.1), its effects 0x784078 with their sound 0x784134 (4.5), its movement 0x7841C0 (1.6), its way 0x78424C (2.0), its spawn point 0x78F1D8 (1.5), what it does to her 0x77E634 (1.4), settings 0x783E54 and 0x783EE0 (0.9 each). The spawn point makes nothing until its class is there ([spawning.md](spawning.md)).
+Ported: [fleech-swarm.md](fleech-swarm.md). It comes at Samus as she goes into its passage, sucks at her, and only water gets it off her.
 
 ### The wallfires
 
@@ -269,7 +269,7 @@ Each row is one hand-in. The first four open the way.
 | 11 | done: the blocking plant | 4 | |
 | 12 | done: the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
 | 13 | done: the Lightning Armor, and what it does to those that touch her | 10 | 12 |
-| 14 | the fleech swarm | 15 | |
+| 14 | done: the fleech swarm | 10 | |
 | 15 | swarms: the pictures, their life, what of them can be hit | 15 | |
 | 16 | the parabites: the swarm, how it flocks, its harm | 30 | 15 |
 | 17 | the glowfly's puzzle | 20 | |

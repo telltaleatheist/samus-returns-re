@@ -92,7 +92,11 @@ class CFleechSwarmSpawnPointComponent : public CSpawnPointComponent {
     static void declare(Declare<CFleechSwarmSpawnPointComponent>&) {}
     const CClass* get_class() const override { return &s_class; }
 
-    bool may_make(float since_began) override;                       // 0x00430C14 isn't ported: none
+    void prepare() override;                                         // @ 0x00430D90
+    // With the Gravity Suit it is off, and looks so. Else not while leeches are at Samus, nor for its group's pause after. @ 0x00430C14
+    bool may_make(float since_began) override;
+
+    ObjectRef m_leeches;                             // +0x9C, her part for those that suck at her
 };
 
 }  // namespace msr::game

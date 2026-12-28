@@ -283,6 +283,19 @@ void CFXComponent::play_to_end(const StringId& name) {
     let_emit(*its, true);
 }
 
+HeldEffect* CFXComponent::begin_once(const StringId& path) {
+    HeldEffect* const its = make(path, true, 0);
+    if (!its) return nullptr;
+    let_emit(*its, true);
+    its->m_object.end_after_last();
+    return its;
+}
+
+void CFXComponent::give_back(HeldEffect& effect) {
+    forget(effect);
+    shared_effects().give_back(&effect);
+}
+
 void CFXComponent::end_and_let_go(const StringId& name) {
     HeldEffect* const its = effect(name);
     if (!its) return;

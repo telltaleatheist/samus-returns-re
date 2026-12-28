@@ -147,13 +147,15 @@ class CAINavigationComponent : public CComponent {
     Vector3 m_joint_at{0, 0, 0};                     // +0x2408, where it was at first
     float m_held_for = 0;                            // +0x2414, seconds since then
 
+ protected:
+    void step_modes(float delta);                                    // @ 0x006A9A1C
+    NavigationMode* m_mode = nullptr;                // +0x60
+
  private:
     void change_mode();                                              // to the next, if it has that. @ 0x001A0B54
     void hold();                                                     // whether it is held; in 0x003A1C68
-    void step_modes(float delta);                                    // @ 0x006A9A1C
 
     std::vector<std::unique_ptr<NavigationMode>> m_modes;   // +0x68
-    NavigationMode* m_mode = nullptr;                // +0x60
     Kind m_next = Kind::kNone;                       // +0x8C
     bool m_is_stepping = false;                      // +0x90, the change waits. +0x91 not kept, 1 byte: always; nothing found sets it
 };

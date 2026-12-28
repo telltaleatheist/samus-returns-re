@@ -36,7 +36,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassGammaAIComponent", "CCharClassGammaMovement",
           "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent", "CCharClassWallfireFlameAIComponent", "CCharClassWallfireFlameBlackAIComponent",
           "CCharClassBlockingPlantAIComponent",
-          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent", "CCharClassArachnusFireSplash"]
+          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent", "CCharClassArachnusFireSplash",
+          "CCharClassFleechSwarmAIComponent", "CCharClassFleechSwarmMovement"]
 WALLFIRE_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x128, 0x13C, 4))]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
@@ -181,8 +182,8 @@ def show_part(part):
         says += f" {text_at(word(part + 0x30))} {byte(part + 0x44)} {byte(part + 0x45)}{hexed(part + 0x48, 3)}"
     elif kind == PORTED[6]:
         says += hexed(part + 0x30, 2)
-    elif kind == PORTED[33]:
-        says += hexed(part + 0x30, 2) + f" {byte(part + 0x38)}"
+    elif kind in (PORTED[33], "CCharClassFleechSwarmMovement"):
+        says += hexed(part + 0x30, 2) + f" {byte(part + 0x38)}" + (hexed(part + 0x3C, 2) if kind != PORTED[33] else "")
     elif kind == PORTED[34]:
         says += hexed(part + 0x30, 1)
     elif kind == PORTED[7]:

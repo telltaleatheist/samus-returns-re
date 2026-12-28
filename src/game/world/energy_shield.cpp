@@ -25,6 +25,7 @@
 #include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fleech_swarm.h"
 #include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
@@ -278,12 +279,13 @@ void CAbilityEnergyShield::cost(Hit& hit, float aeion) {
     m_part->use_aeion(aeion);
 }
 
-// Left out: that the swarm of leeches on her crackles so too (her part "FLEECHSWARMEFFECTS").
 void CAbilityEnergyShield::tell(const Hit& hit, bool kept_off, float hit_before) {
     static const StringId kSound("actors/samus/lightningarmour_loop.wav");
     constexpr float kVolume = 0.4f;
     CEntity& her = whose();
-    const bool goes_on = kept_off && hit.m_by && (hit.m_by->way(Way::kTrigger) || dynamic_cast<const CTsumuriAcidDroolCollision*>(hit.m_by->way(Way::kCollision)));
+    const CFleechSwarmEffectsComponent* const leeches = leeches_on(her);
+    const bool of_level = hit.m_by && (hit.m_by->way(Way::kTrigger) || dynamic_cast<const CTsumuriAcidDroolCollision*>(hit.m_by->way(Way::kCollision)));
+    const bool goes_on = kept_off && (of_level || (leeches && leeches->m_state != CFleechSwarmEffectsComponent::State::kNone));
     bool is_new = false;
     if (goes_on) {
         is_new = std::bit_cast<int32_t>(seconds_since(hit_before)) > std::bit_cast<int32_t>(1.0f);

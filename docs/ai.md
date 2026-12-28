@@ -43,8 +43,9 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CParallel` | all side by side; the first that ends decides, and the others are aborted |
 | `CRepeat` | its child again and again; with `m_bWait` from the next step on |
 | `CRepeatIfFailed` | the same for as long as its child fails; when that succeeds, so does this |
-| `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsFrozen`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
+| `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsMarkedToDelete`, `CIsPlayerInWater`, `CIsEntityInFrustum`, `CIsDead`, `CIsElectrified`, `CIsFrozen`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
 | `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
+| `CParticleEnableEmission` | has particles of one of its effects born again, or no more, and may wait for the last (`swarm_behaviors.h`) |
 | `CStorePosInBlcAction` | keeps where the creature is among its AI's values, as three numbers under the name `m_sPropName`; or where another one is, whose name is in the value `m_sEntityNameBlc` |
 | `CWasImpacted` | asks whether the last hit was less than `m_fTime` seconds ago; with `m_bCheckTargetInTheBack` also whether its target is behind it, and it may turn ([hits](#hits)) |
 | `CTurnWhenImpacted` | when it was hit less than `m_fTimeSinceLastImpact` seconds ago and its target is behind it, turns it round |

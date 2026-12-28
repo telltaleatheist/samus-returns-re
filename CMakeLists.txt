@@ -118,6 +118,7 @@ add_library(msr_game STATIC
   src/game/behavior/goto_behaviors.cpp
   src/game/behavior/level_path_behaviors.cpp
   src/game/behavior/path_behaviors.cpp
+  src/game/behavior/swarm_behaviors.cpp
   src/game/behavior/target_conditions.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/behavior/tsumuri_behaviors.cpp
@@ -380,6 +381,7 @@ add_library(msr_game STATIC
   src/game/world/bomb_movement.cpp
   src/game/world/charge_attack.cpp
   src/game/world/chute_leech_ai.cpp
+  src/game/world/fleech_swarm.cpp
   src/game/world/dummy_movement.cpp
   src/game/world/moto_ai.cpp
   src/game/world/rock_icicle.cpp
@@ -832,6 +834,9 @@ target_include_directories(armor_shocks_in_play_probe PRIVATE tests/graphics)
 add_executable(electric_blow_in_play_probe EXCLUDE_FROM_ALL tests/world/electric_blow_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(electric_blow_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(electric_blow_in_play_probe PRIVATE tests/graphics)
+add_executable(fleech_swarm_in_play_probe EXCLUDE_FROM_ALL tests/world/fleech_swarm_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(fleech_swarm_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(fleech_swarm_in_play_probe PRIVATE tests/graphics)
 add_executable(lightning_armor_in_play_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(lightning_armor_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(lightning_armor_in_play_probe PRIVATE tests/graphics)
@@ -1035,6 +1040,8 @@ add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_prob
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
 add_executable(gravitt_claws_probe EXCLUDE_FROM_ALL tests/world/gravitt_claws_probe.cpp)
 target_link_libraries(gravitt_claws_probe PRIVATE msr_game)
+add_executable(fleech_swarm_probe EXCLUDE_FROM_ALL tests/world/fleech_swarm_probe.cpp)
+target_link_libraries(fleech_swarm_probe PRIVATE msr_game)
 add_executable(armor_shocks_probe EXCLUDE_FROM_ALL tests/world/armor_shocks_probe.cpp)
 target_link_libraries(armor_shocks_probe PRIVATE msr_game)
 add_executable(lightning_armor_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_probe.cpp)

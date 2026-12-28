@@ -45,7 +45,7 @@ Vector3 CDummyMovement::place_on(float delta) {
     return to;
 }
 
-Vector3 CDummyMovement::place_by_speed(float delta) const { return sum(origin, scaled(real_speed, delta)); }
+Vector3 CDummyMovement::place_by_speed(float delta) { return sum(origin, scaled(real_speed, delta)); }
 
 void CDummyMovement::take_step(float delta) {
     // Left out: what a player's own movement says of it instead of the tree (0x00351BB8). None has this one.

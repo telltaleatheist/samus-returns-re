@@ -22,6 +22,8 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/fleech_swarm.h"
+#include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
@@ -269,9 +271,25 @@ CSpawnPointComponent* point_of(const CEntity& creature) {
     return its ? dynamic_cast<CSpawnPointComponent*>(its->part(kSpawnPoint)) : nullptr;
 }
 
-bool CFleechSwarmSpawnPointComponent::may_make(float) {
-    log_once("A spawn point of a swarm makes nothing yet, as that isn't ported");
-    return false;
+void CFleechSwarmSpawnPointComponent::prepare() {
+    const CEntity* const her = game_entities().m_player.get();
+    m_leeches = ObjectRef(her ? leeches_on(*her) : nullptr);
+}
+
+bool CFleechSwarmSpawnPointComponent::may_make(float since_began) {
+    static const StringId kGravity("ITEM_GRAVITY_SUIT"), kFull("spawnpointflechswarm"), kEmpty("spawnpointflechswarmb");
+    const CInventoryComponent* const items = items_of_player();
+    const bool safe = items && items->amount(kGravity) > 0;
+    if (is_enabled == safe) {
+        if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kFull, !safe), model->show_part(kEmpty, safe);
+        enable(!safe);
+    }
+    if (!CSpawnPointComponent::may_make(since_began)) return false;
+    const auto* const leeches = static_cast<const CFleechSwarmEffectsComponent*>(m_leeches.get());
+    if (!leeches) return true;
+    if (leeches->m_state != CFleechSwarmEffectsComponent::State::kNone) return false;
+    const CSpawnGroupComponent* const its = spawn_group();
+    return !its || its->m_pause <= leeches->since_end();
 }
 
 }  // namespace msr::game

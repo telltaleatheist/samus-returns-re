@@ -6229,7 +6229,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees	src/game/world/ai_component.cpp CAIComponent::thrown_back	melee_hits melee_in_play	
 00255B64	4			382	enemies	high	class 00783F6C: vtable			00255B68
 00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
-00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC			
+00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent::met_hit	fleech_swarm fleech_swarm_in_play	
 00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.cpp CAIComponent::shocked	armor_shocks armor_shocks_in_play	
 00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::struck	armor_shocks	
 00255E24	4			900	enemies	high	file 900: between 00255B68 and 00255EFC			00255E28
@@ -6382,7 +6382,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00265604	504	8		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::renew	fx_component	
 002657FC	2416	2340		937	graphics-engine	high	file 937: reads its variable 00760C78			
 0026616C	64		create	913	graphics-engine	high	class 0079AEA8: create	src/game/world/fx_component.h CFXComponent	registrations	
-002661AC	92	8		913	graphics-engine	high	file 913: between 0026616C and 0026656C			
+002661AC	92	8		913	graphics-engine	high	file 913: between 0026616C and 0026656C	src/game/world/fx_component.cpp CFXComponent::give_back	fleech_swarm_in_play	
 00266208	868	12		913	graphics-engine	high	file 913: between 0026616C and 0026656C	src/game/world/fx_component.cpp CFXComponent::keep	fx_component	
 0026656C	20	4		913	graphics-engine	high	file 913: reads its variable 0075E208			
 00266580	360	20		913	graphics-engine	high	file 913: reads its variable 0075E218			
@@ -6819,9 +6819,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027DD1C	684	40		414	bosses	high	class 00785228: constructor			
 0027DFC8	16			414	bosses	high	class 00785228: vtable			
 0027DFD8	196	12		414	bosses	high	class 00785228: vtable			
-0027E09C	64	4	create	277	enemies	high	class 007802DC: create			
-0027E0DC	4		fields	277	enemies	high	class 007802DC: fields			
-0027E0E0	32	4		277	enemies	high	file 277: between 0027E0DC and 0027E100			
+0027E09C	64	4	create	277	enemies	high	class 007802DC: create	src/game/behavior/swarm_behaviors.cpp CIsPlayerInWater	fleech_swarm_in_play	
+0027E0DC	4		fields	277	enemies	high	class 007802DC: fields	src/game/behavior/swarm_behaviors.h CIsPlayerInWater::declare	fleech_swarm_in_play	
+0027E0E0	32	4		277	enemies	high	file 277: between 0027E0DC and 0027E100	src/game/behavior/swarm_behaviors.cpp CIsPlayerInWater::holds	fleech_swarm fleech_swarm_in_play	
 0027E100	16			277	enemies	high	class 007802DC: vtable			
 0027E110	76	4	create	279	enemies	high	class 007803F4: create	src/game/behavior/path_behaviors.h	crawl	
 0027E15C	236	144	fields	279	enemies	high	class 007803F4: fields	src/game/behavior/path_behaviors.cpp CIsTargetInFront::declare	crawl registrations	
@@ -6874,9 +6874,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00280A74	460	16		199	enemies	high	file 199: between 002805CC and 00280C40	src/game/behavior/goto_behaviors.cpp CGotoTargetAction::begin	gotos	
 00280C40	188	24		199	enemies	high	class 0077D8AC: constructor			
 00280CFC	36	4		199	enemies	high	class 0077D8AC: vtable			
-00280D20	64	4	create	246	enemies	high	class 0077F200: create			
-00280D60	4		fields	246	enemies	high	class 0077F200: fields			
-00280D64	20			246	enemies	high	file 246: between 00280D60 and 00280D78			
+00280D20	64	4	create	246	enemies	high	class 0077F200: create	src/game/behavior/swarm_behaviors.cpp CIsMarkedToDelete	fleech_swarm_in_play	
+00280D60	4		fields	246	enemies	high	class 0077F200: fields	src/game/behavior/swarm_behaviors.h CIsMarkedToDelete::declare	fleech_swarm_in_play	
+00280D64	20			246	enemies	high	file 246: between 00280D60 and 00280D78	src/game/behavior/swarm_behaviors.cpp CIsMarkedToDelete::holds	fleech_swarm fleech_swarm_in_play	
 00280D78	16			246	enemies	high	class 0077F200: vtable			
 00280D88	748	20			enemies	weak	related code 0.82, strength 1.5: neighbors	src/game/behavior/behaviors.cpp CSetEndAnimAction::run	ai frozen	
 00281074	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/behaviors.h CBaseAction::abort	ai	
@@ -6924,9 +6924,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00282ED0	4			174	enemies	high	file 174: between 00282E84 and 00282ED4			
 00282ED4	40	8		174	enemies	high	class 0077CB24: sets its vtable			
 00282EFC	36	4		174	enemies	high	class 0077CB24: vtable			
-00282F20	76	4	create	276	enemies	high	class 00780250: create			
-00282F6C	96	56	fields	276	enemies	high	class 00780250: fields			
-00282FCC	60			276	enemies	high	file 276: between 00282F6C and 00283008			
+00282F20	76	4	create	276	enemies	high	class 00780250: create	src/game/behavior/swarm_behaviors.cpp CIsEntityInFrustum	fleech_swarm_in_play	
+00282F6C	96	56	fields	276	enemies	high	class 00780250: fields	src/game/behavior/swarm_behaviors.cpp CIsEntityInFrustum::declare	fleech_swarm_in_play	
+00282FCC	60			276	enemies	high	file 276: between 00282F6C and 00283008	src/game/behavior/swarm_behaviors.cpp CIsEntityInFrustum::holds	fleech_swarm fleech_swarm_in_play	
 00283008	16			276	enemies	high	class 00780250: vtable			
 00283018	100	8	create	211	enemies	high	class 0077DF24: create	src/game/behavior/tsumuri_behaviors.h CSetRotationAction	gotos tsumuri_in_play	
 0028307C	208			211	enemies	high	file 211: between 00283018 and 00283154	src/game/behavior/tsumuri_behaviors.cpp CSetRotationAction::run	gotos	
@@ -7217,12 +7217,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028FEF0	4		fields	284	enemies	high	class 007806B0: fields	src/game/behavior/target_conditions.h declare		
 0028FEF4	60			284	enemies	high	file 284: between 0028FEF0 and 0028FF30	src/game/behavior/target_conditions.cpp CIsTargetOnAirCondition::holds	motos moto_in_play	
 0028FF30	16			284	enemies	high	class 007806B0: vtable			
-0028FF40	112	8	create	185	enemies	high	class 0077D128: create			
-0028FFB0	76			185	enemies	high	file 185: between 0028FF40 and 00290004			
-0028FFFC	8			185	enemies	high	file 185: between 0028FF40 and 00290004			
-00290004	340	216	fields	185	enemies	high	class 0077D128: fields			
-00290158	208	4		185	enemies	high	file 185: between 00290004 and 00290228			
-00290228	68	8		185	enemies	high	class 0077D128: sets its vtable			
+0028FF40	112	8	create	185	enemies	high	class 0077D128: create	src/game/behavior/swarm_behaviors.cpp CParticleEnableEmission	fleech_swarm_in_play	
+0028FFB0	76			185	enemies	high	file 185: between 0028FF40 and 00290004	src/game/behavior/swarm_behaviors.cpp CParticleEnableEmission::run	fleech_swarm fleech_swarm_in_play	
+0028FFFC	8			185	enemies	high	file 185: between 0028FF40 and 00290004	src/game/behavior/swarm_behaviors.h CParticleEnableEmission::abort	fleech_swarm fleech_swarm_in_play	
+00290004	340	216	fields	185	enemies	high	class 0077D128: fields	src/game/behavior/swarm_behaviors.cpp CParticleEnableEmission::declare	fleech_swarm_in_play	
+00290158	208	4		185	enemies	high	file 185: between 00290004 and 00290228	src/game/behavior/swarm_behaviors.cpp CParticleEnableEmission::begin	fleech_swarm fleech_swarm_in_play	
+00290228	68	8		185	enemies	high	class 0077D128: sets its vtable	src/game/behavior/swarm_behaviors.cpp CParticleEnableEmission	fleech_swarm_in_play	
 0029026C	36	4		185	enemies	high	class 0077D128: vtable			
 00290290	96	8	create	182	enemies	high	class 0077CF84: create	src/game/behavior/value_behaviors.h	arachnus_in_play	
 002902F0	24			182	enemies	high	file 182: between 00290290 and 00290310	src/game/behavior/value_behaviors.cpp CStoreStringInBlcAction::run	gotos arachnus_in_play	
@@ -7252,12 +7252,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00290A48	496	12		241	enemies	high	file 241: between 00290934 and 00290C38			
 00290C38	60	12		241	enemies	high	class 0077EF44: sets its vtable			
 00290C74	36	4		241	enemies	high	class 0077EF44: vtable			
-00290C98	104	12	create	224	enemies	high	class 0077E634: create			
-00290D00	76	4		224	enemies	high	file 224: reads its variable 00717FDC			
-00290D4C	8			224	enemies	high	file 224: between 00290D00 and 00290D54			
-00290D54	164	100	fields	224	enemies	high	class 0077E634: fields			
-00290DF8	112	4		224	enemies	high	file 224: reads its variable 00717FDC			
-00290E68	288	8		224	enemies	high	file 224: reads its variable 00717FDC			
+00290C98	104	12	create	224	enemies	high	class 0077E634: create	src/game/behavior/swarm_behaviors.cpp CFleechSwarmDamageAction	fleech_swarm_in_play	
+00290D00	76	4		224	enemies	high	file 224: reads its variable 00717FDC	src/game/behavior/swarm_behaviors.cpp CFleechSwarmDamageAction::run	fleech_swarm fleech_swarm_in_play	
+00290D4C	8			224	enemies	high	file 224: between 00290D00 and 00290D54	src/game/behavior/swarm_behaviors.h CFleechSwarmDamageAction::abort	fleech_swarm_in_play	
+00290D54	164	100	fields	224	enemies	high	class 0077E634: fields	src/game/behavior/swarm_behaviors.cpp CFleechSwarmDamageAction::declare	fleech_swarm_in_play	
+00290DF8	112	4		224	enemies	high	file 224: reads its variable 00717FDC	src/game/behavior/swarm_behaviors.cpp CFleechSwarmDamageAction::ends	fleech_swarm fleech_swarm_in_play	
+00290E68	288	8		224	enemies	high	file 224: reads its variable 00717FDC	src/game/behavior/swarm_behaviors.cpp CFleechSwarmDamageAction::begin	fleech_swarm fleech_swarm_in_play	
 00290F88	16			224	enemies	high	class 0077E634: vtable			
 00290F98	64	4	create	418	bosses	high	class 00785458: create			
 00290FD8	4		fields	418	bosses	high	class 00785458: fields	src/game/behavior/gamma_behaviors.h CGammaWantsFleeCondition::declare	registrations	
@@ -11045,14 +11045,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003811CC	4			885	collision	high	class 00799D60: vtable			
 003811D0	280	28		885	collision	high	class 00799D60: constructor	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::CFakePhysicsMovement	pieces frozen_in_play	
 003812E8	116	8		885	collision	high	class 00799D60: vtable	src/game/world/fake_physics_movement.h	frozen_in_play	
-0038135C	96	8	create	384	enemies	high	class 007841C0: create			
-003813BC	4		fields	384	enemies	high	class 007841C0: fields			
-003813C0	160	4		384	enemies	high	file 384: between 003813BC and 003815D8			
-00381460	64			384	enemies	high	file 384: between 003813BC and 003815D8			
-003814A0	312	4		384	enemies	high	file 384: between 003813BC and 003815D8			
-003815D8	256	4		384	enemies	high	class 007841C0: vtable			
-003816D8	24			384	enemies	high	class 007841C0: vtable			
-003816F0	16			384	enemies	high	class 007841C0: vtable			
+0038135C	96	8	create	384	enemies	high	class 007841C0: create	src/game/world/fleech_swarm.cpp CFleechSwarmMovement	fleech_swarm_in_play	
+003813BC	4		fields	384	enemies	high	class 007841C0: fields	src/game/world/fleech_swarm.h CFleechSwarmMovement::declare	fleech_swarm_in_play	
+003813C0	160	4		384	enemies	high	file 384: between 003813BC and 003815D8	src/game/world/fleech_swarm.cpp CFleechSwarmMovement::ask_to_go	fleech_swarm fleech_swarm_in_play	
+00381460	64			384	enemies	high	file 384: between 003813BC and 003815D8	src/game/world/fleech_swarm.cpp CFleechSwarmMovement::ask_to_go_there	fleech_swarm fleech_swarm_in_play	
+003814A0	312	4		384	enemies	high	file 384: between 003813BC and 003815D8	src/game/world/fleech_swarm.cpp CFleechSwarmMovement::place_by_speed	fleech_swarm fleech_swarm_in_play	
+003815D8	256	4		384	enemies	high	class 007841C0: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmMovement::step	fleech_swarm fleech_swarm_in_play	
+003816D8	24			384	enemies	high	class 007841C0: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmMovement::take_settings	fleech_swarm_in_play	
+003816F0	16			384	enemies	high	class 007841C0: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmMovement	fleech_swarm_in_play	
 00381700	116	12	create	637	bosses	high	class 0078D698: create			
 00381774	60	20	fields	637	bosses	high	class 0078D698: fields			
 003817B0	232	20		637	bosses	high	file 637: reads its variable 00744724			
@@ -12014,20 +12014,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B6C68	8			670	world	high	file 670: between 003B6C18 and 003B6C70			
 003B6C70	64	32	fields	670	world	high	class 0078EC74: fields			
 003B6CB0	16			670	world	high	class 0078EC74: vtable			
-003B6CC0	88	8	create	382	enemies	high	class 00783F6C: create			
-003B6D18	24			382	enemies	high	class 00783F6C: vtable			
-003B6D30	4			382	enemies	high	class 00783F6C: vtable			
+003B6CC0	88	8	create	382	enemies	high	class 00783F6C: create	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent	fleech_swarm_in_play	
+003B6D18	24			382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.h CFleechSwarmAIComponent	fleech_swarm_in_play	
+003B6D30	4			382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.h CFleechSwarmAIComponent	fleech_swarm_in_play	
 003B6D34	8		create	382	enemies	high	class 00783FEC: create			
 003B6D3C	856	208	fields	382	enemies	high	class 00783FEC: fields	src/game/tunables/enemy_tunables.cpp CFleechSwarmSound::declare	registrations	
 003B7094	44	4		382	enemies	high	class 00783FEC: vtable			
 003B70C0	40	4		382	enemies	high	class 00783FEC: vtable			
-003B70E8	4		fields	382	enemies	high	class 00783F6C: fields			
-003B70EC	156	4		382	enemies	high	file 382: between 003B70E8 and 003B7188			
-003B7188	628	44		382	enemies	high	class 00783F6C: vtable			
-003B73FC	16			382	enemies	high	file 382: between 003B7188 and 003B740C			
-003B740C	256	32		382	enemies	high	class 00783F6C: vtable			
-003B750C	24			382	enemies	high	class 00783F6C: vtable			
-003B7524	40	4		382	enemies	high	class 00783F6C: vtable			
+003B70E8	4		fields	382	enemies	high	class 00783F6C: fields	src/game/world/fleech_swarm.h CFleechSwarmAIComponent::declare	fleech_swarm_in_play	
+003B70EC	156	4		382	enemies	high	file 382: between 003B70E8 and 003B7188	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent::sound	fleech_swarm fleech_swarm_in_play	
+003B7188	628	44		382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent::step	fleech_swarm fleech_swarm_in_play	
+003B73FC	16			382	enemies	high	file 382: between 003B7188 and 003B740C	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent::met_hit	fleech_swarm fleech_swarm_in_play	
+003B740C	256	32		382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent::begin_play	fleech_swarm_in_play	
+003B750C	24			382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent	fleech_swarm_in_play	
+003B7524	40	4		382	enemies	high	class 00783F6C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmAIComponent	fleech_swarm_in_play	
 003B754C	64	4	create	435	enemies	high	class 00785F6C: create			
 003B758C	4		fields	435	enemies	high	class 00785F6C: fields			
 003B7590	88			435	enemies	high	file 435: between 003B758C and 003B75E8			
@@ -13487,28 +13487,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004145BC	52	8		672	world	high	class 0078ED8C: sets its vtable			
 004145F0	44	4		672	world	high	class 0078ED8C: vtable			
 0041461C	4			383	enemies	high	class 00784078: vtable			
-00414620	200	4		383	enemies	high	file 383: between 0041461C and 004147CC			
-004146E8	228	4		383	enemies	high	file 383: between 0041461C and 004147CC			
-004147CC	152	8	create	383	enemies	high	class 00784078: create			
-00414864	184	12		383	enemies	high	file 383: between 004147CC and 0041491C			
-0041491C	412	28		383	enemies	high	file 383: reads its variable 00784098			
-00414AB8	540	36		383	enemies	high	file 383: reads its variable 00784098			
-00414CD4	24			383	enemies	high	class 00784078: vtable			00414CEC
-00414CEC	356	8		383	enemies	high	file 383: between 00414CD4 and 00414E84			
-00414E50	52	8		383	enemies	high	file 383: between 00414CD4 and 00414E84			
-00414E84	4			383	enemies	high	class 00784078: vtable			
-00414E88	28			383	enemies	high	file 383: between 00414E84 and 00414EA4			
-00414EA4	4		fields	383	enemies	high	class 00784078: fields			
-00414EA8	536	44		383	enemies	high	file 383: reads its variable 00728050			
-004150C0	68	4		383	enemies	high	class 00784078: vtable			
-00415104	80	4		383	enemies	high	class 00784078: vtable			
+00414620	200	4		383	enemies	high	file 383: between 0041461C and 004147CC	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::show_on	fleech_swarm fleech_swarm_in_play	
+004146E8	228	4		383	enemies	high	file 383: between 0041461C and 004147CC	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::show	fleech_swarm fleech_swarm_in_play	
+004147CC	152	8	create	383	enemies	high	class 00784078: create	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::CFleechSwarmEffectsComponent	fleech_swarm fleech_swarm_in_play	
+00414864	184	12		383	enemies	high	file 383: between 004147CC and 0041491C	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::hide	fleech_swarm fleech_swarm_in_play	
+0041491C	412	28		383	enemies	high	file 383: reads its variable 00784098	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::die	fleech_swarm fleech_swarm_in_play	
+00414AB8	540	36		383	enemies	high	file 383: reads its variable 00784098	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::sound	fleech_swarm fleech_swarm_in_play	
+00414CD4	24			383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.h CFleechSwarmEffectsComponent::left	fleech_swarm fleech_swarm_in_play	00414CEC
+00414CEC	356	8		383	enemies	high	file 383: between 00414CD4 and 00414E84	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::end_sounds	fleech_swarm fleech_swarm_in_play	
+00414E50	52	8		383	enemies	high	file 383: between 00414CD4 and 00414E84	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::since_end	fleech_swarm fleech_swarm_in_play	
+00414E84	4			383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.h CFleechSwarmEffectsComponent	fleech_swarm_in_play	
+00414E88	28			383	enemies	high	file 383: between 00414E84 and 00414EA4	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::begin	fleech_swarm fleech_swarm_in_play	
+00414EA4	4		fields	383	enemies	high	class 00784078: fields	src/game/world/fleech_swarm.h CFleechSwarmEffectsComponent::declare	fleech_swarm_in_play	
+00414EA8	536	44		383	enemies	high	file 383: reads its variable 00728050	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::suck	fleech_swarm fleech_swarm_in_play	
+004150C0	68	4		383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::stops_playing	fleech_swarm fleech_swarm_in_play	
+00415104	80	4		383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::entered	fleech_swarm fleech_swarm_in_play	
 00415154	8		create	383	enemies	high	class 00784134: create			
 0041515C	1112	376	fields	383	enemies	high	class 00784134: fields	src/game/tunables/enemy_tunables.cpp CFleechSwarmEffectsSound::declare	registrations	
 004155B4	68	4		383	enemies	high	class 00784134: vtable			
 004155F8	64	4		383	enemies	high	class 00784134: vtable			
-00415638	392	4		383	enemies	high	class 00784078: vtable			
+00415638	392	4		383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmEffectsComponent::step	fleech_swarm fleech_swarm_in_play	
 004157C0	4			383	enemies	high	class 00784078: vtable			
-004157C4	68	4		383	enemies	high	class 00784078: vtable			
+004157C4	68	4		383	enemies	high	class 00784078: vtable	src/game/world/fleech_swarm.h CFleechSwarmEffectsComponent	fleech_swarm_in_play	
 00415808	328	8			enemies	likely	related code 1.00, strength 3.5: neighbors, callers			
 00415950	172	4	create	654	enemies	high	class 0078DFC0: create			
 004159FC	1132	8		654	enemies	high	file 654: between 00415950 and 0041660C			
@@ -13661,9 +13661,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041E164	80	12		338	bosses	high	class 007825D8: sets its vtable	src/game/world/arachnus_attacks.h CCharClassArachnusStompAttack	arachnus_attacks arachnus_in_play actor_files	
 0041E1B4	52	4		338	bosses	high	class 007825D8: vtable	src/game/world/arachnus_attacks.h		
 0041E1E8	48	4		338	bosses	high	class 007825D8: vtable	src/game/world/arachnus_attacks.h		
-0041E218	92	12	create	381	enemies	high	class 00783EE0: create			
-0041E274	168	104	fields	381	enemies	high	class 00783EE0: fields			
-0041E31C	16			381	enemies	high	class 00783EE0: vtable			
+0041E218	92	12	create	381	enemies	high	class 00783EE0: create	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmMovement	fleech_swarm_in_play	
+0041E274	168	104	fields	381	enemies	high	class 00783EE0: fields	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmMovement::declare	fleech_swarm_in_play	
+0041E31C	16			381	enemies	high	class 00783EE0: vtable	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmMovement	fleech_swarm_in_play	
 0041E32C	64	4	create	636	bosses	high	class 0078D60C: create			
 0041E36C	4		fields	636	bosses	high	class 0078D60C: fields			
 0041E370	16			636	bosses	high	class 0078D60C: vtable			
@@ -14308,15 +14308,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004305F8	56	8		674	world	high	class 0078EEA4: vtable			
 00430630	52	8		674	world	high	class 0078EEA4: sets its vtable			
 00430664	44	4		674	world	high	class 0078EEA4: vtable			
-00430690	68	8	create	385	enemies	high	class 0078424C: create			
-004306D4	4		fields	385	enemies	high	class 0078424C: fields			
-004306D8	1324	16		385	enemies	high	class 0078424C: vtable			
-00430C04	16			385	enemies	high	class 0078424C: vtable			
-00430C14	304	20		679	enemies	high	file 679: reads its variable 00748998			
-00430D44	76	4	create	679	enemies	high	class 0078F1D8: create			
-00430D90	352	12		679	enemies	high	class 0078F1D8: vtable			
-00430EF0	4		fields	679	enemies	high	class 0078F1D8: fields			
-00430EF4	80	4		679	enemies	high	class 0078F1D8: vtable			
+00430690	68	8	create	385	enemies	high	class 0078424C: create	src/game/world/fleech_swarm.cpp CFleechSwarmNavigationComponent	fleech_swarm_in_play	
+004306D4	4		fields	385	enemies	high	class 0078424C: fields	src/game/world/fleech_swarm.h CFleechSwarmNavigationComponent::declare	fleech_swarm_in_play	
+004306D8	1324	16		385	enemies	high	class 0078424C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmNavigationComponent::step	fleech_swarm fleech_swarm_in_play	
+00430C04	16			385	enemies	high	class 0078424C: vtable	src/game/world/fleech_swarm.cpp CFleechSwarmNavigationComponent	fleech_swarm_in_play	
+00430C14	304	20		679	enemies	high	file 679: reads its variable 00748998	src/game/world/spawn_point.cpp CFleechSwarmSpawnPointComponent::may_make	fleech_swarm fleech_swarm_in_play	
+00430D44	76	4	create	679	enemies	high	class 0078F1D8: create	src/game/world/spawn_point.cpp CFleechSwarmSpawnPointComponent	fleech_swarm_in_play	
+00430D90	352	12		679	enemies	high	class 0078F1D8: vtable	src/game/world/spawn_point.cpp CFleechSwarmSpawnPointComponent::prepare	fleech_swarm fleech_swarm_in_play	
+00430EF0	4		fields	679	enemies	high	class 0078F1D8: fields	src/game/world/spawn_point.cpp CFleechSwarmSpawnPointComponent	fleech_swarm_in_play	
+00430EF4	80	4		679	enemies	high	class 0078F1D8: vtable	src/game/world/spawn_point.cpp CFleechSwarmSpawnPointComponent	fleech_swarm_in_play	
 00430F44	4				enemies	weak	related code 0.75, strength 1.0: neighbors			
 00430F48	136	12			unknown	none	no evidence	src/game/world/return_area.h	statues	
 00430FD0	176	12			world	weak	related code 0.73, strength 1.3: neighbors, callees	src/game/world/return_area.h	statues	
@@ -14390,12 +14390,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00432CBC	32	4		359	enemies	high	class 00783170: sets its vtable			
 00432CDC	36	4		359	enemies	high	class 00783170: vtable			
 00432D00	32	4		359	enemies	high	class 00783170: vtable			
-00432D20	36			380	enemies	high	class 00783E54: vtable			
-00432D44	4			380	enemies	high	class 00783E54: vtable			
-00432D48	164			380	enemies	high	class 00783E54: vtable			
-00432DEC	76	4	create	380	enemies	high	class 00783E54: create			
-00432E38	4		fields	380	enemies	high	class 00783E54: fields			
-00432E3C	16			380	enemies	high	class 00783E54: vtable			
+00432D20	36			380	enemies	high	class 00783E54: vtable	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmAIComponent::set_defaults	fleech_swarm_in_play	
+00432D44	4			380	enemies	high	class 00783E54: vtable	src/game/world/fleech_swarm.h CCharClassFleechSwarmAIComponent	fleech_swarm_in_play	
+00432D48	164			380	enemies	high	class 00783E54: vtable	src/game/world/fleech_swarm.h CCharClassFleechSwarmAIComponent::add_presets	fleech_swarm_in_play	
+00432DEC	76	4	create	380	enemies	high	class 00783E54: create	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmAIComponent	fleech_swarm_in_play	
+00432E38	4		fields	380	enemies	high	class 00783E54: fields	src/game/world/fleech_swarm.h CCharClassFleechSwarmAIComponent::declare	fleech_swarm_in_play	
+00432E3C	16			380	enemies	high	class 00783E54: vtable	src/game/world/fleech_swarm.cpp CCharClassFleechSwarmAIComponent	fleech_swarm_in_play	
 00432E4C	64	4	create	458	enemies	high	class 00786C08: create			
 00432E8C	4		fields	458	enemies	high	class 00786C08: fields			
 00432E90	24	4		458	enemies	high	class 00786C08: sets its vtable			
@@ -19275,7 +19275,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCE94	12	4	returns constant	914	enemies	high	class 0079AF34: vtable			
 005BCEA0	12	4	returns constant	670	world	high	class 0078EC74: vtable			
 005BCEAC	12	4	returns constant	382	enemies	high	class 00783FEC: vtable			
-005BCEB8	8			382	enemies	high	file 382: between 005BCEAC and 005BCEC0			
+005BCEB8	8			382	enemies	high	file 382: between 005BCEAC and 005BCEC0	src/game/world/fleech_swarm.h CFleechSwarmAIComponent::goes_by_motion_speed	fleech_swarm_in_play	
 005BCEC0	12	4	returns constant	382	enemies	high	class 00783F6C: vtable			
 005BCECC	12	4	returns constant	435	enemies	high	class 00785F6C: vtable			
 005BCED8	180	12		460	enemies	high	class 00786D20: vtable	src/game/world/hornoad_ai.cpp CHornoadRabidJumpAttack::may_be_chosen	hornoad_jump	
@@ -19730,7 +19730,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8D48	8			361	enemies	high	class 007832B4: vtable			
 005C8D50	12	4	returns constant	361	enemies	high	class 007832B4: vtable			
 005C8D5C	12	4	returns constant	359	enemies	high	class 00783170: vtable			
-005C8D68	8			380	enemies	high	class 00783E54: vtable			
+005C8D68	8			380	enemies	high	class 00783E54: vtable	src/game/world/fleech_swarm.h CCharClassFleechSwarmAIComponent::ignores	fleech_swarm_in_play	
 005C8D70	12	4	returns constant	380	enemies	high	class 00783E54: vtable			
 005C8D7C	388	12		458	enemies	high	class 00786C08: vtable	src/game/world/hornoad_ai.cpp CCharClassHornoadRabidJumpAttack::action	hornoad_jump	
 005C8F00	12	4	returns constant	458	enemies	high	class 00786C08: vtable			
