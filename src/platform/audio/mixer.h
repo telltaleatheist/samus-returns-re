@@ -22,6 +22,7 @@ constexpr int kMixGains = 12;            // four each for the main mix, aux A an
 constexpr int kQueueMax = 64;            // wave buffers a voice holds at once (this mixer's limit)
 constexpr int kPriorityMax = 0x7FFF;     // the highest priority, never dropped
 constexpr double kDspRate = 268111856.0 / 8192.0;   // 32,728.498046875 Hz: the system tick over 8192
+constexpr float kStepPerHertz = 1.0f / 32728.0f;   // 0x42A7F0
 constexpr double kMaxStep = 64.0;        // the fastest a voice moves through its samples (this mixer's limit)
 
 enum class Format : uint8_t { Pcm8 = 0, Pcm16 = 1, Adpcm = 2 };          // nn::snd's SetSampleFormat values
@@ -75,8 +76,8 @@ public:
     void set_channels(int voice, int n);   // 2: a stereo PCM voice plays the average of each pair; stereo ADPCM is silent
     void set_interpolation(int voice, Interp i);
     void set_adpcm_coefs(int voice, const int16_t coefs[16]);
-    // The step through the samples per output sample, 0 to kMaxStep. set_rate and set_pitch make it rate / kDspRate x
-    // pitch; set_step sets it directly.
+    // The step through the samples per output sample, 0 to kMaxStep. set_rate and set_pitch make it pitch x rate / 32,728, as
+    // the game's nn::snd does (0x42A55C); set_step sets it directly.
     void set_rate(int voice, int32_t hz);    // below 0 is 0
     void set_pitch(int voice, float pitch);  // below 0 or NaN is 0
     void set_step(int voice, double step);

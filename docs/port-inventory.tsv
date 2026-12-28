@@ -3367,8 +3367,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ADE10	96	4			sdk	high	same code as A Link Between Worlds 0010AAAC			
 001ADE70	40				sdk	high	same code as A Link Between Worlds 0010C210			
 001ADE98	24	4			unknown	none	no evidence			
-001ADEB0	68				game-sound	weak	related code 0.65, strength 1.8: callers			
-001ADEF4	328				sdk	weak	related code 0.75, strength 1.3: neighbors			
+001ADEB0	68				game-sound	weak	related code 0.65, strength 1.8: callers	src/game/sound/wave_file.cpp samples_of_bytes	wave_files wave_files_real	
+001ADEF4	328				sdk	weak	related code 0.75, strength 1.3: neighbors	src/game/sound/wave_file.cpp wave_buffers	wave_files wave_files_real	
 001AE03C	264	24		1140	sdk	high	file 1140: reads its variable 007C59E4			
 001AE144	44				sdk	likely	related code 1.00, strength 3.5: neighbors, callers			
 001AE170	248	12			sdk	high	same code as A Link Between Worlds 003E33E0			
@@ -3806,11 +3806,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C9184	400				sdk	weak	related code 0.69, strength 1.0: neighbors			
 001C9314	36				sdk	weak	related code 0.75, strength 1.3: neighbors			
 001C9338	36				sdk	high	same code as A Link Between Worlds 003DE244			
-001C935C	116	4			unknown	none	no evidence			
-001C93D0	16				unknown	none	no evidence			
-001C93E0	20				game-sound	weak	related code 0.64, strength 1.4: callers			
-001C93F4	80				unknown	none	no evidence			
-001C9444	168				sdk	weak	related code 0.61, strength 0.7: neighbors			
+001C935C	116	4			unknown	none	no evidence	src/game/sound/wave_file.cpp bytes_of_samples	wave_files wave_files_real	
+001C93D0	16				unknown	none	no evidence	src/game/sound/wave_file.cpp WaveFile	wave_files wave_files_real	
+001C93E0	20				game-sound	weak	related code 0.64, strength 1.4: callers	src/game/sound/wave_file.cpp WaveFile	wave_files wave_files_real	
+001C93F4	80				unknown	none	no evidence	src/game/sound/wave_file.cpp read_channel	wave_files wave_files_real	
+001C9444	168				sdk	weak	related code 0.61, strength 0.7: neighbors	src/game/sound/wave_file.cpp queue_wave	wave_files wave_files_real	
 001C94EC	8				unknown	none	no evidence			001C94F4
 001C94F4	156				sdk	high	same code as A Link Between Worlds 003E14A8			
 001C9590	104				sdk	weak	related code 0.75, strength 1.3: neighbors			
@@ -4176,7 +4176,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E28A0	24	4			sdk	weak	related code 0.77, strength 1.5: neighbors			
 001E28B8	76	4			sdk	weak	related code 0.82, strength 2.0: neighbors, shared data			
 001E2904	184				sdk	high	same code as A Link Between Worlds 003DC834			
-001E29BC	80				sdk	weak	related code 0.64, strength 2.0: neighbors			
+001E29BC	80				sdk	weak	related code 0.64, strength 2.0: neighbors	src/game/sound/wave_file.cpp read_channel	wave_files wave_files_real	
 001E2A0C	220	12			sdk	high	same code as A Link Between Worlds 003DE328			
 001E2AE8	16	4			sdk	weak	related code 0.83, strength 3.7: neighbors, callers, shared data			
 001E2AF8	108				sdk	high	same code as A Link Between Worlds 003E0C30			

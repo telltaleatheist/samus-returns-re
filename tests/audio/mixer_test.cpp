@@ -124,8 +124,10 @@ void pitch() {
     mixer.set_step(voice, 3);
     check(mixed(mixer).left(5) == 1500, "three times the speed");
     mixer.set_rate(voice, 32728);
+    check(mixer.step(voice) == 1, "music's rate goes sample by sample");
+    mixer.set_rate(voice, 16000);
     mixer.set_pitch(voice, 2);
-    check(std::fabs(mixer.step(voice) - 2 * 32728 / 32728.498046875) < 1e-12, "a rate and a pitch");
+    check(std::fabs(mixer.step(voice) - 2 * 16000 / 32728.0) < 1e-7, "a rate and a pitch");
     mixer.set_pitch(voice, std::numeric_limits<float>::quiet_NaN());
     check(mixer.step(voice) == 0, "a pitch that is no number");
     mixer.set_rate(voice, -5);

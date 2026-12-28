@@ -194,14 +194,14 @@ void Mixer::set_rate(int voice, int32_t hz) {
     Voice* p = voice_at(voice);
     if (!p) return;
     p->rate = std::max<int32_t>(0, hz);
-    p->step = clamp_step((double)p->rate / kDspRate * (double)p->pitch);
+    p->step = clamp_step(p->pitch * (float)p->rate * kStepPerHertz);
 }
 
 void Mixer::set_pitch(int voice, float pitch) {
     Voice* p = voice_at(voice);
     if (!p) return;
     p->pitch = pitch >= 0.0f ? pitch : 0.0f;   // NaN fails the compare: 0
-    p->step = clamp_step((double)p->rate / kDspRate * (double)p->pitch);
+    p->step = clamp_step(p->pitch * (float)p->rate * kStepPerHertz);
 }
 
 void Mixer::set_step(int voice, double step) {

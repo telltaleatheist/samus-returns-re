@@ -1,47 +1,159 @@
 # Sound
 
-What plays the game's sound on a PC. So far that is the mixer alone: it makes samples in a buffer, and nothing calls it yet. No
-sound device is opened.
+What plays the game's sound on a PC, and how the original does it. So far ours is the mixer, which makes samples in a buffer, and the
+reader of the game's sound files. The game itself is still silent: nothing in it calls them, and no sound device is opened.
 
 | file | what |
 |---|---|
 | `src/platform/audio/adpcm` | one sample of DSP-ADPCM, the 3DS's 4-bit format |
 | `src/platform/audio/mixer` | the 3DS's sound processor (the DSP) done on the CPU: 24 voices, filters, the main mix, two aux buses |
+| `src/game/sound/wave_file` | the game's sound files, and what a voice plays of one |
+| `tools/sound_to_wav.py` | one sound of your own dump, by our mixer, into a WAV file outside the repository |
 
 **Where it comes from:** the A Link Between Worlds rebuild, by the same author, MIT. The mixer's interface, the order of a frame's steps
 and several rules go back to [albw-native](https://github.com/spacestate1/albw-native)'s mixer, from when that was MIT (THIRD-PARTY.md).
-The rebuild's docs give each rule's source, as the table repeats; the rows that name albw-native were compared with its code. **Whether Samus Returns' code says the same isn't checked yet**; that belongs to the port of its nn::snd calls.
+The rebuild's docs give each rule's source, as the table repeats; the rows that name albw-native were compared with its code. Whether each
+holds for this game is in the table's last column: "the same" was read in this game's nn::snd, at that address.
 
 ## The rules
 
 "That game" is A Link Between Worlds' own code, as that rebuild's docs say; it wasn't looked at again for this.
 "albw-native" is a choice that its mixer made and ours follows: how the 3DS does it isn't in the game.
 
-| rule | value | from |
-|---|---|---|
-| the rate | 268,111,856 / 8192 = 32,728.498 stereo samples a second | the 3DS's clock |
-| a frame | 160 stereo samples | the 3DS's sound processor, as albw-native and the emulator Azahar have it |
-| voices | 24; a new one takes the lowest priority's place, the oldest of its equals, unless that is above it or the highest | that game |
-| ADPCM | `((code << (11 + scale)) + 0x400 + c1 y1 + c2 y2) >> 11`, wrapping in 32 bits, then held to 16 | that game |
-| gains | 12: front left, front right, rear left, rear right, for the main mix, aux A and aux B | that game |
-| the one-pole filter | `y = b0 x + a1 y1`, Q15 | that game |
-| the biquad | `y = b0 x + b1 x1 + b2 x2 + a1 y1 + a2 y2`, Q14 | that game |
-| the order | between samples, the one-pole filter, the biquad, the volume | albw-native. Azahar has the biquad first since December 2026: not checked on a 3DS |
-| speed | rate / 32,728.498 x pitch, at most 64 | albw-native |
-| a voice's queue | at most 64 buffers; one more, or an empty one, is done at once | albw-native |
-| stereo | a PCM voice plays the average of each pair | albw-native |
-| stereo ADPCM | silent | that rebuild's choice |
-| Play and Done | when the place played reaches a buffer's first sample, and when it has passed the last | that rebuild's choice |
-| between samples | none, linear, or a Catmull-Rom cubic for the DSP's own filter, which isn't used here | albw-native |
-| arithmetic | floating point; whole numbers on the buses and at the end | albw-native |
-| the rear | joins its side of the stereo output in full | albw-native |
-| a bus | its callback, then back into the main mix at its volume; without one it carries nothing | albw-native |
+| rule | value | from | this game |
+|---|---|---|---|
+| the rate | 268,111,856 / 8192 = 32,728.498 stereo samples a second | the 3DS's clock | not in its code, which counts with 32,728 |
+| a frame | 160 stereo samples | the 3DS's sound processor, as albw-native and the emulator Azahar have it | not in its code: it waits for the DSP to say so (0x427A90) |
+| voices | 24; a new one takes the lowest priority's place, the oldest of its equals, unless that is above it or the highest | that game | the same (0x1ADE98) |
+| formats | PCM8, PCM16, ADPCM as 0, 1, 2 | that game | the same (0x1C935C, 0x1C9444). The cartridge has ADPCM alone |
+| ADPCM | `((code << (11 + scale)) + 0x400 + c1 y1 + c2 y2) >> 11`, wrapping in 32 bits, then held to 16 | that game | its code has no decoder. By this rule the two samples before a loop are those that the file names, in all 93 channels that loop |
+| a loop | the whole buffer again, from the ADPCM state given with it | that game | the same: a second buffer from the loop's start (0x1ADEF4) |
+| gains | 12: front left, front right, rear left, rear right, for the main mix, aux A and aux B | that game | the same (0x1E2AF8, as 0x1BA1E8 and 0x5989C4 fill it) |
+| the one-pole filter | `y = b0 x + a1 y1`, Q15 | that game | the same numbers (0x428644): a low-pass, with b0 + a1 = 1 |
+| the biquad | `y = b0 x + b1 x1 + b2 x2 + a1 y1 + a2 y2`, Q14 | that game | never used: its one user (0x59A758, 0x597A60) turns on the one-pole alone |
+| the order | between samples, the one-pole filter, the biquad, the volume | albw-native. Azahar has the biquad first since December 2026: not checked on a 3DS | no matter: never both |
+| speed | pitch x rate / 32,728 | 0x42A55C, 0x42A7F0 | was / 32,728.498 here; now music goes sample by sample |
+| the fastest | 64 | albw-native | it has no limit |
+| a voice's queue | at most 64 buffers; one more, or an empty one, is done at once | albw-native | an empty one is (0x1C94F4); no limit, but it never gives a voice more than 4 |
+| stereo | a PCM voice plays the average of each pair; ADPCM is silent | albw-native; that rebuild's choice | never used: each voice is given one channel |
+| Play and Done | when the place played reaches a buffer's first sample, and when it has passed the last | that rebuild's choice | it looks once a frame of the DSP's |
+| between samples | none, linear, or a Catmull-Rom cubic in place of the DSP's own filter | albw-native | **differs:** see below |
+| arithmetic | floating point; whole numbers on the buses and at the end | albw-native | not in its code |
+| the rear | joins its side of the stereo output in full | albw-native | **not settled:** see below |
+| a bus | its callback, then back into the main mix at its volume; without one it carries nothing | albw-native | it has the reverb on one, which ours doesn't have |
+
+**Between samples.** This game never chooses how: every voice stays with the DSP's own filter (0x1E2A0C), of which nn::snd takes one of
+three, for a speed up to 1, up to 4/3, and above (0x42A55C). What they hold is in the DSP, not in the game. Ours has the cubic. For
+music it is no matter, as at speed 1 both should give the samples as they are. Nearly every effect is at 16,000 a second, though, so
+there it may sound a little brighter or duller than on a 3DS.
+
+**The rear.** An effect is given to the front and the rear alike, 0.99 each (0x19C06C, 0x598C94); music to the front alone (0x5989C4).
+So how much of the rear is heard in stereo decides how loud effects are beside music. In full, an effect at the loudest that the game
+allows goes past 16 bits: two that I tried were cut off at 20 samples each. That speaks against "in full", but proves nothing.
+A recording from a 3DS would settle both.
 
 A volume that isn't a finite number counts as 0. A sum past 16 bits is held there, and one that is no number is silence.
 
 A callback runs inside the call that caused it. It may queue a buffer; it may not make, stop or free a voice.
 
+## The way of an effect
+
+| step | where |
+|---|---|
+| The game asks: at a place, with a near and a far distance | 0x1B1CA8 (896 bytes, 37 callers, most of them Samus's) |
+| or the same everywhere | 0x16C948 (604, 208 callers, nearly all menus) |
+| or by an entity, through its `CAudioComponent` | 0x593220, 0x5929B8, 0x593378; stopped by 0x5933E0 |
+| Refused: no volume, too many of that name (`.blsnd`), too soon for its group, or its file isn't loaded | 0x1BD3EC, 0x1B1CA8 |
+| One of 24 handles, and one of 150 sounds in turn | 0x1B212C, 0x19BCF0 |
+| One of 16 voices, priority 0x80. None free: it isn't heard | 0x1B2250, 0x19C06C |
+| nn::snd: one or two buffers in a voice | 0x1ADEF4 |
+| Each step of the game: volume, place, fades, and what has ended is cleared away | 0x51D620, with 0x598C94 and 0x599D74 |
+
+**Heard from where.** Nearer than the near distance an effect is whole; from there to the far distance it falls in a straight line;
+farther away it ends. The side it is on takes up to 0.6 from the other ear (0x598C94). Where the ear is: [placed-sounds.md](placed-sounds.md).
+
+**Loading** (0x1B1A7C): a class's or a level's effects, by name: `.wav` becomes `.bcwav`. Unloading is 0x51C578, which waits for one that is still heard.
+
+## Groups
+
+Every sound is of one of six groups. What each may do is set in 0x1275C8:
+
+| group | what | loudest | seconds between two | streams at once |
+|---|---|---|---|---|
+| 0 | effects | 0.6 | 0 | 1 |
+| 1 | music | 1 | 0 | 4 |
+| 2 | nobody found | 1 | 0 | 1 |
+| 3 | nobody found | 0.6 | 10 | 0 |
+| 4 | nobody found | 1 | 0 | 0 |
+| 5 | a level's surroundings | 1 | 0 | 2 |
+
+A group's volume moves to another over time (0x597A60); so that music can hold back the surroundings, each piece says how loud group 5 is
+under it. A group can be paused, made silent, or put behind a low-pass (0x51D388, 0x19BC80, 0x51D560). The master volume is at most
+0.95 (0x59ACA8, 0x51D37C).
+
+## Streams and music
+
+A stream is a loose `.bcwav`, read from the cartridge while it plays: four at once (0x59C bytes each in the sound object), each with two
+voices of the highest priority, one for each side, and for each side four buffers of 0x4000 bytes (0x598F84, 0x599A90). What the game asks of one is
+queued: open, start, stop, pause, go on (0x597A60). It fades by itself in the same function, and one that has faded out ends.
+
+Above it is **the music's keeper** (0x4F0 bytes, 0x15454C), which has two places, for the music and for the surroundings:
+
+- `.bmdefs` (0x129034) names the pieces: for each a file, volume, where it loops, fades in and out, and how loud group 5 is under it. A second list says
+  which belongs to which level and part of it.
+- **What comes next** is a list for each place, by importance, 0 to 9 (0x1E7F4C, 0x1B57D4): a piece that matters less waits until the other is over, and may go on where it was (0x1E8140).
+- **What is going on** is a small machine of its own (0x17CE24, 0x159934), four states inside of seven; 0x57A988 asks for one of the four, 0x172CA4 stops pieces by importance.
+- A level's surroundings have files of their own: `.bmsev`, `.bmses`, `.bmsem` (0x1644F4, 0x1657E0, 0x164B60).
+
+## The files
+
+| kind | how many | read by |
+|---|---|---|
+| `.bcwav`, effects in packs | 1,054 different ones, 13 MB, 23 minutes; some in several packs | 0x1ADEF4 |
+| `.bcwav`, loose, for streams | 148, 220 MB, 98 minutes, all stereo | 0x59A350, 0x599A90 |
+| `.bmsnd` | 20 | 0x168444, ported |
+| `.bmsev`, `.bmses`, `.bmsem` | 19, 18, 17 | above |
+| `.bmdefs`, `.blsnd` | 1 each | 0x129034, 0x51D8DC |
+
+**A `.bcwav`** starts with "CWAV". The word at 0x18 leads to its INFO and that at 0x24 to its DATA. Behind INFO's first 8 bytes (0x1C93D0): the
+format, whether it loops (a byte each), at 4 the rate, at 8 the loop's first sample, at 0xC the end, at 0x14 the number of channels and from
+0x18 eight bytes for each, whose second word leads to the channel from 0x14. There, at 4, is where in DATA its samples start (0x1C93F4), and at 0xC
+where its ADPCM numbers are (0x1E29BC): 16 coefficients, then the state (header, two samples) before the first sample and before the
+loop's. All on the cartridge are ADPCM. 46 streams loop but just one effect: other effects that go on are begun again.
+
+## What the original does at the same time
+
+Six threads, with two locks: one keeps nn::snd's beat (0x59B9F8), one steps the streams on each frame of the DSP's (0x59BB00), four read the
+streams' files (0x59BA84). Ours needs none of them. The proposal: the game's step does all three, one after the other, and mixes as many
+frames as time has passed, a little ahead of what is heard. A stream's file is in memory already, so its next piece is there at once.
+Then tests hear the same every time. The price: a step that takes longer than what was mixed ahead is a gap in the sound.
+
+## How much there is
+
+Bytes of the original's functions that aren't ported, each counted once, at the first row that reaches it. Reached means called directly; calls through
+tables aren't followed, and what all of the game shares is in it where nobody ported it yet.
+
+| part | bytes |
+|---|---|
+| effects: asking, handles, voices, their step | 10,836 |
+| effects' files and limits | 6,116 |
+| starting, ending, output mode, threads | 16,628, much of it the 3DS's own and not needed |
+| streams | 7,936 |
+| the music's keeper | 20,134 |
+| `.bmdefs`, and scripts that change it | 7,180 |
+| a level's surroundings | 14,552 |
+| `CAudioComponent` | 9,628 |
+| the reverb's settings | 3,112 |
+| nn::snd and the DSP's service, whose place the mixer takes | 27,152 |
+
 ## Not here yet
 
-- **The delay and the reverb.** A bus has no effects, only its callback.
-- The game's own calls that feed the voices, its sound files, and the output to a device.
+- **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
+- The game's own calls that feed the voices, and the output to a device.
+
+## Tests
+
+- `mixer`: the rules, on samples worked out by hand.
+- `wave_files`: drawn files are read by the original's nn::snd and by ours. Compared are every number, and the buffers that a voice is given.
+  Then our mixer plays them, and each sample is compared with the format's rule. Damaged files are given to ours only.
+- `wave_files_real`: the same reading for all 1,202 files of the player's dump, and the loops' check of the decoder.

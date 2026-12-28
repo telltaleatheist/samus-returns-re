@@ -560,6 +560,7 @@ add_library(msr_data STATIC
   src/game/graphics/surroundings_file.cpp
   src/game/graphics/world_drawer.cpp
   src/game/graphics/world_entries.cpp
+  src/game/sound/wave_file.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp
@@ -624,6 +625,10 @@ add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.
 target_link_libraries(input_steps_probe PRIVATE msr_game)
 add_executable(mixer_test EXCLUDE_FROM_ALL tests/audio/mixer_test.cpp)
 target_link_libraries(mixer_test PRIVATE msr_platform)
+add_executable(wave_files_probe EXCLUDE_FROM_ALL tests/audio/wave_files_probe.cpp)
+target_link_libraries(wave_files_probe PRIVATE msr_data msr_platform)
+add_executable(sound_to_wav EXCLUDE_FROM_ALL tests/audio/sound_to_wav.cpp)
+target_link_libraries(sound_to_wav PRIVATE msr_data msr_platform)
 add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(controls_page_test EXCLUDE_FROM_ALL tests/app/controls_page_test.cpp src/app/controls_page.cpp)
