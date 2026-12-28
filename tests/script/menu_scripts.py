@@ -19,6 +19,19 @@ from unicorn import arm_const as arm
 import script_calls as sc
 from script_calls import CALLED, SCRATCH, STATE, allocate, arg, call, out, put, signed, slot, string_of, text_at, text_in, uc, word
 
+# To count instructions Unicorn stops at each of them, which takes the original three times as long. So it runs without: one that never returns
+# ends at the ledger's limit. Then a hook is only heard once what Unicorn has made of the code before is dropped.
+emu_start, hook_add = uc.emu_start, uc.hook_add
+
+
+def hook_and_drop(*what, **how):
+    hook = hook_add(*what, **how)
+    uc.ctl_flush_tb()
+    return hook
+
+
+uc.emu_start, uc.hook_add = lambda begin, until, **_: emu_start(begin, until), hook_and_drop
+
 # The dump's scripts need more than the test's memory has.
 MORE = 0x1000000
 uc.mem_map(sc.MEMORY + sc.MEMORY_SIZE, MORE)
@@ -526,8 +539,8 @@ def lines(state, big, slot, around_big, with_icon, seconds, flag):
 
 
 def show_part(part):
-    out.append(f"{name_of(part)} {uc.mem_read(part + 0x84, 1)[0]} {word(part + 0x48)} {word(part + 0x4C)} "
-               + " ".join(f"{word(part + o):08x}" for o in (0x50, 0x54, 0x5C, 0x60, 0x70, 0x74, 0x78, 0x7C)) + "\n")
+    look = struct.unpack("<15IB", uc.mem_read(part + 0x48, 0x3D))   # all at once: 450,000 times
+    out.append(f"{name_of(part)} {look[15]} {look[0]} {look[1]} " + " ".join(f"{look[i]:08x}" for i in (2, 3, 5, 6, 10, 11, 12, 13)) + "\n")
 
 
 def shown():
@@ -538,7 +551,7 @@ def shown():
     for o in SCREEN_PARTS:
         show_part(word(word(menu + o) + 8))
     for at in SCREEN_BUTTONS:
-        out.append(f"button {word(menu + at + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + at + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
+        out.append(f"button {word(menu + at + 0xC) & 0xFFFF:x} " + " ".join(f"{x:08x}" for x in struct.unpack("<25I", uc.mem_read(menu + at + 0x10, 100))) + "\n")
         for i in range(3):
             if word(menu + at + 4 * i):
                 show_part(word(menu + at + 4 * i))
@@ -590,17 +603,13 @@ def step_big(seconds):
 def big_shown():
     """What the screens with large buttons move and color."""
     menu = main_menu_at()
-
-    def one(part):
-        out.append(f"{name_of(part)} {uc.mem_read(part + 0x84, 1)[0]} {word(part + 0x48)} {word(part + 0x4C)} "
-                   + " ".join(f"{word(part + o):08x}" for o in (0x50, 0x54, 0x5C, 0x60, 0x70, 0x74, 0x78, 0x7C)) + "\n")
     for o in 0x668, 0x66C, 0x820, 0x824, 0x828, 0x82C, 0x87C, 0x888, 0x88C, 0x898:
-        one(word(word(menu + o) + 8))
+        show_part(word(word(menu + o) + 8))
     for at in (menu + o for o in BIG_BUTTONS):
         out.append("big " + " ".join(f"{word(at + o):08x}" for o in range(0x14, 0x38, 4)) + f" '{text_at(word(word(at) + 0x140))}'\n")
         for i in range(3):
             if word(at + 4 * i):
-                one(word(at + 4 * i))
+                show_part(word(at + 4 * i))
 
 
 RECORD_FLAGS = (0x54, 0x68, 0x6D, 0x6E, 0x6F, *range(0x73, 0x79))
@@ -1847,12 +1856,36 @@ def title_presses():
     yield ("tree",)
 
 
+MADE = {}   # what the original said and its memory after each start and each making of the main menu, by all that came since the menus were begun anew
+
+
+def does(command, since):
+    """The original does it. A start and the making of the main menu take seconds in Unicorn, so each way to one is gone once."""
+    if command[0] not in ("start", "enter"):
+        return COMMANDS[command[0]](*command[1:])
+    way = tuple(since)
+    if way not in MADE:
+        COMMANDS[command[0]](*command[1:])
+        MADE[way] = list(out), sc.keep()
+        return None
+    said, (sc.top, blocks, data, memory) = MADE[way]
+    out.extend(said)
+    sc.blocks.clear()
+    sc.blocks.update(blocks)
+    uc.mem_write(sc.DATA, data)
+    uc.mem_write(sc.MEMORY, memory)
+    return None
+
+
 def compare(commands, of_the_dump):
     set_up()
-    lines, theirs, commands = [], [], list(commands)
+    lines, theirs, since, commands = [], [], [], list(commands)
     for command in commands:
         out.clear()
-        command = (*command, *(COMMANDS[command[0]](*command[1:]) or ()))
+        if command[0] == "new":
+            since.clear()
+        since.append(command)
+        command = (*command, *(does(command, since) or ()))
         if command[0] != "file":
             out.append(f"stack {call(0x17E468, word(STATE))}\n")
         lines.append("\t".join(p.hex() if isinstance(p, bytes) else str(p) for p in command))

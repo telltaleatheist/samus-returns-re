@@ -290,6 +290,9 @@ for that, `build/x86_64`, is made at the first run.
 - `x86_64="tests/lua/both.py"`: else, a script that compares `MSR_PROGRAM` with `MSR_PROGRAM_X86_64` itself, without the
   original.
 
+Where the original is slow in Unicorn, two things help, both in `tests/script/menu_scripts.py`. `emu_start` without `count` ran the menus' scripts about three times as fast, since Unicorn counts by stopping at each instruction; a hook that is added later is then only heard after `ctl_flush_tb()`. And what the
+original does the same way again and again, such as the menus' start, it does once: its memory after it is kept and put back.
+
 `harness` is the harness's and the ledger's own test: it makes the changes described above in a scratch copy, and checks
 what is due after each.
 
