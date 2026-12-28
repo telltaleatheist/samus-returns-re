@@ -26,6 +26,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/alpha_ai.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/door_life.h"
@@ -188,6 +189,7 @@ int main() {
         CDoorLifeComponent part;
     };
     struct Boss {
+        CAnimationComponent animation;               // it only has one
         CEntity entity;
         CCharClassAlphaAIComponent settings;
         Alpha ai;
@@ -217,7 +219,7 @@ int main() {
             now->life.m_life = now->life.m_most = 0;
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->seen)}) each->entity = &now->entity;
             now->entity.ways[size_t(Way::kAI)] = &now->ai, now->entity.ways[size_t(Way::kLife)] = &now->life, now->entity.ways[size_t(Way::kMovement)] = &now->moves;
-            now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen;
+            now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen, now->entity.ways[size_t(Way::kAnimation)] = &now->animation;
             now->holds.entity = &now->entity, now->entity.ways[size_t(Way::kGrab)] = &now->holds;
             now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
             now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;

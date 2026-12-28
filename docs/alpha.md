@@ -37,7 +37,13 @@ In this order (0x30CA44):
 
 A blow of Samus's melee is blocked, unless its action has the tag `Alpha Allow Push` (0x5C1C20). A charged shot during a boss's charge doesn't kill it, as it does other creatures (0x3648F8).
 
-**A missile staggers it** (0x30C4D0): when it flies with the tag "Alpha Allow Missile Stagger" the action "stagger" begins and it is thrown the way the missile flew, at `m_fStaggerImpulse`. A super missile doesn't.
+**A missile staggers it** (0x30C4D0): when it flies with the tag "Alpha Allow Missile Stagger" the action "stagger" begins and it is thrown the way the missile flew, at `m_fStaggerImpulse`. A Super Missile has more to it, below.
+
+**Ice makes it slower** (0x30C4D0, 0x30A1B4, 0x5AD888). A plain shot of the Ice Beam does no more than that, for `m_fFrozenTime`. A charged one is seen: ice grows around its core, the core is colored, and it is thrown back as by a missile, by the action "frozenimpact" or the one that its own action names with the tag "Alpha Tweak Frozen Impact Anim" (0x30A71C). It lasts for a time of its own, 6 seconds with the first one, which then goes at 0.8 of its speed. Each further charged shot begins that time anew; a plain one does nothing then. It is over after the time, or once it took more than a number of damage since the last charged shot, as soon as its action lets it begin "unfreeze" (0x309F34): the ice flies off in pieces, and the color goes back in 0.3 seconds. A hit by a spin with the Ice Beam doesn't count. It goes on fighting all the while, but a charged shot keeps it from three rams in one.
+
+**A Super Missile throws it** (in 0x30CA44) the way it flew, at `m_fStaggerImpulse`, unless its action has "Alpha Ignore Super Missile Reaction". What else happens goes by the room along the path that it would take, from where it is (0x5C4300, 0x5C407C, 0x5C4574): could it go on for as long as it is faster after a hit, it plays "stagger", and 0.77 seconds later gets faster, as after a dodge. Else it plays "staggercorner", and for that time and 0.77 seconds no other Super Missile throws it.
+
+**It may dodge** a hit (in 0x30C4D0): by a chance, on a path that goes on for far enough, and when it isn't just getting faster or slower. Then it plays "dodge" and gets faster along a curve, until the time for that is over (0x30B9F4). A newborn's file gives that no chance.
 
 ## How a fight begins
 
@@ -129,7 +135,7 @@ Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780)
 | the giant mine | no | no | yes (0x5C5844) |
 
 A newborn's ram has six times the weight of either kind of
-mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAttackToForceMinesAttacks`). A super missile that hits staggers it (in 0x30CA44).
+mines, and both kinds rest for a time after its last attack (`m_fTimeSinceLastAttackToForceMinesAttacks`).
 
 ## The ram
 
@@ -179,13 +185,10 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 ## Not ported
 
-- **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
+- **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); the music (0x57A988); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
-- **Of an Alpha:** what plasma keeps off (`FX Control`, in
-  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance).
-- **What a Super Missile does** beyond its damage (in 0x30CA44): one of two actions begins, by whether there is room along its path, the Alpha is thrown the way the missile flew at `m_fStaggerImpulse`, and for a time no other one does it again (+0xD2C).
-- **Of three rams:** that it does none while a charged shot of the Ice Beam has it frozen (in 0x5C8558). How an Alpha freezes (0x30A1B4, 0x30A71C, 0x309F34) isn't ported: a shot sets +0xCCC to 1, a charged one to 2, and 2 is what keeps it from ramming.
+- **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44), and the sounds of its ice: one that goes on while it is frozen (0x593378, 0x5933E0), and that its own goes slower then (0x2D2150).
 - **Of the ram:** that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
@@ -197,5 +200,7 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 `dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.
 `alpha_rams`: all by the player's keys: (in the first fight it is told to use the ram alone; in the second its mines come too) the passage to it, a ram that hits, one that misses, a death by it, the fight once more, won with her own missiles, and the way out through the door. Only where she begins, the Morph Ball, and how little energy she has left before that death are given.
 `alpha_mines`: both attacks with mines: when they may come, what each step orders, each mine that is left and where, and whether a path turns round within a distance, against the original; not that a ram follows at once. How a mine flies and goes off is in `missiles_among_shapes` and its kin.
+`metroid_reacts`: ice, the dodge, the speed after a hit and what a Super Missile does, to an Alpha and to a [Gamma](gamma.md), on drawn paths, against the original. The effects, the color and the script's calls aren't compared.
+`alpha_reacts_in_play`: the game itself, by the keys: a charged shot of the Ice Beam throws it back and makes it slower, it is seen in ice and thaws, and a Super Missile throws it. The two weapons are given to her, and she is kept well.
 `alpha_mines_in_play`: the game itself: the newborn is told to leave mines, which fall, hurt Samus and are shot; then it attacks by chance.
 `alpha_grip`: by the keys too: she counters its ram and lets it go by, counters it again, holds it, shoots it, and it fights on. Its factors for the other weapons are compared by `alpha_ai` alone.

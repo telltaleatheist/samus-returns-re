@@ -43,6 +43,10 @@ Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, 
 
 **It staggers** on the ground after 300 of damage, at most every 8 seconds, if its action allows that (0x314004).
 
+## A Super Missile
+
+One that hits it in the air throws it (in 0x3141A8), as [an Alpha](alpha.md): with room along its path by "airstagger", and it is faster for a time; without by "airstaggercorner", and none throws it again for a time. On the ground, held, or with the tag "Gamma Ignore Super Missile Reaction", it only takes the damage. Tests: `metroid_reacts`, and in the game itself `gamma_reacts_in_play`.
+
 ## Ice
 
 A charged ice beam at its core, not in the Screw Attack, freezes it (0x3107FC). It falls to the ground if it flew, is colored, and has other actions for walking. The time of 20 seconds starts anew with each such shot. It thaws (0x310578):
@@ -104,7 +108,7 @@ No evolved Gamma is in this arena: the test tells this one to use the giant mine
 
 ## Left out
 
-- **What a Super Missile does** (in 0x3141A8), and that it dodges one. She has none before a later area.
+- That it dodges a Super Missile.
 - **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
 - **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.
 - Its cries before Samus comes (in 0x313A94).

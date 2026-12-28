@@ -85,6 +85,17 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     CCharClassAlphaSingleElectricMinesAttack m_single_mines;   // +0x52C
 };
 
+// So many times its usual speed for a time, after a hit; it comes and goes along a curve.
+struct HitSpeed {
+    void begins(float times, float seconds) { m_wanted = times, m_left = m_for = seconds; }
+    void step(float delta, float most, const char* curve);           // @ 0x0030B9F4, 0x00313468
+
+    float m_now = 1.0f;                              // an Alpha's +0xD0C, a Gamma's +0xD90
+    float m_wanted = 1.0f;                           // +0xD10, +0xD94
+    float m_left = 0;                                // +0xD14, +0xD98, seconds
+    float m_for = 0;                                 // +0xD18, +0xD9C
+};
+
 // vtable 0x006D5A08
 class CBaseAlphaAIComponent : public CBossAIComponent {
  public:
@@ -129,6 +140,12 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
  protected:
     void find_ground(Touch& ground, float down);     // under it, on the layer of the level's walls, and its path along that when it is another. In 0x0030BF84, 0x00313A94
     void throw_away(const Hit& hit, float fast);     // the way the shot flew, or away from its target. In 0x0030BE64, 0x003138FC
+    void throw_by(const Hit& hit, float fast);       // the way the shot flew, whether it says one or not. In 0x0030C4D0, 0x0030CA44, 0x003141A8
+    // Whether it could go on along one of its paths, from where it is, for as long as it is faster after a hit. In 0x0030CA44, 0x003141A8
+    bool has_room_ahead(float times, float seconds) const;
+    void call_script(const char* function) const;    // of its own script, if it has one
+    DrawnModel* drawn_model() const;                 // null without one
+    static constexpr float kThrownFor = 0.77f;       // seconds more, after a Super Missile
     // Of the damage, by the weapon, for a part of it that can be hurt; while Samus holds it, for any. @ 0x0030B218, 0x00312728
     float factor(const MetroidFactors& all, const Hit& hit, bool in_mouth) const;
 
@@ -161,7 +178,7 @@ struct ArenaLayers {
     List<List<String>> m_idle_paths;                 // +0x1000
 };
 
-// Left out: what ice and a hold of Samus's melee do to it (0x0030A1B4, 0x00309F34), and that a hit has it go faster for a time (0x0030B9F4). vtable 0x006D0000
+// The Ice Beam makes it slower, a charged shot more so; a Super Missile throws it. docs/alpha.md. vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x14B4;
@@ -171,17 +188,19 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
     CAlphaAIComponent() = default;                                   // @ 0x0030D97C
     void renew() override;                                           // @ 0x0030A434
-    void begin_play() override;                                      // Left out: the material that its colors are of. @ 0x0030D5C0
+    void begin_play() override;                                      // @ 0x0030D5C0
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x0030D780
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
     HitResult met_hit(Hit& hit) override;                            // Left out: what plasma keeps off. @ 0x0030CA44
-    void died(const Hit& hit) override;                              // it is thrown away from her. A newborn's message goes. Left out: its ice (0x00309F34). @ 0x0030BE64
+    void died(const Hit& hit) override;                              // it is thrown away from her. A newborn's message goes, and its ice. @ 0x0030BE64
     void countered(CEntity& by) override;                            // the message of a newborn goes, and its ram counts as over. @ 0x0030A10C
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AD90C, 0x005AD920
     void hold_ends() override;                                       // it is turned around. @ 0x0030D8BC
     void fight_changed() override;                                   // a newborn's teaches the player to strike back, until that was done. @ 0x0030A5AC
-    void was_hurt(const Hit& hit) override;                          // a missile throws it back, where its action lets it. @ 0x0030C4D0
+    // Ice makes it slower. It may dodge, by a chance. A missile throws it back, where its action lets it, and so does the shot that freezes it. @ 0x0030C4D0
+    void was_hurt(const Hit& hit) override;
+    float speed_factor() const override;                             // by its ice, and faster after a hit. @ 0x005AD888
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914
     const List<String>& paths_of_preset() const override;            // its layer's, where it has some, and so the next two. @ 0x005AD7E0
@@ -194,14 +213,21 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void add_layer_mine_path(float layer, const char* name);         // @ 0x0030BD74
     void add_layer_idle_path(float layer, const char* name);         // @ 0x0030BC34
 
-    // +0xCC4 not kept, 16 bytes: how frozen it is, and its settings once more
+    enum class Frozen : int32_t { kNot = 0, kByShot = 1, kByCharged = 2 };
+
+    float m_frozen_left = 0;                         // +0xCC4, seconds
+    float m_frozen_damage = 0;                       // +0xCC8, that it took since a charged shot
+    Frozen m_frozen = Frozen::kNot;                  // +0xCCC
+    // +0xCD0 not kept, 4 bytes: its settings once more
     Touch m_ground;                                  // +0xCD4, under it, however far down
-    // +0xD0C not kept, 16 bytes: how fast a hit has it go
+    HitSpeed m_speed;                                // +0xD0C
     const NavFloors* m_floors = nullptr;             // +0xD1C, of its spawn group, or null
     int32_t m_own_floor = -1;                        // +0xD20, the one of those that it is over
     int32_t m_her_floor = -1;                        // +0xD24, and that Samus is over
     bool m_uses_group_edges = true;                  // +0xD28
-    // +0xD2C not kept, 24 bytes: how long a Super Missile holds it, and its colors
+    float m_thrown_for = 0;                          // +0xD2C, seconds until a Super Missile can throw it again
+    // +0xD30 not kept, 4 bytes: the number of the material that ice colors
+    float m_own_color[4] = {1, 1, 1, 1};             // +0xD34, that it has without ice
     bool m_attacks_now = false;                      // +0xD44, once the one that it is at has ended
     ArenaLayers m_layers;                            // +0xD48
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
@@ -213,10 +239,17 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     CAlphaSingleElectricMinesAttack m_single_mines;  // +0x1494
 
  protected:
+    void step_after_hits(float delta);               // its ice, its speed and how it was thrown. In 0x0030BF84
     void preset_changed() override;                  // with its second preset it goes to the other layer. @ 0x0030B9AC
 
  private:
     bool is_newborn() const;
+    const CCharClassAlphaAIComponent& settings() const { return *static_cast<const CCharClassAlphaAIComponent*>(own()); }
+    void freeze(bool by_charged);                    // Left out: its sound. @ 0x0030A1B4
+    void thaw();                                     // Left out: its sound. @ 0x00309F34
+    void show_ice();                                 // @ 0x0030A71C
+    void thrown_by_super_missile(const Hit& hit);    // in 0x0030CA44
+    bool may_dodge() const;                          // in 0x0030C4D0
     void find_floors();                              // in 0x0030BF84
 };
 

@@ -185,7 +185,7 @@ she stands right at.
 - **The numbers** are of the tunable "SuperMissile" (0x5AC558, 0x5AC568, 0x5AC548), half a second is between two, and its part in her cannon is `C01_SuperMissile_Ch` (0x2F83EC, 0x2F81A0, 0x2F8F30).
 - **What it breaks** (0x3A0960): the blocks of missiles and those of Super Missiles. A missile takes the scenery off one of the latter, no more. A door's shield for them goes by its own numbers ([doors.md](doors.md)).
 - **After the last one** (0x2F82B8, 0x2AC220) the next of the secondary guns is the one readied at once: the missiles. With none left they can't be chosen for a shot either: readied, they give way to the next in the same way (in 0x2A8C14).
-- **Left out:** its sounds, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md), "Not ported".
+- **Left out:** its sounds, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
 its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back

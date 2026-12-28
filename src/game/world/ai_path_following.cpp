@@ -42,6 +42,9 @@ float share_of_speed(const CMovementComponent* movement) {
     return speed > 0 ? canonical(movement->real_speed_length / speed) : 0;
 }
 
+// The one that it looks to.
+Vector2 side_of(CEntity& entity) { return {entity.place.angles().y > 0 ? 1.0f : -1.0f, 0}; }
+
 template <class T>
 void take_one(std::optional<T>& kept, const std::optional<T>& given, bool all) {
     if (all || given) kept = given;
@@ -107,6 +110,18 @@ bool FollowingMode::turns_round_within(float far) const {
     return false;
 }
 
+bool FollowingMode::has_room_along(const LevelPath& path, float far) const {
+    constexpr float kNear = 100.0f;
+    FollowingMode there = *this;
+    there.m_follow.path = &path;
+    there.m_follow.begins_toward.reset();
+    there.m_at = there.nearest();
+    const Vector3* const at = there.place_of(there.m_at);
+    if (!at || !(std::fabs(canonical(at->y - m_entity->place.place().y)) < kNear)) return false;
+    there.m_way = there.way_toward(there.m_at, side_of(*m_entity));
+    return !there.turns_round_within(far);
+}
+
 // The nearest of those on the side that it looks to, or that the order says; if it looks to neither, the nearest on the side whose nearest is farther.
 int32_t FollowingMode::nearest() const {
     const LevelPath* const path = *m_follow.path;
@@ -136,10 +151,13 @@ int32_t FollowingMode::nearest() const {
 // The one of its two neighbors that lies more to the side it looks to.
 int32_t FollowingMode::way_from(int32_t place) const {
     if (m_follow.type == PathOrder::Type::kOnce) return 1;
+    return way_toward(place, m_follow.begins_toward ? xy(*m_follow.begins_toward) : side_of(*m_entity));
+}
+
+int32_t FollowingMode::way_toward(int32_t place, const Vector2& side) const {
     const Vector3 *const after = following(place, 1), *const before = following(place, -1);
     if (!after) return before ? -1 : 1;
     if (!before) return 1;
-    const Vector2 side = m_follow.begins_toward ? xy(*m_follow.begins_toward) : Vector2{m_entity->place.angles().y > 0 ? 1.0f : -1.0f, 0};
     const Vector2 from = xy(*place_of(place));
     const Vector2 to_after = direction(plane::minus(xy(*after), from)), to_before = direction(plane::minus(xy(*before), from));
     return plane::dot(side, to_before) < plane::dot(side, to_after) ? 1 : -1;

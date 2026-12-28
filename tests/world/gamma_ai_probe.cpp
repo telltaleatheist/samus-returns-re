@@ -106,7 +106,7 @@ void msr::crt::seed_random(uint32_t) {}
 bool msr::game::action_has(const CEntity&, const char* tag) {
     for (uint32_t i = 0; i < std::size(kTags); ++i)
         if (std::string(tag) == kTags[i]) return tags >> i & 1;
-    return false;
+    return std::string(tag) == "Gamma Ignore Super Missile Reaction";   // what one does is in tests/world/metroid_reacts.py
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("plays %s %u\n", name, flags), true; }
@@ -230,12 +230,12 @@ int main() {
             ai.m_is_frozen = words.next();
             for (bool* const each : {&ai.m_wants_to_land, &ai.m_wants_to_take_off, &ai.m_wants_to_flee, &ai.m_begins_to_thaw}) *each = words.next();
             ai.m_ground_attacks = int32_t(words.next());
-            for (float* const each : {&ai.m_landing_in, &ai.m_takeoff_in, &ai.m_takeoff_at_last_in, &ai.m_flight_in, &ai.m_thaws_in, &ai.m_frozen_damage, &ai.m_target_not_over_for, &ai.m_same_floor_for, &ai.m_unreached_for, &ai.m_speed_wanted,
-                                      &ai.m_speed_left, &ai.m_speed_for, &its.m_least_until_landing, &its.m_most_until_landing, &its.m_least_until_takeoff, &its.m_most_until_takeoff, &its.m_least_more_until_takeoff,
+            for (float* const each : {&ai.m_landing_in, &ai.m_takeoff_in, &ai.m_takeoff_at_last_in, &ai.m_flight_in, &ai.m_thaws_in, &ai.m_frozen_damage, &ai.m_target_not_over_for, &ai.m_same_floor_for, &ai.m_unreached_for, &ai.m_speed.m_wanted,
+                                      &ai.m_speed.m_left, &ai.m_speed.m_for, &its.m_least_until_landing, &its.m_most_until_landing, &its.m_least_until_takeoff, &its.m_most_until_takeoff, &its.m_least_more_until_takeoff,
                                       &its.m_most_more_until_takeoff, &its.m_least_until_flight, &its.m_most_until_flight, &its.m_flees_of_damage, &its.m_thaws_at_once_chance, &its.m_hit_speed_for})
                 *each = words.real();
             its.m_hit_speed_curve = StringId("2ais");
-            ai.m_speed = 1.0f, ai.m_thaws_on_ground = false;
+            ai.m_speed.m_now = 1.0f, ai.m_thaws_on_ground = false;
             CGammaMovement hers;
             hers.in_air = words.next();
             player->ways[size_t(Way::kMovement)] = &hers;
@@ -250,7 +250,7 @@ int main() {
             else ai.step_until_takeoff(delta);
             player->ways[size_t(Way::kMovement)] = nullptr;
             std::printf("wants %d %d %d %d %d", ai.m_wants_to_land, ai.m_wants_to_take_off, ai.m_wants_to_flee, ai.m_begins_to_thaw, ai.m_thaws_on_ground);
-            for (const float each : {ai.m_landing_in, ai.m_takeoff_in, ai.m_takeoff_at_last_in, ai.m_flight_in, ai.m_thaws_in, ai.m_speed, ai.m_speed_wanted, ai.m_speed_left, ai.m_speed_for}) std::printf(" %x", bits(each));
+            for (const float each : {ai.m_landing_in, ai.m_takeoff_in, ai.m_takeoff_at_last_in, ai.m_flight_in, ai.m_thaws_in, ai.m_speed.m_now, ai.m_speed.m_wanted, ai.m_speed.m_left, ai.m_speed.m_for}) std::printf(" %x", bits(each));
             std::printf("\nleft %zu\n", drawn.size());
             drawn.clear();
             ai.m_is_frozen = ai.m_wants_to_land = ai.m_wants_to_take_off = ai.m_wants_to_flee = ai.m_begins_to_thaw = ai.m_thaws_on_ground = false;

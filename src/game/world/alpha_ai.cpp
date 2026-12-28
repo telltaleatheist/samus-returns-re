@@ -8,23 +8,33 @@
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
+#include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/easing.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
+#include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
+#include "game/world/flying_pieces.h"
+#include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "game/world/movement.h"
+#include "game/world/script_component.h"
 #include "game/world/spawn_point.h"
 #include "game/world/tutorial_message.h"
 
@@ -38,6 +48,8 @@ constinit CClass CBaseAlphaAIComponent::s_class = a_class<CBaseAlphaAIComponent,
 constinit CClass CAlphaAIComponent::s_class = a_class<CAlphaAIComponent, CBaseAlphaAIComponent>("CAlphaAIComponent");
 
 namespace {
+const StringId kIceMaterial("MP_TransCubeMtl00_00");   // the one that ice colors
+
 constexpr Choices<CCharClassAlphaAIComponent::Type>::Choice kTypeNames[] = {
     {"Newborn", CCharClassAlphaAIComponent::Type::kNewborn}, {"Normal", CCharClassAlphaAIComponent::Type::kNormal}, {"Evolved", CCharClassAlphaAIComponent::Type::kEvolved},
 };
@@ -266,6 +278,41 @@ void CBaseAlphaAIComponent::throw_away(const Hit& hit, float fast) {
     moves->set_speed({canonical(x * fast), canonical(y * fast), 0});
 }
 
+void CBaseAlphaAIComponent::throw_by(const Hit& hit, float fast) {
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (moves) moves->set_speed({canonical(hit.m_contact.m_toward.x * fast), canonical(hit.m_contact.m_toward.y * fast), 0});
+}
+
+bool CBaseAlphaAIComponent::has_room_ahead(float times, float seconds) const {
+    const CAINavigationComponent* const navigation = navigation_of(*entity);
+    const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode(NavigationMode::Kind::kFollowPath)) : nullptr;
+    const LevelPath* const path = follows ? choose_path() : nullptr;
+    const auto* const moves = path ? dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement)) : nullptr;
+    return moves && follows->has_room_along(*path, canonical(canonical(moves->CMovementComponent::motion_speed() * times) * seconds));
+}
+
+void CBaseAlphaAIComponent::call_script(const char* function) const {
+    if (auto* const script = dynamic_cast<CScriptComponent*>(entity->way(Way::kScript))) script->call_own(function);
+}
+
+DrawnModel* CBaseAlphaAIComponent::drawn_model() const {
+    auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    return model ? model->drawn_model() : nullptr;
+}
+
+void HitSpeed::step(float delta, float most, const char* curve) {
+    if (!(m_left > 0) || !(m_for > 0) || canonical(m_left - delta) <= 0 || m_wanted == 1.0f) {
+        *this = HitSpeed();
+        return;
+    }
+    m_left = canonical(m_left - delta);
+    const float all = std::min(most, m_for);
+    const float left = m_left <= all ? canonical(m_left / all) : 1.0f;
+    const float eased = follow_curve(canonical(1.0f - left), curve);
+    if (m_wanted > 1.0f) m_now = canonical(1.0f + canonical(canonical(m_wanted - 1.0f) * eased));
+    else m_now = canonical(m_wanted + canonical(canonical(1.0f - eased) * canonical(1.0f - m_wanted)));
+}
+
 float CBaseAlphaAIComponent::factor(const MetroidFactors& all, const Hit& hit, bool in_head) const {
     const CGrabComponent* const holds = grab_of(*entity);
     const bool is_held = holds && holds->is_in_grab();
@@ -310,12 +357,16 @@ void CAlphaAIComponent::renew() {
     m_ground.m_collider = {};
     m_was_countered = m_attacks_now = false;
     m_layers = ArenaLayers();
+    m_frozen_left = m_frozen_damage = m_thrown_for = 0;
+    m_frozen = Frozen::kNot;
+    m_speed = HitSpeed();
 }
 
 void CAlphaAIComponent::begin_play() {
     CBaseAlphaAIComponent::begin_play();
     const CSpawnPointComponent* const point = m_uses_group_edges && g_nav_mesh ? point_of(*entity) : nullptr;
     if (point) m_floors = point->spawn_group() ? g_nav_mesh->floors(StringId(point->group())) : nullptr;
+    if (const DrawnModel* const model = drawn_model()) model->mix_color(kIceMaterial, 2, m_own_color);
 }
 
 // Which of its group's floors is under it, and which under her. Floors that go on one from another count as one, by the number of their first.
@@ -356,10 +407,57 @@ HitResult CAlphaAIComponent::met_hit(Hit& hit) {
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
     if (!in_core && !in_head) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
+    if (hit.m_kinds & kSuperMissile && m_thrown_for <= 0 && !action_has(*entity, "Alpha Ignore Super Missile Reaction")) thrown_by_super_missile(hit);
     return hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
 }
 
-bool CAlphaAIComponent::is_newborn() const { return static_cast<const CCharClassAlphaAIComponent*>(own())->m_type == CCharClassAlphaAIComponent::Type::kNewborn; }
+// With room along its path it is faster for a time too, and what it does looks otherwise.
+void CAlphaAIComponent::thrown_by_super_missile(const Hit& hit) {
+    const float seconds = settings().m_hit_speed_for, thrown_for = canonical(seconds + kThrownFor);
+    const bool has_room = has_room_ahead(settings().m_hit_speed, seconds);
+    if (!entity->way(Way::kMovement) || !start_action(*entity, has_room ? "stagger" : "staggercorner", 2)) return;
+    throw_by(hit, settings().m_stagger);
+    if (has_room) m_speed.begins(settings().m_hit_speed, thrown_for);
+    else m_thrown_for = m8C4 = thrown_for;
+}
+
+bool CAlphaAIComponent::is_newborn() const { return settings().m_type == CCharClassAlphaAIComponent::Type::kNewborn; }
+
+float CAlphaAIComponent::speed_factor() const {
+    const float share = m_frozen == Frozen::kByShot ? settings().m_frozen_speed : m_frozen == Frozen::kByCharged ? settings().m_frozen_charged_speed : 1.0f;
+    return canonical(m_speed.m_now * canonical(share * m_speed_factor));
+}
+
+// The effects and the color come with a charged shot alone; the color goes slowly.
+void CAlphaAIComponent::show_ice() {
+    static const float kColor[4] = {0.2f, 0.3f, 1.0f, 0};   // 0x007819E4
+    constexpr float kSlowly = 0.3f;
+    const bool is = m_frozen == Frozen::kByCharged;
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->enable(StringId("icemodel"), is, false), effects->enable(StringId("iceparticles"), is, true);
+    DrawnModel* const model = drawn_model();
+    if (!model) return;
+    if (is) model->set_mix_color(kIceMaterial, 2, kColor);
+    else if (m_frozen == Frozen::kNot) model->change_mix_color(kIceMaterial, 2, m_own_color, kSlowly);
+}
+
+// Another shot begins its time anew, but a plain one doesn't after a charged one.
+void CAlphaAIComponent::freeze(bool by_charged) {
+    const Frozen before = m_frozen, now = by_charged ? Frozen::kByCharged : Frozen::kByShot;
+    if (before == Frozen::kNot) call_script("OnFrozenStart");
+    if (before > now) return;
+    m_frozen_left = by_charged ? settings().m_frozen_charged_for : settings().m_frozen_for;
+    if (by_charged) m_frozen_damage = 0;
+    m_frozen = now;
+    if (before != now) show_ice();
+}
+
+void CAlphaAIComponent::thaw() {
+    if (m_frozen == Frozen::kByCharged) fly_off_in_pieces(*entity, StringId("ice_casquery"), 5, {-1200, -100, -100}, {1200, 1200, 3000});
+    if (m_frozen != Frozen::kNot) call_script("OnFrozenEnd");
+    m_frozen_left = m_frozen_damage = 0;
+    m_frozen = Frozen::kNot;
+    show_ice();
+}
 
 void CAlphaAIComponent::countered(CEntity&) {
     m_was_countered = true;
@@ -381,19 +479,55 @@ void CAlphaAIComponent::fight_changed() {
     else drop_tutorial_message();
 }
 
+// By a charged shot it is frozen until its action lets it go.
+void CAlphaAIComponent::step_after_hits(float delta) {
+    constexpr float kHardly = 0.001f;                // 0x0030C4C8
+    if (m_thrown_for > 0) m_thrown_for = std::max(canonical(m_thrown_for - delta), 0.0f);
+    m_speed.step(delta, settings().m_hit_speed_for, settings().m_hit_speed_curve.c_str());
+    if (m_frozen_left > 0) m_frozen_left = std::max(canonical(m_frozen_left - delta), 0.0f);
+    if (m_frozen == Frozen::kNot) return;
+    const bool is_over = canonical(m_frozen_left - kHardly) <= 0 || settings().m_frozen_charged_damage < m_frozen_damage;
+    if (is_over && (m_frozen != Frozen::kByCharged || start_action(*entity, "unfreeze"))) thaw();
+}
+
+// While it follows a path that goes on straight for long enough, and isn't faster already.
+bool CAlphaAIComponent::may_dodge() const {
+    const CAINavigationComponent* const navigation = navigation_of(*entity);
+    const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+    const float chance = settings().m_hit_speed_chance;
+    if (!follows || !(chance > 0) || m_speed.m_now != m_speed.m_wanted) return false;
+    if (!(canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) <= chance) || !moves) return false;   // FIX (A): the original reads through null without a part that moves it
+    return !follows->turns_round_within(canonical(canonical(moves->CMovementComponent::motion_speed() * settings().m_hit_speed) * settings().m_hit_speed_for));
+}
+
 void CAlphaAIComponent::was_hurt(const Hit& hit) {
     CBaseAlphaAIComponent::was_hurt(hit);
-    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!entity->way(Way::kLife) || is_dead(entity) || !entity->way(Way::kAnimation)) return;
+    const auto start = [&](const char* name, const char* tag, uint32_t flags) {   // or the action that the one at play says instead
+        StringId its(name);
+        if (const ActionCall::Span* const tweak = action_tag(*entity, tag); tweak && tweak->arguments) names_action(*tweak->arguments, &its);
+        return !its.empty() && start_action(*entity, its.c_str(), flags);
+    };
+    const Frozen before = m_frozen;
+    if (hit.m_kinds & kIceBeam && !(hit.m_kinds & kSpinAttack)) freeze(hit.m_kinds & kChargeBeam);
+    if (may_dodge() && start("dodge", "Alpha Tweak Dodge Action", 0)) m_speed.begins(settings().m_hit_speed, settings().m_hit_speed_for);
+
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
     const CGrabComponent* const holds = grab_of(*entity);
-    if (!holds || holds->is_in_grab() || !moves || !moves->is_flying() || is_dead(entity) || !(hit.m_kinds & kMissile) || !action_has(*entity, "Alpha Allow Missile Stagger")) return;
-    if (!start_action(*entity, "stagger", 2)) return;
-    const float fast = static_cast<const CCharClassAlphaAIComponent*>(own())->m_stagger;
-    moves->set_speed({canonical(hit.m_contact.m_toward.x * fast), canonical(hit.m_contact.m_toward.y * fast), 0});
+    if (holds && !holds->is_in_grab() && moves && moves->is_flying()) {
+        const bool begins = m_frozen == Frozen::kByCharged && before != Frozen::kByCharged;
+        if (begins ? start("frozenimpact", "Alpha Tweak Frozen Impact Anim", 2)
+                   : hit.m_kinds & kMissile && action_has(*entity, "Alpha Allow Missile Stagger") && start_action(*entity, "stagger", 2))
+            throw_by(hit, settings().m_stagger);
+    }
+    if (before == Frozen::kByCharged && m_frozen == Frozen::kByCharged) m_frozen_damage = canonical(m_frozen_damage + hit.m_damage);
 }
 
 void CAlphaAIComponent::died(const Hit& hit) {
     CBaseAlphaAIComponent::died(hit);
     if (is_newborn()) drop_tutorial_message();
+    if (m_frozen != Frozen::kNot) thaw();
     throw_away(hit, static_cast<const CCharClassAlphaAIComponent*>(own())->m_death_impulse);
 }
 
@@ -410,7 +544,10 @@ void CAlphaAIComponent::step(float delta) {
             if (CAttack* const next = choose_attack(asked, false)) part->begin(-1.0f, next, 0, StringId(""), 0);
         }
     }
-    if (!is_dead(entity)) find_ground(m_ground, kDown), find_floors();
+    if (!is_dead(entity)) {
+        find_ground(m_ground, kDown), find_floors();
+        step_after_hits(delta);
+    }
     CBaseAlphaAIComponent::step(delta);
 }
 

@@ -135,6 +135,7 @@ class CAINavigationComponent : public CComponent {
 
     void order(const NavigationOrder& given, bool all);              // @ 0x001E2360
     const NavigationMode* mode() const { return m_mode; }
+    const NavigationMode* mode(Kind kind) const;                     // that one, whether it goes by it now or not; null without it
 
     bool m_has_order = false;                        // +0x2D
     Vector3 m_place{0, 0, 0};                        // +0x30, where it goes

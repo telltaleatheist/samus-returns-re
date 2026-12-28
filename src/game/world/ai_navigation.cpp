@@ -226,6 +226,12 @@ void CAINavigationComponent::step(float delta) {
     if (movement) movement->ask_to_go(&m_way, &m_look, &m_how_much);   // FIX (A): without one the original reads through null
 }
 
+const NavigationMode* CAINavigationComponent::mode(Kind kind) const {
+    for (const auto& each : m_modes)
+        if (each->m_kind == kind) return each.get();
+    return nullptr;
+}
+
 CAINavigationComponent* navigation_of(const CEntity& entity) { return dynamic_cast<CAINavigationComponent*>(entity.way(Way::kAINavigation)); }
 
 }  // namespace msr::game

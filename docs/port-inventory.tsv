@@ -9443,14 +9443,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309C48	324	44		128	samus	high	class 0077A658: constructor	src/game/world/ability_component.h CAbilityComponent::CAbilityComponent	melee registrations	
 00309D8C	16			128	samus	high	class 0077A658: vtable			
 00309D9C	408	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::~CAbilityComponent	melee melee_in_play samus_in_play	
-00309F34	472	64		319	bosses	high	file 319: reads its variable 00721124			
+00309F34	472	64		319	bosses	high	file 319: reads its variable 00721124	src/game/world/alpha_ai.cpp CAlphaAIComponent::thaw	metroid_reacts alpha_reacts_in_play	
 0030A10C	100	8		319	bosses	high	file 319: between 00309F34 and 0030A170	src/game/world/alpha_ai.cpp CAlphaAIComponent::countered	alpha_grip	
 0030A170	68	4	create	319	bosses	high	class 007819C4: create			
-0030A1B4	640	52		319	bosses	high	file 319: reads its variable 00721124			
+0030A1B4	640	52		319	bosses	high	file 319: reads its variable 00721124	src/game/world/alpha_ai.cpp CAlphaAIComponent::freeze	metroid_reacts alpha_reacts_in_play	
 0030A434	376	28		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::renew	alpha_ai	
 0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658	src/game/world/alpha_ai.cpp CAlphaAIComponent::fight_changed	alpha_grip	
 0030A658	196	8		319	bosses	high	class 007819C4: vtable			
-0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4			
+0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4	src/game/world/alpha_ai.cpp CAlphaAIComponent::show_ice	alpha_reacts_in_play	
 0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10	src/game/world/alpha_layers.cpp ArenaLayers::step	alpha_ai layers_in_play layers_in_play_other	
 0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	registrations	
 0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::factor	alpha_ai alpha_grip	
@@ -9458,7 +9458,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
 0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::set_layer_shape	layers_in_play layers_in_play_other	
 0030B9AC	72			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::preset_changed	alpha_ai layers_in_play layers_in_play_other	
-0030B9F4	328	12		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
+0030B9F4	328	12		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp HitSpeed::step	metroid_reacts	
 0030BB3C	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
 0030BB9C	152			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::add_layer_path	alpha_ai layers_in_play layers_in_play_other	
 0030BC34	88	8		319	bosses	high	class 007819C4: accessor	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
@@ -9467,9 +9467,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030BD74	88	8		319	bosses	high	class 007819C4: accessor	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
 0030BDCC	152			319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_layers.cpp CAlphaAIComponent::add_layer_mine_path	alpha_ai alpha_mines layers_in_play layers_in_play_other	
 0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_ai.cpp CAlphaAIComponent::died	boss_fight	
-0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai	
-0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight	
-0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai alpha_grip	
+0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai metroid_reacts	
+0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight metroid_reacts alpha_reacts_in_play	
+0030CA44	2940	80		319	bosses	high	file 319: reads its variable 0072111C	src/game/world/alpha_ai.cpp CAlphaAIComponent::met_hit	alpha_ai alpha_grip metroid_reacts alpha_reacts_in_play	
 0030D5C0	448	20		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::begin_play	layers_in_play layers_in_play_other	
 0030D780	316			319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::take_settings	alpha_ram	
 0030D8BC	192	8		319	bosses	high	file 319: between 0030D780 and 0030D97C	src/game/world/alpha_ai.cpp CAlphaAIComponent::hold_ends	alpha_grip	
@@ -9538,7 +9538,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00312E3C	684	24		422	bosses	high	file 422: reads its variable 0072C690			
 003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed		
 00313124	836	60		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_climb.cpp CGammaAIComponent::climb		
-00313468	328	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_speed		
+00313468	328	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/alpha_ai.cpp HitSpeed::step	gamma_ai	
 003135B0	484	20		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_flight		
 00313794	360	12		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_until_takeoff		
 003138FC	408	24		422	bosses	high	file 422: reads its variable 0072C6E4	src/game/world/gamma_ai.cpp CGammaAIComponent::died	gamma_in_play	
@@ -9546,7 +9546,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00313E38	400	12		422	bosses	high	file 422: between 00313A94 and 00313FC8			
 00313FC8	60	4		422	bosses	high	class 00785828: accessor			
 00314004	420	24		422	bosses	high	file 422: reads its variable 0072C6C4	src/game/world/gamma_ai.cpp CGammaAIComponent::was_hurt		
-003141A8	3360	120		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_ai.cpp CGammaAIComponent::met_hit	gamma_ai gamma_in_play	
+003141A8	3360	120		422	bosses	high	file 422: reads its variable 00785828	src/game/world/gamma_ai.cpp CGammaAIComponent::met_hit	gamma_ai gamma_in_play metroid_reacts gamma_reacts_in_play	
 00314EC8	1488	92		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::begin_play	gamma_in_play	
 00315498	872			422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::take_settings		
 00315800	156	12		422	bosses	high	file 422: between 00315498 and 0031589C	src/game/world/gamma_ai.cpp CGammaAIComponent::hold_ends		
@@ -18809,7 +18809,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD7E0	64				unknown	none	no evidence	src/game/world/alpha_layers.cpp CAlphaAIComponent::paths_of_preset	alpha_ai layers_in_play layers_in_play_other	
 005AD820	44				unknown	none	no evidence	src/game/world/alpha_ai.cpp CAlphaAIComponent::goes_by_motion_speed	alpha_ai	
 005AD84C	60				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::changes_layer	alpha_ai layers_in_play layers_in_play_other	
-005AD888	64				unknown	none	no evidence			
+005AD888	64				unknown	none	no evidence	src/game/world/alpha_ai.cpp CAlphaAIComponent::speed_factor	metroid_reacts alpha_reacts_in_play	
 005AD8C8	68				unknown	none	no evidence	src/game/world/alpha_layers.cpp CAlphaAIComponent::mine_paths	alpha_ai alpha_mines layers_in_play layers_in_play_other	
 005AD90C	8				unknown	none	no evidence			
 005AD914	12				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::ground_touch	alpha_in_play	

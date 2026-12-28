@@ -109,7 +109,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
 };
 
 // It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
-// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what a Super Missile does (in 0x003141A8); what plasma keeps off;
+// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what plasma keeps off;
 // its cries in its lair, and that this hears of a place there (0x00311068). vtable 0x006D0468
 class CGammaAIComponent : public CBaseAlphaAIComponent {
  public:
@@ -122,7 +122,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void renew() override;                                           // @ 0x00311614
     void begin_play() override;                                      // @ 0x00314EC8
     void turned_off() override;                                      // without lightning. @ 0x0030FA4C
-    bool may_change_path() const override { return m_speed == m_speed_wanted; }   // @ 0x005ADA48
+    bool may_change_path() const override { return m_speed.m_now == m_speed.m_wanted; }   // @ 0x005ADA48
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x00313A94
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AE75C
     HitResult met_hit(Hit& hit) override;                            // @ 0x003141A8
@@ -135,7 +135,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void attack_ended(const CAttack* attack) override;               // @ 0x0030FC30
     void movement_changed() override;                                // @ 0x003130E8
     void happened(int16_t kind, NamedValues* arguments) override;    // of an action: 27, its core is protected for a time. @ 0x00311DBC
-    float speed_factor() const override { return m_speed * m_speed_factor; }   // @ 0x005AE788
+    float speed_factor() const override { return m_speed.m_now * m_speed_factor; }   // @ 0x005AE788
     void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others, then the aimed lightning, and none of them twice in a row. @ 0x00312BE8
     const Touch* ground_touch() const override;                      // while it flies what is under it. @ 0x005AE7A8
 
@@ -169,6 +169,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void step_until_takeoff(float delta);            // @ 0x00313794
     void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
     void step_speed(float delta);                    // @ 0x00313468
+    void thrown_by_super_missile(const Hit& hit);    // in 0x003141A8
 
     void takes_off() { thaw(true); }                 // it is in the air from now on. @ 0x0030FCC4
     void freeze();                                   // @ 0x003107FC
@@ -207,10 +208,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     bool m_core_is_protected = false;                // +0xD84
     float m_core_protected_for = 0;                  // +0xD88, seconds left
     bool m_protects_core = false;                    // +0xD8C, once it is on its path
-    float m_speed = 1.0f;                            // +0xD90, so many times its usual one
-    float m_speed_wanted = 1.0f;                     // +0xD94
-    float m_speed_left = 0;                          // +0xD98, seconds
-    float m_speed_for = 0;                           // +0xD9C
+    HitSpeed m_speed;                                // +0xD90
     // +0xDA0 not kept, 4 bytes: those floors, g_nav_mesh's here
     int32_t m_own_floor = -1;                        // +0xDA4, which of them is under it; -1: none, as the next
     int32_t m_her_floor = -1;                        // +0xDA8
@@ -218,6 +216,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     const ActionCall::Span* m_mouth_tag = nullptr;   // +0xDE4, of the action that has the lightning there now, as the next
     const ActionCall::Span* m_shell_tag = nullptr;   // +0xDE8
     float m_shell_seen_for = 0;                      // +0xDEC, seconds until it is hidden
+    float m_thrown_for = 0;                          // +0xDF0, seconds until a Super Missile can throw it again
     Vector3 m_lair_tile{0, 0, 0};                    // +0xDFC, for the script of its lair, as the next
     StringId m_lair_callback{""};                    // +0xE08
     float m_stagger_damage = 0;                      // +0xE0C

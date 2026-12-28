@@ -1,6 +1,7 @@
 // The mines that an Alpha leaves, on the requests of tests/world/alpha_mines.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
@@ -37,6 +38,12 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/entity.h"
+#include "game/world/ai_states.h"
+#include "game/combat/damage_source.h"
+#include "game/world/enemy_life.h"
+#include "game/world/life_component.h"
+#include "game/world/grab_component.h"
+#include "game/world/gamma_ai.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/projectile_movement.h"
@@ -115,9 +122,18 @@ struct Moves : CEnemyMovement {
     }
 };
 
+struct Alpha : CAlphaAIComponent {
+    using CAlphaAIComponent::step_after_hits;
+    using CAIComponent::is_level_path;
+};
+
 struct Creature {
     CCharClassAlphaAIComponent settings;
-    CAlphaAIComponent ai;
+    Alpha ai;
+    CCharClassGammaAIComponent gamma_settings;
+    CGammaAIComponent gamma;
+    CEnemyLifeComponent life;
+    CGrabComponent holds;
     CAINavigationComponent navigation;
     CCharClassAINavigationComponent navigation_settings;
     CAIAttackComponent part;
@@ -173,6 +189,82 @@ void show(Creature& of) {
 void show_giant(const Creature& of) {
     const CAlphaGiantElectricMineAttack& its = of.ai.m_giant_mine_attack;
     std::printf("giant %x %d %d taken %d\n", bits(its.m_for), its.m_was_ahead, its.m_left_it, shared_effects().m_electric_ground.m_taken);
+}
+
+// What metroid_reacts.py asks for: the two that ice and Super Missiles do something to.
+bool reacts(Creature& of, const std::string& what, Words& words) {
+    static const char* const kTags[] = {"Flying", "Alpha Allow Missile Stagger", "Alpha Ignore Super Missile Reaction", "Gamma Ignore Super Missile Reaction"};
+    static const char* const kActions[] = {"dodge", "stagger", "staggercorner", "frozenimpact", "unfreeze", "airstagger", "airstaggercorner"};
+    CAlphaAIComponent& a = of.ai;
+    CGammaAIComponent& g = of.gamma;
+    CEntity& entity = *a.entity;
+    const auto hit = [&words] {
+        Hit its;
+        its.m_kinds = words.next(), its.m_damage = words.real();
+        its.m_contact.m_toward.x = words.real(), its.m_contact.m_toward.y = words.real(), its.m_contact.m_says = Contact::kToward;
+        return its;
+    };
+    of.moves.speed = {NAN, 0, 0};
+    if (what == "goes") {
+        std::vector<std::string> names;
+        for (std::string name; !(name = words.text()).empty();) names.push_back(name);
+        g.take_settings(&of.gamma_settings, false), g.entity = &entity;
+        of.settings.m_hit_speed_curve = of.gamma_settings.m_hit_speed_curve = StringId("2ais");
+        for (CAIComponent* const each : {static_cast<CAIComponent*>(&a), static_cast<CAIComponent*>(&g)}) {
+            each->m_preset_paths.clear();
+            each->m_preset_paths.append(List<String>());
+            for (const std::string& name : names)
+                if (Alpha::is_level_path(name.c_str())) each->m_preset_paths[0].append(String(name.c_str()));
+        }
+    } else if (what == "numbers_of") {
+        CCharClassAlphaAIComponent& its = of.settings;
+        of.moving_settings.motion_speed = words.real();
+        for (float* const each : {&its.m_stagger, &its.m_frozen_for, &its.m_frozen_speed, &its.m_frozen_charged_for, &its.m_frozen_charged_speed, &its.m_frozen_charged_damage, &its.m_hit_speed_chance, &its.m_hit_speed, &its.m_hit_speed_for}) *each = words.real();
+        of.gamma_settings.m_stagger = its.m_stagger, of.gamma_settings.m_hit_speed = its.m_hit_speed, of.gamma_settings.m_hit_speed_for = its.m_hit_speed_for;
+    } else if (what == "so") {
+        a.m_frozen = CAlphaAIComponent::Frozen(words.next());
+        for (float* const each : {&a.m_frozen_left, &a.m_frozen_damage, &a.m_speed.m_now, &a.m_speed.m_wanted, &a.m_speed.m_left, &a.m_speed.m_for, &a.m_thrown_for, &a.m8C4, &a.m_speed_factor}) *each = words.real();
+        g.m_speed = a.m_speed, g.m_thrown_for = a.m_thrown_for;
+    } else if (what == "may_do") {
+        const uint32_t tags = words.next(), may = words.next(), held = words.next();
+        its_tags.clear(), may_start.clear();
+        for (uint32_t i = 0; i < std::size(kTags); ++i)
+            if (tags >> i & 1) its_tags.insert(kTags[i]);
+        for (uint32_t i = 0; i < std::size(kActions); ++i)
+            if (may >> i & 1) may_start.insert(kActions[i]);
+        entity.ways[size_t(Way::kGrab)] = held ? &of.holds : nullptr;
+        of.holds.m_holder = EntityHandle(held == 2 ? &entity : nullptr);
+        entity.ways[size_t(Way::kLife)] = &of.life;
+        of.life.m_state = words.next() ? CLifeComponent::State::kDead : CLifeComponent::State(1);
+    } else if (what == "hurts") {
+        a.was_hurt(hit());
+    } else if (what == "passes") {
+        const float delta = words.real();
+        if (!is_dead(&entity)) of.ai.step_after_hits(delta);
+    } else if (what == "alpha" || what == "gamma") {
+        CBaseAlphaAIComponent& its = what == "alpha" ? static_cast<CBaseAlphaAIComponent&>(a) : g;
+        entity.ways[size_t(Way::kAI)] = &its;
+        its.m_fights = true;
+        auto& colliders = *dynamic_cast<CCollisionComponent*>(entity.way(Way::kCollision));
+        colliders.m_rows[0].m_kind = StringId("core");
+        Hit its_hit = hit();
+        its_hit.m_touched = colliders.m_rows[0].m_collider.get();
+        const HitResult answer = its.met_hit(its_hit);
+        if (const Vector3& at = of.moves.speed; !std::isnan(at.x)) std::printf("thrown %x %x %x\n", bits(at.x), bits(at.y), bits(at.z)), of.moves.speed.x = NAN;
+        std::printf("answers %d\n", int(answer));
+        entity.ways[size_t(Way::kAI)] = &a;
+    } else {
+        return false;
+    }
+    if (const Vector3& at = of.moves.speed; !std::isnan(at.x)) std::printf("thrown %x %x %x\n", bits(at.x), bits(at.y), bits(at.z));
+    std::printf("ice %d", int(a.m_frozen));
+    for (const float each : {a.m_frozen_left, a.m_frozen_damage}) std::printf(" %x", bits(each));
+    std::printf(" speed");
+    for (const float each : {a.m_speed.m_now, a.m_speed.m_wanted, a.m_speed.m_left, a.m_speed.m_for}) std::printf(" %x", bits(each));
+    std::printf(" so %x thrown %x %x gamma", bits(a.speed_factor()), bits(a.m_thrown_for), bits(a.m8C4));
+    for (const float each : {g.m_speed.m_now, g.m_speed.m_wanted, g.m_speed.m_left, g.m_speed.m_for, g.m_thrown_for}) std::printf(" %x", bits(each));
+    std::puts("");
+    return true;
 }
 
 FollowingMode* following(Creature& of) { return const_cast<FollowingMode*>(dynamic_cast<const FollowingMode*>(of.navigation.mode())); }
@@ -238,6 +330,7 @@ int main() {
             entity.ways[size_t(Way::kAINavigation)] = &now->navigation, entity.ways[size_t(Way::kAnimation)] = &animation;
             hers.ways[size_t(Way::kAnimation)] = &her_animation, hers.ways[size_t(Way::kPlayerMovement)] = &now->samus;
             entity.ways[size_t(Way::kCollision)] = &colliders;
+            now->life.entity = now->holds.entity = &entity;
             scenario = new Scenario(game_entities(), StringId("a"), StringId("b"));
             game_entities().m_scenario = scenario;
         } else if (what == "settings") {
@@ -367,6 +460,7 @@ int main() {
             now->ai.m_on_screen_for = 5;
             std::printf("may %d\n", attack.may_be_chosen({.m_own = &entity, .m_done = &now->ai.m_done}, 0));
             attack.m_its = its;
+        } else if (reacts(*now, what, words)) {
         } else if (what == "pause") {
             std::printf("pause %x\n", bits(now->ai.m_mines_attack.pause_after(entity, 0)));
         } else {

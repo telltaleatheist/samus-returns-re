@@ -153,21 +153,12 @@ float drawn(float least, float most) { return canonical(least + canonical(drawn(
 CEnemyMovement* movement_of(const CEntity& own) { return dynamic_cast<CEnemyMovement*>(own.way(Way::kEnemyMovement)); }
 CFXComponent* effects_of(const CEntity& own) { return dynamic_cast<CFXComponent*>(own.way(Way::kFX)); }
 
-DrawnModel* drawn_of(const CEntity& own) {
-    auto* const model = dynamic_cast<CModelUpdaterComponent*>(own.way(Way::kModelUpdater));
-    return model ? model->drawn_model() : nullptr;
-}
-
 // How much of the lightning is seen there.
 void show_on_shell(DrawnModel& model, const StringId& material, float alpha) {
     float color[4] = {1, 1, 1, 1};
     model.mix_color(material, 0, color);
     color[3] = alpha;
     model.set_mix_color(material, 0, color);
-}
-
-void call_script(const CEntity& own, const char* function) {
-    if (auto* const script = dynamic_cast<CScriptComponent*>(own.way(Way::kScript))) script->call_own(function);
 }
 
 }  // namespace
@@ -345,7 +336,7 @@ void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
 
 void CGammaAIComponent::color_by_ice(bool on) {
     static const float kColor[4] = {0.4f, 0.6f, 1.0f, 0.05f};   // 0x00785848
-    if (DrawnModel* const model = drawn_of(*entity)) model->set_mix_color(kIceMaterial, 2, on ? kColor : m_own_color);
+    if (DrawnModel* const model = drawn_model()) model->set_mix_color(kIceMaterial, 2, on ? kColor : m_own_color);
 }
 
 void CGammaAIComponent::renew() {
@@ -364,6 +355,7 @@ void CGammaAIComponent::renew() {
     movement_changed();
     m_stagger_damage = 0;
     m_since_stagger = -1.0f;
+    m_thrown_for = 0;
     m_ground.m_collider = {};
     m_shell_seen_for = 0;
     m_lair_tile = {0, 0, 0};
@@ -394,8 +386,7 @@ void CGammaAIComponent::turned_off() {
 // What it did in the air doesn't count on the ground, nor the other way round.
 void CGammaAIComponent::movement_changed() {
     m_stagger_damage = 0;
-    m_speed = m_speed_wanted = 1.0f;
-    m_speed_left = m_speed_for = 0;
+    m_speed = HitSpeed();
     m_ground_attacks = m_air_attacks = 0;
     m_climb = Climb::kNothing;
 }
@@ -429,7 +420,10 @@ HitResult CGammaAIComponent::met_hit(Hit& hit) {
     if (!entity->way(Way::kAnimation) || action_has(*entity, "Gamma Ignore Damage")) return HitResult::kCannotBeHurt;
     if (in_core ? m_core_is_protected && !(hit.m_kinds & kWeaponBoost) : !in_mouth || action_has(*entity, "Gamma FX Mouth")) return HitResult::kCannotBeHurt;
     if (const HitResult answer = CBaseAlphaAIComponent::met_hit(hit); answer != HitResult::kNothing) return answer;
-    if (hit.m_kinds & kSuperMissile) return HitResult::kNothing;
+    if (hit.m_kinds & kSuperMissile) {
+        if (m_thrown_for <= 0 && !action_has(*entity, "Gamma Ignore Super Missile Reaction") && holds && !holds->is_in_grab() && entity->way(Way::kMovement) && flies(*entity)) thrown_by_super_missile(hit);
+        return HitResult::kNothing;
+    }
     if (hit.m_kinds & kSpinAttack) return HitResult::kHurt;
     if (hit.m_kinds & kBomb) {
         if (!in_core || !action_has(*entity, "Gamma Bomb Vulnerable") || !start_action(*entity, "bombimpact")) return HitResult::kCannotBeHurt;
@@ -438,6 +432,16 @@ HitResult CGammaAIComponent::met_hit(Hit& hit) {
         return HitResult::kHurt;
     }
     return hit.m_kinds & (kIceBeam | kMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
+}
+
+// Only in the air. With room along its path it is faster for a time too, and what it does looks otherwise.
+void CGammaAIComponent::thrown_by_super_missile(const Hit& hit) {
+    const float seconds = settings().m_hit_speed_for, thrown_for = canonical(seconds + kThrownFor);
+    const bool has_room = has_room_ahead(settings().m_hit_speed, seconds);
+    if (!start_action(*entity, has_room ? "airstagger" : "airstaggercorner", 1)) return;
+    throw_by(hit, settings().m_stagger);
+    if (has_room) m_speed.begins(settings().m_hit_speed, thrown_for);
+    else m_thrown_for = thrown_for;
 }
 
 void CGammaAIComponent::died(const Hit& hit) {
@@ -455,6 +459,7 @@ void CGammaAIComponent::step(float delta) {
     constexpr float kDown = 2000.0f;                 // 0x00313E40
     step_mouth();
     step_shell(delta);
+    if (m_thrown_for > 0) m_thrown_for = std::max(canonical(m_thrown_for - delta), 0.0f);
     if (m_since_stagger >= 0) m_since_stagger = canonical(m_since_stagger + delta);
     if (flies(*entity)) find_ground(m_ground, kDown);
     step_speed(delta);
@@ -489,7 +494,7 @@ void CGammaAIComponent::step_mouth() {
             effects->activate(name, false, false), its->m_object.end_after_last();
         }
     }
-    if (!m_mouth_tag || !now) call_script(*entity, now ? "OnFXMouthStart" : "OnFXMouthEnd");
+    if (!m_mouth_tag || !now) call_script(now ? "OnFXMouthStart" : "OnFXMouthEnd");
     m_mouth_tag = now;
 }
 
@@ -511,7 +516,7 @@ void CGammaAIComponent::step_shell(float delta) {
             else drawn->set_mix_color(material, 0, color);
             if (!now) m_shell_seen_for = each == kShell[0] ? off : std::max(off, m_shell_seen_for);
         }
-        if (!m_shell_tag || !now) call_script(*entity, now ? "OnFXShellStart" : "OnFXShellEnd");
+        if (!m_shell_tag || !now) call_script(now ? "OnFXShellStart" : "OnFXShellEnd");
         m_shell_tag = now;
     }
     if (!(0 < m_shell_seen_for)) return;
@@ -527,19 +532,7 @@ void CGammaAIComponent::happened(int16_t kind, NamedValues* arguments) {
     if (float seconds = 0; kind == 27 && arguments && arguments->get_number(kTime, &seconds)) m_core_protected_for = m_core_protected_for >= seconds ? m_core_protected_for : seconds;
 }
 
-void CGammaAIComponent::step_speed(float delta) {
-    if (!(m_speed_left > 0) || !(m_speed_for > 0) || canonical(m_speed_left - delta) <= 0 || m_speed_wanted == 1.0f) {
-        m_speed_left = m_speed_for = 0;
-        m_speed = m_speed_wanted = 1.0f;
-        return;
-    }
-    m_speed_left = canonical(m_speed_left - delta);
-    const float all = std::min(settings().m_hit_speed_for, m_speed_for);
-    const float left = m_speed_left <= all ? canonical(m_speed_left / all) : 1.0f;
-    const float eased = follow_curve(canonical(1.0f - left), settings().m_hit_speed_curve.c_str());
-    if (m_speed_wanted > 1.0f) m_speed = canonical(1.0f + canonical(canonical(m_speed_wanted - 1.0f) * eased));
-    else m_speed = canonical(m_speed_wanted + canonical(canonical(1.0f - eased) * canonical(1.0f - m_speed_wanted)));
-}
+void CGammaAIComponent::step_speed(float delta) { m_speed.step(delta, settings().m_hit_speed_for, settings().m_hit_speed_curve.c_str()); }
 
 void CGammaAIComponent::step_sight(float delta) {
     const auto count = [delta](bool is, float& so, float& not_so) {
@@ -666,7 +659,7 @@ void CGammaAIComponent::freeze() {
     constexpr float kQuarter = std::numbers::pi_v<float> / 2;
     if (!m_is_frozen) m_frozen_damage = 0;
     m_stagger_damage = 0;
-    if (!m_is_frozen) call_script(*entity, "OnFrozenStart");
+    if (!m_is_frozen) call_script("OnFrozenStart");
     m_frozen_left = settings().m_frozen_for;
     m_is_frozen = true;
     CFXComponent* const effects = effects_of(*entity);
@@ -696,7 +689,7 @@ void CGammaAIComponent::freeze() {
 void CGammaAIComponent::thaw(bool takes_off) {
     m_frozen_damage = 0;
     if (m_is_frozen) {
-        call_script(*entity, "OnFrozenEnd");
+        call_script("OnFrozenEnd");
         fly_off_in_pieces(*entity, StringId("ice_casquery"), 5, {-1200, -100, -100}, {1200, 1200, 3000});
         if (takes_off) m_protects_core = true;
         else m_core_protected_for = std::max(m_core_protected_for, settings().m_core_protected_on_ground);
@@ -726,10 +719,7 @@ void CGammaAIComponent::protect_core(float delta) {
             m_protects_core = false;
             m_core_protected_for = std::max(m_core_protected_for, settings().m_core_protected_flying);
             const float far = canonical(canonical(moves->CMovementComponent::motion_speed() * settings().m_hit_speed) * settings().m_hit_speed_for);
-            if (!follows->turns_round_within(far) && start_action(*entity, "airdodge")) {
-                m_speed_wanted = settings().m_hit_speed;
-                m_speed_left = m_speed_for = settings().m_hit_speed_for;
-            }
+            if (!follows->turns_round_within(far) && start_action(*entity, "airdodge")) m_speed.begins(settings().m_hit_speed, settings().m_hit_speed_for);
         }
     }
     if (!is_dead(entity)) is = m_protects_core || m_core_protected_for != 0;

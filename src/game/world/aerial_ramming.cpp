@@ -535,6 +535,7 @@ void CAlphaTripleAerialRammingAttack::begins() {
 bool CAlphaTripleAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     const auto* const ai = m_entity ? dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI)) : nullptr;
     const auto* const its = ai ? static_cast<const CCharClassAlphaAIComponent*>(ai->own()) : nullptr;
+    if (ai && ai->m_frozen == CAlphaAIComponent::Frozen::kByCharged) return false;
     if (its && ai->m_forced_attack.empty() && its->m_type == CCharClassAlphaAIComponent::Type::kNewborn) return false;
     return CAlphaAerialRammingAttack::may_be_chosen(asked, number);
 }

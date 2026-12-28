@@ -25,6 +25,8 @@ class FollowingMode : public NavigationMode {
 
     // Whether its path turns back, to the left or to the right, no farther ahead than that. @ 0x005C4574
     bool turns_round_within(float far) const;
+    // The same of another path from where it is now: whether that has a place no more than 100 higher or lower, and goes on as far from there. In 0x0030CA44, 0x003141A8
+    bool has_room_along(const LevelPath& path, float far) const;
 
     static constexpr int32_t kNowhere = -0x7FFFFFFF;
 
@@ -52,6 +54,7 @@ class FollowingMode : public NavigationMode {
     bool find_way_there(const Vector2& from);
     int32_t nearest() const;                         // @ 0x005C4300
     int32_t way_from(int32_t place) const;           // @ 0x005C4768
+    int32_t way_toward(int32_t place, const Vector2& side) const;    // the same for that side, whichever way the path goes on. In 0x005C4768
     const Vector3* following(int32_t place, int32_t way, int32_t* number = nullptr) const;   // and which that is. @ 0x005C4170
     bool go_to(int32_t place);                       // false without that place. @ 0x004059B8
     void go_ahead(const Vector2& here);              // the point runs on. @ 0x00406858
