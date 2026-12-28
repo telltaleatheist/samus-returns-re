@@ -57,6 +57,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/graphics/billboards.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/door_life.h"
@@ -81,6 +82,10 @@
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 
+namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
+extern "C" uint64_t msr_test_ticks() { return now_ns; }
+extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
+
 using namespace msr;
 using namespace msr::game;
 
@@ -92,6 +97,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kCliff = kPast + 200, kGone = kCliff + 936, kFalls = kGone + 2, kFallen = kGone + 100, kShoots = kGone + 104,
                    kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kHunts = kMissile + 130, kHurts = kHunts + 330, kLastShot = kHurts + 80, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+constexpr float kAfterArrival = -9344.6f;                 // her middle joint at the end of the arrival's last take, worked out from its files
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -231,10 +237,18 @@ void shoots(uint32_t frame, CEntity& samus) {
         std::string all;
         for (const uint32_t each : drawn) all += " " + std::to_string(each);
         if (frame == fired + 1) {
-            // Both are as far away, and the original's sort leaves such in an order that depends on how many things there are.
+            // Both are as far away, and the original's sort leaves such in an order that depends on how many things there are. The groups of pictures for what creatures drop are there too, once one has dropped something: they don't count while nothing of them is seen.
             std::vector<uint32_t> keys;
-            for (uint32_t i = 0; i < g_world_entries.m_order_count; ++i)
-                if (g_world_entries.m_order[i]->m_kind == 8) keys.push_back(g_world_entries.m_order[i]->m_key);
+            uint32_t count = 0;
+            PassObject* const* const all_things = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&count);
+            for (uint32_t i = 0; i < count; ++i) {
+                const auto* const pictures_there = dynamic_cast<const BillboardsInPass*>(all_things[i]);
+                if (!pictures_there) continue;
+                const BillboardItem& item = *pictures_there->m_item;
+                if (std::all_of(item.m_all, item.m_all + item.m_count, [](const Billboard& each) { return each.m_across == 0; })) continue;
+                for (uint32_t k = 0; k < g_world_entries.m_order_count; ++k)
+                    if (g_world_entries.m_order[k]->m_node == &item.m_node) keys.push_back(g_world_entries.m_order[k]->m_key);
+            }
             const bool as_far = keys.size() == 2 && keys[0] == keys[1];
             check(as_far && (all == " 127 121 61" || all == " 61 127 121"), "it is seen: its two pictures over what is behind them, then their light; and the glow's before or after, being as far away");
         }
@@ -898,12 +912,12 @@ void at_step(uint32_t frame) {
     if (frame == kJump) low = seen_from.y;
     if (frame == kJump + 10) check(seen_from.y > low + 200, "the camera goes up with her");
     if (frame == kPush) {
-        check(std::abs(seen_from.x - (at.x - 150)) < 15 && std::abs(seen_from.y - low) < 5, "it is back, and looks to the left of her, where she faces");
+        check(std::abs(seen_from.x - at.x) < 15 && std::abs(seen_from.y - low) < 5, "it is back, and looks at her, as she faces neither side");
         std::printf("the jump: %.1f high\n", double(top - stood));
         check(top > stood + 200 && std::abs(at.y - stood) < 0.01f, "and lands where she stood");
         from = at.x;
         check(actions_of(*samus) == "relax relax", "she stands and relaxes");
-        check(!movement->in_air && at.x == start.x && at.y < start.y && at.y > start.y - 50, "she has landed on the ship, right below the start point");
+        check(!movement->in_air && std::abs(at.x - kAfterArrival) < 1 && at.y < start.y && at.y > start.y - 50, "she has landed on the ship, where the arrival's scene leaves her");
         check(std::string(model->alias()) == "Default" && model->m_held && model->drawn_model()->model(), "she has the Power Suit's model");
         check(!model->is_out_of_view(), "the camera sees her");
         movement->force_stick(1, 0);
@@ -1048,7 +1062,9 @@ void at_step(uint32_t frame) {
         if (frame == kStandsUp - 1) check(aim->m_state == AimState::kFree && actions_of(*samus) == "crouchanalogwide crouchanalogwide" && std::abs(aim->m_free_angle * 57.29578f - 45) < 2, "crouching she aims freely on a slant");
         if (frame == kStandsUp + 1) check(aim->m_state == AimState::kUsual && actions_of(*samus).starts_with("crouchshot"), "and stays down as she lets go");
     }
-    if (frame == kUpAgain) check(actions_of(*samus) == "relax relax" && std::abs(at.x + 7498.0f) < 1, "a push up makes her stand up again, where she was");
+    static float crouched_at = 0;
+    if (frame == kCrouches) crouched_at = at.x;
+    if (frame == kUpAgain) check(actions_of(*samus) == "relax relax" && std::abs(at.x - crouched_at) < 1, "a push up makes her stand up again, where she was");
     if (frame >= kOpens && frame < kPast) opens(frame, *samus, *movement);
     if (frame >= kFalls && frame < kShoots) {
         auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
