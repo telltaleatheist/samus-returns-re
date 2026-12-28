@@ -225,7 +225,8 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
     static HeldEffect *hit = nullptr, *breaks = nullptr;
     static uint32_t met = 0, broke = 0, shot = 0, back = 0, along = 0, flames = 0;
     static float most_off = 0, flame_off = 0, flame_was = 9, least_x = 1e9f, most_x = -1e9f;
-    const std::vector<HeldEffect*> fired = but_dust();
+    std::vector<HeldEffect*> fired = but_dust();
+    std::erase_if(fired, [](const HeldEffect* each) { return std::abs(each->m_object.m_place.place().x + 1450) < 5; });   // RockIcicle_012's, which falls beside her again and again
     Block *const first = block_at({700, 2400}), *const second = block_at({-1800, 2000});
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
     if (since == 0) was_at = samus.place.place(), samus.put_at({300, 2400, was_at.z}), check(first && first->m_kind == BlockKind::kMissile && second && second->m_kind == BlockKind::kPowerBeam, "there is a block for missiles, and one for shots");
