@@ -184,6 +184,7 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in
   0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance).
+- **What a Super Missile does** beyond its damage (in 0x30CA44): one of two actions begins, by whether there is room along its path, the Alpha is thrown the way the missile flew at `m_fStaggerImpulse`, and for a time no other one does it again (+0xD2C).
 - **Of three rams:** that it does none while a charged shot of the Ice Beam has it frozen (in 0x5C8558). How an Alpha freezes (0x30A1B4, 0x30A71C, 0x309F34) isn't ported: a shot sets +0xCCC to 1, a charged one to 2, and 2 is what keeps it from ramming.
 - **Of the ram:** that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
