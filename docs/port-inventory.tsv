@@ -1527,8 +1527,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001273B8	200	4			samus	weak	related code 0.62, strength 1.0: neighbors			
 00127480	60	4			unknown	none	no evidence			
 001274BC	44	4			unknown	none	no evidence			
-001274E8	224				unknown	none	no evidence			
-001275C8	1140	24			unknown	none	no evidence			
+001274E8	224				unknown	none	no evidence	src/game/sound/sound_player.cpp hold_groups	sound_player	
+001275C8	1140	24			unknown	none	no evidence	src/game/sound/sound_player.cpp SoundPlayer	sound_player	
 00127A3C	44				engine	weak	related code 0.94, strength 2.5: callers, neighbors			
 00127A68	84	12		18	engine	high	file 18: reads its variable 00704B2C			
 00127ABC	76	4		18	engine	high	file 18: between 00127A68 and 00127B08	src/game/engine/main_loop.cpp	loop_order	
@@ -1766,8 +1766,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013AEE4	72				engine	weak	related code 0.64, strength 1.0: neighbors			
 0013AF2C	72				unknown	none	no evidence			
 0013AF74	16				unknown	none	no evidence			
-0013AF84	80	4			unknown	none	no evidence			
-0013AFD4	84				unknown	none	no evidence			
+0013AF84	80	4			unknown	none	no evidence	src/game/sound/sound_player.cpp set_group_volume	sound_player	
+0013AFD4	84				unknown	none	no evidence	src/game/sound/sound_player.cpp hold_groups	sound_player	
 0013B028	176	4			unknown	none	no evidence			
 0013B0D8	124	8			unknown	none	no evidence			
 0013B154	1044	4			unknown	none	no evidence	src/game/data/pack_files.cpp	packs device_requests	
@@ -2037,10 +2037,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015103C	72	8			unknown	none	no evidence			
 00151084	48	4			unknown	none	no evidence			
 001510B4	36	4			unknown	none	no evidence			
-001510D8	264				gui	likely	related code 0.88, strength 3.1: callers			
-001511E0	484	8			unknown	none	no evidence			
+001510D8	264				gui	likely	related code 0.88, strength 3.1: callers	src/game/sound/sound_player.cpp silence_groups	sound_player	
+001511E0	484	8			unknown	none	no evidence	src/game/sound/sound_player.cpp unload_all	sound_player	
 001513C4	24				unknown	none	no evidence			
-001513DC	324				unknown	none	no evidence			
+001513DC	324				unknown	none	no evidence	src/game/sound/sound_player.cpp unload_all	sound_player	
 00151520	68				unknown	none	no evidence			
 00151564	24	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
 0015157C	8				lua	weak	related code 0.92, strength 1.8: callers			
@@ -2423,10 +2423,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016C508	860	32			gui	weak	related code 0.75, strength 1.3: neighbors	src/game/resource/resource_manager.cpp	resource_requests	
 0016C864	88				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 0016C8BC	140	4			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
-0016C948	604	12			gui	likely	related code 0.94, strength 6.9: callers			
-0016CBA4	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
+0016C948	604	12			gui	likely	related code 0.94, strength 6.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+0016CBA4	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/sound/sound_player.cpp silence_groups	sound_player	
 0016CBF4	12				world	weak	related code 0.60, strength 1.5: callers			
-0016CC00	80				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
+0016CC00	80				gui	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/sound/sound_player.cpp silence_groups	sound_player	
 0016CC50	8				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 0016CC58	44	4			unknown	none	no evidence	src/game/engine/main_loop.cpp	loop_order	
 0016CC84	120				world	weak	related code 0.69, strength 1.4: callers	src/game/file/pack_manager.cpp	file_devices device_requests	
@@ -2632,7 +2632,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00175BF4	12	4	returns constant	902	enemies	high	file 902: reads its variable 0079A78C			
 00175C00	24	4			enemies	weak	related code 0.61, strength 1.0: neighbors			
 00175C18	416	24			unknown	none	no evidence			
-00175DB8	708				unknown	none	no evidence			
+00175DB8	708				unknown	none	no evidence	src/game/sound/sound_player.cpp unload	sound_player	
 0017607C	56				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::stop_all	cutscenes_in_play	
 001760B4	264				world	weak	related code 0.61, strength 1.0: neighbors			
 001761BC	8144	168			world	high	read: loads cutscenes	src/game/world/cutscene.cpp Take::read	cutscene_takes cutscenes_in_play scene_ends_in_play	
@@ -3094,23 +3094,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B850	512	16			unknown	none	no evidence	src/game/world/entity.cpp step	entity_steps entity_steps_real	
 0019BA50	124				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::give_back	shared_effects effect_in_level	
 0019BACC	100	4			graphics-engine	weak	related code 0.92, strength 1.8: callers	src/game/graphics/shared_effects.h EffectPool	shared_effects effect_in_level	
-0019BB30	16				gui	weak	related code 0.77, strength 0.9: callers			
-0019BB40	44	4			unknown	none	no evidence			
-0019BB6C	28				unknown	none	no evidence			
-0019BB88	36	4			gui	weak	related code 0.77, strength 0.9: callers			
-0019BBAC	36	4			unknown	none	no evidence			
+0019BB30	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+0019BB40	44	4			unknown	none	no evidence	src/game/sound/sound_player.cpp begin	sound_player	
+0019BB6C	28				unknown	none	no evidence	src/game/sound/sound_player.cpp set_volume	sound_player	
+0019BB88	36	4			gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+0019BBAC	36	4			unknown	none	no evidence	src/game/sound/sound_player.cpp begin	sound_player	
 0019BBD0	8				sdk	weak	related code 1.00, strength 1.5: callers			0019BBD8
-0019BBD8	44	4			unknown	none	no evidence			
-0019BC04	36				unknown	none	no evidence			
-0019BC28	8				gui	weak	related code 0.66, strength 0.9: callers			0019BC30
-0019BC30	56	4			gui	weak	related code 0.64, strength 0.9: callers			
-0019BC68	24				unknown	none	no evidence			
-0019BC80	16				unknown	none	no evidence			
+0019BBD8	44	4			unknown	none	no evidence	src/game/sound/sound_player.cpp remove	sound_player	
+0019BC04	36				unknown	none	no evidence	src/game/sound/sound_player.cpp set_place	sound_player	
+0019BC28	8				gui	weak	related code 0.66, strength 0.9: callers	src/game/sound/sound_player.cpp set_silent	sound_player	0019BC30
+0019BC30	56	4			gui	weak	related code 0.64, strength 0.9: callers	src/game/sound/sound_player.cpp set_silent	sound_player	
+0019BC68	24				unknown	none	no evidence	src/game/sound/sound_player.cpp set_pitch	sound_player	
+0019BC80	16				unknown	none	no evidence	src/game/sound/sound_player.cpp hold_groups	sound_player	
 0019BC90	96	8			game-sound	weak	related code 0.69, strength 1.0: neighbors			
-0019BCF0	832	8		62	game-sound	high	file 62: reads its variable 00771F20			
+0019BCF0	832	8		62	game-sound	high	file 62: reads its variable 00771F20	src/game/sound/sound_player.cpp new_sound	sound_player	
 0019C030	60	4			unknown	none	no evidence			
-0019C06C	976	16			unknown	none	no evidence			
-0019C43C	312	4			unknown	none	no evidence			
+0019C06C	976	16			unknown	none	no evidence	src/game/sound/sound_player.cpp give_voice	sound_player	
+0019C43C	312	4			unknown	none	no evidence	src/game/sound/sound_player.cpp take_voice	sound_player	
 0019C574	84	20			unknown	none	no evidence			
 0019C5C8	1496	164			world	high	read: loads cutscene packs	src/game/world/level_loading_steps.cpp read_take	new_game_in_play	
 0019CBA0	276	12			world	weak	related code 0.84, strength 2.2: neighbors, callers	src/game/world/level_loading_steps.cpp lock_take_packs	simple_scenes_in_play	
@@ -3430,23 +3430,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees			
 001B1694	292	8			world	weak	related code 0.60, strength 1.5: callers	src/game/graphics/shared_effects.cpp tint	shared_effects	
 001B17B8	644	20			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
-001B1A3C	28				game-sound	weak	related code 0.72, strength 1.4: callers			
+001B1A3C	28				game-sound	weak	related code 0.72, strength 1.4: callers	src/game/sound/sound_player.cpp stop	sound_player	
 001B1A58	36				unknown	none	no evidence			
-001B1A7C	556	12			unknown	none	no evidence			
-001B1CA8	896	20			unknown	none	no evidence			
-001B2028	16				gui	weak	related code 0.77, strength 0.9: callers			
-001B2038	12				gui	weak	related code 0.77, strength 0.9: callers			
-001B2044	76	4			unknown	none	no evidence			
-001B2090	12				unknown	none	no evidence			
+001B1A7C	556	12			unknown	none	no evidence	src/game/sound/sound_player.cpp load	sound_player	
+001B1CA8	896	20			unknown	none	no evidence	src/game/sound/sound_player.cpp begin_at	sound_player	
+001B2028	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+001B2038	12				gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+001B2044	76	4			unknown	none	no evidence	src/game/sound/sound_player.cpp new_handle	sound_player	
+001B2090	12				unknown	none	no evidence	src/game/sound/sound_player.cpp place_ear	sound_player	
 001B209C	8				unknown	none	no evidence			001B20A4
 001B20A4	136	4			unknown	none	no evidence			
-001B212C	148				unknown	none	no evidence			
+001B212C	148				unknown	none	no evidence	src/game/sound/sound_player.cpp new_handle	sound_player	
 001B21C0	8				unknown	none	no evidence			001B21C8
 001B21C8	136				unknown	none	no evidence			
-001B2250	300				gui	weak	related code 0.77, strength 0.9: callers			
-001B237C	240				unknown	none	no evidence			
-001B246C	92				unknown	none	no evidence			
-001B24C8	368				gui	weak	related code 0.77, strength 0.9: callers			
+001B2250	300				gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp begin	sound_player	
+001B237C	240				unknown	none	no evidence	src/game/sound/sound_player.cpp stop	sound_player	
+001B246C	92				unknown	none	no evidence	src/game/sound/sound_player.cpp uncount	sound_player	
+001B24C8	368				gui	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp count	sound_player	
 001B2638	12				unknown	none	no evidence			
 001B2644	12				unknown	none	no evidence			
 001B2650	16	4			graphics-engine	weak	related code 0.62, strength 1.8: callers	src/game/graphics/flat_items.cpp	settle_screen_picture_005DF478 settle_text_005DF5A0	
@@ -3591,12 +3591,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B9C24	68				unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::tell_input_ends		
 001B9C68	168	4			unknown	none	no evidence	src/game/world/entity.cpp start_parts	entities entities_real	
 001B9D10	280				world	weak	related code 0.62, strength 0.9: callers	src/game/world/entity.cpp enter	entity_steps entity_steps_real	
-001B9E28	152	16			game-sound	weak	related code 1.00, strength 1.5: callers			
-001B9EC0	320				unknown	none	no evidence			
-001BA000	272				unknown	none	no evidence			
-001BA110	100	4			game-sound	weak	related code 0.82, strength 1.7: callers			
-001BA174	116	4			game-sound	weak	related code 0.67, strength 1.3: callers			
-001BA1E8	272	12			game-sound	weak	related code 0.77, strength 1.7: callers			
+001B9E28	152	16			game-sound	weak	related code 1.00, strength 1.5: callers	src/game/sound/sound_player.cpp new_sound	sound_player	
+001B9EC0	320				unknown	none	no evidence	src/game/sound/sound_player.cpp remove	sound_player	
+001BA000	272				unknown	none	no evidence	src/game/sound/sound_player.cpp give_voice	sound_player	
+001BA110	100	4			game-sound	weak	related code 0.82, strength 1.7: callers	src/game/sound/sound_player.cpp set_voice_state	sound_player	
+001BA174	116	4			game-sound	weak	related code 0.67, strength 1.3: callers	src/game/sound/sound_player.cpp set_voice_volume	sound_player	
+001BA1E8	272	12			game-sound	weak	related code 0.77, strength 1.7: callers	src/game/sound/sound_player.cpp set_voice_sides	sound_player	
 001BA2F8	252	8			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::play_again	actions, actions_real	
 001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play	
 001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play	
@@ -3625,8 +3625,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
 001BD3D0	16				gui	weak	related code 0.83, strength 2.4: callers	src/game/minimap/minimap_drawing.cpp square_place	minimap_drawing minimap_drawing_real	
-001BD3E0	12				unknown	none	no evidence			
-001BD3EC	108				gui	weak	related code 0.64, strength 0.9: callers			
+001BD3E0	12				unknown	none	no evidence	src/game/sound/sound_player.cpp free_handle	sound_player	
+001BD3EC	108				gui	weak	related code 0.64, strength 0.9: callers	src/game/sound/sound_player.cpp allows	sound_player	
 001BD458	32				graphics-engine	weak	related code 0.75, strength 1.5: callers	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
 001BD478	92				unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists level_real	
 001BD4D4	40				unknown	none	no evidence			
@@ -3653,8 +3653,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE710	8			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::is_in_view	entity_scripts	001BE718
 001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles aim_laser within drivel_bomb	
 001BEC00	8				game-sound	weak	related code 0.73, strength 1.8: callers			001BEC08
-001BEC08	20				unknown	none	no evidence			
-001BEC1C	136				unknown	none	no evidence			
+001BEC08	20				unknown	none	no evidence	src/game/sound/sound_player.cpp give_voice	sound_player	
+001BEC1C	136				unknown	none	no evidence	src/game/sound/sound_player.cpp heard	sound_player	
 001BECA4	168				unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::plays	actions, actions_real	
 001BED4C	104				unknown	none	no evidence	src/game/world/scenario_entities.cpp find_group	scenario_list scenario_list_real	
 001BEDB4	48	4			unknown	none	no evidence			
@@ -3870,7 +3870,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CFE54	8				unknown	none	no evidence			001CFE5C
 001CFE5C	116				unknown	none	no evidence			
 001CFED0	12				unknown	none	no evidence			
-001CFEDC	240				unknown	none	no evidence			
+001CFEDC	240				unknown	none	no evidence	src/game/sound/sound_player.cpp end	sound_player	
 001CFFCC	16				unknown	none	no evidence			001CFFDC
 001CFFDC	196	8			unknown	none	no evidence			
 001D00A0	12				enemies	weak	related code 0.76, strength 1.8: callers			
@@ -4016,7 +4016,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D73D4	12				unknown	none	no evidence			001D73E0
 001D73E0	304	12			unknown	none	no evidence	src/game/world/entity.cpp put_at	entities entities_real	
 001D7510	112				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::take	shared_effects effect_in_level	
-001D7580	436	12			unknown	none	no evidence			
+001D7580	436	12			unknown	none	no evidence	src/game/sound/sound_player.cpp place_ear	sound_player	
 001D7734	152	16			unknown	none	no evidence			
 001D77CC	128	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::named	actions, actions_real	
 001D784C	116				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/animation_tree.cpp AnimationTree::belong_to	tree_steps, tree_steps_real, actions, actions_real	
@@ -4046,7 +4046,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D897C	336	12			unknown	none	no evidence	src/game/menus/placement.cpp	placement_origin_in_001D897C	
 001D8ACC	332				gui	weak	related code 0.79, strength 1.8: callers	src/game/menus/placement.cpp	placement_combine_001D8ACC	
 001D8C18	404				unknown	none	no evidence	src/game/minimap/map_files.cpp find	minimap minimap_real	
-001D8DAC	32				unknown	none	no evidence			
+001D8DAC	32				unknown	none	no evidence	src/game/sound/sound_player.cpp is_heard	sound_player	
 001D8DCC	116				unknown	none	no evidence			
 001D8E40	468	28			unknown	none	no evidence	src/game/math/angles.cpp	movements	
 001D9014	308	8			unknown	none	no evidence	src/game/math/angles.cpp	movements	
@@ -4216,7 +4216,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E46BC	112	4			gui	likely	related code 0.98, strength 5.3: callers	src/game/menus/sprite.cpp CSprite::set_picture	menu_scripts_of_the_dump	
 001E472C	412	4			gui	weak	related code 0.69, strength 3.2: neighbors, callers, shared data	src/game/minimap/minimap_signs.cpp know	minimap_signs minimap_signs_real	
 001E48C8	68				gui	weak	related code 0.85, strength 1.6: callers, neighbors	src/game/menus/placement.cpp	placement_combine_001D8ACC	
-001E490C	76				unknown	none	no evidence			
+001E490C	76				unknown	none	no evidence	src/game/sound/sound_player.cpp fade_out	sound_player	
 001E4958	140				unknown	none	no evidence			
 001E49E4	84	4			unknown	none	no evidence	src/game/math/matrix.cpp place_turn_and_scale	place_turn_and_scale_001E49E4, model_requests	
 001E4A38	324	32			unknown	none	no evidence	src/game/graphics/object_place.h ObjectPlace	entities entities_real	
@@ -4319,7 +4319,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9878	84				unknown	none	no evidence	src/game/world/entity.cpp part	entities entities_real	
 001E98CC	68				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/entity_store.cpp EntityStore::take	entity_store entity_store_real	
 001E9910	584	36		839	engine	high	class 00798904: constructor	src/game/world/entity.h CEntity	entities entities_real entity_lists	
-001E9B58	20				engine	weak	related code 0.69, strength 1.0: neighbors			
+001E9B58	20				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/sound/sound_player.cpp set_reach	sound_player	
 001E9B6C	196	4			unknown	none	no evidence			
 001E9C30	160	4			unknown	none	no evidence			
 001E9CD0	76	4			unknown	none	no evidence			
@@ -4352,7 +4352,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/placement.cpp	placement_outside_001EC178	
 001EC200	308	4			gui	weak	related code 0.68, strength 2.3: callers, callees			
 001EC334	480				unknown	none	no evidence	src/game/minimap/map_files.cpp find	minimap minimap_real	
-001EC514	188	20			unknown	none	no evidence			
+001EC514	188	20			unknown	none	no evidence	src/game/sound/sound_player.cpp file_name	sound_player	
 001EC5D0	128	4			unknown	none	no evidence			
 001EC650	268	36			unknown	none	no evidence			
 001EC75C	448				unknown	none	no evidence			
@@ -4380,7 +4380,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ED254	64				unknown	none	no evidence			
 001ED294	52	4			unknown	none	no evidence			
 001ED2C8	44	8			unknown	none	no evidence			
-001ED2F4	16				unknown	none	no evidence			
+001ED2F4	16				unknown	none	no evidence	src/game/sound/sound_player.cpp begin_at	sound_player	
 001ED304	136				unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::tag	actions, actions_real	
 001ED38C	120				unknown	none	no evidence	src/game/world/action_tags.cpp action_has	actions, actions_real	
 001ED404	32				unknown	none	no evidence			001ED424
@@ -14028,8 +14028,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004285CC	16	4		1183	sdk	high	file 1183: reads its variable 007C8760			
 004285DC	72	8		1184	sdk	high	same code as A Link Between Worlds 003DE2E0			
 00428624	32				sdk	weak	related code 0.62, strength 2.0: neighbors			
-00428644	140	16			sdk	high	same code as A Link Between Worlds 003DE458			
-004286D0	32	4			sdk	high	same code as A Link Between Worlds 003DE4E4			
+00428644	140	16			sdk	high	same code as A Link Between Worlds 003DE458	src/game/sound/sound_player.cpp set_voice_filter	sound_player	
+004286D0	32	4			sdk	high	same code as A Link Between Worlds 003DE4E4	src/game/sound/sound_player.cpp	sound_player	
 004286F0	64	4			sdk	high	same code as A Link Between Worlds 003DE504			
 00428730	500	24		1195	sdk	high	makes a system call			
 00428924	84	4			sdk	likely	related code 1.00, strength 3.2: callers, neighbors			
@@ -16571,7 +16571,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051C3D4	24				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 0051C3EC	200	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 0051C4B4	196	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp		
-0051C578	1120	4			unknown	none	no evidence			
+0051C578	1120	4			unknown	none	no evidence	src/game/sound/sound_player.cpp unload	sound_player	
 0051C9D8	4				unknown	none	no evidence			0051C9DC
 0051C9DC	56				unknown	none	no evidence			
 0051CA14	580	20			gui	weak	related code 0.63, strength 1.5: callers			
@@ -16579,7 +16579,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051CC68	4				unknown	none	no evidence			0051CC6C
 0051CC6C	420	8			unknown	none	no evidence			
 0051CE10	4				unknown	none	no evidence			0051CE14
-0051CE14	272	4			unknown	none	no evidence			
+0051CE14	272	4			unknown	none	no evidence	src/game/sound/sound_player.cpp start	sound_player	
 0051CF24	760	12			unknown	none	no evidence			
 0051D21C	20				unknown	none	no evidence			
 0051D230	12				lua	weak	related code 1.00, strength 1.5: callers			
@@ -16588,19 +16588,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051D2E8	124				unknown	none	no evidence			
 0051D364	12				lua	weak	related code 0.65, strength 1.8: callers			
 0051D370	12				lua	weak	related code 0.65, strength 1.8: callers			
-0051D37C	12				lua	weak	related code 0.77, strength 0.9: callers			
+0051D37C	12				lua	weak	related code 0.77, strength 0.9: callers	src/game/sound/sound_player.cpp set_master_volume	sound_player	
 0051D388	172				gui	weak	related code 0.83, strength 1.5: callers			
 0051D434	156				unknown	none	no evidence			
 0051D4D0	20				unknown	none	no evidence			
 0051D4E4	12				unknown	none	no evidence			
-0051D4F0	80				unknown	none	no evidence			
+0051D4F0	80				unknown	none	no evidence	src/game/sound/sound_player.cpp unload	sound_player	
 0051D540	32				lua	weak	related code 1.00, strength 1.5: callers			
-0051D560	72	4			unknown	none	no evidence			
+0051D560	72	4			unknown	none	no evidence	src/game/sound/sound_player.cpp muffle	sound_player	
 0051D5A8	20				unknown	none	no evidence			
 0051D5BC	100				game-sound	weak	related code 0.61, strength 1.0: callees			
-0051D620	440				unknown	none	no evidence			
+0051D620	440				unknown	none	no evidence	src/game/sound/sound_player.cpp step	sound_player	
 0051D7D8	260	4			unknown	none	no evidence			
-0051D8DC	972	16			unknown	none	no evidence			
+0051D8DC	972	16			unknown	none	no evidence	src/game/sound/sound_player.cpp read	sound_player	
 0051DCA8	16	4			unknown	none	no evidence			
 0051DCB8	24				gui	likely	related code 1.00, strength 2.3: callers			
 0051DCD0	16	4			gui	weak	related code 0.87, strength 1.9: neighbors, callers			
@@ -18130,7 +18130,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00597A44	28				game-sound	weak	related code 0.63, strength 1.3: callees, neighbors			
 00597A60	2136	52			game-sound	weak	related code 0.81, strength 3.0: callees, neighbors			
 005982B8	72	4			unknown	none	no evidence			
-00598300	1036	12			game-sound	likely	related code 0.97, strength 5.5: callees, callers, neighbors			
+00598300	1036	12			game-sound	likely	related code 0.97, strength 5.5: callees, callers, neighbors	src/game/sound/sound_player.cpp step_voices	sound_player	
 0059870C	8		create	62	game-sound	high	class 00771EA0: create			
 00598714	376	100	fields	62	game-sound	high	class 00771EA0: fields	src/game/tunables/world_tunables.cpp SoundModifiers::declare	registrations	
 0059888C	16			62	game-sound	high	class 00771EA0: vtable			
@@ -18140,20 +18140,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005989B8	12			62	game-sound	high	file 62: between 0059889C and 005994D8			
 005989C4	136	12		62	game-sound	high	file 62: between 0059889C and 005994D8			
 00598A4C	584	24		62	game-sound	high	file 62: between 0059889C and 005994D8			
-00598C94	548	32		62	game-sound	high	file 62: between 0059889C and 005994D8			
+00598C94	548	32		62	game-sound	high	file 62: between 0059889C and 005994D8	src/game/sound/sound_player.cpp place	sound_player	
 00598EB8	204			62	game-sound	high	file 62: between 0059889C and 005994D8			
 00598F84	1248	16		62	game-sound	high	file 62: between 0059889C and 005994D8			
-00599464	116	4		62	game-sound	high	file 62: between 0059889C and 005994D8			
+00599464	116	4		62	game-sound	high	file 62: between 0059889C and 005994D8	src/game/sound/sound_player.cpp	sound_player	
 005994D8	652	4		62	game-sound	high	file 62: reads its variable 00771DD4			
 00599764	784	12		62	sdk	high	makes a system call			
 00599A74	28			62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
 00599A90	740	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
-00599D74	600	8		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
+00599D74	600	8		62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/sound_player.cpp fade	sound_player	
 00599FCC	500	8		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
 0059A1C0	400	4		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
 0059A350	844	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
 0059A69C	188			62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
-0059A758	164			62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
+0059A758	164			62	game-sound	high	file 62: between 005994D8 and 0059ACA8	src/game/sound/sound_player.cpp set_voice_filter	sound_player	
 0059A7FC	424	12		62	game-sound	high	file 62: between 005994D8 and 0059ACA8			
 0059A9A4	772	8		62	sdk	high	makes a system call			
 0059ACA8	1132	60		62	game-sound	high	file 62: reads its variable 00771E44			
@@ -18163,7 +18163,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059B65C	4			62	game-sound	high	class 00771E80: vtable			
 0059B660	136	12		62	game-sound	high	file 62: reads its variable 00771E44			
 0059B6E8	12				unknown	none	no evidence			
-0059B6F4	40	8			unknown	none	no evidence			
+0059B6F4	40	8			unknown	none	no evidence	src/game/sound/sound_player.cpp set_master_volume	sound_player	
 0059B71C	732	12			sdk	high	makes a system call			
 0059B9F8	140	4			game-sound	weak	related code 0.61, strength 2.0: callers, shared data			
 0059BA84	124	8			game-sound	weak	related code 0.75, strength 2.5: callers, shared data, callees			
@@ -20264,7 +20264,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E35E8	12	4	returns constant	687	samus	high	class 0078F828: vtable			
 005E35F4	12	4	returns constant	862	engine	high	class 00799490: vtable			
 005E3600	16				unknown	none	no evidence			
-005E3610	16				unknown	none	no evidence			
+005E3610	16				unknown	none	no evidence	src/game/sound/sound_player.cpp	sound_player	
 005E3620	16				game-sound	likely	related code 0.88, strength 2.3: callers, neighbors			
 005E3630	100				game-sound	weak	related code 0.82, strength 2.0: neighbors			
 005E3694	12	4	returns constant	62	game-sound	high	class 00771EA0: vtable			

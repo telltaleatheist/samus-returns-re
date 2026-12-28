@@ -71,6 +71,12 @@ add_library(msr_clock STATIC
   src/platform/system/close_request.cpp)
 target_include_directories(msr_clock PUBLIC src)
 
+# The mixer: no sound device in here (docs/audio.md).
+add_library(msr_audio STATIC
+  src/platform/audio/adpcm.cpp
+  src/platform/audio/mixer.cpp)
+target_include_directories(msr_audio PUBLIC src)
+
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as
 # errors, because they aren't the 3DS's to the last digit.
 function(msr_game_code target)
@@ -479,8 +485,6 @@ target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
-  src/platform/audio/adpcm.cpp
-  src/platform/audio/mixer.cpp
   src/platform/fs/folders.cpp
   src/platform/fs/game_code.cpp
   src/platform/fs/sha1.cpp
@@ -498,7 +502,7 @@ add_library(msr_platform STATIC
   src/platform/settings/settings.cpp
   src/platform/text/strings.cpp)
 target_include_directories(msr_platform PUBLIC src)
-target_link_libraries(msr_platform PUBLIC SDL3::SDL3 PRIVATE rekit_3ds)
+target_link_libraries(msr_platform PUBLIC msr_audio SDL3::SDL3 PRIVATE rekit_3ds)
 
 # The game's own data files, read from memory (docs/packs.md).
 add_library(msr_data STATIC
@@ -560,6 +564,7 @@ add_library(msr_data STATIC
   src/game/graphics/surroundings_file.cpp
   src/game/graphics/world_drawer.cpp
   src/game/graphics/world_entries.cpp
+  src/game/sound/sound_player.cpp
   src/game/sound/wave_file.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
@@ -568,7 +573,7 @@ add_library(msr_data STATIC
   src/game/world/scenery.cpp
   src/game/world/shared_animations.cpp)
 target_include_directories(msr_data PUBLIC src)
-target_link_libraries(msr_data PUBLIC msr_game)
+target_link_libraries(msr_data PUBLIC msr_game msr_audio)
 msr_game_code(msr_data)
 
 add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/made_up_input.cpp src/app/run_game.cpp src/app/script_log.cpp)
@@ -625,6 +630,8 @@ add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.
 target_link_libraries(input_steps_probe PRIVATE msr_game)
 add_executable(mixer_test EXCLUDE_FROM_ALL tests/audio/mixer_test.cpp)
 target_link_libraries(mixer_test PRIVATE msr_platform)
+add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)
+target_link_libraries(sound_player_probe PRIVATE msr_data)
 add_executable(wave_files_probe EXCLUDE_FROM_ALL tests/audio/wave_files_probe.cpp)
 target_link_libraries(wave_files_probe PRIVATE msr_data msr_platform)
 add_executable(sound_to_wav EXCLUDE_FROM_ALL tests/audio/sound_to_wav.cpp)

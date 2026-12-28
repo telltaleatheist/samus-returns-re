@@ -38,7 +38,9 @@ class WaveFile {
 // What a voice plays of one channel, which must be there: from its first sample to its end, then, for a file that loops, from
 // the loop's start to the end until the voice is stopped. Without `loop` it is played once.
 std::vector<audio::WaveBuffer> wave_buffers(const WaveFile& file, size_t channel, bool loop);   // 0x1ADEF4
-// Readies a voice for that, but doesn't start it. False: no such channel.
-bool queue_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel, bool loop);   // 0x1ADEF4, 0x1C9444
+// Tells a voice of the channel's format, rate and ADPCM numbers. The channel must be there.
+void ready_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel);   // 0x1C9444
+// Readies a voice for all of that, but doesn't start it. False: no such channel.
+bool queue_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel, bool loop);   // 0x1ADEF4
 
 }  // namespace msr::sound

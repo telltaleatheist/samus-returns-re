@@ -100,13 +100,17 @@ std::vector<audio::WaveBuffer> wave_buffers(const WaveFile& file, size_t channel
     return {whole, again};
 }
 
-bool queue_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel, bool loop) {
-    if (channel >= file.channels.size())
-        return false;
+void ready_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel) {
     mixer.set_format(voice, file.format);
     mixer.set_rate(voice, static_cast<int32_t>(file.rate));
     if (file.format == audio::Format::Adpcm)
         mixer.set_adpcm_coefs(voice, file.channels[channel].coefs);
+}
+
+bool queue_wave(audio::Mixer& mixer, int voice, const WaveFile& file, size_t channel, bool loop) {
+    if (channel >= file.channels.size())
+        return false;
+    ready_wave(mixer, voice, file, channel);
     for (const audio::WaveBuffer& buffer : wave_buffers(file, channel, loop))
         mixer.append(voice, buffer);
     return true;

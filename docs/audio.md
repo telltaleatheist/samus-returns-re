@@ -1,13 +1,14 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. So far ours is the mixer, which makes samples in a buffer, and the
-reader of the game's sound files. The game itself is still silent: nothing in it calls them, and no sound device is opened.
+What plays the game's sound on a PC, and how the original does it. So far ours is the mixer, which makes samples in a buffer, the
+reader of the game's sound files and the player of its effects. The game itself is still silent: nothing in it calls them, and no sound device is opened.
 
 | file | what |
 |---|---|
 | `src/platform/audio/adpcm` | one sample of DSP-ADPCM, the 3DS's 4-bit format |
 | `src/platform/audio/mixer` | the 3DS's sound processor (the DSP) done on the CPU: 24 voices, filters, the main mix, two aux buses |
 | `src/game/sound/wave_file` | the game's sound files, and what a voice plays of one |
+| `src/game/sound/sound_player` | the game's effects: what is asked for, refused, and heard by which voice |
 | `tools/sound_to_wav.py` | one sound of your own dump, by our mixer, into a WAV file outside the repository |
 
 **Where it comes from:** the A Link Between Worlds rebuild, by the same author, MIT. The mixer's interface, the order of a frame's steps
@@ -69,10 +70,22 @@ A callback runs inside the call that caused it. It may queue a buffer; it may no
 | nn::snd: one or two buffers in a voice | 0x1ADEF4 |
 | Each step of the game: volume, place, fades, and what has ended is cleared away | 0x51D620, with 0x598C94 and 0x599D74 |
 
+All of it is in `SoundPlayer`. What it does that one wouldn't expect, each compared with the original:
+
+- **It begins a step late.** A new effect is silent until the sound processor has begun it, and then until the game's next step gives it its volume.
+- **Without a free voice**, one that is the same everywhere keeps its handle and its sound until the level's sounds are unloaded. No more than
+  eight can be lost: then there are as few handles as voices, and the next is refused before that. One at a place gives both back, and takes one off its name's count, where it never was.
+- **A file that loops, asked for once, isn't heard:** nn::snd turns it down. A file that doesn't loop, asked to go on, is played whole again and again.
+- **One with a length that is to come in slowly** is over at once.
+- **Where the ear is itself** there is no side, and it counts as all the way to one.
+- **How many of a name** may be heard at once stands in `system/snd/soundlimits.blsnd`: ten names, and 8 for any other. Most of what the code itself
+  asks for goes by "DEFAULT", of which there may be 18, more than there are voices.
+
 **Heard from where.** Nearer than the near distance an effect is whole; from there to the far distance it falls in a straight line;
 farther away it ends. The side it is on takes up to 0.6 from the other ear (0x598C94). Where the ear is: [placed-sounds.md](placed-sounds.md).
 
-**Loading** (0x1B1A7C): a class's or a level's effects, by name: `.wav` becomes `.bcwav`. Unloading is 0x51C578, which waits for one that is still heard.
+**Loading** (0x1B1A7C): a class's or a level's effects, by name: `.wav` becomes `.bcwav`. Unloading is 0x51C578; the file of one that is still heard stays until
+all are unloaded (0x1511E0).
 
 ## Groups
 
@@ -82,9 +95,9 @@ Every sound is of one of six groups. What each may do is set in 0x1275C8:
 |---|---|---|---|---|
 | 0 | effects | 0.6 | 0 | 1 |
 | 1 | music | 1 | 0 | 4 |
-| 2 | nobody found | 1 | 0 | 1 |
+| 2 | the voice of a caption, where it isn't a stream (0x37FB14) | 1 | 0 | 1 |
 | 3 | nobody found | 0.6 | 10 | 0 |
-| 4 | nobody found | 1 | 0 | 0 |
+| 4 | the menus' and the lower screen's | 1 | 0 | 0 |
 | 5 | a level's surroundings | 1 | 0 | 2 |
 
 A group's volume moves to another over time (0x597A60); so that music can hold back the surroundings, each piece says how loud group 5 is
@@ -154,6 +167,9 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Tests
 
 - `mixer`: the rules, on samples worked out by hand.
+- `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
+  After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the
+  original is told as our mixer has it.
 - `wave_files`: drawn files are read by the original's nn::snd and by ours. Compared are every number, and the buffers that a voice is given.
   Then our mixer plays them, and each sample is compared with the format's rule. Damaged files are given to ours only.
 - `wave_files_real`: the same reading for all 1,202 files of the player's dump, and the loops' check of the decoder.
