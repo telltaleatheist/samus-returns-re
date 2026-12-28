@@ -42,6 +42,9 @@ constinit CClass CGammaElectricDischargeAirAttack::s_class = a_class<CGammaElect
 constinit CClass CGammaElectricDischargeAttack::s_class = a_class<CGammaElectricDischargeAttack, CGammaAttack>("CGammaElectricDischargeAttack");
 constinit CClass CGammaElectricDischargeTargetedAttack::s_class = a_class<CGammaElectricDischargeTargetedAttack, CGammaAttack>("CGammaElectricDischargeTargetedAttack");
 constinit CClass CGammaElectricMinesAttack::s_class = a_class<CGammaElectricMinesAttack, CBaseAlphaElectricMinesAttack>("CGammaElectricMinesAttack");
+constinit CClass CGammaGiantElectricMineAttack::s_class = a_class<CGammaGiantElectricMineAttack, CBaseAlphaGiantElectricMineAttack>("CGammaGiantElectricMineAttack");
+constinit CClass CCharClassGammaGiantElectricMineAttack::s_class =
+    a_class<CCharClassGammaGiantElectricMineAttack, CCharClassBaseAlphaGiantElectricMineAttack>("CCharClassGammaGiantElectricMineAttack");
 constinit CClass CGammaElectricPulseAttack::s_class = a_class<CGammaElectricPulseAttack, CAttack>("CGammaElectricPulseAttack");
 
 namespace {
@@ -219,6 +222,18 @@ bool CGammaElectricMinesAttack::may_be_chosen(const AttackAsked& asked, int32_t 
         if (ai->is_about_to_change() || !ai->m_target_over_floor) return false;
     }
     return CBaseAlphaElectricMinesAttack::may_be_chosen(asked, number);
+}
+
+bool CGammaGiantElectricMineAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    if (const CGammaAIComponent* const ai = gamma_of(m_entity)) {
+        if (ai->m_is_frozen || ai->is_about_to_change()) return false;
+        if (ai->m_forced_attack.empty() && !ai->settings().m_is_evolved) return false;
+        const CEntity* const her = target_of(*m_entity);
+        if (her && samus_of(*her) && space_jumps(*her)) return false;
+        const bool same_floor = ai->m_her_floor >= 0 && ai->m_her_floor == ai->m_own_floor;
+        if (!same_floor && !target_is_at_electric_ground(*m_entity)) return false;
+    }
+    return CBaseAlphaGiantElectricMineAttack::may_be_chosen(asked, number);
 }
 
 void CGammaElectricPulseAttack::take_settings(const CCharClassAttack* its) {

@@ -55,6 +55,15 @@ class CCharClassGammaElectricMinesAttack : public CCharClassBaseAlphaElectricMin
     const CClass* get_class() const override { return &s_class; }
 };
 
+// vtable 0x006E01B0
+class CCharClassGammaGiantElectricMineAttack : public CCharClassBaseAlphaGiantElectricMineAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x9C;
+    static CClass s_class;   // @ 0x00784738
+    static void declare(Declare<CCharClassGammaGiantElectricMineAttack>&) {}   // @ 0x00448F4C
+    const CClass* get_class() const override { return &s_class; }
+};
+
 // vtable 0x006DFA0C
 class CCharClassGammaElectricPulseAttack : public CCharClassAttack {
  public:
@@ -136,6 +145,19 @@ class CGammaElectricMinesAttack : public CBaseAlphaElectricMinesAttack {
     const CClass* get_class() const override { return &s_class; }
 
     // On one of its paths, with her over a floor of its lair; an evolved one never. @ 0x005C09D4
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
+    // +0x18 not kept, 4 bytes: its settings once more
+};
+
+// As it flies along, an evolved one alone. vtable 0x006DDE1C
+class CGammaGiantElectricMineAttack : public CBaseAlphaGiantElectricMineAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x00784EE0
+    static void declare(Declare<CGammaGiantElectricMineAttack>&) {}  // @ 0x00420ADC
+    const CClass* get_class() const override { return &s_class; }
+
+    // With her over the same floor of its lair or where the ground would be electric, and not in a Space Jump. @ 0x005C6110
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
     // +0x18 not kept, 4 bytes: its settings once more
 };

@@ -71,7 +71,7 @@ std::vector<Pair> pairs(Creature& of) {
     return {{&ai.m_ram, &its.m_ram}, {&ai.m_discharge_air, &its.m_discharge_air}, {&ai.m_aimed_discharge_air, &its.m_aimed_discharge_air}, {&ai.m_sting, &its.m_sting},
             {&ai.m_unblockable_sting, &its.m_unblockable_sting}, {&ai.m_discharge, &its.m_discharge}, {&ai.m_aimed_discharge, &its.m_aimed_discharge}, {&ai.m_electrify, &its.m_electrify},
             {&ai.m_pulse, &its.m_pulse_attack}, {&ai.m_pulse_air, &its.m_pulse_air}, {&ai.m_mines_attack, &its.m_mines_attack}, {&ai.m_climb_attack, &its.m_climb_attack},
-            {&ai.m_landing, &its.m_landing}, {&ai.m_takeoff, &its.m_takeoff}};
+            {&ai.m_landing, &its.m_landing}, {&ai.m_takeoff, &its.m_takeoff}, {&ai.m_giant_mine_attack, &its.m_giant_mine}};
 }
 
 void words(std::initializer_list<float> all) {
@@ -110,6 +110,7 @@ void show(Creature& of) {
     for (const auto* const each : {&of.settings.m_pulse_attack, &of.settings.m_pulse_air}) std::printf("\npulse"), words({each->m_waits, each->m_reach, each->m_goes_out_for}), std::printf(" %d", each->m_looks_to_target);
     const auto& mines = of.settings.m_mines_attack;
     std::printf("\nmines"), words({mines.m_lasts, mines.m_pause_chance, mines.m_again_after, mines.m_again_if_pushed, mines.m_how_much});
+    std::printf("\ngiant"), texts("", {&of.settings.m_giant_mine.m_mine}), words({of.settings.m_giant_mine.m_mine_offset.x, of.settings.m_giant_mine.m_mine_offset.y, of.settings.m_giant_mine.m_mine_offset.z});
     std::puts("");
 }
 
@@ -270,6 +271,7 @@ int main() {
             const Pair its = pairs(*now)[which];
             ai.m_forced_attack = flag(8) ? its.its->m_name : StringId("");
             ai.m_target_over_floor = flag(9);
+            ai.m_her_floor = flag(9) ? 0 : -1, ai.m_own_floor = flag(13) ? -1 : int32_t(flag(12));
             ai.m1A4 = 0, ai.m_on_screen_for = 5;
             row.m_collider = circle(flag(11) ? 0.0f : 500.0f, 50);
             if (which == 1) row.m_collider->m_shape = box.copy();

@@ -10,9 +10,11 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/particle_system.h"
+#include "game/graphics/shared_effects.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/electric_mine_movement.h"
 #include "game/world/fx_component.h"
 #include "game/world/gamma_electric_pulse.h"
 
@@ -160,6 +162,23 @@ const Part kParts[] = {
         check(over_floor > 0 && most > 1, "she is over one of the arena's floors, and it leaves mines as it flies about");
         return true;
     }},
+    {"its giant mine, as if it were an evolved one", 3000, [](uint32_t since) {
+        const Gamma it = gamma();
+        static uint32_t electric = 0;
+        static bool was_out = false, was_down = false;
+        if (since == 0) electric = 0, was_out = was_down = false;
+        const CEntity* const mine = it.ai->m_giant_mine.get();
+        const auto* const falls = mine ? dynamic_cast<const CAlphaGiantElectricMineMovement*>(mine->way(Way::kMovement)) : nullptr;
+        was_out |= falls != nullptr, was_down |= falls && falls->m_is_down;
+        electric += shared_effects().m_electric_ground.m_count > 0;
+        static bool over;
+        if (since == 0) over = false;
+        over |= seen.step(over ? 1 : since, it, it.ai->m_giant_mine_attack, "GIANTMINE");
+        if (!over || mine || !was_out) return false;
+        std::printf("  the ground was electric for %u steps\n", electric);
+        check(was_down && electric > 0 && !shared_effects().m_electric_ground.m_taken, "it falls to the ground, which is electric for a moment");
+        return true;
+    }},
     {"it aims at her from the air", 1500, [](uint32_t since) { return aims(since, gamma().ai->m_aimed_discharge_air, "D_AIR_TARGETED"); }},
 };
 const std::span<const Part> parts = kParts;
@@ -168,5 +187,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     static_cast<void>(&doors_are);
-    return play(9000, 13);
+    return play(9000, 14);
 }

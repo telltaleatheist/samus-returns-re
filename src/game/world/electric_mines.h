@@ -188,4 +188,7 @@ class CAlphaGiantElectricMineAttack : public CBaseAlphaGiantElectricMineAttack {
     bool is_over_her(CAlphaAIComponent& ai) const;   // the same ground is under both, or she touches what it can electrify. In 0x0041C644
 };
 
+// Whether its target touches the ground that it could electrify, its collider "electrify". Inline in all that ask it
+bool target_is_at_electric_ground(const CEntity& own);
+
 }  // namespace msr::game

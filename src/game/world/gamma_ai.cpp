@@ -265,6 +265,15 @@ void CCharClassGammaAIComponent::add_attacks() {
     m_mines_attack.m_how_much = 0.75f;
     add_presets_to(m_mines_attack, m_least_pause_flying, m_most_pause_flying, 0, false);
 
+    m_giant_mine.m_name = StringId("GIANTMINE");
+    m_giant_mine.m_action = StringId("attackgiantelectricmine");
+    m_giant_mine.m_flying = Flying::kOnly;
+    m_giant_mine.m_on_screen_for = 0.01f;
+    m_giant_mine.m_reaches_target = false;
+    m_giant_mine.m_mine = StringId("gammagiantelectricmine");
+    m_giant_mine.m_mine_offset = {0, -80.0f, 0};
+    add_presets_to(m_giant_mine, m_least_pause_flying, m_most_pause_flying, 0.5f, false);
+
     m_climb_attack.m_name = StringId("CLIMB");
     m_climb_attack.m_action = StringId("attackclimb");
     m_climb_attack.m_flying = Flying::kNot;
@@ -328,6 +337,7 @@ void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     add(m_pulse, own ? &own->m_pulse_attack : nullptr);
     add(m_pulse_air, own ? &own->m_pulse_air : nullptr);
     add(m_mines_attack, own ? &own->m_mines_attack : nullptr);
+    add(m_giant_mine_attack, own ? &own->m_giant_mine : nullptr);
     add(m_climb_attack, own ? &own->m_climb_attack : nullptr);
     add(m_landing, own ? &own->m_landing : nullptr);
     add(m_takeoff, own ? &own->m_takeoff : nullptr);
@@ -544,18 +554,18 @@ void CGammaAIComponent::step_sight(float delta) {
     const CEntity* const group = point ? point->m_group.get() : nullptr;
     const NavFloors* const its = group && g_nav_mesh ? g_nav_mesh->floors(group->name) : nullptr;
     const CEntity* const target = target_of(*entity);
-    int32_t own_floor = -1, target_floor = -1;
+    m_own_floor = m_her_floor = -1;
     if (its && target) {
         const Vector3 here = entity->place.place(), there = target->place.place();
         const auto is_over = [](const Vector3& who, const NavFloors::Floor& floor) { return floor.m_from.y < who.y && !(who.x < floor.m_from.x) && !(floor.m_to.x < who.x); };
-        for (uint32_t i = 0; i < its->m_floors.size() && (own_floor < 0 || target_floor < 0); ++i) {
-            if (is_over(here, its->m_floors.begin()[i])) own_floor = int32_t(i);
-            if (is_over(there, its->m_floors.begin()[i])) target_floor = int32_t(i);
+        for (uint32_t i = 0; i < its->m_floors.size() && (m_own_floor < 0 || m_her_floor < 0); ++i) {
+            if (is_over(here, its->m_floors.begin()[i])) m_own_floor = int32_t(i);
+            if (is_over(there, its->m_floors.begin()[i])) m_her_floor = int32_t(i);
         }
     }
-    m_target_over_floor = target_floor >= 0;
+    m_target_over_floor = m_her_floor >= 0;
     count(m_target_over_floor, m_target_over_for, m_target_not_over_for);
-    m_same_floor_for = m_target_over_floor && own_floor == target_floor ? canonical(m_same_floor_for + delta) : 0;
+    m_same_floor_for = m_target_over_floor && m_own_floor == m_her_floor ? canonical(m_same_floor_for + delta) : 0;
 }
 
 void CGammaAIComponent::step_until_landing(float delta) {

@@ -161,7 +161,7 @@ void CAlphaGiantElectricMineMovement::take_step(float delta) {
         shape.m_polygons.append(m_area.m_outline);
         shape.m_bounds_are_old = true;
         its.m_bounds_are_old = true;
-        its.m8A = true;
+        its.m8A = true;                              // as it is already: whoever makes one switches it on (in 0x0035E4B4)
     }
     if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) {
         effects->activate(StringId("wave"), false, false);

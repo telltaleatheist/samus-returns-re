@@ -102,7 +102,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     CCharClassGammaElectricPulseAttack m_pulse_attack;   // +0x828
     CCharClassGammaElectricPulseAttack m_pulse_air;  // +0x8BC
     CCharClassGammaElectricMinesAttack m_mines_attack;   // +0x950
-    // +0x9E8 not kept, 156 bytes: the giant mine's
+    CCharClassGammaGiantElectricMineAttack m_giant_mine;   // +0x9E8
     CCharClassGammaClimbAttack m_climb_attack;       // +0xA84
     CCharClassGammaLandingAttack m_landing;          // +0xB10
     CCharClassGammaTakeOffAttack m_takeoff;          // +0xBAC
@@ -211,7 +211,9 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_speed_wanted = 1.0f;                     // +0xD94
     float m_speed_left = 0;                          // +0xD98, seconds
     float m_speed_for = 0;                           // +0xD9C
-    // +0xDA0 not kept, 12 bytes: those floors, g_nav_mesh's here, and over which of them it and its target are
+    // +0xDA0 not kept, 4 bytes: those floors, g_nav_mesh's here
+    int32_t m_own_floor = -1;                        // +0xDA4, which of them is under it; -1: none, as the next
+    int32_t m_her_floor = -1;                        // +0xDA8
     Touch m_ground;                                  // +0xDAC, under it while it flies
     const ActionCall::Span* m_mouth_tag = nullptr;   // +0xDE4, of the action that has the lightning there now, as the next
     const ActionCall::Span* m_shell_tag = nullptr;   // +0xDE8
@@ -233,7 +235,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     CGammaElectricPulseAttack m_pulse;               // +0x1078
     CGammaElectricPulseAttack m_pulse_air;           // +0x108C
     CGammaElectricMinesAttack m_mines_attack;        // +0x10A0
-    // +0x10BC not kept, 28 bytes: the giant mine
+    CGammaGiantElectricMineAttack m_giant_mine_attack;   // +0x10BC
     CGammaClimbAttack m_climb_attack;                // +0x10D8
     CGammaLandingAttack m_landing;                   // +0x10F0
     CGammaTakeOffAttack m_takeoff;                   // +0x110C

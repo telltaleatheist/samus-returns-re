@@ -14,16 +14,26 @@
 #include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_billboards.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/shared_effects.h"
+#include "game/lua/script_garbage.h"
+#include "game/world/alpha_ai.h"
 #include "game/world/collision_component.h"
+#include "game/world/electric_mine_movement.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
+#include "game/world/fx_component.h"
+#include "game/world/life_component.h"
 #include "game/world/moheek_ai.h"
+#include "game/world/script_component.h"
+#include "lauxlib.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -82,6 +92,62 @@ struct Words {
     uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
     float real() { return std::bit_cast<float>(next()); }
 };
+struct Life : CLifeComponent {
+    HitResult hit(Hit&) override { return say(0xAAu), HitResult::kHurt; }
+};
+struct Falls : CAlphaGiantElectricMineMovement {
+    void show_hit(const Vector3& at, const Vector3& angles, const Vector3&, const StringId&) override { say(0xBBu), say(at), say(angles); }
+};
+
+// An Alpha's giant mine, who left it, and one whom it meets. They stay to the end.
+struct Mine {
+    CEntity &entity = *new CEntity, &alpha = *new CEntity, &victim = *new CEntity;
+    CAlphaAIComponent& ai = *new CAlphaAIComponent;
+    Falls& falls = *new Falls;
+    CCollisionComponent& colliders = *new CCollisionComponent;
+    CFXComponent& effects = *new CFXComponent;
+    CScriptComponent& script = *new CScriptComponent;
+    Life& life = *new Life;
+    std::vector<HeldEffect*> all;
+    std::string said;                                // what it did to one whom it met
+
+    Mine() {
+        entity.on = true, entity.waits_for_group = false;
+        ai.entity = &alpha, life.entity = &victim, life.m_life = 10;
+        falls.entity = colliders.entity = effects.entity = script.entity = &entity;
+        alpha.ways[size_t(Way::kAI)] = &ai, entity.ways[size_t(Way::kScript)] = &script;
+        script.m_name = String("LE_Mine");
+        for (const char* const each : {"wave", "bolttage"}) {
+            auto* const its = new HeldEffect;
+            static_cast<EffectInPass&>(its->m_object).m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));
+            all.push_back(its), effects.m_kept.push_back({.m_effect = its, .m_name = StringId(each)});
+        }
+    }
+    void show() {
+        say(entity.place.place()), say(entity.seconds_left);
+        say(uint32_t(falls.m_is_down)), say(uint32_t(falls.m_has_floor)), say(falls.m_floor), say(uint32_t(falls.m_begins_on));
+        const CEntity* const kept = ai.m_giant_mine.get();
+        say(!kept ? 0u : kept == &entity ? 1u : 2u);
+        for (HeldEffect* const each : all) {
+            if (!entity.way(Way::kFX)) { say(9u); continue; }
+            say(uint32_t(each->m_object.m_on)), say(uint32_t(each->m_object.particles()->m_emits)), say(uint32_t(static_cast<EffectInPass&>(each->m_object).m_off_at_end));
+        }
+        for (const char* const each : {"LE_Mine.OnFloorExplosion", "LE_Mine.OnDestroy"}) say(uint32_t(std::ranges::count(script.m_missing, name_hash(each))));
+        script.m_missing.clear();
+        if (const Collider* const its = colliders.find(StringId("damage"))) {
+            say(uint32_t(its->m_layers));
+            for (const Polygon& each : static_cast<const PolygonsShape&>(*its->m_shape).m_polygons) {
+                say(each.m_corners.size());
+                for (const auto& corner : each.m_corners) say(corner.at.x), say(corner.at.y);
+            }
+        } else {
+            say(0u);
+        }
+        told += said, said.clear();
+        say_ground();
+    }
+};
+
 struct Creature {                                      // the settings belong to it
     CEntity entity;
     CCharClassMoheekAIComponent settings;
@@ -109,6 +175,9 @@ int main() {
     static const StringId kElectric("electrify"), kBody("body");
     ElectricGround& all = shared_effects().m_electric_ground;
     std::unique_ptr<Creature> its;
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    lua::g_state = luaL_newstate();
+    Mine* mine = nullptr;
     bool hurts = false;                                // the collider keeps it, while it is away too
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -119,6 +188,7 @@ int main() {
             while (all.m_uses) all.drop();
             all.m_count = 0, all.m_taken = false, hurts = false;
             its = std::make_unique<Creature>();
+            mine = new Mine;
         } else if (what == "area") {
             const float half = words.real();
             GroundPath path;
@@ -170,6 +240,54 @@ int main() {
             }
             if (has) hurts = its->colliders.find(kElectric)->m8A, its->colliders.remove(kElectric);
             say(uint32_t(hurts)), say_ground();
+        } else if (what == "mine") {
+            const bool has_shooter = words.next(), has_colliders = words.next(), has_effects = words.next();
+            mine->entity.seconds_left = -1;
+            mine->entity.ways[size_t(Way::kCollision)] = has_colliders ? &mine->colliders : nullptr, mine->entity.ways[size_t(Way::kFX)] = has_effects ? &mine->effects : nullptr;
+            for (HeldEffect* const each : mine->all) {
+                each->m_object.m_on = each == mine->all[0], each->m_object.particles()->m_emits = true;
+                static_cast<EffectInPass&>(each->m_object).m_off_at_end = false;
+            }
+            mine->falls.renew();
+            say(mine->falls.m_area.m_outline.m_corners.size()), say(mine->falls.m_area.m_surface);
+            mine->falls.m_shooter = has_shooter ? EntityHandle(&mine->alpha) : EntityHandle();
+            mine->falls.begin_play();
+            mine->show();
+        } else if (what == "falls") {
+            crt::seed_random(words.next());
+            const float half = words.real();
+            GroundPath path;
+            path.m_closed = words.next();
+            CAlphaGiantElectricMineMovement& falls = mine->falls;
+            falls.m_has_floor = words.next(), falls.m_floor = words.real();
+            const float x = words.real(), y = words.real(), z = words.real();
+            mine->entity.place.put_at({x, y, z});
+            falls.m_goes_after = words.real(), mine->entity.seconds_left = words.real();
+            const float delta = words.real();
+            for (uint32_t left = words.next(); left--;) {
+                const float at_x = words.real(), at_y = words.real();
+                path.m_points.append({{at_x, at_y}, GroundPath::Of::kWall});
+            }
+            find_electric_area(path, half, falls.m_area);
+            falls.take_step(delta);
+            mine->show();
+        } else if (what == "meets") {
+            CEntity& whom = words.next() ? mine->victim : mine->alpha;
+            mine->victim.ways[size_t(Way::kLife)] = words.next() ? &mine->life : nullptr, mine->alpha.ways[size_t(Way::kLife)] = &mine->life;
+            mine->life.m_cannot_be_hurt = words.next(), mine->life.m_not_hurt_for = words.real();
+            Vector3 turned;
+            turned.x = words.real(), turned.y = words.real(), turned.z = words.real();
+            mine->entity.place.take_angles(turned);
+            const uint32_t answer = mine->falls.hit_entity(Touch(), whom);
+            mine->said = std::exchange(told, "");
+            say(answer), mine->show();
+        } else if (what == "goes") {
+            const bool another = words.next();
+            if (another) mine->ai.m_giant_mine = EntityHandle(&mine->victim);
+            all.m_taken = true;
+            mine->falls.put_away();
+            if (!another) mine->ai.m_giant_mine = {};
+            mine->show();
         } else if (what == "hit") {
             Hit hit;
             hit.m_kinds = words.next();

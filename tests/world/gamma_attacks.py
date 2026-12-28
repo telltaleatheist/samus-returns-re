@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The attacks of a Gamma Metroid, ours (src/game/world/gamma_attacks.h, gamma_ai.h) against the original's: the settings of all that are ported, and their presets (0x3E90C4), which one comes first of those
-that may begin (0x312BE8 with 0x5A1DA8, after 0x25794C has kept the last ones), whether its ram, its two stings, its electric floor, its discharges, its pulses and its mines may begin (0x5C0934, 0x5AEA8C,
-0x5A48A0, 0x5BB040, 0x5C8F78, 0x5CAE74, 0x5C60B4, 0x5C0B18, 0x5C09D4), with which action a
+that may begin (0x312BE8 with 0x5A1DA8, after 0x25794C has kept the last ones), whether its ram, its two stings, its electric floor, its discharges, its pulses, its mines and its giant mine may begin (0x5C0934, 0x5AEA8C,
+0x5A48A0, 0x5BB040, 0x5C8F78, 0x5CAE74, 0x5C60B4, 0x5C0B18, 0x5C09D4, 0x5C6110), with which action a
 sting begins (0x5C2074) and what is kept of it (0x310C78), and what the electric floor does in a step (0x3970E0, 0x396FDC). States, numbers and places are drawn.
 
 Stood in for: as in `gamma_ai`; whether the way of its ram is free (0x5B7A10: yes; `alpha_ram` has it), and whether her collider touches the electric floor (0x1FBB34: drawn), and what plays (0x5B3498).
@@ -21,10 +21,11 @@ from gamma_ai import attack_choice, bits, byte, guest, now, out, room, uc, word 
 S0, PRESET, FREE, TOUCH, ALL = attack_choice.S0, 0x77C4A0, 0x5B7A10, 0x1FBB34, 0x3E90C4
 # Each attack's place in the AI and in the settings, in their order there.
 ATTACKS = ((0xE30, 0x31C), (0xFA8, 0x408), (0xFC0, 0x494), (0xFE4, 0x530), (0xFFC, 0x5C8), (0x1014, 0x654), (0x1034, 0x6EC), (0x1058, 0x788), (0x1078, 0x828), (0x108C, 0x8BC), (0x10A0, 0x950),
-           (0x10D8, 0xA84), (0x10F0, 0xB10), (0x110C, 0xBAC))
-RAM, AIR, AIMED_AIR, STING, UNBLOCKABLE, DISCHARGE, AIMED, ELECTRIFY, PULSE, PULSE_AIR, MINES, CLIMB, LANDING, TAKEOFF = range(14)
-MAY = (0x5C0934, 0x5C8F78, 0x5CAE74, 0x5AEA8C, 0x5A48A0, 0x5C60B4, 0x5CAE74, 0x5BB040, 0x5C0B18, 0x5C0B18, 0x5C09D4)
-FLIERS = (RAM, AIR, AIMED_AIR, PULSE_AIR, MINES)
+           (0x10D8, 0xA84), (0x10F0, 0xB10), (0x110C, 0xBAC), (0x10BC, 0x9E8))
+RAM, AIR, AIMED_AIR, STING, UNBLOCKABLE, DISCHARGE, AIMED, ELECTRIFY, PULSE, PULSE_AIR, MINES, CLIMB, LANDING, TAKEOFF, GIANT = range(15)
+MAY = (0x5C0934, 0x5C8F78, 0x5CAE74, 0x5AEA8C, 0x5A48A0, 0x5C60B4, 0x5CAE74, 0x5BB040, 0x5C0B18, 0x5C0B18, 0x5C09D4, None, None, None, 0x5C6110)
+TRIED = (*range(11), GIANT)
+FLIERS = (RAM, AIR, AIMED_AIR, PULSE_AIR, MINES, GIANT)
 HER_TAGS = ("Spin Jump", "Grapple", "Hang")
 GIVEN = (0x210, 0x214, 0x218, 0x21C, 0x224, 0x228, 0x22C, 0x230, 0x234, 0x238)
 STINGS = ("-", "attackstinginit", "attackstinginitlonger", "attackstinginitshorter")
@@ -95,7 +96,9 @@ class Original(gamma_ai.Original):
             for i, (attack, at) in enumerate(ATTACKS):
                 at += its
                 guest.put(a + attack + 0xC, at)
-                if i != RAM:
+                if i == GIANT:
+                    guest.put(a + attack + 0x14, at, at)
+                elif i != RAM:
                     guest.put(a + attack + 0x10, *[at] * (1 if i in (PULSE, PULSE_AIR) else 2))
                 else:
                     guest.put(a + attack + 0x174, at)
@@ -103,7 +106,7 @@ class Original(gamma_ai.Original):
                     f" {word(at + each):x}" for each in (0x2C, 0x48, 0x4C, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x74, 0x78, 0x7C, 0x80)))
                 for preset in guest.words(word(at + 8), word(at + 0xC)):
                     out.append("preset " + " ".join(f"{word(preset + each):x}" for each in (0x18, 0x1C, 0x20, 0x24, *range(0x28, 0x40, 4), 0x44)) + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)}")
-                if i not in (RAM, ELECTRIFY, PULSE, PULSE_AIR, MINES):
+                if i not in (RAM, ELECTRIFY, PULSE, PULSE_AIR, MINES, GIANT):
                     out.append("minds " + " ".join(str(byte(at + each)) for each in range(0x84, 0x89)))
             text = lambda which, *offsets: " ".join(f"'{guest.said(its + ATTACKS[which][1] + each)}'" for each in offsets)          # noqa: E731
             number = lambda which, *offsets: " ".join(f"{word(its + ATTACKS[which][1] + each):x}" for each in offsets)              # noqa: E731
@@ -115,6 +118,7 @@ class Original(gamma_ai.Original):
             for which in (PULSE, PULSE_AIR):
                 out.append(f"pulse {number(which, 0x84, 0x88, 0x8C)} {byte(its + ATTACKS[which][1] + 0x90)}")
             out.append(f"mines {number(MINES, *range(0x84, 0x98, 4))}")
+            out.append(f"giant {text(GIANT, 0x84)} {number(GIANT, 0x88, 0x8C, 0x90)}")
         elif what == "chances":
             for i, (_, at) in enumerate(ATTACKS):
                 guest.new_name(its + at + 0x70, given[i].strip("-").encode())
@@ -194,6 +198,7 @@ class Original(gamma_ai.Original):
             now["tags"][0].update({"Flying"} if flag(7) else ())
             guest.new_name(a + 0x8B8, guest.said(its + ATTACKS[which][1] + 0x24).encode() if flag(8) else b"")
             guest.put(a + 0xDA8, 0 if flag(9) else 0xFFFFFFFF)
+            guest.put(a + 0xDA4, 0xFFFFFFFF if flag(13) else flag(12))
             uc.mem_write(a + 0xD20, bytes([flag(9)]))
             guest.put(a + 0x1A4, 0)
             guest.put(a + 0x7F4, bits(5))
@@ -249,21 +254,21 @@ def requests(rng):
         for _ in range(8):
             if rng.random() < 0.6:
                 yield "made", rng.randrange(len(ATTACKS))
-            yield "order", rng.randrange(1 << len(ATTACKS)) & a((0x3FFF, 0xFFF, 0xFFF, 0xFBB, 0xFBB)), rng.randrange(1 << 31)
+            yield "order", rng.randrange(1 << len(ATTACKS)) & a((0x7FFF, 0x4FFF, 0xFFF, 0xFBB, 0x4FBB)), rng.randrange(1 << 31)
         for _ in range(8):
             yield "begun", a((STING, STING, STING, UNBLOCKABLE, RAM)), a(STINGS), a(STINGS[1:])
             yield "sting", a(STINGS), a((STINGS[2], STINGS[2], STINGS[2], "-")), a((STINGS[3], STINGS[3], STINGS[3], "-")), rng.randrange(1 << 31)
-        for which in (RAM, STING, UNBLOCKABLE, ELECTRIFY) * 6 + (AIR, AIMED_AIR, DISCHARGE, AIMED, PULSE, PULSE_AIR, MINES) * 10:
+        for which in (RAM, STING, UNBLOCKABLE, ELECTRIFY) * 6 + (AIR, AIMED_AIR, DISCHARGE, AIMED, PULSE, PULSE_AIR, MINES, GIANT) * 10:
             is_new = which not in (RAM, STING, UNBLOCKABLE, ELECTRIFY)
             kind = a((0, 0, 0, 1, 2)) if which not in (AIMED, AIMED_AIR) else a((0,) * 9 + (1,))
             yield ("her", kind, is_so(0, 0.6) | is_so(1, 0.4) | is_so(2, 0.3), a((0, 1, 1, 2)), bits(a((0, 1, 5, 6, 9))), int(rng.random() < 0.3), bits(a((0, 0, 0, 0.0009, 0.002, 300))), bits(a((0, 100, -100))),
                    a((2, 2, 2, 1)), bits(a((0, 0.05, 0.0999, 0.1, -0.1, 0.9, -0.05))), int(rng.random() < 0.9), a((0, bits(60), bits(60))))
             path = a((0, 1, 2, 3, 3, 3))
             angle = rng.uniform(0.3, 2.8) * a((1, -1))
-            yield ("it", a((0, 0, 3, 6, 7)) if which == PULSE else 0, is_so(0, 0.1), bits(a((1, 5, 5.1, 9))), int(rng.random() < 0.8), path, bits(angle), is_so(0, 0.15), bits(5), bits(5), bits(rng.uniform(20, 70)),
+            yield ("it", a((0, 0, 3, 6, 7)) if which == PULSE else 0, is_so(0, 0.1), bits(a((1, 5, 5.1, 9))), int(rng.random() < 0.8), path, bits(angle), is_so(0, 0.9 if which == GIANT else 0.15), bits(5), bits(5), bits(rng.uniform(20, 70)),
                    bits(a((800, 300, -1))), bits(a((0, 4))), bits(a((800, 500, 0))), bits(rng.uniform(100, 300)), bits(rng.uniform(300, 700)))
             flags = (is_so(0, 0.15) | is_so(1, 0.1) | is_so(2, 0.1) | is_so(3, 0.1) | is_so(4, 0.95) | is_so(5, 0.9) | is_so(6, 0.1) | is_so(7, 0.95 if which in FLIERS else 0.05) | is_so(8, 0.3) | is_so(9, 0.8)
-                     | is_so(10, 0.8) | is_so(11, 0.9))
+                     | is_so(10, 0.8) | is_so(11, 0.5 if which == GIANT else 0.9) | is_so(12, 0.5) | is_so(13, 0.3))
             x = rng.uniform(-500, 500)
             side = a((1, 1, -1))
             if is_new:
@@ -303,11 +308,11 @@ def main():
                 found.update(f"order {each.split()[1][0]} of {'more' if each.split()[3] > '1' else 'one'}" if each[:5] == "order" else each[:4] if each[:3] == "on " else each for each in wanted)
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    for case in (*(f"may {which} {may}" for which in range(11) for may in (0, 1)), *(f"order {which:x} of more" for which in (0, 1, 3, 4, 5, 7, 8, 9, 10, 11)), *(f"order {which:x} of one" for which in (2, 6, 12, 13)), *(f"begins with '{each}'" for each in STINGS[1:]),
+    for case in (*(f"may {which} {may}" for which in TRIED for may in (0, 1)), *(f"order {which:x} of more" for which in (0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 14)), *(f"order {which:x} of one" for which in (2, 6, 12, 13)), *(f"begins with '{each}'" for each in STINGS[1:]),
                  "on 0", "on 1", "plays attackelectrifyend 0"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")
-    print(f"{count} requests alike; each may " + ", ".join(str(found[f'may {which} 1']) for which in range(11)) + " times")
+    print(f"{count} requests alike; each may " + ", ".join(str(found[f'may {which} 1']) for which in TRIED) + " times")
 
 
 if __name__ == "__main__":

@@ -88,8 +88,11 @@ In play a discharge took 105 of her energy and a pulse 90; each has its own numb
 | `DISCHARGETARGETED`, `D_AIR_TARGETED` | with her over one of the level's floors, within 1200, once she has kept up Space Jumps for 5 seconds; the one on the ground also when she hangs from the Grapple Beam more than 800 away (0x5CAE74) | its neck turns to where she was when it began, a little ahead of her in a Space Jump, and then the lightning goes there |
 | `PULSE`, `PULSEAIR` | with her within 800, and not in a jump, but for a Space Jump; none while one is still out (0x5C0B18). The one on the ground not where she could be climbed to | a ring goes out from it in half a second, slowly at first, and hurts once |
 | `MINES` | in the air on one of its three paths, with her over one of the level's floors (0x5C09D4) | the Alpha's mines ([alpha.md](alpha.md)), as it flies along. In play it left three |
+| `GIANTMINE` | in the air, with her over the same of the level's floors as it, or where the ground would be electric; not while she keeps up Space Jumps (0x5C6110). Only an evolved one | the giant mine of the Evolved Alphas ([alpha.md](alpha.md)), 80 below it, from an action of its own and without flying about first |
 
 The aimed ones come before every other attack but landing and taking off (0x312BE8). Samus has neither the Space Jump nor the Grapple Beam here, so in this arena neither ever comes; the test sets the 5 seconds to 0 to see them.
+
+No evolved Gamma is in this arena: the test tells this one to use the giant mine.
 
 **The lightning is a turned box** that goes along with its mouth; what it touches is in [collision.md](collision.md).
 
@@ -101,7 +104,6 @@ The aimed ones come before every other attack but landing and taking off (0x312B
 
 ## Left out
 
-- **The giant mine** (0x5C6110), which only an evolved one leaves.
 - **What a Super Missile does** (in 0x3141A8), and that it dodges one. She has none before a later area.
 - **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
 - **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.

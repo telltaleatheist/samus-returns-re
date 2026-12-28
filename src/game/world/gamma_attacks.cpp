@@ -256,7 +256,6 @@ void CGammaElectrifyAttack::step(float delta) {
 }
 
 bool CGammaElectrifyAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
-    static const StringId kElectrify("electrify");
     if (!CElectrifyFloorAttack::may_be_chosen(asked, number) || !m_its_own) return false;
     const CGammaAIComponent* const ai = gamma_of(*m_entity);
     const CEntity* const her = target_of(*m_entity);
@@ -264,10 +263,7 @@ bool CGammaElectrifyAttack::may_be_chosen(const AttackAsked& asked, int32_t numb
     if (ai->m_target_over_floor && asked.m_minds_look && her && !looks_to(*asked.m_own, *her)) return false;
     const auto* const moves = dynamic_cast<const CEnemyMovement*>(asked.m_own->way(Way::kEnemyMovement));
     if (moves && moves->seconds_not_flying < m_its_own->m_not_before) return false;
-    const auto* const hers = her ? dynamic_cast<const CPlayerMovement*>(her->way(Way::kPlayerMovement)) : nullptr;
-    auto* const colliders = dynamic_cast<CCollisionComponent*>(m_entity->way(Way::kCollision));
-    const Collider* const floor = colliders ? colliders->find(kElectrify) : nullptr;
-    return floor && hers && hers->m_hittable && shapes_touch(*hers->m_hittable, *floor, 0);
+    return target_is_at_electric_ground(*m_entity);
 }
 
 }  // namespace msr::game

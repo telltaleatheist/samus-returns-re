@@ -300,6 +300,15 @@ bool CBaseAlphaGiantElectricMineAttack::may_be_chosen(const AttackAsked& asked, 
     return CAttack::may_be_chosen(asked, number);
 }
 
+bool target_is_at_electric_ground(const CEntity& own) {
+    static const StringId kElectrify("electrify");
+    const CEntity* const her = target_of(own);
+    const auto* const hers = her ? dynamic_cast<const CPlayerMovement*>(her->way(Way::kPlayerMovement)) : nullptr;
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(own.way(Way::kCollision));
+    const Collider* const ground = colliders ? colliders->find(kElectrify) : nullptr;
+    return ground && hers && hers->m_hittable && shapes_touch(*hers->m_hittable, *ground, 0);
+}
+
 void CBaseAlphaGiantElectricMineAttack::event_148() {
     constexpr float kFalls = 100.0f, kElectricFor = 0.33f;
     if (!m_its_giant) return;                        // FIX (A): without its settings the original reads through null
@@ -336,13 +345,7 @@ void CAlphaGiantElectricMineAttack::begins() {
 }
 
 bool CAlphaGiantElectricMineAttack::is_over_her(CAlphaAIComponent& ai) const {
-    static const StringId kElectrify("electrify");
-    if (ai.m_her_floor >= 0 && ai.m_her_floor == ai.m_own_floor) return true;
-    const CEntity* const her = target_of(*m_entity);
-    const auto* const hers = her ? dynamic_cast<const CPlayerMovement*>(her->way(Way::kPlayerMovement)) : nullptr;
-    auto* const colliders = dynamic_cast<CCollisionComponent*>(m_entity->way(Way::kCollision));
-    const Collider* const ground = colliders ? colliders->find(kElectrify) : nullptr;
-    return ground && hers && hers->m_hittable && shapes_touch(*hers->m_hittable, *ground, 0);
+    return (ai.m_her_floor >= 0 && ai.m_her_floor == ai.m_own_floor) || target_is_at_electric_ground(*m_entity);
 }
 
 void CAlphaGiantElectricMineAttack::step(float delta) {
