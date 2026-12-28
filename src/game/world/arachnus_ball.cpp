@@ -25,6 +25,7 @@
 #include "game/world/aerial_ramming.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/arachnus.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
@@ -117,10 +118,8 @@ bool CCharClassArachnusBallAIComponent::ignores(const CEntity& own, const Hit& h
     return !(hit.m_kinds & kBomb);
 }
 
-Bounds3 CCharClassArachnusBallAIComponent::fight_box(const CEntity& own) const {
+Bounds3 with_room_around(Bounds3 box, const Vector3& at) {
     constexpr float kAround = 400.0f;
-    Bounds3 box = CCharClassBossAIComponent::fight_box(own);
-    const Vector3 at = own.place.place();
     const auto take_in = [](float& least, float& most, float x, float around) {
         for (const float end : {canonical(x + around), canonical(x - around)}) least = std::min(least, end), most = std::max(most, end);
     };
@@ -130,6 +129,8 @@ Bounds3 CCharClassArachnusBallAIComponent::fight_box(const CEntity& own) const {
     return box;
 }
 
+Bounds3 CCharClassArachnusBallAIComponent::fight_box(const CEntity& own) const { return with_room_around(CCharClassBossAIComponent::fight_box(own), own.place.place()); }
+
 void CArachnusBallAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBossAIComponent::take_settings(its, its_own);
     const auto* const own = dynamic_cast<const CCharClassArachnusBallAIComponent*>(its);
@@ -137,7 +138,6 @@ void CArachnusBallAIComponent::take_settings(CCharClassComponent* its, bool its_
     m_ram.take_settings(own ? &own->m_ram : nullptr);
 }
 
-// Left out: that the other knows him, and is no placeholder.
 void CArachnusBallAIComponent::make_other() {
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0
     if (!own() || settings().m_other.empty()) return;
@@ -146,6 +146,10 @@ void CArachnusBallAIComponent::make_other() {
     if (!made) return;
     m_other = EntityHandle(made);
     made->turn(false);
+    if (auto* const its = dynamic_cast<CArachnusAIComponent*>(made->way(Way::kAI))) {
+        its->m_ball = EntityHandle(entity);
+        its->set_placeholder(false);
+    }
 }
 
 void CArachnusBallAIComponent::start() {
@@ -182,6 +186,11 @@ void CArachnusBallAIComponent::turned_on() {
     game_entities().m_boss = EntityHandle(entity);
 }
 
+void CArachnusBallAIComponent::fight_changed() {
+    CBossAIComponent::fight_changed();
+    share_fight(other());
+}
+
 void CArachnusBallAIComponent::came_from_point() {
     CBossAIComponent::came_from_point();
     if (other()) other()->made_by = entity->made_by;
@@ -196,7 +205,6 @@ void CArachnusBallAIComponent::wake_up() {
 
 void CArachnusBallAIComponent::step(float delta) {
     static const StringId kCheck("check");
-    if (s_stays_asleep) return log_once("Arachnus stays asleep, as what he is on his feet isn't ported.");
     auto* const its = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
     if (Collider* const near = !m_is_awake && its && g_level_shapes ? its->find_kind(kCheck) : nullptr) {   // FIX (A): without that one the original reads through null
         constexpr uint32_t kPlayer = 0x20;
@@ -210,7 +218,7 @@ HitResult CArachnusBallAIComponent::met_hit(Hit& hit) {
     static const StringId kIntro("intro");
     if (const HitResult result = CBossAIComponent::met_hit(hit); result != HitResult::kNothing) return result;
     const auto* const its = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
-    if (s_stays_asleep || !hit.m_touched || !its) return HitResult::kCannotBeHurt;
+    if (!hit.m_touched || !its) return HitResult::kCannotBeHurt;
     if (its->kind_of(*hit.m_touched) == kIntro) {
         wake_up();
         return HitResult::kCannotBeHurt;
@@ -219,8 +227,8 @@ HitResult CArachnusBallAIComponent::met_hit(Hit& hit) {
     const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
     if (!hit.m_by || !moves || moves->in_air) return HitResult::kCannotBeHurt;
     const float side = entity->place.angles().y;
-    const bool in_front = hit.m_by->place.place().x <= entity->place.place().x ? !(side < 0) : !(side > 0);
-    get_on_feet(in_front ? settings().m_to_feet_hit : settings().m_to_feet_hit_back);
+    const bool behind = hit.m_by->place.place().x <= entity->place.place().x ? !(side < 0) : !(side > 0);
+    get_on_feet(behind ? settings().m_to_feet_hit : settings().m_to_feet_hit_back);
     return HitResult::kCannotBeHurt;
 }
 

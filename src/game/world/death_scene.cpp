@@ -333,18 +333,26 @@ script::Properties death_camera_options(const CEntity& creature, const DeathCame
         }
     }
     const CScriptComponent* const script = script_of(creature);
+    DeathCameras::Camera from = which;
+    from.m_frame = frame;
+    DeathCameras its = cameras;
+    its.m_other_side = other_side;
+    return death_camera_options(its, from, std::string(script ? script->m_name.c_str() : "") + ".OnDeathCameraFinished");
+}
+
+script::Properties death_camera_options(const DeathCameras& cameras, const DeathCameras::Camera& which, const std::string& at_end) {
     script::Properties options;
     options.set(StringId("Duration"), -1.0f);
-    options.set(StringId("EndCallback"), std::string(script ? script->m_name.c_str() : "") + ".OnDeathCameraFinished");
+    if (!at_end.empty()) options.set(StringId("EndCallback"), at_end);
     options.set(StringId("ExitInterpStoringValues"), false);
     options.set(StringId("ExitInterpTime"), cameras.m_goes_for);
     options.set(StringId("ExitWantsToForceEntitiesInFOV"), false);
     options.set(StringId("HideGUI"), false);
-    options.set(StringId("IniFrame"), frame);
+    options.set(StringId("IniFrame"), which.m_frame);
     options.set(StringId("InitInterpFactor"), which.m_factor);
     options.set(StringId("InitInterpTime"), which.m_comes_for);
     options.set(StringId("InvertAng"), cameras.m_other_way);
-    options.set(StringId("InvertSide"), other_side);
+    options.set(StringId("InvertSide"), cameras.m_other_side);
     options.set(StringId("RawChange"), !which.m_comes);
     options.set(StringId("ReplaceCurrentCameraAnimation"), true);
     options.set(StringId("ResetInterpOnPossess"), true);

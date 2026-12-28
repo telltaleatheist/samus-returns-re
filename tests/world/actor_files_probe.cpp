@@ -14,6 +14,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/arachnus.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/attack_component.h"
 #include "game/world/dna_seal.h"
@@ -201,6 +202,10 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassArachnusBallAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->m_ram.m_wall, p->m_ram.m_wall_back, p->m_ram.m_far, p->m_ram.m_most_rams, p->m_other, p->m_brakes_from, p->m_to_feet, p->m_to_feet_turned, p->m_to_feet_hit, p->m_to_feet_hit_back);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassArachnusAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_to_ball, p->m_attacks_to_ball, p->m_least_to_stomp, p->m_most_to_stomp, p->m_death_camera, p->m_death_close_camera);
     }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {

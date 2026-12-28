@@ -45,7 +45,7 @@ class CCameraComponent : public CComponent {
     // MELEE anew, though it has the camera, as Samus struck `who` back, who is that way from her. @ 0x002A1370, a part
     void play_melee(CEntity& who, const Vector3& way, float seconds, float least_distance);
     // ANIMATED gets that file, with what a script says of it, and is played. Nothing when it has the camera and may not be interrupted.
-    void play_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr);   // around whom, or null. @ 0x002EA308
+    void play_file(const script::Properties& options, const StringId& file, CEntity* around = nullptr, void (*at_end)() = nullptr);   // around whom, or null. @ 0x002EA308
     void shake(CCameraFX& preset);                                   // @ 0x002EB2E4
     void stop_shake(CCameraFX& preset);                              // @ 0x002EB8B0
     void stop_shaking();                                             // @ 0x001C6B10

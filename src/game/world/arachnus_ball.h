@@ -49,6 +49,9 @@ class CArachnusBallRamAttack : public CAttack {
     Vector3 m_bounce{0, 0, 0};                       // +0x18, how far he goes in the action at a wall
 };
 
+// What the fight's camera keeps in view: 400 around him too. In 0x005C5B18 and 0x005C946C
+Bounds3 with_room_around(Bounds3 box, const Vector3& at);
+
 // Left out: his jump (+0x228) and his stomp (+0x2B8), which nobody asks for while he can't get on his feet. vtable 0x006DF494
 class CCharClassArachnusBallAIComponent : public CCharClassBossAIComponent {
  public:
@@ -69,11 +72,11 @@ class CCharClassArachnusBallAIComponent : public CCharClassBossAIComponent {
     float m_brakes_from = 500.0f;                    // +0x340, @ 0x005E8240, 0x005E8248; nothing found reads it
     StringId m_to_feet{"mb2relax"};                  // +0x344, how he gets on them: with Samus in front
     StringId m_to_feet_turned{"mb2turn"};            // +0x348, behind him
-    StringId m_to_feet_hit{"mb2stunned"};            // +0x34C, by a bomb in front
-    StringId m_to_feet_hit_back{"mb2stunnedback"};   // +0x350, and behind him
+    StringId m_to_feet_hit{"mb2stunned"};            // +0x34C, by a bomb on the side that he doesn't look to
+    StringId m_to_feet_hit_back{"mb2stunnedback"};   // +0x350, and in front of him
 };
 
-// Left out: that the other fights when he does (0x003C2E78). vtable 0x006D8DA8
+// vtable 0x006D8DA8
 class CArachnusBallAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xAEC;
@@ -104,13 +107,13 @@ class CArachnusBallAIComponent : public CBossAIComponent {
     void hits_wall();                                                // it shakes all, and the statue behind him. @ 0x003C3410
     CEntity* other() const { return m_other.get(); }
 
-    // He stays asleep in the statue's arms, whatever comes near, while what he is on his feet isn't there: he couldn't be beaten.
-    static inline bool s_stays_asleep = true;                        // ours alone: it goes with the rest of him
-
     CArachnusBallRamAttack m_ram;                    // +0xA88
     // +0xAAC not kept, 56 bytes: his jump and his stomp
     EntityHandle m_other;                            // +0xAE4, what he is on his feet
     bool m_is_awake = false;                         // +0xAE8, his intro has begun
+
+ protected:
+    void fight_changed() override;                                   // @ 0x003C2E78
 
  private:
     const CCharClassArachnusBallAIComponent& settings() const { return *static_cast<const CCharClassArachnusBallAIComponent*>(own()); }

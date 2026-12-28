@@ -55,5 +55,7 @@ void play_death_camera(CEntity& creature, const DeathPlaces& places);           
 // The parts of that: the camera, or null while another one of a death plays, and for a creature that isn't a boss; and how it is played.
 const DeathCameras::Camera* next_death_camera(const CEntity& creature, const DeathPlaces& places);
 script::Properties death_camera_options(const CEntity& creature, const DeathCameras::Camera& which);
+// The same for one whose settings say all of it; `at_end`: a script's function, or empty for none. In 0x003C201C and 0x0037DE10
+script::Properties death_camera_options(const DeathCameras& cameras, const DeathCameras::Camera& which, const std::string& at_end = {});
 
 }  // namespace msr::game

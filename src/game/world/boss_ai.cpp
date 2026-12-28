@@ -306,6 +306,12 @@ void CBossAIComponent::set_fights(bool on) {
     fight_changed();
 }
 
+// FIX (A): the original reads the other through null when there is none.
+void CBossAIComponent::share_fight(CEntity* other) const {
+    auto* const its = other ? dynamic_cast<CBossAIComponent*>(other->way(Way::kAI)) : nullptr;
+    if (its && its->m_fights != m_fights) its->set_fights(m_fights);
+}
+
 // Left out: the map's picture of it.
 void CBossAIComponent::fight_changed() {
     m_fights_for = 0;

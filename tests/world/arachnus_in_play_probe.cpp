@@ -1,14 +1,21 @@
-// The game itself, without a window, with Arachnus in Area 2 while he is rolled up: asleep in the statue's arms, as long as he can't be beaten; then, told that he may wake, his intro, his rams from wall
-// to wall with Samus between them, how his ball turns as it goes, and the change to the one on his feet.
+// The game itself, without a window, with Arachnus in Area 2: Samus shoots her way in, he wakes and gets on his feet, shots hurt him, he rolls up and rams, a bomb of hers puts him back on his feet; she
+// loses to him and fights again, also from a save made before; she wins, takes the Spring Ball, and gets out by the level's own way. All of it is done with the keys, but that she is put near him, gets
+// weapons, and that an attack of his is said to be over.
 #include <cmath>
 #include <set>
 
 #include "by_keys.h"
 
+#include "game/camera/animated_camera.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/menus/ingame_menu.h"
 #include "game/world/animation_component.h"
+#include "game/world/arachnus.h"
 #include "game/world/arachnus_ball.h"
+#include "game/world/inventory_component.h"
+#include "game/world/model_joint.h"
+#include "game/world/sub_areas.h"
 
 namespace { uint64_t now_ns = 0; }
 extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
@@ -42,36 +49,189 @@ std::string plays(const CEntity* who) {
 
 void in_the_middle() { stands_at(her(), -2400, kGround); }
 
+struct Feet {
+    CEntity* own = nullptr;
+    CArachnusAIComponent* ai = nullptr;
+    CLifeComponent* life = nullptr;
+    float x() const { return own->place.place().x; }
+    float side() const { return own->place.angles().y > 0 ? 1.0f : -1.0f; }
+};
+Feet feet() {
+    CEntity* const its = ball() ? ball().ai->other() : nullptr;
+    return its ? Feet{its, dynamic_cast<CArachnusAIComponent*>(its->way(Way::kAI)), life_of(*its)} : Feet{};
+}
+
+const char *const kEntrance = "Door004", *const kExit = "Door014", *const kSpringBall = "LE_PowerUp_Springball";
+CDoorLifeComponent::State state_of(const char* door) { return dynamic_cast<const CDoorLifeComponent&>(*life_of(*thing(door))).state(); }
+bool is_shut(const char* door) { return state_of(door) != CDoorLifeComponent::State::kOpen; }
+bool is_locked(const char* door) { return state_of(door) == CDoorLifeComponent::State::kLocked; }
+std::string area() { return g_sub_areas->now() ? g_sub_areas->now()->m_area->m_name.c_str() : ""; }
+CIngameMenu& menu() { return *static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()); }
+bool has(const char* item) { return static_cast<const CInventoryComponent*>(her().way(Way::kInventory))->amount(StringId(item)) > 0; }
+int32_t deaths() {
+    int32_t all = 0;
+    g_game->m_board.get(section_of_level(), StringId("entity_SG_Arachnus_001_deaths"), &all);
+    return all;
+}
+const std::vector<SDL_Scancode> kNone;
+std::vector<SDL_Scancode> pulse(uint32_t since, std::vector<SDL_Scancode> held, SDL_Scancode key, uint32_t every = 8) {
+    if (since % every < every / 2) held.push_back(key);
+    return held;
+}
+void has_bombs() {
+    for (const char* const item : {"ITEM_MORPH_BALL", "ITEM_WEAPON_BOMB"}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
+}
+// The key that closes a message.
+void says_yes(bool down) {
+    static bool is_down = false;
+    if (std::exchange(is_down, down) == down) return;
+    SDL_Event event{};
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.scancode = SDL_SCANCODE_L, event.key.down = down;
+    keyboard->handle_event(event);
+}
+void has_full_energy() { life_of(her())->m_most = 599, life_of(her())->set_life(599, false); }
+void looks_at(float x) { her().face({0, x < here().x ? -1.5707964f : 1.5707964f, 0}); }
+
+// Through the door, whose shield a missile breaks and which a shot opens, until she stands in his room and it is shut.
+bool walks_in(uint32_t since) {
+    if (since == 0) stands_at(her(), -550, 5000), script::call("Game.SetItemAmount", {"Samus", "ITEM_WEAPON_MISSILE_MAX", 10.0f}), script::call("Game.SetItemAmount", {"Samus", "ITEM_WEAPON_MISSILE_CURRENT", 10.0f});
+    has_full_energy();
+    if (since < 30) return press(kNone), false;
+    const bool is_in = here().x < -1150, is_covered = dynamic_cast<const CDoorLifeComponent&>(*life_of(*thing(kEntrance))).m_shield.get();
+    press(is_in ? kNone : !is_shut(kEntrance) || here().x < -900 || since < 40 ? std::vector{kLeft} : pulse(since, is_covered ? std::vector{kMissiles} : kNone, kFires));
+    return is_in && is_shut(kEntrance);
+}
+
+// To him, until he wakes, and is on his feet once the intro is over.
+bool wakes_him(uint32_t since) {
+    has_full_energy();
+    const Ball it = ball();
+    if (since == 0) in_the_middle();
+    press(since > 60 && !it.ai->m_is_awake ? std::vector{kLeft} : kNone);
+    if (!it.ai->m_is_awake) return false;
+    if (std::fabs(here().x + 2400) > 100) in_the_middle();
+    return it.ai->m_fights && it.ai->other()->on && plays(it.ai->other()) != "intro";
+}
+
+// An attack of his that is over has him do that; as long as he has none, the test says so. Whether he is the ball.
+bool rolls_up(uint32_t since) {
+    static bool did = false;
+    has_full_energy();
+    press(kNone);
+    const Feet it = feet();
+    if (since == 0) {
+        CCharClassAttack its;
+        its.m_name = StringId("FIRESPLASH");
+        CAttack attack;
+        attack.m_its = &its;
+        in_the_middle();
+        it.ai->m_until_stomp = 5;
+        it.ai->attack_ended(&attack);
+        did = false;
+    }
+    did |= plays(it.own) == "relax2mb";
+    if (!ball().own->on) return false;
+    check(did && !it.own->on && std::fabs(ball().x() - it.x()) < 5, "after an attack he rolls up where he stands");
+    return true;
+}
+
+bool stays_ball(uint32_t since) { return is_ball() || (press(since % 16 < 6 ? std::vector{kDown} : kNone), false); }
+bool stays_samus(uint32_t since) { return !is_ball() || (press(pulse(since, kNone, kUp, 10)), false); }
+
+// Where she is says what comes next; only on the far side of the door she comes by twice.
+bool leaves(uint32_t since) {
+    static bool is_up = false;
+    has_full_energy();
+    if (since == 0) check(!is_locked(kExit), "the way out isn't locked any more"), stands_at(her(), -1150, kGround), has_bombs();
+    const float x = here().x, y = here().y;
+    const auto right = [&](bool jumps) { return jumps ? std::vector{kRight, kJumps} : std::vector{kRight}; };
+    is_up |= x > 1680 || y > 4850;
+    is_up &= x > -1000;                              // his room is as high
+    if (is_up && x > 400 && y < 4930) return press(since % 30 < 26 ? std::vector{kLeft, kJumps} : std::vector{kLeft}), false;
+    if (is_up && x > 400) {
+        if (stays_samus(since)) press(is_shut(kExit) ? pulse(since, {kLeft}, kFires) : std::vector{kLeft});
+        return false;
+    }
+    if (is_up) return check(area() == "collision_camera_005", "by the door that was locked she comes back to the passage before his room"), true;
+    if (x < 100) {
+        const bool climbs = x > 0;
+        if (stays_ball(since)) press(x < -1000 || climbs ? pulse(since, right(climbs && since % 30 < 24), kFires, climbs ? 6 : 10) : right(false));
+    } else if (x < 700 && y > 4600) {
+        press(right(false));
+    } else if (x > 345 && x < 700 && y > 4500) {
+        press({kLeft});
+    } else if (x < 700) {
+        if (stays_ball(since)) press(y > 4235 ? std::vector{kRight, kJumps, kFires} : right(x >= 480 && since % 24 < 16));
+    } else if (x < 1000) {
+        if (stays_ball(since)) press(pulse(since, right(since % 30 < 24), kFires, 6));
+    } else if (is_ball() && (x < 1150 || y > 4650)) {
+        press(right(false));
+    } else if (stays_samus(since)) {
+        press(right(since % 30 < 26));
+    }
+    return false;
+}
+
 const Part kParts[] = {
-    {"he stays asleep", 200, [](uint32_t since) {
-        if (since == 0) life_of(her())->m_most = 599, in_the_middle();
-        life_of(her())->set_life(599, false);
-        press(since > 60 ? std::vector{kLeft} : std::vector<SDL_Scancode>{});
-        if (since < 150) return false;
+    {"the save before", 100, [](uint32_t since) {
+        press(kNone);
+        if (since == 0) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved before she was there");
+        return since == 60;
+    }},
+    {"she walks in", 500, [](uint32_t since) {
+        static bool was_open = false;
+        const bool in = walks_in(since);
+        was_open |= !is_shut(kEntrance);
+        if (!in) return false;
+        check(was_open && area() == "collision_camera_006", "the door that she opened shuts behind her");
         const Ball it = ball();
-        check(it && it.own->on, "he is there");
-        if (it) check(!it.ai->m_is_awake && !it.ai->m_fights && plays(it.own) != "intro", "and stays asleep with her beside him");
-        std::printf("  she stands at %.0f\n", double(here().x));
+        check(it && it.own->on && !it.ai->m_is_awake && !it.ai->m_fights && feet().own && !feet().own->on, "he sleeps, rolled up, and the one on his feet isn't seen");
+        check(!thing(kSpringBall)->on && deaths() == 0, "the Spring Ball isn't there");
         return true;
     }},
-    {"he wakes", 300, [](uint32_t since) {
+    {"he wakes", 400, [](uint32_t since) {
         static std::string statue;
-        CArachnusBallAIComponent::s_stays_asleep = false;
-        const Ball it = ball();
         if (plays(thing("LE_StatueArachnus")) == "intro") statue = "intro";
-        press(std::vector<SDL_Scancode>{});
-        if (it.ai->m_is_awake) in_the_middle();
-        if (plays(it.own) == "intro" || !it.ai->m_fights) return false;
-        check(it.ai->m_is_awake && statue == "intro", "both he and the statue play the intro");
+        if (!wakes_him(since)) return false;
+        const Ball it = ball();
+        check(statue == "intro", "both he and the statue play the intro");
         check(it.ai->m_arena_left && it.ai->m_arena_right && it.ai->m_arena_left->x == -3000 && it.ai->m_arena_right->x == -1000, "he knows the ends of the arena");
+        check(is_locked(kExit) && feet().ai->m_fights, "the way out is locked, and both know of the fight");
+        check(!it.own->on && std::fabs(feet().x() - it.x()) < 5, "he gets on his feet before the intro is over");
         return true;
     }},
+    {"shots at him", 900, [](uint32_t since) {
+        static float lost[2] = {0, 0}, last = 0;
+        static std::set<std::string> seen;
+        has_full_energy();
+        const Feet it = feet();
+        if (!it.own->on) return check(false, "he stays on his feet for the shots"), true;
+        seen.insert(plays(it.own));
+        // First from the side that he looks to, then from behind.
+        const bool behind = since >= 250;
+        const float now = it.life->life();
+        if (since % 50 == 0) stands_at(her(), std::clamp(it.x() + (behind ? -350 : 350) * it.side(), -2930.0f, -1070.0f), kGround);
+        looks_at(it.x());
+        press(pulse(since, kNone, kFires, 6));
+        if (since && since % 50 > 20) lost[behind] += last - now;   // with no shot of before on its way
+        last = now;
+        if (since < 420) return false;
+        std::printf("  shots from the front took %.0f, from behind %.0f of %.0f; he played", double(lost[0]), double(lost[1]), double(it.life->most()));
+        for (const std::string& each : seen) std::printf(" %s", each.c_str());
+        std::puts("");
+        check(lost[0] > 0, "shots at his front hurt him");
+        return true;
+    }},
+    {"he rolls up", 200, rolls_up},
     {"he rams until he gets on his feet", 900, [](uint32_t since) {
         static std::set<std::string> seen;
         static int32_t rams = 0;
         static float before = 0, rolled = 0, off = 0, least = 599, left = 0, right = -9999;
+        press({});
+        life_of(her())->set_life(std::max(energy(), 200.0f), false);
         const Ball it = ball();
-        if (std::fabs(here().x + 2400) > 150) in_the_middle();   // he throws her, and further on lies the Spring Ball
+        if (std::fabs(here().x + 2400) > 150) in_the_middle();   // he throws her
         const float x = it.x(), now = it.moves->m_rolled.x;
         if (since > 0 && it.own->on && std::fabs(x - before) > 0.01f) {
             // Without its sign, which is as he looks, and but for whole turns.
@@ -88,6 +248,138 @@ const Part kParts[] = {
         check(least < 599, "which hurts her");
         check(off < 0.01f, "his ball turns as far as it goes");
         check(other->on && (plays(other) == "mb2relax" || plays(other) == "mb2turn"), "then the one on his feet takes his place");
+        return true;
+    }},
+    {"he rolls up again", 200, rolls_up},
+    {"a bomb", 900, [](uint32_t since) {
+        static float had = 0;
+        has_full_energy();
+        const Ball it = ball();
+        if (since == 0) has_bombs(), had = feet().life->life();
+        if (feet().own->on) {
+            const std::string now = plays(feet().own);
+            std::printf("  after %u steps he plays %s\n", since, now.c_str());
+            check(now == "mb2stunned" || now == "mb2stunnedback", "a bomb of hers puts him on his feet");
+            check(feet().life->life() == had, "and doesn't hurt him");
+            return true;
+        }
+        if (!is_ball()) return press(since < 6 || (since > 40 && since % 16 < 8) ? std::vector{kDown} : kNone), false;
+        if (since % 12 == 0) stands_at(her(), it.x() + 100 * (it.own->place.angles().y > 0 ? 1.0f : -1.0f), kGround);
+        press(pulse(since, kNone, kFires, 6));
+        return false;
+    }},
+    {"she loses", 900, [](uint32_t since) {
+        static uint32_t died = 0;
+        if (since == 0) life_of(her())->set_life(1, false);
+        press(is_ball() ? pulse(since, kNone, kUp, 10) : kNone);
+        if (!died && life_of(her())->is_dead()) died = since;
+        if (!died && ball()) {
+            const float x = ball().own->on ? ball().x() : feet().x();
+            if (std::fabs(here().x - x) > 60 && since % 10 == 0) stands_at(her(), x, kGround);
+        }
+        if (menu().m_state == CIngameMenu::kAfterDeath && !menu().m_is_changing) {
+            WidgetEvent yes;
+            menu().on_activated(yes);
+        }
+        if (!died || life_of(her())->is_dead() || since < died + 170) return false;
+        std::printf("  she dies after %u steps, and goes on at %.0f %.0f\n", died, double(here().x), double(here().y));
+        check(std::fabs(here().x + 500) < 60, "he can beat her, and she goes on before his door");
+        check(!is_locked(kExit) && deaths() == 0, "nothing is locked");
+        return true;
+    }},
+    {"again", 1200, [](uint32_t since) {
+        static uint32_t in = 0;
+        if (!in) return in = walks_in(since) ? since + 1 : 0, false;
+        if (since == in) check(ball() && ball().own->on && !ball().ai->m_is_awake && !feet().own->on && feet().life->life() == feet().life->most(), "he sleeps again, with all his life"), check(!thing(kSpringBall)->on, "and there is no Spring Ball");
+        if (!wakes_him(since - in)) return false;
+        check(is_locked(kExit), "and the fight begins as before");
+        check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "the save made before is read");
+        return true;
+    }},
+    {"the save made before", 1500, [](uint32_t since) {
+        static uint32_t in = 0;
+        if (since < 120) return press(kNone), false;
+        if (!in) return in = walks_in(since - 120) ? since + 1 : 0, false;
+        if (since == in) check(ball() && ball().own->on && !ball().ai->m_is_awake && !thing(kSpringBall)->on && deaths() == 0, "he is there after it too");
+        if (!wakes_him(since - in)) return false;
+        check(is_locked(kExit) && feet().ai->m_fights, "and can be fought");
+        return true;
+    }},
+    {"she wins", 2000, [](uint32_t since) {
+        static uint32_t hits = 0, died = 0;
+        static float had = 0;
+        static bool shown = false;
+        const Feet it = feet();
+        if (!died) has_full_energy();
+        if (!died && !it.own) return check(false, "he is there"), true;
+        if (!died && it.life->is_dead()) {
+            died = since;
+            const auto* const camera = dynamic_cast<const CAnimatedCameraCtrl*>(game_camera(game_entities())->first());
+            std::printf("  he dies after %u steps at %.0f, she is at %.0f; the camera's file: %s\n", since, double(it.x()), double(here().x), camera ? camera->m_file.c_str() : "none");
+            check(std::fabs(it.x() - here().x) > 499, "they are as far apart as the camera needs");
+            check(camera && std::string(camera->m_file.c_str()).find("arachnus/cameras/death") != std::string::npos && is_ignored(), "the camera of his death plays, and she can't act");
+            check(life_of(*ball().own)->is_dead(), "the ball is dead with him");
+        }
+        if (!died && it.own->on) {
+            const float now = it.life->life();
+            if (now < had && ++hits == 3) it.life->set_life(5, false);   // the rest of his life is long
+            had = it.life->life();
+            if (since % 50 == 0) stands_at(her(), std::clamp(it.x() + 350 * it.side(), -2950.0f, -1050.0f), kGround);
+            looks_at(it.x());
+            return press(pulse(since, kNone, kFires, 6)), false;
+        }
+        press(kNone);
+        if (!died) {
+            if (std::fabs(here().x + 2400) > 150) in_the_middle();
+            return false;
+        }
+        CEntity* const left = thing(kSpringBall);
+        if (left->on && !shown) {
+            shown = true;
+            const Vector3 at = left->place.place();
+            Vector3 mouth{0, 0, 0}, kept{0, 0, 0};
+            const bool has_mouth = it.own && place_of_joint(*it.own, StringId("C01_Fang_SKN"), &mouth);
+            g_game->m_board.get(section_of_level(), StringId("SpringBallPosition"), &kept);
+            std::printf("  the Spring Ball comes %u steps later, at %.0f %.0f, and plays %s; his mouth is at %.0f %.0f\n", since - died, double(at.x), double(at.y), plays(left).c_str(), double(mouth.x), double(mouth.y));
+            check(has_mouth && std::hypot(mouth.x - at.x, mouth.y - at.y) < 60 && kept.x == at.x && kept.y == at.y, "it falls out of his mouth, and its place is kept");
+        }
+        if (!shown || is_ignored()) return false;
+        bool beaten = false;
+        int32_t column = -1, row = -1;
+        const uint32_t level = StringId("s020_area2").hash();
+        g_game->m_board.get(level, StringId("BattleFinished"), &beaten);
+        g_game->m_board.get(level, StringId("springballiconX"), &column), g_game->m_board.get(level, StringId("springballiconY"), &row);
+        std::printf("  she can act again %u steps after his death; %d deaths, the sign at %d %d\n", since - died, deaths(), column, row);
+        check(beaten && column >= 0 && row >= 0, "then the map has the ball's sign");
+        check(deaths() == 1, "he counts as one that was beaten");
+        return true;
+    }},
+    {"takes the ball", 1500, [](uint32_t since) {
+        static uint32_t told = 0;
+        if (menu().m_message.m_is_open) return told = since, press(kNone), says_yes(since % 8 < 4), false;
+        says_yes(false);
+        if (!told) {
+            const CEntity* const it = thing(kSpringBall);
+            const float x = it ? it->place.place().x : here().x;
+            return press(since < 60 ? kNone : std::vector{x < here().x ? kLeft : kRight}), false;
+        }
+        press(kNone);
+        if (since < told + 60) return false;
+        check(has("ITEM_SPRING_BALL"), "she takes the Spring Ball, with its message");
+        check(!thing(kSpringBall) || !thing(kSpringBall)->on, "and it is gone");
+        return true;
+    }},
+    // By the original's own way: the bomb block at the foot of the wall, up a wall by bombs, a block behind two fans that swallow the bombs laid
+    // below the height of the Spring Ball's jump, and up on the far side of the door that was locked, back to where she came from.
+    {"the way out", 900, leaves},
+    {"after it all", 700, [](uint32_t since) {
+        press(kNone);
+        if (since == 0) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved");
+        if (since == 60) check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "and goes on from its files");
+        if (since == 200) in_the_middle();
+        if (since < 300) return false;
+        check(!ball() && deaths() == 1 && plays(thing("LE_StatueArachnus")) == "relaxbroken", "he is gone, and the statue stays broken");
+        check(has("ITEM_SPRING_BALL") && (!thing(kSpringBall) || !thing(kSpringBall)->on), "she has the Spring Ball, and there is no other");
         return true;
     }},
 };
@@ -109,7 +401,7 @@ void at_step(uint32_t frame) {
     if (frame < kPut || !game_entities().m_player.get() || now == parts.size()) return;
     const Part& part = parts[now];
     const bool late = frame - began >= part.most;
-    if (late) check(false, std::string(part.name) + ": it takes too long");
+    if (late) { check(false, std::string(part.name) + ": it takes too long"); now = parts.size(); return; }
     if (!late && !part.step(frame - began)) return;
     std::printf("-- %s: %u steps\n", part.name, frame - began);
     ++now, began = frame + 1;
@@ -117,4 +409,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(1600, 11); }
+int main() { return play(9000, 42); }

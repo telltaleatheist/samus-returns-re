@@ -35,7 +35,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassTsumuriAIComponent", "CCharClassTsumuriAttackComponent", "CCharClassSceneModelAnimationComponent", "CCharClassPersistenceComponent",
           "CCharClassGammaAIComponent", "CCharClassGammaMovement",
           "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent",
-          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent"]
+          "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
@@ -50,7 +50,8 @@ GAMMA_FIELDS = [("b", 0x1C0), *(("f", at) for at in range(0x1C4, 0x23C, 4)), *((
 CAMERAS_FIELDS = [("b", 0), ("b", 1), ("b", 2), ("f", 4)] + [(letter, camera + at) for camera in (0x8, 0x1C) for letter, at in (("f", 0), ("b", 4), ("f", 8), ("f", 0xC), ("s", 0x10))]
 GAMMA_FIELDS += [(letter, cameras + at) for cameras in (0x124, 0x288) for letter, at in CAMERAS_FIELDS]
 ARACHNUS_BALL_FIELDS = [("s", 0x218), ("s", 0x21C), ("f", 0x220), ("f", 0x224), ("s", 0x33C), ("f", 0x340), ("s", 0x344), ("s", 0x348), ("s", 0x34C), ("s", 0x350)]   # the first four of his ram
-FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494]   # the tables of an Alpha's, a Gamma Metroid's and the rolled up Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
+ARACHNUS_FIELDS = [("s", 0x3B4), ("f", 0x3B8), ("f", 0x3BC), ("f", 0x3C0), ("s", 0x3C4), ("s", 0x3C8)]
+FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998]   # the tables of an Alpha's, a Gamma Metroid's and both Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CGlowflyFrozenComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
@@ -221,7 +222,7 @@ def show_part(part):
     elif kind == "CCharClassSceneModelAnimationComponent":
         says += " " + name_at(part + 0x30) + "".join(f" {name_at(row)},{name_at(row + 4)}" for row in range(word(part + 0x34), word(part + 0x34) + 0xC * word(part + 0x38), 0xC))
     elif kind in PORTED[10:]:
-        for letter, at in MOVE_FIELDS if kind == PORTED[15] else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind == PORTED[18] else [("f", 0x124)] if kind in (PORTED[32], "CCharClassMotoAIComponent") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else []):
+        for letter, at in MOVE_FIELDS if kind == PORTED[15] else MOVE_FIELDS + [("s", at) for at in range(0xEC, 0x108, 4)] if kind == "CCharClassGammaMovement" else NAVIGATION_FIELDS if kind == PORTED[16] else FROZEN_FIELDS if kind == PORTED[21] else DROP_FIELDS if kind == PORTED[22] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []) + ([("f", 0x124), ("f", 0x128), ("f", 0x12C)] if kind == PORTED[18] else [("f", 0x124)] if kind in (PORTED[32], "CCharClassMotoAIComponent") else [("f", at) for at in range(0x124, 0x13C, 4)] if kind == "CCharClassTsumuriAIComponent" else GAMMA_FIELDS if kind == "CCharClassGammaAIComponent" else ARACHNUS_BALL_FIELDS if kind == "CCharClassArachnusBallAIComponent" else ARACHNUS_FIELDS if kind == "CCharClassArachnusAIComponent" else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3), "t": lambda: " " + text_at(word(part + at))}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):

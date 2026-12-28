@@ -16,7 +16,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 The Varia Suit can be taken, and the hot caves before the Gamma do nothing to her in it (tried).
 
-**One may lock her in: Arachnus.** By the scripts `Door004` shuts behind her, and `Door014` opens when he is beaten. He is rolled up and asleep there, and stays so while he can't be beaten (below). A block for bombs seems to lead out all the same; not tried. Nothing on the way was found to need his Spring Ball, so for now she can stay out.
+**Arachnus locks her in until he is beaten.** By the scripts `Door004` shuts behind her, and `Door014` is unlocked when he is beaten. She gets out by the game's own way: a block for bombs at the foot of the right wall, up a wall by bombs, another block behind two fans that swallow every bomb laid too low, so she lays it at the top of the Spring Ball's jump, then up on the far side of `Door014`, which she opens by a shot from there. Tried with the keys, from his room back to the passage before it. Nothing else on the way was found to need his Spring Ball.
 
 All the rest makes the area poorer, but doesn't stop her. The black wallfires at the door to the Varia Suit let her by (tried), and all three elevators ride (tried).
 
@@ -40,7 +40,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 |---|---|---|---|
 | 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md) | the elevator rides (tried); the icicles fall (tried) |
 | 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
-| 10 | **Arachnus**, behind `Door004` with a shield for missiles; a ball and one on his feet by turns; he leaves **the Spring Ball**; out by `Door014` | "Arachnus" | he sleeps there and stays asleep (tried); the Spring Ball lies in his room from the start, and can be taken (tried) |
+| 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | tried: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; he has no attacks yet on his feet |
 | 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it fights her in both layers |
 | 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
 | 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | the puzzle doesn't move (tried) |
@@ -88,7 +88,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 - **What the cutscene owes her** when it is passed over is all in the level's two scripts; its actors' animations call nothing but sounds and effects. The second script puts her where the cutscene ends, at `LM_VariaSuit_Cutscene` and looking to the left, has her wear the suit, keeps a checkpoint and tells the message.
 - **Left out:** that the level's sound of the surroundings is held while it lasts (`SetSubAreaEnvironmentLocked`, 0x242588 with 0x365BCC, whose first two flags, for the picture, the scripts leave off), and that the lower screen's parts go off (0x237674, 0x245B4C).
 
-**The Spring Ball** (`CPickableSpringBallComponent`) is there too: it lies where Arachnus was beaten, once he keeps that place (0x37DBAC, not ported).
+**The Spring Ball** (`CPickableSpringBallComponent`) is there too. As Arachnus begins to play it is turned off, unless he was beaten before (0x37E908), so she can't have it without the fight. When he is dead it falls out of his mouth, and that place is kept as `SpringBallPosition` (0x37D4F8). The level's file has it turned on until she comes near his room.
 
 **What stays taken:** `CPersistenceComponent` keeps an ability's item away once she has it ([entities.md](entities.md)). Of the items here only the Lightning Armor's has it.
 
@@ -106,7 +106,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
 | blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
-| Arachnus | 02 | below | about 39 | sleeps; as a ball he can fight |
+| Arachnus | 02 | below | about 39 | on his feet he goes after her but has no attacks; as a ball he rams; he can be beaten |
 | the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, rams, stings, makes the floor electric; no lightning beside that |
 
 02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
@@ -153,8 +153,9 @@ Everything that a normal Alpha has works for them, and so do their giant mine an
 
 ## Arachnus
 
-Two creatures that take turns throughout the fight: a ball, which begins, and one on his feet, which the ball makes as it begins to play (0x3C2BD0) and keeps out of sight. When one takes the other's
-place it is put there, turned the same way (0x3C2F44). Behind them stands `statuearachnus`, whose arms he sleeps in. The sizes below are of the functions between the first and the last of each class. They
+Two creatures that take turns throughout the fight: a ball, which sleeps there, and one on his feet, which the ball makes as it begins to play (0x3C2BD0) and keeps out of sight. When one takes the other's
+place it is put there, turned the same way (0x3C2F44, 0x37DA28), and each fights as the other does (0x3C2E78, 0x37D42C). The ball wakes, and gets on his feet at the end of "intro": **the fight begins on his feet.** After an attack he
+rolls up, rams, and gets on his feet again. Behind them stands `statuearachnus`, whose arms he sleeps in. The sizes below are of the functions between the first and the last of each class. They
 add up to about 39 KB; a list by class said 54, and why it is more isn't checked.
 
 ### As a ball
@@ -162,9 +163,9 @@ add up to about 39 KB; a list by class said 54, and why it is more isn't checked
 About 15 KB, of which his jump and his stomp (2.9, with their settings) aren't ported: `src/game/world/arachnus_ball.h`, `src/game/behavior/arachnus_behaviors.h`.
 
 - **His AI**, `CArachnusBallAIComponent` 0x782178 (4.1; settings 0x782290, 2.3). He sleeps until Samus comes into his collider "check" (0x3C3518) or something hits the one named "intro" (0x3C36B8). Then he and the
-  statue play "intro", and the fight begins as any boss's does.
-- **What a hit does** (0x3C36B8, 0x5C9400): nothing, unless it is a bomb, or her spin, which hurts him as any creature. A bomb puts him on his feet at once, while he is on the ground: with "mb2stunned" when what
-  hit him was in front of him, and with "mb2stunnedback" when it was behind.
+  statue play "intro", and the fight begins as any boss's does. That action's event 92 puts him on his feet, so he doesn't ram until he has rolled up again.
+- **What a hit does** (0x3C36B8, 0x5C9400): nothing, unless it is a bomb, or her spin, which hurts him as any creature. A bomb puts him on his feet at once, while he is on the ground: with "mb2stunned" when the
+  bomb was on the side that he doesn't look to, and with "mb2stunnedback" when it was in front of him.
 - **His ram**, `CArachnusBallRamAttack` 0x781E30 (3.8; settings 0x781FD4). He warns ("attackraminit") and rolls at a place 10,000 to her side (0x3A2630), so only a wall stops him. There (0x3A2760) he shakes the
   camera and the statue and bounces off, by "attackramwall" when Samus is before him and "attackramwallback" when she will be behind him: which it is counts from where the bounce ends. While she is in the arena he does it
   again, up to three times, or as often as the value `NumRams` of the section `RAM` says; after so many the next attack is a jump (0x3A2C84). Then he gets on his feet (0x3A2A94), with "mb2relax" or, when she is
@@ -172,13 +173,20 @@ About 15 KB, of which his jump and his stomp (2.9, with their settings) aren't p
 - **The ends of his arena** are two landmarks that his spawn point's settings name (0x5A0384), at -3000 and -1000. Nearer than 160 to one of them the one on his feet is put 161 from it (in 0x3C2F44).
 - **How he moves**, `CArachnusBallMovement` 0x782204 (0.8): the ball's own joint turns by the way that he came, measured on his radius (0x38FDA4). The chase, 0x7820EC (1.2), keeps how far his jump takes him (0x2990E4).
 - **His behavior file** keeps the text `NextAttack`, by `CStoreStringInBlcAction` 0x77CF84 (0x2902F0): a ram, unless something else asked for a jump, or a stomp with `WantsLaunchStomp`.
-- **Held back:** he stays asleep whatever comes near, as the one on his feet isn't ported and he couldn't be beaten (`s_stays_asleep`). The tests let him wake.
-- **Not ported:** the jump 0x781DA4 (2.5 with its settings 0x781F48) and the stomp 0x781EBC (0.4, settings 0x782060); that the one on his feet fights as he does (0x3C2E78).
+- **Not ported:** the jump 0x781DA4 (2.5 with its settings 0x781F48) and the stomp 0x781EBC (0.4, settings 0x782060). His file has a stomp or a jump follow the rams, so when he rolls up a second time he lies still until a bomb hits him.
 
 ### On his feet
 
-About 23 KB, none of it ported: `CArachnusAIComponent` 0x7826F0 (7.1; settings 0x78277C, 3.4), the chase 0x782664 (1.2), three attacks: a wave 0x78231C (2.0), fire 0x7823A8 (4.8, with the fire on the ground 0x793098
-and its settings 0x793124), a stomp 0x782434 (2.2), with settings 0x7824C0, 0x78254C, 0x7825D8; how the wave moves 0x79300C (3.2, with the wave in the floor). After one attack he rolls up again.
+About 23 KB. Ported: his AI and how he goes after her, about 9 (`src/game/world/arachnus.h`, `src/game/behavior/arachnus_behaviors.h`).
+
+- **His AI**, `CArachnusAIComponent` 0x7826F0 (7.1; settings 0x78277C, 3.4). What hits his collider "Back" does nothing, but for her spin (0x5C5AB8).
+- **When he rolls up**, with "relax2mb": after one attack (0x37D278), or after one that found her out of reach for more than 2 seconds. Once a time of 5 to 15 seconds is over he doesn't, and stomps instead; the
+  stomp draws the next time. Also when he has turned round three times without an attack and looks away from her (0x37E77C). Event 92 of the action puts the ball in his place (0x37DA28).
+- **How he goes after her**, 0x782664 (1.2): as every creature that walks. His own part, a jump at her with "jumpfront", only comes when his settings have him keep no distance (0x294250).
+- **His death** (0x37DE10): the camera of `death.bccam` needs him 500 from Samus, with her on the side that he looks to. Where that isn't so he is turned, or one of the two is put elsewhere, and `deathclose.bccam` plays.
+  The ball dies with him. Event 98 of his action turns Samus to him, event 189 drops the Spring Ball. When the camera is done (0x37DBA8) she can act again, `BattleFinished` is set and the map gets the ball's sign.
+- **Not ported:** three attacks, a wave 0x78231C (2.0), fire 0x7823A8 (4.8, with the fire on the ground 0x793098 and its settings 0x793124), a stomp 0x782434 (2.2), with settings 0x7824C0, 0x78254C, 0x7825D8; how the wave
+  moves 0x79300C (3.2, with the wave in the floor). His file only has him go after her when an attack could begin, and roll up when one is over. So until he has any he gets up, stands there, and can be shot dead.
 
 - **The wave in the floor**, `CFloorShockWaveComponent` 0x78F14C (1.3).
 
@@ -245,7 +253,7 @@ Each row is one hand-in. The first four open the way.
 | 7 | the wallfires and the enemy's shield | 16 | |
 | 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | done |
 | 9 | Arachnus as a ball: done but for his jump and his stomp | 15 | |
-| 10 | Arachnus on his feet; the wave in the floor; the Spring Ball where he was beaten; the ball's jump and stomp | 27 | 1, 9 |
+| 10 | Arachnus on his feet: done but for his attacks and the wave in the floor; the Spring Ball where he was beaten: done; the ball's jump and stomp | 27 | 1, 9 |
 | 11 | the blocking plant | 4 | |
 | 12 | the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
 | 13 | the Lightning Armor | 10 | 12 |

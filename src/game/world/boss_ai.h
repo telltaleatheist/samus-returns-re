@@ -137,6 +137,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
  protected:
     virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
     virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
+    virtual bool was_found() const;                                  // vtable +0x1A0. @ 0x005ABB10
+    void share_fight(CEntity* other) const;                          // of a boss that is two creatures: the other fights as it does. In 0x0037D42C and 0x003C2E78
 
  private:
     const CCharClassBossAIComponent& settings() const { return *static_cast<const CCharClassBossAIComponent*>(own()); }
@@ -149,7 +151,6 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     static void give_her_back();                                     // in 0x002E7B58
     const LevelPoint* landmark(const String& name) const;            // the level's point that a script gave it by that name, or else of that name. @ 0x005A0384
     void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
-    bool was_found() const;                                          // vtable +0x1A0. @ 0x005ABB10
     void keep_life();                                                // for when she comes back. @ 0x002E88C4
     void recover();                                                  // what it has gained since then. @ 0x002E89BC
 };

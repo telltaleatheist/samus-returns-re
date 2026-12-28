@@ -7352,13 +7352,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00294180	84			258	enemies	high	file 258: between 00294150 and 002941D4			
 002941D4	16			258	enemies	high	class 0077F884: vtable			
 002941E4	108	12	create	339	bosses	high	class 00782664: create			
-00294250	612	20		339	bosses	high	file 339: between 002941E4 and 002944B8			
-002944B4	4			339	bosses	high	file 339: between 002941E4 and 002944B8			
-002944B8	72	32	fields	339	bosses	high	class 00782664: fields			
-00294500	4			339	bosses	high	file 339: between 002944B8 and 00294634			
-00294504	304	12		339	bosses	high	file 339: between 002944B8 and 00294634			
-00294634	60	12		339	bosses	high	class 00782664: sets its vtable			
-00294670	36	4		339	bosses	high	class 00782664: vtable			
+00294250	612	20		339	bosses	high	file 339: between 002941E4 and 002944B8	src/game/behavior/arachnus_behaviors.cpp CArachnusChaseTargetAction::run	arachnus arachnus_in_play	
+002944B4	4			339	bosses	high	file 339: between 002941E4 and 002944B8	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
+002944B8	72	32	fields	339	bosses	high	class 00782664: fields	src/game/behavior/arachnus_behaviors.cpp CArachnusChaseTargetAction::declare	registrations	
+00294500	4			339	bosses	high	file 339: between 002944B8 and 00294634	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
+00294504	304	12		339	bosses	high	file 339: between 002944B8 and 00294634	src/game/behavior/arachnus_behaviors.cpp CArachnusChaseTargetAction::begin	arachnus arachnus_in_play	
+00294634	60	12		339	bosses	high	class 00782664: sets its vtable	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
+00294670	36	4		339	bosses	high	class 00782664: vtable	src/game/behavior/arachnus_behaviors.h		
 00294694	68	4	create	217	enemies	high	class 0077E254: create			
 002946D8	1052	28		217	enemies	high	file 217: between 00294694 and 002955B4			
 00294AF4	8			217	enemies	high	file 217: between 00294694 and 002955B4			
@@ -10978,25 +10978,25 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037D034	468			110	graphics-engine	high	file 110: between 0037D030 and 0037D268			
 0037D208	96	4		110	graphics-engine	high	file 110: between 0037D030 and 0037D268			
 0037D268	16			110	graphics-engine	high	class 00779D3C: vtable			
-0037D278	344	16			unknown	none	no evidence			
-0037D3D0	68	4	create	340	bosses	high	class 007826F0: create			
-0037D414	24			340	bosses	high	class 007826F0: vtable			
-0037D42C	108	4		340	bosses	high	file 340: between 0037D414 and 0037D498			
-0037D498	4		fields	340	bosses	high	class 007826F0: fields			
-0037D49C	92			340	bosses	high	file 340: between 0037D498 and 0037D4F8			
-0037D4F8	1304	48		340	bosses	high	class 007826F0: vtable			
-0037DA10	24			340	bosses	high	file 340: between 0037D4F8 and 0037DBA8			
-0037DA28	384	4		340	bosses	high	file 340: between 0037D4F8 and 0037DBA8			
-0037DBA8	616	36		340	bosses	high	file 340: reads its variable 00723714			
-0037DE10	2412	184		340	bosses	high	file 340: reads its variable 00723728			
-0037E77C	360	16		340	bosses	high	class 007826F0: vtable			
-0037E8E4	36			340	bosses	high	file 340: between 0037E77C and 0037E908			
-0037E908	720	32		340	bosses	high	class 007826F0: vtable			
+0037D278	344	16			unknown	none	no evidence	src/game/world/arachnus.cpp CArachnusAIComponent::attack_ended	arachnus arachnus_in_play	
+0037D3D0	68	4	create	340	bosses	high	class 007826F0: create	src/game/world/arachnus.h	arachnus_in_play	
+0037D414	24			340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::renew	arachnus_in_play	
+0037D42C	108	4		340	bosses	high	file 340: between 0037D414 and 0037D498	src/game/world/arachnus.cpp CArachnusAIComponent::fight_changed	arachnus arachnus_in_play	
+0037D498	4		fields	340	bosses	high	class 007826F0: fields	src/game/world/arachnus.h CArachnusAIComponent::declare	registrations	
+0037D49C	92			340	bosses	high	file 340: between 0037D498 and 0037D4F8	src/game/world/ai_component.h		
+0037D4F8	1304	48		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::happened	arachnus arachnus_in_play	
+0037DA10	24			340	bosses	high	file 340: between 0037D4F8 and 0037DBA8	src/game/world/arachnus.h CArachnusAIComponent::order_attacks	arachnus_in_play	
+0037DA28	384	4		340	bosses	high	file 340: between 0037D4F8 and 0037DBA8	src/game/world/arachnus.cpp CArachnusAIComponent::become_ball	arachnus arachnus_in_play	
+0037DBA8	616	36		340	bosses	high	file 340: reads its variable 00723714	src/game/world/arachnus.cpp CArachnusAIComponent::death_was_shown	arachnus_in_play	
+0037DE10	2412	184		340	bosses	high	file 340: reads its variable 00723728	src/game/world/arachnus.cpp CArachnusAIComponent::died	arachnus arachnus_in_play	
+0037E77C	360	16		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::step	arachnus arachnus_in_play	
+0037E8E4	36			340	bosses	high	file 340: between 0037E77C and 0037E908	src/game/world/arachnus.cpp CArachnusAIComponent::met_hit	arachnus	
+0037E908	720	32		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::begin_play	arachnus arachnus_in_play	
 0037EBD8	204			340	bosses	high	class 007826F0: vtable			
-0037ECA4	304	8		340	bosses	high	class 007826F0: vtable			
-0037EDD4	4			340	bosses	high	file 340: between 0037ECA4 and 0037EDD8			
-0037EDD8	104	8		340	bosses	high	class 007826F0: constructor			
-0037EE40	156	4		340	bosses	high	class 007826F0: vtable			
+0037ECA4	304	8		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.cpp CArachnusAIComponent::turned_on	arachnus arachnus_in_play	
+0037EDD4	4			340	bosses	high	file 340: between 0037ECA4 and 0037EDD8	src/game/world/arachnus.h CArachnusAIComponent::hold_ends		
+0037EDD8	104	8		340	bosses	high	class 007826F0: constructor	src/game/world/arachnus.h	arachnus_in_play	
+0037EE40	156	4		340	bosses	high	class 007826F0: vtable	src/game/world/arachnus.h		
 0037EEDC	64	4	create	335	bosses	high	class 00782434: create			
 0037EF1C	4		fields	335	bosses	high	class 00782434: fields			
 0037EF20	1164	12		335	bosses	high	class 00782434: vtable			
@@ -12233,7 +12233,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C2B24	140	8	create	330	bosses	high	class 00782178: create	src/game/world/arachnus_ball.h	arachnus_in_play	
 003C2BB0	32			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::renew	arachnus_in_play	003C2BD0
 003C2BD0	680	16		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::make_other	arachnus_in_play	
-003C2E78	108	4		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4			
+003C2E78	108	4		330	bosses	high	file 330: between 003C2BB0 and 003C2EE4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::fight_changed	arachnus_in_play	
 003C2EE4	96			330	bosses	high	class 00782178: vtable	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::put_away		
 003C2F44	1024	28		330	bosses	high	file 330: between 003C2EE4 and 003C3344	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::get_on_feet	arachnus_ball arachnus_in_play	
 003C3344	4		fields	330	bosses	high	class 00782178: fields	src/game/world/arachnus_ball.h CArachnusBallAIComponent::declare	registrations	
@@ -13646,16 +13646,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041D51C	76	4		143	enemies	high	class 0077BA3C: vtable			
 0041D568	4			314	bosses	high	class 00781708: vtable			0041D56C
 0041D56C	72	4		143	enemies	high	class 0077BA3C: vtable			
-0041D5B4	164			341	bosses	high	class 0078277C: vtable			
-0041D658	188	16	create	341	bosses	high	class 0078277C: create			
+0041D5B4	164			341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.h CCharClassArachnusAIComponent::add_presets	arachnus_in_play	
+0041D658	188	16	create	341	bosses	high	class 0078277C: create	src/game/world/arachnus.h	arachnus_in_play	
 0041D714	376	84		341	bosses	high	class 0078277C: vtable			
-0041D88C	24			341	bosses	high	class 0078277C: vtable			
-0041D8A4	548	340	fields	341	bosses	high	class 0078277C: fields			
+0041D88C	24			341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::after_reading	arachnus arachnus_in_play	
+0041D8A4	548	340	fields	341	bosses	high	class 0078277C: fields	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
 0041DAC8	488	144		341	bosses	high	file 341: between 0041D8A4 and 0041DED4			
 0041DCB0	548	168		341	bosses	high	file 341: between 0041D8A4 and 0041DED4			
-0041DED4	308	12		341	bosses	high	class 0078277C: vtable			
-0041E008	144	16		341	bosses	high	class 0078277C: sets its vtable			
-0041E098	76	4		341	bosses	high	class 0078277C: vtable			
+0041DED4	308	12		341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::name_death_cameras	arachnus arachnus_in_play	
+0041E008	144	16		341	bosses	high	class 0078277C: sets its vtable	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::set_defaults	actor_files arachnus arachnus_in_play	
+0041E098	76	4		341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.h		
 0041E0E4	124	12	create	338	bosses	high	class 007825D8: create			
 0041E160	4		fields	338	bosses	high	class 007825D8: fields			
 0041E164	80	12		338	bosses	high	class 007825D8: sets its vtable			
@@ -18283,7 +18283,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0984	156	4			bosses	weak	related code 0.67, strength 1.9: callers	src/game/world/ai_component.cpp CAIComponent::choose_of	alpha_mines	
 005A0A20	8				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::can_be_blocked	melee_hits melee_in_play	
 005A0A28	12				unknown	none	no evidence			
-005A0A34	52				unknown	none	no evidence			005A0A68
+005A0A34	52				unknown	none	no evidence	src/game/world/ai_component.h		005A0A68
 005A0A68	80	4			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 005A0AB8	20				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::paths_of_preset	ai	
 005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/component.h CComponent::goes_by_motion_speed	enemy_movement	
@@ -19082,9 +19082,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B87DC	500	16		141	enemies	high	file 141: between 005B86E0 and 005B89D0	src/game/world/aerial_ramming.cpp CAerialRammingAttack::to_her	alpha_ram	
 005B89D0	12	4	returns constant	141	enemies	high	class 0077B924: vtable			
 005B89DC	12	4	returns constant	110	graphics-engine	high	class 00779D3C: vtable			
-005B89E8	8				graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
-005B89F0	8				unknown	none	no evidence			
-005B89F8	8				bosses	weak	related code 0.75, strength 1.0: neighbors			
+005B89E8	8				graphics-engine	weak	related code 0.75, strength 1.0: neighbors	src/game/world/arachnus.h CArachnusAIComponent::was_found	arachnus_in_play	
+005B89F0	8				unknown	none	no evidence	src/game/world/arachnus.h CArachnusAIComponent::may_be_held		
+005B89F8	8				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/arachnus.h CArachnusAIComponent::may_be_held		
 005B8A00	12	4	returns constant	340	bosses	high	class 007826F0: vtable			
 005B8A0C	540	16		335	bosses	high	class 00782434: vtable			
 005B8C28	248	8		335	bosses	high	class 00782434: vtable			
@@ -19609,9 +19609,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C5A38	104	8		308	bosses	high	class 007813C0: vtable	src/game/world/electric_mines.cpp CBaseAlphaElectricMinesAttack::pause_after	alpha_mines	
 005C5AA0	12	4	returns constant	308	bosses	high	class 007813C0: vtable			
 005C5AAC	12	4	returns constant	143	enemies	high	class 0077BA3C: vtable			
-005C5AB8	96	4		341	bosses	high	class 0078277C: vtable			
-005C5B18	344	8		341	bosses	high	class 0078277C: vtable			
-005C5C70	12	4	returns constant	341	bosses	high	class 0078277C: vtable			
+005C5AB8	96	4		341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::ignores	arachnus	
+005C5B18	344	8		341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::fight_box	arachnus arachnus_in_play	
+005C5C70	12	4	returns constant	341	bosses	high	class 0078277C: vtable	src/game/world/arachnus.h		
 005C5C7C	12	4	returns constant	338	bosses	high	class 007825D8: vtable			
 005C5C88	12	4	returns constant	381	enemies	high	class 00783EE0: vtable			
 005C5C94	12	4	returns constant	636	bosses	high	class 0078D60C: vtable			
@@ -21020,12 +21020,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7E8C	8			587	enemies	high	class 0078B8AC: accessor			
 005E7E94	8			587	enemies	high	class 0078B8AC: accessor			
 005E7E9C	8			587	enemies	high	class 0078B8AC: accessor			
-005E7EA4	8			341	bosses	high	class 0078277C: accessor			
-005E7EAC	8			341	bosses	high	class 0078277C: accessor			
-005E7EB4	8			341	bosses	high	class 0078277C: accessor			
-005E7EBC	8			341	bosses	high	class 0078277C: accessor			
-005E7EC4	8			341	bosses	high	class 0078277C: accessor			
-005E7ECC	8			341	bosses	high	class 0078277C: accessor			
+005E7EA4	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
+005E7EAC	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
+005E7EB4	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
+005E7EBC	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
+005E7EC4	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
+005E7ECC	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
 005E7ED4	24	4		741	graphics-engine	high	class 00791DFC: accessor	src/game/world/scene_model_animation.h name	registrations	
 005E7EEC	60			741	graphics-engine	high	class 00791DFC: accessor	src/game/world/scene_model_animation.cpp animate	plants_in_play	
 005E7F28	8			651	enemies	high	class 0078DE28: accessor			
