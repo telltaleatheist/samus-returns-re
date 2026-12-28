@@ -215,6 +215,7 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_aeion.cpp
   src/game/menus/ingame_menu_ammo.cpp
   src/game/menus/ingame_menu_play.cpp
+  src/game/menus/ingame_menu_pause.cpp
   src/game/menus/ingame_menu_question.cpp
   src/game/menus/ingame_menu_ride.cpp
   src/game/menus/world_map_areas.cpp
@@ -688,6 +689,9 @@ target_link_libraries(spawns_probe PRIVATE msr_game)
 add_executable(samus_dies_probe EXCLUDE_FROM_ALL tests/world/samus_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(samus_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_dies_probe PRIVATE tests/graphics)
+add_executable(pause_in_play_probe EXCLUDE_FROM_ALL tests/world/pause_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(pause_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(pause_in_play_probe PRIVATE tests/graphics)
 add_executable(ball_in_play_probe EXCLUDE_FROM_ALL tests/world/ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ball_in_play_probe PRIVATE tests/graphics)

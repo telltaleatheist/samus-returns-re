@@ -27,6 +27,7 @@ public:
     float ground() const { return ground_; }                                         // how much of the view is hidden under what lies there, 0 to 1
     void draw(gfx::Renderer& renderer, const ViewRect& view, int height) const;      // the ground
     std::vector<TouchPart> parts(const ViewRect& view) const;                        // what of the lower screen lies over the view now
+    ViewRect map_place(const ViewRect& view, int width) const;                       // between the bars of the opened pause menu, `width` percent of the view; empty: no menu is there
 
 private:
     ViewSettings settings_;

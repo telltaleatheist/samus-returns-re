@@ -29,7 +29,7 @@ void CIngameMenu::answer_message(bool yes) {
 // around the end have that of the other way.
 void CIngameMenu::go_along(bool down) {
     if (keeps(down ? kKeptDown : kKeptUp)) return;
-    if (m_state != kSureToLeave && m_state != kAfterDeath) return;
+    if (m_state != kOptions && m_state != kSureToLeave && m_state != kRestartAtCheckpoint && m_state != kRestartAtSave && m_state != kAfterDeath) return;
     struct Way {
         int8_t to[3];                                 // from 0, -1: none
         int8_t with_down;                             // how many of them, from the first on, have the sound of down
@@ -47,12 +47,32 @@ void CIngameMenu::go_along(bool down) {
     }
 }
 
+// Left out: that it skips a cutscene in state 1 (0x002ED658).
+void CIngameMenu::press_start() {
+    if (keeps(kKeptStart)) return;
+    if (m_state == kPlay) open_pause();
+    else if (m_state == kPause) go_back();
+}
+
+// The pages of what she has, from state 7. Left out, as neither is there yet: how the button for it flashes, and its sound.
+void CIngameMenu::go_to_page(int32_t page) {
+    if (keeps(page == kStatusPage ? kKeptR : kKeptL) || m_state != kPause) return;
+    if (page == kAbilitiesPage && m_abilities_button.m_is_on) return;
+    go_to_state(page, true, false, true);
+}
+
 // What is done finds the input still kept.
 void CIngameMenu::do_kept_input() {
     switch (m_kept_input) {
         case kKeptAccept: accept(); break;
         case kKeptBack: go_back(); break;
         case kKeptUp: case kKeptDown: go_along(m_kept_input == kKeptDown); break;
+        case kKeptStart: press_start(); break;
+        case kKeptL: go_to_page(kAbilitiesPage); break;
+        case kKeptR: go_to_page(kStatusPage); break;
+        case kKeptButtonBefore: case kKeptNextButton:
+            if (m_state == kPause) go_along_pause(m_kept_input == kKeptNextButton);
+            break;
         default: break;
     }
     m_kept_input = kKeptNone;
@@ -60,9 +80,9 @@ void CIngameMenu::do_kept_input() {
 
 void CIngameMenu::on_activated(WidgetEvent& event) { accept(), event.m_stopped = true; }
 void CIngameMenu::on_cancel(WidgetEvent& event) { go_back(), event.m_stopped = true; }
-void CIngameMenu::on_start_button(WidgetEvent& event) { keeps(kKeptStart), event.m_stopped = true; }
-void CIngameMenu::on_r_button(WidgetEvent& event) { keeps(kKeptR), event.m_stopped = true; }
-void CIngameMenu::on_l_button(WidgetEvent& event) { keeps(kKeptL), event.m_stopped = true; }
+void CIngameMenu::on_start_button(WidgetEvent& event) { press_start(), event.m_stopped = true; }
+void CIngameMenu::on_r_button(WidgetEvent& event) { go_to_page(kStatusPage), event.m_stopped = true; }
+void CIngameMenu::on_l_button(WidgetEvent& event) { go_to_page(kAbilitiesPage), event.m_stopped = true; }
 void CIngameMenu::on_go_left(WidgetEvent& event) { keeps(kKeptLeft), event.m_stopped = true; }
 void CIngameMenu::on_go_right(WidgetEvent& event) { keeps(kKeptRight), event.m_stopped = true; }
 void CIngameMenu::on_go_up(WidgetEvent& event) { go_along(false), event.m_stopped = true; }

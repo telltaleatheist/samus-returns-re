@@ -173,9 +173,17 @@ void GameObject::go_on_from_saved_board() {
         m_profile_board.get(kSettings.hash(), each, &value);
         m_saved_board.set(kGame.hash(), each, value);
     }
+    restart_from_save();
+}
+
+void GameObject::restart_from_save() {
     m_checkpoint_board.copy_from(&m_saved_board);
     script::call("Scenario.OnLoadGameFromSaveData");
-    take_players_out_of_scenario();       // from here on 0x0027067C
+    restart_from_checkpoint();
+}
+
+void GameObject::restart_from_checkpoint() {
+    take_players_out_of_scenario();
     saving().finish();
     saving().tell();
     m_board.copy_from(&m_checkpoint_board);

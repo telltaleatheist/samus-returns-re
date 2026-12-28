@@ -192,7 +192,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 6. The renderer is told whether the game is paused (+0x23D) and a number (+0x20C).
 7. **Its own input** (0x115EF8, 776 bytes): goes through its messages and empties them. While the free camera stops time and the mode isn't paused, it calls the
    mode's +0x2C. START pressed calls the mode's +0x30, if the mode's byte +0x18 is set; else the pad's back button, B, calls +0x3C, if +0x1C is; then +0x38 gets the two analog
-   values, if +0x1A is. So START doesn't pause here: the pause in play comes from elsewhere, `TogglePause` for one.
+   values, if +0x1A is. So START doesn't pause here: the pause in play comes from elsewhere: from the pause menu's own answer to START ([menus.md](menus.md), "What START opens"), and from `TogglePause`.
 8. Motion blur goes toward 0 in a cutscene and 1 outside it, by `delta` as the weight, and to the shaders as "MOTION_BLUR_LEVEL".
 9. Then one of two (paused is the mode's +0x28; with no mode it is not paused):
 
@@ -321,20 +321,19 @@ Each then puts the menu in one of its 30 states:
 | caller | on what | first state, and its enter |
 |---|---|---|
 | 0x4851F0 | **a touch** (menu event 0x19) on the button at the bottom left of the lower screen, "ButtonBotLeftShape"; only in state 2, play, and when 0x24FB80 allows it (no pause, no fade, no free camera) | 7, 0x49EF60 |
-| 0x488C34 | the same touch, when it came during a change of state and was put off (0x471904) | 7 |
+| 0x488C34 | **START**, in the same state and on the same terms; pressed during a change of state it is put off until that is over (0x471904) | 7 |
 | 0x47BC98 | the script function `Game.GoToStateItemStatus` (0x235964) | 0xC, 0x47281C |
 | 0x49AE04 | the script function `Game.GoToStateItemSpecialAbilities` (0x243C64) | 0xB, 0x4967E4 |
 | 0x499C24 | 0x3FAFA4, a virtual function of `CTeleporterUsableComponent`: a Teleport Station | by a value of a blackboard: 0xD, 0x493598, which goes through the areas and whether each was discovered; or 0x16, 0x46B718. Ours has a choice of its own ([map-view.md](map-view.md)) |
 
-The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only, and what 7, 0xB, 0xC and 0x16 show was
+The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only, and what 0xB, 0xC and 0x16 show was
 not read.
 
 **INGAME_MENU: nothing in the shipped game was found that asks for it.** Two script functions do, `OpenIngameMenuMode` (0x231044) and `SetIngameMenuModeEnabled` (0x23D8E4), and neither
 name is in any file on the cartridge (searched as plain text). The mode has no menu of its own to show first: that would be up to the script. `Game.OpenIngameMenu` (0x22CD28) has
 a misleading name: it asks for INGAME.
 
-**Buttons.** No press of a button was found that opens MAP_MENU. SELECT counts as START (0x42B3B0), and START becomes menu event 0x21 (0x1381B0), sent to the widget with the focus and
-its parents. Who answers event 0x21 was not found: the lower menu's constructor (0x46C3B0) sets up answers to 0x19, 0x1E, 0x1F and 0x20 only.
+**Buttons.** START opens MAP_MENU: it becomes menu event 0x21 (0x1381B0), sent to the widget with the focus, and in play that is the pause menu, which answers with 0x488C30 ([menus.md](menus.md), "What START opens"). SELECT counts as START (0x42B3B0).
 
 **Back to the game:** 0x27379C asks for INGAME, from six places (0x451178, 0x4563F4, 0x46F688, 0x46FEAC, 0x479448, 0x498F50).
 

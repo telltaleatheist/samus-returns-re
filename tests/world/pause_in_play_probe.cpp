@@ -1,0 +1,268 @@
+// The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
+// shown; the pages that aren't there yet are asked for and change nothing. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
+// checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
+// before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <random>
+#include <string>
+#include <vector>
+
+#include "app/run_game.h"
+#include "check.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/engine/saving.h"
+#include "game/file/pack_manager.h"
+#include "game/input/inputs.h"
+#include "game/menus/ingame_menu.h"
+#include "game/menus/menu_calls.h"
+#include "game/reflection/class.h"
+#include "game/script/script_host.h"
+#include "game/tunables/balance_file.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/world/action_tags.h"
+#include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
+#include "game/world/player_life.h"
+#include "game/world/scenario.h"
+#include "game/world/start_point.h"
+#include "platform/fs/storages.h"
+#include "platform/input/controls.h"
+#include "platform/system/close_request.h"
+#include "upgrades/one_view.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2600, kTooLong = 500;
+int right = 0, wrong = 0;
+SDL_Joystick* pad = nullptr;
+std::string wrong_ones;
+std::filesystem::path folder;
+
+void check(bool good, const std::string& what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
+    ++(good ? right : wrong);
+    if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+void press(const std::string& control, bool down) {
+    const size_t at = size_t(std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return control == each.name; }) - kControls.begin());
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[at][0]), down);
+}
+void push_stick(float x) { SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, Sint16(x * 32767)); }
+
+float far(const Vector3& a, const Vector3& b) { return std::hypot(a.x - b.x, a.y - b.y); }
+
+const CIngameMenu& menu() { return *static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get()); }
+CEntity* samus() { return game_entities().m_player.get(); }
+bool is_in(int32_t state) { return g_game->m_menu_of_play.get() && menu().m_state == state && !menu().m_is_changing; }
+bool plays() { return is_in(CIngameMenu::kPlay) && g_game->m_mode->m_name == "INGAME"; }
+CPlayerLifeComponent& life() { return *dynamic_cast<CPlayerLifeComponent*>(samus()->way(Way::kLife)); }
+bool is_at(const std::string& start) {
+    const CEntity* const point = game_entities().m_scenario ? game_entities().m_scenario->find(StringId(start.c_str())) : nullptr;
+    return point && far(samus()->place.place(), point->place.place()) < 60;
+}
+
+std::map<std::string, std::string> saves() {
+    std::map<std::string, std::string> all;
+    for (const auto& each : std::filesystem::recursive_directory_iterator(folder))
+        if (each.is_regular_file()) {
+            std::ifstream file(each.path(), std::ios::binary);
+            all[each.path().string()] = {std::istreambuf_iterator<char>(file), {}};
+        }
+    return all;
+}
+
+// The buttons are pressed one after another, each once the menu has come to rest, and then `then` waits for `until`.
+struct Part {
+    const char* name;
+    std::vector<const char*> buttons;
+    std::function<bool()> until;
+    std::function<void()> then;
+};
+
+Vector3 stood{0, 0, 0};
+float clock_then = 0;
+int asked_for_controls = 0;
+std::map<std::string, std::string> written;
+const std::string kStation = "ST_SaveStation_004";
+bool is_free() { return plays() && samus()->on && !dynamic_cast<const CInputComponent*>(samus()->way(Way::kInput))->is_input_ignored(); }
+
+const std::vector<Part>& all_parts() {
+    static uint32_t waited = 0;
+    static const auto for_steps = [](uint32_t count) { return [count] { return ++waited > count ? (waited = 0, true) : false; }; };
+    static const auto in = [](int32_t state) { return [state] { return is_in(state); }; };
+    static const std::vector<Part> parts{
+        {"she plays", {}, is_free, [] {
+             stood = samus()->place.place(), clock_then = g_game->m_time_played;
+             g_open_controls_page = [] { ++asked_for_controls; };
+         }},
+        {"START", {"start"}, in(CIngameMenu::kPause), [] {
+             check(g_game->m_mode->m_name == "MAP_MENU" && g_game->is_paused(), "START: the game is paused, in the menus' mode");
+             check(menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseWorldMap] && menu().m_composition.get()->m_own.m_visible, "the menu is there, with the world's map chosen");
+             stood = samus()->place.place(), clock_then = g_game->m_time_played;
+             push_stick(1);
+         }},
+        {"the view", {}, for_steps(30), [] {
+             push_stick(0);
+             check(far(samus()->place.place(), stood) == 0 && g_game->m_time_played == clock_then, "she stands still, and so does the clock, though the stick says to run");
+             check(g_one_view->shown() == OneView::Shown::kMenu && g_one_view->ground() > 0, "it lies over the darkened view");
+             check(g_map_view->shows_in_pause() && !g_map_view->is_open() && !g_map_view->shows_small(), "with our whole map, and no other");
+             const ViewRect view{0, 0, 1920, 1080}, map = g_one_view->map_place(view, 70), screen = g_one_view->parts(view)[0].to;
+             check(map.width == 1344 && map.x == 288 && map.y > screen.y + screen.height / 8 && map.y + map.height < screen.y + screen.height * 7 / 8, "which leaves the menu's bars free");
+         }},
+        {"the pages", {"a", "l", "r", "right", "a", "right", "a"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, and the D-pad goes along the buttons, past the amiibo's");
+         }},
+        {"START again", {"start"}, plays, [] {
+             check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START again: the game goes on, and she is where she was");
+             push_stick(1);
+         }},
+        {"she runs", {}, for_steps(25), [] {
+             check(samus()->place.place().x - stood.x > 50 && g_game->m_time_played > clock_then, "she runs as the stick says, and the clock goes");
+             check(g_map_view->shows_small() && g_one_view->shown() == OneView::Shown::kHud, "the small map and the HUD are back");
+             push_stick(0);
+         }},
+        {"the options", {"start", "left"}, in(CIngameMenu::kPause), [] { check(menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseOptions], "to the left is the button of the options"); }},
+        {"the controls", {"a", "a"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kOptions) && menu().m_chosen == &menu().m_big_buttons[0], "it opens the options, with the controls chosen");
+             check(asked_for_controls == 1, "which open the page for them, once");
+         }},
+        {"back", {"b"}, in(CIngameMenu::kPause), [] { check(menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseOptions], "B goes back to the menu before, with the same button chosen"); }},
+        {"and back", {"b"}, plays, [] {
+             check(!g_game->is_paused(), "and once more to the game");
+             // A checkpoint further on, with less energy; then what she has changes once more.
+             const CEntity* const there = game_entities().m_scenario->find(StringId(kStation.c_str()));
+             if (!there) return check(false, "a save station of the level is there");
+             life().set_life(40, true);
+             samus()->put_at(there->place.place());
+             script::call("Game.SaveGame", {"checkpoint", "AProbe", kStation.c_str(), true});
+             life().set_life(70, true);
+             check(g_game->write_save({}), "the last save is written, which is the start of the game");
+         }},
+        {"it is written", {}, [] { return !save_is_going_on() && for_steps(10)(); }, [] {
+             written = saves();
+             check(!written.empty(), "it is there");
+         }},
+        {"no", {"start", "left", "a", "down", "a"}, in(CIngameMenu::kRestartAtCheckpoint), [] { check(menu().m_chosen == &menu().m_big_buttons[1], "from the checkpoint: the menu asks, with no chosen"); }},
+        {"it isn't meant", {"a"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[1] && life().m_life == 70, "no: back at the options, and nothing happened"); }},
+        {"yes", {"a", "up", "a"}, [] { return is_free() && life().m_life != 70; }, [] {
+             check(life().m_life == 40, "yes: she has the energy that she had at the checkpoint");
+             check(is_at(kStation), "and is there");
+             check(!g_game->is_paused() && !g_game->m_scenario_is_loading, "the game goes on");
+             stood = samus()->place.place();
+             push_stick(-1);
+         }},
+        {"she runs from there", {}, for_steps(30), [] {
+             check(far(samus()->place.place(), stood) > 50 && g_one_view->shown() == OneView::Shown::kHud, "she hears the stick, and the HUD is there");
+             push_stick(0);
+             check(saves() == written, "the save's files are as they were");
+         }},
+        {"from the save", {"start", "left", "a", "down", "down", "a"}, in(CIngameMenu::kRestartAtSave), [] { check(menu().m_chosen == &menu().m_big_buttons[1], "from the last save: the menu asks, with no chosen"); }},
+        {"B is no", {"b"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[2] && life().m_life == 40, "B: back at the options, and nothing happened"); }},
+        {"yes again", {"a", "up", "a"}, [] { return is_free() && life().m_life != 40; }, [] {
+             check(life().m_life == 99, "yes: she has the energy of the save");
+             check(is_at("StartPoint0"), "and is at the start of the game");
+             check(!g_game->is_paused() && plays(), "the game goes on");
+         }},
+        {"nothing is written", {}, for_steps(40), [] { check(!save_is_going_on() && saves() == written, "and the save's files are still as they were, to the byte"); }},
+        {"to leave", {"start", "left", "a", "up", "a"}, in(CIngameMenu::kSureToLeave), [] { check(menu().m_chosen == &menu().m_big_buttons[1], "to leave: the menu asks, with no chosen"); }},
+        {"no again", {"b"}, in(CIngameMenu::kOptions), [] { check(menu().m_chosen == &menu().m_big_buttons[3], "B: back at the options"); }},
+        {"yes at last", {"a", "up", "a"}, [] { return g_game->m_mode->m_name == "MAINMENU"; }, [] { check(!g_game->is_paused(), "yes: back at the title"); }},
+        {"the title", {}, for_steps(60), [] { check(g_game->m_mode->m_name == "MAINMENU" && saves() == written, "which stays, and nothing was written"); }},
+    };
+    return parts;
+}
+
+void at_step(uint32_t frame) {
+    // As Init.CreateNewGameData does. That the level is asked for here, and not by the title's menu, is this test's own way.
+    if (frame == kAsk) {
+        g_game->begin_profile(String("profile0"));
+        check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
+        g_game->ask_for_mode(String("INGAME"));
+        g_game->ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        g_game->m_skip_recovery_once = true;         // the game would restart first
+    }
+    if (frame < kPut) return;
+    if (frame == kPut) start_action(*samus(), "relax", kOnlyAfter);   // the level's script has her wait as one who uses the ship
+    static size_t part = 0, button = 0;
+    static uint32_t since = frame, last = 0;
+    static const char* held = nullptr;
+    SDL_UpdateJoysticks();
+    if (part == all_parts().size()) return;
+    const Part& now = all_parts()[part];
+    if (held && frame >= last + 2) press(held, false), held = nullptr;
+    if (frame > since + kTooLong) {
+        std::printf("%u: state %d, button %zu\n", frame, g_game->m_menu_of_play.get() ? menu().m_state : -1, button);
+        check(false, std::string("it comes to an end: ") + now.name);
+        part = all_parts().size();
+        return request_close();
+    }
+    if (frame < last + 10) return;
+    if (button < now.buttons.size()) {
+        if (menu().m_is_changing) return;
+        press(held = now.buttons[button++], true);
+        last = frame;
+        return;
+    }
+    if (!now.until()) return;
+    std::printf("%u: %s\n", frame, now.name);
+    now.then();
+    ++part, button = 0, since = frame;
+    if (part == all_parts().size()) request_close();
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main() {
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    folder = std::filesystem::temp_directory_path() / ("msr-pause-" + std::to_string(std::random_device()()));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0"), SDL_SetHint(SDL_HINT_JOYSTICK_MFI, "0");   // none of the ones on the desk
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+        PcInput input{ControlSettings{}};
+        SDL_VirtualJoystickDesc what;
+        SDL_INIT_INTERFACE(&what);
+        what.type = SDL_JOYSTICK_TYPE_GAMEPAD, what.naxes = SDL_GAMEPAD_AXIS_COUNT, what.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+        if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD) || !input.start()) return std::fprintf(stderr, "SDL has no gamepads: %s\n", SDL_GetError()), 1;
+        const SDL_JoystickID id = SDL_AttachVirtualJoystick(&what);
+        pad = id ? SDL_OpenJoystick(id) : nullptr;
+        if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
+        for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
+        saving().keep_in(saves.get());
+        MadeUpInput looks{{}};
+        run_game(kFrames, input, *files, nullptr, &looks);
+        saving().keep_in(nullptr);
+        SDL_CloseJoystick(pad);
+        SDL_DetachVirtualJoystick(id);
+    }
+    std::filesystem::remove_all(folder);
+    constexpr int kChecks = 35;
+    std::printf("%d right, %d wrong\n", right, wrong);
+    if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == kChecks && !wrong ? 0 : 1;
+}

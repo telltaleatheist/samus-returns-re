@@ -62,7 +62,7 @@ question, and "yes" ends it and leads to the title screen, with all since the la
 
 1. The boss can be hurt again, and the end is over (0x250980).
 2. The checkpoint gets a number for her energy, 0 if it had none (0x270138). It reads the most she can have, too, and does nothing with it. So she comes back with the energy she had at the checkpoint, not with all of it.
-3. The ball becomes Samus again, room or not (0x1A52D8). The players are taken out of the level, and the checkpoint becomes the board now (0x27067C).
+3. The ball becomes Samus again, room or not (0x1A52D8). The players are taken out of the level, and the checkpoint becomes the board now (0x27067C). The pause menu's two restarts come in here too: from the checkpoint with this step, from the save by making the last save the checkpoint first (0x270CB8, [menus.md](menus.md)).
 4. The time played is the checkpoint's. Samus is made anew from the board (0x144938), and the level is asked for at the checkpoint's start point (0x27023C).
 5. The scripts' `guicallbacks.OnPlayerRevived` is called with her name (0x383F88).
 

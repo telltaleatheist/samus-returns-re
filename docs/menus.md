@@ -558,7 +558,7 @@ store through a computed offset.
   that still has no room is cut. A PlayStation controller's four signs are short words, as the font has no such shapes.
 - When a controller comes or goes, `run_game` tells the menus (`buttons_changed`): each such sprite reads its button anew, and each label with a sign is laid out anew.
 
-What the pause menu and the lists of the controls show was looked at with their parts turned on by hand, as neither can be opened yet.
+What the pause menu and the lists of the controls show was looked at with their parts turned on by hand, before either could be opened.
 
 ### Shapes
 
@@ -921,8 +921,8 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 
 ## 13. The pause menu
 
-`CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the two questions after Samus's death. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what the questions need**, the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+`CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the questions before the game is left or goes back. It is made as the mode INGAME is
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
@@ -935,7 +935,7 @@ away as the mode is left (0x24EFA0).
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 6 and 25. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
 - **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
@@ -991,7 +991,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
 - the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;
-- the signs over the map for what was found (0x480128, 0x47BB30, 0x48ACC0); and the way to and from the opened pause menu (0x46FEAC).
+- the signs over the map for what was found (0x480128, 0x47BB30, 0x48ACC0).
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.
@@ -1042,6 +1042,25 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 
 `ride_state_of_the_dump` compares the state in all areas but one, there in place of it a level that the map doesn't have, with the light both ways, changes at any moment, and what is known.
 
+### What START opens
+
+**State 7** ([ingame_menu_pause.cpp](../src/game/menus/ingame_menu_pause.cpp); 0x49EF60, 0x49E4D0, 0x44DE58, 0x473C68, 0x470468) is the opened pause menu: the map, five small buttons below it, and L and R at the top for the pages of what she has.
+
+- **START opens it** in state 2 (0x488C30), if the game says that it may (0x24FB80): not while the game is paused, a cutscene plays, the picture fades or a door moves the camera, nor while she is dead, hears no buttons or plays an action with the tag "Ignore Start Button".
+  It asks for the mode MAP_MENU (0x24F168), in which the world stands still and the sounds fade ([game-object.md](game-object.md)); play with the HUD asks for INGAME again as it has come back (0x46FEAC). START or B closes it.
+- **The D-pad's left and right** go along the buttons and around (0x495E64, 0x492610): the map of the world, amiibo, the markers, the legend, the options. It reads the pad itself, so the stick doesn't do it: on the 3DS that moves the map. Amiibo's is dark and passed over until "AMIIBO_MENU_UNLOCKED" is set.
+  The one that was chosen is kept while a page is open, and forgotten once the menu is closed.
+- **Ported of the pages: the options.** The map of the world (state 10), amiibo (16), the markers (17), the legend (18) and the two for what she has (8, 9) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
+- **State 3, the options** (0x44FDB8, 0x44E02C, 0x452444, 0x479E38, 0x476F9C), has four large buttons: the controls, back to the checkpoint, back to the save, and leaving the game. **The first opens our own page for the controls** in place of the 3DS's list ([fixes.md](fixes.md)).
+- **States 19 and 20 ask before a restart** (0x4549D4, 0x44D5B4), and are state 6 with other texts, "no" chosen first. After a yes the menu goes to rest, and from there (0x44F90C, 0x451178) the game goes back as after a death: to the checkpoint (0x27067C) as it was, or to what the last save has (0x270CB8), which is in memory
+  all the time ([checkpoints.md](checkpoints.md)). **No file is read or written for either.**
+
+**Left out:** that START skips a cutscene in state 1 (0x2ED658), and closes the developers' menu; that it waits while the HUD's panels are locked or a reserve tank fills; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map instead; how much of it is known
+(0x485FD0) and how many markers are left (0x46DB44); the messages that open the amiibo's and the markers' pages the first time (state 22); what becomes of the sounds and the music at a restart (0x1510D8, 0x57A988, 0x172CA4, 0x51CA14); and a touch of any of it.
+
+`pause_menu_of_the_dump` compares all this with the original step by step, with what each button does, what is kept while the menu changes, and which restart is asked for; the map and the game around it are stood in for. `pause_in_play` has a gamepad open and close it in the first level, sees that she and the clock stand still, goes through the options,
+each question with no and with yes, and the title, and compares the bytes of the save's files before and after.
+
 ### The question after Samus's death
 
 **State 25** (0x46AB58, 0x453FC0, 0x46FE30, 0x487000, 0x4806AC) asks whether to go on: "#GUI_GAME_OVER_TITLE" and "#GUI_GAME_OVER_TEXT", with "#GUI_CONTINUE" and "#GUI_QUIT". **State 6** (0x44E194, 0x49FCD8, 0x450650,
@@ -1062,7 +1081,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 | B (0x49E5B0) | nothing (0x472260) | back to the question before (0x4525C0) |
 | up, down (0x4796E0, 0x484368) | the other button | the other button |
 
-"The question before" is state 25 after her death, and else state 3, the pause menu's options, which isn't ported.
+"The question before" is state 25 after her death, and else state 3, the pause menu's options.
 
 **A button pressed while a state comes is kept** (+0x14C) and done as soon as the state is there (0x471904), only the first of them. One pressed while a state goes is lost.
 

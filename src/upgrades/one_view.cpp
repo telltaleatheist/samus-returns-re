@@ -19,6 +19,7 @@ constexpr ViewRect kWhole = {0, 0, 320, 240};
 constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
 constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
+constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
 
@@ -39,7 +40,7 @@ Shown what_is_shown() {
         return !menu ? Shown::kLoading : menu->m_state <= kLastOfTitle ? Shown::kTitle : Shown::kMenu;
     }
     const auto* const menu = menu_of_play();
-    if (g_game->m_mode->m_name != "INGAME" || g_game->m_scenario_is_loading || !menu) return Shown::kLoading;
+    if ((g_game->m_mode->m_name != "INGAME" && g_game->m_mode->m_name != "MAP_MENU") || g_game->m_scenario_is_loading || !menu) return Shown::kLoading;
     if (menu->m_state == CIngameMenu::kRide) return Shown::kRide;
     return menu->m_state == CIngameMenu::kPlay || menu->m_state == CIngameMenu::kResting ? Shown::kHud : Shown::kMenu;
 }
@@ -75,6 +76,13 @@ void OneView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
     const ViewRect at = parts(view)[0].to;
     draw_ground(renderer, at, ground_, height);
     draw_edge(renderer, at, view.height, height);
+}
+
+ViewRect OneView::map_place(const ViewRect& view, int width) const {
+    if (!settings_.one || shown_ != Shown::kMenu) return {};
+    const ViewRect screen = parts(view)[0].to;
+    const int bar = part_of(screen.height, kBarHeight), across = part_of(view.width, width);
+    return {view.x + (view.width - across) / 2, screen.y + bar, across, screen.height - 2 * bar};
 }
 
 std::vector<TouchPart> OneView::parts(const ViewRect& view) const {

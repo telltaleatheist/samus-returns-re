@@ -2,6 +2,7 @@
 // docs/menus.md, "The pause menu".
 #pragma once
 #include <array>
+#include <functional>
 #include <vector>
 
 #include "game/menus/display_container.h"
@@ -50,7 +51,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     static void declare(Declare<CIngameMenu>&) {}
     const CClass* get_class() const override { return &s_class; }
 
-    enum StateNumber : int32_t { kResting = 1, kPlay = 2, kSureToLeave = 6, kAfterDeath = 25, kRide = 26 };
+    enum StateNumber : int32_t { kResting = 1, kPlay = 2, kOptions = 3, kControlsPage = 5, kSureToLeave = 6, kPause = 7, kAbilitiesPage = 8, kStatusPage = 9, kWorldMapPage = 10,
+                                 kAmiiboPage = 16, kMarkersPage = 17, kLegendPage = 18, kRestartAtCheckpoint = 19, kRestartAtSave = 20, kAfterDeath = 25, kRide = 26 };
+    enum PauseButton : int32_t { kPauseWorldMap, kPauseAmiibo, kPauseOptions, kPauseMarkers, kPauseLegend };   // in the order of their records
 
     ~CIngameMenu() override;
     void on_start() override;                             // @ 0x0045648C
@@ -90,6 +93,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void color_top(const Color& color);                   // covers the upper screen with it. @ 0x0047A678
 
     BigMenuButtons big_buttons();
+    BigMenuButtons pause_buttons();                       // of state 7: small, with a picture and no lines
+    void go_along_pause(bool forward);                    // @ 0x00495E64, 0x00492610
     BigMenuButtons areas();                               // of the map of the world
     void show_known_areas();                              // on it, those where she has been, and their elevators. @ 0x0014F5AC
     // The ride's: its elevator on that map, by its name there, and which way it goes. @ 0x0047621C
@@ -99,7 +104,7 @@ class CIngameMenu : public CDisplayObjectContainer {
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
     enum KeptInput : int32_t { kKeptNone = 0, kKeptAccept = 1, kKeptBack = 2, kKeptStart = 3, kKeptL = 9, kKeptR = 10, kKeptRight = 17, kKeptLeft = 18,
-                               kKeptUp = 19, kKeptDown = 20 };
+                               kKeptUp = 19, kKeptDown = 20, kKeptButtonBefore = 26, kKeptNextButton = 27 };
 
     int32_t m_state = kResting;       // +0x134
     int32_t m_state_before = kResting;// +0x138
@@ -126,9 +131,15 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_title;                              // +0x570
     PartRef<CDisplayObjectContainer> m_top_left;          // +0x574
     PartRef<CDisplayObjectContainer> m_top_right;         // +0x578
+    PartRef<CDisplayObject> m_title_line;                 // +0x57C
+    MenuButton m_abilities_button;                        // +0x580, on as long as she has none
+    MenuButton m_status_button;                           // +0x618
+    PartRef<CDisplayObject> m_top_ornament_left;          // +0x954
+    PartRef<CDisplayObject> m_top_ornament_right;         // +0x958
     PartRef<CDisplayObjectContainer> m_bottom;            // +0x960
     MenuButton m_back;                                    // +0x964
     MenuButton m_accept;                                  // +0x9FC
+    std::array<BigMenuButton, 5> m_pause_buttons;         // +0xB2C, of PauseButton, each with its picture as the mark
     PartRef<CSprite> m_button_ornament;                   // +0xD0C
     PartRef<CSprite> m_bottom_ornament_left;              // +0xE50
     PartRef<CSprite> m_bottom_ornament_right;             // +0xE54
@@ -145,6 +156,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_circle;                            // +0x21A0
     PartRef<CSprite> m_background_logo;                   // +0x21A4
     PartRef<CSprite> m_top_fade;                          // +0x21A8, over the whole upper screen
+    PartRef<CDisplayObject> m_percent;                    // +0x21AC, how much of the map is known
     PartRef<CDisplayObjectContainer> m_windows;           // +0x2260, over the whole upper screen: the two below
     MessageWindow m_message;                              // +0x2264
     TutorialWindow m_tutorial;                            // +0x23C4
@@ -152,9 +164,11 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_accepted = false;                              // +0x2400
     BigMenuButton* m_area = nullptr;                      // +0x2424, where she is; null in one that the map doesn't have
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
+    PauseButton m_chosen_in_pause = kPauseWorldMap;       // +0x2494
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
+    bool m_amiibo_is_unlocked = false;                    // +0x2534
     float m_on_map_seconds = 0;                           // +0x2530, of how her mark on the map glows
     LoopedMenuSound m_aeion_rises;                        // +0x2544
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
@@ -186,6 +200,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void accept();
     void go_back();
     void go_along(bool down);
+    void press_start();                                   // @ 0x00488C34
+    void go_to_page(int32_t page);                        // @ 0x00476C08, 0x00476DD4
     void do_kept_input();                                 // @ 0x00471904
     void answer_message(bool yes);                        // once the window that asks is there
     void accept_message() { answer_message(true); }       // @ 0x00479B70
@@ -208,6 +224,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     void step_message(float seconds);                     // @ 0x0048A604
     void step_hud(float seconds);                         // @ 0x0044CC48
     void change_hud(float seconds);                       // @ 0x00472264
+    void change_hud_and_pause(float seconds);             // @ 0x0046FEAC, to and from state 7
+    void move_panels(float shown);
+    void show_hud_again();                                // in 0x0049E70C, after state 7
     void step_energy(float seconds);                      // @ 0x0047F864
     void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54
     void choose_alarm(int32_t energy);                    // @ 0x0016A0A8
@@ -240,7 +259,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void change_after_death_a(float seconds);             // @ 0x00487000
     void change_after_death_b(float seconds);             // @ 0x004806AC
     void accept_after_death();                            // @ 0x004720DC
-    void enter_sure_to_leave();                           // @ 0x0044E194
+    void enter_sure_to_leave();                           // @ 0x0044E194. Its other functions are those of states 19 and 20 as well
     void leave_sure_to_leave();                           // @ 0x0049FCD8
     void step_sure_to_leave(float seconds);               // @ 0x00450650
     void change_sure_to_leave_a(float seconds);           // @ 0x00477258
@@ -248,6 +267,26 @@ class CIngameMenu : public CDisplayObjectContainer {
     void accept_sure_to_leave();                          // @ 0x004524D4
     void go_back_sure_to_leave();                         // @ 0x004525C0
     void go_to_question_before();
+    // States 7, 3, 19 and 20, in ingame_menu_pause.cpp.
+    void open_pause();                                    // in 0x00488C30
+    void choose_pause_button(PauseButton which, bool at_once, bool accepted, bool up);   // @ 0x0048A04C
+    void enter_pause();                                   // @ 0x0049EF60
+    void leave_pause();                                   // @ 0x0049E4D0
+    void step_pause(float seconds);                       // @ 0x0044DE58
+    void change_pause(float seconds);                     // @ 0x00473C68, 0x00470468
+    void accept_pause();                                  // @ 0x0044FA4C
+    void go_back_pause();                                 // @ 0x0044FCAC
+    void enter_options();                                 // @ 0x0044FDB8
+    void leave_options();                                 // @ 0x0044E02C
+    void step_options(float seconds);                     // @ 0x00452444
+    void change_options(float seconds, float from_across, bool with_circle);
+    void change_options_a(float seconds);                 // @ 0x00479E38
+    void change_options_b(float seconds);                 // @ 0x00476F9C
+    void accept_options();                                // @ 0x00454580
+    void go_back_options();                               // @ 0x00454794
+    void enter_restart_at_checkpoint();                   // @ 0x004549D4
+    void enter_restart_at_save();                         // @ 0x0044D5B4
+    void restart(bool at_save);                           // in 0x0044F90C, and @ 0x00451178
     // State 26, in ingame_menu_ride.cpp.
     void enter_ride();                                    // @ 0x0046A354
     void leave_ride();                                    // @ 0x00453ED0
@@ -259,12 +298,17 @@ class CIngameMenu : public CDisplayObjectContainer {
         const char *title, *info, *first, *second;
     };
     void show_question(const Texts& texts);
+    void enter_yes_or_no(const Texts& texts);             // with "no" chosen
     void put_big_buttons_back();
     void step_buttons(float seconds, bool with_back);
     float step_change(float seconds);                     // how much of the state is seen now
     bool is_change_over() const;
+    void move_bars(float shown);                          // the upper and the lower one
     void move_question(float shown, float from_across, bool with_circle);
 };
+
+// Ours: opens the page where the controls are set up. The program sets it if there is one.
+extern std::function<void()> g_open_controls_page;
 
 // Makes the pause menu under the menus' root and keeps it in `menu`. @ 0x00250CAC
 void make_ingame_menu(ObjectRef& menu);

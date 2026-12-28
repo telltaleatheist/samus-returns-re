@@ -635,7 +635,9 @@ void show_ingame_kept(const CIngameMenu& m) {
     std::printf("menu %d %d %d %d %d %d%d%d%d%d", m.m_state, m.m_state_before, m.m_next_state, m.m_change_wait, m.m_kept_input, m.m_is_changing, m.m_goes_by_a, m.m_is_leaving,
                 m.m_waits_longer, m.m_accepted);
     for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
-    std::printf(" %d %d\n", m.m_chosen ? int(m.m_chosen - m.m_big_buttons.data()) : -1, g_menus->m_focus.get() == &m);
+    const auto small = m.m_chosen - m.m_pause_buttons.data();
+    const bool is_small = small >= 0 && small < std::ssize(m.m_pause_buttons);
+    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
     for (const MenuButton* const hint : {&m.m_back, &m.m_accept}) {
         std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8);
         show(hint->m_seconds_left);
@@ -649,7 +651,9 @@ void press_ingame(CIngameMenu& menu, const std::string& button) {
         {"l", &CDisplayObject::on_l_button}, {"left", &CDisplayObject::on_go_left}, {"right", &CDisplayObject::on_go_right}, {"up", &CDisplayObject::on_go_up},
         {"down", &CDisplayObject::on_go_down}};
     WidgetEvent event{ObjectRef(), EventKind::kEntered, nullptr, false, EventPhase::kAtWidget};
+    g_game->m_mode_is_asked_for = g_game->m_first_fade.m_rectangle->m_is_fading = false;   // nothing steps the fade here
     (menu.*buttons.at(button))(event);
+    if (g_game->m_mode_is_asked_for) std::printf("mode %s\n", g_game->m_mode_asked_for.c_str());
     std::printf("stopped %d\n", event.m_stopped);
     show_ingame_kept(menu);
 }
@@ -670,6 +674,12 @@ void step_ingame(CIngameMenu& m, const std::vector<std::string>& paths, int coun
             std::printf("fades out");
             for (const float x : {fade.m_rectangle->m_length, to.r, to.g, to.b}) show(x);
             std::printf("\n");
+        }
+        // Of pause_menu.py: which of the boards the one of now was made from.
+        if (String from(""); g_game->m_board.get(StringId("probe").hash(), StringId("from"), &from) && !(from == "")) {
+            std::printf("restart from the %s\n", from.c_str());
+            g_game->m_board.set(StringId("probe").hash(), StringId("from"), String(""));
+            g_game->m_checkpoint_board.set(StringId("probe").hash(), StringId("from"), String("checkpoint"));
         }
         show_ingame_kept(m);
         for (const std::string& path : paths) show_ingame_part(path);
@@ -1044,7 +1054,12 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             set_cutscene(true);                      // so that the menu rests
-        } else if (what == "hud" || what == "message_hud") {
+        } else if (what == "hud" || what == "message_hud" || what == "pause") {
+            if (what == "pause") {
+                GameObject::s_modes.push_back(new MapMenuMode);
+                g_game->m_checkpoint_board.set(StringId("probe").hash(), StringId("from"), String("checkpoint"));
+                g_game->m_saved_board.set(StringId("probe").hash(), StringId("from"), String("save"));
+            }
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             hud_of(ingame_menu(ingame)).m_menu = &ingame_menu(ingame);
@@ -1095,6 +1110,14 @@ int main() {
             show_message(ingame_menu(ingame));
         } else if (what == "hud_steps") {
             step_hud(ingame_menu(ingame), std::stoi(part[1]));
+        } else if (what == "pause_knows") {
+            static_cast<CInventoryComponent*>(players_life->player.ways[size_t(Way::kInventory)])->set(StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE"), std::stof(part[1]));
+            g_game->m_board.set(StringId("GAME").hash(), StringId("AMIIBO_MENU_UNLOCKED"), part[2] == "1");
+        } else if (what == "pause_alone") {          // this one has no parts to be put back
+            game_entities().m_player = {};
+        } else if (what == "pause_side") {
+            ingame_menu(ingame).go_along_pause(part[1] == "1");
+            show_ingame_kept(ingame_menu(ingame));
         } else if (what == "ingame_go") {
             ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
         } else if (what == "ingame_rest") {

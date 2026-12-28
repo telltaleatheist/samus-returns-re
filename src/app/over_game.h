@@ -13,6 +13,7 @@ public:
     virtual void step() = 0;                                 // once a step, after its events
     virtual bool holds_game() const = 0;
     virtual void draw(gfx::GameWindow& window) = 0;          // over the picture, each time that it is put together
+    virtual void open() = 0;                                 // as the pause menu's "controls" asks
     virtual bool took_new_controls() = 0;                    // since it was asked before
 };
 

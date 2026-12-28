@@ -148,6 +148,7 @@ program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_B
 program("samus_model", **MODELS, arguments=["suits"], needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
+program("pause_in_play", target="pause_in_play_probe", needs=["MSR_DUMP"])
 program("ball_in_play", target="ball_in_play_probe", needs=["MSR_DUMP"])
 program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
 program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])

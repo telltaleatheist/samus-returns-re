@@ -95,6 +95,8 @@ class GameObject {
     bool copy_file(const String& from, const String& to);            // the same of a copy; what `to` had is set aside. @ 0x0026BF10
     bool go_on_from_save();                                          // the next step loads the level of the profile's last save. @ 0x0026FA3C
     void go_on_from_saved_board();
+    void restart_from_checkpoint();                                  // as the player left it. @ 0x0027067C
+    void restart_from_save();                                        // the last one, as the game has it; no file is read or written. @ 0x00270CB8
     void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
     static StringId blackboard_section_of(const StringId& scenario);                  // its own name when it was given none. @ 0x001BB780

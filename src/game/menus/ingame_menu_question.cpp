@@ -21,10 +21,6 @@ constexpr const char* kBackSound = "gui/hud_back.wav";   // of 0x00755564
 // The mode that plays: the menu's +0x154.
 IngameMode* playing() { return static_cast<IngameMode*>(g_game->find_mode(String("INGAME"))); }
 
-void enable_all(bool enabled, std::span<const PartRef<CDisplayObject>> parts) {
-    for (const PartRef<CDisplayObject>& part : parts) enable(enabled, part);
-}
-
 // The line at the bottom's side: mirrored it is on the left.
 void place_ornament(CSprite* ornament, bool on_left) {
     if (!ornament) return;
@@ -50,7 +46,7 @@ BigMenuButtons CIngameMenu::big_buttons() {
 
 void CIngameMenu::enter_play() {
     switch (m_state_before) {
-        case 2: case kSureToLeave: case 19: case 20: case kAfterDeath: case kRide: break;
+        case kPlay: case kSureToLeave: case kRestartAtCheckpoint: case kRestartAtSave: case kAfterDeath: case kRide: break;
         default: return show_play();
     }
     enable(true, m_background_logo);
@@ -103,6 +99,7 @@ void CIngameMenu::change_play_b(float seconds) {
 void CIngameMenu::step_play(float) {
     if (m_state_before == kAfterDeath) go_on();
     if (m_state_before == kSureToLeave) return leave_game();
+    if (m_state_before == kRestartAtCheckpoint || m_state_before == kRestartAtSave) return restart(m_state_before == kRestartAtSave);
     go_on_to_play();
 }
 
@@ -177,8 +174,10 @@ void CIngameMenu::accept_after_death() {
     }
 }
 
-void CIngameMenu::enter_sure_to_leave() {
-    show_question({"#GUI_QUIT_TITLE", "#GUI_QUIT_CONFIRMATION", "#GUI_YES", "#GUI_NO"});
+void CIngameMenu::enter_sure_to_leave() { enter_yes_or_no({"#GUI_QUIT_TITLE", "#GUI_QUIT_CONFIRMATION", "#GUI_YES", "#GUI_NO"}); }
+
+void CIngameMenu::enter_yes_or_no(const Texts& texts) {
+    show_question(texts);
     enable(true, m_back);
     enable(false, m_button_ornament);
     enable(true, m_bottom_ornament_left);
@@ -208,7 +207,7 @@ void CIngameMenu::go_back_sure_to_leave() {
 }
 
 // The pause menu's options, or the question after her death.
-void CIngameMenu::go_to_question_before() { go_to_state(m_state_before == kAfterDeath ? kAfterDeath : 3, false, false, true); }
+void CIngameMenu::go_to_question_before() { go_to_state(m_state_before == kAfterDeath ? kAfterDeath : kOptions, false, false, true); }
 
 void CIngameMenu::leave_sure_to_leave() {
     IngameMode* const mode = playing();
@@ -228,12 +227,16 @@ void CIngameMenu::step_buttons(float seconds, bool with_back) {
 void CIngameMenu::step_after_death(float seconds) { step_buttons(seconds, false); }
 void CIngameMenu::step_sure_to_leave(float seconds) { step_buttons(seconds, true); }
 
-// It comes from the side that it is on in the row of screens, and goes there.
-void CIngameMenu::move_question(float shown, float from_across, bool with_circle) {
+void CIngameMenu::move_bars(float shown) {
     place(m_top.get(), {0, interpolate(-0.125f, 0, shown)});
     set_alpha(m_top.get(), shown);
     place(m_bottom.get(), {0, interpolate(1, 0.875f, shown)});
     set_alpha(m_bottom.get(), shown);
+}
+
+// It comes from the side that it is on in the row of screens, and goes there.
+void CIngameMenu::move_question(float shown, float from_across, bool with_circle) {
+    move_bars(shown);
     set_alpha(m_middle.get(), shown);
     place(m_middle.get(), {interpolate(from_across, 0, shown), 0.125f});
     if (with_circle) set_alpha(m_circle.get(), shown);

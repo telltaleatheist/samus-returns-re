@@ -168,6 +168,21 @@ void BigMenuButtons::choose(BigMenuButton& button, bool at_once, bool accepted) 
     button.m_fading = 0;
 }
 
+void BigMenuButtons::turn_others_off(const BigMenuButton& button) {
+    for (BigMenuButton& other : m_buttons) {
+        if (&other == &button || !other.m_base || !other.m_base->m_own.m_enabled) continue;
+        other.m_fading = 0;
+        set_picture(other, other.m_normal_picture);
+        wear(other, ButtonLooks(other).off);
+    }
+}
+
+void BigMenuButtons::go_to_small(BigMenuButton& button, bool at_once, bool accepted, bool up) {
+    choose(button, at_once, accepted);
+    if (at_once) turn_others_off(button);
+    else if (!accepted) play_menu_sound(up ? "gui/hud_up.wav" : "gui/hud_down.wav");   // of 0x00755588, 0x00755584
+}
+
 void BigMenuButtons::go_to(BigMenuButton& button, bool at_once, bool accepted, bool down) {
     constexpr float kHalf = 0.125f;
     if (!at_once) {
@@ -186,12 +201,7 @@ void BigMenuButtons::go_to(BigMenuButton& button, bool at_once, bool accepted, b
         m_lines.m_width = m_place.wide;
         if (button.m_base) m_lines.place(*button.m_base, m_place);
         step_lines();
-        for (BigMenuButton& other : m_buttons) {
-            if (&other == &button || !other.m_base || !other.m_base->m_own.m_enabled) continue;
-            other.m_fading = 0;
-            set_picture(other, other.m_normal_picture);
-            wear(other, ButtonLooks(other).off);
-        }
+        turn_others_off(button);
     } else if (!accepted) {
         play_menu_sound(down ? "gui/hud_up.wav" : "gui/hud_down.wav");   // of 0x00755A54, 0x00755A50
     }

@@ -1,8 +1,10 @@
 // The pause menu's state 2: play, with the HUD on both screens. And the energy that the HUD shows. docs/menus.md, "The HUD".
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/drawer.h"
 #include "game/menus/ingame_menu.h"
@@ -48,9 +50,9 @@ void CIngameMenu::go_on_to_play() {
     m_play_follows = false;
 }
 
-// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the way in from the others, of which none that is ported leads here (the map comes back
-// with its hints), the map, the numbers that aren't here, the weapons (0x0048AE28), the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
+// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the weapons (0x0048AE28), the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
 void CIngameMenu::enter_hud() {
+    if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
     HudNumber& energy = m_energy;
     energy.m_phase = HudNumber::kStill;
     energy.m_seconds = kFlareSeconds;
@@ -60,6 +62,15 @@ void CIngameMenu::enter_hud() {
     write_energy(energy.m_wanted, true);
     settle_aeion();
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) settle_ammo(kind);
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::show_hud_again() {
+    enable_all(true, m_of_play);
+    show_map_alone();
+    enable(false, m_highlight_top, m_highlight_bottom, m_top_fade);
+    enable(true, m_circle);
+    set_alpha(m_circle.get(), 0);
     g_menus->set_focus(this, false);
 }
 
@@ -98,13 +109,7 @@ void CIngameMenu::change_hud(float seconds) {
     const float shown = step_change(seconds);
     step_hud(seconds);
     if (!(m_is_leaving && m_next_state == kRide)) set_alpha(m_windows.get(), shown);   // the question of an elevator stays
-    const auto& [upper, lower, side] = m_of_play;
-    place(lower.get(), {0, interpolate(1, 0.875f, shown)});
-    set_alpha_of(lower, shown);
-    place(upper.get(), {0, interpolate(-0.125f, 0, shown)});
-    set_alpha_of(upper, shown);
-    place(side.get(), {interpolate(0.875f, 0.78125f, shown), 0});
-    set_alpha_of(side, shown);
+    move_panels(shown);
     if (!is_change_over()) return;
     if (!m_is_leaving) {
         choose_alarm(whole_energy(m_energy.m_shown));
@@ -113,6 +118,33 @@ void CIngameMenu::change_hud(float seconds) {
         m_tutorial.m_waiting = TutorialMessage::kNone;
     }
     end_change();
+}
+
+// The upper screen gets dark meanwhile, or light again. Left out: how clear each panel is while it is locked, and that START isn't kept while a sign for what was found is there.
+void CIngameMenu::change_hud_and_pause(float seconds) {
+    if (m_change_seconds == 0 && m_goes_by_a) stop_alarm();
+    const float shown = step_change(seconds);
+    step_hud(seconds);
+    move_panels(shown);
+    enable(true, m_top_fade);
+    set_alpha(m_top_fade.get(), std::min(1.0f - shown, 0.8f));
+    if (!is_change_over()) return;
+    if (!m_is_leaving) {
+        g_game->ask_for_mode(String("INGAME"));       // 0x0027379C
+        enable(false, m_top_fade);
+        choose_alarm(whole_energy(m_energy.m_shown));
+    }
+    end_change();
+}
+
+void CIngameMenu::move_panels(float shown) {
+    const auto& [upper, lower, side] = m_of_play;
+    place(lower.get(), {0, interpolate(1, 0.875f, shown)});
+    set_alpha_of(lower, shown);
+    place(upper.get(), {0, interpolate(-0.125f, 0, shown)});
+    set_alpha_of(upper, shown);
+    place(side.get(), {interpolate(0.875f, 0.78125f, shown), 0});
+    set_alpha_of(side, shown);
 }
 
 // The flare is as wide as the tanks and the number.

@@ -64,6 +64,12 @@ void CIngameMenu::find_top() {
     keep_part(m_title, info, "LabelTitle");
     keep_part(m_top_left, info, "TopButtonlessLeftComposition");
     keep_part(m_top_right, info, "TopButtonlessRightComposition");
+    keep_part(m_title_line, top, "LabelTitleAlt");
+    keep_part(m_top_ornament_left, top, "StandardOrnamentTL");
+    keep_part(m_top_ornament_right, top, "StandardOrnamentTR");
+    find_button<CSprite>(m_abilities_button, top, "ButtonSelectAbilities");
+    find_button<CSprite>(m_status_button, top, "ButtonSelectStatus");
+    keep_part(m_percent, m_composition.get(), "PercentComposition");
 }
 
 void CIngameMenu::set_title(const char* text) {
@@ -78,6 +84,16 @@ void CIngameMenu::find_bottom() {
     const CDisplayObjectContainer* const bottom = keep_part(m_bottom, m_composition.get(), "BotComposition");
     find_button<CSprite>(m_back, bottom, "ButtonSelectBack");
     find_button<CSprite>(m_accept, bottom, "ButtonSelectAccept");
+    static constexpr struct {
+        const char *m_name, *m_selected, *m_normal;
+    } kSmall[] = {{"ButtonWorldMap", "ButtonA_Selected_Alt", "ButtonA_Normal_Alt"}, {"ButtonAmiibo", "ButtonB_Selected", "ButtonB_Normal"},
+                  {"ButtonPreferences", "ButtonA_Selected", "ButtonA_Normal"}, {"ButtonMarkersEditor", "ButtonB_Selected", "ButtonB_Normal"}, {"ButtonLegend", "ButtonB_Selected", "ButtonB_Normal"}};
+    for (size_t i = 0; i < m_pause_buttons.size(); ++i) {
+        const std::string name = kSmall[i].m_name;
+        m_pause_buttons[i] = {.m_base = part_of<CSprite>(bottom, name + "Base"), .m_badge = part_of<CSprite>(bottom, name + "Icon"), .m_colors = kSmallButtonColors,
+                              .m_selected_picture = kSmall[i].m_selected, .m_normal_picture = kSmall[i].m_normal};
+        if (CSprite* const base = m_pause_buttons[i].m_base) base->set_focusable(true);
+    }
     keep_part(m_button_ornament, bottom, "ButtonOrnament");
     keep_part(m_bottom_ornament_left, bottom, "StandardOrnamentBL");
     keep_part(m_bottom_ornament_right, bottom, "StandardOrnamentBR");

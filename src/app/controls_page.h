@@ -22,6 +22,7 @@ public:
     void step() override;
     bool holds_game() const override;
     void draw(gfx::GameWindow& window) override;
+    void open() override;
     bool took_new_controls() override;
 
     static std::string keys();   // that open it, in words

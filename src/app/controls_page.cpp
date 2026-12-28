@@ -145,6 +145,8 @@ void ControlsPage::draw(gfx::GameWindow& window) {
         window.draw_picture(m_picture);
 }
 
+void ControlsPage::open() { m_kit->menu.show(); }
+
 bool ControlsPage::took_new_controls() { return std::exchange(m_took_new, false); }
 
 std::string ControlsPage::keys() { return rekit::sdl::GameMenu::keys_words(); }

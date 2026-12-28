@@ -21,6 +21,7 @@ public:
     // Once a step. `pressed`: the map's button went down; `cancelled`: the one that goes back in a menu; `pad`: what is held, for the choice of a station.
     void step(bool pressed, bool cancelled = false, const game::PadSample& pad = {});
     bool shows_small() const { return shows_small_; }
+    bool shows_in_pause() const { return shows_in_pause_; }   // the whole one, between the bars of the opened pause menu
     bool is_open() const { return is_open_ || choice_.is_open(); }   // the whole one is there: the game stands still
     const StationChoice& choice() const { return choice_; }
     // Over what is there: `view` is where the game's view lies in a picture of that height.
@@ -31,7 +32,7 @@ private:
 
     MapSettings settings_;
     StationChoice choice_;
-    bool is_open_ = false, shows_small_ = false;
+    bool is_open_ = false, shows_small_ = false, shows_in_pause_ = false;
     bool goes_through_door_ = false;   // through one with the picture black meanwhile, until it is light again
     float seconds_ = 0;      // her mark's time
     resource::Resource* file_ = nullptr;

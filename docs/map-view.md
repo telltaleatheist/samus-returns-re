@@ -3,7 +3,7 @@
 On the 3DS the map is on the lower screen all the time. Here there is one screen, so ours puts it over the game's view, in `src/upgrades/map_view.h`:
 
 - **a small one** in the upper right corner while she plays, with the square that she is in in its middle. It is 30 percent of the view wide and 34 high, and shows about 11 by 7 squares, a little larger than on the 3DS;
-- **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`.
+- **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`. The same lies between the bars of the pause menu that START opens, where the 3DS has its map ([one-view.md](one-view.md)); there it comes and goes with the menu, and its own button does nothing.
 
 What is on it, where and in which color is the original's ([minimap.md](minimap.md), "How it is drawn"): `map_pictures` says it and `MapView` draws it, with the original's texture. Only the background and the line around it are ours.
 Places and sizes are settings, `[map]` in [config.md](config.md). They are in percent of the view, so they hold for a window of any size. A square is a whole number of pixels wide, so that its lines are all as thick.
@@ -14,7 +14,8 @@ Places and sizes are settings, `[map]` in [config.md](config.md). They are in pe
 |---|---|---|
 | she plays, also in a fight, as she is hit or held by a creature | yes | yes |
 | through a door that makes the picture black, until it is light again | yes | no |
-| a message that waits for an answer, a menu, a cutscene, another level coming | no | no |
+| the pause menu, once it is there | no | it is there |
+| a message that waits for an answer, another menu, a cutscene, another level coming | no | no |
 | a station, a ship or an elevator, from her way to its middle until she is free | no | no |
 | a scene that takes the controls away (`m_ignores_all`) | no | no |
 | the picture goes black, or is | no | no |

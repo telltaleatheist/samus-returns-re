@@ -1,6 +1,7 @@
 // How the menus' states show and hide their parts.
 #pragma once
 #include <cmath>
+#include <span>
 
 #include "crt/arm_float.h"
 #include "game/math/interpolate.h"
@@ -40,6 +41,16 @@ inline void enable(bool enabled, const BigMenuButton& button) {
     if (button.m_base) button.m_base->set_enabled(enabled);
     if (button.m_label) button.m_label->set_enabled(enabled);
     if (button.m_badge) button.m_badge->set_enabled(button.m_base && button.m_base->m_own.m_enabled && button.m_badge_is_on);
+}
+
+inline void enable_all(bool enabled, std::span<const PartRef<CDisplayObject>> parts) {
+    for (const PartRef<CDisplayObject>& part : parts) enable(enabled, part);
+}
+
+// One whose mark is its picture.
+inline void enable_small(bool enabled, const BigMenuButton& button) {
+    if (button.m_base) button.m_base->set_enabled(enabled);
+    if (button.m_badge) button.m_badge->set_enabled(enabled);
 }
 
 inline void enable(bool enabled, const MenuButton& button) {

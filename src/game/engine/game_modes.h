@@ -78,6 +78,8 @@ class IngameMode : public GameMode {
 
     void begin_end();                                   // the player died. In player_end.cpp, with the next three. @ 0x0024F68C
     void drop_end();                                    // @ 0x00250980
+    bool can_open_menu() const;                         // whether START opens the pause menu now. In ingame_menu_pause.cpp, with the next. @ 0x0024FB80
+    void open_map_menu();                               // asks for MAP_MENU, which closes the menus as it is left. @ 0x0024F168
     void go_on();                                       // after it, at the checkpoint. @ 0x0024F23C
 
  private:

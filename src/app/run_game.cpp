@@ -26,6 +26,7 @@
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
+#include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_manager.h"
 #include "game/resource/resource_manager.h"
@@ -146,13 +147,15 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
     const auto held = [&] { return map_view->is_open() || (over && over->holds_game()); };
+    if (over) game::g_open_controls_page = [over] { over->open(); };
+    bool lay_over = false;           // at the step before: the game itself may open it since
     game::run_main_loop(game::run_frame, [&] {
         do {   // the whole map holds the game still, also as a Teleport Station is chosen on it, and so does what is over all: its next frame comes once they are closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
-            const bool was_held = held();
+            const bool was_held = map_view->is_open() || lay_over;
             take_events(input, over);
             game::PadSample pad;
             input.newest_pad(&pad);
@@ -162,6 +165,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
                 input.game_waits();
             if (was_held && !held())
                 input.game_goes_on();   // what closes them is no jump and no shot
+            lay_over = over && over->holds_game();
             if (pacer.steps_taken() == frames)
                 request_close();
         } while (held() && !close_requested());
@@ -173,6 +177,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     const auto* const main_menu = static_cast<const game::MainMenuMode*>(object->find_mode(String("MAINMENU")));
     const auto* const menu = main_menu ? static_cast<const game::CLowerScreenMenu*>(main_menu->m_menu.get()) : nullptr;
     const int menu_state = menu ? menu->m_state : 0;
+    game::g_open_controls_page = nullptr;
     if (window)
         window->draw_over = nullptr;
     map_view.reset();

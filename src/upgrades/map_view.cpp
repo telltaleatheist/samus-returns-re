@@ -21,6 +21,7 @@
 #include "game/world/life_component.h"
 #include "game/world/sub_areas.h"
 #include "game/world/usable_component.h"
+#include "upgrades/one_view.h"
 
 namespace msr {
 
@@ -57,6 +58,12 @@ bool plays() {
     if (!g_game || !g_game->m_mode || g_game->m_mode->m_name != "INGAME" || g_game->m_scenario_is_loading || cutscene_is_playing()) return false;
     const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
     return menu && menu->m_state == CIngameMenu::kPlay && !menu->m_is_changing && !menu->m_message.m_is_open && g_minimap && g_minimap->m_shown && g_minimap->m_last_column >= 0;
+}
+
+bool is_paused_by_start() {
+    if (!g_game || !g_game->m_mode || g_game->m_mode->m_name != "MAP_MENU") return false;
+    const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
+    return menu && menu->m_state == CIngameMenu::kPause && !menu->m_is_changing && g_minimap && g_minimap->m_shown && g_minimap->m_last_column >= 0;
 }
 
 bool is_black(const ScreenFade& fade) {
@@ -107,7 +114,8 @@ void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
         is_open_ = there && !pressed && !cancelled;
     else
         is_open_ = free && pressed && life_of(*her) && !life_of(*her)->is_dead();
-    if (!file_ && there) file_ = g_shader_list->resources().load(StringId(kMapTexture), resource::Group::Graphics, 3);
+    shows_in_pause_ = is_paused_by_start();
+    if (!file_ && (there || shows_in_pause_)) file_ = g_shader_list->resources().load(StringId(kMapTexture), resource::Group::Graphics, 3);
 }
 
 void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height) const {
@@ -130,7 +138,7 @@ void MapView::draw_names(gfx::Renderer& renderer, const ViewRect& at, int height
 }
 
 void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
-    if ((!is_open() && !shows_small_) || !g_minimap || !g_minimap->m_shown) return;
+    if ((!is_open() && !shows_small_ && !shows_in_pause_) || !g_minimap || !g_minimap->m_shown) return;
     const auto* const loaded = dynamic_cast<const resource::GraphicsResource*>(file_);
     const Texture* const texture = loaded && loaded->texture_file() ? loaded->texture_file()->texture() : nullptr;
     if (!texture) return;
@@ -140,9 +148,10 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) {
     float square = 0;
     Vector2 middle{0, 0};
     int solid = 0;
-    if (is_open()) {
+    if (is_open() || shows_in_pause_) {
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
+        if (shows_in_pause_) at = g_one_view ? g_one_view->map_place(view, settings_.whole_width) : ViewRect{};
         const int strip = choice_.is_open() ? part_of(at.height, kNamesHeight) : 0;
         const Known known = known_of(*g_minimap, choice_.is_open() && !choice_.stations().empty() ? &choice_.chosen() : nullptr);
         const float across = known.right - known.left + 2, down = known.bottom - known.top + 2;
