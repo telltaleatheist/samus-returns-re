@@ -128,7 +128,19 @@ void CIngameMenu::find_background() {
     if (!fade) return;
     place_on_top(fade, {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = false});
     one_color(fade, {0, 0, 0, 1});
-    if (screen) screen->add(*fade);
+    if (!screen) return;
+    screen->add(*fade);
+    auto* const skip = new CLabel;
+    m_skip_text = skip;
+    start_widget(*skip, StringId("PressStartToSkip"), nullptr);
+    place_on_top(skip, {.m_position = {0.0625f, 0.375f}, .m_size = {0.875f, 0.25f}, .m_enabled = false});
+    skip->set_stage(kStageDown);
+    skip->set_color({0.8f, 0.9f, 1, 0});
+    skip->set_font(String("digital_big"));
+    skip->set_text(String("#GUI_PRESS_START_TO_SKIP"));
+    skip->set_align(1);
+    skip->set_centered(true);
+    screen->add(*skip);
 }
 
 void CIngameMenu::find_hud() {

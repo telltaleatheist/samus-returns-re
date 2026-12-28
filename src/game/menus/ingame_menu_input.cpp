@@ -1,4 +1,5 @@
 // What the pause menu does with the buttons. Left out: what only states do that aren't ported, and touches. docs/menus.md, "The pause menu".
+#include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/sprite.h"
 #include "game/menus/widget_event.h"
@@ -47,11 +48,11 @@ void CIngameMenu::go_along(bool down) {
     }
 }
 
-// Left out: that it skips a cutscene in state 1 (0x002ED658).
 void CIngameMenu::press_start() {
     if (keeps(kKeptStart)) return;
     if (m_state == kPlay) open_pause();
     else if (m_state == kPause) go_back();
+    else if (m_state == kResting && m_play_follows) skip_cutscene();
 }
 
 // The pages of what she has, from state 7. Left out, as neither is there yet: how the button for it flashes, and its sound.

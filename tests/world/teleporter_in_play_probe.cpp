@@ -4,6 +4,7 @@
 
 #include "game/engine/game_clock.h"
 #include "game/world/blocks.h"
+#include "game/world/cutscene.h"
 #include "game/world/hazardous_pool.h"
 #include "game/world/teleporter_component.h"
 #include "platform/system/close_request.h"
@@ -106,6 +107,7 @@ const std::vector<Part> kParts = {
         const auto* const seal = dynamic_cast<const CUsableComponent*>(one_called("LE_ChozoUnlockAreaDNA")->part(StringId("USABLE")));
         if (!since) {
             check(!seal->was_found(), "the seal isn't found yet");
+            g_plays_takes = false;
             script::call("Game.LaunchCutscene", {"cutscenes/introdnastatue/takes/01/introdnastatue01.bmscu"});
         }
         if (since < 5) return false;

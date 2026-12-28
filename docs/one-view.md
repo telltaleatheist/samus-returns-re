@@ -7,6 +7,7 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 |---|---|---|
 | play, a scene, a message | the HUD's upper panel: energy, tanks, missiles, and once she has an ability Aeion and the cross of the abilities, which is at the left on the 3DS and below the rest here ([menus.md](menus.md), "The HUD") | the upper left corner; not while the whole map is open, and not while the picture is black or becomes so, but for a door that does it for a moment: there it stays, as the small map does |
 | the title | the line that says what to press | below the game's name, `title_down` |
+| a cutscene, once START was pressed | the line that says that START skips it: the game's own text, in which the player's button stands where the 3DS's START has its picture ([texts.md](texts.md), "Buttons") | low in the middle, `skip_down` |
 | the files, the story, the pause menu, the questions after her death | all of it | the middle, and the view is darkened under it. Between the bars of the opened pause menu, where the 3DS has its map, lies our whole one ([map-view.md](map-view.md)) |
 | an elevator's ride | the map of the world | the upper right corner, on a dark ground of its own |
 | the program's start, a level that loads | all of it | the middle. No level of ours takes a step to load, so nothing of it is seen |
@@ -21,5 +22,6 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 
 - **`first_level`** and **`map_in_first_level`** compare at each step what lies over the view, and how dark the view is under it, with places worked out by hand, and name what came one after another (`came` in their lines): the title, the files and the story, the whole map, doors, the pictures that go black, and both ends of an elevator's ride.
 - **`settings_renderer`** has the see-through touch screen: half hidden, light that is added, hidden, and nothing drawn (graphics card).
+- **`cutscene_skips_in_play`** has the place of the line about START.
 - **`pc_input`** has the settings.
 - Not tested: how it looks. It was looked at in pictures of the first level.

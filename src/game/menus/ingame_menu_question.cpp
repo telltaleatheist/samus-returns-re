@@ -83,20 +83,42 @@ void CIngameMenu::show_map_alone() {
     show_known_areas();
 }
 
-// Left out: the marks on the map (0x004966CC), and the text that says how to skip a scene, here and in change_play_b.
+// Left out: the marks on the map (0x004966CC).
 void CIngameMenu::leave_play() { g_menus->set_focus(this, false); }
 
 void CIngameMenu::change_play_b(float seconds) {
     const float shown = step_change(seconds);
     enable(true, m_background_logo);
     set_alpha(m_background_logo.get(), shown);
+    if (m_is_leaving) {
+        m_tells_of_skip = false;
+        step_skip_text(seconds);
+    }
     if (!is_change_over()) return;
-    if (m_is_leaving) enable(false, m_background_logo);
+    if (m_is_leaving) {
+        enable(false, m_background_logo, m_skip_text);
+        set_alpha(m_skip_text.get(), 0);
+    }
     end_change();
 }
 
+// It comes and goes in half a second.
+void CIngameMenu::step_skip_text(float seconds) {
+    CLabel* const text = m_skip_text.get();
+    if (!text) return;
+    const float alpha = text->m_own.m_color.a;
+    if (m_tells_of_skip) {
+        enable(true, m_skip_text);
+        if (alpha < 1.0f) set_alpha(text, alpha + seconds * 2.0f);
+    } else if (text->m_own.m_enabled) {
+        if (alpha < 0) enable(false, m_skip_text);
+        set_alpha(text, (alpha < 0 ? 0 : alpha) - seconds * 2.0f);
+    }
+}
+
 // After a question: its answer. Left out: the sounds of both.
-void CIngameMenu::step_play(float) {
+void CIngameMenu::step_play(float seconds) {
+    step_skip_text(seconds);
     if (m_state_before == kAfterDeath) go_on();
     if (m_state_before == kSureToLeave) return leave_game();
     if (m_state_before == kRestartAtCheckpoint || m_state_before == kRestartAtSave) return restart(m_state_before == kRestartAtSave);

@@ -125,7 +125,7 @@ The change, in its order (0x15FEA4), all at once when a sub-area is entered from
 5. The twins go (0x15E694), except those still in use, and what nobody uses is swept away.
 6. The cutscenes' packs come with their twins and are locked, the cutscenes whose name has the pack's in it are loaded, and the twin goes at once. Then step 5 again.
 
-The entities made ahead keep the file until the sub-area's files go ([entities.md](entities.md#the-store)). In ours the cutscenes and the sounds are named in the log at their places.
+The entities made ahead keep the file until the sub-area's files go ([entities.md](entities.md#the-store)). In ours the sounds are named in the log at their place; the cutscenes need nothing there, as a take is read as it begins ([cutscenes.md](cutscenes.md)).
 
 At the end of a level (0x1619AC) all of it goes in nearly the same order.
 
@@ -143,7 +143,6 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- A sub-area's cutscenes (0x163048, 0x184680).
 - A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
 - Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), a volume at `*0x76F340` that goes to 0 and back within 0.25 seconds, her life part's +0x50, which is set for as long, and what the
   lower screen's menu is told at its end (0x14FE50).

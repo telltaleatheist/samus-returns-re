@@ -1122,6 +1122,8 @@ int main() {
             ingame_menu(ingame).go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1", part[4] == "1");
         } else if (what == "ingame_rest") {
             ingame_menu(ingame).rest();
+        } else if (what == "ingame_tells") {
+            ingame_menu(ingame).tell_of_skip(part[1] == "1");
         } else if (what == "ingame_top") {
             ingame_menu(ingame).color_top({std::stof(part[1]), std::stof(part[2]), std::stof(part[3]), std::stof(part[4])});
         } else if (what == "ingame_press") {

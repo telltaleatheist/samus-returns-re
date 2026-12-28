@@ -29,8 +29,9 @@ void stop_level_sounds() { leave_out("the end of the sounds (0x001511E0)"); }
 void delete_entities_going() { game_entities().delete_those_going(); }
 
 void let_effects_go() { shared_effects().end_all(); }
-void drop_cutscene(const StringId&) { leave_out("a sub-area's cutscenes dropped (0x00184680)"); }
-void load_cutscene(const StringId&) { leave_out("a sub-area's cutscenes loaded (0x00163048)"); }
+// Ours reads a take as it begins, and its cast and its files go with it as it ends. docs/cutscenes.md
+void drop_cutscene(const StringId&) {}
+void load_cutscene(const StringId&) {}
 void let_stored_entities_go(const StringId& name) { g_entity_store->delete_used(name); }
 void forget_stored_entities(const StringId& name) { g_entity_store->forget(name); }
 void store_entities(const List<CCharClass*>& of) { if (!g_game->m1378) g_entity_store->make_all(of); }

@@ -6,6 +6,7 @@
 #include <string_view>
 #include <utility>
 
+#include "crt/arm_float.h"
 #include "game/combat/shots.h"
 #include "game/data/file_reader.h"
 #include "game/engine/blackboard.h"
@@ -13,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/drawer.h"
+#include "game/menus/ingame_menu.h"
 #include "game/script/script_host.h"
 #include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
@@ -25,8 +27,10 @@
 
 namespace msr::game {
 
+using crt::canonical;
+
 Cutscenes g_cutscenes;
-bool g_plays_takes = false;
+bool g_plays_takes = true;
 
 namespace {
 
@@ -107,7 +111,8 @@ bool Take::read(data::Bytes file) {
     for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text(), from.text();   // two texts by name each; no take has any
     for (float* const each : {&its.m_enter_factor, &its.m_leave_time, &its.m_enter_time})
         if (from.good() && from.left()) *each = from.take<float>();
-    for (int i = 0; i < 4 && from.good() && from.left(); ++i) from.flag();                                 // +0x1A4, what of the music and the sounds ends with it
+    for (int i = 0; i < 3 && from.good() && from.left(); ++i) from.flag();                                 // +0x1A4, what of the music and the sounds ends with it
+    if (from.good() && from.left()) its.m_comes_back = from.flag();
     if (from.good() && from.left()) its.m_keeps_slanted_view = from.flag();
     // Left out: in the mode CUTSCENE the camera is where the file says at once, whatever these three numbers are.
     *this = its;
@@ -152,8 +157,55 @@ void Cutscenes::finish() {
     const CEntity* const player = game_entities().m_player.get();
     if (CAbilityComponent* const its = player ? abilities_of(*player) : nullptr) its->cutscene_is_over();
     script::call("guicallbacks.OnCutsceneFinished", {false});
+    if (m_asks_for > 0) tell_of_skip(false);
     if (g_drawer) g_drawer->m_about_camera = false;
     m_plays = false;
+}
+
+void Cutscenes::step(float delta) {
+    if (m_asks_for > 0 && !((m_asks_for = canonical(m_asks_for - delta)) > 0)) tell_of_skip(false);
+    if (!m_take.has_cast()) return pass_over();
+    m_skips ? step_skip(delta) : play(delta);
+}
+
+void Cutscenes::tell_of_skip(bool tells) {
+    m_asks_for = tells ? 2.0f : 0.0f;
+    if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->tell_of_skip(tells);
+}
+
+// Left out: that the game can be told to let the player skip what wasn't seen (+0xC45, by a script's SetForceSkipCutscenes), and what START does while a test of the intro runs (the game object's +0x1379).
+void Cutscenes::ask_to_skip() {
+    static const StringId kPlayed("PlayedCutscenes"), kSettings("SETTINGS"), kCompleted("GAME_COMPLETED");
+    if (!m_take.has_cast() || !m_take.m_is_under_way || !m_take.m_can_be_skipped) return;
+    bool may = false;
+    if (!g_game->m_profile_board.get(kSettings.hash(), kCompleted, &may) || !may)
+        if (!g_game->m_board.get(kPlayed.hash(), StringId(m_take.m_name.c_str()), &may) || !may) return;
+    if (m_dark_in > 0) return;
+    m_skips = m_asks_for > 0;
+    tell_of_skip(!m_skips);
+}
+
+// Left out: the rumble, the named sound and the music that end (0x00523120, 0x0037FEE8, 0x00172CA4).
+void Cutscenes::step_skip(float delta) {
+    constexpr float kBlack[3] = {};
+    ScreenFade& fade = g_game->m_first_fade;
+    if (!(m_dark_in > 0)) {
+        m_dark_in = 0.6f;
+        fade.fade_out(0.5f, 0.25f, kBlack, true);
+        return;
+    }
+    m_dark_in = canonical(m_dark_in - delta);
+    if (m_dark_in > 0) return;
+    fade.drop_fade_in();
+    m_is_skipping = true;                            // no fade begins meanwhile
+    bool comes_back = true;
+    while (m_plays && m_take.has_cast() && m_take.m_can_be_skipped) {
+        comes_back = comes_back && m_take.m_comes_back;
+        if (!m_take.skip()) break;
+        play(delta);
+    }
+    m_skips = m_is_skipping = false;
+    if (comes_back) fade.fade_in(0, 0.5f, 0.25f, kBlack);
 }
 
 void Cutscenes::play(float delta) {

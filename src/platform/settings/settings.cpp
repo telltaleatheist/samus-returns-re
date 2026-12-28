@@ -145,6 +145,7 @@ constexpr ViewSetting kViewNumbers[] = {
     {"menu_size", "How high a menu is, in percent of the view's height.", &ViewSettings::menu_size, 25, 100},
     {"menu_ground", "How much of the view is hidden under a menu, in percent.", &ViewSettings::menu_ground, 0, 100},
     {"title_down", "Where the title's line that says what to press is, from the view's upper edge, in percent of its height.", &ViewSettings::title_down, 5, 95},
+    {"skip_down", "Where the line that says that START skips a cutscene is, from the view's upper edge, in percent of its height.", &ViewSettings::skip_down, 5, 95},
     {"ride_size", "How high the map of the world in the upper right corner is, as an elevator rides, in percent of the view's height.", &ViewSettings::ride_size, 10, 100},
     {"ride_across", "How far that map is from the view's right edge, in percent of its width.", &ViewSettings::ride_across, 0, 95},
     {"ride_down", "How far it is from the view's upper edge, in percent of its height.", &ViewSettings::ride_down, 0, 95},

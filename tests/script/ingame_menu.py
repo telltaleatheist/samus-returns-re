@@ -137,6 +137,20 @@ def look(*paths):
         out.append(said + "\n")
 
 
+# These a step shows from now on, as the probe does.
+looked = WHOLE
+
+
+def look_at(*paths):
+    global looked
+    looked = paths
+    look(*paths)
+
+
+def tells(on):
+    call(0x49A2C8 if on else 0x499D34, menu())
+
+
 def others(*paths):
     out.append("there " + "".join(str(uc.mem_read(part(path) + 0x84, 1)[0]) for path in paths) + "\n")
 
@@ -163,10 +177,10 @@ def steps(count):
         said = out[before:]
         out[before:] = [one for one in said if not one.startswith(LATE)] + [one for late in LATE for one in said if one.startswith(late)]
         kept()
-        look(*WHOLE)
+        look(*looked)
 
 
-ms.COMMANDS.update({"ingame": make, "ingame_go": go, "ingame_from": came_from, "ingame_row": row, "ingame_look": look, "ingame_others": others,
+ms.COMMANDS.update({"ingame": make, "ingame_go": go, "ingame_from": came_from, "ingame_row": row, "ingame_look": look_at, "ingame_tells": tells, "ingame_others": others,
                     "ingame_kept": kept, "ingame_steps": steps, "ingame_rest": rest, "ingame_top": color_top, "ingame_press": press})
 
 
@@ -222,6 +236,22 @@ def commands():
     yield "ingame_kept",
     yield from everything
     yield from by_the_buttons()
+
+
+    yield from start_skips()
+
+
+# The text that START skips a cutscene: it comes, is there and goes; and goes at once when the menu leaves play.
+def start_skips():
+    yield "ingame_look", "PressStartToSkip", "BackgroundLogo", "TopScreenFade", "MidComposition"   # the probe wants four
+    for on, count in (1, 24), (0, 6), (1, 4), (0, 24), (1, 12):
+        yield "ingame_tells", on
+        yield "ingame_steps", count
+    yield "ingame_go", AFTER_DEATH, 1, 0, 1
+    yield "ingame_steps", 20
+    yield "ingame_look", *WHOLE
+    yield "ingame_go", 1, 0, 1, 0
+    yield "ingame_steps", 2
 
 
 def by_the_buttons():

@@ -37,6 +37,7 @@ struct ViewSettings {
     int menu_size = 100;                   // how high the lower screen's menus are
     int menu_ground = 70;                  // how much of the view is hidden under them
     int title_down = 82;                   // where the middle of the title's line is, from the view's upper edge
+    int skip_down = 88;                    // where the middle of the line that says that START skips a cutscene is
     int ride_size = 45;                    // how high the map of the world is as an elevator rides
     int ride_across = 2, ride_down = 3;    // from the view's right and upper edges
     int ride_ground = 55;                  // how much its background hides

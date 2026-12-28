@@ -39,6 +39,7 @@ fails instead of writing among a player's files.
 | `[view] menu_size` | 100 | how high a menu is, in percent of the view's height, 25 to 100 |
 | `[view] menu_ground` | 70 | how much of the view is hidden under a menu, in percent, 0 to 100 |
 | `[view] title_down` | 82 | where the title's line that says what to press is, from the view's upper edge, in percent, 5 to 95 |
+| `[view] skip_down` | 88 | where the line that says that START skips a cutscene is (with your own button for START in it), from the view's upper edge, in percent, 5 to 95 |
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |

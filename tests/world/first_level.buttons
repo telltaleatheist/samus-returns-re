@@ -179,6 +179,9 @@ mark save
 none 30
 a* free 300
 left+y* 60
+left+y* x<10400 60
+left 20
+none free 600                   # the scene of the seal, whole
 left+y* x<8500 120
 left+b 14
 left x<7900 40
@@ -301,7 +304,7 @@ r+y* 6
 left x<-2450 30
 left+b 14
 left x<-2720 20
-none 64
+none 84
 left x<-2795 20
 none 4
 down 6

@@ -548,7 +548,7 @@ store through a computed offset.
 ### Buttons
 
 **The game shows a button in 31 places as a picture of its own**, all sprites of two sheets: 12 in the title's menu, 17 in the pause menu, 2 in the window that asks. They are A, B, X, Y, L, R, the Circle Pad (`LS`), two sides of the D-pad, and `A_01` and
-`B_01`. Seven in each menu belong to its list of the controls. The sheets have three more that no script or function names: the D-pad's other two sides and START. A button in a text is a sign of the font: [texts.md](texts.md), "Buttons".
+`B_01`. Seven in each menu belong to its list of the controls. The sheets have three more that no script or function names: the D-pad's other two sides and START, which one text does. A button in a text is a sign of the font: [texts.md](texts.md), "Buttons".
 
 **Ours shows the player's own button there** (`button_sign.h`), in the picture's place and color, once the program has told the signs (`text::g_button_sign`). Without that, as in the comparisons, the sprite is the original's in all.
 
@@ -1055,7 +1055,9 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 - **States 19 and 20 ask before a restart** (0x4549D4, 0x44D5B4), and are state 6 with other texts, "no" chosen first. After a yes the menu goes to rest, and from there (0x44F90C, 0x451178) the game goes back as after a death: to the checkpoint (0x27067C) as it was, or to what the last save has (0x270CB8), which is in memory
   all the time ([checkpoints.md](checkpoints.md)). **No file is read or written for either.**
 
-**Left out:** that START skips a cutscene in state 1 (0x2ED658), of which none is played yet ([cutscenes.md](cutscenes.md), "How one is skipped"); that it closes the developers' menu; that it waits while the HUD's panels are locked or a reserve tank fills; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map instead; how much of it is known
+- **In state 1 START skips a cutscene** (0x2ED658; [cutscenes.md](cutscenes.md), "How one is skipped"), when the HUD is to follow. The first press brings the text `PressStartToSkip` over the lower screen, which comes and goes in half a second (0x49B470). It is the game's own, with the player's button for START in it.
+
+**Left out:** that START closes the developers' menu; that it waits while the HUD's panels are locked or a reserve tank fills; the game's own map with its cursor and its hints (0x49D7E4, 0x47AD90), of which ours shows its whole map instead; how much of it is known
 (0x485FD0) and how many markers are left (0x46DB44); the messages that open the amiibo's and the markers' pages the first time (state 22); what becomes of the sounds and the music at a restart (0x1510D8, 0x57A988, 0x172CA4, 0x51CA14); and a touch of any of it.
 
 `pause_menu_of_the_dump` compares all this with the original step by step, with what each button does, what is kept while the menu changes, and which restart is asked for; the map and the game around it are stood in for. `pause_in_play` has a gamepad open and close it in the first level, sees that she and the clock stand still, goes through the options,

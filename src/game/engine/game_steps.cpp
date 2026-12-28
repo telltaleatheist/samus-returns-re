@@ -122,7 +122,7 @@ bool transition_camera_is_there() {
 void tell_player_mode_changed(const String&, const String&) {}
 void choose_mode_sounds(int32_t) {}
 bool menus_pause_game() { return g_menus && g_menus->pauses_game(); }
-void skip_cutscene() {}
+void skip_cutscene() { g_cutscenes.ask_to_skip(); }
 void call_59CD00() {}
 void set_menu_blur(float) {}
 void tell_renderer_of_menu(bool) {}

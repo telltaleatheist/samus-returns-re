@@ -79,6 +79,7 @@ class CIngameMenu : public CDisplayObjectContainer {
 
     void rest();                                          // goes to state 1, unless it is there. @ 0x00451400
     void let_play_follow(bool follows);                   // in state 1. @ 0x0049B630, 0x0049BAD8
+    void tell_of_skip(bool tells) { m_tells_of_skip = tells; }   // @ 0x0049A2C8, 0x00499D34
     void play_with_hud();                                 // goes from state 1 to state 2. @ 0x00470424
     void set_energy(float energy, float most);            // the HUD counts to it. @ 0x0044F788, with 0x00478D54
     void set_ammo(size_t kind, float has, float most);    // the same, of kAmmo. @ 0x00478E88, 0x00479354, 0x0046FE20, with 0x00478E98
@@ -157,6 +158,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_background_logo;                   // +0x21A4
     PartRef<CSprite> m_top_fade;                          // +0x21A8, over the whole upper screen
     PartRef<CDisplayObject> m_percent;                    // +0x21AC, how much of the map is known
+    PartRef<CLabel> m_skip_text;                          // +0x225C, that START skips the cutscene
     PartRef<CDisplayObjectContainer> m_windows;           // +0x2260, over the whole upper screen: the two below
     MessageWindow m_message;                              // +0x2264
     TutorialWindow m_tutorial;                            // +0x23C4
@@ -179,6 +181,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_elevator_was_shown = false;                    // +0x2578
     bool m_elevator_goes_down = false;                    // +0x2579
     PartRef<CSprite> m_elevator;                          // +0x257C
+    bool m_tells_of_skip = false;                         // +0x2594
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
@@ -195,6 +198,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void enter_next_state();
     void end_change();                                    // inline in each function for a change
     void step_state(float seconds);
+    void step_skip_text(float seconds);                   // @ 0x0049B470
     // In ingame_menu_input.cpp.
     bool keeps(KeptInput input);                          // whether the menu changes, and so nothing is done now
     void accept();

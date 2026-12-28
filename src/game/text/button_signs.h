@@ -1,4 +1,4 @@
-// The signs for the 3DS's buttons in the game's texts, one character each, and the player's own buttons in their place. docs/texts.md, "Buttons".
+// The signs for the 3DS's buttons in the game's texts, one character each or a picture's name, and the player's own buttons in their place. docs/texts.md, "Buttons".
 #pragma once
 #include <cstdint>
 #include <functional>

@@ -8742,13 +8742,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play	
 002ED544	172	48		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658			
-002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0			
+002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play	
 002ED944	20				world	weak	related code 0.86, strength 1.0: neighbors			
 002ED958	20				lua	weak	related code 0.68, strength 1.5: callers			
 002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start	
 002EDAD0	20				unknown	none	no evidence			
 002EDAE4	424	40			unknown	none	no evidence			
-002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::play	cutscenes_in_play	
+002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step	cutscenes_in_play cutscene_skips_in_play	
 002EDDB8	156	8	create	667	enemies	high	class 0078EA70: create	src/game/world/damage_component.h CDamageComponent	damage registrations	
 002EDE54	196	4		667	enemies	high	class 0078EA70: accessor	src/game/world/damage_component.cpp CDamageComponent::set_layers	damage	
 002EDF18	8			667	enemies	high	class 0078EA70: vtable			
@@ -15298,11 +15298,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00499AB0	196	36		815	gui	high	file 815: reads its variable 00755564			
 00499B74	176	12		815	gui	high	file 815: between 00499AB0 and 00499C24			
 00499C24	272	32		815	gui	high	file 815: reads its variable 00755568			
-00499D34	16			815	gui	high	file 815: between 00499C24 and 0049A1F4			
+00499D34	16			815	gui	high	file 815: between 00499C24 and 0049A1F4	src/game/menus/ingame_menu.h CIngameMenu::tell_of_skip	ingame_menu_of_the_dump cutscene_skips_in_play	
 00499D44	480	4		815	gui	high	file 815: between 00499C24 and 0049A1F4			
 00499F24	720	32		815	gui	high	file 815: between 00499C24 and 0049A1F4			
 0049A1F4	212	20		815	gui	high	file 815: reads its variable 00755560			
-0049A2C8	16			815	gui	high	file 815: between 0049A1F4 and 0049A2E8			
+0049A2C8	16			815	gui	high	file 815: between 0049A1F4 and 0049A2E8	src/game/menus/ingame_menu.h CIngameMenu::tell_of_skip	ingame_menu_of_the_dump cutscene_skips_in_play	
 0049A2D8	16			815	gui	high	file 815: between 0049A1F4 and 0049A2E8			
 0049A2E8	160	20		815	gui	high	file 815: reads its variable 00755564			
 0049A388	912	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::tell_ability	message_window_of_the_dump items_in_play	
@@ -15319,7 +15319,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049B034	356	36		815	gui	high	file 815: reads its variable 00755574			
 0049B198	640	32		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B418	88			815	gui	high	file 815: between 0049B034 and 0049C714			
-0049B470	356	12		815	gui	high	file 815: between 0049B034 and 0049C714			
+0049B470	356	12		815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_skip_text	ingame_menu_of_the_dump cutscene_skips_in_play	
 0049B5D4	92	4		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B630	28			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::let_play_follow	hud_of_the_dump	
 0049B64C	348	28		815	gui	high	file 815: between 0049B034 and 0049C714			
@@ -18172,7 +18172,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059BF7C	28	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::clear	tree_steps, tree_steps_real	
 0059BF98	292				bosses	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::action_ended	actions actions_real	
 0059C0BC	132	4			bosses	likely	related code 0.87, strength 3.2: callers	src/game/graphics/animation_tree.cpp AnimationTree::control	gamma_lightning gamma_lightning_in_play	
-0059C140	28				unknown	none	no evidence			
+0059C140	28				unknown	none	no evidence	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play	
 0059C15C	272				graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/animation_tree.cpp AnimationTree::step	actions actions_real	
 0059C26C	16				graphics-engine	likely	related code 0.86, strength 4.8: neighbors, vtable, callees			
 0059C27C	8			893	graphics-engine	high	class 0079A238: vtable	src/game/camera/camera_fx.h CCameraFX::over	camera_shakes	
@@ -18186,7 +18186,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C3AC	4			898	graphics-engine	high	class 0079A4F4: vtable			0059C3B0
 0059C3B0	32	4		893	graphics-engine	high	class 0079A238: vtable			
 0059C3D0	60	8			unknown	none	no evidence			
-0059C40C	12				unknown	none	no evidence			
+0059C40C	12				unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play	
 0059C418	8		create	870	world	high	class 00799788: create			
 0059C420	704	96	fields	870	world	high	class 00799788: fields	src/game/tunables/world_tunables.cpp CTunableCutscene::declare	registrations	
 0059C6E0	16			870	world	high	class 00799788: vtable			
@@ -18197,7 +18197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C824	268	4			unknown	none	no evidence			
 0059C930	368	4			unknown	none	no evidence			
 0059CAA0	32	4			unknown	none	no evidence			
-0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data			
+0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play	
 0059CCC8	56	4			unknown	none	no evidence			
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059CD54	64		create	850	world	high	class 00798EF8: create			

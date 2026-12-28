@@ -221,6 +221,9 @@ sees nothing
 none 30
 a* free 300
 left+y* 60
+left+y* x<10400 60
+left 20
+none free 600                   # the scene of the seal, whole
 left+y* x<8500 120
 left+b 14
 left x<7900 40

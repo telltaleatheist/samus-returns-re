@@ -135,7 +135,9 @@ void make_cast(Take& take, const StringId& pack, const std::string& stem) {
     for (TakeActor& each : take.m_actors) {
         if (!all) break;
         const std::string name = std::string(each.m_who.c_str()) + "_CUTSCENE_" + cutscene, path = folder + "actors/" + each.m_who.c_str() + ".bmsad";
-        CEntity* const made = make_entity(game_entities(), name.c_str(), classes->use(StringId(name.c_str()), path.c_str()), kBeginsPlay | kFromStore | kFlag118 | kStaysOff);
+        CCharClass* const of = classes->use(StringId(name.c_str()), path.c_str());
+        CEntity* const made = make_entity(game_entities(), name.c_str(), of, kBeginsPlay | kFromStore | kFlag118 | kStaysOff);
+        if (of) classes->let_go(*of);                // the entity has a use of its own; with it the class goes, and the pack's files
         if (made) each.m_plays = std::make_shared<CastMember>(made);
         CAnimationComponent* const plays = made ? animation_of(*made) : nullptr;
         all = plays && plays->use_tree(StringId("system/animtrees/base.bmsat"));

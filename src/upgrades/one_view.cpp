@@ -19,6 +19,7 @@ constexpr ViewRect kWhole = {0, 0, 320, 240};
 constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
 constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
+constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
 constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
@@ -86,18 +87,28 @@ ViewRect OneView::map_place(const ViewRect& view, int width) const {
 }
 
 std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
-    if (!settings_.one || shown_ == Shown::kNothing) return {};
+    if (!settings_.one) return {};
     const double point = double(view.height) / kWhole.height;
     // Its middle, or its corner, is put in place below.
     const auto sized = [&](const ViewRect& part, int percent) { return ViewRect{view.x, view.y, part_of(part.width * point, percent), part_of(part.height * point, percent)}; };
+    std::vector<TouchPart> all;
+    const CDisplayObject* const skip = shown_ <= Shown::kHud && menu_of_play() ? menu_of_play()->m_skip_text.get() : nullptr;
+    if (skip && skip->m_own.m_enabled) {
+        ViewRect to = sized(kSkip, settings_.menu_size);
+        to.x += (view.width - to.width) / 2, to.y += part_of(view.height, settings_.skip_down) - to.height / 2;
+        all.push_back({kSkip, to});
+    }
+    if (shown_ == Shown::kNothing) return all;
     if (shown_ == Shown::kHud) {
         ViewRect to = sized(kHud, settings_.hud_size);
         to.x += part_of(view.width, settings_.hud_across), to.y += part_of(view.height, settings_.hud_down);
         const CDisplayObject* const cross = menu_of_play() ? menu_of_play()->m_abilities.get() : nullptr;
-        if (!cross || !cross->m_own.m_enabled) return {{kHud, to}};
+        all.push_back({kHud, to});
+        if (!cross || !cross->m_own.m_enabled) return all;
         ViewRect below = sized(kCross, settings_.hud_size);
         below.x = to.x, below.y = to.y + to.height;
-        return {{kHud, to}, {kCross, below}};
+        all.push_back({kCross, below});
+        return all;
     }
     if (shown_ == Shown::kTitle) {
         ViewRect to = sized(kPressStart, settings_.menu_size);

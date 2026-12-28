@@ -60,6 +60,7 @@ struct Take {
     void begin();                                    // @ 0x001BA3F4
     void step(float delta);                          // @ 0x001BAB74
     void end();                                      // @ 0x0013FFB4
+    bool skip();                                     // whether it is over then. @ 0x0059CAC0
     // Where the scene is heard from, between the camera and what it looks at. Inline in 0x001BAB74
     Vector3 ear_between(const Vector3& from, const Vector3& to);
 
@@ -100,9 +101,11 @@ struct Take {
     float m_ear_share = -1.0f;                       // +0x154, of the way from the camera to the target
     bool m_keeps_slanted_view = true;                // +0x158
     float m_slanted_view_before = 0;                 // +0x15C
-    // +0x160 not kept, 48 bytes: the game's camera and the controller that has the file, which ours looks for each time; the rest isn't known
+    // +0x160 not kept, 48 bytes: the game's camera and the controller that has the file, which ours looks for each time; the take's pack and its twin
     String m_name;                                   // +0x190, the file
-    // +0x1A4 not kept, 100 bytes: what of the music and the sounds ends with it, the frames at which it stands, texts by name and an ear of its own
+    // +0x1A4 not kept, 3 bytes: what of the music and the sounds ends with it
+    bool m_comes_back = true;                        // +0x1A7, the picture, by itself after a skip
+    // +0x1A8 not kept, 96 bytes: the frames at which it stands, texts by name and an ear of its own
     bool m_about_camera = false;                     // +0x208, it is drawn from where the camera is
 
  private:
@@ -127,8 +130,10 @@ class Cutscenes {
     bool launch(const String& name);
     bool plays() const { return m_plays; }           // not while the script at a take's end is called
     bool is_skipping() const { return m_is_skipping; }
-    // Once in a step of the world, before the entities, while one plays. In the place of 0x002EDC8C
-    void step(float delta) { m_take.has_cast() ? play(delta) : pass_over(); }
+    // Once in a step of the world, before the entities, while one plays. @ 0x002EDC8C
+    void step(float delta);
+    // The player pressed START. The first time a text says that the next one skips it. @ 0x002ED658
+    void ask_to_skip();
     const Take& take() const { return m_take; }
     // Who takes steps while a cutscene plays, when nobody else does. Once a take has begun, from its next step on; else at once.
     void step_too(CEntity& entity);                  // @ 0x00183958
@@ -137,7 +142,9 @@ class Cutscenes {
 
  private:
     void play(float delta);                          // @ 0x002ECE90
-    void pass_over();                                // 0x002ECAD4 with 0x0059CAC0 and 0x002ECE90
+    void pass_over();                                // the same with 0x0059CAC0, for one that isn't ported
+    void step_skip(float delta);                     // the picture goes dark, then all takes are skipped at once. @ 0x002ECAD4
+    void tell_of_skip(bool tells);                   // the text comes, for 2 seconds, or goes. Inline where it is asked for
     void take_is_over();                             // the second half of 0x002ECE90
     void let_step_too();                             // @ 0x002ED2E8
     void finish();                                   // the last take is over. @ 0x002ED96C
@@ -147,7 +154,11 @@ class Cutscenes {
     bool m_plays = false;                            // that there is one there
     std::vector<EntityHandle> m_stepped;             // +0x34
     std::vector<EntityHandle> m_stepped_soon;        // +0x4C
+    // +0x60 not kept, 28 bytes: where the camera is, which way it looks and how wide it sees, for three functions of the scripts that aren't ported (0x0023E74C, 0x0023E6F0, 0x0023E728)
     bool m_player_told = false;                      // +0x7C
+    bool m_skips = false;                            // +0xC38, from the second press until it is done
+    float m_dark_in = 0;                             // +0xC3C, seconds until the picture is dark
+    float m_asks_for = 0;                            // +0xC40, seconds in which a second press skips
     bool m_is_skipping = false;                      // +0xC44, while the scripts of one that is skipped are called: no fade begins
 };
 extern Cutscenes g_cutscenes;

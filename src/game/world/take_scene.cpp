@@ -13,6 +13,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
 #include "game/graphics/camera_animation.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
@@ -71,7 +72,7 @@ bool Take::someone_stands_for_player() const {
 }
 
 // Left out, as no take that is played needs it: things of the level that are hidden (0x001D80A0, 0x001B7A8C), the scene's layers (0x0019B240, 0x0019B2E4) and its lights
-// (0x00173844), and that the clock begins anew (0x001BAB70), which with ours has a step's length all the same. FIX (A): without a camera there is no scene.
+// (0x00173844), that its packs are unlocked until it ends (0x0019CBA0), of which ours has read all by then, and that the clock begins anew (0x001D08EC), which with ours has a step's length all the same. FIX (A): without a camera there is no scene.
 void Take::begin() {
     m_is_over = m_went_to_its_end = false;
     if (m_is_under_way) return;
@@ -323,6 +324,27 @@ void Take::actor_ends(TakeActor& actor) {
         if (CComponent* const part = other->way(Way::kAI)) part->enable(true);
     if (std::exchange(actor.m_movement_is_off, false))
         if (CComponent* const part = other->way(Way::kMovement)) part->enable(true);
+}
+
+// The take runs to its end at once. Of what its actors set off, what is sure to come and what comes at an action's end are left out by the original itself; anything else comes.
+// Left out: that the sub-area's surroundings come back (0x00164658), which nothing ported changes in a take.
+bool Take::skip() {
+    TakeActor* const first = main();
+    if (!m_can_be_skipped || !first) return false;
+    if (*m_skip_script.c_str()) script::call(m_skip_script.c_str());
+    constexpr uint32_t kUntold = 1u << uint32_t(ActionMoment::kSureEvent) | 1u << uint32_t(ActionMoment::kEnded);
+    const auto each_tree = [this](auto what) {
+        for (const TakeActor& each : m_actors)
+            if (const CAnimationComponent* const plays = animation_of(*each.m_plays->m_entity); plays && plays->m_tree) what(plays->m_tree->m100);
+    };
+    each_tree([](uint32_t& told) { told &= ~kUntold; });
+    const CAnimationComponent* const plays = animation_of(*first->m_plays->m_entity);
+    if (const Action* const action = plays ? plays->action_in(kBody) : nullptr) {
+        step(canonical(canonical(canonical(static_cast<float>(action->frames) * kFrame) - kFrame) - plays->seconds_in(kBody)));
+        step(0x1.555556p-2f);                        // a third
+    }
+    each_tree([](uint32_t& told) { told |= kUntold; });
+    return m_is_over;
 }
 
 // Left out: the ear of a take that has one of its own.
