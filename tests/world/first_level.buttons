@@ -251,7 +251,7 @@ left 30
 right ground 40
 none 5
 right+y* x>-1540 60
-none message 60
+none message 900                # the scene of the first larva, whole, comes before it
 mark larva_message
 expect light
 
@@ -310,7 +310,7 @@ r+y* 12
 none 20
 up 6
 left x<-2900 60
-none 20
+none 70                         # what flies there must be out of the way
 left+b 12
 left x<-3150 40
 left x<-3600 80
@@ -592,7 +592,7 @@ mark last_room
 right+y* x>7360 90
 none message 200
 mark elevator_asks
-came nothing hud nothing hud ride     # the picture was black twice
+came nothing hud nothing hud nothing hud ride     # the picture was black three times
 none 20
 a* area 1200
 none 30

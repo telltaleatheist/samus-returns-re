@@ -96,6 +96,10 @@ A look is one of the level's surroundings by name ([graphics.md](graphics.md)). 
 Samus's actor from then on: event 85 shows or hides the model of whose animation it is (0x3A8B74, in "Visible"). In frame 70 a glow over her and a burst are shown once, out of the scene's own pack. Then the level's camera has her again, and the ability's message comes.
 **Missing in ours is only what is heard:** 68 and 82, which end the music (0x172CA4), and 244.
 
+**The first larva** (`intrometroidlarvasurface`), 775 frames, begun by the script as Samus comes through `Door009` (`LaunchIntroMetroidLarvaSurfacePresentation`); it can't be skipped. The camera is there at once and goes back in 1.5 seconds. Samus stands for the player; the larva and the Hornoad stand for nobody.
+She looks at what her suit shows her, the camera goes down through the rock, and the larva, hidden from frame 1 on (event 81) and seen from frame 310 (80), takes its prey, whose colors go. From frame 660 the picture goes dark, and in 681 it comes back to her (56, 57).
+**Missing in ours:** its sounds and music (55, 67, 82), and what the script asks of the radar for Metroids on the lower screen, to blink slowly meanwhile (`MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48): the radar isn't ported.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 237, the level's music again; 47, the wait for a button; and 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -165,6 +169,7 @@ Of one that is passed over:
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
 - `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. The Scan Pulse too: when the ball is seen and when she, and that the two effects of frame 70 are there. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
-- `scene_ends_in_play`: six cutscenes of the first level, three of them played and three passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
+- `creature_scenes_in_play`: those with creatures, begun by the level's script: how long each take is, in which steps each actor is seen, that nobody is seen beside the actor who stands for them, the dark, where she stands, and that she can walk after it.
+- `scene_ends_in_play`: six cutscenes of the first level, four of them played and two passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

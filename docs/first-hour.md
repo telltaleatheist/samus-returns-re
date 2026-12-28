@@ -19,7 +19,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 | 10 | the seal, `LE_ChozoUnlockAreaDNA`: seen, but of no use yet | "The seal" | stands there |
 | 11 | past `Door004`, which wants a charged shot, by a tunnel for the ball | the ball, and an edge from which only the ball has room ([movement.md](movement.md)) | does it |
 | 12 | `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_ScanningPulse` and the cloud `TG_SpecialEnergyCloud`, which fills up Aeion | "The Scan Pulse" | there, with its cutscene, and she can use it: [abilities.md](abilities.md). Its sounds are missing |
-| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene is passed over; the message comes |
+| 13 | `Door009`, a larva's cutscene, a checkpoint and a message | `GUI.LaunchMessageSequence` 0x236C40 with 0x487470 (1.6 KB) | the cutscene plays, without its sounds, [cutscenes.md](cutscenes.md); the message comes |
 | 14 | `LE_EnergyRecharge` | as 6 | does it |
 | 15 | `LE_SaveStation_002` | as 9 | does it |
 | 16 | **the first Metroid**, `SP_Alpha_001`, an `alphanewborn`; `Door013` is shut while it lives | "The first Metroid" | does it: the fight begins, the door shuts, it rams her and lays its mines, missiles kill it, the door opens, and she takes its DNA. What is left out: [alpha.md](alpha.md) |

@@ -60,7 +60,10 @@ template <size_t kWhich> bool scene(uint32_t since) {
     const std::string name = its.name;
     if (!since && its.trigger) put(one_called(its.trigger)->place.place());
     else if (!since) put({its.x + (its.x > 0 ? -150.0f : 150.0f), its.y + 60, 0});
-    if (!over && since == 90 && !its.trigger && !was_played(its.last)) script::call("Game.LaunchCutscene", {its.file}), g_cutscenes.step(1.0f / 30);   // before whoever it leaves moves on
+    static bool begun = false;
+    const bool message = menu().m_message.m_is_open;   // that the scene before left
+    if (!begun) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_EAST, message && since % 8 < 4), SDL_UpdateJoysticks();
+    if (!begun && since >= 90 && !message && !its.trigger && !was_played(its.last)) begun = true, script::call("Game.LaunchCutscene", {its.file}), g_cutscenes.step(1.0f / 30);   // before whoever it leaves moves on
     if (!over) {
         if (!was_played(its.last)) return false;
         over = since;
@@ -74,10 +77,10 @@ template <size_t kWhich> bool scene(uint32_t since) {
     std::printf("  40 steps later she is at %.1f %.1f, does %s\n", double(at().x), double(at().y), actions_of(who()).c_str());
     return true;
 }
-const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 300, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 300, scene<3>}};
+const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 300, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 1700, scene<3>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("scene-ends-in-play", 2300, 1 + 6 * 2 + 3); }
+int main() { return play("scene-ends-in-play", 3900, 1 + 6 * 2 + 3); }
