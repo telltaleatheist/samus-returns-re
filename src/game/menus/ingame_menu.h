@@ -82,6 +82,7 @@ class CIngameMenu : public CDisplayObjectContainer {
 
     // Goes to a state, at once or by way of what both states do while it changes. One that isn't ported isn't gone to: the log says which.
     // @ 0x0049E630
+    void say_what_was_found(const StringId* area);        // null: nothing. @ 0x00485FD0
     void go_to_state(int32_t number, bool by_a, bool at_once, bool waits_longer);
 
     void rest();                                          // goes to state 1, unless it is there. @ 0x00451400
@@ -330,7 +331,6 @@ class CIngameMenu : public CDisplayObjectContainer {
     void choose_pause_button(PauseButton which, bool at_once, bool accepted, bool up);   // @ 0x0048A04C
     void enter_pause();                                   // @ 0x0049EF60
     void name_area();                                     // of the map that is shown. Of 0x0046DB44
-    void say_what_was_found(const StringId* area);        // null: nothing. @ 0x00485FD0
     void show_her_map();                                  // again, as the menu closes. In 0x0049E4D0, 0x004506E0, 0x00489F44
     void leave_pause();                                   // @ 0x0049E4D0
     void step_pause(float seconds);                       // @ 0x0044DE58
@@ -434,6 +434,11 @@ class CIngameMenu : public CDisplayObjectContainer {
 
 // Ours: opens the page where the controls are set up. The program sets it if there is one.
 extern std::function<void()> g_open_controls_page;
+// Ours: opens the map with the cursor for the player's pins, over the pause menu. The program sets it with its map.
+extern std::function<void()> g_open_pins_page;
+
+// What the legend says under that sign, as a key of the game's texts; "???" while she doesn't know it, and null for one that isn't in it.
+const char* legend_text_of(const StringId& sign);
 
 // Makes the pause menu under the menus' root and keeps it in `menu`. @ 0x00250CAC
 void make_ingame_menu(ObjectRef& menu);

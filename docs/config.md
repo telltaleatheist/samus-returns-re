@@ -32,6 +32,9 @@ fails instead of writing among a player's files.
 | `[map] whole_width`, `whole_height` | 92, 90 | how large the whole map is, in percent of the view, 20 to 100 |
 | `[map] whole_zoom` | 160 | how large its squares get at most, to fill it, in percent of those on the 3DS, 25 to 400 |
 | `[map] whole_ground` | 88 | how much its background hides of the game, in percent, 0 to 100 |
+| `[map] cursor_zoom` | 60 | how large the whole map's squares are at least, to point at them, in percent of those on the 3DS, 25 to 400. Where the map doesn't fit then, it moves along with the cursor |
+| `[map] cursor_speed` | 12 | how many squares its cursor goes in a second while a direction is held, 1 to 30 |
+| `[map] list_height` | 6 | how high a row of the list of pins is, in percent of the view's height, 3 to 12 |
 | `[view] one` | `true` | the game's view fills the window and what was on the 3DS's lower screen lies over it ([one-view.md](one-view.md)). `false`: both screens, one below the other |
 | `[view] wide` | `true` | with one view: it is as wide as 16 to 9, with a little more of the world at both sides ([wide-view.md](wide-view.md)). `false`: 5 to 3, as on the 3DS |
 | `[view] hud` | `true` | energy, missiles and Aeion are seen while you play |

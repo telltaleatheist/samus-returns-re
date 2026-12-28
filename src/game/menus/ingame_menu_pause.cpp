@@ -181,12 +181,17 @@ void CIngameMenu::change_pause(float seconds) {
     if (is_change_over()) end_change();
 }
 
+// FIX (B): the button for the pins opens our map with its cursor, in place of state 17, where they are dragged over the lower screen.
 void CIngameMenu::accept_pause() {
     m_accept.press(false);
     play_menu_sound(kAcceptSound);
     static constexpr int32_t kPages[] = {kWorldMapPage, kAmiiboPage, kOptions, kMarkersPage, kLegendPage};   // left out: the message of state 22 before the second and the fourth
     const auto which = m_chosen - m_pause_buttons.data();
     if (which < 0 || which >= std::ssize(m_pause_buttons)) return;
+    if (kPages[which] == kMarkersPage) {
+        if (!g_open_pins_page) return log_once("The pause menu was asked for the map's pins, and this run has no map for them");
+        return g_open_pins_page();
+    }
     if (find_state(kPages[which])) choose_pause_button(PauseButton(which), false, true, false);
     go_to_state(kPages[which], true, false, true);
 }
@@ -281,6 +286,7 @@ void CIngameMenu::restart(bool at_save) {
 }
 
 std::function<void()> g_open_controls_page;
+std::function<void()> g_open_pins_page;
 
 // Not while the game is paused, a cutscene plays or the picture fades, nor while she is dead or does what START may not break into. Left out: the tutorials' queue
 // (of the object at *0x0076F220), and a switch of the game's (+0xC61 of *0x0076F320).

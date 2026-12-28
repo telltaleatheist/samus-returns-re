@@ -26,6 +26,9 @@ struct MapSettings {
     int whole_width = 92, whole_height = 90;
     int whole_zoom = 160;                         // the largest that it gets to fill its place
     int whole_ground = 88;
+    int cursor_zoom = 60;                         // the least that the whole one's squares are, to point at them
+    int cursor_speed = 12;                        // squares a second while a direction is held
+    int list_height = 6;                          // of a row of the pins' list
 };
 
 // One view in place of the 3DS's two screens, ours. In whole percents of the view's height, if nothing else is said.

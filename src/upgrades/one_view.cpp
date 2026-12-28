@@ -108,7 +108,7 @@ ViewRect OneView::map_place(const ViewRect& view, int width) const {
 
 std::vector<TouchPart> OneView::over_map(const ViewRect& view) const {
     const CIngameMenu* const menu = menu_of_play();
-    if (!settings_.one || shown_ != Shown::kMenu || !menu || menu->m_state != CIngameMenu::kPause || menu->m_is_changing || !menu->m_percent.get() || !menu->m_percent.get()->m_own.m_enabled) return {};
+    if (!settings_.one || shown_ != Shown::kMenu || (g_map_view && g_map_view->is_open()) || !menu || menu->m_state != CIngameMenu::kPause || menu->m_is_changing || !menu->m_percent.get() || !menu->m_percent.get()->m_own.m_enabled) return {};
     const ViewRect screen = parts(view)[0].to;
     const auto across = [&](int points) { return screen.x + int(std::lround(double(screen.width) * points / kWhole.width)); };
     const auto down = [&](int points) { return screen.y + int(std::lround(double(screen.height) * points / kWhole.height)); };

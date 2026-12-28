@@ -151,6 +151,7 @@ program("samus_model", **MODELS, arguments=["suits"], needs=["MSR_CODE_BIN"], fi
 program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
 program("pause_in_play", target="pause_in_play_probe", needs=["MSR_DUMP"])
+program("map_pins_in_play", target="map_pins_in_play_probe", needs=["MSR_DUMP"])
 program("ball_in_play", target="ball_in_play_probe", needs=["MSR_DUMP"])
 program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
 program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])
@@ -283,6 +284,8 @@ program("minimap_drawing", target="minimap_probe", script="tests/world/minimap_d
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py"])
 program("minimap_drawing_real", target="minimap_probe", script="tests/world/minimap_drawing.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tools/packs.py"])
+program("minimap_pins", target="minimap_probe", script="tests/world/minimap_pins.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py", "tests/world/minimap_signs.py", "tests/world/minimap_drawing.py"])
 program("minimap_wave", target="minimap_probe", script="tests/world/minimap_wave.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/minimap.py"])
 program("boss_checkpoints", target="boss_checkpoints_probe", script="tests/world/boss_checkpoints.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("boss_fight", target="boss_fight_probe", script="tests/world/boss_fight.py", needs=["MSR_CODE_BIN"],

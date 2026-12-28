@@ -76,6 +76,22 @@ CSprite* add_sprite(CDisplayObjectContainer& to, const std::string& name, const 
 
 }  // namespace
 
+const char* legend_text_of(const StringId& sign) {
+    static const StringId kLegend("Legend");
+    // One that is in heat or in poison looks otherwise, and the legend has doors by their right half.
+    std::string picture = sign.c_str();
+    for (const char* const look : {"heat", "hspec", "poison"})
+        if (picture.ends_with(look)) picture.resize(picture.size() - std::string_view(look).size());
+    if (picture.starts_with("door") && picture.ends_with("left")) picture.replace(picture.size() - 4, 4, "right");
+    for (size_t i = 0; i < kLegendSigns; ++i) {
+        if (picture != kSigns[i].m_picture) continue;
+        int32_t kept = 0;
+        g_game->m_board.get(kLegend.hash(), StringId(kSigns[i].m_picture), &kept);
+        return kept == 2 || i == 0 || picture == "item_ship" ? kSigns[i].m_text : "???";
+    }
+    return nullptr;
+}
+
 // In 0x0045648C.
 void CIngameMenu::find_list() {
     CDisplayObjectContainer* const middle = m_middle.get();

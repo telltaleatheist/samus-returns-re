@@ -152,6 +152,21 @@ Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row) {
     return {canonical(kMapSquare.x * static_cast<float>(column) - kMapSquare.x), canonical(kMapSquare.y * static_cast<float>(map.m_rows - row - 1) - kMapSquare.y)};
 }
 
+Color pin_color(uint8_t kind) {
+    switch (kind) {                                          // @ 0x00794C14 to 0x00794C54
+        case 0x81: return {1, 0.33f, 0.33f, 1};
+        case 0x82: return {0.25f, 0.9f, 0.25f, 1};
+        case 0x84: return {1, 1, 0.33f, 1};
+        case 0x88: return {0.5f, 0.75f, 1, 1};
+        case 0x90: return {0.33f, 0.33f, 1, 1};
+        default: return {1, 1, 1, 1};
+    }
+}
+
+Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row) {
+    return {canonical(static_cast<float>(column) * kMapSquare.x), canonical(canonical(static_cast<float>(map.m_rows - row - 1) * kMapSquare.y) - 0.020833f)};
+}
+
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     static const StringId kNoWays("secret0000"), kHerMark("playericon");
     std::vector<MapPicture> layers[4];
@@ -186,6 +201,10 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
         if (ways && !is_unseen(*cell))
             layers[1].push_back({in_the_middle(square_place(its.m_data, square), no_ways ? size_of(*no_ways) : kMapSquare), kWaysSize, *ways->m_frames.begin(), ways_color(map, *cell, color)});
     }
+    static const StringId kPin(kPinPicture);
+    if (const SpriteItem* const pin = item_of(kPin))
+        for (size_t i = 0; i < MinimapScenario::kPins; ++i)
+            if (its.m_pin_kinds[i] >= 0x80) layers[3].push_back({pin_place(its.m_data, its.m_pin_columns[i], its.m_pin_rows[i]), kPinSize, *pin->m_frames.begin(), pin_color(its.m_pin_kinds[i])});
     if (map.m_last_column >= 0 && map.m_last_row >= 0)
         if (const SpriteItem* const mark = item_of(kHerMark)) {
             Color color = her_mark_color(seconds);

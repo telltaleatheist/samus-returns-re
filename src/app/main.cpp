@@ -36,6 +36,7 @@
 #include "platform/input/button_names.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
+#include "upgrades/map_cursor.h"
 #include "upgrades/station_choice.h"
 
 namespace {
@@ -247,6 +248,10 @@ int main(int argc, char** argv) {
         msr::g_station_choice_help = [&] {
             const auto name = [&](uint64_t button) { return msr::button_name(button, input.in_use(), input.playing(), strings); };
             return widened(strings.text({"map.station_choice", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}));
+        };
+        msr::g_map_words = [&](const std::string& what) {
+            const auto name = [&](uint64_t button) { return msr::button_name(button, input.in_use(), input.playing(), strings); };
+            return widened(what == "help" ? strings.text({"map.help", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}) : strings.text({"map." + what, {}}));
         };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         std::unique_ptr<msr::ControlsPage> controls_page;

@@ -2883,7 +2883,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018CE00	76				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_object.cpp	widget_inside_0018CE00	
 0018CE4C	232				gui	likely	related code 0.86, strength 3.2: callers, neighbors	src/game/menus/widget_properties.cpp	widget_set_up_0018CE4C	
 0018CF34	204	8			gui	likely	related code 0.97, strength 3.6: callers, neighbors	src/game/menus/main_menu.h		
-0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54			
+0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54	src/game/minimap/minimap_drawing.cpp pin_place	minimap_pins	
 0018D330	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018D360	524				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
 0018D56C	448	8			gui	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/minimap/minimap_scenario.cpp keep	minimap minimap_real	
@@ -15911,18 +15911,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E49FC	4352	28		818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.cpp	menu_scripts	
 004E5AFC	64		create	822	gui	high	class 00797FE8: create			
 004E5B3C	100	8		822	gui	high	class 00797FE8: vtable			
-004E5BA0	184	8		822	gui	high	file 822: between 004E5B3C and 004E5C58			
+004E5BA0	184	8		822	gui	high	file 822: between 004E5B3C and 004E5C58	src/game/minimap/minimap_scenario.cpp MinimapScenario::remove_pin	minimap_pins	
 004E5C58	200	20		822	gui	high	class 00797FE8: vtable			
 004E5D20	24			822	gui	high	class 00797FE8: vtable			
 004E5D38	104	20		815	gui	high	file 815: reads its variable 00794C54			
-004E5DA0	140	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
+004E5DA0	140	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/minimap/minimap_scenario.cpp MinimapScenario::remove_pins	minimap_pins	
 004E5E2C	120	20			gui	likely	related code 1.00, strength 2.0: neighbors			
 004E5EA4	1516	48		822	gui	high	file 822: reads its variable 00756250			
 004E6490	4		fields	822	gui	high	class 00797FE8: fields			
 004E6494	456	20		822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp visit_all	minimap minimap_real	
-004E665C	244			822	gui	high	file 822: between 004E6490 and 004E697C			
-004E6750	68			822	gui	high	file 822: between 004E6490 and 004E697C			
-004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp MinimapScenario::count_free_pins	pause_menu_of_the_dump	
+004E665C	244			822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp MinimapScenario::pin_at	minimap_pins	
+004E6750	68			822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp MinimapScenario::has_pin_at	minimap_pins	
+004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp MinimapScenario::count_free_pins	pause_menu_of_the_dump minimap_pins	
 004E67F0	396	4		822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_signs.cpp open_way_between	minimap_signs minimap_signs_real	
 004E697C	8		create	822	gui	high	class 00798044: create			
 004E6984	724	108	fields	822	gui	high	class 00798044: fields	src/game/tunables/world_tunables.cpp CTunableMinimapScenario::declare	registrations	
@@ -15944,7 +15944,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EBDE8	7176	64			gui	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
 004ED9F0	84	4			gui	likely	inside the block of GUI code	src/game/minimap/minimap.cpp stop_wave_clock	minimap_wave	
 004EDA44	1104	12		822	gui	high	class 00797FE8: vtable	src/game/minimap/minimap_scenario.cpp step_lit	minimap_wave	
-004EDE94	112			822	gui	high	file 822: between 004EDA44 and 004EDF04			
+004EDE94	112			822	gui	high	file 822: between 004EDA44 and 004EDF04	src/game/minimap/minimap_scenario.cpp MinimapScenario::add_pin	minimap_pins	
 004EDF04	100			822	gui	high	class 00797FE8: vtable			
 004EDF68	16			822	gui	high	class 00797FE8: vtable			
 004EDF78	468	4		822	gui	high	class 00797FE8: vtable			

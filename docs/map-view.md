@@ -3,7 +3,7 @@
 On the 3DS the map is on the lower screen all the time. Here there is one screen, so ours puts it over the game's view, in `src/upgrades/map_view.h`:
 
 - **a small one** in the upper right corner while she plays, with the square that she is in in its middle. It is 30 percent of the view wide and 34 high, and shows about 11 by 7 squares, a little larger than on the 3DS;
-- **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`. The same lies between the bars of the pause menu that START opens, where the 3DS has its map ([one-view.md](one-view.md)); there it comes and goes with the menu, and its own button does nothing. It is the map of the area that was chosen on the map of the world, if one was ([menus.md](menus.md), "The map of the world"), and her sign is only on her own.
+- **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`. The same lies between the bars of the pause menu that START opens, where the 3DS has its map ([one-view.md](one-view.md)); there it comes and goes with the menu, and its own button does nothing; the menu's button for the pins gives it the cursor. It is the map of the area that was chosen on the map of the world, if one was ([menus.md](menus.md), "The map of the world"), and her sign is only on her own.
 
 What is on it, where and in which color is the original's ([minimap.md](minimap.md), "How it is drawn"): `map_pictures` says it and `MapView` draws it, with the original's texture. Only the background and the line around it are ours.
 Places and sizes are settings, `[map]` in [config.md](config.md). They are in percent of the view, so they hold for a window of any size. A square is a whole number of pixels wide, so that its lines are all as thick.
@@ -26,6 +26,19 @@ A cutscene that isn't ported is passed over within one step, and hides the small
 **The whole one holds the game still.** The main loop asks for no frame of the game until it is closed: no step, no time, no sound that begins. Its own button closes it, and so does B, which goes back in the menus.
 What was pressed while it was open isn't shown to the game until it is let go and pressed again, so the B that closes it is no jump. What the game knew as held before and is still held goes on: a charge isn't let go. The sticks count at once
 (`PcInput::game_waits`, `game_goes_on`).
+
+## The cursor and the pins
+
+The whole map has a cursor, a frame around one square, on hers at first (`src/upgrades/map_cursor.h`). With it the player's pins are placed, by a small list as in Metroid Dread, and not dragged as on the 3DS. What a pin is, how many there can be and where one may lie are the original's rules ([minimap.md](minimap.md), "Pins"), and the save keeps them as the original's does.
+
+- **The stick, the D-pad or their keys** move it, square by square, slantwise too, and on while one is held (`cursor_speed`). It stays in the box around what she knows. A direction that was held as the map opened counts once it was let go.
+- **A opens the list** beside the square: the five pins, with how many are left. On a pin it has that one's color chosen; another takes its place, and "Remove this pin" is there too. "Remove all" is there as soon as the map has a pin, and asks first, with no chosen. The colors are dark where none can be placed: on a square that she doesn't know, or with all ten on the map. The frame is gray where A would open nothing.
+- **B closes the list first, then the map.** The map's own button closes both.
+- **Below the map** stands what lies in the square, by the legend's words, with ??? for what she doesn't know yet, and what the buttons do. An elevator isn't named, as the legend doesn't have it.
+- **By the pause menu:** its button for the pins gives the map between the bars the cursor, also that of another area that was chosen on the map of the world. B leads back to the menu.
+- **The size:** a square is at least `cursor_zoom` percent of the 3DS's. A map that doesn't fit then moves along with the cursor. The largest of the game's are, once all of one is known.
+
+The list's heading, "remove all" and its question are the game's own texts; the rest is ours, `map.help`, `map.pin.1` to `map.pin.5` and `map.remove` in `shared/strings.csv`. **Left out:** the menu's sounds for pins are asked for, but not heard yet, as all of the menus'; the lesson before the first pin, which is about dragging.
 
 ## When a creature is behind it
 
@@ -50,6 +63,7 @@ As it closes, the map is that of her level again, and she is on it. **Left out:*
 
 ## Tests
 
+- **`map_pins_in_play`** has the cursor and the list in the first level, by a gamepad and by keys: pins placed, changed and removed, the tenth and an eleventh, all of them at once, kept with a checkpoint and back from it, and the way over the pause menu. **`minimap_pins`** compares the rules with the original's.
 - **`teleporter_in_play`** has the choice, by the gamepad's buttons.
 
 - **`map_in_first_level`** plays the first level to a door after its first save station, by buttons alone, and says at each place of the table but a cutscene, another level and her death which of the two maps is there. She doesn't move while the whole one is open, and B doesn't make her jump.

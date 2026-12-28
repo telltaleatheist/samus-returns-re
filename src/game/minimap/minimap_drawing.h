@@ -39,8 +39,13 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 // Her own mark's, which comes and goes. In 0x00511B24
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
+// One of the player's pins, by its kind: half a square above its own, for its tip to be in the middle. @ 0x0018D000
+Color pin_color(uint8_t kind);
+Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row);
+inline constexpr Vector2 kPinSize{0.03125f, 0x1.5553fp-5f};
+inline constexpr const char* kPinPicture = "Marker_A";       // 0x00707BE8
 
-// All of the map that is shown, without the player's own marks and the flashes about something that was found. `seconds` moves her mark. Empty
+// All of the map that is shown, without the flashes about something that was found. `seconds` moves her mark. Empty
 // without a map. @ 0x0016A454, 0x0016A700, 0x0016A954
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds);
 

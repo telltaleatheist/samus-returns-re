@@ -343,6 +343,7 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
+  src/upgrades/map_cursor.cpp
   src/upgrades/map_view.cpp
   src/upgrades/one_view.cpp
   src/upgrades/panel.cpp
@@ -731,6 +732,9 @@ target_include_directories(samus_dies_probe PRIVATE tests/graphics)
 add_executable(pause_in_play_probe EXCLUDE_FROM_ALL tests/world/pause_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(pause_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(pause_in_play_probe PRIVATE tests/graphics)
+add_executable(map_pins_in_play_probe EXCLUDE_FROM_ALL tests/world/map_pins_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(map_pins_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(map_pins_in_play_probe PRIVATE tests/graphics)
 add_executable(ball_in_play_probe EXCLUDE_FROM_ALL tests/world/ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ball_in_play_probe PRIVATE tests/graphics)

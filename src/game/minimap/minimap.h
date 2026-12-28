@@ -57,7 +57,14 @@ class MinimapScenario {
     void find_metroid(const StringId& entity);                 // @ 0x001F6750
     void see_or_update(MinimapCell& cell);
     MinimapCell* cell_with(uint32_t kind, const StringId& entity);
+    // The player's pins. docs/minimap.md, "Pins"
     int32_t count_free_pins() const;                           // @ 0x004E6794
+    uint8_t pin_at(int32_t column, int32_t row) const;         // its kind; 0: none. @ 0x004E665C
+    bool has_pin_at(int32_t column, int32_t row) const;        // also in the first square of all as long as one is free, for a free one says 0, 0. @ 0x004E6750
+    bool can_hold_pin(int32_t column, int32_t row);            // she knows a square there, and has none in it. In 0x00489134
+    void add_pin(int32_t column, int32_t row, uint8_t kind);   // nothing if none is free. @ 0x004EDE94
+    void remove_pin(int32_t column, int32_t row);              // @ 0x004E5BA0
+    void remove_pins();                                        // all of them. @ 0x004E5DA0
     std::pair<uint32_t, uint32_t> count_items() const;         // all, and those taken. @ 0x005CB974
 
     // What the Scan Pulse lights up. docs/minimap.md, "The Scan Pulse"
@@ -73,8 +80,9 @@ class MinimapScenario {
     bool m_pins_changed = true;                                // +0x139
     std::vector<MinimapCell> m_cells;                          // +0x13C, row after row
     std::vector<LitSquare> m_lit;                              // +0x154
-    // The ten marks that a player can put on it: columns, rows, kinds.
+    // The ten pins that a player can put on it: columns, rows, kinds.
     static constexpr size_t kPins = 10;
+    static constexpr std::array<uint8_t, 5> kPinKinds{0x81, 0x82, 0x84, 0x88, 0x90};   // as the lower screen has them from left to right: each is another color
     std::array<uint8_t, kPins> m_pin_columns{};                // +0x1CC
     std::array<uint8_t, kPins> m_pin_rows{};                   // +0x1D6
     std::array<uint8_t, kPins> m_pin_kinds{};                  // +0x1E0, from 0x80 on: it is on the map

@@ -21,6 +21,45 @@ int32_t MinimapScenario::count_free_pins() const {
     return int32_t(std::ranges::count_if(m_pin_kinds, [](uint8_t kind) { return kind < 0x80; }));
 }
 
+uint8_t MinimapScenario::pin_at(int32_t column, int32_t row) const {
+    for (size_t i = 0; i < kPins; ++i)
+        if (m_pin_columns[i] == column && m_pin_rows[i] == row) return m_pin_kinds[i];
+    return 0;
+}
+
+bool MinimapScenario::has_pin_at(int32_t column, int32_t row) const {
+    for (size_t i = 0; i < kPins; ++i)
+        if (m_pin_columns[i] == column && m_pin_rows[i] == row) return true;
+    return false;
+}
+
+bool MinimapScenario::can_hold_pin(int32_t column, int32_t row) {
+    const MinimapCell* const its = cell(column, row);
+    return its && its->m_square && its->m_state != 0 && its->m_state != 4 && its->m_state != 8 && !has_pin_at(column, row);
+}
+
+void MinimapScenario::add_pin(int32_t column, int32_t row, uint8_t kind) {
+    if (const auto free = std::ranges::find_if(m_pin_kinds, [](uint8_t each) { return each < 0x80; }); free != m_pin_kinds.end()) {
+        const auto at = size_t(free - m_pin_kinds.begin());
+        m_pin_columns[at] = static_cast<uint8_t>(column), m_pin_rows[at] = static_cast<uint8_t>(row), m_pin_kinds[at] = kind;
+    }
+    m_pins_changed = true;
+}
+
+void MinimapScenario::remove_pin(int32_t column, int32_t row) {
+    for (size_t i = 0; i < kPins; ++i)
+        if (m_pin_columns[i] == column && m_pin_rows[i] == row) {
+            m_pin_columns[i] = m_pin_rows[i] = m_pin_kinds[i] = 0;
+            break;
+        }
+    m_pins_changed = true;
+}
+
+void MinimapScenario::remove_pins() {
+    m_pin_columns = {}, m_pin_rows = {}, m_pin_kinds = {};
+    m_pins_changed = true;
+}
+
 MinimapScenario::MinimapScenario(MinimapData&& data) : m_data(std::move(data)), m_cells(grid()) {
     for (MinimapSquare& each : m_data.m_squares) {
         const size_t at = static_cast<size_t>(each.m_row) * static_cast<size_t>(m_data.m_columns) + each.m_column;

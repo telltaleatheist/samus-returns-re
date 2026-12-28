@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <string>
+#include <utility>
 
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -30,6 +31,7 @@ using namespace game;
 namespace {
 
 constexpr int kNamesHeight = 14;                     // of the map's place, in percent, above it and below it as a station is chosen
+constexpr int kWordsHeight = 11;                     // the same below it, for what is under the cursor and what the buttons do
 constexpr float kStep = 1.0f / 30, kOriginalHeight = 240;
 
 int part_of(int whole, int percent) { return static_cast<int>(std::lround(double(whole) * percent / 100)); }
@@ -54,6 +56,20 @@ Known known_of(const Minimap& map, const StationChoice::Station* station) {
     if (map.m_last_column >= 0 && is_hers(map)) add(map.m_last_column, map.m_last_row);
     if (station) add(station->column, station->row);
     return known;
+}
+
+// The squares that the cursor can be on: those of the box around what she knows.
+MapSquares squares_of(const Minimap& map) {
+    const MinimapData& data = map.m_shown->m_data;
+    const Known known = known_of(map, nullptr);
+    if (known.left > known.right) return {0, data.m_columns - 1, 0, data.m_rows - 1};
+    return {int32_t(known.left), int32_t(known.right) - 1, data.m_rows - int32_t(known.bottom), data.m_rows - int32_t(known.top) - 1};
+}
+
+// Where the map's middle is, in squares, for the one at `at` to be seen: in the middle of what is known, unless that is longer than the place.
+float middle_of(float from, float to, float place, float at) {
+    const float half = place / 2;
+    return to - from <= place ? (from + to) / 2 : std::clamp(at + 0.5f, from + half, to - half);
 }
 
 // She plays a level that has a map, with nothing over it: no menu, no message that waits for an answer, no cutscene.
@@ -98,10 +114,14 @@ const MapView* g_map_view = nullptr;
 bool goes_into_dark_door() { return g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded; }
 bool view_is_black() { return g_game && (is_black(g_game->m_first_fade) || is_black(g_game->m_second_fade)); }
 
-MapView::MapView(const MapSettings& settings) : settings_(settings) { g_map_view = this; }
+MapView::MapView(const MapSettings& settings) : settings_(settings), cursor_(settings.cursor_speed) {
+    g_map_view = this;
+    g_open_pins_page = [this] { pins_asked_ = true; };
+}
 
 MapView::~MapView() {
     g_map_view = nullptr;
+    g_open_pins_page = nullptr;
     if (file_) g_shader_list->resources().give_back(file_);
 }
 
@@ -118,11 +138,15 @@ void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
     goes_through_door_ = there && (goes_into_dark_door() || (goes_through_door_ && black));
     const bool free = there && !goes_through_door_ && !black && !is_led(*her);
     shows_small_ = settings_.small && (free || goes_through_door_);
-    if (is_open_)
-        is_open_ = there && !pressed && !cancelled;
-    else
-        is_open_ = free && pressed && life_of(*her) && !life_of(*her)->is_dead();
     shows_in_pause_ = is_paused_by_start();
+    const bool pins_asked = std::exchange(pins_asked_, false) && shows_in_pause_;
+    if (is_open_) {
+        is_open_ = (from_pause_ ? shows_in_pause_ : there) && !pressed && cursor_.step(squares_of(*g_minimap), pad, cancelled);
+        if (!is_open_ && from_pause_ && shows_in_pause_) static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())->say_what_was_found(g_minimap->area());   // with the number of pins
+    } else if (pins_asked || (free && pressed && life_of(*her) && !life_of(*her)->is_dead())) {
+        is_open_ = true, from_pause_ = pins_asked;
+        cursor_.open(squares_of(*g_minimap), pad);
+    }
     if (shows_small_ && settings_.small_behind < 100)
         gives_way_.step(small_place());
     else
@@ -165,12 +189,19 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         at = {0, 0, part_of(view.width, settings_.whole_width), part_of(view.height, settings_.whole_height)};
         at.x = view.x + (view.width - at.width) / 2, at.y = view.y + (view.height - at.height) / 2;
         if (shows_in_pause_) at = g_one_view ? g_one_view->map_place(view, settings_.whole_width) : ViewRect{};
-        const int strip = choice_.is_open() ? part_of(at.height, kNamesHeight) : 0;
+        const int above = choice_.is_open() ? part_of(at.height, kNamesHeight) : 0, below = is_open_ ? part_of(at.height, kWordsHeight) : above;
         Known known = known_of(*g_minimap, choice_.is_open() && !choice_.stations().empty() ? &choice_.chosen() : nullptr);
         if (known.left > known.right) known = {0, 0, float(data.m_columns), float(data.m_rows)};     // nothing of it is
         const float across = known.right - known.left + 2, down = known.bottom - known.top + 2;
-        square = std::min({float(at.width) / across, float(at.height - 2 * strip) / down, float(view.height) / kOriginalHeight * 10 * float(settings_.whole_zoom) / 100});
+        const float usual = float(view.height) / kOriginalHeight * 10;                                // a square on the 3DS
+        square = std::min({float(at.width) / across, float(at.height - above - below) / down, usual * float(settings_.whole_zoom) / 100});
+        if (is_open_) square = std::max(square, usual * float(settings_.cursor_zoom) / 100);          // large enough to point at; it moves along if it doesn't fit
+        square = std::max(1.0f, std::floor(square));
         middle = {(known.left + known.right) / 2, (known.top + known.bottom) / 2};
+        if (is_open_)
+            middle = {middle_of(known.left - 1, known.right + 1, float(at.width) / square, float(cursor_.column())),
+                      middle_of(known.top - 1, known.bottom + 1, float(at.height - below) / square, float(data.m_rows - cursor_.row() - 1))};
+        middle.y += float(below - above) / 2 / square;
         solid = settings_.whole_ground;
     } else {
         at = {0, 0, part_of(view.width, settings_.small_width), part_of(view.height, settings_.small_height)};
@@ -204,6 +235,11 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         frame.add(x, y + line, line, side - 2 * line, {}, color), frame.add(x + side - line, y + line, line, side - 2 * line, {}, color);
         frame.draw(renderer, nullptr, height);
         draw_names(renderer, at, height);
+    }
+    if (is_open_) {
+        cursor_.draw_words(renderer, at, float(part_of(at.height, kWordsHeight)), height);
+        const float light = 0.6f + 0.4f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1);
+        cursor_.draw(renderer, at, left + float(cursor_.column()) * square, top + float(data.m_rows - cursor_.row() - 1) * square, square, float(at.height - part_of(at.height, kWordsHeight)), float(part_of(view.height, settings_.list_height)), light, *texture, height);
     }
     draw_edge(renderer, at, view.height, height, stays);
 }

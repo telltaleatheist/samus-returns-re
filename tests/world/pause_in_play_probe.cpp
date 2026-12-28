@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
-// shown; the map of the world shows another area's map, the legend is scrolled, and the page that isn't there yet is asked for and changes nothing. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
+// shown; the map of the world shows another area's map, the legend is scrolled, and the map for the pins is opened and closed again. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
 // checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
 // before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -223,8 +223,8 @@ const std::vector<Part>& all_parts() {
         {"and an arrow", {"key Up", "key Down", "key L"}, in(CIngameMenu::kPause), [] { check(map_is_of("s010_area1"), "the arrows too, and L shows its map"); }},
         {"what she has there", {"key E"}, in(CIngameMenu::kStatusPage), [] { check(!g_map_view->shows_in_pause(), "from its map to what she has"); }},
         {"and to play", {"key K"}, plays, [] { check(map_is_of("s000_surface"), "and from there to the game, with her own map"); }},
-        {"the markers", {"start", "l", "right", "a", "right"}, for_steps(20), [] {
-             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the page of the markers isn't there and changes nothing, nor does L while she has no Aeion ability, and the D-pad goes along the buttons, past the amiibo's");
+        {"the pins", {"start", "l", "right", "a", "right", "b", "right"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the button for the pins opens the map over the menu, B closes it, and the menu is as it was; L changes nothing while she has no Aeion ability, and the D-pad goes along the buttons, past the amiibo's");
              set_legend({});
          }},
         {"the legend", {"a"}, in(CIngameMenu::kLegendPage), [] {

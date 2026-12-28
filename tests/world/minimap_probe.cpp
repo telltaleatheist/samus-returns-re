@@ -233,6 +233,33 @@ int main() {
                 std::printf("%s %s ", hex_of(states_of(its)).c_str(), (hex_of(its.m_pin_columns) + hex_of(its.m_pin_rows) + hex_of(its.m_pin_kinds)).c_str());
             }
             std::printf("%s %s %x %x\n", kept_in(board, its, "CellsState").c_str(), kept_in(board, its, "MarkersState").c_str(), its.m_cells_changed, its.m_pins_changed);
+        } else if (what == "pins" || what == "pin") {        // of the map that is shown: all of them anew, or one is asked for or changed
+            if (what == "pins") {
+                map.m_shown = &map.m_maps.at(words.next());
+                set_states(*map.m_shown, bytes_of(words.text()));
+                const std::vector<uint8_t> pins = bytes_of(words.text());
+                for (size_t i = 0; i < 10; ++i) map.m_shown->m_pin_columns[i] = pins[i], map.m_shown->m_pin_rows[i] = pins[10 + i], map.m_shown->m_pin_kinds[i] = pins[20 + i];
+            }
+            MinimapScenario& its = *map.m_shown;
+            const std::string asked = what == "pin" ? words.text() : "";
+            its.m_pins_changed = false;
+            const int free = its.count_free_pins();
+            const auto column = static_cast<int32_t>(asked.empty() || asked == "all" ? 0 : words.next()), row = static_cast<int32_t>(asked.empty() || asked == "all" ? 0 : words.next());
+            if (asked == "at") {
+                std::printf("%x %x %d %d\n", its.pin_at(column, row), its.has_pin_at(column, row), its.can_hold_pin(column, row), free);
+            } else {
+                const auto kind = static_cast<uint8_t>(asked == "add" ? words.next() : 0);
+                if (asked == "add") its.add_pin(column, row, kind);
+                if (asked == "remove") its.remove_pin(column, row);
+                if (asked == "all") its.remove_pins();
+                std::printf("%s %x", (hex_of(its.m_pin_columns) + hex_of(its.m_pin_rows) + hex_of(its.m_pin_kinds)).c_str(), its.m_pins_changed);
+                if (asked == "add" && free) {
+                    const Color color = pin_color(kind);
+                    const Vector2 at = pin_place(its.m_data, column, row);
+                    for (const float each : {color.r, color.g, color.b, color.a, kPinSize.x, kPinSize.y, at.x, at.y}) std::printf(" %x", std::bit_cast<uint32_t>(each));
+                }
+                std::puts("");
+            }
         } else if (what == "all") {
             MinimapScenario& its = map.m_maps.at(words.next());
             const bool scans = words.next();

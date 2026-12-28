@@ -168,7 +168,20 @@ with nothing at its other end is a line two screens long, 0.0125 wide. The place
 
 **A way that a block hid** (0x1AF310) has one of 16 pictures by what is open, `secret0000` to `secret1111`, in the color of the lines of its square's set (0x7C418C, 0x7C419C, 0x7C41AC).
 
+**The player's pins:** see "Pins".
+
 **Her own mark** (0x511B24, 0x506F30) is three squares wide around the one she is in, above all else, and comes and goes in two thirds of a second each way, down to a tenth.
+
+## Pins
+
+The player can mark places on a map. In the original that is the pause menu's state 17 (0x47D8C8, 0x481184): the pins are dragged from the lower edge of the lower screen to the map, and back to take them away. The rules are ported and compared, the dragging isn't; ours does it with a cursor and a list ([map-view.md](map-view.md), "The cursor and the pins").
+
+- **Five kinds, one picture** (`Marker_A`) in five colors: red, green, yellow, light blue, blue (0x794C14 to 0x794C54). A kind's byte is 0x80 and one bit of the lowest five.
+- **Ten on each map**, of all kinds together (0x4E6794 counts those that are left). A new one takes the first free place (0x4EDE94).
+- **One is bound to a square**, not to a point, and there is one in a square at most. It may lie in any square that she has been in or that was scanned (0x489134). One that only lights up under the Scan Pulse doesn't count.
+- **It is drawn** half a square above its own, for its tip to be in the middle (0x18D000), over the signs and under her own mark.
+- **All of a map's at once** go by a button that asks first (0x4E5DA0); it is dark while there is none. With none left to place, the five are dark.
+- **A slip that no map shows:** a free place says column 0 and row 0, and is taken for a pin in that square (0x4E6750), so none could be put there. No map of the game has a square there.
 
 ## The Scan Pulse
 
@@ -189,7 +202,7 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 |---|---|---|
 | **How it moves** on the lower screen | 12 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **What flashes** as a Metroid or a husk is found | 3 | 0x18F484, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
-| **The map in the pause menu**, with the player's marks | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
+| **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
 | **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
@@ -200,6 +213,7 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
 
 ## How it was compared
 
+- **`minimap_pins`:** pins placed, removed and asked for in random order on 40 made-up groups of maps, with none, some and all ten there, and where one may lie, by the original's own lines in the middle of 0x489134; each one's color, size and place as well.
 - **`minimap`:** 300 made-up groups of maps, read by both; then ways across them, step by step, with the ball, the camera, elevators, locks and jumps; what is kept and what
   comes of it; and all squares seen at once. Damaged files only ours is given.
 - **`minimap_real`:** the same with the nine maps of the player's dump.
