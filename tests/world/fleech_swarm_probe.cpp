@@ -69,7 +69,7 @@ struct Sounds : EntitySounds {
                     bits(a.fade_out), a.loops, a.stops_with_action, a.follows, a.stops_with_entity, a.ends_far_off);
         return ++last;
     }
-    void stop(const StringId&, float) override { std::puts("stop by name"); }
+    void stop(const StringId&, float, float) override { std::puts("stop by name"); }
     void stop_later(uint32_t which, float fade_out, float seconds) override { std::printf("ends %u %x %x\n", which, bits(fade_out), bits(seconds)); }
 };
 struct Life : CEnemyLifeComponent {

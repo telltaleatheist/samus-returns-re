@@ -39,7 +39,9 @@
 #include "game/world/input_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_change.h"
+#include "game/world/placed_sound.h"
 #include "game/world/player_movement.h"
+#include "game/world/scenario_entities.h"
 #include "game/world/sound_there.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
@@ -225,6 +227,8 @@ void Take::step(float delta) {
     const Vector3 &from = steers->m_now.position, &to = steers->m_target;
     g_ear = ear_between(from, to);
     place_sound_ear(g_ear, {g_ear.x + to.x - from.x, g_ear.y + to.y - from.y, g_ear.z + to.z - from.z});
+    if (lists.m_scenario)
+        for (CPositionalSoundComponent* const each : lists.m_scenario->m_placed_sounds) each->step(delta);   // 0x001D8048
 }
 
 // Left out: what its interpolation is told as it comes to be seen (0x001AD1F0), which only what stands in the level has.

@@ -48,4 +48,8 @@ void turn_surrounding_sounds(bool on);               // 0x00365CA4
 void pause_surrounding_sounds(bool paused);          // in 0x0022FCC0
 void set_surrounding_volume(float volume);           // a share of what each has or goes to. In 0x0023784C
 
+// A scene's own files among them, which are none of the level's.
+void begin_surrounding_stream(const StringId& file, float volume, float fade_in, bool repeats);   // in 0x0035A238
+void end_surrounding_streams(float seconds);         // and whatever else is heard there. In 0x00358D80
+
 }  // namespace msr::game

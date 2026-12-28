@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The music that a level has by itself (src/game/world/level_music.h) and the sounds of its surroundings (surrounding_sounds.h) against the original's: from drawn .bmsem files it is chosen by sub-area and setup, held, begun
 again and ended on the dark way to another area, between a boss's fights and as levels load, and the kinds of bosses are told;
-from drawn .bmses files a sound is chosen, held, begun again, ended and turned off and on. After each call everything
+from drawn .bmses files a sound is chosen, held, begun again, ended and turned off and on. In between actions of
+scenes come that begin and end music and long files, or hold and begin again what is the level's (67, 68, 82, 233, 237, 244, 245). After each call everything
 that is kept of it is compared, and all that music.py compares.
 
 The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, 0x1657E0, 0x16477C, 0x1BCEF0, 0x1BCF10, 0x365CA4,
-and what music.py runs. Stood in for as in music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+0x357854 for those actions (what they are given is told to it: `callbacks` has how that is read), and what music.py runs. Stood in for as in music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import struct
@@ -15,9 +16,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 from audio import music  # noqa: E402
-from audio.sound_player import MEMORY_OBJECT, STREAM_TABLE, allocate, call, callable_at, get, name_at, put, read, stand_in, text  # noqa: E402
+from audio.sound_player import MEMORY_OBJECT, STREAM_TABLE, allocate, call, callable_at, get, name_at, put, read, stand_in, text, uc  # noqa: E402
 
-CALLS = 6000
+CALLS = 7000
 LEVEL_MUSIC, PART, WAY, ENTERED = allocate(0x1F8), allocate(0x80), allocate(0x140), allocate(8)
 AREAS, SETUPS = ["a_one", "a_two", "a_three", "default"], ["q_one", "q_two", "Default"]
 SOUNDS = ["w_one", "w_two", "w_three", "w_four", "w_silent"]
@@ -25,6 +26,44 @@ KINDS = ["alphanewborn", "gammaevolved", "bigzeta", "omega_1", "queen"]
 
 stand_in(0x191854, lambda stream, to, size, count: read(stream, to, size * count))
 put("I", STREAM_TABLE + 0x28, callable_at(read))
+
+
+VALUES, ENTRIES, TEXTS, EVENT, CALLBACKS, CUTSCENES = (allocate(size) for size in (0x60, 0x100, 0x200, 0x10, 0x30, 0xC64))
+given_now = {}
+
+
+def told(letter, size):
+    """0x1D988C, 0x1BE080 and 0x6C0B78: a number or a yes by its name, where it is given."""
+    def get_it(_values, name, to, _):
+        its = given_now.get((get("I", get("I", name) + 0x10), letter))
+        if its is None:
+            return 0
+        uc.mem_write(to, its[:size])
+        return 1
+    return get_it
+
+
+stand_in(0x1D988C, told("f", 4))
+for each in (0x1BE080, 0x6C0B78):
+    stand_in(each, told("b", 1))
+
+
+def happens(kind, given):
+    """0x357854 with what the action's file would say."""
+    where, texts = 4, b""
+    count = struct.unpack_from("<I", given)[0]
+    given_now.clear()
+    for i in range(count):
+        name, letter = struct.unpack_from("<IB", given, where)
+        letter, where = chr(letter), where + 5
+        size = {"b": 1, "f": 4}.get(letter) or given.index(b"\0", where) + 1 - where
+        given_now[name, letter] = given[where:where + size]
+        put("3I", ENTRIES + 0xC * i, name, len(texts), ord(letter))
+        texts, where = texts + given[where:where + size], where + size
+    uc.mem_write(TEXTS, texts + b"\0")
+    put("2I", VALUES, ENTRIES, count), put("I", VALUES + 0x44, TEXTS)
+    put("h", EVENT + 4, kind), put("I", EVENT + 8, VALUES)
+    call(0x357854, CALLBACKS, EVENT, 0)
 
 
 def forget():
@@ -82,6 +121,8 @@ def original(words):
         call(0x1BCF10, LEVEL_MUSIC, int(rest[0]))
     elif what == "sounds_on":
         call(0x365CA4, LEVEL_MUSIC, int(rest[0]))
+    elif what == "happens":
+        happens(int(rest[0]), bytes.fromhex(rest[1]))
     elif what == "kind":
         call(0x26DAE0, music.GAME_OBJECT, name_at(rest[0]))
     else:
@@ -98,6 +139,9 @@ def level():
 def sound():
     named = lambda at: text(get("I", get("I", at))) if at else "none"  # noqa: E731
     return f"sound {named(get('I', LEVEL_MUSIC + 0x1D4))} on {get('B', LEVEL_MUSIC + 0x1E2)} held {get('B', LEVEL_MUSIC + 0x1E6)} {named(get('I', LEVEL_MUSIC + 0x1EC))}"
+
+
+seen_kinds = {}
 
 
 class Draw(music.Draw):
@@ -146,8 +190,24 @@ class Draw(music.Draw):
             return f"sounds_on {int(rng.random() < 0.6)}"
         return "surroundings " + self.surroundings().hex()
 
+    def of_scenes(self):
+        rng = self.rng
+        kind = rng.choice((67, 67, 67, 68, 82, 233, 237, 244, 245, 245))
+        time, a_file = ("Time", "f", rng.choice((0.0, 0.1, 0.4))), rng.choice(music.FILES[2:])
+        rows = {67: [("Path (stream/xxx.wav)", "s", rng.choice((a_file, a_file, rng.choice(music.PIECES), "m_none", "")))], 245: [("Path (stream/xxx.wav)", "s", a_file)],
+                82: [time], 244: [time], 233: [(each, "b", rng.random() < 0.4) for each in rng.sample(("Music", "Sound"), rng.randrange(3))]}.get(kind, [])
+        if kind in (67, 245):
+            rows += rng.sample([("Volume", "f", rng.choice((0.4, 1.0))), ("Loop", "b", rng.random() < 0.5), ("Fade In Time", "f", rng.choice((0.0, 0.1, 0.3)))], rng.randrange(4))
+        seen_kinds[kind] = seen_kinds.get(kind, 0) + 1
+        out = struct.pack("<I", len(rows))
+        for name, letter, value in rows:
+            out += struct.pack("<I", music.base.crc(name)) + letter.encode() + (value.encode() + b"\0" if letter == "s" else struct.pack("<" + letter, value))
+        return f"happens {kind} {out.hex()}"
+
     def goes_on(self):
         rng = self.rng
+        if rng.random() < 0.25:
+            return self.of_scenes()
         if rng.random() < 0.4:
             return self.of_surroundings()
         kind = rng.random()
@@ -186,6 +246,10 @@ def main():
     put("I", 0x76F28C, LEVEL_MUSIC)
     for at, name in ((0x708168, "Default"), (0x7083AC, "gamma"), (0x708FC4, "zeta"), (0x7089BC, "omega"), (0x708230, "")):
         put("I", at, get("I", name_at(name)))
+    for at, name in ((0x708298, "Fade In Time"), (0x708808, "Loop"), (0x708A78, "Path (stream/xxx.wav)"), (0x708A8C, "Pitch"), (0x7085D8, "IgnorePlayInViewerMode"), (0x708E94, "Time"),
+                     (0x708F70, "Volume"), (0x708920, "Music"), (0x708268, "Environment"), (0x708D50, "Sound")):
+        put("I", at, get("I", name_at(name)))
+    put("I", 0x76F320, CUTSCENES), put("I", 0x76FFB8, 1), put("I", 0x76FFC0, 1), put("I", 0x76FFBC, 0x3FF)
     forget(), forget_sounds()
     put("2B", LEVEL_MUSIC + 0x1E2, 1, 0)
     tell("limits " + limits.hex())
@@ -225,7 +289,8 @@ def main():
     if ours.wait():
         sys.exit("our program didn't end well")
     print(f"{CALLS} calls: " + ", ".join(f"{what} {n}" for what, n in seen.items()))
-    if min(seen.values()) < 5 or seen["chosen"] < 50:
+    print("of scenes: " + ", ".join(f"{kind} {n}" for kind, n in sorted(seen_kinds.items())))
+    if min(seen_kinds.values()) < 20 or min(seen.values()) < 5 or seen["chosen"] < 50:
         sys.exit("too little happened")
 
 

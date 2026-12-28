@@ -28,7 +28,7 @@ class CAudioComponent : public EntitySounds {        // @ 0x002D0E40
     void turned_off() override { stop_those(true, false); }          // @ 0x002D0A8C
 
     uint32_t play(const SoundAsked& asked) override;
-    void stop(const StringId& sound, float fade_out) override;
+    void stop(const StringId& sound, float fade_out, float after) override;
     void stop_later(uint32_t which, float fade_out, float seconds) override;
     // Those that end as its action does, or as it goes itself; with neither, all. @ 0x00181B78
     void stop_those(bool with_action, bool with_entity);

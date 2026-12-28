@@ -76,7 +76,7 @@ struct Sounds : EntitySounds {
         sound::SoundPlayerLook::hears(*player, breaks, 7 + breaks, true);
         return 7 + breaks;
     }
-    void stop(const StringId&, float) override { std::puts("stops"); }
+    void stop(const StringId&, float, float) override { std::puts("stops"); }
     void stop_later(uint32_t which, float fade_out, float seconds) override {
         std::printf("stops %x %x\n", bits(fade_out), bits(seconds));
         sound::SoundPlayerLook::hears(*player, which == 8, 0, false);

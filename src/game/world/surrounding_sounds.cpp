@@ -126,6 +126,14 @@ void pause_surrounding_sounds(bool paused) {
     else streams()->go_on(sound::kSurroundings);
 }
 
+void begin_surrounding_stream(const StringId& file, float volume, float fade_in, bool repeats) {
+    if (streams() && *file.c_str()) streams()->begin(sound::kSurroundings, file, {.repeats = repeats ? -1 : 0, .volume = volume, .fade_in = fade_in});
+}
+
+void end_surrounding_streams(float seconds) {
+    if (streams()) streams()->end_group(sound::kSurroundings, seconds);
+}
+
 void set_surrounding_volume(float volume) {
     if (streams()) streams()->fade_groups(1u << sound::kSurroundings, 0.25f, volume, true);
 }

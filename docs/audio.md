@@ -1,6 +1,6 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, what an entity's actions and scripts ask for, and Samus. Music plays: the menus', a level's own by its areas, that of a fight, and what messages and scripts ask for. So do a level's surroundings. The music of the cutscenes isn't there yet.
+What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, what an entity's actions and scripts ask for, and Samus. Music plays: the menus', a level's own by its areas, that of a fight, and what messages and scripts ask for. So do a level's surroundings. So do the cutscenes' music and long files ([cutscenes.md](cutscenes.md#what-is-heard)).
 
 | file | what |
 |---|---|
@@ -252,7 +252,7 @@ which reverb the place has. It may say some of that otherwise for when it comes 
 
 **In ours:** what goes on and the level itself, as above; the title, the files and the staff's list; the scripts' functions (below); a level's areas; the messages about what is new, and the arrival at a save station; Samus's end; the seal that has all its DNA.
 It ends as a game is begun, copied, left or begun again, as a level loads, and as she leaves by an elevator or a Teleport Station.
-Not yet: a cutscene's (67, 82, 244, and 245, which begins a file among the surroundings).
+A cutscene's are 67, 68, 82, 244 and 245: [cutscenes.md](cutscenes.md#what-is-heard).
 
 | function of the scripts | native | what it does |
 |---|---|---|
@@ -328,11 +328,10 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- A cutscene's music and long files: the actions 67, 82, 244 and 245.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The Metroid's scream that answers a Scan Pulse (0x4A48E0), and the ball's jump out of oil (0x5A9C7C, in 0x2CB7B0).
 - Of Samus: what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, and her abilities but the Lightning Armor and the Scan Pulse.
-- A rumble or a named sound that a cutscene ends with.
+- The rumble, and the voice with its text, that a cutscene ends with.
 
 ## Tests
 
@@ -344,7 +343,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music and the surroundings are turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
 - `music`: 14,000 drawn calls to the original's streams and keeper and to ours: drawn files and a drawn `.bmdefs`; begun, faded, paused, held, ended, frames and steps. After each, all that either keeps is
   compared, and of each buffer its samples and what the decoder begins with. So is what goes on: modes, states, drawn bosses, groups and levels, and loading. Left out: the threads, which are woken by hand.
-- `level_music`: 6,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded. In between the surroundings, from a drawn `.bmses`: chosen, one after another, held, begun again, ended, off and on.
+- `level_music`: 7,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded. In between the surroundings, from a drawn `.bmses`: chosen, one after another, held, begun again, ended, off and on.
 - `surroundings_in_play`, `surroundings_of_area1_in_play`, `surroundings_of_area2_in_play`: those levels, without a device. Samus is put at 13 places one after another; at each the file that the level names for it is open, alone after both were. With `MSR_TRACE=1` each change is told.
 - `level_music_in_play`: a new game's first level, without a device: which files are open there, across an area's border, as the first Alpha is shown, fought and dies, and after it.
 - `music_loop`: the title's music from the player's dump past its loop, as measured above; `music_loop_probe <piece> ...` for others.

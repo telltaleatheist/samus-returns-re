@@ -82,7 +82,7 @@ def original(words):
     elif what == "part":
         call(0x2D208C, PART, floats=(number(0),))
     elif what == "ends":
-        call(0x20EEC4, PART, name_at(given[0]), floats=(number(1), 0))
+        call(0x20EEC4, PART, name_at(given[0]), floats=(number(1), number(2)))
     elif what == "later":
         handle = player.handle_of(number(0))
         put("II", OUT, handle + 8 if handle else 0, number(0) if handle else 0)
@@ -144,7 +144,7 @@ class Draw(player.Draw):
         if kind < 0.77:
             return "joints " + " ".join(f"{name} {self.place() if rng.random() < 0.8 else '0 0 0'}" for name in rng.sample(JOINTS, rng.randrange(4)))
         if kind < 0.8:
-            return f"ends {rng.choice(FILES[:6])} {self.real(-1, 0, 0.1, 0.1, 0.3)}"
+            return f"ends {rng.choice(FILES[:6])} {self.real(-1, 0, 0.1, 0.1, 0.3)} {self.real(-1, -1, 0, 0.4)}"
         if kind < 0.84:
             return f"later {self.which()} {self.real(-1, 0, 0.1, 0.3)} {self.real(0, 0.1, 0.4)}"
         if kind < 0.86:

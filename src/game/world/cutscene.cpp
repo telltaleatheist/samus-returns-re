@@ -17,6 +17,9 @@
 #include "game/input/input_queue.h"
 #include "game/menus/ingame_menu.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
+#include "game/sound/sound_player.h"
 #include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/component.h"
@@ -32,7 +35,7 @@ using crt::canonical;
 
 Cutscenes g_cutscenes;
 bool g_plays_takes = true;
-constinit std::string_view g_passed_over[2];
+constinit std::string_view g_passed_over[3];
 
 namespace {
 
@@ -48,7 +51,7 @@ void mark(Section& section, const StringId& name) {
     section.set_changed();
 }
 
-// The cutscenes that ours has all of, but for the sounds: each with all of its takes.
+// The cutscenes that ours has all of: each with all of its takes.
 constexpr std::string_view kPlayed[] = {
     "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/intrometroidlarvasurface/", "cutscenes/introalpha/", "cutscenes/meleetuto/", "cutscenes/introteleporterarea01/", "cutscenes/introgamma/", "cutscenes/variasuit/"};
 
@@ -60,6 +63,10 @@ void change_player_for(const Take& take) {
         if (each.m_name == kSamus) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
         else if (each.m_name == kBall) ask_for_ball(*g_game, true, true);
     }
+}
+
+void end_music_of(const Take& take) {
+    if (take.m_ends_music) stop_music(sound::kAllMusic, sound::kThenNext, 0.5f);
 }
 
 CInputComponent* input_of_player() {
@@ -103,7 +110,10 @@ bool Take::read(data::Bytes file) {
     for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text(), from.text();   // two texts by name each; no take has any
     for (float* const each : {&its.m_enter_factor, &its.m_leave_time, &its.m_enter_time})
         if (from.good() && from.left()) *each = from.take<float>();
-    for (int i = 0; i < 3 && from.good() && from.left(); ++i) from.flag();                                 // +0x1A4, what of the music and the sounds ends with it
+    for (int i = 0; i < 3 && from.good() && from.left(); ++i) {
+        const bool on = from.flag();
+        if (i == 1) its.m_ends_music = on;
+    }
     if (from.good() && from.left()) its.m_comes_back = from.flag();
     if (from.good() && from.left()) its.m_keeps_slanted_view = from.flag();
     // Left out: in the mode CUTSCENE the camera is where the file says at once, whatever these three numbers are.
@@ -170,10 +180,11 @@ bool Cutscenes::launch(const String& name) {
     take.m_name = name;
     m_plays = m_read && m_read(name, take);
     if (!m_plays) return true;
+    for (const TakeActor& each : take.m_actors)
+        if (each.m_plays && std::ranges::find(m_cast, each.m_plays) == m_cast.end()) m_cast.push_back(each.m_plays);
     m_take = take;
     if (m_take.is_played()) {
         g_drawer->m_about_camera = m_take.m_about_camera;
-        log_once("A cutscene plays without its music, as that isn't ported");
         m_take.begin();
     } else {
         call(take.m_start_script);
@@ -201,6 +212,7 @@ void Cutscenes::finish() {
     if (m_asks_for > 0) tell_of_skip(false);
     if (g_drawer) g_drawer->m_about_camera = false;
     m_plays = false;
+    m_cast.clear();
 }
 
 void Cutscenes::step(float delta) {
@@ -226,7 +238,7 @@ void Cutscenes::ask_to_skip() {
     tell_of_skip(!m_skips);
 }
 
-// Left out: the rumble, the named sound and the music that end (0x00523120, 0x0037FEE8, 0x00172CA4).
+// Left out: the rumble that ends (0x00523120), and the voice (0x0037FEE8), as nothing begins one.
 void Cutscenes::step_skip(float delta) {
     constexpr float kBlack[3] = {};
     ScreenFade& fade = g_game->m_first_fade;
@@ -243,6 +255,7 @@ void Cutscenes::step_skip(float delta) {
     while (m_plays && m_take.is_played() && m_take.m_can_be_skipped) {
         comes_back = comes_back && m_take.m_comes_back;
         if (!m_take.skip()) break;
+        end_music_of(m_take);
         play(delta);
     }
     m_skips = m_is_skipping = false;
@@ -307,6 +320,7 @@ void Cutscenes::take_is_over() {
     m_plays = false;
     call(take.m_end_script);
     if (*take.m_next.c_str() && launch(take.m_next) && m_plays) return;
+    if (!*take.m_next.c_str() && g_sounds) g_sounds->end_all(false, false);
     finish();
     call(take.m_last_script);
 }
@@ -321,6 +335,7 @@ void Cutscenes::pass_over() {
         if (take.has_cast()) {
             game_entities().settle();                // in 0x002ED2E8, between two takes: the one that plays now is found
             m_take.pass();
+            if (take.m_can_be_skipped) end_music_of(take);
         } else if (take.m_can_be_skipped) {
             call(take.m_skip_script);
         }

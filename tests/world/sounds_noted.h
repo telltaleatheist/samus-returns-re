@@ -28,7 +28,7 @@ struct SoundsNoted : msr::game::EntitySounds {
         sounds_asked += "\n";
         return ++last;
     }
-    void stop(const msr::StringId& sound, float fade_out) override { sounds_asked += std::string("ends ") + sound.c_str(), add_sound_number(fade_out), sounds_asked += "\n"; }
+    void stop(const msr::StringId& sound, float fade_out, float) override { sounds_asked += std::string("ends ") + sound.c_str(), add_sound_number(fade_out), sounds_asked += "\n"; }
     void stop_later(uint32_t which, float fade_out, float seconds) override {
         if (which) sounds_asked += "stops", add_sound_number(fade_out), add_sound_number(seconds), sounds_asked += "\n";
     }

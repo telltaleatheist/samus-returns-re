@@ -35,7 +35,7 @@ int main() {
             std::printf("on");
             for (const StringId& each : take.m_turned_on) std::printf(" %s", each.c_str());
             std::puts("");
-            std::printf("flags %d %d %d %d %d %d %d\n", take.m_shows_level, take.m_can_be_skipped, take.m_about_camera, take.m_effects_begin_off, take.m_has_file_colors, take.m_comes_back, take.m_keeps_slanted_view);
+            std::printf("flags %d %d %d %d %d %d %d %d\n", take.m_shows_level, take.m_can_be_skipped, take.m_about_camera, take.m_effects_begin_off, take.m_has_file_colors, take.m_ends_music, take.m_comes_back, take.m_keeps_slanted_view);
             std::printf("numbers");
             for (const float each : {take.m_at.x, take.m_at.y, take.m_at.z, take.m_leave_time, take.m_enter_time, take.m_enter_factor, take.m_ear_before_target, take.m_ear_nearest, take.m_ear_farthest})
                 std::printf(" %08x", bits(each));

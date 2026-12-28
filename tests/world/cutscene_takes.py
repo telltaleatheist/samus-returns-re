@@ -93,7 +93,7 @@ def read(data):
     files.out.extend(f"text {text(offset)}" for offset in (0x68, 0xA4, 0xB8, 0xCC, 0xE0))
     files.out.append(f"camera {files.text_at(word(word(take + 0x34)))}")
     files.out.append("on" + "".join(" " + files.text_at(word(word(word(take + 0x50) + 12 * i))) for i in range(word(take + 0x54))))
-    files.out.append("flags " + " ".join(str(uc.mem_read(take + offset, 1)[0]) for offset in (0x108, 0x109, 0x208, 0x12C, 0x12D, 0x1A7, 0x158)))
+    files.out.append("flags " + " ".join(str(uc.mem_read(take + offset, 1)[0]) for offset in (0x108, 0x109, 0x208, 0x12C, 0x12D, 0x1A5, 0x1A7, 0x158)))
     files.out.append("numbers " + " ".join(f"{word(take + offset):08x}" for offset in (0x10C, 0x110, 0x114, 0x130, 0x134, 0x138, 0x148, 0x14C, 0x150)))
 
 

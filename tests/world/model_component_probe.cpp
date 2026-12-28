@@ -86,7 +86,7 @@ struct Sounds : EntitySounds {
         std::printf(" %d %d %d\n", a.loops, a.stops_with_action, a.stops_with_entity);
         return plays;
     }
-    void stop(const StringId&, float) override {}
+    void stop(const StringId& sound, float fade_out, float after) override { std::printf("ends %s %08x %08x\n", sound.c_str(), bits(fade_out), bits(after)); }
     void stop_later(uint32_t which, float fade_out, float seconds) override { std::printf("stops %u %08x %08x\n", which, bits(fade_out), bits(seconds)); }
 };
 

@@ -54,7 +54,7 @@ struct Sounds : EntitySounds {
         std::printf("sound %s %x %x %x %x %x %d\n", asked.sound.c_str(), bits(asked.volume), bits(asked.nearest), bits(asked.farthest), bits(asked.pitch), bits(asked.fade_in), asked.loops);
         return 0;
     }
-    void stop(const StringId& sound, float fade_out) override { std::printf("ends %s %x\n", sound.c_str(), bits(fade_out)); }
+    void stop(const StringId& sound, float fade_out, float) override { std::printf("ends %s %x\n", sound.c_str(), bits(fade_out)); }
     void stop_later(uint32_t, float, float) override {}
 };
 

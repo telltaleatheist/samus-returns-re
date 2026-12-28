@@ -8,7 +8,7 @@
 
 namespace msr::game {
 
-// vtable 0x006DAA5C. Left out: the scenario's list of these (+0x2D0; 0x003DFF5C, 0x003E0068), which only a cutscene's camera steps (0x001BAB74).
+// vtable 0x006DAA5C.
 class CPositionalSoundComponent : public CComponent {                // @ 0x003DFAE4, 0x003E06E8
  public:
     static constexpr uint32_t k3dsSize = 0xC8;
@@ -19,6 +19,8 @@ class CPositionalSoundComponent : public CComponent {                // @ 0x003D
     ~CPositionalSoundComponent() override;                           // @ 0x003E07B8
 
     int32_t call(FunctionCall& given) override;                      // @ 0x003E0558
+    void entered(ScenarioEntities& scenario) override;                // @ 0x003DFF5C
+    void left(ScenarioEntities& scenario) override;                   // @ 0x003E0068
     void step(float delta) override;                                 // @ 0x003E00F8
     void turned_off() override;                                      // @ 0x003DFA54
 

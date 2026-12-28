@@ -8,6 +8,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/actor_class.h"
 #include "game/world/entity.h"
+#include "game/world/scenario_entities.h"
 #include "game/world/sound_there.h"
 
 namespace msr::game {
@@ -91,6 +92,10 @@ void CPositionalSoundComponent::end_loop() {
     end_area_sound(m_loop, 0);
     m_loop = 0;
 }
+
+void CPositionalSoundComponent::entered(ScenarioEntities& scenario) { scenario.m_placed_sounds.push_back(this); }
+
+void CPositionalSoundComponent::left(ScenarioEntities& scenario) { std::erase(scenario.m_placed_sounds, this); }
 
 void CPositionalSoundComponent::turned_off() {
     if (m_repeats) return end_loop();

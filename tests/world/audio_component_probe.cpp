@@ -115,7 +115,8 @@ int main() {
             part.step(real());
         } else if (what == "ends") {
             const std::string name = word();
-            part.stop(StringId(name.c_str()), real());
+            const float fade = real();
+            part.stop(StringId(name.c_str()), fade, real());
         } else if (what == "later") {
             const uint32_t which = number();
             const float fade = real();

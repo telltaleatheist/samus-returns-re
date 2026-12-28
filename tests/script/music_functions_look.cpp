@@ -79,6 +79,8 @@ void begin_surrounding_sound_again() { std::printf("surroundings again \n"); }
 void end_surrounding_sound(bool at_once) { std::printf("surroundings end %d\n", at_once); }
 void turn_surrounding_sounds(bool on) { std::printf("surroundings on %d\n", on); }
 void pause_surrounding_sounds(bool paused) { std::printf("%s 5\n", paused ? "pause" : "go on"); }
+void begin_surrounding_stream(const StringId&, float, float, bool) {}
+void end_surrounding_streams(float) {}
 void set_surrounding_volume(float volume) { std::printf("fade streams 5 %x %x own 1\n", bits(0.25f), bits(volume)); }
 
 }  // namespace msr::game

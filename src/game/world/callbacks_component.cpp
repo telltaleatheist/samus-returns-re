@@ -89,6 +89,38 @@ struct Told {
 
 }  // namespace
 
+namespace {
+
+// FIX (A): the scene is passed over, which the original has no need to: what ends by itself isn't begun, as nobody sees what it is for.
+bool is_unseen() { return g_cutscenes.plays() && g_cutscenes.take().m_is_unseen; }
+
+float seconds_of(NamedValues& given) {
+    static const StringId kTime("Time");
+    float seconds = 0;
+    given.get_number(kTime, &seconds);
+    return seconds;
+}
+
+}  // namespace
+
+// A file, or a piece by its name in the list. Left out: "IgnorePlayInViewerMode", for the makers' own viewer. @ 0x003589E8
+void CCallbacksComponent::play_music_of_scene(NamedValues& given) {
+    static const StringId kFile("Path (stream/xxx.wav)"), kVolume("Volume"), kLoop("Loop"), kFadeIn("Fade In Time");
+    String name;
+    sound::Piece piece;
+    bool repeats = false;
+    piece.volume = piece.fade_in = 1;
+    given.get_number(kVolume, &piece.volume);
+    given.get(kFile.hash(), &name);
+    given.get(kLoop.hash(), &repeats);
+    given.get_number(kFadeIn, &piece.fade_in);
+    if (!*name.c_str() || (!repeats && is_unseen())) return;
+    if (!std::strstr(name.c_str(), ".wav")) return play_music(name.c_str(), sound::kEvent, sound::kResumes, -1, piece.fade_in);
+    if (!g_music) return;
+    piece.file = StringId(name.c_str()), piece.repeats = repeats ? -1 : 0, piece.importance = sound::kEvent, piece.change = 1;
+    g_music->play(0, piece, sound::kResumes);
+}
+
 // Which of up to eight files is drawn, even when there is one. The first of them only comes when no other is there: 0 gives the second as 1 does.
 void CCallbacksComponent::play_one_of(NamedValues& given) {
     static const StringId kOthers[] = {StringId("Alternative Sound ID 1"), StringId("Alternative Sound ID 2"), StringId("Alternative Sound ID 3"), StringId("Alternative Sound ID 4"),
@@ -169,14 +201,40 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
     if (uint16_t(kind) >= 0xF9) return;
     switch (kind) {   // the table at 0x00357878
         case 0:
-            if (!cutscene_holds_fades()) play_one_of(*arguments);
+            if (!cutscene_holds_fades() && !is_unseen()) play_one_of(*arguments);
             return;
         case 1: case 12: case 13:   // 0x00357C80
             if (CScriptComponent* const its = script_of(*entity)) its->happened(kind, *arguments);
             return;
         case 45:
-            if (!cutscene_holds_fades()) play_sound(*arguments);
+            if (!cutscene_holds_fades() && !is_unseen()) play_sound(*arguments);
             return;
+        case 55: {   // 0x0035875C
+            static const StringId kSound("Sound ID"), kFadeOut("Fade Out Time"), kStopIn("Stop In Time");
+            String sound;
+            float fade_out = 0, stop_in = 0;
+            arguments->get(kSound.hash(), &sound);
+            arguments->get_number(kFadeOut, &fade_out);
+            arguments->get_number(kStopIn, &stop_in);
+            if (auto* const its = dynamic_cast<EntitySounds*>(entity->way(Way::kAudio))) its->stop(StringId(sound.c_str()), fade_out, stop_in);   // FIX (A): the original reads through null
+            return;
+        }
+        case 67: play_music_of_scene(*arguments); return;
+        case 68: stop_music(sound::kAllMusic, sound::kThenNext, 0); return;   // 0x00358C60
+        case 82: stop_music(sound::kAllMusic, sound::kThenNext, seconds_of(*arguments)); return;   // 0x00358D90
+        case 244: end_surrounding_streams(seconds_of(*arguments)); return;   // 0x00358D54
+        case 245: {   // 0x0035A188, among the surroundings
+            static const StringId kFile("Path (stream/xxx.wav)"), kVolume("Volume"), kLoop("Loop"), kFadeIn("Fade In Time");
+            String file;
+            float volume = 1, fade_in = 0;
+            bool repeats = true;
+            arguments->get(kFile.hash(), &file);
+            arguments->get_number(kVolume, &volume);
+            arguments->get(kLoop.hash(), &repeats);
+            arguments->get_number(kFadeIn, &fade_in);
+            if (repeats || !is_unseen()) begin_surrounding_stream(StringId(file.c_str()), volume, fade_in, repeats);
+            return;
+        }
         case 47: {   // 0x00357E5C
             static const StringId kAction("InputAction"), kFunction("Lua Callback");
             int32_t action = 0;

@@ -248,7 +248,7 @@ Ported: [abilities.md](abilities.md), "The Lightning Armor", has how it works an
 
 `area2cam01` is played. So are `introgamma01` and `variasuit01`. One is passed over: `energyshield01` (tried).
 
-The cutscenes' music isn't there anywhere: [audio.md](audio.md).
+The cutscenes' music and sounds: [cutscenes.md](cutscenes.md#what-is-heard).
 
 ## What is missing, in the order for making it
 

@@ -4,6 +4,11 @@
 #include "game/engine/game_object.h"
 #include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
+#include "game/base/named_values.h"
+#include "game/data/file_reader.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/world/callbacks_component.h"
+#include "game/world/entity.h"
 #include "game/world/level_music.h"
 #include "game/world/surrounding_sounds.h"
 #include "player_look.h"
@@ -70,6 +75,17 @@ bool call_of_level(const std::string& what) {
         end_surrounding_sound(number() != 0);
     } else if (what == "sounds_on") {
         turn_surrounding_sounds(number() != 0);
+    } else if (what == "happens") {
+        const auto kind = int16_t(std::stoi(word()));
+        const auto given = bytes();
+        data::FileReader from(given);
+        NamedValues values;
+        values.read(from, false);
+        static CEntity nobody;
+        static CCallbacksComponent callbacks;
+        static CAnimatedNode node;
+        callbacks.entity = &nobody;
+        callbacks.happened(kind, &values, node);
     } else if (what == "kind") {
         set_fought_kind(name());
         the_fight->boss = g_game->m17F8;

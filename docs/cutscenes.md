@@ -3,7 +3,7 @@
 A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours plays those listed in `kPlayed` (below); the others are passed over at once, as the original
 does with one that the player skips: they run to their end in one step and nothing is seen of them. So their scripts are called, what their actors do is done, and Samus and the creatures stand where the scene leaves them.
 
-One switch, `g_plays_takes`, says whether any has a cast; it is on, and a test can turn it off: then only the scripts are called. The cutscenes listed in `kPlayed` (`cutscene.cpp`) play, each with all of its takes: ours has all that is in them, but for the sounds.
+One switch, `g_plays_takes`, says whether any has a cast; it is on, and a test can turn it off: then only the scripts are called. The cutscenes listed in `kPlayed` (`cutscene.cpp`) play, each with all of its takes: ours has all that is in them.
 
 Ours: `src/game/world/cutscene.h`; the scene itself is `take_scene.cpp`. The reading of the file is in `src/game/world/level_loading_steps.cpp`, `read_take`.
 
@@ -28,12 +28,12 @@ begin off; +0x12D: their materials begin with their files' colors, or, of a mode
 action that one has afterwards, the joint of the actor where it is then, and a number: the frame of that action in which it begins. When the actor is seen isn't in this file: its own action says it, by the tag "Cutscene Actor" (0x176928), with the first frame, the last, and whether the one that it stands for is seen afterwards. The byte says who is the main one, by whose action the take goes; without it the first is.
 
 After the actors come the camera's file; a count, and what of the level is there only while the take plays; a count, and two texts for each, which no take has. The file may end after that. Else three floats follow: how the camera comes (+0x138, +0x134) and for how long before the end it goes
-back (+0x130), -1 for each that isn't said; and five bytes: three about the music and the sounds (+0x1A4), whether the picture comes back by itself after a skip (+0x1A7), and one that keeps the drawer's slanted view (+0x158), a yes when it isn't said.
+back (+0x130), -1 for each that isn't said; and five bytes: three about the music and the sounds as it is skipped (+0x1A4; [below](#what-is-heard)), whether the picture comes back by itself after a skip (+0x1A7), and one that keeps the drawer's slanted view (+0x158), a yes when it isn't said.
 
 **In all 120 takes:** 298 actors. 98 stand for someone. For 20 that someone is made for the take; 83 have a number that isn't below 0, 3 of them above it. 5 takes have something of the level, a light each, turned on while they play, 7 are elsewhere than at 0, and 25 name no main actor.
 
 **The cast** is in the pack's twin. A file (`.bcut`) says for each of the cast which take has it do which action, by a number. Each has an actor file of its own beside the takes; its class is named `<who>_CUTSCENE_<cutscene>`. They get the common animation tree
-(`system/animtrees/base.bmsat`), are in none of the entities' lists, and stay as long as the sub-area has the cutscene. The camera's file, the animations and the sounds are in the main pack.
+(`system/animtrees/base.bmsat`), are in none of the entities' lists, and stay as long as the sub-area has the cutscene. In ours they stay from take to take until the cutscene is over: a sound that one began goes on in the next take, where the same one ends it. The camera's file, the animations and the sounds are in the main pack.
 
 **Its pack** is `packs/cutscenes/<name>.pkg`: the file's name, or without its last two letters, or without its last three (0x19C5C8). A sub-area brings the packs of its cutscenes along ([sub-areas.md](sub-areas.md)), locked; ours opens one
 to read the take. It is open again, and its twin if it is still there, from a take's beginning to its end (0x19CBA0; +0x168 and +0x17C of the take): some of what an action shows once, by event 114, is only read then. The original has the takes of a sub-area loaded before (0x163048), and nothing plays for one that isn't; it deletes them as the sub-area's files go (0x184680).
@@ -90,15 +90,15 @@ In the second Samus herself stands there until her actor comes in frame 30, and 
 | 31 | 235 | Samus | she comes up on the ship and stands there, at -9344.6; the ship is the level's own |
 
 A look is one of the level's surroundings by name ([graphics.md](graphics.md)). Kind 239 of what an action sets off goes to one, and 238 back to the sub-area's (0x35A3D8, 0x35A304), both in the time that the look says; a skip goes back to it at once (0x59CAC0).
-**What is missing in ours is only to be heard:** the music (67, 244), the engine's sound and its end (45, 55), and that the level's music begins (237). Samus herself is shown once more by the level's start (0x12FEEC) while the first take plays; the camera is far from her.
+**What is heard:** the landing has music of its own, and the level's surroundings are silent until Samus stands on the ship. The engine is heard from the second take on, until the ship is down (55). Samus herself is shown once more by the level's start (0x12FEEC) while the first take plays; the camera is far from her.
 
 **The Scan Pulse** (`scaningpulse`), 117 frames, begun by the first level's script (`LaunchSpecialEnergyCutscene`) as she takes the ability; it can't be skipped. The camera comes in 0.7 seconds and goes back in 1.5. The statue's actor stands for the level's own. The ball, which stands for nobody, is seen in the statue's mouth until frame 29, and
 Samus's actor from then on: event 85 shows or hides the model of whose animation it is (0x3A8B74, in "Visible"). In frame 70 a glow over her and a burst are shown once, out of the scene's own pack. Then the level's camera has her again, and the ability's message comes.
-**Missing in ours is only what is heard:** 68 and 82, which end the music (0x172CA4), and 244.
+**What is heard:** 68 and 82 end the music (0x172CA4), and 244 the surroundings. The level's music comes back after the ability's page, by `guicallbacks`. The surroundings don't, until she comes to a place with others: the scene has no 237, and no script on the cartridge names `PlayCurrentEnvironmentSound`. Not heard on a 3DS.
 
 **The first larva** (`intrometroidlarvasurface`), 775 frames, begun by the script as Samus comes through `Door009` (`LaunchIntroMetroidLarvaSurfacePresentation`); it can't be skipped. The camera is there at once and goes back in 1.5 seconds. Samus stands for the player; the larva and the Hornoad stand for nobody.
 She looks at what her suit shows her, the camera goes down through the rock, and the larva, hidden from frame 1 on (event 81) and seen from frame 310 (80), takes its prey, whose colors go. From frame 660 the picture goes dark, and in 681 it comes back to her (56, 57).
-**Missing in ours:** its sounds and music (55, 67, 82), and what the script asks of the radar for Metroids on the lower screen, to blink slowly meanwhile (`MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48): the radar isn't ported.
+**Missing in ours:** what the script asks of the radar for Metroids on the lower screen, to blink slowly meanwhile (`MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48): the radar isn't ported.
 
 **The first Alpha** (`introalpha`), begun by its trigger `TG_Intro_Alpha` as Samus rolls into the room, and skippable once it was seen. The camera comes in 0.7 seconds, and goes back in one:
 
@@ -122,7 +122,7 @@ From the trigger on the picture is never dark. The last take leaves Samus and th
 **It waits for the player's blow.** Kind 47 of what an action sets off (0x357E5C) names one of the player's actions and a function of the scripts, in the last frame of the first take and again in the second (0x2ED5F0). From then on the manager listens for A, B, X and Y itself, as Samus hears nothing meanwhile. As soon as the button is pressed that the layout has for the action (0x59FF40), it calls the function and listens no more (0x2ECE90).
 The function asks for the third take (`Game.ChangeCutscene`, 0x22C400, 0x2ECE3C): the one that plays is over at once, and that one is next. In ours it is whatever the player has on that button, keyboard or gamepad.
 **After it** (`Game.OnMeleeTutorial`, 0x22DB04) she aims at the Gullugg with a full charge, which stays 0.8 seconds in place of 0.4, the game is slow for a third of a second and the camera shakes, as after another blow in time.
-**Missing in ours is only what is heard** (45, 55). The level's music is held meanwhile (233, 0x365BCC, of whose three switches only that one is on here).
+The level's music is held meanwhile (233, 0x365BCC, of whose three switches only that one is on here).
 
 **The Teleport Station of Area 1** (`introteleporterarea01`), begun by its trigger `TG_Intro_TeleporterArea01` as Samus comes into the room, and skippable once it was seen. The camera comes in 0.7 seconds and goes back in 2:
 
@@ -137,13 +137,13 @@ In frame 160 of the first take her actor calls `Usable.Discover` for the station
 
 **The first Gamma** (`introgamma`), 544 frames, begun by the script as Samus comes through `Door010` (`LaunchFirstTimeGammaPresentation`), and skippable once it was seen. The camera is there at once and goes back in half a second. Samus stands for the player, and the Gamma for the one that `SP_Gamma_001` makes. The shell of the Alpha and a light stand for nobody.
 Samus looks at the shell, which burns away and is gone from frame 400 on (85); then the Gamma comes to her. From frame 373 to 440 a light of the level, off otherwise, is on (246) and flickers: it is as strong as the first color of the light actor's material is opaque, and that color moves (247). In frame 406 a line of script names the boss to the camera (242, `Game.SetCameraEnemy`).
-**Missing in ours is what is heard** (45, 55, 67, 68). That call tells the music which kind of boss is fought (0x22CF94, 0x26DAE0): [audio.md](audio.md), "What goes on".
+It has a piece of music of its own, which the fight's follows. That call tells the music which kind of boss is fought (0x22CF94, 0x26DAE0): [audio.md](audio.md), "What goes on".
 
 **The Varia Suit** (`variasuit`), five takes of 136, 43, 36, 36 and 147 frames, begun by the script as she takes the suit ([items.md](items.md), "A suit"), and skippable once it was seen. The camera is there at once in each, and goes back at once. Samus is the only one in it who stands for somebody: in the first take in her first suit, out of which the light breaks, and from the second on in the new one.
 The picture comes from white, goes to white at the end of the first take and comes back in the second: that is no fade of the screen but an actor, `planefade`, a sheet before the camera whose color goes (163). At the end of the last take the picture is dark (56), and she stands at -2300, looking to the left.
-**Missing in ours is only what is heard** (67).
+Its long file (67) lies over the level's music and surroundings, which go on.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 244 and 245 of sounds and music; 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
@@ -187,19 +187,40 @@ The one thing that shows it is the second take of `introteleporterarea01`: its c
 
 Of one that is played:
 
-- **It has no music**, nor the sound and the rumble that its file names. What its actors' actions ask for is heard. The log says so once.
+- **The rumble** that its file names is missing.
 - **Its cast is made as it begins**, not as the sub-area comes.
-- What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
-- **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), and the sounds, the music and the rumble that end with it (0x37FEE8, 0x172CA4, 0x523120).
+- What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is that in the mode CUTSCENE the camera never eases.
+- **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), the rumble that ends with it (0x523120), and a voice with its text (0x37FEE8), as nothing in the files begins one (175).
 - **Where the scene's camera is**, which way it looks and how wide it sees isn't kept (+0x60 to +0x78 of the manager). In the original only three functions of the scripts ask for it (0x23E74C, 0x23E6F0, 0x23E728), and none of them is ported.
 
 Of one that is passed over:
 
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **A take without its cast**, as its files can't be had, moves nobody: only its scripts are called.
-- **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects and the sounds, and that a named sound ends (0x37FEE8).
+- **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects, the sounds, and music and long files that end by themselves. Music that repeats is begun, as it is meant for what comes after.
 - **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Left out are the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
   0x1BB5A0).
+
+## What is heard
+
+Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
+
+| kind | what |
+|---|---|
+| 55 | a sound of the actor's ends, by its file: over "Fade Out Time", and only after "Stop In Time" |
+| 67 | music: a piece by its name in the game's list, or a file if the text has `.wav` in it, as important as an event. What plays waits, and goes on after it. All 16 on the cartridge name a piece |
+| 68, 82 | the music ends, at once or in so many seconds, and what waits comes |
+| 244 | whatever is heard among the surroundings ends in so many seconds, also at once |
+| 245 | a file begins among the surroundings |
+| 233, 237 | the level's music and surroundings are held; the surroundings begin again |
+
+245 is only in the scene after the credits and in a later one with the ship; neither plays in ours yet.
+
+**Each step** of a take the level's placed sounds are stepped after the ear is placed (0x1D8048), as nothing else steps them meanwhile.
+
+**As the last take ends** whatever was asked for and isn't heard yet is dropped (0x1511E0). The actors' sounds end with them.
+
+**A skip** ends the sounds, but music only if the take says so (+0x1A5, in half a second); none of the 120 does. So the long file of the Varia Suit goes on after a skip until it is over, also in the original. Of the other two switches one (+0x1A6, a yes in all) is asked for and does nothing; nobody was found who asks for the first.
 
 ## Tests
 
@@ -216,4 +237,6 @@ Of one that is passed over:
 - `area_scenes_in_play`: that of the Teleport Station: how long each take is, in which steps each actor is seen, the surroundings of each take, that she knows the station after it and not before, and where she stands. That of the first Gamma: who is seen when, when the light of the level is on and that it flickers, and where she stands; then once more, skipped with the light on, which goes by nobody afterwards. `varia_suit_in_play` sees that of the Varia Suit.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
+- `callbacks`: kind 55 on both, made up and all of the cartridge's. `level_music`: 67, 68, 82, 233, 237, 244 and 245 on both, with the music and the surroundings of a level. `cutscene_takes`: the switch for the music.
+- `scene_sounds_in_play`: which files are open during the arrival, the first Alpha's and the Varia Suit's, when the ship's engine ends, and that after each only what the level has is heard. `other_scenes_in_play`: six more, of the first level and of Areas 1 and 2, after each of which only a piece of music and a sound of the surroundings are open; after the Scan Pulse's no surroundings. `scenes_skipped_in_play`: the arrival and the Varia Suit's, skipped. `scenes_passed_over_in_play`: all three passed over, and nothing of them is heard. That the placed sounds are stepped and that what isn't heard yet is dropped was read, not compared.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

@@ -1848,7 +1848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013FF60	40				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FF88	40				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FFB0	4				unknown	none	no evidence			
-0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play simple_scenes_in_play	
+0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play simple_scenes_in_play scene_sounds_in_play	
 00140540	168	12		850	world	high	class 00798EF8: constructor	src/game/world/flying_drops.h FlyingDrop	flying_drops	
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/scenario_entities.cpp settle	entity_steps entity_steps_real level_real	
@@ -2542,7 +2542,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001729D4	96				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::set_adds	shot_pictures	00172A34
 00172A34	76				graphics-engine	likely	related code 0.92, strength 2.0: callers, neighbors			
 00172A80	548	28			unknown	none	no evidence	src/game/sound/music_keeper.cpp next	music	
-00172CA4	516	12			unknown	none	no evidence	src/game/sound/music_keeper.cpp stop	music	
+00172CA4	516	12			unknown	none	no evidence	src/game/sound/music_keeper.cpp stop	music level_music	
 00172EA8	68	4			unknown	none	no evidence	src/game/sound/music_states.cpp ask	music level_music_in_play	
 00172EEC	968				unknown	none	no evidence			
 001732B4	44	4			unknown	none	no evidence			
@@ -3599,7 +3599,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA1E8	272	12			game-sound	weak	related code 0.77, strength 1.7: callers	src/game/sound/voice_settings.cpp set_voice_sides	sound_player music	
 001BA2F8	252	8			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::play_again	actions, actions_real	
 001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play	
-001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play	
+001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play scene_sounds_in_play	
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
 001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
@@ -3863,7 +3863,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CF464	424	36			unknown	none	no evidence	src/game/minimap/minimap_signs.cpp know_what_it_is	minimap_signs minimap_signs_real	
 001CF60C	52				gui	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/menus/main_menu_looks.h	menu_scripts_of_the_dump	
 001CF640	68				gui	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/menus/main_menu_looks.h	menu_scripts_of_the_dump	
-001CF684	280	4			unknown	none	no evidence	src/game/sound/stream_player.cpp begin	music	
+001CF684	280	4			unknown	none	no evidence	src/game/sound/stream_player.cpp begin	music level_music	
 001CF79C	1064	32			unknown	none	no evidence	src/game/sound/stream_player.cpp end_a_silent_one	music	
 001CFBC4	32				unknown	none	no evidence			
 001CFBE4	624	24			unknown	none	no evidence	src/game/sound/stream_player.cpp start	music	
@@ -4025,7 +4025,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7C70	624	12			world	weak	related code 1.00, strength 1.5: callers			
 001D7EE0	140				unknown	none	no evidence	src/game/world/take_scene.cpp Take::hand_over	cutscenes_in_play	
 001D7F6C	220				unknown	none	no evidence	src/game/world/scenario_entities.cpp add	entity_steps entity_steps_real level_real	
-001D8048	88				world	weak	related code 0.88, strength 1.5: callers			
+001D8048	88				world	weak	related code 0.88, strength 1.5: callers	src/game/world/take_scene.cpp Take::step	scene_sounds_in_play	
 001D80A0	24	4			unknown	none	no evidence	src/game/graphics/scene_layers.cpp leave_out_things	samus_dies	
 001D80B8	108				unknown	none	no evidence	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real	
 001D8124	60				unknown	none	no evidence	src/game/world/entity_lists.h is_a_player	scenario_list scenario_list_real level_real	
@@ -4766,7 +4766,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020ED4C	188				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
 0020EE08	136	8			unknown	none	no evidence	src/game/combat/hit.h Hit	life shots_hurt	
 0020EE90	44	4			unknown	none	no evidence			
-0020EEBC	8				unknown	none	no evidence	src/game/world/audio_component.cpp end_sound_of	samus_heard_in_play	0020EEC4
+0020EEBC	8				unknown	none	no evidence	src/game/world/audio_component.cpp end_sound_of	samus_heard_in_play callbacks	0020EEC4
 0020EEC4	508	20			unknown	none	no evidence	src/game/world/audio_component.cpp stop	audio_component	
 0020F0C0	16	4			unknown	none	no evidence			
 0020F0D0	32	4			unknown	none	no evidence	src/game/world/actor_actions.h ActionNote	actor_files, actor_files_real	
@@ -8734,9 +8734,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EC510	4			386	bosses	high	class 007842D8: vtable			002EC514
 002EC514	1236	4		144	enemies	high	class 0077BAC8: vtable			
 002EC9E8	236	16			enemies	weak	related code 0.75, strength 1.0: neighbors			
-002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start	
+002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start scenes_skipped_in_play	
 002ECE3C	84	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	creature_scenes_in_play	
-002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play	
+002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play scene_sounds_in_play scenes_skipped_in_play scenes_passed_over_in_play	
 002ED2A0	52	8		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2D4	20			39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play	
@@ -12685,8 +12685,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003DFC38	120	4		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60	src/game/world/placed_sound.cpp CPositionalSoundComponent::end_loop	level_sounds level_sounds_real	
 003DFCB0	176	12		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60	src/game/world/placed_sound.cpp CPositionalSoundComponent::begin	level_sounds level_sounds_real	
 003DFD60	508	156	fields	912	game-sound	high	class 0079AE1C: fields	src/game/world/placed_sound.cpp CPositionalSoundComponent::declare	registrations	
-003DFF5C	268			912	game-sound	high	class 0079AE1C: vtable			
-003E0068	144			912	game-sound	high	class 0079AE1C: vtable			
+003DFF5C	268			912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::entered	scene_sounds_in_play	
+003E0068	144			912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::left	scene_sounds_in_play	
 003E00F8	1116	20		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::step	level_sounds level_sounds_real	
 003E0554	4			912	game-sound	high	class 0079AE1C: vtable	src/game/world/component.h CComponent::turned_on		
 003E0558	400	36		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::call	level_sounds level_sounds_real	
@@ -16574,7 +16574,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051C578	1120	4			unknown	none	no evidence	src/game/sound/sound_player.cpp unload	sound_player	
 0051C9D8	4				unknown	none	no evidence			0051C9DC
 0051C9DC	56				unknown	none	no evidence			
-0051CA14	580	20			gui	weak	related code 0.63, strength 1.5: callers	src/game/sound/stream_player.cpp end_group	music	
+0051CA14	580	20			gui	weak	related code 0.63, strength 1.5: callers	src/game/sound/stream_player.cpp end_group	music level_music	
 0051CC58	16				samus	weak	related code 1.00, strength 1.5: callers			
 0051CC68	4				unknown	none	no evidence			0051CC6C
 0051CC6C	420	8			unknown	none	no evidence			

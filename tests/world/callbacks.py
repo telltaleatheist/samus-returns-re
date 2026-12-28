@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
-that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), by name which sound ends (55), and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
 random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
@@ -20,7 +20,7 @@ from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, 
 
 CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
 STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
-SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85, 232, 233
+SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS, ENDS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85, 232, 233, 55
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -46,6 +46,11 @@ def played():
 
 def stopped():
     out.append(f"stops {word(files.arg(1) + 4)} {uc.reg_read(files.arm.UC_ARM_REG_S0):08x} {uc.reg_read(files.arm.UC_ARM_REG_S1):08x}")
+    return 0
+
+
+def ended():
+    out.append(f"ends {text(files.arg(1))} {uc.reg_read(files.arm.UC_ARM_REG_S0):08x} {uc.reg_read(files.arm.UC_ARM_REG_S1):08x}")
     return 0
 
 
@@ -94,7 +99,7 @@ def fades_in():
     return 0
 
 
-for address, answer in {0x14369C: fades_out, 0x15C8F8: fades_in, 0x2EDAD0: lambda: 0, 0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
+for address, answer in {0x14369C: fades_out, 0x15C8F8: fades_in, 0x2EDAD0: lambda: 0, 0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, 0x20EEBC: ended, PLAYER_OF: lambda: 0}.items():
     files.CALLED[address] = answer
     uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -242,6 +247,8 @@ def of_model(rng, kind, parts, materials):
         return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", rng.random() < 0.7) for _ in range(rng.randrange(2))]
     if kind == MUSIC:   # the state is always said: without it the original takes what its stack holds
         return [("State", "i", rng.randrange(-1, 3))] + [("LockState", "b", rng.random() < 0.5) for _ in range(rng.randrange(2))]
+    if kind == ENDS:
+        return [("Sound ID", "s", rng.choice(("one.wav", "two.wav", "")))] + [(each, "f", rng.choice((-1.0, 0.0, 0.3))) for each in rng.sample(("Fade Out Time", "Stop In Time"), rng.randrange(3))]
     if kind == HOLDS:
         return [(each, "b", rng.random() < 0.5) for each in rng.sample(("Environment", "Sound", "Music"), rng.randrange(4))]
     if kind == SHOWN:
@@ -280,20 +287,22 @@ def drawn(rng):
     model, parts = models.renamed(models.drawn_model(rng, SHADERS[:1], ["stone"], jointed=True), False)
     model, materials = named(rng, model)
     yield from begin(model)
-    yield "sounds", rng.choice(("1", "0", "none"))
+    hears = rng.choice(("1", "0", "none"))
+    yield "sounds", hears
     if rng.random() < 0.95:
         yield "ask", "LoadModel", 1, models.texts(ONE)
     for _ in range(30):
         if rng.random() < 0.1:
-            yield "sounds", rng.choice(("1", "0", "none"))
+            hears = rng.choice(("1", "0", "none"))
+            yield "sounds", hears
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, *([ENDS] if hears != "none" else []), rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
         if kind in SEEN:
             yield "times", rng.randrange(1, 60)
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS, ENDS) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)
@@ -312,7 +321,7 @@ def real():
     read = subprocess.run([sys.executable, Path(__file__).with_name("action_events.py")], capture_output=True, text=True, check=True).stdout
     heard, leaves, by_model = {}, {}, {}
     for kind, given, model in map(str.split, read.splitlines()):
-        if int(kind) in SOUNDS:
+        if int(kind) in (*SOUNDS, ENDS):
             heard[int(kind), given] = None
         elif int(kind) == GOES:
             leaves[int(kind), given] = None

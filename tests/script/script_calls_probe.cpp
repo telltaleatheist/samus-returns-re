@@ -473,7 +473,7 @@ struct Scripted {
             std::printf(" %d %d %d\n", a.loops, a.stops_with_action, a.stops_with_entity);
             return 0;
         }
-        void stop(const StringId& sound, float fade_out) override { std::printf("stops '%s' %08x\n", sound.c_str(), bits(fade_out)); }
+        void stop(const StringId& sound, float fade_out, float) override { std::printf("stops '%s' %08x\n", sound.c_str(), bits(fade_out)); }
         void stop_later(uint32_t, float, float) override {}
     };
     explicit Scripted(const std::vector<std::string>& part) {

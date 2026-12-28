@@ -152,6 +152,12 @@ void make_cast(Take& take, const StringId& pack, const std::string& stem) {
     for (TakeActor& each : take.m_actors) {
         if (!all) break;
         const std::string name = std::string(each.m_who.c_str()) + "_CUTSCENE_" + cutscene, path = folder + "actors/" + each.m_who.c_str() + ".bmsad";
+        const auto& cast = g_cutscenes.cast();
+        if (const auto known = std::ranges::find_if(cast, [&name](const auto& one) { return one->m_entity->name == StringId(name.c_str()); }); known != cast.end()) {
+            each.m_plays = *known;                   // from a take before
+            when_seen(each, *animation_of(*each.m_plays->m_entity));
+            continue;
+        }
         CCharClass* const of = classes->use(StringId(name.c_str()), path.c_str());
         CEntity* const made = make_entity(game_entities(), name.c_str(), of, kBeginsPlay | kFromStore | kFlag118 | kStaysOff);
         if (of) classes->let_go(*of);                // the entity has a use of its own; with it the class goes, and the pack's files

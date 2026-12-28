@@ -111,7 +111,9 @@ struct Take {
     StringId m_pack;                                 // +0x168, which has its files; empty: none
     // +0x17C not kept, 20 bytes: the pack's twin, which has the same name but for its end
     String m_name;                                   // +0x190, the file
-    // +0x1A4 not kept, 3 bytes: what of the music and the sounds ends with it
+    // +0x1A4 not kept, 1 byte: nobody was found who asks for it
+    bool m_ends_music = false;                       // +0x1A5, as it is skipped
+    // +0x1A6 not kept, 1 byte: asked for as it is skipped, and nothing comes of it
     bool m_comes_back = true;                        // +0x1A7, the picture, by itself after a skip
     // +0x1A8 not kept, 96 bytes: the frames at which it stands, texts by name and an ear of its own
     bool m_about_camera = false;                     // +0x208, it is drawn from where the camera is
@@ -153,6 +155,7 @@ class Cutscenes {
     // The player pressed START. The first time a text says that the next one skips it. @ 0x002ED658
     void ask_to_skip();
     const Take& take() const { return m_take; }
+    const std::vector<std::shared_ptr<CastMember>>& cast() const { return m_cast; }
     // Who takes steps while a cutscene plays, when nobody else does. Once a take has begun, from its next step on; else at once.
     void step_too(CEntity& entity);                  // @ 0x00183958
     void step_no_more(const CEntity& entity);        // @ 0x00162928
@@ -172,6 +175,7 @@ class Cutscenes {
     ReadTake m_read;                                 // ours alone: the original has a sub-area's takes loaded before
     Take m_take;                                     // +0x00
     bool m_plays = false;                            // that there is one there
+    std::vector<std::shared_ptr<CastMember>> m_cast;   // ours alone: whoever played in its takes so far, as a sound that one began goes on in the next
     std::vector<EntityHandle> m_stepped;             // +0x34
     std::vector<EntityHandle> m_stepped_soon;        // +0x4C
     // +0x60 not kept, 28 bytes: where the camera is, which way it looks and how wide it sees, for three functions of the scripts that aren't ported (0x0023E74C, 0x0023E6F0, 0x0023E728)
@@ -186,6 +190,6 @@ class Cutscenes {
 };
 extern Cutscenes g_cutscenes;
 extern bool g_plays_takes;                           // ours alone: off, all of them are passed over
-extern std::string_view g_passed_over[2];            // ours alone: so are those whose files' names begin like one of these; empty: none
+extern std::string_view g_passed_over[3];            // ours alone: so are those whose files' names begin like one of these; empty: none
 
 }  // namespace msr::game

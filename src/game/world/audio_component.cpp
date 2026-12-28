@@ -123,12 +123,12 @@ void CAudioComponent::end(Playing& each, float fade_out, float after) {
 }
 
 // Below 0: as long as was said when it began. One that already goes in that time goes on so.
-void CAudioComponent::stop(const StringId& sound, float fade_out) {
+void CAudioComponent::stop(const StringId& sound, float fade_out, float after) {
     for (Playing& each : m_sounds) {
         if (each.file != sound) continue;
         const float seconds = fade_out < 0 ? each.fade_out : fade_out;
         const auto* const heard = each.stopped && !is_nothing(seconds) ? look_at_sound(each.sound) : nullptr;
-        if (!heard || !is_the_same(seconds, heard->fade_out)) end(each, seconds, 0);
+        if (!heard || !is_the_same(seconds, heard->fade_out)) end(each, seconds, after);
     }
 }
 

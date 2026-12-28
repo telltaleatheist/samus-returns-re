@@ -77,7 +77,7 @@ Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbi
 | the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | | ported, [scene.md](scene.md), "How it follows a fight" |
 | `CInterpolationComponent`, on most creatures and shots | 0x79B344 | 4.3 | does nothing |
 
-The cutscenes' music isn't there anywhere: [audio.md](audio.md).
+The cutscenes' music and sounds: [cutscenes.md](cutscenes.md#what-is-heard).
 
 ### The event and the cloud
 

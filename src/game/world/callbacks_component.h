@@ -26,7 +26,7 @@ struct SoundAsked {
 class EntitySounds : public CComponent {
  public:
     virtual uint32_t play(const SoundAsked& asked) = 0;                          // which it is from now on, 0: none plays. @ 0x002D12FC
-    virtual void stop(const StringId& sound, float fade_out) = 0;                // all that it plays of that file. @ 0x0020EEC4
+    virtual void stop(const StringId& sound, float fade_out, float after = 0) = 0;   // all that it plays of that file. @ 0x0020EEC4
     virtual void stop_later(uint32_t which, float fade_out, float seconds) = 0;   // @ 0x002D21E0
     virtual uint32_t heard(const StringId&) const { return 0; }                 // the first of that file, to change it; 0: none is heard. @ 0x002D2150
 };
@@ -43,6 +43,7 @@ class CCallbacksComponent : public ActionListener {
     void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) override;   // vtable +0x80. @ 0x00357854
 
  private:
+    void play_music_of_scene(NamedValues& given);
     void play_one_of(NamedValues& given);           // kind 0. @ 0x00358150, 0x0035AA00
     void fades(int16_t kind, NamedValues& given);    // kinds 56 and 57. @ 0x00358804, 0x00358894
     void shows(bool seen, NamedValues& given);       // kinds 80 and 81. @ 0x00359504, 0x00359648

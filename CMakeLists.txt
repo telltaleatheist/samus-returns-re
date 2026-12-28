@@ -606,7 +606,7 @@ add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/mad
 target_link_libraries(msr_native PRIVATE msr_data msr_platform rekit_sdl_core)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp,
-# and those that play the game itself made_up_clock.cpp, so that no step waits, and, but for the one that sees the arrival whole, arrival_is_passed_over.cpp. Those of the first Alpha's fight get alpha_scene_is_passed_over.cpp too, those of the first Gamma's gamma_scene_is_passed_over.cpp, and water_in_play station_scene_is_passed_over.cpp.
+# and those that play the game itself made_up_clock.cpp, so that no step waits, and, but for the two that see the arrival whole, arrival_is_passed_over.cpp. Those of the first Alpha's fight get alpha_scene_is_passed_over.cpp too, those of the first Gamma's gamma_scene_is_passed_over.cpp, and water_in_play station_scene_is_passed_over.cpp.
 function(msr_quiet_crashes)
   get_property(targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(target IN LISTS targets)
@@ -618,7 +618,7 @@ function(msr_quiet_crashes)
       if("src/app/run_game.cpp" IN_LIST sources)
         target_sources(${target} PRIVATE tests/world/made_up_clock.cpp)
         target_compile_definitions(${target} PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
-        if(NOT target STREQUAL "arrival_in_play_probe")
+        if(NOT target MATCHES "^(arrival|scene_sounds)_in_play_probe$")
           target_sources(${target} PRIVATE tests/world/arrival_is_passed_over.cpp)
         endif()
       endif()
@@ -682,6 +682,9 @@ target_include_directories(level_music_in_play_probe PRIVATE tests/graphics)
 add_executable(surroundings_in_play_probe EXCLUDE_FROM_ALL tests/audio/surroundings_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(surroundings_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(surroundings_in_play_probe PRIVATE tests/graphics)
+add_executable(scene_sounds_in_play_probe EXCLUDE_FROM_ALL tests/audio/scene_sounds_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(scene_sounds_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(scene_sounds_in_play_probe PRIVATE tests/graphics)
 add_executable(music_loop_probe EXCLUDE_FROM_ALL tests/audio/music_loop_probe.cpp)
 target_link_libraries(music_loop_probe PRIVATE msr_data msr_platform)
 add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)
