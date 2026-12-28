@@ -10,11 +10,14 @@
 #include "game/camera/animated_camera.h"
 #include "game/graphics/animation.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/scene_objects.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/animation_component.h"
 #include "game/world/arachnus.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/inventory_component.h"
+#include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/sub_areas.h"
 
@@ -222,6 +225,9 @@ const Part kParts[] = {
         static std::string statue;
         if (plays(thing("LE_StatueArachnus")) == "intro") statue = "intro";
         if (!wakes_him(since)) return false;
+        const auto* const model = static_cast<CModelUpdaterComponent*>(feet().own->way(Way::kModelUpdater))->drawn_model();
+        const ObjectMeshId* const block = model && model->model() ? model->model()->find_id(StringId("placeholder").hash()) : nullptr;
+        check(block && !block->m_shown, "the block that marks a placeholder isn't seen over him");
         const Ball it = ball();
         check(statue == "intro", "both he and the statue play the intro");
         check(it.ai->m_arena_left && it.ai->m_arena_right && it.ai->m_arena_left->x == -3000 && it.ai->m_arena_right->x == -1000, "he knows the ends of the arena");
@@ -461,4 +467,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(12000, 46); }
+int main() { return play(12000, 47); }

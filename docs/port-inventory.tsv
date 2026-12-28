@@ -6238,7 +6238,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255EF4	8			900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255EFC	388	20		900	enemies	high	file 900: reads its variable 0075CA58			
 00256080	4			900	enemies	high	file 900: between 00255EFC and 00256084			
-00256084	68	4		900	enemies	high	file 900: reads its variable 0075CA28			
+00256084	68	4		900	enemies	high	file 900: reads its variable 0075CA28	src/game/world/ai_component.cpp CAIComponent::set_placeholder	arachnus_in_play	
 002560C8	12			900	enemies	high	file 900: between 00256084 and 00256540			
 002560D4	24			900	enemies	high	file 900: between 00256084 and 00256540			002560EC
 002560EC	1108	68		900	enemies	high	file 900: between 00256084 and 00256540			
@@ -20309,7 +20309,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3E00	8			851	samus	high	class 00798F84: accessor	src/game/world/player_info.cpp	level_functions	
 005E3E08	24	4		540	bosses	high	class 00789E34: accessor			
 005E3E20	36			900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::shown_placeholder	registrations	
-005E3E44	64	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::set_placeholder	registrations	
+005E3E44	64	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::set_placeholder	registrations arachnus_in_play	
 005E3E84	12			900	enemies	high	class 0079A674: accessor			
 005E3E90	8			900	enemies	high	class 0079A674: accessor			
 005E3E98	12			926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	

@@ -481,7 +481,6 @@ void CBehaviorTreeAIComponent::came_from_point() {
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
 }
 
-// Left out: its look as a placeholder (0x00553F20).
 void CAIComponent::enable(bool on) {
     if (!on && entity && entity->actor_class && entity->actor_class->m_ai_goes_on) {
         const CEntity* const her = game_entities().m_player.get();
@@ -513,10 +512,17 @@ void CAIComponent::renew() {
     m_preset_paths.clear();
     m_idle_paths.clear();
     m_landmarks.clear();
-    m_placeholder = true;
+    set_placeholder(true);
     m_forced_attack = StringId("");
     m_forced_preset = m810 = 0;
     m_shows_crazy = false;
+}
+
+void CAIComponent::set_placeholder(bool on) {
+    static const StringId kPart("placeholder");      // @ 0x0075CA28
+    if (m_placeholder == on) return;
+    m_placeholder = on;
+    if (auto* const model = static_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kPart, on);
 }
 
 void CAIComponent::put_away() { electrify(0); }

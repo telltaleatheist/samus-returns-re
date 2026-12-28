@@ -156,7 +156,7 @@ class CAIComponent : public CComponent {
     void use_polygons(bool on) { m_uses_polygons = on; }             // @ 0x00259D98
     // Whether it is one still, which a boss alone can be. @ 0x005E3E20, 0x005A079C
     virtual bool shown_placeholder() const { return false; }
-    void set_placeholder(bool on) { m_placeholder = on; }            // @ 0x005E3E44
+    void set_placeholder(bool on);                                   // with the part of its model that marks one. @ 0x005E3E44, 0x00256084
 
     // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
     virtual void on_ground_again() { m49 = m_path_is_old = true; }
