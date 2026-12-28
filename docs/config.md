@@ -24,9 +24,9 @@ fails instead of writing among a player's files.
 | `[messages] across`, `down` | 0 | how far the window with a message that teaches something is moved from the original's place, to the right and down, in percent of the view, -100 to 100 |
 | `[messages] size` | 100 | how large that window and its text are, in percent, 25 to 200. The middle of its lower edge stays |
 | `[map] small` | `true` | the small map in the upper right corner while you play is there ([map-view.md](map-view.md)) |
-| `[map] small_width`, `small_height` | 22, 24 | how large it is, in percent of the view's width and height, 5 to 100 |
+| `[map] small_width`, `small_height` | 30, 34 | how large it is, in percent of the view's width and height, 5 to 100 |
 | `[map] small_across`, `small_down` | 2, 3 | how far it is from the view's right and upper edges, in percent, 0 to 95 |
-| `[map] small_zoom` | 80 | how large its squares are, in percent of those on the 3DS, 25 to 400 |
+| `[map] small_zoom` | 110 | how large its squares are, in percent of those on the 3DS, 25 to 400 |
 | `[map] small_ground` | 55 | how much its background hides of the game, in percent, 0 to 100 |
 | `[map] whole_width`, `whole_height` | 92, 90 | how large the whole map is, in percent of the view, 20 to 100 |
 | `[map] whole_zoom` | 160 | how large its squares get at most, to fill it, in percent of those on the 3DS, 25 to 400 |

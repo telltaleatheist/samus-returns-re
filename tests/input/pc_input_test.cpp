@@ -369,13 +369,13 @@ void the_settings_file(const std::string& folder) {
     CHECK(read.controls.keys == standard.keys && read.controls.buttons == standard.buttons && read.controls.circle_pad == "left");
     CHECK(read.controls.dead_zone == standard.dead_zone && read.controls.full_at == standard.full_at && read.controls.trigger == standard.trigger);
 
-    CHECK(read.map.small && read.map.small_width == 22 && read.map.small_height == 24 && read.map.small_across == 2 && read.map.small_down == 3 && read.map.small_zoom == 80);
+    CHECK(read.map.small && read.map.small_width == 30 && read.map.small_height == 34 && read.map.small_across == 2 && read.map.small_down == 3 && read.map.small_zoom == 110);
     CHECK(read.map.small_ground == 55 && read.map.whole_width == 92 && read.map.whole_height == 90 && read.map.whole_zoom == 160 && read.map.whole_ground == 88);
     CHECK(read.view.one && read.view.hud && read.view.hud_size == 75 && read.view.hud_across == 1 && read.view.hud_down == 2 && read.view.menu_size == 100 && read.view.menu_ground == 70 && read.view.ride_size == 45);
     CHECK(read.view.title_down == 82 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55);
-    std::ofstream(path) << "[map]\nsmall = false\nsmall_width = 30\nwhole_ground = 0\nsmall_zoom = 401\nsmall_across = 95\nwide = 3\n[keyboard]\nmap = ['N']\n[gamepad]\nmap = ['start']\n";
+    std::ofstream(path) << "[map]\nsmall = false\nsmall_width = 25\nwhole_ground = 0\nsmall_zoom = 401\nsmall_across = 95\nwide = 3\n[keyboard]\nmap = ['N']\n[gamepad]\nmap = ['start']\n";
     const Settings with_map = load_settings(path, &problems);
-    CHECK(!with_map.map.small && with_map.map.small_width == 30 && with_map.map.whole_ground == 0 && with_map.map.small_zoom == 80 && with_map.map.small_across == 95);
+    CHECK(!with_map.map.small && with_map.map.small_width == 25 && with_map.map.whole_ground == 0 && with_map.map.small_zoom == 110 && with_map.map.small_across == 95);
     CHECK((with_map.controls.keys[kMap] == std::vector<std::string>{"N"}) && (with_map.controls.buttons[kMap] == std::vector<std::string>{"start"}));
     CHECK(problems.size() == 2 && problems[0].key == "settings.bad_number" && problems[1].key == "settings.unknown_key");
     problems.clear();
