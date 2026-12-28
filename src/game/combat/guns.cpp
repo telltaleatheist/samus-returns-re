@@ -45,14 +45,16 @@ constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>
 constinit CClass CPowerBombGun::s_class = a_class<CPowerBombGun, CSecondaryGun>("CPowerBombGun");
 constinit CClass CMissileBaseGun::s_class = an_abstract_class<CMissileBaseGun, CSecondaryGun>("CMissileBaseGun");
 constinit CClass CMissileGun::s_class = a_class<CMissileGun, CMissileBaseGun>("CMissileGun");
+constinit CClass CSuperMissileGun::s_class = a_class<CSuperMissileGun, CMissileBaseGun>("CSuperMissileGun");
 
 namespace {
 
 // The flags for what is fired as an actor of its own. 0x00706AF0, set by 0x0062D000.
 constexpr uint8_t kFired = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;
 
-// @ 0x00707F68, 0x00707F6C, 0x00707F70
+// @ 0x00707F68, 0x00707F74, 0x00707F6C, 0x00707F70
 const StringId& missile_part() { static const StringId its("C01_Missile_Ch"); return its; }
+const StringId& super_missile_part() { static const StringId its("C01_SuperMissile_Ch"); return its; }
 const StringId& shut_part() { static const StringId its("C01_MuzzleClosed_Ch"); return its; }
 const StringId& open_part() { static const StringId its("C01_MuzzleOpened_Ch"); return its; }
 
@@ -295,19 +297,19 @@ bool CMissileBaseGun::ends_in_gun(const CEntity& shot, CProjectileMovement& flie
     return flies.hits(from, muzzle, looks, false) && shot.way(Way::kAnimation) && !plays_action(shot, kBounces);
 }
 
-void CMissileGun::put_away() {
-    CGun::put_away();
-    show_part_of(*m_entity, missile_part(), false);
-    show_part_of(*m_entity, open_part(), false);
-    show_part_of(*m_entity, shut_part(), true);
+// Her cannon is open while the gun fires, with the missile in it.
+static void show_cannon(const CEntity& samus, const StringId& missile, bool open) {
+    show_part_of(samus, missile, open);
+    show_part_of(samus, open_part(), open);
+    show_part_of(samus, shut_part(), !open);
 }
 
-void CMissileGun::show_taken(const CGunComponent& by) {
-    const bool fires = by.in_use() == this;
-    show_part_of(*m_entity, missile_part(), fires);
-    show_part_of(*m_entity, open_part(), fires);
-    show_part_of(*m_entity, shut_part(), !fires);
+void CMissileGun::put_away() {
+    CGun::put_away();
+    show_cannon(*m_entity, missile_part(), false);
 }
+
+void CMissileGun::show_taken(const CGunComponent& by) { show_cannon(*m_entity, missile_part(), by.in_use() == this); }
 
 void CMissileGun::step_in_use() { show_part_of(*m_entity, missile_part(), can_fire()); }
 
@@ -319,6 +321,29 @@ float CMissileGun::heat() const { return CTunableMissile::s_tunable.heat; }
 void CMissileGun::count_one() {
     auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory));
     if (items) items->set(m_left_item, items->amount(m_left_item) - 1);   // FIX (A): the original reads through null without one
+}
+
+void CSuperMissileGun::put_away() {
+    CGun::put_away();
+    show_cannon(*m_entity, super_missile_part(), false);
+}
+
+void CSuperMissileGun::show_taken(const CGunComponent& by) { show_cannon(*m_entity, super_missile_part(), by.in_use() == this); }
+
+void CSuperMissileGun::step_in_use() { show_part_of(*m_entity, super_missile_part(), can_fire()); }
+
+float CSuperMissileGun::damage() const { return CTunableSuperMissile::s_tunable.damage; }
+uint32_t CSuperMissileGun::kinds() const { return CTunableSuperMissile::s_tunable.source.kinds; }
+float CSuperMissileGun::heat() const { return CTunableSuperMissile::s_tunable.heat; }
+
+// Left out: as the missile's.
+void CSuperMissileGun::count_one() {
+    auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory));
+    if (!items) return;
+    const float left = items->amount(m_left_item) - 1;
+    items->set(m_left_item, left);
+    auto* const guns = left == 0 ? dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun)) : nullptr;
+    if (guns) guns->leave_empty();
 }
 
 }  // namespace msr::game

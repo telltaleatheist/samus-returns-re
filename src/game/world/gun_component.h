@@ -37,6 +37,7 @@ class CGunComponent : public CComponent {
     // The secondary gun fires from now on, or the primary one again. Samus's own part is told too, when this is the ball's. @ 0x002A8C14
     void use_second(bool second, bool tells = true);
     void next_gun();                                 // of those that fire now, the next one that she has: the button "SwitchGun". @ 0x002AABEC
+    void leave_empty();                              // the same, when nothing is left of the secondary one and it isn't the first. @ 0x002AC220
     // To the first gun of a group, by its name. False when there is none, she doesn't have it, or it is in use already. @ 0x002AD648
     bool select(const StringId& name);
     bool select_second(const StringId& name);        // the same of the secondary ones

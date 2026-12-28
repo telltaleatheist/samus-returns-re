@@ -420,6 +420,7 @@ bool is_partly_on_screen(const CEntity& entity) {
 }
 
 constinit CClass CMissileMovement::s_class = a_class<CMissileMovement, CProjectileMovement>("CMissileMovement");
+constinit CClass CSuperMissileMovement::s_class = a_class<CSuperMissileMovement, CMissileMovement>("CSuperMissileMovement");
 
 // @ 0x002F4540
 void CMissileMovement::declare(Declare<CMissileMovement>& d) {
@@ -433,6 +434,8 @@ CMissileMovement::CMissileMovement() {
     m_faces_way = false;
     m_breaks = 1u << static_cast<uint32_t>(BlockKind::kMissile);
 }
+
+CSuperMissileMovement::CSuperMissileMovement() { m_breaks |= 1u << static_cast<uint32_t>(BlockKind::kSuperMissile); }
 
 void CMissileMovement::start() {
     m_flown = 0;

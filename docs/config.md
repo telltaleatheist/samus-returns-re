@@ -78,7 +78,7 @@ fails instead of writing among a player's files.
 | Circle Pad | W, A, S, D | the left stick |
 | the second stick | keypad 8, 4, 2, 6 | the right stick |
 
-The four from `ball` on stand for touches of the 3DS's lower screen ([one-view.md](one-view.md), "What a touch did"). They do nothing while she lacks what they are for; the Super Missile and the Grapple Beam aren't in the program yet.
+The four from `ball` on stand for touches of the 3DS's lower screen ([one-view.md](one-view.md), "What a touch did"). They do nothing while she lacks what they are for; the Grapple Beam isn't in the program yet.
 
 Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
 number and left out of the list. How they become the console's input: docs/input.md.

@@ -25,9 +25,10 @@ from sub_areas import uc, word, words  # noqa: E402
 
 RECORDS = 0x78FFFC, 0x78F79C, 0x790214, 0x78FAA4, 0x7994B0      # the power beam's class and those it derives from
 MISSILES = 0x78FDC4, 0x78FD38, 0x79038C, 0x78FAA4
+SUPER, SUPER_FLIES, SUPER_NUMBERS, SUPER_GUNS = 0x790548, 0x793AF4, 0x790568, 0x6CFAFC      # the Super Missile's classes, its numbers, its gun's table
 FLYING, NUMBERS = (0x793A68, 0x793C8C, 0x7944DC), 0x78FDE4        # the classes of its movement, and the tunable numbers
-CREATE, CREATE_MISSILE, RETURNS_0 = 0x2AF698, 0x2520E0, 0x5CC458
-PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch"
+CREATE, CREATE_MISSILE, CREATE_SUPER, RETURNS_0 = 0x2AF698, 0x2520E0, 0x2F8228, 0x5CC458
+PARTS = "C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch"
 HERS, OTHERS = 1, 2
 amounts = {}
 asked, found, at_rest, ball_part, shot, = [""], collections.Counter(), [0], [0], [0, 0]
@@ -60,7 +61,7 @@ for each in (0x1D1240, 0x1D1318):                       # texts out of a stream:
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0,
                 0x1912A8: lambda: asked.__setitem__(0, guest.text_at(guest.arg(1))) or guest.arg(0), 0x1B28E8: lambda: guest.arg(0),
-                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0]}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0, 0x2AB228: lambda: called.append("listeners") or 0,
+                0x1E15D8: lambda: {b"CPowerBeamGun": RECORDS[0], b"CMissileGun": MISSILES[0], b"CSuperMissileGun": SUPER}.get(asked[0], 0), 0x1C895C: amount, 0x271014: lambda: 0, 0x18406C: lambda: called.append(guest.text_at(guest.arg(0)).decode().split(".")[-1]) or 0, 0x2AB228: lambda: called.append("listeners") or 0,
                 0x20F0F0: lambda: 0, 0x1300C8: lambda: 0, 0x6B2838: lambda: 0,
                 0x51A7C0: lambda: 0, 0x51B248: lambda: 0, 0x3300CC: lambda: at_rest[0], 0x553F20: lambda: shown.__setitem__(guest.said(guest.arg(1)), guest.arg(2)) or 0, 0x163ACC: lambda: guest.arg(0),
                 0x1A9FE0: lambda: change(), 0x1F452C: lambda: 0, 0x270C60: lambda: 0, 0x1E9878: lambda: shot[1] if guest.arg(0) == shot[0] else ball_part[0], 0x1C8540: lambda: shot[0], 0x2DC0A8: lambda: 0, 0x26A488: lambda: 0, 0x19E630: lambda: 0, 0x1A4D30: lambda: guest.GAME + 0x2000 - 0x2400,
@@ -79,7 +80,8 @@ class Original:
             guest.put(record + 4, parent, CREATE if record == RECORDS[0] else 0)
         for record, parent in zip(MISSILES, MISSILES[1:]):
             guest.put(record + 4, parent, CREATE_MISSILE if record == MISSILES[0] else 0)
-        for at, each in zip((0x707F68, 0x707F6C, 0x707F70), PARTS):
+        guest.put(SUPER + 4, MISSILES[1], CREATE_SUPER)
+        for at, each in zip((0x707F68, 0x707F6C, 0x707F70, 0x707F74), PARTS):
             guest.new_name(at, each.encode())
         uc.mem_write(guest.GAME, bytes(0x1C00))
         guest.put(table := room(0x100), *[RETURNS_0] * 0x40)
@@ -113,6 +115,7 @@ class Original:
         self.moves = moves
         for record, parent in zip(FLYING, FLYING[1:]):
             guest.put(record + 4, parent)
+        guest.put(SUPER_FLIES + 4, FLYING[0])
         guest.put(0x76F240, room(0x1D0))
         guest.put(updater := room(0x100), 0)
         guest.put(self.entity + 0x160, updater)
@@ -141,20 +144,27 @@ class Original:
         guest.put(self.moves + 0x90, *given[3:6])
         guest.put(NUMBERS + 0x38, *given[6:8])
         guest.put(NUMBERS + 0x54, given[8])
+        guest.put(SUPER_NUMBERS + 0x38, given[8], given[7] ^ 0x100)
+        guest.put(SUPER_NUMBERS + 0x54, given[6])
+        gun = word(self.part + 0xA0)
         uc.mem_write(self.top + 0xA9, bytes([given[9]]))
         guest.put(self.entity + 0xA4, 0, given[10], 0)
         guest.put(self.entity + 0xBC, 1)
         entity = shot[0] = room(0x1C8)
         guest.put(entity + 0xBC, 7)
-        guest.call(0x2F405C, 0)
+        guest.call(0x3A0960 if word(gun) == SUPER_GUNS else 0x2F405C, 0)
         at = shot[1] = uc.reg_read(guest.R[0])
         guest.put(at + 8, entity)
         guest.put(entity + 0x148, at)
-        guest.call(0x2DC420, word(self.part + 0xA0), room(8))
+        guest.call(0x2DC420, gun, room(8))
         left = uc.reg_read(guest.R[0])
         shooter = word(at + 0x178)
         return [f"fires {left}"] + [f"shot {int(shooter != 0 and word(shooter + 8) == self.entity)} " + " ".join(f"{each:x}" for each in (
-            *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(entity + 0xA4, 3), *words(at + 0x30, 3), *words(at + 0x17C, 3), *words(at + 0x2E0, 3), word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2)))] * left
+            *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(entity + 0xA4, 3), *words(at + 0x30, 3), *words(at + 0x17C, 3), *words(at + 0x2E0, 3), word(at + 0x284), word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2)))] * left
+
+    def step_second(self):
+        gun = word(self.part + 0xA0)
+        guest.call(word(word(gun) + 0x50), gun)
 
     def has(self, whose, item, amount):
         amounts[self.inventory if whose == HERS else self.others, item] = amount
@@ -206,12 +216,15 @@ def main():
         for g in (1, 2):
             steps.append(("add", f"last{g}", "CPowerBeamGun", "", 0, g, 0))      # and at a group without any
         seconds = [f"missile{i}" for i in range(rng.choice((1, 2, 3)))]
-        steps += [("add2", name, "CMissileGun", rng.choice(items), rng.choice(("left", "left too")).replace(" ", "_"), rng.choice((0, 0.25, 0.5))) for name in seconds] + [("add2", "none", "CPowerBeamGun", "", "left", 0)]
+        steps += [("add2", name, rng.choice(("CMissileGun", "CSuperMissileGun")), rng.choice(items), rng.choice(("left", "left too")).replace(" ", "_"), rng.choice((0, 0.25, 0.5))) for name in seconds] + [("add2", "none", "CPowerBeamGun", "", "left", 0)]
         steps += [("reset",)] + [rng.choice((("use", 0, 1), ("use", 0, 1), ("use", 0, 0), ("use", 1, rng.randrange(2)), ("next", 0), ("next", 1), ("select2", rng.choice(seconds + ["nobody"])), ("count",), *[("fire", *(bits(rng.uniform(-900, 900)) for _ in range(2)), 0, bits(rng.choice((0, 300, -300))), bits(rng.choice((0, 200, -200))), 0, bits(rng.choice((30, 45))), rng.randrange(1, 512), bits(4), rng.randrange(7), bits(rng.choice((-1, 1)) * math.pi / 2)) for _ in range(6)], ("step",), ("step",),
                               *[("hear", int(rng.random() < 0.1), *[(rng.choice((0x10, 0x10, 4, 0x800)), rng.choice((1, 2, 2, 3))) for _ in range(rng.randrange(4))]) for _ in range(6)],
                               ("begin", rng.randrange(2), rng.randrange(2)), ("there", rng.choice((0, 0.25, 0.375, 9)), rng.choice((0, 1, 2, 2))), ("has", HERS, "left", rng.choice((0, 1, 2, 24))), ("has", HERS, "left_too", rng.choice((0, 1, 3))),
                               ("has", OTHERS, "left", 7), ("has", HERS, "one", 1),("select", rng.choice(names + ["last1", "last2", "nobody"])), ("select", rng.choice(names)), ("has", rng.choice((HERS, OTHERS)), rng.choice(items[1:]), rng.choice((0, 1, -1, 5))),
                               ("reset",), ("renew",), ("fields",), *[("charge", bits(rng.choice((0, 0.499, 0.5, 1.2, math.nan))), int(rng.random() < 0.2), int(rng.random() < 0.2))] * 6, ("charges", rng.choice(names + seconds + ["nobody"])))) for _ in range(90)]
+        steps += [("has", HERS, item, 1) for item in ("one", "two")]
+        for name in seconds[1:]:                         # and the last one of each that isn't the first
+            steps += [("use", 0, 1), ("has", HERS, "left", 1), ("has", HERS, "left_too", 1), ("select2", name), ("count",)]
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -227,7 +240,7 @@ def main():
                 mine = send("select", given[0])
             elif what == "add2":
                 name, kind, item, left, between = given
-                theirs.told(0x2A91D4, b"\0".join(each.encode() for each in (name, kind, "shot")) + b"\0" + struct.pack("<f", between) + b"".join(each.encode() + b"\0" for each in (item, left, "burst", "told")))
+                theirs.told(0x2A91D4, b"\0".join(each.encode() for each in (name, kind, "super" if kind == "CSuperMissileGun" else "shot")) + b"\0" + struct.pack("<f", between) + b"".join(each.encode() + b"\0" for each in (item, left, "burst", "told")))
                 mine = send("add2", name, kind, item or "-", left, f"{bits(between):x}")
             elif what == "select2":
                 theirs.told(0x2AD8C8, given[0].encode() + b"\0\0")
@@ -237,7 +250,9 @@ def main():
                 guest.call(*((0x2A8C14, part, given[1], 0) if what == "use" else (0x2AABEC, part)))
                 mine = send(what, *given)
             elif what == "count":
-                guest.call(0x252170, word(theirs.part + 0xA0))
+                gun = word(theirs.part + 0xA0)
+                guest.call(word(word(gun) + 0xA8), gun)
+                found["another gun after the last one"] += word(theirs.part + 0xA0) != gun
                 mine = send(what)
             elif what == "fire":
                 flew = theirs.fire(given)
@@ -251,7 +266,7 @@ def main():
                     uc.mem_write(at + 0x18 * i, struct.pack("<HB", action, event))
                 guest.call(0x2A7FE0, theirs.part)
                 if not byte(theirs.part + 0xA4):         # as her step does next
-                    guest.call(0x252DB0, word(theirs.part + 0xA0))
+                    theirs.step_second()
                 uc.mem_write(theirs.part + 0xAC, b"\0")
                 uc.reg_write(guest.arm.UC_ARM_REG_R4, theirs.part)
                 uc.reg_write(guest.arm.UC_ARM_REG_R5, 0)
@@ -260,7 +275,7 @@ def main():
                 mine = send(what, deaf, *(each for message in messages for each in message))
             elif what == "step":
                 if not byte(theirs.part + 0xA4):         # of a beam it does nothing
-                    guest.call(0x252DB0, word(theirs.part + 0xA0))
+                    theirs.step_second()
                 mine = send(what)
             elif what == "begin":
                 uc.mem_write(theirs.ball + 0xA5, bytes(given[:1]))
@@ -303,8 +318,9 @@ def main():
             found[what] += 1
             if what not in ("has", "there"):
                 found[what + " that changes something"] += said != before
-            found["with a missile out"] += said[-1] == "shown 1 0 1"
-            found["with the cannon open and none in it"] += said[-1] == "shown 0 0 1"
+            found["with a missile out"] += said[-1] == "shown 1 0 1 0"
+            found["with a Super Missile out"] += said[-1] == "shown 0 0 1 1"
+            found["with the cannon open and none in it"] += said[-1] == "shown 0 0 1 0"
             found["other guns made the first of their group"] += what == "reset" and [each.split()[2] for each in said[1:]] != [each.split()[2] for each in before[1:]]
     if min(found.values()) < 3:
         sys.exit(f"too few of a kind: {dict(found)}")

@@ -200,6 +200,17 @@ class CMissileMovement : public CProjectileMovement {
     void show_effects(bool on);                      // in 0x002F437C and 0x002F43F0
 };
 
+// vtable 0x006D670C. It flies as a missile does. Left out: its trail's own color, as the missile's.
+class CSuperMissileMovement : public CMissileMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x370;
+    static CClass s_class;   // @ 0x00793AF4
+    static void declare(Declare<CSuperMissileMovement>&) {}          // @ 0x003A09F8
+    const CClass* get_class() const override { return &s_class; }
+
+    CSuperMissileMovement();                                         // @ 0x003A0960
+};
+
 // Whether the place of one with a model that is in view is on the screen. @ 0x001BE718, asked with 0
 bool stands_on_screen(const CEntity& entity);
 // Whether a corner of its box is, of one that isn't a player: there it is the box of what can be hit. The same, asked with 1

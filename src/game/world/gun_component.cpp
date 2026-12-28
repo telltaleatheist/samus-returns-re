@@ -350,9 +350,13 @@ void CGunComponent::use_second(bool second, bool tells) {
     if (!m_second || !m_gun || m_gun->m_in_use != second || !m_second->is_owned()) return;
     put_down(second ? static_cast<CGun*>(m_gun) : m_second);
     m_uses_first = !second;
-    if (second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
+    if (second) leave_empty();
     take(*in_use(), tells);
     m_second_readied = true;
+}
+
+void CGunComponent::leave_empty() {
+    if (m_second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
 }
 
 // Left out: with the ability that fires in bursts one of the beams is passed over.

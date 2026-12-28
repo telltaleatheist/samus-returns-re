@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level: what the 3DS's lower screen was touched for in play, by a made-up gamepad and by a keyboard. The Morph Ball and back, the Ice Beam and back,
-// the Super Missiles while their button is held, and the Grapple Beam; first without any of them, which changes nothing. The two guns that aren't ported have stand-ins here, a missile's and a power
-// beam's, with the items of the real ones. The dump is MSR_DUMP's; saves go into a folder made for this.
+// the Super Missiles while their button is held, and the Grapple Beam; first without any of them, which changes nothing. The Grapple Beam's gun, which isn't ported, has a
+// stand-in here, a power beam's, with the item of the real one. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -26,6 +26,7 @@
 #include "game/tunables/balance_file.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -104,6 +105,11 @@ std::unique_ptr<T> stands_in(const char* name, const char* item) {
     return gun;
 }
 
+int flies(const char* actor) {
+    const auto* const row = g_entity_store->kept().find(StringId(actor));
+    return row ? int(std::ranges::count_if(row->value->rows, [](const auto& each) { return !each.at_rest; })) : 0;
+}
+
 // The buttons are pressed one after another, and then `then` waits for `until`.
 struct Part {
     const char* name;
@@ -120,7 +126,7 @@ const std::vector<Part>& all_parts() {
         {"she plays", {}, is_free, [] {
              has("ITEM_MORPH_BALL", 0), has("ITEM_WEAPON_ICE_BEAM", 0), has("ITEM_WEAPON_GRAPPLE_BEAM", 0);
              main_beam = beam(), missiles = guns().m_seconds[0]->m_name.c_str();
-             check(guns().m_seconds.size() == 1 && missiles == "Missile", "of her secondary guns the missiles' alone is there");
+             check(guns().m_seconds.size() == 2 && missiles == "Missile" && guns().m_seconds[1]->m_name == StringId("SuperMissile"), "her secondary guns are the missiles' and the Super Missiles'");
          }},
         {"without anything", {"ball", "key U", "switch_beam", "key F", "key G", "super_missile", "key O"}, for_steps(10), [] {
              check(who() == samus() && beam() == main_beam && !guns().uses_second() && is_free(), "without the items the buttons and the keys change nothing");
@@ -141,9 +147,6 @@ const std::vector<Part>& all_parts() {
         {"in the ball", {"key F"}, for_steps(5), [] { check(beam() == main_beam && who() == ball(), "F as the ball: the main beam again, for when she stands"); }},
         {"up", {"ball"}, for_steps(40), [] {
              check(who() == samus(), "Samus");
-             auto gun = stands_in<CMissileGun>("SuperMissile", "ITEM_WEAPON_SUPER_MISSILE_MAX");
-             gun->m_left_item = StringId(kSupers), gun->m_actor = guns().m_seconds[0]->m_actor;
-             guns().m_seconds.push_back(std::move(gun));
              has("ITEM_WEAPON_SUPER_MISSILE_MAX", 5), has(kSupers, 5);
              press("super_missile", true);
          }},
@@ -153,6 +156,7 @@ const std::vector<Part>& all_parts() {
          }},
         {"a shot", {"y"}, for_steps(10), [] {
              check(readied("SuperMissile") && amount(kSupers) == had_supers - 1 && amount(kMissiles) == had_missiles, "and the fire button takes one of them, and no missile");
+             check(flies("supermissile") == 1 && flies("missile") == 0, "and it flies");
              press("super_missile", false);
          }},
         {"let go", {}, for_steps(5), [] { check(fires(main_beam.c_str()), "let go: the beam"), press("r", true); }},
@@ -257,7 +261,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 35;
+    constexpr int kChecks = 36;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

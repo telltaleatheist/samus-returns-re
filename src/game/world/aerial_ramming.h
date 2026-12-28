@@ -161,7 +161,7 @@ class CCharClassAlphaTripleAerialRammingAttack : public CCharClassAerialRammingA
     // +0xEC not kept, 8 bytes: 1.32 and 4, which nothing found reads
 };
 
-// Up to three rams, one right after the other; not for a newborn. Left out: while it is frozen by a Super Missile (0x005C8558). vtable 0x006DE864
+// Up to three rams, one right after the other; not for a newborn. Left out: that it does none while a charged shot of the Ice Beam has it frozen (in 0x005C8558). vtable 0x006DE864
 class CAlphaTripleAerialRammingAttack : public CAlphaAerialRammingAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x180;

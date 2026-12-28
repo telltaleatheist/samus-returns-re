@@ -42,9 +42,9 @@ using namespace msr::game;
 
 namespace {
 
-const char* const kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch"};
+const char* const kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch", "C01_SuperMissile_Ch"};
 
-// Her model: three parts that can be shown, and one of another name.
+// Her model: four parts that can be shown, and one of another name.
 struct Model : CComponent {
     DrawnModel item;
     bool has_joints = true;                          // without, what is fired leaves from where she is
@@ -83,10 +83,10 @@ struct Two {
 
 void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
 
-// The one actor file there is, "shot": kept in store, one of it, with the movement of a missile and no settings.
+// An actor file, kept in store, one of it, with the movement of a missile or a Super Missile and no settings.
 struct Actor : file::Storage {
     std::vector<uint8_t> data;
-    Actor() {
+    explicit Actor(const std::string& movement) {
         MemoryStream to;
         const auto put = [&to](auto value) { to.write(&value, sizeof value); };
         text(to, "MSAD123"), text(to, "shot"), text(to, "");
@@ -95,7 +95,7 @@ struct Actor : file::Storage {
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text(to, "MOVEMENT"), text(to, "CMissileMovement");
+        text(to, "MOVEMENT"), text(to, movement);
         put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
         put(int32_t{0});                                 // no actions
         data.resize(to.size());
@@ -154,13 +154,13 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
     listen_to_all();
-    Actor file;
+    Actor file("CMissileMovement"), super_file("CSuperMissileMovement");
     file::Registry files;
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
+    files.add(std::make_unique<file::StorageDevice>(StringId("other"), &super_file))->open();
     ActorClasses classes(files);
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
-    CCharClass& stored = *classes.load(StringId("shot"), "memory:shot");
-    store.make(stored, false);
+    for (const auto& [name, where] : {std::pair{"shot", "memory:shot"}, std::pair{"super", "other:super"}}) store.make(*classes.load(StringId(name), where), false);
     const AnimationTreeFile no_file{StringId("made up")};
     AnimationTree& tree = *new AnimationTree(no_file);   // these stay to the end, too
     CSamusBaseAnimationNode& top = *new CSamusBaseAnimationNode;   // her upper half, which says where she aims
@@ -203,7 +203,7 @@ int main() {
             std::string left;
             words >> name >> type >> item >> left >> std::hex >> between;
             MemoryStream given;
-            text(given, name), text(given, type), text(given, "shot"), given.write(&between, 4), text(given, item == "-" ? "" : item), text(given, left), text(given, "burst"), text(given, "told");
+            text(given, name), text(given, type), text(given, type == "CSuperMissileGun" ? "super" : "shot"), given.write(&between, 4), text(given, item == "-" ? "" : item), text(given, left), text(given, "burst"), text(given, "told");
             given.move_to(0);
             two->gun.add_secondary_gun(given);
         } else if (what == "select2") {
@@ -217,7 +217,7 @@ int main() {
             CGunComponent& part = balls ? two->balls : two->gun;
             what == "use" ? part.use_second(second) : part.next_gun();
         } else if (what == "count") {
-            static_cast<CMissileGun*>(two->gun.m_second)->count_one();
+            static_cast<CMissileBaseGun*>(two->gun.m_second)->count_one();
         } else if (what == "fire") {                      // where she is and how she moves, the missile's three numbers, where she aims, and her turn
             std::array<uint32_t, 11> given{};
             for (uint32_t& each : given) words >> std::hex >> each;
@@ -225,7 +225,9 @@ int main() {
             two->her.place.put_at({number(0), number(1), number(2)}), two->moves.real_speed = {number(3), number(4), number(5)};
             CTunableMissile& numbers = CTunableMissile::s_tunable;
             numbers.damage = number(6), numbers.source.kinds = given[7], numbers.heat = number(8);
-            auto& kept_ones = *store.kept().find(StringId("shot"))->value;
+            CTunableSuperMissile& others = CTunableSuperMissile::s_tunable;
+            others.damage = number(8), others.source.kinds = given[7] ^ 0x100, others.heat = number(6);
+            auto& kept_ones = *store.kept().find(two->gun.m_second->m_actor)->value;
             const int32_t at_rest = kept_ones.at_rest;
             two->her.place.take_angles({0, number(10), 0});
             top.m_aims = uint8_t(given[9]);
@@ -242,7 +244,7 @@ int main() {
                 std::printf("shot %d", its.m_shooter.get() == &two->her);
                 const Vector3 at = shot.place.place();
                 for (const Vector3& v : {at, shot.place.angles(), its.way, its.m_added_speed, its.m_shooter_was_at}) std::printf(" %x %x %x", std::bit_cast<uint32_t>(v.x), std::bit_cast<uint32_t>(v.y), std::bit_cast<uint32_t>(v.z));
-                std::printf(" %x %x %x %x\n", std::bit_cast<uint32_t>(its.m_hit.m_damage), its.m_hit.m_kinds, std::bit_cast<uint32_t>(its.m_hit.m6C), std::bit_cast<uint32_t>(its.m_hit.m70));
+                std::printf(" %x %x %x %x %x\n", its.m_breaks, std::bit_cast<uint32_t>(its.m_hit.m_damage), its.m_hit.m_kinds, std::bit_cast<uint32_t>(its.m_hit.m6C), std::bit_cast<uint32_t>(its.m_hit.m70));
                 store.put_back(shot);
             }
             kept_ones.at_rest = at_rest;
@@ -257,7 +259,9 @@ int main() {
             words >> two->balls.m_first_asked >> two->balls.mDA;
             two->gun.begins_to_play(&two->other);
         } else if (what == "there") {                     // the time, and how many are at rest
-            words >> g_game->m_game_time >> store.kept().find(StringId("shot"))->value->at_rest;
+            int32_t at_rest = 0;
+            words >> g_game->m_game_time >> at_rest;
+            for (const char* const each : {"shot", "super"}) store.kept().find(StringId(each))->value->at_rest = at_rest;
         } else if (what == "charge") {
             uint32_t seconds = 0;
             words >> std::hex >> seconds >> two->gun.m_charge_stays >> two->gun.m_charge_given;

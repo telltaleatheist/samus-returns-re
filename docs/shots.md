@@ -101,7 +101,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), and
+**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -178,8 +178,17 @@ A missile is no record among the fifty but **an actor of its own**, `missile`, t
 **Out of the cannon** (0x2DC0A8) it looks behind itself, as the beams do ([above](#out-of-the-gun)), but 15 further, and from half its collider's width before a wall there. When something is in the way it ends at once, and a block there still breaks: so Samus can break one that
 she stands right at.
 
-Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' gun, and the missile's flight. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
+### The Super Missiles
+
+`CSuperMissileGun` fires the actor `supermissile`, with `CSuperMissileMovement`. Both are the missile's, but for this:
+
+- **The numbers** are of the tunable "SuperMissile" (0x5AC558, 0x5AC568, 0x5AC548), half a second is between two, and its part in her cannon is `C01_SuperMissile_Ch` (0x2F83EC, 0x2F81A0, 0x2F8F30).
+- **What it breaks** (0x3A0960): the blocks of missiles and those of Super Missiles. A missile takes the scenery off one of the latter, no more. A door's shield for them goes by its own numbers ([doors.md](doors.md)).
+- **After the last one** (0x2F82B8, 0x2AC220) the next of the secondary guns is the one readied at once: the missiles. With none left they can't be chosen for a shot either: readied, they give way to the next in the same way (in 0x2A8C14).
+- **Left out:** its sounds, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md), "Not ported".
+
+Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
+its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ### What a hornoad spits
@@ -246,7 +255,7 @@ A fan (`CBombFanComponent`, `src/game/world/bomb_fan.h`) does nothing to Samus. 
 `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
-`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's and the missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
+`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's, the missiles' and the Super Missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
 left, whether one can be fired, which parts of her model are shown, and what a missile is as it leaves. It leaves while she aims up, down, on a slant either way, ahead and nowhere, turned to both sides. Stood in for there: the actor out of the store, the joint, and the wall at her muzzle (none). `samus_in_play` holds R in the first level, with missiles and
 without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it. Last a hornoad gets three: one that the test lets do no harm
 bounces off and goes, one that finds twice its life takes its damage and makes it flash, and one that finds just its life kills it.
@@ -271,6 +280,8 @@ her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shot
 too, among the walls of the first level. Stood in for in both: the charge's effects and sound, and all that "What isn't ported" names. Not in them: her input ignored or missing, and creatures near her aim, which `near_aims` has ([movement.md](movement.md)).
 
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
+
+`super_missiles_in_play`: the game itself in Area 2, with two Super Missiles given to her: a missile uncovers the block at the tank there and doesn't break it, a Super Missile does; a missile does the shield of Door012 no harm, a Super Missile breaks it; after the last one the missiles are readied; entered again, both are gone.
 
 `beam_guns`: 960 times one of the five beams' guns fires, made by the original's own functions, with drawn numbers, from before, at and in a wall, with her aim, speed and action drawn; each shot it makes is compared, and what it is told to do. In some there is place for two
 shots, one or none. The burst isn't compared, as ours leaves it out.

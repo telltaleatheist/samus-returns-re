@@ -247,4 +247,21 @@ class CMissileGun : public CMissileBaseGun {
     float heat() const override;                     // @ 0x0059FEF8
 };
 
+// The missile's in all but its numbers, its part of her cannon, and what comes after the last one. vtable 0x006CFAFC
+class CSuperMissileGun : public CMissileBaseGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15B0;
+    static CClass s_class;   // @ 0x00790548
+    static void declare(Declare<CSuperMissileGun>&) {}               // @ 0x002F84EC
+    const CClass* get_class() const override { return &s_class; }
+
+    void put_away() override;                        // @ 0x002F81A0
+    void show_taken(const CGunComponent& by) override;   // @ 0x002F83EC
+    void step_in_use() override;                     // @ 0x002F8F30
+    void count_one() override;                       // after the last one the missiles are the ones readied. @ 0x002F82B8
+    float damage() const override;                   // @ 0x005AC558
+    uint32_t kinds() const override;                 // @ 0x005AC568
+    float heat() const override;                     // @ 0x005AC548
+};
+
 }  // namespace msr::game

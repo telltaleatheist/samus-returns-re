@@ -64,6 +64,7 @@ program("pulse_in_first_level", target="first_level_probe", arguments=["tests/wo
 program("map_in_first_level", target="first_level_probe", arguments=["tests/world/map_in_first_level.buttons"], files=["tests/world/map_in_first_level.buttons"], needs=["MSR_DUMP"])
 program("new_game_in_play", target="new_game_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
+program("super_missiles_in_play", target="super_missiles_in_play_probe", needs=["MSR_DUMP"])
 program("beams_in_play", target="beams_in_play_probe", needs=["MSR_DUMP"])
 program("frozen_in_play", target="frozen_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])

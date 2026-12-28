@@ -7865,7 +7865,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
 002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns	
 002AC024	508			691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::use_strongest	guns	
-002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270			
+002AC220	80	4		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::leave_empty	guns super_missiles_in_play	
 002AC270	1608	108		691	samus	high	file 691: reads its variable 0078FBA0	src/game/world/gun_component.cpp CGunComponent::shoot	samus_shoots samus_shoots_in_first_level	
 002AC8B8	28			691	samus	high	file 691: between 002AC270 and 002AC8D4			
 002AC8D4	2464	76		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::step	samus_shoots samus_shoots_in_first_level	
@@ -8910,18 +8910,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F8034	112	8		909	engine	high	class 0079AC60: sets its vtable	src/game/world/script_component.h CScriptComponent		
 002F80A4	16			909	engine	high	class 0079AC60: vtable	src/game/world/script_component.cpp ~CScriptComponent		
 002F80B4	236	8		909	engine	high	class 0079AC60: vtable	src/game/world/script_component.cpp ~CScriptComponent	thing_scripts scripts_in_play	
-002F81A0	136	12		702	samus	high	class 00790548: vtable			
-002F8228	144	20	create	702	samus	high	class 00790548: create			
-002F82B8	308	16		702	samus	high	class 00790548: vtable			
-002F83EC	256	12		702	samus	high	class 00790548: vtable			
-002F84EC	4		fields	702	samus	high	class 00790548: fields			
+002F81A0	136	12		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::put_away	guns super_missiles_in_play	
+002F8228	144	20	create	702	samus	high	class 00790548: create	src/game/combat/guns.h	guns super_missiles_in_play	
+002F82B8	308	16		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::count_one	guns super_missiles_in_play	
+002F83EC	256	12		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::show_taken	guns super_missiles_in_play	
+002F84EC	4		fields	702	samus	high	class 00790548: fields	src/game/combat/guns.h declare	guns super_missiles_in_play	
 002F84F0	8		create	702	samus	high	class 007905C0: create			
 002F84F8	844	172	fields	702	samus	high	class 007905C0: fields	src/game/tunables/weapon_tunables.cpp CTunableSuperMissile::declare	registrations	
 002F8844	1704	156		702	samus	high	file 702: between 002F84F8 and 002F8EEC	src/game/combat/damage_source.cpp DamageSources::add	add_source_SuperMissile_005E579C	
 002F8EEC	36	4		702	samus	high	class 007905C0: vtable			
 002F8F10	32	4		702	samus	high	class 007905C0: vtable			
-002F8F30	308	16		702	samus	high	class 00790548: vtable			
-002F9064	4			702	samus	high	class 00790548: vtable			
+002F8F30	308	16		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::step_in_use	guns super_missiles_in_play	
+002F9064	4			702	samus	high	class 00790548: vtable	src/game/combat/guns.h	guns	
 002F9068	16			702	samus	high	class 00790548: vtable			
 002F9078	8			924	engine	high	class 0079BA00: vtable			
 002F9080	80	4	create	924	engine	high	class 0079BA00: create			
@@ -11606,9 +11606,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A05A0	672	44		743	world	high	class 00791F08: constructor	src/game/world/smart_object.h CSmartObjectComponent	level_start	
 003A0840	16			743	world	high	class 00791F08: vtable			
 003A0850	272	4		743	world	high	class 00791F08: vtable	src/game/world/smart_object.h ~CSmartObjectComponent		
-003A0960	152	16	create	792	samus	high	class 00793AF4: create			
-003A09F8	4		fields	792	samus	high	class 00793AF4: fields			
-003A09FC	16			792	samus	high	class 00793AF4: vtable			
+003A0960	152	16	create	792	samus	high	class 00793AF4: create	src/game/world/projectile_movement.cpp CSuperMissileMovement::CSuperMissileMovement	guns super_missiles_in_play	
+003A09F8	4		fields	792	samus	high	class 00793AF4: fields	src/game/world/projectile_movement.h declare	guns super_missiles_in_play	
+003A09FC	16			792	samus	high	class 00793AF4: vtable	src/game/world/projectile_movement.h	super_missiles_in_play	
 003A0A0C	80	4	create	656	enemies	high	class 0078E0B8: create			
 003A0A5C	356	8		656	enemies	high	class 0078E0B8: vtable			
 003A0BC0	4		fields	656	enemies	high	class 0078E0B8: fields			
@@ -18761,9 +18761,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AC4FC	36				engine	weak	related code 0.67, strength 2.0: callers, neighbors			
 005AC520	28				engine	weak	related code 0.80, strength 2.7: callers, neighbors			
 005AC53C	12	4	returns constant	909	engine	high	class 0079AC60: vtable	src/game/world/script_component.h get_class		
-005AC548	16	4		702	samus	high	class 00790548: vtable			
-005AC558	16	4		702	samus	high	class 00790548: vtable			
-005AC568	16	4		702	samus	high	class 00790548: vtable			
+005AC548	16	4		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::heat	guns super_missiles_in_play	
+005AC558	16	4		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::damage	guns super_missiles_in_play	
+005AC568	16	4		702	samus	high	class 00790548: vtable	src/game/combat/guns.cpp CSuperMissileGun::kinds	guns super_missiles_in_play	
 005AC578	12	4	returns constant	702	samus	high	class 007905C0: vtable			
 005AC584	12	4	returns constant	702	samus	high	class 00790548: vtable			
 005AC590	12	4	returns constant	924	engine	high	class 0079BA00: vtable			
