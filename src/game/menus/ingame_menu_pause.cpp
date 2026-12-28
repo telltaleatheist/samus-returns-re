@@ -1,4 +1,8 @@
 // The pause menu as START opens it: state 7 with its five buttons, state 3, the options, and the questions 19 and 20 before a restart. docs/menus.md, "What START opens".
+#include <cstdio>
+#include <string>
+
+#include "crt/arm_float.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -8,6 +12,9 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/world_map_areas.h"
+#include "game/minimap/minimap.h"
+#include "game/text/texts.h"
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -26,8 +33,9 @@ constexpr const char* kBackToGameSign = "IconBackingame"; // of 0x007951CC
 
 IngameMode* playing() { return static_cast<IngameMode*>(g_game->find_mode(String("INGAME"))); }
 
-void set_text(CLabel* label, const char* text) {
-    if (label) label->set_text(String(text));
+template <class T>
+void set_text(T* part, const char* text) {
+    if (part) part->set_text(String(text));
 }
 
 bool has_scan_pulse() {
@@ -65,7 +73,36 @@ void CIngameMenu::choose_pause_button(PauseButton which, bool at_once, bool acce
     paint(amiibo.m_badge, {icon.r * kDark, icon.g * kDark, icon.b * kDark, icon.a * kDark});
 }
 
-// Left out: the map, its hints, how much of it is known (0x00485FD0) and the count of the marks (0x0046DB44).
+// Without a map it is the level's own name. An area that isn't one of the nine leaves the line as it was. Left out: the same for an area that is chosen on the map of the world,
+// which goes to that page's own line (+0xD18).
+void CIngameMenu::name_area() {
+    if (!m_title_line.get()) return;
+    const StringId* const shown = g_minimap ? g_minimap->area() : nullptr;
+    if (!shown) {
+        std::string level = g_game->m_scenario.c_str();
+        for (char& letter : level)
+            if (letter >= 'a' && letter <= 'z') letter -= 'a' - 'A';
+        set_text(m_title_line.get(), ("#SCENARIO_" + level).c_str());
+    } else if (const WorldMapArea* const area = world_map_area(*shown)) {
+        set_text(m_title_line.get(), (std::string(area->m_text) + "_TITLE").c_str());
+    }
+}
+
+void CIngameMenu::say_what_was_found() {
+    static const StringId kGame("GAME");
+    const StringId* const shown = g_minimap ? g_minimap->area() : nullptr;
+    if (!shown) return;
+    int32_t found = 0;
+    g_game->m_board.get(kGame.hash(), StringId((std::string(shown->c_str()) + "_PROGRESS").c_str()), &found);
+    const WorldMapArea* const area = world_map_area(*shown);
+    char text[16];
+    std::snprintf(text, sizeof text, "%.1f%%", crt::to_f64(float(found) / float(area ? area->m_items : 0) * 100.0f));
+    set_text(m_percent_text.get(), text::number_in(text::g_texts->language(), text).c_str());
+    std::snprintf(text, sizeof text, "%d", int(MinimapScenario::kPins) - g_minimap->m_shown->count_free_pins());
+    set_text(m_pins_text.get(), text);
+}
+
+// Left out: the map and its hints.
 void CIngameMenu::enter_pause() {
     static const StringId kUnlocked("AMIIBO_MENU_UNLOCKED"), kGame("GAME");
     enable_all(false, m_of_play);
@@ -86,6 +123,8 @@ void CIngameMenu::enter_pause() {
     m_accept.turn_off(true);
     m_status_button.turn_off(true);
     has_scan_pulse() ? m_abilities_button.turn_off(true) : m_abilities_button.turn_on(true);
+    say_what_was_found();
+    name_area();
     if (auto* const sign = static_cast<CSprite*>(m_back.m_icon_b)) sign->set_picture(String(kBackToGameSign));
 }
 

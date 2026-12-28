@@ -20,6 +20,7 @@ constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, m
 constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
 constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
+constexpr ViewRect kFound = {4, 34, 80, 26};          // what was found in the area, which lies on the map
 constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
@@ -84,6 +85,16 @@ ViewRect OneView::map_place(const ViewRect& view, int width) const {
     const ViewRect screen = parts(view)[0].to;
     const int bar = part_of(screen.height, kBarHeight), across = part_of(view.width, width);
     return {view.x + (view.width - across) / 2, screen.y + bar, across, screen.height - 2 * bar};
+}
+
+std::vector<TouchPart> OneView::over_map(const ViewRect& view) const {
+    const CIngameMenu* const menu = menu_of_play();
+    if (!settings_.one || shown_ != Shown::kMenu || !menu || !menu->m_percent.get() || !menu->m_percent.get()->m_own.m_enabled) return {};
+    const ViewRect screen = parts(view)[0].to;
+    const auto across = [&](int points) { return screen.x + int(std::lround(double(screen.width) * points / kWhole.width)); };
+    const auto down = [&](int points) { return screen.y + int(std::lround(double(screen.height) * points / kWhole.height)); };
+    const int left = across(kFound.x), top = down(kFound.y);
+    return {{kFound, {left, top, across(kFound.x + kFound.width) - left, down(kFound.y + kFound.height) - top}}};
 }
 
 std::vector<TouchPart> OneView::parts(const ViewRect& view) const {

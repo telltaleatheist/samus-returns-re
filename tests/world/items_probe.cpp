@@ -17,6 +17,7 @@
 #include "game/engine/game_steps.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -236,7 +237,11 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board, &g_game->m_saved_board, &g_game->m_profile_board}) new (board) Blackboard;
-    g_game->m_scenario = StringId("lv");
+    g_game->m_scenario = StringId("second_of_lv");      // and what is found in it counts for the first of its map
+    Minimap map;
+    MinimapData of_area;
+    of_area.m_levels[0] = StringId("lv");
+    map.m_shown = &map.m_maps.emplace_back(std::move(of_area));
     lua::g_state = lua::new_state();
     add_calls(lua::g_state, "S", {"OnPickedUp", "OnOpen"});
     add_calls(lua::g_state, "guicallbacks", {"OnPlayerReinit"});

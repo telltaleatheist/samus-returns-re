@@ -23,7 +23,9 @@
 #include "game/file/pack_manager.h"
 #include "game/input/inputs.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/label.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/menu_text.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -121,6 +123,11 @@ const std::vector<Part>& all_parts() {
              check(g_map_view->shows_in_pause() && !g_map_view->is_open() && !g_map_view->shows_small(), "with our whole map, and no other");
              const ViewRect view{0, 0, 1920, 1080}, map = g_one_view->map_place(view, 70), screen = g_one_view->parts(view)[0].to;
              check(map.width == 1344 && map.x == 288 && map.y > screen.y + screen.height / 8 && map.y + map.height < screen.y + screen.height * 7 / 8, "which leaves the menu's bars free");
+             const auto found = g_one_view->over_map(view);
+             check(found.size() == 1 && found[0].to.x == 258 && found[0].to.y == 153 && found[0].to.width == 360 && found[0].to.height == 117, "but not what was found, which lies over the map");
+             const CLabel& title = *menu().m_title_line.get();
+             check(title.m_given == u"#GUI_AREA_SURFACE_TITLE" && !title.m_text.empty() && title.m_text != title.m_given && menu().m_percent_text.get()->m_text == u"0.0%" && menu().m_pins_text.get()->m_text == u"0",
+                   "the menu names the area, where nothing was found and no mark was put");
          }},
         {"the pages", {"a", "l", "r", "right", "a", "right", "a"}, for_steps(20), [] {
              check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, and the D-pad goes along the buttons, past the amiibo's");
@@ -261,7 +268,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 35;
+    constexpr int kChecks = 37;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

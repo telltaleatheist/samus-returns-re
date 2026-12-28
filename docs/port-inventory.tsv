@@ -6478,7 +6478,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
 00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
-00270C3C	36				unknown	none	no evidence	src/game/script/minimap_functions.cpp visit_all_of_map		
+00270C3C	36				unknown	none	no evidence	src/game/minimap/minimap.h Minimap::area	items pause_menu_of_the_dump	
 00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
 00270CB8	92	36			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::restart_from_save	pause_in_play	
 00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/checkpoint.cpp GameObject::write_save	save_0026F074, new_game_in_play	
@@ -15021,7 +15021,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0046DA24	16			815	gui	high	file 815: between 0046D95C and 0046DA34			
 0046DA34	144	20		815	gui	high	file 815: reads its variable 00755564			
 0046DAC4	128	24		815	gui	high	file 815: between 0046DA34 and 0046DFAC			
-0046DB44	1128	124		815	gui	high	file 815: between 0046DA34 and 0046DFAC			
+0046DB44	1128	124		815	gui	high	file 815: between 0046DA34 and 0046DFAC	src/game/menus/ingame_menu_pause.cpp CIngameMenu::name_area	pause_menu_of_the_dump	
 0046DFAC	5784	556		815	gui	high	file 815: reads its variable 00755664			
 0046F644	68	4		815	gui	high	class 00794714: vtable			
 0046F688	324	28		815	gui	high	file 815: between 0046F644 and 0046FEAC			
@@ -15168,7 +15168,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048562C	884	36		815	gui	high	file 815: between 004851F0 and 00487330			
 004859A0	1400	44		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_question.cpp CIngameMenu::change_sure_to_leave_a	pause_menu_of_the_dump pause_in_play	
 00485F18	184	8		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
-00485FD0	1872	80		815	gui	high	file 815: between 004851F0 and 00487330			
+00485FD0	1872	80		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/ingame_menu_pause.cpp CIngameMenu::say_what_was_found	pause_menu_of_the_dump	
 00486720	12			815	gui	high	file 815: between 004851F0 and 00487330			0048672C
 0048672C	1044	32		815	gui	high	file 815: between 004851F0 and 00487330	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 00486B40	52			815	gui	high	file 815: between 004851F0 and 00487330			
@@ -15922,7 +15922,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E6494	456	20		822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp visit_all	minimap minimap_real	
 004E665C	244			822	gui	high	file 822: between 004E6490 and 004E697C			
 004E6750	68			822	gui	high	file 822: between 004E6490 and 004E697C			
-004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C			
+004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_scenario.cpp MinimapScenario::count_free_pins	pause_menu_of_the_dump	
 004E67F0	396	4		822	gui	high	file 822: between 004E6490 and 004E697C	src/game/minimap/minimap_signs.cpp open_way_between	minimap_signs minimap_signs_real	
 004E697C	8		create	822	gui	high	class 00798044: create			
 004E6984	724	108	fields	822	gui	high	class 00798044: fields	src/game/tunables/world_tunables.cpp CTunableMinimapScenario::declare	registrations	

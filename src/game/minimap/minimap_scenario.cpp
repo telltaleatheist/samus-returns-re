@@ -17,6 +17,10 @@ const StringId kCells("CellsState"), kMarkers("MarkersState");
 
 }  // namespace
 
+int32_t MinimapScenario::count_free_pins() const {
+    return int32_t(std::ranges::count_if(m_pin_kinds, [](uint8_t kind) { return kind < 0x80; }));
+}
+
 MinimapScenario::MinimapScenario(MinimapData&& data) : m_data(std::move(data)), m_cells(grid()) {
     for (MinimapSquare& each : m_data.m_squares) {
         const size_t at = static_cast<size_t>(each.m_row) * static_cast<size_t>(m_data.m_columns) + each.m_column;

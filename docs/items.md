@@ -43,7 +43,7 @@ with the checkpoint and the save. As the player is reset it turns itself off if 
 
 **After an ability the game keeps a checkpoint,** "AfterNewAbilityAcquired", at the start point nearest to her: that is where she comes back to after a death. A tank keeps none, so one that is taken after the last checkpoint lies there again.
 
-**The count** behind the title's percentage: `LEVEL_PROGRESS` in `GAME`, one more for each that isn't an ability, and in `GAME_PROGRESS` the most that it ever was.
+**The count** behind the title's percentage: `LEVEL_PROGRESS` in `GAME`, one more for each that isn't an ability (LEVEL is the first level of the map that is shown, 0x270C3C, so that all levels of an area count together), and in `GAME_PROGRESS` the most that it ever was.
 
 ## Behind a block
 

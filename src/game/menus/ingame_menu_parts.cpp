@@ -70,7 +70,9 @@ void CIngameMenu::find_top() {
     keep_part(m_top_ornament_right, top, "StandardOrnamentTR");
     find_button<CSprite>(m_abilities_button, top, "ButtonSelectAbilities");
     find_button<CSprite>(m_status_button, top, "ButtonSelectStatus");
-    keep_part(m_percent, m_composition.get(), "PercentComposition");
+    const CDisplayObjectContainer* const percent = keep_part(m_percent, m_composition.get(), "PercentComposition");
+    keep_part(m_percent_text, percent, "PercentLabel");
+    keep_part(m_pins_text, percent, "PlacedMarkersLabel");
 }
 
 void CIngameMenu::set_title(const char* text) {

@@ -39,6 +39,7 @@
 #include "game/menus/touch_shape.h"
 #include "game/menus/tutorial_window.h"
 #include "game/menus/widget_requests.h"
+#include "game/minimap/minimap.h"
 #include "game/reflection/class_table.h"
 #include "game/script/report.h"
 #include "game/script/delayed_calls.h"
@@ -1113,6 +1114,20 @@ int main() {
         } else if (what == "pause_knows") {
             static_cast<CInventoryComponent*>(players_life->player.ways[size_t(Way::kInventory)])->set(StringId("ITEM_SPECIAL_ENERGY_SCANNING_PULSE"), std::stof(part[1]));
             g_game->m_board.set(StringId("GAME").hash(), StringId("AMIIBO_MENU_UNLOCKED"), part[2] == "1");
+        } else if (what == "pause_map") {
+            static Minimap& map = *new Minimap;      // for as long as the probe runs
+            map.m_shown = nullptr;
+            map.m_maps.clear();
+            g_minimap = &map;
+            g_game->m_scenario = StringId("s010_area1");
+            ingame_menu(ingame).m_title_line.get()->set_text(String("-"));
+            if (!part[1].empty()) {
+                MinimapData data;
+                data.m_levels[0] = StringId(part[1].c_str());
+                map.m_shown = &map.m_maps.emplace_back(std::move(data));
+                for (size_t i = 0; i < MinimapScenario::kPins; ++i) map.m_shown->m_pin_kinds[i] = uint8_t(std::stoi(part[3 + i]));
+                g_game->m_board.set(StringId("GAME").hash(), StringId((part[1] + "_PROGRESS").c_str()), std::stoi(part[2]));
+            }
         } else if (what == "pause_alone") {          // this one has no parts to be put back
             game_entities().m_player = {};
         } else if (what == "pause_side") {

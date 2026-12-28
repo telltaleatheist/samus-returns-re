@@ -2,22 +2,29 @@
 """The pause menu that START opens, ours against the original's: the menu made by its script from your own dump (MSR_DUMP), its state 7 with the five buttons, state 3, the options,
 the questions 19 and 20 before a restart, and the HUD's going and coming back, step by step, with what each button does and what becomes of each answer.
 
-Stood in for: whether START may open it now (0x24FB80), the change of the game's mode, the map, the two restarts, and what she has and what is unlocked. The rest is as in hud.py.
+The map names its area and says what was found in it and how many marks are on it (0x46DB44, 0x485FD0), for each of the nine, one that isn't among them, and none.
+
+Stood in for: whether START may open it now (0x24FB80), the change of the game's mode, the rest of the map, the two restarts, and what she has and what is unlocked. The rest is as in hud.py.
 Run by the test ledger (docs/testing.md)."""
 import hud
 import ingame_menu as im
 import menu_scripts as ms
 from ingame_menu import menu
-from menu_scripts import arg, call, put, sc, text_at, uc, word
+from menu_scripts import allocate, arg, call, name_id, put, sc, text_at, uc, word
 
 im.ROWS = (*im.ROWS, 0xB2C, 0xB8C, 0xBEC, 0xC4C, 0xCAC)
 im.LATE = (*im.LATE, "restart")
 TOP, BOTTOM = "TopComposition.", "BotComposition."
 SMALL = (*(f"{TOP}ButtonSelect{button}{part}" for button in ("Abilities", "Status") for part in ("Base", "IconA", "IconB")),
          *(f"{BOTTOM}Button{button}{part}" for button in ("WorldMap", "Amiibo", "Preferences", "MarkersEditor", "Legend") for part in ("Base", "Icon")))
-WHOLE = (*im.WHOLE, "UpperComposition", "LowerComposition", "SideComposition", "PercentComposition", *(TOP + name for name in ("LabelTitleAlt", "StandardOrnamentTL", "StandardOrnamentTR")), *SMALL)
+WHOLE = (*im.WHOLE, "UpperComposition", "LowerComposition", "SideComposition", "PercentComposition", "PercentComposition.PercentLabel", "PercentComposition.PlacedMarkersLabel", *(TOP + name for name in ("LabelTitleAlt", "StandardOrnamentTL", "StandardOrnamentTR")), *SMALL)
 im.WHOLE = WHOLE
 unlocked = [0]
+MAP, SHOWN, FILE, KEPT = (allocate(size) for size in (0x400, 0x240, 0xA4, 0x10))
+AREAS = {"s000_surface": "SURFACE", "s010_area1": "AREA_1", "s020_area2": "AREA_2", "s030_area3": "AREA_3", "s040_area4": "AREA_4", "s060_area6": "AREA_5", "s070_area7": "AREA_6",
+         "s090_area9": "AREA_7", "s100_area10": "AREA_8"}
+OF_AREAS = 0x708C04, 0x708C08, 0x708C0C, 0x708C18, 0x708C24, 0x708C2C, 0x708C38, 0x708C3C, 0x708C40
+OF_TITLES = 0x707A64, 0x707A24, 0x707A2C, 0x707A34, 0x707A3C, 0x707A44, 0x707A4C, 0x707A54, 0x707A5C
 
 
 def reads_board():
@@ -29,7 +36,12 @@ def reads_board():
 def make():
     hud.make()
     stands = {0x16C948: im.sound, 0x24FB80: lambda: 1, 0x24F168: im.told(lambda: "mode MAP_MENU"), 0x1EDC10: reads_board, 0x27067C: im.told(lambda: "restart from the checkpoint"),
-              0x270CB8: im.told(lambda: "restart from the save"), **dict.fromkeys((0x485FD0, 0x46DB44, 0x49D7E4, 0x47AD90, 0x5CCF9C, 0x5CD3B0), lambda: 0)}
+              0x270CB8: im.told(lambda: "restart from the save"), **dict.fromkeys((0x49D7E4, 0x47AD90, 0x5CCF9C, 0x5CD3B0), lambda: 0)}
+    names = {0x707C38: "_PROGRESS", 0x707C9C: "#SCENARIO_", **dict(zip(OF_AREAS, AREAS)), **dict(zip(OF_TITLES, (f"#GUI_AREA_{name}_TITLE" for name in AREAS.values())))}
+    for at, name in names.items():
+        put(at, word(name_id(name)))
+    put(word(ms.GAME) + 0x318, SCENARIO := allocate(0x20))
+    put(SCENARIO + 0xC, word(name_id("s010_area1")))
     put(word(word(ms.DEVICES)), 0x6E6B88)             # a pad with nothing held
     for address, does in stands.items():
         known = address in sc.CALLED
@@ -47,7 +59,34 @@ def side(forward):
     im.kept()
 
 
-ms.COMMANDS.update({"pause": make, "pause_knows": knows, "pause_side": side, "pause_alone": lambda: None})
+def has_map(*at):
+    """While the two functions run that read the map, and not for the rest, which moves and draws it."""
+    if at[1] == 0x485FD0:
+        others[:] = [word(menu() + 0x550)]
+    put(menu() + 0x550, KEPT if at[1] == 0x485FD0 else others[0])
+
+
+others = []
+for reads in 0x485FD0, 0x49FC44:                  # up to where the state's entrance goes on
+    uc.hook_add(sc.UC_HOOK_CODE, has_map, begin=reads, end=reads)
+
+
+def shows(area, found, *marks):
+    """The map of the level that is there; without an area there is none."""
+    put(FILE + 8, word(name_id(area or "none")))
+    put(SHOWN + 0x134, FILE)
+    uc.mem_write(SHOWN + 0x1E0, bytes(marks))
+    put(MAP + 0x1D8, SHOWN if area else 0)
+    put(KEPT + 8, MAP)
+    call(0x503A44, im.part(TOP + "LabelTitleAlt"), word(name_id("-")))   # without the game's texts a key is an empty one, and a text that stays as it was isn't taken
+    if area:
+        at, value = allocate(4), allocate(4)
+        put(at, word(word(name_id("GAME")) + 0x10))
+        put(value, found)
+        call(0x1DB444, word(ms.GAME) + 0x4A8, at, name_id(area + "_PROGRESS"), value)
+
+
+ms.COMMANDS.update({"pause_map": shows, "pause": make, "pause_knows": knows, "pause_side": side, "pause_alone": lambda: None})
 
 
 def commands():
@@ -64,6 +103,7 @@ def commands():
     yield "hud_life", 99, 99
     yield "hud_fires", "-", 0, 0, 0, 0, 0, 0
     yield "pause_knows", 0, 0
+    yield "pause_map", "", 0
     yield from everything
     yield "hud_play",
     yield "ingame_steps", 30
@@ -81,6 +121,14 @@ def commands():
         yield "ingame_steps", 3
     yield from presses("b")
     yield from everything
+    # Each area, from nothing found to all of it.
+    counts = 14, 14, 18, 21, 21, 23, 12, 13, 14
+    for area, there_are, found in *((area, n, i) for i, (area, n) in enumerate(zip(AREAS, counts))), *((area, n, n) for area, n in zip(AREAS, counts)), ("s110_surfaceb", 0, 1), ("", 0, 0):
+        yield "pause_map", area, found, *(0x80 * (i < found) + i % 3 for i in range(10))
+        yield "ingame_press", "start"
+        yield "ingame_steps", 24
+        yield "ingame_look", TOP + "LabelTitleAlt", "PercentComposition", "PercentComposition.PercentLabel", "PercentComposition.PlacedMarkersLabel"
+        yield from presses("start")
     # With the Scan Pulse and the amiibo's page, and a side that is asked for as it comes.
     yield "pause_knows", 1, 1
     yield "ingame_press", "start"

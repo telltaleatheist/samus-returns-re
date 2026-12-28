@@ -132,7 +132,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_title;                              // +0x570
     PartRef<CDisplayObjectContainer> m_top_left;          // +0x574
     PartRef<CDisplayObjectContainer> m_top_right;         // +0x578
-    PartRef<CDisplayObject> m_title_line;                 // +0x57C
+    PartRef<CLabel> m_title_line;                         // +0x57C
     MenuButton m_abilities_button;                        // +0x580, on as long as she has none
     MenuButton m_status_button;                           // +0x618
     PartRef<CDisplayObject> m_top_ornament_left;          // +0x954
@@ -157,7 +157,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_circle;                            // +0x21A0
     PartRef<CSprite> m_background_logo;                   // +0x21A4
     PartRef<CSprite> m_top_fade;                          // +0x21A8, over the whole upper screen
-    PartRef<CDisplayObject> m_percent;                    // +0x21AC, how much of the map is known
+    PartRef<CDisplayObjectContainer> m_percent;           // +0x21AC, what was found in the area
+    PartRef<CText> m_percent_text;                        // +0x21B0
+    PartRef<CText> m_pins_text;                           // +0x21B4, how many marks she has put on the map
     PartRef<CLabel> m_skip_text;                          // +0x225C, that START skips the cutscene
     PartRef<CDisplayObjectContainer> m_windows;           // +0x2260, over the whole upper screen: the two below
     MessageWindow m_message;                              // +0x2264
@@ -275,6 +277,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void open_pause();                                    // in 0x00488C30
     void choose_pause_button(PauseButton which, bool at_once, bool accepted, bool up);   // @ 0x0048A04C
     void enter_pause();                                   // @ 0x0049EF60
+    void name_area();                                     // of the map that is shown. Of 0x0046DB44
+    void say_what_was_found();                            // in that area. Of 0x00485FD0
     void leave_pause();                                   // @ 0x0049E4D0
     void step_pause(float seconds);                       // @ 0x0044DE58
     void change_pause(float seconds);                     // @ 0x00473C68, 0x00470468

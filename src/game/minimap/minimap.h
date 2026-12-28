@@ -57,6 +57,7 @@ class MinimapScenario {
     void find_metroid(const StringId& entity);                 // @ 0x001F6750
     void see_or_update(MinimapCell& cell);
     MinimapCell* cell_with(uint32_t kind, const StringId& entity);
+    int32_t count_free_pins() const;                           // @ 0x004E6794
     std::pair<uint32_t, uint32_t> count_items() const;         // all, and those taken. @ 0x005CB974
 
     // What the Scan Pulse lights up. docs/minimap.md, "The Scan Pulse"
@@ -76,7 +77,7 @@ class MinimapScenario {
     static constexpr size_t kPins = 10;
     std::array<uint8_t, kPins> m_pin_columns{};                // +0x1CC
     std::array<uint8_t, kPins> m_pin_rows{};                   // +0x1D6
-    std::array<uint8_t, kPins> m_pin_kinds{};                  // +0x1E0
+    std::array<uint8_t, kPins> m_pin_kinds{};                  // +0x1E0, from 0x80 on: it is on the map
     uint32_t m_level = 0;                                      // +0x20C, which of its levels she is in
     float m_wave_clock = -1;                                   // +0x210, from 1 on down to -0.5; -1: none was sent
 
@@ -123,6 +124,7 @@ class Minimap {
     void keep(Blackboard& board);                              // all of them. @ 0x0018F934
     void take_back(Blackboard& board);                         // @ 0x005106AC
     MinimapScenario* find(const StringId& level);              // the map that has it. @ 0x00506DA0
+    const StringId* area() const { return m_shown ? &m_shown->m_data.m_levels.front() : nullptr; }   // the first level of the map that is shown, whose name stands for its area. Of 0x00270C3C
 
     // The Scan Pulse's wave: it goes along with her until it is done or broken off.
     void begin_wave();                                         // not within four squares of the map's edge. @ 0x004E802C

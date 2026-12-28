@@ -279,7 +279,8 @@ void CPickableItemComponent::give() {
     script::call("guicallbacks.OnPlayerReinit");
     Blackboard& board = g_game->m_board;
     if (!m_is_ability) {
-        const StringId steps((std::string(g_game->m_scenario.c_str()) + "_PROGRESS").c_str());
+        const StringId* const area = g_minimap ? g_minimap->area() : nullptr;   // whose first level counts for all of its levels
+        const StringId steps((std::string((area ? *area : g_game->m_scenario).c_str()) + "_PROGRESS").c_str());   // FIX (A): without a map the original reads through null
         int32_t now = 0, most = 0;
         board.get(kGame.hash(), steps, &now);
         board.set(kGame.hash(), steps, ++now);
