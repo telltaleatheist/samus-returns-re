@@ -15,14 +15,14 @@ LargeItemPool::LargeItemPool() : m_seen(new PoolItem*[kRoom]) {}
 LargeItemPool::~LargeItemPool() { delete[] m_seen; }
 
 void LargeItemPool::reset() {
-    m_taken = m_seen_count = m_used_count = 0;
+    m_taken = m_seen_count = m_beside_count = m_used_count = 0;
     for (uint32_t i = 0; i < kRoom; ++i)
         m_free[i] = &m_items[i];
 }
 
 void LargeItemPool::end_layer() {
     if (!m_held)
-        m_seen_count = 0;
+        m_seen_count = m_beside_count = 0;
 }
 
 void SmallItemPool::reset() {

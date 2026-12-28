@@ -42,6 +42,7 @@ program("alpha_dies_near", target="alpha_dies_probe", arguments=["near"], needs=
 program("gamma_in_play", target="gamma_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_attacks_in_play", target="gamma_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_lightning_in_play", target="gamma_lightning_in_play_probe", needs=["MSR_DUMP"])
+program("wide_view", target="wide_view_probe", script="tests/world/wide_view.py", needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])

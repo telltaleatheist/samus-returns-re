@@ -37,6 +37,7 @@ struct ScreenPicture {
     bool m_smooth;                   // +0x139
     bool m_settled;                  // +0x13A
     bool m_per_eye;                  // +0x13B, in 3D there is one for each eye; without it, the one for both
+    bool m_goes_beside = false;      // ours alone: it covers the wider view too (beside_view.h)
 };
 
 // One picture of the menus, cut from a sheet.

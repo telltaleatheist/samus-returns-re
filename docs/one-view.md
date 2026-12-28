@@ -14,7 +14,7 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 - **Messages** are on the upper screen in the original too, so nothing is done for them.
 - **The lower screen's own background** would hide the whole view. It isn't seen (`Background`, `BackgroundLogo`; in play by `m_ground_unseen`), and the view is darkened in its place, coming and going in a quarter of a second.
 - **The small map** is a part of its own: [map-view.md](map-view.md).
-- **The view is 5 to 3**, as on the 3DS. In a window of 16 to 9 there is a bar of 3 percent at each side.
+- **The view is 16 to 9** and shows a little more of the world at both sides than the 3DS: [wide-view.md](wide-view.md). With `[view] wide = false` it is 5 to 3, as on the 3DS, with a bar of 3 percent at each side in a window of 16 to 9.
 - How the lower screen's picture is put over the view: [renderer.md](renderer.md), "The window".
 
 ## Tests

@@ -39,7 +39,7 @@ struct LargeItemPool {
     void give_back_all(const DrawnModel& owner);   // @ 0x0019B024
     void set_on(bool on) {                // off: nothing in it is seen. @ 0x001D5E3C
         m_on = on;
-        if (!on) m_seen_count = 0;
+        if (!on) m_seen_count = m_beside_count = 0;
     }
     void find_seen(const CameraView& view);        // @ 0x001B9958, and moves on the models that are seen
 
@@ -51,6 +51,7 @@ struct LargeItemPool {
     uint32_t m_seen_owner_count = 0;      // +0x155D18
     uint32_t m_taken = 0;                 // +0x155D1C
     uint32_t m_seen_count = 0;            // +0x155D20
+    uint32_t m_beside_count = 0;          // ours alone: in m_seen after those: only the wider view has them (beside_view.h)
     uint32_t m_used_count = 0;            // +0x155D24
     bool m_held = false;                  // +0x155D28, what is seen stays as it was
     bool m_on = true;                     // +0x155D29

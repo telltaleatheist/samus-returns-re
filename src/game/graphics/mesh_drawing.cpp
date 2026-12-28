@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
@@ -171,6 +172,8 @@ void set_camera(Drawer& drawer, const CameraView& camera) {
     }
     set_matrix_of(drawer.m_view, view);
     set_matrix_of(drawer.m_projection, projection_of(*camera.m_matrices));   // both as for one eye: no stereoscopic 3D in ours
+    if (g_points_beside != 0)
+        for (float& each : drawer.m_projection[1]) each = canonical(each / beside_factor());   // the second row goes along the screen's long side
 }
 
 void draw_object(Drawer& drawer, const ModelObject& object, const ObjectNode* node) {

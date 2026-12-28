@@ -1,5 +1,6 @@
 #include "game/graphics/drawing_start.h"
 
+#include "game/graphics/beside_view.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
@@ -30,7 +31,7 @@ void start_drawer(Drawer& drawer, file::Registry& devices, resource::ResourceMan
     g_shader_list = new ShaderList(devices, resources);
     resources.set_maker(resource::Group::Graphics, resource::make_graphics_resource);
     g_shader_list->read_material(kFlatShader);
-    add_viewport({0, 0, 400, 240});
+    add_viewport({g_points_beside, 0, 400, 240});
     g_large_items = new LargeItemPool;
     g_large_items->reset();
     g_small_items = new SmallItemPool;

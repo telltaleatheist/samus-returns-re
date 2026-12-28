@@ -4,6 +4,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/item_pools.h"
 #include "game/graphics/model_in_pass.h"
@@ -112,7 +113,7 @@ void LargeItemPool::give_back_all(const DrawnModel& owner) {
 
 void LargeItemPool::find_seen(const CameraView& view) {
     if (m_held) return;
-    m_seen_count = m_seen_owner_count = 0;
+    m_seen_count = m_seen_owner_count = m_beside_count = 0;
     if (!m_on) return;
     for (uint32_t i = 0; i < m_used_count; ++i) {
         PoolItem* const item = m_used[i];
@@ -124,6 +125,13 @@ void LargeItemPool::find_seen(const CameraView& view) {
     const float seconds = canonical(g_clock->m_delta * g_drawer->m_speed);
     for (uint32_t i = 0; i < m_seen_owner_count; ++i) static_cast<DrawnModel*>(m_seen_owners[i])->step_at_once(seconds, true);
     put_together(0, int32_t(m_seen_count) - 1, m_seen);
+    if (g_points_beside == 0) return;
+    PoolItem** const beside = m_seen + m_seen_count;
+    for (uint32_t i = 0; i < m_used_count; ++i) {
+        const PoolItem& item = *m_used[i];
+        if (!item.m_bounds.m_has_none && !would_be_seen(item.m_bounds, view) && is_seen_beside(item.m_bounds, view)) beside[m_beside_count++] = m_used[i];
+    }
+    put_together(0, int32_t(m_beside_count) - 1, beside);
 }
 
 void find_seen_large_items(const CameraView* view) { g_large_items->find_seen(*view); }

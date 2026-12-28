@@ -1,5 +1,6 @@
 #include "game/graphics/item_drawer.h"
 
+#include "game/graphics/beside_view.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/flat_pass.h"
 
@@ -15,7 +16,9 @@ void FlatItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnIte
     drawer.m_clears_depth = look.clears_depth;
     set_clear_color(drawer, look.clear_color);
     drawer.m_clear_depth = look.clear_depth;
-    begin_view(drawer, *look.view);
+    PassView view_now = *look.view;
+    if (m_screen != 1) view_now.m_x += g_points_beside;   // in the middle of a wider picture
+    begin_view(drawer, view_now);
     clear_screen(drawer);
     draw_items(drawer, items, count);
     if (m_screen == 1)

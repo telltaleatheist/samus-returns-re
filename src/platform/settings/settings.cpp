@@ -54,6 +54,8 @@ constexpr const char* kViewSection =
     "[view]\n"
     "# true: one view. false: the 3DS's two screens, one below the other.\n"
     "one = true\n"
+    "# With one view. true: it is as wide as 16 to 9, with a little more of the world at both sides. false: 5 to 3, as on the 3DS.\n"
+    "wide = true\n"
     "# true: energy, missiles and Aeion are seen while you play. false: they aren't.\n"
     "hud = true\n";
 constexpr const char* kKeyboardSection =
@@ -431,7 +433,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const MapSetting* const map = map_named(table, read.name);
             const bool small = table == kMapTable && read.name == kSmall;
             const ViewSetting* const view = view_named(table, read.name);
-            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "hud" ? &settings.view.hud : nullptr;
+            bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
             if (!dump && !vsync && !language && !place && !map && !small && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)

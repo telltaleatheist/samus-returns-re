@@ -70,7 +70,7 @@ std::unique_ptr<GameWindow> GameWindow::open(bool shown, bool vsync, const char*
         return nullptr;
     }
     GraphicsCard& card = *made->card_;
-    made->top_ = card.make_picture(SettingsRenderer::kAcross, SettingsRenderer::kTopLength);
+    made->top_ = card.make_picture(SettingsRenderer::kAcross, layout.top.width);
     made->touch_ = card.make_picture(SettingsRenderer::kAcross, SettingsRenderer::kBottomLength);
     made->whole_ = card.make_picture(layout.width, layout.height);
     if (made->top_ < 0 || made->touch_ < 0 || made->whole_ < 0) {
@@ -119,7 +119,7 @@ bool GameWindow::put_together() {
         return false;
     const uint64_t failed = together_->failed();
     const Draw draw = {kIndices, 6, false};
-    together_->draw(stood_up(&top_, SettingsRenderer::kAcross, SettingsRenderer::kTopLength, layout_.top, layout_.height), draw);
+    together_->draw(stood_up(&top_, SettingsRenderer::kAcross, first_.top.width, layout_.top, layout_.height), draw);
     if (layout_.touch.width && !layout_.touch_lies_over)
         together_->draw(stood_up(&touch_, SettingsRenderer::kAcross, SettingsRenderer::kBottomLength, layout_.touch, layout_.height), draw);
     if (draw_over)

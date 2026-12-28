@@ -20,6 +20,8 @@ struct ScreenLayout {
 
 // The top screen fills the picture.
 inline constexpr ScreenLayout kOneView = {400, 240, {0, 0, 400, 240}, {}, true};
+// And is so many points longer at each side than on the 3DS (game/graphics/beside_view.h).
+constexpr ScreenLayout wide_view(int beside) { return {400 + 2 * beside, 240, {0, 0, 400 + 2 * beside, 240}, {}, true}; }
 
 class GameWindow {
 public:

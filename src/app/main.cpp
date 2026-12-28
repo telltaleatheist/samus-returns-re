@@ -19,6 +19,7 @@
 #include "app/script_log.h"
 #include "game/engine/saving.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/beside_view.h"
 #include "game/input/inputs.h"
 #include "game/menus/file_summary.h"
 #include "game/menus/tutorial_window.h"
@@ -201,10 +202,11 @@ int main(int argc, char** argv) {
         say(stdout, {"files.opened", {{"name", arguments.file}, {"size", std::to_string(file->bytes().size())}}});
     }
     if (arguments.frame_count || arguments.window) {
+        msr::game::g_points_beside = settings.view.one && settings.view.wide ? msr::game::kWideBeside : 0;
         std::unique_ptr<msr::gfx::GameWindow> window;
         if (arguments.window || !arguments.picture.empty()) {
             if (start_video(arguments.window))
-                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, settings.view.one ? msr::gfx::kOneView : msr::gfx::ScreenLayout{});
+                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail, settings.view.one ? msr::gfx::wide_view(msr::game::g_points_beside) : msr::gfx::ScreenLayout{});
             else
                 detail = SDL_GetError();
             if (!window) {

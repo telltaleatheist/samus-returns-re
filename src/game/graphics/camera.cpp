@@ -4,6 +4,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
@@ -31,6 +32,18 @@ Vector3 across(const Vector3& a, const Vector3& b) {
 Plane plane(const Vector3& a, const Vector3& b, const Vector3& c) {
     const Vector3 normal = one_long(across(difference(b, a), difference(c, a)));
     return {normal, canonical(-(a.x * normal.x + a.y * normal.y) - a.z * normal.z)};
+}
+
+WholePlane whole_plane(const Plane& side) {
+    const auto& [normal, distance] = side;
+    return {{crt::to_s32(normal.x * 1000.0f), crt::to_s32(normal.y * 1000.0f), crt::to_s32(normal.z * 1000.0f)}, crt::to_s32(distance * 10000.0f)};
+}
+
+// How far it is past that side, in whole numbers.
+int32_t past_side(const Bounds& bounds, const WholePlane& side) {
+    uint32_t past = side.distance;   // may wrap
+    for (int i = 0; i < 3; ++i) past += uint32_t(side.normal[i]) * uint32_t(bounds.m_whole_center[i]);
+    return int32_t(past);
 }
 
 }  // namespace
@@ -180,23 +193,25 @@ void CameraView::find_sides() {
     struct Corners {
         Vector3 up_left, up_right, down_left, down_right;
     };
-    const auto corners_at = [&](float distance) {
+    const auto corners_at = [&](float distance, float width_at_1) {
         const Vector3 middle = sum(m_eye, ahead_by(distance));
-        const Vector3 right = scaled(m_right, m_width_at_1 * distance), up = scaled(m_up, m_height_at_1 * distance);
+        const Vector3 right = scaled(m_right, width_at_1 * distance), up = scaled(m_up, m_height_at_1 * distance);
         const Vector3 above = sum(middle, up), below = difference(middle, up);
         return Corners{difference(above, right), sum(above, right), difference(below, right), sum(below, right)};
     };
-    const Corners far = corners_at(farthest), near = corners_at(m_nearest);
+    const Corners far = corners_at(farthest, m_width_at_1), near = corners_at(m_nearest, m_width_at_1);
     m_sides[0] = plane(near.up_left, far.up_right, far.up_left);
     m_sides[1] = plane(near.down_left, far.down_left, far.down_right);
     m_sides[2] = plane(near.down_left, far.up_left, far.down_left);
     m_sides[3] = plane(near.up_right, far.down_right, far.up_right);
     m_sides[4] = plane(far.up_left, far.up_right, far.down_right);
     m_sides[5] = plane(near.up_right, near.up_left, near.down_left);
-    for (int i = 0; i < 6; ++i) {
-        const auto& [normal, distance] = m_sides[i];
-        m_whole_sides[i] = {{crt::to_s32(normal.x * 1000.0f), crt::to_s32(normal.y * 1000.0f), crt::to_s32(normal.z * 1000.0f)}, crt::to_s32(distance * 10000.0f)};
-    }
+    for (int i = 0; i < 6; ++i) m_whole_sides[i] = whole_plane(m_sides[i]);
+    if (g_points_beside == 0) return;
+    const float wider = m_width_at_1 * beside_factor();
+    const Corners wide_far = corners_at(farthest, wider), wide_near = corners_at(m_nearest, wider);
+    m_beside_sides[0] = whole_plane(plane(wide_near.down_left, wide_far.up_left, wide_far.down_left));
+    m_beside_sides[1] = whole_plane(plane(wide_near.up_right, wide_far.down_right, wide_far.up_right));
 }
 
 namespace {
@@ -226,14 +241,43 @@ bool sphere_is_seen(const Vector3& center, float radius, const CameraView* view)
 
 bool is_seen(Bounds& bounds, const CameraView& view, bool touching) {
     for (int tried = 0; tried < 6; ++tried) {
-        const WholePlane& side = view.m_whole_sides[bounds.m_hid_by];
-        uint32_t past = side.distance;   // may wrap
-        for (int i = 0; i < 3; ++i) past += uint32_t(side.normal[i]) * uint32_t(bounds.m_whole_center[i]);
-        if (int32_t(past) > bounds.m_whole_radius || (!touching && int32_t(past) == bounds.m_whole_radius)) return false;
+        const int32_t past = past_side(bounds, view.m_whole_sides[bounds.m_hid_by]);
+        if (past > bounds.m_whole_radius || (!touching && past == bounds.m_whole_radius)) return false;
         if (++bounds.m_hid_by == 6) bounds.m_hid_by = 0;
     }
     return true;
 }
+
+bool would_be_seen(const Bounds& bounds, const CameraView& view) {
+    for (const WholePlane& side : view.m_whole_sides)
+        if (past_side(bounds, side) >= bounds.m_whole_radius) return false;
+    return true;
+}
+
+bool is_seen_beside(const Bounds& bounds, const CameraView& view) {
+    constexpr int kLeft = 2, kRight = 3;
+    for (int i = 0; i < 6; ++i)
+        if (past_side(bounds, i == kLeft || i == kRight ? view.m_beside_sides[i - kLeft] : view.m_whole_sides[i]) > bounds.m_whole_radius) return false;
+    return true;
+}
+
+namespace {
+
+// Of what the camera doesn't see, the models and lights that the wider view has. They aren't told, so that to the game they stay unseen. After all others: where room is short, they are left out.
+void gather_beside(PassObject* const* all, uint32_t count, const CameraView& view, List<DrawnItem*>& items) {
+    if (g_points_beside == 0) return;
+    for (DrawnItem* const each : items) each->m_beside = false;
+    for (uint32_t i = 0; i < count; ++i) {
+        PassObject& object = *all[i];
+        if (object.m_seen || object.m_left_out || !object.m_can_be_unseen || object.m_bounds.m_has_none || !is_seen_beside(object.m_bounds, view)) continue;
+        DrawnItem* const item = object.item();
+        if (item->m_kind != kModelItem && item->m_kind != kLightItem) continue;
+        item->m_beside = true;
+        items.append(item);
+    }
+}
+
+}  // namespace
 
 void ItemGatherer::gather(PassObjects& objects, List<DrawnItem*>& items, bool as_before) {
     uint32_t count = 0;
@@ -249,6 +293,7 @@ void ItemGatherer::gather(PassObjects& objects, List<DrawnItem*>& items, bool as
         object.make_ready(seen);
         if (seen && !object.m_left_out) items.append(object.item());
     }
+    gather_beside(all, count, *m_camera->m_view, items);
 }
 
 DrawnItem* SceneCamera::item() { return m_view; }

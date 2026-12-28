@@ -37,6 +37,7 @@ struct WorldEntry {
     const Matrix* m_place;           // +0x18, the object's; null: none
     EntryWay m_way;                  // +0x1C
     bool m20;                        // +0x20
+    bool m_beside = false;           // ours alone: for the wider view alone (beside_view.h)
 };
 
 enum class KeyWay : uint32_t { kNone, kNearFirst, kFarFirst, kByMaterial, kFarFirstInGroups };
@@ -69,6 +70,7 @@ struct WorldEntries {
     void add_repeated(PoolItem* const* seen, uint32_t count);          // @ 0x0058AC30, the first 300, those of a model together
     void order_solid(uint32_t drawn_flags);                            // @ 0x0058C9F4, by the shader and the material
     void order_see_through(uint32_t drawn_flags, const Vector3& eye);  // @ 0x0058CBA8, the farthest first
+    void sort_all();   // ours: those of the wider view alone apart, and then put between the others, which keep the order that they have without them
     void sort(int32_t first, int32_t last);                            // @ 0x0058C440. Equal keys come out in the original's order, which isn't the one they had
 
     void add(const WorldEntry& entry);                                 // in 0x005893F8

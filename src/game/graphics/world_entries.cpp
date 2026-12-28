@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/billboards.h"
 #include "game/graphics/cover_in_pass.h"
 #include "game/graphics/draw.h"
@@ -96,7 +97,7 @@ void WorldEntries::add(const DrawnItem& item, const CameraView& camera) {
     ModelObject& object = *reinterpret_cast<const DrawnModel*>(item.m_holder)->model();
     for (const ObjectNode& node : object.m_nodes) {
         if (!shows(node) || !node.m_material) continue;   // FIX (A): the original reads a material's flags through null
-        add({0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, EntryWay::kModel, true});
+        add({0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, EntryWay::kModel, true, item.m_beside && g_points_beside != 0});
     }
 }
 
@@ -127,7 +128,7 @@ void WorldEntries::order_solid(uint32_t drawn_flags) {
         if (entry->m_node && entry->m_key) entry->m_key = key_of(*entry, KeyWay::kByMaterial, drawn_flags, nowhere, nowhere);
         m_order[m_order_count++] = entry;
     }
-    sort(0, int32_t(m_order_count) - 1);
+    sort_all();
 }
 
 void WorldEntries::order_see_through(uint32_t drawn_flags, const Vector3& eye) {
@@ -142,7 +143,16 @@ void WorldEntries::order_see_through(uint32_t drawn_flags, const Vector3& eye) {
         }
         m_order[m_order_count++] = entry;
     }
-    sort(0, int32_t(m_order_count) - 1);
+    sort_all();
+}
+
+void WorldEntries::sort_all() {
+    WorldEntry** const end = m_order + m_order_count;
+    WorldEntry** const beside = std::stable_partition(m_order, end, [](const WorldEntry* each) { return !each->m_beside; });
+    sort(0, int32_t(beside - m_order) - 1);
+    if (beside == end) return;
+    sort(int32_t(beside - m_order), int32_t(m_order_count) - 1);
+    std::inplace_merge(m_order, beside, end, [](const WorldEntry* a, const WorldEntry* b) { return a->m_key < b->m_key; });
 }
 
 void WorldEntries::sort(int32_t first, int32_t last) {
@@ -235,11 +245,15 @@ void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, 
     begin_view(drawer, view);
     g_world_entries.clear();
     clear_screen(drawer);
+    const KeptBeside kept(items, count, g_large_items ? g_large_items->m_seen : nullptr, g_large_items ? g_large_items->m_seen_count : 0, g_large_items ? g_large_items->m_beside_count : 0);
     set_camera(drawer, camera);
     choose_lights(drawer, lights, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4
         if (items[i]->m_part) g_world_entries.add(*items[i], camera);
-    if (g_large_items) g_world_entries.add_repeated(g_large_items->m_seen, g_large_items->m_seen_count);
+    if (g_large_items) {
+        g_world_entries.add_repeated(g_large_items->m_seen, g_large_items->m_seen_count);
+        g_world_entries.add_repeated(g_large_items->m_seen + g_large_items->m_seen_count, g_large_items->m_beside_count);
+    }
     draw_solid(drawer, g_world_entries);
     draw_see_through(drawer, g_world_entries);
     end_view(drawer);

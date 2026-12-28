@@ -24,6 +24,7 @@ struct Material {
     Material(const resource::Model& model, const resource::ModelMaterial& from);   // @ 0x0057A890, 0x001E7A68
     Material(const resource::ModelMaterial& from, const Texture* const* pictures);  // the same one, with the three pictures of its textures
     ~Material();                                  // nothing draws with its settings any more
+    void forget_kept();                           // as if it hadn't been drawn
     Material(Material&&);
 
     // After its color is another: the bytes that are drawn with.

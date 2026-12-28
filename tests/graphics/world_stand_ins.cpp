@@ -31,6 +31,7 @@ void draw_particles(Drawer&, const ObjectNode& node) { tell("particles %d", int(
 
 void set_fog(bool on) { tell("fog %d", on, 0); }
 void set_material(Drawer&, Material& material, bool) { tell("material %d", int(material.m_number), 0); }
+void Material::forget_kept() {}
 namespace {
 int number_of(float x) { return std::bit_cast<int>(x); }
 }

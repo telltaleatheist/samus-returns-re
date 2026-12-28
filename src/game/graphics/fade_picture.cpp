@@ -4,6 +4,7 @@
 
 #include "game/engine/fades.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/flat_items.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_object.h"
 #include "game/graphics/scene.h"
@@ -47,6 +48,7 @@ const Texture* fade_texture() {
 
 void show_on_top_screen(FadeRectangle& rectangle) {
     if (!g_frame_drawing) return;                // a test's game that draws nothing
+    rectangle.m_shape->m_picture->m_goes_beside = true;
     Held& its = *shown.emplace_back(std::make_unique<Held>(rectangle));
     put_in_pass(its.m_marks, its.m_object, kPassTop);
 }

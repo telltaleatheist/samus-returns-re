@@ -2,6 +2,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
@@ -104,6 +105,14 @@ void set_flat(Drawer& drawer, bool on, bool always) {
     set_mix_color(1, 255, 0, 0, 0);
 }
 
+// A fade covers the wider view.
+static void draw_picture_beside(Drawer& drawer, ScreenPicture& picture) {
+    const bool wider = picture.m_goes_beside && g_points_beside != 0 && g_draw_request.m_screen != 2;
+    if (wider) add_viewport({0, 0, kTopLength + 2 * g_points_beside, 240});
+    draw_screen_picture(drawer, picture);
+    if (wider) take_viewport();
+}
+
 void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count) {
     bool begun = false;
     for (uint32_t i = 0; i < count; ++i) {
@@ -118,7 +127,7 @@ void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count) {
             set_flat(drawer, true, false);
         }
         if (item.m_kind == kScreenPictureItem)
-            draw_screen_picture(drawer, *static_cast<ScreenPicture*>(item.m_holder->m_drawn));
+            draw_picture_beside(drawer, *static_cast<ScreenPicture*>(item.m_holder->m_drawn));
         else if (item.m_kind == kSpriteItem)
             draw_sprite(drawer, *static_cast<FlatSprite*>(item.m_holder->m_drawn));
         else

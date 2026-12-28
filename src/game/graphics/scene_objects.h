@@ -20,6 +20,7 @@ struct DrawnItem {
     uint16_t m_kind;         // +0x00
     uint16_t m_part;         // +0x02, bits too; an item with none isn't drawn
     ItemHolder* m_holder;    // +0x04, itself
+    bool m_beside = false;   // ours alone: in the list for the wider view alone (beside_view.h)
 };
 
 // One that is drawn by a ScreenPicture, a FlatSprite, a FlatText or another, by its kind. A model's is a DrawnModel instead.
@@ -93,6 +94,7 @@ struct CameraView : DrawnItem {                  // @ 0x001B94C4
     CameraMatrices* m_matrices = nullptr;   // +0x114, null until make_matrices(): only for flat things
     Plane m_sides[6] = {};            // +0x118: up, down, left, right, far, near
     WholePlane m_whole_sides[6];      // +0x178
+    WholePlane m_beside_sides[2]{};   // ours alone: the left and the right one of the wider view (beside_view.h)
     // The field once more, a degree wider on each side, by which the pools' things are tried first.
     float m_sine;                     // +0x1D8
     float m_cosine;                   // +0x1DC

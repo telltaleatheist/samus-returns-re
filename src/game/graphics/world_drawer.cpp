@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "crt/arm_float.h"
+#include "game/graphics/beside_view.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
@@ -57,7 +58,9 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
         set_clear_color(drawer, look.clear_color);
     }
 
-    draw_world(drawer, *m_camera, m_picture_view, m_lights, m_drawn.begin(), m_drawn.size());
+    PassView view = m_picture_view;
+    if (m_screen != 1) view.m_width += 2 * g_points_beside;
+    draw_world(drawer, *m_camera, view, m_lights, m_drawn.begin(), m_drawn.size());
 
     drawer.m_fog = false;
     m_camera = nullptr;

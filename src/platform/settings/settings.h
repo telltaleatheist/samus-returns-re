@@ -29,6 +29,7 @@ struct MapSettings {
 // One view in place of the 3DS's two screens, ours. In whole percents of the view's height, if nothing else is said.
 struct ViewSettings {
     bool one = true;                       // false: the two screens, one below the other
+    bool wide = true;                      // with one view: 16 to 9, with more of the world at the sides; false: the 3DS's 5 to 3
     bool hud = true;                       // energy, missiles and Aeion are seen
     int hud_size = 75;                     // of the size that they have on the 3DS
     int hud_across = 1, hud_down = 2;      // from the view's upper left corner, in percent of its width and height

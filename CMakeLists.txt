@@ -154,6 +154,7 @@ add_library(msr_game STATIC
   src/game/engine/system_steps.cpp
   src/game/graphics/billboards.cpp
   src/game/graphics/bounds.cpp
+  src/game/graphics/beside_view.cpp
   src/game/graphics/camera.cpp
   src/game/graphics/color_mixing.cpp
   src/game/graphics/draw.cpp
@@ -759,6 +760,10 @@ add_executable(gamma_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_in_play_pr
 target_link_libraries(gamma_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_in_play_probe PRIVATE tests/graphics)
 target_compile_definitions(gamma_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(wide_view_probe EXCLUDE_FROM_ALL tests/world/wide_view_probe.cpp src/app/run_game.cpp)
+target_link_libraries(wide_view_probe PRIVATE msr_data msr_platform)
+target_include_directories(wide_view_probe PRIVATE tests/graphics)
+target_compile_definitions(wide_view_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(gamma_attacks_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gamma_attacks_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_attacks_in_play_probe PRIVATE tests/graphics)
