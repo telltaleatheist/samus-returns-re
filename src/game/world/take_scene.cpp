@@ -376,6 +376,21 @@ void Take::pass() {
     cast_goes();
 }
 
+void Take::show_actor(const String& like, bool seen) {
+    const auto is_meant = [&like](const TakeActor& each) {
+        const std::string_view name = each.m_plays ? each.m_plays->m_entity->name.c_str() : "";
+        const size_t found = name.find(like.c_str());
+        return found != name.npos && found < std::min(name.find('_'), name.size());
+    };
+    const TakeActor* meant = nullptr;
+    for (const TakeActor& each : m_actors)
+        if (!meant && &each != main() && is_meant(each)) meant = &each;
+    if (!meant && main() && is_meant(*main())) meant = main();
+    if (!meant) return;
+    for (const Way which : {Way::kModelUpdater, Way::kFX})
+        if (CComponent* const part = meant->m_plays->m_entity->way(which)) part->set_visible(seen);
+}
+
 // Left out: the ear of a take that has one of its own.
 void Take::end() {
     m_is_over = true;

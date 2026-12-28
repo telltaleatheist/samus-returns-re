@@ -15,6 +15,7 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/data/file_reader.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -176,7 +177,7 @@ void add_told() {
         lua_pushcclosure(L, [](lua_State* state) {
             std::printf("call Told.%s ", lua_tostring(state, lua_upvalueindex(1)));
             const bool is_flag = lua_isboolean(state, 1);
-            std::printf(is_flag ? "%s\n" : "[%s]\n", is_flag ? lua_toboolean(state, 1) ? "yes" : "no" : lua_tostring(state, 1));
+            std::printf(is_flag ? "%s\n" : "[%s]\n", is_flag ? lua_toboolean(state, 1) ? "yes" : "no" : lua_gettop(state) && !lua_isnil(state, 1) ? lua_tostring(state, 1) : "");
             return 0;
         }, 1);
         lua_setfield(L, -2, function);
@@ -197,7 +198,8 @@ int main() {
     auto* const drawing = static_cast<FrameDrawing*>(std::calloc(1, sizeof(FrameDrawing)));
     drawing->m_scene = new Scene;
     g_frame_drawing = drawing;
-    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only whether it is fusion mode
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only whether it is fusion mode, and the first fade
+    g_game->m_first_fade.m_rectangle = new FadeRectangle;
     Cartridge rom("rom:/"), save("save:/");
     std::unique_ptr<file::Files> files;
     std::unique_ptr<resource::ResourceManager> resources;
@@ -266,6 +268,7 @@ int main() {
             };
             if (what == "part") {
                 set_up(*there, new CModelUpdaterComponent);
+                there->entity.parts.append(there->part.get());
             } else {
                 other = std::make_unique<There>();
                 other->settings.place_offset = there->settings.place_offset, other->settings.angle_offset = there->settings.angle_offset;
@@ -377,6 +380,14 @@ int main() {
             if (kind == 60) {
                 if (there->entity.is_going) std::puts("goes"), there->entity.is_going = false, game_entities().m_going.clear();
                 std::printf("in %08x\n", std::bit_cast<uint32_t>(there->entity.seconds_left));
+            }
+            const auto raw_of = [](float value) { return std::bit_cast<uint32_t>(value); };
+            ScreenFade& fade = g_game->m_first_fade;
+            if (kind == 56) {
+                const FadeColor& to = fade.m_rectangle->m_to;
+                std::printf("fades out in %08x to %08x %08x %08x\n", raw_of(fade.m_rectangle->m_length), raw_of(to.r), raw_of(to.g), raw_of(to.b));
+            } else if (kind == 57) {
+                std::printf("fades in after %08x in %08x from %08x %08x %08x %08x\n", raw_of(fade.m_delay), raw_of(fade.m_seconds), raw_of(fade.m_color[0]), raw_of(fade.m_color[1]), raw_of(fade.m_color[2]), raw_of(fade.m_alpha));
             }
             std::printf("random %d\n", crt::random());
             if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);

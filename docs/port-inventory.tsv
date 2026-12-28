@@ -1848,7 +1848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013FF60	40				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FF88	40				graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0013FFB0	4				unknown	none	no evidence			
-0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play	
+0013FFB4	1420	44			world	weak	related code 0.71, strength 2.1: neighbors, callers, shared data	src/game/world/take_scene.cpp Take::end	cutscenes_in_play simple_scenes_in_play	
 00140540	168	12		850	world	high	class 00798EF8: constructor	src/game/world/flying_drops.h FlyingDrop	flying_drops	
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/scenario_entities.cpp settle	entity_steps entity_steps_real level_real	
@@ -3598,8 +3598,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA174	116	4			game-sound	weak	related code 0.67, strength 1.3: callers			
 001BA1E8	272	12			game-sound	weak	related code 0.77, strength 1.7: callers			
 001BA2F8	252	8			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::play_again	actions, actions_real	
-001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play	
-001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play	
+001BA3F4	1920	112			unknown	none	no evidence	src/game/world/take_scene.cpp Take::begin	cutscenes_in_play simple_scenes_in_play	
+001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748	src/game/world/take_scene.cpp Take::step	cutscene_takes cutscenes_in_play simple_scenes_in_play	
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
 001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
@@ -4004,7 +4004,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D642C	56	12			unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real	
 001D6464	16	4			unknown	none	no evidence			
 001D6474	12				unknown	none	no evidence			001D6480
-001D6480	76				unknown	none	no evidence	src/game/world/entity.cpp CEntity::show	entity_store entity_store_real	
+001D6480	76				unknown	none	no evidence	src/game/world/entity.cpp CEntity::show	callbacks entity_store entity_store_real	
 001D64CC	68	4			engine	weak	related code 1.00, strength 1.5: callers	src/game/world/entity.cpp use_class	entities entities_real	
 001D6510	284				unknown	none	no evidence	src/game/world/entity.cpp add	entities entities_real	
 001D662C	476	48			unknown	none	no evidence	src/game/world/entity.cpp use_class	entities entities_real	
@@ -4331,7 +4331,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9F64	344	8			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001EA0BC	3456	48		114	graphics-engine	high	class 00779F28: sets its vtable	src/game/graphics/animation_tree.cpp AnimationTree	animation_trees, animation_trees_real	
 001EAE3C	356	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/take_scene.cpp Take::cast_begins	cutscenes_in_play	
-001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play	
+001EAFA0	224	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::pass_frames	cutscenes_in_play simple_scenes_in_play	
 001EB080	880	36			unknown	none	no evidence	src/game/world/take_scene.cpp Take::bind	cutscenes_in_play	
 001EB3F0	188				unknown	none	no evidence	src/game/world/scenario_entities.cpp ScenarioEntities::add_later	entity_store entity_store_real	
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers	src/game/world/player_change.cpp find_room_for_samus	player_changes	
@@ -8746,7 +8746,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ED944	20				world	weak	related code 0.86, strength 1.0: neighbors			
 002ED958	20				lua	weak	related code 0.68, strength 1.5: callers			
 002ED96C	356	36			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::finish	level_start	
-002EDAD0	20				unknown	none	no evidence			
+002EDAD0	20				unknown	none	no evidence	src/game/world/cutscene.h show_actor	simple_scenes_in_play	
 002EDAE4	424	40			unknown	none	no evidence			
 002EDC8C	300	12			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::step	cutscenes_in_play cutscene_skips_in_play	
 002EDDB8	156	8	create	667	enemies	high	class 0078EA70: create	src/game/world/damage_component.h CDamageComponent	damage registrations	
@@ -18195,7 +18195,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C7E4	60	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059C820	4				unknown	none	no evidence			
 0059C824	268	4			unknown	none	no evidence			
-0059C930	368	4			unknown	none	no evidence			
+0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play	
 0059CAA0	32	4			unknown	none	no evidence			
 0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play scene_ends_in_play	
 0059CCC8	56	4			unknown	none	no evidence			
@@ -20130,9 +20130,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DFEBC	84	4			graphics-engine	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/material.cpp	model_object	
 005DFF10	668	16			unknown	none	no evidence			
 005E01AC	20	4			lua	weak	related code 0.72, strength 1.5: callers			
-005E01C0	120				unknown	none	no evidence			
+005E01C0	120				unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::get	callbacks	
 005E0238	140				unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::get	drops	
-005E02C4	148				unknown	none	no evidence			
+005E02C4	148				unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::get	callbacks	
 005E0358	60	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/text/font.cpp	font_requests	
 005E0394	132	4			gui	likely	related code 1.00, strength 2.3: callers	src/game/text/font.cpp	font_requests	
 005E0418	16				gui	weak	related code 1.00, strength 1.0: neighbors			

@@ -173,7 +173,9 @@ sees small
 right+map 2
 right 4
 sees small
-right x>9900 100
+right 12
+none free 600                   # the scene of the first Chozo statue
+right x>9900 60
 right+b 14
 right x>10560 30
 none 6

@@ -156,6 +156,10 @@ Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or 
 
 Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it.
 
+Mostly in cutscenes: 56 has the picture go to a color, "R", "G" and "B", in "Time" seconds, and 57 brings it back from one, a tenth of a second later (0x358804, 0x358894; the first screen fade). 79 calls the script's function "LUA Function" (0x3592F0).
+80 shows and 81 hides (0x359504, 0x359648): the actor of the take that plays that has "Actor Name Like" in its name before the first `_`, the main one looked at last (0x59C930), or without such a text the entity itself. Left out: "Reset Material Animation", with which
+the animations of its materials begin again (0x1F823C). The takes that say yes to it are the first Gamma's and Ridley's.
+
 Of Samus's own, 182 lowers her gun ([movement.md](movement.md), "She aims freely"), and 161 and 169 count only while she hangs ("Samus hangs from an edge" there).
 
 These twelve are 11,535 of the 12,834. The figures are counted from what `actor_files_real` compares with the original line by line. For 43 of the 249 the original does nothing. Each other kind that isn't ported is
@@ -198,7 +202,7 @@ combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part t
   sometimes starts another action from inside or makes the node wait. An action's animation is found by the test in both, since the reading of the files is `actor_files`' part.
 - `actions_real`: the same with the actions of 127 of the player's actor files, all those whose tree has a model that fits it in `tree_steps_real`; of 400 files 286 have actions. The lengths, calls and names are theirs, the
   animations aren't.
-- `callbacks`: drawn events of the seven kinds on an entity with a drawn model, with an audio part that plays, one that doesn't, and none. After each, what the audio part is asked for, the next random number, the materials'
+- `callbacks`: drawn events of these kinds, but for those of the effects, on an entity with a drawn model, with an audio part that plays, one that doesn't, and none. After each, what the audio part is asked for, the next random number, the materials'
   colors and those that change are compared, and again after steps. Skipping a cutscene isn't: nothing in ours can say so yet.
 - `callbacks_real`: every different event and note of these kinds in the player's actor files. The sounds go to an entity without a model, the others to the first model that their own file names.
 - Not compared, only read: the part's calls by name ("SetAction", "LoadAnimTree" and the others), its start in play (0x351470) and 0x3515D8.

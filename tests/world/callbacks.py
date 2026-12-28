@@ -18,8 +18,9 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import model_component as models  # noqa: E402
 from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, out, put, uc, word, zeros  # noqa: E402
 
-CUTSCENES, PLAYER_OF = 0x76F320, 0x1A5654
-SOUNDS, OF_MODEL, GOES, SCRIPT = (0, 45), (77, 78, 162, 163, 224), 60, 234
+CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
+STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
+SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81)
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -60,7 +61,40 @@ def script():
     return 1
 
 
-for address, answer in {0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
+def single(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def raw(value):
+    return struct.pack(">f", value).hex()
+
+
+def told():
+    """The first three numbers it is called with."""
+    return [struct.unpack("<f", struct.pack("<I", uc.reg_read(files.arm.UC_ARM_REG_S0 + i)))[0] for i in range(3)]
+
+
+def color():
+    return " ".join(f"{word(files.arg(1) + 4 * i):08x}" for i in range(3))
+
+
+def fades_out():
+    """What it leaves of its seconds is its own (0x14369C, 0x15505C)."""
+    seconds, alpha = told()[:2]
+    if alpha != 0.25 or files.arg(0) != word(GAME) + 0x75C or files.arg(2) != 1:
+        raise SystemExit("not as strong as always, not the first fade, or without holding the input")
+    whole = single(seconds - STEP) if seconds >= STEP else seconds
+    out.append(f"fades out in {raw(single(whole + STEP))} to {color()}")
+    return 0
+
+
+def fades_in():
+    delay, seconds, alpha = map(raw, told())
+    out.append(f"fades in after {delay} in {seconds} from {color()} {alpha}")
+    return 0
+
+
+for address, answer in {0x14369C: fades_out, 0x15C8F8: fades_in, 0x2EDAD0: lambda: 0, 0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
     files.CALLED[address] = answer
     uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -76,7 +110,10 @@ def sounds(how):
         put(at["sound"], 1, 7)
         put(at["callbacks"] + 8, at["entity"])
         put(CUTSCENES, zeros(0xC48))
+        at["parts"] = zeros(4)
     at["plays"] = how == "1"
+    put(at["parts"], at["part"])
+    put(at["entity"] + 0x44, at["parts"], 1)
     put(at["entity"] + 0x1AC, 0 if how == "none" else at["sound"])
 
 
@@ -179,6 +216,12 @@ def of_model(rng, kind, parts, materials):
         return [("Node", "s", rng.choice((*parts, "none")))] if rng.random() < 0.95 else []
     if kind == SCRIPT:
         return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two"))), ("Param1", "s", rng.choice(("LE_One", "true", "untrue", "True", "tru", "", "false")))]
+    if kind == PLAIN_SCRIPT:
+        return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two")))]
+    if kind in FADES:
+        return [("Time", "f", rng.choice((0.0, 0.01, 0.3, 1.5))), *((each, "f", rng.choice((0.0, 1.0, rng.random()))) for each in "RGB")]
+    if kind in SEEN:   # a name asks the cutscene that plays, and there is none here
+        return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", False) for _ in range(rng.randrange(2))]
     if kind == 224:
         return [("Enabled", "b", rng.random() < 0.5)] if rng.random() < 0.8 else []
     rows = [(f"Color{each}", "f", rng.choice((0.0, 1.0, 1.7, -0.5, rng.random()))) for each in "RGBA"] + [("MaterialName", "s", rng.choice((*materials, *materials, "none")))]
@@ -221,10 +264,10 @@ def drawn(rng):
             yield "sounds", rng.choice(("1", "0", "none"))
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)

@@ -8,11 +8,14 @@
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/camera/camera_around.h"
+#include "game/engine/fades.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
+#include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity.h"
@@ -132,6 +135,30 @@ void CCallbacksComponent::goes_in(NamedValues& given) {
     else if (entity->seconds_left < 0) entity->seconds_left = seconds;   // 0x00593180
 }
 
+// The picture goes to a color (56), or comes back from it (57). FIX (A): what isn't said is 0, where the original takes what its stack holds.
+void CCallbacksComponent::fades(int16_t kind, NamedValues& given) {
+    static const StringId kTime("Time"), kColor[] = {StringId("R"), StringId("G"), StringId("B")};
+    float seconds = 0, color[3] = {};
+    given.get_number(kTime, &seconds);
+    for (int i = 0; i < 3; ++i) given.get_number(kColor[i], &color[i]);
+    ScreenFade& fade = g_game->m_first_fade;
+    if (kind == 56) fade.fade_out(seconds, 0.25f, color, true);
+    else fade.fade_in(0.1f, seconds, 0.25f, color);
+}
+
+// An actor of the take that plays is seen (80) or not (81), by a part of its name; without one the entity itself. Left out: that the animations of its materials begin again when it says so
+// ("Reset Material Animation", 0x001F823C).
+void CCallbacksComponent::shows(bool seen, NamedValues& given) {
+    static const StringId kLike("Actor Name Like"), kAgain("Reset Material Animation");
+    String like;
+    bool again = false;
+    given.get(kLike.hash(), &like);
+    given.get(kAgain.hash(), &again);
+    if (like.length() > 0) g_cutscenes.show_actor(like, seen);
+    else entity->show(seen);
+    if (again) log_once("The animations of an actor's materials don't begin again, as that isn't ported");
+}
+
 void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimatedNode&) {
     if (uint16_t(kind) >= 0xF9) return;
     switch (kind) {   // the table at 0x00357878
@@ -144,6 +171,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 45:
             if (!cutscene_holds_fades()) play_sound(*arguments);
             return;
+        case 56: case 57: fades(kind, *arguments); return;   // 0x00358804, 0x00358894
         case 60: goes_in(*arguments); return;
         case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
             if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
@@ -203,6 +231,13 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             else script::call(function.c_str(), {first.c_str()});
             return;
         }
+        case 79: {   // 0x003592F0
+            static const StringId kFunction("LUA Function");
+            String function;
+            if (arguments->get(kFunction.hash(), &function)) script::call(function.c_str());   // FIX (A): the original calls through null without a name
+            return;
+        }
+        case 80: case 81: shows(kind == 80, *arguments); return;   // 0x00359504, 0x00359648
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
         case 107: case 110: case 125: case 126: case 133: case 134: case 135: case 136: case 139: case 143: case 144: case 145: case 149: case 150:

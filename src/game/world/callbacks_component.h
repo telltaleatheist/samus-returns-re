@@ -42,6 +42,8 @@ class CCallbacksComponent : public ActionListener {
 
  private:
     void play_one_of(NamedValues& given);           // kind 0. @ 0x00358150, 0x0035AA00
+    void fades(int16_t kind, NamedValues& given);    // kinds 56 and 57. @ 0x00358804, 0x00358894
+    void shows(bool seen, NamedValues& given);       // kinds 80 and 81. @ 0x00359504, 0x00359648
     void goes_in(NamedValues& given);                // kind 60, the entity itself. @ 0x00358998
     void play_sound(NamedValues& given);            // kind 45. @ 0x00358504, 0x0035AE84
     void ask(const SoundAsked& asked, float stop_in, float fade_out);

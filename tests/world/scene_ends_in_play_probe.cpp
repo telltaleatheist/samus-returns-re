@@ -1,10 +1,14 @@
-// The game itself, without a window: the cutscenes of the first level that ours passes over. After each Samus, and the creature that an actor stands for, are where the actors end.
+// The game itself, without a window: cutscenes of the first level, most of which ours passes over. After each Samus, and the creature that an actor stands for, are where the actors end.
 // Where that is was worked out from the files alone, by the last frame's animation and the model's joints, without the game's code.
 #include "used_in_play.h"
 
 #include "game/math/matrix.h"
 #include "game/world/cutscene.h"
 #include "game/world/spawn_point.h"
+
+namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
+extern "C" uint64_t msr_test_ticks() { return now_ns; }
+extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
 
 namespace {
 
@@ -70,10 +74,10 @@ template <size_t kWhich> bool scene(uint32_t since) {
     std::printf("  40 steps later she is at %.1f %.1f, does %s\n", double(at().x), double(at().y), actions_of(who()).c_str());
     return true;
 }
-const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 300, scene<1>}, {"energy", 300, scene<2>}, {"alpha", 300, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 300, scene<3>}};
+const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 300, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 300, scene<3>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("scene-ends-in-play", 1500, 1 + 6 * 2 + 3); }
+int main() { return play("scene-ends-in-play", 2300, 1 + 6 * 2 + 3); }

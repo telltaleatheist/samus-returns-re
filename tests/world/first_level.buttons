@@ -133,7 +133,9 @@ right x>8900 90
 none 6
 r+y* 16
 none 24
-right x>9900 100
+right 24                        # the scene of the first Chozo statue begins
+none free 600
+right x>9900 60
 right+b 14
 right x>10560 30
 none 6
@@ -218,6 +220,7 @@ left+b 14
 left 10
 none 5
 left+b 14                       # the statue's scene begins on the way, and leaves her beyond the pit
+none free 600
 none 6
 left x<560 40
 none 6
@@ -290,6 +293,7 @@ down 6
 none 4
 down ball 10
 left x<-1750 90
+none 34                         # what swims there must be out of the way
 up stands 10
 none 3
 left 80
@@ -543,6 +547,8 @@ none 4
 right x>9800 160
 left x<9300 60
 none 5
+left 10                         # the scene of the Teleport Station begins, and leaves her at it
+none free 600
 left y<-8000 40
 none ground 40
 none 6

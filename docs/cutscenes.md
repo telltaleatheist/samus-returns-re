@@ -67,7 +67,20 @@ as with the Gullugg of the lesson about the melee counter. So the first Alpha fi
 **The seal's:** 510 frames, with Samus alone. The camera is there at once, looks at her, goes to the seal and is with her again; it goes back to the level's in 2 seconds. In frame 308 her actor calls `Usable.Discover` for the seal (kind 234 of what an action sets off, [animation-trees.md](animation-trees.md)).
 She ends at 9917 by her body's joint, 332 to the left of the middle of the trigger that began it.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 56 and 57, fades; 79 and 242, scripts; 80, 81, 152 and 246, showing and hiding; 85, a model's part; 236 to 239, the surroundings; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
+**Six more are played** ([animation-trees.md](animation-trees.md) has the kinds of events they need: 57, 80 and 81). In all of them Samus is the only actor, nothing of the level is hidden, and she can be moved after them:
+
+| scene | begins by | frames | the camera | may be skipped |
+|---|---|---|---|---|
+| `firstchozostatue` | the first level's script, `LaunchFirstTimeChozoStatuePresentation` | 395 | there at once, from the dark; back in 2 seconds | yes |
+| `introspenergystatue` | the same script, `LaunchFirstTimeBestowalStatuePresentation` | 360 | there at once; back in 2 | yes |
+| `introteleporter` | the same script, `LaunchIntroTeleporterCutscene` | 400 | comes in 1.5 seconds; back in 1.5 | yes |
+| `brokenchozostatue`, two takes | `s050_area5`, `LaunchFirstTimeBrokenChozoStatuePresentation` | 75 and 350 | there at once; back in 2 | yes |
+| `area2cam` | `s028_area2c`, `LaunchAreaPresentation` | 270 | there at once; back in 1 | no |
+| `area3cam` | `s030_area3`, `LaunchAreaPresentation` | 280 | there at once; back in 2 | no |
+
+In the second Samus herself stands there until her actor comes in frame 30, and in the third in frame 130: her actor's action says so with its tag "Cutscene Actor". In the last frame of these two she is herself again. The second also hides and shows its actor by the events 81 and 80, in the same frames.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 85, a model's part; 236 to 239, the surroundings; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
@@ -136,5 +149,6 @@ Of one that is passed over:
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
-- `scene_ends_in_play`: six cutscenes of the first level that are passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
+- `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
+- `scene_ends_in_play`: six cutscenes of the first level, two of them played and four passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.
