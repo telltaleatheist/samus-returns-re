@@ -56,8 +56,10 @@ class CLabel : public CDisplayObject {
     const text::Font* font();                            // @ 0x005038C8, null without a stage or name
     // Now, not at the next step. `only_if_on`: not while it is off or out of the tree.
     void show_now(bool only_if_on);                      // @ 0x005021C8
+    void place_items();                                  // of the page that is shown, now. @ 0x005021FC
     Vector2 first_page_size() const;                     // @ 0x005033BC
     uint32_t first_page_lines() const;                   // @ 0x00503420
+    int32_t page_count() const { return int32_t(m_pages.size()); }   // of +0x164, at +0x168
     std::u16string laid_out() const;                     // ours alone: the lines as they show, a space between two
 
     std::u16string m_text;                 // +0xF4, its keys replaced
@@ -87,7 +89,6 @@ class CLabel : public CDisplayObject {
 
     void lay_out(bool only_if_on);         // @ 0x0050098C
     void make_items();                     // @ 0x0050062C
-    void place_items();                    // @ 0x005021FC
     void place_picture(const text::LabelMark& mark, PictureObject& item, const Line& line, float line_height);   // in 0x005021FC
     void free_pages();                     // @ 0x00503040
     float line_height();                   // in the label's own measure

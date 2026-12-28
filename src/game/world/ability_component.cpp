@@ -685,4 +685,11 @@ void CAbilityComponent::answer(const Hit& hit) {
     strike_one(*hit.m_by, nullptr, touch);
 }
 
+bool can_use_aeion() {
+    const CEntity* const player = game_entities().m_player.get();
+    static const StringId kAbility("ABILITY");
+    auto* const its = player ? dynamic_cast<CAbilityComponent*>(player->part(kAbility)) : nullptr;
+    return its && its->has_any_ability();
+}
+
 }  // namespace msr::game

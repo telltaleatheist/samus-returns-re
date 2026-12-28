@@ -88,7 +88,7 @@ inline constexpr Color kBigButtonColors[10] = {
     {1, 1, 1, 1},                // @ 0x00795BF4
 };
 
-// Those of the small ones at the bottom of the opened pause menu.
+// Those of the small ones at the bottom of the opened pause menu, and of what she has on the status page: the first is that of one she hasn't.
 inline constexpr Color kSmallButtonColors[10] = {
     {0, 0.5f, 0.6f, 1},          // @ 0x00794924
     {1, 1.3f, 1.6f, 1},          // @ 0x00794904
@@ -136,6 +136,8 @@ struct BigMenuButtons {
     void go_to(BigMenuButton& button, bool at_once, bool accepted, bool down);
     // The same for small ones, which have no lines. @ 0x0048A04C, without the amiibo's own look
     void go_to_small(BigMenuButton& button, bool at_once, bool accepted, bool up);
+    // The same for what she has on the status page, where one that she hasn't can't be chosen and keeps its look. By a change it flashes, as one that is accepted. @ 0x004555CC
+    void go_to_item(BigMenuButton& item, bool at_once);
     // How that one glows, or one that no longer is chosen changes back. @ 0x004D74F4, 0x00491B58
     void step(BigMenuButton& button, float seconds);
     // The same for an area of the map, which is only ever chosen at once: it glows in another time. @ 0x004916D4
@@ -145,6 +147,7 @@ struct BigMenuButtons {
 
  private:
     void choose(BigMenuButton& button, bool at_once, bool accepted);   // @ 0x004D6F38, 0x00491260
+    void turn_off(BigMenuButton& button);
     void turn_others_off(const BigMenuButton& button);
 };
 

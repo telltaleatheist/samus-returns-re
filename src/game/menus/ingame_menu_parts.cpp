@@ -32,6 +32,7 @@ void CIngameMenu::on_start() {
     find_background();
     find_hud();
     find_others();
+    find_status();
     find_world_map();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed
@@ -191,7 +192,7 @@ void CIngameMenu::find_others() {
     keep(m_of_others, bottom, {"ButtonSelectMarkers", "ButtonWorldMap", "ButtonAmiibo", "ButtonPreferences", "ButtonMarkersEditor", "ButtonLegend"}, {"Base", "Icon"});
     keep(m_of_others, bottom, {"LabelInfoBig", "MenuTextIndicator", "TeleporterSelectButtons", "DescriptionOrnament01", "DescriptionOrnament02"});
     keep(m_of_others, bottom, {"ButtonSelectUp", "ButtonSelectDown"}, {"Base", "IconA", "IconB"});
-    keep(m_of_others, middle, {"AbilitiesCore", "StatusCore", "ControlsComposition"});
+    keep(m_of_middle, middle, {"AbilitiesCore", "StatusCore", "ControlsComposition"});
     keep(m_of_map, bottom, {"LabelTuto"});
     keep(m_of_map, middle, {"WorldMapComposition"});
     keep(m_of_markers, bottom, {"MarkerComposition", "MarkerCell", "NumMarkers", "NumMarkersFlare", "MarkersComposition", "DeleteComposition"});

@@ -74,6 +74,7 @@ void CIngameMenu::show_map_alone() {
     for (CDisplayObjectContainer* const part : {m_top.get(), m_bottom.get(), m_middle.get()}) paint(part, {1, 1, 1, 0});
     place(m_middle.get(), {0, 0.125f});
     enable_all(false, m_of_others);
+    enable_all(false, m_of_middle);
     enable_all(false, m_of_markers);
     enable_all(true, m_of_map);
     enable(false, m_back);
@@ -149,6 +150,7 @@ void CIngameMenu::show_question(const Texts& texts) {
     enable_all(false, m_of_play);
     enable_all(false, m_of_map);
     enable_all(false, m_of_others);
+    enable_all(false, m_of_middle);
     enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_right, m_middle, m_info, m_highlight_top, m_highlight_bottom, m_circle, m_top_fade);
     enable(true, m_accept);
     set_title(texts.title);

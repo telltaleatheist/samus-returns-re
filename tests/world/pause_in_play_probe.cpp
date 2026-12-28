@@ -33,6 +33,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
 #include "game/world/scenario.h"
 #include "game/world/start_point.h"
@@ -59,6 +60,10 @@ void check(bool good, const std::string& what) {
 }
 
 void press(const std::string& control, bool down) {
+    if (control.starts_with("stick ")) {
+        const bool across = control == "stick left" || control == "stick right", back = control == "stick left" || control == "stick up";
+        return void(SDL_SetJoystickVirtualAxis(pad, across ? SDL_GAMEPAD_AXIS_LEFTX : SDL_GAMEPAD_AXIS_LEFTY, Sint16(!down ? 0 : back ? -32767 : 32767)));
+    }
     const size_t at = size_t(std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& each) { return control == each.name; }) - kControls.begin());
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[at][0]), down);
 }
@@ -101,6 +106,21 @@ std::map<std::string, std::string> written;
 const std::string kStation = "ST_SaveStation_004";
 bool is_free() { return plays() && samus()->on && !dynamic_cast<const CInputComponent*>(samus()->way(Way::kInput))->is_input_ignored(); }
 
+bool has_only(std::initializer_list<size_t> which) {
+    const auto& items = menu().m_items;
+    for (size_t i = 0; i < items.size(); ++i) {
+        const bool has = std::ranges::find(which, i) != which.end();
+        if (!items[i].m_base || !items[i].m_badge || items[i].m_base->m_focusable != has || items[i].m_badge->m_own.m_enabled != has) return false;
+    }
+    return true;
+}
+std::u16string count(size_t which) { return menu().m_count_texts[which].get()->m_text; }
+std::string picture_of_her() { return menu().m_samus_picture.get()->m_picture_name.c_str(); }
+bool is_about(const std::string& key) {
+    const CLabel& text = *menu().m_long_text.get();
+    return text.m_given == std::u16string(key.begin(), key.end()) && !text.m_text.empty() && text.m_text != text.m_given;
+}
+
 const std::vector<Part>& all_parts() {
     static uint32_t waited = 0;
     static const auto for_steps = [](uint32_t count) { return [count] { return ++waited > count ? (waited = 0, true) : false; }; };
@@ -129,9 +149,36 @@ const std::vector<Part>& all_parts() {
              check(title.m_given == u"#GUI_AREA_SURFACE_TITLE" && !title.m_text.empty() && title.m_text != title.m_given && menu().m_percent_text.get()->m_text == u"0.0%" && menu().m_pins_text.get()->m_text == u"0",
                    "the menu names the area, where nothing was found and no mark was put");
          }},
-        {"the pages", {"a", "l", "r", "right", "a", "right", "a"}, for_steps(20), [] {
+        {"the pages", {"a", "l", "right", "a", "right", "a"}, for_steps(20), [] {
              check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, and the D-pad goes along the buttons, past the amiibo's");
          }},
+        {"what she has", {"r"}, in(CIngameMenu::kStatusPage), [] {
+             check(has_only({0, 7}) && picture_of_her() == "Samus_power", "R: what Samus has; at the start the Power Beam and missiles, and her suit without anything");
+             check(count(0) == u"99 / 99" && count(1).empty() && count(2).find(u" / ") != std::u16string::npos && count(3).empty() && count(4).empty(), "with her energy and missiles counted, and no line for what she can't have");
+             check(!g_map_view->shows_in_pause() && g_one_view->over_map({0, 0, 1920, 1080}).empty() && g_one_view->shown() == OneView::Shown::kMenu, "our map makes way");
+             check(menu().m_chosen == &menu().m_items[0] && is_about("#GUI_STATUS_POWERBEAM") && menu().m_text_letters >= 0, "the first is chosen, and its text comes letter by letter");
+         }},
+        {"the text", {"a"}, for_steps(4), [] {
+             const CLabel& text = *menu().m_long_text.get();
+             check(menu().m_text_letters < 0 && text.m_glyphs > 20 && text.m_glyphs_shown == text.m_glyphs, "A shows all of it");
+         }},
+        {"another", {"stick down"}, for_steps(4), [] { check(menu().m_chosen == &menu().m_items[7] && is_about("#GUI_STATUS_MISSILE") && menu().m_long_text.get()->m_page == 0, "the stick down: the missiles, with their text"); }},
+        {"its next page", {"down"}, for_steps(4), [] { check(menu().m_chosen == &menu().m_items[7] && menu().m_long_text.get()->m_page == 1, "the D-pad down: the text's next page, and the same is chosen"); }},
+        {"the page before", {"up"}, for_steps(4), [] { check(menu().m_long_text.get()->m_page == 0 && menu().m_long_text.get()->page_count() == 2, "up: the one before"); }},
+        {"L", {"l"}, for_steps(20), [] {
+             check(is_in(CIngameMenu::kPause) && g_map_view->shows_in_pause() && g_game->is_paused(), "L: back to the map");
+             auto& items = *static_cast<CInventoryComponent*>(samus()->way(Way::kInventory));
+             for (const char* const item : {"ITEM_WEAPON_CHARGE_BEAM", "ITEM_WEAPON_ICE_BEAM", "ITEM_VARIA_SUIT", "ITEM_MORPH_BALL"}) items.set(StringId(item), 1);
+             items.set(StringId("ITEM_WEAPON_SUPER_MISSILE_MAX"), 10), items.set(StringId("ITEM_WEAPON_SUPER_MISSILE_CURRENT"), 4);
+         }},
+        {"more of it", {"r", "stick up", "stick right"}, for_steps(4), [] {
+             check(has_only({0, 1, 2, 7, 8, 11, 13}) && picture_of_her() == "Samus_Varia" && count(3) == u"4 / 10", "what she was given is there, the suit too, and is counted");
+             check(menu().m_chosen == &menu().m_items[11] && is_about("#GUI_STATUS_VARIASUIT"), "from the missiles, chosen last, the Ice Beam is up and the suit right of it");
+         }},
+        {"START on it", {"start"}, plays, [] { check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START there leads to the game"); }},
+        {"R once more", {"start", "r"}, in(CIngameMenu::kStatusPage), [] { check(menu().m_chosen == &menu().m_items[0], "once the menu was closed the first is chosen again"); }},
+        {"B on it", {"b"}, plays, [] { check(!g_game->is_paused(), "B there leads to the game as well"); }},
+        {"the menu again", {"start"}, in(CIngameMenu::kPause), [] {}},
         {"START again", {"start"}, plays, [] {
              check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START again: the game goes on, and she is where she was");
              push_stick(1);
@@ -268,7 +315,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 37;
+    constexpr int kChecks = 51;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

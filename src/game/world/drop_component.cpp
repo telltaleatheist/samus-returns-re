@@ -123,14 +123,6 @@ void take_aeion(NamedValues& with, Drops& how) {
     with.get(kLeastBig.hash(), &how.m_least_big_aeion), with.get(kMostBig.hash(), &how.m_most_big_aeion);
 }
 
-// Whether the player has one of the abilities that use Aeion. @ 0x00270C60, 0x005AD404
-bool can_use_aeion() {
-    const CEntity* const player = game_entities().m_player.get();
-    static const StringId kAbility("ABILITY");
-    auto* const its = player ? dynamic_cast<CAbilityComponent*>(player->part(kAbility)) : nullptr;
-    return its && its->has_any_ability();
-}
-
 struct Way8 {
     float distance;
     Vector3 toward;

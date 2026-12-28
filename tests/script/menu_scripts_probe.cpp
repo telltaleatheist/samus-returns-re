@@ -47,6 +47,7 @@
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -638,13 +639,70 @@ void show_ingame_kept(const CIngameMenu& m) {
     for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
     const auto small = m.m_chosen - m.m_pause_buttons.data();
     const bool is_small = small >= 0 && small < std::ssize(m.m_pause_buttons);
-    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
+    const auto item = m.m_chosen - m.m_items.data();
+    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : item >= 0 && item < std::ssize(m.m_items) ? int(item) + 9 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
     for (const MenuButton* const hint : {&m.m_back, &m.m_accept}) {
         std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8);
         show(hint->m_seconds_left);
         std::printf("\n");
     }
 }
+
+// The page of what she has, on the requests of status_page.py.
+struct StatusRequests {
+    using M = CIngameMenu;
+    static void take(const std::vector<std::string>& part) {
+        static CCharClassComponent settings;
+        static CAbilityComponent* abilities = nullptr;
+        static const AbilityKind kind{StringId("any"), StringId("any")};
+        if (!abilities) {
+            settings.name = StringId("ABILITY");
+            abilities = new CAbilityComponent, abilities->settings = &settings;
+            game_entities().m_player.get()->add(std::unique_ptr<CComponent>(abilities));
+        }
+        abilities->m_abilities.clear();
+        if (part[1] == "1") abilities->m_abilities.push_back(std::make_unique<CAbility>(kind));   // a new one isn't locked
+        g_game->m_fusion = part[2] == "1";
+        const int tanks = std::stoi(part[3]);
+        static constexpr const char *kKinds[] = {"LIFE", "SPECIAL_ENERGY", "MISSILE"}, *kWhat[] = {"_ACTIVE", "_FULL"};
+        for (int i = 0; i < 6; ++i)
+            g_game->m_board.set(StringId("GAME").hash(), StringId((std::string("ITEM_RESERVE_TANK_") + kKinds[i / 2] + kWhat[i % 2]).c_str()), (tanks >> i & 1) != 0);
+        static constexpr const char* kItems[] = {"WEAPON_CHARGE_BEAM", "WEAPON_ICE_BEAM", "WEAPON_WAVE_BEAM", "WEAPON_GRAPPLE_BEAM", "WEAPON_SPAZER_BEAM", "WEAPON_PLASMA_BEAM",
+                                                 "WEAPON_SUPER_MISSILE_MAX", "WEAPON_BOMB", "WEAPON_POWER_BOMB_MAX", "VARIA_SUIT", "GRAVITY_SUIT", "MORPH_BALL", "SPIDER_BALL", "SPRING_BALL",
+                                                 "HIGH_JUMP_BOOTS", "SPACE_JUMP", "SCREW_ATTACK"};
+        auto& items = *static_cast<CInventoryComponent*>(game_entities().m_player.get()->ways[size_t(Way::kInventory)]);
+        for (size_t i = 0; i < std::size(kItems); ++i) items.set(StringId((std::string("ITEM_") + kItems[i]).c_str()), std::stof(part[4 + i]));
+    }
+    static void show_kept(const M& m) {
+        std::printf("text %d %d", m.m_text_page, m.m_text_pages), show(m.m_text_letters), show(m.m_more_seconds), std::printf(" %d\n", m.m_typing_is_heard);
+        for (const MenuButton* const hint : {&m.m_status_button, &m.m_map_left_button, &m.m_text_up, &m.m_text_down})
+            std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8), show(hint->m_seconds_left), std::printf("\n");
+        std::printf("items");
+        for (const BigMenuButton& item : m.m_items) std::printf(" %d", item.m_base->m_focusable), show(item.m_fading);
+        std::printf("\n");
+    }
+    static M::KeptInput way(const std::string& name) { return name == "right" ? M::kKeptRight : name == "left" ? M::kKeptLeft : name == "up" ? M::kKeptUp : M::kKeptDown; }
+    static void go(M& m, M::KeptInput way) {
+        WidgetEvent event{ObjectRef(), EventKind::kEntered, nullptr, false, EventPhase::kAtWidget};
+        way == M::kKeptRight ? m.on_left_stick_right(event) : way == M::kKeptLeft ? m.on_left_stick_left(event) : way == M::kKeptUp ? m.on_left_stick_up(event) : m.on_left_stick_down(event);
+    }
+    static void show_all_ways(M& m) {
+        const auto tell = std::exchange(on_menu_call, nullptr);
+        const auto report = std::exchange(script::on_report, nullptr);
+        for (BigMenuButton& item : m.m_items) {
+            if (!item.m_base->m_focusable) continue;
+            std::printf("from %d", int(&item - m.m_items.data()));
+            for (const M::KeptInput to : {M::kKeptRight, M::kKeptLeft, M::kKeptUp, M::kKeptDown}) {
+                m.items().go_to_item(item, true);
+                go(m, to);
+                std::printf(" %d", int(m.m_chosen - m.m_items.data()));
+            }
+            std::printf("\n");
+        }
+        on_menu_call = tell;
+        script::on_report = report;
+    }
+};
 
 void press_ingame(CIngameMenu& menu, const std::string& button) {
     static const std::map<std::string, void (CDisplayObject::*)(WidgetEvent&)> buttons{
@@ -1055,8 +1113,8 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             set_cutscene(true);                      // so that the menu rests
-        } else if (what == "hud" || what == "message_hud" || what == "pause") {
-            if (what == "pause") {
+        } else if (what == "hud" || what == "message_hud" || what == "pause" || what == "status") {
+            if (what == "pause" || what == "status") {
                 GameObject::s_modes.push_back(new MapMenuMode);
                 g_game->m_checkpoint_board.set(StringId("probe").hash(), StringId("from"), String("checkpoint"));
                 g_game->m_saved_board.set(StringId("probe").hash(), StringId("from"), String("save"));
@@ -1148,6 +1206,20 @@ int main() {
         } else if (what == "ingame_row") {
             CIngameMenu& menu = ingame_menu(ingame);
             menu.big_buttons().go_to(menu.m_big_buttons[std::stoul(part[1])], part[2] == "1", part[3] == "1", part[4] == "1");
+        } else if (what == "status_has") {
+            StatusRequests::take(part);
+        } else if (what == "status_kept") {
+            StatusRequests::show_kept(ingame_menu(ingame));
+        } else if (what == "status_text") {
+            ingame_menu(ingame).m_text_pages = std::stoi(part[1]);
+            ingame_menu(ingame).m_long_text.get()->m_glyphs = std::stoi(part[2]);
+        } else if (what == "status_page") {
+            ingame_menu(ingame).turn_text_page(part[1] == "1");
+        } else if (what == "status_way") {
+            StatusRequests::go(ingame_menu(ingame), StatusRequests::way(part[1]));
+            show_ingame_kept(ingame_menu(ingame));
+        } else if (what == "status_ways") {
+            StatusRequests::show_all_ways(ingame_menu(ingame));
         } else if (what == "ingame_kept") {
             show_ingame_kept(ingame_menu(ingame));
         } else if (what == "ingame_look") {

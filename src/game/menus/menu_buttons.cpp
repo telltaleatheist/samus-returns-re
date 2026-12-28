@@ -168,13 +168,22 @@ void BigMenuButtons::choose(BigMenuButton& button, bool at_once, bool accepted) 
     button.m_fading = 0;
 }
 
+void BigMenuButtons::turn_off(BigMenuButton& button) {
+    button.m_fading = 0;
+    set_picture(button, button.m_normal_picture);
+    wear(button, ButtonLooks(button).off);
+}
+
 void BigMenuButtons::turn_others_off(const BigMenuButton& button) {
-    for (BigMenuButton& other : m_buttons) {
-        if (&other == &button || !other.m_base || !other.m_base->m_own.m_enabled) continue;
-        other.m_fading = 0;
-        set_picture(other, other.m_normal_picture);
-        wear(other, ButtonLooks(other).off);
-    }
+    for (BigMenuButton& other : m_buttons)
+        if (&other != &button && other.m_base && other.m_base->m_own.m_enabled) turn_off(other);
+}
+
+void BigMenuButtons::go_to_item(BigMenuButton& item, bool at_once) {
+    choose(item, at_once, true);
+    if (!at_once) return;
+    for (BigMenuButton& other : m_buttons)
+        if (&other != &item && other.m_base && other.m_base->m_focusable) turn_off(other);
 }
 
 void BigMenuButtons::go_to_small(BigMenuButton& button, bool at_once, bool accepted, bool up) {

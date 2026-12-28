@@ -72,6 +72,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     void on_go_right(WidgetEvent& event) override;        // @ 0x00488A0C
     void on_go_up(WidgetEvent& event) override;           // @ 0x004796E0
     void on_go_down(WidgetEvent& event) override;         // @ 0x00484368
+    void on_left_stick_left(WidgetEvent& event) override;    // @ 0x0048CB50
+    void on_left_stick_right(WidgetEvent& event) override;   // @ 0x0048F508
+    void on_left_stick_up(WidgetEvent& event) override;      // @ 0x00484810
+    void on_left_stick_down(WidgetEvent& event) override;    // @ 0x0048C38C
 
     // Goes to a state, at once or by way of what both states do while it changes. One that isn't ported isn't gone to: the log says which.
     // @ 0x0049E630
@@ -96,6 +100,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     BigMenuButtons big_buttons();
     BigMenuButtons pause_buttons();                       // of state 7: small, with a picture and no lines
     void go_along_pause(bool forward);                    // @ 0x00495E64, 0x00492610
+    BigMenuButtons items();                               // of the page of what she has
+    void turn_text_page(bool forward);                    // of the long text there. @ 0x00473EA8, 0x00479D08
     BigMenuButtons areas();                               // of the map of the world
     void show_known_areas();                              // on it, those where she has been, and their elevators. @ 0x0014F5AC
     // The ride's: its elevator on that map, by its name there, and which way it goes. @ 0x0047621C
@@ -135,6 +141,13 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_title_line;                         // +0x57C
     MenuButton m_abilities_button;                        // +0x580, on as long as she has none
     MenuButton m_status_button;                           // +0x618
+    MenuButton m_map_left_button;                         // +0x6B0, of L: from the status page back to the map
+    PartRef<CDisplayObject> m_ornament_right;             // +0x910
+    PartRef<CDisplayObjectContainer> m_status_data;       // +0x918, how much she has of what is counted
+    std::array<PartRef<CDisplayObject>, 5> m_count_icons; // +0x91C, energy, Aeion, missiles, super missiles, power bombs
+    std::array<PartRef<CLabel>, 5> m_count_texts;         // +0x930
+    std::array<PartRef<CSprite>, 3> m_reserve_tanks;      // +0x944, of energy, Aeion and missiles
+    PartRef<CSprite> m_samus_picture;                     // +0x950, her suit
     PartRef<CDisplayObject> m_top_ornament_left;          // +0x954
     PartRef<CDisplayObject> m_top_ornament_right;         // +0x958
     PartRef<CDisplayObjectContainer> m_bottom;            // +0x960
@@ -142,8 +155,13 @@ class CIngameMenu : public CDisplayObjectContainer {
     MenuButton m_accept;                                  // +0x9FC
     std::array<BigMenuButton, 5> m_pause_buttons;         // +0xB2C, of PauseButton, each with its picture as the mark
     PartRef<CSprite> m_button_ornament;                   // +0xD0C
+    PartRef<CLabel> m_long_text;                          // +0xD10, of what is chosen on a page of what she has
+    PartRef<CDisplayObject> m_more_text;                  // +0xD14, blinks: that text has another page
     PartRef<CSprite> m_bottom_ornament_left;              // +0xE50
     PartRef<CSprite> m_bottom_ornament_right;             // +0xE54
+    std::array<PartRef<CDisplayObject>, 2> m_text_ornaments;   // +0xE58
+    MenuButton m_text_up;                                 // +0xEB0, that text's page before
+    MenuButton m_text_down;                               // +0xF48, and its next
     PartRef<CDisplayObjectContainer> m_middle;            // +0xFE0
     PartRef<CLabel> m_info;                               // +0xFE4
     std::array<BigMenuButton, 4> m_big_buttons;           // +0xFE8, each without the mark that the title's have
@@ -152,6 +170,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     std::array<PartRef<CSprite>, kWorldMapAreas.size()> m_area_elevators;   // +0x1650
     PartRef<CSprite> m_elevator_light;                    // +0x1674
     PartRef<CSprite> m_samus_on_map;                      // +0x1678
+    PartRef<CDisplayObjectContainer> m_status_core;       // +0x16DC
+    std::array<BigMenuButton, 19> m_items;                // +0x16E0, of kStatusItems, each with its picture as the mark
     PartRef<CSprite> m_highlight_top;                     // +0x2198
     PartRef<CSprite> m_highlight_bottom;                  // +0x219C
     PartRef<CSprite> m_circle;                            // +0x21A0
@@ -168,11 +188,17 @@ class CIngameMenu : public CDisplayObjectContainer {
     bool m_accepted = false;                              // +0x2400
     BigMenuButton* m_area = nullptr;                      // +0x2424, where she is; null in one that the map doesn't have
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
+    BigMenuButton* m_item = nullptr;                      // +0x2490, the last that was chosen on the status page
     PauseButton m_chosen_in_pause = kPauseWorldMap;       // +0x2494
     float m_lines_alpha = 1;                              // +0x2498
     float m_lines_width = 1;                              // +0x249C
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
     bool m_amiibo_is_unlocked = false;                    // +0x2534
+    int32_t m_text_page = 0;                              // +0x24E8
+    int32_t m_text_pages = 1;                             // +0x24EC
+    float m_text_letters = 0;                             // +0x24F0, typed so far; -1: the page is whole
+    float m_more_seconds = 0;                             // +0x24F4, of how m_more_text blinks
+    bool m_typing_is_heard = false;                       // +0x24F8, the original has the sound itself
     float m_on_map_seconds = 0;                           // +0x2530, of how her mark on the map glows
     LoopedMenuSound m_aeion_rises;                        // +0x2544
     float m_aeion_before = 0;                             // +0x255C, what the bar shows behind, in red: it comes after what is used up
@@ -193,6 +219,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     std::vector<PartRef<CDisplayObject>> m_of_map;        // +0xD18, +0x12EC
     std::vector<PartRef<CDisplayObject>> m_of_markers;    // +0xE60, the marks that are put on the map
     std::vector<PartRef<CDisplayObject>> m_of_others;     // +0x57C and on, of the other states
+    std::vector<PartRef<CDisplayObject>> m_of_middle;     // +0x1168, +0x16DC, +0x2014, the same in the middle, which state 7 only hides as a whole
 
  private:
     static const IngameMenuState* find_state(int32_t number);   // null for one that isn't ported
@@ -207,7 +234,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void go_back();
     void go_along(bool down);
     void press_start();                                   // @ 0x00488C34
-    void go_to_page(int32_t page);                        // @ 0x00476C08, 0x00476DD4
+    void press_side(bool right);                          // L and R. @ 0x00476C08, 0x00476DD4
     void do_kept_input();                                 // @ 0x00471904
     void answer_message(bool yes);                        // once the window that asks is there
     void accept_message() { answer_message(true); }       // @ 0x00479B70
@@ -295,6 +322,26 @@ class CIngameMenu : public CDisplayObjectContainer {
     void enter_restart_at_checkpoint();                   // @ 0x004549D4
     void enter_restart_at_save();                         // @ 0x0044D5B4
     void restart(bool at_save);                           // in 0x0044F90C, and @ 0x00451178
+    // State 9, what she has, and its long text, in ingame_menu_status.cpp.
+    void find_status();                                   // of on_start
+    void enter_status();                                  // @ 0x004527C4
+    void leave_status();                                  // @ 0x004506E0
+    void step_status(float seconds);                      // @ 0x00455278
+    void change_status_a(float seconds);                  // @ 0x0047F5E4
+    void change_status_b(float) { end_change(); }         // @ 0x0047A644
+    void go_back_status();                                // @ 0x0046DA34
+    void accept_status();                                 // @ 0x0046DA24 with 0x0046B510
+    void show_items();
+    void write_counts();
+    void show_reserve_tanks();                            // @ 0x001E2FEC, without the HUD's own
+    void go_along_items(KeptInput way);                   // @ 0x0048F50C, 0x0048CB54, 0x00484814, 0x0048C390
+    BigMenuButton* item_at(int32_t place);                // of the grid; null: none, or she hasn't it
+    BigMenuButton* next_item(KeptInput way);
+    void set_long_text(const char* key, bool at_once);    // @ 0x00476490
+    void type_text(float seconds);                        // @ 0x00493374
+    void end_typing();                                    // in it and in 0x0046B510
+    void stop_typing();
+    void blink_more_text(float seconds);                  // @ 0x004805B8
     // State 26, in ingame_menu_ride.cpp.
     void enter_ride();                                    // @ 0x0046A354
     void leave_ride();                                    // @ 0x00453ED0

@@ -35,6 +35,7 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
     static constexpr IngameMenuState restart_at_save{&M::enter_restart_at_save, &M::leave_sure_to_leave, &M::step_sure_to_leave, &M::change_sure_to_leave_a,
                                                      &M::change_sure_to_leave_b, &M::go_back_sure_to_leave, &M::accept_sure_to_leave};
     static constexpr IngameMenuState pause{&M::enter_pause, &M::leave_pause, &M::step_pause, &M::change_pause, &M::change_pause, &M::go_back_pause, &M::accept_pause};
+    static constexpr IngameMenuState status{&M::enter_status, &M::leave_status, &M::step_status, &M::change_status_a, &M::change_status_b, &M::go_back_status, &M::accept_status};
     static constexpr IngameMenuState options{&M::enter_options, &M::leave_options, &M::step_options, &M::change_options_a, &M::change_options_b, &M::go_back_options,
                                              &M::accept_options};
     static constexpr IngameMenuState after_death{&M::enter_after_death, &M::leave_after_death, &M::step_after_death, &M::change_after_death_a,
@@ -46,6 +47,7 @@ const IngameMenuState* CIngameMenu::find_state(int32_t number) {
         case kOptions: return &options;
         case kSureToLeave: return &sure_to_leave;
         case kPause: return &pause;
+        case kStatusPage: return &status;
         case kRestartAtCheckpoint: return &restart_at_checkpoint;
         case kRestartAtSave: return &restart_at_save;
         case kAfterDeath: return &after_death;

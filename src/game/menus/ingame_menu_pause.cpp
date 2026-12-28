@@ -115,7 +115,10 @@ void CIngameMenu::enter_pause() {
     for (const BigMenuButton& button : m_pause_buttons) enable_small(true, button);
     set_title("#GUI_WORLDMAP");
     g_menus->set_focus(this, false);
-    if (m_state_before == kPlay) m_chosen_in_pause = kPauseWorldMap;
+    if (m_state_before == kPlay) {
+        m_chosen_in_pause = kPauseWorldMap;
+        m_item = nullptr;
+    }
     m_amiibo_is_unlocked = false;
     g_game->m_board.get(kGame.hash(), kUnlocked, &m_amiibo_is_unlocked);
     choose_pause_button(m_chosen_in_pause, true, false, false);
@@ -191,6 +194,7 @@ void CIngameMenu::go_back_pause() {
 void CIngameMenu::enter_options() {
     enable_all(false, m_of_play);
     enable_all(false, m_of_others);
+    enable_all(false, m_of_middle);
     enable_all(false, m_of_markers);
     enable_all(false, m_of_map);
     enable(true, m_top, m_top_info, m_title, m_bottom, m_bottom_ornament_left, m_bottom_ornament_right, m_middle, m_highlight_top, m_highlight_bottom, m_circle, m_top_fade);

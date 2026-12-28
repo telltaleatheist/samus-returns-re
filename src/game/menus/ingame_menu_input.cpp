@@ -1,6 +1,7 @@
 // What the pause menu does with the buttons. Left out: what only states do that aren't ported, and touches. docs/menus.md, "The pause menu".
 #include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/sprite.h"
 #include "game/menus/widget_event.h"
 
@@ -29,7 +30,7 @@ void CIngameMenu::answer_message(bool yes) {
 // To the first that is there of those that the original asks for, from each button in its own order. Which of two sounds: some ways
 // around the end have that of the other way.
 void CIngameMenu::go_along(bool down) {
-    if (keeps(down ? kKeptDown : kKeptUp)) return;
+    if (m_state == kStatusPage || keeps(down ? kKeptDown : kKeptUp)) return;   // there only the stick chooses
     if (m_state != kOptions && m_state != kSureToLeave && m_state != kRestartAtCheckpoint && m_state != kRestartAtSave && m_state != kAfterDeath) return;
     struct Way {
         int8_t to[3];                                 // from 0, -1: none
@@ -51,15 +52,28 @@ void CIngameMenu::go_along(bool down) {
 void CIngameMenu::press_start() {
     if (keeps(kKeptStart)) return;
     if (m_state == kPlay) open_pause();
-    else if (m_state == kPause) go_back();
+    else if (m_state == kPause || m_state == kStatusPage) go_back();
     else if (m_state == kResting && m_play_follows) skip_cutscene();
 }
 
-// The pages of what she has, from state 7. Left out, as neither is there yet: how the button for it flashes, and its sound.
-void CIngameMenu::go_to_page(int32_t page) {
-    if (keeps(page == kStatusPage ? kKeptR : kKeptL) || m_state != kPause) return;
-    if (page == kAbilitiesPage && m_abilities_button.m_is_on) return;
-    go_to_state(page, true, false, true);
+// L and R go to the pages of what she has and from there back to the map.
+void CIngameMenu::press_side(bool right) {
+    if (keeps(right ? kKeptR : kKeptL)) return;
+    constexpr const char* kSound = "gui/hud_rnl.wav";     // of 0x00755580
+    if (m_state == kPause) {
+        MenuButton& button = right ? m_status_button : m_abilities_button;
+        const int32_t page = right ? kStatusPage : kAbilitiesPage;
+        if (!right && button.m_is_on) return;
+        if (find_state(page)) {
+            button.press(false);
+            play_menu_sound(kSound);
+        }
+        go_to_state(page, true, false, true);
+    } else if (m_state == kStatusPage && !right) {
+        m_map_left_button.press(false);
+        play_menu_sound(kSound);
+        go_to_state(kPause, false, false, true);
+    }
 }
 
 // What is done finds the input still kept.
@@ -67,10 +81,13 @@ void CIngameMenu::do_kept_input() {
     switch (m_kept_input) {
         case kKeptAccept: accept(); break;
         case kKeptBack: go_back(); break;
-        case kKeptUp: case kKeptDown: go_along(m_kept_input == kKeptDown); break;
+        case kKeptUp: case kKeptDown: case kKeptLeft: case kKeptRight:
+            if (m_state == kStatusPage) go_along_items(KeptInput(m_kept_input));
+            else if (m_kept_input == kKeptUp || m_kept_input == kKeptDown) go_along(m_kept_input == kKeptDown);
+            break;
         case kKeptStart: press_start(); break;
-        case kKeptL: go_to_page(kAbilitiesPage); break;
-        case kKeptR: go_to_page(kStatusPage); break;
+        case kKeptL: press_side(false); break;
+        case kKeptR: press_side(true); break;
         case kKeptButtonBefore: case kKeptNextButton:
             if (m_state == kPause) go_along_pause(m_kept_input == kKeptNextButton);
             break;
@@ -82,10 +99,20 @@ void CIngameMenu::do_kept_input() {
 void CIngameMenu::on_activated(WidgetEvent& event) { accept(), event.m_stopped = true; }
 void CIngameMenu::on_cancel(WidgetEvent& event) { go_back(), event.m_stopped = true; }
 void CIngameMenu::on_start_button(WidgetEvent& event) { press_start(), event.m_stopped = true; }
-void CIngameMenu::on_r_button(WidgetEvent& event) { go_to_page(kStatusPage), event.m_stopped = true; }
-void CIngameMenu::on_l_button(WidgetEvent& event) { go_to_page(kAbilitiesPage), event.m_stopped = true; }
-void CIngameMenu::on_go_left(WidgetEvent& event) { keeps(kKeptLeft), event.m_stopped = true; }
-void CIngameMenu::on_go_right(WidgetEvent& event) { keeps(kKeptRight), event.m_stopped = true; }
+void CIngameMenu::on_r_button(WidgetEvent& event) { press_side(true), event.m_stopped = true; }
+void CIngameMenu::on_l_button(WidgetEvent& event) { press_side(false), event.m_stopped = true; }
+void CIngameMenu::on_go_left(WidgetEvent& event) {
+    if (m_state != kStatusPage) keeps(kKeptLeft);
+    event.m_stopped = true;
+}
+void CIngameMenu::on_go_right(WidgetEvent& event) {
+    if (m_state != kStatusPage) keeps(kKeptRight);
+    event.m_stopped = true;
+}
+void CIngameMenu::on_left_stick_left(WidgetEvent& event) { go_along_items(kKeptLeft), event.m_stopped = true; }
+void CIngameMenu::on_left_stick_right(WidgetEvent& event) { go_along_items(kKeptRight), event.m_stopped = true; }
+void CIngameMenu::on_left_stick_up(WidgetEvent& event) { go_along_items(kKeptUp), event.m_stopped = true; }
+void CIngameMenu::on_left_stick_down(WidgetEvent& event) { go_along_items(kKeptDown), event.m_stopped = true; }
 void CIngameMenu::on_go_up(WidgetEvent& event) { go_along(false), event.m_stopped = true; }
 void CIngameMenu::on_go_down(WidgetEvent& event) { go_along(true), event.m_stopped = true; }
 

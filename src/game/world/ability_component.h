@@ -131,4 +131,7 @@ class CAbilityComponent : public CComponent {
 
 CAbilityComponent* abilities_of(const CEntity& player);              // null: she has no such part
 
+// Whether the player has one of the abilities that use Aeion. @ 0x00270C60, 0x005AD404
+bool can_use_aeion();
+
 }  // namespace msr::game

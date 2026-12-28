@@ -922,7 +922,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the questions before the game is left or goes back. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), **the page of what Samus has** (below, "What Samus has"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
@@ -935,7 +935,7 @@ away as the mode is left (0x24EFA0).
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 9, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
 - **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
@@ -1050,7 +1050,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
   It asks for the mode MAP_MENU (0x24F168), in which the world stands still and the sounds fade ([game-object.md](game-object.md)); play with the HUD asks for INGAME again as it has come back (0x46FEAC). START or B closes it.
 - **The D-pad's left and right** go along the buttons and around (0x495E64, 0x492610): the map of the world, amiibo, the markers, the legend, the options. It reads the pad itself, so the stick doesn't do it: on the 3DS that moves the map. Amiibo's is dark and passed over until "AMIIBO_MENU_UNLOCKED" is set.
   The one that was chosen is kept while a page is open, and forgotten once the menu is closed.
-- **Ported of the pages: the options.** The map of the world (state 10), amiibo (16), the markers (17), the legend (18) and the two for what she has (8, 9) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
+- **Ported of the pages: the options and what Samus has** (R, state 9). The map of the world (state 10), amiibo (16), the markers (17), the legend (18) and her Aeion abilities (L, 8) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
 - **The line at the top names the area** (0x46DB44): one of nine texts by the first level of the map that is shown, `#GUI_AREA_AREA_1_TITLE` and so on; without a map it is the level's own, `#SCENARIO_` and its name in capitals.
 - **Beside it stand what was found and the marks** (0x485FD0): the items that were found in the area ([items.md](items.md), "The count") as a share of all that are there, 14, 14, 18, 21, 21, 23, 12, 13 and 14 from the surface to area 8, and how many of the ten marks she has put on the map (0x4E6794 counts those that are left).
   **Left out:** the same for an area that is chosen on the map of the world, which isn't ported.
@@ -1064,6 +1064,27 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
 
 `pause_menu_of_the_dump` compares all this with the original step by step, with what each button does, what is kept while the menu changes, and which restart is asked for; the map and the game around it are stood in for. `pause_in_play` has a gamepad open and close it in the first level, sees that she and the clock stand still, goes through the options,
 each question with no and with yes, and the title, and compares the bytes of the save's files before and after.
+
+### What Samus has
+
+**State 9** ([ingame_menu_status.cpp](../src/game/menus/ingame_menu_status.cpp); 0x4527C4, 0x4506E0, 0x455278, 0x47F5E4, 0x47A644) is the page that R opens: Samus in the middle, what she has around her, how much of it above, and a text about the one that is chosen below.
+
+- **R opens it** from state 7 (0x476DD4) and **L goes back** there (0x476C08), each with a flash of its sign and a sound. **B and START leave the menu** and go on with the game (0x46DA34, 0x488C34).
+- **19 things** in a grid of four across and five down, with one place left empty: the beams and missiles at the left, the bombs, suits, the ball's things and the jumps at the right. The Power Beam and the missiles are always there; of the others each whose amount is above 0. An empty place can't be chosen.
+- **The stick chooses** (0x48F50C, 0x48CB54, 0x484814, 0x48C390), and only the stick: in the original a touch does it too (0x490028). It goes to the first thing straight ahead, else to one in the lines beside that, the nearest line first, from one step ahead on for each line that it is away.
+  - Three of these looks can't find anything, by slips in the original, which are kept: going left, three and four lines down; going up, three to the left; going down, one to the right. With some rare sets of things one of them can't be reached by the stick from the Power Beam: 7 of the 19, each in fewer than 600 of the 131,072 sets
+    there can be, such as the Morph Ball with only the Charge Beam and super missiles beside it.
+  - What was chosen is chosen again as the page comes back, until the menu closes (+0x2490).
+- **The text** (0x476490, 0x493374) comes by 33 letters a second, with a sound that goes on as long. **A** shows the page whole, then the next (0x46B510); the **D-pad's up and down** turn the pages (0x473EA8, 0x479D08), and the two arrows show whether there is one. While there is another, a sign blinks. In English 14 of the 19 texts have two pages or more, the Grapple Beam's five.
+- **The counts:** energy, rounded up as the HUD has it; Aeion, only once she has an ability; missiles, super missiles and power bombs, each only if she can have any.
+- **Her picture** is that of the suit: the Gravity Suit's, else the Varia Suit's, else the first; in Fusion Mode another one.
+- **The reserve tanks** (0x1E2FEC) are full or empty, by "ITEM_RESERVE_TANK_LIFE_ACTIVE", "..._FULL" and so on in the game's blackboard. The HUD's own, by the same function, aren't there yet.
+- **In our one view** it lies in the middle of the darkened view, as every page does, and our map isn't seen meanwhile.
+
+**Left out:** touches; that the map goes back to where she is as the menu closes (0x150980, 0x492E30). **Not ported:** state 8, her Aeion abilities, and states 12 and 11, the same two pages as a script opens them after an item was taken (0x47BC98, 0x49AE04).
+
+`status_page_of_the_dump` compares the page with the original step by step, with nothing, something and all, each count and picture, the text with one page and more, what each button does, and where the stick leads from each thing for 252 sets of things. The texts themselves aren't there: their pages and letters are set by hand.
+`pause_in_play` opens it by a gamepad in the first level, with what a new game has and then with more, and sees that the texts are the game's.
 
 ### The question after Samus's death
 
