@@ -249,7 +249,15 @@ An action can have the tag "FX Control": `Enabled` and `Active` name effects, wi
 - **What both tags name** goes on.
 - **Turned off,** the part ends the tag first (0x2651D8).
 
-31 actor files have it: a wallfire's flame, three kinds of doors, the Metroids, Arachnus, the moto, the moheeks, two kinds of gullugg, and Samus herself.
+31 actor files have it:
+
+- **Metroids:** lightning around an Alpha's head in its three rams in a row, a Gamma's trail and the bolt of its discharges, and what glows or burns at a Zeta, an Omega, the Queen, a Metroid that drains, and the hatchling as it eats.
+- **Other bosses:** fire in Arachnus's throat, and the trail of his ball; dust and a light at the Diggernaut; Ridley's fire.
+- **Creatures and machines:** the smoke and flame of all wallfires, the electric gullugg, and the gullugg of one cutscene. The moto and the moheeks have the tag, but it names nothing.
+- **Samus:** a light at her cannon at a seal.
+- **Three kinds of doors:** they name effects that are in no file, so nothing is seen.
+
+Events of the actions (above) switch some of these too, so an effect can be on without the tag: a Gamma's `trail` in its stings, Arachnus's `throatflames` before his fire.
 
 ### Along by themselves
 

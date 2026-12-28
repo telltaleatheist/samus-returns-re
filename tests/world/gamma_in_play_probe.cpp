@@ -6,6 +6,7 @@
 
 #include "gamma_in_play.h"
 
+#include "crt/random.h"
 #include "game/camera/animated_camera.h"
 #include "game/world/action_tags.h"
 #include "game/world/death_scene.h"
@@ -41,8 +42,11 @@ StringId its_class;
 std::string camera_shown;
 bool dna_came = false, early = false;
 
+int drawn_before = 0;                                // so many random numbers are drawn before the fight, which makes it another one
+
 const Part kParts[] = {
     {"the fight begins", 400, [](uint32_t since) {
+        for (; drawn_before > 0; --drawn_before) crt::random();
         if (!goes_to_it(since)) return false;
         const Gamma it = gamma();
         check(doors_are(Door::kLocked) && fight_camera() && fight_camera()->boss() == it.own, "the fight is on: both doors are locked, and the camera is the fight's");
@@ -77,8 +81,11 @@ const Part kParts[] = {
         }
         return since == 40;
     }},
-    {"it lands", 700, [](uint32_t) {
+    {"it lands", 3600, [](uint32_t since) {
+        static uint32_t anew = 0;                    // its action for the pulse in the air names none to follow, so for a step it doesn't fly, and its time until it lands begins anew
         const Gamma it = gamma();
+        if (plays_action(*it.own, "attackelectricpulseair")) anew = since;
+        if (since > anew + 700) return check(false, "it lands within a quarter of a minute after its last pulse"), true;
         if (it.moves->is_flying() || it.moves->in_air || action_has(*it.own, "Landing") || it.ai->m_path.lines() == 0) return false;
         std::printf("  at %.0f %.0f, she at %.0f %.0f\n", double(it.at().x), double(it.at().y), double(her().place.place().x), double(her().place.place().y));
         check(!it.life->is_dead() && it.ai->m_landing_in < 0 && !it.ai->m_wants_to_land, "within a quarter of a minute it stands on the ground, and knows its path along it");
@@ -108,6 +115,8 @@ const Part kParts[] = {
     {"it thaws", 1200, [](uint32_t since) {
         const Gamma it = gamma();
         if (since == 0) stands_at(her(), it.at().x + (it.at().x < -4800 ? 450.0f : -450.0f), -4600);   // out of its way: it doesn't thaw while it touches her
+        life_of(her())->m_cannot_be_hurt = false;    // so that its touch throws her out of its way, as it doesn't thaw meanwhile
+        life_of(her())->set_life(life_of(her())->most(), false);
         if (it.ai->m_is_frozen) return false;
         check(it.ai->m_core_is_protected && (it.moves->is_flying() ? it.ai->m_protects_core || it.ai->m_core_protected_for > 0 : it.ai->m_core_protected_for > 0), "it thaws, and its core is protected for a moment");
         return true;
@@ -115,6 +124,7 @@ const Part kParts[] = {
     {"it is in the air again", 1200, [](uint32_t since) {
         static uint32_t up = 0;
         const Gamma it = gamma();
+        life_of(her())->m_cannot_be_hurt = true;     // its lightning takes all that she has here
         if (!it.moves->is_flying()) return up = 0, false;
         if (up == 0) up = since + 1;
         if (since < up + 60 || it.ai->m_core_is_protected) return false;
@@ -164,7 +174,8 @@ const std::span<const Part> parts = kParts;
 
 }  // namespace
 
-int main() {
+int main(int count, char** arguments) {
+    drawn_before = count > 1 ? std::atoi(arguments[1]) : 0;
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
     return play(5400, 27);
 }

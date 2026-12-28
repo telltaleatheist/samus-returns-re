@@ -37,6 +37,10 @@ Landing, taking off and one kind of climbing are attacks of its own, `LANDING`, 
 | lands | it has flown for 12 to 15 (0x311AC4) | it looks to a side, nothing is in its way, and the edge under the place it would come to reaches half its width to both sides (0x5B5E5C) |
 | takes off | it was on the ground for 12 to 15 and made an attack there, else 5 to 10 later without one (0x313794); at once when Samus lets go of it (0x315800) | anywhere on the ground |
 
+**A pulse in the air has the time until it lands begin anew.** Its action, `attackelectricpulseair`, names none to follow. For one step it is then in the usual `relax`, which doesn't have the tag "Flying", and what isn't flying has neither a wish to land nor a time until then (0x313A94). In the next it is in `airrelax`, and draws another 12 to 15 seconds. The ones after its other attacks in the air all fly.
+
+**While it touches her the ice doesn't thaw** (0x310578): that time stands still.
+
 **On the ground it chases her** (0x281FE8). It goes until its target is between 350 and 500 away, or as far as the attack wants that comes next, a little farther in than it must so that it doesn't start and stop, and stands there. Where it can't get to her it goes under or over her. If she jumps over it, it waits. While she hangs from something it counts her as within its reach 45 higher than others do (0x3EB270, 0x259580).
 
 **A wall on its way** (0x5ADA64) counts if it is 200, 300 or 400 high, to within 20, and upright; a drop at the end of its path the same way. It climbs up from 300 before the wall and down from 125 before the edge, to within 5, and goes there first (0x313124). `CLIMB` is for a wall that it can't climb, with Samus hanging on it.
