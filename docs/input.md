@@ -69,7 +69,8 @@ Two menus also ask which console it is (0x004507F8, 0x00453754, 0x004AC898, 0x00
 
 **Ours always says New 3DS,** so a gamepad's right stick moves the map.
 
-The control `map` is ours alone and the game doesn't hear of it: [map-view.md](map-view.md).
+The control `map` is ours alone and the game doesn't hear of it: [map-view.md](map-view.md). Nor does it of the four for the lower screen's touches, but for two that reach her input part as inputs of the game's:
+`switch_beam` as 0x1000, and `super_missile` as R ([one-view.md](one-view.md), "What a touch did").
 
 ## What a button does
 
@@ -87,7 +88,7 @@ takes the second (0x115674), until a script asks for the other (`SetInputPreset`
 | `Melee` | 0x80 | X | the same |
 | `ActivateAbility` | 0x100 | A | the same |
 | `SelectAbilityLeftRight`, `SelectAbilityUpDown` | 0x200, 0x400 | the D-pad | the Circle Pad |
-| `SwitchGun` | 0x800 | a button that isn't there (0x1000) | the same |
+| `SwitchGun` | 0x800 | a button that isn't there (0x1000); ours has `switch_beam` for it | the same |
 | `AimX`, `AimY` | 0x1000, 0x2000 | the Circle Pad without the dead zone | the D-pad |
 | `LoosingInputs` | 0x4000 | the game was paused (0x80000) | the same |
 | `Convert` | 0x8000 | SELECT, which is never held | the same |

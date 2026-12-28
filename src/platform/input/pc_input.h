@@ -62,6 +62,9 @@ public:
     void step();                                   // what happened up to now is what the game sees until the next step
 
     bool map_pressed() const { return m_map_pressed; }      // the map's button went down since the step before
+    // What the game is shown of a control, also of ours: held in this step, and pressed since the one before.
+    bool is_held(Control control) const { return m_shown[control]; }
+    bool is_pressed(Control control) const { return m_shown[control] && !m_shown_before[control]; }
     bool cancel_pressed() const { return m_cancel_pressed; }   // the same of B
     // While something of ours is over the game and the game waits. What was pressed meanwhile isn't shown to it until it is let go; what it knew as held, and
     // still is, goes on.

@@ -144,12 +144,14 @@ void the_keyboard(const std::string& folder, const Strings& strings) {
     program.tap(SDL_SCANCODE_RIGHT);    // from the list of pages into this one, where the keyboard comes first
     program.tap(SDL_SCANCODE_RETURN);
     CHECK(!program.page->took_new_controls());
-    // Moving, then B, Y, X, A, L, R, the D-pad, START and the map.
+    // Moving, then B, Y, X, A, L, R, the D-pad, START, the map and what the lower screen was touched for.
     for (const SDL_Scancode each : {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C,
                                     SDL_SCANCODE_LSHIFT, SDL_SCANCODE_V, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB})
         program.tap(each);
-    program.hold(SDL_SCANCODE_F5);   // SELECT is skipped
-    for (const SDL_Scancode each : {SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F})
+    for (const SDL_Scancode each : {SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R}) program.tap(each);
+    program.hold(SDL_SCANCODE_F5);   // the Grapple Beam and SELECT are skipped
+    program.hold(SDL_SCANCODE_F5);
+    for (const SDL_Scancode each : {SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F})
         program.tap(each);
     CHECK(!program.page->took_new_controls());   // one is missing
     program.tap(SDL_SCANCODE_H);
@@ -157,9 +159,12 @@ void the_keyboard(const std::string& folder, const Strings& strings) {
     CHECK(program.page->holds_game() && !program.pad().held);
 
     const ControlSettings read = program.settings();
-    const char* const wanted[kControlCount] = {"C", "Space", "X", "Z", "Left Shift", "V", "F6", "F7", "Return", "Backspace", "1", "2", "3", "4",
-                                               "Up", "Down", "Left", "Right", "T", "G", "F", "H", "Tab"};
-    for (int i = 0; i < kControlCount; ++i) CHECK(read.keys[size_t(i)] == Names{wanted[i]} && program.input.in_use().keys[size_t(i)] == Names{wanted[i]});
+    const char* const wanted[kControlCount] = {"C", "Space", "X", "Z", "Left Shift", "V", "", "", "Return", "Backspace", "1", "2", "3", "4",
+                                               "Up", "Down", "Left", "Right", "T", "G", "F", "H", "Tab", "F6", "F7", "R", "G"};
+    for (int i = 0; i < kControlCount; ++i) {
+        const Names its = *wanted[i] ? Names{wanted[i]} : Names{};
+        CHECK(read.keys[size_t(i)] == its && program.input.in_use().keys[size_t(i)] == its);
+    }
     CHECK(read.buttons == ControlSettings{}.buttons && read.gamepads.empty());
 
     program.open_or_close();
@@ -234,12 +239,17 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
     pad.axis(program, SDL_GAMEPAD_AXIS_RIGHTX, 0);
     for (const SDL_GamepadButton each : {SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
                                          SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT,
-                                         SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_START, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_BACK})
+                                         SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_START, SDL_GAMEPAD_BUTTON_LEFT_STICK})
         pad.tap(program, each);
     pad.axis(program, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
     pad.axis(program, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
     pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
     pad.axis(program, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+    pad.tap(program, SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the Grapple Beam is skipped
+    program.wait();
+    pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);
+    pad.tap(program, SDL_GAMEPAD_BUTTON_BACK);
     CHECK(!program.page->took_new_controls());
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);   // the hotkey is skipped, and what skips it is still held as the page closes
     program.wait();
@@ -250,7 +260,8 @@ void a_gamepad(const std::string& folder, const Strings& strings) {
 
     const ControlSettings& used = program.input.in_use();
     CHECK(used.buttons[kB] == Names{"east"} && used.buttons[kY] == Names{"north"} && used.buttons[kX] == Names{"west"} && used.buttons[kA] == Names{"south"});
-    CHECK(used.buttons[kMap] == Names{"leftstick"} && used.buttons[kSelect] == Names{"back"} && used.buttons[kZL] == Names{"lefttrigger"} && used.circle_pad == "right");
+    CHECK(used.buttons[kMap] == Names{"leftstick"} && used.buttons[kSelect] == Names{"back"} && used.buttons[kBall] == Names{"lefttrigger"} && used.buttons[kSuperMissile] == Names{"righttrigger"} &&
+          used.buttons[kSwitchBeam] == Names{"rightstick"} && used.buttons[kGrapple].empty() && used.buttons[kZL].empty() && used.circle_pad == "right");
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, true);
     CHECK(program.pad().held == kButtonB);
     pad.button(program, SDL_GAMEPAD_BUTTON_EAST, false);

@@ -90,7 +90,7 @@ void key(SDL_Scancode code, bool down) {
 void keys_press_what_they_are_bound_to() {
     const struct { const char* key; uint64_t input; float value; } all[] = {
         {"L", kInputA, 1}, {"K", kInputB, 1}, {"I", kInputX, 1}, {"J", kInputY, 1}, {"Q", kInputL, 1}, {"E", kInputR, 1},
-        {"U", kInputZL, 0}, {"O", kInputZR, 0}, {"Return", kInputStart, 1}, {"Backspace", kInputStart, 1},
+        {"Return", kInputStart, 1}, {"Backspace", kInputStart, 1},
         {"Up", kInputCrossY, 1}, {"Down", kInputCrossY, -1}, {"Left", kInputCrossX, -1}, {"Right", kInputCrossX, 1},
         {"W", kInputStickY, 1}, {"S", kInputStickY, -1}, {"A", kInputStickX, -1}, {"D", kInputStickX, 1},
         {"Keypad 8", kInputSecondY, 1}, {"Keypad 2", kInputSecondY, -1}, {"Keypad 4", kInputSecondX, -1}, {"Keypad 6", kInputSecondX, 1}};
@@ -107,6 +107,18 @@ void keys_press_what_they_are_bound_to() {
         key(code, false);
         game.step();
         CHECK(!game.held(k.input) && !game.pressed(k.input));
+    }
+    const struct { const char* key; Control control; } ours[] = {{"U", kBall}, {"O", kSuperMissile}, {"F", kSwitchBeam}, {"G", kGrapple}};
+    for (const auto& k : ours) {   // the game hears nothing of them
+        PadSample sample;
+        key(SDL_GetScancodeFromName(k.key), true);
+        game.step();
+        CHECK(game.input.is_pressed(k.control) && game.input.is_held(k.control) && game.input.newest_pad(&sample) && !sample.held);
+        game.step();
+        CHECK(!game.input.is_pressed(k.control) && game.input.is_held(k.control));
+        key(SDL_GetScancodeFromName(k.key), false);
+        game.step();
+        CHECK(!game.input.is_held(k.control));
     }
     key(SDL_SCANCODE_W, true);
     key(SDL_SCANCODE_D, true);
@@ -232,12 +244,14 @@ void the_map_takes_the_buttons() {
         key(SDL_SCANCODE_Q, true);        // L was let go in between
         key(SDL_SCANCODE_D, true);
         key(SDL_SCANCODE_K, true);
+        key(SDL_SCANCODE_U, true);
         wait();
         CHECK(game.input.cancel_pressed() && !game.input.map_pressed());
         game.input.game_goes_on();
         game.hear();
         CHECK(game.held(kInputY) && !game.pressed(kInputY));                                  // goes on
         CHECK(!game.held(kInputB) && !game.held(kInputX) && !game.held(kInputL) && game.value(kInputStickX) == 1.0f);
+        CHECK(!game.input.is_held(kBall));
         game.step();
         CHECK(!game.held(kInputB) && !game.held(kInputX) && !game.held(kInputL));             // for as long as they are held
         key(SDL_SCANCODE_K, false);
@@ -245,7 +259,7 @@ void the_map_takes_the_buttons() {
         key(SDL_SCANCODE_K, true);
         game.step();
         CHECK(game.pressed(kInputB) && !game.held(kInputX));                                  // pressed anew it counts
-        for (const SDL_Scancode each : {SDL_SCANCODE_J, SDL_SCANCODE_Q, SDL_SCANCODE_I, SDL_SCANCODE_D, SDL_SCANCODE_K}) key(each, false);
+        for (const SDL_Scancode each : {SDL_SCANCODE_J, SDL_SCANCODE_Q, SDL_SCANCODE_I, SDL_SCANCODE_D, SDL_SCANCODE_K, SDL_SCANCODE_U}) key(each, false);
         game.step();
     }
 }
@@ -313,10 +327,20 @@ void a_gamepad_plays() {
 
         pad.axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0.0f);   // half way, on a scale from -1
         game.step();
+        CHECK(game.input.is_pressed(kBall) && !game.input.is_held(kSuperMissile) && !game.held(kInputZL));   // the 3DS's own ZL has no button
+        pad.axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, -1.0f);
+        game.step();
+        CHECK(!game.input.is_held(kBall));
+        ControlSettings with_zl;
+        with_zl.buttons[kZL] = {"lefttrigger"};
+        game.input.use(with_zl);
+        pad.axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0.0f);
+        game.step();
         CHECK(game.pressed(kInputZL) && !game.held(kInputZR));
         pad.axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, -1.0f);
         game.step();
         CHECK(game.released(kInputZL));
+        game.input.use(ControlSettings{});
 
         {
             MadeUpGamepad second;   // the first one goes on playing
@@ -487,7 +511,7 @@ void buttons_have_names(const char* table) {
         if (!plays) return;
         const SDL_GamepadButtonLabel label = SDL_GetGamepadButtonLabel(plays, SDL_GAMEPAD_BUTTON_WEST);
         CHECK(name(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Left Button"));
-        CHECK(name(kInputL, plays) == "Left Shoulder" && name(kInputZR, plays) == "Right Trigger" && name(kInputStickX, plays) == "Left Stick");
+        CHECK(name(kInputL, plays) == "Left Shoulder" && name(kInputStickX, plays) == "Left Stick");
         CHECK(sign(kInputY, plays) == (label == SDL_GAMEPAD_BUTTON_LABEL_X ? "X" : "Lft") && sign(kInputLeft, plays).empty() && sign(kInputStickX, plays).empty());
         CHECK(sign(kInputL, plays) == (SDL_GetGamepadType(plays) == SDL_GAMEPAD_TYPE_XBOX360 ? "LB" : ""));
         settings.circle_pad = "right";

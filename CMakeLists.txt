@@ -253,6 +253,7 @@ add_library(msr_game STATIC
   src/game/menus/menu_manager.cpp
   src/game/menus/menu_input.cpp
   src/game/menus/menu_touch.cpp
+  src/game/menus/touch_in_play.cpp
   src/game/menus/menu_parts.cpp
   src/game/menus/send_event.cpp
   src/game/menus/placement.cpp
@@ -343,6 +344,7 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
+  src/upgrades/lower_screen_buttons.cpp
   src/upgrades/map_cursor.cpp
   src/upgrades/map_view.cpp
   src/upgrades/one_view.cpp
@@ -735,6 +737,9 @@ target_include_directories(pause_in_play_probe PRIVATE tests/graphics)
 add_executable(map_pins_in_play_probe EXCLUDE_FROM_ALL tests/world/map_pins_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(map_pins_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(map_pins_in_play_probe PRIVATE tests/graphics)
+add_executable(lower_screen_in_play_probe EXCLUDE_FROM_ALL tests/world/lower_screen_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(lower_screen_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(lower_screen_in_play_probe PRIVATE tests/graphics)
 add_executable(ball_in_play_probe EXCLUDE_FROM_ALL tests/world/ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ball_in_play_probe PRIVATE tests/graphics)

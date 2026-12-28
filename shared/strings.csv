@@ -171,8 +171,6 @@ controls.x,"The same.",X (MELEE)
 controls.y,"The same.",Y (FIRE)
 controls.l,"The same. Held, she stands still and aims any way.",L (AIM FREELY)
 controls.r,"The same. Held, she fires missiles.",R (MISSILES)
-controls.zl,"The same. The game doesn't use it.",ZL (NOT USED)
-controls.zr,"The same. The game doesn't use it.",ZR (NOT USED)
 controls.start,"The 3DS's button.",START
 controls.select,"The 3DS's button. It does what START does.",SELECT (AS START)
 controls.up,"The D-pad pushed up. It chooses one of Samus's abilities, as do the next three.",D-PAD UP (ABILITY)
@@ -180,3 +178,7 @@ controls.down,"The same.",D-PAD DOWN (ABILITY)
 controls.left,"The same.",D-PAD LEFT (ABILITY)
 controls.right,"The same.",D-PAD RIGHT (ABILITY)
 controls.map,"Opens the map of the whole area.",WHOLE MAP
+controls.ball,"Turns Samus into the Morph Ball and back.",MORPH BALL
+controls.super_missile,"Held, she fires Super Missiles.",SUPER MISSILES
+controls.switch_beam,"From the main beam to the Ice Beam and back.",SWITCH BEAM
+controls.grapple_beam,"Chooses the Grapple Beam.",GRAPPLE BEAM

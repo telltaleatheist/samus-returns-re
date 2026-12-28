@@ -12,10 +12,10 @@ namespace {
 
 struct Asked {
     Control control;
-    bool may_be_skipped = false;   // the game does without it
+    bool may_be_skipped = false;   // it can be played without, and a gamepad may have too few buttons
 };
-// In the order that they are asked in, after the Circle Pad. The second stick's four keys come last.
-constexpr Asked kAsked[] = {{kB}, {kY}, {kX}, {kA}, {kL}, {kR}, {kUp}, {kDown}, {kLeft}, {kRight}, {kStart}, {kMap}, {kSelect, true}, {kZL, true}, {kZR, true}};
+// In the order that they are asked in, after the Circle Pad. ZL and ZR aren't: the game has no use for them. The second stick's four keys come last.
+constexpr Asked kAsked[] = {{kB}, {kY}, {kX}, {kA}, {kL}, {kR}, {kUp}, {kDown}, {kLeft}, {kRight}, {kStart}, {kMap}, {kBall, true}, {kSuperMissile, true}, {kSwitchBeam, true}, {kGrapple, true}, {kSelect, true}};
 
 rekit::ControlEntry stick(const char* id, Control up, const std::string& label, bool on_pad) {
     rekit::ControlEntry entry;

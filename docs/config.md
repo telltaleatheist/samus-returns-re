@@ -47,7 +47,7 @@ fails instead of writing among a player's files.
 | `[view] ride_size` | 45 | how high the map of the world is as an elevator rides, in percent of the view's height, 10 to 100 |
 | `[view] ride_across`, `ride_down` | 2, 3 | how far that map is from the view's right and upper edges, in percent, 0 to 95 |
 | `[view] ride_ground` | 55 | how much its background hides of the view, in percent, 0 to 100 |
-| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
+| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on, `map`, `ball`, `super_missile`, `switch_beam`, `grapple_beam` | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
 | `[gamepad] full_at` | 95 | percent of it that counts as all the way, 91 to 100 |
@@ -66,12 +66,18 @@ fails instead of writing among a player's files.
 |---|---|---|
 | A, B, X, Y | L, K, I, J | the right, bottom, top and left face button, by place and not by letter |
 | L, R (L held: aims freely, and as a ball holds on to walls with the Spider Ball) | Q, E | the shoulder buttons |
-| ZL, ZR | U, O | the triggers |
+| ZL, ZR, which the game doesn't use | none | none |
 | START, SELECT | Return, Backspace | start, none: SELECT does what START does |
 | the whole map, which the 3DS has no button for | M | back |
+| `ball`: the Morph Ball and back | U | the left trigger (L2) |
+| `super_missile`, held: the Super Missiles, as R the missiles | O | the right trigger (R2) |
+| `switch_beam`: from the main beam to the Ice Beam and back | F | a click of the right stick |
+| `grapple_beam`: the Grapple Beam | G | none |
 | D-pad | the arrow keys | the D-pad |
 | Circle Pad | W, A, S, D | the left stick |
 | the second stick | keypad 8, 4, 2, 6 | the right stick |
+
+The four from `ball` on stand for touches of the 3DS's lower screen ([one-view.md](one-view.md), "What a touch did"). They do nothing while she lacks what they are for; the Super Missile and the Grapple Beam aren't in the program yet.
 
 Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
 number and left out of the list. How they become the console's input: docs/input.md.
@@ -87,7 +93,7 @@ game stands still under it.
 - **It opens** with Cmd + Shift + F1 on a Mac and Shift + Alt + F1 elsewhere, with the gamepad's guide button held and its top button pressed, and by itself: at the start when no gamepad that SDL knows is
   there and the file has no keys, and once for each gamepad that SDL doesn't know. A gamepad without a guide button has back in its place, which still opens the map when it is let go. Only a run with `--window` has the page.
 - **That button and START held for a second** end the program.
-- **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for SELECT, ZL and ZR, and on the keyboard for the four keys that move the map. SELECT, ZL, ZR and
+- **It asks** for movement (a stick, or four keys), B, Y, X, A, L, R, the D-pad, START and the map, then for the Morph Ball, the Super Missiles, the change of beam, the Grapple Beam and SELECT, and on the keyboard for the four keys that move the map. These five and
   the sticks can be skipped, by holding any button for a second. Last comes the button that opens the page, on a gamepad only; skipped, there is none.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.

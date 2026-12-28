@@ -39,6 +39,7 @@
 #include "game/world/sound_there.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
+#include "upgrades/lower_screen_buttons.h"
 #include "upgrades/map_view.h"
 #include "upgrades/one_view.h"
 
@@ -148,6 +149,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
                 over->draw(*window);
         };
 
+    LowerScreenButtons lower_screen_buttons;
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
@@ -178,6 +180,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             playing = now;
             menus->buttons_changed();
         }
+        lower_screen_buttons.step({.ball_pressed = input.is_pressed(kBall), .switch_beam_pressed = input.is_pressed(kSwitchBeam), .grapple_pressed = input.is_pressed(kGrapple),
+                                   .super_missiles_held = input.is_held(kSuperMissile)});
     });
     const auto* const main_menu = static_cast<const game::MainMenuMode*>(object->find_mode(String("MAINMENU")));
     const auto* const menu = main_menu ? static_cast<const game::CLowerScreenMenu*>(main_menu->m_menu.get()) : nullptr;

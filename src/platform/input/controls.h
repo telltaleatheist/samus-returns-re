@@ -12,13 +12,14 @@ enum Control {
     kA, kB, kX, kY, kL, kR, kZL, kZR, kStart, kSelect, kUp, kDown, kLeft, kRight,
     kCircleUp, kCircleDown, kCircleLeft, kCircleRight,     // the Circle Pad, pushed all the way
     kSecondUp, kSecondDown, kSecondLeft, kSecondRight,     // the second stick, the same
-    kMap,                                                  // ours: the game doesn't hear of it
+    kMap,                                                  // ours, as those below: the game doesn't hear of it
+    kBall, kSuperMissile, kSwitchBeam, kGrapple,           // what the lower screen was touched for in play (upgrades/lower_screen_buttons.h)
     kControlCount
 };
 
 struct ControlDefault {
     const char* name;     // in settings.toml
-    const char* key;      // SDL's name of the key
+    const char* key;      // SDL's name of the key, "" for none
     const char* button;   // "" for none
 };
 extern const std::array<ControlDefault, kControlCount> kControls;

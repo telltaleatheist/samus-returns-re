@@ -211,8 +211,9 @@ void PcInput::game_waits() {
 }
 
 void PcInput::game_goes_on() {
-    for (int i = 0; i <= kRight; ++i)   // the sticks may go on at once
-        m_withheld[i] = m_held[i] && !m_kept[i];
+    for (int i = 0; i < kControlCount; ++i)
+        if (i < kCircleUp || i > kSecondRight)   // the sticks may go on at once
+            m_withheld[i] = m_held[i] && !m_kept[i];
     show();
 }
 

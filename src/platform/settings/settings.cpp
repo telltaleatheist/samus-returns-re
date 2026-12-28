@@ -235,7 +235,7 @@ std::string default_file() {
         text += std::string("# ") + v.comment + "\n" + v.name + " = " + std::to_string(ViewSettings{}.*v.value) + "\n";
     text += kKeyboardSection;
     for (const ControlDefault& c : kControls)
-        text += "# " + control_line(c.name, {c.key}) + "\n";   // the setup page takes a keyboard without its table for one that isn't set up
+        text += "# " + control_line(c.name, standard.keys[static_cast<size_t>(&c - kControls.data())]) + "\n";   // the setup page takes a keyboard without its table for one that isn't set up
     text += kGamepadSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, standard.buttons[static_cast<size_t>(&c - kControls.data())]) + "\n";

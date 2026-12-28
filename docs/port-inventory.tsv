@@ -15236,9 +15236,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048F50C	2476	24		815	gui	high	file 815: reads its variable 00755570	src/game/menus/ingame_menu_status.cpp CIngameMenu::go_along_items	status_page_of_the_dump pause_in_play	
 0048FEB8	368	24		815	gui	high	file 815: reads its variable 00755560			
 00490028	436	32		815	gui	high	file 815: reads its variable 00755574			
-004901DC	436	40		815	gui	high	file 815: reads its variable 00755580			
-00490390	436	40		815	gui	high	file 815: reads its variable 00755580			
-00490544	476	40		815	gui	high	file 815: reads its variable 00755580			
+004901DC	436	40		815	gui	high	file 815: reads its variable 00755580	src/game/menus/touch_in_play.cpp touch_weapon	lower_screen_in_play	
+00490390	436	40		815	gui	high	file 815: reads its variable 00755580	src/game/menus/touch_in_play.cpp touch_weapon	lower_screen_in_play	
+00490544	476	40		815	gui	high	file 815: reads its variable 00755580	src/game/menus/touch_in_play.cpp touch_weapon	lower_screen_in_play	
 00490720	436	40		815	gui	high	file 815: reads its variable 00755580			
 004908D4	700	32		815	gui	high	file 815: between 00490720 and 004921A4			
 00490B90	1264	44		815	gui	high	file 815: between 00490720 and 004921A4	src/game/menus/tutorial_window.cpp TutorialWindow::fit	tutorial_window scripts_in_play	
@@ -16313,7 +16313,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005106AC	48			820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp take_back	elevator_in_play	
 005106DC	40	4		820	gui	high	file 820: between 0051053C and 00510748			
 00510704	68	4		820	gui	high	file 820: between 0051053C and 00510748	src/game/minimap/minimap.cpp go_back_to_her	minimap minimap_real	
-00510748	580	32		820	gui	high	class 00797E50: vtable			
+00510748	580	32		820	gui	high	class 00797E50: vtable	src/game/menus/touch_in_play.cpp touch_map	lower_screen_in_play	
 0051098C	4504	128		815	gui	high	file 815: reads its variable 0079512C			
 00511B24	524	24		820	gui	high	class 00797E50: vtable	src/game/minimap/minimap_drawing.cpp her_mark_color	minimap_drawing minimap_drawing_real	
 00511D30	56			820	gui	high	class 00797E50: vtable			
