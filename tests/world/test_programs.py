@@ -42,6 +42,7 @@ program("alpha_dies_near", target="alpha_dies_probe", arguments=["near"], needs=
 program("gamma_in_play", target="gamma_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_attacks_in_play", target="gamma_attacks_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_lightning_in_play", target="gamma_lightning_in_play_probe", needs=["MSR_DUMP"])
+program("arachnus_in_play", target="arachnus_in_play_probe", needs=["MSR_DUMP"])
 program("wide_view", target="wide_view_probe", script="tests/world/wide_view.py", needs=["MSR_DUMP"])
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
@@ -259,6 +260,7 @@ program("alpha_ram", target="alpha_ram_probe", script="tests/world/alpha_ram.py"
 program("alpha_mines", target="alpha_mines_probe", script="tests/world/alpha_mines.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/alpha_ram.py",
                "tests/collision/space.py", "tests/collision/colliders.py"])
+program("arachnus_ball", target="arachnus_ball_probe", script="tests/world/arachnus_ball.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("death_scene", target="death_scene_probe", script="tests/world/death_scene.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("minimap", target="minimap_probe", script="tests/world/minimap.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("minimap_real", target="minimap_probe", script="tests/world/minimap.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])

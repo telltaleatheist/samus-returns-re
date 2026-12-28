@@ -74,7 +74,7 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
 // Left out: that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries
-// at missiles, where its arena ends (0x005A0384), that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
+// at missiles, that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA84;
@@ -100,6 +100,8 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void add_door(const char* name);                                 // @ 0x002E6D8C
     void add_door_until_death(const char* name);                     // @ 0x002E8D6C
 
+    bool target_in_arena() const;                                    // Samus is between the ends of its arena. @ 0x002E8DAC
+
     struct Door {
         EntityHandle m_door;                         // +0x00, in the original its life part
         bool m_until_death = false;                  // +0x04, once shut it opens only when the boss is dead
@@ -108,7 +110,9 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     String m_left_landmark;                          // +0x8FC, where its arena ends
     String m_right_landmark;                         // +0x910
     float m_arena_margin = 0;                        // +0x924
-    // +0x928 not kept, 36 bytes: those two places, and for how long it is near one
+    std::optional<Vector3> m_arena_left;             // +0x928, those two places, when there are any. @ 0x005ABC2C
+    std::optional<Vector3> m_arena_right;            // +0x938. @ 0x005ABC5C
+    // +0x948 not kept, 4 bytes: for how long it is near one
     String m_camera;                                 // +0x94C, the level's camera for the fight
     const LevelPoint* m_floor = nullptr;             // +0x960, the camera's, while it has the fight
     const LevelPoint* m_ceiling = nullptr;           // +0x964
@@ -143,6 +147,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void lock_doors(bool at_once);
     void unlock_doors();                                             // those that wait for its death only then
     static void give_her_back();                                     // in 0x002E7B58
+    const LevelPoint* landmark(const String& name) const;            // the level's point that a script gave it by that name, or else of that name. @ 0x005A0384
     void find_names();                                               // inline at 0x002E98F8 and 0x002E7488
     bool was_found() const;                                          // vtable +0x1A0. @ 0x005ABB10
     void keep_life();                                                // for when she comes back. @ 0x002E88C4

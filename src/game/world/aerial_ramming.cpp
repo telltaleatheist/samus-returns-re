@@ -438,9 +438,8 @@ bool CAerialRammingAttack::end_with(CEntity& own, const StringId& action) {
 }
 
 // The floor that it glides along as it comes in doesn't stop it. Then: it hardly moves, she isn't where it flies to any more, it was stopped here before, or what is in its way is straight ahead.
-// The camera shakes the way that the creature looks, and the Spider Ball lets go for a second, wherever it is. @ 0x00257D00
-static void shake(CEntity& own, const StringId& name) {
-    shake_camera(name, {own.place.angles().y > 0 ? 1.0f : -1.0f, 0, 0});
+void shake(const StringId& name, const Vector3& way) {
+    shake_camera(name, way);
     const CEntity* const player = game_entities().m_player.get();
     auto* const ball = player ? dynamic_cast<CMorphBallMovement*>(player->way(Way::kMovement)) : nullptr;
     if (ball) ball->shaken_off();
@@ -468,7 +467,7 @@ void CAerialRammingAttack::met(CEntity& own, const Touch& touch) {
         if (!(canonical(m_its_own->m_brakes_for * 0.7f) > m_braked_for) || start_action(own, m_its_own->m_impact.c_str())) m_stopped = true;
     }
     if (!m_stopped) return;
-    if (!was_stopped && !m_its_own->m_shake.empty() && own.way(Way::kAI)) shake(*m_entity, m_its_own->m_shake);
+    if (!was_stopped && !m_its_own->m_shake.empty() && own.way(Way::kAI)) shake(m_its_own->m_shake, {m_entity->place.angles().y > 0 ? 1.0f : -1.0f, 0, 0});
     look_ahead(*m_entity);
 }
 

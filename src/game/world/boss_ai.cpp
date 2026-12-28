@@ -132,7 +132,23 @@ void CBossAIComponent::renew() {
 
 void CBossAIComponent::begin_play() {
     CBehaviorTreeAIComponent::begin_play();
+    if (const LevelPoint* const left = *m_left_landmark.c_str() ? landmark(m_left_landmark) : nullptr) m_arena_left = left->at;
+    if (const LevelPoint* const right = *m_right_landmark.c_str() ? landmark(m_right_landmark) : nullptr) m_arena_right = right->at;
     find_names();
+}
+
+const LevelPoint* CBossAIComponent::landmark(const String& name) const {
+    const auto same = [&name](const Landmark& each) { return std::strcmp(each.name.c_str(), name.c_str()) == 0; };
+    const auto its = std::find_if(m_landmarks.begin(), m_landmarks.end(), same);
+    const LevelPoint* const given = its != m_landmarks.end() ? point_of_level(its->place.c_str()) : nullptr;
+    return given ? given : point_of_level(name.c_str());
+}
+
+bool CBossAIComponent::target_in_arena() const {
+    const CEntity* const target = target_of(*entity);
+    if (!target) return false;
+    const float there = target->place.place().x;
+    return !(m_arena_right && there > m_arena_right->x) && !(m_arena_left && m_arena_left->x > there);
 }
 
 // By the group of the point that made it, or empty without one.

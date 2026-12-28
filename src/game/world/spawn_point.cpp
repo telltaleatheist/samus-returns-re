@@ -233,6 +233,7 @@ CEntity* CSpawnPointComponent::make() {
     const auto starts = [plays](const StringId& action) { return !action.empty() && plays->play(action, 0.0f, kAgain); };
     if (plays && (starts(m_first_action) || starts(plays->m_spawn_action))) plays->step(0.0f);
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(creature->way(Way::kModelUpdater)); model && model->m_held) model->m_held->m_object.step_at_once(0.0f, true);
+    creature->made_by = entity->name;
     if (auto* const ai = dynamic_cast<CAIComponent*>(creature->way(Way::kAI))) ai->came_from_point();
     came(*creature);
     ++m_count;

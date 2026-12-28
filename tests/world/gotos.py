@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The nodes that a creature on walls and a chute leech have besides those of `crawl`, ours (src/game/behavior/goto_behaviors.h, value_behaviors.h, path_behaviors.h, CSetElectrifiedEndAnimAction in behaviors.h) against
 the original's: going to its target (0x280A74, 0x2802C8, 0x280958) and to a place that a value has (0x27FFCC, 0x27F9A4, 0x27FE98), what they ask (0x27E630, 0x29B61C, 0x291270, 0x28BA44, 0x288408,
-0x28BB78 with 0x5A5578, 0x2919D8, 0x297A84), doing nothing (0x27D38C, 0x27D308), and what they store, count and play (0x28C198, 0x279AB0, 0x2799E4, 0x282E74, 0x298068), in trees that are read from drawn files and run by the original's own code. The
+0x28BB78 with 0x5A5578, 0x2919D8, 0x297A84), doing nothing (0x27D38C, 0x27D308), and what they store, count and play (0x28C198, 0x2902F0, 0x279AB0, 0x2799E4, 0x282E74, 0x298068), in trees that are read from drawn files and run by the original's own code. The
 paths and places are drawn as in `crawl`; besides them which lines of the path are blocks, how wide the two are, and the times that the AI keeps.
 
 Stood in for: what `crawl` names. Not in it: a node that waits for the end of its action, which `frozen` has. The target has the creature's own parts, so that a home at another's place has a path to look at.
@@ -30,6 +30,7 @@ KINDS = {
     "CPosOnPathCondition": (0x6E1D78, 0x77F30C, "CBaseCondition", 0x2882C8, 0x288328, lambda at, b, text: [name(text, at + 0x1C), *several(at, 0x20)]),
     "CSetElectrifiedEndAnimAction": (0x6E3440, 0x77C900, "CSetEndAnimAction", 0x298004, 0x29808C, lambda at, b, text: b(0x18, 0x19, 0x1A, 0x1B, 0x1C)),
     "CStoreBoolInBlcAction": (0x6E2258, 0x77CD54, "CBaseAction", 0x28C13C, 0x28C1B8, lambda at, b, text: [name(text, at + 0x18), *b(0x1C)]),
+    "CStoreStringInBlcAction": (0x6E2994, 0x77CF84, "CBaseAction", 0x290290, 0x290310, lambda at, b, text: [name(text, at + 0x18), text(at + 0x1C)]),
     "CDebugAttackAction": (0x6E1A18, 0x77CB24, "CBaseAction", 0x282E20, 0x282E84, lambda at, b, text: [text(at + 0x18)]),
     "CTargetDistanceCondition": (0x6E2E18, 0x780A84, "CBaseCondition", 0x29176C, 0x2917FC, lambda at, b, text: [*several(at, 0x1C), name(text, at + 0x20), *several(at, 0x24, 0x28, 0x2C), *b(0x30, 0x31, 0x32)]),
     "CTargetDistanceBoxCondition": (0x6E32E0, 0x7809F8, "CBaseCondition", 0x2977F8, 0x29789C, lambda at, b, text: [*several(at, 0x1C), name(text, at + 0x20), *several(at, 0x24), name(text, at + 0x28),
@@ -98,6 +99,7 @@ def some_node(rng, depth=0):
         "CPosOnPathCondition": lambda: asks() + [("sTargetName", a(PLACES))] + some(("fMaxDist", number())),
         "CSetElectrifiedEndAnimAction": lambda: some(("bForce", a((0, 1)))),
         "CStoreBoolInBlcAction": lambda: [("sPropName", a(("bYes", "bDamaged")))] + some(("bValue", a((0, 1)))),
+        "CStoreStringInBlcAction": lambda: [("sPropName", a(("sText", "sNew")))] + some(("sValue", a(("some", "other", "")))),
         "CDebugAttackAction": lambda: some(("sAttack", "some")),
         "CIsTargetOnLeftCondition": asks,
         "CSetRotationAction": lambda: some(*((name, a((0, 1))) for name in ("bSetX", "bSetY", "bSetZ")), *((name, a((-1.57, 0.5, nan))) for name in ("fXValue", "fYValue", "fZValue"))),

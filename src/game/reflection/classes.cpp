@@ -1,5 +1,6 @@
 // The list of every ported class. A class that isn't here doesn't exist for the game: tests/reflection/registrations.py
 // fails when one is missing or out of order.
+#include "game/behavior/arachnus_behaviors.h"
 #include "game/behavior/base_condition.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
@@ -68,6 +69,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/arachnus_ball.h"
 #include "game/world/area_components.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/bomb_movement.h"
@@ -192,6 +194,7 @@ std::span<CClass* const> all_classes() {
         &game::CMultiplyBlackboardValueAction::s_class,
         &game::CStoreBoolInBlcAction::s_class,
         &game::CStorePosInBlcAction::s_class,
+        &game::CStoreStringInBlcAction::s_class,
         &game::CCheckCancelAttackOrderAction::s_class,
         &game::CDoNothingAction::s_class,
         &game::CSetFXAction::s_class,
@@ -283,6 +286,12 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
         &game::CCharClassBaseAlphaAIComponent::s_class,
+        &game::CArachnusBallRamAttack::s_class,
+        &game::CCharClassArachnusBallRamAttack::s_class,
+        &game::CArachnusBallChaseTargetAction::s_class,
+        &game::CArachnusBallAIComponent::s_class,
+        &game::CArachnusBallMovement::s_class,
+        &game::CCharClassArachnusBallAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,

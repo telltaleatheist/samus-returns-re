@@ -121,7 +121,7 @@ The nodes that it has besides those above are in `goto_behaviors.h`, `value_beha
 | `CTargetDistanceCondition` | compares how far off its target is, also along x or y alone, or only on one side of it (0x2919D8) |
 | `CIsTargetOnLeftCondition`, `CPosOnPathCondition`, `CIsNavPathRegenerated` | whether its target is on its left, a place is on its path, and its path was made anew just now |
 | `CIsNewHomeEstablished` | keeps where it is as its new place, once that is good for it (0x5A5578) |
-| `CStoreBoolInBlcAction`, `CRandomCondition` | sets a value to yes or no; says yes so often |
+| `CStoreBoolInBlcAction`, `CStoreStringInBlcAction`, `CRandomCondition` | sets a value to yes or no, or to a text; says yes so often |
 | `CElectrifiedTimeLeftLessEqualsThan`, `CSetElectrifiedEndAnimAction` | whether being electrified is nearly over; starts the action that ends it |
 | `CLogAction`, `CDebugAttackAction` | count, and do nothing else that can be seen |
 

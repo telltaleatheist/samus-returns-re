@@ -188,6 +188,7 @@ void show_tree(const CBehaviorTree& tree) {
                         its->m_path ? its->m_path->name.c_str() : "none", bits(its->m_time), bits(its->m_share), bits(its->m_brakes_at), bits(its->m_by_brake), its->m_across, unsigned(its->m_along),
                         bits(its->m_goal.x), bits(its->m_goal.y), bits(its->m_goal.z));
         if (const auto* its = dynamic_cast<const CStoreBoolInBlcAction*>(each)) std::printf(" '%s' %d", its->m_value.c_str(), its->m_is);
+        if (const auto* its = dynamic_cast<const CStoreStringInBlcAction*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_text.c_str());
         if (const auto* its = dynamic_cast<const CRandomCondition*>(each)) std::printf(" %x '%s'", bits(its->m_chance), its->m_chance_name.c_str());
         if (const auto* its = dynamic_cast<const CElectrifiedTimeLeftLessEqualsThan*>(each)) std::printf(" %x '%s'", bits(its->m_seconds), its->m_seconds_name.c_str());
         if (const auto* its = dynamic_cast<const CLogAction*>(each)) std::printf(" %d '%s' %d", its->m_count, its->m_text.c_str(), its->m_so_far);
@@ -367,7 +368,7 @@ int main() {
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
-            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fAccumulatedDamage", "fEnough", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight", "fDirX"};
+            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fAccumulatedDamage", "fEnough", "fCrazyTime", "iCount", "bYes", "sText", "sNew", "eKind", "vPlace", "InitialPos", "fLeft", "fRight", "fDirX"};
             tags.clear(), joint_now = {0, 0, 0};
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();

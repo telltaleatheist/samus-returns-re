@@ -15,6 +15,7 @@ constinit CClass CBoolCondition::s_class = a_class<CBoolCondition, CBaseConditio
 constinit CClass CMultiplyBlackboardValueAction::s_class = a_class<CMultiplyBlackboardValueAction, CBaseAction>("CMultiplyBlackboardValueAction");
 constinit CClass CTimeBetweenImpactsGreaterThan::s_class = a_class<CTimeBetweenImpactsGreaterThan, CBaseCondition>("CTimeBetweenImpactsGreaterThan");
 constinit CClass CStoreBoolInBlcAction::s_class = a_class<CStoreBoolInBlcAction, CBaseAction>("CStoreBoolInBlcAction");
+constinit CClass CStoreStringInBlcAction::s_class = a_class<CStoreStringInBlcAction, CBaseAction>("CStoreStringInBlcAction");
 constinit CClass CRandomCondition::s_class = a_class<CRandomCondition, CBaseCondition>("CRandomCondition");
 constinit CClass CElectrifiedTimeLeftLessEqualsThan::s_class = a_class<CElectrifiedTimeLeftLessEqualsThan, CBaseCondition>("CElectrifiedTimeLeftLessEqualsThan");
 constinit CClass CLogAction::s_class = a_class<CLogAction, CBaseAction>("CLogAction");
@@ -54,6 +55,10 @@ void CTimeBetweenImpactsGreaterThan::declare(Declare<CTimeBetweenImpactsGreaterT
 void CStoreBoolInBlcAction::declare(Declare<CStoreBoolInBlcAction>& d) {
     d.field<&CStoreBoolInBlcAction::m_value>("m_sPropName", "");
     d.field<&CStoreBoolInBlcAction::m_is>("m_bValue", false);
+}
+void CStoreStringInBlcAction::declare(Declare<CStoreStringInBlcAction>& d) {
+    d.field<&CStoreStringInBlcAction::m_value>("m_sPropName", "");
+    d.field<&CStoreStringInBlcAction::m_text>("m_sValue", "");
 }
 void CRandomCondition::declare(Declare<CRandomCondition>& d) {
     d.field<&CRandomCondition::m_chance>("m_fValue", 0.0f);
@@ -113,6 +118,11 @@ bool CTimeBetweenImpactsGreaterThan::holds() const {
 
 BehaviorStatus CStoreBoolInBlcAction::run(float) {
     if (CAIComponent* const ai = ai_of(m_entity)) ai->m_values.set(CAIComponent::section(), m_value, m_is);
+    return BehaviorStatus::kSuccess;
+}
+
+BehaviorStatus CStoreStringInBlcAction::run(float) {
+    if (CAIComponent* const ai = ai_of(m_entity)) ai->m_values.set(CAIComponent::section(), m_value, m_text);
     return BehaviorStatus::kSuccess;
 }
 

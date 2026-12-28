@@ -178,4 +178,7 @@ class CAlphaTripleAerialRammingAttack : public CAlphaAerialRammingAttack {
     int32_t m_rams = 0;                              // +0x17C
 };
 
+// Something heavy hit a wall or the ground: the camera shakes that way, and the Spider Ball lets go for a second, wherever it is. @ 0x00257D00
+void shake(const StringId& name, const Vector3& way);
+
 }  // namespace msr::game

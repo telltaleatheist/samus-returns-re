@@ -14,6 +14,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/arachnus_ball.h"
 #include "game/world/attack_component.h"
 #include "game/world/dna_seal.h"
 #include "game/world/door_shield_life.h"
@@ -196,6 +197,10 @@ void show_part(const CCharClassComponent& part) {
             show(cameras->m_is_named, cameras->m_other_way, cameras->m_other_side, cameras->m_goes_for);
             for (const DeathCameras::Camera* const one : {&cameras->m_from_afar, &cameras->m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
         }
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassArachnusBallAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_ram.m_wall, p->m_ram.m_wall_back, p->m_ram.m_far, p->m_ram.m_most_rams, p->m_other, p->m_brakes_from, p->m_to_feet, p->m_to_feet_turned, p->m_to_feet_hit, p->m_to_feet_hit_back);
     }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {

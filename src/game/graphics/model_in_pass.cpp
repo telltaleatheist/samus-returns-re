@@ -231,6 +231,14 @@ bool DrawnModel::joint_place(int32_t number, Matrix& out) {
     return true;
 }
 
+bool DrawnModel::place_joint(const StringId& name, const Matrix& at) {
+    const Joint* const joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model, or a parent
+    if (!joint || !joint->m_parent) return false;
+    const Matrix in_parent = product(inverse(product(m_place.matrix(), joint->m_parent->m_in_model)), at);
+    if (Matrix* const its = m_motion ? m_motion->m_pose.find(name.hash()) : nullptr) *its = in_parent;
+    return true;
+}
+
 int32_t DrawnModel::joint_number(const StringId& name) {
     const Joint* const joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model
     return joint ? int32_t(joint - model()->m_skeleton->m_joints.data()) : -1;

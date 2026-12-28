@@ -91,6 +91,20 @@ class CStoreBoolInBlcAction : public CBaseAction {
     bool m_is = false;                               // +0x1C
 };
 
+// vtable 0x006E2994
+class CStoreStringInBlcAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x30;
+    static CClass s_class;   // @ 0x0077CF84
+    static void declare(Declare<CStoreStringInBlcAction>& d);        // @ 0x00290310
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x002902F0, with 0x0029CDF8
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00290308
+
+    StringId m_value{""};                            // +0x18
+    String m_text{""};                               // +0x1C
+};
+
 // Now and then, by chance. vtable 0x006E1600
 class CRandomCondition : public CBaseCondition {
  public:
