@@ -60,9 +60,6 @@ float between(const Vector3& a, const Vector3& b) {
 
 CGammaAIComponent* gamma_of(const CEntity& entity) { return dynamic_cast<CGammaAIComponent*>(entity.way(Way::kAI)); }
 
-// It wants to land or to take off and nothing else is asked of it, or its ice begins to break.
-bool is_about_to_change(const CGammaAIComponent& ai) { return ai.m_begins_to_thaw || (ai.m_forced_attack.empty() && (ai.m_wants_to_land || ai.m_wants_to_take_off)); }
-
 Collider* collider_of(const CEntity& entity) {
     auto* const moves = dynamic_cast<CCharacterMovement*>(entity.way(Way::kMovement));
     Collider* const its = moves && g_level_shapes ? moves->collider() : nullptr;
@@ -204,7 +201,7 @@ bool CGammaTakeOffAttack::may_be_chosen(const AttackAsked& asked, int32_t number
 
 bool CGammaAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     const CGammaAIComponent* const ai = m_entity ? gamma_of(*m_entity) : nullptr;
-    return !(ai && is_about_to_change(*ai)) && CAerialRammingAttack::may_be_chosen(asked, number);
+    return !(ai && ai->is_about_to_change()) && CAerialRammingAttack::may_be_chosen(asked, number);
 }
 
 StringId CCharClassGammaStingAttack::action(const CEntity& own) const {
@@ -263,7 +260,7 @@ bool CGammaElectrifyAttack::may_be_chosen(const AttackAsked& asked, int32_t numb
     if (!CElectrifyFloorAttack::may_be_chosen(asked, number) || !m_its_own) return false;
     const CGammaAIComponent* const ai = gamma_of(*m_entity);
     const CEntity* const her = target_of(*m_entity);
-    if (!ai || ai->m_is_frozen || is_about_to_change(*ai)) return false;
+    if (!ai || ai->m_is_frozen || ai->is_about_to_change()) return false;
     if (ai->m_target_over_floor && asked.m_minds_look && her && !looks_to(*asked.m_own, *her)) return false;
     const auto* const moves = dynamic_cast<const CEnemyMovement*>(asked.m_own->way(Way::kEnemyMovement));
     if (moves && moves->seconds_not_flying < m_its_own->m_not_before) return false;

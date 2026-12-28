@@ -1,10 +1,12 @@
 // A Gamma's attacks, on the requests of tests/world/gamma_attacks.py, which has the original's side. stdin: a command to a line; stdout: what came of it, and a line with a dot.
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -22,13 +24,17 @@
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/class.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_movement.h"
 #include "game/world/grab_component.h"
+#include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -46,6 +52,7 @@ struct Words {
 };
 
 bool flies = false;
+std::set<std::string> her_tags;
 std::vector<int32_t> drawn;                          // what comes next of random numbers, the last first
 
 struct Creature {
@@ -61,7 +68,9 @@ struct Pair {
 std::vector<Pair> pairs(Creature& of) {
     auto& ai = of.ai;
     auto& its = of.settings;
-    return {{&ai.m_ram, &its.m_ram}, {&ai.m_sting, &its.m_sting}, {&ai.m_unblockable_sting, &its.m_unblockable_sting}, {&ai.m_electrify, &its.m_electrify}, {&ai.m_climb_attack, &its.m_climb_attack},
+    return {{&ai.m_ram, &its.m_ram}, {&ai.m_discharge_air, &its.m_discharge_air}, {&ai.m_aimed_discharge_air, &its.m_aimed_discharge_air}, {&ai.m_sting, &its.m_sting},
+            {&ai.m_unblockable_sting, &its.m_unblockable_sting}, {&ai.m_discharge, &its.m_discharge}, {&ai.m_aimed_discharge, &its.m_aimed_discharge}, {&ai.m_electrify, &its.m_electrify},
+            {&ai.m_pulse, &its.m_pulse_attack}, {&ai.m_pulse_air, &its.m_pulse_air}, {&ai.m_mines_attack, &its.m_mines_attack}, {&ai.m_climb_attack, &its.m_climb_attack},
             {&ai.m_landing, &its.m_landing}, {&ai.m_takeoff, &its.m_takeoff}};
 }
 
@@ -96,6 +105,11 @@ void show(Creature& of) {
     const auto& floor = of.settings.m_electrify;
     std::printf("\nelectrify"), words({floor.m_scale, floor.m_color.x, floor.m_color.y, floor.m_color.z, floor.m_lasts, floor.m_not_before}), texts("", {&floor.m_end});
     std::printf("\nlanding"), words({of.settings.m_landing.m_least_height, of.settings.m_landing.m_ends_from}), texts("", {&of.settings.m_landing.m_end_near, &of.settings.m_landing.m_end_far});
+    std::printf("\ndischarges"), words({of.settings.m_discharge.m_lasts, of.settings.m_discharge.m_not_before}), texts("", {&of.settings.m_discharge.m_end});
+    for (const auto* const each : {&of.settings.m_aimed_discharge, &of.settings.m_aimed_discharge_air}) words({each->m_lasts, each->m_least_hanging}), texts("", {&each->m_end});
+    for (const auto* const each : {&of.settings.m_pulse_attack, &of.settings.m_pulse_air}) std::printf("\npulse"), words({each->m_waits, each->m_reach, each->m_goes_out_for}), std::printf(" %d", each->m_looks_to_target);
+    const auto& mines = of.settings.m_mines_attack;
+    std::printf("\nmines"), words({mines.m_lasts, mines.m_pause_chance, mines.m_again_after, mines.m_again_if_pushed, mines.m_how_much});
     std::puts("");
 }
 
@@ -122,7 +136,7 @@ int32_t msr::crt::random() {
 void msr::crt::seed_random(uint32_t) {}
 
 // In place of the game's, which would need the actions of a file.
-bool msr::game::action_has(const CEntity&, const char* tag) { return flies && std::string(tag) == "Flying"; }
+bool msr::game::action_has(const CEntity& who, const char* tag) { return game_entities().m_player.get() == &who ? her_tags.contains(tag) : flies && std::string(tag) == "Flying"; }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return std::printf("plays %s %u\n", name, flags), true; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
@@ -142,7 +156,7 @@ int main() {
     game_entities().m_player = EntityHandle(player);
     CCollisionComponent& colliders = *new CCollisionComponent;
     auto& row = colliders.m_rows.emplace_back();
-    row.m_name = StringId("electrify"), row.m_goes_along = false;
+    row.m_name = StringId("electrify"), row.m_kind = StringId("electricdischarge"), row.m_goes_along = false;
     CAnimationComponent& animation = *new CAnimationComponent;
     const AnimationTreeFile no_file{StringId("made up")};
     AnimationTree& tree = *new AnimationTree(no_file);
@@ -154,6 +168,16 @@ int main() {
     whole->nodes.push_back(&node), whole->name = StringId("FullBody");
     tree.m_named.push_back(std::move(whole));
     animation.entity = &entity, animation.m_tree = &tree;
+    CMorphBallMovement& ball = *new CMorphBallMovement;
+    CModelUpdaterComponent& hers_model = *new CModelUpdaterComponent;
+    CAINavigationComponent &stands = *new CAINavigationComponent, &navigation = *new CAINavigationComponent;
+    navigation.entity = &entity;
+    navigation.pre_begin_play();
+    NavigationOrder follow;
+    follow.kind = NavigationOrder::Kind::kFollowPath;
+    CEntity& pulse = *new CEntity;
+    TurnedBoxShape box;
+    std::unique_ptr<Collider> held = circle(0, 1);
     Creature* now = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         Words in{std::istringstream(line)};
@@ -164,13 +188,14 @@ int main() {
             now->settings.set_defaults();
             now->ai.take_settings(&now->settings, false);
             now->ai.entity = now->moves.entity = &entity;
+            now->ai.m198 = 100;
             entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAnimation)] = &animation, entity.ways[size_t(Way::kCollision)] = &colliders;
             for (const Way each : {Way::kMovement, Way::kEnemyMovement}) entity.ways[size_t(each)] = &now->moves;
             for (const Pair& each : pairs(*now)) each.attack->m_entity = &entity;
         } else if (what == "settings") {
             auto& its = now->settings;
             its.m_is_evolved = in.next();
-            for (float* const each : {&its.m_least_pause_flying, &its.m_most_pause_flying, &its.m_least_pause, &its.m_most_pause, &its.m_electrifies_for, &its.m_ram_speed, &its.m_ram_speeds_up, &its.m_ram_crazy_for, &its.m_ram_crazy_of_wall_for})
+            for (float* const each : {&its.m_least_pause_flying, &its.m_most_pause_flying, &its.m_least_pause, &its.m_most_pause, &its.m_discharges_for, &its.m_electrifies_for, &its.m_ram_speed, &its.m_ram_speeds_up, &its.m_ram_crazy_for, &its.m_ram_crazy_of_wall_for})
                 *each = in.real();
             its.m_short_distance = 300, its.m_long_distance = 600;
             its.add_attacks();
@@ -193,7 +218,7 @@ int main() {
                 if (mask >> i & 1) asked.m_may.append(all[i].attack);
             now->ai.order_attacks(asked, 0, false);
             std::string order;
-            for (const CAttack* const each : asked.m_may) order += char('0' + (std::ranges::find(all, each, &Pair::attack) - all.begin()));
+            for (const CAttack* const each : asked.m_may) order += "0123456789abcdef"[std::ranges::find(all, each, &Pair::attack) - all.begin()];
             std::printf("order %s of %u drawn %zu\n", order.empty() ? "-" : order.c_str(), asked.m_may.size(), 1 - drawn.size());
         } else if (what == "begun") {
             const uint32_t which = in.next();
@@ -207,6 +232,36 @@ int main() {
             its.m_longer = StringId(in.text().c_str()), its.m_shorter = StringId(in.text().c_str());
             drawn = {int32_t(in.next())};
             std::printf("begins with '%s'\n", now->ai.m_sting.CAttack::action(entity).c_str());
+        } else if (what == "her") {
+            const uint32_t kind = in.next(), tags = in.next();
+            her_tags.clear();
+            for (uint32_t i = 0; i < 3; ++i)
+                if (tags >> i & 1) her_tags.insert(std::array{"Spin Jump", "Grapple", "Hang"}[i]);
+            player->ways[size_t(Way::kSamusMovement)] = kind == 0 ? hers : nullptr, player->ways[size_t(Way::kMorphBallMovement)] = kind == 1 ? &ball : nullptr;
+            hers->space_jumps = int32_t(in.next()), hers->space_jump_seconds = in.real();
+            hers->in_air = ball.in_air = in.next();
+            hers->real_speed_length = in.real(), hers->real_speed.y = in.real();
+            ball.moves_as = BallWay(in.next());
+            ball.kept_touch.m_contact.m_normal = {0, in.real(), 0};
+            ball.kept_touch.m_collider = in.next() ? Handle<Collider>(held.get()) : Handle<Collider>();
+            const float floor = in.real();
+            hers_model.m_floor = floor, player->ways[size_t(Way::kModelUpdater)] = floor != 0 ? &hers_model : nullptr;
+        } else if (what == "it") {
+            auto& [its, ai, moves] = *now;
+            ai.m_climb = CGammaAIComponent::Climb(in.next());
+            ai.m_pulse_out = in.next() ? EntityHandle(&pulse) : EntityHandle();
+            ai.m_since_attack = in.real(), ai.m_target_there = in.next();
+            const uint32_t path = in.next();
+            entity.ways[size_t(Way::kAINavigation)] = path > 1 ? &navigation : path ? &stands : nullptr;
+            navigation.order(follow, true);
+            const_cast<FollowingMode&>(dynamic_cast<const FollowingMode&>(*navigation.mode())).m_at = path == 2 ? -2 : 1;
+            entity.place.take_angles({0, in.real(), 0});
+            its.m_is_evolved = in.next();
+            its.m_pulse_early = in.real(), its.m_spins_for = in.real(), its.m_discharge_cone = in.real();
+            its.m_aimed_discharge.m_least_hanging = its.m_aimed_discharge_air.m_least_hanging = in.real();
+            its.m_discharge.m_not_before = in.real();
+            its.m_pulse_attack.m_reach = its.m_pulse_air.m_reach = in.real();
+            box.m_size.x = in.real(), box.m_size.y = in.real();
         } else if (what == "may") {
             auto& ai = now->ai;
             const uint32_t which = in.next(), flags = in.next();
@@ -217,6 +272,7 @@ int main() {
             ai.m_target_over_floor = flag(9);
             ai.m1A4 = 0, ai.m_on_screen_for = 5;
             row.m_collider = circle(flag(11) ? 0.0f : 500.0f, 50);
+            if (which == 1) row.m_collider->m_shape = box.copy();
             CGrabComponent grab;
             const uint32_t held = in.next();
             entity.ways[size_t(Way::kGrab)] = held ? &grab : nullptr;

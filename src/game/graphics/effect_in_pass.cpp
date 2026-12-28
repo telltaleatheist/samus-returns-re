@@ -117,6 +117,14 @@ void EffectInPass::set_mix_color(uint32_t which, const float (&color)[4]) {
     for (uint32_t i = 0; particles() && i < particles()->m_materials.size(); ++i) particles()->set_mix_color(i, which, color);   // FIX (A): the original reads through null
 }
 
+void EffectInPass::set_alpha(float alpha) {
+    m_alpha = alpha;
+    for (uint32_t i = 0; particles() && i < particles()->m_materials.size(); ++i) {   // FIX (A): as before
+        const float* const now = particles()->m_materials[i].m_mix[0];
+        particles()->set_mix_color(i, 0, {now[0], now[1], now[2], unit(alpha)});
+    }
+}
+
 bool EffectObject::fade(float seconds) {
     if (!(0.0f < m_fade_left)) return false;
     m_fade_left = canonical(m_fade_left - seconds);

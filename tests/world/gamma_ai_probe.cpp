@@ -63,7 +63,8 @@ void show_settings(CCharClassGammaAIComponent& its, Words& words) {
                              std::bit_cast<float>(its.m_flees_most_climbs), its.m_thaws_for, its.m_thaws_for_fleeing, its.m_thaws_for_held, its.m_thaws_on_ground_chance, its.m_thaws_at_once_chance, its.m_least_pause_flying,
                              its.m_most_pause_flying, its.m_least_pause, its.m_most_pause, its.m_discharges_flying_for, its.m_discharges_for, its.m_electrifies_for, its.m_ram_speed, its.m_ram_speeds_up, its.m_ram_crazy_for,
                              its.m_ram_crazy_of_wall_for, its.m_climbs_up_from, its.m_climbs_down_from, its.m_stagger, its.m_death_impulse, its.m_valve_distance, its.m_valve_waits_for, its.m_fight_box.x, its.m_fight_box.y,
-                             its.m_fight_box.z, its.m_core_protected_on_ground, its.m_core_protected_flying, its.m_hit_speed_chance, its.m_hit_speed, its.m_hit_speed_for, its.m_discharge_cone, its.m_stagger_damage, its.m_stagger_pause})
+                             its.m_fight_box.z, its.m_core_protected_on_ground, its.m_core_protected_flying, its.m_hit_speed_chance, its.m_hit_speed, its.m_hit_speed_for, its.m_discharge_cone, its.m_stagger_damage, its.m_stagger_pause, its.m_pulse_early,
+                             its.m_spins_for})
         std::printf(" %x", bits(each));
     std::printf(" %d\ntexts", its.m_is_evolved);
     for (const StringId* const each : {&its.m_death_camera, &its.m_air_death_camera, &its.m_death_close_camera, &its.m_hit_speed_curve, &its.m_pulse_damage, &its.m_pulse, &its.m_plasma_effect, &its.m_missile_plasma_effect})

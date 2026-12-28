@@ -416,6 +416,8 @@ add_library(msr_game STATIC
   src/game/world/frozen_component.cpp
   src/game/world/gamma_ai.cpp
   src/game/world/gamma_attacks.cpp
+  src/game/world/gamma_electric_pulse.cpp
+  src/game/world/gamma_lightning.cpp
   src/game/world/gamma_climb.cpp
   src/game/world/gamma_movement.cpp
   src/game/world/grab_component.cpp
@@ -761,6 +763,10 @@ add_executable(gamma_attacks_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_at
 target_link_libraries(gamma_attacks_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_attacks_in_play_probe PRIVATE tests/graphics)
 target_compile_definitions(gamma_attacks_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(gamma_lightning_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_lightning_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gamma_lightning_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gamma_lightning_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(gamma_lightning_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(drops_in_play_probe EXCLUDE_FROM_ALL tests/world/drops_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drops_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drops_in_play_probe PRIVATE tests/graphics)
@@ -898,6 +904,8 @@ add_executable(gamma_ai_probe EXCLUDE_FROM_ALL tests/world/gamma_ai_probe.cpp)
 target_link_libraries(gamma_ai_probe PRIVATE msr_game)
 add_executable(gamma_attacks_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_probe.cpp)
 target_link_libraries(gamma_attacks_probe PRIVATE msr_game)
+add_executable(gamma_lightning_probe EXCLUDE_FROM_ALL tests/world/gamma_lightning_probe.cpp)
+target_link_libraries(gamma_lightning_probe PRIVATE msr_game)
 add_executable(alpha_ram_probe EXCLUDE_FROM_ALL tests/world/alpha_ram_probe.cpp)
 target_link_libraries(alpha_ram_probe PRIVATE msr_game)
 add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.cpp)

@@ -417,6 +417,12 @@ void CLookAtPosControl::set_text(const StringId& name, const char* to) {
         CBoneControl::set_text(name, to);
 }
 
+void CLookAtPosControl::look_at(const Vector3& place, float speed) {
+    m40[0] = canonical(place.x + m5C[0]), m40[1] = canonical(place.y + m5C[1]), m40[2] = canonical(place.z + m5C[2]);
+    m78 = speed <= 0.0f ? m74 : speed;
+    if (m_control->m04 <= 0.0f) std::copy_n(m40, 3, m40 + 3);
+}
+
 // FIX (A): one that looks on after its model went takes itself to be at 0, 0, 0.
 void CLookAtPosControl::bend(float seconds) {
     Matrix joint = scale_matrix(1, 1, 1);

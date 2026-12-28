@@ -1,4 +1,4 @@
-// A circle, and a capsule with the shapes that it is tested as. docs/collision.md.
+// A circle, a turned box, and a capsule with the shapes that it is tested as. docs/collision.md.
 #pragma once
 #include "game/collision/boxes.h"
 #include "game/collision/plane.h"
@@ -8,6 +8,10 @@ namespace msr::game {
 struct Circle {
     Vector2 middle;
     float radius;
+};
+// Around its middle, with its own x and y.
+struct TurnedBox {
+    Vector2 middle, across, up, size;
 };
 // Upright: between two circles, a box as wide as they are.
 struct Capsule {

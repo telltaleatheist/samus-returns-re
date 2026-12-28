@@ -35,5 +35,9 @@ void box_meets_box(const Bounds2& a, const Bounds2& b, bool inside, Contacts& co
 void segment_meets_capsule(const Vector2& from, const Vector2& to, const Capsule& capsule, bool inside, Contacts& contacts);              // @ 0x0021070C
 void circle_meets_capsule(const Circle& circle, const Capsule& capsule, bool inside, Contacts& contacts);                                 // @ 0x00208908
 void box_meets_capsule(const Bounds2& box, const Capsule& capsule, bool inside, Contacts& contacts);                                      // @ 0x0020771C
+// A turned box's: with another box the two directions change places.
+void turned_box_meets_segment(const TurnedBox& box, const Vector2& from, const Vector2& to, bool inside, Contacts& contacts);             // @ 0x0021022C
+void turned_box_meets_circle(const TurnedBox& box, const Circle& circle, bool inside, Contacts& contacts);                                // @ 0x00206F1C
+void turned_box_meets_box(const TurnedBox& box, const Bounds2& upright, bool inside, Contacts& contacts);                                 // @ 0x002057C4
 
 }  // namespace msr::game

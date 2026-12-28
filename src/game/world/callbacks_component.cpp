@@ -162,6 +162,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 29: case 87: case 241: case 248:   // 0x00357DF8
             if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
+        case 27:   // 0x00357DA8. Left out: 7 and 25, which come there too
+            if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->happened(kind, arguments);
+            return;
         case 156: {   // 0x0035A2C8
             static const StringId kPersistence("PERSISTENCE");
             if (CComponent* const its = entity->part(kPersistence); its && is_a(*its, &CPersistenceComponent::s_class)) static_cast<CPersistenceComponent*>(its)->happened(kind);

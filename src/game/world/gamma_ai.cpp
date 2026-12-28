@@ -4,13 +4,16 @@
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/easing.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
@@ -127,16 +130,19 @@ namespace {
 
 const StringId kIceMaterial("MP_TransCubeMtl00_00"), kCoreProtected("coreprotected");
 constexpr const char* kLightning[] = {"lightningcore", "outcorelightning"};   // around its core
+constexpr const char* kFangs[] = {"lightningfangc", "lightningfangl", "lightningfangr", "lightninghead"};   // 0x007858C4, in its mouth
+constexpr const char* kShell[] = {"MP_FXMeshMtl00_00", "MP_FXMeshMtl00_01"};   // the lightning on it
+constexpr const char* kShellPart = "C01_Electricity_Ch";
 constexpr const char* kIce[] = {"iceparticles", "icemodelcomplete", "icemodel"};
 
-void add_presets_to(CCharClassAttack& attack, float least_pause, float most_pause, float again_after, bool looks_to_target) {
+void add_presets_to(CCharClassAttack& attack, float least_pause, float most_pause, float again_after, bool looks_to_target, float chance = 1.0f) {
     for (int i = 0; i < 3; ++i) {
         auto preset = std::make_unique<CAttackPreset_Default>();
         preset->set_defaults();
         preset->m_least_pause = least_pause, preset->m_most_pause = most_pause;
         preset->m_again_after = again_after;
         preset->m_looks_to_target = looks_to_target;
-        preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+        preset->m_near = preset->m_medium = preset->m_far = chance;
         attack.add_preset(std::move(preset));
     }
 }
@@ -150,6 +156,14 @@ CFXComponent* effects_of(const CEntity& own) { return dynamic_cast<CFXComponent*
 DrawnModel* drawn_of(const CEntity& own) {
     auto* const model = dynamic_cast<CModelUpdaterComponent*>(own.way(Way::kModelUpdater));
     return model ? model->drawn_model() : nullptr;
+}
+
+// How much of the lightning is seen there.
+void show_on_shell(DrawnModel& model, const StringId& material, float alpha) {
+    float color[4] = {1, 1, 1, 1};
+    model.mix_color(material, 0, color);
+    color[3] = alpha;
+    model.set_mix_color(material, 0, color);
 }
 
 void call_script(const CEntity& own, const char* function) {
@@ -187,6 +201,35 @@ void CCharClassGammaAIComponent::add_attacks() {
         add_presets_to(*each, m_least_pause, m_most_pause, 0, true);
     }
 
+    m_discharge_air.m_name = StringId("DISCHARGEAIR");
+    m_discharge_air.m_action = StringId("attackdischargeair");
+    m_discharge_air.m_flying = Flying::kOnly;
+    m_discharge_air.m_on_screen_for = 0.01f;
+    m_discharge_air.m_target_on_floor = true, m_discharge_air.m_frozen = false;
+    add_presets_to(m_discharge_air, m_least_pause_flying, m_most_pause_flying, 4.0f, true);
+    // The original sets two numbers of the one before again here, which must have been meant for this one, and gives it the pauses of the ground.
+    m_aimed_discharge_air.m_name = StringId("D_AIR_TARGETED");
+    m_aimed_discharge_air.m_action = StringId("attackdischargetargetedair");
+    m_aimed_discharge_air.m_flying = Flying::kOnly;
+    m_aimed_discharge_air.m_frozen = false;
+    add_presets_to(m_aimed_discharge_air, m_least_pause, m_most_pause, 0, true);
+
+    m_discharge.m_name = StringId("DISCHARGE");
+    m_discharge.m_action = StringId("attackdischargeinit"), m_discharge.m_end = StringId("attackdischargeend");
+    m_discharge.m_flying = Flying::kNot;
+    m_discharge.m_on_screen_for = 0.01f;
+    m_discharge.m_reaches_target = true, m_discharge.m_frozen = false;
+    m_discharge.m_lasts = m_discharges_for;
+    m_discharge.m_most_distance = 780.0f;
+    add_presets_to(m_discharge, m_least_pause, m_most_pause, 0, true);
+    m_aimed_discharge.m_name = StringId("DISCHARGETARGETED");
+    m_aimed_discharge.m_action = StringId("attackdischargetargetedinit"), m_aimed_discharge.m_end = StringId("attackdischargetargetedend");
+    m_aimed_discharge.m_flying = Flying::kNot;
+    m_aimed_discharge.m_on_screen = m_aimed_discharge.m_frozen = false;
+    m_aimed_discharge.m_lasts = m_discharges_for;
+    m_aimed_discharge.m_least_hanging = 800.0f;
+    add_presets_to(m_aimed_discharge, m_least_pause, m_most_pause, 0, true);
+
     m_electrify.m_name = StringId("ELECTRIFY");
     m_electrify.m_action = StringId("attackelectrifyinit"), m_electrify.m_end = StringId("attackelectrifyend");
     m_electrify.m_flying = Flying::kNot;
@@ -196,6 +239,31 @@ void CCharClassGammaAIComponent::add_attacks() {
     m_electrify.m_scale = 1.0f;
     if (m_is_evolved) m_electrify.m_color = {1.0f, 0.3f, 0};
     add_presets_to(m_electrify, m_least_pause, m_most_pause, 3.0f, false);
+
+    m_pulse_attack.m_name = StringId("PULSE");
+    m_pulse_attack.m_action = StringId("attackelectricpulse");
+    m_pulse_attack.m_flying = Flying::kNot;
+    m_pulse_attack.m_on_screen = false;
+    m_pulse_attack.m_looks_to_target = true;
+    add_presets_to(m_pulse_attack, m_least_pause, m_most_pause, 3.0f, false, 0.5f);
+    m_pulse_air.m_name = StringId("PULSEAIR");
+    m_pulse_air.m_action = StringId("attackelectricpulseair");
+    m_pulse_air.m_flying = Flying::kOnly;
+    m_pulse_air.m_after_begin = 4.0f;
+    add_presets_to(m_pulse_air, m_least_pause_flying, m_most_pause_flying, 3.0f, true);
+    for (CCharClassGammaElectricPulseAttack* const each : {&m_pulse_attack, &m_pulse_air}) {
+        each->m_on_screen_for = 0.01f;
+        each->m_waits = 0, each->m_reach = 800.0f, each->m_goes_out_for = 0.5f;
+    }
+
+    m_mines_attack.m_name = StringId("MINES");
+    m_mines_attack.m_action = StringId("attackelectricmines");
+    m_mines_attack.m_flying = Flying::kOnly;
+    m_mines_attack.m_on_screen_for = 0.01f;
+    m_mines_attack.m_after_begin = 5.0f;
+    m_mines_attack.m_lasts = 6.0f, m_mines_attack.m_pause_chance = 1.0f, m_mines_attack.m_again_after = 10.0f, m_mines_attack.m_again_if_pushed = 3.0f;
+    m_mines_attack.m_how_much = 0.75f;
+    add_presets_to(m_mines_attack, m_least_pause_flying, m_most_pause_flying, 0, false);
 
     m_climb_attack.m_name = StringId("CLIMB");
     m_climb_attack.m_action = StringId("attackclimb");
@@ -247,16 +315,22 @@ void CGammaAIComponent::declare(Declare<CGammaAIComponent>& d) {
 
 void CGammaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBaseAlphaAIComponent::take_settings(its, its_own);
-    for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_sting), static_cast<CAttack*>(&m_unblockable_sting), static_cast<CAttack*>(&m_electrify)}) m_attacks.append(each);
-    for (CAttack* const each : {static_cast<CAttack*>(&m_climb_attack), static_cast<CAttack*>(&m_landing), static_cast<CAttack*>(&m_takeoff)}) m_attacks.append(each);
     const auto* const own = dynamic_cast<const CCharClassGammaAIComponent*>(its);
-    m_ram.take_settings(own ? &own->m_ram : nullptr);
-    m_sting.take_settings(own ? &own->m_sting : nullptr);
-    m_unblockable_sting.take_settings(own ? &own->m_unblockable_sting : nullptr);
-    m_electrify.take_settings(own ? &own->m_electrify : nullptr);
-    m_climb_attack.take_settings(own ? &own->m_climb_attack : nullptr);
-    m_landing.take_settings(own ? &own->m_landing : nullptr);
-    m_takeoff.take_settings(own ? &own->m_takeoff : nullptr);
+    const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_ram, own ? &own->m_ram : nullptr);
+    add(m_discharge_air, own ? &own->m_discharge_air : nullptr);
+    add(m_aimed_discharge_air, own ? &own->m_aimed_discharge_air : nullptr);
+    add(m_sting, own ? &own->m_sting : nullptr);
+    add(m_unblockable_sting, own ? &own->m_unblockable_sting : nullptr);
+    add(m_discharge, own ? &own->m_discharge : nullptr);
+    add(m_aimed_discharge, own ? &own->m_aimed_discharge : nullptr);
+    add(m_electrify, own ? &own->m_electrify : nullptr);
+    add(m_pulse, own ? &own->m_pulse_attack : nullptr);
+    add(m_pulse_air, own ? &own->m_pulse_air : nullptr);
+    add(m_mines_attack, own ? &own->m_mines_attack : nullptr);
+    add(m_climb_attack, own ? &own->m_climb_attack : nullptr);
+    add(m_landing, own ? &own->m_landing : nullptr);
+    add(m_takeoff, own ? &own->m_takeoff : nullptr);
 }
 
 void CGammaAIComponent::color_by_ice(bool on) {
@@ -281,6 +355,7 @@ void CGammaAIComponent::renew() {
     m_stagger_damage = 0;
     m_since_stagger = -1.0f;
     m_ground.m_collider = {};
+    m_shell_seen_for = 0;
     m_lair_tile = {0, 0, 0};
     m_lair_callback = StringId("");
     m_arena_life = -1.0f;
@@ -289,10 +364,21 @@ void CGammaAIComponent::renew() {
 
 void CGammaAIComponent::turned_off() {
     CBaseAlphaAIComponent::turned_off();
-    if (!m_protects_core && !(m_core_protected_for > 0)) return;
-    m_core_protected_for = 0;
-    m_protects_core = false;
-    if (CFXComponent* const effects = effects_of(*entity)) effects->activate(kCoreProtected, false, false), effects->enable(kCoreProtected, false, false);
+    CFXComponent* const effects = effects_of(*entity);
+    if (m_protects_core || m_core_protected_for > 0) {
+        m_core_protected_for = 0;
+        m_protects_core = false;
+        if (effects) effects->activate(kCoreProtected, false, false), effects->enable(kCoreProtected, false, false);
+    }
+    if (std::exchange(m_mouth_tag, nullptr) && effects)
+        for (const char* const each : kFangs) effects->enable(StringId(each), false, false);
+    if (!std::exchange(m_shell_tag, nullptr)) return;
+    auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    if (!drawn) return;
+    for (const char* const each : kShell) show_on_shell(*drawn, StringId(each), 0);
+    model->show_part(StringId(kShellPart), true);    // the original doesn't hide it, but nothing of it is seen
+    m_shell_seen_for = 0;
 }
 
 // What it did in the air doesn't count on the ground, nor the other way round.
@@ -311,15 +397,9 @@ void CGammaAIComponent::begin_play() {
     DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
     if (!drawn) return;
     drawn->mix_color(kIceMaterial, 2, m_own_color);
-    for (const char* const each : {"MP_FXMeshMtl00_00", "MP_FXMeshMtl00_01"}) {
-        const StringId material(each);
-        float color[4] = {1, 1, 1, 1};
-        drawn->mix_color(material, 0, color);
-        color[3] = 0;
-        drawn->set_mix_color(material, 0, color);
-    }
+    for (const char* const each : kShell) show_on_shell(*drawn, StringId(each), 0);
     model->show_part(StringId("C01_ClosedHead_Ch"), false);
-    model->show_part(StringId("C01_Electricity_Ch"), false);
+    model->show_part(StringId(kShellPart), false);
 }
 
 bool CGammaAIComponent::goes_by_motion_speed() const { return flies(*entity); }
@@ -363,6 +443,8 @@ void CGammaAIComponent::died(const Hit& hit) {
 
 void CGammaAIComponent::step(float delta) {
     constexpr float kDown = 2000.0f;                 // 0x00313E40
+    step_mouth();
+    step_shell(delta);
     if (m_since_stagger >= 0) m_since_stagger = canonical(m_since_stagger + delta);
     if (flies(*entity)) find_ground(m_ground, kDown);
     step_speed(delta);
@@ -382,6 +464,57 @@ void CGammaAIComponent::step(float delta) {
     CBaseAlphaAIComponent::step(delta);
     step_ice(delta, was_touched);
     protect_core(delta);
+}
+
+void CGammaAIComponent::step_mouth() {
+    CFXComponent* const effects = effects_of(*entity);
+    if (!effects || !entity->way(Way::kAnimation)) return;
+    const ActionCall::Span* const now = action_tag(*entity, "Gamma FX Mouth");
+    if (now == m_mouth_tag) return;
+    for (const char* const each : kFangs) {
+        const StringId name(each);
+        if (now) {
+            effects->enable(name, true, false), effects->activate(name, true, false);
+        } else if (HeldEffect* const its = effects->effect(name); its && its->m_object.particles()) {
+            effects->activate(name, false, false), its->m_object.end_after_last();
+        }
+    }
+    if (!m_mouth_tag || !now) call_script(*entity, now ? "OnFXMouthStart" : "OnFXMouthEnd");
+    m_mouth_tag = now;
+}
+
+void CGammaAIComponent::step_shell(float delta) {
+    constexpr float kHardly = 0.001f, kSlowly = 0.5f;
+    auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    if (!drawn || !entity->way(Way::kAnimation)) return;
+    if (const ActionCall::Span* const now = action_tag(*entity, "Gamma FX Shell"); now != m_shell_tag) {
+        if (now) model->show_part(StringId(kShellPart), true);
+        m_shell_seen_for = 0;
+        for (const char* const each : kShell) {
+            const StringId material(each);
+            float color[4] = {1, 1, 1, 1};
+            drawn->mix_color(material, 0, color);
+            const float off = now ? canonical(1.0f - color[3]) : color[3];
+            color[3] = now ? 1.0f : 0.0f;
+            if (canonical(off - kHardly) > 0 || canonical(off + kHardly) < 0) drawn->change_mix_color(material, 0, color, canonical(off * kSlowly));
+            else drawn->set_mix_color(material, 0, color);
+            if (!now) m_shell_seen_for = each == kShell[0] ? off : std::max(off, m_shell_seen_for);
+        }
+        if (!m_shell_tag || !now) call_script(*entity, now ? "OnFXShellStart" : "OnFXShellEnd");
+        m_shell_tag = now;
+    }
+    if (!(0 < m_shell_seen_for)) return;
+    m_shell_seen_for = canonical(m_shell_seen_for - delta);
+    if (m_shell_seen_for > 0) return;
+    m_shell_seen_for = 0;
+    model->show_part(StringId(kShellPart), false);
+}
+
+void CGammaAIComponent::happened(int16_t kind, NamedValues* arguments) {
+    static const StringId kTime("Time");
+    CBaseAlphaAIComponent::happened(kind, arguments);
+    if (float seconds = 0; kind == 27 && arguments && arguments->get_number(kTime, &seconds)) m_core_protected_for = m_core_protected_for >= seconds ? m_core_protected_for : seconds;
 }
 
 void CGammaAIComponent::step_speed(float delta) {
@@ -639,11 +772,12 @@ void CGammaAIComponent::attack_ended(const CAttack* attack) {
     if (moves->state == State::kFlying && attack->m_its->m_flying == Flying::kOnly) ++m_air_attacks;
 }
 
-// Left out: that two of its attacks with lightning come before the rest.
 void CGammaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
     if (asked.m_may.size() > 1) {
         const auto has = [&asked](const CAttack& attack) { return std::find(asked.m_may.begin(), asked.m_may.end(), &attack) != asked.m_may.end(); };
-        const CAttack* const first = has(m_landing) ? static_cast<const CAttack*>(&m_landing) : has(m_takeoff) ? &m_takeoff : nullptr;
+        const CAttack* first = nullptr;
+        for (const CAttack* const each : {static_cast<const CAttack*>(&m_landing), static_cast<const CAttack*>(&m_takeoff), static_cast<const CAttack*>(&m_aimed_discharge), static_cast<const CAttack*>(&m_aimed_discharge_air)})
+            if (!first && has(*each)) first = each;
         if (first) asked.m_may.clear(), asked.m_may.append(const_cast<CAttack*>(first));
     }
     order_varied(asked, preset);

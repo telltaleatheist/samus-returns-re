@@ -52,7 +52,6 @@ constexpr Known kKnown[] = {
     {"CFleechSwarmNavigationComponent", &CCharClassAINavigationComponent::s_class},
     {"CFleechSwarmSpawnPointComponent", kPlain},
     {"CFloorShockWaveComponent", kPlain},
-    {"CGammaElectricPulse", kPlain},
     {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
     {"CGlowflyFrozenComponent", &CCharClassFrozenComponent::s_class},
     {"CGunComponent", kPlain},

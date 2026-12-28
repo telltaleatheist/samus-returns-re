@@ -16,6 +16,7 @@ program("lines_in_levels", **LINES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], fi
 
 SHAPES = LINES | dict(script="tests/collision/shapes.py", files=[*LINES["files"], "tests/collision/lines.py"])
 program("shapes_in_space", **SHAPES, arguments=["plain"])
+program("turned_boxes", **SHAPES, arguments=["turned"])
 program("shapes_and_polygons", **SHAPES, arguments=["polygons"])
 program("shapes_in_levels", **SHAPES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHAPES["files"], "tools/packs.py"]), arguments=["real"])
 REAL = dict(needs=["MSR_CODE_BIN", "MSR_DUMP"])

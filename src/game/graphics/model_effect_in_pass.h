@@ -24,6 +24,7 @@ class ModelEffectInPass : public EffectObject {
     bool is_model() const override { return true; }
     void show_file(resource::Resource* file) override;   // @ 0x0057FA68
     void set_mix_color(uint32_t which, const float (&color)[4]) override;   // @ 0x00585F5C
+    void set_alpha(float alpha) override;              // @ 0x0057FBDC
 
     void stand_as_item();                              // the rest of show_file()
 

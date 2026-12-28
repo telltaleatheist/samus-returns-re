@@ -313,10 +313,13 @@ class CLookAtPosControl : public CBoneControl {
     const CClass* get_class() const override { return &s_class; }
     void set_text(const StringId& name, const char* to) override;   // @ 0x003160C0: "LookAxis", "UpAxis", and its parent's
 
+    // From now on there, so fast; below 0: at m74. It is there at once while it doesn't show. @ 0x003163C0
+    void look_at(const Vector3& place, float speed);
+
     float m40[6] = {};                         // +0x40, the place, and how far it has come toward it
     uint16_t m58 = 0;                          // +0x58, a LookAxis: the joint's that points there; the constructor leaves both as they are
     uint16_t m5A = 0;                          // +0x5A, and that points up
-    float m5C[6] = {};                         // +0x5C: at 3 a turn on top, at 4 and 5 how far up and down it may look, all in radians
+    float m5C[6] = {};                         // +0x5C: at 0 what is added to the place, at 3 a turn on top, at 4 and 5 how far up and down it may look, all in radians
     float m74 = 10.0f;                         // +0x74
     float m78 = 10.0f;                         // +0x78, how fast it comes toward the place, 0 for at once
 

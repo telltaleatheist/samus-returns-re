@@ -220,7 +220,7 @@ Each row is one hand-in. The first four open the way.
 | 2 | done: the Gamma, first part: it flies, can be hurt and killed, leaves its DNA; its doors | 12 | |
 | 3 | the Gamma, second part: it lands, takes off and climbs, chases and flees, ice; the rest of its AI and its settings | 48 | 2 |
 | 4 | done: the Gamma's attacks with its body, and its electric floor | 15 | 3 |
-| 5 | the Gamma's attacks with lightning and its pulse | 22 | 3 |
+| 5 | done: the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |
 | 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | |

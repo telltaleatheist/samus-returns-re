@@ -74,6 +74,12 @@ AnimationTree::~AnimationTree() {
     for (auto* at = m_by_name.first(); at; at = at->next) delete at->value;
 }
 
+CBoneControl* AnimationTree::control(const StringId& name) const {
+    for (const auto& each : m_controls)
+        if (each->m_part && each->m_part->name == name) return each.get();
+    return nullptr;
+}
+
 CAnimTreeNode* AnimationTree::node(const StringId& name) const {
     const auto* const at = m_by_name.find(name);
     return at ? at->value : nullptr;

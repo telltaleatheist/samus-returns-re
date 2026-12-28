@@ -106,6 +106,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
 #include "game/world/gamma_ai.h"
+#include "game/world/gamma_electric_pulse.h"
 #include "game/world/gamma_movement.h"
 #include "game/world/grab_component.h"
 #include "game/world/enemy_movement.h"
@@ -292,6 +293,11 @@ std::span<CClass* const> all_classes() {
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CCharClassGammaAttack::s_class,
         &game::CCharClassGammaClimbAttack::s_class,
+        &game::CCharClassGammaElectricDischargeAirAttack::s_class,
+        &game::CCharClassGammaElectricDischargeAttack::s_class,
+        &game::CCharClassGammaElectricDischargeTargetedAttack::s_class,
+        &game::CCharClassGammaElectricMinesAttack::s_class,
+        &game::CCharClassGammaElectricPulseAttack::s_class,
         &game::CCharClassGammaElectrifyAttack::s_class,
         &game::CCharClassGammaLandingAttack::s_class,
         &game::CCharClassGammaStingAttack::s_class,
@@ -300,6 +306,11 @@ std::span<CClass* const> all_classes() {
         &game::CGammaAttack::s_class,
         &game::CGammaAerialRammingAttack::s_class,
         &game::CGammaClimbAttack::s_class,
+        &game::CGammaElectricDischargeAirAttack::s_class,
+        &game::CGammaElectricDischargeAttack::s_class,
+        &game::CGammaElectricDischargeTargetedAttack::s_class,
+        &game::CGammaElectricMinesAttack::s_class,
+        &game::CGammaElectricPulseAttack::s_class,
         &game::CGammaElectrifyAttack::s_class,
         &game::CGammaLandingAttack::s_class,
         &game::CGammaStingAttack::s_class,
@@ -476,6 +487,7 @@ std::span<CClass* const> all_classes() {
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,
+        &game::CGammaElectricPulse::s_class,
         &game::CCharClassHornoadSpit::s_class,
         &game::CHornoadSpit::s_class,
         &game::CMissileMovement::s_class,

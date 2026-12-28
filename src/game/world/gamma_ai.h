@@ -8,10 +8,11 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/alpha_ai.h"
 #include "game/world/gamma_attacks.h"
+#include "game/world/gamma_lightning.h"
 
 namespace msr::game {
 
-// Left out: its attacks with lightning but the electric floor (in 0x003E90C4). vtable 0x006DB1EC
+// Left out: the giant mine that an evolved one leaves (in 0x003E90C4). vtable 0x006DB1EC
 class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xC38;
@@ -23,7 +24,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     void after_reading() override;                                   // @ 0x003E7A10
     void name_death_cameras() override;                              // @ 0x003E8D84
     void add_presets() override { m_presets += 3; }                  // @ 0x003E7988
-    void add_attacks() override;                                     // @ 0x003E90C4, with 0x003E941C, 0x003E8BE0, 0x003E9E0C, 0x003E9258, 0x003E8AB0 and 0x003E8FAC
+    void add_attacks() override;                                     // @ 0x003E90C4, with those that it calls
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E7988
     Bounds3 fight_box(const CEntity& own) const override { return with_margin(CCharClassBaseAlphaAIComponent::fight_box(own), own, m_fight_box); }   // @ 0x005C1EA4
     const DeathCameras& death_cameras(const CEntity& own) const override;   // @ 0x005C2008
@@ -88,14 +89,20 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     StringId m_missile_plasma_effect{""};            // +0x308
     float m_stagger_damage = 300.0f;                 // +0x30C, on the ground
     float m_stagger_pause = 8.0f;                    // +0x310, seconds
-    // +0x314 not kept, 8 bytes: two numbers that nothing found reads
+    float m_pulse_early = 5.0f;                      // +0x314, seconds since its last attack; until then a pulse on the ground needs her where it can get, as the next
+    float m_spins_for = 5.0f;                        // +0x318, seconds of her Space Jumps from which on it aims its lightning
     CCharClassAerialRammingAttack m_ram;             // +0x31C
-    // +0x408 not kept, 296 bytes: two attacks with lightning
+    CCharClassGammaElectricDischargeAirAttack m_discharge_air;   // +0x408
+    CCharClassGammaElectricDischargeTargetedAttack m_aimed_discharge_air;   // +0x494
     CCharClassGammaStingAttack m_sting;              // +0x530
     CCharClassGammaUnblockeableStingAttack m_unblockable_sting;   // +0x5C8
-    // +0x654 not kept, 308 bytes: two more of those
+    CCharClassGammaElectricDischargeAttack m_discharge;   // +0x654
+    CCharClassGammaElectricDischargeTargetedAttack m_aimed_discharge;   // +0x6EC
     CCharClassGammaElectrifyAttack m_electrify;      // +0x788
-    // +0x828 not kept, 604 bytes: and the rest
+    CCharClassGammaElectricPulseAttack m_pulse_attack;   // +0x828
+    CCharClassGammaElectricPulseAttack m_pulse_air;  // +0x8BC
+    CCharClassGammaElectricMinesAttack m_mines_attack;   // +0x950
+    // +0x9E8 not kept, 156 bytes: the giant mine's
     CCharClassGammaClimbAttack m_climb_attack;       // +0xA84
     CCharClassGammaLandingAttack m_landing;          // +0xB10
     CCharClassGammaTakeOffAttack m_takeoff;          // +0xBAC
@@ -103,7 +110,7 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
 
 // It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
 // Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what a Super Missile does (in 0x003141A8); what plasma keeps off;
-// the lightning on its mouth and shell (0x00311EC4, 0x00312074); its cries in its lair, that an action protects its core for a time (0x00311DBC), and that this hears of a place there (0x00311068). vtable 0x006D0468
+// its cries in its lair, and that this hears of a place there (0x00311068). vtable 0x006D0468
 class CGammaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1124;
@@ -114,8 +121,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     CGammaAIComponent() = default;                                   // @ 0x0031589C
     void renew() override;                                           // @ 0x00311614
     void begin_play() override;                                      // @ 0x00314EC8
-    // Left out: the lightning on its mouth and shell. @ 0x0030FA4C
-    void turned_off() override;
+    void turned_off() override;                                      // without lightning. @ 0x0030FA4C
     bool may_change_path() const override { return m_speed == m_speed_wanted; }   // @ 0x005ADA48
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x00313A94
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AE75C
@@ -128,8 +134,9 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void attack_begun(const CAttack& attack) override;               // @ 0x00310C78
     void attack_ended(const CAttack* attack) override;               // @ 0x0030FC30
     void movement_changed() override;                                // @ 0x003130E8
+    void happened(int16_t kind, NamedValues* arguments) override;    // of an action: 27, its core is protected for a time. @ 0x00311DBC
     float speed_factor() const override { return m_speed * m_speed_factor; }   // @ 0x005AE788
-    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others, and none of them twice in a row. @ 0x00312BE8
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;   // to land or to take off comes before all others, then the aimed lightning, and none of them twice in a row. @ 0x00312BE8
     const Touch* ground_touch() const override;                      // while it flies what is under it. @ 0x005AE7A8
 
     void add_valve(const char*) {}                                   // one that it can hide in: not yet. @ 0x00313FC8
@@ -152,7 +159,12 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float free_way(float side) const;                // how far its path goes on that way, or how near a wall there is. In 0x0027D4F8
     const CCharClassGammaAIComponent& settings() const { return *static_cast<const CCharClassGammaAIComponent*>(own()); }
 
+    // It wants to land or to take off and nothing else is asked of it, or its ice begins to break. Inline in the attacks
+    bool is_about_to_change() const { return m_begins_to_thaw || (m_forced_attack.empty() && (m_wants_to_land || m_wants_to_take_off)); }
+
     // Parts of step().
+    void step_mouth();                               // lightning between its fangs, for as long as its action says. @ 0x00311EC4
+    void step_shell(float delta);                    // and on its shell, which comes and goes. @ 0x00312074
     void step_until_landing(float delta);            // @ 0x00311AC4
     void step_until_takeoff(float delta);            // @ 0x00313794
     void step_until_flight(float delta);             // while it is frozen: whether it flees. @ 0x003135B0
@@ -191,6 +203,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_target_not_over_for = 0;                 // +0xD28
     float m_same_floor_for = 0;                      // +0xD2C, both of them over one
     Climb m_climb = Climb::kNothing;                 // +0xD30
+    EntityHandle m_pulse_out;                        // +0xD80, a CGammaElectricPulse's
     bool m_core_is_protected = false;                // +0xD84
     float m_core_protected_for = 0;                  // +0xD88, seconds left
     bool m_protects_core = false;                    // +0xD8C, once it is on its path
@@ -200,6 +213,9 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_speed_for = 0;                           // +0xD9C
     // +0xDA0 not kept, 12 bytes: those floors, g_nav_mesh's here, and over which of them it and its target are
     Touch m_ground;                                  // +0xDAC, under it while it flies
+    const ActionCall::Span* m_mouth_tag = nullptr;   // +0xDE4, of the action that has the lightning there now, as the next
+    const ActionCall::Span* m_shell_tag = nullptr;   // +0xDE8
+    float m_shell_seen_for = 0;                      // +0xDEC, seconds until it is hidden
     Vector3 m_lair_tile{0, 0, 0};                    // +0xDFC, for the script of its lair, as the next
     StringId m_lair_callback{""};                    // +0xE08
     float m_stagger_damage = 0;                      // +0xE0C
@@ -207,9 +223,17 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     float m_arena_life = -1.0f;                      // +0xE14, it leaves its arena with that much; nothing ported asks
     StringId m_last_sting{""};                       // +0xE18, the action with which its last one began
     CGammaAerialRammingAttack m_ram;                 // +0xE30
+    CGammaElectricDischargeAirAttack m_discharge_air;   // +0xFA8
+    CGammaElectricDischargeTargetedAttack m_aimed_discharge_air;   // +0xFC0
     CGammaStingAttack m_sting;                       // +0xFE4
     CGammaUnblockeableStingAttack m_unblockable_sting;   // +0xFFC
+    CGammaElectricDischargeAttack m_discharge;       // +0x1014
+    CGammaElectricDischargeTargetedAttack m_aimed_discharge;   // +0x1034
     CGammaElectrifyAttack m_electrify;               // +0x1058
+    CGammaElectricPulseAttack m_pulse;               // +0x1078
+    CGammaElectricPulseAttack m_pulse_air;           // +0x108C
+    CGammaElectricMinesAttack m_mines_attack;        // +0x10A0
+    // +0x10BC not kept, 28 bytes: the giant mine
     CGammaClimbAttack m_climb_attack;                // +0x10D8
     CGammaLandingAttack m_landing;                   // +0x10F0
     CGammaTakeOffAttack m_takeoff;                   // +0x110C

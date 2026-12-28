@@ -41,6 +41,7 @@ class AnimationTree : public CAnimTreeNode {
     explicit AnimationTree(const AnimationTreeFile& file);
     ~AnimationTree() override;                       // @ 0x002A2BFC
 
+    CBoneControl* control(const StringId& name) const;   // or null. @ 0x0059C0BC
     CAnimTreeNode* node(const StringId& name) const;   // inline at 0x001EA0BC, 0x001F9E40
 
     // From here on it moves that model: its nodes and controls are told what the file says, and start. The original is given the
