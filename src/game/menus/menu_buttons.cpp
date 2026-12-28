@@ -259,6 +259,23 @@ void BigMenuButtons::step(BigMenuButton& button, float seconds) {
     wear(button, mix(looks.faint, low, left * 2.5f));
 }
 
+void BigMenuButtons::step_weapon(BigMenuButton& button, float seconds, bool stands) {
+    if (!m_chosen) return;
+    if (&button != m_chosen) return step(button, seconds);
+    const float before = m_seconds;
+    if (stands && (before <= 0 || (m_accepted && before <= 0.4f))) return;
+    const ButtonLooks looks(button);
+    const float left = m_seconds -= seconds;
+    if (before <= 0) {
+        const float share = pulse(left);
+        return wear(button, mix(looks.faint, looks.on, ease(m_accepted ? 1.0f - share : share)));
+    }
+    if (!m_accepted) return wear(button, mix(looks.on, looks.from, left * 4.0f));
+    if (before > 0.5f) return wear(button, mix(looks.bright, looks.from, (left - 0.5f) * 10.0f));
+    const ButtonLook low = mix(looks.faint, looks.on, 0.8f);
+    wear(button, before > 0.4f ? mix(low, looks.bright, (left - 0.4f) * 10.0f) : mix(looks.faint, low, left * 2.5f));
+}
+
 void place_top_corners(CDisplayObject* left_part, CDisplayObject* right_part, float width) {
     constexpr float kNarrow = 0.3125f, kWide = 0.625f, kDown = 0.016666f;
     float left = 0, right = 0.515625f;

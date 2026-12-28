@@ -20,6 +20,7 @@
 #include "game/file/pack_manager.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/ingame_menu.h"
+#include "game/menus/sprite.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -32,6 +33,7 @@
 #include "platform/input/controls.h"
 #include "platform/system/close_request.h"
 #include "upgrades/map_view.h"
+#include "upgrades/one_view.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -80,6 +82,17 @@ bool fires(const char* name) { return guns().in_use() && guns().in_use()->m_name
 bool readied(const char* name) { return guns().uses_second() && fires(name); }
 std::string beam() { return guns().m_gun->m_name.c_str(); }
 
+// The one view has the lit button for what she fires, with this picture, beside the missiles; "": none.
+bool view_has(const std::string& picture) {
+    const std::vector<TouchPart> parts = g_one_view->parts({0, 0, 1280, 720});
+    if (g_one_view->shown() != OneView::Shown::kHud || picture.empty()) return parts.size() == 1;
+    const auto& all = menu().m_weapons;
+    const auto lit = std::ranges::find_if(all, [](const BigMenuButton& each) { return &each == menu().m_chosen; });
+    if (parts.size() != 2 || lit == all.end() || ("Icon_" + picture) != lit->m_badge->m_picture_name.c_str()) return false;
+    const ViewRect &hud = parts[0].to, &from = parts[1].part, &to = parts[1].to;
+    return from.y == 11 + 75 * int(lit - all.begin()) && from.x > parts[0].part.x + parts[0].part.width && to.x >= hud.x && to.y >= hud.y && to.y + to.height <= hud.y + hud.height && to.width < hud.width / 4;
+}
+
 const char *const kSupers = "ITEM_WEAPON_SUPER_MISSILE_CURRENT", *const kMissiles = "ITEM_WEAPON_MISSILE_CURRENT";
 std::string main_beam, missiles;
 float had_supers = 0, had_missiles = 0;
@@ -111,6 +124,7 @@ const std::vector<Part>& all_parts() {
          }},
         {"without anything", {"ball", "key U", "switch_beam", "key F", "key G", "super_missile", "key O"}, for_steps(10), [] {
              check(who() == samus() && beam() == main_beam && !guns().uses_second() && is_free(), "without the items the buttons and the keys change nothing");
+             check(view_has(""), "and as there is no beam to choose, none is shown");
          }},
         {"R2 without them", {}, for_steps(1), hold("super_missile", true)},
         {"nothing", {}, for_steps(10), [] { check(!guns().uses_second(), "and R2 held doesn't ready the missiles either"), press("super_missile", false), has("ITEM_MORPH_BALL", 1); }},
@@ -120,8 +134,8 @@ const std::vector<Part>& all_parts() {
          }},
         {"U", {"key U"}, for_steps(40), [] { check(who() == ball(), "U on the keyboard: the ball"); }},
         {"U again", {"key U"}, for_steps(40), [] { check(who() == samus() && is_free(), "and U back"), has("ITEM_WEAPON_ICE_BEAM", 1); }},
-        {"the stick's click", {"switch_beam"}, for_steps(5), [] { check(beam() == "IceBeam" && !guns().uses_second(), "a click of the right stick: the Ice Beam, " + beam()); }},
-        {"the click again", {"switch_beam"}, for_steps(5), [] { check(beam() == main_beam, "and back to the main beam"); }},
+        {"the stick's click", {"switch_beam"}, for_steps(5), [] { check(beam() == "IceBeam" && !guns().uses_second(), "a click of the right stick: the Ice Beam, " + beam()), check(view_has("IceBeam"), "which is seen beside the missiles"); }},
+        {"the click again", {"switch_beam"}, for_steps(5), [] { check(beam() == main_beam, "and back to the main beam"), check(view_has(main_beam), "and it is seen"); }},
         {"F", {"key F"}, for_steps(5), [] { check(beam() == "IceBeam", "F: the Ice Beam"); }},
         {"F as the ball", {"ball"}, for_steps(40), [] { check(who() == ball(), "the ball"); }},
         {"in the ball", {"key F"}, for_steps(5), [] { check(beam() == main_beam && who() == ball(), "F as the ball: the main beam again, for when she stands"); }},
@@ -142,7 +156,7 @@ const std::vector<Part>& all_parts() {
              press("super_missile", false);
          }},
         {"let go", {}, for_steps(5), [] { check(fires(main_beam.c_str()), "let go: the beam"), press("r", true); }},
-        {"R1", {}, for_steps(5), [] { check(readied("Missile"), "R1 held: the missiles, as ever"), press("super_missile", true); }},
+        {"R1", {}, for_steps(5), [] { check(readied("Missile"), "R1 held: the missiles, as ever"), check(view_has("Missile"), "they are seen where the beam was"), press("super_missile", true); }},
         {"both", {}, for_steps(5), [] { check(readied("SuperMissile"), "R2 too: the Super Missiles"), press("super_missile", false); }},
         {"R1 alone", {}, for_steps(5), [] { check(readied("Missile"), "and R1 alone again: the missiles"), press("r", false), press("key O", true); }},
         {"O", {}, for_steps(5), [] { check(readied("SuperMissile"), "O on the keyboard, held: the Super Missiles"), press("key O", false); }},
@@ -243,7 +257,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 31;
+    constexpr int kChecks = 35;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

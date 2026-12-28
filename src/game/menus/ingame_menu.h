@@ -17,6 +17,7 @@
 
 namespace msr::game {
 
+class CGun;
 class CIngameMenu;
 
 // The parts of the bar of Aeion. Three make a strip: its left end, its middle, which is as long as it has to be, and its right end.
@@ -106,6 +107,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     void go_along_pause(bool forward);                    // @ 0x00495E64, 0x00492610
     BigMenuButtons items();                               // of the page of what she has
     void turn_text_page(bool forward);                    // of the long text there. @ 0x00473EA8, 0x00479D08
+    BigMenuButtons weapons();                             // for what she fires, but the fourth
+    void show_weapons(bool at_once);                      // which there are, and which fires. @ 0x0048AE28
     BigMenuButtons areas();                               // of the map of the world
     void show_known_areas();                              // on it, those where she has been, and their elevators. @ 0x0014F5AC
     // The ride's: its elevator on that map, by its name there, and which way it goes. @ 0x0047621C
@@ -183,6 +186,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CSprite> m_samus_on_map;                      // +0x1678
     PartRef<CDisplayObjectContainer> m_status_core;       // +0x16DC
     std::array<BigMenuButton, 19> m_items;                // +0x16E0, of kStatusItems, each with its picture as the mark
+    std::array<BigMenuButton, 4> m_weapons;               // +0x3C0, for what she fires, each with its picture as the mark
+    std::array<WeaponGroup, 2> m_weapon_groups;           // +0x3B8, those of Samus's and the third, which is the ball's
     PartRef<CDisplayObjectContainer> m_list;              // +0x2014, the legend's
     std::array<CSprite*, kLegendSigns> m_list_rows{};     // +0x2018, each sign's strip, text and picture
     std::array<CLabel*, kLegendSigns> m_list_texts{};     // +0x2094
@@ -231,6 +236,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_aeion_clear = -1;                             // +0x2574, how much of the bar and the cross isn't seen meanwhile
     bool m_elevator_was_shown = false;                    // +0x2578
     bool m_elevator_goes_down = false;                    // +0x2579
+    const CGun* m_shown_gun = nullptr;                    // +0x2484, the one that fired as they were last looked at; only compared
+    bool m_shows_power_bombs = false;                     // +0x258C, the third weapon button does, while missiles are readied
+    bool m_power_bombs_rise = true;                       // +0x258D, its light
+    float m_power_bombs_light = 0;                        // +0x2590, 0 to 0.2
     PartRef<CSprite> m_elevator;                          // +0x257C
     bool m_tells_of_skip = false;                         // +0x2594
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
@@ -290,6 +299,10 @@ class CIngameMenu : public CDisplayObjectContainer {
     void write_energy(float energy, bool without_alarm);  // @ 0x0049CE54
     void choose_alarm(int32_t energy);                    // @ 0x0016A0A8
     void stop_alarm();
+    // In ingame_menu_weapons.cpp.
+    void find_weapons();                                  // in the menu's start
+    void step_weapon_groups(float seconds);               // @ 0x0049C12C
+    void step_weapons(float seconds);                     // of 0x0044CC48
     // In ingame_menu_ammo.cpp.
     void write_ammo(size_t kind);
     void step_ammo(size_t kind, float seconds);           // @ 0x0047FBC4

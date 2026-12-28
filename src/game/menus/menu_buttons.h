@@ -102,6 +102,13 @@ inline constexpr Color kSmallButtonColors[10] = {
     {1, 2, 4, 1},                // @ 0x00794994
 };
 
+// The buttons for what she fires that stand together: Samus's, or the ball's. The one that doesn't play is dimmed.
+struct WeaponGroup {
+    PartRef<CDisplayObjectContainer> m_all;
+    bool m_dims = false;   // +0x2580, +0x2581
+    float m_alpha = 1;     // +0x2584, +0x2588, 0.4 to 1
+};
+
 // How wide the two lines are, and where: their middle, how far above the top, and one from the other.
 struct LinePlace {
     float narrow, rest, wide, across, above, apart;
@@ -142,12 +149,15 @@ struct BigMenuButtons {
     void step(BigMenuButton& button, float seconds);
     // The same for an area of the map, which flashes and glows in another time. @ 0x004916D4
     void step_area(BigMenuButton& area, float seconds);
+    // The same for one of the buttons for what she fires, whose flash goes by the time before the step. `stands`: it keeps the look that it has, once it has flashed. @ 0x00475A00
+    void step_weapon(BigMenuButton& button, float seconds, bool stands);
     // The two lines around the chosen one. @ 0x004DA958, 0x00492EDC
     void step_lines() const;
 
- private:
     void choose(BigMenuButton& button, bool at_once, bool accepted);   // @ 0x004D6F38, 0x00491260
     void turn_off(BigMenuButton& button);
+
+ private:
     void turn_others_off(const BigMenuButton& button);
 };
 

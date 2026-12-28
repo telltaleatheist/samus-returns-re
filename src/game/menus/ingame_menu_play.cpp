@@ -51,10 +51,11 @@ void CIngameMenu::go_on_to_play() {
     m_play_follows = false;
 }
 
-// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the weapons (0x0048AE28), the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
+// From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
 void CIngameMenu::enter_hud() {
     if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
     settle_hud();
+    show_weapons(true);
     g_menus->set_focus(this, false);
 }
 
@@ -76,6 +77,7 @@ void CIngameMenu::show_hud_again() {
     enable(false, m_highlight_top, m_highlight_bottom, m_top_fade);
     enable(true, m_circle);
     set_alpha(m_circle.get(), 0);
+    show_weapons(true);
     g_menus->set_focus(this, false);
 }
 
@@ -94,7 +96,7 @@ void CIngameMenu::step_message(float seconds) {
     m_message.step_buttons(seconds);
 }
 
-// Left out: the map, the panels' lock (0x0049BB2C), the weapons (0x0049C12C, 0x00475A00), the signs for what was found (0x00480128, 0x0047BB30), the
+// Left out: the map, the panels' lock (0x0049BB2C), the signs for what was found (0x00480128, 0x0047BB30), the
 // reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the count of Metroids (0x004787D8).
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
@@ -102,8 +104,10 @@ void CIngameMenu::step_hud(float seconds) {
         m_play_follows = true;
         return;
     }
+    step_weapon_groups(seconds);
     step_message(seconds);
     step_aeion_back(seconds);
+    step_weapons(seconds);
     if (m_is_changing) return;
     m_tutorial.step(seconds);
     step_energy(seconds);

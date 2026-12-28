@@ -982,11 +982,20 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 
   Ours has it all, preserved. What calls `OnContinuousDamageStart` in the end is a tsumuri's trail ([attacks.md](attacks.md)).
 
+- **The buttons for what she fires** (`ingame_menu_weapons.cpp`) stand at the right of the 3DS's lower screen, one below the other: two of Samus's and, apart from them, the ball's.
+  - **Which there are** (0x48AE28): the first gun of each of her three groups of beams; while missiles are readied, her three other guns instead. One that she hasn't is a dark frame without a picture. A gun's picture is `Icon_` and its name.
+  - **When it looks:** as play begins or goes on after a menu, when another gun fires from now on (0x4F888C, told by 0x2A9680, but not as the ball becomes Samus or she the ball), when she gets the Ice Beam, the Grapple Beam or Super Missiles
+    (0x4FA29C), and when a script asks (`UpdateWeaponsSelector`).
+  - **The lit one** is the gun that fires. It flashes for 0.6 seconds as it is chosen, then comes and goes, as a menu's button does (0x475A00); while the ball plays it stands still.
+  - **What can't be used now** is dimmed to 0.4, three a second (0x49C12C): Samus's two while the ball plays, the third while she doesn't. While missiles are readied the third shows her Power Bombs, if she has some and no third such gun, and then it
+    is dimmed for Samus and glows for the ball.
+  - `weapon_buttons_of_the_dump` compares all of it with the original's code, with drawn guns.
+
 **Not ported**, and not seen in ours:
 
-- what the HUD does when she readies another beam (0x4F888C, 0x4F9A28);
+- the Beam Burst's button, which takes the place of the first two for what she fires, and what tells the HUD that it begins and ends (0x4F9A28);
 - of the cross of the abilities: how a refusal flashes (0x4F7804), how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
-- the choice of weapons at the side (0x48AE28, 0x475A00, 0x49C12C), and the map (0x4966CC, 0x5089BC, 0x4A4138);
+- the map (0x4966CC, 0x5089BC, 0x4A4138);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
 - the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;

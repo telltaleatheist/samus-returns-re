@@ -343,15 +343,15 @@ bool CGunComponent::select_second(const StringId& name) {
 }
 
 // Left out: what the touch screen shows of it (0x001F452C).
-void CGunComponent::use_second(bool second) {
+void CGunComponent::use_second(bool second, bool tells) {
     const CEntity* const samus = game_entities().m_first_player.get();
-    if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) hers->use_second(second);
+    if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) hers->use_second(second, std::exchange(tells, false));
     m_first_asked = !second;
     if (!m_second || !m_gun || m_gun->m_in_use != second || !m_second->is_owned()) return;
     put_down(second ? static_cast<CGun*>(m_gun) : m_second);
     m_uses_first = !second;
     if (second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
-    take(*in_use());
+    take(*in_use(), tells);
     m_second_readied = true;
 }
 
@@ -378,9 +378,10 @@ void CGunComponent::next_gun() {
 }
 
 // Left out: with the ability that fires in bursts +0xB0 is 2 (0x002A8E1C).
-void CGunComponent::take(CGun& gun) {
+void CGunComponent::take(CGun& gun, bool tells) {
     gun.taken(*this);
     mB0 = 1;
+    if (tells && g_game) g_game->m_gun_listeners.tell();
 }
 
 void CGunComponent::put_down(CGun* gun) {
@@ -418,7 +419,7 @@ void CGunComponent::begins_to_play(CEntity* before) {
     renew();
     const auto* const other = before ? dynamic_cast<const CGunComponent*>(before->part(StringId("GUN"))) : nullptr;
     if (!other) return;
-    use_second(m_second && m_second->is_owned() && !other->m_first_asked);
+    use_second(m_second && m_second->is_owned() && !other->m_first_asked, false);
     script::call("guicallbacks.OnPlayerSecondaryGunsChanged");
     mDA = other->mDA;
 }

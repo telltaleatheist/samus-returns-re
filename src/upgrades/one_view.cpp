@@ -5,10 +5,13 @@
 
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_parts.h"
 #include "game/world/cutscene.h"
+#include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 
 namespace msr {
 
@@ -17,8 +20,11 @@ using namespace game;
 namespace {
 
 constexpr ViewRect kWhole = {0, 0, 320, 240};
-constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
+constexpr ViewRect kHud = {52, 0, 198, 64};          // the panel with energy, missiles and Aeion, and what comes to its right as she gets more
 constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
+constexpr ViewRect kWeapon = {251, 11, 68, 68};       // the first button for what she fires, at the right of the 3DS's screen; the two others hang below it
+constexpr int kWeaponRow = 75;
+constexpr ViewRect kWeaponHere = {54, 18, 24, 24};    // of kHud: left of the missiles, where nothing else is
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
 constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
 constexpr float kUpperAspect = 400.0f / 240.0f;
@@ -41,6 +47,17 @@ CIngameMenu* menu_of_play() { return g_game ? static_cast<CIngameMenu*>(g_game->
 
 // One that can't be skipped: the HUD stays on the lower screen meanwhile, and would lie over the scene here.
 bool cutscene_that_stays() { return g_cutscenes.plays() && !g_cutscenes.take().m_can_be_skipped && g_cutscenes.take().is_played(); }
+
+// Which of the buttons for what she fires is lit, once there is a beam to choose; -1: none is to be seen.
+int lit_weapon() {
+    const CIngameMenu* const menu = menu_of_play();
+    const CEntity* const samus = game_entities().m_first_player.get();
+    const auto* const guns = samus ? dynamic_cast<const CGunComponent*>(samus->way(Way::kGun)) : nullptr;
+    if (!menu || !guns || std::ranges::count_if(guns->m_groups, [](const auto& group) { return !group.empty() && group[0]->is_owned(); }) < 2) return -1;
+    for (int i = 0; i < 3; ++i)
+        if (&menu->m_weapons[i] == menu->m_chosen) return i;
+    return -1;
+}
 
 Shown what_is_shown() {
     if (!g_game || !g_game->m_mode) return Shown::kLoading;
@@ -143,6 +160,11 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         ViewRect below = sized(kCross, settings_.hud_size);
         keep_inside(to, has_cross ? below.height : 0);
         all.push_back({kHud, to});
+        if (const int lit = lit_weapon(); lit >= 0) {
+            ViewRect weapon = sized(kWeaponHere, settings_.hud_size);
+            weapon.x = to.x + part_of((kWeaponHere.x - kHud.x) * point, settings_.hud_size), weapon.y = to.y + part_of((kWeaponHere.y - kHud.y) * point, settings_.hud_size);
+            all.push_back({{kWeapon.x, kWeapon.y + lit * kWeaponRow, kWeapon.width, kWeapon.height}, weapon});
+        }
         if (!has_cross) return all;
         below.x = to.x, below.y = to.y + to.height;
         all.push_back({kCross, below});

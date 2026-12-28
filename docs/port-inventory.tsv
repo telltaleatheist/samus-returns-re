@@ -15069,7 +15069,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004743A4	196	20		815	gui	high	file 815: between 004741DC and 00474468			
 00474468	1128	56		815	gui	high	file 815: reads its variable 00755588	src/game/menus/menu_buttons.cpp	ingame_menu_of_the_dump	
 004748D0	4400	40		815	gui	high	file 815: reads its variable 00795118			
-00475A00	1672	44		815	gui	high	file 815: between 004748D0 and 00476088			
+00475A00	1672	44		815	gui	high	file 815: between 004748D0 and 00476088	src/game/menus/menu_buttons.cpp step_weapon	weapon_buttons_of_the_dump	
 00476088	156	24		815	gui	high	file 815: reads its variable 00755560	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::accept_world_map	world_map_page_of_the_dump pause_in_play	
 00476124	144	20		815	gui	high	file 815: reads its variable 00755564	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::go_back_world_map	world_map_page_of_the_dump pause_in_play	
 004761B4	52			815	gui	high	file 815: between 00476124 and 00476C04			
@@ -15200,7 +15200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0048A420	484	32		852	samus	high	file 852: reads its variable 00799030			
 0048A604	1724	120		815	gui	high	file 815: reads its variable 007951F4	src/game/menus/message_window.cpp MessageWindow::step	message_window_of_the_dump new_game_in_play	
 0048ACC0	360	16		815	gui	high	file 815: between 0048A604 and 0048AE28	src/game/menus/ingame_menu_aeion.cpp CIngameMenu::step_aeion_back	hud_of_the_dump	
-0048AE28	3808	52		815	gui	high	file 815: reads its variable 00795320			
+0048AE28	3808	52		815	gui	high	file 815: reads its variable 00795320	src/game/menus/ingame_menu_weapons.cpp show_weapons	weapon_buttons_of_the_dump, lower_screen_in_play	
 0048BD08	644	24		815	gui	high	file 815: between 0048AE28 and 0048C004	src/game/menus/ingame_menu_world_map.cpp CIngameMenu::change_world_map_a	world_map_page_of_the_dump pause_in_play	
 0048BF8C	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
 0048BF90	4			815	gui	high	file 815: between 0048AE28 and 0048C004			
@@ -15328,7 +15328,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049BAD8	28			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::let_play_follow	hud_of_the_dump	
 0049BAF4	56	8		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049BB2C	1536	20		815	gui	high	file 815: between 0049B034 and 0049C714			
-0049C12C	816	48		815	gui	high	file 815: between 0049B034 and 0049C714			
+0049C12C	816	48		815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_weapons.cpp step_weapon_groups	weapon_buttons_of_the_dump	
 0049C45C	644	24		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049C6E0	52			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu.cpp CIngameMenu::end_change	new_item_pages_of_the_dump pause_in_play	
 0049C714	156	20		815	gui	high	file 815: reads its variable 00755560			
@@ -16091,7 +16091,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004F866C	16			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F867C	192	68		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::leave_low_energy	hud_of_the_dump	
 004F873C	336	80		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::step_low_energy	hud_of_the_dump	
-004F888C	40			945	gui	high	file 945: between 004F7CC8 and 004F8930			
+004F888C	40			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp show_weapons	weapon_buttons_of_the_dump, lower_screen_in_play	
 004F88B4	8			945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::change_harm	hud_of_the_dump	
 004F88BC	68	4		945	gui	high	file 945: between 004F7CC8 and 004F8930	src/game/menus/hud.cpp CHUD::on_start	hud_of_the_dump	
 004F8900	48			945	gui	high	file 945: between 004F7CC8 and 004F8930			004F8930

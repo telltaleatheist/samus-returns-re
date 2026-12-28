@@ -70,10 +70,12 @@ class CHUD : public CDisplayObjectContainer {
     void leave_low_energy();                              // @ 0x004F8680
     bool show_aeion();                                    // of the one who plays. @ 0x004FB15C
     void show_ammo();                                     // @ 0x004F9A64
+    void show_weapons(bool at_once);                      // the menu's buttons for what she fires
     void hear_of_item(const ItemChange& change);          // @ 0x004FA29C
 
     Listeners<const ItemChange&>::Listener m_hears_items; // +0x13C
     Listeners<>::Listener m_hears_second_gun;             // +0x14C
+    Listeners<>::Listener m_hears_gun;                    // +0x15C
     Listeners<>::Listener m_hears_aeion;                  // +0x19C
     Listeners<>::Listener m_hears_life;                   // +0x18C
 };

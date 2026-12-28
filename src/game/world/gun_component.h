@@ -35,7 +35,7 @@ class CGunComponent : public CComponent {
 
     CGun* in_use() const { return m_uses_first ? static_cast<CGun*>(m_gun) : m_second; }   // the one that fires. @ 0x002A8AFC
     // The secondary gun fires from now on, or the primary one again. Samus's own part is told too, when this is the ball's. @ 0x002A8C14
-    void use_second(bool second);
+    void use_second(bool second, bool tells = true);
     void next_gun();                                 // of those that fire now, the next one that she has: the button "SwitchGun". @ 0x002AABEC
     // To the first gun of a group, by its name. False when there is none, she doesn't have it, or it is in use already. @ 0x002AD648
     bool select(const StringId& name);
@@ -97,7 +97,7 @@ class CGunComponent : public CComponent {
     void recoil_as_action_says();                    // inline at 0x002AC270, 0x002ABEAC
     bool is_full() const;                            // the same, and at 0x002ABAB4
     FireKind how() const;                            // inline at 0x002AC270, 0x002ABEAC
-    void take(CGun& gun);                            // vtable +0x94, less the displays and the sound. @ 0x002A9680
+    void take(CGun& gun, bool tells = true);                   // vtable +0x94, less the displays and the sound. @ 0x002A9680
     void put_down(CGun* gun);                        // vtable +0x98. @ 0x002AA838
     void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
     void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0

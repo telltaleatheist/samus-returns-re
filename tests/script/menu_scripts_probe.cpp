@@ -48,6 +48,7 @@
 #include "game/text/texts.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/ability_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -55,6 +56,7 @@
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
+#include "game/world/samus_movement.h"
 #include "game/world/special_energy_component.h"
 
 using namespace msr;
@@ -865,6 +867,49 @@ void take_guns(const std::vector<std::string>& part) {
     }
 }
 
+// The guns for weapon_buttons.py: who plays, whether missiles are readied, which beams and which others she has, which of them is in use, and her Power Bombs.
+void take_weapons(const std::vector<std::string>& part) {
+    static CEntity samus;
+    static CGunComponent guns;
+    static CInventoryComponent items;
+    static CSamusMovement walks;
+    static CMorphBallMovement rolls;
+    static constexpr const char *kBeams[] = {"PowerBeam", "IceBeam", "GrappleBeam"}, *kSeconds[] = {"Missile", "SuperMissile", "Third"};
+    CEntity& player = players_life->player;
+    player.ways[size_t(Way::kInventory)] = &items;
+    player.ways[size_t(Way::kPlayerMovement)] = part[1] == "samus" ? static_cast<CComponent*>(&walks) : &rolls;
+    samus.ways[size_t(Way::kGun)] = &guns;
+    game_entities().m_first_player = EntityHandle(&samus);
+    game_entities().m_second_player = EntityHandle(&samus);
+    const auto is = [&](CGun& gun, const char* name, bool there) {
+        const StringId item((std::string("ITEM_OF_") + name).c_str());
+        gun.m_name = StringId(name), gun.m_item = item, gun.m_entity = &player;
+        items.set(item, there);
+    };
+    guns.m_groups.resize(3), guns.m_seconds.resize(part[4].size());
+    for (size_t i = 0; i < 3; ++i) {
+        if (guns.m_groups[i].empty()) guns.m_groups[i].push_back(std::make_unique<CPowerBeamGun>());
+        is(*guns.m_groups[i][0], kBeams[i], part[3][i] == '1');
+    }
+    for (size_t i = 0; i < part[4].size(); ++i) {
+        if (!guns.m_seconds[i]) guns.m_seconds[i] = std::make_unique<CMissileGun>();
+        is(*guns.m_seconds[i], kSeconds[i], part[4][i] == '1');
+    }
+    items.set(StringId("ITEM_WEAPON_POWER_BOMB_MAX"), std::stof(part[7]));
+    guns.m_gun = guns.m_groups[std::stoi(part[5])][0].get(), guns.m_second = guns.m_seconds[std::stoi(part[6])].get(), guns.m_uses_first = part[2] == "0";
+}
+
+void look_at_weapons(CIngameMenu& m) {
+    const auto at = std::ranges::find_if(m.m_weapons, [&m](const BigMenuButton& each) { return &each == m.m_chosen; });
+    std::printf("weapons %d %d %d %d %d", at == m.m_weapons.end() ? -1 : int(at - m.m_weapons.begin()), m.m_weapon_groups[0].m_dims, m.m_weapon_groups[1].m_dims, m.m_shows_power_bombs,
+                m.m_power_bombs_rise);
+    for (const float x : {m.m_weapon_groups[0].m_alpha, m.m_weapon_groups[1].m_alpha, m.m_power_bombs_light, m.m_state_seconds}) show(x);
+    std::printf("\n");
+    for (const char* const group : {"SamusWeapons", "MorphWeapons"}) show_ingame_part(std::string("SideComposition.") + group);
+    for (int i = 1; i <= 4; ++i)
+        for (const char* const its : {"Base", "Icon"}) show_ingame_part("SideComposition." + std::string(i == 3 ? "Morph" : "Samus") + "Weapons.Weapon" + std::to_string(i) + its);
+}
+
 void set_cutscene(bool plays) {
     g_drawer->m_in_cutscene = plays;
     g_cutscenes.end();
@@ -1211,6 +1256,14 @@ int main() {
             ingame_menu(ingame).m_aeion_cost_alpha = part.size() > 5 ? std::stof(part[5]) : 0;
         } else if (what == "hud_pauses") {
             g_menus->m_pauses_game = part[1] == "1", g_menus->m_pauses_game_too = part[2] == "1";
+        } else if (what == "weapon_guns") {
+            take_weapons(part);
+        } else if (what == "weapon_hears") {
+            g_game->m_gun_listeners.tell();
+        } else if (what == "weapon_look") {
+            look_at_weapons(ingame_menu(ingame));
+        } else if (what == "weapon_steps") {
+            for (int i = std::stoi(part[1]); i > 0; --i) ingame_menu(ingame).step(0.0625f), look_at_weapons(ingame_menu(ingame));
         } else if (what == "hud_fires") {
             take_guns(part);
         } else if (what == "hud_cutscene") {

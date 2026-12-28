@@ -38,7 +38,7 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 - **R2 is R with the second button touched.** While it is held her input part hears R, and as soon as the missiles are ready the Super Missiles are chosen; when it is let go the missiles are chosen again, so that R1 is theirs alone. Without Super Missiles, and as the ball, it does nothing.
 - **The click is the game's own action `SwitchGun`,** which has a button that the 3DS doesn't have ([input.md](input.md)). It goes to the next group of beams that she has: the main beam, the Ice Beam, the Grapple Beam and around. While missiles are ready it goes through those.
 - **Not ported,** so their buttons do nothing yet: the Super Missile (`CSuperMissileGun`, its file 4,716 bytes of which 2,616 are ported; `CSuperMissileMovement`, 840), and the Grapple Beam (its gun's file 4,280 bytes, 744 ported; the beam's 10,432, 788; the points' 5,936, none; Samus's movement on it 16,288, 3,344).
-- **What the HUD shows of it:** which kind of missile a shot would use up is marked ([menus.md](menus.md), "The HUD"). Which beam is chosen the original showed by the weapon buttons (0x48AE28, 0x475A00, 0x49C12C), which aren't ported.
+- **What the HUD shows of it:** which kind of missile a shot would use up is marked ([menus.md](menus.md), "The HUD"). What she fires is shown by the button of the 3DS that is lit, small and left of the missiles, once she has a beam besides the main one: the beam, and while missiles are readied their picture. With the main beam alone nothing is shown. As the ball it is dimmed, as on the 3DS. The other buttons are only on the lower screen as the 3DS has it.
 
 ## Tests
 

@@ -138,7 +138,7 @@ void CIngameMenu::hide_rest() {
     const auto is_unseen = [&](uint32_t name) { return name == "IngameMinimap"_name || (m_ground_unseen && (name == "Background"_name || name == "BackgroundLogo"_name)); };
     const bool asks = m_state != kResting && m_state != kPlay;
     for (const WidgetNode* n = screen->m_children.m_first; n; n = n->m_next)
-        if (n->m_widget != m_top_fade.get() && n->m_widget != m_windows.get() && n->m_widget != m_skip_text.get()) n->m_widget->set_visible(n->m_widget == m_of_play[0].get() || (asks && !is_unseen(n->m_widget->m_name.hash())));
+        if (n->m_widget != m_top_fade.get() && n->m_widget != m_windows.get() && n->m_widget != m_skip_text.get()) n->m_widget->set_visible(n->m_widget == m_of_play[0].get() || n->m_widget == m_of_play[2].get() || (asks && !is_unseen(n->m_widget->m_name.hash())));
 }
 
 void CIngameMenu::hide_parts_of_hud() {
@@ -147,6 +147,7 @@ void CIngameMenu::hide_parts_of_hud() {
             n->m_widget->set_visible(std::find(names.begin(), names.end(), n->m_widget->m_name.hash()) != names.end());
     };
     const auto* const upper = part_of<CDisplayObjectContainer>(m_composition.get(), "UpperComposition");
+    keep(part_of<CDisplayObjectContainer>(m_composition.get(), "SideComposition"), {"SamusWeapons"_name, "MorphWeapons"_name});
     keep(upper, {"StatusComposition"_name, "SpecialAbilitiesIconsComposition"_name});
     keep(part_of<CDisplayObjectContainer>(upper, "StatusComposition"), {"EnergyCounter"_name, "EnergyFlare"_name, "EnergyTanksContainerComposition"_name, "SpecialEnergyBarComponents"_name, "FlareSE"_name,
         "SGC_Missile"_name, "MissilesFlare"_name, "SGI_Missile"_name, "MissilesSelection"_name, "SGC_SuperMissile"_name, "SuperMissilesFlare"_name, "SGI_SuperMissile"_name,

@@ -92,11 +92,13 @@ void CHUD::on_start() {
     change_harm(Harm::kNone);                            // in 0x004F952C
     m_hears_items = {this, [](void* who, const ItemChange& change) { return static_cast<CHUD*>(who)->hear_of_item(change), true; }};
     m_hears_second_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_ammo(), true; }};   // @ 0x004F9A54
+    m_hears_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_weapons(false), true; }};   // @ 0x004F888C
     m_hears_life = {this, [](void* who) { return static_cast<CHUD*>(who)->show_energy(false), true; }};   // @ 0x004F88BC
     m_hears_aeion = {this, [](void* who) { return static_cast<CHUD*>(who)->show_aeion(); }};
     if (!g_game) return;                                 // FIX (A): there is no game in some tests
     g_game->m_item_listeners.add(m_hears_items);
     g_game->m_second_gun_listeners.add(m_hears_second_gun);
+    g_game->m_gun_listeners.add(m_hears_gun);
     g_game->m_life_listeners.add(m_hears_life);
     g_game->m_aeion_listeners.add(m_hears_aeion);
 }
@@ -105,13 +107,20 @@ CHUD::~CHUD() {
     if (!g_game) return;
     g_game->m_item_listeners.remove(m_hears_items);
     g_game->m_second_gun_listeners.remove(m_hears_second_gun);
+    g_game->m_gun_listeners.remove(m_hears_gun);
     g_game->m_life_listeners.remove(m_hears_life);
     g_game->m_aeion_listeners.remove(m_hears_aeion);
 }
 
-// Left out: the Metroid DNA (0x004F7B4C) and the beams and missiles (0x0048AE28).
+// Left out: the Metroid DNA (0x004F7B4C).
 void CHUD::hear_of_item(const ItemChange& change) {
-    if (change.item == "ITEM_MAX_LIFE"_name) show_energy(false);
+    switch (change.item) {
+        case "ITEM_MAX_LIFE"_name: show_energy(false); break;
+        case "ITEM_WEAPON_ICE_BEAM"_name: case "ITEM_WEAPON_GRAPPLE_BEAM"_name: case "ITEM_WEAPON_SUPER_MISSILE_MAX"_name:
+            if (m_menu) m_menu->show_weapons(false);
+            break;
+        default: break;
+    }
 }
 
 void CHUD::show_energy(bool always) {
@@ -267,6 +276,10 @@ void CHUD::step_ability_signs() {
 }
 
 // The kind that a shot would use up now stands out.
+void CHUD::show_weapons(bool at_once) {
+    if (m_menu) m_menu->show_weapons(at_once);
+}
+
 void CHUD::show_ammo() {
     const CEntity* const player = g_game ? game_entities().m_player.get() : nullptr;
     if (!player || !std::ranges::all_of(m_ammo, [](const Ammo& each) { return each.m_icon.get() && each.m_counter.get(); })) return;
@@ -311,6 +324,7 @@ CallAnswer CHUD::call(uint32_t name, const CallArguments* arguments) {
             break;
         case "UpdatePlayerSpecialEnergy"_name: show_aeion(); break;
         case "UpdateSecondaryGunsInfo"_name: show_ammo(); break;
+        case "UpdateWeaponsSelector"_name: show_weapons(true); break;
         case "UpdateAbilitySelector"_name: show_abilities(); break;
         case "OnContinuousDamageStart"_name:
             if (!m_harm_goes_on) m_harm_goes_on = true, choose_harm();
