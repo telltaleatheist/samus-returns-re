@@ -31,10 +31,13 @@ public:
     ViewRect map_place(const ViewRect& view, int width) const;                       // between the bars of the opened pause menu, `width` percent of the view; empty: no menu is there
 
 private:
+    void see_question();
+
     ViewSettings settings_;
     Shown shown_ = Shown::kNothing;
     bool goes_through_door_ = false;
     float ground_ = 0;
+    float question_top_ = 0, question_right_ = 0;   // of the window that asks before this ride, from the middle of the view and in its heights; 0: none did
 };
 
 extern const OneView* g_one_view;   // the one of the game that runs, or null

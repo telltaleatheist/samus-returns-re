@@ -9,7 +9,7 @@ The game knows nothing of it: it draws both screens as before, and touches neith
 | the title | the line that says what to press | below the game's name, `title_down` |
 | a cutscene, once START was pressed | the line that says that START skips it: the game's own text, in which the player's button stands where the 3DS's START has its picture ([texts.md](texts.md), "Buttons") | low in the middle, `skip_down`, but never over the view's edge |
 | the files, the story, the pause menu, the questions after her death | all of it | the middle, and the view is darkened under it. Between the bars of the opened pause menu, where the 3DS has its map, lies our whole one ([map-view.md](map-view.md)), and over its corner, as there, what was found in the area |
-| an elevator's ride | the map of the world | the upper right corner, on a dark ground of its own |
+| an elevator's ride | the map of the world | the upper right corner, on a dark ground of its own; smaller than `ride_size` where the question before the ride would lie under it, and then as small until the ride's end |
 | the program's start, a level that loads | all of it | the middle. No level of ours takes a step to load, so nothing of it is seen |
 
 - **Messages** are on the upper screen in the original too, so nothing is done for them.

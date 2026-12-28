@@ -8,6 +8,7 @@
 #include "game/world/elevator_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/hazardous_pool.h"
+#include "upgrades/one_view.h"
 
 namespace {
 
@@ -189,6 +190,14 @@ const std::vector<Part> kParts = {
         if (!walks_onto(since, kUpper)) return false;
         check(menu().m_state == CIngameMenu::kRide && menu().m_message.m_yes_function == "Usable.OnDialogAccepted", "it asks, and the map of the world is there");
         check(is_seen(menu().m_windows.get()) && is_seen(menu().m_message.m_window.get()) && is_seen(menu().m_middle.get()), "both can be seen");
+        const CDisplayObject& corner = *menu().m_message.m_pieces[MessageWindow::kTopRight].get();
+        const Vector2 question = corner.m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin);
+        for (const ViewRect view : {ViewRect{0, 0, 1920, 1080}, ViewRect{60, 0, 1800, 1080}, ViewRect{0, 0, 1278, 720}, ViewRect{0, 100, 1440, 1080}}) {
+            const ViewRect map = g_one_view->parts(view)[0].to;
+            const float right = float(view.x) + float(view.width) / 2 + (question.x + corner.m_own.m_size.x - 0.5f) * 400 / 240 * float(view.height), top = float(view.y) + question.y * float(view.height);
+            check(map.x + map.width <= view.x + view.width && map.y >= view.y && (float(map.x) > right || float(map.y + map.height) < top) && map.height * 5 > view.height,
+                  "the map is clear of the question in a view of " + std::to_string(view.width) + " by " + std::to_string(view.height));
+        }
         save("elevator_asks");
         return true;
     }},
@@ -252,4 +261,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("elevator-in-play", 4200, 37); }
+int main() { return play("elevator-in-play", 4200, 41); }

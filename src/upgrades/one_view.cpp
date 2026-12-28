@@ -20,8 +20,11 @@ constexpr ViewRect kHud = {52, 0, 268, 64};          // the panel with energy, m
 constexpr ViewRect kCross = {0, 0, 55, 60};           // of her abilities, at the left of that on the 3DS, and below it here
 constexpr ViewRect kPressStart = {0, 100, 320, 40};
 constexpr ViewRect kSkip = {20, 90, 280, 60};         // the text that START skips a cutscene
+constexpr float kUpperAspect = 400.0f / 240.0f;
 constexpr ViewRect kFound = {4, 34, 80, 26};          // what was found in the area, which lies on the map
 constexpr double kBarHeight = 13.5;                   // in percent of the lower screen: the bar above and the one below, and a little more
+constexpr int kLeastRide = 10;                       // in percent, as in the settings
+constexpr double kGap = 0.01;                        // between the question and the map of the world, in heights of the view
 constexpr float kGroundStep = 0.125f;                // it comes and goes in a quarter of a second
 constexpr int32_t kLastOfTitle = 12;                 // the main menu's states 11 and 12
 
@@ -67,9 +70,21 @@ void OneView::step(const MapView& map) {
             if (auto* const part = part_of<CDisplayObject>(menu->m_composition.get(), name)) part->set_visible(false);
         if (auto* const circle = menu->m_circle.get()) circle->set_visible(shown_ != Shown::kTitle);   // only a strip of the title's screen is seen
     }
+    see_question();
     const float wanted = float(shown_ == Shown::kMenu ? settings_.menu_ground : shown_ == Shown::kRide ? settings_.ride_ground : 0) / 100;
     if (shown_ != before && (shown_ == Shown::kRide || before == Shown::kRide)) ground_ = 0;   // it has another place
     ground_ += std::clamp(wanted - ground_, -kGroundStep, kGroundStep);
+}
+
+// The window may still grow as its text's buttons change, and once it has gone the map stays as it is until the ride's end.
+void OneView::see_question() {
+    if (shown_ != Shown::kRide) return void(question_top_ = question_right_ = 0);
+    const MessageWindow& window = menu_of_play()->m_message;
+    const CDisplayObject* const last = window.m_pieces[MessageWindow::kTopRight].get();
+    if (!window.m_is_open || !last) return;
+    const Vector2 corner = last->m_own.place_of_edge(Edge::kOrigin, Edge::kOrigin);
+    question_right_ = std::max(question_right_, (corner.x + last->m_own.m_size.x - 0.5f) * kUpperAspect);
+    question_top_ = std::max(question_top_, 0.5f - corner.y);
 }
 
 void OneView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) const {
@@ -136,8 +151,14 @@ std::vector<TouchPart> OneView::parts(const ViewRect& view) const {
         return {{kPressStart, to}};
     }
     if (shown_ == Shown::kRide) {
-        ViewRect to = sized(kWhole, settings_.ride_size);
-        to.x += view.width - to.width - part_of(view.width, settings_.ride_across), to.y += part_of(view.height, settings_.ride_down);
+        const int from_right = part_of(view.width, settings_.ride_across), from_top = part_of(view.height, settings_.ride_down);
+        int size = settings_.ride_size;
+        if (question_right_ > 0) {                   // clear of the question: beside it or above it, whichever leaves the map larger
+            const double beside = (view.width / 2.0 - from_right) / view.height - double(question_right_) - kGap, above = 0.5 - double(from_top) / view.height - double(question_top_) - kGap;
+            size = std::min(size, std::max(kLeastRide, int(100 * std::max(beside * kWhole.height / kWhole.width, above))));
+        }
+        ViewRect to = sized(kWhole, size);
+        to.x += view.width - to.width - from_right, to.y += from_top;
         return {{kWhole, to}};
     }
     ViewRect to = sized(kWhole, settings_.menu_size);

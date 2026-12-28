@@ -356,6 +356,7 @@ struct Lies {
 };
 constexpr Lies kLies[] = {{"nothing", {}, {}, 0}, {"hud", {52, 0, 268, 64}, {78, 22, 905, 216}, 0}, {"title", {0, 100, 320, 40}, {240, 796, 1440, 180}, 0},
                           {"menu", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0.7f}, {"ride", {0, 0, 320, 240}, {1176, 32, 648, 486}, 0.55f}, {"loading", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0}};
+constexpr ViewRect kRideAsked{1349, 32, 475, 356};    // smaller, so that it is clear of the elevator's question, from there to the ride's end
 std::string came;                                    // which came one after another since it was last asked for
 
 void look_at_view() {
@@ -363,7 +364,10 @@ void look_at_view() {
     static uint32_t since_then = 0;
     if (!g_one_view) return;
     const int now_shown = int(g_one_view->shown());
-    const Lies& wanted = kLies[now_shown];
+    Lies wanted = kLies[now_shown];
+    static bool asked = false;
+    asked = wanted.name == std::string("ride") && (asked || message_is_open());
+    if (asked) wanted.to = kRideAsked;
     if (now_shown != before) came += (came.empty() ? "" : " ") + std::string(wanted.name), before = now_shown, since_then = 0;
     const auto parts = g_one_view->parts({60, 0, 1800, 1080});
     const auto same = [](const ViewRect& a, const ViewRect& b) { return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height; };
