@@ -123,6 +123,10 @@ bool all_are_right(const CSpawnGroupComponent& group) {
         const Vector3 wanted = (*point)->m_on_ground ? ground_under(*one, (*point)->entity->place.place()) : (*point)->entity->place.place(), at = one->place.place();
         const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(one->way(Way::kModelUpdater));
         const bool walks = dynamic_cast<const CHornoadAIComponent*>(one->way(Way::kAI)) || dynamic_cast<const CGravittAIComponent*>(one->way(Way::kAI)), on_walls = dynamic_cast<const CMoheekAIComponent*>(one->way(Way::kAI));
+        if (one->actor_class->name == StringId("rockicicle")) {     // it has let go since: straight down
+            if (at.x != wanted.x || !(at.y < wanted.y - 1) || std::abs(at.z - wanted.z) > 0.01f || !one->on || !one->steps_taken) return false;
+            continue;
+        }
         if (walks || on_walls ? std::abs(at.x - wanted.x) > 500 || std::abs(at.y - wanted.y) > (on_walls ? 500 : 100) : at.x != wanted.x || std::abs(at.y - wanted.y) > 0.1f || at.z != wanted.z) return false;
         if (!one->on || one->group != game_entities().m_scenario || !one->steps_taken || !model || !model->m_held) return false;
     }
