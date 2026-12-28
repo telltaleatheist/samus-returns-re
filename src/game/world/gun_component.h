@@ -14,6 +14,9 @@
 namespace msr::game {
 
 class CFireComponent;
+struct HeldEffect;
+struct Touch;
+enum class HitResult : int32_t;
 
 // vtable 0x006CCC8C
 class CGunComponent : public CComponent {
@@ -95,25 +98,27 @@ class CGunComponent : public CComponent {
     bool m_charge_is_loud = false;                   // +0x138: as loud as it gets, and then half as loud for good
     // +0x139 not kept, 11 bytes: the sound with which a charge of the ability that fires in bursts ends
 
+ protected:
+    bool is_full() const;                            // the charge, within a thousandth. Inline at 0x002AC270, 0x002ABEAC, 0x002ABAB4, 0x0034BD28, 0x0034C200
+    virtual void step_charge(float delta);           // vtable +0x8C. @ 0x002A8B10
+
  private:
     void hear_input();                               // @ 0x002A7FE0
     void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     void recoil(NamedValues& says);                  // her action says how. @ 0x002A9F5C
     void recoil_as_action_says();                    // inline at 0x002AC270, 0x002ABEAC
-    bool is_full() const;                            // the same, and at 0x002ABAB4
     FireKind how() const;                            // inline at 0x002AC270, 0x002ABEAC
     void take(CGun& gun, bool tells = true);                   // vtable +0x94, less the displays and the sound. @ 0x002A9680
     void put_down(CGun* gun);                        // vtable +0x98. @ 0x002AA838
     void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
     void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0
     void fire_charge(bool fires);                    // the gun is put away: the charge ends as it is. @ 0x002ABEAC
-    void step_charge(float delta);                   // @ 0x002A8B10
     void forget_charge();                            // inline
     void sound_charge(float delta);                  // a part of 0x002AC8D4
     void end_charge_sound();                         // @ 0x002A94F0
 };
 
-// vtable 0x006D28C0
+// Her own, which hurts whom she meets in a spin with a full charge. docs/attacks.md, "What Samus does in a spin". vtable 0x006D28C0
 class CSamusGunComponent : public CGunComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x178;
@@ -121,9 +126,27 @@ class CSamusGunComponent : public CGunComponent {
     static void declare(Declare<CSamusGunComponent>& d);
     const CClass* get_class() const override { return &s_class; }
 
+    void renew() override;                                           // @ 0x0034C0AC
+    void step(float delta) override;                                 // @ 0x0034D41C
+    void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
+
+    bool strikes_in_spin() const { return m_charged_spin; }
+    // A creature is about to hurt her where she touches it: she strikes first. kSurvived: it hurts her all the same; else what comes of its attack. @ 0x0034BF3C
+    HitResult meets(CEntity* who, const Touch& touch);
+
     StringId m_spin_effect;                          // +0x144
+    bool m_charged_spin = false;                     // +0x148, she spins with a full charge
     StringId m_screw_effect;                         // +0x14C
-    // +0x150 not kept, 40 bytes: nothing ported reads it
+    // +0x150 not kept, 40 bytes: the Screw Attack
+
+ protected:
+    void step_charge(float delta) override;          // @ 0x0034BD28
+
+ private:
+    bool is_in_spin() const;                         // @ 0x001FAA48
+    HitResult strike(CEntity* who, const Touch& touch);   // @ 0x0034C200
+    void end_charged_spin();                         // inline
+    void color_spin(HeldEffect& effect) const;       // in the gun's color, as clear as it is by itself. In 0x0034BD28
 };
 
 }  // namespace msr::game

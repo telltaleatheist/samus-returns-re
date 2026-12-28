@@ -176,7 +176,7 @@ class Original:
                 gun = word(at)
                 if gun == word(part + 0x9C):
                     in_use = f"{g} {i}"
-                out.append(f"gun {g} {guest.said(gun + 0x10)} {guest.said(gun + 0x14) or '-'} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x40)} {byte(gun + 0x15A9)} {' '.join(map(str, words(gun + 0x15AC, 2)))}")
+                out.append(f"gun {g} {guest.said(gun + 0x10)} {guest.said(gun + 0x14) or '-'} {word(gun + 0x18):x} {word(gun + 0x20):x} {byte(gun + 0x40)} {byte(gun + 0x15A9)} {' '.join(map(str, words(gun + 0x15AC, 2)))} {' '.join(f'{each:x}' for each in words(gun + 0x158C, 4))}")
         seconds, last = [word(at) for at in guest.rows(part + 0x84, 4)], []
         for i, gun in enumerate(seconds):
             if gun == word(part + 0xA0):
@@ -193,7 +193,7 @@ class Original:
 
 
 def main():
-    rng = random.Random("guns")
+    rng, colors = random.Random("guns"), random.Random("their colors")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -232,9 +232,10 @@ def main():
             before = said
             if what == "add":
                 name, kind, item, between, group, rank = given
+                color = [bits(colors.choice((0, 1, 0.73, 1.5, -0.5))) for _ in range(3)] if colors.random() < 0.8 else []   # none: an old file
                 texts = b"".join(each.encode() + b"\0" for each in (item, "burst", "charge", "", "", "sound"))
-                theirs.told(0x2A874C, name.encode() + b"\0" + kind.encode() + b"\0third\0" + struct.pack("<f", between) + texts + struct.pack("<2i", group, rank))
-                mine = send("add", name, kind, item or "-", f"{bits(between):x}", group, rank)
+                theirs.told(0x2A874C, name.encode() + b"\0" + kind.encode() + b"\0third\0" + struct.pack("<f", between) + texts + struct.pack("<2i", group, rank) + b"".join(struct.pack("<I", each) for each in color))
+                mine = send("add", name, kind, item or "-", f"{bits(between):x}", group, rank, *(f"{each:x}" for each in color))
             elif what == "select":
                 theirs.told(0x2AD8C8, given[0].encode() + b"\0\1")
                 mine = send("select", given[0])

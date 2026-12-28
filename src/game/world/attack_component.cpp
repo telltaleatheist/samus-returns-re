@@ -15,6 +15,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/gun_component.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
 
@@ -154,10 +155,21 @@ bool CAttackComponent::action_says(const Touch* touch, Said* said) const {
     return true;
 }
 
-// Left out: that Samus, in the charged spin or the Screw Attack, hurts the creature instead (0x0034BF3C).
-HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* /*theirs*/) {
+// Samus, in a spin with a full charge, strikes before it does. Left out: the same with the Screw Attack.
+HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
     CLifeComponent* const life = life_of(who);
     if (!life || life->is_dead()) return HitResult::kNothing;
+    auto* const gun = hit.m_kinds & kAntiScrewAttack ? nullptr : dynamic_cast<CSamusGunComponent*>(who.way(Way::kGun));
+    if (gun && gun->strikes_in_spin() && hit.m_contact.m_says & Contact::kAt) {
+        const Vector3& toward = hit.m_contact.m_toward;
+        Touch touch;
+        if (theirs) touch.m_collider = Handle<Collider>(theirs);
+        touch.m_contact.m_at = hit.m_contact.m_at;
+        touch.m_contact.m_toward = {-toward.x, -toward.y, -toward.z};
+        touch.m_contact.m_normal = toward;
+        touch.m_contact.m_says = Contact::kAt | Contact::kToward | Contact::kNormal;
+        if (const HitResult answer = gun->meets(hit.m_by, touch); answer != HitResult::kSurvived) return answer;
+    }
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
     const HitResult result = !ai || ai->may_hurt() ? life->hit(hit) : HitResult::kCannotBeHurt;
     if (result == HitResult::kHurt) has_hurt();

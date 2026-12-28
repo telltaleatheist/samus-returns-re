@@ -4563,7 +4563,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FA994	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001FA9D0	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001FAA0C	60				graphics-engine	weak	related code 0.77, strength 1.5: callers			
-001FAA48	56	4			unknown	none	no evidence			
+001FAA48	56	4			unknown	none	no evidence	src/game/world/samus_gun_component.cpp CSamusGunComponent::is_in_spin	spin_attack	
 001FAA80	224	8			samus	weak	related code 0.66, strength 1.4: callers	src/game/world/player_change.cpp from_samus_to_ball	player_changes	
 001FAB60	440	12			unknown	none	no evidence	src/game/world/player_change.cpp from_ball_to_samus	player_changes	
 001FAD18	256	20			unknown	none	no evidence	src/game/world/actor_actions.cpp ActionSet::find	actions, actions_real	
@@ -8631,7 +8631,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E55B8	4			906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E55BC	400			906	enemies	high	file 906: between 002E52E0 and 002E63F8			
 002E574C	376	12		906	enemies	high	file 906: between 002E52E0 and 002E63F8			
-002E58C4	2868	8		906	enemies	high	file 906: between 002E52E0 and 002E63F8			
+002E58C4	2868	8		906	enemies	high	file 906: between 002E52E0 and 002E63F8	src/game/world/attack_component.cpp CAttackComponent::hurt	attack spin_attack	
 002E63F8	852	36		906	enemies	high	file 906: reads its variable 0075D540	src/game/world/attack_component.cpp CAttackComponent::touched	attack	
 002E674C	188			906	enemies	high	file 906: between 002E63F8 and 002E6808	src/game/world/attack_component.cpp CAttackComponent::start_attack	attack	
 002E6808	24			906	enemies	high	class 0079A9BC: vtable	src/game/world/attack_component.cpp CAttackComponent::take_settings	attack	
@@ -8755,7 +8755,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EDF20	4			667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.h CDamageComponent::renew	registrations	
 002EDF24	4			667	enemies	high	class 0078EA70: vtable			
 002EDF28	160	52	fields	667	enemies	high	class 0078EA70: fields	src/game/world/damage_component.cpp CDamageComponent::declare	registrations	
-002EDFC8	2400	16		667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.cpp CDamageComponent::step	damage	
+002EDFC8	2400	16		667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.cpp CDamageComponent::step	damage spin_attack	
 002EE928	16			667	enemies	high	class 0078EA70: vtable			
 002EE938	128	4		667	enemies	high	class 0078EA70: vtable			
 002EE9B8	56	4		668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.cpp is_over	death_camera_is_over_002EE9B8 samus_dies	
@@ -10314,15 +10314,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034BC30	80				samus	weak	related code 1.00, strength 0.7: neighbors			
 0034BC80	12				samus	weak	related code 1.00, strength 1.2: neighbors			
 0034BC8C	156	4	create	699	samus	high	class 007902A0: create			
-0034BD28	508	20		699	samus	high	file 699: reads its variable 007902C0			
+0034BD28	508	20		699	samus	high	file 699: reads its variable 007902C0	src/game/world/samus_gun_component.cpp CSamusGunComponent::step_charge	spin_attack	
 0034BF24	24			699	samus	high	file 699: between 0034BD28 and 0034C0AC			
-0034BF3C	368	12		699	samus	high	file 699: between 0034BD28 and 0034C0AC			
-0034C0AC	160	12		699	samus	high	class 007902A0: vtable			
+0034BF3C	368	12		699	samus	high	file 699: between 0034BD28 and 0034C0AC	src/game/world/samus_gun_component.cpp CSamusGunComponent::meets	spin_attack	
+0034C0AC	160	12		699	samus	high	class 007902A0: vtable	src/game/world/samus_gun_component.cpp CSamusGunComponent::renew	spin_attack	
 0034C14C	52	4		699	samus	high	file 699: between 0034C0AC and 0034C198			
-0034C180	24			699	samus	high	file 699: between 0034C0AC and 0034C198			
+0034C180	24			699	samus	high	file 699: between 0034C0AC and 0034C198	src/game/world/samus_gun_component.cpp CSamusGunComponent::player_is_reset		
 0034C198	104	12		699	samus	high	class 007902A0: vtable			
-0034C200	1884	40		699	samus	high	file 699: reads its variable 007902C0			
-0034C95C	156	80	fields	699	samus	high	class 007902A0: fields	src/game/world/gun_component.cpp CSamusGunComponent::declare	registrations	
+0034C200	1884	40		699	samus	high	file 699: reads its variable 007902C0	src/game/world/samus_gun_component.cpp CSamusGunComponent::strike	spin_attack	
+0034C95C	156	80	fields	699	samus	high	class 007902A0: fields	src/game/world/samus_gun_component.cpp CSamusGunComponent::declare	registrations	
 0034C9F8	144			699	samus	high	file 699: between 0034C95C and 0034CA88			
 0034CA88	112	12		699	samus	high	class 007902A0: vtable			
 0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320			
@@ -10335,7 +10335,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034D100	776	132	fields	699	samus	high	class 00790300: fields	src/game/tunables/weapon_tunables.cpp CTunableSamusGunComponent::declare	registrations	
 0034D408	16			699	samus	high	class 00790300: vtable			
 0034D418	4			699	samus	high	class 00790300: vtable			
-0034D41C	1448	44		699	samus	high	class 007902A0: vtable			
+0034D41C	1448	44		699	samus	high	class 007902A0: vtable	src/game/world/samus_gun_component.cpp CSamusGunComponent::step	spin_attack	
 0034D9C4	128	4		699	samus	high	class 007902A0: vtable			
 0034DA44	856	16			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 0034DD9C	60				unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
@@ -19916,7 +19916,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC184	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
 005CC190	12	4		693	samus	high	class 0078FD38: vtable			
 005CC19C	8				samus	weak	related code 1.00, strength 1.5: neighbors			
-005CC1A4	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
+005CC1A4	12	4			samus	weak	related code 1.00, strength 1.5: neighbors	src/game/combat/guns.h CGun::charged_factor	spin_attack	
 005CC1B0	572	48		703	samus	high	class 0079064C: vtable	src/game/combat/gun_sounds.cpp CGun::sound_of_shield	gun_sounds	
 005CC3EC	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
 005CC3F8	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			

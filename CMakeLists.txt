@@ -324,6 +324,7 @@ add_library(msr_game STATIC
   src/game/world/auto_aim.cpp
   src/game/world/aim_laser.cpp
   src/game/world/gun_component.cpp
+  src/game/world/samus_gun_component.cpp
   src/game/world/fire_component.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
@@ -850,6 +851,9 @@ target_include_directories(armor_shocks_in_play_probe PRIVATE tests/graphics)
 add_executable(electric_blow_in_play_probe EXCLUDE_FROM_ALL tests/world/electric_blow_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(electric_blow_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(electric_blow_in_play_probe PRIVATE tests/graphics)
+add_executable(spin_attack_in_play_probe EXCLUDE_FROM_ALL tests/world/spin_attack_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(spin_attack_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(spin_attack_in_play_probe PRIVATE tests/graphics)
 add_executable(parabites_in_play_probe EXCLUDE_FROM_ALL tests/world/parabites_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(parabites_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(parabites_in_play_probe PRIVATE tests/graphics)
@@ -1118,6 +1122,8 @@ add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_prob
 target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)
 target_link_libraries(ways_probe PRIVATE msr_game)
+add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.cpp)
+target_link_libraries(spin_attack_probe PRIVATE msr_game)
 add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)

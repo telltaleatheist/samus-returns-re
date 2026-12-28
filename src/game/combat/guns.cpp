@@ -255,6 +255,26 @@ bool CPowerBombGun::fire(const FireKind&) {
     return true;
 }
 
+float CPowerBeamGun::damage() const { return CTunablePowerBeam::s_tunable.damage; }
+float CPowerBeamGun::charged_factor() const { return CTunablePowerBeam::s_tunable.charge_damage_factor; }
+uint32_t CPowerBeamGun::kinds() const { return CTunablePowerBeam::s_tunable.source.kinds; }
+float CIceBeamGun::damage() const { return CTunableIceBeam::s_tunable.damage; }
+float CIceBeamGun::charged_factor() const { return CTunableIceBeam::s_tunable.charge_damage_factor; }
+uint32_t CIceBeamGun::kinds() const { return CTunableIceBeam::s_tunable.source.kinds; }
+float CWaveBeamGun::damage() const { return CTunableWaveBeam::s_tunable.damage; }
+float CWaveBeamGun::charged_factor() const { return CTunableWaveBeam::s_tunable.charge_damage_factor; }
+uint32_t CWaveBeamGun::kinds() const { return CTunableWaveBeam::s_tunable.source.kinds; }
+float CPlasmaBeamGun::damage() const { return CTunablePlasmaBeam::s_tunable.damage; }
+float CPlasmaBeamGun::charged_factor() const { return CTunablePlasmaBeam::s_tunable.charge_damage_factor; }
+uint32_t CPlasmaBeamGun::kinds() const { return CTunablePlasmaBeam::s_tunable.source.kinds; }
+float CSpazerBeamGun::damage() const { return CTunableSpazerBeam::s_tunable.damage; }
+float CSpazerBeamGun::charged_factor() const { return CTunableSpazerBeam::s_tunable.charge_damage_factor; }
+uint32_t CSpazerBeamGun::kinds() const { return CTunableSpazerBeam::s_tunable.source.kinds; }
+float CBombGun::damage() const { return CTunableBomb::s_tunable.damage; }
+uint32_t CBombGun::kinds() const { return CTunableBomb::s_tunable.source.kinds; }
+float CPowerBombGun::damage() const { return CTunablePowerBomb::s_tunable.damage; }
+uint32_t CPowerBombGun::kinds() const { return CTunablePowerBomb::s_tunable.source.kinds; }
+
 bool CMissileBaseGun::can_fire() const {
     const auto* const items = dynamic_cast<const CInventoryComponent*>(m_entity->way(Way::kInventory));
     if (items && items->amount(m_left_item) <= 0) return false;

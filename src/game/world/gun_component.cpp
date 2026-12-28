@@ -35,7 +35,6 @@ void left_out(const char* call) { log_once(std::string("A call to Samus's gun pa
 }  // namespace
 
 constinit CClass CGunComponent::s_class = a_class<CGunComponent, CComponent>("CGunComponent");
-constinit CClass CSamusGunComponent::s_class = a_class<CSamusGunComponent, CGunComponent>("CSamusGunComponent");
 
 // @ 0x002AA31C
 void CGunComponent::declare(Declare<CGunComponent>& d) {
@@ -61,7 +60,7 @@ void CGunComponent::prepare() {
 }
 
 // Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects),
-// that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what +0xDC and +0xDF are for, and the attacks in a spin (0x0034D41C).
+// and what +0xDC and +0xDF are for.
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
     hear_input();
@@ -266,7 +265,7 @@ void CGunComponent::fire_charge(bool fires) {
     end_charge(false);
 }
 
-// Not kept: its effects, what makes its light, and two sounds of the ability that fires in bursts.
+// Not kept: its effects, and two sounds of the ability that fires in bursts.
 void CGunComponent::add_primary_gun(MemoryStream& given) {
     Text name, type, actor, item, unused, tells, charge;
     float between = 0;
@@ -281,6 +280,8 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     given.read_text(charge);
     given.read(&group, sizeof group);
     given.read(&rank, sizeof rank);
+    float color[4] = {0, 0, 0, 1};
+    if (given.has_more()) given.read(color, 3 * sizeof(float));
     const CClass* const its = class_table().find(StringId(type));
     if (!its || !its->code->create || !its->derives_from(&CPrimaryGun::s_class))
         return log_once(std::string("A gun of Samus's that isn't ported: ") + name);
@@ -296,6 +297,7 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     gun->m_rank = rank;
     gun->m_tells = StringId(tells);
     gun->m_charge_sound = StringId(charge);
+    std::ranges::transform(color, gun->m_color, [](float each) { return std::clamp(each, 0.0f, 1.0f); });
     if (m_groups.size() <= static_cast<size_t>(group)) m_groups.resize(group + 1);
     m_groups[group].push_back(std::move(gun));
 }
@@ -480,12 +482,6 @@ void CGunComponent::player_is_reset(Blackboard&) {
     script::call("guicallbacks.OnPlayerSecondaryGunsChanged");
     use_strongest();
     use_second(false);
-}
-
-// @ 0x0034C95C
-void CSamusGunComponent::declare(Declare<CSamusGunComponent>& d) {
-    d.field<&CSamusGunComponent::m_spin_effect>("m_sSpinAttackFX", "spinattack");
-    d.field<&CSamusGunComponent::m_screw_effect>("m_sScrewAttackFX", "screwattack");
 }
 
 }  // namespace msr::game

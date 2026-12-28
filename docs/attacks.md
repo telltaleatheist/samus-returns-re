@@ -272,13 +272,37 @@ The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 
 Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
 
+## What Samus does in a spin
+
+`src/game/world/samus_gun_component.cpp`. Whoever has the Charge Beam and jumps in a spin with a full charge strikes the creatures that she touches, before they hurt her.
+
+- **It begins** (0x34BD28, after each step of the charge) when the charge is full, within a thousandth, and she plays an action with the tag "Spin Jump". It doesn't matter which was first. With the Screw Attack in her inventory it never begins.
+- **What is seen:** the effect "spinattack" of her actor file. It takes the color of the gun in use, which stands in the call that gives her the gun; how clear it is stays its own. It has no sound of its own: what is heard is the charge's.
+- **It ends** with the action: as she lands, holds on to a ledge, fires or is hurt. The charge stays then, and can be fired. When she is made new it ends too (0x34C0AC).
+- **Whom she meets** (0x34D41C): in each step all that touch her collider of the kind "spinattack" on the two layers of enemies that can be hit. Each is asked by its own attack part, as if it had touched her. So one that never hurts by touch isn't struck.
+  While she spins so, her own part for being touched leaves out what lies on those layers (0x2EDFC8).
+- **The blow** (0x2E58C4, 0x34BF3C, 0x34C200): as the creature is about to hurt her, she strikes first. The damage is the gun's own times its factor for a full charge. The hit has the gun's kinds, a charged shot's (0x400) and the spin's own (0x1000000), and each creature's settings may multiply by a factor for each of those.
+- **One blow takes the whole charge**, and the glow goes. What comes then:
+
+| the creature | she |
+|---|---|
+| dies of it | isn't hurt and spins on, without a charge |
+| lives on | is hurt by it as by any touch, and her spin is over: she falls, or stands if she is on the ground |
+| takes no harm (a shield) | isn't hurt, and her spin is over |
+| isn't to be met by such a hit | isn't hurt, and keeps her charge |
+
+- **A second creature in the same step** finds her without a charge, and hurts her.
+- **An attack may say that it can't be stopped so** (the kind 0x8000000 in its hit). Then it hurts her as if she didn't spin, and isn't struck.
+- **Left out:** that the game's +0x130 forbids it ([movement.md](movement.md)), and the ability that fires in bursts, which fires from 0x34BD28.
+
+`spin_attack` compares all of it on drawn creatures: how it begins and ends, whom she strikes, with which damage and kinds for each of her nine guns, what the creature's attack does then, and the effect's colors. `spin_attack_in_play` jumps from her ship with a full charge and lands with it, strikes a hornoad that lives on and one that dies, and a swarm in Area 2.
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
   +0xD88).
 
-- **Samus's charged spin:** while her gun part has it on (+0x148; its effect is "spinattack"), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
-- **Her spin against an attack:** in 0x2E58C4, while she has the charged spin or the Screw Attack on (+0x150), her gun part is asked first (0x34BF3C with 0x34C200 and 0x34CAF8), and may hurt the creature instead. Nothing ported turns either on: the charged spin begins in 0x34BD28, and both strike in 0x34D41C. Her [melee](melee.md) is asked by her life part, in the hit.
+- **The Screw Attack** (0x34D41C, 0x34C200, 0x34CAF8), which strikes creatures in the same places as her charged spin.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).

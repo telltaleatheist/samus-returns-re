@@ -131,8 +131,9 @@ void show(const CGunComponent& part) {
                 part.m_charge_stays, part.m_charge_given, part.m_charge_shows, part.m_second_readied, part.m_second_chosen);
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
-            std::printf("gun %zu %s %s %x %x %d %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
-                        std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_charges, gun->m_in_use, gun->m_group, gun->m_rank);
+            std::printf("gun %zu %s %s %x %x %d %d %d %d %x %x %x %x\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
+                        std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_charges, gun->m_in_use, gun->m_group, gun->m_rank,
+                        std::bit_cast<uint32_t>(gun->m_color[0]), std::bit_cast<uint32_t>(gun->m_color[1]), std::bit_cast<uint32_t>(gun->m_color[2]), std::bit_cast<uint32_t>(gun->m_color[3]));
     for (const auto& gun : part.m_seconds) {
         if (part.entity) std::printf("second %s %s %s %s %x %x %d %d %x %x\n", gun->m_name.c_str(), gun->m_actor.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), gun->m_left_item.c_str(),
             std::bit_cast<uint32_t>(gun->m_between), std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->can_fire(), std::bit_cast<uint32_t>(gun->left()), std::bit_cast<uint32_t>(gun->most()));
@@ -186,7 +187,9 @@ int main() {
             MemoryStream given;
             text(given, name), text(given, type), text(given, "third"), given.write(&between, 4), text(given, item == "-" ? "" : item);
             for (const char* const each : {"burst", "charge", "", "", "sound"}) text(given, each);
-            given.write(&group, 4), given.write(&rank, 4), given.move_to(0);
+            given.write(&group, 4), given.write(&rank, 4);
+            for (uint32_t color = 0; words >> std::hex >> color;) given.write(&color, 4);
+            given.move_to(0);
             two->gun.add_primary_gun(given);
         } else if (what == "select") {
             words >> name;

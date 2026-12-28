@@ -9,6 +9,7 @@
 #include "game/world/attack_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 
@@ -29,12 +30,13 @@ void CDamageComponent::set_layers(MemoryStream& given) {
 }
 
 // Who has hurt her isn't asked again in the same step, whichever of their colliders touch which of hers. One who is dead hurts nobody, unless she only reacts to hits.
-// Left out: while her gun part has the charged spin on (+0x148) nothing on an enemy's hittable layers hurts her.
+// While she spins with a full charge nothing on an enemy's hittable layers is asked here: her gun part meets those.
 void CDamageComponent::step(float delta) {
     CComponent::step(delta);
     auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
     if (!colliders || !g_level_shapes) return;       // FIX (A): the original reads through null
     const CLifeComponent* const own = life_of(*entity);
+    const auto* const spins = dynamic_cast<const CSamusGunComponent*>(entity->way(Way::kGun));
     std::vector<const CEntity*> done;
     for (Collider* const its : colliders->all_marked(m_own_layers)) {
         if (!its->m_shape) continue;                 // FIX (A): the same
@@ -44,6 +46,7 @@ void CDamageComponent::step(float delta) {
             const Touch& touch = touches.m_touches[i];
             const Collider* const other = touch.m_collider.get();
             CEntity* const who = other && other->m_part ? other->m_part->entity : nullptr;
+            if (other && other->m_layers & (kHittableEnemy | kHittableEnemyNoAutoaim) && spins && spins->strikes_in_spin()) continue;
             if (!who || std::ranges::find(done, who) != done.end() || who->is_going) continue;
             if (const CLifeComponent* const life = life_of(*who); life && life->is_dead() && !(own && own->m_only_reacts)) continue;
             auto* const attack = dynamic_cast<CAttackComponent*>(who->way(Way::kAttack));

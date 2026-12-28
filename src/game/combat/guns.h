@@ -35,6 +35,10 @@ class CGun : public CTypedObject {
     bool can_charge(int32_t kind) const;             // vtable +0x38, kind: FireKind's. @ 0x005CC460
     virtual bool can_fire() const;                   // vtable +0x14, as the beams'. @ 0x005CC408
     virtual bool fire(const FireKind& how) = 0;      // vtable +0x18. Whether a shot left it, also one that ended at once
+    // What it does to someone, whether by a shot or as she spins into them with a full charge.
+    virtual float damage() const = 0;                // vtable +0x84
+    virtual float charged_factor() const { return 1; }   // vtable +0x88, as of all but the beams. @ 0x005CC1A4
+    virtual uint32_t kinds() const = 0;              // vtable +0x90, a DamageSource for each
     virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
 
     // What a shot of it sounds like where it ends, by its kinds (a DamageSource for each). gun_sounds.cpp
@@ -55,7 +59,8 @@ class CGun : public CTypedObject {
     // +0x28 not kept, 20 bytes: its effects
     StringId m_tells;                                // +0x3C, the function of her script that hears of a shot, which makes its sound
     bool m_charges = false;                          // +0x40
-    // +0x44 not kept, 5464 bytes: more effects, the charge's too, and whom it tells of a shot
+    // +0x44 not kept, 5448 bytes: more effects, the charge's too, and whom it tells of a shot
+    float m_color[4] = {1, 1, 1, 1};                 // +0x158C, that her spin has while such a charge is full
     StringId m_charge_sound;                         // +0x159C
     // +0x15A0 not kept, 9 bytes: two sounds of the ability that fires in bursts
     bool m_in_use = false;                           // +0x15A9
@@ -127,6 +132,9 @@ class CPowerBeamGun : public CBeamGun {
     void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002AF948
 
     bool fire(const FireKind& how) override;         // @ 0x002B07D0, with 0x005A86DC to 0x005A8728
+    float damage() const override;                   // @ 0x005A86EC
+    float charged_factor() const override;           // @ 0x005A8718
+    uint32_t kinds() const override;                 // @ 0x005A86FC
 
     // +0x15B4 not kept, 60 bytes: how it fires three shots at once
 };
@@ -144,6 +152,9 @@ class CIceBeamGun : public CBeamGun {
     void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x0024E94C
 
     bool fire(const FireKind& how) override;         // @ 0x0024EBB0, with 0x0059FE70 to 0x0059FEBC
+    float damage() const override;                   // @ 0x0059FE8C
+    float charged_factor() const override;           // @ 0x0059FEAC
+    uint32_t kinds() const override;                 // @ 0x0059FE9C
 };
 
 // vtable 0x006CC7C4. Its shot, as those of the next two, flies through walls.
@@ -159,6 +170,9 @@ class CWaveBeamGun : public CBeamGun {
     void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x00277678
 
     bool fire(const FireKind& how) override;         // @ 0x002788CC, with 0x005A4E64 to 0x005A4EEC
+    float damage() const override;                   // @ 0x005A4E90
+    float charged_factor() const override;           // @ 0x005A4EBC
+    uint32_t kinds() const override;                 // @ 0x005A4EA0
 
     // +0x15B4 not kept, 60 bytes: how it fires three shots at once
 };
@@ -176,6 +190,9 @@ class CPlasmaBeamGun : public CBeamGun {
     void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002C279C
 
     bool fire(const FireKind& how) override;         // @ 0x002C3A80, with 0x005A99EC to 0x005A9A74
+    float damage() const override;                   // @ 0x005A9A18
+    float charged_factor() const override;           // @ 0x005A9A44
+    uint32_t kinds() const override;                 // @ 0x005A9A28
 
     // +0x15B4 not kept, 180 bytes: how it fires three shots at once
 };
@@ -193,6 +210,9 @@ class CSpazerBeamGun : public CBeamGun {
     void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002CD864
 
     bool fire(const FireKind& how) override;         // @ 0x002CEB10, with 0x005AA504 to 0x005AA58C
+    float damage() const override;                   // @ 0x005AA530
+    float charged_factor() const override;           // @ 0x005AA55C
+    uint32_t kinds() const override;                 // @ 0x005AA540
 
     // +0x15B4 not kept, 180 bytes: how it fires three shots at once
 };
@@ -207,6 +227,8 @@ class CBombGun : public CPrimaryGun {
 
     bool can_fire() const override;                  // the player has the item, and not all of the store's lie there. @ 0x005E3468
     bool fire(const FireKind& how) override;         // @ 0x005959C4, with 0x005E3438, 0x005E3448, 0x005E3458
+    float damage() const override;                   // @ 0x005E3448
+    uint32_t kinds() const override;                 // @ 0x005E3458
 };
 
 // vtable 0x006CCF88. The guns that she readies, whose shots are counted.
@@ -236,6 +258,8 @@ class CPowerBombGun : public CSecondaryGun {
     // One is left, and the store's is at rest: so the one before is gone. The seconds between two aren't asked. @ 0x005A87B8
     bool can_fire() const override;
     bool fire(const FireKind& how) override;         // @ 0x002B17E8, with 0x005A877C, 0x005A878C, 0x005A879C
+    float damage() const override;                   // @ 0x005A878C
+    uint32_t kinds() const override;                 // @ 0x005A879C
     float left() const override;                     // of who plays. @ 0x002B0D7C
     float most() const override;                     // the original's table has none, as nothing asks it
 };
@@ -258,10 +282,7 @@ class CMissileBaseGun : public CSecondaryGun {
     bool fire(const FireKind& how) override;         // @ 0x002DC420
 
     virtual void count_one() = 0;                    // vtable +0xA8, she has one less
-    // What a missile does to who is hit: vtable +0x84, +0x90 and +0x98.
-    virtual float damage() const = 0;
-    virtual uint32_t kinds() const = 0;              // a DamageSource for each
-    virtual float heat() const = 0;                  // for the hit's +0x6C
+    virtual float heat() const = 0;                  // vtable +0x98, for the hit's +0x6C
 
  protected:
     CMissileBaseGun() = default;                     // @ 0x002DC88C

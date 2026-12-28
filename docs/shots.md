@@ -101,7 +101,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle (0x51B698), the laser (0x29EB80), and
+**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the Screw Attack (0x34D41C; a full charge in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin"), the effects at the muzzle (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
 ## Her guns
@@ -111,6 +111,7 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
 - **Primary guns come in groups** (+0x6C), one for each beam that can be chosen: 0 power, wave, spazer and plasma, of ranks 0 to 3; 1 ice; 2 the Grapple Beam. The ball's bomb is a primary gun of its own part. **The first gun of a group is the one that
   counts.** After each reset of the player (0x2A7CAC) the gun of group 0 with the greatest rank among those she has comes to the front (0x2AC024). So a better beam takes the place of the one before. A gun is hers when
   the item it names is in the inventory, or when it names none, as the power beam does (0x5CC004).
+- **A primary gun has a color** (+0x158C), three numbers from 0 to 1 at the end of its call. Without them it is black. The glow of a spin with a full charge takes it.
 - **Secondary guns** (+0x84) are the missiles, the Super Missile and the Power Bomb.
 - **In use** is one primary (+0x9C) and one secondary (+0xA0); +0xA4 says which of both fires. `SelectGun` names one (0x2AD648).
 - **Readied** (0x2A8C14, in each step by the button's part 0x2A7FE0): while the action "SwitchGunMode", the button R, is held, the secondary gun is the one that fires, and else the primary one. The gun that fired until then still hears the fire button of that step, and the

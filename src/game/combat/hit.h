@@ -42,8 +42,9 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
 };
 
 // What comes of a hit. Others: the enemies' own.
+// kSurvived: only of a blow in a spin, whoever it hurt still lives.
 // Of a door: it opens, or it stays shut, but once a charged shot has opened it such a shot will do.
-enum class HitResult : int32_t { kNothing = 0, kHurt = 1, kNoHarm = 2, kCountered = 3, kBlocked = 4, kShielded = 5, kCannotBeHurt = 7, kOpens = 8, kOpensLater = 9, kFliesOn = 0xC };
+enum class HitResult : int32_t { kNothing = 0, kHurt = 1, kNoHarm = 2, kCountered = 3, kBlocked = 4, kShielded = 5, kCannotBeHurt = 7, kOpens = 8, kOpensLater = 9, kSurvived = 0xB, kFliesOn = 0xC };
 
 // Whether what hits one goes on behind it.
 enum class Passes : int32_t { kNo = 0, kYes = 1, kUnmet = 2 };   // kUnmet: it isn't even hit

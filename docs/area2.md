@@ -115,7 +115,7 @@ The stronger moto (0x788218, 0x78818C, 3.5) isn't in this area. The rock icicle 
 
 ### The parabites
 
-A swarm drawn as many small pictures, not as models: [swarms.md](swarms.md). It is seen, each can be hit and dies by itself, and may leave something; it flocks, hurts who touches it, and a hit sends it along a path on her side. Her Screw Attack takes it too, once that hurts at all.
+A swarm drawn as many small pictures, not as models: [swarms.md](swarms.md). It is seen, each can be hit and dies by itself, and may leave something; it flocks, hurts who touches it, and a hit sends it along a path on her side. A spin jump with a full charge takes some of it; the Screw Attack will take all of a group, once it hurts at all.
 
 ### The fleech swarm
 
