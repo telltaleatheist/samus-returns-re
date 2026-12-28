@@ -129,6 +129,18 @@ The entities made ahead keep the file until the sub-area's files go ([entities.m
 
 At the end of a level (0x1619AC) all of it goes in nearly the same order.
 
+**When the files change while a file moves the camera** (a cutscene's, for one), step 1 stops that camera, and as it stops it lets go of the sub-area that it kept as it was (0x1A6D74). Is that
+one the sub-area that is left, or the one that is entered, it is turned on there and then: after the old files went and before the new ones came. Its spawn points ask for their creatures' actor
+files and get none, and one that is left stays on. Later the original gives those files back all the same, and by then others may use them: an actor file is deleted too early, and freed memory is
+read. Ours gives back only what was had ([fixes.md](fixes.md)). Seen in ours, when a test entered another room in the middle of the first seal's scene; the original was only read.
+
+Whether a script of the cartridge leads there:
+
+- **Not by holding the camera.** All 46 places where the levels' scripts begin to hold it are functions of triggers beside a room's second shape for the camera. 45 of those shapes belong to no
+  sub-area, so nothing is entered; the last (Area 10's `collision_camera_024_B`) belongs to the room that it is in.
+- **Not by the one script that enters a sub-area again just before a cutscene** (Area 10, the first larva): the two setups name the same actor files.
+- **Not ruled out:** a cutscene that begins in the half second in which the picture goes dark at a room's edge.
+
 **From the camera:** when it goes into another of the level's shapes, the sub-area whose setup names that shape is entered (0x2DFA04), and at once when a script holds the camera in it
 (0x2DF108; [scene.md](scene.md)). The one that is entered already is left alone.
 

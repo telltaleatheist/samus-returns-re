@@ -343,6 +343,26 @@ void act(const std::string& what) {
     if (name == "enable") one->parts[static_cast<uint32_t>(more) / 2]->enable(more % 2 != 0);
 }
 
+// An actor file that isn't there as a spawn point asks for it, and has come when the point gives it back: who uses it by then keeps it.
+template <typename Files>
+bool gives_back_what_it_had(Files& files, const file::Registry& devices, const std::vector<uint8_t>& data) {
+    const std::string late = "actors/characters/late/charclasses/late.bmsad";
+    ActorClasses classes(devices);
+    CSpawnPointComponent point;
+    point.makes = StringId("late");
+    point.use_file();
+    files[late] = data;
+    const CCharClass* const its = classes.use(point.makes);
+    point.let_file_go();
+    bool right = its && classes.find(point.makes) == its && its->users == 1;
+    point.use_file();
+    right = right && its->users == 2;
+    point.let_file_go();
+    right = right && its->users == 1;
+    files.erase(late);
+    return right;
+}
+
 Vector3 read_vector(std::istringstream& words) {
     uint32_t w[3]{};
     for (uint32_t& word : w) words >> std::hex >> word >> std::dec;
@@ -578,8 +598,10 @@ int main() {
                 std::vector<std::array<std::string, 3>> rows;
                 for (std::array<std::string, 3> row{more}; !row[0].empty(); row = {}, words >> row[0]) words >> row[1] >> row[2], rows.push_back(row);
                 classes.reset();
-                classes = std::make_unique<ActorClasses>(files->devices);
                 reading_files = true;
+                if (!gives_back_what_it_had(rom.files, files->devices, rom.files["actors/" + rows[0][0] + ".bmsad"]))
+                    return std::fprintf(stderr, "an actor file's use that failed is given back\n"), 1;
+                classes = std::make_unique<ActorClasses>(files->devices);
                 for (const auto& row : rows) classes->use(StringId(row[0].c_str()), ("actors/" + row[0] + ".bmsad").c_str());
                 reading_files = false;
                 for (const auto& row : rows) {
@@ -620,7 +642,9 @@ int main() {
                 one.put_at(read_vector(words), false);
                 one.face(read_vector(words));
             } else if (name == "spawn") {  // a spawn point enters or leaves; the actor file; which
-                CSpawnPointComponent point;
+                static std::unique_ptr<CSpawnPointComponent> of_the_store;
+                if (!of_the_store) of_the_store = std::make_unique<CSpawnPointComponent>();
+                CSpawnPointComponent& point = *of_the_store;     // the same one leaves that entered
                 point.makes = StringId(more == "-" ? "" : more.c_str());
                 words >> more;
                 more == "enters" ? point.entered(*scenario) : point.left(*scenario);

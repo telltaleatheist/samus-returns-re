@@ -73,6 +73,7 @@ class CSpawnPointComponent : public CComponent {
     EntityHandle m_last;                             // +0x98, that it made
 
  protected:
+    int m_uses = 0;                                  // ours alone: how often use_file() found the file. FIX (bug)
     void came(CEntity& creature);                    // @ 0x0020F708
 
  private:

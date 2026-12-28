@@ -162,11 +162,14 @@ int32_t CSpawnPointComponent::call(FunctionCall& given) {
 
 // Left out: the scenario's list of those that have something to make (its +0x2BC).
 void CSpawnPointComponent::use_file() {
-    if (!makes.empty() && g_actor_classes) g_actor_classes->use(makes);
+    if (!makes.empty() && g_actor_classes && g_actor_classes->use(makes)) ++m_uses;
 }
 
+// FIX (bug): the original also gives back a use that it never had, as the file wasn't there. docs/fixes.md
 void CSpawnPointComponent::let_file_go() {
-    if (!makes.empty() && g_actor_classes) g_actor_classes->let_go(makes);
+    if (m_uses == 0) return;
+    --m_uses;
+    if (g_actor_classes) g_actor_classes->let_go(makes);
 }
 
 void CSpawnPointComponent::entered(ScenarioEntities&) {
