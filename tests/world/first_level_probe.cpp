@@ -356,7 +356,7 @@ struct Lies {
     ViewRect part, to;
     float ground;                                    // how dark the view gets under it
 };
-constexpr Lies kLies[] = {{"nothing", {}, {}, 0}, {"hud", {52, 0, 268, 64}, {78, 22, 905, 216}, 0}, {"title", {0, 100, 320, 40}, {240, 796, 1440, 180}, 0},
+constexpr Lies kLies[] = {{"nothing", {}, {}, 0}, {"hud", {52, 0, 198, 64}, {78, 22, 668, 216}, 0}, {"title", {0, 100, 320, 40}, {240, 796, 1440, 180}, 0},
                           {"menu", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0.7f}, {"ride", {0, 0, 320, 240}, {1176, 32, 648, 486}, 0.55f}, {"loading", {0, 0, 320, 240}, {240, 0, 1440, 1080}, 0}};
 constexpr ViewRect kRideAsked{1349, 32, 475, 356};    // smaller, so that it is clear of the elevator's question, from there to the ride's end
 std::string came;                                    // which came one after another since it was last asked for

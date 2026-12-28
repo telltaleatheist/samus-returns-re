@@ -187,7 +187,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObjectContainer> m_status_core;       // +0x16DC
     std::array<BigMenuButton, 19> m_items;                // +0x16E0, of kStatusItems, each with its picture as the mark
     std::array<BigMenuButton, 4> m_weapons;               // +0x3C0, for what she fires, each with its picture as the mark
-    std::array<WeaponGroup, 2> m_weapon_groups;           // +0x3B8, those of Samus's and the third, which is the ball's
+    std::array<WeaponGroup, 2> m_weapon_groups;           // ours alone: the original has their parts in three places. Those of Samus's, and the third, which is the ball's
     PartRef<CDisplayObjectContainer> m_list;              // +0x2014, the legend's
     std::array<CSprite*, kLegendSigns> m_list_rows{};     // +0x2018, each sign's strip, text and picture
     std::array<CLabel*, kLegendSigns> m_list_texts{};     // +0x2094

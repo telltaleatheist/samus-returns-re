@@ -38,6 +38,7 @@
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/sprite.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -279,7 +280,15 @@ struct Death {
             check(menu.m_state == CIngameMenu::kPlay && !menu.m_is_changing && (shown.m_shown == wanted_life || (shown.m_phase == HudNumber::kComes && shown.m_wanted == wanted_life)), of + "the HUD is there, with her energy");
             const CDisplayObject* const aeion = menu.m_composition.get()->find(String("UpperComposition.StatusComposition.SpecialEnergyBarComponents"));
             const int of_aeion = aeion ? seen_of_menu(*aeion) : 0;
-            check(aeion && of_aeion == 0 && seen_of_menu(*menu.m_composition.get()) == 3 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled, of + "and of the menu nothing but her energy, the missiles and their icon is seen: no bar of Aeion, as she has no ability");
+            // Her energy, the missiles and their icon, and the lower screen's three buttons for what she fires, with a picture in the first alone.
+            const bool counts = seen_of_menu(*menu.m_composition.get()) == 7 && menu.m_ammo[0].m_icon.get()->m_own.m_enabled && !menu.m_ammo[1].m_icon.get()->m_own.m_enabled;
+            check(aeion && of_aeion == 0 && counts, of + "and of the menu nothing but her energy, the missiles and their icon, and the buttons for what she fires is seen: no bar of Aeion, as she has no ability");
+            const auto is_dark = [&menu](size_t i) {
+                const BigMenuButton& its = menu.m_weapons[i];
+                const game::Color &has = its.m_base->m_own.m_color, &dark = kSmallButtonColors[0];
+                return !its.m_badge->m_own.m_enabled && has.r == dark.r && has.g == dark.g && has.b == dark.b;
+            };
+            check(menu.m_chosen == &menu.m_weapons[0] && menu.m_weapons[0].m_badge->m_own.m_enabled && is_dark(1) && is_dark(2), of + "of those buttons the main beam's is lit, and the two for what she hasn't are dark and empty");
             stands = at;
             seen.after(samus);
         }
@@ -461,7 +470,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 61;
+    constexpr int kChecks = 63;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

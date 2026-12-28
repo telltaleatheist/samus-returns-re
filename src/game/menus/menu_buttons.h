@@ -104,9 +104,9 @@ inline constexpr Color kSmallButtonColors[10] = {
 
 // The buttons for what she fires that stand together: Samus's, or the ball's. The one that doesn't play is dimmed.
 struct WeaponGroup {
-    PartRef<CDisplayObjectContainer> m_all;
-    bool m_dims = false;   // +0x2580, +0x2581
-    float m_alpha = 1;     // +0x2584, +0x2588, 0.4 to 1
+    PartRef<CDisplayObjectContainer> m_all;          // ours alone: for the menu's +0x3B8 and +0x3BC
+    bool m_dims = false;                             // ours alone: for +0x2580 and +0x2581
+    float m_alpha = 1;                               // ours alone: for +0x2584 and +0x2588, 0.4 to 1
 };
 
 // How wide the two lines are, and where: their middle, how far above the top, and one from the other.
