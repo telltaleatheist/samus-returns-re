@@ -52,7 +52,7 @@ Nothing on this way needs it.
 
 ## The first Metroid
 
-It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. Ours passes the cutscene over, turns the group on and leaves both where the scene does: Samus 11 blocks farther right, the Alpha 6 blocks from her. What is ported of it and what is missing: [alpha.md](alpha.md).
+It appears by a trigger, `TG_Intro_Alpha`: the cutscene that this begins turns on the group `SG_Alpha_001`. It plays, without its sounds ([cutscenes.md](cutscenes.md)), and leaves Samus 11 blocks farther right and the Alpha 6 blocks from her. What is ported of it and what is missing: [alpha.md](alpha.md).
 
 | what | KB |
 |---|---|

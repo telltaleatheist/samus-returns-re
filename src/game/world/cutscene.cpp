@@ -31,7 +31,7 @@ using crt::canonical;
 
 Cutscenes g_cutscenes;
 bool g_plays_takes = true;
-constinit std::string_view g_passed_over;
+constinit std::string_view g_passed_over[2];
 
 namespace {
 
@@ -49,7 +49,7 @@ void mark(Section& section, const StringId& name) {
 
 // The cutscenes that ours has all of, but for the sounds: each with all of its takes.
 constexpr std::string_view kPlayed[] = {
-    "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/intrometroidlarvasurface/"};
+    "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/intrometroidlarvasurface/", "cutscenes/introalpha/"};
 
 // An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
 void change_player_for(const Take& take) {
@@ -112,7 +112,7 @@ bool Take::read(data::Bytes file) {
 
 bool Take::is_played() const {
     const std::string_view name = m_name.c_str();
-    if (!g_passed_over.empty() && name.starts_with(g_passed_over)) return false;
+    if (std::ranges::any_of(g_passed_over, [name](std::string_view each) { return !each.empty() && name.starts_with(each); })) return false;
     return has_cast() && std::ranges::any_of(kPlayed, [name](std::string_view each) { return name.starts_with(each); });
 }
 

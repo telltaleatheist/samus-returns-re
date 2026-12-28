@@ -176,6 +176,6 @@ class Cutscenes {
 };
 extern Cutscenes g_cutscenes;
 extern bool g_plays_takes;                           // ours alone: off, all of them are passed over
-extern std::string_view g_passed_over;               // ours alone: so are those whose files' names begin like this; empty: none more
+extern std::string_view g_passed_over[2];            // ours alone: so are those whose files' names begin like one of these; empty: none
 
 }  // namespace msr::game

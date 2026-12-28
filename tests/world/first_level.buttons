@@ -342,7 +342,10 @@ none 4
 down 6
 none 4
 down ball 10
-right x>-3300 60               # the scene leaves her before it
+right x>-4440 60
+right 6                         # the scene begins, and leaves her before it
+none free 700
+none 25
 @20+l+r+y* 8
 @15+l+r+y* 8
 @20+l+r+y* 8

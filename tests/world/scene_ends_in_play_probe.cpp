@@ -77,7 +77,7 @@ template <size_t kWhich> bool scene(uint32_t since) {
     std::printf("  40 steps later she is at %.1f %.1f, does %s\n", double(at().x), double(at().y), actions_of(who()).c_str());
     return true;
 }
-const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 300, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 1700, scene<3>}};
+const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 800, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 1700, scene<3>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 

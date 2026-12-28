@@ -7,6 +7,8 @@
 #include "game/camera/camera_component.h"
 #include "game/math/matrix.h"
 #include "game/world/cutscene.h"
+#include "game/world/player_change.h"
+#include "game/world/spawn_point.h"
 
 namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
 extern "C" uint64_t msr_test_ticks() { return now_ns; }
@@ -91,10 +93,44 @@ bool larva(uint32_t since) {
     return check(at().x - from > 100, "the first larva: and she can be moved: " + std::to_string(at().x - from)), true;
 }
 
-const std::vector<Part> kParts = {{"larva", 1300, larva}};
+CEntity* made_by(const char* point) {
+    const CEntity* const its = one_called(point);
+    return its ? static_cast<const CSpawnPointComponent*>(its->part(StringId("SPAWNPOINT")))->m_last.get() : nullptr;
+}
+
+// She rolls into it as the ball, by the passage from the left. From there to its end the picture is never dark.
+bool alpha(uint32_t since) {
+    static Watch watch;
+    static bool begun = false, was_dark = false, was_ball = false;
+    if (!since) {
+        const Vector3 trigger = one_called("TG_Intro_Alpha")->place.place();
+        put({trigger.x - 130, trigger.y, 0});
+        script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f}), ask_for_ball(*g_game, true, true);
+    }
+    was_dark |= g_game->m_first_fade.m_is_out;
+    if (!begun) {
+        push(1, 0);
+        if (!g_cutscenes.plays()) return was_ball = game_entities().m_second_player.get() == &who(), false;
+        push(0, 0), begun = true, watch.began = since;
+        check(was_ball, "the first Alpha: it begins as she rolls in");
+    }
+    if (!watch.over && g_cutscenes.plays()) return watch.look(since), false;
+    if (!watch.over) {
+        watch.over = since, watch.take_ends(since);
+        check(watch.is("the first Alpha", {175, 97, 225}, {"01 metroid 0-175", "01 samus 0-175", "02 samus 0-97", "03 alpha 0-225", "03 larvacocoon 0-165", "03 samus 0-225"}), "the first Alpha: its three takes are 175, 97 and 225 frames; the larva is seen in the first, what is around it and the Alpha in the third, and she in all");
+        check(stands_at(-3281.9f, -10191.5f), "the first Alpha: she stands where it ends, and is no ball");
+        CEntity* const its = made_by("SP_Alpha_001");
+        check(its && is_seen(*its) && std::fabs(its->place.place().x + 2703) < 60, "the first Alpha: and so is the creature");
+        return false;
+    }
+    if (since - watch.over < 45) return false;
+    return check(!camera_plays() && !g_drawer->m_in_cutscene && !was_dark, "the first Alpha: the level's camera has her again, and the picture was never dark"), true;
+}
+
+const std::vector<Part> kParts = {{"larva", 1300, larva}, {"alpha", 800, alpha}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("creature-scenes-in-play", 1700, 1 + 6); }
+int main() { return play("creature-scenes-in-play", 2500, 1 + 6 + 5); }
