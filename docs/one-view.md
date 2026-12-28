@@ -28,7 +28,7 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 | the map, dragged | it moves under the finger | 0x50845C, 0x50FD4C, 0x508274 | no | the second stick moves it (0x49D7E4). Ours has a map of its own ([map-view.md](map-view.md)) |
 | the first weapon button | the main beam; while R is held, the missiles | 0x4901DC | yes | `switch_beam`, a click of the right stick; R1 |
 | the second one | the Ice Beam; while R is held, the Super Missiles | 0x490390 | yes | `switch_beam`; `super_missile`, R2 held |
-| the third one | the Grapple Beam, not while R is held | 0x490544 | yes, but not the Grapple Beam | `grapple_beam`, on G and on no button of a gamepad |
+| the third one | the Grapple Beam, not while R is held | 0x490544 | yes | `grapple_beam`, on G and on no button of a gamepad |
 | a fourth one | the same as the first. When it is shown isn't checked | 0x490720 | no | the same |
 | a weapon button that is chosen already | it blinks, with a sound | 0x491260 | the blink's function, not from here | none |
 | the small button for the menu | the pause menu | 0x4851F0 | no; START's way is (0x488C34) | START |
@@ -37,7 +37,7 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 - **Our buttons go the same ways** (`src/game/menus/touch_in_play.h`, `src/upgrades/lower_screen_buttons.h`), so the game's rules decide what comes of them: without the item nothing happens.
 - **R2 is R with the second button touched.** While it is held her input part hears R, and as soon as the missiles are ready the Super Missiles are chosen; when it is let go the missiles are chosen again, so that R1 is theirs alone. Without Super Missiles, and as the ball, it does nothing.
 - **The click is the game's own action `SwitchGun`,** which has a button that the 3DS doesn't have ([input.md](input.md)). It goes to the next group of beams that she has: the main beam, the Ice Beam, the Grapple Beam and around. While missiles are ready it goes through those.
-- **Not ported,** so its button does nothing yet: the Grapple Beam (its gun's file 4,280 bytes, 744 ported; the beam's 10,432, 788; the points' 5,936, none; Samus's movement on it 16,288, 3,344).
+- **The Grapple Beam's gun** comes into her hand by its button, and by itself as she aims at what it takes hold of. The beam itself isn't ported, so it doesn't fire yet ([grapple-beam.md](grapple-beam.md)).
 - **What the HUD shows of it:** which kind of missile a shot would use up is marked ([menus.md](menus.md), "The HUD"). What she fires is shown by the button of the 3DS that is lit, small and left of the missiles, once she has a beam besides the main one: the beam, and while missiles are readied their picture. With the main beam alone nothing is shown. As the ball it is dimmed, as on the 3DS. The other buttons are only on the lower screen as the 3DS has it.
 
 ## Tests
@@ -46,5 +46,5 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 - **`settings_renderer`** has the see-through touch screen: half hidden, light that is added, hidden, and nothing drawn (graphics card).
 - **`cutscene_skips_in_play`** has the place of the line about START.
 - **`pc_input`** has the settings.
-- **`lower_screen_in_play`** presses each of the buttons in "What a touch did", on a gamepad and on the keyboard: without the items, with them, as the ball, on the whole map, in the pause menu and while her input is ignored. The Grapple Beam has a stand-in there; R2 fires a real Super Missile. The functions for the touches were read, not compared with the original's.
+- **`lower_screen_in_play`** presses each of the buttons in "What a touch did", on a gamepad and on the keyboard: without the items, with them, as the ball, on the whole map, in the pause menu and while her input is ignored. R2 fires a real Super Missile. The functions for the touches were read, not compared with the original's.
 - Not tested: how it looks. It was looked at in pictures of the first level.

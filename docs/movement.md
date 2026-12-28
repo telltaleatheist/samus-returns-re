@@ -315,9 +315,10 @@ on: [effects.md](effects.md). Its length along itself is all that is set, and it
   stays between. Without the stick it is looked for straight ahead. Locked on, it is while the aim is within 0.3 of where it goes to.
 - **How it looks** is in the tunables, `CTunableAim`: a color, how much of it, a second color and the width, each for the two cases.
 - **It is away** when an action says "Cant Fire", from a shot until "m_fLaserDeactivationTime" (0.4 seconds) after it, as a blow begins, as she becomes the ball, and as the free aim ends.
+- **At what the Grapple Beam takes hold of** it calls that gun and takes its colors: [grapple-beam.md](grapple-beam.md).
 - **"lockon"** (0x70F380) is switched on with it while it goes to a creature. It is one of particles in her file, and takes the first color.
 
-Left out: that a gun may hold it back (its vtable +0x20; none that is ported does), the Grapple Beam's colors and what it looks for (0x29FAC0 to 0x29FDAC), and the script "OnAnalogAimingLaserCreated".
+Left out: that a gun may hold it back (its vtable +0x20; the Grapple Beam's does once the beam is out), and the script "OnAnalogAimingLaserCreated".
 
 Checked by `aim_laser` against the original over drawn aims, and in the first level by `near_aim_in_play`.
 

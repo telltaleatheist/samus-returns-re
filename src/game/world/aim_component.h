@@ -12,6 +12,7 @@ namespace msr { class NamedValues; }
 
 namespace msr::game {
 
+class CGun;
 class CSamusMovement;
 struct HeldEffect;
 
@@ -87,7 +88,7 @@ class CAimComponent : public CComponent {
 
     void forget();                                                   // vtable +0x60. @ 0x002A0B80, 0x002A2128
     // Her gun fires. While she aims freely she points where the stick does at once, not only bit by bit. @ 0x002A1858
-    void about_to_fire();
+    void about_to_fire(const CGun& gun);
     void gun_fired();                                                // @ 0x0029ECE8, through 0x002AA634
     void direct_shot(uint8_t aims, Vector3* direction) const;        // where a shot goes when her upper half aims there. @ 0x005A63F4
 
@@ -145,7 +146,7 @@ class CAimComponent : public CComponent {
     AutoAim m_near;                                  // +0x1B4
     uint32_t m_laser_steps = 0;                      // +0x24C, since it last found one; whom it goes to is looked for in every third
     bool m_laser_finds = false;                      // +0x250, it goes to one that can be hit, or would with a shot
-    // +0x251 not kept, 1 byte: the same for what the Grapple Beam takes hold of
+    bool m_takes_hold = false;                       // +0x251, it ends at what the Grapple Beam takes hold of from here
     EntityHandle m_locked_on;                        // +0x254
     float m_locked_for = 0;                          // +0x258, seconds
     int32_t m_shots = 0;                             // +0x25C, since then

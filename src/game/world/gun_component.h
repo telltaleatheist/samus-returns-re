@@ -1,5 +1,4 @@
-// Samus's guns, as her actor file names them, and the one in use. Of them the power beam's, the missiles' and the ball's two are ported: the log names the others, and the
-// calls about them do nothing. docs/shots.md, "Her guns" and "From the button to the shot".
+// Samus's guns, as her actor file names them, and the one in use. docs/shots.md, "Her guns" and "From the button to the shot".
 #pragma once
 #include <cstdint>
 #include <memory>
@@ -18,6 +17,9 @@ struct HeldEffect;
 struct Touch;
 enum class BlockKind : uint8_t;
 enum class HitResult : int32_t;
+
+// Why the primary gun in use was chosen, when no button did it: she aims at what it takes hold of, or is locked on a creature that has such a place.
+enum class GunChosenBy : int32_t { kAim = 1, kLock = 2, kNobody = 3 };
 
 // vtable 0x006CCC8C
 class CGunComponent : public CComponent {
@@ -44,7 +46,12 @@ class CGunComponent : public CComponent {
     void next_gun();                                 // of those that fire now, the next one that she has: the button "SwitchGun". @ 0x002AABEC
     void leave_empty();                              // the same, when nothing is left of the secondary one and it isn't the first. @ 0x002AC220
     // To the first gun of a group, by its name. False when there is none, she doesn't have it, or it is in use already. @ 0x002AD648
-    bool select(const StringId& name);
+    // `keeps`: the one before is to come back by itself, unless that was so already.
+    bool select(StringId name, bool keeps = false);
+    // By itself, for a while: as soon as she doesn't charge and the gun in use lets it, or at once and with a shot. @ 0x002A8A58
+    void choose(const StringId& name, GunChosenBy why, bool at_once);
+    void choose_no_more(const StringId& name);       // that is over. @ 0x002A89AC
+    void go_back();                                  // to the gun before. @ 0x002A8DC8
     bool select_second(const StringId& name);        // the same of the secondary ones
     CGun* gun_of(const StringId& name) const;        // the last primary one of that name, or the first secondary one. @ 0x006A6194
     bool uses_second() const { return !m_uses_first; }               // @ 0x0020A348
@@ -81,6 +88,9 @@ class CGunComponent : public CComponent {
     float mA8 = 0;                                   // +0xA8, the same while it is above 0
     bool mAC = false;                                // +0xAC, a shot is kept for the next step: her action didn't let her fire. The free aim's animation comes at once, without passing over
     bool m_charge_waits = false;                     // +0xAD, to be fired once her action lets her
+    GunChosenBy m_chosen_by = GunChosenBy::kNobody;   // +0xB4
+    StringId m_gun_before;                           // +0xB8, that comes back; empty: none
+    StringId m_gun_waits;                            // +0xBC, chosen as soon as it can be; empty: none
     int32_t mB0 = 1;                                 // +0xB0, how it fires: FireKind; 2 with +0xC8 ends a spin, and with +0xDA keeps her from one
     float m_charge_fires_at = 0.5f;                  // +0xC0, seconds: what can be fired as it is let go
     float m_charge_full_at = 1.2f;                   // +0xC4, and counts as a charged shot
@@ -103,6 +113,8 @@ class CGunComponent : public CComponent {
  protected:
     bool is_full() const;                            // the charge, within a thousandth. Inline at 0x002AC270, 0x002ABEAC, 0x002ABAB4, 0x0034BD28, 0x0034C200
     virtual void step_charge(float delta);           // vtable +0x8C. @ 0x002A8B10
+    void step_waiting_gun();                         // vtable +0x88 of Samus's own part, nothing of the ball's, for which none waits. @ 0x0034CE40, 0x002ABC28
+    bool may_change_by_itself() const;               // inline at 0x002A8A58, 0x0034CE40
 
  private:
     void hear_input();                               // @ 0x002A7FE0

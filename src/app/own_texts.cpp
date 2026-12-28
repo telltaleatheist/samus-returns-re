@@ -22,7 +22,7 @@ struct Place {
     uint64_t input;
     Control control = kControlCount;
 };
-constexpr Place kPlaces[] = {{"fire", game::kInputY}, {"move", game::kInputStickX}, {"ball", 0, kBall}, {"super_missile", 0, kSuperMissile}, {"switch_beam", 0, kSwitchBeam}};
+constexpr Place kPlaces[] = {{"fire", game::kInputY}, {"move", game::kInputStickX}, {"aim", game::kInputL}, {"ball", 0, kBall}, {"super_missile", 0, kSuperMissile}, {"switch_beam", 0, kSwitchBeam}};
 static_assert(std::size(kPlaces) <= text::kOwnSignsEnd - text::kOwnSigns);
 
 // The table's column for a language of the game's, by the game's number for it.

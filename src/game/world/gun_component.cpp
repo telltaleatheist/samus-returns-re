@@ -1,6 +1,7 @@
 #include "game/world/gun_component.h"
 
 #include <algorithm>
+#include <bit>
 #include <string>
 #include <utility>
 
@@ -23,6 +24,7 @@
 #include "game/world/grab_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
+#include "game/world/script_component.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -59,10 +61,11 @@ void CGunComponent::prepare() {
     m_hears.m_part = this;
 }
 
-// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects),
+// Left out: what all guns do in each step (their +0x54: the charge's effects),
 // and what +0xDC and +0xDF are for.
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
+    step_waiting_gun();
     hear_input();
     step_charge(delta);
     if (mA8 > 0) {
@@ -103,7 +106,7 @@ void CGunComponent::hear_input() {
     hold_charge(may_charge && answer == 0);
 }
 
-// Left out: the Grapple Beam's part (0x002BFEBC), the second player's gun while one that she controls can't fire
+// Left out: the second player's gun while one that she controls can't fire
 // ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
 void CGunComponent::shoot(bool first) {
     static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action");
@@ -128,7 +131,7 @@ void CGunComponent::shoot(bool first) {
     }
     recoil_as_action_says();
     auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
-    if (mB0 != FireKind::kThree && aim) aim->about_to_fire();
+    if (mB0 != FireKind::kThree && aim) aim->about_to_fire(*gun);
     if (m_fire) m_fire->ask(gun, !first, how());
     if (m_charge_stays) end_charge(false);
     m_charge_given = false;
@@ -361,24 +364,59 @@ CGun* CGunComponent::gun_of(const StringId& name) const {
 void CGunComponent::set_boost(MemoryStream&) { left_out("SetWeaponBoostParams"); }
 void CGunComponent::set_billboards(MemoryStream&) { left_out("SetBillBoardGroupParams"); }
 
-// FIX (A): the original reads through null at a group without a gun. Left out: a change that goes back after a shot (+0xB8, +0xBC), and that the
-// script "OnBeamWeaponChanged" hears of it.
-bool CGunComponent::select(const StringId& name) {
+// Her script makes the sound of it, unless it comes by itself. FIX (A): the original reads through null at a group without a gun.
+bool CGunComponent::select(StringId name, bool keeps) {
     const auto found = std::ranges::find_if(m_groups, [&name](const auto& group) { return !group.empty() && group[0]->m_name == name && group[0]->is_owned(); });
+    m_gun_waits = StringId();
     if (found == m_groups.end() || (*found)[0].get() == m_gun) return false;
+    m_gun_before = m_gun_before.empty() && keeps && m_gun ? m_gun->m_name : StringId();
     put_down(m_gun);
     m_gun = (*found)[0].get();
     take(*m_gun);
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnBeamWeaponChanged", {keeps || (g_game && g_game->m_scenario_is_loading)});
     return true;
 }
 
-// Left out: that the script "OnMissileWeaponChanged" hears of it.
+bool CGunComponent::may_change_by_itself() const {
+    constexpr int32_t kLeast = 0x3C23D70A;           // 0.01
+    return std::bit_cast<int32_t>(m_charge) < kLeast && m_gun->may_change();
+}
+
+void CGunComponent::choose(const StringId& name, GunChosenBy why, bool at_once) {
+    if (!m_gun || m_gun->m_name == name) return;
+    m_chosen_by = why;
+    if (!at_once && !may_change_by_itself()) return void(m_gun_waits = name);
+    select(name, true);
+    if (at_once) shoot(true);
+}
+
+void CGunComponent::choose_no_more(const StringId& name) {
+    if (!m_gun) return;
+    if (m_gun_waits != name) {
+        if (m_gun_before.empty() || m_gun->m_name != name || !m_gun->may_change()) return;
+        select(m_gun_before, true);
+        m_chosen_by = GunChosenBy::kNobody;
+    }
+    m_gun_waits = StringId();
+}
+
+void CGunComponent::go_back() {
+    if (!m_gun_before.empty()) select(m_gun_before, true);
+    m_chosen_by = GunChosenBy::kNobody;
+    m_gun_waits = StringId();
+}
+
+void CGunComponent::step_waiting_gun() {
+    if (m_gun && !m_gun_waits.empty() && may_change_by_itself()) select(m_gun_waits, true);
+}
+
 bool CGunComponent::select_second(const StringId& name) {
     const auto found = std::ranges::find_if(m_seconds, [&name](const auto& gun) { return gun->m_name == name && gun->is_owned(); });
     if (found == m_seconds.end() || found->get() == m_second) return false;
     put_down(m_second);
     m_second = found->get();
     take(*m_second);
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnMissileWeaponChanged");
     m_second_chosen = true;                          // in 0x002A9680, of the secondary one unless it is only readied
     return true;
 }
@@ -458,6 +496,7 @@ void CGunComponent::renew() {
     mAC = m_charge_waits = mDA = false;
     forget_charge();
     mB0 = 1;
+    m_gun_before = m_gun_waits = StringId();
 }
 
 void CGunComponent::begins_to_play(CEntity* before) {

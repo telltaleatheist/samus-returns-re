@@ -53,11 +53,11 @@ The other three fonts of that family stop before these. Ours puts the name of th
 
 ## Texts of ours
 
-Five of the game's texts are about the touch screen in every language. Three of them say how to use what Samus has just got: the Super Missiles, the Morph Ball and the Ice Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The Grapple Beam's isn't replaced, as it can't be used yet, nor is the help for the pins, which ours doesn't show.
+Five of the game's texts are about the touch screen in every language. Four of them say how to use what Samus has just got: the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam. For these ours has lines of its own, with the buttons that the player uses for it (one-view.md has the list of what each touch did). The help for the pins isn't replaced, as ours doesn't show it.
 
 - **A row of `shared/strings.csv` whose key is `game.` and the game's own key** stands in the place of that text, in each language that the row has a cell for. The columns are `en`, `fr`, `de`, `it`, `es`, `nl` and `ja`. Without a row or a cell the game's own text stays: there it is never the English one. `Texts::find` asks for it (`text::g_own_text`, set by `src/app/own_texts.cpp`), so it works for any text that is asked for by its key. The comparisons don't set it.
 - `|` ends a line and `@|` a page, as in the game's own.
-- **`{super_missile}`, `{ball}`, `{switch_beam}`, `{fire}` and `{move}`** are the player's buttons. Each stays one character in the label's text (0xE000 on, `text::kOwnSigns`) until the label is laid out, so the line follows when a controller comes or goes. What is shown is what the menus show: the console's small picture for a letter that it had, a few letters for the rest.
+- **`{super_missile}`, `{ball}`, `{switch_beam}`, `{fire}`, `{aim}` and `{move}`** are the player's buttons. Each stays one character in the label's text (0xE000 on, `text::kOwnSigns`) until the label is laid out, so the line follows when a controller comes or goes. What is shown is what the menus show: the console's small picture for a letter that it had, a few letters for the rest.
 - What Samus has is told in two lines at a time, of about 32 letters each. A line with a button is written shorter, as a key's name may be long.
 - The six translations are ours, made with the words that the game uses for its things, and not yet checked by a speaker.
 

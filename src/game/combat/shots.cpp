@@ -24,6 +24,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/grapple_point.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -69,10 +70,8 @@ float room_behind(const CEntity* shooter, bool& looks) {
 }
 
 Passes passes_through(const CEntity& whom, uint32_t kinds, const Collider* touched) {
-    static const StringId kGrapplePoint("GRAPPLEPOINT"), kItsClass("CGrapplePointComponent");
     if (const CLifeComponent* const its = life_of(whom)) return its->lets_through(kinds, touched);
-    const CComponent* const point = whom.part(kGrapplePoint);
-    return point && is_of(*point, kItsClass) && kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kUnmet : Passes::kNo;
+    return grapple_point_of(whom) && kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kUnmet : Passes::kNo;
 }
 
 Contact wall_hit(const Touch& touch, const CEntity* shooter) {

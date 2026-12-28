@@ -148,6 +148,7 @@ void CAimComponent::forget() {
     m_lets_front_go = false;
     m_laser_waits = 0;
     m_near.off = m_near.off_to = 0;
+    m_takes_hold = false;
     m_locked_for = 0;
     m_wanted = AimState::kUsual;
     if (!m_steps) to_wanted();
@@ -333,6 +334,7 @@ void CAimComponent::let_go_when_hurt() {
 void CAimComponent::to_wanted() {
     const AimState to = m_wanted, before = m_state;
     if (to != AimState::kNone && to != before) {
+        if (before == AimState::kFree) m_takes_hold = false;
         if (before == AimState::kFree && to != AimState::kLocked) end_free();   // 0x0029EC08
         if (before == AimState::kLocked) end_locked(to);
         m_state = to;
@@ -429,6 +431,7 @@ void CAimComponent::begin_locked(AimState before) {
 }
 
 void CAimComponent::end_locked(AimState next) {
+    m_takes_hold = false;
     lock_on(nullptr);
     if (next != AimState::kFree) end_free(true);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing();
@@ -570,8 +573,8 @@ void CAimComponent::lock_on(CEntity* who, bool with_camera) {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->play_melee(*who, way_to(*entity, *who), ai->own()->m_melee_camera_for, ai->own()->m_melee_camera_z);
 }
 
-// Left out: that the Grapple Beam (class 0x0078F9B8) doesn't shake the camera.
-void CAimComponent::about_to_fire() {
+// The Grapple Beam doesn't shake the camera.
+void CAimComponent::about_to_fire(const CGun& gun) {
     if (!m_auto_aim) return;
     if (m_state == AimState::kFree) {
         float angle = asked_angle(m_near, true);
@@ -587,6 +590,7 @@ void CAimComponent::about_to_fire() {
     auto* const melee = camera ? dynamic_cast<CMeleeCameraCtrl*>(camera->first()) : nullptr;
     if (!melee) return;
     melee->m_no_shot = false;                        // 0x002F3FEC
+    if (dynamic_cast<const CGrappleBeamGun*>(&gun)) return;
     shake_camera(StringId("MELEE_COUNTER"), way_to(*entity, *who));
 }
 

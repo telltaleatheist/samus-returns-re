@@ -16,6 +16,8 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/fx_component.h"
+#include "game/world/grapple_point.h"
+#include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/projectile_movement.h"
 
@@ -89,8 +91,8 @@ void CAimComponent::change_laser(const StringId& to) {
 }
 
 // It starts at her muzzle, or at what is close behind that, where her gun reaches into a wall. Its model is one long and is drawn out to where it ends.
-// Left out: that a gun may hold it back (vtable +0x20), which none that is ported does; what the Grapple Beam makes of it (0x0029FAC0 to 0x0029FDAC, and its colors);
-// the script "OnAnalogAimingLaserCreated" as it comes; and its sound "weapons/gotcha.wav" (0x00593378), with the times for that.
+// Where it ends at what the Grapple Beam takes hold of from here, it calls that gun, and shows it in that gun's colors.
+// Left out: that a gun may hold it back (vtable +0x20), which only the Grapple Beam does while its beam is out; and the script "OnAnalogAimingLaserCreated" as it comes.
 void CAimComponent::step_laser(float delta) {
     static const StringId kMuzzle("DC_Shot");
     constexpr float kFar = 3000, kBehind = 120, kWaitsMore = 0x1.47ae14p-7f, kSame = 0x1.333334p-2f;
@@ -132,6 +134,19 @@ void CAimComponent::step_laser(float delta) {
     const Collider* const struck = hits ? touches.m_touch.m_collider.get() : nullptr;
     end = {hits ? at.x : end.x, hits ? at.y : end.y, from.z};
     if (struck && struck->m_layers & kHittableEnemyNoAutoaim) hits = false;
+    static const StringId kGrapple("grapplebeam");
+    auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
+    const auto takes_hold = [&] {
+        const auto* const grapple = struck && guns ? dynamic_cast<const CGrappleBeamGun*>(guns->gun_of(kGrapple)) : nullptr;
+        if (!grapple || !grapple->is_owned() || struck->m_whose != Whose::kEntitys || !struck->m_part || !struck->m_part->entity) return false;
+        const CGrapplePointComponent* const point = grapple_point_of(*struck->m_part->entity);
+        return point && can_take_hold(entity->place.place(), touches.m_touch, *point, kAnyGrappleKind) && grapple_reaches(*entity, at);
+    };
+    if (const bool takes = takes_hold(); takes != m_takes_hold) {
+        m_takes_hold = takes;
+        if (guns && takes) guns->choose(kGrapple, GunChosenBy::kAim, false);   // FIX (A), here and below: the original reads through null without the part
+        else if (guns) guns->choose_no_more(kGrapple);
+    }
     HeldEffect* const its = laser();                 // looked for only now, as the lines bring the bounds of what they pass up to date
     if (!its || !its->m_object.m_on) return;
 
@@ -143,17 +158,16 @@ void CAimComponent::step_laser(float delta) {
         const float far = canonical(canonical(touches.m_touch.m_contact.m_share * canonical(kFar + behind)) - behind);
         return plane::whole(far) < kNear || is_partly_on_screen(*who);
     };
-    bool finds = false, knows = true;
+    bool finds = m_takes_hold, knows = true;
     if (m_state == AimState::kLocked) {
         finds = !crt::gt_or_nan(canonical(m_near.off - kSame), m_near.off_to) && canonical(m_near.off + kSame) >= m_near.off_to;
     } else if (touches_one()) {
         finds = true;
         m_laser_steps = 0;
-    } else {
+    } else if (!finds) {
         knows = ++m_laser_steps % 3 == 0 && (!hits || crt::gt_or_nan(product(apart(at, muzzle), way), 0));
         finds = knows && has_one_near();
     }
-    // Left out: that it isn't heard of what the Grapple Beam takes hold of.
     constexpr float kBetween = 0.433f, kNothing = 0.001f;
     const auto hears = [this] {
         static const StringId kFinds("weapons/gotcha.wav");
@@ -164,22 +178,26 @@ void CAimComponent::step_laser(float delta) {
         m_laser_finds = finds;
         m_found_for = 0;
         const bool is_new = canonical(m_since_found - kNothing) <= 0 && 0 <= canonical(m_since_found + kNothing);
-        if (finds && m_lock_on_sound && (is_new || crt::gt_or_nan(m_since_found, kBetween))) hears();
+        if (finds && m_lock_on_sound && !m_takes_hold && (is_new || crt::gt_or_nan(m_since_found, kBetween))) hears();
     }
-    effects->activate(kFoundEffect, m_laser_finds, false);
+    const CGun* const gun = guns ? guns->in_use() : nullptr;
+    const bool grapples = gun && gun->m_name == kGrapple;
+    effects->activate(kFoundEffect, m_laser_finds && (!m_takes_hold || grapples), false);
     if (m_laser_finds) {
         m_found_for = canonical(m_found_for + delta);
         m_laser_steps = 2;
-        if (m_lock_on_sound && crt::gt_or_nan(m_since_found, kBetween)) hears();
+        if (m_lock_on_sound && !m_takes_hold && crt::gt_or_nan(m_since_found, kBetween)) hears();
     }
 
     const CTunableAim& looks = CTunableAim::s_tunable;
-    const Vector3& first = finds ? looks.locked_color_0 : looks.unlocked_color_0;
-    const float alpha = finds ? looks.locked_alpha_0 : looks.unlocked_alpha_0, wide = finds ? looks.locked_scale : looks.unlocked_scale;
+    const bool lit = grapples ? m_takes_hold : finds && !m_takes_hold;
+    const Vector3& first = grapples ? (lit ? looks.grapple_locked_color_0 : looks.grapple_unlocked_color_0) : lit ? looks.locked_color_0 : looks.unlocked_color_0;
+    const Vector3& third = grapples ? (lit ? looks.grapple_locked_color_2 : looks.grapple_unlocked_color_2) : lit ? looks.locked_color_2 : looks.unlocked_color_2;
+    const float alpha = lit ? looks.locked_alpha_0 : looks.unlocked_alpha_0, wide = finds ? looks.locked_scale : looks.unlocked_scale;
     if (HeldEffect* const found = effects->effect(kFoundEffect); found && !found->m_object.is_model() && m_laser_finds) color(*found, 0, first, alpha);
     its->m_object.set_scale({canonical(length(apart(end, from)) - behind), wide, wide});
     color(*its, 0, first, alpha);
-    color(*its, 2, finds ? looks.locked_color_2 : looks.unlocked_color_2, 1);
+    color(*its, 2, third, 1);
 }
 
 }  // namespace msr::game

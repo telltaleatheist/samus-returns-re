@@ -1,5 +1,7 @@
 #include "game/combat/guns.h"
 
+#include <bit>
+
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
@@ -22,6 +24,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
@@ -42,6 +45,7 @@ constinit CClass CWaveBeamGun::s_class = a_class<CWaveBeamGun, CBeamGun>("CWaveB
 constinit CClass CPlasmaBeamGun::s_class = a_class<CPlasmaBeamGun, CBeamGun>("CPlasmaBeamGun");
 constinit CClass CSpazerBeamGun::s_class = a_class<CSpazerBeamGun, CBeamGun>("CSpazerBeamGun");
 constinit CClass CBombGun::s_class = a_class<CBombGun, CPrimaryGun>("CBombGun");
+constinit CClass CGrappleBeamGun::s_class = a_class<CGrappleBeamGun, CPrimaryGun>("CGrappleBeamGun");
 constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>("CSecondaryGun");
 constinit CClass CPowerBombGun::s_class = a_class<CPowerBombGun, CSecondaryGun>("CPowerBombGun");
 constinit CClass CMissileBaseGun::s_class = an_abstract_class<CMissileBaseGun, CSecondaryGun>("CMissileBaseGun");
@@ -99,6 +103,11 @@ bool CGun::can_charge(int32_t kind) const {
 }
 
 bool CGun::can_fire() const { return m_between <= 0 || m_between <= crt::canonical(g_game->m_game_time - m_fired_at); }
+
+bool CGun::may_change() const {
+    constexpr int32_t kAfter = 0x3E4CCCCD;           // 0.2 seconds
+    return std::bit_cast<int32_t>(crt::canonical(g_game->m_game_time - m_fired_at)) > kAfter;
+}
 
 void CGun::tell(std::initializer_list<script::ScriptValue> values) const {
     if (CScriptComponent* const script = script_of(*m_entity)) script->call_own(m_tells.c_str(), values);
@@ -225,6 +234,23 @@ bool CBombGun::fire(const FireKind&) {
     tell();
     return true;
 }
+
+// Left out: a beam that is out keeps it.
+void CGrappleBeamGun::step_in_use() {
+    auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun));
+    const auto* const aim = dynamic_cast<const CAimComponent*>(m_entity->way(Way::kAim));
+    if (!guns || !aim || guns->m_gun_before.empty()) return;   // FIX (A): the original reads through null without the two parts
+    if (guns->m_chosen_by == GunChosenBy::kLock && aim->m_locked_on) return;
+    if (aim->m_takes_hold || (guns->m_fire && guns->m_fire->m_gun == this)) return;
+    guns->go_back();
+}
+
+int CGrappleBeamGun::let_go() {
+    if (auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun))) guns->mAC = false;   // FIX (A): as above
+    return 0;
+}
+
+float CGrappleBeamGun::damage() const { return CTunableGrappleBeamGun::s_tunable.damage; }
 
 bool CPowerBombGun::can_fire() const {
     const CInventoryComponent* const items = items_of_player();

@@ -1,4 +1,4 @@
-// The game itself, without a window: Samus is given the Super Missiles, the Morph Ball and the Ice Beam, and the page that comes for each is read in the game's seven languages. Our own lines stand
+// The game itself, without a window: Samus is given the Super Missiles, the Morph Ball, the Ice Beam and the Grapple Beam, and the page that comes for each is read in the game's seven languages. Our own lines stand
 // there, in lines and pages of two as they were written, with letters that the font has, and with the player's buttons: a gamepad's, the keyboard's, and others that the player has set. None of them is about
 // the touch screen, as all of the game's are. A text without a row is the game's own. Of the Japanese only the words are looked at:
 // the fonts for it aren't on the US cartridge. The first argument is the table of texts, the dump is MSR_DUMP's.
@@ -38,7 +38,7 @@ struct Player {
 };
 std::vector<Player> players() {
     ControlSettings other;
-    other.keys[kSuperMissile] = {"Right Shift"}, other.keys[kBall] = {"Left Ctrl"}, other.keys[kSwitchBeam] = {"Page Down"};
+    other.keys[kSuperMissile] = {"Right Shift"}, other.keys[kBall] = {"Left Ctrl"}, other.keys[kSwitchBeam] = {"Page Down"}, other.keys[kL] = {"Home"};
     return {{"a gamepad", {}, true}, {"the keyboard", {}, false}, {"other keys", other, false}};
 }
 const Player* playing = nullptr;
@@ -61,6 +61,7 @@ constexpr Help kHelp[] = {
     {"ITEM_WEAPON_SUPER_MISSILE_MAX", "GUI_STATUS_SUPERMISSILE", {u"ZR", u"[O]", u"RS"}},
     {"ITEM_MORPH_BALL", "GUI_STATUS_MORPHBALL_V2", {u"ZL", u"[U]", u"LC"}},
     {"ITEM_WEAPON_ICE_BEAM", "GUI_STATUS_ICEBEAM", {u"R3", u"[F]", u"Page Down"}},
+    {"ITEM_WEAPON_GRAPPLE_BEAM", "GUI_STATUS_GRAPPLEBEAM", {u"☮", u"[Q]", u"Home"}},
 };
 struct Tongue {
     int number;
@@ -169,6 +170,7 @@ const std::vector<Part> kParts{
     {"super missiles", 400, page<0>}, {"on", 400, leaves}, {"off", 200, lets_go},
     {"morph ball", 400, page<1>}, {"on", 400, leaves}, {"off", 200, lets_go},
     {"ice beam", 400, page<2>}, {"on", 400, leaves}, {"off", 200, lets_go},
+    {"grapple beam", 400, page<3>}, {"on", 400, leaves}, {"off", 200, lets_go},
     {"a text without a row", 10, [](uint32_t) {
         plays(players()[0]);
         const std::u16string ours = text::g_texts->find(StringId("GUI_STATUS_POWERBEAM"));
@@ -186,5 +188,5 @@ void each_step() {}
 int main(int count, char** arguments) {
     if (count < 2 || !strings.load(arguments[1])) return std::fprintf(stderr, "the table of texts can't be read\n"), 1;
     table = arguments[1];
-    return play("help-texts-in-play", 2400, 17);
+    return play("help-texts-in-play", 2400, 22);
 }

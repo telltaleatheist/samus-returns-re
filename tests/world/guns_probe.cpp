@@ -29,9 +29,11 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/script_component.h"
 
 extern "C" {
 #include "lauxlib.h"
@@ -64,6 +66,9 @@ struct Two {
     CGunComponent gun, balls;
     Model model;
     CMovementComponent moves;
+    CFireComponent fires;
+    CAimComponent its_aim;                           // only for what the Grapple Beam's gun asks of it
+    CScriptComponent script;
     explicit Two(bool has_inventory) {
         if (has_inventory) her.ways[static_cast<size_t>(Way::kInventory)] = &hers;
         other.ways[static_cast<size_t>(Way::kInventory)] = &others;
@@ -74,6 +79,8 @@ struct Two {
         her.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
         her.ways[static_cast<size_t>(Way::kMovement)] = &moves;
         other.ways[static_cast<size_t>(Way::kGun)] = &balls;
+        script.entity = &her, script.m_name.set("Heard"), her.ways[static_cast<size_t>(Way::kScript)] = &script;
+        its_aim.entity = fires.entity = &her, gun.m_fire = &fires;
         settings.name = StringId("GUN"), other.parts.append(&balls);
         game_entities().m_first_player = EntityHandle(&her);
         game_entities().m_second_player = EntityHandle(&other);
@@ -116,6 +123,12 @@ void listen_to_all() {
         lua_setfield(lua::g_state, -2, each);
     }
     lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "guicallbacks");
+    lua_newtable(lua::g_state);                  // her own script, which gets her entity first
+    lua_pushcclosure(lua::g_state, [](lua_State* state) { return called += lua_toboolean(state, 2) ? " a beam by itself" : " a beam", 0; }, 0);
+    lua_setfield(lua::g_state, -2, "OnBeamWeaponChanged");
+    lua_pushcclosure(lua::g_state, [](lua_State*) { return called += " a missile", 0; }, 0);
+    lua_setfield(lua::g_state, -2, "OnMissileWeaponChanged");
+    lua_setfield(lua::g_state, LUA_GLOBALSINDEX, "Heard");
     static Listeners<>::Listener hears{nullptr, [](void*) { return called += " listeners", true; }};
     g_game->m_second_gun_listeners.add(hears);
 }
@@ -127,8 +140,9 @@ void show(const CGunComponent& part) {
             if (part.m_groups[g][i].get() == part.m_gun) in_use = std::to_string(g) + " " + std::to_string(i);
     for (size_t i = 0; i < part.m_seconds.size(); ++i)
         if (part.m_seconds[i].get() == part.m_second) in_use += " " + std::to_string(i);
-    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
-                part.m_charge_stays, part.m_charge_given, part.m_charge_shows, part.m_second_readied, part.m_second_chosen);
+    std::printf("part %s %d %d %x %d %d %d %d %d %x %d %d %d %d %d %d %s %s\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA, part.m_charge_waits, std::bit_cast<uint32_t>(part.m_charge),
+                part.m_charge_stays, part.m_charge_given, part.m_charge_shows, part.m_second_readied, part.m_second_chosen,
+                static_cast<int>(part.m_chosen_by), part.m_gun_before.empty() ? "-" : part.m_gun_before.c_str(), part.m_gun_waits.empty() ? "-" : part.m_gun_waits.c_str());
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
             std::printf("gun %zu %s %s %x %x %d %d %d %d %x %x %x %x\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
@@ -180,6 +194,7 @@ int main() {
             words >> has;
             two.reset();
             two = std::make_unique<Two>(has);
+            g_game->m_scenario_is_loading = false;
         } else if (what == "add") {
             uint32_t between = 0;
             int32_t group = 0, rank = 0;
@@ -255,9 +270,25 @@ int main() {
             int action = 0, event = 0;
             words >> two->input.m_is_deaf;
             while (words >> action >> event) two->gun.m_hears.m_messages.push_back({PlayerAction(action), InputEvent(event)});
+            two->her.ways[static_cast<size_t>(Way::kAim)] = &two->its_aim;
             two->gun.step(0);
+            two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
         } else if (what == "step") {
+            two->her.ways[static_cast<size_t>(Way::kAim)] = &two->its_aim;
             two->gun.in_use()->step_in_use();
+            two->her.ways[static_cast<size_t>(Way::kAim)] = nullptr;
+        } else if (what == "choose") {
+            int why = 0, at_once = 0;
+            words >> name >> why >> at_once;
+            two->gun.choose(StringId(name.c_str()), GunChosenBy(why), at_once);
+        } else if (what == "no_more") {
+            words >> name;
+            two->gun.choose_no_more(StringId(name.c_str()));
+        } else if (what == "aims") {                      // at what the Grapple Beam takes hold of, locked on someone, with a shot of that gun about to leave, and while a level is read
+            bool locked = false, fires = false;
+            words >> two->its_aim.m_takes_hold >> locked >> fires >> g_game->m_scenario_is_loading;
+            two->its_aim.m_locked_on = EntityHandle(locked ? &two->other : nullptr);
+            two->fires.m_gun = fires ? two->gun.gun_of(StringId("grapplebeam")) : nullptr;
         } else if (what == "begin") {
             words >> two->balls.m_first_asked >> two->balls.mDA;
             two->gun.begins_to_play(&two->other);

@@ -1,6 +1,5 @@
 // The game itself, without a window, in the first level: what the 3DS's lower screen was touched for in play, by a made-up gamepad and by a keyboard. The Morph Ball and back, the Ice Beam and back,
-// the Super Missiles while their button is held, and the Grapple Beam; first without any of them, which changes nothing. The Grapple Beam's gun, which isn't ported, has a
-// stand-in here, a power beam's, with the item of the real one. The dump is MSR_DUMP's; saves go into a folder made for this.
+// the Super Missiles while their button is held, and the Grapple Beam; first without any of them, which changes nothing. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -98,13 +97,6 @@ const char *const kSupers = "ITEM_WEAPON_SUPER_MISSILE_CURRENT", *const kMissile
 std::string main_beam, missiles;
 float had_supers = 0, had_missiles = 0;
 
-template <class T>
-std::unique_ptr<T> stands_in(const char* name, const char* item) {
-    auto gun = std::make_unique<T>();
-    gun->m_name = StringId(name), gun->m_item = StringId(item), gun->m_entity = samus();
-    return gun;
-}
-
 int flies(const char* actor) {
     const auto* const row = g_entity_store->kept().find(StringId(actor));
     return row ? int(std::ranges::count_if(row->value->rows, [](const auto& each) { return !each.at_rest; })) : 0;
@@ -166,11 +158,9 @@ const std::vector<Part>& all_parts() {
         {"O", {}, for_steps(5), [] { check(readied("SuperMissile"), "O on the keyboard, held: the Super Missiles"), press("key O", false); }},
         {"nothing held", {}, for_steps(5), [] {
              check(fires(main_beam.c_str()) && guns().m_second->m_name == StringId("Missile"), "and let go: the beam, and the missiles for R");
-             if (guns().m_groups.size() < 3) guns().m_groups.resize(3);
-             guns().m_groups[2].push_back(stands_in<CPowerBeamGun>("GrappleBeam", "ITEM_WEAPON_GRAPPLE_BEAM"));
          }},
         {"G without it", {"key G"}, for_steps(5), [] { check(beam() == main_beam, "G without the Grapple Beam: nothing"), has("ITEM_WEAPON_GRAPPLE_BEAM", 1); }},
-        {"G", {"key G"}, for_steps(5), [] { check(beam() == "GrappleBeam", "G: the Grapple Beam"); }},
+        {"G", {"key G"}, for_steps(5), [] { check(beam() == "grapplebeam", "G: the Grapple Beam"); }},
         {"from there", {"switch_beam"}, for_steps(5), [] { check(beam() == main_beam, "and the stick's click leads back to the main beam"); }},
         {"the whole map", {"map"}, for_steps(5), [] { check(g_map_view->is_open(), "the whole map is open"), press("ball", true); }},
         {"it closes", {"map"}, for_steps(20), [] { check(!g_map_view->is_open() && who() == samus(), "L2 pressed on the map does nothing once it is closed"), press("ball", false); }},

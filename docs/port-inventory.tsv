@@ -7682,7 +7682,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029F138	240	36		138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029F228	28			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
 0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
-0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4	src/game/world/aim_laser.cpp CAimComponent::step_laser	aim_laser near_aim_in_play	
+0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4	src/game/world/aim_laser.cpp CAimComponent::step_laser	aim_laser near_aim_in_play grapple_in_play	
 002A0458	4			138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	002A045C
 002A045C	540	56		138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	
 002A0678	436	4		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::prepare	samus_in_play	
@@ -7824,13 +7824,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A7FE0	904	20		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::hear_input	guns samus_shoots samus_shoots_in_first_level	
 002A8368	996	4		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::add_primary_gun	guns	
 002A874C	608	36		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::add_primary_gun	guns	
-002A89AC	172	8		691	samus	high	file 691: between 002A874C and 002A91D4			
-002A8A58	164	4		691	samus	high	file 691: between 002A874C and 002A91D4			
+002A89AC	172	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::choose_no_more	guns grapple_in_play	
+002A8A58	164	4		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::choose	guns grapple_in_play	
 002A8AFC	20			691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.h in_use	guns	
 002A8B10	260	4		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::step_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002A8C14	388	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::use_second	guns	
 002A8D98	48			691	samus	high	file 691: between 002A874C and 002A91D4			
-002A8DC8	84	8		691	samus	high	file 691: between 002A874C and 002A91D4			
+002A8DC8	84	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::go_back	guns grapple_in_play	
 002A8E1C	148	4		691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8EB0	804	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::add_secondary_gun	guns	
 002A91D4	160	16		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::add_secondary_gun	guns	
@@ -7860,7 +7860,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ABAB4	256	8		691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::fill_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002ABBB4	60	48		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
 002ABBF0	56	44		691	samus	high	file 691: between 002ABAAC and 002ABC2C			
-002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C			
+002ABC28	4			691	samus	high	file 691: between 002ABAAC and 002ABC2C	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun		
 002ABC2C	452	16		691	samus	high	class 0078FBA0: accessor			
 002ABDF0	188	24		691	samus	high	file 691: between 002ABC2C and 002AC270			
 002ABEAC	376	16		691	samus	high	file 691: between 002ABC2C and 002AC270	src/game/world/gun_component.cpp CGunComponent::fire_charge	guns	
@@ -8369,8 +8369,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D5B78	392	72		891	graphics-engine	high	class 0079A114: constructor			
 002D5D00	220	8		891	graphics-engine	high	class 0079A114: vtable			
 002D5DDC	56	4		689	samus	high	class 0078F9B8: vtable			
-002D5E14	108	8	create	689	samus	high	class 0078F9B8: create			
-002D5E80	56			689	samus	high	class 0078F9B8: vtable			
+002D5E14	108	8	create	689	samus	high	class 0078F9B8: create	src/game/combat/guns.h CGrappleBeamGun	guns grapple_in_play	
+002D5E80	56			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::let_go	guns	
 002D5EB8	4			689	samus	high	class 0078F9B8: vtable			
 002D5EBC	72	8		689	samus	high	class 0078F9B8: vtable			
 002D5F04	36			689	samus	high	class 0078F9B8: vtable			
@@ -8387,7 +8387,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D6760	4			689	samus	high	class 0078FA18: vtable			
 002D6764	268	4		689	samus	high	class 0078F9B8: vtable			
 002D6870	68			689	samus	high	class 0078F9B8: vtable			
-002D68B4	192	8		689	samus	high	class 0078F9B8: vtable			
+002D68B4	192	8		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::step_in_use	guns grapple_in_play	
 002D6974	156	4		689	samus	high	class 0078F9B8: vtable			
 002D6A10	4			689	samus	high	class 0078F9B8: vtable			
 002D6A14	140	4		689	samus	high	class 0078F9B8: vtable			
@@ -10327,7 +10327,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034CA88	112	12		699	samus	high	class 007902A0: vtable			
 0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320	src/game/world/samus_gun_component.cpp CSamusGunComponent::bounces_off	spin_attack	
 0034CD7C	196	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
-0034CE40	116	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
+0034CE40	116	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun	guns	
 0034CEB4	120			699	samus	high	file 699: between 0034CAF8 and 0034CFF4	src/game/world/samus_gun_component.cpp CSamusGunComponent::break_block	samus_breaks_blocks samus_hangs_on_blocks	
 0034CF2C	200	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CFF4	260	24		699	samus	high	file 699: reads its variable 0074AD54	src/game/world/samus_gun_component.cpp CSamusGunComponent::sound_screw	spin_attack	
@@ -11450,8 +11450,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00397F2C	168	4		684	samus	high	file 684: between 00397F24 and 00397FD4			
 00397FD4	684	32		684	samus	high	file 684: reads its variable 00749150			
 00398280	64		create	684	samus	high	class 0078F620: create			
-003982C0	368	44		684	samus	high	file 684: between 00398280 and 00398430			
-00398430	132	8		684	samus	high	file 684: reads its variable 0078F640			
+003982C0	368	44		684	samus	high	file 684: between 00398280 and 00398430	src/game/world/grapple_point.cpp can_take_hold	aim_laser grapple_in_play	
+00398430	132	8		684	samus	high	file 684: reads its variable 0078F640	src/game/world/grapple_point.cpp grapple_reaches	aim_laser grapple_in_play	
 003984B4	96			684	samus	high	file 684: between 00398430 and 00398758			
 00398514	564	24		684	samus	high	file 684: between 00398430 and 00398758			
 00398748	8			684	samus	high	file 684: between 00398430 and 00398758			
@@ -11716,11 +11716,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A56C4	16			844	engine	high	class 00798B40: vtable			
 003A56D4	276	32		844	engine	high	class 00798B40: vtable			
 003A57E8	104				samus	weak	related code 0.71, strength 2.5: callers, neighbors			
-003A5850	140	12	create	685	samus	high	class 0078F710: create			
+003A5850	140	12	create	685	samus	high	class 0078F710: create	src/game/world/grapple_point.h CGrapplePointComponent	registrations	
 003A58DC	136	8		685	samus	high	class 0078F710: vtable			
 003A5964	452	56		685	samus	high	file 685: reads its variable 0078F730			
 003A5B28	8			685	samus	high	class 0078F710: vtable			
-003A5B30	92	40	fields	685	samus	high	class 0078F710: fields			
+003A5B30	92	40	fields	685	samus	high	class 0078F710: fields	src/game/world/grapple_point.cpp CGrapplePointComponent::declare	registrations	
 003A5B8C	496	8		685	samus	high	file 685: reads its variable 00749328			
 003A5D7C	336	8		685	samus	high	class 0078F710: vtable			
 003A5ECC	656	56		685	samus	high	file 685: reads its variable 00749328			
@@ -11729,9 +11729,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A6630	128	16		685	samus	high	file 685: between 003A5ECC and 003A66B0			
 003A66B0	840	68		685	samus	high	file 685: reads its variable 0078F710			
 003A69F8	4			685	samus	high	class 0078F710: vtable			
-003A69FC	180	16		685	samus	high	class 0078F710: vtable			
+003A69FC	180	16		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play	grapple_in_play	
 003A6AB0	24			685	samus	high	class 0078F710: vtable			
-003A6AC8	124			685	samus	high	file 685: between 003A6AB0 and 003A6B44			
+003A6AC8	124			685	samus	high	file 685: between 003A6AB0 and 003A6B44	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play		
 003A6B44	84	4		685	samus	high	class 0078F710: vtable			
 003A6B98	168	8	create	705	world	high	class 00790804: create	src/game/world/hazardous_pool.h	pool seal_in_play	
 003A6C40	120	8		705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.cpp pre_begin_play	pool seal_in_play	
@@ -14261,9 +14261,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042FB58	64	4	create	369	enemies	high	class 00783850: create	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 0042FB98	4		fields	369	enemies	high	class 00783850: fields	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 0042FB9C	16			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
-0042FBAC	96	8	create	683	samus	high	class 0078F594: create			
-0042FC0C	288	168	fields	683	samus	high	class 0078F594: fields			
-0042FD2C	52	8		683	samus	high	class 0078F594: sets its vtable			
+0042FBAC	96	8	create	683	samus	high	class 0078F594: create	src/game/world/grapple_point.h CCharClassGrapplePointComponent	registrations	
+0042FC0C	288	168	fields	683	samus	high	class 0078F594: fields	src/game/world/grapple_point.cpp CCharClassGrapplePointComponent::declare	registrations actor_files actor_files_real	
+0042FD2C	52	8		683	samus	high	class 0078F594: sets its vtable	src/game/world/grapple_point.h CCharClassGrapplePointComponent	registrations	
 0042FD60	36	4		683	samus	high	class 0078F594: vtable			
 0042FD84	92	8	create	665	graphics-engine	high	class 0078E94C: create	src/game/world/actor_class_parts.h CCharClassModelUpdaterComponent	actor_files, actor_files_real	
 0042FDE0	168	92	fields	665	graphics-engine	high	class 0078E94C: fields	src/game/world/actor_class_parts.cpp CCharClassModelUpdaterComponent::declare	registrations	
@@ -18665,8 +18665,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA6CC	12	4	returns constant	660	bosses	high	class 0078E368: vtable			
 005AA6D8	12	4	returns constant	898	graphics-engine	high	class 0079A4F4: vtable			
 005AA6E4	12	4	returns constant	891	graphics-engine	high	class 0079A114: vtable			
-005AA6F0	88	4		689	samus	high	class 0078F9B8: vtable			
-005AA748	16	4		689	samus	high	class 0078F9B8: vtable			
+005AA6F0	88	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.h CGrappleBeamGun::may_change	guns	
+005AA748	16	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::damage		
 005AA758	12	4	returns constant	689	samus	high	class 0078FA18: vtable			
 005AA764	52			689	samus	high	class 0078F9B8: vtable			
 005AA798	68			689	samus	high	class 0078F9B8: vtable			
@@ -19219,7 +19219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBD94	12	4	returns constant	370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 005BBDA0	12	4	returns constant	844	engine	high	class 00798B40: vtable			
 005BBDAC	296	12			samus	weak	related code 0.83, strength 4.8: callers, shared data, neighbors			
-005BBED4	132	12			samus	weak	related code 0.82, strength 2.9: callers, neighbors			
+005BBED4	132	12			samus	weak	related code 0.82, strength 2.9: callers, neighbors	src/game/world/grapple_point.cpp side_of	aim_laser	
 005BBF58	676	28			samus	likely	related code 0.88, strength 2.5: callers, neighbors			
 005BC1FC	12	4	returns constant	685	samus	high	class 0078F710: vtable			
 005BC208	12	4	returns constant	705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.h	registrations	
@@ -19912,10 +19912,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC004	108	12			samus	weak	related code 0.66, strength 3.3: callers, neighbors	src/game/combat/guns.cpp CGun::is_owned	guns	
 005CC070	208	12		690	samus	high	file 690: reads its variable 00749C44	src/game/combat/shots.cpp room_behind	shots shots_in_levels	
 005CC140	12	4	returns constant	690	samus	high	class 0078FB14: vtable			
-005CC14C	56	8			samus	weak	related code 1.00, strength 1.5: neighbors			
+005CC14C	56	8			samus	weak	related code 1.00, strength 1.5: neighbors	src/game/combat/guns.cpp CGun::may_change	guns	
 005CC184	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
 005CC190	12	4		693	samus	high	class 0078FD38: vtable			
-005CC19C	8				samus	weak	related code 1.00, strength 1.5: neighbors			
+005CC19C	8				samus	weak	related code 1.00, strength 1.5: neighbors	src/game/combat/guns.h CGrappleBeamGun::kinds		
 005CC1A4	12	4			samus	weak	related code 1.00, strength 1.5: neighbors	src/game/combat/guns.h CGun::charged_factor	spin_attack	
 005CC1B0	572	48		703	samus	high	class 0079064C: vtable	src/game/combat/gun_sounds.cpp CGun::sound_of_shield	gun_sounds	
 005CC3EC	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
@@ -20475,8 +20475,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5C9C	8			139	samus	high	class 0077B818: accessor	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
 005E5CA4	8			139	samus	high	class 0077B818: accessor	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
 005E5CAC	8			139	samus	high	class 0077B818: accessor	src/game/world/aim_component.cpp CCharClassAimComponent::declare	registrations	
-005E5CB4	96	24		685	samus	high	class 0078F710: accessor			
-005E5D14	4			685	samus	high	class 0078F710: accessor			
+005E5CB4	96	24		685	samus	high	class 0078F710: accessor	src/game/world/grapple_point.cpp CGrapplePointComponent::kind_name	registrations	
+005E5D14	4			685	samus	high	class 0078F710: accessor	src/game/world/grapple_point.h CGrapplePointComponent::set_kind_name	registrations	
 005E5D18	8			663	engine	high	class 0078E840: accessor	src/game/world/dummy_movement.h	dummy_movement actor_files	
 005E5D20	8			663	engine	high	class 0078E840: accessor	src/game/world/dummy_movement.h	dummy_movement actor_files	
 005E5D28	8			726	enemies	high	class 00791560: accessor			
@@ -21042,8 +21042,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E80D4	8			635	collision	high	class 0078D58C: accessor			
 005E80DC	8			635	collision	high	class 0078D58C: accessor			
 005E80E4	8			635	collision	high	class 0078D58C: accessor			
-005E80EC	92	24		683	samus	high	class 0078F594: accessor			
-005E8148	160	20		683	samus	high	class 0078F594: accessor			
+005E80EC	92	24		683	samus	high	class 0078F594: accessor	src/game/world/grapple_point.cpp kKinds	registrations actor_files	
+005E8148	160	20		683	samus	high	class 0078F594: accessor	src/game/world/grapple_point.cpp kKinds	registrations actor_files	
 005E81E8	8			683	samus	high	class 0078F594: accessor			
 005E81F0	8			683	samus	high	class 0078F594: accessor			
 005E81F8	8			361	enemies	high	class 007832B4: accessor			

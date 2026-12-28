@@ -52,6 +52,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
 #include "game/world/fx_component.h"
+#include "game/world/grapple_point.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -144,6 +145,10 @@ struct NearOne {
     View view;
     CCollisionComponent part;
     Collider collider;
+    CCharClassGrapplePointComponent its_point;
+    CGrapplePointComponent point;
+    NearOne() { its_point.name = StringId("GRAPPLEPOINT"), point.entity = &entity, point.settings = &its_point; }
+    ~NearOne() { while (entity.parts.size()) entity.parts.remove_at(0); }   // it isn't the entity's to delete
 };
 bool all_on_screen = false;
 const Vector2* screen_from = nullptr;                // for her laser: the place at the picture's corner, a point for each unit from there
@@ -207,8 +212,11 @@ struct LaserAsked {
     Vector3 size;
     uint32_t lock_on;
     float found_for, since_found;
+    // The Grapple Beam. guns: 1, there is its gun, 2, it is hers, 4, in use, 8, the line ended at such a point before, 16, the gun waits. kind: of the points, 0, none; a number for the colliders' names.
+    uint32_t guns, kind, names;
+    float most, turned;
+    Vector3 its_first[2], its_third[2];
 };
-
 
 struct ModelPart : CComponent {
     DrawnModel* drawn_model() override { return &thing; }
@@ -255,10 +263,30 @@ struct Acting {
     }
 };
 
+// Her gun part for a question: the power beam's gun and, if she has it, the Grapple Beam's. She charges, so that a change of guns only waits; guns.py has the change.
+struct GunsForLaser {
+    CGunComponent& part;
+    decltype(CGunComponent::m_groups) groups;
+    CPrimaryGun* gun;
+    float charge;
+    GunsForLaser(CGunComponent& its, CEntity& her, const LaserAsked& asked) : part(its), groups(std::move(its.m_groups)), gun(its.m_gun), charge(its.m_charge) {
+        part.m_groups.clear(), part.m_groups.resize(1);
+        const auto add = [&](std::unique_ptr<CPrimaryGun> its_gun, const char* name) { its_gun->m_entity = &her, its_gun->m_name = StringId(name), part.m_groups[0].push_back(std::move(its_gun)); };
+        add(std::make_unique<CPowerBeamGun>(), "PowerBeam");
+        if (asked.guns & 1) add(std::make_unique<CGrappleBeamGun>(), "grapplebeam");
+        if (asked.guns & 1 && !(asked.guns & 2)) part.m_groups[0][1]->m_item = StringId("one that she lacks");
+        part.m_gun = part.m_groups[0][asked.guns & 1 && asked.guns & 4 ? 1 : 0].get();
+        part.m_charge = 1, part.m_chosen_by = GunChosenBy::kNobody, part.m_gun_before = StringId(), part.m_gun_waits = asked.guns & 16 ? StringId("grapplebeam") : StringId();
+    }
+    ~GunsForLaser() { part.m_groups = std::move(groups), part.m_gun = gun, part.m_charge = charge, part.m_gun_waits = StringId(), part.m_chosen_by = GunChosenBy::kNobody; }
+};
+
 void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
     static const StringId kNames[] = {StringId("lasertarget"), StringId("lasertargeautoaim"), StringId("lockon")};
     CTunableAim& looks = CTunableAim::s_tunable;
     looks.locked_color_0 = asked.first[0], looks.unlocked_color_0 = asked.first[1], looks.locked_color_2 = asked.third[0], looks.unlocked_color_2 = asked.third[1];
+    looks.grapple_locked_color_0 = asked.its_first[0], looks.grapple_unlocked_color_0 = asked.its_first[1], looks.grapple_locked_color_2 = asked.its_third[0], looks.grapple_unlocked_color_2 = asked.its_third[1];
+    CTunableGrappleBeamComponent::s_tunable.max_length = asked.most, aim.m_takes_hold = asked.guns & 8;
     looks.locked_alpha_0 = asked.alpha[0], looks.unlocked_alpha_0 = asked.alpha[1], looks.locked_scale = asked.wide[0], looks.unlocked_scale = asked.wide[1];
     static CFXComponent effects;
     static std::unique_ptr<HeldEffect> held[3];
@@ -283,11 +311,15 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
     aim.m_lock_on_sound = asked.lock_on, aim.m_found_for = asked.found_for, aim.m_since_found = asked.since_found;
     static SoundsNoted sounds;
     CComponent* const own_sounds = std::exchange(aim.entity->ways[static_cast<size_t>(Way::kAudio)], &sounds);
+    CGunComponent& part = *dynamic_cast<CGunComponent*>(aim.entity->way(Way::kGun));
+    auto guns = std::make_unique<GunsForLaser>(part, *aim.entity, asked);
     aim.step_laser(asked.delta);
     aim.entity->ways[static_cast<size_t>(Way::kAudio)] = own_sounds;
     if (asked.then == 1) aim.hide_laser();
     if (asked.then == 2) aim.begin_locked(AimState::kFree);
     if (asked.then == 3) aim.end_locked(AimState::kFree);
+    const std::string its_guns = std::string(" takes ") + (aim.m_takes_hold ? "1" : "0") + " waits for " + (part.m_gun_waits.empty() ? "-" : part.m_gun_waits.c_str()) + " by " + std::to_string(int(part.m_chosen_by));
+    guns.reset();
     screen_from = nullptr;
     effects.m_kept.clear();                          // they are the test's own
     if (joint) joint->m_in_model = in_model;
@@ -300,6 +332,7 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
         for (const int which : {0, 2}) say(its.colors[which][0], its.colors[which][1], its.colors[which][2], its.colors[which][3]);
     }
     say(aim.m_found_for, aim.m_since_found);
+    said += its_guns, aim.m_takes_hold = false;
     if (!sounds_asked.empty()) sounds_asked.pop_back(), said += " " + sounds_asked, sounds_asked.clear();
 }
 
@@ -791,6 +824,13 @@ int main() {
                 if (step.b & 8) {
                     const auto asked = read_one<LaserAsked>();
                     for (const auto& one : ones) one->entity.place.put_at({one->collider.m_place.rows[0][3], one->collider.m_place.rows[1][3], 0}), one->entity.mCC = {asked.size.x, asked.size.y, 0}, one->entity.mD8 = asked.size.z;
+                    static const StringId kNames[] = {StringId("Hit"), StringId("GrapplePoint"), StringId("CollisionHitLeft"), StringId("CollisionHitRight"), StringId()};
+                    for (size_t i = 0; i < ones.size(); ++i) {
+                        NearOne& one = *ones[i];
+                        one.collider.m_name = kNames[(i + asked.names) % 5], one.its_point.m_kind = static_cast<GrappleKind>(asked.kind);
+                        one.entity.place.take_angles({0, asked.turned, 0});
+                        if (asked.kind) one.entity.parts.append(&one.point);
+                    }
                     said.clear(), step_laser(*aim, *acting, asked), answer = "laser" + said + "\n", said.clear();
                     aim->m_state = now;
                     for (const auto& one : ones) level->m_space.remove(one->collider);
@@ -798,7 +838,7 @@ int main() {
                     break;
                 }
                 all_on_screen = true;
-                if (step.b & 4) aim->m_state = AimState::kFree, aim->about_to_fire();
+                if (step.b & 4) aim->m_state = AimState::kFree, aim->about_to_fire(CPowerBeamGun());
                 else aim->asked_angle(near, step.b & 1);
                 all_on_screen = false, aim->m_state = now;
                 const auto whom = std::find(creatures.begin(), creatures.end(), near.who.get());

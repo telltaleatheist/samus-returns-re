@@ -1,4 +1,4 @@
-// The guns that Samus's gun part holds, and how they fire. The five beams', the missiles' and the ball's two are ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The five beams', the missiles', the ball's two and the Grapple Beam's are ported, that one without its beam. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 #include <initializer_list>
@@ -28,6 +28,7 @@ class CGun : public CTypedObject {
     virtual void show_taken(const CGunComponent&) {}
     virtual void step_in_use() {}                    // vtable +0x50, in each step while it is the one that fires; of the beams nothing
     virtual void put_away() { m_in_use = false; }    // vtable +0x5C. @ 0x0051AE08
+    virtual bool may_change() const;                 // vtable +0x68, one that comes by itself may take its place: a while after a shot. @ 0x005CC14C
 
     // What the fire button does to it. The gun part fires it when the answer is 1.
     virtual int pressed() { return 1; }              // vtable +0x24, as the power beam's. @ 0x0051B1E0
@@ -215,6 +216,26 @@ class CSpazerBeamGun : public CBeamGun {
     uint32_t kinds() const override;                 // @ 0x005AA540
 
     // +0x15B4 not kept, 180 bytes: how it fires three shots at once
+};
+
+// vtable 0x006CE498. It comes into her hand by itself while she aims at what it can take hold of. docs/grapple-beam.md
+// Left out: the beam, an actor of its own (0x002D5F84), and all that hears from the gun about it (vtable +0x20 to +0x34, +0x5C); without one the gun is as while its beam is at rest.
+class CGrappleBeamGun : public CPrimaryGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15C0;
+    static CClass s_class;   // @ 0x0078F9B8
+    static void declare(Declare<CGrappleBeamGun>&) {}                // @ 0x002D6760
+    const CClass* get_class() const override { return &s_class; }
+    void sound_of_hurt(uint32_t, const Vector3&, const CEntity*) override {}   // @ 0x002D5EB8
+
+    void step_in_use() override;                     // the gun before it comes back once nothing keeps this one. @ 0x002D68B4
+    int let_go() override;                           // @ 0x002D5E80
+    bool may_change() const override { return true; }   // @ 0x005AA6F0
+    bool fire(const FireKind&) override { return false; }   // @ 0x002D6764
+    float damage() const override;                   // @ 0x005AA748
+    uint32_t kinds() const override { return 0; }    // @ 0x005CC19C
+
+    // +0x15B4 not kept, 12 bytes: its beam, the beam's own part, and whether she hangs by it, which keeps the gun in her hand
 };
 
 // vtable 0x006E0918. The Morph Ball's, which lays bombs where the ball is.

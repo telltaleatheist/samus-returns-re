@@ -119,6 +119,7 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
 - **Readied** (0x2A8C14, in each step by the button's part 0x2A7FE0): while the action "SwitchGunMode", the button R, is held, the secondary gun is the one that fires, and else the primary one. The gun that fired until then still hears the fire button of that step, and the
   other one shoots. When she is deaf the primary one comes back, but not while the way to another room is black. The ball's part tells Samus's, and as she comes out of the ball what was asked for last counts (0x2A9E9C).
 - **The next one** (0x2AABEC): the action "SwitchGun" goes to the next group of beams whose first gun she has, or, while the secondary ones are ready, to the next of those. That also comes by itself when a gun other than the first is readied and has none left.
+- **One that comes by itself,** and goes back to the one before: the Grapple Beam's ([grapple-beam.md](grapple-beam.md)).
 - **How it fires** (+0xB0): 1, or 2 while the ability is on that fires in bursts (0x2A8E1C).
 
 ### The five beams
@@ -183,8 +184,8 @@ she stands right at.
 - **Left out:** its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
-after a shot (+0xB8, +0xBC), the effects, and what the displays and scripts are told of a change.
+its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), the effects, and what
+the displays are told of a change.
 
 ### What a hornoad spits
 

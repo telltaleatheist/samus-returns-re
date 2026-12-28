@@ -176,6 +176,7 @@ program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cut
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
 program("fleech_swarm_in_play", target="fleech_swarm_in_play_probe", needs=["MSR_DUMP"])
 program("spin_attack_in_play", target="spin_attack_in_play_probe", needs=["MSR_DUMP"])
+program("grapple_in_play", target="grapple_in_play_probe", needs=["MSR_DUMP"])
 program("parabites_in_play", target="parabites_in_play_probe", needs=["MSR_DUMP"])
 program("electric_blow_in_play", target="electric_blow_in_play_probe", needs=["MSR_DUMP"])
 program("armor_shocks_in_play", target="armor_shocks_in_play_probe", needs=["MSR_DUMP"])

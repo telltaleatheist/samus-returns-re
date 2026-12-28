@@ -182,7 +182,7 @@ A blow in time ([melee.md](melee.md)) gives the camera to MELEE (`melee_camera.c
 - **At its end** time goes at its own speed at once, and all creatures act again (0x41BB54, 0x26CDA8). It ends that way too when she dies, as "death" ranks higher, and when another level comes. Then METROID has the camera again and eases back.
 
 Meanwhile the preset "MELEE" shakes the camera, and "MELEE_COUNTER" at the shot ([game-object.md](game-object.md), "The camera's presets").
-Left out: that the Grapple Beam doesn't shake it so (in 0x2A1858); and a switch of the gun that nothing turns on (its +0xD8).
+The Grapple Beam doesn't shake it so. Left out: a switch of the gun that nothing turns on (its +0xD8).
 
 Checked by `melee_camera` against the original, and in the first level by `melee_in_play`, `melee_camera_cut_by_death` and `melee_camera_cut_by_level`.
 

@@ -470,6 +470,7 @@ add_library(msr_game STATIC
   src/game/world/glowfly_ai.cpp
   src/game/world/glowfly_parts.cpp
   src/game/world/grab_component.cpp
+  src/game/world/grapple_point.cpp
   src/game/world/all_ai.cpp
   src/game/world/frozen_look.cpp
   src/game/world/enemy_movement.cpp
@@ -854,6 +855,9 @@ target_include_directories(electric_blow_in_play_probe PRIVATE tests/graphics)
 add_executable(spin_attack_in_play_probe EXCLUDE_FROM_ALL tests/world/spin_attack_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spin_attack_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spin_attack_in_play_probe PRIVATE tests/graphics)
+add_executable(grapple_in_play_probe EXCLUDE_FROM_ALL tests/world/grapple_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(grapple_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(grapple_in_play_probe PRIVATE tests/graphics)
 add_executable(parabites_in_play_probe EXCLUDE_FROM_ALL tests/world/parabites_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(parabites_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(parabites_in_play_probe PRIVATE tests/graphics)
