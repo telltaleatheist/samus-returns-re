@@ -38,6 +38,7 @@ class Scenery : public LayerGroups {
     // Adds what one of the two groups has and the other hasn't: `of_second`, what the second has. Places have no name and are left out. @ 0x001D9968
     void add_differing(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) const;
     void set_light_strength(uint32_t name, float strength);   // nothing without such a light. @ 0x001B7EC0
+    void turn_thing(const StringId& name, bool on);           // nothing without such a one. @ 0x001E8F58
     void animate(const StringId& model, const LoadedAnimation& by);   // from its first frame, in all the places where it stands. Nothing without such a model. @ 0x00582050
 
  private:

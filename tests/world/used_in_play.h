@@ -55,7 +55,10 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200;
+#ifndef FIRST_STEP_OF_PARTS                          // of a test that looks at the level's own beginning: from its first step
+#define FIRST_STEP_OF_PARTS 200
+#endif
+constexpr uint32_t kAsk = 60, kPut = FIRST_STEP_OF_PARTS;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 

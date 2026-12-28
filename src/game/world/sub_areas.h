@@ -267,6 +267,7 @@ List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets); 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
 // The level's look of that name, or its first; one that is there already only `again`. @ 0x00164658, without the hold that a script can put on it
 void choose_look(const StringId& look, bool again, bool at_once);
+StringId look_of_sub_area();                         // of the one that Samus is in; empty without one. @ 0x005AB424
 void enter_surroundings(const SubAreaState& state, bool at_once, bool again = false);   // 0x0015E3BC: the look, the sounds and the music
 void keep_setup(const StringId& key, const StringId& setup);        // in 0x00161E08: on the level's part of the blackboard
 // The shape that the camera keeps to, and another one that has the camera's place in it. Empty when there is none. In 0x002DF470
@@ -306,6 +307,7 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);
 // The lights that one of the two groups has and the other hasn't, `of_second`: the second.
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names);   // 0x0017AC94
 void set_light_strength(uint32_t name, float strength);      // 0x00156AE4
+void turn_level_thing(const StringId& name, bool on);        // of the scenery. @ 0x001B7A8C
 void animate_scenery(const StringId& model, const LoadedAnimation& by);            // @ 0x00581DE0
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4
 bool turn_block_group(const StringId& name, bool on, const StringId* staying);     // 0x00188D74, 0x00166038

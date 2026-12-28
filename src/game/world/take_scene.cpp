@@ -40,6 +40,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/sound_there.h"
 #include "game/world/spawn_point.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::game {
 
@@ -74,7 +75,7 @@ bool Take::someone_stands_for_player() const {
     return std::ranges::any_of(m_actors, [](const TakeActor& each) { return each.m_name == name_of_samus() || each.m_name == name_of_ball(); });
 }
 
-// Left out, as no take that is played needs it: things of the level that are hidden (0x001D80A0, 0x001B7A8C), the scene's layers (0x0019B240, 0x0019B2E4) and its lights
+// Left out, as no take that is played needs it: that nothing of the level is seen (0x001D80A0), the scene's layers (0x0019B240, 0x0019B2E4) and its lights
 // (0x00173844), that its packs are unlocked until it ends (0x0019CBA0), of which ours has read all by then, and that the clock begins anew (0x001D08EC), which with ours has a step's length all the same. FIX (A): without a camera there is no scene.
 void Take::begin() {
     m_is_over = m_went_to_its_end = false;
@@ -96,6 +97,7 @@ void Take::begin() {
     m_time = 0;
     g_drawer->m_in_cutscene = true;
     shared_effects().end_all();
+    for (const StringId& each : m_turned_on) turn_level_thing(each, true);
 
     steers->stop();
     const bool at_once = m_enter_factor < 0;
@@ -340,11 +342,11 @@ void Take::actor_ends(TakeActor& actor) {
 }
 
 // The take runs to its end at once. Of what its actors set off, what is sure to come and what comes at an action's end are left out by the original itself; anything else comes.
-// Left out: that the sub-area's surroundings come back (0x00164658), which nothing ported changes in a take.
 bool Take::skip() {
     if (!m_can_be_skipped || !main()) return false;
     if (*m_skip_script.c_str()) script::call(m_skip_script.c_str());
     run_to_end(false);
+    choose_look(look_of_sub_area(), false, true);
     return m_is_over;
 }
 
@@ -395,6 +397,7 @@ void Take::show_actor(const String& like, bool seen) {
 void Take::end() {
     m_is_over = true;
     m_is_under_way = false;
+    for (const StringId& each : m_turned_on) turn_level_thing(each, false);
     g_frame_drawing->m_scene->set_own_light(m_own_light_was_on);
     if (!m_keeps_slanted_view) g_drawer->m_slanted_view = m_slanted_view_before;
     g_drawer->m_in_cutscene = false;

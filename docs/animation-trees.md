@@ -160,6 +160,8 @@ Mostly in cutscenes: 56 has the picture go to a color, "R", "G" and "B", in "Tim
 80 shows and 81 hides (0x359504, 0x359648): the actor of the take that plays that has "Actor Name Like" in its name before the first `_`, the main one looked at last (0x59C930), or without such a text the entity itself. Left out: "Reset Material Animation", with which
 the animations of its materials begin again (0x1F823C). The takes that say yes to it are the first Gamma's and Ridley's.
 
+239 gives the surroundings the level's look "Preset" (0x35A3D8), 238 gives them that of the sub-area again (0x35A304), and 236 ends a piece of music that plays by itself (0x35A0C4): [cutscenes.md](cutscenes.md), "The arrival".
+
 Of Samus's own, 182 lowers her gun ([movement.md](movement.md), "She aims freely"), and 161 and 169 count only while she hangs ("Samus hangs from an edge" there).
 
 These twelve are 11,535 of the 12,834. The figures are counted from what `actor_files_real` compares with the original line by line. For 43 of the 249 the original does nothing. Each other kind that isn't ported is

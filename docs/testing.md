@@ -296,6 +296,8 @@ original does the same way again and again, such as the menus' start, it does on
 `harness` is the harness's and the ledger's own test: it makes the changes described above in a scratch copy, and checks
 what is due after each.
 
+**A test that plays the game itself** (`src/app/run_game.cpp` is in its program) doesn't see the arrival, 49 seconds at the beginning of each new game: `CMakeLists.txt` puts `tests/world/arrival_is_passed_over.cpp` into each of them, and it is passed over as if skipped. Only `arrival_in_play` sees it.
+
 ### The first level in one go
 
 `first_level` plays the first level as a player does, from the title and a new game to Area 1: a made-up gamepad presses what `tests/world/first_level.buttons` says, and nothing is given to Samus, moved or switched. Its time is made up too, so the six and a

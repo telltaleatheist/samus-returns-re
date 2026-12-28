@@ -517,6 +517,12 @@ void choose_look(const StringId& look, bool again, bool at_once) {
     g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
 }
 
+StringId look_of_sub_area() {
+    const SubAreaState* const now = g_sub_areas ? g_sub_areas->now() : nullptr;
+    const SubAreaSetup* const setup = now ? now->setup() : nullptr;
+    return setup ? setup->m_look : StringId();
+}
+
 void keep_setup(const StringId& key, const StringId& setup) { g_game->m_board.set(section_of_level(), key, String(setup.c_str())); }
 
 StringId camera_region() {
@@ -624,6 +630,9 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) 
 
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) {
     if (level->scenery) level->scenery->add_differing(first, second, of_second, names);
+}
+void turn_level_thing(const StringId& name, bool on) {
+    if (level->scenery) level->scenery->turn_thing(name, on);
 }
 void set_light_strength(uint32_t name, float strength) {
     if (level->scenery) level->scenery->set_light_strength(name, strength);

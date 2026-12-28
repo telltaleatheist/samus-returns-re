@@ -2349,7 +2349,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00164094	220	12			world	weak	related code 0.71, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
 00164170	900	28			world	weak	related code 0.61, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::finish	blocks blocks_real	
 001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
-00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	title_in_play	
+00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	arrival_in_play title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers			
 0016477C	84				world	weak	related code 0.69, strength 1.5: callers			
 001647D0	660				unknown	none	no evidence			
@@ -3549,7 +3549,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B7448	48				unknown	none	no evidence			
 001B7478	36				unknown	none	no evidence	src/game/graphics/scene.cpp		
 001B749C	1520	16			world	weak	related code 1.00, strength 1.5: callers	src/game/world/scenery.cpp Scenery::add_lights	scenery scenery_real	
-001B7A8C	76				unknown	none	no evidence			
+001B7A8C	76				unknown	none	no evidence	src/game/world/level_loading_steps.cpp turn_level_thing	arrival_in_play	
 001B7AD8	68				unknown	none	no evidence			001B7B1C
 001B7B1C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B3C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
@@ -4300,7 +4300,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E8B30	720	52			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass	effect_in_pass, effect_in_pass_real	
 001E8E00	28				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E8E1C	316	4			unknown	none	no evidence			
-001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::Scenery	scenery scenery_real	
+001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_thing	arrival_in_play scenery scenery_real	
 001E8FEC	608	8			unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_some	scenery scenery_real	
 001E924C	220	12			unknown	none	no evidence			
 001E9328	244	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp step_changes	callbacks callbacks_real	
@@ -18197,7 +18197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C824	268	4			unknown	none	no evidence			
 0059C930	368	4			unknown	none	no evidence	src/game/world/take_scene.cpp Take::show_actor	simple_scenes_in_play	
 0059CAA0	32	4			unknown	none	no evidence			
-0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	cutscene_skips_in_play scene_ends_in_play	
+0059CAC0	520	28			world	weak	related code 0.61, strength 1.1: neighbors, callees, shared data	src/game/world/take_scene.cpp Take::skip	arrival_in_play cutscene_skips_in_play scene_ends_in_play	
 0059CCC8	56	4			unknown	none	no evidence			
 0059CD00	84	8			world	weak	related code 0.69, strength 1.0: neighbors			
 0059CD54	64		create	850	world	high	class 00798EF8: create			
@@ -18694,7 +18694,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AB34C	12				unknown	none	no evidence	src/game/world/sub_areas.h	boundary_camera boundary_camera_looked_for boundary_camera_real	
 005AB358	136	4			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::camera_change	boundary_camera_looked_for	
 005AB3E0	68	8			unknown	none	no evidence			
-005AB424	28	4			unknown	none	no evidence			
+005AB424	28	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp look_of_sub_area	arrival_in_play	
 005AB440	68	8			unknown	none	no evidence			
 005AB484	12	4	returns constant	925	engine	high	class 0079BA8C: vtable			
 005AB490	52	4			unknown	none	no evidence	src/game/world/trail_collision.h CTrailCollision::goes	tsumuri_trail tsumuri_in_play	

@@ -27,6 +27,8 @@
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
 #include "game/world/smart_object.h"
+#include "game/world/sound_there.h"
+#include "game/world/sub_areas.h"
 #include "game/world/usable_component.h"
 
 namespace msr::game {
@@ -238,6 +240,17 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         }
         case 80: case 81: shows(kind == 80, *arguments); return;   // 0x00359504, 0x00359648
+        case 236: end_music_stream(); return;   // 0x0035A0C4
+        case 238:   // 0x0035A304, the surroundings are the sub-area's again
+            if (g_sub_areas && g_sub_areas->now()) choose_look(look_of_sub_area(), true, false);
+            return;
+        case 239: {   // 0x0035A3D8, a look that the level has for a scene
+            static const StringId kLook("Preset");
+            String look;
+            arguments->get(kLook.hash(), &look);
+            choose_look(StringId(look.c_str()), true, false);
+            return;
+        }
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
         case 107: case 110: case 125: case 126: case 133: case 134: case 135: case 136: case 139: case 143: case 144: case 145: case 149: case 150:

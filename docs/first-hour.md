@@ -7,7 +7,7 @@ from a new game to Area 1 ([testing.md](testing.md), "The first level in one go"
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 1 | the arrival; a new game's cutscene | cutscenes | passed over, [cutscenes.md](cutscenes.md) |
+| 1 | the arrival; a new game's cutscene | cutscenes | plays, without its sounds, [cutscenes.md](cutscenes.md) |
 | 2 | the three tutorials: `LE_TutorialMissile`, `LE_TutorialAiming`, `LE_TutorialMissileAiming`; blocks for the Power Beam and for missiles | [tutorials.md](tutorials.md), [blocks.md](blocks.md) | does it |
 | 3 | hornoads, gulluggs | [ai.md](ai.md) | does it |
 | 4 | moheeks (`moheekwall`); gravitts, the first in the passage that needs the Morph Ball | [ai.md](ai.md), "Along walls" and "The gravitt" | does it |

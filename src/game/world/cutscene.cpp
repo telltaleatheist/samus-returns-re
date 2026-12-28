@@ -31,6 +31,7 @@ using crt::canonical;
 
 Cutscenes g_cutscenes;
 bool g_plays_takes = true;
+constinit std::string_view g_passed_over;
 
 namespace {
 
@@ -48,7 +49,7 @@ void mark(Section& section, const StringId& name) {
 
 // The cutscenes that ours has all of, but for the sounds: each with all of its takes.
 constexpr std::string_view kPlayed[] = {
-    "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/"};
+    "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/"};
 
 // An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
 void change_player_for(const Take& take) {
@@ -97,7 +98,7 @@ bool Take::read(data::Bytes file) {
     }
     if (!from.good()) return false;
     its.m_camera_file = StringId(from.text());
-    for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text();                // what of the level is hidden
+    for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) its.m_turned_on.push_back(StringId(from.text()));
     for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text(), from.text();   // two texts by name each; no take has any
     for (float* const each : {&its.m_enter_factor, &its.m_leave_time, &its.m_enter_time})
         if (from.good() && from.left()) *each = from.take<float>();
@@ -110,7 +111,9 @@ bool Take::read(data::Bytes file) {
 }
 
 bool Take::is_played() const {
-    return has_cast() && std::ranges::any_of(kPlayed, [this](std::string_view each) { return std::string_view(m_name.c_str()).starts_with(each); });
+    const std::string_view name = m_name.c_str();
+    if (!g_passed_over.empty() && name.starts_with(g_passed_over)) return false;
+    return has_cast() && std::ranges::any_of(kPlayed, [name](std::string_view each) { return name.starts_with(each); });
 }
 
 bool Cutscenes::launch(const String& name) {

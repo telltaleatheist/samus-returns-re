@@ -92,6 +92,7 @@ def read(data):
     files.out.append(f"good {call(0x1761BC, take, name, 0) & 0xFF}")
     files.out.extend(f"text {text(offset)}" for offset in (0x68, 0xA4, 0xB8, 0xCC, 0xE0))
     files.out.append(f"camera {files.text_at(word(word(take + 0x34)))}")
+    files.out.append("on" + "".join(" " + files.text_at(word(word(word(take + 0x50) + 12 * i))) for i in range(word(take + 0x54))))
     files.out.append("flags " + " ".join(str(uc.mem_read(take + offset, 1)[0]) for offset in (0x108, 0x109, 0x208, 0x12C, 0x12D, 0x1A7, 0x158)))
     files.out.append("numbers " + " ".join(f"{word(take + offset):08x}" for offset in (0x10C, 0x110, 0x114, 0x130, 0x134, 0x138, 0x148, 0x14C, 0x150)))
 
@@ -150,8 +151,8 @@ def a_file(rng):
     for _ in range(actors):
         data += text(1) + flag() + text() + flag() + text() + text() + struct.pack("<i", rng.randrange(-1, 90))
     data += text(0.7)
-    hidden = rng.choice((0, 0, 1, 3))
-    data += struct.pack("<i", hidden) + b"".join(text(1) for _ in range(hidden)) + bytes(4)
+    turned_on = rng.choice((0, 0, 1, 3))
+    data += struct.pack("<i", turned_on) + b"".join(text(1) for _ in range(turned_on)) + bytes(4)
     rest = [floats(1, -1.0), floats(1, -1.0), floats(1, -1.0), *(flag() for _ in range(5))]
     return (data + b"".join(rest[:rng.choice((8, 8, 8, *range(8)))])).hex()
 

@@ -1,6 +1,6 @@
 # Cutscenes
 
-A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours can play one of them, that of the first level's seal (`introdnastatue`); the others are passed over at once, as the original
+A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours plays those listed in `kPlayed` (below); the others are passed over at once, as the original
 does with one that the player skips: they run to their end in one step and nothing is seen of them. So their scripts are called, what their actors do is done, and Samus and the creatures stand where the scene leaves them.
 
 One switch, `g_plays_takes`, says whether any has a cast; it is on, and a test can turn it off: then only the scripts are called. The cutscenes listed in `kPlayed` (`cutscene.cpp`) play, each with all of its takes: ours has all that is in them, but for the sounds.
@@ -27,10 +27,10 @@ Then a byte (the picture is drawn from where the camera is, +0x208), three float
 begin off; +0x12D: their materials begin with their files' colors), and **its actors**: a count, and for each of them who plays it, a byte, **whom of the game it stands for** (none for most), whether that one is made for the take, the
 action that one has afterwards, the joint of the actor where it is then, and a number: the frame of that action in which it begins. When the actor is seen isn't in this file: its own action says it, by the tag "Cutscene Actor" (0x176928), with the first frame, the last, and whether the one that it stands for is seen afterwards. The byte says who is the main one, by whose action the take goes; without it the first is.
 
-After the actors come the camera's file; a count, and what of the level is hidden; a count, and two texts for each, which no take has. The file may end after that. Else three floats follow: how the camera comes (+0x138, +0x134) and for how long before the end it goes
+After the actors come the camera's file; a count, and what of the level is there only while the take plays; a count, and two texts for each, which no take has. The file may end after that. Else three floats follow: how the camera comes (+0x138, +0x134) and for how long before the end it goes
 back (+0x130), -1 for each that isn't said; and five bytes: three about the music and the sounds (+0x1A4), whether the picture comes back by itself after a skip (+0x1A7), and one that keeps the drawer's slanted view (+0x158), a yes when it isn't said.
 
-**In all 120 takes:** 298 actors. 98 stand for someone. For 20 that someone is made for the take; 83 have a number that isn't below 0, 3 of them above it. 5 takes hide something of the level, 7 are elsewhere than at 0, and 25 name no main actor.
+**In all 120 takes:** 298 actors. 98 stand for someone. For 20 that someone is made for the take; 83 have a number that isn't below 0, 3 of them above it. 5 takes have something of the level, a light each, turned on while they play, 7 are elsewhere than at 0, and 25 name no main actor.
 
 **The cast** is in the pack's twin. A file (`.bcut`) says for each of the cast which take has it do which action, by a number. Each has an actor file of its own beside the takes; its class is named `<who>_CUTSCENE_<cutscene>`. They get the common animation tree
 (`system/animtrees/base.bmsat`), are in none of the entities' lists, and stay as long as the sub-area has the cutscene. The camera's file, the animations and the sounds are in the main pack.
@@ -50,7 +50,7 @@ A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x1
 
 ## How a take plays
 
-**It begins** (0x1BA3F4). The camera sees from 10 to 50,000, and the controller `ANIMATED` ([scene.md](scene.md)) gets the file, which it follows only as the take says. The world's own light is off. Whom an actor stands for isn't seen from here on, is put at once where the take ends
+**It begins** (0x1BA3F4). The camera sees from 10 to 50,000, and the controller `ANIMATED` ([scene.md](scene.md)) gets the file, which it follows only as the take says. The world's own light is off, and what of the level the take names is turned on (0x1B7A8C). Whom an actor stands for isn't seen from here on, is put at once where the take ends
 (below), and its AI and its movement stop, but for Samus's. Each actor plays its action from the start. If the picture is dark it comes back.
 
 **Each step** (0x1BAB74) the time goes on, by the main actor's action and its tag "Anim Speed". The main actor takes a step, then the others, set to the same time; then the camera. When the action has no frame left the take is over.
@@ -62,12 +62,12 @@ A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x1
 **Where someone stands at the end** (0x1FA324). A joint of the actor at the end of the take's last frame says where, and which way: the one that it stands for is put so that its own joint, in the action it has afterwards, is there. It is only turned about its height: when the actor leans to a side, the joint is a little off,
 as with the Gullugg of the lesson about the melee counter. So the first Alpha fight begins with Samus 11 blocks farther on than where she walked into it, and with the creature 6 blocks from her.
 
-**It ends** (0x13FFB4): the camera has its own values again and goes back in the time that the take says, or at once. The actors are gone, and those they stood for are seen again and can be moved.
+**It ends** (0x13FFB4): what of the level it had turned on is off again, whatever it was before, and the camera has its own values again and goes back in the time that the take says, or at once. The actors are gone, and those they stood for are seen again and can be moved.
 
 **The seal's:** 510 frames, with Samus alone. The camera is there at once, looks at her, goes to the seal and is with her again; it goes back to the level's in 2 seconds. In frame 308 her actor calls `Usable.Discover` for the seal (kind 234 of what an action sets off, [animation-trees.md](animation-trees.md)).
 She ends at 9917 by her body's joint, 332 to the left of the middle of the trigger that began it.
 
-**Six more are played** ([animation-trees.md](animation-trees.md) has the kinds of events they need: 57, 80 and 81). In all of them Samus is the only actor, nothing of the level is hidden, and she can be moved after them:
+**Six more are played** ([animation-trees.md](animation-trees.md) has the kinds of events they need: 57, 80 and 81). In all of them Samus is the only actor, nothing of the level is turned on for them, and she can be moved after them:
 
 | scene | begins by | frames | the camera | may be skipped |
 |---|---|---|---|---|
@@ -80,7 +80,19 @@ She ends at 9917 by her body's joint, 332 to the left of the middle of the trigg
 
 In the second Samus herself stands there until her actor comes in frame 30, and in the third in frame 130: her actor's action says so with its tag "Cutscene Actor". In the last frame of these two she is herself again. The second also hides and shows its actor by the events 81 and 80, in the same frames.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 85, a model's part; 236 to 239, the surroundings; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
+**The arrival** (`planetarrival`), which the first level's script begins as a new game's level is there (`LaunchPlanetArrival`), and which may be skipped once it was seen. The camera is there at once in each take, and goes back in 2 seconds after the last:
+
+| take | frames | who acts | what else |
+|---|---|---|---|
+| 10 | 730 | the planet, the small ship | the look `CSPlanetArrivalTake01`, four lights of space, drawn from where the camera is; dark at its end |
+| 20 | 200 | the ship, clouds | the look `space`, from frame 30 on the sub-area's again; dark at its end |
+| 30 | 295 | the ship, for the level's own | the landing |
+| 31 | 235 | Samus | she comes up on the ship and stands there, at -9344.6; the ship is the level's own |
+
+A look is one of the level's surroundings by name ([graphics.md](graphics.md)). Kind 239 of what an action sets off goes to one, and 238 back to the sub-area's (0x35A3D8, 0x35A304), both in the time that the look says; a skip goes back to it at once (0x59CAC0).
+**What is missing in ours is only to be heard:** the music (67, 244), the engine's sound and its end (45, 55), and that the level's music begins (237). Samus herself is shown once more by the level's start (0x12FEEC) while the first take plays; the camera is far from her.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 85, a model's part; 237, the level's music again; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
@@ -126,7 +138,7 @@ Of one that is played:
 
 - **It is silent**, as the sounds of actions in a take aren't ported. The log says so once.
 - **Its cast is made as it begins**, not as the sub-area comes.
-- What no take of ours needs is left out, and named at the code: things of the level that are hidden, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
+- What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
 - **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), and the sounds, the music and the rumble that end with it (0x37FEE8, 0x172CA4, 0x523120).
 - **A take's packs stay locked.** The original unlocks its pack and a second one as it begins, and locks them as it ends (0x19CBA0; +0x168 and +0x17C of the take). Ours has read all by then.
 - **Where the scene's camera is**, which way it looks and how wide it sees isn't kept (+0x60 to +0x78 of the manager). In the original only three functions of the scripts ask for it (0x23E74C, 0x23E6F0, 0x23E728), and none of them is ported.
@@ -151,4 +163,5 @@ Of one that is passed over:
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
 - `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
 - `scene_ends_in_play`: six cutscenes of the first level, two of them played and four passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
+- `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

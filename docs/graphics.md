@@ -268,7 +268,7 @@ All 232 presets have a count of 0 in every block. The original keeps the rows a 
 **Compared with the original:** the values' step and applying a preset (`test_surroundings.py`); the fog's way to the world's pass and back, through the original's own pass, kind and drawer (`test_world_fog.py`); and the file's reader, on made-up files and on the
 cartridge's 19 (`surroundings_files.py`).
 
-**Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
+**Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), the actions of a cutscene's actors ([cutscenes.md](cutscenes.md)), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
 
 **Not ported:**
 

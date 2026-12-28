@@ -3,6 +3,7 @@
 #pragma once
 #include <functional>
 #include <memory>
+#include <string_view>
 #include <vector>
 
 #include "game/base/handle.h"
@@ -70,7 +71,9 @@ struct Take {
     // +0x00 not kept, 52 bytes: that chain, and its category
     StringId m_camera_file;                          // +0x34
     std::shared_ptr<KeptCameraAnimation> m_camera_animation;   // +0x38, held so that it is there as the take begins
-    // +0x3C not kept, 44 bytes: the lights' file, and what of the level is hidden; no take that is played has either
+    // +0x3C not kept, 20 bytes: the lights' file, which no take that is played has
+    std::vector<StringId> m_turned_on;               // +0x50, things of the level that are there only while it plays, such as the lights of space
+    // +0x5C not kept, 12 bytes: the rest of that list
     String m_next;                                   // +0x68
     // +0x7C not kept, 40 bytes: two texts, which one take has
     String m_start_script;                           // +0xA4, a script's function for each
@@ -171,5 +174,6 @@ class Cutscenes {
 };
 extern Cutscenes g_cutscenes;
 extern bool g_plays_takes;                           // ours alone: off, all of them are passed over
+extern std::string_view g_passed_over;               // ours alone: so are those whose files' names begin like this; empty: none more
 
 }  // namespace msr::game

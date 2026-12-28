@@ -166,6 +166,11 @@ void Scenery::set_light_strength(uint32_t name, float strength) {
         }
 }
 
+void Scenery::turn_thing(const StringId& name, bool on) {
+    const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& one) { return one.name == name.hash(); });
+    if (named != m_names.end()) named->thing->set_on(on);
+}
+
 void Scenery::animate(const StringId& model, const LoadedAnimation& by) {
     for (const Named& one : m_names) {
         const auto* const its = one.name == model.hash() ? dynamic_cast<const ModelInPass*>(one.thing) : nullptr;
