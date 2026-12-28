@@ -36,7 +36,7 @@ back (+0x130), -1 for each that isn't said; and five bytes: three about the musi
 (`system/animtrees/base.bmsat`), are in none of the entities' lists, and stay as long as the sub-area has the cutscene. The camera's file, the animations and the sounds are in the main pack.
 
 **Its pack** is `packs/cutscenes/<name>.pkg`: the file's name, or without its last two letters, or without its last three (0x19C5C8). A sub-area brings the packs of its cutscenes along ([sub-areas.md](sub-areas.md)), locked; ours opens one
-only to read the take. The original has the takes of a sub-area loaded before (0x163048), and nothing plays for one that isn't; it deletes them as the sub-area's files go (0x184680).
+to read the take. It is open again, and its twin if it is still there, from a take's beginning to its end (0x19CBA0; +0x168 and +0x17C of the take): some of what an action shows once, by event 114, is only read then. The original has the takes of a sub-area loaded before (0x163048), and nothing plays for one that isn't; it deletes them as the sub-area's files go (0x184680).
 In ours a take, its cast and their files are there from its beginning to its end. A pack with an open file can't go: it would be told to again at every edge, and each crossing would be a faded one.
 
 ## How one begins
@@ -92,7 +92,11 @@ In the second Samus herself stands there until her actor comes in frame 30, and 
 A look is one of the level's surroundings by name ([graphics.md](graphics.md)). Kind 239 of what an action sets off goes to one, and 238 back to the sub-area's (0x35A3D8, 0x35A304), both in the time that the look says; a skip goes back to it at once (0x59CAC0).
 **What is missing in ours is only to be heard:** the music (67, 244), the engine's sound and its end (45, 55), and that the level's music begins (237). Samus herself is shown once more by the level's start (0x12FEEC) while the first take plays; the camera is far from her.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 85, a model's part; 237, the level's music again; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
+**The Scan Pulse** (`scaningpulse`), 117 frames, begun by the first level's script (`LaunchSpecialEnergyCutscene`) as she takes the ability; it can't be skipped. The camera comes in 0.7 seconds and goes back in 1.5. The statue's actor stands for the level's own. The ball, which stands for nobody, is seen in the statue's mouth until frame 29, and
+Samus's actor from then on: event 85 shows or hides the model of whose animation it is (0x3A8B74, in "Visible"). In frame 70 a glow over her and a burst are shown once, out of the scene's own pack. Then the level's camera has her again, and the ability's message comes.
+**Missing in ours is only what is heard:** 68 and 82, which end the music (0x172CA4), and 244.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 237, the level's music again; 47, the wait for a button; and 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
@@ -140,7 +144,6 @@ Of one that is played:
 - **Its cast is made as it begins**, not as the sub-area comes.
 - What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
 - **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), and the sounds, the music and the rumble that end with it (0x37FEE8, 0x172CA4, 0x523120).
-- **A take's packs stay locked.** The original unlocks its pack and a second one as it begins, and locks them as it ends (0x19CBA0; +0x168 and +0x17C of the take). Ours has read all by then.
 - **Where the scene's camera is**, which way it looks and how wide it sees isn't kept (+0x60 to +0x78 of the manager). In the original only three functions of the scripts ask for it (0x23E74C, 0x23E6F0, 0x23E728), and none of them is ported.
 
 Of one that is passed over:
@@ -161,7 +164,7 @@ Of one that is passed over:
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
-- `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
-- `scene_ends_in_play`: six cutscenes of the first level, two of them played and four passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
+- `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. The Scan Pulse too: when the ball is seen and when she, and that the two effects of frame 70 are there. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
+- `scene_ends_in_play`: six cutscenes of the first level, three of them played and three passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

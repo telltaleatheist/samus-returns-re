@@ -175,7 +175,7 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 56: case 57: fades(kind, *arguments); return;   // 0x00358804, 0x00358894
         case 60: goes_in(*arguments); return;
-        case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
+        case 77: case 78: case 85: case 162: case 163: case 224:   // 0x003587F0
             if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
             return;
         case 49: case 54: case 62: case 74: case 84: case 86: case 114: case 115: case 116: case 120: case 121: case 127: case 128: case 129: case 130: case 131: case 132:

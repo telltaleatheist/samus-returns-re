@@ -3113,7 +3113,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019C43C	312	4			unknown	none	no evidence			
 0019C574	84	20			unknown	none	no evidence			
 0019C5C8	1496	164			world	high	read: loads cutscene packs	src/game/world/level_loading_steps.cpp read_take	new_game_in_play	
-0019CBA0	276	12			world	weak	related code 0.84, strength 2.2: neighbors, callers			
+0019CBA0	276	12			world	weak	related code 0.84, strength 2.2: neighbors, callers	src/game/world/level_loading_steps.cpp lock_take_packs	simple_scenes_in_play	
 0019CCB4	272	12			world	weak	related code 0.77, strength 1.5: neighbors			
 0019CDC4	236	4			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
 0019CEB0	1228	4			world	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/scenario_entities.cpp make_group	scenario_list scenario_list_real level_real	

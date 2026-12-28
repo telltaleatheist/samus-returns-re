@@ -156,10 +156,17 @@ void CModelUpdaterComponent::set_visible(bool visible) {
     if (m_held) m_held->set_shown(visible);
 }
 
-// FIX (A): a number of a color, or the seconds, that isn't said is 0, where the original takes what its stack holds.
+// FIX (A): a number of a color, or the seconds, that isn't said is 0, and "Visible" a yes, where the original takes what its stack holds.
 void CModelUpdaterComponent::happened(int16_t kind, NamedValues& with) {
     static const StringId kPart("Node"), kEnabled("Enabled"), kMaterial("MaterialName"), kWhich("PropertyName"), kSeconds("Time"),
         kColor[] = {StringId("ColorR"), StringId("ColorG"), StringId("ColorB"), StringId("ColorA")};
+    if (kind == 85) {
+        static const StringId kVisible("Visible");
+        bool visible = true;
+        with.get(kVisible.hash(), &visible);
+        set_visible(visible);
+        return;
+    }
     if (!m_held) return;
     if (kind == 77 || kind == 78) {
         String part;

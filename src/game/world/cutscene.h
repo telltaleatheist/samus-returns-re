@@ -106,7 +106,9 @@ struct Take {
     float m_ear_share = -1.0f;                       // +0x154, of the way from the camera to the target
     bool m_keeps_slanted_view = true;                // +0x158
     float m_slanted_view_before = 0;                 // +0x15C
-    // +0x160 not kept, 48 bytes: the game's camera and the controller that has the file, which ours looks for each time; the take's pack and its twin
+    // +0x160 not kept, 8 bytes: the game's camera and the controller that has the file, which ours looks for each time
+    StringId m_pack;                                 // +0x168, which has its files; empty: none
+    // +0x17C not kept, 20 bytes: the pack's twin, which has the same name but for its end
     String m_name;                                   // +0x190, the file
     // +0x1A4 not kept, 3 bytes: what of the music and the sounds ends with it
     bool m_comes_back = true;                        // +0x1A7, the picture, by itself after a skip

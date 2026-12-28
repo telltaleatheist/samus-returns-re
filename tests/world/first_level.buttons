@@ -231,7 +231,7 @@ none 4
 down 6
 none 4
 down ball 20
-left message 60
+left message 240                # the scene of the Scan Pulse, whole, is on the way there
 mark scan_message
 expect ITEM_SPECIAL_ENERGY_SCANNING_PULSE 1
 

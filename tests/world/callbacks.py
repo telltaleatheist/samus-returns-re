@@ -20,7 +20,7 @@ from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, 
 
 CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
 STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
-SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81)
+SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -222,6 +222,8 @@ def of_model(rng, kind, parts, materials):
         return [("Time", "f", rng.choice((0.0, 0.01, 0.3, 1.5))), *((each, "f", rng.choice((0.0, 1.0, rng.random()))) for each in "RGB")]
     if kind in SEEN:   # a name asks the cutscene that plays, and there is none here
         return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", False) for _ in range(rng.randrange(2))]
+    if kind == SHOWN:
+        return [("Visible", "b", rng.random() < 0.5)]
     if kind == 224:
         return [("Enabled", "b", rng.random() < 0.5)] if rng.random() < 0.8 else []
     rows = [(f"Color{each}", "f", rng.choice((0.0, 1.0, 1.7, -0.5, rng.random()))) for each in "RGBA"] + [("MaterialName", "s", rng.choice((*materials, *materials, "none")))]
@@ -264,10 +266,10 @@ def drawn(rng):
             yield "sounds", rng.choice(("1", "0", "none"))
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)

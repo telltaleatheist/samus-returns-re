@@ -178,6 +178,7 @@ bool read_take(const String& name, Take& take) {
         const bool was_locked = std::exchange(its.locked, false);
         bool good = false;
         if (const file::FilePtr file = open(name.c_str())) good = take.read(file->bytes());
+        if (good) take.m_pack = pack;
         if (good && g_plays_takes) make_cast(take, pack, stem.substr(0, stem.size() - shorter));
         its.locked = was_locked;
         files->manager->unmount(pack, false);
@@ -631,6 +632,12 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) 
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) {
     if (level->scenery) level->scenery->add_differing(first, second, of_second, names);
 }
+void lock_take_packs(const StringId& pack, bool locked) {
+    if (!files || pack.empty()) return;
+    files->manager->lock(pack, locked);
+    files->manager->lock(file::twin_of(pack), locked);
+}
+
 void turn_level_thing(const StringId& name, bool on) {
     if (level->scenery) level->scenery->turn_thing(name, on);
 }

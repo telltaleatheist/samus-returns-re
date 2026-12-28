@@ -76,7 +76,7 @@ bool Take::someone_stands_for_player() const {
 }
 
 // Left out, as no take that is played needs it: that nothing of the level is seen (0x001D80A0), the scene's layers (0x0019B240, 0x0019B2E4) and its lights
-// (0x00173844), that its packs are unlocked until it ends (0x0019CBA0), of which ours has read all by then, and that the clock begins anew (0x001D08EC), which with ours has a step's length all the same. FIX (A): without a camera there is no scene.
+// (0x00173844), and that the clock begins anew (0x001D08EC), which with ours has a step's length all the same. FIX (A): without a camera there is no scene.
 void Take::begin() {
     m_is_over = m_went_to_its_end = false;
     if (m_is_under_way) return;
@@ -89,6 +89,7 @@ void Take::begin() {
     m_nearest = std::exchange(camera->m_nearest, 10.0f);
     m_farthest = std::exchange(camera->m_farthest, 50000.0f);
     camera->stop_shaking();
+    lock_take_packs(m_pack, false);
     Scene& scene = *g_frame_drawing->m_scene;
     m_own_light_was_on = scene.own_light_is_on();
     scene.set_own_light(false);
@@ -398,6 +399,7 @@ void Take::end() {
     m_is_over = true;
     m_is_under_way = false;
     for (const StringId& each : m_turned_on) turn_level_thing(each, false);
+    lock_take_packs(m_pack, true);
     g_frame_drawing->m_scene->set_own_light(m_own_light_was_on);
     if (!m_keeps_slanted_view) g_drawer->m_slanted_view = m_slanted_view_before;
     g_drawer->m_in_cutscene = false;

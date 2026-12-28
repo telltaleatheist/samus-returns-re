@@ -6,6 +6,7 @@
 #include "game/camera/camera_component.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/effect_in_pass.h"
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/math/matrix.h"
@@ -123,10 +124,65 @@ template <size_t kWhich> bool scene(uint32_t since) {
     return true;
 }
 
-const std::vector<Part> kParts = {{"first statue", 1100, scene<0>}, {"energy statue", 1100, scene<1>}, {"teleporter", 1100, scene<2>}, {"area 2", 1100, scene<3>}, {"area 3", 1100, scene<4>}, {"broken statue", 1100, scene<5>}};
+// The Scan Pulse: the ball in the statue's mouth, then she herself. She and the statue stand for the game's own, the ball for nobody; she and the ball are each seen for a part of it (event 85). What frame 70 shows once is read only then,
+// from the scene's own files.
+uint32_t shown_once() {
+    uint32_t count = 0, shown = 0;
+    PassObject* const* const all = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&count);
+    for (uint32_t i = 0; i < count; ++i)
+        if (auto* const its = dynamic_cast<EffectObject*>(all[i])) shown += its->m_on && its->is_alive();
+    return shown;
+}
+bool scan_pulse(uint32_t since) {
+    constexpr float kX = -867.7f, kY = -5090.3f;
+    constexpr uint32_t kFrames = 117, kSheComes = 29, kOnce = 70;
+    static uint32_t came = 0, began = 0, over = 0, seen_wrong = 0, before = 0, after = 0;
+    const auto acts = [](const char* who) -> const CEntity* {
+        for (const TakeActor& each : g_cutscenes.take().m_actors)
+            if (std::string_view(each.m_plays->m_entity->name.c_str()).starts_with(who)) return each.m_plays->m_entity;
+        return nullptr;
+    };
+    if (!came) {
+        if (!since) g_game->ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        if (since < 5 || !is_in("s000_surface")) return false;
+        came = since;
+        return put({kX, kY + 60, 0}), false;
+    }
+    if (!began) {
+        if (since < came + 110) return false;
+        began = since;
+        check(script::call("CurrentScenario.LaunchSpecialEnergyCutscene") && g_cutscenes.plays() && acts("samus_") && acts("morphball_") && acts("statue_"), "the Scan Pulse: it begins, and has its cast");
+        return !g_cutscenes.plays();
+    }
+    const uint32_t now = since - began;
+    if (!over && g_cutscenes.plays()) {
+        const CEntity *const her = acts("samus_"), *const ball = acts("morphball_"), *const statue = acts("statue_");
+        if (now > 1 && now + 2 < kFrames && (now + 1 < kSheComes || now > kSheComes + 1))
+            seen_wrong += is_seen(*her) != (now > kSheComes) || is_seen(*ball) != (now < kSheComes) || !is_seen(*statue) || is_seen(who()) || is_seen(*one_called("LE_SpecialEnergy_Statue"));
+        if (now == kOnce - 2) before = shown_once();
+        if (now == kOnce + 2) after = shown_once();
+        return false;
+    }
+    if (!over) {
+        over = since;
+        const Action* const does = animation_of(who())->action_in("FullBody");
+        Matrix joint = scale_matrix(1, 1, 1);
+        const bool has_joint = does && animation_of(who())->joint_in(0, does, StringId("C01_Master_SKN"), &joint);
+        std::printf("  the Scan Pulse: over after %u steps, %u of them with someone wrongly seen or not; effects before frame 70 and after: %u, %u; her middle is at %.1f %.1f\n", now, seen_wrong, before, after, double(joint.rows[0][3]), double(joint.rows[1][3]));
+        check(now + 3 >= kFrames && now <= kFrames + 1, "the Scan Pulse: it takes its 117 frames");
+        check(!seen_wrong, "the Scan Pulse: first the ball is seen, then she, and the statue all the while; of the game's own none");
+        check(after == before + 2, "the Scan Pulse: the two effects of its own files are there");
+        check(has_joint && std::fabs(joint.rows[0][3] - kX) < 1 && joint.rows[1][3] > kY - 1 && joint.rows[1][3] < kY + 20 && is_seen(who()) && is_seen(*one_called("LE_SpecialEnergy_Statue")), "the Scan Pulse: she stands where it ends, and she and the statue are seen again");
+        return false;
+    }
+    if (since < over + 60) return false;
+    return check(!camera_plays() && !g_drawer->m_in_cutscene, "the Scan Pulse: the level's camera has her again"), true;
+}
+
+const std::vector<Part> kParts = {{"first statue", 1100, scene<0>}, {"energy statue", 1100, scene<1>}, {"teleporter", 1100, scene<2>}, {"area 2", 1100, scene<3>}, {"area 3", 1100, scene<4>}, {"broken statue", 1100, scene<5>}, {"scan pulse", 1100, scan_pulse}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("simple-scenes-in-play", 4100, 1 + 6 * 7 + 1 + 4); }
+int main() { return play("simple-scenes-in-play", 4900, 1 + 6 * 7 + 1 + 4 + 6); }
