@@ -48,27 +48,28 @@ class CFollowIdlePathAction : public CFollowPathAction {
     bool stays_on_path() const override { return true; }             // @ 0x005A54C4
 };
 
-// Its arena has several layers, which ours lacks: never. vtable 0x006E3ABC
+// Its arena has several layers. vtable 0x006E3ABC
 class CAlphaHasMultiLayerArenaCondition : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x1C;
     static CClass s_class;   // @ 0x00781938
     static void declare(Declare<CAlphaHasMultiLayerArenaCondition>&) {}        // @ 0x0029B2F8
     const CClass* get_class() const override { return &s_class; }
-    bool holds() const override { return false; }                    // @ 0x0029B2FC
+    bool holds() const override;                                     // @ 0x0029B2FC
 };
 
-// Goes on until it is to change to another of those layers. vtable 0x006E3A68
+// Goes on until it is to be in another of those layers, and fails then. vtable 0x006E3A68
 class CAlphaCheckMultiLayerChangeAction : public CBaseAction {
  public:
     static constexpr uint32_t k3dsSize = 0x1C;
     static CClass s_class;   // @ 0x007818AC
     static void declare(Declare<CAlphaCheckMultiLayerChangeAction>&) {}        // @ 0x0029B260
     const CClass* get_class() const override { return &s_class; }
-    BehaviorStatus run(float) override { return BehaviorStatus::kRunning; }    // @ 0x0029B1F8
+    void begin() override;                                           // @ 0x0029B264
+    BehaviorStatus run(float) override;                              // @ 0x0029B1F8
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }       // @ 0x0029B258
 
-    // +0x18 not kept, 4 bytes: the layer that it began in (0x0029B264)
+    int32_t m_layer = -1;                            // +0x18, that it began in
 };
 
 }  // namespace msr::game

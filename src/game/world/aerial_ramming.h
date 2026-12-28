@@ -135,7 +135,7 @@ class CGammaAerialRammingAttack : public CAerialRammingAttack {
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005C0934
 };
 
-// Left out: that in an arena of several layers she must be on its own (0x003CC5B0, 0x0030BD28), as those aren't ported. vtable 0x006D9C58
+// In an arena of several layers it waits until she is on its own, and ends when she has gone to another. vtable 0x006D9C58
 class CAlphaAerialRammingAttack : public CAerialRammingAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x178;
@@ -144,6 +144,8 @@ class CAlphaAerialRammingAttack : public CAerialRammingAttack {
     const CClass* get_class() const override { return &s_class; }
 
     CAlphaAerialRammingAttack() = default;           // @ 0x003CC680
+    void step(float delta) override;                 // @ 0x003CC5B0
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005BFD78
 };
 
 // vtable 0x006E02F4
@@ -159,7 +161,7 @@ class CCharClassAlphaTripleAerialRammingAttack : public CCharClassAerialRammingA
     // +0xEC not kept, 8 bytes: 1.32 and 4, which nothing found reads
 };
 
-// Up to three rams, one right after the other; not for a newborn. Left out: as before, and while it is frozen by a Super Missile (0x005C8558). vtable 0x006DE864
+// Up to three rams, one right after the other; not for a newborn. Left out: while it is frozen by a Super Missile (0x005C8558). vtable 0x006DE864
 class CAlphaTripleAerialRammingAttack : public CAlphaAerialRammingAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x180;

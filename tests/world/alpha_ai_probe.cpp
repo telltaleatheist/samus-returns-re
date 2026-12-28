@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <list>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -52,13 +53,19 @@ struct Life : CLifeComponent {
     HitResult hit(Hit&) override { return HitResult::kNothing; }
 };
 
+struct Alpha : CAlphaAIComponent {
+    using CAlphaAIComponent::preset_changed;
+};
+
 struct Creature {                                    // the settings belong to it
     CCharClassAlphaAIComponent settings;
-    CAlphaAIComponent ai;
+    Alpha ai;
     CCharClassBehaviorTreeAIComponent plain_settings;
     CBehaviorTreeAIComponent plain;
     Moves moves;
     std::vector<std::unique_ptr<Collider>> floors;
+    std::list<Polygon> shapes;                       // of its arena's layers
+    CAlphaCheckMultiLayerChangeAction watch;
 };
 
 int ground_of(const Creature& of) {
@@ -124,7 +131,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
-    CEntity entity;
+    CEntity entity, hers;
     Life life;
     CCharClassComponent point_settings;
     point_settings.name = StringId("SPAWNPOINT");
@@ -251,6 +258,60 @@ int main() {
                 g_level_shapes->m_space.add(*now->floors.back());
             }
             g_level_shapes->m_space.sort();
+        } else if (what == "layers") {
+            ArenaLayers& its = now->ai.m_layers;
+            its = ArenaLayers();
+            now->shapes.clear();
+            const uint32_t count = words.next();
+            uint32_t told = words.next();
+            for (uint32_t i = 0; i < count; ++i) {
+                Polygon& shape = now->shapes.emplace_back();
+                shape.m_closed = words.next();
+                for (uint32_t corners = words.next(); corners--;) {
+                    const float x = words.real(), y = words.real();
+                    shape.m_corners.append({{x, y}, 1});
+                }
+            }
+            for (const Polygon& each : now->shapes) its.m_shapes.append(&each);
+            while (told--) {
+                const uint32_t kind = words.next();
+                const float layer = float(words.next());
+                const std::string name = words.text();
+                if (kind == 0) now->ai.add_layer_path(layer, name.c_str());
+                if (kind == 1) now->ai.add_layer_idle_path(layer, name.c_str());
+                if (kind == 2) now->ai.add_layer_mine_path(layer, name.c_str());
+            }
+        } else if (what == "layer") {
+            const bool has = words.next();
+            now->ai.m_fights = words.next();
+            const uint32_t preset = words.next();
+            const float delta = words.real(), x = words.real(), y = words.real(), her_x = words.real(), her_y = words.real();
+            game_entities().m_player = EntityHandle(has ? &hers : nullptr);
+            entity.place.put_at({x, y, 0}), hers.place.put_at({her_x, her_y, 0});
+            entity.ways[size_t(Way::kAI)] = &now->ai;
+            now->watch.m_entity = &entity;
+            if (preset != 9) {
+                now->ai.m_preset = int32_t(preset);
+                now->ai.preset_changed();
+                now->watch.begin();
+            }
+            now->ai.m_layers.step(delta, entity, now->ai.m_fights);
+            const ArenaLayers& its = now->ai.m_layers;
+            CAlphaHasMultiLayerArenaCondition several;
+            several.m_entity = &entity;
+            std::printf("layers %x %x %x %x %x\nmay %d\nchanges %d\nseveral %d\ngoes on %d\n", uint32_t(its.m_next), uint32_t(its.m_now), bits(its.m_here_for), uint32_t(its.m_own), uint32_t(its.m_hers),
+                        its.may_attack(), now->ai.changes_layer(), several.holds(), int(now->watch.run(0)));
+            now->ai.m_preset = 0;
+            const List<String>* const all[] = {&now->ai.paths_of_preset(), &now->ai.idle_paths(), &now->ai.mine_paths()};
+            const List<List<String>>* const of[] = {&its.m_paths, &its.m_idle_paths, &its.m_mine_paths};
+            for (int i = 0; i < 3; ++i) {
+                if (!its.of_now(*of[i])) { std::puts("its own"); continue; }
+                std::printf("paths ");
+                const char* space = "";
+                for (const String& each : *all[i]) std::printf("%s%s", std::exchange(space, " "), each.c_str());
+                std::puts("");
+            }
+            game_entities().m_player = {};
         } else if (what == "falls") {
             const uint32_t state = words.next();
             entity.ways[size_t(Way::kLife)] = state ? &life : nullptr;

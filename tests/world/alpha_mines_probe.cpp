@@ -255,6 +255,17 @@ int main() {
         } else if (what == "takes") {
             for (std::string name; !(name = words.text()).empty();) now->ai.add_mine_path(0, name.c_str());
             std::printf("takes %u\n", now->ai.mine_paths().size());
+        } else if (what == "takes_in") {
+            while (words.line >> std::ws && !words.line.eof()) {
+                const float layer = words.real();
+                now->ai.add_layer_mine_path(layer, words.text().c_str());
+            }
+        } else if (what == "layers") {
+            ArenaLayers& its = now->ai.m_layers;
+            its.m_shapes.clear();
+            for (uint32_t left = words.next(); left--;) its.m_shapes.append(nullptr);
+            now->ai.m_mines_if_hanging = words.next(), its.m_here_for = words.real();
+            for (int32_t* const each : {&its.m_next, &its.m_now, &its.m_own, &its.m_hers}) *each = int32_t(words.next());
         } else if (what == "numbers") {
             auto& mines = now->settings.m_mines_attack;
             auto& single = now->settings.m_single_mines;

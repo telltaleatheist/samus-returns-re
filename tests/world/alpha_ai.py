@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """The AI of an Alpha Metroid out of a fight, ours (src/game/world/alpha_ai.h, boss_ai.h, src/game/behavior/boss_behaviors.h) against the original's: its settings (0x3E7648, 0x3E56DC with 0x3E5654),
 what it is when it is new (0x30D97C, 0x30A434), what a blow of Samus's melee does to it (0x5C1C20), whether it goes as fast as its action moves (0x5AD820), what a hit does to it (0x30CA44 with 0x30B218, 0x5B4BCC), its paths
-for mines (0x39144C), whether something is within the shape of its spawn point (0x25B0FC), what a boss's step counts (0x2E941C), the two nodes that ask about that (0x29B39C, 0x28A900), and the ground
-far under it (0x30BF84). Places, shapes, kinds of hits and times are drawn.
+for mines (0x39144C), whether something is within the shape of its spawn point (0x25B0FC), what a boss's step counts (0x2E941C), the two nodes that ask about that (0x29B39C, 0x28A900), the ground
+far under it (0x30BF84), and an arena of several layers: which one it and Samus are in and which it is to be in (0x30A830, 0x30B9AC), whether it may attack (0x30BD28) or is on its way to another (0x5AD84C), which paths
+are its own there (0x5AD7E0, 0x5AD7A4, 0x5AD8C8, told by 0x30BB9C, 0x30BC8C, 0x30BDCC) and the two nodes of that (0x29B2FC, 0x29B264, 0x29B1F8). Places, shapes, kinds of hits and times are drawn.
 
-Stood in for: the target (0x19E80C: none), what a thing is (0x1EB828), the action's tags (0x1ED38C, 0x1ED304), whether two shapes touch (0x1FBB34) and what a line comes to first (0x20B438), which
+Stood in for: the target (0x19E80C: none but in the layers), what a thing is (0x1EB828), the action's tags (0x1ED38C, 0x1ED304), whether two shapes touch (0x1FBB34) and what a line comes to first (0x20B438), which
 `shapes_drawn` and `lines_drawn` compare: here by the test's own reckoning, for circles in and around polygons, without those that nearly touch; the space that its spawn point has (vtable +0x12C),
 whether the level has a path (0x59D734), the cameras of its death and its attacks (0x3E5CD8, 0x3E6AD0), and that it finds its way along the ground (vtable +0x10C, only that it is told to), and what begins and ends its fight at each step (0x2E9034, 0x2E7E78), which `boss_fight`
-has. Not run, as ours leaves it out: that it gets angry, its colors and its arena's ends (0x2E6A78, 0x2E86D4, 0x2E70B0), arenas of several layers (0x30A830), how fast a hit has it go (0x30B9F4), what keeps plasma off and what a Super
+has. Not run, as ours leaves it out: that it gets angry, its colors and its arena's ends (0x2E6A78, 0x2E86D4, 0x2E70B0), how fast a hit has it go (0x30B9F4), what keeps plasma off and what a Super
 Missile does to it: it is hit while one holds it already (+0xD2C). What all AIs do as they are renewed (0x256560) and at each step (0x25B630) is in `ai`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -68,12 +69,18 @@ def line():
     return int(bool(below))
 
 
+class Every:
+    """What is of every class that it is asked about."""
+    def __contains__(self, _):
+        return True
+
+
 def told(what):
     return lambda: out.append(what) or 0
 
 
 STANDS = {0x1FBB34: shapes_touch, 0x20B438: line, 0x59D734: lambda: int(guest.text_at(guest.arg(1)).decode() in now["paths"]), 0x1F7364: lambda: guest.arg(0),
-          **{each: lambda: 0 for each in (0x3E5CD8, 0x3E6AD0, 0x256560, 0x2E9034, 0x2E7E78, 0x2E6A78, 0x2E86D4, 0x2E70B0, 0x30A830, 0x30B9F4, 0x391AC0)}, 0x1FDFD0: lambda: 0}
+          **{each: lambda: 0 for each in (0x3E5CD8, 0x3E6AD0, 0x256560, 0x2E9034, 0x2E7E78, 0x2E6A78, 0x2E86D4, 0x2E70B0, 0x2E8CCC, 0x30B9F4, 0x391AC0)}, 0x1FDFD0: lambda: 0}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -109,6 +116,8 @@ class Original(attack_choice.Original):
         guest.put(table + 0x12C, AREA)
         guest.put(self.plain, table)
         self.node, self.level = room(0x1C), room(0x500)
+        self.her, self.watch = room(0x1C8), room(0x1C)
+        guest.put(self.watch + 0x18, 0xFFFFFFFF)
         guest.put(self.level + 0x4D8, LEVEL_SPACE)
         guest.put(guest.GAME + 0x318, self.level)
         guest.put(self.entity + 0x60, self.level)
@@ -244,6 +253,50 @@ class Original(attack_choice.Original):
                 guest.put(floor + 4, handle)
                 now["handles"].append(handle)
             guest.put(a + 0xCD4, 0)
+        elif what == "layers":
+            guest.put(a + 0xD48, given[0], 0, 0, 0, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF)
+            for offset in (0xD68, 0xEB4, 0x1000):
+                guest.put(a + offset, *[0] * 83)
+            its = list(given[2:])[::-1]
+            for layer in range(given[0]):
+                closed, count = its.pop(), its.pop()
+                guest.put(polygon := room(0x30), corners := room(12 * count), count)
+                uc.mem_write(polygon + 0x1C, bytes([closed, 1]))
+                for i in range(count):
+                    guest.put(corners + 12 * i, its.pop(), its.pop(), 1)
+                guest.put(a + 0xD4C + 4 * layer, polygon)
+            for _ in range(given[1]):
+                kind, layer, name = its.pop(), its.pop(), its.pop()
+                guest.put(text := room(64), *[0] * 16)
+                uc.mem_write(text, name.encode())
+                guest.call((0x30BB9C, 0x30BC8C, 0x30BDCC)[kind], a, layer, text)
+        elif what == "layer":
+            has, fights, preset, delta, x, y, her_x, her_y = given
+            now["target"], kept = self.her if has else 0, now["is"]
+            now["is"] = {a: Every()}
+            for whose, *at in ((entity, x, y), (self.her, her_x, her_y)):
+                for offset, value in zip((0x70, 0x80, 0x90), (*at, 0)):
+                    guest.put(whose + offset, value)
+                guest.put(whose + 0xBC, 3)
+            uc.mem_write(a + 0xA5C, bytes([fights]))
+            guest.put(entity + 0x16C, a)
+            guest.put(self.watch + 0xC, entity)
+            if preset != 9:
+                guest.put(a + 0x1C0, preset)
+                guest.call(0x30B9AC, a)
+                guest.call(0x29B264, self.watch)
+            uc.reg_write(attack_choice.S0, delta)
+            guest.call(0x30A830, a)
+            out.append("layers " + " ".join(f"{word(a + each):x}" for each in (0xD54, 0xD58, 0xD5C, 0xD60, 0xD64)))
+            for name, each, of in (("may", 0x30BD28, a), ("changes", 0x5AD84C, a), ("several", 0x29B2FC, self.watch), ("goes on", 0x29B1F8, self.watch)):
+                guest.call(each, of)
+                out.append(f"{name} {uc.reg_read(guest.R[0]) & 0xFF}")
+            for each, first in ((0x5AD7E0, 0xD6C), (0x5AD7A4, 0x1004), (0x5AD8C8, 0xEB8)):
+                guest.call(each, a, 0)
+                at = uc.reg_read(guest.R[0])
+                out.append("paths " + " ".join(guest.text_at(word(at + 4 + 0x14 * i)).decode() for i in range(word(at))) if first <= at - a < first + 0x148 else "its own")
+            now["target"], now["is"] = 0, kept
+            guest.put(a + 0x1C0, 0)
         elif what == "falls":
             guest.put(entity + 0x12C, self.life if given[0] else 0)
             uc.mem_write(self.life + 0x51, bytes([given[0]]))
@@ -300,6 +353,27 @@ def requests(rng):
                 continue
             yield "around", 3, 0, bits(x), bits(y), bits(60), 0
             yield "falls", a((0, 1, 1, 1, 2)), bits(1 / 60)
+        yield from layers(rng)
+
+
+def layers(rng):
+    """Two shapes that overlap, and both of them going to and fro between them."""
+    a = rng.choice
+    count, told, shapes = a((0, 1, 2, 2, 2, 2)), rng.randrange(8), []
+    for layer in range(count):
+        middle = (rng.uniform(-100, 100), 500 * layer)
+        shapes.append([(middle[0] + math.cos(angle) * far, middle[1] + math.sin(angle) * far) for corners in (a((3, 4, 7)),)
+                       for i in range(corners) for angle, far in ((2 * math.pi * (i + rng.uniform(0, 0.8)) / corners, rng.uniform(300, 700)),)])
+    names = [each for _ in range(told) for each in (rng.randrange(3), rng.randrange(2), a(PATHS))]
+    yield "layers", count, told, *(each for shape in shapes for each in (int(rng.random() < 0.95), len(shape), *(bits(value) for corner in shape for value in corner))), *names
+    places = [[0.0, 0.0], [0.0, 0.0]]
+    for _ in range(25):
+        for place in places:
+            if rng.random() < 0.4:
+                place[:] = rng.uniform(-300, 300), rng.uniform(-400, 900)
+        if any(apart(place, shape) < 0.5 for place in places for shape in shapes):
+            continue
+        yield "layer", int(rng.random() < 0.9), int(rng.random() < 0.8), a((9, 9, 9, 9, 9, 0, 1, 2)), bits(a((1 / 30, 0.3, 0.6))), *(bits(value) for place in places for value in place)
 
 
 def main():
@@ -325,11 +399,11 @@ def main():
                 found.update(f"boss {i} {each}" for i, each in enumerate(wanted[4:6]))
                 found.update(f"plain {i} {each}" for i, each in enumerate(wanted[6:8]))
                 found.update(wanted[2:4])
-            found.update(each[:5] if each[:3] == "hit" else each for each in wanted if line[0] in ("hit", "falls"))
+            found.update(each[:5] if each[:3] == "hit" else each for each in wanted if line[0] in ("hit", "falls", "layer"))
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case in ("in part inside 0", "in part inside 1", "whole inside 0", "whole inside 1", "boss 0 node 0", "boss 0 node 1", "boss 1 node 0", "boss 1 node 1", "plain 0 node 0", "plain 0 node 1", "struck 1", "struck 4",
-                 "flies 0", "flies 1", "hit 0", "hit 1", "hit 7", "path", "no path", "ground none", "ground 0", "ground 1"):
+                 "flies 0", "flies 1", "hit 0", "hit 1", "hit 7", "path", "no path", "ground none", "ground 0", "ground 1", "may 0", "may 1", "changes 0", "changes 1", "several 0", "several 1", "goes on 2", "goes on 6", "its own"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['hit 0']} hits that may hurt, {found['hit 7']} that can't, {found['in part inside 1']} times inside, {found['path']} times other ground")

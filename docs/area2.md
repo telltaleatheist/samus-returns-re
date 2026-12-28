@@ -41,12 +41,12 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md) | the elevator rides (tried); the icicles fall (tried) |
 | 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
 | 10 | **Arachnus**, behind `Door004` with a shield for missiles; first as a ball, then on his feet; he leaves **the Spring Ball**; out by `Door014` | "Arachnus" | he stands there; the Spring Ball can't be taken (tried) |
-| 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it comes. No fight was seen in 200 steps, she stood apart |
+| 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it fights her in both layers |
 | 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
 | 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | the puzzle doesn't move (tried) |
 | 14 | **Metroid**, `Alpha_003`, behind `Door021`, by `TG_Alpha_003_Intro` | [alpha.md](alpha.md) | tried: it comes and rams, the door shuts |
 | 15 | **Metroid**, `Alpha_007`, by `TG_Alpha_007_Intro`, past blocks for bombs and `LE_Fan_011` | as 14 | tried: it comes, lays its mines and hurts her |
-| 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | tried: it comes. No fight was seen in 200 steps, she stood apart |
+| 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | tried: it fights her in both layers |
 | 17 | `Door011`, blocks for the Power Beam, **heat**, the Teleport Station `02_03`; a **blocking plant** by `HiddenPowerup001`; a tunnel with four fans and a block for missiles | the Varia Suit; "The blocking plant" | the plant doesn't move (tried) |
 | 18 | **Metroid**, `Alpha_005`, an Evolved one, behind `Door022`, by `TG_Alpha_005_Intro` | "The Evolved Alphas" | tried: it comes and rams, the door shuts |
 
@@ -152,7 +152,8 @@ The puzzle is a creature of its own, `CGlowflyPuzzleAIComponent` 0x786084 (2.9),
 Everything that a normal Alpha has works for them. Missing is what [alpha.md](alpha.md) lists:
 
 - **The giant mine**, 11.1: the attack 0x7812A8 over 0x7814D8 (3.2, 2.0), its movement 0x792F00 (3.6), settings 0x7815F0, 0x781820, 0x792F8C (0.8, 0.9, 0.6).
-- **An arena of several layers**, 1.7: the action 0x7818AC and the condition 0x781938 (0.9, 0.8), and of `CBaseAlphaAIComponent` (0x781A60) the rest, 1.1, among it perhaps what the scripts hand over. `Alpha_001` and `Alpha_004` have such an arena. For them the scripts call `SetMultiLayerArenaPoly`, `AddMultiLayerArenaLogicPath`, `AddMultiLayerArenaElectricMinesLogicPath` and `AddMultiLayerArenaIdleLogicPath`, which do nothing in ours; it says so in the log.
+
+**Arenas of several layers** (`Alpha_001` and `Alpha_004`) are there: [alpha.md](alpha.md).
 
 ## Arachnus
 
@@ -223,7 +224,7 @@ Each row is one hand-in. The first four open the way.
 | 5 | done: the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |
-| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | |
+| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | the layers are there |
 | 9 | Arachnus as a ball | 23 | |
 | 10 | Arachnus on his feet; the wave in the floor; the Spring Ball where he was beaten | 31 | 1, 9 |
 | 11 | the blocking plant | 4 | |

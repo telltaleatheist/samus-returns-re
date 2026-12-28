@@ -46,6 +46,8 @@ program("wide_view", target="wide_view_probe", script="tests/world/wide_view.py"
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
+program("layers_in_play", target="layers_in_play_probe", needs=["MSR_DUMP"])
+program("layers_in_play_other", target="layers_in_play_probe", arguments=["Alpha_004"], needs=["MSR_DUMP"])
 program("drops_in_play", target="drops_in_play_probe", needs=["MSR_DUMP"])
 program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
 program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["dies"], needs=["MSR_DUMP"])

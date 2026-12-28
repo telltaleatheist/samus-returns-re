@@ -594,8 +594,9 @@ const LevelPath* CAIComponent::choose_of(const List<String>& names) const {
 }
 
 const LevelPath* CAIComponent::choose_idle_path() const {
-    if (m_idle_paths.empty()) return nullptr;
-    return level_path(m_idle_paths.begin()[crt::divide(crt::random() & 0x7FFF, int32_t(m_idle_paths.size())).remainder].c_str());
+    const List<String>& names = idle_paths();
+    if (names.empty()) return nullptr;
+    return level_path(names.begin()[crt::divide(crt::random() & 0x7FFF, int32_t(names.size())).remainder].c_str());
 }
 
 bool CAIComponent::is_level_path(const char* name) { return level_path(name); }
@@ -757,6 +758,7 @@ bool CAIComponent::next_preset() {
     if (!(from > 0) || !(life->life() <= canonical(from * life->most()))) return false;
     AttackTurns::give_up(*entity);
     ++m_preset;
+    if (!is_dead(entity)) preset_changed();          // in 0x005A4118
     return true;
 }
 

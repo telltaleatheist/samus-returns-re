@@ -439,6 +439,7 @@ add_library(msr_game STATIC
   src/game/world/boss_checkpoints.cpp
   src/game/world/aerial_ramming.cpp
   src/game/world/alpha_ai.cpp
+  src/game/world/alpha_layers.cpp
   src/game/world/alpha_mines.cpp
   src/game/world/electric_mine_movement.cpp
   src/game/world/drivel_ai.cpp
@@ -766,6 +767,10 @@ add_executable(wide_view_probe EXCLUDE_FROM_ALL tests/world/wide_view_probe.cpp 
 target_link_libraries(wide_view_probe PRIVATE msr_data msr_platform)
 target_include_directories(wide_view_probe PRIVATE tests/graphics)
 target_compile_definitions(wide_view_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(layers_in_play_probe EXCLUDE_FROM_ALL tests/world/layers_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(layers_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(layers_in_play_probe PRIVATE tests/graphics)
+target_compile_definitions(layers_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
 add_executable(gamma_attacks_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_attacks_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gamma_attacks_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_attacks_in_play_probe PRIVATE tests/graphics)

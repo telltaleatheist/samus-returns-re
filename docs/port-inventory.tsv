@@ -7527,14 +7527,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029AF3C	608	28		515	bosses	high	file 515: reads its variable 00736CF0			
 0029B19C	16			515	bosses	high	class 00788D94: vtable			
 0029B1AC	76	4	create	317	bosses	high	class 007818AC: create			
-0029B1F8	96			317	bosses	high	file 317: between 0029B1AC and 0029B260			
+0029B1F8	96			317	bosses	high	file 317: between 0029B1AC and 0029B260	src/game/behavior/boss_behaviors.cpp CAlphaCheckMultiLayerChangeAction::run	alpha_ai layers_in_play layers_in_play_other	
 0029B258	8			317	bosses	high	file 317: between 0029B1AC and 0029B260			
 0029B260	4		fields	317	bosses	high	class 007818AC: fields			
-0029B264	68			317	bosses	high	file 317: between 0029B260 and 0029B2A8			
+0029B264	68			317	bosses	high	file 317: between 0029B260 and 0029B2A8	src/game/behavior/boss_behaviors.cpp CAlphaCheckMultiLayerChangeAction::begin	alpha_ai layers_in_play layers_in_play_other	
 0029B2A8	16			317	bosses	high	class 007818AC: vtable			
 0029B2B8	64	4	create	318	bosses	high	class 00781938: create			
 0029B2F8	4		fields	318	bosses	high	class 00781938: fields			
-0029B2FC	76			318	bosses	high	file 318: between 0029B2F8 and 0029B348			
+0029B2FC	76			318	bosses	high	file 318: between 0029B2F8 and 0029B348	src/game/behavior/boss_behaviors.cpp CAlphaHasMultiLayerArenaCondition::holds	alpha_ai layers_in_play layers_in_play_other	
 0029B348	16			318	bosses	high	class 00781938: vtable			
 0029B358	64	4	create	245	world	high	class 0077F174: create	src/game/behavior/boss_behaviors.cpp CIsInsideSpawnPointShapeCondition	registrations	
 0029B398	4		fields	245	world	high	class 0077F174: fields			
@@ -9451,21 +9451,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030A5AC	172	12		319	bosses	high	file 319: between 0030A434 and 0030A658	src/game/world/alpha_ai.cpp CAlphaAIComponent::fight_changed	alpha_grip	
 0030A658	196	8		319	bosses	high	class 007819C4: vtable			
 0030A71C	276	20		319	bosses	high	file 319: reads its variable 007819E4			
-0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10			
+0030A830	1760	16		319	bosses	high	file 319: between 0030A71C and 0030AF10	src/game/world/alpha_layers.cpp ArenaLayers::step	alpha_ai layers_in_play layers_in_play_other	
 0030AF10	776	368	fields	319	bosses	high	class 007819C4: fields	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	registrations	
 0030B218	1508	16		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::factor	alpha_ai alpha_grip	
 0030B7FC	24			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030B9AC	72			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
+0030B814	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
+0030B874	312			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::set_layer_shape	layers_in_play layers_in_play_other	
+0030B9AC	72			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::preset_changed	alpha_ai layers_in_play layers_in_play_other	
 0030B9F4	328	12		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030BB3C	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030BB9C	152			319	bosses	high	file 319: between 0030AF10 and 0030BC34			
-0030BC34	88	8		319	bosses	high	class 007819C4: accessor			
-0030BC8C	156			319	bosses	high	file 319: between 0030BC34 and 0030BD74			
-0030BD28	76			319	bosses	high	file 319: between 0030BC34 and 0030BD74			
-0030BD74	88	8		319	bosses	high	class 007819C4: accessor			
-0030BDCC	152			319	bosses	high	file 319: between 0030BD74 and 0030BF84			
+0030BB3C	96	8		319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
+0030BB9C	152			319	bosses	high	file 319: between 0030AF10 and 0030BC34	src/game/world/alpha_layers.cpp CAlphaAIComponent::add_layer_path	alpha_ai layers_in_play layers_in_play_other	
+0030BC34	88	8		319	bosses	high	class 007819C4: accessor	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
+0030BC8C	156			319	bosses	high	file 319: between 0030BC34 and 0030BD74	src/game/world/alpha_layers.cpp CAlphaAIComponent::add_layer_idle_path	alpha_ai layers_in_play layers_in_play_other	
+0030BD28	76			319	bosses	high	file 319: between 0030BC34 and 0030BD74	src/game/world/alpha_layers.cpp ArenaLayers::may_attack	alpha_ai alpha_ram alpha_mines layers_in_play layers_in_play_other	
+0030BD74	88	8		319	bosses	high	class 007819C4: accessor	src/game/world/alpha_ai.cpp CAlphaAIComponent::declare	layers_in_play layers_in_play_other	
+0030BDCC	152			319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_layers.cpp CAlphaAIComponent::add_layer_mine_path	alpha_ai alpha_mines layers_in_play layers_in_play_other	
 0030BE64	288	16		319	bosses	high	file 319: between 0030BD74 and 0030BF84	src/game/world/alpha_ai.cpp CAlphaAIComponent::died	boss_fight	
 0030BF84	1356	40		319	bosses	high	class 007819C4: vtable	src/game/world/alpha_ai.cpp CAlphaAIComponent::step	alpha_ai	
 0030C4D0	1396	40		319	bosses	high	file 319: reads its variable 0072112C	src/game/world/alpha_ai.cpp CAlphaAIComponent::was_hurt	boss_fight	
@@ -12440,7 +12440,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CC5A4	4			309	bosses	high	class 0078144C: vtable			003CC5A8
 003CC5A8	4			304	bosses	high	class 00781190: vtable			
 003CC5AC	4			309	bosses	high	class 0078144C: vtable			003CC5B0
-003CC5B0	208	4		304	bosses	high	class 00781190: vtable			
+003CC5B0	208	4		304	bosses	high	class 00781190: vtable	src/game/world/aerial_ramming.cpp CAlphaAerialRammingAttack::step	alpha_ram layers_in_play layers_in_play_other	
 003CC680	24	4		304	bosses	high	class 00781190: constructor	src/game/world/aerial_ramming.h CAlphaAerialRammingAttack::CAlphaAerialRammingAttack	alpha_ram	
 003CC698	16			304	bosses	high	class 00781190: vtable			
 003CC6A8	80	4	create	305	bosses	high	class 0078121C: create			
@@ -18805,12 +18805,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD6BC	212			128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play	
 005AD790	12	4	returns constant	128	samus	high	class 0077A658: vtable			
 005AD79C	8				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/world/alpha_ai.h CAlphaAIComponent::can_be_blocked		
-005AD7A4	60				unknown	none	no evidence			
-005AD7E0	64				unknown	none	no evidence			
+005AD7A4	60				unknown	none	no evidence	src/game/world/alpha_layers.cpp CAlphaAIComponent::idle_paths	alpha_ai layers_in_play layers_in_play_other	
+005AD7E0	64				unknown	none	no evidence	src/game/world/alpha_layers.cpp CAlphaAIComponent::paths_of_preset	alpha_ai layers_in_play layers_in_play_other	
 005AD820	44				unknown	none	no evidence	src/game/world/alpha_ai.cpp CAlphaAIComponent::goes_by_motion_speed	alpha_ai	
-005AD84C	60				unknown	none	no evidence			
+005AD84C	60				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::changes_layer	alpha_ai layers_in_play layers_in_play_other	
 005AD888	64				unknown	none	no evidence			
-005AD8C8	68				unknown	none	no evidence	src/game/world/alpha_mines.cpp CBaseAlphaAIComponent::mine_paths	alpha_mines	
+005AD8C8	68				unknown	none	no evidence	src/game/world/alpha_layers.cpp CAlphaAIComponent::mine_paths	alpha_ai alpha_mines layers_in_play layers_in_play_other	
 005AD90C	8				unknown	none	no evidence			
 005AD914	12				unknown	none	no evidence	src/game/world/alpha_ai.h CAlphaAIComponent::ground_touch	alpha_in_play	
 005AD920	8				bosses	weak	related code 1.00, strength 1.0: neighbors			
@@ -19362,7 +19362,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BFBC4	412	52		131	samus	high	file 131: between 005BFB78 and 005BFD60			
 005BFD60	12	4	returns constant	131	samus	high	class 0077B0F4: vtable			
 005BFD6C	12	4	returns constant	131	samus	high	class 0077B060: vtable			
-005BFD78	104			304	bosses	high	class 00781190: vtable			
+005BFD78	104			304	bosses	high	class 00781190: vtable	src/game/world/aerial_ramming.cpp CAlphaAerialRammingAttack::may_be_chosen	alpha_ram layers_in_play layers_in_play_other	
 005BFDE0	12	4	returns constant	304	bosses	high	class 00781190: vtable			
 005BFDEC	460	12		305	bosses	high	class 0078121C: vtable	src/game/world/electric_mines.cpp CAlphaElectricMinesAttack::may_be_chosen	alpha_mines	
 005BFFB8	12	4	returns constant	305	bosses	high	class 0078121C: vtable			

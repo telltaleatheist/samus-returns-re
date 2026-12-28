@@ -103,7 +103,7 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void start_mines(int32_t first);                                 // `first`: so many of the three are passed over; below 0: by chance. @ 0x003913FC
     void stop_mines();                                               // @ 0x00390DD8
     void step_mines(float delta);                                    // in 0x00391AC0
-    const List<String>& mine_paths() const;                          // its preset's. vtable +0x1B8. @ 0x005BA5B8, 0x005AD8C8
+    virtual const List<String>& mine_paths() const;                  // its preset's. vtable +0x1B8. @ 0x005BA5B8
 
     float m_mine_distance = 260.0f;                  // +0xA84, from the last mine, for the next ones
     float m_mines_charge_for = 0.3f;                 // +0xA88, seconds that it shows that it will leave some
@@ -133,8 +133,30 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void leave_mine();                                               // it falls from there. @ 0x003909E0
 };
 
-// Left out: the giant mine, arenas of several layers (SetMultiLayerArenaPoly and the three with it, which its script asks for in vain, named in the log), what ice and a hold of
-// Samus's melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), and the edges
+// An arena of two or more layers one before the other, of which a level's script tells the shapes and the paths, by number: Samus goes from one to another, and it follows her. docs/alpha.md, "Arenas of several layers"
+struct ArenaLayers {
+    static constexpr uint32_t kRoom = 2;             // as many as the original has room for
+
+    bool any() const { return m_shapes.size() > 1; }
+    bool is_in_other() const { return any() && m_now != m_own; }     // than the one that it is to be in
+    int32_t at(const Vector3& place, int32_t before) const;          // -1: in none. `before`: that one is asked first
+    void step(float delta, const CEntity& own, bool fights);         // @ 0x0030A830
+    bool may_attack() const;                         // it has been where it is to be for more than a second, and Samus is there too. @ 0x0030BD28
+    const List<String>* of_now(const List<List<String>>& paths) const;   // null when there are no layers
+
+    List<const Polygon*> m_shapes;                   // +0xD48, the level's
+    int32_t m_next = 0;                              // +0xD54, that it is told to go to; -1 when it has come there, and she too
+    int32_t m_now = 0;                               // +0xD58, that it is to be in
+    float m_here_for = 0;                            // +0xD5C, seconds that it has been there
+    int32_t m_own = -1;                              // +0xD60, where it is
+    int32_t m_hers = -1;                             // +0xD64, where Samus is
+    List<List<String>> m_paths;                      // +0xD68, by the layer; the original has room for 8 names for each, as in the next two
+    List<List<String>> m_mine_paths;                 // +0xEB4
+    List<List<String>> m_idle_paths;                 // +0x1000
+};
+
+// Left out: the giant mine, what ice and a hold of Samus's
+// melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), and the edges
 // of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
  public:
@@ -157,6 +179,10 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     void was_hurt(const Hit& hit) override;                          // a missile throws it back, where its action lets it. @ 0x0030C4D0
     bool can_be_blocked() const override { return true; }            // @ 0x005AD79C
     const Touch* ground_touch() const override { return &m_ground; }   // @ 0x005AD914
+    const List<String>& paths_of_preset() const override;            // its layer's, where it has some, and so the next two. @ 0x005AD7E0
+    const List<String>& idle_paths() const override;                 // @ 0x005AD7A4
+    const List<String>& mine_paths() const override;                 // @ 0x005AD8C8
+    bool changes_layer() const override { return m_layers.any() && m_layers.m_now == m_layers.m_own && m_layers.m_next != -1; }   // @ 0x005AD84C
 
     void set_layer_shape(float layer, const char* name);             // vtable +0x1BC. @ 0x0030B814
     void add_layer_path(float layer, const char* name);              // vtable +0x1C4. @ 0x0030BB3C
@@ -169,7 +195,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     bool m_uses_group_edges = true;                  // +0xD28
     // +0xD2C not kept, 24 bytes: how long a Super Missile holds it, and its colors
     bool m_attacks_now = false;                      // +0xD44, once the one that it is at has ended
-    // +0xD48 not kept, 1036 bytes: the arenas of several layers
+    ArenaLayers m_layers;                            // +0xD48
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
     bool m_was_countered = false;                    // +0x1155
     CAlphaAerialRammingAttack m_ram;                 // +0x1158
@@ -177,6 +203,9 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     CAlphaElectricMinesAttack m_mines_attack;        // +0x1450
     // +0x1470 not kept, 36 bytes: the giant mine
     CAlphaSingleElectricMinesAttack m_single_mines;  // +0x1494
+
+ protected:
+    void preset_changed() override;                  // with its second preset it goes to the other layer. @ 0x0030B9AC
 
  private:
     bool is_newborn() const;

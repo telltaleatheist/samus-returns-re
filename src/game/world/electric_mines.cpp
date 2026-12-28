@@ -68,10 +68,9 @@ void follow_her(const CBaseAlphaAIComponent& ai) {
     const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
     if (!follows) return;
     const LevelPath* const now = follows->m_follow.path.value_or(nullptr);
-    const bool is_one = now && !now->lines.empty();
-    if (is_one && ai.target_is_over(*now)) return;
+    if (now && ai.target_is_over(*now)) return;
     const LevelPath* const next = ai.choose_of(ai.mine_paths());
-    if (next == (is_one ? now : nullptr)) return;
+    if (next == now) return;
     NavigationOrder order;
     order.kind = NavigationOrder::Kind::kFollowPath;
     order.follow.path = next;
@@ -174,7 +173,10 @@ void CAlphaElectricMinesAttack::step(float delta) {
         asked.m_done = &ai->m_done;
         return ram && ram->may_be_chosen(asked, ai->m_preset);
     };
-    if (m_may_ram && ai && m_alphas && movement_settings(*m_entity) && m_entity->way(Way::kAnimation) && !(0 < ai->m_mine_in) && !action_has(*m_entity, "Dodge") &&
+    const bool may = m_may_ram && ai && m_alphas && movement_settings(*m_entity) && m_entity->way(Way::kAnimation);
+    if (may && ai->m_layers.is_in_other()) {
+        relax(*m_entity, kOnlyAfter);
+    } else if (may && !(0 < ai->m_mine_in) && !action_has(*m_entity, "Dodge") &&
         m_for > canonical(m_alphas->m_lasts * 0.5f) && (may_come("RAMMING") || may_come("TRIPLERAMMING"))) {
         relax(*m_entity, kOnlyAfter);
         ai->m_attacks_now = true;
@@ -183,7 +185,7 @@ void CAlphaElectricMinesAttack::step(float delta) {
 }
 
 bool CAlphaElectricMinesAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
-    if (const CAlphaAIComponent* const ai = alpha_of(asked); ai && (is_evolved(*ai) || is_after_mines(*ai, *this, "SINGLEMINES"))) return false;
+    if (const CAlphaAIComponent* const ai = alpha_of(asked); ai && (!ai->m_layers.may_attack() || is_evolved(*ai) || is_after_mines(*ai, *this, "SINGLEMINES"))) return false;
     return !(m_entity && hangs(target_of(*m_entity))) && CBaseAlphaElectricMinesAttack::may_be_chosen(asked, number);
 }
 
@@ -255,7 +257,10 @@ void CAlphaSingleElectricMinesAttack::ends() {
 
 bool CAlphaSingleElectricMinesAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     const CAlphaAIComponent* const ai = m_entity ? dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI)) : nullptr;
-    if (ai && target_of(*m_entity) && (was_just_after_target(*ai) || is_evolved(*ai) || is_after_mines(*ai, *this, "MINES"))) return false;
+    const CEntity* const her = ai ? target_of(*m_entity) : nullptr;
+    // Samus is in none of the arena's layers where she hangs from its edge.
+    if (her && ai->m_layers.any() && !ai->m_mines_if_hanging && ai->m_layers.m_hers == -1 && hangs(her)) return false;
+    if (her && (was_just_after_target(*ai) || !ai->m_layers.may_attack() || is_evolved(*ai) || is_after_mines(*ai, *this, "MINES"))) return false;
     return CAttack::may_be_chosen(asked, number);
 }
 

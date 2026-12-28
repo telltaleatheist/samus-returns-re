@@ -1,6 +1,7 @@
 #include "game/behavior/boss_behaviors.h"
 
 #include "game/reflection/declare.h"
+#include "game/world/alpha_ai.h"
 #include "game/world/boss_ai.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
@@ -27,6 +28,20 @@ bool CIsInsideSpawnPointShapeCondition::holds() const {
 bool CIsInCombatCondition::holds() const {
     const auto* const boss = dynamic_cast<const CBossAIComponent*>(ai_of(m_entity));
     return boss && boss->m_fights;
+}
+
+bool CAlphaHasMultiLayerArenaCondition::holds() const {
+    const auto* const alpha = dynamic_cast<const CAlphaAIComponent*>(ai_of(m_entity));
+    return alpha && alpha->m_layers.any();
+}
+
+void CAlphaCheckMultiLayerChangeAction::begin() {
+    if (const auto* const alpha = dynamic_cast<const CAlphaAIComponent*>(ai_of(m_entity)); alpha && alpha->m_layers.any()) m_layer = alpha->m_layers.m_now;
+}
+
+BehaviorStatus CAlphaCheckMultiLayerChangeAction::run(float) {
+    const auto* const alpha = m_layer != -1 ? dynamic_cast<const CAlphaAIComponent*>(ai_of(m_entity)) : nullptr;
+    return alpha && alpha->m_layers.any() && alpha->m_layers.m_now != m_layer ? BehaviorStatus::kFailed : BehaviorStatus::kRunning;
 }
 
 bool CIsInGrab::holds() const {

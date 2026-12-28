@@ -73,7 +73,7 @@ class CBaseAlphaElectricMinesAttack : public CAttack {
     const CCharClassBaseAlphaElectricMinesAttack* m_its_own = nullptr;   // +0x14, its settings, if they are such
 };
 
-// Left out: what it does in an arena of several layers, as those aren't ported. vtable 0x006D9CA4
+// In an arena of several layers it ends when it is to be in another. vtable 0x006D9CA4
 class CAlphaElectricMinesAttack : public CBaseAlphaElectricMinesAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x20;
@@ -92,7 +92,7 @@ class CAlphaElectricMinesAttack : public CBaseAlphaElectricMinesAttack {
     bool m_may_ram = false;                          // +0x1C
 };
 
-// It flies toward her, leaves up to three close together, and is done. Left out: as before. vtable 0x006DE818
+// It flies toward her, leaves up to three close together, and is done. vtable 0x006DE818
 class CAlphaSingleElectricMinesAttack : public CAttack {
  public:
     static constexpr uint32_t k3dsSize = 0x20;

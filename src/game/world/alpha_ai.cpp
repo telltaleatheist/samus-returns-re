@@ -284,15 +284,6 @@ void CAlphaAIComponent::declare(Declare<CAlphaAIComponent>& d) {
     d.function<&C::add_layer_idle_path>("AddMultiLayerArenaIdleLogicPath");
 }
 
-namespace {
-void not_there(const char* what) { log_once(std::string("An arena of several layers isn't ported, so a script asks for this in vain: ") + what); }
-}  // namespace
-
-void CAlphaAIComponent::set_layer_shape(float, const char*) { not_there("SetMultiLayerArenaPoly"); }
-void CAlphaAIComponent::add_layer_path(float, const char*) { not_there("AddMultiLayerArenaLogicPath"); }
-void CAlphaAIComponent::add_layer_mine_path(float, const char*) { not_there("AddMultiLayerArenaElectricMinesLogicPath"); }
-void CAlphaAIComponent::add_layer_idle_path(float, const char*) { not_there("AddMultiLayerArenaIdleLogicPath"); }
-
 void CAlphaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBaseAlphaAIComponent::take_settings(its, its_own);
     for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_triple_ram), static_cast<CAttack*>(&m_mines_attack), static_cast<CAttack*>(&m_single_mines)}) m_attacks.append(each);
@@ -308,6 +299,7 @@ void CAlphaAIComponent::renew() {
     m_uses_group_edges = true;
     m_ground.m_collider = {};
     m_was_countered = m_attacks_now = false;
+    m_layers = ArenaLayers();
 }
 
 bool CAlphaAIComponent::goes_by_motion_speed() const {
@@ -372,6 +364,7 @@ void CAlphaAIComponent::died(const Hit& hit) {
 
 void CAlphaAIComponent::step(float delta) {
     constexpr float kDown = 5000.0f;                 // 0x0030C2D4
+    m_layers.step(delta, *entity, m_fights);
     if (auto* const part = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack)); m_attacks_now && !is_dead(entity) && part && !part->m_attacks) {
         m_attacks_now = false;
         if (!m_chosen) {

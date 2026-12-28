@@ -247,7 +247,7 @@ class CAIComponent : public CComponent {
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
 
-    // The next preset, once it has as little life left as that asks for. Whether it did. Left out: that an angry one hears of it (vtable +0x94, 0x002E8CCC), and a preset that has it
+    // The next preset, once it has as little life left as that asks for. Whether it did. Left out: a preset that has it
     // forget its last attacks (its +0x10), which none that is ported does. @ 0x00257F68, inline at 0x0025B630, 0x002570F0
     bool next_preset();
 
@@ -262,7 +262,8 @@ class CAIComponent : public CComponent {
     // vtable +0x14 keeps them. @ 0x0025C2B4
     void take_settings(CCharClassComponent* settings, bool its_own) override;
 
-    const List<String>& paths_of_preset() const;                     // vtable +0x100. @ 0x005A0AB8
+    virtual const List<String>& paths_of_preset() const;             // vtable +0x100. @ 0x005A0AB8
+    virtual const List<String>& idle_paths() const { return m_idle_paths; }   // vtable +0x104
 
     // Whether there is a target, and whether it could be reached; for one that goes along the ground, whether it is above a line of its path, and
     // no higher than the two are tall, with that line's number. For one that goes along walls the nearest line counts, and there the target must be in front of it, not past the path's ends.
@@ -271,6 +272,7 @@ class CAIComponent : public CComponent {
 
  protected:
     static bool is_level_path(const char* name);
+    virtual void preset_changed() {}                                 // vtable +0x94. Left out: that a boss may get angry (0x002E8CCC)
 
  private:
     bool push(CEntity& by);                                          // whether it had an action for it. @ 0x0025BC64

@@ -129,6 +129,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     // +0xA70 not kept, 20 bytes: its cries and its flashes, and its settings once more
 
  protected:
+    virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
     virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
 
  private:

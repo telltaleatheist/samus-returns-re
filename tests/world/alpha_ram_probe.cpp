@@ -293,6 +293,12 @@ int main() {
             };
             move(1, her), move(2, here);
             now->level.m_space.m_tree_is_old = true;
+        } else if (what == "layers") {
+            ArenaLayers& its = now->ai.m_layers;
+            its.m_shapes.clear();
+            for (uint32_t left = words.next(); left--;) its.m_shapes.append(nullptr);
+            now->ai.m_mines_if_hanging = words.next(), its.m_here_for = words.real();
+            for (int32_t* const each : {&its.m_next, &its.m_now, &its.m_own, &its.m_hers}) *each = int32_t(words.next());
         } else if (what == "she") {
             std::printf("she %d\n", int(now->ai.m_she = now->ai.where_she_is()));
         } else if (what == "may") {

@@ -131,6 +131,21 @@ def only(stands):
     guest.HOOKS.update({each: uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each) for each in stands if each not in ALWAYS})
 
 
+def put_layers(alpha, count, hanging, after, *numbers):
+    """The numbers of an arena of several layers: which is next, which is now, its own and hers."""
+    guest.put(alpha + 0xD48, count)
+    uc.mem_write(alpha + 0x1154, bytes([hanging]))
+    guest.put(alpha + 0xD5C, after)
+    for offset, value in zip((0xD54, 0xD58, 0xD60, 0xD64), numbers, strict=True):
+        guest.put(alpha + offset, value)
+
+
+def layers_drawn(rng):
+    a = rng.choice
+    now_in, minus = a((0, 1)), 0xFFFFFFFF
+    return "layers", a((0, 1, 2, 2, 2, 2)), a((0, 1)), bits(a((0.5, 1, 1.5, 4, 4))), a((minus, minus, minus, 0, 1)), now_in, a((now_in, now_in, now_in, minus, 0, 1)), a((now_in, now_in, minus, 0, 1))
+
+
 OF_THE_RAM = {each: guest.CALLED[each] for each in guest.HOOKS}
 
 
@@ -265,13 +280,15 @@ class Original(alpha_ai.Original):
             self.move(self.her_circle, *her[:2])
             self.move(self.own_circle, *here[:2])
             uc.mem_write(self.shapes_of_level.space(0) + 0x3C, b"\1")
+        elif what == "layers":
+            put_layers(self.alpha, *given)
         elif what == "she":
             guest.call(0x3916E4, self.alpha)
             guest.put(self.alpha + 0xCBC, uc.reg_read(guest.R[0]))
             out.append(f"she {word(self.alpha + 0xCBC)}")
         elif what == "may":
             guest.call(0x2E3E90, asked := room(0x30), entity, self.alpha + 0x1DC)
-            guest.call(0x5C8558 if self.triple else 0x5B7974, ram, asked, 0)
+            guest.call(0x5C8558 if self.triple else 0x5BFD78, ram, asked, 0)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "action":
             guest.call(0x5B7CC0, ram, entity)
@@ -286,7 +303,7 @@ class Original(alpha_ai.Original):
             out.append(f"ball {byte(self.ball + 0x284)} {word(self.ball + 0x434):x} {byte(self.ball + 0x440)}")
         elif what == "step":
             uc.reg_write(S0, given[0])
-            guest.call(0x37C578, ram)
+            guest.call(0x3CC5B0, ram)
         elif what == "ends":
             guest.call(0x5B86E0, ram)
         else:
@@ -352,6 +369,7 @@ def requests(rng, corners, triple):
             how_fast = math.sqrt(sum(each * each for each in speed))
             values = (looks, a((how_fast, how_fast, 0.5)), a((90.0, 90.0, 60.0)), a((0.0, 0.0, 1.0, 1.5)), *at, *her, *foot, *normal, *speed, *(her[0], foot[1] + a((60, 90)), 0.0))
             return "around", how, which, *map(bits, values)
+        yield layers_drawn(rng)
         for _ in range(3):
             yield around(there=1)                    # without her the original reads through null as it asks whether it may
             yield ("she",)
@@ -376,6 +394,7 @@ def requests(rng, corners, triple):
             yield ("past",)
         for _ in range(5):
             yield around(0.2)
+            yield layers_drawn(rng)
             yield "step", bits(a((1 / 30, 0.2, 0.3)))
             if rng.random() < 0.3:
                 yield "met", *map(bits, (a((-1, 1)), a((-1, 1)), 0, a((1, -1)), 0, 0))

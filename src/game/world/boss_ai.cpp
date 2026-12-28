@@ -244,13 +244,13 @@ bool CBossAIComponent::was_found() const {
     return found;
 }
 
-// Left out: an arena of several layers that it is about to change (vtable +0x1B0), and that the game hears which boss it is.
+// Left out: that the game hears which boss it is.
 void CBossAIComponent::ask_for_fight(bool wanted, bool at_once) {
     static const StringId kBoss("BOSS");
     CCameraComponent* const camera = game_camera(game_entities());
     auto* const shows = camera ? dynamic_cast<CBossCameraCtrl*>(camera->controller(kBoss)) : nullptr;
     if (!shows) return;
-    if (!wanted || action_has(*entity, "Ignore Boss Camera")) {
+    if (!wanted || action_has(*entity, "Ignore Boss Camera") || changes_layer()) {
         set_fights(false);
         shows->watch(nullptr);
         leave_fight_camera();

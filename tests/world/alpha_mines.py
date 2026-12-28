@@ -82,7 +82,7 @@ def shooter():
     return 0
 
 
-STANDS = {**alpha_ram.OF_THE_RAM, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x5E2F40: turned_too, 0x30BD28: lambda: 1, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
+STANDS = {**alpha_ram.OF_THE_RAM, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x5E2F40: turned_too, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
           0x3916E4: lambda: 0, 0x2E941C: lambda: 0, 0x19E888: lambda: int(now["plays"] and guest.said(guest.arg(1)) == "attacksingleelectricmines"), 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
           0x59D734: lambda: now["level"].get(guest.text_at(guest.arg(1)).decode(), 0), MAY: lambda: int(now["rams"] >> (guest.arg(0) != Original.now.ram) & 1)}
 for each in (0x103580, 0x5E19D4, 0x391AC0):                     # the original's own
@@ -190,6 +190,17 @@ class Original(alpha_ram.Original):
                 guest.call(0x1D1240, at, 0, 0)
                 guest.call(0x39144C, alpha, at)
             out.append(f"takes {word(alpha + 0xAC4)}")
+        elif what == "layers":
+            alpha_ram.put_layers(alpha, *given)
+        elif what == "takes_in":
+            for layer, name in zip(given[::2], given[1::2]):
+                guest.put(text := room(64), layer)
+                uc.mem_write(text + 4, name.encode() + b"\0")
+                guest.call(0x1D13D4, at := room(0x24))
+                uc.mem_write(guest.STACK_TOP - 64, bytes(16))
+                guest.call(0x1D1378, at, text, 5 + len(name), 1)
+                guest.call(0x1D1240, at, 0, 0)
+                guest.call(0x30BD74, alpha, at)
         elif what == "numbers":
             for name, first, count in (("mines", 0x84, 6), ("single", 0x84, 2)):
                 guest.put(self.their[name] + first, *given[:count])
@@ -285,6 +296,7 @@ def requests(rng):
                 x, y = x + a((1, 1, -1)) * rng.uniform(50, 500), y + rng.uniform(-60, 60)
     yield "paths", rng.randrange(1, 1 << 31), len(names), *paths
     yield "takes", *(a((*names, "PATH_none")) for _ in range(a((0, 1, 2, 3, 3))))
+    yield "takes_in", *(each for _ in range(a((0, 1, 3, 5))) for each in (bits(a((0, 1, 1.5))), a(names)))
     followed = [each for each in names if kinds[each]]
     here, her, clock = [0.0, 200.0, 0.0], [rng.uniform(-600, 600), 0.0, 0.0], 100.0
     looks = math.pi / 2
@@ -313,6 +325,7 @@ def requests(rng):
         yield around()
         for _ in range(3):
             yield ai()
+            yield alpha_ram.layers_drawn(rng)
             yield "may", "mines"
             yield "may", "single"
             yield ("pause",)
@@ -326,6 +339,7 @@ def requests(rng):
                 yield "turns", bits(a((100, 200, 300, 900, 4000)))
         which = a(("mines", "single"))
         yield ("ai", *f(-1, -1, 5, 9, 0, clock), kind)
+        yield alpha_ram.layers_drawn(rng)
         yield "begins", which
         if followed and chance(0.7):
             yield mode()
@@ -334,6 +348,8 @@ def requests(rng):
             here[0] += speed * delta
             speed = -speed if abs(here[0]) > 900 or chance(0.03) else speed
             yield around(1 if which == "single" else 0.95)
+            if chance(0.3):
+                yield alpha_ram.layers_drawn(rng)
             yield "step", which, bits(delta)
             if which == "single" and chance(0.03):
                 yield "starts", a((0, -1, 2))

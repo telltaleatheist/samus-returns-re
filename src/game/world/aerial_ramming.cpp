@@ -514,6 +514,20 @@ void CAerialRammingAttack::glide(float delta, NavigationOrder& order) {
 
 // Three in a row.
 
+void CAlphaAerialRammingAttack::step(float delta) {
+    CAerialRammingAttack::step(delta);
+    if (m_state == State::kWarns || m_state == State::kRams || m_state == State::kBrakes) return;
+    const auto* const ai = dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI));
+    const auto* const moves = dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kEnemyMovement));
+    if (ai && moves && moves->its && m_entity->way(Way::kAnimation) && ai->m_layers.m_next == -1 && ai->m_layers.m_own != -1 && ai->m_layers.is_in_other())
+        start_action(*m_entity, moves->its->flying_relax.c_str(), kOnlyAfter);
+}
+
+bool CAlphaAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    const auto* const ai = m_entity ? dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI)) : nullptr;
+    return (!ai || ai->m_layers.may_attack()) && CAerialRammingAttack::may_be_chosen(asked, number);
+}
+
 void CAlphaTripleAerialRammingAttack::begins() {
     CAlphaAerialRammingAttack::begins();
     m_rams = 1;
@@ -527,6 +541,7 @@ bool CAlphaTripleAerialRammingAttack::may_be_chosen(const AttackAsked& asked, in
 }
 
 void CAlphaTripleAerialRammingAttack::event_142() {
+    if (const auto* const ai = dynamic_cast<const CAlphaAIComponent*>(m_entity->way(Way::kAI)); ai && ai->m_layers.is_in_other()) return;
     const Vector3 from = from_there(false);
     if (!is_free(m_entity, &from) || m_rams >= 3) return;
     stand_here();
