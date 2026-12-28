@@ -83,7 +83,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 
 ## The Varia Suit
 
-- **Taking it** is there: [items.md](items.md), "A suit". Its script plays the cutscene `variasuit01`, five takes, which ours passes over.
+- **Taking it** is there: [items.md](items.md), "A suit". Its script plays the cutscene `variasuit01`, five takes ([cutscenes.md](cutscenes.md)).
 - **What it does** is there: heat takes nothing (tried), and her harm is counted with the suit ([life.md](life.md)).
 - **What the cutscene owes her** when it is passed over is all in the level's two scripts; its actors' animations call nothing but sounds and effects. The second script puts her where the cutscene ends, at `LM_VariaSuit_Cutscene` and looking to the left, has her wear the suit, keeps a checkpoint and tells the message.
 - **Left out:** that the level's sound of the surroundings is held while it lasts (`SetSubAreaEnvironmentLocked`, 0x242588 with 0x365BCC, whose first two flags, for the picture, the scripts leave off), and that the lower screen's parts go off (0x237674, 0x245B4C).
@@ -245,7 +245,7 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 | `Game.SetSubAreaEnvironmentLocked` 0x242588 | 02b | the Varia Suit's cutscene |
 | `Game.SetEntitySoundPitch` 0x2361A0 | 02b | sound |
 
-`area2cam01` is played. So is `introgamma01`. Two cutscenes are passed over: `energyshield01` (tried) and `variasuit01`.
+`area2cam01` is played. So are `introgamma01` and `variasuit01`. One is passed over: `energyshield01` (tried).
 
 Sounds and music aren't there anywhere: [audio.md](audio.md).
 

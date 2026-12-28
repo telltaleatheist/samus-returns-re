@@ -1,6 +1,6 @@
-// The game itself, without a window, in the third level of Area 2: Samus shoots the sphere with the Varia Suit, walks into the suit, the picture goes white, the cutscene is passed over and she stands where it
+// The game itself, without a window, in the third level of Area 2: Samus shoots the sphere with the Varia Suit, walks into the suit, the picture goes white, the cutscene plays from its beginning to its end and she stands where it
 // ends, in the suit, with a message; and then in heat, which hurt her before. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
-#include "used_in_play.h"
+#include "watched_scene.h"
 #include "new_item_page.h"
 
 #include "game/world/pickable_component.h"
@@ -53,9 +53,10 @@ const std::vector<Part> kParts = {
         save("varia_suit_lies");
         return true;
     }},
-    {"she takes it", 300, [](uint32_t since) {
+    {"she takes it", 700, [](uint32_t since) {
         static uint32_t taken = 0, white = 0, stood = 0, forbidden = 0;
         static bool there = true;
+        static Watch watch;
         const CPickableSuitComponent* const suit = the_suit();
         if (!taken && since < 60) push(1, 0);
         if (!taken && has(kSuit) > 0) taken = since;
@@ -63,7 +64,10 @@ const std::vector<Part> kParts = {
         const ScreenFade& fade = g_game->m_first_fade;
         white += fade.m_is_out && fade.m_rectangle->m_to.r == 1, stood += g_game->is_paused(), forbidden += start_is_forbidden();
         if (since < taken + 10) there &= suit && suit->entity->on;
+        if (g_cutscenes.plays()) watch.look(since);
+        else if (!watch.over && !watch.take.empty()) watch.over = since, watch.take_ends(since);
         if (!menu().m_message.m_is_open) return false;
+        check(watch.is("the Varia Suit", {136, 43, 36, 36, 147}, {"01 samuspower 0-136", "01 planefade 0-136", "02 samus 0-43", "02 planefade 0-43", "03 samus 0-36", "04 samus 0-36", "05 samus 0-147"}), "its cutscene plays: five takes, with Samus in all of them");
         std::printf("  taken after %u steps, white for %u, the game stood for %u, Start did nothing for %u, the message after %u\n", taken, white, stood, forbidden, since - taken);
         check(white > 0 && stood >= 14 && there, "the picture goes white and the game stands still for half a second, with the suit still there");
         check(forbidden > 0 && !start_is_forbidden(), "Start does nothing until the cutscene is over");
@@ -115,4 +119,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("varia-suit-in-play", 2000, 14); }
+int main() { return play("varia-suit-in-play", 2800, 15); }
