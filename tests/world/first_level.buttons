@@ -82,7 +82,7 @@ left+y* 26
 none 6
 left+up+y* clear<900 90
 left+y* x<900 90
-left y<-300 90
+none y<-300 90
 right 1
 none ground 90
 right 2
@@ -217,13 +217,7 @@ left x<3000 100
 left+b 14
 left 10
 none 5
-left+b 14
-left x<1850 60
-left 2
-right 5
-left+b 14
-left 1
-left x<900 60
+left+b 14                       # the statue's scene begins on the way, and leaves her beyond the pit
 none 6
 left x<560 40
 none 6
@@ -241,7 +235,7 @@ expect ITEM_SPECIAL_ENERGY_SCANNING_PULSE 1
 # The statue's other side, down through what breaks by her weight, and a message
 none 20
 a* free 700
-left 60
+left x<-1370 60
 up 10
 none 5
 l+@145 8
@@ -344,16 +338,16 @@ none 4
 down 6
 none 4
 down ball 10
-right 40
-@12+l+r+y* 8
-@13+l+r+y* 8
-@15+l+r+y* 8
-@16+l+r+y* 8
-@18+l+r+y* 8
+right x>-3300 60               # the scene leaves her before it
 @20+l+r+y* 8
-@21+l+r+y* 8
-@21+l+r+y* 8
-@21+l+r+y* 8
+@15+l+r+y* 8
+@20+l+r+y* 8
+@24+l+r+y* 8
+@24+l+r+y* 8
+@24+l+r+y* 8
+@15+l+r+y* 8
+@15+l+r+y* 8
+none 10
 none free 900
 none 10
 mark alpha_dead
@@ -485,6 +479,10 @@ up stands 20
 none 4
 mark up4
 right x>3560 120
+none 4
+l+@12 8
+l+@12+y* 60                     # one that crawls sits at the edge
+none 4
 right+b 14
 right 10
 none 3

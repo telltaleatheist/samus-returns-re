@@ -103,15 +103,14 @@ const std::vector<Part> kParts = {
         if (since == 60) pool->drain();              // by then the rooms around it are in play
         return pool->m_is_drained;
     }},
-    {"the seal's cutscene", 60, [](uint32_t since) {
+    {"the seal's cutscene", 600, [](uint32_t since) {
         const auto* const seal = dynamic_cast<const CUsableComponent*>(one_called("LE_ChozoUnlockAreaDNA")->part(StringId("USABLE")));
         if (!since) {
             check(!seal->was_found(), "the seal isn't found yet");
-            g_plays_takes = false;
             script::call("Game.LaunchCutscene", {"cutscenes/introdnastatue/takes/01/introdnastatue01.bmscu"});
         }
-        if (since < 5) return false;
-        check(seal->was_found(), "it is once its cutscene was passed over, where an actor says so");
+        if (since < 5 || g_cutscenes.plays()) return false;
+        check(seal->was_found(), "it is after its cutscene, where an actor says so");
         return true;
     }},
     {"it is found", 60, [](uint32_t since) {
@@ -199,4 +198,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("teleporter-in-play", 2700, 27); }
+int main() { return play("teleporter-in-play", 3300, 27); }

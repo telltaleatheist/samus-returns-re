@@ -35,12 +35,12 @@ struct TakeActor {
     StringId m_joint;                                // +0x0C, where that one is afterwards,
     StringId m_after;                                // +0x10, and what it does then
     StringId m_action;                               // +0x14, what the actor itself does
-    int32_t m_after_frame = 0;                       // +0x18, of m_after; nothing ported sets it
+    int32_t m_after_frame = 0;                       // +0x18, of m_after, where that begins
     // +0x1C not kept, 12 bytes: how the one that it stands for is let go before the end; no take that is played says so
-    int32_t m_from = 0;                              // +0x28, the frame from which it is seen
+    int32_t m_from = 0;                              // +0x28, the frame from which it is seen, by its action's tag "Cutscene Actor"
     int32_t m_until = -1;                            // +0x2C, that after which it isn't any more; -1: it stays
     bool m_is_made = false;                          // +0x30, whom it stands for is made for the take
-    bool m_other_is_seen = true;                     // +0x31, whom it stands for, afterwards
+    bool m_other_is_seen = true;                     // +0x31, whom it stands for, afterwards; that tag may say no
     bool m_is_over = false;                          // +0x32
     bool m_ai_is_off = false;                        // +0x33, of whom it stands for
     bool m_movement_is_off = false;                  // +0x34
@@ -52,8 +52,8 @@ struct Take {
 
     // False, and nothing changed, for what isn't such a file. A part of 0x001761BC.
     bool read(data::Bytes file);
-    // Whether ours has all of it, but for the sounds: then read_take makes its cast.
-    bool can_be_played() const;
+    // Whether it is seen: ours has all of it, but for the sounds. One with a cast that isn't is run to its end unseen.
+    bool is_played() const;
     bool has_cast() const { return !m_actors.empty() && m_actors.front().m_plays; }
 
     // The scene, in take_scene.cpp.
@@ -61,6 +61,7 @@ struct Take {
     void step(float delta);                          // @ 0x001BAB74
     void end();                                      // @ 0x0013FFB4
     bool skip();                                     // whether it is over then. @ 0x0059CAC0
+    void pass();                                     // ours alone: its cast comes, plays to the end at once and goes, and nothing is seen of it
     // Where the scene is heard from, between the camera and what it looks at. Inline in 0x001BAB74
     Vector3 ear_between(const Vector3& from, const Vector3& to);
 
@@ -107,10 +108,14 @@ struct Take {
     bool m_comes_back = true;                        // +0x1A7, the picture, by itself after a skip
     // +0x1A8 not kept, 96 bytes: the frames at which it stands, texts by name and an ear of its own
     bool m_about_camera = false;                     // +0x208, it is drawn from where the camera is
+    bool m_is_unseen = false;                        // ours alone: the camera stays out of it
 
  private:
     TakeActor* main() { return size_t(m_main) < m_actors.size() ? &m_actors[size_t(m_main)] : nullptr; }
     bool someone_stands_for_player() const;
+    void cast_comes();                               // in 0x001BA3F4
+    void cast_goes();                                // in 0x0013FFB4
+    void run_to_end(bool tells_all);                 // in 0x0059CAC0
     void cast_begins(TakeActor& actor);              // @ 0x001EAE3C, and inline in 0x001D78C0
     void bind(TakeActor& actor);                     // @ 0x001EB080
     void pass_frames(TakeActor& actor, int32_t from, int32_t to);   // @ 0x001EAFA0

@@ -26,7 +26,9 @@
 #include "game/script/script_host.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/attack_turns.h"
 #include "game/world/character_movement.h"
 #include "game/world/cutscene.h"
@@ -37,6 +39,7 @@
 #include "game/world/player_change.h"
 #include "game/world/player_movement.h"
 #include "game/world/sound_there.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -110,7 +113,14 @@ void Take::begin() {
     camera->play(*steers, at_once);
     if (*m_start_script.c_str()) script::call(m_start_script.c_str());
     attack_turns().choose();
+    cast_comes();
 
+    ScreenFade& fade = g_game->m_first_fade;
+    constexpr float kBlack[3] = {};
+    if (fade.m_is_out && !fade.m_fade_in_waits && !fade.m_rectangle->m_is_fading) fade.fade_in(0.1f, 0.5f, 0.25f, kBlack);
+}
+
+void Take::cast_comes() {
     for (TakeActor& each : m_actors)
         if (&each != main()) bind(each), cast_begins(each);
     bind(*main());
@@ -122,19 +132,19 @@ void Take::begin() {
     start_over(*main());
     for (const TakeActor& each : m_actors)
         if (&each != main()) start_over(each);
-
-    ScreenFade& fade = g_game->m_first_fade;
-    constexpr float kBlack[3] = {};
-    if (fade.m_is_out && !fade.m_fade_in_waits && !fade.m_rectangle->m_is_fading) fade.fade_in(0.1f, 0.5f, 0.25f, kBlack);
 }
 
-// Left out: a name that is worked out from a script's words (one that begins with a =), and one that a spawn point made for the take (0x001F2000).
+// Left out: a name that is worked out from a script's words (one that begins with a =).
 void Take::bind(TakeActor& actor) {
     if (actor.m_name.empty() || actor.m_stands_for) return;
-    if (actor.m_name == name_of_samus()) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
+    if (actor.m_is_made) {                           // with 0x001F2000
+        const CEntity* const point = game_entities().find(actor.m_name, EntityLists::kAsScripts);
+        const auto* const makes = point ? dynamic_cast<const CSpawnPointComponent*>(point->part(StringId("SPAWNPOINT"))) : nullptr;
+        if (makes) actor.m_stands_for = makes->m_last;
+    } else if (actor.m_name == name_of_samus()) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
     else if (actor.m_name == name_of_ball()) ask_for_ball(*g_game, true, true);
-    CEntity* const its = game_entities().find(actor.m_name, EntityLists::kAsScripts);
-    actor.m_stands_for = EntityHandle(its);
+    if (!actor.m_is_made) actor.m_stands_for = EntityHandle(game_entities().find(actor.m_name, EntityLists::kAsScripts));
+    CEntity* const its = actor.m_stands_for.get();
     if (!its || its->way(Way::kSamusMovement)) return;
     const auto switch_off = [its](Way which) {
         CComponent* const part = its->way(which);
@@ -197,6 +207,7 @@ void Take::step(float delta) {
         if (CAnimationComponent* const theirs = animation_of(other)) theirs->set_time_in(kBody, at, true);
         other.step(lists, delta);
     }
+    if (m_is_unseen) return;
     CCameraComponent* const camera = game_camera(lists);
     CAnimatedCameraCtrl* const steers = camera ? steered_by(*camera) : nullptr;
     if (!steers) return;
@@ -238,8 +249,7 @@ void Take::step_other(TakeActor& actor, float delta) {
 }
 
 // The place is that from which its joint, in what it does afterwards, is where the actor's is at the end.
-// Left out, of those that no take that is played has anyone stand for: an AI does what it does by itself (0x00202B38), attacks end (0x00203D58), and one that finds its way looks
-// ahead (0x001E2360). Of the effects, two times and a material of its model (0x00202C54, 0x00202BA0, 0x00202CB8).
+// Left out, of the effects: two times and a material of its model (0x00202C54, 0x00202BA0, 0x00202CB8).
 void Take::take_place(TakeActor& actor) {
     CEntity& other = *actor.m_stands_for.get();
     CAnimationComponent *const plays = animation_of(other), *const actors = animation_of(*actor.m_plays->m_entity);
@@ -254,8 +264,10 @@ void Take::take_place(TakeActor& actor) {
     const float frames = static_cast<float>(actor.m_until >= 0 ? actor.m_until + 1 : int32_t(action->frames));
     if (!actors->joint_in(canonical(frames * kFrame), actors->find_for_joint(action->name, actor.m_joint), actor.m_joint, &at_end)) return;
 
+    if (other.way(Way::kAI) && action_has(other, "Can Blend to Relax")) plays->play(plays->m_default, -1.0f, kOnlyAfter);   // 0x00202B38
     auto* const movement = static_cast<CMovementComponent*>(other.way(Way::kMovement));
     if (movement) movement->stop(false);
+    if (auto* const attacks = dynamic_cast<CAttackComponent*>(other.way(Way::kAttack))) attacks->begins(), attacks->ends();   // 0x00203D58
     if (auto* const effects = static_cast<CFXComponent*>(other.way(Way::kFX))) effects->end_hurt();
     plays->play(actor.m_after, 0, kAgain, actor.m_after_frame);
     const Matrix to = product(at_end, inverse(joint));
@@ -273,6 +285,7 @@ void Take::take_place(TakeActor& actor) {
         movement->stop(false);
         movement->ask_for(&way, &way, &kNot);
     }
+    if (auto* const finds = dynamic_cast<CAINavigationComponent*>(other.way(Way::kAINavigation))) finds->order({.look = way, .kind = NavigationOrder::Kind::kNone}, false);
     if (CModelUpdaterComponent* const model = model_of(other)) {
         model->step(0);
         if (model->m_held) model->m_held->step_at_once(0, true);
@@ -329,22 +342,38 @@ void Take::actor_ends(TakeActor& actor) {
 // The take runs to its end at once. Of what its actors set off, what is sure to come and what comes at an action's end are left out by the original itself; anything else comes.
 // Left out: that the sub-area's surroundings come back (0x00164658), which nothing ported changes in a take.
 bool Take::skip() {
-    TakeActor* const first = main();
-    if (!m_can_be_skipped || !first) return false;
+    if (!m_can_be_skipped || !main()) return false;
     if (*m_skip_script.c_str()) script::call(m_skip_script.c_str());
+    run_to_end(false);
+    return m_is_over;
+}
+
+void Take::run_to_end(bool tells_all) {
+    const TakeActor* const first = main();
+    if (!first) return;
     constexpr uint32_t kUntold = 1u << uint32_t(ActionMoment::kSureEvent) | 1u << uint32_t(ActionMoment::kEnded);
     const auto each_tree = [this](auto what) {
         for (const TakeActor& each : m_actors)
             if (const CAnimationComponent* const plays = animation_of(*each.m_plays->m_entity); plays && plays->m_tree) what(plays->m_tree->m100);
     };
-    each_tree([](uint32_t& told) { told &= ~kUntold; });
+    if (!tells_all) each_tree([](uint32_t& told) { told &= ~kUntold; });
     const CAnimationComponent* const plays = animation_of(*first->m_plays->m_entity);
     if (const Action* const action = plays ? plays->action_in(kBody) : nullptr) {
         step(canonical(canonical(canonical(static_cast<float>(action->frames) * kFrame) - kFrame) - plays->seconds_in(kBody)));
         step(0x1.555556p-2f);                        // a third
     }
-    each_tree([](uint32_t& told) { told |= kUntold; });
-    return m_is_over;
+    if (!tells_all) each_tree([](uint32_t& told) { told |= kUntold; });
+}
+
+void Take::pass() {
+    m_is_over = m_went_to_its_end = false;
+    m_is_under_way = m_is_unseen = true;
+    m_time = 0;
+    attack_turns().choose();
+    cast_comes();
+    if (!m_can_be_skipped || !skip()) run_to_end(true);
+    m_is_under_way = false;
+    cast_goes();
 }
 
 // Left out: the ear of a take that has one of its own.
@@ -365,6 +394,10 @@ void Take::end() {
         camera->look_again(std::bit_cast<uint32_t>(m_leave_time) >= 0xBF7FFFFE);   // -1 and less, and what is no number
         camera->step(0);
     }
+    cast_goes();
+}
+
+void Take::cast_goes() {
     for (TakeActor& each : m_actors)
         if (&each != main()) actor_ends(each);
     if (TakeActor* const first = main()) actor_ends(*first);

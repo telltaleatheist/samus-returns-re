@@ -6,7 +6,7 @@ So far it is there, flies, lands, chases Samus along the ground and over walls, 
 
 ## The fight
 
-The level's script gives it two doors (`Door010`, `Door018`), a camera, three paths for each third of its life and a path for when it is alone. The introduction, `introgamma01`, is passed over, as every cutscene of that kind; the scripts at its start and its end do run.
+The level's script gives it two doors (`Door010`, `Door018`), a camera, three paths for each third of its life and a path for when it is alone. The introduction, `introgamma01`, is passed over, as every cutscene of that kind; the scripts at its start and its end do run, and both stand where it leaves them.
 
 **It flies** as fast as its action moves it (0x5AE75C), along the paths of its preset. At each step it looks 2000 straight down for the level's ground, and when that is another edge than before it finds its way along it (0x313A94). In the air that ground is what counts as the one it stands on (0x5AE7A8).
 

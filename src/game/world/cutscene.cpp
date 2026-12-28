@@ -46,18 +46,6 @@ void mark(Section& section, const StringId& name) {
     section.set_changed();
 }
 
-// What an actor of a take calls by its animation, where the player couldn't go on without it: a thing is found, which nothing else finds then.
-struct ActorCall { const char *take, *function, *thing; };
-constexpr ActorCall kActorCalls[] = {
-    {"cutscenes/introteleporterarea01/takes/01/introteleporterarea0101.bmscu", "Usable.Discover", "LE_Teleporter_01_01"},
-    {"cutscenes/introdnastatue/takes/01/introdnastatue01.bmscu", "Usable.Discover", "LE_ChozoUnlockAreaDNA"},
-};
-
-void call_as_actors(const String& take) {
-    for (const ActorCall& each : kActorCalls)
-        if (take == each.take) script::call(each.function, {each.thing});
-}
-
 // The cutscenes that ours has all of, but for the sounds: each with all of its takes.
 constexpr std::string_view kPlayed[] = {"cutscenes/introdnastatue/"};
 
@@ -102,8 +90,9 @@ bool Take::read(data::Bytes file) {
         actor.m_name = StringId(from.text());
         actor.m_is_made = from.flag();
         actor.m_after = StringId(from.text());
-        actor.m_joint = StringId(from.text());
-        actor.m_from = from.take<int32_t>();
+        const std::string_view joint = from.text();
+        actor.m_joint = StringId(std::string(joint.substr(0, joint.find('#'))).c_str());
+        actor.m_after_frame = from.take<int32_t>();
     }
     if (!from.good()) return false;
     its.m_camera_file = StringId(from.text());
@@ -119,8 +108,8 @@ bool Take::read(data::Bytes file) {
     return true;
 }
 
-bool Take::can_be_played() const {
-    return g_plays_takes && !m_actors.empty() && std::ranges::any_of(kPlayed, [this](std::string_view each) { return std::string_view(m_name.c_str()).starts_with(each); });
+bool Take::is_played() const {
+    return has_cast() && std::ranges::any_of(kPlayed, [this](std::string_view each) { return std::string_view(m_name.c_str()).starts_with(each); });
 }
 
 bool Cutscenes::launch(const String& name) {
@@ -131,7 +120,7 @@ bool Cutscenes::launch(const String& name) {
     m_plays = m_read && m_read(name, take);
     if (!m_plays) return true;
     m_take = take;
-    if (m_take.has_cast()) {
+    if (m_take.is_played()) {
         g_drawer->m_about_camera = m_take.m_about_camera;
         log_once("A cutscene plays without its sounds, as they aren't ported");
         m_take.begin();
@@ -146,7 +135,7 @@ bool Cutscenes::launch(const String& name) {
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
         if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();
     }
-    if (m_take.has_cast()) m_take.step(0);
+    if (m_take.is_played()) m_take.step(0);
     script::call("guicallbacks.OnCutsceneStarted", {name.c_str(), false});
     return true;
 }
@@ -164,7 +153,7 @@ void Cutscenes::finish() {
 
 void Cutscenes::step(float delta) {
     if (m_asks_for > 0 && !((m_asks_for = canonical(m_asks_for - delta)) > 0)) tell_of_skip(false);
-    if (!m_take.has_cast()) return pass_over();
+    if (!m_take.is_played()) return pass_over();
     m_skips ? step_skip(delta) : play(delta);
 }
 
@@ -176,7 +165,7 @@ void Cutscenes::tell_of_skip(bool tells) {
 // Left out: that the game can be told to let the player skip what wasn't seen (+0xC45, by a script's SetForceSkipCutscenes), and what START does while a test of the intro runs (the game object's +0x1379).
 void Cutscenes::ask_to_skip() {
     static const StringId kPlayed("PlayedCutscenes"), kSettings("SETTINGS"), kCompleted("GAME_COMPLETED");
-    if (!m_take.has_cast() || !m_take.m_is_under_way || !m_take.m_can_be_skipped) return;
+    if (!m_take.is_played() || !m_take.m_is_under_way || !m_take.m_can_be_skipped) return;
     bool may = false;
     if (!g_game->m_profile_board.get(kSettings.hash(), kCompleted, &may) || !may)
         if (!g_game->m_board.get(kPlayed.hash(), StringId(m_take.m_name.c_str()), &may) || !may) return;
@@ -199,7 +188,7 @@ void Cutscenes::step_skip(float delta) {
     fade.drop_fade_in();
     m_is_skipping = true;                            // no fade begins meanwhile
     bool comes_back = true;
-    while (m_plays && m_take.has_cast() && m_take.m_can_be_skipped) {
+    while (m_plays && m_take.is_played() && m_take.m_can_be_skipped) {
         comes_back = comes_back && m_take.m_comes_back;
         if (!m_take.skip()) break;
         play(delta);
@@ -260,7 +249,7 @@ void Cutscenes::let_step_too() {
 void Cutscenes::take_is_over() {
     static const StringId kPlayed("PlayedCutscenes");
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(m_take.m_name.c_str()));
-    if (m_take.has_cast()) m_take.end();
+    if (m_take.is_played()) m_take.end();
     const Take take = std::exchange(m_take, {});
     m_plays = false;
     call(take.m_end_script);
@@ -272,12 +261,16 @@ void Cutscenes::take_is_over() {
 // FIX (A): the original plays it, and does this when the player skips it, from the fade out to the fade in. docs/cutscenes.md has what stays different.
 void Cutscenes::pass_over() {
     if (!m_plays) return;
-    while (m_plays && !m_take.has_cast()) {
+    while (m_plays && !m_take.is_played()) {
         const Take take = m_take;
         m_is_skipping = take.m_can_be_skipped;
         log_once("A cutscene is passed over, as nothing plays it yet: " + std::string(take.m_name.c_str()));
-        if (take.m_can_be_skipped) call(take.m_skip_script);
-        call_as_actors(take.m_name);
+        if (take.has_cast()) {
+            game_entities().settle();                // in 0x002ED2E8, between two takes: the one that plays now is found
+            m_take.pass();
+        } else if (take.m_can_be_skipped) {
+            call(take.m_skip_script);
+        }
         take_is_over();
     }
     let_step_too();

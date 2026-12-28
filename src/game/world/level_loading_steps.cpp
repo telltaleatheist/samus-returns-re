@@ -107,9 +107,10 @@ bool find_actions(const std::string& path, Take& take, std::string& cutscene) {
     if (!file || file->bytes().size() < 8 || std::memcmp(file->bytes().data(), "CUT ", 4) != 0) return false;
     data::FileReader from(file->bytes(), 8);
     cutscene = from.text();
-    from.take<int32_t>();                            // how many takes
     size_t found = 0;
-    for (int32_t actors = from.take<int32_t>(); actors > 0 && from.good(); --actors) {
+    int32_t actors = from.take<int32_t>();
+    from.take<int32_t>();                            // how many numbers in all
+    for (; actors > 0 && from.good(); --actors) {
         const StringId who(from.text());
         for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) {
             const bool is_it = take.m_name == from.text();
@@ -119,6 +120,18 @@ bool find_actions(const std::string& path, Take& take, std::string& cutscene) {
         }
     }
     return from.good() && found == take.m_actors.size();
+}
+
+// From when to when the actor is seen, and whether whom it stands for is afterwards, as its action says. In 0x001761BC, from 0x00176928.
+void when_seen(TakeActor& actor, const CAnimationComponent& plays) {
+    const Action* const action = actor.m_name.empty() ? nullptr : plays.find_action(StringId("FullBody"), actor.m_action, false);
+    if (!action) return;
+    const auto call = std::ranges::find(action->calls, StringId("Cutscene Actor"), &ActionCall::name);
+    if (call == action->calls.end() || call->spans.empty()) return;
+    const ActionCall::Span& span = call->spans.front();
+    actor.m_from = std::max(span.first, 0);
+    actor.m_until = span.last;
+    if (span.arguments) span.arguments->get(name_hash("Ingame Entity Visible On End"), &actor.m_other_is_seen);
 }
 
 // Whoever plays in the take, each from an actor file of its own beside the takes, in the pack's twin; and the camera's file. Without one of them the take has no cast, and is passed
@@ -141,6 +154,7 @@ void make_cast(Take& take, const StringId& pack, const std::string& stem) {
         if (made) each.m_plays = std::make_shared<CastMember>(made);
         CAnimationComponent* const plays = made ? animation_of(*made) : nullptr;
         all = plays && plays->use_tree(StringId("system/animtrees/base.bmsat"));
+        if (all) when_seen(each, *plays);
     }
     if (all) take.m_camera_animation = KeptCameraAnimation::load(g_shared_animations->resources(), take.m_camera_file);
     if (!take.m_camera_animation)
@@ -164,7 +178,7 @@ bool read_take(const String& name, Take& take) {
         const bool was_locked = std::exchange(its.locked, false);
         bool good = false;
         if (const file::FilePtr file = open(name.c_str())) good = take.read(file->bytes());
-        if (good && take.can_be_played()) make_cast(take, pack, stem.substr(0, stem.size() - shorter));
+        if (good && g_plays_takes) make_cast(take, pack, stem.substr(0, stem.size() - shorter));
         its.locked = was_locked;
         files->manager->unmount(pack, false);
         return good;

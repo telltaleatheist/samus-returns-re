@@ -97,7 +97,7 @@ left+y* 26
 none 6
 left+up+y* clear<900 90
 left+y* x<900 90
-left y<-300 90
+none y<-300 90
 right 1
 none ground 90
 right 2
