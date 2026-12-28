@@ -50,6 +50,15 @@ CEntity* ball() { return game_entities().m_second_player.get(); }
 CSamusModelUpdaterComponent* model_of(const CEntity* who) { return who ? dynamic_cast<CSamusModelUpdaterComponent*>(who->way(Way::kModelUpdater)) : nullptr; }
 CFXComponent* effects_of(const CEntity* who) { return who ? dynamic_cast<CFXComponent*>(who->way(Way::kFX)) : nullptr; }
 
+CAIComponent* ai_of_hitter(const Hit& hit) { return hit.m_by ? dynamic_cast<CAIComponent*>(hit.m_by->way(Way::kAI)) : nullptr; }
+
+// Where they touch, seen from who hits. @ 0x00541E10
+Touch touch_of(const Hit& hit) {
+    Touch touch;
+    touch.m_collider = Handle<Collider>(hit.m_touched), touch.m_edge = hit.m_edge, touch.m_contact = hit.m_contact;
+    return touch;
+}
+
 // The number of the armor's that has that name; 1 when there is none. @ 0x005A4CDC
 float multiplier(const StringId& damage) {
     char name[256];
@@ -191,8 +200,8 @@ void CAbilityEnergyShield::burst(const Vector3& at, const Vector3& way) {
     shared_effects().fire(kEffect, there, {0, 0, crt::f32_atan2(way.y, way.x)}, whose().drift_factor, {1, 1, 1});
 }
 
-// Left out: that who hits is pushed away and hurt (the AI's +0xF0, with damage_on_electrified_push).
 void CAbilityEnergyShield::stop_push(Hit& hit) {
+    if (CAIComponent* const ai = ai_of_hitter(hit)) ai->armor_pushes(whose(), 0, CTunableAbilityEnergyShield::s_tunable.damage_on_electrified_push, touch_of(hit));
     hit.m_without_reaction = true, hit.m_always_reacts = false;
     if (hit.m_contact.m_says & Contact::kNormal) {
         const Vector3& at = hit.m_contact.m_at;
@@ -208,9 +217,9 @@ void CAbilityEnergyShield::stop_push(Hit& hit) {
     cost(hit);
 }
 
-// Left out: that it is hurt four times a second (the AI's +0xF8, with damage_on_electrified_overlap).
 void CAbilityEnergyShield::stop_electrified(Hit& hit, bool with_action) {
     if (with_action && hit.m_by && !action_has(*hit.m_by, "Electrified")) start_action(*hit.m_by, "electrifiedloop");
+    if (CAIComponent* const ai = ai_of_hitter(hit)) ai->shocked(whose(), 0.25f, CTunableAbilityEnergyShield::s_tunable.damage_on_electrified_overlap, touch_of(hit));
     hit.m_without_reaction = true, hit.m_always_reacts = false;
     cost(hit, canonical(suit_factor(whose(), hit.m_kinds) * CTunableAbilityEnergyShield::s_tunable.electrified_overlap_consumption));
 }
@@ -275,7 +284,8 @@ HitResult CAbilityEnergyShield::keep_off(Hit& hit) {
             cost(hit);
             break;
         case R::kPush: stop_push(hit); break;
-        case R::kImpact:                             // left out: that who hits is hurt (the AI's +0xF4, a swarm's +0x8C)
+        case R::kImpact:                             // left out: what a swarm does then (its +0x8C)
+            if (CAIComponent* const ai = ai_of_hitter(hit)) ai->armor_throws(whose());
             hit.m_without_reaction = true, hit.m_always_reacts = false;
             if (hit.m_contact.m_says & Contact::kNormal) burst(hit.m_contact.m_at, hit.m_contact.m_normal);
             cost(hit);

@@ -61,6 +61,8 @@ class CFXComponent : public CComponent {
     void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
     // The one that it keeps by that name, or a new one that goes along with the joint; its particles are born. As at 0x002EF5EC
     void show_at_joint(const StringId& name, const StringId& path, const char* joint);
+    // The same beside the joint, and turning with it. In 0x002592F8
+    void show_with_joint(const StringId& name, const StringId& path, const char* joint, const Vector3& at, const Vector3& angles);
     void play_to_end(const StringId& name);                          // from its start, on until its last particle is gone; as at 0x0037C1AC
     void go_with_joint(HeldEffect& effect, const Vector3& at, const char* joint) { put(effect, {at, {0, 0, 0}, Link::kWithJointPlace, joint}, ""); }   // one that isn't its own
     void end_and_let_go(const StringId& name);                       // no more are born, and it is given back after the last. 0x00267330, 0x002673EC
@@ -114,6 +116,7 @@ class CFXComponent : public CComponent {
     void give_back(bool all);                                        // or without those that last. In 0x0026B72C
     HeldEffect* make(const StringId& path, bool made_ahead, int32_t kind);   // in 0x002657FC
     void create_and_link(FunctionCall& given);                       // in 0x0026A5E8, as the next
+    void show_there(const StringId& name, const StringId& path, const Where& where);
     void link(MemoryStream& given);
     void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it
     void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8

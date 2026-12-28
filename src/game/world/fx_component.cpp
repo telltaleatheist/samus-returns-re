@@ -258,11 +258,17 @@ void CFXComponent::activate(const StringId& name, bool on, bool then_off) {
     if (then_off) its->m_effect->m_object.end_after_last();
 }
 
-void CFXComponent::show_at_joint(const StringId& name, const StringId& path, const char* joint) {
+void CFXComponent::show_at_joint(const StringId& name, const StringId& path, const char* joint) { show_there(name, path, {{0, 0, 0}, {0, 0, 0}, Link::kWithJointPlace, joint}); }
+
+void CFXComponent::show_with_joint(const StringId& name, const StringId& path, const char* joint, const Vector3& at, const Vector3& angles) {
+    show_there(name, path, {at, angles, Link::kWithJoint, joint});
+}
+
+void CFXComponent::show_there(const StringId& name, const StringId& path, const Where& where) {
     HeldEffect* its = effect(name);
     if (!its) {
         if (its = make(path, true, 0); !its) return;
-        put(*its, {{0, 0, 0}, {0, 0, 0}, Link::kWithJointPlace, joint}, "");
+        put(*its, where, "");
         keep(*its, name, nullptr, false);
     }
     switch_on(*its, true, false);

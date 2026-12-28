@@ -143,13 +143,14 @@ const std::vector<Part> kParts = {
         CEntity* const it = creature("moto");
         if (!it) return check(false, "there is a moto"), true;
         aeion_of(who())->fill();
-        if (since % 100 == 0) who().put_at({it->place.place().x - 130, it->place.place().y, 0}), who().place.take_angles({0, 1.5707964f, 0});
+        if (since < 100) return false;               // the armor pushed it, and it comes to itself
+        if (since % 100 == 0) who().put_at({it->place.place().x - 100, it->place.place().y, 0}), who().place.take_angles({0, 1.5707964f, 0});
         tap("x", since % 100, 2);
         if (!action_has(who(), "Melee Damage")) return false;
         Hit one;
         one.m_damage = 30, one.m_by = it;
         const float before = aeion();
-        if (lightning_armor_of_player()->keep_off(one) != HitResult::kCannotBeHurt) return false;   // the blow doesn't reach it in each step
+        if (lightning_armor_of_player()->keep_off(one) != HitResult::kCannotBeHurt) return false;   // out of the blow's reach: then the armor pushes it
         check(aeion() == before, "a blow under way strikes who hits her, and then the hit doesn't even cost Aeion");
         return true;
     }},

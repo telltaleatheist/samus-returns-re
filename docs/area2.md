@@ -268,7 +268,7 @@ Each row is one hand-in. The first four open the way.
 | 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done | 27 | 1, 9 |
 | 11 | done: the blocking plant | 4 | |
 | 12 | done: the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
-| 13 | done: the Lightning Armor; what it does to those that touch her is missing | 10 | 12 |
+| 13 | done: the Lightning Armor, and what it does to those that touch her | 10 | 12 |
 | 14 | the fleech swarm | 15 | |
 | 15 | swarms: the pictures, their life, what of them can be hit | 15 | |
 | 16 | the parabites: the swarm, how it flocks, its harm | 30 | 15 |

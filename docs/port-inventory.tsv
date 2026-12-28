@@ -6230,7 +6230,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255B64	4			382	enemies	high	class 00783F6C: vtable			00255B68
 00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
 00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC			
-00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
+00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.cpp CAIComponent::shocked	armor_shocks armor_shocks_in_play	
 00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255E24	4			900	enemies	high	file 900: between 00255B68 and 00255EFC			00255E28
 00255E28	128	8		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::pushed	melee_hits melee_in_play	
@@ -6240,8 +6240,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00256080	4			900	enemies	high	file 900: between 00255EFC and 00256084			
 00256084	68	4		900	enemies	high	file 900: reads its variable 0075CA28	src/game/world/ai_component.cpp CAIComponent::set_placeholder	arachnus_in_play	
 002560C8	12			900	enemies	high	file 900: between 00256084 and 00256540			
-002560D4	24			900	enemies	high	file 900: between 00256084 and 00256540			002560EC
-002560EC	1108	68		900	enemies	high	file 900: between 00256084 and 00256540			
+002560D4	24			900	enemies	high	file 900: between 00256084 and 00256540	src/game/world/ai_component.cpp CAIComponent::armor_throws	armor_shocks armor_shocks_in_play	002560EC
+002560EC	1108	68		900	enemies	high	file 900: between 00256084 and 00256540	src/game/world/ai_component.cpp CAIComponent::struck_away	armor_shocks armor_shocks_in_play	
 00256540	28			900	enemies	high	class 0079A674: vtable			
 0025655C	4			452	enemies	high	class 007868C0: vtable			00256560
 00256560	824	16		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::renew	ai	
@@ -6267,7 +6267,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00257DC0	24			900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/moheek_ai.cpp CMoheekAIComponent::pushed		00257DD8
 00257DD8	400	20		900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/moheek_ai.cpp keep_side	crawl	
 00257F68	212	4		900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/ai_component.cpp CAIComponent::next_preset	boss_fight	
-0025803C	72			900	enemies	high	file 900: between 00257A54 and 00258084			
+0025803C	72			900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/ai_component.h CAIComponent::armor_pushes	armor_shocks armor_shocks_in_play	
 00258084	892	32		900	enemies	high	class 0079A674: vtable			
 00258400	24			900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::met	enemy_contacts	
 00258418	184	8		900	enemies	high	file 900: between 00258084 and 002592F8			
@@ -6279,7 +6279,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002590F8	4			900	enemies	high	file 900: between 00258084 and 002592F8			002590FC
 002590FC	500	24		900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 002592F0	8			900	enemies	high	file 900: between 00258084 and 002592F8			
-002592F8	484	28		900	enemies	high	file 900: reads its variable 0075CA48	src/game/world/ai_component.cpp CAIComponent::electrify	ai	
+002592F8	484	28		900	enemies	high	file 900: reads its variable 0075CA48	src/game/world/ai_component.cpp CAIComponent::electrify	ai armor_shocks armor_shocks_in_play	
 002594DC	12			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594E8	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594EC	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
@@ -10082,7 +10082,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00337460	108	8	create	490	enemies	high	class 00787FE8: create	src/game/world/moheek_ai.h		
 003374CC	4			490	enemies	high	class 00787FE8: vtable	src/game/world/moheek_ai.h		
 003374D0	4		fields	490	enemies	high	class 00787FE8: fields			
-003374D4	24			490	enemies	high	file 490: between 003374D0 and 003374EC			
+003374D4	24			490	enemies	high	file 490: between 003374D0 and 003374EC	src/game/world/moheek_ai.cpp CMoheekAIComponent::armor_pushes		
 003374EC	4			490	enemies	high	class 00787FE8: vtable			
 003374F0	60			490	enemies	high	file 490: between 003374EC and 0033752C	src/game/world/moheek_ai.cpp CMoheekAIComponent::thawed	moheek_in_play	
 0033752C	244	24		490	enemies	high	class 00787FE8: vtable			
@@ -10876,7 +10876,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00371638	24			590	enemies	high	class 0078BA58: vtable			
 00371650	24			590	enemies	high	class 0078BA58: vtable			
 00371668	4		fields	590	enemies	high	class 0078BA58: fields			
-0037166C	24			590	enemies	high	file 590: between 00371668 and 00371684			
+0037166C	24			590	enemies	high	file 590: between 00371668 and 00371684	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::armor_pushes		
 00371684	292	8		590	enemies	high	class 0078BA58: vtable	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::step	tsumuri tsumuri_in_play	
 003717A8	448	24		590	enemies	high	file 590: between 00371684 and 00371968	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::met_hit	tsumuri tsumuri_in_play	
 00371968	152			590	enemies	high	class 0078BA58: vtable	src/game/world/tsumuri_ai.cpp CTsumuriAIComponent::take_settings	tsumuri_in_play	
@@ -16887,7 +16887,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00541914	952	8		103	collision	high	class 00779A18: vtable			
 00541CCC	224				unknown	none	no evidence	src/game/world/nav_mesh.h NavMesh::polygon		
 00541DAC	100				samus	weak	related code 0.79, strength 1.8: callers	src/game/world/spider_ball.cpp turn_contacts	spider_ball	
-00541E10	308	4			samus	weak	related code 0.85, strength 1.8: callers			
+00541E10	308	4			samus	weak	related code 0.85, strength 1.8: callers	src/game/world/energy_shield.cpp touch_of	lightning_armor	
 00541F44	160				unknown	none	no evidence	src/game/base/handle.h	moves_in_space moves_in_levels	
 00541FE4	56				samus	weak	related code 0.79, strength 3.2: callers	src/game/base/handle.h	moves_in_space moves_in_levels	
 0054201C	240	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	

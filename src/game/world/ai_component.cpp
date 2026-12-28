@@ -27,10 +27,12 @@
 #include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
 #include "game/world/collision_component.h"
+#include "game/world/enemy_life.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -541,12 +543,66 @@ void CAIComponent::turned_off() {
     if (plays && action_has(*entity, "Can Blend to Relax")) start_action(*entity, plays->m_default.c_str(), kOnlyAfter);
 }
 
-// Left out: the effect, which begins and ends with it.
 void CAIComponent::electrify(float seconds) {
+    static const StringId kLightning("lightning"), kFile("system/fx/hits/lightningarmorhit.bcptl");
     const float before = m_electrified_for;
     m_electrified_for = seconds < 0 ? 0.0f : seconds;
-    if (m_electrified_for > 0 || !(before > 0) || !m_own || !action_has(*entity, "Electrified")) return;
-    start_action(*entity, m_own->m_electrified_end_action.c_str(), kOnlyAfter);
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (m_electrified_for > 0) {
+        if (before <= 0 && effects && m_own) effects->show_with_joint(kLightning, kFile, m_own->m_electrified_node.c_str(), m_own->m_electrified_place, m_own->m_electrified_angles);
+    } else if (before > 0) {
+        if (m_own && action_has(*entity, "Electrified")) start_action(*entity, m_own->m_electrified_end_action.c_str(), kOnlyAfter);
+        if (effects) effects->end_and_let_go(kLightning);
+    }
+}
+
+void CAIComponent::struck_away(CEntity& by) {
+    constexpr float kQuarterTurn = 0x1.921fb6p+0f, kNearFloor = 50, kDown = 100000, kLeast = 0x1p-23f, kUpward = 0x1.0624dep-10f;
+    constexpr uint32_t kGround = 1;
+    if (!entity->way(Way::kAnimation)) return;
+    const std::string side = canonical(entity->place.place().x - by.place.place().x) < 0 ? "left" : "right";
+    if (start_action(*entity, (side + "impact").c_str(), kOnlyAfter) || !start_action(*entity, "impact", kOnlyAfter)) return;
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves) return;
+    const Vector3 at = entity->place.place();
+    SegmentShape down;
+    down.m_from = {at.x, at.y}, down.m_to = {at.x, canonical(at.y - kDown)};
+    NearestTouch floor(at);
+    bool is_near_floor = false;
+    if (g_level_shapes->m_space.test_shape(kGround, down, place_and_scale({0, 0, 0}, {1, 1, 1}), &floor)) {
+        const float foot = canonical(at.y - canonical(entity->mCC.y * 0.5f)), its = floor.m_touch.m_contact.m_at.y;
+        is_near_floor = canonical(its + kNearFloor) > foot && canonical(its - kNearFloor) < foot;
+    }
+    const float x = canonical(at.x - by.place.place().x), y = canonical(at.y - by.place.place().y);
+    if (plane::whole(canonical(canonical(x * x) + canonical(y * y))) <= plane::whole(kLeast)) return;
+    Vector3 speed{0, 0, 0};
+    if (const auto* const theirs = dynamic_cast<const CMovementComponent*>(by.way(Way::kMovement)); theirs && 0 <= canonical(x * theirs->real_speed.x)) {
+        speed.x = canonical(theirs->real_speed.x * 0.75f);
+        speed.y = canonical(theirs->real_speed.y * (is_near_floor ? 0.5f : 0.25f));
+        if (!(speed.y > 0)) speed.y = 0;
+    }
+    moves->has_gravity = false;
+    entity->face({0, x > 0 ? -kQuarterTurn : kQuarterTurn, 0});
+    moves->set_speed(speed);
+    if (plane::whole(speed.y) > plane::whole(kUpward) && !moves->in_air) moves->in_air = true, moves->air_changed();
+    moves->m80 = false;
+}
+
+void CAIComponent::armor_throws(CEntity& by) {
+    if (auto* const life = dynamic_cast<CEnemyLifeComponent*>(entity->way(Way::kEnemyLife))) life->m_died_of = kEnergyShield;
+    struck_away(by);
+}
+
+void CAIComponent::shocked(CEntity& by, float seconds, float damage, const Touch& touch) {
+    m_since_electrified = 0;
+    if (seconds > 0) electrify(seconds > m_electrified_for ? seconds : m_electrified_for);
+    CLifeComponent* const life = life_of(*entity);
+    if (!(damage > 0) || !life) return;
+    Hit hit;
+    hit.m_damage = damage, hit.m_by = &by, hit.m_kinds = kEnergyShield;
+    hit.m_touched = touch.m_collider.get(), hit.m_edge = touch.m_edge, hit.m_contact = touch.m_contact;
+    hit.m_without_reaction = hit.m_without_turn = true;
+    life->hit(hit);
 }
 
 // FIX (A): a preset below 0 is passed over.

@@ -52,10 +52,18 @@ With another group of blocks or actors on, they are looked for again; blocks tha
 **A hit** (0x37A508), in this order:
 
 1. A blow of hers that is under way, and that reaches who hits, strikes it first (0x3090D8). Then the hit counts for nothing and costs nothing.
-2. **What becomes of who hits** is looked up (0x5B7688): in the tag "Lightning Armor Behavior" of its action, else it hangs on if its action has "Electrified", else its AI's settings say it (their vtable +0x40), or those of its shot. The moheek, the tsumuri and the wallfire have an answer of their own (0x5C3C5C, 0x5C547C, 0x5CAC70).
+2. **What becomes of who hits** is looked up (0x5B7688): in the tag "Lightning Armor Behavior" of its action, else it hangs on if its action has "Electrified", else its AI's settings say it (their vtable +0x40), or those of its shot. The moheek, the tsumuri and the wallfire have an answer of their own (0x5C3C5C, 0x5C547C, 0x5CAC70). What each of the answers does is told below.
 3. **The price is taken** (0x37367C, 0x5B77BC): the plain one times the attack's own number, which is found by the attack's name (0x5A4CDC), or one of its own for thorns, leeches, what sucks at her, the inside of the Queen and a tsumuri's acid. What hangs on her costs a small one each time (0x3734F8), and a better suit has a number for only that; in the game's balance both suits' are 1, so they change nothing.
 4. **With too little Aeion** the part of the hit that isn't paid for gets through, times `not_enough_energy_damage_factor`.
 5. She is thrown back or not, by what 2. said. After one that throws her back, others within 0.7 seconds are free and do nothing.
+
+**What it does to who touches her**, by a function of its AI:
+
+- **It is pushed** (0x25803C), as by a blow of hers ([melee.md](melee.md)), and takes no harm from that, as the number for it is 0. Most creatures have that for when they are at no attack. The moheek and the tsumuri keep the side to which they look (0x3374D4, 0x37166C).
+- **It is shocked** (0x255CE8): electrified for a quarter of a second more ([ai.md](ai.md), "Electrified"), with lightning on it, and hurt by 10, as often as it can hit her. Creatures have that by the tag, in their attacks and once they were pushed; so one that stays at her soon dies.
+- **It is thrown away** (0x2560D4 with 0x2560EC): its action is "impact", with a side before the name if it has one for it. With the plain one it flies off without gravity, at three quarters of her speed to the side and half of that upward, or a quarter high over the floor; if she didn't come toward it, it doesn't fly. The chute leech and the rock icicle have that.
+
+What dies of it drops nothing ([drops.md](drops.md)).
 
 The same one can't hit her again within a tenth of a second (0x5B7620). She isn't safe after a hit that was kept off, as she is after another. What she loses all the same while it is on is given back (0x59F588, 0x5A4760, 0x5A99A4).
 
@@ -63,7 +71,7 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 
 ## Left out
 
-- **Of the Lightning Armor:** what it does to those that touch her (their AI's +0xF0, +0xF4 and +0xF8, 0x2592F8, and a swarm's +0x8C), what it makes of her blow (0x3BC088, 0x372264, 0x5A47DC), a reserve of Aeion that would count too (0x5BD534), and the crackle of leeches on her.
+- **Of the Lightning Armor:** what it does to a swarm (its +0x8C), what it makes of her blow (0x3BC088, 0x372264, 0x5A47DC), a reserve of Aeion that would count too (0x5BD534), and the crackle of leeches on her: the fleech swarm isn't there yet ([area2.md](area2.md)).
 
 - **The sounds:** charging, breaking off, going off, and a Metroid's scream in the distance, now and then while the blocks are shown (0x4A48E0). The scream draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
@@ -79,5 +87,7 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 - **`shot_picture_boxes`:** the corners of the boxes, bit by bit.
 - **`pulse_in_first_level`:** she takes the pulse from its statue in the first level and uses it: squares light up, hidden blocks are shown and then no more.
 - **`lightning_armor`:** the armor on and off, hits of every kind by drawn ones who hit, with drawn Aeion, suits and times: what the hit leaves, what it costs, all that the ability counts, the sounds that are asked for, bursts, and actions that begin. Bit by bit. Her blow (1.) is only in `lightning_armor_in_play`.
+- **`armor_shocks`:** what the three functions do to a creature, with drawn places, speeds, floors and actions: the hit, the actions, how it flies off, how long it is electrified. The lightning on it was seen in play alone.
+- **`armor_shocks_in_play`:** Area 1: a gullugg is pushed, shocked and dies, and a chute leech is thrown away.
 - **`lightning_armor_in_play`:** Area 2, from the statue on: she takes it, both abilities are chosen and switched with a gamepad and with the keyboard, and hits, a moto, thorns, a blow, the ball and too little Aeion are tried. The looks were seen on pictures of it.
 - **Not compared:** which blocks are found, and the effects' places.

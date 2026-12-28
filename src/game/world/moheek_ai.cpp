@@ -206,6 +206,11 @@ void CMoheekAIComponent::pushed(CEntity& by) {
     keep_side(*this);
 }
 
+void CMoheekAIComponent::armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) {
+    CBehaviorTreeAIComponent::armor_pushes(by, seconds, damage, touch);
+    keep_side(*this);
+}
+
 void CMoheekAIComponent::thawed() {
     if (auto* const moves = dynamic_cast<CEnemyMovement*>(entity->way(Way::kMovement))) moves->take_path(m_path);
 }

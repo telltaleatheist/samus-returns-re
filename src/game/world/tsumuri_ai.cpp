@@ -104,6 +104,11 @@ void CTsumuriAIComponent::pushed(CEntity& by) {
     keep_side(*this);
 }
 
+void CTsumuriAIComponent::armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) {
+    CBehaviorTreeAIComponent::armor_pushes(by, seconds, damage, touch);
+    keep_side(*this);
+}
+
 HitResult CTsumuriAIComponent::met_hit(Hit& hit) {
     constexpr uint32_t kGoesIn = kMissile | kSuperMissile | kBomb | kPowerBomb | kWeaponBoost | kEnergyShield | kPlasmaBeam;
     constexpr uint32_t kFromInside = 0xBE9EB852;     // -0.31, compared as bits; from 0x00371964

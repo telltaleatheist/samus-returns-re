@@ -167,7 +167,6 @@ charged shot while the creature is at its craziest. A hit that comes from below 
 
 - **Its trail** of acid: [attacks.md](attacks.md), "The tsumuri's trail". Two nodes of its tree ask whether it may leave one.
 
-Left out: that it turns when the Lightning Armor pushes it (0x37166C).
 
 ## The moto
 
@@ -208,7 +207,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 
 Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
 
-Left out: the sound of a hit that does no harm (its settings' +0x48), what the Lightning Armor does to it (0x34CAF8), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
+Left out: the sound of a hit that does no harm (its settings' +0x48), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
 
 ## The blocking plant
 
@@ -223,7 +222,7 @@ Left out: the sounds of a hit that hurts it, and of one that the shield keeps of
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
-into the store ends it as well (0x256BD8). Nothing that is ported electrifies anyone.
+into the store ends it as well (0x256BD8). Lightning is on it meanwhile, at the joint `m_sElectrifiedFXNode`. What else the armor does is in [abilities.md](abilities.md).
 
 ## What scripts give it
 
@@ -283,7 +282,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the mode 4 (0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
-- **Effects:** of the crazy (0x255EFC, 0x2657FC), and the electrified.
+- **Effects:** of the crazy (0x255EFC, 0x2657FC).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); whether one without a model is
   in view (0x1BE718), which ours takes to be.

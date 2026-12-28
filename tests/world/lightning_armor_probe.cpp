@@ -56,6 +56,19 @@ struct Sounds : EntitySounds {
     void stop_later(uint32_t, float, float) override {}
 };
 
+// What is done to one who hits: that it is asked for.
+struct Mind : CBlockingPlantAIComponent {            // as good as any
+    int number = 0;
+    void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) override { say("pushes", by, seconds, damage, touch); }
+    void armor_throws(CEntity& by) override { std::printf("throws %d %d\n", number, &by == game_entities().m_player.get()); }
+    void shocked(CEntity& by, float seconds, float damage, const Touch& touch) override { say("shocks", by, seconds, damage, touch); }
+    void say(const char* what, CEntity& by, float seconds, float damage, const Touch& touch) const {
+        const Contact& at = touch.m_contact;
+        std::printf("%s %d %d %x %x %d %x", what, number, &by == game_entities().m_player.get(), bits(seconds), bits(damage), touch.m_collider.get() != nullptr, touch.m_edge);
+        for (const Vector3& each : {at.m_at, at.m_toward, at.m_normal}) std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z));
+        std::printf(" %x %x\n", bits(at.m_share), uint32_t(at.m_says));
+    }
+};
 struct Other {                                       // one who hits
     CEntity entity;
     uint32_t how = 0;
@@ -63,7 +76,7 @@ struct Other {                                       // one who hits
     CAnimationComponent animation;
     CEnemyLifeComponent life;
     CColliderTriggerComponent trigger;
-    CBlockingPlantAIComponent ai;                    // as good as any
+    Mind ai;
     std::unique_ptr<CCharClassAIComponent> settings;
     CProjectileMovement shot;
     CCharClassProjectileMovement shot_settings;
@@ -152,7 +165,7 @@ int main() {
         }
         if (what == "meets") {
             Other& one = *new Other;
-            one.how = next();
+            one.how = next(), one.ai.number = int(met.size());
             std::string says, its;
             words >> std::dec >> says >> its >> std::hex;
             const int32_t reaction = int32_t(std::strtol(says.c_str(), nullptr, 16));

@@ -197,6 +197,14 @@ class CAIComponent : public CComponent {
     virtual void thrown_back(CEntity& by, uint32_t blow);
     virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0; }
     const char* side_away_from(const Vector2& toward) const;         // "left" or "right"; for one on walls as it stands there. @ 0x005A0584
+    // It is thrown from who struck it, if it isn't frozen: its action is "impact", with "left" or "right" before the name when there is one for that side; without, it flies off
+    // from one who came toward it. In 0x002560EC
+    void struck_away(CEntity& by);
+    // What the Lightning Armor of the player does to it as it touches her: it is pushed (vtable +0xF0), thrown away (+0xF4), or shocked, for some seconds (+0xF8); and hurt.
+    // `touch`: of its collider, or none. @ 0x0025803C, 0x002560D4, 0x00255CE8
+    virtual void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) { push(by), shocked(by, seconds, damage, touch); }
+    virtual void armor_throws(CEntity& by);
+    virtual void shocked(CEntity& by, float seconds, float damage, const Touch& touch);
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     virtual void countered(CEntity& /*by*/) {}                       // a blow ended its attack. vtable +0x13C. @ 0x00255AC8
     // Whether the player may take hold of it in that way, once it is countered. vtable +0xD4, and +0xD0, which is asked too when she shoots at it. @ 0x005A2B70, 0x005A3058

@@ -5,7 +5,7 @@ is lost is given back (0x5A99A4); and how it goes on and off and what it counts 
 effects that are fired and the actions that begin are compared.
 
 Stood in for: her items, the action's tags (0x1ED38C, 0x5B342C), what a class is (0x1EB828), sounds (0x593220, 0x593378, 0x1B1CA8: that they are asked for), scripts (0x20F0F0) and the firing of an effect
-(0x1A058C). Left out, as in ours: what it does to who hits (their +0xF0, +0xF4 and +0xF8). Not compared: that her blow strikes who hits (0x3090D8), her look and the lightning about her (0x373228,
+(0x1A058C). What it does to who hits (their +0xF0, +0xF4 and +0xF8) is compared as it is asked for; `armor_shocks` has what comes of it. Not compared: that her blow strikes who hits (0x3090D8), her look and the lightning about her (0x373228,
 0x37A100, 0x372934, which `lightning_armor_in_play` has on pictures), and what her script is told. The number that a kind of damage has of its own is given for the name
 that is asked for (0x5A4CDC). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -26,7 +26,7 @@ NAMES = {0x70E444: b"Lightning Armor Behavior", 0x70E448: b"Reaction", 0x708220:
          0x70E424: b"actors/samus/lightningarmour_loop.wav", 0x70E45C: b"actors/samus/ener_shieldend.wav", 0x70E458: b"actors/samus/ener_shieldinit.wav", 0x70E454: b"actors/samus/ener_shieldloop.wav",
          0x708170: b"DEFAULT", 0x7406AC: b"Flame", 0x7406A8: b"ShortFlame", 0x708928: b"MP_EnergyShieldMtl00"}
 NUMBERS = (0.5, 0.25, 0.75, 7, 5, 20, 50, 6, 4, 3, 2, 8, 9)      # from +0x38 on, as good as any
-NOTHING, WEAPON, DROOL = (guest.RETURN + at for at in (0x920, 0xA10, 0xA20))
+WEAPON, DROOL, PUSHES, THROWS, SHOCKS = (guest.RETURN + at for at in (0xA10, 0xA20, 0xA30, 0xA40, 0xA50))
 REACTS = {"base": 0x5BABB4, "moheek": 0x5C3C5C, "tsumuri": 0x5C547C, "wallfire": 0x5CAC70}
 DAMAGES = (b"", b"fDamageAlphaDefault", b"fDamageTsumuriAlternativeAcidDrool", b"fDamageOfNobody")
 MULTIPLIERS = {b"fDamageAlphaDefaultConsumptionMultiplier": 0.5, b"fDamageTsumuriAlternativeAcidDroolConsumptionMultiplier": 3}
@@ -102,13 +102,18 @@ def plays():
     return 1
 
 
-def no_touch():
-    guest.put(guest.arg(0), 0)
-    return guest.arg(0)
+def does(what):                                      # to who hits
+    def its():
+        by = f"{ab.now['ais'][guest.arg(0)]} {int(guest.arg(1) == ab.now['her'])}"
+        if what == "throws":
+            return said.append(f"throws {by}") or 0
+        w = " ".join(f"{each:x}" for each in guest.words(guest.arg(2) + 4, 12))
+        return said.append(f"{what} {by} {floats(2)[0]:x} {floats(2)[1]:x} {int(word(guest.arg(2)) != 0)} {w}") or 0
+    return its
 
 
 STANDS = {0x5B342C: tag_says, 0x1ED38C: has_tag, 0x1EB828: is_class, 0x11F1EC: lambda: WEAPON, 0x125DF8: lambda: DROOL, 0x1E1FF8: plays, 0x593220: sounds(2), 0x593378: sounds(1), 0x1B1CA8: crackles,
-          0x541E10: no_touch, NOTHING: lambda: 0, 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x19BB40: lambda: 0,
+          PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x19BB40: lambda: 0,
           0x19BC04: lambda: 0, 0x586048: lambda: 0, 0x307608: lambda: 0,
           0x20EEBC: lambda: said.append(f"ends {guest.said(guest.arg(1))} {uc.reg_read(ab.base.S0):x}") or 0}
 for at, its in STANDS.items():
@@ -144,7 +149,7 @@ class Original(ab.Original):
         guest.put(self.part + 0x30, listed, 1, 1)
         amounts[ITEM.decode()] = bits(1)
         guest.call(0x5948CC, self.armor, self.part, kind)
-        self.who, ab.now["who"], ab.now["parts"] = [], {}, {}
+        self.who, ab.now["who"], ab.now["parts"], ab.now["ais"], ab.now["her"] = [], {}, {}, {}, self.entity
 
     def meets(self, how, says, settings, reaction, weapon):
         who = {"how": how, "says": says, "at": room(0x1C8)}
@@ -159,7 +164,8 @@ class Original(ab.Original):
             guest.put(table + 0x40, REACTS[settings])
             guest.put(own, table)
             guest.put(own + 0xCC, reaction)
-            guest.put(of_ai + 0xF0, NOTHING, NOTHING, NOTHING)
+            guest.put(of_ai + 0xF0, PUSHES, THROWS, SHOCKS)
+            ab.now["ais"][ai] = len(self.who)
             guest.put(ai, of_ai)
             guest.put(ai + 0x814, own)
             guest.put(at + 0x16C, ai)
@@ -295,7 +301,7 @@ def main():
                 found[each.split()[0]] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}, {line}, after {history[-6:]}\n  original {wanted}\n  ours     {got}")
-    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied"):
+    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "shocks"):
         if found[each] < 50:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

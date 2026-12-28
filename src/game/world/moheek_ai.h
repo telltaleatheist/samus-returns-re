@@ -111,7 +111,7 @@ class CCharClassMoheekAIComponent : public CCharClassBehaviorTreeAIComponent {
     CCharClassRamAttack m_ram;                       // +0x1B8
 };
 
-// Left out: that it turns as the lightning armor pushes it (its vtable +0xF0, 0x003374D4). vtable 0x006D2094
+// vtable 0x006D2094
 class CMoheekAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x904;
@@ -120,6 +120,7 @@ class CMoheekAIComponent : public CBehaviorTreeAIComponent {
     const CClass* get_class() const override { return &s_class; }
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00337620
     void pushed(CEntity& by) override;                               // @ 0x00257DC0
+    void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) override;   // @ 0x003374D4
     void thawed() override;                                          // it finds its place on its path again. @ 0x003374F0
 
     // +0x8D5 not kept, 1 byte: whether its tree says that it is on level ground, which nothing found reads. @ 0x0033752C

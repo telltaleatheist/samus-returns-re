@@ -43,7 +43,7 @@ class CCharClassTsumuriAIComponent : public CCharClassBehaviorTreeAIComponent {
     CCharClassTsumuriAcidDroolAttack m_scared;       // +0x1D8, once its target has been within reach for a time, when it looks away from it
 };
 
-// Left out: that it turns as the lightning armor pushes it (its vtable +0xF0, 0x0037166C); and that a part "DROOL" falls asleep with it, which its file doesn't have
+// Left out: that a part "DROOL" falls asleep with it, which its file doesn't have
 // (in 0x00371684). vtable 0x006D45B8
 class CTsumuriAIComponent : public CBehaviorTreeAIComponent {
  public:
@@ -56,6 +56,7 @@ class CTsumuriAIComponent : public CBehaviorTreeAIComponent {
     void put_away() override;                                        // @ 0x00371650
     void step(float delta) override;                                 // @ 0x00371684
     void pushed(CEntity& by) override;                               // @ 0x00371620
+    void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) override;   // @ 0x0037166C
     HitResult met_hit(Hit& hit) override;                            // its shell keeps off what isn't strong. @ 0x003717A8
     // The way to the nearer of two places of its target: where it stands and its top; or, when it touches nothing, its place and its middle. @ 0x005B7170
     float path_distance(bool only_ahead, bool unreached_too) const override;
