@@ -273,22 +273,23 @@ void CCollisionComponent::follow(bool on) {
     place_all(false);
 }
 
+void move_to(Collider& which, const Matrix& to) {
+    if (std::memcmp(&to, &which.m_place, sizeof to) == 0) return;
+    which.m_place = to;
+    which.m_bounds_are_old = true;
+}
+
 void CCollisionComponent::place(ColliderRow& row, bool always) {
     if (!always && row.m_placed_at >= g_step_count) return;
     static const StringId kNone("");
-    const auto move_to = [&row](const Matrix& to) {      // @ 0x00192CDC
-        if (std::memcmp(&to, &row.m_collider->m_place, sizeof to) == 0) return;
-        row.m_collider->m_place = to;
-        row.m_collider->m_bounds_are_old = true;
-    };
     if (row.m_bone == kNone) {
-        move_to(entity->place.matrix());
+        move_to(*row.m_collider, entity->place.matrix());
     } else if (CComponent* const model = entity->way(Way::kModelUpdater)) {
         DrawnModel* const drawn = model->drawn_model();
         if (Matrix bone; drawn && drawn->joint_place(row.m_bone, bone)) {   // @ 0x0019DFBC
             const Vector3 scale = scale_of(bone);
             if (scale.x != 0 && scale.y != 0 && scale.z != 0) make_rows_one_long(bone);
-            move_to(bone);
+            move_to(*row.m_collider, bone);
         }
     }
     row.m_placed_at = g_step_count;

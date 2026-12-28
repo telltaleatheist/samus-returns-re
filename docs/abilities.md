@@ -73,7 +73,7 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 
 ## Left out
 
-- **Of the Lightning Armor:** what it does to a swarm of the parabites' kind (their controller's +0x8C; [area2.md](area2.md)), and a reserve of Aeion that would count too (0x5BD534).
+- **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
 
 - **A Metroid's scream** in the distance, now and then while the blocks are shown (0x4A48E0). It draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.

@@ -90,12 +90,17 @@ bool goes_too_fast(const CEntity& entity) {
     return !(canonical(movement->real_speed_length * 0.97f) <= canonical(movement->CMovementComponent::motion_speed() * *follows->wanted()));
 }
 
-// Of the level that is loaded, by its name. @ 0x0059D734
+}  // namespace
+
 const LevelPath* level_path(const char* name) {
     const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
     return scenario && *name ? find(scenario->m_paths, StringId(name)) : nullptr;
 }
-}  // namespace
+
+const LevelShape* level_shape(const char* name) {
+    const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
+    return scenario && *name ? find(scenario->m_shapes, StringId(name)) : nullptr;
+}
 
 void CCharClassAIComponent::declare(Declare<CCharClassAIComponent>& d) {
     using C = CCharClassAIComponent;

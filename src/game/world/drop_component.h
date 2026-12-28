@@ -124,6 +124,7 @@ class CDropComponent : public CComponent {
     void happened(int16_t kind, NamedValues* arguments);             // of an action: 29, 87, 241 or 248. vtable +0x74. @ 0x002B4BF4
 
     void fall(Drops& how);                                           // all of it. @ 0x002B6278
+    void fall_from(const Vector3& place);                            // the same there: a creature of a swarm. @ 0x002B3D84
     void fall_from_thing(const Hit& last);                           // a thing went by that hit. @ 0x002B6628
 
     Drops m_usual;                                   // +0x30
@@ -140,9 +141,9 @@ class CDropComponent : public CComponent {
     bool take_asked(NamedValues& with, Drops& how) const;            // what 241 and 248 say. False: nothing is to fall
     bool may() const;                                                // not of one that the Energy Shield killed. @ 0x002B36F0
     void draw_limits(const Drops& how) const;                        // how many of each kind fall at most. @ 0x002B4740
-    void items_fall(Drops& how, DropDirections& to);                 // all but Aeion: the first part of 0x002B6278
-    void aeion_falls(const Drops& how, DropDirections& to);          // @ 0x002B486C
-    void ask(DropKind kind, const Drops& how, DropDirections& to, bool of_aeion, bool fades);   // for one of them to fly out
+    void items_fall(Drops& how, DropDirections& to, const Vector3* from = nullptr);   // all but Aeion: the first part of 0x002B6278
+    void aeion_falls(const Drops& how, DropDirections& to, const Vector3* from = nullptr);   // @ 0x002B486C
+    void ask(DropKind kind, const Drops& how, DropDirections& to, bool of_aeion, bool fades, const Vector3* from);   // for one of them to fly out, from there or its middle
 };
 
 CDropComponent* drop_of(const CEntity& entity);                      // or null

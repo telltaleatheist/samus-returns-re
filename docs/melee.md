@@ -89,7 +89,6 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 ## Not ported yet
 
 - That a creature that takes a hit instead of being pushed is brought to a height that fits her blow (0x258418, 0x345DB4). The rest of it is there (its AI's vtable +0xE8, 0x255E08): it is thrown away as by the armor.
-- **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
 - **That a blow ends other things:** the Grapple Beam (0x2C8394).
 - **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3): the boost isn't ported. While it holds on to a wall (2) she can't either, and that is asked; on oil and on something that turns she may.
 

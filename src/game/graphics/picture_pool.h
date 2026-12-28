@@ -92,6 +92,8 @@ struct PooledPicture {
     void set_alpha(float alpha);                             // now. In 0x001571F8
     void fade(float seconds, const float (&from)[4], const float (&to)[4], bool show, bool then_hide);   // @ 0x001C6960
     bool is_shown() const { return m_shown && (!m_carrier || m_carrier->m_shown); }   // @ 0x005AA89C
+    Vector3 place() const;                                   // where it is without the movements. @ 0x005AA968
+    Vector3 place_now() const;                               // and with them. @ 0x005AA8C0
     void step(float delta);                                  // @ 0x002DB6FC
 
     PictureGroup* m_group = nullptr;                         // +0x88, +0x90
@@ -125,7 +127,6 @@ struct PooledPicture {
     void resize(float factor);                               // in 0x002DB3E4
     uint32_t next_frame(float delta);                        // in 0x002DB3E4
     void show_frame(uint32_t frame);                         // in 0x002DB3E4
-    Vector3 place_now() const;                               // @ 0x005AA8C0, 0x005AA968
 };
 
 struct PictureGroupSettings {

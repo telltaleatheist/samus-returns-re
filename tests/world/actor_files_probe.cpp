@@ -28,6 +28,7 @@
 #include "game/world/grab_component.h"
 #include "game/world/electric_mine_movement.h"
 #include "game/world/blocking_plant_ai.h"
+#include "game/world/billboard_component.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
 #include "game/world/fleech_swarm.h"
@@ -35,6 +36,7 @@
 #include "game/world/gamma_movement.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/scene_model_animation.h"
+#include "game/world/swarm_controller.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
 #include "game/world/hornoad_ai.h"
@@ -220,6 +222,24 @@ void show_part(const CCharClassComponent& part) {
         const auto place = [&show](const Vector3& at) { show(at.x, at.y, at.z); };
         show(p->m_wave.m_least, p->m_wave.m_actor), place(p->m_wave.m_offset);
         show(p->m_fire.m_least, p->m_fire.m_falls_by, p->m_fire.m_actor), place(p->m_fire.m_offset), show(p->m_fire.m_least_speed, p->m_stomp.m_least);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassBillboardComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_groups, p->m_group_radius, p->m_least, p->m_most, p->m_radius, p->m_texture, p->m_columns, p->m_rows, p->m_color.x, p->m_color.y, p->m_color.z, p->m_any_brightness, p->m_any_color.x,
+             p->m_any_color.y, p->m_any_color.z, p->m_alpha, p->m_any_alpha, p->m_strip, p->m_movement, p->m_movement_factor, p->m_group_movement, p->m_group_movement_factor, p->m_turned, p->m_strips,
+             p->m_movements, p->m_loop_of_many, p->m_many, p->m_loop_of_few, p->m_loop_near, p->m_loop_far, p->m_impact, p->m_impacts, p->m_impact_near, p->m_impact_far);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassSwarmControllerComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_speed, p->m_least_wait, p->m_any_wait, p->m_leaves, p->m_most_leaving, p->m_life, p->m_attack_offset, p->m_drops);
+        for (const auto* const names : {&p->m_group_movements, &p->m_movements, &p->m_strips}) {
+            std::printf(" %zu", names->size());
+            for (const StringId& name : *names) show_one(name);
+        }
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassFlockingSwarmControllerComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_reach, int32_t(p->m_turns), p->m_turn_speed, p->m_cohesion, p->m_separation, p->m_separation_factor, p->m_to_target, p->m_containment, p->m_sharp_turns);
     }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {

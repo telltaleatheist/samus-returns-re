@@ -175,6 +175,7 @@ program("arrival_in_play", target="arrival_in_play_probe", needs=["MSR_DUMP"])
 program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cutscene_takes.py", needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py"])
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
 program("fleech_swarm_in_play", target="fleech_swarm_in_play_probe", needs=["MSR_DUMP"])
+program("parabites_in_play", target="parabites_in_play_probe", needs=["MSR_DUMP"])
 program("electric_blow_in_play", target="electric_blow_in_play_probe", needs=["MSR_DUMP"])
 program("armor_shocks_in_play", target="armor_shocks_in_play_probe", needs=["MSR_DUMP"])
 program("lightning_armor_in_play", target="lightning_armor_in_play_probe", needs=["MSR_DUMP"])
@@ -262,6 +263,8 @@ program("gravitt_claws", target="gravitt_claws_probe", script="tests/world/gravi
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("fleech_swarm", target="fleech_swarm_probe", script="tests/world/fleech_swarm.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("swarm_controller", target="swarm_controller_probe", script="tests/world/swarm_controller.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/picture_pool.py"])
 program("armor_shocks", target="armor_shocks_probe", script="tests/world/armor_shocks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("lightning_armor", target="lightning_armor_probe", script="tests/world/lightning_armor.py", needs=["MSR_CODE_BIN"],

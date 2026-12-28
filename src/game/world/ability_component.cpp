@@ -30,6 +30,9 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/billboard_component.h"
+#include "game/world/billboard_group.h"
+#include "game/world/billboard_parts.h"
 #include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
@@ -49,6 +52,7 @@
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
 #include "game/world/sub_areas.h"
+#include "game/world/swarm_controller.h"
 
 namespace msr::game {
 namespace {
@@ -488,23 +492,23 @@ void CAbilityComponent::strike_touched() {
     if (g_level_shapes->m_space.test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &touches)) strike_all(*hers, touches);
 }
 
-// FIX (A): the original has room for eight that one blow strikes, and writes on past it. Left out: one of a swarm that is drawn as pictures ("BILLBOARD") stands where
-// that one is (0x00125F30).
+// FIX (A): the original has room for eight that one blow strikes, and writes on past it. One of a swarm stands where
+// its group is.
 void CAbilityComponent::strike_all(Collider& hers, const EightTouches& touches) {
     for (uint32_t i = 0; i < touches.m_count; ++i) {
         const Collider* const its = touches.m_touches[i].m_collider.get();
         const auto* const part = its ? dynamic_cast<const CCollisionComponent*>(its->m_part) : nullptr;
         if (!part || !part->entity) continue;
         CEntity& who = *part->entity;
-        if (std::ranges::find(m_struck, &who) != m_struck.end() || !reaches(who, who.place.place())) continue;
+        if (std::ranges::find(m_struck, &who) != m_struck.end()) continue;
+        const BillboardGroup* const group = group_at(who, its);
+        if (!reaches(who, group ? group->place() : who.place.place())) continue;
         if (strike_one(who, &hers, touches.m_touches[i]) != Struck::kNothing) m_struck.push_back(&who);
     }
 }
 
 // She strikes ahead and up: not what is more than so far below or behind her.
 bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
-    constexpr float kLeast = -0x1.eaee9p-2f;         // the sine of -0.5
-    constexpr Vector3 kWay{0x1.c4dbc6p-1f, 0x1.ddc20cp-2f, 0};
     const auto* const ai = dynamic_cast<const CAIComponent*>(who.way(Way::kAI));
     const auto* const settings = ai ? ai->own() : nullptr;
     bool only_ahead = settings && settings->m_struck_only_ahead;
@@ -512,16 +516,21 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
         const auto* const moves = dynamic_cast<const CMovementComponent*>(who.way(Way::kMovement));
         only_ahead = (settings && settings->m_struck_only_ahead_hanging) || (moves && !moves->is_flying());
     }
-    const Vector3 from = entity->place.place();
+    return blow_reaches(entity->place.place(), entity->place.angles(), at, only_ahead);
+}
+
+bool blow_reaches(const Vector3& from, const Vector3& angles, const Vector3& at, bool only_ahead) {
+    constexpr float kLeast = -0x1.eaee9p-2f;         // the sine of -0.5
+    constexpr Vector3 kWay{0x1.c4dbc6p-1f, 0x1.ddc20cp-2f, 0};
     const Vector3 way{at.x - from.x, at.y - from.y, at.z - from.z};
     const float share = 1.0f / (std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z) + 0x1.a36e2ep-14f);
     const Vector3 to{crt::canonical(way.x * share), crt::canonical(way.y * share), crt::canonical(way.z * share)};
-    const bool left = entity->place.angles().y < 0;
+    const bool left = angles.y < 0;
     if (to.x * (left ? -kWay.x : kWay.x) + to.y * kWay.y + to.z * kWay.z < kLeast) return false;
     return !only_ahead || !crt::lt_or_nan(crt::canonical(to.x * (left ? -1.0f : 1.0f) + to.y * 0 + to.z * 0), 0);
 }
 
-// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: swarms.
+// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none.
 Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") && !is_frozen(who)) return Struck::kNothing;
@@ -534,6 +543,7 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& 
     Struck does = ai && ai->own() ? ai->own()->struck(who) : Struck::kNothing;
     if (does == Struck::kNothing)
         if (const auto* const thing = dynamic_cast<const CItemLifeComponent*>(life_of(who)); thing && thing->m_open_to & kinds_of_blow()) does = Struck::kImpact;
+    if (does == Struck::kNothing && swarm_controller_of(who)) does = Struck::kImpact;
     switch (does) {
         case Struck::kPushed:
             call_script("OnMeleeAttackPush");
@@ -692,14 +702,16 @@ void CAbilityComponent::aim_at(CEntity& who) {
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && gun->mB0 != FireKind::kThree) gun->fill_charge();
 }
 
-// What is frozen loses all the life that it has, and a creature that isn't is thrown away. Left out: a swarm.
+// What is frozen loses all the life that it has, and a creature that isn't is thrown away.
 void CAbilityComponent::hit_thing(CEntity& who, Collider* hers, const Touch& touch) {
     const bool frozen = is_frozen(who);
     CLifeComponent* const its = life_of(who);
     CAbilityEnergyShield* const shield = m_blow == kElectricBlow ? armor() : nullptr;
     auto* const ai = frozen ? nullptr : dynamic_cast<CAIComponent*>(who.way(Way::kAI));
     if (ai) ai->struck(*entity);
-    if (ai || !its || (!frozen && !dynamic_cast<const CItemLifeComponent*>(its))) {
+    CSwarmControllerComponent* const swarm = frozen || ai ? nullptr : swarm_controller_of(who);
+    if (swarm && hers) swarm->struck_by_blow(*entity, hers, touch, m_blow == kElectricBlow);
+    if (ai || swarm || !its || (!frozen && !dynamic_cast<const CItemLifeComponent*>(its))) {
         if (shield) shield->struck(who);
         return;
     }

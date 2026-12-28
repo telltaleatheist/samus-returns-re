@@ -7,6 +7,7 @@
 #include "game/base/handle.h"
 #include "game/collision/contact.h"
 #include "game/combat/hit.h"
+#include "game/combat/met.h"
 #include "game/combat/shot_hits.h"
 #include "game/combat/shot_pictures.h"
 #include "game/math/vector3.h"
@@ -61,7 +62,7 @@ class Shot {                                         // @ 0x00128C28
     Vector3 m_shooter_was_at{0, 0, 0};               // +0x7C
     Vector3 m_direction{1, 0, 0};                    // +0x88
     Vector3 m_at{0, 0, 0};                           // +0x94
-    std::vector<EntityHandle> m_met;                 // +0xA0, whom it hit already
+    AllMet m_met;                                    // +0xA0, whom it hit already
     std::vector<std::pair<uint32_t, uint32_t>> m_hit_blocks;   // +0xA0 too, one list in the original: the blocks that it hit and that hold it, the group's number and which
     bool m_goes_through_blocks = false;              // +0xB8
     bool mB9 = false;                                // +0xB9, until the first step

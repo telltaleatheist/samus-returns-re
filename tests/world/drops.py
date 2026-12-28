@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """What a creature or a thing drops, ours (src/game/world/drop_component.h) against the original's: what the settings say (0x3B4310, 0x2B36E0 with 0x2B5F84), how wide the creature is (0x2B6700), the kinds 29, 87, 241 and 248 of an action
-(0x2B4BF4) with what they say, all of it (0x2B6278) and a thing's end (0x2B6628 with 0x2B647C and 0x2B4B50): whether anything falls (0x2B36F0), the limits (0x2B4740), which kind (0x2B6178, 0x2B3754), Aeion (0x2B486C), and where to
+(0x2B4BF4) with what they say, all of it (0x2B6278) and a thing's end (0x2B6628 with 0x2B647C and 0x2B4B50) and a swarm's creature (0x2B3D84): whether anything falls (0x2B36F0), the limits (0x2B4740), which kind (0x2B6178, 0x2B3754), Aeion (0x2B486C), and where to
 and how far (0x2B3B84). Drawn numbers, NaN among them. What is asked for is compared bit by bit, with the numbers that the part and the limits keep and the random numbers.
 
-Stood in for: the next random number (0x103580), which directions are open (0x2B3FB4: drawn; tests/world/drop_directions.py has it), how an action's arguments are read from their stream (0x1D1240, 0x1D1230, 0x1D1318), what flies out (0x546D20, 0x5469C8), who plays (0x1A5654), what they have (0x1C895C), the parts by name (0x1E9878, 0x1EB828) and the
+Stood in for: the next random number (0x103580), which directions are open (0x2B3FB4: drawn; tests/world/drop_directions.py has it), how an action's arguments are read from their stream (0x1D1240, 0x1D1230, 0x1D1318), what flies out (0x546D20, 0x5469C8, 0x54654C), who plays (0x1A5654), what they have (0x1C895C), the parts by name (0x1E9878, 0x1EB828) and the
 action's tags (0x1ED38C). Not covered: a player with an ability that uses Aeion, as ours has none. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -84,7 +84,14 @@ def flies(dna):
     return its
 
 
-for at, its in {0x103580: draws, 0x1E9878: part, 0x1EB828: lambda: 1, 0x1C895C: amount, 0x1A5654: lambda: now["player"], 0x2B3FB4: directions, 0x546D20: flies(False), 0x5469C8: flies(True), 0x1D1240: goes_to, 0x1D1230: reads, 0x1D1318: reads_text,
+def flies_from():
+    assert guest.arg(1) == now["entity"]
+    now["said"].append(" ".join([f"flies {now['definitions'].index(guest.arg(0)) + 1} from", *(f"{each & 0xFFFFFFFF:x}" for each in (*guest.words(guest.arg(3), 3), *(uc.reg_read(each) for each in S), *guest.words(guest.arg(2), 3),
+                                                                                                                                   word(uc.reg_read(guest.arm.UC_ARM_REG_SP))))]))
+    return 0
+
+
+for at, its in {0x103580: draws, 0x1E9878: part, 0x1EB828: lambda: 1, 0x1C895C: amount, 0x1A5654: lambda: now["player"], 0x2B3FB4: directions, 0x546D20: flies(False), 0x5469C8: flies(True), 0x54654C: flies_from, 0x1D1240: goes_to, 0x1D1230: reads, 0x1D1318: reads_text,
                 MOVES_TO: lambda: now["collider"], 0x1ED38C: lambda: now["tag"] if guest.said(guest.arg(1)) == "Crazy" else 0}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -190,6 +197,12 @@ class Original:
             guest.call(0x2B4BF4, self.part, kind, table)
         elif what == "falls":
             guest.call(0x2B6278, self.part, self.part + 0x30)
+        elif what == "places":
+            guest.put(at := room(12), *given[:3])
+            uc.mem_write(self.part + 0x95, bytes([given[3]]))   # Aeion too, though the player has no ability for it
+            before = len(now["said"])
+            guest.call(0x2B3D84, self.part, at)
+            del now["said"][before:before + 1]     # the first ways that it looks for go unused, so ours doesn't look
         elif what == "thing":
             guest.put((hit := room(0x80)) + 0x64, given[0], 0)
             guest.call(0x2B6628, self.part, hit)
@@ -270,7 +283,7 @@ def main():
             around = [how, a((1, 4, 0x20, 0x80, 0x81, 0x200, 0x800)), *amounts, some(99, 99, 30), some(99, 99, 199), *opened, some(0.8), some(0.3), a((0, 1, 2, 2)), a((0, 1)), a((0, 1, 1)), rng.getrandbits(31)]
             theirs.around(around[0], around[1], amounts, around[8:10], opened, around[18:23], around[23])
             send("around", *around)
-            step = a((("action",), asks(rng, some), asks(rng, some), asks(rng, some), ("falls",), ("thing", a((1, 0x800, 0x80000000, 0x80000800, 4)))))
+            step = a((("action",), asks(rng, some), asks(rng, some), asks(rng, some), ("falls",), ("places", *numbers[:3], a((0, 1))), ("thing", a((1, 0x800, 0x80000000, 0x80000800, 4)))))
             theirs.do(*step)
             said = theirs.lines()
             compare(turn, step, said, send(*step))
@@ -282,9 +295,10 @@ def main():
                     found[f"kind {line.split()[1]}"] += 1
             flew = any(line.startswith("flies") for line in said)
             found["nothing"] += not flew
+            found["Aeion for a swarm's creature"] += step[0] == "places" and any(line.startswith(("flies 6", "flies 7")) for line in said)
             found["all shut"] += flew and opened == [0xFFFFFFFF] * 8
             found["a limit reached"] += any(int(each, 16) and int(each, 16) == int(most, 16) for most, each in zip(said[-2].split()[1:5], said[-2].split()[5:]))
-    for each in ("action", "asks 29", "asks 241", "asks 248", "falls", "thing", *(f"leaves by {i}" for i in range(9)), *(f"kind {i}" for i in range(1, 9)), "nothing", "all shut", "a limit reached"):
+    for each in ("action", "asks 29", "asks 241", "asks 248", "falls", "places", "thing", *(f"leaves by {i}" for i in range(9)), *(f"kind {i}" for i in range(1, 9)), "Aeion for a swarm's creature", "nothing", "all shut", "a limit reached"):
         if found[each] < 40:
             sys.exit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in sorted(found.items())))

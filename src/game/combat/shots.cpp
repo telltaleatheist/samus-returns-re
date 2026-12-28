@@ -219,13 +219,12 @@ bool Shot::hit_blocks(const Touch& touch) {
     return !m_goes_through_blocks;
 }
 
-// Whom it met before it flies through. Left out: that each billboard of a swarm counts by itself (0x005B4FA0).
+// Whom it met before it flies through.
 bool Shot::hit_entity(const Touch& touch, CEntity& whom) {
-    for (const EntityHandle& met : m_met)
-        if (met.get() == &whom) return false;        // FIX (A): of one without a life part the original reads its answer through null
+    if (m_met.has(whom, touch.m_collider.get())) return false;   // FIX (A): of one without a life part the original reads its answer through null
     const Passes passes = passes_through(whom, m_bits, touch.m_collider.get());
     if (passes == Passes::kUnmet) return false;
-    m_met.push_back(EntityHandle(&whom));
+    m_met.add(whom, touch.m_collider.get());
     m_hit_edge = ShapeListener::kNoEdge;
     m_hit = {touch.m_contact.m_at, m_direction, touch.m_contact.m_normal, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
     m_touched = touch.m_collider;

@@ -115,17 +115,12 @@ The stronger moto (0x788218, 0x78818C, 3.5) isn't in this area. The rock icicle 
 
 ### The parabites
 
-A swarm drawn as many small pictures, not as models. It is the largest of the small creatures, for nothing under it is ported:
+A swarm drawn as many small pictures, not as models: [swarms.md](swarms.md). It is seen, each can be hit and dies by itself, and may leave something. Left:
 
 | what | record | KB left |
 |---|---|---|
-| the pictures: `CBillboardComponent`, its settings | 0x78DB6C, 0x78DD10 | 6.3, 4.7 |
-| what of them can be hit, and their life: `CBillboardCollisionComponent`, `CBillboardLifeComponent` | 0x78DAE0, 0x78DBF8 | 2.8, 1.6 |
-| the swarm: `CSwarmControllerComponent`, its settings | 0x78E144, 0x78DEA8 | 15.1, 2.6 |
-| how it flocks: `CFlockingSwarmControllerComponent`, its settings | 0x78DF34, 0x78DD9C | 9.0, 1.5 |
+| how it flocks, goes along its paths and attacks who is in a shape: the rest of `CFlockingSwarmControllerComponent` | 0x78DF34 | about 7 |
 | its harm: `CSwarmAttackComponent`, its settings | 0x78E0B8, 0x78DE28 | 1.3, 0.6 |
-
-The first, second and third rows serve other swarms of the game as well, the bees' (`CBeeSwarmControllerComponent`, 0x78DA54) among them.
 
 ### The fleech swarm
 
@@ -270,8 +265,8 @@ Each row is one hand-in. The first four open the way.
 | 12 | done: the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
 | 13 | done: the Lightning Armor, and what it does to those that touch her | 10 | 12 |
 | 14 | done: the fleech swarm | 10 | |
-| 15 | swarms: the pictures, their life, what of them can be hit | 15 | |
-| 16 | the parabites: the swarm, how it flocks, its harm | 30 | 15 |
+| 15 | done: swarms: the pictures, their life, who of them is hit, what they leave | 32 | |
+| 16 | the parabites: how they flock, attack and hurt | 9 | 15 |
 | 17 | the glowfly's puzzle | 20 | |
 
 Some 310 KB in all; the Gamma alone is 96 of it. The Gamma's valve (5.9) belongs to Area 3, the Grapple Beam and the Super Missile to the areas that give them.

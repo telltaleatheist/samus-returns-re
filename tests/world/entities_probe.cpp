@@ -22,6 +22,8 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/billboard_component.h"
+#include "game/world/billboard_parts.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -33,6 +35,7 @@
 #include "game/world/scene_model_animation.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
+#include "game/world/swarm_controller.h"
 #include "../collision/say_shapes.h"
 #include "no_actions.h"
 
@@ -379,11 +382,13 @@ int main() {
     for (CClass* const own : std::initializer_list<CClass*>{
              &CCharClassComponent::s_class, &CCharClassModelUpdaterComponent::s_class, &CCharClassAnimationComponent::s_class, &CCharClassFXComponent::s_class,
              &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class,
-             &CCharClassGrabComponent::s_class, &CCharClassSceneModelAnimationComponent::s_class, &CComponent::s_class}) {
+             &CCharClassGrabComponent::s_class, &CCharClassSceneModelAnimationComponent::s_class,
+             &CCharClassBillboardComponent::s_class, &CCharClassSwarmControllerComponent::s_class, &CCharClassFlockingSwarmControllerComponent::s_class, &CComponent::s_class}) {
         own->build();
         table.add(own);
         without_doubles.add(own);
     }
+    for (CClass* const own : std::initializer_list<CClass*>{&CBillboardCollisionComponent::s_class, &CBillboardLifeComponent::s_class}) own->build(), without_doubles.add(own);   // their settings are of a class that isn't named after them
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
     Kept rom, save;
@@ -403,7 +408,9 @@ int main() {
             const std::vector<uint8_t> data = from_hex(more);
             rom.files["actors/" + name + ".bmsad"] = data;
             auto& actor = actors[name] = std::make_unique<CCharClass>();
+            reading_files = true;
             if (!actor->read(data)) return 3;
+            reading_files = false;
             actor->name = StringId(name.c_str());   // as ActorClasses::use leaves it
             actor->users = 1;
         } else if (what == "file") {
@@ -427,8 +434,10 @@ int main() {
             records[i] = {known[i].name.c_str(), parent, &codes[i]};
         } else if (what == "classes") {
             files = file::start_files(&rom, &save);
-            classes = std::make_unique<ActorClasses>(files->devices);   // read as long as the doubles aren't known, which have no settings' classes
+            classes = std::make_unique<ActorClasses>(files->devices);
+            reading_files = true;
             for (const auto& [name_of, actor] : actors) classes->load(StringId(name_of.c_str()), ("actors/" + name_of + ".bmsad").c_str());
+            reading_files = false;
             if (real_collision) CCollisionComponent::s_class.build(), table.add(&CCollisionComponent::s_class);
             for (int i = 0; i < doubles; ++i) {
                 records[static_cast<size_t>(i)].build();        // of the real one's too, for the doubles that derive from it

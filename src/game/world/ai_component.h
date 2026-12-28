@@ -26,6 +26,7 @@ namespace msr::game {
 class CMovementComponent;
 struct Grab;
 struct LevelPath;
+struct LevelShape;
 struct Touch;
 
 // What becomes of a creature that touches the lightning armor.
@@ -378,5 +379,7 @@ class CBehaviorTreeAIComponent : public CAIComponent {
 
 // Whom it is after: the player, for one that isn't the player. Left out: another that its own part for it names (+0x198). @ 0x0019E80C
 CEntity* target_of(const CEntity& entity);
+const LevelPath* level_path(const char* name);       // of the level that is loaded, or null. @ 0x0059D734
+const LevelShape* level_shape(const char* name);     // the same. @ 0x0059DA4C
 
 }  // namespace msr::game

@@ -81,4 +81,6 @@ class CCollisionComponent : public CComponent {
     void drop_other_side();                                          // @ 0x0035F99C
 };
 
+void move_to(Collider& which, const Matrix& to);     // @ 0x00192CDC
+
 }  // namespace msr::game

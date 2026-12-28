@@ -35,8 +35,6 @@ constexpr Known kKnown[] = {
     {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CBabyHatchlingCreationComponent", kPlain},
     {"CBabyHatchlingMovement", &CCharClassEnemyMovement::s_class},
-    {"CBillboardCollisionComponent", &CCharClassCollisionComponent::s_class},
-    {"CBillboardLifeComponent", kPlain},
     {"CBombMovement", &CCharClassWeaponMovement::s_class},
     {"CBombQueenMovement", &CCharClassWeaponMovement::s_class},
     {"CCallbacksComponent", kPlain},
@@ -102,10 +100,7 @@ struct Layout {
     const char* layout;
 };
 constexpr Layout kLayouts[] = {
-    {"CBeeSwarmControllerComponent", "[s][s][s]"},               // 0x00441B5C, as the next two
-    {"CFlockingSwarmControllerComponent", "[s][s][s]"},
-    {"CSwarmControllerComponent", "[s][s][s]"},
-    {"CBillboardComponent", "s[siiibiif]s[sb[iii]]"},            // 0x004100B4
+    {"CBeeSwarmControllerComponent", "[s][s][s]"},               // 0x00441B5C
 };
 
 const char* closing_bracket(const char* at) {

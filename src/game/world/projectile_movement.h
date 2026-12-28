@@ -7,6 +7,7 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/combat/hit.h"
+#include "game/combat/met.h"
 #include "game/world/entity.h"
 #include "game/world/movement.h"
 
@@ -70,9 +71,7 @@ class CWeaponMovement : public CMovementComponent {
     // It meets one of a level's blocks: breaks it, or uncovers it, as a shot does. @ 0x002E3234
     void hit_block_of(const Touch& touch);
     // It meets someone, but nobody twice in a flight. True when it ends there. @ 0x002E305C, with 0x002E2980
-    // Left out: that each creature of a swarm counts by itself (0x005B4FA0), as in Shot.
     bool hit_whom(const Touch& touch, CEntity& whom);
-    bool has_met(const CEntity& whom) const;                         // @ 0x002E254C
     virtual HitResult strike(CEntity& whom) { return hurt(whom); }   // vtable +0xF8, it hurts them and shows it
     HitResult hurt(CEntity& whom);                                   // vtable +0xFC, which all have from here. @ 0x002E2758
 
@@ -84,7 +83,7 @@ class CWeaponMovement : public CMovementComponent {
     Hit m_hit;                                       // +0x204, what it does to whom it hits
     uint16_t m_layers = 0;                           // +0x280, that it hits
     uint32_t m_breaks = 0;                           // +0x284, a bit for each BlockKind
-    std::vector<EntityHandle> m_met;                 // +0x288, whom it hit already; rows of 16 bytes in the original
+    AllMet m_met;                                    // +0x288, whom it hit already. @ 0x002E254C, 0x002E2980
     // +0x2A0 not kept, 8 bytes: the one before and after it in the scenario's list
     // +0x2A8 not kept, 4 bytes: its settings once more
 };

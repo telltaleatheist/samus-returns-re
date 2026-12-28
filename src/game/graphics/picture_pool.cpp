@@ -220,6 +220,8 @@ void PooledPicture::step_fade(float delta) {
     if (m_hides_after_fade) m_shown = false;   // from the next step on
 }
 
+Vector3 PooledPicture::place() const { return m_place_is_own || !m_carrier ? m_place : sum(m_carrier->place(), m_place); }
+
 Vector3 PooledPicture::place_now() const {
     const Vector3 moved = sum(m_place, m_moves.m_shift);
     if (m_place_is_own || !m_carrier) return moved;

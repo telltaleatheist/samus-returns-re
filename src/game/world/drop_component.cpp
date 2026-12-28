@@ -26,6 +26,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/inventory_component.h"
+#include "game/world/swarm_controller.h"
 
 namespace msr::game {
 
@@ -217,10 +218,10 @@ void CDropComponent::renew() {
     m_times_charging = 0;
 }
 
-// Left out: a thing that a swarm's part "CONTROLLER" says who killed (0x0078E144, its +0x6C).
 bool CDropComponent::may() const {
-    const CEnemyLifeComponent* const life = enemy_life(*entity);
-    return !life || !(life->m_died_of & kEnergyShield);
+    if (const CEnemyLifeComponent* const life = enemy_life(*entity)) return !(life->m_died_of & kEnergyShield);
+    const CSwarmControllerComponent* const swarm = swarm_controller_of(*entity);
+    return !swarm || !(swarm->m_last_kinds & kEnergyShield);
 }
 
 void CDropComponent::draw_limits(const Drops& how) const {
@@ -306,20 +307,20 @@ DropKind which_falls(const CEntity& creature, Drops& how) {
     return how.m_nothing >= share() ? DropKind::kNone : which;
 }
 
-void CDropComponent::ask(DropKind kind, const Drops& how, DropDirections& to, bool of_aeion, bool fades) {
+void CDropComponent::ask(DropKind kind, const Drops& how, DropDirections& to, bool of_aeion, bool fades, const Vector3* from) {
     const Way8 way = way_out(*entity, how, to);
     const CTunableDroppableBillboard& numbers = CTunableDroppableBillboard::s_tunable;
     const float seconds = how.m_out == 2 ? numbers.time_spawning_melee : numbers.time_spawning;
-    fly_out({kind, entity, way.toward, way.distance, how.m_joint, how.m_offset, of_aeion ? Vector3{0, 0, 0} : how.m_raw_offset, seconds, !of_aeion && how.m_attracted, how.m_taken_at_once, fades});
+    const DropAsked asked{kind, entity, way.toward, way.distance, how.m_joint, how.m_offset, of_aeion ? Vector3{0, 0, 0} : how.m_raw_offset, seconds, !of_aeion && how.m_attracted, how.m_taken_at_once, fades};
+    from ? fly_out_from(asked, *from) : fly_out(asked);
 }
 
-void CDropComponent::items_fall(Drops& how, DropDirections& to) {
+void CDropComponent::items_fall(Drops& how, DropDirections& to, const Vector3* from) {
     for (int32_t i = 0; i < how.m_count; ++i)
-        if (const DropKind kind = which_falls(*entity, how); kind != DropKind::kNone) ask(kind, how, to, false, false);
+        if (const DropKind kind = which_falls(*entity, how); kind != DropKind::kNone) ask(kind, how, to, false, false, from);
 }
 
-// Left out: that it falls from a place that is given (0x002B3D84, which only 0x003E30C0 calls).
-void CDropComponent::aeion_falls(const Drops& how, DropDirections& to) {
+void CDropComponent::aeion_falls(const Drops& how, DropDirections& to, const Vector3* from) {
     const bool useful = can_use_aeion();
     if (!how.m_aeion_without_abilities && !useful) return;
     const CEnemyLifeComponent* const life = enemy_life(*entity);
@@ -327,8 +328,8 @@ void CDropComponent::aeion_falls(const Drops& how, DropDirections& to) {
     if (!crt::gt_or_nan(how.m_aeion, share())) return;
     const int32_t count = drawn_between(how.m_least_aeion, how.m_most_aeion), big = drawn_between(how.m_least_big_aeion, how.m_most_big_aeion);
     const bool fades = !useful && CTunableDropComponent::s_tunable.fade_energy_when_no_abilities;
-    for (int32_t i = 0; i < big; ++i) ask(DropKind::kBigAeion, how, to, true, fades);
-    for (int32_t i = 0; i < count; ++i) ask(DropKind::kAeion, how, to, true, fades);
+    for (int32_t i = 0; i < big; ++i) ask(DropKind::kBigAeion, how, to, true, fades, from);
+    for (int32_t i = 0; i < count; ++i) ask(DropKind::kAeion, how, to, true, fades, from);
 }
 
 void CDropComponent::fall(Drops& how) {
@@ -337,6 +338,19 @@ void CDropComponent::fall(Drops& how) {
     DropDirections to = open_directions(*entity, how);
     items_fall(how, to);
     aeion_falls(how, to);
+}
+
+// The items are drawn as often again as there are to be, so with a count of two there are four.
+void CDropComponent::fall_from(const Vector3& place) {
+    if (!may() || !is_enabled) return;
+    draw_limits(m_usual);
+    for (int32_t i = 0; i < m_usual.m_count; ++i) {
+        draw_limits(m_usual);
+        DropDirections to = open_directions(*entity, m_usual);
+        items_fall(m_usual, to, &place);
+    }
+    DropDirections to = open_directions(*entity, m_usual);
+    aeion_falls(m_usual, to, &place);
 }
 
 void CDropComponent::fall_from_thing(const Hit& last) {

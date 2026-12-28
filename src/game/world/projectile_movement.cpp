@@ -139,15 +139,11 @@ void CWeaponMovement::hit_block_of(const Touch& touch) {
     if (Block* const block = find_block(touch)) hit_block(*block, m_breaks | kAlways, m_usual_hit.m_kinds);
 }
 
-bool CWeaponMovement::has_met(const CEntity& whom) const {
-    return std::ranges::any_of(m_met, [&whom](const EntityHandle& met) { return met.get() == &whom; });
-}
-
 bool CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
-    if (has_met(whom)) return false;                 // FIX (A): of one without a life part the original reads its answer through null
+    if (m_met.has(whom, touch.m_collider.get())) return false;   // FIX (A): of one without a life part the original reads its answer through null
     const Passes passes = passes_through(whom, m_hit.m_kinds, touch.m_collider.get());
     if (passes == Passes::kUnmet) return false;
-    m_met.push_back(EntityHandle(&whom));
+    m_met.add(whom, touch.m_collider.get());
     Vector3 normal = touch.m_contact.m_normal;
     if (!(touch.m_contact.m_says & Contact::kNormal)) {
         const Vector3 &at = entity->place.place(), &to = whom.place.place();

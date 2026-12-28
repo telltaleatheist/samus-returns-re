@@ -33,6 +33,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
+#include "game/world/swarm_controller.h"
 #include "game/world/tsumuri_trail.h"
 
 namespace msr::game {
@@ -198,6 +199,7 @@ ElectrifiedReaction CAbilityEnergyShield::reaction_to(const Hit& hit) const {
     else if (who.way(Way::kTrigger)) its = R::kNone;
     else if (const auto* const shot = dynamic_cast<const CWeaponMovement*>(who.way(Way::kMovement)); shot && shot->settings)
         its = R(static_cast<const CCharClassWeaponMovement*>(shot->settings)->m_lightning);
+    else if (swarm_controller_of(who)) its = R::kImpact;
     return its == R::kUnset ? R::kNone : its;
 }
 
@@ -316,8 +318,9 @@ HitResult CAbilityEnergyShield::keep_off(Hit& hit) {
             cost(hit);
             break;
         case R::kPush: stop_push(hit); break;
-        case R::kImpact:                             // left out: what a swarm does then (its +0x8C)
+        case R::kImpact:
             if (CAIComponent* const ai = ai_of_hitter(hit)) ai->armor_throws(whose());
+            else if (CSwarmControllerComponent* const swarm = hit.m_by ? swarm_controller_of(*hit.m_by) : nullptr) swarm->meets_armor(whose(), hit);
             hit.m_without_reaction = true, hit.m_always_reacts = false;
             if (hit.m_contact.m_says & Contact::kNormal) burst(hit.m_contact.m_at, hit.m_contact.m_normal);
             cost(hit);

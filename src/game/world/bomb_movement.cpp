@@ -150,15 +150,15 @@ bool CBombMovement::breaks(BlockKind kind) const { return kind <= BlockKind::kBo
 // The one who plays isn't hurt, but a ball is thrown.
 void CBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
     if (&whom != game_entities().m_player.get()) return blast_hits(whom, touch);
-    if (has_met(whom)) return;
-    m_met.push_back(EntityHandle(&whom));
+    if (m_met.has(whom, touch.m_collider.get())) return;
+    m_met.add(whom, touch.m_collider.get());
     if (auto* const ball = dynamic_cast<CMorphBallMovement*>(whom.way(Way::kMovement))) ball->thrown_by_bomb(entity->place.place());
 }
 
 // Whom it hurt it doesn't hurt again; one that it did no harm is hit in each step.
 void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     CLifeComponent* const life = life_of(whom);
-    if (!life || has_met(whom)) return;
+    if (!life || m_met.has(whom, touch.m_collider.get())) return;
     const Vector3 &from = entity->place.place(), &to = whom.place.place();
     const Vector3 away{canonical(to.x - from.x), canonical(to.y - from.y), canonical(to.z - from.z)};
     const float square = canonical(canonical(canonical(away.x * away.x) + canonical(away.y * away.y)) + canonical(away.z * away.z));
@@ -169,7 +169,7 @@ void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     hit.m_edge = ShapeListener::kNoEdge;
     hit.m_contact = {touch.m_contact.m_at, toward, touch.m_contact.m_says & Contact::kNormal ? touch.m_contact.m_normal : Vector3{-toward.x, -toward.y, -toward.z}, 0,
                      Contact::kAt | Contact::kNormal | Contact::kToward};
-    if (life->lets_through(hit.m_kinds, hit.m_touched) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.push_back(EntityHandle(&whom));
+    if (life->lets_through(hit.m_kinds, hit.m_touched) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.add(whom, touch.m_collider.get());
 }
 
 void CBombMovement::go_off() {
@@ -216,10 +216,10 @@ bool CPowerBombMovement::breaks(BlockKind kind) const { return kind <= BlockKind
 
 // It asks only for the one who plays, where it went off, and leaves a ball that rolls alone. Left out: one that clings by the Spider Ball (its +0x284 is 2) is
 // flung off (0x0033FFEC).
-void CPowerBombMovement::blast_meets(CEntity& whom, const Touch&) {
+void CPowerBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
     const CEntity* const player = game_entities().m_player.get();   // FIX (A): the original reads through null without one
-    if (!player || !dynamic_cast<const CMorphBallMovement*>(player->way(Way::kMovement)) || has_met(whom)) return;
-    m_met.push_back(EntityHandle(&whom));
+    if (!player || !dynamic_cast<const CMorphBallMovement*>(player->way(Way::kMovement)) || m_met.has(whom, touch.m_collider.get())) return;
+    m_met.add(whom, touch.m_collider.get());
 }
 
 // Left out: its effects (0x001A058C, 0x0026A488), and what the boss of

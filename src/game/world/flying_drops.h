@@ -33,7 +33,7 @@ struct DropAsked {
 // Finds where it comes from, and has it fly. Left out: DNA, which is an actor of its own (0x005469C8). @ 0x00546D20
 void fly_out(const DropAsked& asked);
 // The same from a place that is given, and turned by those angles; `joint`, both offsets, `attracted` and `taken_at_once` don't count, and one that is to fade is taken at once instead.
-// Nothing ported calls it. @ 0x00546738, 0x0054654C
+// What a swarm's creature leaves. @ 0x00546738, 0x0054654C
 void fly_out_from(const DropAsked& asked, const Vector3& place, const Vector3& angles = {0, 0, 0});
 
 // Which of the eight directions are open to what falls: not those into the ground, nor those that lead away from the side that is asked for. @ 0x002B3FB4

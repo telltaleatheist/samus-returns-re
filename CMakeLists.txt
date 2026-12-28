@@ -383,6 +383,10 @@ add_library(msr_game STATIC
   src/game/world/charge_attack.cpp
   src/game/world/chute_leech_ai.cpp
   src/game/world/fleech_swarm.cpp
+  src/game/combat/met.cpp
+  src/game/world/billboard_component.cpp
+  src/game/world/billboard_parts.cpp
+  src/game/world/swarm_controller.cpp
   src/game/world/dummy_movement.cpp
   src/game/world/moto_ai.cpp
   src/game/world/rock_icicle.cpp
@@ -841,6 +845,9 @@ target_include_directories(armor_shocks_in_play_probe PRIVATE tests/graphics)
 add_executable(electric_blow_in_play_probe EXCLUDE_FROM_ALL tests/world/electric_blow_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(electric_blow_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(electric_blow_in_play_probe PRIVATE tests/graphics)
+add_executable(parabites_in_play_probe EXCLUDE_FROM_ALL tests/world/parabites_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(parabites_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(parabites_in_play_probe PRIVATE tests/graphics)
 add_executable(fleech_swarm_in_play_probe EXCLUDE_FROM_ALL tests/world/fleech_swarm_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(fleech_swarm_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(fleech_swarm_in_play_probe PRIVATE tests/graphics)
@@ -1049,6 +1056,8 @@ add_executable(gravitt_claws_probe EXCLUDE_FROM_ALL tests/world/gravitt_claws_pr
 target_link_libraries(gravitt_claws_probe PRIVATE msr_game)
 add_executable(fleech_swarm_probe EXCLUDE_FROM_ALL tests/world/fleech_swarm_probe.cpp)
 target_link_libraries(fleech_swarm_probe PRIVATE msr_game)
+add_executable(swarm_controller_probe EXCLUDE_FROM_ALL tests/world/swarm_controller_probe.cpp)
+target_link_libraries(swarm_controller_probe PRIVATE msr_game)
 add_executable(armor_shocks_probe EXCLUDE_FROM_ALL tests/world/armor_shocks_probe.cpp)
 target_link_libraries(armor_shocks_probe PRIVATE msr_game)
 add_executable(lightning_armor_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_probe.cpp)

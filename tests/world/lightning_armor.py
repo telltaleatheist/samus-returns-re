@@ -26,13 +26,13 @@ NAMES = {0x7049F8: b"", 0x70E444: b"Lightning Armor Behavior", 0x70E448: b"React
          0x70E424: b"actors/samus/lightningarmour_loop.wav", 0x70E45C: b"actors/samus/ener_shieldend.wav", 0x70E458: b"actors/samus/ener_shieldinit.wav", 0x70E454: b"actors/samus/ener_shieldloop.wav",
          0x708170: b"DEFAULT", 0x7406AC: b"Flame", 0x7406A8: b"ShortFlame", 0x708928: b"MP_EnergyShieldMtl00"}
 NUMBERS = (0.5, 0.25, 0.75, 7, 5, 20, 50, 6, 4, 3, 2, 8, 9)      # from +0x38 on, as good as any
-WEAPON, DROOL, PUSHES, THROWS, SHOCKS = (guest.RETURN + at for at in (0xA10, 0xA20, 0xA30, 0xA40, 0xA50))
+WEAPON, DROOL, PUSHES, THROWS, SHOCKS, SWARMS = (guest.RETURN + at for at in (0xA10, 0xA20, 0xA30, 0xA40, 0xA50, 0xA60))
 REACTS = {"base": 0x5BABB4, "moheek": 0x5C3C5C, "tsumuri": 0x5C547C, "wallfire": 0x5CAC70}
 DAMAGES = (b"", b"fDamageAlphaDefault", b"fDamageTsumuriAlternativeAcidDrool", b"fDamageOfNobody")
 MULTIPLIERS = {b"fDamageAlphaDefaultConsumptionMultiplier": 0.5, b"fDamageTsumuriAlternativeAcidDroolConsumptionMultiplier": 3,
                b"fDamageAlphaDefaultElectricMeleeConsumptionMultiplier": 0.375, b"fDamageTsumuriAlternativeAcidDroolElectricMeleeConsumptionMultiplier": 1.75}
 COLLIDERS = (b"Body", b"electrify", b"Flame", b"ShortFlame")
-ANIMATED, ELECTRIFIED, DEAD, TRIGGER, IS_WEAPON, IS_DROOL, NO_AI, HAS_ATTACKS = (1 << i for i in range(8))
+ANIMATED, ELECTRIFIED, DEAD, TRIGGER, IS_WEAPON, IS_DROOL, NO_AI, HAS_ATTACKS, IS_SWARM = (1 << i for i in range(9))
 found = collections.Counter()
 said = ab.base.out
 
@@ -94,6 +94,8 @@ def is_class():
 
 def part_of_her():
     name = guest.said(guest.arg(1))
+    if name == "CONTROLLER":
+        return ab.now["leaders"].get(guest.arg(0), 0)
     return ab.now["leeches"] if name == "FLEECHSWARMEFFECTS" else {"ABILITY": ab.now["part"], "SPECIALENERGY": ab.now["aeion"]}.get(name, 0)
 
 
@@ -127,8 +129,12 @@ def does(what):                                      # to who hits
     return its
 
 
+def swarm_meets():                                   # with the hit itself
+    return said.append(f"swarm {ab.now['numbers'][guest.arg(0)]} {int(guest.arg(1) == ab.now['her'])} {int(guest.arg(2) == ab.now['hit'])}") or 0
+
+
 STANDS = {0x5B342C: tag_says, 0x1ED38C: has_tag, 0x1EB828: is_class, 0x126044: lambda: 0, 0x1E9878: part_of_her, 0x11F1EC: lambda: WEAPON, 0x125DF8: lambda: DROOL, 0x1E1FF8: plays, 0x593220: sounds(2), 0x593378: sounds(1), 0x1B1CA8: crackles,
-          PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x2E4D80: action_says, 0x19BB40: lambda: 0,
+          SWARMS: swarm_meets, PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x2E4D80: action_says, 0x19BB40: lambda: 0,
           0x19BC04: lambda: 0, 0x586048: lambda: 0, 0x307608: lambda: 0,
           0x20EEBC: lambda: said.append(f"ends {guest.said(guest.arg(1))} {uc.reg_read(ab.base.S0):x}") or 0}
 for at, its in STANDS.items():
@@ -166,7 +172,7 @@ class Original(ab.Original):
         amounts[ITEM.decode()] = bits(1)
         guest.call(0x5948CC, self.armor, self.part, kind)
         ab.now["leeches"] = room(0xD8)
-        self.who, ab.now["who"], ab.now["parts"], ab.now["ais"], ab.now["her"] = [], {}, {}, {}, self.entity
+        self.who, ab.now["who"], ab.now["parts"], ab.now["ais"], ab.now["her"], ab.now["leaders"], ab.now["numbers"] = [], {}, {}, {}, self.entity, {}, {}
 
     def meets(self, how, says, settings, reaction, weapon, damage, said_by_action):
         who = {"how": how, "says": says, "at": room(0x1C8), "said": said_by_action}
@@ -186,6 +192,11 @@ class Original(ab.Original):
             guest.put(ai, of_ai)
             guest.put(ai + 0x814, own)
             guest.put(at + 0x16C, ai)
+        if how & IS_SWARM:
+            ab.now["leaders"][at] = leader = room(0x70)
+            ab.now["numbers"][leader] = len(self.who)
+            guest.put(leader, table := room(0x100))
+            guest.put(table + 0x8C, SWARMS)
         if how & TRIGGER:
             guest.put(at + 0x144, room(0x40))
         moves, settings_of, collides = room(0x40), room(0x80), room(0x40)
@@ -259,7 +270,7 @@ class Original(ab.Original):
             guest.call(0x5A47DC, guest.GAME)
             answer = str(uc.reg_read(guest.R[0]))
         elif what in ("hit", "again", "gives"):
-            at = self.hit(*given)
+            ab.now["hit"] = at = self.hit(*given)
             if what == "hit":
                 guest.call(0x37A508, armor, at)
             elif what == "again":
@@ -281,7 +292,7 @@ def requests(rng):
     a, some = rng.choice, lambda chance: rng.random() < chance
     number = lambda size: bits(rng.uniform(-size, size))     # noqa: E731
     for _ in range(4):
-        how = sum(bit for bit, chance in ((ANIMATED, 0.8), (ELECTRIFIED, 0.15), (DEAD, 0.1), (TRIGGER, 0.2), (IS_WEAPON, 0.4), (IS_DROOL, 0.2), (NO_AI, 0.5), (HAS_ATTACKS, 0.6)) if some(chance))
+        how = sum(bit for bit, chance in ((ANIMATED, 0.8), (ELECTRIFIED, 0.15), (DEAD, 0.1), (TRIGGER, 0.2), (IS_WEAPON, 0.4), (IS_DROOL, 0.2), (NO_AI, 0.5), (HAS_ATTACKS, 0.6), (IS_SWARM, 0.15)) if some(chance))
         yield "meets", how, a((-1, -1, -1, 0, 1, 2, 3, 4, 5, 6)), a(list(REACTS)), rng.randrange(7), rng.randrange(7), rng.randrange(4), a((0, 0, 1, 2))
     time = 5.0
     yield "time", bits(time)
@@ -347,7 +358,7 @@ def main():
                 found[each.split()[0]] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}, {line}, after {history[-6:]}\n  original {wanted}\n  ours     {got}")
-    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "shocks", "blow costs", "counters costs", "reacted 0", "reacted 1"):
+    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "swarm", "shocks", "blow costs", "counters costs", "reacted 0", "reacted 1"):
         if found[each] < 50:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

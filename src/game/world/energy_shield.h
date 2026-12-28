@@ -11,7 +11,7 @@ namespace msr::game {
 
 enum class ElectrifiedReaction : int32_t;
 
-// Vtable 0x006D47E0, class record 0x0077A768. Left out: what it does to a swarm that touches her (its +0x8C).
+// Vtable 0x006D47E0, class record 0x0077A768.
 class CAbilityEnergyShield : public CAbility {
  public:
     static constexpr uint32_t k3dsSize = 0x208;

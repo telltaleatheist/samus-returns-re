@@ -98,6 +98,10 @@ void msr::game::fly_out(const DropAsked& asked) {
     say(asked.toward), std::printf(" %x %x", bits(asked.distance), bits(asked.seconds)), say(asked.offset), say(asked.raw_offset);
     std::printf(" %x %x %x\n", asked.attracted, asked.taken_at_once, asked.fades);
 }
+void msr::game::fly_out_from(const DropAsked& asked, const Vector3& place, const Vector3&) {
+    std::printf("flies %d from", int(asked.kind));
+    say(asked.toward), std::printf(" %x %x", bits(asked.distance), bits(asked.seconds)), say(place), std::printf(" %x\n", asked.fades);
+}
 
 int main() {
     build_classes();
@@ -196,6 +200,10 @@ int main() {
             dropper->part->happened(kind, &with);
         } else if (what == "falls") {
             dropper->part->fall(dropper->part->m_usual);
+        } else if (what == "places") {               // a creature of a swarm
+            const float x = std::bit_cast<float>(next()), y = std::bit_cast<float>(next()), z = std::bit_cast<float>(next());
+            dropper->part->m_usual.m_aeion_without_abilities = next();
+            dropper->part->fall_from({x, y, z});
         } else if (what == "thing") {
             Hit hit;
             hit.m_kinds = next();

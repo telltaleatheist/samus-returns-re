@@ -16,7 +16,7 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent` | `CItemLifeComponent` | `door_shield_life.h`: [doors.md](doors.md), "Shields" |
 | `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
-| `CBillboardLifeComponent` | `CLifeComponent` | not ported |
+| `CBillboardLifeComponent` | `CLifeComponent` | each hit goes to one group of a swarm: [swarms.md](swarms.md) |
 
 An entity whose life part isn't ported has none in ours: a shot ends at it, and nothing happens.
 
@@ -121,7 +121,6 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
 - That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).
-- That each creature of a swarm counts as met by itself (0x5B4FA0).
 - What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 
 ## How it is checked

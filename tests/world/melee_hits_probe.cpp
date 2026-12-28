@@ -23,6 +23,9 @@
 #include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/billboard_component.h"
+#include "game/world/billboard_group.h"
+#include "game/world/billboard_parts.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/energy_shield.h"
@@ -36,6 +39,7 @@
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
+#include "game/world/swarm_controller.h"
 #include "lua.h"
 #include "lauxlib.h"
 #include "game/lua/script_garbage.h"
@@ -46,7 +50,7 @@ using namespace msr::game;
 namespace {
 
 enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256, kLocked = 512, kElectric = 1024, kHasArmor = 2048, kArmorOn = 4096, kArmorWasOn = 8192 };
-enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192, kFrozen = 16384, kOpenToElectric = 32768 };
+enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192, kFrozen = 16384, kOpenToElectric = 32768, kSwarm = 65536 };
 const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
 enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
 uint32_t scene = 0;
@@ -79,6 +83,16 @@ struct Mind : CAIComponent {
     int number = 0;
     bool unblocked = false;
 };
+int whose_is(const Collider* collider);
+struct Leader : CSwarmControllerComponent {
+    void struck_by_blow(CEntity& her, Collider* with, const Touch& touch, bool electric) override {
+        std::printf("swarm %d %d %d %d %x", number, &her == hers_is, with == melee, whose_is(touch.m_collider.get()), touch.m_edge);
+        const Contact& at = touch.m_contact;
+        for (const Vector3& each : {at.m_at, at.m_toward, at.m_normal}) std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z));
+        std::printf(" %x %x %d\n", bits(at.m_share), uint32_t(at.m_says), electric);
+    }
+    int number = 0;
+};
 std::unique_ptr<Shape> everywhere() {                // so all touch it
     auto round = std::make_unique<CircleShape>();
     round->m_radius = 1e6f;
@@ -96,9 +110,27 @@ const AbilityKind& armor_kind() {
     return kKind;
 }
 struct One {
+    CCharClassComponent pictures_settings, leader_settings;   // whose names are those of a swarm's parts while it is one
     CEntity entity;
     CCollisionComponent body;
+    CBillboardCollisionComponent groups_body;
     Collider& collider = *(body.m_rows.emplace_back().m_collider = std::make_unique<Collider>());
+    CBillboardComponent* pictures = new CBillboardComponent;   // these two are the entity's
+    Leader* leader = new Leader;
+    void be_swarm(bool is, uint32_t which) {
+        pictures_settings.name = StringId(is ? "BILLBOARD" : "-"), leader_settings.name = StringId(is ? "CONTROLLER" : "-");
+        collider.m_part = is ? &groups_body : &body;
+        std::vector<ColliderRow>& from = groups_body.m_rows.empty() ? body.m_rows : groups_body.m_rows;
+        ColliderRow row = std::move(from[groups_body.m_rows.empty() ? 0 : held]);
+        groups_body.m_rows.clear(), body.m_rows.clear();
+        if (is) {
+            for (int i = 0; i < 3; ++i) groups_body.m_rows.emplace_back().m_collider = std::make_unique<Collider>();
+            groups_body.m_rows[held = which] = std::move(row);
+        }
+        else body.m_rows.push_back(std::move(row));
+    }
+    ColliderRow& collider_row() { return body.m_rows.empty() ? groups_body.m_rows[held] : body.m_rows[0]; }
+    size_t held = 0;                                 // the group whose collider that is
     ThingLife thing;
     CreatureLife creature;
     Mind ai;
@@ -118,10 +150,16 @@ struct One {
         collider.m_part = &body, collider.m_shape = everywhere();
         any_moves.settings = moves.settings = &speeds;
         entity.ways[size_t(Way::kAnimation)] = &animation;
-        for (CComponent* const each : std::initializer_list<CComponent*>{&body, &thing, &creature, &ai, &any_moves, &moves}) each->entity = &entity;
+        pictures->settings = &pictures_settings, leader->settings = &leader_settings;
+        entity.parts.append(pictures), entity.parts.append(leader);
+        pictures->m_groups.resize(3);
+        for (size_t i = 0; const Vector3& at : {Vector3{0, 0, 0}, Vector3{60, -80, 0}, Vector3{-90, 10, 5}}) pictures->m_groups[i].m_entity = &entity, pictures->m_groups[i++].m_place = at;
+        for (CComponent* const each : std::initializer_list<CComponent*>{&body, &groups_body, pictures, leader, &thing, &creature, &ai, &any_moves, &moves}) each->entity = &entity;
     }
 };
 uint32_t hers = 0;
+
+int whose_is(const Collider* collider) { return int(std::ranges::find_if(*all, [collider](const auto& each) { return &each->collider == collider; }) - all->begin()); }
 
 HitResult is_hit(const CLifeComponent& life, const Hit& hit) {
     const auto which = [](const Collider* of) { return int(std::ranges::find_if(*all, [of](const auto& each) { return &each->collider == of; }) - all->begin()); };
@@ -167,15 +205,15 @@ const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
     if (scene & kKeeps) its.arguments->set(name_hash("Maintain Frame"), true);
     return &its;
 }
-int number_of(const CEntity& entity) { return &entity == hers_is ? 0 : int(std::ranges::find_if(*all, [&entity](const auto& each) { return &each->entity == &entity; }) - all->begin()) + 1; }
+int place_among(const CEntity& entity) { return &entity == hers_is ? 0 : int(std::ranges::find_if(*all, [&entity](const auto& each) { return &each->entity == &entity; }) - all->begin()) + 1; }
 bool msr::game::has_action(const CEntity& entity, const char* name) {
     const std::string its = name;
     if (&entity == hers_is) return its != "winsback" || scene & kHasBack;
     const auto at = std::ranges::find(kActions, its);
-    return at != std::end(kActions) && (*all)[size_t(number_of(entity) - 1)]->how >> (at - kActions) & 1;
+    return at != std::end(kActions) && (*all)[size_t(place_among(entity) - 1)]->how >> (at - kActions) & 1;
 }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
-bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %d '%s' %x %d\n", number_of(entity), name, flags, frame), has_action(entity, name); }
+bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %d '%s' %x %d\n", place_among(entity), name, flags, frame), has_action(entity, name); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -255,7 +293,7 @@ int main() {
             auto shield = std::make_unique<Armor>(armor_kind());
             armor = shield.get(), armor->m_part = part.get();
             kept_armor = std::move(shield);
-            for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->ai.number = each->moves.number = i++;
+            for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->ai.number = each->moves.number = each->leader->number = i++;
         } else {
             const uint32_t by = next(), whatever = next();
             scene = next(), hers = next();
@@ -281,7 +319,7 @@ int main() {
                 each->entity.place.put_at(three());
                 each->how = next(), each->model.m_floor = real(), each->ai.m2C8 = real(), each->ai.m2C4 = -1;
                 each->entity.place.take_angles({0, 0, real()}), each->entity.was_turned = false;
-                next();
+                each->be_swarm(is & kSwarm, next());
                 const bool is_enemy = each->how & kEnemy;
                 CMovementComponent& movement = is_enemy ? each->moves : each->any_moves;
                 movement.speed = {7, 8, 9}, movement.push = {0, 0, 0}, movement.push_leaves = {1, 1, 1}, movement.push_seconds = 0;
@@ -303,8 +341,8 @@ int main() {
                 each->ai.m_own = own, each->ai.m2CC = -1;
                 each->ai.unblocked = is & kUnblocked, each->speeds.motion_speed = is & kFlag ? 0.1f : 1.0f;
                 each->entity.ways[size_t(Way::kAnimation)] = is & kNoActions ? nullptr : &each->animation;
-                each->entity.ways[size_t(Way::kCollision)] = is & kNoBody ? nullptr : &each->body;
-                each->body.m_rows[0].m_name = StringId(is & kCalledBody ? "Body" : "Other");
+                each->entity.ways[size_t(Way::kCollision)] = is & kNoBody ? nullptr : is & kSwarm ? static_cast<CComponent*>(&each->groups_body) : &each->body;
+                each->collider_row().m_name = StringId(is & kCalledBody ? "Body" : "Other");
                 each->collider.m8A = is & kMarked, each->collider.m_layers = 0x100 | 0x1080;
             }
             EightTouches touches;

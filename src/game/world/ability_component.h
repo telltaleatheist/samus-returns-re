@@ -125,7 +125,7 @@ class CAbilityComponent : public CComponent {
     void mark(bool begun);                                           // @ 0x003060D0
     void step_blow(float delta);                                     // @ 0x00300E40
     void strike_touched();                                           // the first part of 0x00304934
-    bool reaches(const CEntity& who, const Vector3& at) const;       // @ 0x005AD6BC, with 0x00309498
+    bool reaches(const CEntity& who, const Vector3& at) const;       // @ 0x005AD6BC
     void throw_back(CEntity& who);                                   // a blow in time does. @ 0x00301E04
     void keep_away(CEntity& who, bool in_time);                      // as far as her collider reaches, with the blow's effect. In 0x00302DFC
     void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
@@ -146,5 +146,8 @@ CAbilityComponent* abilities_of(const CEntity& player);              // null: sh
 
 // Whether the player has one of the abilities that use Aeion. @ 0x00270C60, 0x005AD404
 bool can_use_aeion();
+
+// Whether what is there is before one who strikes from a place, turned so. @ 0x00309498
+bool blow_reaches(const Vector3& from, const Vector3& angles, const Vector3& at, bool only_ahead);
 
 }  // namespace msr::game

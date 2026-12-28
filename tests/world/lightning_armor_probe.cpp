@@ -34,6 +34,7 @@
 #include "game/world/moheek_ai.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/special_energy_component.h"
+#include "game/world/swarm_controller.h"
 #include "game/world/fleech_swarm.h"
 #include "game/world/trigger_component.h"
 #include "game/world/tsumuri_ai.h"
@@ -47,7 +48,7 @@ namespace {
 
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
-enum How : uint32_t { kAnimated = 1, kElectrified = 2, kDead = 4, kIsTrigger = 8, kIsWeapon = 16, kIsDrool = 32, kNoAi = 64, kHasAttacks = 128 };
+enum How : uint32_t { kAnimated = 1, kElectrified = 2, kDead = 4, kIsTrigger = 8, kIsWeapon = 16, kIsDrool = 32, kNoAi = 64, kHasAttacks = 128, kIsSwarm = 256 };
 
 struct Sounds : EntitySounds {
     uint32_t play(const SoundAsked& asked) override {
@@ -71,6 +72,11 @@ struct Mind : CBlockingPlantAIComponent {            // as good as any
         std::printf(" %x %x\n", bits(at.m_share), uint32_t(at.m_says));
     }
 };
+const Hit* hit_now = nullptr;
+struct Leader : CSwarmControllerComponent {
+    void meets_armor(CEntity& her, const Hit& hit) override { std::printf("swarm %d %d %d\n", number, &her == game_entities().m_player.get(), &hit == hit_now); }
+    int number = 0;
+};
 struct Other {                                       // one who hits
     CEntity entity;
     uint32_t how = 0;
@@ -85,6 +91,8 @@ struct Other {                                       // one who hits
     CProjectileMovement shot;
     CCharClassProjectileMovement shot_settings;
     CTsumuriAcidDroolCollision drool;
+    CCharClassComponent leader_settings;
+    Leader leader;
 };
 std::map<const CEntity*, Other*> others;
 
@@ -193,6 +201,7 @@ int main() {
             if (one.how & kAnimated) ways[size_t(Way::kAnimation)] = &one.animation;
             if (!(one.how & kNoAi)) ways[size_t(Way::kAI)] = &one.ai;
             if (one.how & kHasAttacks) ways[size_t(Way::kAttack)] = &one.attacks;
+            if (one.how & kIsSwarm) one.leader_settings.name = StringId("CONTROLLER"), one.leader.settings = &one.leader_settings, one.leader.number = int(met.size()), one.entity.parts.append(&one.leader);
             if (one.how & kIsTrigger) ways[size_t(Way::kTrigger)] = &one.trigger;
             if (one.how & kIsWeapon) ways[size_t(Way::kMovement)] = &one.shot;
             if (one.how & kIsDrool) ways[size_t(Way::kCollision)] = &one.drool;
@@ -232,7 +241,7 @@ int main() {
             static const char* const kColliders[] = {"", "Body", "electrify", "Flame", "ShortFlame"};
             Hit hit;
             Collider by;
-            hit.m_damage = real();
+            hit.m_damage = real(), hit_now = &hit;
             const uint32_t who = next(), flags = next();
             hit.m_by = who ? &met[who - 1]->entity : nullptr;
             hit.m_always_reacts = flags & 1, hit.m_whatever = flags & 2, hit.m_without_reaction = flags & 4;
