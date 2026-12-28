@@ -23,6 +23,7 @@
 #include "game/world/actor_actions.h"
 #include "game/world/actor_classes.h"
 #include "game/world/aerial_ramming.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/arachnus.h"
@@ -30,9 +31,12 @@
 #include "game/world/component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
+#include "game/world/shock_wave.h"
 #include "game/world/spawn_point.h"
 
 namespace msr::game {
@@ -41,6 +45,10 @@ using crt::canonical;
 
 constinit CClass CCharClassArachnusBallRamAttack::s_class = a_class<CCharClassArachnusBallRamAttack, CCharClassAttack>("CCharClassArachnusBallRamAttack");
 constinit CClass CArachnusBallRamAttack::s_class = a_class<CArachnusBallRamAttack, CAttack>("CArachnusBallRamAttack");
+constinit CClass CCharClassArachnusBallJumpAttack::s_class = a_class<CCharClassArachnusBallJumpAttack, CCharClassAttack>("CCharClassArachnusBallJumpAttack");
+constinit CClass CArachnusBallJumpAttack::s_class = a_class<CArachnusBallJumpAttack, CAttack>("CArachnusBallJumpAttack");
+constinit CClass CCharClassArachnusBallStompAttack::s_class = a_class<CCharClassArachnusBallStompAttack, CCharClassAttack>("CCharClassArachnusBallStompAttack");
+constinit CClass CArachnusBallStompAttack::s_class = a_class<CArachnusBallStompAttack, CAttack>("CArachnusBallStompAttack");
 constinit CClass CCharClassArachnusBallAIComponent::s_class = a_class<CCharClassArachnusBallAIComponent, CCharClassBossAIComponent>("CCharClassArachnusBallAIComponent");
 constinit CClass CArachnusBallAIComponent::s_class = a_class<CArachnusBallAIComponent, CBossAIComponent>("CArachnusBallAIComponent");
 constinit CClass CArachnusBallMovement::s_class = a_class<CArachnusBallMovement, CEnemyMovement>("CArachnusBallMovement");
@@ -62,6 +70,16 @@ const StringId& rams_asked() {
 }
 
 // How many he was asked for, or a number below 1.
+// Along the floor below him, for Samus.
+ShockWave wave_from(const CEntity& own) {
+    ShockWave wave;
+    wave.m_actor = StringId("floorshockwave");
+    wave.m_at = own.place.place();
+    wave.m_on_floor = true;
+    wave.m_side = uint32_t(Side::kPlayers);
+    return wave;
+}
+
 int32_t rams_asked_of(CAIComponent& ai) {
     int32_t rams = 0;
     ai.m_values.get(rams_section().hash(), rams_asked(), &rams);
@@ -104,11 +122,16 @@ void CCharClassArachnusBallAIComponent::set_defaults() {
 }
 
 void CCharClassArachnusBallAIComponent::add_attacks() {
-    m_ram.m_name = StringId("RAM");
-    m_ram.m_action = StringId("attackraminit");
-    m_ram.m_flying = CCharClassAttack::Flying::kNot;
-    m_ram.m_after_fight_began = 0.5f;
-    m_ram.add_preset(std::make_unique<CAttackPreset_Default>());
+    const auto set_up = [](CCharClassAttack& attack, const char* name, const char* action, float after) {
+        attack.m_name = StringId(name);
+        attack.m_action = StringId(action);
+        attack.m_flying = CCharClassAttack::Flying::kNot;
+        attack.m_after_fight_began = after;
+        attack.add_preset(std::make_unique<CAttackPreset_Default>());
+    };
+    set_up(m_ram, "RAM", "attackraminit", 0.5f);
+    set_up(m_jump, "JUMP", "attackjumpinit", 1.0f);
+    set_up(m_stomp, "STOMP", "attackstomp", 1.0f);
 }
 
 bool CCharClassArachnusBallAIComponent::ignores(const CEntity& own, const Hit& hit) const {
@@ -136,6 +159,10 @@ void CArachnusBallAIComponent::take_settings(CCharClassComponent* its, bool its_
     const auto* const own = dynamic_cast<const CCharClassArachnusBallAIComponent*>(its);
     m_attacks.append(&m_ram);
     m_ram.take_settings(own ? &own->m_ram : nullptr);
+    m_attacks.append(&m_jump);
+    m_jump.take_settings(own ? &own->m_jump : nullptr);
+    m_attacks.append(&m_stomp);
+    m_stomp.take_settings(own ? &own->m_stomp : nullptr);
 }
 
 void CArachnusBallAIComponent::make_other() {
@@ -242,6 +269,9 @@ void CArachnusBallAIComponent::happened(int16_t kind, NamedValues* arguments) {
 // Left out: what his jump and his stomp do when he lands.
 void CArachnusBallAIComponent::hits_wall() {
     shake(StringId("ARACHNUS_RAM_WALL_COLLISON"), {0, -1.0f, 0});
+    const auto* const part = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (part && part->m_attack == &m_jump && m_jump.m_its_own && m_jump.m_its_own->m_makes_waves) send_shock_wave(m_jump.wave(), *entity);
+    if (part && part->m_attack == &m_stomp) send_shock_wave(m_stomp.wave(), *entity);
     statue_plays("impacthard");
 }
 
@@ -356,6 +386,72 @@ void CArachnusBallRamAttack::met(CEntity& own, const Touch&) {
     order.when_there = std::function<void(CEntity&)>();
     goes->order(order, false);
     ai->hits_wall();
+}
+
+void CArachnusBallJumpAttack::take_settings(const CCharClassAttack* its) {
+    CAttack::take_settings(its);
+    m_its_own = dynamic_cast<const CCharClassArachnusBallJumpAttack*>(its);
+}
+
+void CArachnusBallJumpAttack::begins() {
+    m_jumps = 1;
+    m_is_over = false;
+    m_side_before = m_side = 0;
+}
+
+void CArachnusBallJumpAttack::event_148() {
+    CAnimationComponent* const plays = m_entity ? animation_of(*m_entity) : nullptr;
+    const CEntity* const target = plays ? target_of(*m_entity) : nullptr;
+    if (!plays || !target || !m_its_own) return;     // FIX (A): without settings of its kind the original reads through null, here and as he comes down
+    const Vector3 looks = m_entity->place.angles();
+    const float here = m_entity->place.place().x, hers = target->place.place().x;
+    if ((looks.y > 0 && here > hers) || (looks.y < 0 && here < hers)) m_entity->face({-looks.x, -looks.y, -looks.z});
+    plays->play(m_its_own->m_jump, kWhole, kOnlyAfter);
+}
+
+void CArachnusBallJumpAttack::event_142() {
+    CAnimationComponent* const plays = m_entity ? animation_of(*m_entity) : nullptr;
+    const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
+    CArachnusBallAIComponent* const ai = m_entity ? ball_of(*m_entity) : nullptr;
+    if (!plays || !target || !ai || !m_its_own) return;
+    if (!ai->m_target_inside || !ai->target_in_arena() || m_is_over || m_jumps > m_its_own->m_most_jumps) return ai->get_on_feet(StringId());
+    const auto* const part = dynamic_cast<const CAIAttackComponent*>(m_entity->way(Way::kAIAttack));
+    if (m_its_own->m_until_it_hurt && part && part->m_attack_hurt) m_is_over = true;
+    ++m_jumps;
+    const CLifeComponent* const life = life_of(*target);
+    if (!life || life->cannot_be_hurt()) return;
+    const float side = m_entity->place.angles().y > 0 ? 1.0f : -1.0f;
+    const bool there_and_back = side > 0 ? m_side_before > 0 && m_side < 0 : m_side_before < 0 && m_side > 0;
+    m_side_before = std::exchange(m_side, side);
+    if (!there_and_back) return;
+    plays->play(plays->m_default, kWhole, kOnlyAfter);
+    if (rams_asked_of(*ai) != 1) ai->m_values.set(rams_section().hash(), rams_asked(), 1);
+}
+
+ShockWave CArachnusBallJumpAttack::wave() const {
+    ShockWave wave = wave_from(*m_entity);
+    wave.m_most = 325.0f, wave.m_seconds = 0.3f;     // and it does no harm
+    return wave;
+}
+
+void CArachnusBallStompAttack::take_settings(const CCharClassAttack* its) {
+    CAttack::take_settings(its);
+    m_its_own = dynamic_cast<const CCharClassArachnusBallStompAttack*>(its);
+}
+
+StringId CArachnusBallStompAttack::action(CEntity& own) const {
+    const CArachnusBallAIComponent* const ai = ball_of(*m_entity);
+    const CEntity* const other = ai ? ai->other() : nullptr;
+    const CAnimationComponent* const plays = other ? animation_of(*other) : nullptr;
+    const Action* const now = plays ? plays->action_in("FullBody") : nullptr;
+    return now ? now->name : CAttack::action(own);   // FIX (A): when the other plays none the original reads through null
+}
+
+ShockWave CArachnusBallStompAttack::wave() const {
+    ShockWave wave = wave_from(*m_entity);
+    wave.m_most = 500.0f, wave.m_seconds = 0.4f;
+    wave.m_hit.m_damage = 50.0f;
+    return wave;
 }
 
 void CArachnusBallMovement::begin_play() {

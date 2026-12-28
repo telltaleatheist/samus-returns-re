@@ -40,7 +40,7 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 |---|---|---|---|
 | 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md) | the elevator rides (tried); the icicles fall (tried) |
 | 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
-| 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | tried: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; when he jumps into his stomp he lies still until a bomb hits him |
+| 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | tried: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; the fight goes round after round by itself |
 | 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it fights her in both layers |
 | 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
 | 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | the puzzle doesn't move (tried) |
@@ -106,7 +106,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
 | blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
-| Arachnus | 02 | below | about 39 | on his feet he has all his attacks; as a ball he rams, but doesn't jump or stomp; he can be beaten |
+| Arachnus | 02 | below | about 39 | on his feet he has all his attacks; as a ball he rams, jumps and stomps; he can be beaten |
 | the Gamma | 02b | [gamma.md](gamma.md), and below | 101.9 | flies, can be killed, rams, stings, makes the floor electric; no lightning beside that |
 
 02 is `s020_area2`, 02b `s025_area2b`, 02c `s028_area2c`.
@@ -160,7 +160,7 @@ add up to about 39 KB; a list by class said 54, and why it is more isn't checked
 
 ### As a ball
 
-About 15 KB, of which his jump and his stomp (2.9, with their settings) aren't ported: `src/game/world/arachnus_ball.h`, `src/game/behavior/arachnus_behaviors.h`.
+About 15 KB: `src/game/world/arachnus_ball.h`, `src/game/behavior/arachnus_behaviors.h`.
 
 - **His AI**, `CArachnusBallAIComponent` 0x782178 (4.1; settings 0x782290, 2.3). He sleeps until Samus comes into his collider "check" (0x3C3518) or something hits the one named "intro" (0x3C36B8). Then he and the
   statue play "intro", and the fight begins as any boss's does. That action's event 92 puts him on his feet, so he doesn't ram until he has rolled up again.
@@ -173,7 +173,11 @@ About 15 KB, of which his jump and his stomp (2.9, with their settings) aren't p
 - **The ends of his arena** are two landmarks that his spawn point's settings name (0x5A0384), at -3000 and -1000. Nearer than 160 to one of them the one on his feet is put 161 from it (in 0x3C2F44).
 - **How he moves**, `CArachnusBallMovement` 0x782204 (0.8): the ball's own joint turns by the way that he came, measured on his radius (0x38FDA4). The chase, 0x7820EC (1.2), keeps how far his jump takes him (0x2990E4).
 - **His behavior file** keeps the text `NextAttack`, by `CStoreStringInBlcAction` 0x77CF84 (0x2902F0): a ram, unless something else asked for a jump, or a stomp with `WantsLaunchStomp`.
-- **Not ported:** the jump 0x781DA4 (2.5 with its settings 0x781F48) and the stomp 0x781EBC (0.4, settings 0x782060). So when the one on his feet jumps into a stomp, the ball that takes his place lies still until a bomb hits it.
+- **His jump**, `CArachnusBallJumpAttack` 0x781DA4 (2.5 with its settings 0x781F48): "attackjumpinit" and "attackjumpinit2", then "attackjumpfront" up to seven times. Before each jump he turns to her (0x3B0FD0), so he follows her. He ends
+  it when he comes down after the seventh, or when she is out of his arena, and gets on his feet (0x3B116C). When a jump took him over her and a later one back again, he ends it sooner: he asks for one ram (`NumRams`), and the attack after
+  that is a jump again. The jump can make the floor's wave where he comes down (0x3B17A0), but the byte that says so (+0x8D of its settings) isn't set by anything found, so it never does.
+- **His stomp**, `CArachnusBallStompAttack` 0x781EBC (0.4; settings 0x782060), as he comes down from the stomp of the one on his feet: he plays the rest of the same action (0x5BEEF8). On the ground he sends a wave to both sides (0x3C3BC0),
+  5 meters far in 0.4 seconds, which takes 50 from Samus unless she is in the air: [attacks.md](attacks.md), "A shock wave".
 
 ### On his feet
 
@@ -195,7 +199,7 @@ About 23 KB: `src/game/world/arachnus.h`, `arachnus_attacks.h`, `arachnus_shots.
   - **The stomp** 0x782434 (settings 0x7825D8). He jumps ("attackstomp", another action when she is nearer than 500, or he comes out of a run: 0x5B8C28), and in the air the ball takes his place with `WantsLaunchStomp` set (0x37EF20).
     She has to be within 700, or within 1100 with less than 400 between her and the end of his path (0x5B8A0C).
 
-- **The wave in the floor**, `CFloorShockWaveComponent` 0x78F14C (1.3).
+- **The wave in the floor**, `CFloorShockWaveComponent` 0x78F14C, done: [attacks.md](attacks.md), "A shock wave".
 
 ## The Gamma
 
@@ -259,8 +263,8 @@ Each row is one hand-in. The first four open the way.
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |
 | 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | done |
-| 9 | Arachnus as a ball: done but for his jump and his stomp | 15 | |
-| 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done; the ball's jump and stomp | 27 | 1, 9 |
+| 9 | Arachnus as a ball: done | 15 | |
+| 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done | 27 | 1, 9 |
 | 11 | the blocking plant | 4 | |
 | 12 | the abilities of Aeion: which is chosen, the button, what it costs | 26 | |
 | 13 | the Lightning Armor | 10 | 12 |

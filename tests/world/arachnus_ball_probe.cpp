@@ -24,12 +24,14 @@
 #include "game/graphics/skeleton.h"
 #include "game/reflection/class.h"
 #include "game/resource/model_file.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
@@ -40,7 +42,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr const char* kActions[] = {"relax", "intro", "attackraminit", "attackramwall", "attackramwallback", "attackramloop", "mb2relax", "mb2turn", "mb2stunned", "mb2stunnedback", "jumpfront", "impacthard"};
+constexpr const char* kActions[] = {"relax", "intro", "attackraminit", "attackramwall", "attackramwallback", "attackramloop", "mb2relax", "mb2turn", "mb2stunned", "mb2stunnedback", "jumpfront", "impacthard", "attackjumpfront", "attackstomp"};
 
 struct Shake : CCameraFX {
     void start() override { std::printf("shakes '%s'", id.c_str()), say(direction), std::puts(""); }
@@ -93,7 +95,13 @@ int main() {
     auto& ai = *new CArachnusBallAIComponent;
     ai.take_settings(&settings, false);
     ai.entity = ai.m_ram.m_entity = &entity, ai.is_enabled = false;
+    ai.m_jump.m_entity = ai.m_stomp.m_entity = &entity;
     entity.ways[size_t(Way::kAI)] = &ai;
+    auto& attacks = *new CAIAttackComponent;
+    attacks.entity = &entity;
+    entity.ways[size_t(Way::kAIAttack)] = &attacks;
+    auto& her_life = *new CItemLifeComponent;
+    her_life.entity = &hers;
     auto& moves = *new CArachnusBallMovement;
     moves.entity = &entity;
     entity.ways[size_t(Way::kMovement)] = &moves;
@@ -151,12 +159,16 @@ int main() {
             const Matrix moved = plays.component.motion(0, 1, set->find(StringId("jumpfront"), 0), false, true, kMotionPlace);
             std::printf("%x %x %x\n", bits(moved.rows[0][3]), bits(moved.rows[1][3]), bits(moved.rows[2][3]));
         } else if (what == "settings") {
-            const CCharClassArachnusBallRamAttack& its = settings.m_ram;
+            for (const CCharClassAttack* const each : {static_cast<const CCharClassAttack*>(&settings.m_ram), static_cast<const CCharClassAttack*>(&settings.m_jump), static_cast<const CCharClassAttack*>(&settings.m_stomp)}) {
+            const CCharClassAttack& its = *each;
             const auto& preset = dynamic_cast<const CAttackPreset_Default&>(*its.preset(0));
             std::printf("'%s' '%s' %d %x presets %u\npreset", its.m_name.c_str(), its.m_action.c_str(), int(its.m_flying), bits(its.m_after_fight_began), uint32_t(its.m_presets.size()));
             for (const float each : {preset.m_least_pause, preset.m_most_pause, preset.m_again_after, preset.m_abuse_time, preset.m_near, preset.m_medium, preset.m_far, preset.m_abused_near, preset.m_abused_medium, preset.m_abused_far})
                 std::printf(" %x", bits(each));
             std::printf(" %d %d %d\n", preset.m_enabled, preset.m_looks_to_target, preset.m_looks_away);
+            }
+            const CCharClassArachnusBallJumpAttack jump;
+            std::printf("jump '%s' %d %d %d\n", jump.m_jump.c_str(), jump.m_most_jumps, jump.m_until_it_hurt, jump.m_makes_waves);
         } else if (what == "scene") {
             const uint32_t action = in.next();
             const bool busy = in.next();
@@ -217,6 +229,34 @@ int main() {
             ai.m_ram.event_148();
             ordered(), shows = true;
             std::printf("rams %d\n", ai.m_ram.m_rams);
+        } else if (what == "takes_off") {
+            ai.m_jump.event_148();
+            shows = true;
+        } else if (what == "comes_down") {
+            auto& jump = ai.m_jump;
+            ai.m_target_inside = in.next(), jump.m_jumps = int32_t(in.next()), jump.m_is_over = in.next(), jump.m_side_before = in.real(), jump.m_side = in.real();
+            her_life.m_cannot_be_hurt = in.next();
+            hers.ways[size_t(Way::kLife)] = in.next() ? &her_life : nullptr;
+            settings.m_jump.m_until_it_hurt = in.next(), attacks.m_attack_hurt = in.next();
+            const auto asked = int32_t(in.next());
+            ai.m_values.set(kRam.hash(), kRams, asked);
+            jump.event_142();
+            int32_t now = asked;
+            ai.m_values.get(kRam.hash(), kRams, &now);
+            if (now != asked) std::printf("sets NumRams %x in RAM\n", uint32_t(now));
+            shows = true;
+            std::printf("jumps %d %d %x %x\n", jump.m_jumps, jump.m_is_over, bits(jump.m_side_before), bits(jump.m_side));
+            jump.begins();
+            std::printf("begins %d %d %x %x\n", jump.m_jumps, jump.m_is_over, bits(jump.m_side_before), bits(jump.m_side));
+        } else if (what == "stomp") {
+            other_plays.now(kActions[in.next()], false);
+            std::printf("action '%s'\n", ai.m_stomp.action(entity).c_str());
+        } else if (what == "waves") {
+            for (const ShockWave& wave : {ai.m_jump.wave(), ai.m_stomp.wave()}) {
+                std::printf("wave '%s' %x all %d side %u at", wave.m_actor.c_str(), bits(wave.m_hit.m_damage), wave.m_reaches_all, wave.m_side), say(wave.m_at);
+                std::printf(" %d %x %x %x %x %x effect '%s' %x %x %x %x from %d\n", wave.m_on_floor, bits(wave.m_most), bits(wave.m_wide), bits(wave.m_tilt), bits(wave.m_seconds), bits(wave.m_stays), wave.m_effect.c_str(),
+                            bits(wave.m_speed), bits(wave.m_goes), bits(wave.m_right), bits(wave.m_left), wave.m_from.get() ? 1 : 0);
+            }
         } else if (what == "ends") {
             const int32_t asked = int32_t(in.next());
             ai.m_values.set(kRam.hash(), kRams, asked), ai.m_values.set(CAIComponent::section(), kNext, String("RAM"));

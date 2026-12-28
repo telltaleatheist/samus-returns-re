@@ -9,6 +9,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/boss_ai.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/shock_wave.h"
 
 namespace msr::game {
 
@@ -49,10 +50,73 @@ class CArachnusBallRamAttack : public CAttack {
     Vector3 m_bounce{0, 0, 0};                       // +0x18, how far he goes in the action at a wall
 };
 
+// vtable 0x006DEFC4
+class CCharClassArachnusBallJumpAttack : public CCharClassAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x90;
+    static CClass s_class;   // @ 0x00781F48
+    static void declare(Declare<CCharClassArachnusBallJumpAttack>&) {}   // @ 0x00432528
+    const CClass* get_class() const override { return &s_class; }
+
+    CCharClassArachnusBallJumpAttack() = default;    // in 0x004324C0
+
+    StringId m_jump{"attackjumpfront"};              // +0x84, each of his jumps
+    int32_t m_most_jumps = 6;                        // +0x88
+    bool m_until_it_hurt = false;                    // +0x8C, no more jumps then. Nothing found sets it
+    bool m_makes_waves = false;                      // +0x8D, where he comes down. Nothing found sets it
+};
+
+// He jumps at Samus, again and again, and turns to her as he takes off. When he has jumped over her and back he rams her once. vtable 0x006D7BA0
+class CArachnusBallJumpAttack : public CAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x00781DA4
+    static void declare(Declare<CArachnusBallJumpAttack>&) {}        // @ 0x003B0FC8
+    const CClass* get_class() const override { return &s_class; }
+
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x003B18CC
+    void begins() override;                                          // @ 0x003B18A8
+    void event_148() override;                                       // the next jump. @ 0x003B0FD0
+    void event_142() override;                                       // he is down again. @ 0x003B116C
+    ShockWave wave() const;                                          // where he comes down, if his settings say so. In 0x003B17A0
+
+    const CCharClassArachnusBallJumpAttack* m_its_own = nullptr;     // +0x10
+    int32_t m_jumps = 0;                             // +0x14, with the one that is next
+    bool m_is_over = false;                          // +0x18
+    float m_side_before = 0;                         // +0x1C, that he looked to after the jump before the last one; 0: none
+    float m_side = 0;                                // +0x20, after the last one
+};
+
+// vtable 0x006DF500
+class CCharClassArachnusBallStompAttack : public CCharClassAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x84;
+    static CClass s_class;   // @ 0x00782060
+    static void declare(Declare<CCharClassArachnusBallStompAttack>&) {}   // @ 0x00438224
+    const CClass* get_class() const override { return &s_class; }
+
+    CCharClassArachnusBallStompAttack() = default;   // in 0x004381E4
+};
+
+// The end of the stomp that he began on his feet: he comes down as the ball, with a wave along the floor. vtable 0x006D8F68
+class CArachnusBallStompAttack : public CAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x14;
+    static CClass s_class;   // @ 0x00781EBC
+    static void declare(Declare<CArachnusBallStompAttack>&) {}       // @ 0x003C3BB4
+    const CClass* get_class() const override { return &s_class; }
+
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x003C3CC8
+    StringId action(CEntity& own) const override;                    // the one that the other is in. @ 0x005BEEF8
+    ShockWave wave() const;                                          // where he comes down. In 0x003C3BC0
+
+    const CCharClassArachnusBallStompAttack* m_its_own = nullptr;    // +0x10
+};
+
 // What the fight's camera keeps in view: 400 around him too. In 0x005C5B18 and 0x005C946C
 Bounds3 with_room_around(Bounds3 box, const Vector3& at);
 
-// Left out: his jump (+0x228) and his stomp (+0x2B8), which nobody asks for while he can't get on his feet. vtable 0x006DF494
+// vtable 0x006DF494
 class CCharClassArachnusBallAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x354;
@@ -62,12 +126,14 @@ class CCharClassArachnusBallAIComponent : public CCharClassBossAIComponent {
 
     void set_defaults() override;                                    // in the constructor. @ 0x00437CA8
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x00437C04
-    void add_attacks() override;                                     // @ 0x00437AA8, with 0x00437F40
+    void add_attacks() override;                                     // @ 0x00437AA8, with 0x00437F40, 0x00437FCC, 0x0043805C
     // But for what wakes him, and for her spin, nothing but a bomb does anything to him. @ 0x005C9400
     bool ignores(const CEntity& own, const Hit& hit) const override;
     Bounds3 fight_box(const CEntity& own) const override;            // @ 0x005C946C
 
     CCharClassArachnusBallRamAttack m_ram;           // +0x194
+    CCharClassArachnusBallJumpAttack m_jump;         // +0x228
+    CCharClassArachnusBallStompAttack m_stomp;       // +0x2B8
     StringId m_other{""};                            // +0x33C, the actor that he is on his feet
     float m_brakes_from = 500.0f;                    // +0x340, @ 0x005E8240, 0x005E8248; nothing found reads it
     StringId m_to_feet{"mb2relax"};                  // +0x344, how he gets on them: with Samus in front
@@ -104,11 +170,12 @@ class CArachnusBallAIComponent : public CBossAIComponent {
 
     // The other takes his place, turned as he is and not too near the ends of the arena. `action`: what it begins with; empty: as Samus is in front or behind. @ 0x003C2F44
     void get_on_feet(const StringId& action);
-    void hits_wall();                                                // it shakes all, and the statue behind him. @ 0x003C3410
+    void hits_wall();                                                // or the ground: it shakes all, and the statue behind him, and his jump or his stomp makes its wave. @ 0x003C3410
     CEntity* other() const { return m_other.get(); }
 
     CArachnusBallRamAttack m_ram;                    // +0xA88
-    // +0xAAC not kept, 56 bytes: his jump and his stomp
+    CArachnusBallJumpAttack m_jump;                  // +0xAAC
+    CArachnusBallStompAttack m_stomp;                // +0xAD0
     EntityHandle m_other;                            // +0xAE4, what he is on his feet
     bool m_is_awake = false;                         // +0xAE8, his intro has begun
 

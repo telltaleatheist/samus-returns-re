@@ -49,7 +49,8 @@ GAMMA_FIELDS = [("b", 0x1C0), *(("f", at) for at in range(0x1C4, 0x23C, 4)), *((
                 ("f", 0x310)]
 CAMERAS_FIELDS = [("b", 0), ("b", 1), ("b", 2), ("f", 4)] + [(letter, camera + at) for camera in (0x8, 0x1C) for letter, at in (("f", 0), ("b", 4), ("f", 8), ("f", 0xC), ("s", 0x10))]
 GAMMA_FIELDS += [(letter, cameras + at) for cameras in (0x124, 0x288) for letter, at in CAMERAS_FIELDS]
-ARACHNUS_BALL_FIELDS = [("s", 0x218), ("s", 0x21C), ("f", 0x220), ("f", 0x224), ("s", 0x33C), ("f", 0x340), ("s", 0x344), ("s", 0x348), ("s", 0x34C), ("s", 0x350)]   # the first four of his ram
+ARACHNUS_BALL_FIELDS = [("s", 0x218), ("s", 0x21C), ("f", 0x220), ("f", 0x224), ("s", 0x33C), ("f", 0x340), ("s", 0x344), ("s", 0x348), ("s", 0x34C), ("s", 0x350),
+                        ("s", 0x2AC), ("f", 0x2B0), ("b", 0x2B4), ("b", 0x2B5)]   # the first four of his ram, the last of his jump
 ARACHNUS_FIELDS = [("s", 0x3B4), ("f", 0x3B8), ("f", 0x3BC), ("f", 0x3C0), ("s", 0x3C4), ("s", 0x3C8)]
 ARACHNUS_FIELDS += [("f", 0x218), ("s", 0x240), ("v", 0x244), ("f", 0x2D4), ("f", 0x2FC), ("s", 0x300), ("v", 0x304), ("f", 0x318), ("f", 0x3AC)]   # what his attacks have from here: the rest of them is left out too
 FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998]   # the tables of an Alpha's, a Gamma Metroid's and both Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)

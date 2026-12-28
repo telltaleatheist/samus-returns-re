@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Arachnus while he is rolled up, ours (src/game/world/arachnus_ball.h, src/game/behavior/arachnus_behaviors.h) against the original's: the settings of his ram (0x437F40), how a ram begins, meets a
-wall, goes on or ends (0x3A33A8, 0x3A2760, 0x3A2A94, 0x3A2C84, with 0x3A2630 and 0x3A2C4C), how he gets on his feet (0x3C2F44), what wakes him and what a hit does (0x3C3518,
+wall, goes on or ends (0x3A33A8, 0x3A2760, 0x3A2A94, 0x3A2C84, with 0x3A2630 and 0x3A2C4C), his jump and his stomp (0x3B18A8, 0x3B0FD0, 0x3B116C, 0x5BEEF8, settings 0x437FCC, 0x43805C, 0x4324C0) with the waves that
+they make (0x3B17A0, 0x3C3BC0, but not what a wave does, which `shock_wave` has), how he gets on his feet (0x3C2F44), what wakes him and what a hit does (0x3C3518,
 0x3C36B8, 0x5C9400), what his actions set off (0x3C3348, 0x3C3410), what the fight's camera keeps in view (0x5C946C), whether Samus is in the arena (0x2E8DAC), how the ball turns as it rolls (0x38FDA4,
 0x585B80) and how far his jumps take him (0x2990E4). Places, angles, actions and what stands around are drawn.
 
@@ -21,10 +22,10 @@ import life  # noqa: E402
 from life import S0, bits, byte, guest, out, room, uc, word  # noqa: E402
 
 NAMES = {0x708354: b"FullBody", 0x708670: b"intro", 0x707FE8: b"check", 0x72250C: b"ARACHNUS_RAM_WALL_COLLISON", 0x722510: b"impacthard", 0x722514: b"LE_StatueArachnus", 0x721A34: b"NumRams",
-         0x708980: b"NextAttack", 0x7226D4: b"C01_Ball_SKN", 0x7226D8: b"C01_Master_SKN", 0x7049F8: b""}
+         0x708980: b"NextAttack", 0x7226D4: b"C01_Ball_SKN", 0x7226D8: b"C01_Master_SKN", 0x7049F8: b"", 0x708300: b"floorshockwave"}
 RAMS, PARAMS, AT = 0x1111, 0x2222, guest.RETURN + 0x940
 QUARTER = math.pi / 2
-ACTIONS = ("relax", "intro", "attackraminit", "attackramwall", "attackramwallback", "attackramloop", "mb2relax", "mb2turn", "mb2stunned", "mb2stunnedback", "jumpfront", "impacthard")
+ACTIONS = ("relax", "intro", "attackraminit", "attackramwall", "attackramwallback", "attackramloop", "mb2relax", "mb2turn", "mb2stunned", "mb2stunnedback", "jumpfront", "impacthard", "attackjumpfront", "attackstomp")
 WHO = ("ball", "feet", "statue")
 found, now = collections.Counter(), {}
 real = lambda value: struct.unpack("<f", struct.pack("<I", value))[0]                       # noqa: E731
@@ -53,7 +54,7 @@ def play():
 
 
 def at_play():
-    return guest.new_name(room(4), now["plays"]["ball"].encode())
+    return guest.new_name(room(4), now["plays"][WHO[now["animations"].index(guest.arg(0))]].encode())
 
 
 def find_action():
@@ -87,6 +88,7 @@ def order():
 def section():
     now["section"] = word(guest.arg(1))
     guest.put(now["values"] + 4, now["entries"], 2)
+    guest.put(now["values"] + 0x1C, 0x721A34, 1)             # the names that it has
     guest.put(now["entries"], guest.hash_of(b"NumRams"), 0, ord("i" if now["asked"] is not None else "n"), guest.hash_of(b"NextAttack"), 0, ord("s"))
     return now["values"]
 
@@ -112,7 +114,13 @@ def box():
     return guest.arg(0)
 
 
-STANDS = {0x1EB828: lambda: 1, 0x19E80C: lambda: now["target"], 0x5B3498: at_play, 0x1BECA4: lambda: int(guest.said(guest.arg(1)) in now["plays"]["ball"]), 0x1E1FF8: play, 0x1BBCD4: find_action,
+def wave():
+    at = guest.arg(0)
+    return say(f"wave '{guest.said(at + 0xD8)}' {word(at + 8):x} all {byte(at + 0x80)} side {word(at + 0x84)} at {row(guest.words(at + 0x8C, 3))} {byte(at + 0x98)} {row(guest.words(at + 0x9C, 5))} effect "
+               f"'{guest.said(at + 0xB8)}' {row(guest.words(at + 0xEC, 4))} from {word(at + 0xD0)}")
+
+
+STANDS = {0x36F4A0: wave, 0x5A9960: lambda: now["safe"], 0x1EB828: lambda: 1, 0x19E80C: lambda: now["target"], 0x5B3498: at_play, 0x1BECA4: lambda: int(guest.said(guest.arg(1)) in now["plays"]["ball"]), 0x1E1FF8: play, 0x1BBCD4: find_action,
           0x5B3938: motion, 0x1E2360: order, 0x257D00: lambda: say(f"shakes '{guest.said(guest.arg(1))}' {row(floats(0, 1, 2))}"), 0x1C5E0C: lambda: now["statue"], 0x1C5428: section, 0x1D1240: lambda: 0,
           0x1D1230: number, 0x1D1318: lambda: uc.mem_write(guest.arg(1), b"RAM\0") or 0, 0x1D1378: lambda: say(f"sets NumRams {word(guest.arg(1)):x} in {'RAM' if now['section'] == RAMS else '?'}"),
           0x1E4CD4: lambda: say(f"sets NextAttack {guest.text_at(guest.arg(1)).decode()} in {'Params' if now['section'] == PARAMS else '?'}"), 0x1E4C84: lambda: 0, 0x1D412C: lambda: 0,
@@ -137,6 +145,13 @@ class Original:
         guest.put(scenario + 0x4D8, room(0x10))
         self.entity, self.other, self.her, self.statue = (room(0x1C8) for _ in range(4))
         self.ai, self.settings, self.attack, self.its, self.moves, self.chase = room(0xAEC), room(0x354), room(0x24), room(0x94), room(0x3F4), room(0x8C)
+        self.jump, self.jump_so, self.stomp, self.stomp_so, self.part = room(0x24), room(0x90), room(0x14), room(0x84), room(0xD8)
+        guest.put(self.jump, 0x6D7BA0, 0, self.entity, self.jump_so, self.jump_so)
+        guest.put(self.jump_so + 0x84, guest.name(b"attackjumpfront"), 6)
+        guest.put(self.stomp, 0x6D8F68, 0, self.entity, self.stomp_so, self.stomp_so)
+        guest.put(self.stomp_so + 0x20, guest.name(b"attackstomp"))
+        guest.put(self.stomp_so, 0x6DF500)
+        guest.put(self.entity + 0x190, self.part)
         self.navigation, self.colliders, self.kind, self.touched = room(0x40), room(0x94), room(4), room(0x90)
         now.update(animations=[room(0x34) for _ in range(3)], values=room(0x5C), entries=room(0x20), kind=self.kind, near=room(0x90), pose=room(0x40), shape=room(0x90), actions={})
         guest.put(now["shape"], table := room(0x20))
@@ -201,16 +216,18 @@ class Original:
             now["moves"] = given
         elif what == "settings":
             at = room(0x354)
-            guest.new_name(at + 0x194 + 0x70, b"")
-            guest.put(at + 0x194 + 0x24, guest.name(b""))
-            guest.put(at + 0x194 + 0x18, 0, guest.ALLOCATOR, guest.name(b""), guest.name(b""))
-            guest.put(at + 0x194 + 0x14, 4, 0, guest.ALLOCATOR)
             guest.put(0x77C4A0 + 8, 0x390094)
-            guest.call(0x437F40, at)
-            its = at + 0x194
-            preset = word(word(its + 8))
-            out.append(f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' {byte(its + 0x28)} {word(its + 0x68):x} presets {word(its + 0xC)}")
-            out.append(f"preset {row(guest.words(preset + 0x18, 10))} {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)}")
+            for sets_up, its in ((0x437F40, at + 0x194), (0x437FCC, at + 0x228), (0x43805C, at + 0x2B8)):
+                guest.new_name(its + 0x70, b"")
+                guest.put(its + 0x24, guest.name(b""))
+                guest.put(its + 0x18, 0, guest.ALLOCATOR, guest.name(b""), guest.name(b""))
+                guest.put(its + 0x14, 4, 0, guest.ALLOCATOR)
+                guest.call(sets_up, at)
+                preset = word(word(its + 8))
+                out.append(f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' {byte(its + 0x28)} {word(its + 0x68):x} presets {word(its + 0xC)}")
+                out.append(f"preset {row(guest.words(preset + 0x18, 10))} {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)}")
+            its = answers(0x4324C0, 0)
+            out.append(f"jump '{guest.said(its + 0x84)}' {word(its + 0x88)} {byte(its + 0x8C)} {byte(its + 0x8D)}")
         elif what == "scene":
             self.scene(ACTIONS[given[0]], *given[1:])
         elif what == "around":
@@ -238,6 +255,30 @@ class Original:
             guest.call(0x3A2A94, attack)
             shows = True
             out.append(f"rams {word(attack + 0x14)}")
+        elif what == "takes off":
+            guest.call(0x3B0FD0, self.jump)
+            shows = True
+        elif what == "comes down":
+            inside, jumps, is_over, before, side, now["safe"], has_life, until, hurt, asked = given
+            uc.mem_write(ai + 0x974, bytes([inside]))
+            guest.put(self.jump + 0x14, jumps, is_over, before, side)
+            guest.put(self.her + 0x12C, self.touched if has_life else 0)
+            uc.mem_write(self.jump_so + 0x8C, bytes([until]))
+            uc.mem_write(self.part + 0xD4, bytes([hurt]))
+            now["asked"] = asked or None
+            guest.call(0x3B116C, self.jump)
+            shows = True
+            out.append(f"jumps {word(self.jump + 0x14)} {byte(self.jump + 0x18)} {row(guest.words(self.jump + 0x1C, 2))}")
+            guest.call(0x3B18A8, self.jump)
+            out.append(f"begins {word(self.jump + 0x14)} {byte(self.jump + 0x18)} {row(guest.words(self.jump + 0x1C, 2))}")
+        elif what == "stomp":
+            now["plays"]["feet"] = ACTIONS[given[0]]
+            guest.call(0x5BEEF8, self.stomp, entity)
+            out.append(f"action '{guest.said(uc.reg_read(guest.R[0]))}'")
+        elif what == "waves":
+            uc.mem_write(self.jump_so + 0x8D, bytes([1]))
+            guest.call(0x3B17A0, self.jump)
+            guest.call(0x3C3BC0, self.stomp)
         elif what == "ends":
             now["asked"] = given[0] or None
             guest.call(0x3A2C84, attack)
@@ -323,7 +364,7 @@ def requests(rng):
         ends = sorted(round(each) for each in ends)
         landmarks = [bits(each + a((0, 0, -200, 200))) for each in (x - a((100, 159, 1500, 900)), x + a((100, 159, 1500, 900)))]
         yield ("around", a((1, 1, 1, 1, 1, 1, 0, 2)), int(rng.random() < 0.8), bits(ends[0]), bits(ends[1]), int(rng.random() < 0.6), int(rng.random() < 0.6), *landmarks)
-        what = a(("begins", "rams", "met", "met", "met", "met", "over", "over", "ends", "arena", "feet", "feet", "feet", "event", "hit", "hit", "hit", "ignores", "ignores", "step", "box", "roll", "roll", "chase"))
+        what = a(("takes off", "takes off", "comes down", "comes down", "comes down", "comes down", "stomp", "waves", "begins", "rams", "met", "met", "met", "met", "over", "over", "ends", "arena", "feet", "feet", "feet", "event", "hit", "hit", "hit", "ignores", "ignores", "step", "box", "roll", "roll", "chase"))
         if what in ("begins", "rams", "arena"):
             yield (what,)
             yield ("there",)
@@ -334,6 +375,14 @@ def requests(rng):
             yield ("there",)
         elif what == "ends":
             yield what, a((0, 0xFFFFFFFF, 1, 2, 3))
+        elif what == "comes down":
+            sides = lambda: bits(a((0, 1, -1)))                                          # noqa: E731
+            yield (what, int(rng.random() < 0.9), a((1, 2, 5, 6, 7)), int(rng.random() < 0.1), sides(), sides(), int(rng.random() < 0.1), int(rng.random() < 0.95), int(rng.random() < 0.3), int(rng.random() < 0.5),
+                   a((0, 0, 1, 2, 0xFFFFFFFF)))
+        elif what == "stomp":
+            yield what, a((0, 13, 13, 7))
+        elif what in ("takes off", "waves"):
+            yield (what,)
         elif what == "feet":
             yield what, int(rng.random() < 0.3)
         elif what == "event":
@@ -370,7 +419,7 @@ def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
-        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        print(*(each.replace(" ", "_") if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
         said = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             said.append(its.rstrip("\n"))
@@ -390,7 +439,8 @@ def main():
                 raise SystemExit(f"request {count}: {line}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
     for case in ("turned back", "turned", "nothing", "over: ball plays 'attackraminit'", "over: feet plays 'mb2relax'", "over: feet plays 'mb2turn'", "feet: feet plays 'intro'", "feet: feet plays 'mb2stunned'",
                  "hit: feet plays 'mb2stunned'", "hit: feet plays 'mb2stunnedback'", "hit: ball plays 'intro'", "hit: answer 1", "hit: answer 7", "ignores: ignores 1", "ignores: ignores 0", "step: ball plays 'intro'",
-                 "step: statue plays 'intro'", "event: statue plays 'impacthard'", "ends: sets NumRams ffffffff", "ends: sets NextAttack JUMP", "arena: in the arena"):
+                 "step: statue plays 'intro'", "event: statue plays 'impacthard'", "ends: sets NumRams ffffffff", "ends: sets NextAttack JUMP", "arena: in the arena", "takes off: ball plays 'attackjumpfront'",
+                 "comes down: ball plays 'relax'", "comes down: sets NumRams 1", "comes down: feet plays 'mb2relax'", "stomp: action 'attackstomp'", "waves: wave 'floorshockwave' 42480000"):
         if found[case] < 8:
             raise SystemExit(f"hardly any case of {case}: {found[case]}\n{found}")
     print(f"{count} requests alike; at a wall he turned {found['turned']} times and {found['turned back']} times back")

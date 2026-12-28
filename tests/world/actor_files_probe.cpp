@@ -204,7 +204,8 @@ void show_part(const CCharClassComponent& part) {
     }
     if (const auto* const p = dynamic_cast<const CCharClassArachnusBallAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
-        show(p->m_ram.m_wall, p->m_ram.m_wall_back, p->m_ram.m_far, p->m_ram.m_most_rams, p->m_other, p->m_brakes_from, p->m_to_feet, p->m_to_feet_turned, p->m_to_feet_hit, p->m_to_feet_hit_back);
+        show(p->m_ram.m_wall, p->m_ram.m_wall_back, p->m_ram.m_far, p->m_ram.m_most_rams, p->m_other, p->m_brakes_from, p->m_to_feet, p->m_to_feet_turned, p->m_to_feet_hit, p->m_to_feet_hit_back, p->m_jump.m_jump,
+             p->m_jump.m_most_jumps, p->m_jump.m_until_it_hurt, p->m_jump.m_makes_waves);
     }
     if (const auto* const p = dynamic_cast<const CCharClassArachnusAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };

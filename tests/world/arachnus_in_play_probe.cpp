@@ -1,6 +1,7 @@
-// The game itself, without a window, with Arachnus in Area 2: Samus shoots her way in, he wakes and gets on his feet; his wave hurts her, he rolls up and rams, gets up, jumps into a stomp, a bomb of hers
-// puts him back on his feet, and his fire hurts her; she loses to him and fights again, also from a save made before; she wins by her shots, takes the Spring Ball, and gets out by the level's own way. All he
-// does he does by himself. All she does is done with the keys, but that she is put near him or far from him, gets weapons and energy, and that his life is cut short.
+// The game itself, without a window, with Arachnus in Area 2: Samus shoots her way in, he wakes and gets on his feet; his wave hurts her, he rolls up and rams, gets up, and stomps with a wave that hurts her. The
+// fight goes on by itself for rounds more, with his jumps as a ball; his fire hurts her, and a bomb of hers puts the ball on his feet. She loses to him and fights again, also from a save made before; she wins by
+// her shots, takes the Spring Ball, and gets out by the level's own way. All he does he does by himself. All she does is done with the keys, but that she is put near him or far from him, gets weapons and energy,
+// and that his life is cut short.
 #include <cmath>
 #include <set>
 
@@ -125,7 +126,7 @@ const CEntity* sent(const char* actor) {
 void lays_bombs(uint32_t since) {
     if (!is_ball()) return press(since < 6 || (since > 40 && since % 16 < 8) ? std::vector{kDown} : kNone);
     const Ball it = ball();
-    if (since % 12 == 0) stands_at(her(), it.x() + 100 * (it.own->place.angles().y > 0 ? 1.0f : -1.0f), kGround);
+    if (since % 12 == 0) stands_at(her(), std::clamp(it.x() + 100 * (it.own->place.angles().y > 0 ? 1.0f : -1.0f), -2930.0f, -1070.0f), kGround);
     press(pulse(since, kNone, kFires, 6));
 }
 
@@ -134,14 +135,8 @@ bool is_hurt_by(uint32_t since, const char* actor, const char* action, const std
     static bool did = false;
     static float farthest = 0;
     if (since == 0) did = false, farthest = 0;
-    static uint32_t lies = 0;
     const Feet it = feet();
-    if (!it.own->on) {                               // until he comes to it: he rams, or lies there until a bomb hits him
-        if (since == 0 || plays(ball().own) != "relax") lies = since;
-        since == lies ? press(kNone) : lays_bombs(since - lies);
-        if (since == lies && std::fabs(here().x + 2400) > 150) in_the_middle();
-        return has_full_energy(), false;
-    }
+    if (!it.own->on) return has_full_energy(), press(is_ball() ? pulse(since, kNone, kUp, 10) : kNone), false;   // until he gets up
     if (is_ball()) return has_full_energy(), press(pulse(since, kNone, kUp, 10)), false;
     press(kNone);
     const CEntity* const shot = sent(actor);
@@ -263,19 +258,59 @@ const Part kParts[] = {
         return true;
     }},
     {"he stomps", 600, [](uint32_t since) {
-        static bool did = false;
-        has_full_energy();
+        static bool did = false, is_down = false;
+        static float least = 599;
+        if (since == 0) did = is_down = false, least = 599;
         press(kNone);
         did |= plays(feet().own).starts_with("attackstomp");
-        if (feet().own->on && since % 50 == 0) stands_at(her(), feet().x() < -2000 ? -1400 : -2600, kGround);
-        if (!ball().own->on) return false;
-        check(did && !feet().own->on, "after as many attacks as he makes on his feet he jumps, and is the ball");
+        if (feet().own->on) {
+            has_full_energy();
+            if (since % 50 == 0) stands_at(her(), feet().x() < -2000 ? -1400 : -2600, kGround);
+            return false;
+        }
+        const CEntity* const wave = sent("floorshockwave");
+        if (!wave && !is_down) return stands_at(her(), std::clamp(ball().x() + (ball().x() < -2000 ? 300 : -300), -2930.0f, -1070.0f), kGround), false;
+        if (!is_down) std::printf("  the wave begins at %.0f %.0f, she is %.0f off and has %.0f\n", double(wave->place.place().x), double(wave->place.place().y), double(std::fabs(here().x - wave->place.place().x)), double(energy()));
+        is_down = true;
+        least = std::min(least, energy());
+        if (wave) return false;
+        check(did, "after as many attacks as he makes on his feet he jumps, and is the ball");
+        std::printf("  the wave took %.0f\n", double(599 - least));
+        check(least < 599, "a wave runs along the floor from where he comes down, and hurts her");
         return true;
     }},
-    {"a bomb", 900, [](uint32_t since) {
+    {"two more rounds", 6000, [](uint32_t since) {
+        static uint32_t rounds = 0, jumps = 0, most_jumps = 0, rams = 0, stomps = 0;
+        static bool was_up = false;
+        static std::string before;
+        if (since == 0) rounds = jumps = most_jumps = rams = stomps = 0, was_up = false, before.clear();
+        has_full_energy();
+        press(is_ball() ? pulse(since, kNone, kUp, 10) : kNone);
+        const bool is_up = feet().own->on;
+        const std::string now = plays(is_up ? feet().own : ball().own);
+        if (now != before) {
+            std::printf("  %u: %s\n", since, now.c_str());
+            if (now == "attackraminit") ++rams;
+            if (now == "attackjumpfront") ++jumps;
+            if (now.starts_with("attackstomp")) ++stomps;
+            before = now;
+        }
+        if (is_up && !was_up) ++rounds, most_jumps = std::max(most_jumps, jumps), jumps = 0;
+        was_up = is_up;
+        if (rounds < 4) return false;
+        std::printf("  %u rams, %u jumps in a row at most, %u stomps\n", rams, most_jumps, stomps);
+        check(rams > 0 && stomps > 0, "round after round goes on by itself, as the ball and on his feet");
+        check(most_jumps > 0, "and as the ball he jumps too");
+        return true;
+    }},
+    {"his fire", 4000, [](uint32_t since) { return is_hurt_by(since, "arachnusfiresplash", "attackfiresplash", "his fire comes down where she stands and hurts her"); }},
+    {"a bomb", 1500, [](uint32_t since) {
         static float had = 0;
         has_full_energy();
-        if (since == 0) has_bombs(), had = feet().life->life();
+        static bool was_ball = false;
+        if (since == 0) has_bombs(), was_ball = false;
+        if (!was_ball && feet().own->on) return press(is_ball() ? pulse(since, kNone, kUp, 10) : kNone), had = feet().life->life(), false;
+        was_ball = true;
         if (feet().own->on) {
             const std::string now = plays(feet().own);
             std::printf("  after %u steps he plays %s\n", since, now.c_str());
@@ -285,7 +320,6 @@ const Part kParts[] = {
         }
         return lays_bombs(since), false;
     }},
-    {"his fire", 4000, [](uint32_t since) { return is_hurt_by(since, "arachnusfiresplash", "attackfiresplash", "his fire comes down where she stands and hurts her"); }},
     {"she loses", 900, [](uint32_t since) {
         static uint32_t died = 0;
         if (since == 0) life_of(her())->set_life(1, false);
@@ -427,4 +461,4 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main() { return play(12000, 43); }
+int main() { return play(12000, 46); }

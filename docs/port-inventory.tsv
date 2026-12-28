@@ -8275,8 +8275,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CF158	392	60		701	samus	high	class 00790418: constructor	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CF2E0	16			701	samus	high	class 00790418: vtable			
 002CF2F0	4				unknown	none	no evidence			
-002CF2F4	228	36			unknown	none	no evidence			
-002CF3D8	800	4			unknown	none	no evidence			
+002CF2F4	228	36			unknown	none	no evidence	src/game/world/shock_wave.h ShockWave	shock_wave arachnus_in_play	
+002CF3D8	800	4			unknown	none	no evidence	src/game/world/shock_wave.h ShockWave	shock_wave arachnus_in_play	
 002CF6F8	76	4	create	108	enemies	high	class 00779C90: create			
 002CF744	16	4		108	enemies	high	class 00779C90: vtable	src/game/world/ai_states.h CAIInitialState::own_name	ai	
 002CF754	4		fields	108	enemies	high	class 00779C90: fields			
@@ -9502,7 +9502,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030F468	236	24		907	engine	high	file 907: between 0030F2E4 and 0030F554	src/game/world/faction_component.cpp CFactionComponent::set_params	projectiles	
 0030F554	92	8	create	907	engine	high	class 0079AA48: create	src/game/world/faction_component.cpp	registrations	
 0030F5B0	4		fields	907	engine	high	class 0079AA48: fields	src/game/world/faction_component.h CFactionComponent::declare	registrations	
-0030F5B4	56	16		907	engine	high	file 907: reads its variable 0079AB28			
+0030F5B4	56	16		907	engine	high	file 907: reads its variable 0079AB28	src/game/world/shock_wave.cpp	shock_wave arachnus_in_play	
 0030F5EC	612	16		907	engine	high	class 0079AA48: vtable			
 0030F850	4			907	engine	high	class 0079AA48: vtable			
 0030F854	264	16		907	engine	high	class 0079AA48: vtable	src/game/world/faction_component.cpp CFactionComponent::set_params	projectiles	
@@ -10832,21 +10832,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036EADC	8			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAE4	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level samus_low_edges samus_low_edges_in_first_level	
-0036F408	152	12	create	742	world	high	class 00791E7C: create			
-0036F4A0	608	36		742	world	high	file 742: reads its variable 00791E7C			
-0036F700	4			678	world	high	class 0078F14C: vtable			0036F704
-0036F704	8			742	world	high	class 00791E7C: vtable			
-0036F70C	248	8		742	world	high	class 00791E7C: vtable			
-0036F804	4		fields	742	world	high	class 00791E7C: fields			
-0036F808	588	24			world	likely	related code 1.00, strength 2.0: neighbors			
-0036FA54	360	16			world	likely	related code 1.00, strength 2.3: callers, neighbors			
-0036FBBC	1040	44			world	weak	related code 0.60, strength 3.5: neighbors, callers			
-0036FFCC	312	12			world	likely	related code 0.92, strength 2.8: callers, neighbors			
-00370104	4			678	world	high	class 0078F14C: vtable			00370108
-00370108	704	12		742	world	high	class 00791E7C: vtable			
-003703C8	112	12		742	world	high	class 00791E7C: constructor			
-00370438	228	12		742	world	high	class 00791E7C: vtable			
-0037051C	216	12		742	world	high	class 00791E7C: vtable			
+0036F408	152	12	create	742	world	high	class 00791E7C: create	src/game/world/shock_wave.h		
+0036F4A0	608	36		742	world	high	file 742: reads its variable 00791E7C	src/game/world/shock_wave.cpp send_shock_wave	arachnus_in_play	
+0036F700	4			678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h		0036F704
+0036F704	8			742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.h		
+0036F70C	248	8		742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.cpp CShockWaveComponent::renew	shock_wave arachnus_in_play	
+0036F804	4		fields	742	world	high	class 00791E7C: fields	src/game/world/shock_wave.h CShockWaveComponent::declare	registrations	
+0036F808	588	24			world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::middle	shock_wave arachnus_in_play	
+0036FA54	360	16			world	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::send	shock_wave arachnus_in_play	
+0036FBBC	1040	44			world	weak	related code 0.60, strength 3.5: neighbors, callers	src/game/world/shock_wave.cpp CShockWaveComponent::hurt_side	shock_wave arachnus_in_play	
+0036FFCC	312	12			world	likely	related code 0.92, strength 2.8: callers, neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::reaches	shock_wave arachnus_in_play	
+00370104	4			678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h CShockWaveComponent::declare	registrations	00370108
+00370108	704	12		742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.cpp CShockWaveComponent::step	shock_wave arachnus_in_play	
+003703C8	112	12		742	world	high	class 00791E7C: constructor	src/game/world/shock_wave.h CShockWaveComponent	shock_wave arachnus_in_play	
+00370438	228	12		742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.h		
+0037051C	216	12		742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.h		
 003705F4	4			805	enemies	high	class 0079422C: vtable			
 003705F8	84	4	create	805	enemies	high	class 0079422C: create			
 0037064C	316	32		805	enemies	high	file 805: reads its variable 00794258			
@@ -11910,20 +11910,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B0F3C	32	4			unknown	none	no evidence			
 003B0F5C	4				bosses	likely	related code 0.91, strength 2.0: callers, neighbors			003B0F60
 003B0F60	4				unknown	none	no evidence			
-003B0F64	96	8	create	323	bosses	high	class 00781DA4: create			
-003B0FC4	4			323	bosses	high	class 00781DA4: vtable			
-003B0FC8	4		fields	323	bosses	high	class 00781DA4: fields			
-003B0FCC	4			323	bosses	high	class 00781DA4: vtable			
-003B0FD0	412	8		323	bosses	high	class 00781DA4: vtable			
-003B116C	1588	28		323	bosses	high	class 00781DA4: vtable			
-003B17A0	256	20		323	bosses	high	file 323: between 003B116C and 003B18A0			
-003B18A0	4			323	bosses	high	class 00781DA4: vtable			
-003B18A4	4			323	bosses	high	class 00781DA4: vtable			
-003B18A8	36	4		323	bosses	high	class 00781DA4: vtable			
-003B18CC	56			323	bosses	high	class 00781DA4: vtable			
-003B1904	56	8		323	bosses	high	class 00781DA4: sets its vtable			
-003B193C	16			323	bosses	high	class 00781DA4: vtable			
-003B194C	4			323	bosses	high	class 00781DA4: vtable			
+003B0F64	96	8	create	323	bosses	high	class 00781DA4: create	src/game/world/arachnus_ball.h		
+003B0FC4	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
+003B0FC8	4		fields	323	bosses	high	class 00781DA4: fields	src/game/world/arachnus_ball.h CArachnusBallJumpAttack::declare	registrations	
+003B0FCC	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
+003B0FD0	412	8		323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::event_148	arachnus_ball arachnus_in_play	
+003B116C	1588	28		323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::event_142	arachnus_ball arachnus_in_play	
+003B17A0	256	20		323	bosses	high	file 323: between 003B116C and 003B18A0	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::wave	arachnus_ball arachnus_in_play	
+003B18A0	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
+003B18A4	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
+003B18A8	36	4		323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::begins	arachnus_ball arachnus_in_play	
+003B18CC	56			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.cpp CArachnusBallJumpAttack::take_settings	arachnus_in_play	
+003B1904	56	8		323	bosses	high	class 00781DA4: sets its vtable	src/game/world/arachnus_ball.h		
+003B193C	16			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
+003B194C	4			323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
 003B1950	68	8	create	342	enemies	high	class 00782808: create			
 003B1994	4		fields	342	enemies	high	class 00782808: fields			
 003B1998	20			342	enemies	high	file 342: between 003B1994 and 003B19AC			
@@ -12252,18 +12252,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C3AB8	4			330	bosses	high	file 330: between 003C3988 and 003C3AF4			
 003C3ABC	56			330	bosses	high	file 330: between 003C3988 and 003C3AF4	src/game/world/arachnus_ball.cpp CArachnusBallAIComponent::came_from_point	arachnus_in_play	
 003C3AF4	116	4		330	bosses	high	class 00782178: vtable			
-003C3B68	76	4	create	325	bosses	high	class 00781EBC: create			
-003C3BB4	4		fields	325	bosses	high	class 00781EBC: fields			
-003C3BB8	4			325	bosses	high	class 00781EBC: vtable			
-003C3BBC	4			325	bosses	high	class 00781EBC: vtable			
-003C3BC0	252	24		325	bosses	high	file 325: between 003C3BBC and 003C3CBC			
-003C3CBC	4			325	bosses	high	class 00781EBC: vtable			
-003C3CC0	4			325	bosses	high	class 00781EBC: vtable			
-003C3CC4	4			325	bosses	high	class 00781EBC: vtable			
-003C3CC8	56			325	bosses	high	class 00781EBC: vtable			
-003C3D00	32	4		325	bosses	high	class 00781EBC: sets its vtable			
-003C3D20	16			325	bosses	high	class 00781EBC: vtable			
-003C3D30	4			325	bosses	high	class 00781EBC: vtable			
+003C3B68	76	4	create	325	bosses	high	class 00781EBC: create	src/game/world/arachnus_ball.h		
+003C3BB4	4		fields	325	bosses	high	class 00781EBC: fields	src/game/world/arachnus_ball.h CArachnusBallStompAttack::declare	registrations	
+003C3BB8	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3BBC	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3BC0	252	24		325	bosses	high	file 325: between 003C3BBC and 003C3CBC	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::wave	arachnus_ball arachnus_in_play	
+003C3CBC	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3CC0	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3CC4	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3CC8	56			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::take_settings	arachnus_in_play	
+003C3D00	32	4		325	bosses	high	class 00781EBC: sets its vtable	src/game/world/arachnus_ball.h		
+003C3D20	16			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
+003C3D30	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3D34	68	8	create	348	enemies	high	class 00782B78: create			
 003C3D78	4		fields	348	enemies	high	class 00782B78: fields			
 003C3D7C	20			348	enemies	high	file 348: between 003C3D78 and 003C3D90			
@@ -12338,12 +12338,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C7B78	140	4		783	bosses	high	file 783: between 003C7AC4 and 003C7C04			
 003C7C04	476	40		783	bosses	high	file 783: reads its variable 00793658			
 003C7DE0	16			783	bosses	high	class 0079362C: vtable			
-003C7DF0	64	4	create	678	world	high	class 0078F14C: create			
-003C7E30	4		fields	678	world	high	class 0078F14C: fields			
-003C7E34	136	16		678	world	high	file 678: between 003C7E30 and 003C80A0			
-003C7EBC	28	4		678	world	high	file 678: between 003C7E30 and 003C80A0			
-003C7ED8	456	12		678	world	high	file 678: between 003C7E30 and 003C80A0			
-003C80A0	16			678	world	high	class 0078F14C: vtable			
+003C7DF0	64	4	create	678	world	high	class 0078F14C: create	src/game/world/shock_wave.h		
+003C7E30	4		fields	678	world	high	class 0078F14C: fields	src/game/world/shock_wave.h CFloorShockWaveComponent::declare	registrations	
+003C7E34	136	16		678	world	high	file 678: between 003C7E30 and 003C80A0	src/game/world/shock_wave.h CFloorShockWaveComponent::middle	shock_wave arachnus_in_play	
+003C7EBC	28	4		678	world	high	file 678: between 003C7E30 and 003C80A0	src/game/world/shock_wave.cpp CFloorShockWaveComponent::send	shock_wave arachnus_in_play	
+003C7ED8	456	12		678	world	high	file 678: between 003C7E30 and 003C80A0	src/game/world/shock_wave.cpp CFloorShockWaveComponent::reaches	shock_wave arachnus_in_play	
+003C80A0	16			678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h		
 003C80B0	124	4			world	weak	related code 0.62, strength 2.5: neighbors, callees	src/game/world/drops_in_play.cpp FlyingDrops::take_all	drops_taken	
 003C812C	464	16		845	world	high	file 845: reads its variable 00798BC0	src/game/world/drop_looks.cpp take_picture	drop_looks	
 003C82FC	8		create	845	world	high	class 00798C64: create			
@@ -14370,11 +14370,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00432450	36	4		745	world	high	class 00792020: vtable			
 00432474	24	4			unknown	none	no evidence			
 0043248C	52				unknown	none	no evidence			
-004324C0	104	8	create	326	bosses	high	class 00781F48: create			
-00432528	4		fields	326	bosses	high	class 00781F48: fields			
-0043252C	72	20		326	bosses	high	class 00781F48: sets its vtable			
-00432574	36	4		326	bosses	high	class 00781F48: vtable			
-00432598	32	4		326	bosses	high	class 00781F48: vtable			
+004324C0	104	8	create	326	bosses	high	class 00781F48: create	src/game/world/arachnus_ball.h CCharClassArachnusBallJumpAttack	arachnus_ball arachnus_in_play	
+00432528	4		fields	326	bosses	high	class 00781F48: fields	src/game/world/arachnus_ball.h CCharClassArachnusBallJumpAttack::declare	registrations	
+0043252C	72	20		326	bosses	high	class 00781F48: sets its vtable	src/game/world/arachnus_ball.h		
+00432574	36	4		326	bosses	high	class 00781F48: vtable	src/game/world/arachnus_ball.h		
+00432598	32	4		326	bosses	high	class 00781F48: vtable	src/game/world/arachnus_ball.h		
 004325B8	64	4	create	343	enemies	high	class 00782894: create			
 004325F8	4		fields	343	enemies	high	class 00782894: fields			
 004325FC	16			343	enemies	high	class 00782894: vtable			
@@ -14513,16 +14513,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00437CA8	200	12	create	332	bosses	high	class 00782290: create	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::set_defaults	actor_files arachnus_in_play	
 00437D70	464	272	fields	332	bosses	high	class 00782290: fields	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::declare	registrations actor_files	
 00437F40	140	24		332	bosses	high	file 332: between 00437D70 and 004380E8	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::add_attacks	arachnus_ball	
-00437FCC	144	28		332	bosses	high	file 332: between 00437D70 and 004380E8			
-0043805C	140	24		332	bosses	high	file 332: between 00437D70 and 004380E8			
+00437FCC	144	28		332	bosses	high	file 332: between 00437D70 and 004380E8	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::add_attacks	arachnus_ball arachnus_in_play	
+0043805C	140	24		332	bosses	high	file 332: between 00437D70 and 004380E8	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::add_attacks	arachnus_ball arachnus_in_play	
 004380E8	4			332	bosses	high	class 00782290: vtable			
 004380EC	156	12		332	bosses	high	class 00782290: sets its vtable			
 00438188	92	4		332	bosses	high	class 00782290: vtable			
-004381E4	64	4	create	328	bosses	high	class 00782060: create			
-00438224	4		fields	328	bosses	high	class 00782060: fields			
-00438228	24	4		328	bosses	high	class 00782060: sets its vtable			
-00438240	16			328	bosses	high	class 00782060: vtable			
-00438250	4			328	bosses	high	class 00782060: vtable			
+004381E4	64	4	create	328	bosses	high	class 00782060: create	src/game/world/arachnus_ball.h		
+00438224	4		fields	328	bosses	high	class 00782060: fields	src/game/world/arachnus_ball.h CCharClassArachnusBallStompAttack::declare	registrations	
+00438228	24	4		328	bosses	high	class 00782060: sets its vtable	src/game/world/arachnus_ball.h		
+00438240	16			328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
+00438250	4			328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
 00438254	64	4	create	349	enemies	high	class 00782C04: create			
 00438294	4		fields	349	enemies	high	class 00782C04: fields			
 00438298	16			349	enemies	high	class 00782C04: vtable			
@@ -16822,7 +16822,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538A98	84				unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 00538AEC	260	4			unknown	none	no evidence			
 00538BF0	228	8			unknown	none	no evidence			
-00538CD4	192				world	weak	related code 1.00, strength 1.5: callers			
+00538CD4	192				world	weak	related code 1.00, strength 1.5: callers	src/game/world/shock_wave.cpp	shock_wave arachnus_in_play	
 00538D94	216				unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::within	bombs_into_blocks	
 00538E6C	364	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 00538FD8	504	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
@@ -19057,7 +19057,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B7078	12	4	returns constant	545	enemies	high	class 0078A0F0: vtable			
 005B7084	12	4	returns constant	582	enemies	high	class 0078B5FC: vtable			
 005B7090	8				unknown	none	no evidence			
-005B7098	12	4	returns constant	742	world	high	class 00791E7C: vtable			
+005B7098	12	4	returns constant	742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.h		
 005B70A4	12	4	returns constant	805	enemies	high	class 0079422C: vtable			
 005B70B0	180	4		165	enemies	high	class 0077C644: vtable			
 005B7164	12	4	returns constant	165	enemies	high	class 0077C644: vtable			
@@ -19257,7 +19257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCCD8	12	4	returns constant	765	world	high	class 00792C0C: vtable			
 005BCCE4	12	4	returns constant	124	graphics-engine	high	class 0077A44C: vtable			
 005BCCF0	4			323	bosses	high	class 00781DA4: vtable			
-005BCCF4	12	4	returns constant	323	bosses	high	class 00781DA4: vtable			
+005BCCF4	12	4	returns constant	323	bosses	high	class 00781DA4: vtable	src/game/world/arachnus_ball.h		
 005BCD00	12	4	returns constant	342	enemies	high	class 00782808: vtable			
 005BCD0C	12	4	returns constant	647	graphics-engine	high	class 0078DBF8: vtable			
 005BCD18	8				unknown	none	no evidence			
@@ -19326,8 +19326,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BEEE0	8				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/arachnus_ball.h CArachnusBallAIComponent::may_be_held		
 005BEEE8	12	4	returns constant	330	bosses	high	class 00782178: vtable			
 005BEEF4	4			325	bosses	high	class 00781EBC: vtable			
-005BEEF8	112	4		325	bosses	high	class 00781EBC: vtable			
-005BEF68	12	4	returns constant	325	bosses	high	class 00781EBC: vtable			
+005BEEF8	112	4		325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::action	arachnus_ball arachnus_in_play	
+005BEF68	12	4	returns constant	325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 005BEF74	12	4	returns constant	348	enemies	high	class 00782B78: vtable			
 005BEF80	140	4		350	enemies	high	class 00782C90: vtable			
 005BF00C	656	24		350	enemies	high	file 350: between 005BEF80 and 005BF29C			
@@ -19344,7 +19344,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BF61C	12	4	returns constant	758	world	high	class 0079279C: vtable			
 005BF628	124	16			unknown	none	no evidence			
 005BF6A4	12	4	returns constant	783	bosses	high	class 0079362C: vtable			
-005BF6B0	12	4	returns constant	678	world	high	class 0078F14C: vtable			
+005BF6B0	12	4	returns constant	678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h		
 005BF6BC	12	4	returns constant	845	world	high	class 00798C64: vtable			
 005BF6C8	500	8			unknown	none	no evidence			
 005BF8BC	12	4	returns constant	494	enemies	high	class 00788218: vtable			
@@ -19721,7 +19721,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8978	12	4	returns constant	753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.h CTutorialMissileAimingComponent::get_class	tutorials scripts_in_play	
 005C8984	12	4	returns constant	745	world	high	class 00792090: vtable			
 005C8990	12	4	returns constant	745	world	high	class 00792020: vtable			
-005C899C	12	4	returns constant	326	bosses	high	class 00781F48: vtable			
+005C899C	12	4	returns constant	326	bosses	high	class 00781F48: vtable	src/game/world/arachnus_ball.h		
 005C89A8	8			343	enemies	high	class 00782894: vtable			
 005C89B0	12	4	returns constant	343	enemies	high	class 00782894: vtable			
 005C89BC	276	140		361	enemies	high	class 007832B4: vtable			
@@ -19753,7 +19753,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9400	108	4		332	bosses	high	class 00782290: vtable	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::ignores	arachnus_ball	
 005C946C	344	8		332	bosses	high	class 00782290: vtable	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::fight_box	arachnus_ball arachnus_in_play	
 005C95C4	12	4	returns constant	332	bosses	high	class 00782290: vtable			
-005C95D0	12	4	returns constant	328	bosses	high	class 00782060: vtable			
+005C95D0	12	4	returns constant	328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
 005C95DC	32	4		349	enemies	high	class 00782C04: vtable			
 005C95FC	12	4	returns constant	349	enemies	high	class 00782C04: vtable			
 005C9608	12	4	returns constant	351	enemies	high	class 00782D1C: vtable			
@@ -20082,7 +20082,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DE1E4	52				collision	likely	related code 0.93, strength 2.1: callers			
 005DE218	396	16			unknown	none	no evidence	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005DE3A4	40				enemies	weak	related code 0.71, strength 1.8: callers			
-005DE3CC	32				unknown	none	no evidence			
+005DE3CC	32				unknown	none	no evidence	src/game/world/shock_wave.cpp	shock_wave arachnus_in_play	
 005DE3EC	588	24			unknown	none	no evidence	src/game/collision/space.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DE638	1208	28			unknown	none	no evidence	src/game/collision/space.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DEAF0	12	4	returns constant	837	world	high	class 007987B8: vtable			

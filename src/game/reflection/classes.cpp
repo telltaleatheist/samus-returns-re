@@ -120,6 +120,7 @@
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 #include "game/world/special_energy_component.h"
+#include "game/world/shock_wave.h"
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
@@ -291,8 +292,12 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
         &game::CCharClassBaseAlphaAIComponent::s_class,
+        &game::CArachnusBallJumpAttack::s_class,
         &game::CArachnusBallRamAttack::s_class,
+        &game::CArachnusBallStompAttack::s_class,
+        &game::CCharClassArachnusBallJumpAttack::s_class,
         &game::CCharClassArachnusBallRamAttack::s_class,
+        &game::CCharClassArachnusBallStompAttack::s_class,
         &game::CArachnusBallChaseTargetAction::s_class,
         &game::CArachnusBallAIComponent::s_class,
         &game::CArachnusBallMovement::s_class,
@@ -420,6 +425,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassDropComponent::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CDropComponent::s_class,
+        &game::CFloorShockWaveComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,
         &game::CCharClassFrozenComponent::s_class,
         &game::CTunableFrozenComponent::s_class,
@@ -488,6 +494,7 @@ std::span<CClass* const> all_classes() {
         &game::CSamusMovement::s_class,
         &game::CCharClassSceneModelAnimationComponent::s_class,
         &game::CSceneModelAnimationComponent::s_class,
+        &game::CShockWaveComponent::s_class,
         &game::CSmartObjectComponent::s_class,
         &game::CReturnAreaSmartObjectComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,

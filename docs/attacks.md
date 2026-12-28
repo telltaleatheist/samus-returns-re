@@ -240,6 +240,19 @@ Arachnus's wave and fire have a list of actions that they can begin with (`CChar
 
 The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 
+## A shock wave (0x791E7C)
+
+`src/game/world/shock_wave.h`. An actor of its own that whoever sends it makes (0x36F4A0) and tells what it is to be, a `ShockWave` (0x2CF2F4): from where, how far, in how many seconds, how long it stays then, how much it hurts and whom.
+
+- **It grows** evenly from nothing to its full reach (0x370108). Then it stays as long as it is told, and goes. With less than no time it stays for good. One with a speed then runs along to its side until it is past an end.
+- **Whom it reaches** (0x36FFCC): whose upright box its circle touches, and, unless it goes all around, who is within its angle, turned up by its tilt, on the side that the sender looks to. The sender is spared.
+- **Each is hurt once** (0x36FBBC): who was hit, or can't be hurt, isn't asked again. One whose life answers that nothing happened is asked in the next step again. One that reaches all sides hits the others without harm.
+- **Along the floor**, `CFloorShockWaveComponent` 0x78F14C: it is put on the ground up to 1500 below where it is sent. It reaches only who isn't in the air and whose foot is at most 50 above or below it (0x3C7ED8), so a jump gets over it.
+  Its tilt's sign says to which side alone it goes.
+- **Left out**, as nothing ported asks for it: that it follows a joint of its sender (+0xE0), and that it takes Aeion (+0x10C, 0x266B14).
+
+Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
+
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
