@@ -15,5 +15,7 @@ extern std::function<std::u16string(uint64_t input)> g_button_sign;
 bool has_button_signs(const std::u16string& text);
 // A letter that the player's button has too stays as the font draws it.
 std::u16string with_button_names(const std::u16string& text);
+// For a line of ours: the character for the picture that the menus show for that input, or the short text that they have in its place.
+std::u16string sign_in_line(uint64_t input);
 
 }  // namespace msr::text

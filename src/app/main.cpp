@@ -245,14 +245,19 @@ int main(int argc, char** argv) {
         };
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, input.in_use(), input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, input.in_use(), input.playing(), strings)); };
-        msr::g_station_choice_help = [&] {
-            const auto name = [&](uint64_t button) { return msr::button_name(button, input.in_use(), input.playing(), strings); };
-            return widened(strings.text({"map.station_choice", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}));
+        const auto with_signs = [&](const std::string& key) {      // a line below the map, with the buttons as the menus show them
+            const auto sign = [](uint64_t button) {
+                std::string utf8;
+                for (const char16_t each : msr::text::sign_in_line(button)) {
+                    char bytes[4];
+                    utf8.append(bytes, SDL_UCS4ToUTF8(each, bytes));
+                }
+                return utf8;
+            };
+            return widened(strings.text({key, {{"accept", sign(msr::game::kInputA)}, {"back", sign(msr::game::kInputB)}, {"move", sign(msr::game::kInputStickX)}}}));
         };
-        msr::g_map_words = [&](const std::string& what) {
-            const auto name = [&](uint64_t button) { return msr::button_name(button, input.in_use(), input.playing(), strings); };
-            return widened(what == "help" ? strings.text({"map.help", {{"accept", name(msr::game::kInputA)}, {"back", name(msr::game::kInputB)}, {"move", name(msr::game::kInputStickX)}}}) : strings.text({"map." + what, {}}));
-        };
+        msr::g_station_choice_help = [with_signs] { return with_signs("map.station_choice"); };
+        msr::g_map_words = [with_signs](const std::string& what) { return with_signs("map." + what); };
         msr::game::g_damaged_save_text = widened(strings.text({"menu.damaged_save", {}}));
         std::unique_ptr<msr::ControlsPage> controls_page;
         if (arguments.window) {

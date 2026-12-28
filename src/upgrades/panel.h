@@ -35,7 +35,7 @@ private:
     };
     ViewRect at_;
     std::vector<Corner> corners_;
-    std::vector<uint16_t> indices_;
+    std::vector<uint16_t> indices_, of_pictures_;    // the second: the font's pictures of buttons, which have colors of their own
 };
 
 // The dark ground of a map, and the line around it. `view_height` says how wide the line is, `stays` how much of its color there is.

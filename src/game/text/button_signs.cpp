@@ -53,4 +53,11 @@ std::u16string with_button_names(const std::u16string& text) {
     return out;
 }
 
+std::u16string sign_in_line(uint64_t input) {
+    const std::u16string said = g_button_sign ? g_button_sign(input) : std::u16string();
+    for (const Sign& each : kSigns)
+        if (said.empty() ? each.input == input : each.letter && said == std::u16string(1, each.letter)) return {each.character};
+    return said;
+}
+
 }  // namespace msr::text

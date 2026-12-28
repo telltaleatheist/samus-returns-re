@@ -61,7 +61,7 @@ private:
     float to_next_ = 0;                  // steps until it moves on, while one is held
 };
 
-// Its words, in the player's language: "help" with the buttons' names, "remove", and a pin's name by its number, "pin.1" to "pin.5". Not set: nothing is said.
+// Its words, in the player's language: "help" with the buttons' signs, "remove", and a pin's name by its number, "pin.1" to "pin.5". Not set: nothing is said.
 extern std::function<std::u16string(const std::string&)> g_map_words;
 
 }  // namespace msr

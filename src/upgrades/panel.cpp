@@ -49,7 +49,12 @@ void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bo
     renderer.draw(s, {indices_.data(), static_cast<uint32_t>(indices_.size()), true});
 }
 
-void Panel::draw_text(gfx::Renderer& renderer, const text::Font& font, int height) { draw(renderer, font.texture(), height, true); }
+void Panel::draw_text(gfx::Renderer& renderer, const text::Font& font, int height) {
+    draw(renderer, font.texture(), height, true);
+    std::swap(indices_, of_pictures_);
+    draw(renderer, font.texture(), height, false);
+    std::swap(indices_, of_pictures_);
+}
 
 void Panel::add_text(const text::Font& font, std::u16string_view text, float middle, float top, float size, const Color& color) {
     if (!font.texture() || !(font.line_height() > 0)) return;
@@ -63,7 +68,10 @@ void Panel::add_text(const text::Font& font, std::u16string_view text, float mid
         const auto* const its = glyph_of(each);
         if (!its) continue;
         const SpriteFrame part{its->u, its->v, its->width / float(font.texture_width()), its->height / float(font.texture_height())};
+        const bool is_picture = each >= 0x2600 && each < 0x2700;
+        if (is_picture) std::swap(indices_, of_pictures_);
         add(pen + its->x * scale, top + (font.base() - its->y) * scale, its->width * scale, its->height * scale, part, color);
+        if (is_picture) std::swap(indices_, of_pictures_);
         pen += its->advance * scale;
     }
 }

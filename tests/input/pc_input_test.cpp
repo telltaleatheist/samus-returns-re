@@ -14,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
+#include "game/text/button_signs.h"
 #include "platform/input/button_names.h"
 #include "platform/input/pc_input.h"
 #include "platform/fs/whole_file.h"
@@ -468,6 +469,11 @@ void buttons_have_names(const char* table) {
     CHECK(name(kInputY, nullptr) == "J" && name(kInputR, nullptr) == "E" && name(kInputStickX, nullptr) == "W A S D");
     const auto sign = [&](uint64_t input, SDL_Gamepad* gamepad) { return button_sign(input, settings, gamepad, strings); };
     CHECK(sign(kInputA, nullptr) == "[L]" && sign(kInputL, nullptr) == "[Q]" && sign(kInputLeft, nullptr) == "Lft" && sign(kInputStickX, nullptr) == "WASD");
+    // In a line of ours: the picture's character where the menus show a picture, also another button's, or what they have in its place.
+    CHECK(text::sign_in_line(kInputA) == u"\u262F" && text::sign_in_line(kInputB) == u"\u2630" && text::sign_in_line(kInputStickX) == u"\u2637");
+    text::g_button_sign = [](uint64_t input) { return std::u16string(input == kInputA ? u"B" : input == kInputB ? u"Low" : input == kInputL ? u"X" : u""); };
+    CHECK(text::sign_in_line(kInputA) == u"\u2630" && text::sign_in_line(kInputB) == u"Low" && text::sign_in_line(kInputL) == u"\u2636" && text::sign_in_line(kInputStickX) == u"\u2637");
+    text::g_button_sign = {};
     settings.keys[kA] = {"Right Shift"}, settings.keys[kB] = {"B"}, settings.keys[kX] = {"Keypad 8"}, settings.keys[kY] = {"F10"};
     CHECK(sign(kInputA, nullptr) == "RS" && sign(kInputB, nullptr).empty() && sign(kInputX, nullptr) == "N8" && sign(kInputY, nullptr) == "F10");
     settings = {};

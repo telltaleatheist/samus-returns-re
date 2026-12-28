@@ -34,7 +34,7 @@ The whole map has a cursor, a frame around one square, on hers at first (`src/up
 - **The stick, the D-pad or their keys** move it, square by square, slantwise too, and on while one is held (`cursor_speed`). It stays in the box around what she knows. A direction that was held as the map opened counts once it was let go.
 - **A opens the list** beside the square: the five pins, with how many are left. On a pin it has that one's color chosen; another takes its place, and "Remove this pin" is there too. "Remove all" is there as soon as the map has a pin, and asks first, with no chosen. The colors are dark where none can be placed: on a square that she doesn't know, or with all ten on the map. The frame is gray where A would open nothing.
 - **B closes the list first, then the map.** The map's own button closes both.
-- **Below the map** stands what lies in the square, by the legend's words, with ??? for what she doesn't know yet, and what the buttons do. An elevator isn't named, as the legend doesn't have it.
+- **Below the map** stands what lies in the square, by the legend's words, with ??? for what she doesn't know yet, and what the buttons do, with the same small pictures or short names of the buttons as in the menus ([menus.md](menus.md), "Buttons"). An elevator isn't named, as the legend doesn't have it.
 - **By the pause menu:** its button for the pins gives the map between the bars the cursor, also that of another area that was chosen on the map of the world. B leads back to the menu.
 - **The size:** a square is at least `cursor_zoom` percent of the 3DS's. A map that doesn't fit then moves along with the cursor. The largest of the game's are, once all of one is known.
 
@@ -57,7 +57,7 @@ On the 3DS the station to go to is touched on the lower screen: first an area on
 - **It opens as a station asks for it** (`g_station_that_asks`, in the place of 0x499C24) and holds the game still, as the whole map does.
 - **The stick or the D-pad goes from one station to the next**, right or down, or to the one before, left or up: area after area, and in an area from the left to the right. Only stations that she found are there, without the one that she stands in. The map is that of the station's area, as far as she knows it, with a frame around the station.
 - **A** goes there, **B** stays: the station's script is told as the menu does it (`OnTeleportAccept` with the name and the level, 0x487AC8; `OnTeleportCancel`). What was held as it opened, the A that said yes, doesn't count.
-- **The names** of the areas and the line that says what to do are the game's own texts. The line with the buttons is ours, `map.station_choice` in `shared/strings.csv`, with the buttons as the player's settings have them.
+- **The names** of the areas and the line that says what to do are the game's own texts. The line with the buttons is ours, `map.station_choice` in `shared/strings.csv`, with the buttons as the menus show them.
 
 As it closes, the map is that of her level again, and she is on it. **Left out:** the menu's sounds, and the lesson before the first choice, which is about touching.
 
