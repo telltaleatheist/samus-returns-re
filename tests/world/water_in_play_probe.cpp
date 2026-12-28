@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <random>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "app/run_game.h"
@@ -100,7 +101,13 @@ void push(CEntity& who, float x) {
 }
 void has(const char* suit, bool it) { script::call("Game.SetItemAmount", {"Samus", suit, it ? 1.0f : 0.0f}); }
 
-// She runs off the start into the pool beside it, turns before the creature in it, and runs back to its edge.
+// A moheek goes along the pool's walls and rams her: thrown up, she neither turns nor runs in the water.
+void takes_out_moheeks() {
+    for (CEntity* const one : game_entities().m_stepped.m_entities)
+        if (one && one->on && std::string_view(one->name.c_str()).find("moheekwall") != std::string_view::npos) one->turn(false);
+}
+
+// She runs off the start into the pool beside it, turns in it, and runs back to its edge.
 float on_land = 0;
 void runs_into_water(uint32_t step, CEntity& samus, bool suit) {
     constexpr uint32_t kRuns = 40, kTurns = 80, kEnds = 125;
@@ -109,6 +116,7 @@ void runs_into_water(uint32_t step, CEntity& samus, bool suit) {
     const std::string name = suit ? "suit" : "water";
     const float x = samus.place.place().x;
     if (step == 0) has("ITEM_GRAVITY_SUIT", suit), samus.put_at(ground_under(samus, {6450, 6200, 0})), in_water = 0, acts = false, above = true;
+    takes_out_moheeks();
     if (step >= kRuns) push(samus, step < kTurns ? 1.0f : -1.0f);
     const bool under = g_game->m_waters > 0, runs = plays_action(samus, "run") || plays_action(samus, "waterrun");
     if (step > kRuns && step < kTurns && !under && runs) on_land = std::max(on_land, std::abs(x - before));

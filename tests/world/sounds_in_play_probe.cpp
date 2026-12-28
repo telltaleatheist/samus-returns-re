@@ -50,6 +50,7 @@ void next(uint32_t step, CEntity& samus) {
     static const CAreaMusicComponent* area = nullptr;
     if (step == 0) {
         start = samus.place.place();
+        start.x -= 600;                                              // beside the elevator that she came by: put on its platform, she would ride it, and the camera with it
         for (const EntityHandle& handle : static_cast<const Scenario*>(game_entities().m_scenario)->m_actors) {
             if (!handle.get()) continue;
             for (const CEntity* const each = handle.get(); const CComponent* const part : each->parts) {
