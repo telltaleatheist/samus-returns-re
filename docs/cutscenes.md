@@ -124,6 +124,17 @@ The function asks for the third take (`Game.ChangeCutscene`, 0x22C400, 0x2ECE3C)
 **After it** (`Game.OnMeleeTutorial`, 0x22DB04) she aims at the Gullugg with a full charge, which stays 0.8 seconds in place of 0.4, the game is slow for a third of a second and the camera shakes, as after another blow in time.
 **Missing in ours is only what is heard** (45, 55), and that the level's music is held (233, 0x365BCC, of whose three switches only that one is on here).
 
+**The Teleport Station of Area 1** (`introteleporterarea01`), begun by its trigger `TG_Intro_TeleporterArea01` as Samus comes into the room, and skippable once it was seen. The camera comes in 0.7 seconds and goes back in 2:
+
+| take | frames | what |
+|---|---|---|
+| 01 | 265 | Samus walks up to the station, and the picture goes dark |
+| 02 | 135 | another station, in a room of its own that nobody can get to, with other surroundings (239): the station and its platform are actors, for nobody |
+| 03 | 70 | her surroundings again, and Samus beside her station |
+
+In frame 160 of the first take her actor calls `Usable.Discover` for the station (234): from then on she knows it. In the second take Samus's own actor stays at her station, 23,000 away, so it isn't in the picture, by the files.
+**Missing in ours is only what is heard** (45, 55).
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 237, the level's music again; and 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -194,6 +205,7 @@ Of one that is passed over:
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
 - `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. The Scan Pulse too: when the ball is seen and when she, and that the two effects of frame 70 are there. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
 - `creature_scenes_in_play`: those with creatures, begun by the level's script: how long each take is, in which steps each actor is seen, that nobody is seen beside the actor who stands for them, the dark, where she stands, and that she can walk after it. The lesson is played twice: by the gamepad, late and after another button that does nothing, and by the keyboard. Its message names the button.
+- `area_scenes_in_play`: that of the Teleport Station: how long each take is, in which steps each actor is seen, the surroundings of each take, that she knows the station after it and not before, and where she stands.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

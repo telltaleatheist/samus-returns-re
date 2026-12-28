@@ -30,7 +30,7 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 | 12 | **Metroid**, `Alpha_001`, which comes out by `TG_Alpha_001_Intro`; blocks for missiles, bombs and weight | as 10 | tried: the trigger brings it, it fights |
 | 13 | `LE_AmmoRecharge` and `LE_EnergyCharge`; `LE_SaveStation004` | [smart-objects.md](smart-objects.md) | stand there; not used |
 | 14 | **Metroid**, `Alpha_004`, behind `Door016`, by `TG_Alpha_004_Intro`; out by a block for bombs past `LE_Item_008`, an energy tank | as 10 | tried: the trigger brings it, it fights |
-| 15 | `Door006`, a block for bombs, the teleporter's room, `LE_Teleporter_01_01`, with a cutscene in three parts | [smart-objects.md](smart-objects.md), "Teleport Stations" | does it: the cutscene is passed over, but finds the station and leaves her where it ends, as it does when it plays |
+| 15 | `Door006`, a block for bombs, the teleporter's room, `LE_Teleporter_01_01`, with a cutscene in three parts | [smart-objects.md](smart-objects.md), "Teleport Stations" | does it: the cutscene plays, but for its sounds, finds the station and leaves her where it ends |
 | 16 | **the Ice Beam**, `LE_PowerUp_IceBeam`, behind `Door003` with `LE_DoorShieldMissile001`; its cloud | [items.md](items.md), [shots.md](shots.md), [freezing.md](freezing.md) | its gun and the ice work; this item wasn't taken in the try, and has the same parts as the Bomb's |
 | 17 | **the Spider Ball**, `LE_PowerUp_SpiderBall`, past `Door005` and a block for bombs, or from above through `Door017`, which opens from one side | [movement.md](movement.md), "The Spider Ball" | played: she takes it and climbs with it, and it is seen. It isn't heard yet |
 | 18 | **the seal** again, with the DNA of all four; the pool drains | [seal.md](seal.md) | tried: it takes all of it, the pool drains, a checkpoint is kept |
@@ -90,7 +90,7 @@ Sounds and music aren't there anywhere: [audio.md](audio.md).
 
 | functions | hang on |
 |---|---|
-| `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station, which ours passes over; the calls are there ([cutscenes.md](cutscenes.md)) |
+| `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station; the calls are there ([cutscenes.md](cutscenes.md)) |
 | `Game.LockAeionReserveTank` 0x237714 | the Scan Pulse's script, which comes with every level |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | sounds, and the picture while a level loads |
 
