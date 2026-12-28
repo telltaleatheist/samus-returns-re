@@ -1,6 +1,7 @@
 // The game itself, without a window: cutscenes of the first level, most of which ours passes over. After each Samus, and the creature that an actor stands for, are where the actors end.
 // Where that is was worked out from the files alone, by the last frame's animation and the model's joints, without the game's code.
 #include "used_in_play.h"
+#include "new_item_page.h"
 
 #include "game/math/matrix.h"
 #include "game/world/cutscene.h"
@@ -61,8 +62,8 @@ template <size_t kWhich> bool scene(uint32_t since) {
     if (!since && its.trigger) put(one_called(its.trigger)->place.place());
     else if (!since) put({its.x + (its.x > 0 ? -150.0f : 150.0f), its.y + 60, 0});
     static bool begun = false;
-    const bool message = menu().m_message.m_is_open;   // that the scene before left
-    if (!begun) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_EAST, message && since % 8 < 4), SDL_UpdateJoysticks();
+    const bool page = is_on_new_page(menu()), message = menu().m_message.m_is_open || page;   // that the scene before left
+    if (!begun) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_EAST, message && !page && since % 8 < 4), SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_SOUTH, new_page_is_read(menu()) && since % 8 < 4), SDL_UpdateJoysticks();
     if (!begun && since >= 90 && !message && !its.trigger && !was_played(its.last)) begun = true, script::call("Game.LaunchCutscene", {its.file}), g_cutscenes.step(1.0f / 30);   // before whoever it leaves moves on
     if (kWhich == 0) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_NORTH, g_cutscenes.plays() && since % 8 < 4), SDL_UpdateJoysticks();   // the lesson waits for a blow
     if (!over) {
