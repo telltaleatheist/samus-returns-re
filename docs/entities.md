@@ -191,7 +191,7 @@ scripts among the cartridge's 244 (two of them are there twice) that use it on a
 | `Enable`, `Disable` | on and off, as "The step" has it (0x593044, 0x59319C) | 4, 11 |
 | `SetVisible` | each part is told (0x5926A0) | 5 |
 
-The sounds are only asked for: an entity's audio part isn't ported.
+The sounds go to the entity's audio part ([audio.md](audio.md), "An entity's sounds").
 
 ## The parts at hand
 
@@ -316,7 +316,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 - **Of the store:** the time at which one is taken, which nothing found reads. A boss that is taken (its AI is a `CBossAIComponent`, 0x78101C, or one of the ten that derive from it) is noted at +0x90 of the object at `*0x76F228` (0x1A8290); ours keeps that in the lists, and knows them by their names, as none is ported.
 - **Left out of the step:** the kept player's timers (0x254300), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
-- **Left out of deleting one:** the object at `*0x76F320` forgets it (0x162928), and its sounds stop (0x19B834).
+- **Left out of deleting one:** the object at `*0x76F320` forgets it (0x162928).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 

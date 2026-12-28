@@ -75,7 +75,7 @@ void say(const void* from, size_t bytes) {
 }
 
 // The entity's audio part: it writes down what it is asked for.
-struct Sounds : CComponent, EntitySounds {
+struct Sounds : EntitySounds {
     uint32_t plays = 0;
     uint32_t play(const SoundAsked& a) override {
         std::printf("plays %d %s %s %s", a.type, a.sound.c_str(), a.joint.c_str(), a.group.c_str());

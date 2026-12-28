@@ -1,6 +1,6 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. The menus are heard so far; Samus, creatures, doors and music aren't yet.
+What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, and what an entity's actions and scripts ask for. Music isn't yet, nor what the code of Samus, creatures and doors asks for by itself.
 
 | file | what |
 |---|---|
@@ -89,6 +89,18 @@ farther away it ends. The side it is on takes up to 0.6 from the other ear (0x59
 **Loading** (0x1B1A7C): a class's or a level's effects, by name: `.wav` becomes `.bcwav`. Unloading is 0x51C578; the file of one that is still heard stays until
 0x1511E0. That one has two flags: end every effect, and forget every file too. As a level or its files change it only does the first, so what is loaded stays loaded.
 
+## An entity's sounds
+
+`CAudioComponent` (`src/game/world/audio_component`, record 0x78D9C8, table 0x6CDF28) keeps a list of the sounds that its entity began. Actions ask it (kinds 0 and 45, [animation-trees.md](animation-trees.md)), scripts, and code.
+
+- **Where:** at a joint of the model, and it goes along with it in each step (0x2D1D34); else with the entity. A sound can also stay where it began (0x2D184C). A joint that is still at 0, 0, 0 is taken for one that wasn't
+  placed yet: then the sound starts at the entity and follows the model's second joint.
+- **One that loops** isn't begun again while it is heard. Refused, or without a voice, it stays in the list and is tried again in each step.
+- **Out of its far distance it ends,** and its voice is free for another. One that loops begins again as the ear comes back, from its start, but with the volume and pitch it had. One that doesn't loop is gone. With a far distance below the near one it is heard everywhere and never ends for that.
+- **Refused:** while the entity is off or waits for its group; the player's while the screen goes dark on the way to another area (0x19DBB0); everyone else's while the player's death goes on (0x5A4244); and when an actor's file says how many of a sound there may be (+0x110) and as many are heard.
+- **The end:** each says whether it ends with its action, or only as its entity goes. Turned off, or no longer the player's: the first kind (0x181B78). Deleted: both. Those with neither are heard to their end.
+- **A stop after some seconds** (0x5933E0) without a fade is a stop at once: the original looks at the seconds only when there is a fade.
+
 ## Groups
 
 Every sound is of one of six groups. What each may do is set in 0x1275C8:
@@ -146,7 +158,7 @@ streams' files (0x59BA84). Ours needs none of them.
 After each step of the game, 30 in a second, ours mixes as many of the DSP's frames as it takes to have **70 ms ready** (`[sound] ahead` in the
 settings), and never more. Without a device, as in tests, it mixes as much as a step lasts, so tests hear the same every time.
 
-- **Why 70:** a step comes every 33 ms, the device takes about 11 ms at a time, and what is left, 26 ms, is how late a step may be: more than one picture of a 60 Hz screen.
+- **Why 70:** a step comes every 33 ms, the device takes about 11 ms at a time, and what is left, 26 ms, is how late a step may be: more than one picture of a 60 Hz screen. With a made-up device it runs dry when every step lasts 31 ms longer, not at 30.
 - **What it costs:** 16 voices, all with ADPCM and the filter, take 0.35 ms of a step's 33 on an M-series Mac (`step_sound` prints it).
 - **A step that takes longer,** as when a level loads: what was ready is heard to its end, then the last sample goes down to silence in 5 ms, so it doesn't click. The step after
   it mixes 70 ms again and no more. So nothing piles up, and each sound goes on where it stopped.
@@ -174,7 +186,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- The music and all other streams, and most of the game's calls: each is "Left out" at its place.
+- The music and all other streams, and the calls in the code of Samus, creatures, doors and stations: each is "Left out" at its place.
+- A rumble or a named sound that a cutscene ends with.
 
 ## Tests
 
@@ -183,6 +196,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
 - `heard_in_play`: the game from its start, without a device: silence at the title, and the buttons in the mixed samples. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
+- `audio_component`: 10,000 drawn calls of an entity's part, on the original's whole player.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the
   original is told as our mixer has it.

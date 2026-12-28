@@ -16,6 +16,7 @@
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading_steps.h"
@@ -159,11 +160,12 @@ void IngameMode::step_end(float delta) {
     if (CEntity* const third = lists.m_third_player.get()) third->step(lists, delta);
 }
 
-// Left out: a room that brings her back on the spot (the game's +0x154), the sounds, and that a level's "GetOnDeathOverrides" may lead to the main menu: none of the cartridge's says so.
+// Left out: a room that brings her back on the spot (the game's +0x154), and that a level's "GetOnDeathOverrides" may lead to the main menu: none of the cartridge's says so.
 void IngameMode::go_on() {
     const EntityHandle player = game_entities().m_player;
     tell_renderer_of_menu(false);
     drop_end();
+    if (auto* const sounds = player.get() ? dynamic_cast<CAudioComponent*>(player.get()->way(Way::kAudio)) : nullptr) sounds->stop_all();
     g_game->go_back_to_checkpoint();
     if (auto* const life = player.get() ? static_cast<CPlayerLifeComponent*>(life_of(*player.get())) : nullptr) life->revived();
     play_with_hud_again(m_menu);

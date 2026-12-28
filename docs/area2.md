@@ -240,10 +240,8 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 | `Game.LockAeionReserveTank` 0x237714; `PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | all three | as in Area 1 |
 | `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 | all three | the lower screen goes off for a ride inside the area. The ride works without it |
 | `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
-| `Game.PlayPosSound` 0x229CD4 | 02 | a sound at a place |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
 | `Game.SetSubAreaEnvironmentLocked` 0x242588 | 02b | the Varia Suit's cutscene |
-| `Game.SetEntitySoundPitch` 0x2361A0 | 02b | sound |
 
 `area2cam01` is played. So are `introgamma01` and `variasuit01`. One is passed over: `energyshield01` (tried).
 

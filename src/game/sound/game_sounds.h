@@ -15,6 +15,15 @@ extern sound::SoundPlayer* g_sounds;   // at 0x0076F340. Null in tests of single
 sound::SoundId begin_sound(const sound::Effect& what);                                              // 0x0016C948, by the game's clock
 sound::SoundId begin_sound_at(const sound::Effect& what, const Vector3& at, float near, float far);   // 0x001B1CA8
 bool sound_is_heard(sound::SoundId sound);
+const sound::SoundPlayer::Sound* look_at_sound(sound::SoundId sound);   // null when it isn't heard
+uint32_t sounds_heard_of(const StringId& file);                     // 0x005CC75C
+void stop_sound(sound::SoundId sound);                              // 0x001B237C
+void fade_sound_out(sound::SoundId sound, float seconds, float after = -1);   // 0x001E490C
+void set_sound_pitch(sound::SoundId sound, float pitch);            // 0x0019BC68
+void set_sound_loudness(sound::SoundId sound, float volume);        // 0x0019BB6C
+void place_sound(sound::SoundId sound, const Vector3& at);          // 0x0019BC04
+Vector3 sound_ear();                                                // where the player of sounds has the ear
+void place_sound_ear(const Vector3& at, const Vector3& looks_at);   // upright. 0x001B2090
 void load_sound(const StringId& file);                                                              // 0x001B1A7C, from the game's resources
 void unload_sound(const StringId& file);                                                            // 0x0051C578
 

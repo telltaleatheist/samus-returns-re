@@ -19,7 +19,7 @@ class CCharClassShipRechargeComponent : public CCharClassUsableComponent {
     String m_save_question;                          // +0xB4
 };
 
-// vtable 0x006D7940. Left out: its two sounds (props/savestation, 0x00593378, 0x005933E0), as no entity's audio part is ported.
+// vtable 0x006D7940. Left out: its two sounds (props/savestation, 0x00593378, 0x005933E0).
 class CShipRechargeComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x214;

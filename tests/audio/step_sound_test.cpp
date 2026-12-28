@@ -93,6 +93,35 @@ void a_device() {
     check(device.steepest(again) <= kGentle && device.heard.back() > 10000, "it comes gently as the game goes on");
 }
 
+// Every step of a slow computer lasts so many milliseconds longer. The device takes 512 of its samples at a time, 48,000 in a second.
+bool runs_dry(double longer) {
+    Mixer mixer;
+    std::vector<int16_t> level;
+    plays_a_level(mixer, level);
+    MadeUp device;
+    StepSound sound(mixer, &device, kAheadMs, kSteps);
+    constexpr double kTakes = 512.0 / 48000 * 1000;
+    sound.step();
+    double now = 0, takes_at = 0, owed = 0;
+    for (int i = 0; i < 3000; ++i) {
+        for (now += 1000.0 / kSteps + longer; takes_at < now; takes_at += kTakes) {
+            owed += kTakes * kDspRate / 1000;
+            device.play(uint32_t(owed));
+            owed -= uint32_t(owed);
+        }
+        if (device.dry) return true;
+        sound.step();
+    }
+    return false;
+}
+
+void a_slow_computer() {
+    int most = 0;
+    while (most < 200 && !runs_dry(most + 1)) ++most;
+    std::printf("each step may last %d ms longer\n", most);
+    check(most >= 25, "a computer whose steps last 25 ms longer has enough");
+}
+
 void no_device() {
     Mixer mixer;
     StepSound sound(mixer, nullptr, kAheadMs, kSteps);
@@ -136,6 +165,7 @@ void how_long() {
 
 int main() {
     a_device();
+    a_slow_computer();
     no_device();
     how_long();
     std::printf("%d failed\n", failed);

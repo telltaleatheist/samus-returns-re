@@ -21,6 +21,28 @@ SoundId begin_sound(const Effect& what) { return g_sounds ? g_sounds->begin(what
 SoundId begin_sound_at(const Effect& what, const Vector3& at, float near, float far) { return g_sounds ? g_sounds->begin_at(what, at, near, far, now()) : 1; }
 bool sound_is_heard(SoundId sound) { return g_sounds ? g_sounds->is_heard(sound) : sound != 0; }
 
+const sound::SoundPlayer::Sound* look_at_sound(SoundId sound) { return g_sounds ? g_sounds->look_at(sound) : nullptr; }
+uint32_t sounds_heard_of(const StringId& file) { return g_sounds ? g_sounds->heard_of(file) : 0; }
+void stop_sound(SoundId sound) {
+    if (g_sounds) g_sounds->stop(sound);
+}
+void fade_sound_out(SoundId sound, float seconds, float after) {
+    if (g_sounds) g_sounds->fade_out(sound, seconds, after);
+}
+void set_sound_pitch(SoundId sound, float pitch) {
+    if (g_sounds) g_sounds->set_pitch(sound, pitch);
+}
+void set_sound_loudness(SoundId sound, float volume) {
+    if (g_sounds) g_sounds->set_volume(sound, volume);
+}
+void place_sound(SoundId sound, const Vector3& at) {
+    if (g_sounds) g_sounds->set_place(sound, at);
+}
+Vector3 sound_ear() { return g_sounds ? g_sounds->ear() : Vector3{0, 0, 0}; }
+void place_sound_ear(const Vector3& at, const Vector3& looks_at) {
+    if (g_sounds) g_sounds->place_ear(at, looks_at, {0, 1, 0});
+}
+
 void load_sound(const StringId& file) {
     if (g_sounds && !g_sounds->load(*sound_files, file)) log_once(std::string("A sound's file isn't there: ") + file.c_str());
 }

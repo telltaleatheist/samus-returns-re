@@ -4,6 +4,7 @@
 
 #include "crt/arm_float.h"
 #include "game/world/attack_turns.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
 
@@ -141,7 +142,7 @@ void EntityLists::delete_later(CEntity& entity) {
     stop_waiting(&entity);
     stay(&entity);
     attack_turns().leave(entity);
-    // Left out: its sounds stop (0x0019B834).
+    stop_sounds_of(entity, true, true);
 }
 
 // What a part does as its entity goes may have more deleted, so the loop looks at the list's length again.

@@ -117,6 +117,12 @@ int play_entity_sound(lua_State* L);                 // @ 0x0022DD0C
 int play_entity_sound_continue_on_dead(lua_State* L); // @ 0x00243DF8
 int play_entity_loop(lua_State* L);                  // @ 0x0022CD60
 int play_entity_gui_sound(lua_State* L);             // @ 0x0023412C
+int play_sound(lua_State* L);                        // @ 0x00224F18
+int play_gui_sound(lua_State* L);                    // @ 0x00229C40
+int play_sound_at(lua_State* L);                     // @ 0x00229CD4
+int preload_sound(lua_State* L);                     // @ 0x00229DB0
+int set_entity_sound_pitch(lua_State* L);            // @ 0x002361A0
+int set_entity_sound_volume(lua_State* L);           // @ 0x00233088
 int play_entity_gui_loop(lua_State* L);              // @ 0x00232BC0
 int stop_entity_sound(lua_State* L);                 // @ 0x0022E778
 int set_sub_area_current_setup(lua_State* L);        // @ 0x0023D268

@@ -5,7 +5,7 @@
 #include <string>
 
 #include "game/base/string_id.h"
-#include "game/sound/sound_player.h"
+#include "game/sound/sound_id.h"
 
 namespace msr::game {
 

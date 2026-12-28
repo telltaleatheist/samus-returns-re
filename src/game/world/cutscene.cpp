@@ -173,7 +173,7 @@ bool Cutscenes::launch(const String& name) {
     m_take = take;
     if (m_take.is_played()) {
         g_drawer->m_about_camera = m_take.m_about_camera;
-        log_once("A cutscene plays without its sounds, as they aren't ported");
+        log_once("A cutscene plays without its music, as that isn't ported");
         m_take.begin();
     } else {
         call(take.m_start_script);

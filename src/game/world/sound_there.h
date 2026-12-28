@@ -1,4 +1,4 @@
-// How it is to sound where the player is, as the level's triggers and areas ask for. Nothing plays any of it yet. docs/triggers.md, "Areas with music or a sound"
+// How it is to sound where the player is, as the level's triggers and areas ask for. The sounds are heard; no music and no room is yet. docs/triggers.md, "Areas with music or a sound"
 #pragma once
 #include <cstdint>
 #include <deque>
@@ -53,7 +53,7 @@ struct AreaSound {
     float m_fade_in = 0;                             // seconds
     bool m_repeats = false;
     bool m_everywhere = false;                       // as loud wherever the ear is: the place and the two distances don't count
-    uint32_t m_handle = 0;                           // never 0 for one that was asked for
+    uint32_t m_handle = 0;                           // of the player of sounds; without one, in tests, a count
 };
 struct AreaSoundAsked {
     AreaSound m_sound;
@@ -62,7 +62,8 @@ struct AreaSoundAsked {
 };
 extern std::vector<AreaSound> g_area_loops;          // ours alone: those that repeat and weren't ended
 extern std::deque<AreaSoundAsked> g_area_sounds;     // ours alone: the last eight things that were asked for, the newest last
-uint32_t begin_area_sound(AreaSound sound);          // its handle. Asks 0x001B1CA8
+uint32_t begin_area_sound(AreaSound sound);          // its handle, 0: refused. Asks 0x001B1CA8, 0x0016C948
+bool area_sound_is_there(uint32_t handle);            // one that repeats, until the player of sounds has ended it
 void move_area_sound(uint32_t handle, const Vector3& to);   // one that repeats. Asks 0x0019BC04
 // Nothing for one that was ended. One that is heard once is only known while it is among the last eight. Asks 0x001E490C, or without a fade 0x001B1A3C
 void end_area_sound(uint32_t handle, float fade_out);

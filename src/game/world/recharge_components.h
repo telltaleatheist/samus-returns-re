@@ -4,7 +4,7 @@
 
 namespace msr::game {
 
-// Left out of both: their sounds (0x00593378), as no entity's audio part is ported, and what the lower screen's menu is told (0x00480BD8).
+// Left out of both: their sounds (0x00593378), and what the lower screen's menu is told (0x00480BD8).
 
 // vtable 0x006D6AE4
 class CAmmoRechargeComponent : public CUsableComponent {

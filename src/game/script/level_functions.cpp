@@ -10,7 +10,9 @@
 #include "game/graphics/held_effect.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/aim_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/cutscene.h"
 #include "game/world/dna_seal.h"
@@ -273,6 +275,62 @@ int stop_entity_sound(lua_State* L) {
     if (!read_arguments(L, "ssf", &entity, &sound, &seconds)) return 0;
     const game::CEntity* const its = find(entity);
     if (auto* const sounds = its ? dynamic_cast<game::EntitySounds*>(its->way(game::Way::kAudio)) : nullptr) sounds->stop(StringId(sound), seconds);
+    return 0;
+}
+
+namespace {
+
+// The same from everywhere, and nobody's.
+int play_anywhere(lua_State* L, sound::Group group) {
+    const char* file = nullptr;
+    sound::Effect what;
+    what.group = group;
+    if (!read_arguments(L, "sff", &file, &what.volume, &what.pitch)) return 0;
+    what.file = StringId(file);
+    game::begin_sound(what);
+    return 0;
+}
+
+// FIX (A): the original reads through null for an entity without an audio part. 0 for a sound that isn't its, or is over.
+sound::SoundId sound_to_change(const char* entity, const char* file) {
+    const game::CEntity* const its = find(entity);
+    const auto* const sounds = its ? dynamic_cast<const game::CAudioComponent*>(its->way(game::Way::kAudio)) : nullptr;
+    return sounds ? sounds->heard(StringId(file)) : 0;
+}
+
+}  // namespace
+
+int play_sound(lua_State* L) { return play_anywhere(L, sound::kEffects); }
+int play_gui_sound(lua_State* L) { return play_anywhere(L, sound::kMenus); }
+
+int play_sound_at(lua_State* L) {
+    const char* file = nullptr;
+    sound::Effect what;
+    Vector3 at{0, 0, 0};
+    float near = 0, far = 0;
+    if (!read_arguments(L, "sfffffff", &file, &at.x, &at.y, &at.z, &what.volume, &near, &far, &what.pitch)) return 0;
+    what.file = StringId(file);
+    game::begin_sound_at(what, at, near, far);
+    return 0;
+}
+
+int preload_sound(lua_State* L) {
+    const char* file = nullptr;
+    if (read_arguments(L, "s", &file)) game::load_sound(StringId(file));
+    return 0;
+}
+
+int set_entity_sound_pitch(lua_State* L) {
+    const char *entity = nullptr, *file = nullptr;
+    float pitch = 0;
+    if (read_arguments(L, "ssf", &entity, &file, &pitch)) game::set_sound_pitch(sound_to_change(entity, file), pitch);
+    return 0;
+}
+
+int set_entity_sound_volume(lua_State* L) {
+    const char *entity = nullptr, *file = nullptr;
+    float volume = 0;
+    if (read_arguments(L, "ssf", &entity, &file, &volume)) game::set_sound_loudness(sound_to_change(entity, file), volume);
     return 0;
 }
 

@@ -8,7 +8,7 @@
 
 namespace msr::game {
 
-// A sound as an entity's audio part is asked for it. The original hands it one more number that is always 1.
+// A sound as an entity's audio part is asked for it. The original hands it one more number that is always 1: that it ends while it is far off.
 struct SoundAsked {
     StringId sound;                                 // its file
     StringId joint;                                 // of the entity's model, where it is heard; "": the entity's place
@@ -18,12 +18,12 @@ struct SoundAsked {
     float fade_in = 0, fade_out = 0;                // seconds, or so their names say
     bool loops = false;                             // until it is stopped, and one that plays already goes on. It is what scripts call a loop
     bool stops_with_action = false, stops_with_entity = false;
+    bool follows = true;                            // the entity or its joint; else it stays where it began
 };
 
-// What an entity's audio part (CAudioComponent, not ported) has to be for its actions to be heard.
-class EntitySounds {
+// What an entity's audio part (CAudioComponent) has to be for its actions to be heard. No class of the original.
+class EntitySounds : public CComponent {
  public:
-    virtual ~EntitySounds() = default;
     virtual uint32_t play(const SoundAsked& asked) = 0;                          // which it is from now on, 0: none plays. @ 0x002D12FC
     virtual void stop(const StringId& sound, float fade_out) = 0;                // all that it plays of that file. @ 0x0020EEC4
     virtual void stop_later(uint32_t which, float fade_out, float seconds) = 0;   // @ 0x002D21E0

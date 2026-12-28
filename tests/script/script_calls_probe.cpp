@@ -454,7 +454,8 @@ struct Pool : game::CHazarousPoolComponent {
     void turned_off() override {}
 };
 struct Scripted {
-    struct Part : game::CComponent {
+    template <class Base>
+    struct PartOf : Base {
         void turned_on() override { say("turned on"); }
         void turned_off() override { say("turned off"); }
         void set_visible(bool visible) override { std::printf("part %d seen %d\n", number, visible); }
@@ -464,7 +465,8 @@ struct Scripted {
         int number = 0;
         bool hidden = false;
     };
-    struct Sounds : Part, game::EntitySounds {
+    using Part = PartOf<game::CComponent>;
+    struct Sounds : PartOf<game::EntitySounds> {
         uint32_t play(const game::SoundAsked& a) override {
             std::printf("plays %d '%s' '%s' %s", a.type, a.sound.c_str(), a.joint.c_str(), a.group.c_str());
             for (const float each : {a.volume, a.nearest, a.farthest, a.pitch, a.fade_in, a.fade_out}) std::printf(" %08x", bits(each));
@@ -477,7 +479,8 @@ struct Scripted {
     explicit Scripted(const std::vector<std::string>& part) {
         const auto way = [&](game::Way which, game::CComponent& to) { entity.ways[static_cast<size_t>(which)] = &to; };
         entity.name = StringId("thing");
-        for (Part* const each : {&movement, static_cast<Part*>(&sounds), &model}) each->entity = &entity, each->number = int(entity.parts.size()), entity.parts.append(each);
+        const auto add = [&](auto& each) { each.entity = &entity, each.number = int(entity.parts.size()), entity.parts.append(&each); };
+        add(movement), add(sounds), add(model);
         entity.on = part[1] == "1", entity.waits_for_group = part[2] == "1";
         if (part[3] == "1") entity.group = &group;
         entity.was_placed = entity.was_turned = false;

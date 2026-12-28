@@ -181,7 +181,7 @@ that the whole game shares:
 - A drawn sound called "[empty]" is none at all (0x16EDEC): the file's way to stay silent now and then. Kind 45 doesn't look for it.
 - Only then is the entity's audio part (+0x1AC) looked for (0x593220, 0x5929B8, 0x5933E0). So the sequence goes on alike whether there is one or not.
 
-With the type "C" it is heard at the joint "Node" of the model, else at the entity. Ours hands all of it to `EntitySounds`, which nobody is yet: the audio part isn't ported. "Managed", which kind 45 reads, goes to 0x5929B8,
+With the type "C" it is heard at the joint "Node" of the model, else at the entity. The entity's audio part takes it from there ([audio.md](audio.md), "An entity's sounds"). "Managed", which kind 45 reads, goes to 0x5929B8,
 and that doesn't look at it. No file says it.
 
 **The model part's kinds** (0x3A8B74). A material is found by its name, the last with it (0x19E400), and "PropertyName" is which of its three colors. A change (0x586214, 0x586308) starts from the color that is there; up to nine run in a model

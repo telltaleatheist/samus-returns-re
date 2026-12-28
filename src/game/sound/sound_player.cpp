@@ -405,6 +405,15 @@ void SoundPlayer::place_ear(const Vector3& at, const Vector3& looks_at, const Ve
     m_ear_side = {canonical(over.y * ahead.z - over.z * ahead.y), canonical(over.z * ahead.x - over.x * ahead.z), canonical(over.x * ahead.y - over.y * ahead.x)};
 }
 
+const SoundPlayer::Sound* SoundPlayer::look_at(SoundId sound) const {
+    const Handle* const handle = find(sound);
+    return handle ? handle->sound : nullptr;
+}
+
+uint32_t SoundPlayer::heard_of(const StringId& file) const {
+    return uint32_t(std::ranges::count_if(m_playing, [&file](const Handle* each) { return each->sound->file && each->sound->file->name == file; }));
+}
+
 // ---- the step
 
 // Left out: that the whole is louder or softer with headphones in the 3DS (0x004284C0, and the number at 0x00771E7C).

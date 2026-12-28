@@ -187,7 +187,7 @@ The one thing that shows it is the second take of `introteleporterarea01`: its c
 
 Of one that is played:
 
-- **It is silent**, as the sounds of actions in a take aren't ported. The log says so once.
+- **It has no music**, nor the sound and the rumble that its file names. What its actors' actions ask for is heard. The log says so once.
 - **Its cast is made as it begins**, not as the sub-area comes.
 - What no take of ours needs is left out, and named at the code: that nothing of the level is seen, layers and lights of the scene, the frames at which time stands, and how whoever an actor stands for is let go before the end (+0x1C). So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
 - **Around a skip** these are left out: that a script can let the player skip what wasn't seen (+0xC45 of the manager, `SetForceSkipCutscenes` 0x23AF00), what START does while a test of the intro runs (+0x1379 of the game object), and the sounds, the music and the rumble that end with it (0x37FEE8, 0x172CA4, 0x523120).

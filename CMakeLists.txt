@@ -328,6 +328,7 @@ add_library(msr_game STATIC
   src/game/world/character_movement.cpp
   src/game/world/collision_component.cpp
   src/game/sound/game_sounds.cpp
+  src/game/world/audio_component.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/entity_for_scripts.cpp
@@ -645,6 +646,9 @@ add_executable(sound_output_test EXCLUDE_FROM_ALL tests/audio/sound_output_test.
 target_link_libraries(sound_output_test PRIVATE msr_platform)
 add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)
 target_link_libraries(sound_player_probe PRIVATE msr_data)
+add_executable(audio_component_probe EXCLUDE_FROM_ALL tests/world/audio_component_probe.cpp)
+target_link_libraries(audio_component_probe PRIVATE msr_data)
+target_include_directories(audio_component_probe PRIVATE tests/audio)
 add_executable(wave_files_probe EXCLUDE_FROM_ALL tests/audio/wave_files_probe.cpp)
 target_link_libraries(wave_files_probe PRIVATE msr_data msr_platform)
 add_executable(sound_to_wav EXCLUDE_FROM_ALL tests/audio/sound_to_wav.cpp)

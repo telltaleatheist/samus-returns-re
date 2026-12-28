@@ -359,3 +359,5 @@ program("samus_locks_in_first_level", **WALKS, arguments=["locks_real"], needs=[
 program("near_aims", **(WALKS | dict(script="tests/world/near_aims.py", files=[*WALKS["files"], "tests/world/samus_walks.py"])), needs=["MSR_CODE_BIN"])
 program("aim_laser", **(WALKS | dict(script="tests/world/aim_laser.py", files=[*WALKS["files"], "tests/world/samus_walks.py", "tests/world/near_aims.py"])), needs=["MSR_CODE_BIN"])
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("audio_component", target="audio_component_probe", script="tests/world/audio_component.py", files=["tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
+        needs=["MSR_CODE_BIN"])

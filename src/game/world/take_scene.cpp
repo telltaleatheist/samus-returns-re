@@ -24,12 +24,14 @@
 #include "game/math/matrix.h"
 #include "game/script/arguments.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_component.h"
 #include "game/world/attack_turns.h"
+#include "game/world/audio_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
@@ -172,6 +174,7 @@ void Take::cast_begins(TakeActor& actor) {
     }
     static const StringId kFirst("0");
     if (auto* const effects = static_cast<CFXComponent*>(its.way(Way::kFX)); effects && m_effects_begin_off && actor.m_action != kFirst) effects->enable_all(false, true);
+    stop_sounds_of(its, true, false);
     pass_frames(actor, -1, 0);
     if (CAnimationComponent* const plays = animation_of(its)) {
         plays->play(actor.m_action);
@@ -219,7 +222,9 @@ void Take::step(float delta) {
     steers->m_file_time = at;
     steers->m_since = canonical(steers->m_since + delta);
     camera->step(delta);
-    g_ear = ear_between(steers->m_now.position, steers->m_target);
+    const Vector3 &from = steers->m_now.position, &to = steers->m_target;
+    g_ear = ear_between(from, to);
+    place_sound_ear(g_ear, {g_ear.x + to.x - from.x, g_ear.y + to.y - from.y, g_ear.z + to.z - from.z});
 }
 
 // Left out: what its interpolation is told as it comes to be seen (0x001AD1F0), which only what stands in the level has.
@@ -334,6 +339,7 @@ void Take::actor_ends(TakeActor& actor) {
     if (m_went_to_its_end) hand_over(actor);
     if (!actor.m_plays) return;
     CEntity& its = *actor.m_plays->m_entity;
+    stop_sounds_of(its, *m_next.c_str() != 0, false);   // all, when no other take follows
     its.turn(false);
     if (CAnimationComponent* const plays = animation_of(its)) plays->stop_all();
     CEntity* const other = actor.m_stands_for.get();

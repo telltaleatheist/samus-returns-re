@@ -26,7 +26,7 @@ RETURNS = bytes.fromhex("1eff2fe1")
 GAME, DEVICE = MEMORY, MEMORY + 4
 CLOCK, NN, DRIVERS, SCRATCH, HEAP = MEMORY + 0x3000, MEMORY + 0x4000, MEMORY + 0x6000, MEMORY + 0x9000, MEMORY + 0x10000
 POOL, SOUNDS = 0x7C9D64, 0x771F20
-S = [getattr(arm, f"UC_ARM_REG_S{i}") for i in range(5)]
+S = [getattr(arm, f"UC_ARM_REG_S{i}") for i in range(6)]
 R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 free_from, given = HEAP, RETURN + 0x100
 
@@ -496,4 +496,5 @@ def main():
 
 
 GROUPS_END = 0x597B1C
-main()
+if __name__ == "__main__":
+    main()

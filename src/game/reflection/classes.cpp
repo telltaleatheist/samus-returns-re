@@ -44,6 +44,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/dna_movement.h"
 #include "game/world/dna_taking.h"
@@ -408,6 +409,7 @@ std::span<CClass* const> all_classes() {
         &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,
+        &game::CAudioComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
         &game::CBombFanComponent::s_class,
         &game::CCharClassBombFanComponent::s_class,

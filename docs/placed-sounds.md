@@ -2,7 +2,7 @@
 
 A level's `.bmsnd` has the sounds that belong to its places: water that falls, a machine that hums, and areas with a sound or music of their own. `src/game/world/level_sounds.h` reads it,
 `placed_sound.h` is the part of a sound that stands somewhere, and the areas are triggers ([triggers.md](triggers.md), "Areas with music or a sound"). What they ask for is kept in
-`sound_there.h`. Nothing plays it yet.
+`sound_there.h`. The sounds are heard ([audio.md](audio.md)), the music isn't yet.
 
 ## The file
 
@@ -36,12 +36,10 @@ for a drawn one of theirs.
 
 Turned off it ends what it has begun (0x3DFA54). Scripts may set its numbers (`InitSoundParams`, `SetLoop`, `SetLaunchEvery`, `SetCandidates`; 0x3E0558).
 
-**The ear** (`g_ear`, 0x1B2090) is placed in everyone's step, after the camera's and unless a cutscene plays: from the camera toward the player, 0.64 of the way (+0x183C of the game object, in 0x26DBD4).
+**The ear** (`g_ear`, 0x1B2090) is placed in everyone's step, after the camera's and unless a cutscene plays: from the camera toward the player, 0.64 of the way (+0x183C of the game object, in 0x26DBD4). It looks where the camera looks (0x5ABFC8), which decides what is left and what is right.
 
 ## Not ported
 
-- **The sounds themselves**, and loading them (0x1B1A7C). In ours every one that is asked for begins; the original refuses one whose file isn't loaded, with no volume, or asked for again too soon (0x1B1CA8).
-- **Which way the ear looks** (+0x1D04 to +0x1D30 of the original's sound object).
 - **A file's camera that has the ear** where it stands or where it looks (0x2EA6D8). A cutscene's ear is placed ([cutscenes.md](cutscenes.md)), but not that the original (0x1BAB74) then steps the placed sounds by a list of the scenario's (+0x2D0; 0x3DFF5C, 0x3E0068, 0x1D8048).
 - **A bone that a placed sound follows** (+0xAC, +0xC0, in 0x3E00F8): no level's file gives one.
 - **A script that makes one** (0x24093C, 0x592A38).

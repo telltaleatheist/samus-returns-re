@@ -12,13 +12,13 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | graphics-engine | 1,872 | 566 | 312 | 176 | 78 | 33 | 337 | 9.6% |
 | world | 1,410 | 462 | 363 | 33 | 66 | 40 | 318 | 7.8% |
 | engine | 570 | 313 | 269 | 6 | 38 | 62 | 88 | 5.3% |
-| lua | 1,268 | 268 | 220 | 13 | 35 | 18 | 175 | 4.5% |
+| lua | 1,268 | 268 | 220 | 13 | 35 | 18 | 176 | 4.5% |
 | collision | 356 | 182 | 78 | 88 | 16 | 5 | 79 | 3.1% |
 | sdk | 1,599 | 167 | 132 | 16 | 19 | 12 | 17 | 2.8% |
-| game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 15 | 0.8% |
+| game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 22 | 0.8% |
 | crt | 29 | 7 | 7 | 0 | 0 | 1 | 0 | 0.1% |
-| unknown | 3,484 | 721 | 0 | 0 | 0 | 27 | 444 | 12.2% |
-| **total** | 23,036 | 5906 | 4245 | 527 | 414 | 564 | 2843 | 100% |
+| unknown | 3,484 | 721 | 0 | 0 | 0 | 27 | 445 | 12.2% |
+| **total** | 23,036 | 5906 | 4245 | 527 | 414 | 564 | 2852 | 100% |
 
 Unknown means that no evidence below reached the function. 44 KB of it is the initializers of 127 source files that
 nothing names. Treat a weak label as a hint: about a third of them are wrong.

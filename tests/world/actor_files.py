@@ -54,7 +54,7 @@ ARACHNUS_BALL_FIELDS = [("s", 0x218), ("s", 0x21C), ("f", 0x220), ("f", 0x224), 
 ARACHNUS_FIELDS = [("s", 0x3B4), ("f", 0x3B8), ("f", 0x3BC), ("f", 0x3C0), ("s", 0x3C4), ("s", 0x3C8)]
 ARACHNUS_FIELDS += [("f", 0x218), ("s", 0x240), ("v", 0x244), ("f", 0x2D4), ("f", 0x2FC), ("s", 0x300), ("v", 0x304), ("f", 0x318), ("f", 0x3AC)]   # what his attacks have from here: the rest of them is left out too
 FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998]   # the tables of an Alpha's, a Gamma Metroid's and both Arachnus's AI settings, which are changed after reading: its tree and attacks are left out (0x438520)
-PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
+PLAIN = ["CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CGlowflyFrozenComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
 

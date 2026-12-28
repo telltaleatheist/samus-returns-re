@@ -18,7 +18,7 @@ class CCharClassSaveStationUsableComponent : public CCharClassUsableComponent {
     StringId m_save_effect;                          // +0xA0, one of the station's own, on while it saves
 };
 
-// vtable 0x006DC910. Left out: its sound (0x00593378, 0x005933E0), as no entity's audio part is ported, and what the lower screen's menu is told (0x00480BD8, 0x0049ADC8).
+// vtable 0x006DC910. Left out: its sound (0x00593378, 0x005933E0), and what the lower screen's menu is told (0x00480BD8, 0x0049ADC8).
 class CSaveStationUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x214;

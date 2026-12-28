@@ -89,7 +89,11 @@ void step_pooled_pictures(float delta) { picture_pool().step(delta); }
 
 // Left out: a camera of a file's (CAnimatedCamera) that has the ear where it is, or where it looks (0x002EA6D8).
 static void place_the_ear(const CEntity& camera, const CEntity& player) {
-    if (const auto* const its = dynamic_cast<const CCameraComponent*>(camera.way(Way::kCamera))) place_ear(its->position(), player.place.place(), g_game->m_ear_distance);
+    const auto* const its = dynamic_cast<const CCameraComponent*>(camera.way(Way::kCamera));
+    if (!its) return;
+    place_ear(its->position(), player.place.place(), g_game->m_ear_distance);
+    const Vector3 looks = its->direction();
+    place_sound_ear(g_ear, {g_ear.x + looks.x * 100, g_ear.y + looks.y * 100, g_ear.z + looks.z * 100});
 }
 
 void step_entities(float delta) {

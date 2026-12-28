@@ -106,7 +106,7 @@ void CPositionalSoundComponent::step(float delta) {
     const float x = at.x - g_ear.x, y = at.y - g_ear.y, z = at.z - g_ear.z;
     const float distance = canonical(std::sqrt(x * x + y * y + z * z));
     if (m_repeats) {
-        if (m_loop) {
+        if (area_sound_is_there(m_loop)) {
             move_area_sound(m_loop, at);
             if (m_far < distance) end_loop();
         } else if (m_far < m_near) {

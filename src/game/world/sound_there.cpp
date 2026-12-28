@@ -10,6 +10,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/file/devices.h"
+#include "game/sound/game_sounds.h"
 
 namespace msr::game {
 namespace {
@@ -65,19 +66,36 @@ bool waits_for_arrival_music(float has_waited) { return music_stream_is_there("s
 
 uint32_t begin_area_sound(AreaSound sound) {
     static uint32_t last = 0;
-    if (++last == 0) ++last;
-    sound.m_handle = last;
+    if (g_sounds) {
+        std::erase_if(g_area_loops, [](const AreaSound& each) { return !area_sound_is_there(each.m_handle); });
+        sound::Effect what;
+        what.file = sound.m_name, what.volume = sound.m_volume, what.pitch = sound.m_pitch, what.fade_in = sound.m_fade_in, what.repeats = sound.m_repeats;
+        sound.m_handle = sound.m_everywhere ? begin_sound(what) : begin_sound_at(what, sound.m_at, sound.m_near, sound.m_far);
+        if (!sound.m_handle) return 0;
+    } else {
+        if (++last == 0) ++last;
+        sound.m_handle = last;
+    }
+    const uint32_t handle = sound.m_handle;
     note({sound, false, 0});
     if (sound.m_repeats) g_area_loops.push_back(std::move(sound));
-    return last;
+    return handle;
+}
+
+bool area_sound_is_there(uint32_t handle) {
+    return handle && (g_sounds ? look_at_sound(handle) != nullptr : std::ranges::find(g_area_loops, handle, &AreaSound::m_handle) != g_area_loops.end());
 }
 
 void move_area_sound(uint32_t handle, const Vector3& to) {
     const auto found = std::ranges::find(g_area_loops, handle, &AreaSound::m_handle);
     if (found != g_area_loops.end()) found->m_at = to;
+    place_sound(handle, to);
 }
 
 void end_area_sound(uint32_t handle, float fade_out) {
+    if (!handle) return;
+    if (fade_out > 0) fade_sound_out(handle, fade_out);
+    else stop_sound(handle);
     const auto found = std::ranges::find(g_area_loops, handle, &AreaSound::m_handle);
     if (found != g_area_loops.end()) {
         note({*found, true, fade_out});

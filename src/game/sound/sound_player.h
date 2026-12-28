@@ -8,6 +8,7 @@
 
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
+#include "game/sound/sound_id.h"
 #include "game/sound/wave_file.h"
 #include "platform/audio/mixer.h"
 
@@ -19,9 +20,6 @@ class ResourceManager;
 namespace msr::sound {
 
 enum Group : uint32_t { kEffects = 0, kMusic = 1, kCaptions = 2, kMenus = 4, kSurroundings = 5, kGroups = 6 };   // nobody was found who asks for 3
-
-// What someone keeps of an effect that they began, to change or end it. 0: none. One that is over is nobody's any more.
-using SoundId = uint32_t;                       // the original keeps the handle's address beside it
 
 // How many may be heard at once of each name, from system/snd/soundlimits.blsnd.
 class SoundLimits {
@@ -67,6 +65,10 @@ class SoundPlayer {
     // At a place: whole up to `near`, gone from `far` on. With `far` below `near` it is the same everywhere. 0x001B1CA8
     SoundId begin_at(const Effect& what, const Vector3& at, float near, float far, float now);
     bool is_heard(SoundId sound) const;         // 0x001D8DAC
+    struct Sound;
+    const Sound* look_at(SoundId sound) const;  // null when it isn't heard. 0x00213E68, 0x00213E78, 0x00217CB4, 0x005CC710, 0x005E3620, 0x001BEC00
+    uint32_t heard_of(const StringId& file) const;   // how many play it. 0x005CC75C
+    const Vector3& ear() const { return m_ear; }     // 0x005CC728
     void stop(SoundId sound);                   // at once. 0x001B237C, 0x001B1A3C
     void fade_out(SoundId sound, float seconds, float after = -1);   // after: how long it is still whole; below 0: not at all. 0x001E490C
     void set_volume(SoundId sound, float volume);   // 0x0019BB6C
