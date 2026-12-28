@@ -61,6 +61,12 @@ void CGunComponent::prepare() {
     m_hears.m_part = this;
 }
 
+void CGunComponent::pre_begin_play() {
+    for (const auto& group : m_groups)
+        for (const auto& each : group) each->pre_begin_play();
+    for (const auto& each : m_seconds) each->pre_begin_play();
+}
+
 // Left out: what all guns do in each step (their +0x54: the charge's effects),
 // and what +0xDC and +0xDF are for.
 void CGunComponent::step(float delta) {
@@ -91,16 +97,18 @@ void CGunComponent::hear_input() {
         return m_hears.m_messages.clear();
     }
     const bool held = mDA;
-    bool may_charge = false, readies = false;
+    bool may_charge = false, readies = false, jumps = false;
     mDA = false;
     for (const PlayerActionMessage& each : m_hears.m_messages) {
         if (each.event == InputEvent::kPressed && each.action == PlayerAction::kSwitchGun) next_gun();
+        if (each.event == InputEvent::kPressed && each.action == PlayerAction::kJump) jumps = true;
         if (each.event == InputEvent::kHeld && each.action == PlayerAction::kFire) mDA = true, may_charge = !action_has(*entity, "Cant Charge");
         if (each.event == InputEvent::kHeld && each.action == PlayerAction::kSwitchGunMode) readies = true;
     }
     m_hears.m_messages.clear();
     CGun* const gun = in_use();
     const int answer = !gun || held == mDA ? 0 : mDA ? gun->pressed() : gun->let_go();
+    if (gun && held == mDA && jumps) gun->jump_pressed();
     use_second(readies);
     if (answer == 1) shoot(m_uses_first);
     hold_charge(may_charge && answer == 0);
@@ -237,7 +245,7 @@ bool CGunComponent::fill_charge(float locked_seconds) {
     return true;
 }
 
-// Left out: that the Grapple Beam at work forbids it (0x005A9388).
+// Left out: that she can't while someone holds her or she them, as their hold may say (0x005A9388).
 void CGunComponent::hold_charge(bool may) {
     if (m_charge_stays) return;
     const CGun* const gun = in_use();

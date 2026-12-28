@@ -73,7 +73,7 @@ Ported but for its sounds: [movement.md](movement.md), "The Spider Ball". Climbi
 | `fan`, five of them: it does nothing to her, but draws her bombs in and swallows them | 0x78E23C, 0x78E2E8 | | ported, [shots.md](shots.md), "The fans"; not heard |
 | `teleporter`: `CTeleporterUsableComponent` | 0x792CC8 | 5.5 | ported |
 | `damageplants`, five: `CSceneModelAnimationComponent`, its settings | 0x791DFC, 0x791D70 | | ported, [scenery.md](scenery.md), "Models that a script moves" |
-| `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | lights up and is found by her aim ([grapple-beam.md](grapple-beam.md)); the beam comes in a later area. Her own state for it isn't counted here |
+| `grapplepulloff1x2`: `CGrapplePointComponent`, its settings; `CGrappleBeamComponent`, its settings; `CGrappleBeamGun` | 0x78F710, 0x78F594; 0x78F620, 0x78F514; 0x78F9B8 | 5.8, 1.4; 9.4, 0.5; 3.5 | lights up, is found by her aim, and the beam holds it ([grapple-beam.md](grapple-beam.md)), but it doesn't come off yet; the beam comes in a later area. Her own state for it isn't counted here |
 | the floor of a Metroid's arena for the camera, `AddBossCameraFloorLandmark`, for `Alpha_002` and `Alpha_003`, in `CBossCameraCtrl` | 0x78E368 | | ported, [scene.md](scene.md), "How it follows a fight" |
 | `CInterpolationComponent`, on most creatures and shots | 0x79B344 | 4.3 | does nothing |
 

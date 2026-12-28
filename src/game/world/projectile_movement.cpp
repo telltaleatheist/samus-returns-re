@@ -139,10 +139,10 @@ void CWeaponMovement::hit_block_of(const Touch& touch) {
     if (Block* const block = find_block(touch)) hit_block(*block, m_breaks | kAlways, m_usual_hit.m_kinds);
 }
 
-bool CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
-    if (m_met.has(whom, touch.m_collider.get())) return false;   // FIX (A): of one without a life part the original reads its answer through null
+Passes CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
     const Passes passes = passes_through(whom, m_hit.m_kinds, touch.m_collider.get());
-    if (passes == Passes::kUnmet) return false;
+    if (m_met.has(whom, touch.m_collider.get())) return passes == Passes::kNo ? Passes::kUnmet : passes;   // FIX (A): of one without a life part the original reads its answer through null
+    if (passes == Passes::kUnmet) return passes;
     m_met.add(whom, touch.m_collider.get());
     Vector3 normal = touch.m_contact.m_normal;
     if (!(touch.m_contact.m_says & Contact::kNormal)) {
@@ -155,7 +155,7 @@ bool CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
     m_hit.m_edge = ShapeListener::kNoEdge;
     m_hit.m_contact = {touch.m_contact.m_at, way, normal, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
     m_hit.m_touched = touch.m_collider.get();
-    return strike(whom) != HitResult::kFliesOn && passes == Passes::kNo;
+    return strike(whom) == HitResult::kFliesOn ? Passes::kYes : passes;
 }
 
 // What the one who is hit does to the hit stays out of it, other than with a shot.
@@ -329,7 +329,7 @@ bool CProjectileMovement::ends_at(const NearestTouches& all, bool inside, const 
 }
 
 bool CProjectileMovement::hit_entity(const Touch& touch, CEntity& whom) {
-    if (!hit_whom(touch, whom)) return false;
+    if (hit_whom(touch, whom) != Passes::kNo) return false;
     entity->place.put_at(m_hit.m_contact.m_at);
     entity->was_placed = true;
     return true;

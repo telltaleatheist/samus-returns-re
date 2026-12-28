@@ -30,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/fire_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/projectile_movement.h"
@@ -69,6 +70,9 @@ struct Two {
     CFireComponent fires;
     CAimComponent its_aim;                           // only for what the Grapple Beam's gun asks of it
     CScriptComponent script;
+    CEntity beam_actor;                              // the Grapple Beam, at rest
+    CCharClassComponent of_beam;
+    CGrappleBeamComponent beam;
     explicit Two(bool has_inventory) {
         if (has_inventory) her.ways[static_cast<size_t>(Way::kInventory)] = &hers;
         other.ways[static_cast<size_t>(Way::kInventory)] = &others;
@@ -82,10 +86,16 @@ struct Two {
         script.entity = &her, script.m_name.set("Heard"), her.ways[static_cast<size_t>(Way::kScript)] = &script;
         its_aim.entity = fires.entity = &her, gun.m_fire = &fires;
         settings.name = StringId("GUN"), other.parts.append(&balls);
+        of_beam.name = StringId("MOVEMENT"), beam.settings = &of_beam, beam.entity = &beam_actor, beam_actor.parts.append(&beam);
+        beam.rest();
         game_entities().m_first_player = EntityHandle(&her);
         game_entities().m_second_player = EntityHandle(&other);
     }
-    ~Two() { other.parts.remove_at(0); }                 // it isn't the entity's to delete
+    // They aren't the entities' to delete, nor is the beam's actor the gun's.
+    ~Two() {
+        if (auto* const its = dynamic_cast<CGrappleBeamGun*>(gun.gun_of(StringId("grapplebeam")))) its->m_beam = {};
+        other.parts.remove_at(0), beam_actor.parts.remove_at(0);
+    }
 };
 
 void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
@@ -206,6 +216,7 @@ int main() {
             for (uint32_t color = 0; words >> std::hex >> color;) given.write(&color, 4);
             given.move_to(0);
             two->gun.add_primary_gun(given);
+            if (auto* const its = dynamic_cast<CGrappleBeamGun*>(two->gun.gun_of(StringId(name.c_str())))) its->m_beam = EntityHandle(&two->beam_actor);
         } else if (what == "select") {
             words >> name;
             MemoryStream given;

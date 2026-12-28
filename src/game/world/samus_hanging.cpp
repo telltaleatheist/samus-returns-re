@@ -183,8 +183,11 @@ void CSamusMovement::ask_for(MovesAs next) {
     if (!m_steps_as) change_state();
 }
 
-// The dead one steps as usual, but outside of its step she plays no fall (its +0x18, 0x003CB620). Left out: she lets go of the Grapple Beam first (0x0034C9F8).
-void CSamusMovement::dies() { ask_for(MovesAs::kDead); }
+// The dead one steps as usual, but outside of its step she plays no fall (its +0x18, 0x003CB620).
+void CSamusMovement::dies() {
+    let_go_of_grapple(true);
+    ask_for(MovesAs::kDead);
+}
 
 // What was asked for outside of a step, by the jump button, comes only now.
 void CSamusMovement::step_state(StepFrame& frame) {
@@ -311,6 +314,7 @@ bool CSamusMovement::may_climb() const {
 // Whether a shape, a tenth smaller, touches something there. That it is made smaller and larger again leaves it a little off, as in the original. @ 0x005AFB00
 bool CSamusMovement::is_blocked_at(const Vector3& place, uint16_t layers, Shape* shape) const {
     constexpr float kSmaller = 1.0f - 0.1f;
+    if (const Collider* const hers = m_by_action ? m_by_action : m_usual; !shape && hers) shape = hers->m_shape.get();
     if (!shape || !g_level_shapes) return false;     // FIX (A): without a shape the original reads through null
     shape->scale(kSmaller);
     const bool touches = g_level_shapes->m_space.test_shape(layers, *shape, place_and_scale(place, {1, 1, 1}), nullptr);

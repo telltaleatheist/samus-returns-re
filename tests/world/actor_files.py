@@ -37,7 +37,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassMotoAIComponent", "CCharClassRockIcicleAIComponent", "CCharClassWallfireFlameAIComponent", "CCharClassWallfireFlameBlackAIComponent",
           "CCharClassBlockingPlantAIComponent",
           "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent", "CCharClassArachnusFireSplash",
-          "CCharClassFleechSwarmAIComponent", "CCharClassFleechSwarmMovement", "CCharClassGrapplePointComponent",
+          "CCharClassFleechSwarmAIComponent", "CCharClassFleechSwarmMovement", "CCharClassGrapplePointComponent", "CCharClassGrappleBeamComponent",
           "CCharClassBillboardComponent", "CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent",
           "CCharClassSwarmAttackComponent", "CCharClassGlowflyAIComponent", "CCharClassGlowflyMovementComponent"]
 WALLFIRE_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x128, 0x13C, 4))]
@@ -210,6 +210,8 @@ def show_part(part):
             says += hexed(part + 0xB8, 1)
         elif kind != PORTED[17]:
             says += f"{hexed(part + 0xB8, 2)} {name_at(part + 0xC0)}"
+    elif kind == "CCharClassGrappleBeamComponent":
+        says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}{hexed(part + 0x6C, 1)}"
     elif kind == "CCharClassGrapplePointComponent":
         says += f" {word(part + 0x30)} {byte(part + 0x34)} {name_at(part + 0x38)}"
     elif kind == "CCharClassPersistenceComponent":

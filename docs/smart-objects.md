@@ -78,7 +78,7 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 
 **It may hold the player** as both actions play, so that Samus goes along with it: "Held by a thing", below.
 
-**Left out** of it: what the lower screen's menu is told (0x2FAED4); that the grapple beam lets go (0x2C8638).
+**Left out** of it: what the lower screen's menu is told (0x2FAED4).
 
 ## The ship
 

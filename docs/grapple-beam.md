@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, and that its gun comes into her hand by itself. The beam itself doesn't fly yet, so the fire button does nothing while its gun is in her hand; R held fires missiles as ever.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, and the beam: it flies, holds on, and comes back. What a point does once it is held (a block comes off or is pulled along, she is drawn to it or swings) isn't in it yet.
 
 ## What it takes hold of
 
@@ -18,7 +18,7 @@ An actor with the part "GRAPPLEPOINT" (`CGrapplePointComponent`, 0x78F710; `src/
 - **The light at a point is there from the start,** with or without the beam: the effect "glow" of its actor file, unless `m_bAutoEnableGlow` says no.
 - **The model of one to hang from stays upright,** however its actor is turned in the level (0x3A6AC8). How it is turned says where she can take hold.
 
-Left out: who holds it, how far it was moved, and what the save remembers of a block that was moved or pulled off.
+While the beam holds one, the point knows it (+0x30, 0x3A5ECC, 0x3A615C), and its script is told ("OnGrappleBeamAttached", "OnGrappleBeamDetached"), which makes the sound. Left out: how far it was moved, the dust under it, and what the save remembers of a block that was moved or pulled off.
 
 ## The aim finds one
 
@@ -30,12 +30,38 @@ In each step of the aim's line (0x29F608, [movement.md](movement.md), "The laser
 
 This is all that the original shows of it, and ours adds nothing.
 
+## The beam
+
+An actor of its own, "grapplebeam", which her gun makes as Samus begins to play (0x2D5F84). Its movement (`CGrappleBeamComponent`, 0x78F620; `src/game/world/grapple_beam.cpp`) has four states, and the actor is only on, and in the scenario, while the beam is out.
+
+| state | what happens | what ends it |
+|---|---|---|
+| 1, it rests | nothing is seen | the fire button (0x2D6764) |
+| 2, it flies out (0x398758) | its length grows by 3500 a second (the tunable "m_fAdvanceSpeed"), up to "m_fMaxLength" | it takes hold of a point: 3. It meets anything else or is as long as it can be: 4, a step later. The button is let go: 4. Her action has the tag "Cant Fire": 1 |
+| 3, it holds (0x398514) | its end stays at the point, however she moves | the button is let go, a wall comes between her and the point (only looked for beyond 150), or she falls while she pulls a block off: 4. But not while her action has "Ignore Grapple Abort", or something of the level is where she stands |
+| 4, it comes back (0x399938) | its length shrinks by "m_fRetractSpeed" a second | it is gone: 1 |
+
+- **It starts at her muzzle and goes the way that she aims,** looked up anew in every step. So a beam that flies turns with her.
+- **It is looked for on the whole line at once** (0x3988D0), and what it isn't long enough for yet counts later. First comes what is between her and her muzzle (0x399BB8), as for shots.
+- **A point to swing from is met with help** (0x5BB468): around it is a second, larger collider of the kind "swingpointhelper". A line that passes through that from below, while she moves toward the point or pushes the stick to it, isn't stopped by a wall behind it, nor by its own end. And a point behind what is met first is taken instead of that, if it is no farther than twice as far and 40 more (0x398A18, 0x398C8C; a guess: only the 40 were meant).
+- **What it does to others:** creatures get its damage once for each flight, and blocks are hit as by a shot. Where it ends a flash is seen ("grappleimpact"), but not at a point that it takes hold of.
+- **It ends at once, or lets go,** as she turns while it flies, spins, dies, strikes a blow, leaves the level or plays a cutscene; and it comes back as she uses something (0x34C9F8, 0x2C8638).
+- **While it is out** the line of her aim stays away, she aims ahead if the stick names no way (0x5A7724), and the gun isn't changed. One that she swings by stays in her hand until she lands (+0x15BC of the gun).
+
+**How it looks** (0x39A8C8): one piece of lightning behind the other, each 20 long, from the joint "DC_FXMuzzle" to its end. In each step every piece is turned about the beam and made 0.8 to 1.2 times as large by chance. They are places in the pool of large items, all of the one model. An effect glows at her cannon ("inigrapplebeam", of Samus's file), one at the end ("end", of its own).
+
+**How it sounds:** her script plays the shot ("OnGrappleBeamFire"), the point's the hold.
+
+**A quirk that is kept:** the help for a swing works only while her muzzle is above the level's zero (0x5BB4B8 on compares the place itself with 0, not a distance).
+
+Left out, for what a point does: that a jump lets go of what she hangs from (0x399214), and Samus's own ways to move with it (0x36E160, 0x436454 and more).
+
 ## A gun that comes by itself
 
 `CGunComponent::choose` (0x2A8A58), for the aim (1) and for a lock (2, only the queen's fight asks for it; not ported).
 
 - **It comes at once** if she isn't charging (less than 0.01 seconds) and the gun in her hand fired more than 0.2 seconds ago (0x5CC14C). Else it waits (+0xBC), and is looked at again in each step (0x34CE40).
-- The gun of before is kept (+0xB8). **It comes back** (0x2A8DC8) from the Grapple Beam's own step (0x2D68B4), once nobody is locked on, the aim is at no point, and no shot of that gun waits to leave.
+- The gun of before is kept (+0xB8). **It comes back** (0x2A8DC8) from the Grapple Beam's own step (0x2D68B4), once nobody is locked on, the aim is at no point, the beam is back, and no shot of that gun waits to leave. As she lands (0x2D6974) the same is looked at.
 - A gun that she chooses by a button, and a reset of the player, forget both.
 - **Her script hears of each change** ("OnBeamWeaponChanged", "OnMissileWeaponChanged"), and makes the sound of it. It is told when a beam came by itself, or while a level is read: then there is no sound.
 
@@ -45,4 +71,5 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 
 - `aim_laser` compares the line with points of every kind drawn before her: what is chosen, by whom, the colors and the effect.
 - `guns` compares how guns are chosen, wait, and go back, among all that it did before, and what her script is told.
-- `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go.
+- `grapple_beam` compares the beam and its gun over drawn places with walls, blocks, creatures and points of all kinds, step by step, and the places of its pieces.
+- `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling.

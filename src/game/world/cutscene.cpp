@@ -29,6 +29,7 @@
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/player_change.h"
+#include "game/world/samus_movement.h"
 
 namespace msr::game {
 
@@ -193,7 +194,7 @@ bool Cutscenes::launch(const String& name) {
     }
     CEntity* const player = game_entities().m_player.get();
     if (!std::exchange(m_player_told, true) && player) {
-        // Left out: what 0x002C753C does to her movement.
+        if (auto* const its = dynamic_cast<CSamusMovement*>(player->way(Way::kSamusMovement))) its->let_go_of_grapple(true);
         if (CInputComponent* const its = input_of_player()) its->hear_nothing();
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
         if (auto* const its = dynamic_cast<CGunComponent*>(player->way(Way::kGun))) its->cutscene_begins();

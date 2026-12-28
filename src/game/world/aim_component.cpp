@@ -222,7 +222,7 @@ void CAimComponent::find_direction() {
     m_direction = now;
 }
 
-// An action may name the direction itself. Left out: the end of it, for the Grapple Beam as the gun in use.
+// An action may name the direction itself. With none, she aims ahead while the Grapple Beam is out.
 uint8_t CAimComponent::direction() const {
     static const StringId kForced("Force Aim Direction"), kDirection("Direction");
     const auto* const movement = dynamic_cast<const CSamusMovement*>(entity->way(Way::kSamusMovement));
@@ -233,7 +233,10 @@ uint8_t CAimComponent::direction() const {
         if (span->arguments) span->arguments->get(kDirection.hash(), &forced);
         return static_cast<uint8_t>(forced);
     }
-    return direction_by_stick(*movement);
+    if (const uint8_t asked = direction_by_stick(*movement); asked != kAimNone) return asked;
+    const auto* const guns = dynamic_cast<const CGunComponent*>(entity->way(Way::kGun));
+    const auto* const grapple = guns ? dynamic_cast<const CGrappleBeamGun*>(guns->m_gun) : nullptr;
+    return grapple && grapple->holds_laser() ? kAimFront : kAimNone;
 }
 
 // In the air up and down stay until another direction is asked for.

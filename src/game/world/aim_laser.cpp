@@ -92,7 +92,7 @@ void CAimComponent::change_laser(const StringId& to) {
 
 // It starts at her muzzle, or at what is close behind that, where her gun reaches into a wall. Its model is one long and is drawn out to where it ends.
 // Where it ends at what the Grapple Beam takes hold of from here, it calls that gun, and shows it in that gun's colors.
-// Left out: that a gun may hold it back (vtable +0x20), which only the Grapple Beam does while its beam is out; and the script "OnAnalogAimingLaserCreated" as it comes.
+// Its gun may hold it back after a shot, as the Grapple Beam does while its beam is out. Left out: the script "OnAnalogAimingLaserCreated" as it comes.
 void CAimComponent::step_laser(float delta) {
     static const StringId kMuzzle("DC_Shot");
     constexpr float kFar = 3000, kBehind = 120, kWaitsMore = 0x1.47ae14p-7f, kSame = 0x1.333334p-2f;
@@ -104,7 +104,9 @@ void CAimComponent::step_laser(float delta) {
         m_laser_waits = kWaitsMore;
         return;
     }
-    if (m_laser_waits > 0) {
+    auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
+    const CGun* const fires = guns ? guns->in_use() : nullptr;   // FIX (A): the original reads through null without one
+    if (m_laser_waits > 0 && !(fires && fires->holds_laser())) {
         m_laser_waits = canonical(m_laser_waits - delta);
         if (m_laser_waits <= 0) {
             m_laser_waits = 0;
@@ -135,7 +137,6 @@ void CAimComponent::step_laser(float delta) {
     end = {hits ? at.x : end.x, hits ? at.y : end.y, from.z};
     if (struck && struck->m_layers & kHittableEnemyNoAutoaim) hits = false;
     static const StringId kGrapple("grapplebeam");
-    auto* const guns = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
     const auto takes_hold = [&] {
         const auto* const grapple = struck && guns ? dynamic_cast<const CGrappleBeamGun*>(guns->gun_of(kGrapple)) : nullptr;
         if (!grapple || !grapple->is_owned() || struck->m_whose != Whose::kEntitys || !struck->m_part || !struck->m_part->entity) return false;

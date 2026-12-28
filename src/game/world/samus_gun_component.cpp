@@ -26,6 +26,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
@@ -69,6 +70,14 @@ void CSamusGunComponent::player_is_reset(Blackboard& kept) {
 void CSamusGunComponent::cutscene_begins() {
     if (m_screw) end_screw();
     CGunComponent::cutscene_begins();
+}
+
+void CSamusGunComponent::let_go_of_grapple(bool at_once) {
+    const auto* const gun = dynamic_cast<const CGrappleBeamGun*>(in_use());
+    CGrappleBeamComponent* const beam = gun ? gun->beam() : nullptr;
+    if (!beam || beam->rests()) return;
+    beam->let_go();
+    if (at_once) beam->rest();
 }
 
 void CSamusGunComponent::end_charged_spin() {

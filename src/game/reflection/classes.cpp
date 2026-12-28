@@ -123,6 +123,7 @@
 #include "game/world/glowfly_ai.h"
 #include "game/world/glowfly_parts.h"
 #include "game/world/grab_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/grapple_point.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_shield_component.h"
@@ -497,8 +498,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassFrozenComponent::s_class,
         &game::CTunableFrozenComponent::s_class,
         &game::CFrozenComponent::s_class,
+        &game::CCharClassGrappleBeamComponent::s_class,
         &game::CCharClassGrapplePointComponent::s_class,
         &game::CTunableGrappleBeamComponent::s_class,
+        &game::CGrappleBeamComponent::s_class,
         &game::CGrapplePointComponent::s_class,
         &game::CBeamGun::s_class,
         &game::CBombGun::s_class,

@@ -24,6 +24,7 @@
 #include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/grapple_point.h"
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
@@ -180,6 +181,7 @@ void show_part(const CCharClassComponent& part) {
                     int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassSwarmAttackComponent*>(&part)) std::printf(" %08x", bits(p->m_most_damage));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAttackComponent*>(&part)) std::printf(" %08x %08x %s", bits(p->m_damage_every), bits(p->m_dies_after), p->m_cloud.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassGrappleBeamComponent*>(&part)) show_one(p->m_damage);
     if (const auto* const p = dynamic_cast<const CCharClassGrapplePointComponent*>(&part)) std::printf(" %u %d %s", static_cast<uint32_t>(p->m_kind), p->m_glows, p->m_drag_action.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassPersistenceComponent*>(&part)) std::printf(" %s %s %s %s", p->m_truth.c_str(), p->m_count.c_str(), p->m_number.c_str(), p->m_section.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {

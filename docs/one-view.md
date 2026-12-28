@@ -37,7 +37,7 @@ In play (state 2 of its menu) the lower screen was touched for what no button of
 - **Our buttons go the same ways** (`src/game/menus/touch_in_play.h`, `src/upgrades/lower_screen_buttons.h`), so the game's rules decide what comes of them: without the item nothing happens.
 - **R2 is R with the second button touched.** While it is held her input part hears R, and as soon as the missiles are ready the Super Missiles are chosen; when it is let go the missiles are chosen again, so that R1 is theirs alone. Without Super Missiles, and as the ball, it does nothing.
 - **The click is the game's own action `SwitchGun`,** which has a button that the 3DS doesn't have ([input.md](input.md)). It goes to the next group of beams that she has: the main beam, the Ice Beam, the Grapple Beam and around. While missiles are ready it goes through those.
-- **The Grapple Beam's gun** comes into her hand by its button, and by itself as she aims at what it takes hold of. The beam itself isn't ported, so it doesn't fire yet ([grapple-beam.md](grapple-beam.md)).
+- **The Grapple Beam's gun** comes into her hand by its button, and by itself as she aims at what it takes hold of. The fire button sends the beam off ([grapple-beam.md](grapple-beam.md)).
 - **What the HUD shows of it:** which kind of missile a shot would use up is marked ([menus.md](menus.md), "The HUD"). What she fires is shown by the button of the 3DS that is lit, small and left of the missiles, once she has a beam besides the main one: the beam, and while missiles are readied their picture. With the main beam alone nothing is shown. As the ball it is dimmed, as on the 3DS. The other buttons are only on the lower screen as the 3DS has it.
 
 ## Tests

@@ -7,6 +7,7 @@
 
 namespace msr::game {
 
+class CGrappleBeamComponent;
 struct Touch;
 
 // Swing: a ceiling that she swings from. Hang: a side that she is drawn to, and hangs at. Movable: a block that she pulls to one side or the other. PullOff: one that she pulls off.
@@ -25,7 +26,7 @@ class CCharClassGrapplePointComponent : public CCharClassComponent {
     StringId m_drag_action{""};                      // +0x38, of hers, as she pulls it
 };
 
-// Left out: who holds it (+0x30, 0x003A5ECC, 0x003A615C), and what the save remembers of it: a block that was moved or pulled off (its vtable +0x2C and +0x4C, 0x003A58DC, 0x003A5D7C).
+// Left out: what the save remembers of it: a block that was moved or pulled off (its vtable +0x2C and +0x4C, 0x003A58DC, 0x003A5D7C).
 // vtable 0x006D7080
 class CGrapplePointComponent : public CComponent {
  public:
@@ -40,7 +41,13 @@ class CGrapplePointComponent : public CComponent {
     const char* kind_name() const;                                   // @ 0x005E5CB4
     void set_kind_name(const char*) {}                               // nothing. @ 0x005E5D14
 
-    // +0x30 not kept, 36 bytes: who holds it, its name and place for the save, how far it was moved, and the middle of its colliders
+    // The beam holds it, or no longer; its script is told. Left out: where the dust comes from under a block that she pulls along. @ 0x003A5ECC, 0x003A615C
+    void taken_by(CGrappleBeamComponent& beam);
+    void let_go();
+    Vector3 where_held() const;                                      // where the beam ends that holds it. @ 0x005BBDAC
+
+    ObjectRef m_holder;                              // +0x30, the beam
+    // +0x34 not kept, 32 bytes: its name and place for the save, how far it was moved, and the middle of its colliders
 };
 
 CGrapplePointComponent* grapple_point_of(const CEntity& entity);     // its part "GRAPPLEPOINT", or null

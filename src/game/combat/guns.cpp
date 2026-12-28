@@ -25,11 +25,14 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/fire_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/samus_movement.h"
+#include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
 
 namespace msr::game {
@@ -235,19 +238,114 @@ bool CBombGun::fire(const FireKind&) {
     return true;
 }
 
-// Left out: a beam that is out keeps it.
-void CGrappleBeamGun::step_in_use() {
-    auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun));
+// FIX (A): the beam's actor goes a little later, and forgets the gun; the original's keeps a pointer to it.
+CGrappleBeamGun::~CGrappleBeamGun() {
+    CGrappleBeamComponent* const its = beam();
+    if (!its) return;
+    its->m_gun = nullptr;
+    game_entities().delete_later(*its->entity);
+}
+
+CGrappleBeamComponent* CGrappleBeamGun::beam() const {
+    static const StringId kMovement("MOVEMENT");
+    const CEntity* const its = m_beam.get();
+    return its ? dynamic_cast<CGrappleBeamComponent*>(its->part(kMovement)) : nullptr;
+}
+
+void CGrappleBeamGun::pre_begin_play() {
+    static const StringId kActor("grapplebeam");     // whatever the gun's own actor is
+    if (CEntity* const before = m_beam.get()) game_entities().delete_later(*before);
+    m_beam = {};
+    CEntity* const made = make_entity(game_entities(), kActor.c_str(), g_actor_classes ? g_actor_classes->find(kActor) : nullptr, kListed | kBeginsPlay | kFromStore | kWaitsForGroup);   // 0x001C8540
+    if (!made) return;
+    m_beam = EntityHandle(made);
+    if (CGrappleBeamComponent* const its = beam()) its->m_samus = EntityHandle(m_entity), its->m_gun = this;
+}
+
+// FIX (A), in all of these: without a beam or one of her parts the original reads through null.
+void CGrappleBeamGun::go_back(CGunComponent& guns, bool unless_fires) const {
     const auto* const aim = dynamic_cast<const CAimComponent*>(m_entity->way(Way::kAim));
-    if (!guns || !aim || guns->m_gun_before.empty()) return;   // FIX (A): the original reads through null without the two parts
-    if (guns->m_chosen_by == GunChosenBy::kLock && aim->m_locked_on) return;
-    if (aim->m_takes_hold || (guns->m_fire && guns->m_fire->m_gun == this)) return;
-    guns->go_back();
+    if (!aim || guns.m_gun_before.empty()) return;
+    if (guns.m_chosen_by == GunChosenBy::kLock && aim->m_locked_on) return;
+    if (m_is_kept || aim->m_takes_hold) return;
+    if (const CGrappleBeamComponent* const its = beam(); its && !its->may_fly()) return;
+    if (unless_fires && guns.m_fire && guns.m_fire->m_gun == this) return;
+    guns.go_back();
+}
+
+void CGrappleBeamGun::step_in_use() {
+    if (auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun))) go_back(*guns, true);
+}
+
+void CGrappleBeamGun::landed() {
+    m_is_kept = false;
+    if (auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun))) go_back(*guns, false);
+}
+
+void CGrappleBeamGun::put_away() {
+    m_is_kept = false;
+    if (CGrappleBeamComponent* const its = beam()) its->rest();
+    CPrimaryGun::put_away();
+}
+
+int CGrappleBeamGun::pressed() {
+    if (CGrappleBeamComponent* const its = beam()) its->button_pressed();
+    return 1;
 }
 
 int CGrappleBeamGun::let_go() {
-    if (auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun))) guns->mAC = false;   // FIX (A): as above
+    if (auto* const guns = dynamic_cast<CGunComponent*>(m_entity->way(Way::kGun))) guns->mAC = false;
+    if (CGrappleBeamComponent* const its = beam()) its->button_let_go();
     return 0;
+}
+
+void CGrappleBeamGun::jump_pressed() {
+    CGrappleBeamComponent* const its = beam();
+    if (its && m_entity->way(Way::kSamusMovement) && action_has(*m_entity, "Spin Jump")) its->rest();
+}
+
+void CGrappleBeamGun::turns() {
+    if (CGrappleBeamComponent* const its = beam(); its && !its->holds()) its->rest();
+}
+
+bool CGrappleBeamGun::holds_laser() const {
+    const CGrappleBeamComponent* const its = beam();
+    return its && !its->rests();
+}
+
+bool CGrappleBeamGun::may_change() const { return !m_is_kept && !holds_laser(); }
+
+bool CGrappleBeamGun::can_fire() const {
+    const CGrappleBeamComponent* const its = beam();
+    return CGun::can_fire() && its && its->may_fly();
+}
+
+bool CGrappleBeamGun::fire(const FireKind& how) {
+    if (!can_fire()) return false;
+    CEntity* const its = m_beam.get();
+    its->turn(true);
+    if (!its->group)
+        if (ScenarioEntities* const group = m_entity->group ? m_entity->group : game_entities().m_scenario) group->add(its);
+    beam()->fly();
+    beam()->m_hit.m_damage = damage();
+    tell({how.m_charged && m_charges});
+    return true;
+}
+
+void CGrappleBeamGun::beam_rests() {
+    CEntity* const its = m_beam.get();
+    if (!its) return;
+    const auto* const moves = dynamic_cast<const CSamusMovement*>(m_entity->way(Way::kSamusMovement));
+    if (!moves || !moves->in_air) m_is_kept = false;
+    its->turn(false);
+    if (ScenarioEntities* const group = its->group ? its->group : game_entities().m_scenario) group->remove(its);
+}
+
+void CGrappleBeamGun::beam_holds() {
+    const auto* const guns = dynamic_cast<const CGunComponent*>(m_entity->way(Way::kGun));
+    const CGrappleBeamComponent* const its = beam();
+    const CGrapplePointComponent* const point = its ? its->held() : nullptr;
+    m_is_kept = point && point->kind() == GrappleKind::kSwing && guns && !guns->m_gun_before.empty();
 }
 
 float CGrappleBeamGun::damage() const { return CTunableGrappleBeamGun::s_tunable.damage; }

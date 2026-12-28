@@ -15,6 +15,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
@@ -175,7 +176,7 @@ bool looks_right(const CEntity& player) {
 
 }  // namespace
 
-// Left out: what the lower screen's menu is told by all but the elevator (0x00480BD8), and that the grapple beam lets go (0x002C8638).
+// Left out: what the lower screen's menu is told by all but the elevator (0x00480BD8).
 void CUsableComponent::prepare_use(CEntity& player) {
     m_player = EntityHandle(&player);
     if (!can_be_used()) {
@@ -184,7 +185,11 @@ void CUsableComponent::prepare_use(CEntity& player) {
     }
     const StringId action = looks_right(player) ? its().m_prepare_right : its().m_prepare_left;
     player_comes();
-    if (auto* const gun = dynamic_cast<CGunComponent*>(player.way(Way::kGun))) gun->end_charge(false);
+    if (auto* const gun = dynamic_cast<CGunComponent*>(player.way(Way::kGun))) {
+        gun->end_charge(false);
+        if (const auto* const grapple = dynamic_cast<const CGrappleBeamGun*>(gun->in_use()); grapple && player.way(Way::kSamusMovement))   // 0x002C8638
+            if (CGrappleBeamComponent* const beam = grapple->beam(); beam && !beam->rests()) beam->come_back();
+    }
     if (action.empty()) {
         use(&player);
         return;

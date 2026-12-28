@@ -33,6 +33,7 @@ class CGunComponent : public CComponent {
     ~CGunComponent() override;                                       // @ 0x002ADBB0
 
     void prepare() override;                                         // hears her input part. @ 0x002A92B0
+    void pre_begin_play() override;                                  // and her guns. @ 0x002A7F30
     void step(float delta) override;                                 // @ 0x002AC8D4
 
     void renew() override;                                           // @ 0x002A945C
@@ -143,6 +144,8 @@ class CSamusGunComponent : public CGunComponent {
     void renew() override;                                           // @ 0x0034C0AC
     void step(float delta) override;                                 // @ 0x0034D41C
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
+    // The Grapple Beam lets go of what it holds and comes back, or, `at_once`, is gone. @ 0x0034C9F8
+    void let_go_of_grapple(bool at_once);
     void cutscene_begins() override;                                 // @ 0x0034C198
 
     bool strikes_in_spin() const { return m_charged_spin || m_screw; }

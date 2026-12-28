@@ -470,6 +470,7 @@ add_library(msr_game STATIC
   src/game/world/glowfly_ai.cpp
   src/game/world/glowfly_parts.cpp
   src/game/world/grab_component.cpp
+  src/game/world/grapple_beam.cpp
   src/game/world/grapple_point.cpp
   src/game/world/all_ai.cpp
   src/game/world/frozen_look.cpp
@@ -1128,6 +1129,8 @@ add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)
 target_link_libraries(ways_probe PRIVATE msr_game)
 add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.cpp)
 target_link_libraries(spin_attack_probe PRIVATE msr_game)
+add_executable(grapple_beam_probe EXCLUDE_FROM_ALL tests/world/grapple_beam_probe.cpp)
+target_link_libraries(grapple_beam_probe PRIVATE msr_game)
 add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)

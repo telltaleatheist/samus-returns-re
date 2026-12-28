@@ -268,7 +268,7 @@ about, so a spin goes on until she lands or does something else.
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
 
-In water (the game's +0x124 is above 0) she aims ahead whenever the stick is pushed to the side. Also left out: what 0x5A7724 does at its end for the Grapple Beam as the gun in use.
+In water (the game's +0x124 is above 0) she aims ahead whenever the stick is pushed to the side. With no way to aim she aims ahead while the Grapple Beam is out (the end of 0x5A7724).
 
 ### She aims freely
 
@@ -318,7 +318,7 @@ on: [effects.md](effects.md). Its length along itself is all that is set, and it
 - **At what the Grapple Beam takes hold of** it calls that gun and takes its colors: [grapple-beam.md](grapple-beam.md).
 - **"lockon"** (0x70F380) is switched on with it while it goes to a creature. It is one of particles in her file, and takes the first color.
 
-Left out: that a gun may hold it back (its vtable +0x20; the Grapple Beam's does once the beam is out), and the script "OnAnalogAimingLaserCreated".
+A gun may hold it back after a shot (its vtable +0x20): the Grapple Beam's does while the beam is out. Left out: the script "OnAnalogAimingLaserCreated".
 
 Checked by `aim_laser` against the original over drawn aims, and in the first level by `near_aim_in_play`.
 

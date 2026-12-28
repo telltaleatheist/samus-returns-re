@@ -93,8 +93,10 @@ class CSamusMovement : public CPlayerMovement {
     bool stands_up_by_stick() const;                                 // since a moment ago: up is for that, not for aiming. @ 0x005A9E4C
     bool is_samus() const { return true; }                           // @ 0x005E5694
     bool is_ball() const { return false; }                           // @ 0x005E569C
-    // "ForceDetachGrapple". Left out: her gun's part of it (0x0034C9F8), so nothing is left.
-    void let_go_of_grapple(bool) {}                                  // @ 0x002C832C
+    bool is_blocked_at(const Vector3& place, uint16_t layers, Shape* shape) const;   // null: her own. @ 0x005AFB00
+    // The Grapple Beam in her hand lets go of what it holds, and is gone at once or comes back. For scripts "ForceDetachGrapple". @ 0x002C8394, 0x002C832C, 0x002C753C
+    void let_go_of_grapple(bool at_once);
+    void left(ScenarioEntities& from) override;                      // the same. @ 0x003450F8
 
     float running_jump_x = 560;                      // +0x244, speeds
     float jump_y = 1700;                             // +0x248
@@ -257,7 +259,6 @@ class CSamusMovement : public CPlayerMovement {
     bool may_climb() const;                                          // @ 0x003BBCA4
     bool climb(StepFrame& frame);                                    // up to the edge, if there is room. @ 0x003BB4A8
     bool has_room_after(const StringId& action, Shape* shape, uint16_t layers, const Vector3& from, Vector3* there) const;   // @ 0x005AA1E0
-    bool is_blocked_at(const Vector3& place, uint16_t layers, Shape* shape) const;   // @ 0x005AFB00
     Answer jump_from_edge();                                         // off it, or she lets go. @ 0x003BB024
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
     bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C

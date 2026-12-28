@@ -9,10 +9,13 @@
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/fx_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -76,7 +79,36 @@ CGrapplePointComponent* grapple_point_of(const CEntity& entity) {
     return dynamic_cast<CGrapplePointComponent*>(entity.part(kPart));
 }
 
-// Left out: where a movable block is that someone holds, the middle of the side's collider (0x005BBDAC).
+void CGrapplePointComponent::taken_by(CGrappleBeamComponent& beam) {
+    m_holder = ObjectRef(&beam);
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnGrappleBeamAttached");
+}
+
+void CGrapplePointComponent::let_go() {
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnGrappleBeamDetached");
+    m_holder.clear();
+}
+
+// A block that she pulls along in the middle of the side that faces the beam's start, a creature at its collider for it, and the others at their place.
+Vector3 CGrapplePointComponent::where_held() const {
+    static const StringId kOfEnemy("GrapplePoint");
+    const Vector3 at = entity->place.place();
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    if (!colliders) return at;                       // FIX (A): for a creature the original reads through null
+    if (kind() == GrappleKind::kEnemy) {
+        const Collider* const its = colliders->find(kOfEnemy);
+        return its ? Vector3{its->m_place.rows[0][3], its->m_place.rows[1][3], its->m_place.rows[2][3]} : at;
+    }
+    const auto* const beam = kind() == GrappleKind::kMovable ? static_cast<const CGrappleBeamComponent*>(m_holder.get()) : nullptr;
+    if (!beam) return at;
+    const float way = canonical(beam->entity->place.place().x - at.x);
+    Collider* const side = colliders->find(side_of(*this, float((way > 0) - (way < 0))));
+    if (!side) return at;
+    if (side->m_bounds_are_old) side->find_bounds();
+    const Bounds2& box = side->m_bounds;
+    return {canonical(canonical(box.least.x + box.most.x) * 0.5f), canonical(canonical(box.least.y + box.most.y) * 0.5f), 0};
+}
+
 bool can_take_hold(const Vector3& from, const Touch& touch, const CGrapplePointComponent& point, uint32_t kinds) {
     static const StringId kHit("Hit"), kOfEnemy("GrapplePoint");
     constexpr int32_t kLevel = 0x3F75C28F, kLevelToPull = 0x3F7AE148;   // 0.96 and 0.98
@@ -90,7 +122,7 @@ bool can_take_hold(const Vector3& from, const Touch& touch, const CGrapplePointC
         case GrappleKind::kHang: return level >= kLevel;
         case GrappleKind::kMovable: {
             if (level < kLevel) return false;
-            const float way = canonical(from.x - point.entity->place.place().x);
+            const float way = canonical(from.x - point.where_held().x);
             return struck && struck->m_name == side_of(point, float((way > 0) - (way < 0)));   // FIX (A), here and below: the original reads through null without one
         }
         case GrappleKind::kPullOff: return struck && struck->m_name == kHit && level >= kLevelToPull;

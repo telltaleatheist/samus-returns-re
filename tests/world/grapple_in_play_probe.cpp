@@ -1,14 +1,19 @@
 // The game itself, without a window: in Area 1, Samus aims freely at the block that the Grapple Beam pulls off. Without the beam her line passes over it as over a wall. With it the line takes the beam's
 // colors and its gun is in her hand by itself; R held still readies the missiles and fires one; as the line leaves the block, or L is let go, her gun of before is back.
+// The fire button sends the beam off: it flies to the block and holds it, as is heard and seen, and comes back once the button is let go. As she turns it is gone at once; sent off where no point is, it comes
+// back by itself.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
 #include "game/graphics/held_effect.h"
+#include "game/graphics/item_pools.h"
 #include "game/graphics/model_object.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity_store.h"
 #include "game/world/fx_component.h"
+#include "game/world/grapple_beam.h"
 #include "game/world/grapple_point.h"
 #include "game/world/gun_component.h"
 
@@ -37,6 +42,16 @@ bool line_is(const Vector3& first, const Vector3& third) {
 }
 bool line_is_the_beams() { return line_is(CTunableAim::s_tunable.grapple_locked_color_0, CTunableAim::s_tunable.grapple_locked_color_2); }
 bool line_is_usual() { return line_is(CTunableAim::s_tunable.unlocked_color_0, CTunableAim::s_tunable.unlocked_color_2); }
+
+CGrappleBeamComponent& beam() { return *static_cast<CGrappleBeamGun*>(gun().gun_of(StringId("grapplebeam")))->beam(); }
+using Its = CGrappleBeamComponent::State;
+bool is_off() { return beam().rests() && !beam().entity->group; }
+int pieces() { return int(std::ranges::count_if(beam().m_pieces, [](const PoolItem* each) { return each && each->m_used_index >= 0; })); }
+bool heard(const char* what) {                       // one of the few that it is each time drawn from
+    for (int i = 1; i < 9; ++i)
+        if (sounds_heard_of(StringId((std::string("weapons/grapple_") + what + "_0" + std::to_string(i) + ".wav").c_str()))) return true;
+    return false;
+}
 
 constexpr Vector3 kBefore{-4650, 2640, 0};           // to the left of the block, at its height
 void aims(float angle) { push(std::cos(angle), std::sin(angle)); }
@@ -74,10 +89,10 @@ const std::vector<Part> kParts = {
     {"R held", 100, [](uint32_t since) {
         aims(0);
         if (since == 5) check(gun().uses_second(), "R held readies the missiles"), press("y", true);
-        if (since == 7) press("y", false);
         if (since < 5 || !missiles()) return false;
         save("a_missile");
         check(true, "and one flies");
+        press("y", false);
         press("r", false);
         return true;
     }},
@@ -100,8 +115,93 @@ const std::vector<Part> kParts = {
     {"back on it", 200, [](uint32_t since) {
         aims(0);
         if (since < 20) return false;
-        check(holds("grapplebeam"), "on the block again, the beam");
+        check(holds("grapplebeam") && is_off(), "on the block again, the beam, which isn't out");
+        press("y", true);
+        return true;
+    }},
+    {"it flies", 100, [](uint32_t since) {
+        static float before = 0;
+        static bool grows = true, sounds = false;
+        static int most = 0;
+        aims(0);
+        sounds |= heard("shot");
+        if (!since) before = 0;
+        if (beam().m_state == Its::kFliesOut) {
+            grows = grows && beam().m_length > before && beam().m_length - before < 200, before = beam().m_length, most = std::max(most, pieces());
+            if (beam().m_length > 200) save("flies");
+        }
+        if (!beam().holds()) return false;
+        const auto* const point = grapple_point_of(*one_called("LE_Grapple_001"));
+        check(grows && before > 100 && most > 3 && sounds, "the fire button sends it off, longer from step to step, seen and heard");
+        check(beam().held() == point && point->m_holder.get() == &beam(), "and it holds the block");
+        return true;
+    }},
+    {"it holds", 200, [](uint32_t since) {
+        static bool sounds = false, seen = true;
+        aims(0);
+        sounds |= heard("hit");
+        seen = seen && (since < 2 || pieces() == int(beam().m_seen_length * 0.05f));
+        if (since == 10) save("holds");
+        if (since < 60) return false;
+        save("holds_on");
+        check(beam().holds() && holds("grapplebeam") && sounds && seen, "with the button held it holds on, heard as it took hold and seen all the way");
+        press("y", false);
+        return true;
+    }},
+    {"it comes back", 100, [](uint32_t since) {
+        static float before = 2000;
+        static bool shrinks = true, came = false;
+        aims(0);
+        if (beam().m_state == Its::kComesBack) shrinks = shrinks && beam().m_length < before, before = beam().m_length, came = true, save("comes_back");
+        if (!is_off()) return false;
+        check(came && shrinks && !grapple_point_of(*one_called("LE_Grapple_001"))->m_holder.get() && !pieces(), "let go it comes back, shorter from step to step, and is off");
+        return true;
+    }},
+    {"she turns", 200, [](uint32_t since) {
+        static bool held = false;
+        if (since < 30) aims(0);
+        if (since == 5) press("y", true);
+        if (since == 29) held = beam().holds(), press("l", false);
+        if (since >= 30) push(-1, 0);
+        if (since < 45) return false;
+        press("y", false);
+        push(0, 0);
+        check(held && is_off() && !holds("grapplebeam"), "as she lets go of L and turns it is off, and her gun of before is back");
+        return true;
+    }},
+    {"on it again", 200, [](uint32_t since) {
+        if (since < 20) return push(1, 0), false;        // she turns back
+        if (!stands_there(since - 20)) return false;
+        check(holds("grapplebeam"), "and at the block it is in her hand again");
+        return true;
+    }},
+    {"where no point is", 200, [](uint32_t since) {      // at the ceiling, with the beam as the gun that she chose
+        static float most = 0;
+        static bool held = false;
+        aims(1);
+        if (since == 15) gun().select(StringId("grapplebeam"), false);
+        if (since == 20) press("y", true);
+        if (beam().m_state == Its::kFliesOut && beam().m_length > most) most = beam().m_length, save("at_the_ceiling");
+        held |= beam().holds();
+        if (since < 25 || !is_off()) return false;
+        check(most > 100 && !held && holds("grapplebeam"), "sent off where no point is it comes back by itself, with the button held");
+        press("y", false);
+        return true;
+    }},
+    {"she turns as it flies", 200, [](uint32_t since) {  // away from the block, and to it again
+        static bool flew = false, went_on = false;
+        static uint32_t turned = 0;
+        if (!turned) push(-1, 0);
+        else push(1, 0);
+        if (since == 30) press("y", true);
+        if (!turned && beam().m_state == Its::kFliesOut) flew = true, turned = since;
+        if (turned && since > turned + 2) went_on |= !is_off();
+        if (since < 60) return false;
+        check(flew && !went_on, "turned about as it flies it is off at once, and doesn't take hold behind her");
+        press("y", false);
         press("l", false);
+        push(0, 0);
+        gun().select(StringId("PowerBeam"), false);
         return true;
     }},
     {"L let go", 200, [](uint32_t since) {
@@ -115,4 +215,4 @@ const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 }  // namespace
 
-int main() { return play("grapple-in-play", 2000, 11); }
+int main() { return play("grapple-in-play", 2700, 19); }

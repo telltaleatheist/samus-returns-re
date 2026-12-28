@@ -412,7 +412,7 @@ bool CAbilityComponent::may_strike() {
     return false;
 }
 
-// With the Lightning Armor on it is an electric one. Left out: that the Grapple Beam lets go (0x002C8394).
+// With the Lightning Armor on it is an electric one.
 void CAbilityComponent::strike() {
     if (!plays_samus()) {
         ask_for_samus(*g_game, true, false, StandsUp::kUpright, StringId(), true);
@@ -426,7 +426,8 @@ void CAbilityComponent::strike() {
     if (m_blow == kElectricBlow) call_script("OnElectricMeleeStart");
     mark(true);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
-    if (const auto* const movement = dynamic_cast<const CSamusMovement*>(entity->way(Way::kSamusMovement))) {
+    if (auto* const movement = dynamic_cast<CSamusMovement*>(entity->way(Way::kSamusMovement))) {
+        movement->let_go_of_grapple(true);
         const float to = movement->look.x;                   // she may still turn: then she has turned
         if (crt::canonical(entity->place.angles().y * to) < 0 && !action_has(*entity, "Hang"))
             entity->place.take_angles({0, float(int(to > 0) - int(to < 0)) * (std::numbers::pi_v<float> / 2), 0});

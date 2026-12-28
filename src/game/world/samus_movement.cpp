@@ -254,6 +254,15 @@ void CSamusMovement::input_begins() {
 const CAimComponent* CSamusMovement::aim() const { return dynamic_cast<const CAimComponent*>(entity->way(Way::kAim)); }
 const CGunComponent* CSamusMovement::gun() const { return dynamic_cast<const CGunComponent*>(entity->way(Way::kGun)); }
 
+void CSamusMovement::let_go_of_grapple(bool at_once) {
+    if (auto* const hers = dynamic_cast<CSamusGunComponent*>(entity->way(Way::kGun))) hers->let_go_of_grapple(at_once);
+}
+
+void CSamusMovement::left(ScenarioEntities& from) {
+    let_go_of_grapple(true);
+    CPlayerMovement::left(from);
+}
+
 const CSamusGunComponent* CSamusMovement::own_gun() const { return dynamic_cast<const CSamusGunComponent*>(entity->way(Way::kGun)); }
 
 AimState CSamusMovement::aim_state() const {
@@ -637,7 +646,6 @@ void CSamusMovement::turn_round() {
     start_turn(forced);
 }
 
-// Left out: her gun is told (0x002AC8B8).
 bool CSamusMovement::start_turn(bool forced) {
     static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn"), kAimsTurn("relaxanalogwideturn");
     CAnimationComponent& its = *animation_of(*entity);
@@ -648,6 +656,7 @@ bool CSamusMovement::start_turn(bool forced) {
         if (!its.play(crouches ? kCrouched : aims_freely_or_locked() ? kAimsTurn : kTurn, -1.0f, forced ? kAgain : 0)) return false;
     }
     m_turns_back = false;
+    if (const CGunComponent* const hers = gun(); hers && hers->m_gun) hers->m_gun->turns();   // 0x002AC8B8
     return true;
 }
 
@@ -1081,6 +1090,7 @@ void CSamusMovement::landed() {
     since_spin = spin_seconds = space_jump_seconds = falling_seconds = not_rising_seconds = 0;
     rise = usual_rise;
     other_rise_seconds = -1;
+    if (const CGunComponent* const hers = gun(); hers && hers->m_gun) hers->m_gun->landed();   // 0x002AD274
     if (aim_state() != AimState::kFree || action_has(*entity, "Hang") || action_has(*entity, "Climbing")) return;
     static const StringId kFalls("actors/samus/samus_genfall_01.wav"), kStep("actors/samus/samus_stepright_01.wav"), kOtherStep("actors/samus/samus_stepright_02.wav");
     crt::random();
