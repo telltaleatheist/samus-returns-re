@@ -362,6 +362,7 @@ add_library(msr_game STATIC
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
   src/game/world/level_music.cpp
+  src/game/world/surrounding_sounds.cpp
   src/game/world/level_shapes.cpp
   src/game/world/model_component.cpp
   src/game/world/loose_actors.cpp
@@ -678,6 +679,9 @@ target_compile_definitions(level_music_probe PRIVATE MSR_WITH_LEVEL)
 add_executable(level_music_in_play_probe EXCLUDE_FROM_ALL tests/audio/level_music_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(level_music_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(level_music_in_play_probe PRIVATE tests/graphics)
+add_executable(surroundings_in_play_probe EXCLUDE_FROM_ALL tests/audio/surroundings_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(surroundings_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(surroundings_in_play_probe PRIVATE tests/graphics)
 add_executable(music_loop_probe EXCLUDE_FROM_ALL tests/audio/music_loop_probe.cpp)
 target_link_libraries(music_loop_probe PRIVATE msr_data msr_platform)
 add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)

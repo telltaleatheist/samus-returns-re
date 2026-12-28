@@ -25,6 +25,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/movement.h"
+#include "game/world/surrounding_sounds.h"
 #include "platform/audio/step_sound.h"
 #include "platform/clock/step_pacer.h"
 #include "platform/fs/storages.h"
@@ -88,7 +89,7 @@ void at_step(uint32_t frame) {
     if (const char* const music = std::getenv("MSR_MUSIC"); music && t == 0) play_music(music, sound::kScript, sound::kForgets);   // for a look: the effects under a piece
     static bool rolled = false, jumped = false, on_door = false, burst = false;
     if (std::getenv("MSR_TRACE")) std::printf("%u: %s heard %zu loudest %d\n", t, is_ball() ? "ball" : "samus", g_sounds->heard(), loudest_since(mixed.size() - std::min(mixed.size(), size_t(2 * kStep))));
-    if (t == 0 && !std::getenv("MSR_MUSIC")) g_music->enable(false);           // the level's own is louder than what is waited for
+    if (t == 0 && !std::getenv("MSR_MUSIC")) g_music->enable(false), turn_surrounding_sounds(false);   // the level's own are louder than what is waited for
     if (t == 0) who().put_at({kQuiet.x, kQuiet.y, who().place.place().z}), script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f});
     if (t < 30) return;                              // she lands, which is heard too
     t -= 30;

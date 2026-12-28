@@ -9,6 +9,7 @@
 #include "game/sound/game_music.h"
 #include "game/world/level_music.h"
 #include "game/world/sound_there.h"
+#include "game/world/surrounding_sounds.h"
 
 namespace msr::script {
 
@@ -161,10 +162,45 @@ int play_current_environment_music(lua_State*) {
     return 0;
 }
 
-// Left out: the same for the look and the sounds.
+// Left out: the same for the look.
 int set_sub_area_environment_locked(lua_State* L) {
     bool look = false, sounds = false, music = false;
-    if (read_arguments(L, "bbb", &look, &sounds, &music)) game::hold_level_music(music);
+    if (!read_arguments(L, "bbb", &look, &sounds, &music)) return 0;
+    game::hold_surrounding_sounds(sounds);
+    game::hold_level_music(music);
+    return 0;
+}
+
+int play_current_environment_sound(lua_State*) {
+    game::begin_surrounding_sound_again();
+    return 0;
+}
+
+int stop_environment_sound(lua_State*) {
+    game::end_surrounding_sound(false);
+    return 0;
+}
+
+int enable_environment_sounds(lua_State* L) {
+    bool on = false;
+    if (read_arguments(L, "b", &on)) game::turn_surrounding_sounds(on);
+    return 0;
+}
+
+int is_environment_sound_enabled(lua_State* L) {
+    lua_pushboolean(L, game::g_surrounding_sounds.is_on);
+    return 1;
+}
+
+int pause_environment(lua_State* L) {
+    bool paused = false;
+    if (read_arguments(L, "b", &paused)) game::pause_surrounding_sounds(paused);
+    return 0;
+}
+
+int set_environment_volume(lua_State* L) {
+    float volume = 0;
+    if (read_arguments(L, "f", &volume)) game::set_surrounding_volume(volume);
     return 0;
 }
 

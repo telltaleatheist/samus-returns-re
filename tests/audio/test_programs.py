@@ -14,6 +14,9 @@ program("wave_files_real", target="wave_files_probe", script="tests/audio/wave_f
 program("music", target="music_probe", script="tests/audio/music.py", files=["tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
         needs=["MSR_CODE_BIN"])
 program("level_music_in_play", target="level_music_in_play_probe", needs=["MSR_DUMP"])
+program("surroundings_in_play", target="surroundings_in_play_probe", needs=["MSR_DUMP"])
+program("surroundings_of_area1_in_play", target="surroundings_in_play_probe", arguments=["s010_area1"], needs=["MSR_DUMP"])
+program("surroundings_of_area2_in_play", target="surroundings_in_play_probe", arguments=["s020_area2"], needs=["MSR_DUMP"])
 program("level_music", target="level_music_probe", script="tests/audio/level_music.py", files=["tests/audio/music.py", "tests/audio/cwav.py", "tests/audio/sound_player.py", "tests/harness/original.py"],
         needs=["MSR_CODE_BIN"])
 program("music_loop", target="music_loop_probe", needs=["MSR_DUMP"])

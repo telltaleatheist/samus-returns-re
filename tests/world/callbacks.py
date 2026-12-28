@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
-that the model part takes (0x3A8B74), what the music is asked for and whether the level's is held (232, 233), and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+that the model part takes (0x3A8B74), what the music is asked for and whether the level's and the surroundings' sounds are held (232, 233), and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
 random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
@@ -152,7 +152,7 @@ def happens(kind, given, left="bf800000"):
     call(0x357854, at["callbacks"], at["event"], 0)
     if kind in (MUSIC, HOLDS):
         state = word(at["music"] + 0x49C)
-        out.append(f"music {state} {word(at['music'] + 0x4A0) if state else 0:x} {byte(at['music'] + 0x44)} held {byte(at['surroundings'] + 0x1E5)}")
+        out.append(f"music {state} {word(at['music'] + 0x4A0) if state else 0:x} {byte(at['music'] + 0x44)} held {byte(at['surroundings'] + 0x1E5)} sounds {byte(at['surroundings'] + 0x1E6)}")
     if kind == GOES:
         out.append(f"in {word(at['entity'] + 0xF4):08x}")
     out.append(f"random {models.rand()}")

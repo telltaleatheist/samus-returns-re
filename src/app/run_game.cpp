@@ -41,6 +41,7 @@
 #include "game/world/level_music.h"
 #include "game/world/shared_animations.h"
 #include "game/world/sound_there.h"
+#include "game/world/surrounding_sounds.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 #include "upgrades/lower_screen_buttons.h"
@@ -216,6 +217,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     text::g_texts = nullptr;
     game::g_sound_files = nullptr;
     game::forget_level_music();
+    game::forget_surrounding_sounds();
     game::end_music_stream();
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;

@@ -1,6 +1,6 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, what an entity's actions and scripts ask for, and Samus. Music plays: the menus', a level's own by its areas, that of a fight, and what messages and scripts ask for. That of the cutscenes, and the surroundings, aren't there yet.
+What plays the game's sound on a PC, and how the original does it. The menus are heard, what stands in a level and sounds, what an entity's actions and scripts ask for, and Samus. Music plays: the menus', a level's own by its areas, that of a fight, and what messages and scripts ask for. So do a level's surroundings. The music of the cutscenes isn't there yet.
 
 | file | what |
 |---|---|
@@ -14,6 +14,7 @@ What plays the game's sound on a PC, and how the original does it. The menus are
 | `src/game/sound/voice_settings` | what an effect and a stream tell their voices alike |
 | `src/game/sound/music_keeper` | which piece of music plays and which waits |
 | `src/game/sound/music_states` | what goes on, which chooses the music of fights |
+| `src/game/world/surrounding_sounds` | what a level's places sound like by themselves |
 | `src/game/world/level_music` | the music that a level has by itself, and whom the music is told that Samus fights |
 | `src/game/sound/game_sounds`, `game_music` | the game's one player and one keeper, and how the rest of the game asks them |
 | `tools/sound_to_wav.py` | one sound of your own dump, by our mixer, into a WAV file outside the repository |
@@ -224,13 +225,34 @@ A level's `.bmsem` (0x164B60) has it by kind, setup and sub-area; only the kind 
 - **Chosen** (0x1646B0) is the row of the setup, else of "Default", and in it that of the sub-area, else "default". Then its piece is asked for by importance 3. When that plays already it goes on without a break. A row without a piece ends the music.
 - **On the dark way** to another area the level's own ends at once, unless it is the same there (in 0x15E008).
 - **Begun again** (0x365CF4): at the end of an elevator's ride and of a save station's use after Continue, and by the action 236. That ends a stream that something else began.
-- **Held** (0x365BCC): what is chosen then waits until it is let go. An action (233) and a script (`SetSubAreaEnvironmentLocked`) do that. Both have a switch each for the look and the sounds of the surroundings too, which ours doesn't have.
+- **Held** (0x365BCC): what is chosen then waits until it is let go. An action (233) and a script (`SetSubAreaEnvironmentLocked`) do that. Both have a switch each for the look and the sounds of the surroundings too; that for the look ours doesn't have.
+
+### The surroundings
+
+Wind, water, bugs, machines: one long file for each place, over and over, in group 5. A level's `.bmses` (0x1657E0) has a list of them. Each has a name, a file or none, how long it takes to come and to go, a wait before it, how loud it is, and
+which reverb the place has. It may say some of that otherwise for when it comes after a certain other one; a number below 0 there is its usual one.
+
+- **Chosen** (0x16477C) is the one that the sub-area's setup names, each time that Samus is in another sub-area or that this one gets another setup. For a name that isn't in the list there is none.
+- **It changes** (0x186C64) while both are heard: the one before goes in its own time, the new one comes in its own. With the same file it goes on, and only moves to its new loudness.
+- **How loud it is under music** each piece of music says: the volume of group 5, as above.
+- **Begun again** (0x1BCEF0) by the action 237, by a script, and as a file is chosen in the menu, where it may be the level of the game before.
+- **Ended** (0x1BCF10) with Samus: her end lets all streams go, and the questions after it stop this one at once. A script can end it, too. It stays the chosen one.
+- **Held** (0x365BCC), as the level's music is. **Off** (0x365CA4): it ends, and none begins until they are on again; then the chosen one does.
+- As another level is read it goes within a second (in 0x14B4CC).
+
+| function of the scripts | native | what it does |
+|---|---|---|
+| `PlayCurrentEnvironmentSound`, `StopEnvironmentSound` | 0x240DC4, 0x2379C4 | begins again; ends, in its own time |
+| `EnableEnvironmentSounds`, `IsEnvironmentSoundEnabled` | 0x23D9C4, 0x23F3C0 | off and on |
+| `PauseEnvironment`, `SetEnvironmentVolume` | 0x22FCC0, 0x23784C | group 5 stands still or goes on; goes to a share of its loudness in a quarter of a second |
+
+**Left out:** the reverb of a place (0x1B1A58), and the scripts' switch for it (`EnableEnvironmentSoundEffects`, 0x243C04). On the cartridge every place of every level says that it has none.
 
 ### Who asks
 
 **In ours:** what goes on and the level itself, as above; the title, the files and the staff's list; the scripts' functions (below); a level's areas; the messages about what is new, and the arrival at a save station; Samus's end; the seal that has all its DNA.
 It ends as a game is begun, copied, left or begun again, as a level loads, and as she leaves by an elevator or a Teleport Station.
-Not yet: a cutscene's (67, 82, 244) and the surroundings.
+Not yet: a cutscene's (67, 82, 244, and 245, which begins a file among the surroundings).
 
 | function of the scripts | native | what it does |
 |---|---|---|
@@ -306,7 +328,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- A cutscene's music and the sounds of the surroundings: 0x1657E0, 0x16477C, the actions 67, 82, 244 and 237.
+- A cutscene's music and long files: the actions 67, 82, 244 and 245.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The Metroid's scream that answers a Scan Pulse (0x4A48E0), and the ball's jump out of oil (0x5A9C7C, in 0x2CB7B0).
 - Of Samus: what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, and her abilities but the Lightning Armor and the Scan Pulse.
@@ -319,10 +341,11 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
 - `heard_in_play`: the game from its start, without a device: the music of the title and of the files, and the buttons in the mixed samples, for which the music is turned off. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
-- `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music is turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
+- `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music and the surroundings are turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
 - `music`: 14,000 drawn calls to the original's streams and keeper and to ours: drawn files and a drawn `.bmdefs`; begun, faded, paused, held, ended, frames and steps. After each, all that either keeps is
   compared, and of each buffer its samples and what the decoder begins with. So is what goes on: modes, states, drawn bosses, groups and levels, and loading. Left out: the threads, which are woken by hand.
-- `level_music`: 6,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded.
+- `level_music`: 6,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded. In between the surroundings, from a drawn `.bmses`: chosen, one after another, held, begun again, ended, off and on.
+- `surroundings_in_play`, `surroundings_of_area1_in_play`, `surroundings_of_area2_in_play`: those levels, without a device. Samus is put at 13 places one after another; at each the file that the level names for it is open, alone after both were. With `MSR_TRACE=1` each change is told.
 - `level_music_in_play`: a new game's first level, without a device: which files are open there, across an area's border, as the first Alpha is shown, fought and dies, and after it.
 - `music_loop`: the title's music from the player's dump past its loop, as measured above; `music_loop_probe <piece> ...` for others.
 - `music_functions`: what the scripts' functions tell the keeper, the streams and the level's music, 700 drawn scripts.

@@ -10,6 +10,8 @@
 #include "game/menus/menu_manager.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
+#include "game/world/surrounding_sounds.h"
 
 namespace msr::game {
 
@@ -188,7 +190,6 @@ void CIngameMenu::leave_after_death() {
     g_menus->set_focus(this, false);
 }
 
-// Left out, here and wherever a question follows another: what becomes of the sounds (0x001BCF10, 0x001510D8).
 void CIngameMenu::accept_after_death() {
     m_accept.press(false);
     if (m_chosen == &m_big_buttons[0]) {
@@ -198,6 +199,8 @@ void CIngameMenu::accept_after_death() {
     } else if (m_chosen == &m_big_buttons[1]) {
         play_menu_sound(kAcceptSound);
         big_buttons().go_to(m_big_buttons[1], false, true, false);
+        end_surrounding_sound(true);
+        silence_effects();
         go_to_state(kSureToLeave, true, false, true);
     }
 }
@@ -235,7 +238,12 @@ void CIngameMenu::go_back_sure_to_leave() {
 }
 
 // The pause menu's options, or the question after her death.
-void CIngameMenu::go_to_question_before() { go_to_state(m_state_before == kAfterDeath ? kAfterDeath : kOptions, false, false, true); }
+void CIngameMenu::go_to_question_before() {
+    if (m_state_before != kAfterDeath) return go_to_state(kOptions, false, false, true);
+    end_surrounding_sound(true);
+    silence_effects();
+    go_to_state(kAfterDeath, false, false, true);
+}
 
 void CIngameMenu::leave_sure_to_leave() {
     IngameMode* const mode = playing();

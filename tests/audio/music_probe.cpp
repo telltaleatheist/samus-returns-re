@@ -8,7 +8,7 @@
 #include "level_music_look.h"
 #else
 namespace {
-void begin_with(MusicKeeper&, Fight&) {}
+void begin_with(SoundPlayer&, MusicKeeper&, Fight&) {}
 bool call_of_level(const std::string&) { return false; }
 void show_level() {}
 }  // namespace
@@ -128,7 +128,7 @@ int main() {
     MusicKeeper keeper(*player);
     Fight fight;
     keeper.states().fight = [&fight] { return fight; };
-    begin_with(keeper, fight);
+    begin_with(*player, keeper, fight);
     for (std::string line; std::getline(std::cin, line);) {
         g_line = std::istringstream(line);
         const std::string what = word();

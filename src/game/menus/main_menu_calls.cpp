@@ -13,6 +13,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/surrounding_sounds.h"
 
 namespace msr::game {
 
@@ -112,6 +113,7 @@ void choose_menu_music(bool on, bool at_title, bool with_tune) {
         g_sounds->silence_groups(1u << sound::kEffects, on);   // the scene behind the menu
         if (!on) g_sounds->streams().hold_group(sound::kSurroundings, false);
     }
+    if (!on) begin_surrounding_sound_again();        // that of the level before, if there was one
     if (with_tune) play_music(on ? "m_title99" : "m_select99", sound::kScript, kTuneWay);
 }
 

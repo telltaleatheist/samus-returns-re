@@ -51,6 +51,12 @@ int set_in_game_music_state(lua_State* L);           // @ 0x0023630C
 int set_camera_enemy(lua_State* L);                  // @ 0x0022CF94
 int play_current_environment_music(lua_State*);      // @ 0x00240D84
 int set_sub_area_environment_locked(lua_State* L);   // @ 0x00242588
+int play_current_environment_sound(lua_State*);      // @ 0x00240DC4
+int stop_environment_sound(lua_State*);              // @ 0x002379C4
+int enable_environment_sounds(lua_State* L);         // @ 0x0023D9C4
+int is_environment_sound_enabled(lua_State* L);      // @ 0x0023F3C0
+int pause_environment(lua_State* L);                 // @ 0x0022FCC0
+int set_environment_volume(lua_State* L);            // @ 0x0023784C
 int set_loading_screen(lua_State* L);                // @ 0x0023036C
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
 int play_relative_camera_animation(lua_State* L);    // @ 0x00240E04

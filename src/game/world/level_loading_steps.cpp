@@ -64,6 +64,7 @@
 #include "game/world/shared_animations.h"
 #include "game/world/start_point.h"
 #include "game/world/sub_areas.h"
+#include "game/world/surrounding_sounds.h"
 
 namespace msr::game {
 namespace {
@@ -367,9 +368,10 @@ void read_camera_shapes(const String& path) {
 void read_level_surroundings(const String& path) {
     if (g_surroundings) g_surroundings->m_name = StringId();
     forget_level_music();
+    forget_surrounding_sounds();
     read_file((std::string(path.c_str()) + ".bmsev").c_str(), [](data::Bytes bytes) { return read_surroundings(bytes.data(), bytes.size(), &level->looks); });
     turn_world_fog(level && level->looks.size());        // from 0x001644F4
-    leave_out("the surroundings' sounds, .bmses (0x001657E0)");
+    read_file((std::string(path.c_str()) + ".bmses").c_str(), read_surrounding_sounds);
     read_file((std::string(path.c_str()) + ".bmsem").c_str(), read_level_music);
 }
 
@@ -549,7 +551,7 @@ StringId other_camera_region() {
 void enter_surroundings(const SubAreaState& state, bool at_once, bool again) {
     const SubAreaSetup* const setup = state.setup();
     choose_look(setup ? setup->m_look : StringId(), again, at_once);
-    leave_out("a sub-area's sounds (0x0016477C)");
+    choose_surrounding_sound(setup ? setup->m_sound : StringId(), again);
     choose_level_music(state.m_area->m_name, state.m_setup, again);
 }
 

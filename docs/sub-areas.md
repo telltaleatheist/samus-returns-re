@@ -155,7 +155,7 @@ Whether a script of the cartridge leads there:
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- A sub-area's sounds (0x16477C). The log names them. Its music: [audio.md](audio.md), "A level's own music". A group of lights is turned like one of scenery.
+- A group of lights is turned like one of scenery.
 - Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), her life part's +0x50, which is set for as long, and what the
   lower screen's menu is told at its end (0x14FE50).
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.

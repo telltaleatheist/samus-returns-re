@@ -3,7 +3,9 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/level_music.h"
+#include "game/world/surrounding_sounds.h"
 #include "player_look.h"
 
 namespace {
@@ -11,14 +13,26 @@ namespace {
 msr::game::IngameMode* play;
 Fight* the_fight;
 
-void begin_with(MusicKeeper& keeper, Fight& fight) {
+void begin_with(SoundPlayer& player, MusicKeeper& keeper, Fight& fight) {
     static msr::game::GameObject game;
     msr::game::g_game = &game;
+    msr::game::g_sounds = &player;
     msr::game::g_music = &keeper;
     play = new msr::game::IngameMode;
     play->m_name = String("INGAME");
     the_fight = &fight;
     msr::game::GameObject::s_modes.push_back(play);
+}
+
+void show_how(const msr::game::HowHeard& of) { say(of.m_fade_in, of.m_fade_out, of.m_wait, of.m_volume), std::printf(" %d", of.m_reverb); }
+
+void show_surroundings() {
+    const auto named = [](const StringId& name) { return *name.c_str() ? name.c_str() : "-"; };
+    for (const auto& each : msr::game::g_surrounding_sounds.all) {
+        std::printf("surroundings %s %s", named(each.m_name), named(each.m_file)), show_how(each.m_how);
+        for (const auto& [name, how] : each.m_after) std::printf(" after %s", named(name)), show_how(how);
+        std::printf("\n");
+    }
 }
 
 bool call_of_level(const std::string& what) {
@@ -40,6 +54,22 @@ bool call_of_level(const std::string& what) {
     } else if (what == "dark") {
         const StringId area = name();
         end_music_before(area, name());
+    } else if (what == "surroundings") {
+        const auto file = bytes();
+        forget_surrounding_sounds();
+        read_surrounding_sounds(file);
+        show_surroundings();
+    } else if (what == "sound") {
+        const StringId its = name();
+        choose_surrounding_sound(its, number() != 0);
+    } else if (what == "hold_sound") {
+        hold_surrounding_sounds(number() != 0);
+    } else if (what == "sound_again") {
+        begin_surrounding_sound_again();
+    } else if (what == "end_sound") {
+        end_surrounding_sound(number() != 0);
+    } else if (what == "sounds_on") {
+        turn_surrounding_sounds(number() != 0);
     } else if (what == "kind") {
         set_fought_kind(name());
         the_fight->boss = g_game->m17F8;
@@ -59,6 +89,9 @@ void show_level() {
     std::printf("level"), entry(of.now);
     std::printf(" held %d", of.is_held), entry(of.waits);
     std::printf(" fights %s\n", named(the_fight->boss.c_str()));
+    const auto& sounds = msr::game::g_surrounding_sounds;
+    const auto sound = [&](const msr::game::SurroundingSound* its) { return its ? its->m_name.c_str() : "none"; };
+    std::printf("sound %s on %d held %d %s\n", sound(sounds.now), sounds.is_on, sounds.is_held, sound(sounds.waits));
 }
 
 }  // namespace

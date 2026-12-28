@@ -5,6 +5,7 @@
 #include "game/sound/game_music.h"
 #include "game/sound/sound_player.h"
 #include "game/world/level_music.h"
+#include "game/world/surrounding_sounds.h"
 
 namespace {
 unsigned bits(float value) { return value == 0 ? 0 : std::bit_cast<uint32_t>(value); }
@@ -46,7 +47,7 @@ void stop_music(uint32_t importances, uint32_t how, float fade_out) { std::print
 void play_effect_stream(const char*) {}
 bool music_is_heard() { return false; }
 void end_all_streams_of_music() { std::printf("end streams 1 %x\n", bits(-1)); }
-void fade_all_streams_of_music(float seconds) { std::printf("fade streams 1 %x 0\n", bits(seconds)); }
+void fade_all_streams_of_music(float seconds) { std::printf("fade streams 1 %x 0 own 0\n", bits(seconds)); }
 void end_music_of_play() {}
 void begin_music_of_her_end() {}
 
@@ -61,11 +62,23 @@ void forget_level_music() {}
 bool read_level_music(data::Bytes) { return true; }
 void choose_level_music(const StringId&, const StringId&, bool) {}
 bool begin_level_music_again() { return std::printf("again \n"), true; }
-void hold_level_music(bool held) { std::printf("holds music %d\n", held); }
+void hold_level_music(bool held) { std::printf(" music %d\n", held); }
 void end_music_before(const StringId&, const StringId&) {}
 void fights_boss(const CEntity&) {}
 void fights_nobody() {}
 void set_fought_kind(const StringId& kind) { std::printf("fights %s kept %d\n", kind.c_str(), is_kept); }
 sound::Fight fight_now() { return {}; }
+
+// Of surrounding_sounds.cpp.
+SurroundingSounds g_surrounding_sounds;
+void forget_surrounding_sounds() {}
+bool read_surrounding_sounds(data::Bytes) { return true; }
+void choose_surrounding_sound(const StringId&, bool) {}
+void hold_surrounding_sounds(bool held) { std::printf("holds sounds %d", held); }   // and then the music
+void begin_surrounding_sound_again() { std::printf("surroundings again \n"); }
+void end_surrounding_sound(bool at_once) { std::printf("surroundings end %d\n", at_once); }
+void turn_surrounding_sounds(bool on) { std::printf("surroundings on %d\n", on); }
+void pause_surrounding_sounds(bool paused) { std::printf("%s 5\n", paused ? "pause" : "go on"); }
+void set_surrounding_volume(float volume) { std::printf("fade streams 5 %x %x own 1\n", bits(0.25f), bits(volume)); }
 
 }  // namespace msr::game

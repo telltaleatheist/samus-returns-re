@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""The music that a level has by itself (src/game/world/level_music.h) against the original's: from drawn .bmsem files it is chosen by sub-area and setup, held, begun
-again and ended on the dark way to another area, between a boss's fights and as levels load, and the kinds of bosses are told. After each call everything
+"""The music that a level has by itself (src/game/world/level_music.h) and the sounds of its surroundings (surrounding_sounds.h) against the original's: from drawn .bmsem files it is chosen by sub-area and setup, held, begun
+again and ended on the dark way to another area, between a boss's fights and as levels load, and the kinds of bosses are told;
+from drawn .bmses files a sound is chosen, held, begun again, ended and turned off and on. After each call everything
 that is kept of it is compared, and all that music.py compares.
 
-The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, and what music.py runs. Stood in for as in
-music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, 0x1657E0, 0x16477C, 0x1BCEF0, 0x1BCF10, 0x365CA4,
+and what music.py runs. Stood in for as in music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import struct
@@ -19,6 +20,7 @@ from audio.sound_player import MEMORY_OBJECT, STREAM_TABLE, allocate, call, call
 CALLS = 6000
 LEVEL_MUSIC, PART, WAY, ENTERED = allocate(0x1F8), allocate(0x80), allocate(0x140), allocate(8)
 AREAS, SETUPS = ["a_one", "a_two", "a_three", "default"], ["q_one", "q_two", "Default"]
+SOUNDS = ["w_one", "w_two", "w_three", "w_four", "w_silent"]
 KINDS = ["alphanewborn", "gammaevolved", "bigzeta", "omega_1", "queen"]
 
 stand_in(0x191854, lambda stream, to, size, count: read(stream, to, size * count))
@@ -28,8 +30,27 @@ put("I", STREAM_TABLE + 0x28, callable_at(read))
 def forget():
     """0x14B4CC, and the level's part anew."""
     put("I", LEVEL_MUSIC, PART), put("I", LEVEL_MUSIC + 0x1D8, 0)
-    put("I", LEVEL_MUSIC + 0x1E4, 0), put("3I", LEVEL_MUSIC + 0x1E8, 0, 0, 0)
+    put("B", LEVEL_MUSIC + 0x1E5, 0), put("I", LEVEL_MUSIC + 0x1F0, 0)
     put("4I", PART + 0x30, 0, 0, 0, 10), put("B", PART + 0x40, 1), put("I", PART + 0x44, MEMORY_OBJECT)
+
+
+def forget_sounds():
+    """The rest of 0x14B4CC."""
+    call(0x1CFFCC, music.GAME, 5, 0, floats=(music.bits(1), 0))
+    put("I", LEVEL_MUSIC + 0x1D4, 0), put("B", LEVEL_MUSIC + 0x1E6, 0), put("I", LEVEL_MUSIC + 0x1EC, 0)
+    put("4I", PART + 0x18, 0, 0, 0, 10), put("B", PART + 0x28, 1), put("I", PART + 0x2C, MEMORY_OBJECT)
+
+
+def how_heard(at):
+    return "".join(f" {each:x}" for each in get("4I", at)) + f" {get('i', at + 0x10)}"
+
+
+def surroundings():
+    word, first, out = lambda at: text(get("I", get("I", at))) or "-", get("I", PART + 0x18), []  # noqa: E731
+    for at in range(first, first + 0x38 * get("I", PART + 0x1C), 0x38):
+        after = "".join(f" after {word(get('I', at + 0x20) + 4 * i)}{how_heard(get('I', at + 0x1C) + 0x14 * i)}" for i in range(get("I", at + 0x24)))
+        out.append(f"surroundings {word(at)} {word(at + 4)}{how_heard(at + 8)}{after}")
+    return out
 
 
 def original(words):
@@ -41,12 +62,26 @@ def original(words):
     elif what == "area":
         call(0x1646B0, LEVEL_MUSIC, name_at(rest[0]), name_at(rest[1]), int(rest[2]))
     elif what == "hold":
-        call(0x365BCC, LEVEL_MUSIC, 0, 0, int(rest[0]))
+        call(0x365BCC, LEVEL_MUSIC, 0, get("B", LEVEL_MUSIC + 0x1E6), int(rest[0]))
     elif what == "again":
         call(0x365CF4, LEVEL_MUSIC)
     elif what == "dark":
         put("2I", ENTERED, name_at(rest[0]), music.entry_of(rest[1])), put("I", WAY + 0x138, ENTERED)
         call(0x15E008, WAY, until=0x15E184)
+    elif what == "surroundings":
+        forget_sounds()
+        music.base.reading[:] = [bytes.fromhex(rest[0]), 8]
+        call(0x1657E0, 0, 0, PART)
+    elif what == "sound":
+        call(0x16477C, LEVEL_MUSIC, name_at(rest[0]), int(rest[1]))
+    elif what == "hold_sound":
+        call(0x365BCC, LEVEL_MUSIC, 0, int(rest[0]), get("B", LEVEL_MUSIC + 0x1E5))
+    elif what == "sound_again":
+        call(0x1BCEF0, LEVEL_MUSIC)
+    elif what == "end_sound":
+        call(0x1BCF10, LEVEL_MUSIC, int(rest[0]))
+    elif what == "sounds_on":
+        call(0x365CA4, LEVEL_MUSIC, int(rest[0]))
     elif what == "kind":
         call(0x26DAE0, music.GAME_OBJECT, name_at(rest[0]))
     else:
@@ -58,6 +93,11 @@ def level():
     entry = lambda at: f" {text(get('I', get('I', at)))} {text(get('I', get('I', at + 4)))} {text(get('I', at + 8)) or '-'}" if at else " none"  # noqa: E731
     kind = text(get("I", get("I", music.GAME_OBJECT + 0x17F8))) or "-"
     return f"level{entry(get('I', LEVEL_MUSIC + 0x1D8))} held {get('B', LEVEL_MUSIC + 0x1E5)}{entry(get('I', LEVEL_MUSIC + 0x1F0))} fights {kind}"
+
+
+def sound():
+    named = lambda at: text(get("I", get("I", at))) if at else "none"  # noqa: E731
+    return f"sound {named(get('I', LEVEL_MUSIC + 0x1D4))} on {get('B', LEVEL_MUSIC + 0x1E2)} held {get('B', LEVEL_MUSIC + 0x1E6)} {named(get('I', LEVEL_MUSIC + 0x1EC))}"
 
 
 class Draw(music.Draw):
@@ -79,8 +119,38 @@ class Draw(music.Draw):
                     out += struct.pack("<I", len(others)) + b"".join(each.encode() + b"\0" + struct.pack("<3f", 0, 1, 2) for each in others)
         return out
 
-    def goes_on(self):
+    def surroundings(self):
+        rng = self.rng
+        number = lambda given: rng.choice((-1, given))  # noqa: E731
+        names = rng.sample(SOUNDS, rng.randrange(2, 6))
+        out = b"MSES" + struct.pack("<II", 1, len(names))
+        for name in names:
+            others = rng.sample(SOUNDS, rng.randrange(4))
+            out += name.encode() + b"\0" + ("" if name == "w_silent" else rng.choice(music.FILES[2:])).encode() + b"\0"
+            out += struct.pack("<4fiI", rng.choice((0, 0.1, 0.4)), rng.choice((0, 0.1, 0.4)), rng.choice((0, 0, 0.2)), rng.choice((0.3, 0.7, 1)), rng.randrange(-1, 5), len(others))
+            for other in others:
+                out += other.encode() + b"\0" + struct.pack("<4fi", number(0.3), number(0.2), number(0.1), number(0.5), rng.randrange(-3, 5))
+        return out
+
+    def of_surroundings(self):
         rng, kind = self.rng, self.rng.random()
+        if kind < 0.65:
+            return f"sound {rng.choice(SOUNDS + ['w_none'])} {int(rng.random() < 0.2)}"
+        if kind < 0.75:
+            return f"hold_sound {int(rng.random() < 0.5)}"
+        if kind < 0.82:
+            return "sound_again"
+        if kind < 0.89:
+            return f"end_sound {rng.randrange(2)}"
+        if kind < 0.96:
+            return f"sounds_on {int(rng.random() < 0.6)}"
+        return "surroundings " + self.surroundings().hex()
+
+    def goes_on(self):
+        rng = self.rng
+        if rng.random() < 0.4:
+            return self.of_surroundings()
+        kind = rng.random()
         area, setup = rng.choice(AREAS + ["a_none"]), rng.choice(SETUPS + ["q_none"])
         if kind < 0.45:
             return f"area {area} {setup} {int(rng.random() < 0.2)}"
@@ -116,11 +186,12 @@ def main():
     put("I", 0x76F28C, LEVEL_MUSIC)
     for at, name in ((0x708168, "Default"), (0x7083AC, "gamma"), (0x708FC4, "zeta"), (0x7089BC, "omega"), (0x708230, "")):
         put("I", at, get("I", name_at(name)))
-    forget()
+    forget(), forget_sounds()
+    put("2B", LEVEL_MUSIC + 0x1E2, 1, 0)
     tell("limits " + limits.hex())
     lines = [f"file sounds/{name[:-4]}.bcwav {music.drawn(draw.rng, 2, 2, 40012, 400_000).hex()}" for name in music.FILES]
-    lines += ["pieces " + draw.pieces().hex(), "level " + draw.level().hex()]
-    seen = {"chosen": 0, "silent": 0, "waited": 0, "ended in the dark": 0}
+    lines += ["pieces " + draw.pieces().hex(), "level " + draw.level().hex(), "surroundings " + draw.surroundings().hex()]
+    seen = {"chosen": 0, "silent": 0, "waited": 0, "ended in the dark": 0, "sounds changed": 0, "sounds together": 0, "after another": 0, "sounds waited": 0}
     before = None
     for count in range(CALLS):
         line = lines[count] if count < len(lines) else draw.call()
@@ -129,8 +200,8 @@ def main():
             music.played(said.pop(0))
         music.over.clear()
         answer = original(line.split())
-        now, *rest = level(), *music.show()
-        theirs = (music.fights() if line.startswith("pieces") else []) + [f"over {name}" for name in music.over] + [f"answer {answer:x}", now] + rest
+        now, *rest = level(), sound(), *music.show()
+        theirs = (music.fights() if line.startswith("pieces") else surroundings() if line.startswith("surroundings") else []) + [f"over {name}" for name in music.over] + [f"answer {answer:x}", now] + rest
         if theirs != said:
             wrong = next(((a, b) for a, b in zip(theirs, said) if a != b), (theirs[-1], said[-1]))
             sys.exit(f"call {count}, {line[:200]}: the original\n  {wrong[0]}\nours\n  {wrong[1]}")
@@ -141,7 +212,15 @@ def main():
             seen["silent"] += chosen.endswith(" -")
             seen["waited"] += now != before[0] and " held 1" in now
         seen["ended in the dark"] += line.startswith("dark") and places != before[1]
-        before = now, places
+        its = rest[0].split()
+        if line.startswith("surroundings"):
+            entries = {each.split()[1]: each.split() for each in said if each.startswith("surroundings")}
+        if before and line.startswith("sound ") and its[1] != before[2][1]:
+            seen["sounds changed"] += 1
+            seen["after another"] += its[1] in entries and before[2][1] in entries[its[1]][8:]
+        seen["sounds waited"] += its[5] == "1" and its[6] != "none"
+        seen["sounds together"] += sum(each.startswith("stream 1") and each.split()[3] == "5" for each in said) == 2
+        before = now, places, its
     ours.stdin.close()
     if ours.wait():
         sys.exit("our program didn't end well")

@@ -2351,11 +2351,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
 00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	arrival_in_play title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers	src/game/world/level_music.cpp choose_level_music	level_music level_music_in_play	
-0016477C	84				world	weak	related code 0.69, strength 1.5: callers			
+0016477C	84				world	weak	related code 0.69, strength 1.5: callers	src/game/world/surrounding_sounds.cpp choose_surrounding_sound	level_music surroundings_in_play	
 001647D0	660				unknown	none	no evidence			
 00164A64	252	48			game-sound	weak	related code 0.61, strength 1.0: neighbors	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00164B60	3200	20			game-sound	high	read: reads a level's environment music	src/game/world/level_music.cpp read_level_music	level_music level_music_in_play	
-001657E0	1868	20			game-sound	high	read: reads a level's environment sounds			
+001657E0	1868	20			game-sound	high	read: reads a level's environment sounds	src/game/world/surrounding_sounds.cpp read_surrounding_sounds	level_music surroundings_in_play	
 00165F2C	72	4			unknown	none	no evidence	src/game/world/spawn_group.cpp CSpawnGroupComponent::drop_is_gone	drops_taken drops_in_play	
 00165F74	12	4	returns constant	918	world	high	file 918: reads its variable 0079B2B8			
 00165F80	184				world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
@@ -2801,10 +2801,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001869F8	12	4	returns constant	939	engine	high	file 939: reads its variable 0079C224			
 00186A04	132	8			world	weak	related code 0.60, strength 1.5: callers	src/game/world/level_music.cpp end_music_before	level_music level_music_in_play	
 00186A88	476	36			unknown	none	no evidence	src/game/world/level_music.cpp begin	level_music level_music_in_play	
-00186C64	332	8			unknown	none	no evidence			
+00186C64	332	8			unknown	none	no evidence	src/game/world/surrounding_sounds.cpp change_to	level_music surroundings_in_play	
 00186DB0	76				unknown	none	no evidence	src/game/graphics/surroundings.cpp		
 00186DFC	140	4			world	weak	related code 0.77, strength 1.5: callers			
-00186E88	140	4			unknown	none	no evidence			
+00186E88	140	4			unknown	none	no evidence	src/game/world/surrounding_sounds.h SurroundingSounds	level_music surroundings_in_play	
 00186F14	68	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 00186F58	96	4			samus	weak	related code 0.82, strength 3.2: callers, neighbors, callees	src/game/world/inventory_component.cpp CInventoryComponent	samus_jumps samus_jumps_in_first_level samus_in_play script_items	
 00186FB8	80	8		911	samus	high	file 911: reads its variable 0075DE4C	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
@@ -3191,7 +3191,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A0C78	12				sdk	weak	related code 0.62, strength 1.0: neighbors			
 001A0C84	32	4			sdk	high	same code as A Link Between Worlds 00110470			
 001A0CA4	436				unknown	none	no evidence			
-001A0E58	648	4			game-sound	likely	called only by 001657E0 and what it calls			
+001A0E58	648	4			game-sound	likely	called only by 001657E0 and what it calls	src/game/world/surrounding_sounds.h SurroundingSounds	level_music surroundings_in_play	
 001A10E0	324				game-sound	likely	called only by 00164B60 and what it calls			
 001A1224	956	4			unknown	none	no evidence	src/game/base/list.h	sub_areas sub_areas_real	
 001A15E0	448				world	weak	related code 0.69, strength 1.8: callers	src/game/base/list.h	sub_areas sub_areas_real	
@@ -3617,9 +3617,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BBDF0	108	4			unknown	none	no evidence			
 001BBE5C	4016	20			world	weak	related code 0.64, strength 1.5: callers	src/game/world/block_walls.cpp BlockGroup::find_walls	blocks blocks_real	
 001BCE0C	44	4			world	weak	related code 0.92, strength 1.8: callers			
-001BCE38	184	20			unknown	none	no evidence			
-001BCEF0	32				unknown	none	no evidence			001BCF10
-001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers			
+001BCE38	184	20			unknown	none	no evidence	src/game/world/surrounding_sounds.cpp begin	level_music surroundings_in_play	
+001BCEF0	32				unknown	none	no evidence	src/game/world/surrounding_sounds.cpp begin_surrounding_sound_again	level_music surroundings_in_play	001BCF10
+001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers	src/game/world/surrounding_sounds.cpp end_surrounding_sound	level_music surroundings_in_play	
 001BCF98	104				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	ways ways_real	
 001BD000	100				unknown	none	no evidence	src/game/world/model_joint.cpp place_of_joint	spawns_in_play	
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
@@ -3715,7 +3715,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C2C2C	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
 001C2CC4	580	4			unknown	none	no evidence			
 001C2F08	168				unknown	none	no evidence	src/game/world/husks.cpp add_husk	script_calls	
-001C2FB0	340	4			game-sound	likely	called only by 001657E0 and what it calls			
+001C2FB0	340	4			game-sound	likely	called only by 001657E0 and what it calls	src/game/world/surrounding_sounds.h SurroundingSounds	level_music surroundings_in_play	
 001C3104	4				unknown	none	no evidence			
 001C3108	4				unknown	none	no evidence			
 001C310C	88				unknown	none	no evidence	src/game/world/entity.h EntityHandle	entity_lists	
@@ -5437,7 +5437,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022FC38	36	8			lua	high	in the script function table 006C6BE8			
 0022FC5C	84	8			lua	high	in the script function table 006C6BE8			
 0022FCB0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-0022FCC0	88	8			lua	high	in the script function table 006C6BE8			
+0022FCC0	88	8			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp pause_environment	music_functions	
 0022FD18	196	16			lua	high	in the script function table 006C6BE8			
 0022FDDC	172	16			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_loading_music	music_functions	
 0022FE88	76	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5603,11 +5603,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00237778	188	16			lua	high	in the script function table 006C6BE8	src/game/world/teleporter_component.cpp approach_station	teleporter_in_play	
 00237834	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023783C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-0023784C	72	12			lua	high	in the script function table 006C6BE8			
+0023784C	72	12			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp set_environment_volume	music_functions	
 00237894	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023789C	208	16			lua	high	in the script function table 006C6BE8			
 0023796C	88	8			lua	high	in the script function table 006C6BE8			
-002379C4	64	4			lua	high	in the script function table 006C6BE8			
+002379C4	64	4			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp stop_environment_sound	music_functions	
 00237A04	1884	64			lua	high	in the script function table 006C6BE8			
 00238160	60	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp unlock_map		
 0023819C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
@@ -5691,7 +5691,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D844	108	8			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp set_default_blackboard_package	script_calls	
 0023D8B0	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_melee_reminder	creature_scenes_in_play	
 0023D8E4	224	28			lua	high	in the script function table 006C7E18			
-0023D9C4	96	8			lua	high	in the script function table 006C6BE8			
+0023D9C4	96	8			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp enable_environment_sounds	music_functions	
 0023DA24	80	8			lua	high	in the script function table 006C6BE8			
 0023DA74	112	12			lua	high	in the script function table 006C6BE8			
 0023DAE4	64	4			lua	high	in the script function table 006C6BE8			
@@ -5740,7 +5740,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F2D4	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp start_melee_reminder	creature_scenes_in_play	
 0023F308	148	16			lua	high	in the script function table 006C6BE8			
 0023F39C	36	12			lua	high	in the script function table 006C6BE8			
-0023F3C0	84	12			lua	high	in the script function table 006C6BE8			
+0023F3C0	84	12			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp is_environment_sound_enabled		
 0023F414	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023F424	388	20			lua	high	in the script function table 006C6BE8			
 0023F5A8	8				lua	high	in the script function table 006C6BE8			
@@ -5785,7 +5785,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240CCC	124	8		677	lua	high	in the script function table 006C6BE8			
 00240D48	60	8		677	lua	high	in the script function table 006C6BE8			
 00240D84	64	4		677	lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_current_environment_music	music_functions	
-00240DC4	64	4		677	lua	high	in the script function table 006C6BE8			
+00240DC4	64	4		677	lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_current_environment_sound	music_functions	
 00240E04	348	16		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_relative_camera_animation	camera_around_in_play	
 00240F60	5452	1112		677	lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp show_all_of_maps	minimap_signs minimap_signs_real	
 002424AC	152	8		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	title_in_play	
@@ -10633,9 +10633,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00365AF8	64	20		782	samus	high	class 007935A0: constructor			
 00365B38	16			782	samus	high	class 007935A0: vtable			
 00365B48	132	16			world	weak	related code 0.60, strength 1.5: callers			
-00365BCC	160				lua	weak	related code 0.60, strength 1.5: callers	src/game/world/level_music.cpp hold_level_music	level_music level_music_in_play	
+00365BCC	160				lua	weak	related code 0.60, strength 1.5: callers	src/game/world/level_music.cpp hold_level_music	level_music level_music_in_play callbacks music_functions	
 00365C6C	56	4			world	weak	related code 0.82, strength 1.5: callers			
-00365CA4	68	4			lua	weak	related code 0.86, strength 1.5: callers			
+00365CA4	68	4			lua	weak	related code 0.86, strength 1.5: callers	src/game/world/surrounding_sounds.cpp turn_surrounding_sounds	level_music surroundings_in_play	
 00365CE8	12				world	weak	related code 0.80, strength 1.5: callers			
 00365CF4	336	36			unknown	none	no evidence	src/game/world/sound_there.cpp end_music_stream	level_music elevator_in_play	
 00365E44	24	4			lua	weak	related code 0.86, strength 1.5: callers			

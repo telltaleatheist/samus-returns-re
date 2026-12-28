@@ -143,7 +143,7 @@ Samus looks at the shell, which burns away and is gone from frame 400 on (85); t
 The picture comes from white, goes to white at the end of the first take and comes back in the second: that is no fade of the screen but an actor, `planefade`, a sheet before the camera whose color goes (163). At the end of the last take the picture is dark (56), and she stands at -2300, looking to the left.
 **Missing in ours is only what is heard** (67).
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 244 and 245 of sounds and music; 152, showing and hiding; 237, the level's music again; and 123, 140, 141, 153, 165, 189 and 191.
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 244 and 245 of sounds and music; 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

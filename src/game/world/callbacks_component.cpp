@@ -33,6 +33,7 @@
 #include "game/world/smart_object.h"
 #include "game/world/sound_there.h"
 #include "game/world/sub_areas.h"
+#include "game/world/surrounding_sounds.h"
 #include "game/world/usable_component.h"
 
 namespace msr::game {
@@ -266,14 +267,17 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             keep_music(keeps);
             return;
         }
-        case 233: {   // 0x0035A030. Left out: the same for the look and the sounds, "Environment" and "Sound"
-            static const StringId kMusic("Music");
-            bool holds = false;
-            arguments->get(kMusic.hash(), &holds);
-            hold_level_music(holds);
+        case 233: {   // 0x0035A030. Left out: the same for the look, "Environment"
+            static const StringId kMusic("Music"), kSound("Sound");
+            bool music = false, sounds = false;
+            arguments->get(kMusic.hash(), &music);
+            arguments->get(kSound.hash(), &sounds);
+            hold_surrounding_sounds(sounds);
+            hold_level_music(music);
             return;
         }
         case 236: end_music_stream(); return;   // 0x0035A0C4
+        case 237: begin_surrounding_sound_again(); return;   // 0x0035A148
         case 238:   // 0x0035A304, the surroundings are the sub-area's again
             if (g_sub_areas && g_sub_areas->now()) choose_look(look_of_sub_area(), true, false);
             return;
