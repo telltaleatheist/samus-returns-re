@@ -14566,13 +14566,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004392D4	24	4		526	bosses	high	class 007895B8: sets its vtable			
 004392EC	16			526	bosses	high	class 007895B8: vtable			
 004392FC	4			526	bosses	high	class 007895B8: vtable			
-00439300	668	16			enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
+00439300	668	16			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::go_along	swarm_controller parabites_in_play	
 0043959C	412	8		653	enemies	high	class 0078DF34: accessor	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::add_shape_path	swarm_controller parabites_in_play	
 00439738	64		create	653	enemies	high	class 0078DF34: create	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent	registrations	
-00439778	744	16		653	enemies	high	file 653: between 00439738 and 0043A810			
+00439778	744	16		653	enemies	high	file 653: between 00439738 and 0043A810	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::go_along	swarm_controller parabites_in_play	
 00439A60	4			653	enemies	high	file 653: between 00439738 and 0043A810	src/game/world/swarm_controller.h CSwarmControllerComponent::wait	swarm_controller parabites_in_play	
-00439A64	664	32		653	enemies	high	file 653: between 00439738 and 0043A810			
-00439CFC	2836	24		653	enemies	high	file 653: between 00439738 and 0043A810			
+00439A64	664	32		653	enemies	high	file 653: between 00439738 and 0043A810	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::turn_creatures	swarm_controller parabites_in_play	
+00439CFC	2836	24		653	enemies	high	file 653: between 00439738 and 0043A810	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::lead	swarm_controller parabites_in_play	
 0043A810	76	4		653	enemies	high	class 0078DF34: vtable	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::renew	swarm_controller parabites_in_play	
 0043A85C	1088	20		653	enemies	high	file 653: between 0043A810 and 0043AC9C	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::begin_places	swarm_controller parabites_in_play	
 0043AC9C	256	116	fields	653	enemies	high	class 0078DF34: fields	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::declare	swarm_controller parabites_in_play	
@@ -19771,7 +19771,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9830	12	4	returns constant	499	bosses	high	class 007884D4: vtable			
 005C983C	12	4	returns constant	502	bosses	high	class 00788678: vtable			
 005C9848	12	4	returns constant	526	bosses	high	class 007895B8: vtable			
-005C9854	1780	20			enemies	weak	related code 0.67, strength 2.0: callers, neighbors			
+005C9854	1780	20			enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::wishes	swarm_controller parabites_in_play	
 005C9F48	380	24			enemies	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::spread	swarm_controller parabites_in_play	
 005CA0C4	404				enemies	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::home	swarm_controller parabites_in_play	
 005CA258	12	4	returns constant	653	enemies	high	class 0078DF34: vtable			
@@ -22425,8 +22425,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A8080	244				samus	weak	related code 0.81, strength 1.5: callers, neighbors			
 006A8174	4				unknown	none	no evidence			
 006A8178	4				unknown	none	no evidence			
-006A817C	244				enemies	weak	related code 0.86, strength 1.9: callers			
-006A8270	372				enemies	weak	related code 1.00, strength 1.8: callers			
+006A817C	244				enemies	weak	related code 0.86, strength 1.9: callers	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::move_target	swarm_controller parabites_in_play	
+006A8270	372				enemies	weak	related code 1.00, strength 1.8: callers	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::move_target	swarm_controller parabites_in_play	
 006A83E4	4				unknown	none	no evidence			
 006A83E8	4				unknown	none	no evidence			
 006A83EC	244				samus	weak	related code 0.92, strength 2.0: callers, neighbors			

@@ -140,8 +140,7 @@ class CSwarmControllerComponent : public CComponent {
     bool strip_ended(PooledPicture& picture, const PictureStrip& strip);   // @ 0x003E30BC
 };
 
-// The parabites. Their groups are spread around where they are at home. vtable 0x006DF730. Left out: how they flock and turn (0x00439CFC, 0x00439A64), and how they go
-// along a path or attack who is in a shape (0x0043AD9C, 0x006A8270).
+// The parabites. Their groups fly about a target, which goes along a path. vtable 0x006DF730. Left out: that they go for who has hit them (0x0043AD9C).
 class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
  public:
     enum class Mode : int32_t { kStatic = 1, kStaticAttack = 2, kStaticAttackLoop = 3, kLoop = 4 };
@@ -150,6 +149,8 @@ class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
         const LevelPath* m_path;                     // +0x00
         const LevelShape* m_shape;                   // +0x04, who is in it is attacked along the path
     };
+    // Which path the target goes along. The numbers are those of a machine of states, 0xFC and 0x120 there.
+    enum class Goes : int32_t { kIdle = 1, kAttack = 2 };
     static constexpr uint32_t k3dsSize = 0x168;
     static CClass s_class;   // @ 0x0078DF34
     static void declare(Declare<CFlockingSwarmControllerComponent>& d);   // @ 0x0043AC9C
@@ -159,16 +160,31 @@ class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
     void add_shape_path(const char* shape, const char* path);        // @ 0x0043959C
     void renew() override;                                           // @ 0x0043A810
 
-    std::vector<Vector3> m_ways;                     // +0x74, of each group, 1 long; at first to its home
+    std::vector<Vector3> m_ways;                     // +0x74, that each group flies, 1 long; at first to its home
+    float m_seconds = 0;                             // +0x8C, that it has played
     Vector3 m_home{0, 0, 0};                         // +0x90
     Vector3 m_target{0, 0, 0};                       // +0x9C
+    uint32_t m_next = 0;                             // +0xA8, the place of the path that the target goes to
+    float m_until_next = 0;                          // +0xAC, how far that is
+    Vector3 m_target_way{0, 0, 0};                   // +0xB0, 1 long
     Mode m_mode = Mode::kLoop;                       // +0xBC
+    Goes m_goes = Goes::kIdle;                       // +0xC8, a pointer to the state there
+    const LevelPath* m_attack_along = nullptr;       // +0x144
     std::vector<Attack> m_attacks;                   // +0x148
 
  protected:
     void begin_places() override;                                    // @ 0x0043A85C
+    void lead(float delta) override;                                 // @ 0x00439CFC
+    void turn_creatures(float delta, int32_t group) override;        // @ 0x00439A64
 
  private:
+    // +0x160 not kept, 8 bytes: written, but nothing else reads it
+    void move_target(float delta);                                   // @ 0x006A8270
+    // True: it went once through the whole path. @ 0x00439300, 0x00439778
+    bool go_along(const LevelPath* path, float delta);
+    // Which way each of the groups at those places wants to go, 1 long: to the target, near the others, but not too near. @ 0x005C9854
+    std::vector<Vector3> wishes(const std::vector<Vector3>& places) const;
+    const CCharClassFlockingSwarmControllerComponent* flocks() const;    // its settings, +0x70 there
     Vector3 home() const;                                            // @ 0x005CA0C4
     void spread(BillboardGroup& group) const;                        // its creatures, around its middle. @ 0x005C9F48
 };

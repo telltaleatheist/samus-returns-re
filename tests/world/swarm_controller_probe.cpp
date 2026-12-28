@@ -56,10 +56,13 @@ struct Hurts : CLifeComponent {
 };
 struct Controller : CFlockingSwarmControllerComponent {
     using CSwarmControllerComponent::its;
-    float speed_of(int32_t) const override { return speed; }   // what flocking has of its own is left out, so the base's way of going is given these
-    Vector3 target_of(int32_t which) const override { return speed == 0 ? Vector3{0, 0, 0} : target; }
+    float speed_of(int32_t which) const override { return flocks ? CFlockingSwarmControllerComponent::speed_of(which) : speed; }   // one that does not flock has the way of going that other kinds give the base
+    Vector3 target_of(int32_t which) const override { return flocks || speed == 0 ? CFlockingSwarmControllerComponent::target_of(which) : target; }
+    void lead(float delta) override { if (flocks) CFlockingSwarmControllerComponent::lead(delta); }
+    void turn_creatures(float delta, int32_t which) override { if (flocks) CFlockingSwarmControllerComponent::turn_creatures(delta, which); }
     void arrived(int32_t which) override { std::printf("arrived %d\n", which); }
     void group_died(int32_t which) override { std::printf("group %d died\n", which); }
+    bool flocks = false;
     float speed = 0;
     Vector3 target{0, 0, 0};
 };
@@ -145,7 +148,7 @@ struct World {
             if (i < c.m_ways.size()) say(c.m_ways[i]);
             std::puts("");
         }
-        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds), say(c.m_home), say(c.m_target), std::puts("");
+        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds), say(c.m_home), say(c.m_target), say(c.m_seconds), whole(c.m_next), say(c.m_until_next), say(c.m_target_way), whole(c.m_goes, c.m_attack_along != nullptr), std::puts("");
         std::printf("drew %x\n", static_cast<uint32_t>(crt::random()));
     }
 };
@@ -295,6 +298,13 @@ int main() {
             if (kind == 1) w.controller->set_logic_path(name.c_str());
             if (kind == 2) w.controller->set_attack_path(name.c_str());
             if (kind == 3) w.controller->add_shape_path("shape", name.c_str());
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "flocks") {
+            CCharClassFlockingSwarmControllerComponent& its = w.of_controller;
+            its.m_speed = real(), its.m_turns = CCharClassFlockingSwarmControllerComponent::Turns(next());
+            for (float* const each : {&its.m_turn_speed, &its.m_cohesion, &its.m_separation, &its.m_separation_factor, &its.m_to_target, &its.m_containment}) *each = real();
+            its.m_sharp_turns = next(), w.controller->flocks = true;
             std::puts("."), std::fflush(stdout);
             continue;
         } else if (what == "made") {

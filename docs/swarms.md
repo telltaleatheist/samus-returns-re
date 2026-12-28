@@ -42,7 +42,22 @@ A creature on the line counts wherever it is in depth. The Plasma Beam goes on, 
 
 At first each group is around the first place of its path, by chance, within 0.8 of the reach that its settings have, and its creatures are around its middle (0x43A85C, 0x5C9F48). The level's script gives a parabite one path for its rest, and two shapes with a path each.
 
-**They stay there.** Not ported: how they flock and turn (0x439CFC, 0x439A64), how they go along a path (0x439300, 0x439778) and attack who is in a shape, also after a hit (0x43AD9C, 0x6A8270). So they hurt her only when she comes to them.
+## How they flock
+
+**The target** (0x6A8270) goes along a path, at the groups' own speed, from one place to the next and round again; without a path it stays at home. In the mode `Loop` that is the path that the swarm lives on (0x439778), in the others the one for its rest (0x439300). The parabites' mode is `StaticAttack`: they rest, until they are hit by someone in one of their shapes, and then go once along the shape's path and back to rest. That a hit sends them is not ported (0x43AD9C).
+
+**Where a group wants to go** (0x5C9854) is a sum of directions, each 1 long times a factor of the settings:
+
+- to the target;
+- away from the groups that are too near, seen from their middle. How near that is swells and shrinks with time, as a sine;
+- to the middle of all others, only when none is too near;
+- back, when it is farther out than the settings' reach: at rest from the target, along a path from the line that the target goes along.
+
+How deep they are in the picture hardly counts. Only groups that are seen are asked.
+
+**How it gets there** (0x439CFC): it always flies at the same speed, and turns only so far in a step. With the settings' sharp turns on, one that flies away from the target turns nine times as fast. So they never stand still, and swirl about the target.
+
+**The pictures turn** with it (0x439A64), by one number for a group, of 255 for a whole turn. By the kind `Inclinate` they lean a little as they fly to the left or right, one step at a time, and with `Raw` they look where they fly.
 
 ## What a touch does
 
@@ -60,7 +75,7 @@ It asks the attack part for the name of its damage, which has its own price ([ab
 
 ## Checked
 
-- `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. Stood in for: what the kinds of controllers have of their own (speed, target), and the effect.
+- `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. More than half of the swarms flock, about a target at rest or along a path. Stood in for: for the others, what other kinds of controllers have of their own (speed, target); and the effect.
 - `drops`: what a creature leaves. `melee_hits`: whom a blow strikes. `lightning_armor`: that a swarm that is kept off is told.
-- `parabites_in_play`: Area 2's first swarm, with her beams, her blows, a missile, their harm and her armor, until none is left.
+- `parabites_in_play`: Area 2's first swarm, which flies about its rest, with her beams, her blows, a missile, their harm and her armor, until none is left.
 - Not compared by themselves: the lists of who a shot has met.

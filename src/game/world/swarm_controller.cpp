@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
@@ -39,6 +40,7 @@ constinit CClass CFlockingSwarmControllerComponent::s_class = a_class<CFlockingS
 namespace {
 
 constexpr float kShortest = 0x1.a36e2ep-14f;         // 0.0001
+constexpr float kNearlyNone = 0x1.0624dep-10f;       // 0.001
 
 struct Strips {
     StringId death{"death"}, impact{"impact"}, impact2{"impact2"};   // at 0x007467F8 and after it
@@ -55,6 +57,11 @@ float square_between(const Vector2& a, const Vector2& b) {
     const float x = canonical(a.x - b.x), y = canonical(a.y - b.y);
     return canonical(canonical(x * x) + canonical(y * y));
 }
+float dot(const Vector3& a, const Vector3& b) { return canonical(canonical(canonical(a.x * b.x) + canonical(a.y * b.y)) + canonical(a.z * b.z)); }
+Vector3 one_long(const Vector3& v) { return scaled(v, canonical(1.0f / canonical(canonical(std::sqrt(square_of(v))) + kShortest))); }
+// Whether it is 0 but for so much.
+bool is_none(float value, float but) { return !crt::gt_or_nan(canonical(value - but), 0) && !crt::lt_or_nan(canonical(value + but), 0); }
+bool is_none(const Vector3& v, float but) { return is_none(v.x, but) && is_none(v.y, but) && is_none(v.z, but); }
 Vector2 flat(const Vector3& v) { return {v.x, v.y}; }
 
 float chance() { return canonical(static_cast<float>(crt::random() & 0x7FFF) * 0x1.0002p-15f); }   // 0 to 1
@@ -423,7 +430,14 @@ void CFlockingSwarmControllerComponent::add_shape_path(const char* shape, const 
 
 void CFlockingSwarmControllerComponent::renew() {
     CSwarmControllerComponent::renew();
-    m_target = {0, 0, 0};
+    m_seconds = 0;
+    m_target = m_target_way = {0, 0, 0};
+    m_next = 0, m_until_next = 0;
+    m_attack_along = nullptr;
+}
+
+const CCharClassFlockingSwarmControllerComponent* CFlockingSwarmControllerComponent::flocks() const {
+    return dynamic_cast<const CCharClassFlockingSwarmControllerComponent*>(settings);
 }
 
 Vector3 CFlockingSwarmControllerComponent::home() const {
@@ -435,12 +449,17 @@ Vector3 CFlockingSwarmControllerComponent::home() const {
 }
 
 void CFlockingSwarmControllerComponent::begin_places() {
-    const auto* const own = dynamic_cast<const CCharClassFlockingSwarmControllerComponent*>(settings);
+    const auto* const own = flocks();
     if (!own) return;                                // FIX (A): the original reads through null
+    if (m_mode == Mode::kLoop) {
+        m_attack_along = m_logic_path, m_next = 0;
+        m_goes = Goes::kAttack;
+    } else if (m_mode == Mode::kStatic || m_mode == Mode::kStaticAttack || m_mode == Mode::kStaticAttackLoop) {
+        m_goes = Goes::kIdle;
+    }
+    m_seconds = 0;
     m_home = home();
-    const LevelPath* const along = m_mode == Mode::kLoop ? m_logic_path : m_idle_path;
-    // FIX (A): a line of the path without a place counts as none; the original reads its first all the same.
-    m_target = has_places(along) ? along->lines.front().front() : m_home;
+    move_target(0);
     m_ways.resize(m_billboards->m_groups.size());
     const auto near = [own](float middle) {
         const float reach = own->m_reach, by = canonical(-reach + canonical(chance() * canonical(reach + reach)));
@@ -469,6 +488,140 @@ void CFlockingSwarmControllerComponent::spread(BillboardGroup& group) const {
         at = canonical(at + canonical(half * 2.0f));
         each->m_place = {there.x, there.y, canonical(-25.0f + canonical(chance() * 50.0f))};
     }
+}
+
+bool CFlockingSwarmControllerComponent::go_along(const LevelPath* path, float delta) {
+    if (!has_places(path)) return m_target = m_home, false;   // FIX (A): a line without a place counts as none; the original reads its first all the same
+    const std::vector<Vector3>& line = path->lines.front();
+    const auto place = [&line](uint32_t which) { return which < line.size() ? line[which] : line.back(); };   // FIX (A): a number left from a longer path, which the original reads past the end of this one
+    float left = canonical(its()->m_speed * delta);
+    if (is_none(left, kNearlyNone)) {
+        m_target = place(m_next), m_until_next = 0;
+        return false;
+    }
+    const uint32_t before = m_next;
+    size_t in_place = 0;
+    while (!is_none(left, kNearlyNone)) {
+        if (!(m_until_next < left)) {
+            m_target = more(m_target, scaled(m_target_way, left));
+            m_until_next = canonical(m_until_next - left);
+            left = 0;
+            continue;
+        }
+        m_target = place(m_next);
+        if (++m_next >= line.size()) m_next = 0;
+        left = canonical(left - m_until_next);
+        const Vector3 way = less(place(m_next), m_target);
+        m_until_next = canonical(std::sqrt(square_of(way)));
+        m_target_way = scaled(way, canonical(1.0f / canonical(m_until_next + kShortest)));
+        in_place = m_until_next > 0 ? 0 : in_place + 1;
+        if (in_place > line.size()) break;           // FIX (A): all its places are one; the original never comes out of this
+    }
+    return m_next < before;
+}
+
+// Of a state that is asked for as it steps, the first step comes at once, as long as the other's.
+void CFlockingSwarmControllerComponent::move_target(float delta) {
+    if (m_goes == Goes::kAttack) {
+        if (!go_along(m_attack_along, delta) || m_mode != Mode::kStaticAttack) return;
+        m_goes = Goes::kIdle, m_next = 0;
+    }
+    go_along(m_idle_path, delta);
+}
+
+std::vector<Vector3> CFlockingSwarmControllerComponent::wishes(const std::vector<Vector3>& places) const {
+    const CCharClassFlockingSwarmControllerComponent& own = *flocks();
+    const float radius = m_billboards->own()->m_group_radius;
+    const float breath = crt::f32_sin(canonical(m_seconds * 2.0f));
+    const float room = canonical(radius + canonical(canonical(radius * breath) * own.m_separation_factor)), near = canonical(room * room);
+    const float inside = canonical(own.m_reach - radius), far = canonical(inside * inside);
+    std::vector<Vector3> all;
+    for (size_t i = 0; i < places.size(); ++i) {
+        const Vector3& at = places[i];
+        Vector3 sum{0, 0, 0}, close{0, 0, 0};        // how deep they are doesn't count in either
+        uint32_t how_many = 0;
+        for (size_t k = 0; k < places.size(); ++k) {
+            if (k == i) continue;
+            const Vector3 way = less(places[k], at);
+            sum.x = canonical(sum.x + places[k].x), sum.y = canonical(sum.y + places[k].y);
+            if (!(square_of(way) < near)) continue;
+            ++how_many;
+            close.x = canonical(way.x + close.x), close.y = canonical(way.y + close.y);
+        }
+        Vector3 together{0, 0, 0}, apart{0, 0, 0}, back{0, 0, 0};
+        if (places.size() > 1) {
+            const auto others = static_cast<float>(places.size() - 1);
+            together = one_long({canonical(canonical(sum.x / others) - at.x), canonical(canonical(sum.y / others) - at.y), 0});
+        }
+        if (how_many != 0) {
+            const auto count = static_cast<float>(how_many);
+            const Vector3 to = one_long({canonical(close.x / count), canonical(close.y / count), 0});
+            apart = {-to.x, -to.y, -to.z};
+        }
+        const Vector3 way = less(m_target, at), toward = one_long(way);
+        // Too far from the target, or from the line that it goes along.
+        if (m_goes == Goes::kIdle) {
+            if (square_between({way.x, way.y}, {0, 0}) > far) back = one_long({way.x, way.y, 0});
+        } else {
+            const Vector3 nearest = nearest_on_line(m_target, less(m_target, scaled(m_target_way, own.m_reach)), at);
+            if (square_of(less(at, nearest)) > far) back = one_long(less(nearest, at));
+        }
+        const Vector3 there = more(more({0, 0, 0}, scaled(toward, own.m_to_target)), scaled(back, own.m_containment));
+        all.push_back(one_long(more(there, is_none(apart, kNearlyNone) ? scaled(together, own.m_cohesion) : scaled(apart, own.m_separation))));
+    }
+    return all;
+}
+
+// FIX (A): nothing without settings, which the original reads through null.
+void CFlockingSwarmControllerComponent::lead(float delta) {
+    const CCharClassFlockingSwarmControllerComponent* const own = flocks();
+    if (!own || !m_billboards->own() || m_ways.size() != m_billboards->m_groups.size()) return;
+    m_seconds = canonical(m_seconds + delta);
+    move_target(delta);
+    std::vector<Vector3> places;
+    for (const BillboardGroup& each : m_billboards->m_groups)
+        if (each.m_shown) places.push_back(each.place());
+    const std::vector<Vector3> all = wishes(places);
+    size_t shown = 0;
+    for (size_t i = 0; i < m_ways.size(); ++i) {
+        BillboardGroup& group = m_billboards->m_groups[i];
+        if (!group.m_shown) continue;
+        Vector3& way = m_ways[i];
+        const Vector3& wish = all[shown++];
+        if (!is_none(wish, kNearlyNone)) {
+            float most = canonical(own->m_turn_speed * delta);
+            // One that flies away from the target turns faster. Below -0.5, by its bits.
+            if (own->m_sharp_turns && std::bit_cast<uint32_t>(dot(one_long(less(m_target, group.place())), way)) > 0xBF000000u) most = canonical(most * 9.0f);
+            if (crt::f32_acos(dot(wish, way)) < most) {
+                way = wish;
+            } else {
+                const float side = canonical(canonical(canonical(wish.x * way.y) - canonical(wish.y * way.x)) + canonical(wish.z * 0.0f));
+                const Vector2 turned = msr::turned({way.x, way.y}, side > 0 ? -most : most);
+                way = {turned.x, turned.y, way.z};
+            }
+        }
+        group.set_place(more(group.place(), scaled(scaled(way, own->m_speed), delta)));
+    }
+}
+
+void CFlockingSwarmControllerComponent::turn_creatures(float, int32_t which) {
+    const auto* const own = flocks();
+    if (!own || static_cast<size_t>(which) >= m_ways.size()) return;   // FIX (A): the original reads through null
+    const Vector3& way = m_ways[static_cast<size_t>(which)];
+    uint8_t& turn = m_billboards->m_groups[static_cast<size_t>(which)].m_turn;
+    int32_t now = turn;
+    if (!is_none(way, 0.1f)) {
+        if (own->m_turns == Turns::kRaw) {
+            const float share = canonical(crt::f32_acos(canonical(canonical(way.x * -1.0f) + canonical(way.y * 0.0f))) * 0x1.45f306p-3f);
+            const bool up = canonical(canonical(way.x * 0.0f) + way.y) > 0;
+            now = crt::to_s32(canonical((up ? canonical(1.0f - share) : share) * 255.0f));
+        } else if (own->m_turns == Turns::kInclinate) {
+            const int32_t lean = crt::to_s32(canonical(std::fabs(way.x) * 15.0f)), wanted = way.x > 0 ? 255 - lean : lean;
+            if (now > wanted) now += now - wanted <= 128 ? -5 : 5;
+            else now += wanted - now <= 128 ? 1 : -1;
+        }
+    }
+    turn = static_cast<uint8_t>(now % 255);
 }
 
 CSwarmControllerComponent* swarm_controller_of(const CEntity& entity) {

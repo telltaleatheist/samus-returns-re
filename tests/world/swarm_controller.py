@@ -6,7 +6,8 @@ are made, turned on and off and take their steps, how large and how loud it is (
 missing parts. After each request what was asked for, every group, picture and collider, the lives and the next random number are compared.
 
 Stood in for: the texture and the pass as in `picture_pool`, sounds, the effect of a blow (0x1A058C), what falls (0x2B3D84, of which `drops` has its own requests), how the base hurts (0x2E58C4, `attack`), the life part's end (vtable +0x88), colliders being made
-(0x35E4B4), what classes and settings say of themselves, a level's paths, and the kinds' own ways of a controller: how fast a group goes and where to (vtable +0xB8, +0xBC). Not in it: how they flock. Run by the test ledger
+(0x35E4B4), what classes and settings say of themselves, a level's paths. Some swarms flock (0x439CFC, 0x439A64, 0x5C9854), about a target
+that goes along a path (0x6A8270, 0x439300, 0x439778); of the others the kinds' own ways of a controller are stood in for: how fast a group goes and where to (vtable +0xB8, +0xBC). Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -205,6 +206,7 @@ class Original:
         uc.mem_write(own, bytes(uc.mem_read(0x6DF730, 0x100)))
         for at, its in ((0x80, 0x3E20A8), (0x84, 0x3E336C), (0xAC, 0x3E20B0), (0xB8, SLOTS["speed"]), (0xBC, SLOTS["target"]), (0xB4, SLOTS["arrived"]), (0xA8, SLOTS["group died"])):
             guest.put(own + at, its)
+        self.slots = own
         guest.put(self.controller, own), guest.put(self.controller + 0xBC, mode)
         own = room(0x100)
         uc.mem_write(own, bytes(uc.mem_read(0x6D7D64, 0x100)))
@@ -254,6 +256,11 @@ class Original:
             self.paths[name] = self.way(lines)
             now["given"] = ("shape", name) if kind == 3 else (name,)
             c((0x3E10AC, 0x3E1110, 0x3E13D4, 0x43959C)[kind], self.controller, room(4))
+            return []
+        if what == "flocks":
+            guest.put(self.of_controller + 0x30, given[0]), guest.put(self.of_controller + 0xD8, *given[1:8]), flags(self.of_controller + 0xF4, given[8])
+            for at in (0x80, 0xAC, 0xB8, 0xBC):
+                guest.put(self.slots + at, word(0x6DF730 + at))
             return []
         if what == "made":
             c(0x356960, self.pictures)
@@ -351,7 +358,7 @@ class Original:
             g = word(c + 0x44) + 0x2C * i
             way = guest.words(word(c + 0x74) + 0xC * i, 3) if i < word(c + 0x78) else ()
             lines.append(f"lives{hexes((byte(g), byte(g + 1), word(g + 0x28), *guest.words(g + 4, 3), *guest.words(word(g + 0x10), word(g + 0x14)), *way))}")
-        lines.append(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3), *guest.words(c + 0x90, 6)))}")
+        lines.append(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3), *guest.words(c + 0x90, 6), word(c + 0x8C), *guest.words(c + 0xA8, 5), word(word(c + 0xC8) + 8), int(word(c + 0x144) != 0)))}")
         guest.call(0x103580 | 1)
         lines.append(f"drew {uc.reg_read(guest.R[0]):x}")
         return lines
@@ -383,6 +390,11 @@ class Course:
             sys.exit(f"request {len(self.done)} differs at line {where}:\n  theirs {expected[where:where + 3]}\n  ours   {mine[where:where + 3]}\n  " + "\n  ".join(each[:400] for each in self.done[-6:]))
         for each in expected:
             what = each.split()[0]
+            if what == "controller" and line.startswith("steps") and now["flocks"]:
+                following, goes = int(each.split()[12], 16), "along its path" if each.split()[17] == "2" else "at rest"
+                found[f"round {goes}"] += following < now.get("following", 0)
+                found[f"flocks {goes}"] += 1
+                now["following"] = following
             if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "drew") or (what == "group" and each.endswith("died")):
                 found["a group died" if what == "group" else what if what != "answer" else "answer " + each.split()[1]] += 1
         return expected
@@ -412,7 +424,7 @@ def swarm(course, rng):
     listed = lambda names, most: (lambda its: struct.pack("<i", len(its)) + b"".join(text(each) for each in its))([a(names) for _ in range(rng.randrange(most))] if names else [])   # noqa: E731
     controller = listed([*movements, "none"], 4) + listed([*movements, "none"], 4) + listed([*(each for each in strips if each not in ("death",)), "none"], 4)
     least = rng.randrange(1, 5)
-    groups = rng.randrange(1, 5)
+    groups = rng.randrange(1, 9)
     numbers = [groups, some(30, 90), least, least + rng.randrange(3), some(4, 25), a((1, 4, 8)), a((1, 2)), *(some(0, 1.2) for _ in range(3)), a((0, some(0, 0.3))), *(a((0, some(0, 0.3))) for _ in range(3)), some(0.5, 1.1), a((0, some(0, 0.4))),
                some(0, 20), a((0, bits(1), some(5, 20))), flag(), a((bits(0.2), some(0, 1))), some(0, 300), some(301, 1500), a((0, 1, 4)), some(100, 500), some(500, 2000)]
     if flag(0.06):
@@ -425,9 +437,16 @@ def swarm(course, rng):
     course.theirs = Original(seed, pictures, numbers, names, controller, lives, tunables, mode, place, drift)
     line = " ".join(["new", f"{seed:x}", (bytes(4) + pictures).hex(), *(f"{each:x}" for each in numbers), *names, (bytes(4) + controller).hex(), *(f"{each & 0xFFFFFFFF:x}" for each in (*lives, *tunables, mode, *place, drift))])
     course.ask(line)
+    now["following"] = 0
+    flocks = flag(0.6)
+    now["flocks"] = flocks
+    if flocks:
+        course.say("flocks", some(100, 900), rng.randrange(1, 4), some(1, 12), *(some(0, 3) for _ in range(5)), flag())
     for kind in range(4):
-        if flag(0.4):
-            lines = [[[some(-300, 300) for _ in range(3)] for _ in range(rng.randrange(int(kind < 2), 3))] for _ in range(rng.randrange(3))]   # a line without a place the original reads past
+        if flag(0.4 + 0.3 * flocks):
+            most = 2 + 3 * flocks                  # in one place alone a target that moves never arrives, in the original
+            wide = a((30, 120, 300)) if flocks else 300
+            lines = [[[some(-wide, wide) for _ in range(3)] for _ in range(rng.randrange(2 if flocks else int(kind < 2), most + 1))] for _ in range(rng.randrange(3))]   # a line without a place the original reads past
             course.ask(" ".join(["path", f"path{now['bank']}_{kind}", f"{kind:x}", f"{len(lines):x}", *(" ".join([f"{len(each):x}", *(f"{x:x}" for point in each for x in point)]) for each in lines)]), f"path{kind}", kind, lines)
     return bool(all(numbers[i] for i in (0, 2, 5, 6)) and names[0] != "-"), groups, place
 
@@ -481,7 +500,7 @@ def main():
                 what = a(("steps", "steps", "steps", "hit", "hit", "hit", "armor", "blow", "through", "numbers", "touches", "touches"))
                 if what == "steps":
                     there = [bits(value(each) + rng.uniform(-900, 900) * a((0, 1))) for each in place]
-                    for _ in range(a((1, 1, 3, 12))):
+                    for _ in range(a((1, 1, 3, 12)) * (1 + 2 * now["flocks"])):
                         course.say("steps", flag(0.9) | a((0, 0, 0, 2)), bits(a((1 / 30, 1 / 30, 1 / 60, 0.2))), *there, a((0, some(10, 900))), *(some(-300, 300) for _ in range(3)))
                 elif what == "through":
                     course.say(what, a((0x8000, 1, 0x8001, 0xFFFF7FFF)))
@@ -496,7 +515,7 @@ def main():
     ours.stdin.close()
     if ours.wait():
         sys.exit(f"ours ended with {ours.returncode}")
-    wanted = ("made", "none made", "begins", "once", "stops", "fades", "loudness", "effect", "falls", "dies", "arrived", "a group died", "answer 0", "answer 1", "answer 12", "blow 0", "blow 1", *(f"hit of kind {each:x}" for each in set(KINDS)))
+    wanted = ("made", "none made", "begins", "once", "stops", "fades", "loudness", "effect", "falls", "dies", "arrived", "a group died", "round at rest", "round along its path", "answer 0", "answer 1", "answer 12", "blow 0", "blow 1", *(f"hit of kind {each:x}" for each in set(KINDS)))
     print(f"{len(course.done)} requests: " + ", ".join(f"{each}: {count}" for each, count in sorted(found.items())))
     if turns >= 90 and (few := [each for each in wanted if found[each] < 3]):
         sys.exit(f"hardly any case of {few}")
