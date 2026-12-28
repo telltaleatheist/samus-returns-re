@@ -8254,7 +8254,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CCC40	72			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CCC88	1216	120		739	samus	high	class 00791CE4: constructor	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CD148	16			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
-002CD158	1252	76		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
+002CD158	1252	76		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp ~CSamusMovement	input_part	
 002CD63C	68	4	create	701	samus	high	class 00790418: create	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CD680	192	64		701	samus	high	class 00790418: vtable			
 002CD740	188	28		701	samus	high	class 00790418: vtable			
@@ -10180,7 +10180,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003432AC	604	12		725	samus	high	file 725: between 00343218 and 00343508	src/game/world/spider_ball.cpp step_on_surface	spider_ball	
 00343508	1284	116		725	samus	high	class 00791458: constructor	src/game/world/ball_movement.cpp CMorphBallMovement	ball_rolls player_changes spider_ball	
 00343A0C	16			725	samus	high	class 00791458: vtable			
-00343A1C	476	16		725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp ~CMorphBallMovement	spider_ball	
+00343A1C	476	16		725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp ~CMorphBallMovement	input_part spider_ball	
 00343BF8	16			810	samus	high	class 007944DC: vtable	src/game/world/projectile_movement.cpp CWeaponMovement::start	projectiles	00343C08
 00343C08	80	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00343C58	296	12		886	engine	high	file 886: between 00343C08 and 00344020			

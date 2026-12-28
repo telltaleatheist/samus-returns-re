@@ -52,7 +52,6 @@
 namespace msr::game {
 namespace {
 
-CInputComponent* input_of(const CEntity* entity) { return entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr; }
 
 const StringId& her_effect() { static const StringId kIt("specialab"); return kIt; }
 

@@ -85,4 +85,6 @@ class CInputComponent : public PlayerStick {
     void take(const InputMessage& message, float delta, std::vector<PlayerActionMessage>& to);
 };
 
+CInputComponent* input_of(const CEntity* entity);                    // null once its input part is gone
+
 }  // namespace msr::game

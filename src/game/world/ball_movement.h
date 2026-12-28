@@ -72,7 +72,6 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     float hit_without_friction = 0.45f;              // +0x280
     BallWay moves_as = BallWay::kRolls;              // +0x284
     PlayerActionListener m_hears;                    // +0x288
-    CInputComponent* m_heard = nullptr;              // +0x2AC, whom it hears; its movement itself there
     Vector3 m_way{0, 0, 0};                          // +0x2B0, what the stick asked for last
     float m_way_much = 0;                            // +0x2BC
     // +0x2C0 not kept, 41 bytes: a sound, and whether it may run

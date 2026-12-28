@@ -113,14 +113,15 @@ void CSamusMovement::declare(Declare<CSamusMovement>& d) {
 CSamusMovement::CSamusMovement() { stopping = 0x009, stopping_too = 0x249, m1C8 = 0x209, m_hears.m_most = 20, m_hears.m_part = this; }
 
 CSamusMovement::~CSamusMovement() {
-    if (m_heard) m_heard->remove(m_hears);
+    if (CInputComponent* const heard = input_of(entity)) heard->remove(m_hears);
     if (m_hanging.m_on) m_hanging.m_on->remove(m_hanging);
 }
 
 void CSamusMovement::prepare() {
-    if (m_heard) m_heard->remove(m_hears);
-    m_heard = entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr;
-    if (m_heard) m_heard->add(m_hears);
+    CInputComponent* const heard = input_of(entity);
+    if (!heard) return;
+    heard->remove(m_hears);
+    heard->add(m_hears);
 }
 
 void CSamusMovement::start() {
@@ -303,7 +304,8 @@ void CSamusMovement::ask_by_input() {
         much = 0, down_is_used = true;
     }
     m_stick_x = now.x, m_stick_y = now.y;
-    if (hears_nothing || (m_heard && m_heard->is_input_ignored())) m_hears.m_messages.clear();
+    const CInputComponent* const heard = input_of(entity);
+    if (hears_nothing || (heard && heard->is_input_ignored())) m_hears.m_messages.clear();
     bool pressed = false;
     holds_jump = false;
     for (const PlayerActionMessage& each : m_hears.m_messages) {

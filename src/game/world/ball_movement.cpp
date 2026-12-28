@@ -89,13 +89,14 @@ CMorphBallMovement::CMorphBallMovement() {
 CMorphBallMovement::~CMorphBallMovement() {
     for (const Handle<Collider>& each : m_listens_to)
         if (Collider* const its = each.get()) its->remove(*this);
-    if (m_heard) m_heard->remove(m_hears);
+    if (CInputComponent* const heard = input_of(entity)) heard->remove(m_hears);
 }
 
 void CMorphBallMovement::prepare() {
-    if (m_heard) m_heard->remove(m_hears);
-    m_heard = entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr;
-    if (m_heard) m_heard->add(m_hears);
+    CInputComponent* const heard = input_of(entity);
+    if (!heard) return;
+    heard->remove(m_hears);
+    heard->add(m_hears);
 }
 
 void CMorphBallMovement::begins_to_play(CEntity* before) {

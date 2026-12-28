@@ -117,7 +117,6 @@ class CSamusMovement : public CPlayerMovement {
     float air_run_x = 400;                           // +0x290
     float air_walk_x = 300;                          // +0x294
     PlayerActionListener m_hears;                    // +0x298
-    CInputComponent* m_heard = nullptr;              // +0x2BC, whom it hears; her movement itself there
     bool hears_nothing = false;                      // +0x2C0
     bool may_run = true;                             // +0x2C1
     // +0x2C2 not kept, 1 byte: the other button's in a spin

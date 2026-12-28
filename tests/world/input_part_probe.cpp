@@ -18,6 +18,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "no_actions.h"
+#include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/input_component.h"
 #include "game/world/samus_movement.h"
@@ -79,6 +80,33 @@ void show(const Samus& her) {
 // In place of the action at play: only what it says of the input is asked here.
 bool msr::game::action_has(const CEntity&, const char* tag) { return action_ignores && std::string(tag) == "Ignore Input"; }
 
+// A player goes with its parts, the first one first. Its movement asks it for the input part, so one that has gone before isn't called: here that one
+// still lives, to be looked at.
+template <typename Its>
+bool goes_after_its_input() {
+    bool right = true;
+    for (const bool input_is_gone : {false, true}) {
+        CEntity player;
+        CInputComponent input;
+        input.entity = &player;
+        player.ways[static_cast<size_t>(Way::kInput)] = &input;
+        {
+            Its movement;
+            movement.entity = &player;
+            movement.prepare();
+            right = right && input.m_hearers.size() == 1;
+            if (input_is_gone) player.ways[static_cast<size_t>(Way::kInput)] = nullptr;
+        }
+        right = right && input.m_hearers.size() == (input_is_gone ? 1u : 0u);
+    }
+    CEntity whole;                                   // for a sanitizer to look at
+    whole.add(std::make_unique<CInputComponent>());
+    whole.add(std::make_unique<Its>());
+    whole.ways[static_cast<size_t>(Way::kInput)] = whole.parts[0];
+    whole.prepare_parts();
+    return right;
+}
+
 int main() {
     CInputComponent::s_class.build();              // makes the functions that are called by name
     crt::set_game_float_mode();
@@ -88,6 +116,9 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     auto* const fade = static_cast<FadeRectangle*>(std::calloc(1, sizeof(FadeRectangle)));
     g_game->m_first_fade.m_rectangle = fade;
+    if (!goes_after_its_input<CSamusMovement>() || !goes_after_its_input<CMorphBallMovement>()) {
+        return std::fprintf(stderr, "a movement calls an input part that has gone, or stays with one that hasn't\n"), 1;
+    }
     std::unique_ptr<Samus> her;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);

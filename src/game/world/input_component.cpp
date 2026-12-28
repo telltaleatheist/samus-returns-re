@@ -238,6 +238,8 @@ void CInputComponent::ignore_nothing() {
     m_ignored = {};
 }
 
+CInputComponent* input_of(const CEntity* entity) { return entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr; }
+
 bool CInputComponent::add(PlayerActionListener& listener) {
     if (std::find(m_hearers.begin(), m_hearers.end(), &listener) != m_hearers.end()) return false;
     m_hearers.push_back(&listener);
