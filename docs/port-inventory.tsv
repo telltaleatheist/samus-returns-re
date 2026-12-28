@@ -10325,12 +10325,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034C95C	156	80	fields	699	samus	high	class 007902A0: fields	src/game/world/samus_gun_component.cpp CSamusGunComponent::declare	registrations	
 0034C9F8	144			699	samus	high	file 699: between 0034C95C and 0034CA88			
 0034CA88	112	12		699	samus	high	class 007902A0: vtable			
-0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320			
+0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320	src/game/world/samus_gun_component.cpp CSamusGunComponent::bounces_off	spin_attack	
 0034CD7C	196	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CE40	116	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CEB4	120			699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CF2C	200	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
-0034CFF4	260	24		699	samus	high	file 699: reads its variable 0074AD54			
+0034CFF4	260	24		699	samus	high	file 699: reads its variable 0074AD54	src/game/world/samus_gun_component.cpp CSamusGunComponent::sound_screw	spin_attack	
 0034D0F8	8		create	699	samus	high	class 00790300: create			
 0034D100	776	132	fields	699	samus	high	class 00790300: fields	src/game/tunables/weapon_tunables.cpp CTunableSamusGunComponent::declare	registrations	
 0034D408	16			699	samus	high	class 00790300: vtable			

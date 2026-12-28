@@ -101,7 +101,9 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the Screw Attack (0x34D41C; a full charge in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin"), the effects at the muzzle (0x51B698), the laser (0x29EB80), and
+What a full charge and the Screw Attack do in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin".
+
+**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the effects at the muzzle (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
 ## Her guns

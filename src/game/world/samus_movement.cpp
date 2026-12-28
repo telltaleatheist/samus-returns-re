@@ -431,7 +431,7 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), and what goes on to be heard as she spins with the Screw Attack (0x0074AD54).
+// Left out: the Grapple Beam's jump and what is seen and heard at a wall with oil (+0x3C4).
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kScrew("ITEM_SCREW_ATTACK"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);

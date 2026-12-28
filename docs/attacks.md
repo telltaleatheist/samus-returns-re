@@ -274,7 +274,7 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
 
 ## What Samus does in a spin
 
-`src/game/world/samus_gun_component.cpp`. Whoever has the Charge Beam and jumps in a spin with a full charge strikes the creatures that she touches, before they hurt her.
+`src/game/world/samus_gun_component.cpp`. If she has the Charge Beam and jumps in a spin with a full charge, she strikes the creatures that she touches, before they hurt her.
 
 - **It begins** (0x34BD28, after each step of the charge) when the charge is full, within a thousandth, and she plays an action with the tag "Spin Jump". It doesn't matter which was first. With the Screw Attack in her inventory it never begins.
 - **What is seen:** the effect "spinattack" of her actor file. It takes the color of the gun in use, which stands in the call that gives her the gun; how clear it is stays its own. It has no sound of its own: what is heard is the charge's.
@@ -293,16 +293,26 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
 
 - **A second creature in the same step** finds her without a charge, and hurts her.
 - **An attack may say that it can't be stopped so** (the kind 0x8000000 in its hit). Then it hurts her as if she didn't spin, and isn't struck.
-- **Left out:** that the game's +0x130 forbids it ([movement.md](movement.md)), and the ability that fires in bursts, which fires from 0x34BD28.
 
-`spin_attack` compares all of it on drawn creatures: how it begins and ends, whom she strikes, with which damage and kinds for each of her nine guns, what the creature's attack does then, and the effect's colors. `spin_attack_in_play` jumps from her ship with a full charge and lands with it, strikes a hornoad that lives on and one that dies, and a swarm in Area 2.
+**The Screw Attack** takes the place of all that, once she has it: any spin strikes, without a charge.
+
+- **It is on** (0x34D41C, +0x150) from the first step of a spin to its last. Its effect is "screwattack", and "actors/samus/screwattack_loop.wav" is heard all the time. It rises: its pitch begins at 0.8 and goes up by 2 in a second, to 1.2 at most.
+  At the end it fades over 0.4 seconds. A spin that begins before it is silent doesn't begin it anew: that one goes on fading, and the next step after its end has a new one.
+- **The blow** has a damage of its own, `m_fScrewAttackDamage`, and the kind 0x40 alone. But whether the creature is to be met is asked with the kinds of the gun in use.
+- **Nobody is struck twice within a fifth of a second**; each group of a swarm counts for itself (+0x158). The end of the spin forgets all of them.
+- **Whom she touches doesn't hurt her** while it is on, but for attacks that can't be stopped so. Only what lies on the two layers of enemies is struck, though: a collider that is there only to hurt does nothing, and has nothing done to it.
+- **Who lives on** (0x34CAF8) throws her back, 1300 to the side and 1500 up, and for 0.2 seconds the stick doesn't move her. She keeps spinning, and strikes on. Its attack is told that it hurt her, though it didn't; an autrack is told that she bumped into it, and is heard.
+- **Three end it** though she still turns in the air: a boss, one with an energy shield, and one that takes no harm. It begins anew in the next step, as she still spins. A shot that is one of them hits her instead, and goes.
+
+**Left out:** that the game's +0x130 forbids all of it ([movement.md](movement.md)), and the ability that fires in bursts, which fires from 0x34BD28.
+
+`spin_attack` compares all of it on drawn creatures: how it begins and ends, whom she strikes, with which damage and kinds for each of her nine guns, what the creature's attack does then, and the effect's colors; and with the Screw Attack the sound, step by step, whom she strikes again and when, how she is thrown back and what ends it. `spin_attack_in_play` jumps from her ship with a full charge and lands with it, strikes a hornoad that lives on and one that dies, and a swarm in Area 2; then the same with the Screw Attack.
 
 ## Not ported yet
 
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
   +0xD88).
 
-- **The Screw Attack** (0x34D41C, 0x34C200, 0x34CAF8), which strikes creatures in the same places as her charged spin.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).

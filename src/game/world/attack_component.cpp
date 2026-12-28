@@ -155,7 +155,7 @@ bool CAttackComponent::action_says(const Touch* touch, Said* said) const {
     return true;
 }
 
-// Samus, in a spin with a full charge, strikes before it does. Left out: the same with the Screw Attack.
+// Samus, in a spin with a full charge or the Screw Attack, strikes before it does.
 HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
     CLifeComponent* const life = life_of(who);
     if (!life || life->is_dead()) return HitResult::kNothing;
@@ -168,7 +168,9 @@ HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
         touch.m_contact.m_toward = {-toward.x, -toward.y, -toward.z};
         touch.m_contact.m_normal = toward;
         touch.m_contact.m_says = Contact::kAt | Contact::kToward | Contact::kNormal;
-        if (const HitResult answer = gun->meets(hit.m_by, touch); answer != HitResult::kSurvived) return answer;
+        const HitResult answer = gun->meets(hit.m_by, touch);
+        if (answer != HitResult::kSurvived) return answer;
+        if (gun->has_screw()) return HitResult::kHurt;   // though it didn't
     }
     const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
     const HitResult result = !ai || ai->may_hurt() ? life->hit(hit) : HitResult::kCannotBeHurt;

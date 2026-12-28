@@ -118,7 +118,7 @@ class CGunComponent : public CComponent {
     void end_charge_sound();                         // @ 0x002A94F0
 };
 
-// Her own, which hurts whom she meets in a spin with a full charge. docs/attacks.md, "What Samus does in a spin". vtable 0x006D28C0
+// Her own, which hurts whom she meets in a spin with a full charge or the Screw Attack. docs/attacks.md, "What Samus does in a spin". vtable 0x006D28C0
 class CSamusGunComponent : public CGunComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x178;
@@ -130,14 +130,25 @@ class CSamusGunComponent : public CGunComponent {
     void step(float delta) override;                                 // @ 0x0034D41C
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
 
-    bool strikes_in_spin() const { return m_charged_spin; }
-    // A creature is about to hurt her where she touches it: she strikes first. kSurvived: it hurts her all the same; else what comes of its attack. @ 0x0034BF3C
+    bool strikes_in_spin() const { return m_charged_spin || m_screw; }
+    bool has_charged_spin() const { return m_charged_spin; }
+    bool has_screw() const { return m_screw; }       // the Screw Attack is on
+    // A creature is about to hurt her where she touches it: she strikes first. kSurvived: it hurts her all the same, but for the Screw Attack; else what comes of its attack. @ 0x0034BF3C
     HitResult meets(CEntity* who, const Touch& touch);
 
     StringId m_spin_effect;                          // +0x144
     bool m_charged_spin = false;                     // +0x148, she spins with a full charge
     StringId m_screw_effect;                         // +0x14C
-    // +0x150 not kept, 40 bytes: the Screw Attack
+    bool m_screw = false;                            // +0x150, the Screw Attack is on
+    // +0x154 not kept, 4 bytes: steps until the ability that fires in bursts fires again
+    struct Struck {
+        EntityHandle m_whom;                         // +0x00
+        int32_t m_group;                             // +0x04, of a swarm, or -1
+        // +0x08 not kept, 4 bytes: always -1
+        float m_at;                                  // +0x0C, in the game's time
+    };
+    std::vector<Struck> m_struck;                    // +0x158, with the Screw Attack in this spin
+    sound::SoundId m_screw_sound = 0;                // +0x170
 
  protected:
     void step_charge(float delta) override;          // @ 0x0034BD28
@@ -145,7 +156,11 @@ class CSamusGunComponent : public CGunComponent {
  private:
     bool is_in_spin() const;                         // @ 0x001FAA48
     HitResult strike(CEntity* who, const Touch& touch);   // @ 0x0034C200
+    bool struck_just_now(CEntity& who, const Collider* its);   // else it is from now on. Inline there
+    bool bounces_off(CEntity& who, HitResult result, const Touch& touch);   // one that doesn't die of the Screw Attack. False: it ends what she does instead. @ 0x0034CAF8
     void end_charged_spin();                         // inline
+    void end_screw();                                // inline
+    void sound_screw();                              // unless it is still heard. @ 0x0034CFF4
     void color_spin(HeldEffect& effect) const;       // in the gun's color, as clear as it is by itself. In 0x0034BD28
 };
 

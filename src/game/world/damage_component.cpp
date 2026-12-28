@@ -46,7 +46,7 @@ void CDamageComponent::step(float delta) {
             const Touch& touch = touches.m_touches[i];
             const Collider* const other = touch.m_collider.get();
             CEntity* const who = other && other->m_part ? other->m_part->entity : nullptr;
-            if (other && other->m_layers & (kHittableEnemy | kHittableEnemyNoAutoaim) && spins && spins->strikes_in_spin()) continue;
+            if (other && other->m_layers & (kHittableEnemy | kHittableEnemyNoAutoaim) && spins && spins->has_charged_spin()) continue;
             if (!who || std::ranges::find(done, who) != done.end() || who->is_going) continue;
             if (const CLifeComponent* const life = life_of(*who); life && life->is_dead() && !(own && own->m_only_reacts)) continue;
             auto* const attack = dynamic_cast<CAttackComponent*>(who->way(Way::kAttack));

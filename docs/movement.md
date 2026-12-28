@@ -159,7 +159,7 @@ the dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
-**Left out by name:** the sound that goes on while she spins with the Screw Attack (its handle at 0x74AD54), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+**Left out by name:** climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
 their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its sounds are the same file.
 
@@ -566,7 +566,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`) |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): how much time and speed she keeps while slowed. Her speeds are fields of the component, not tunables | ported |
-| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count. The ball and the Screw Attack aren't ported |
+| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count here, the Screw Attack in her gun part ([attacks.md](attacks.md), "What Samus does in a spin"). That it breaks blocks isn't ported: her gun part is asked which kinds it breaks (0x5B3048), by whom wasn't found |
 | her weapon and aim | entity +0x1A4, +0x1A8 | ported for the usual state, the free aim and the power beam ("Where she aims", [shots.md](shots.md)) |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
