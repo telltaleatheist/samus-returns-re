@@ -210,6 +210,16 @@ Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActi
 
 Left out: the sound of a hit that does no harm (its settings' +0x48), what the Lightning Armor does to it (+0x40; 0x34CAF8), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
 
+## The blocking plant
+
+`CBlockingPlantAIComponent` (0x783340, `src/game/world/blocking_plant_ai.h`) fills a niche or a passage. It has no tree, no movement and no attack, and the one state that its settings give it is never begun (0x5CA968).
+
+- **A hit** wakes it. One of the Beam Burst has it play `impact`, also while its [shield](life.md#the-shield) still keeps the shot off (0x3CED70).
+- **It dies for good.** Once a hit has killed it, the level's section of the blackboard keeps `_Active` after its spawn point's name as false (0x3CED38, 0x3CE8A0). When its spawn point makes it again, it is put into `relaxdeath`, what is left of it (0x3CEDB8). That action's own event is what lets her through: it turns its body into one that can only be hit.
+- **A new try** does nothing to it (0x3CE898).
+
+Left out: the sounds of a hit that hurts it, and of one that the shield keeps off (its settings' +0x48, +0x4C), as for all creatures.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -286,3 +296,4 @@ its states are compared with the original's, bit by bit; and with a drawn file i
 ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
+`blocking_plant`: what a hit does to the plant, that its death is kept, and how it comes back, with drawn names and values on the board. `blocking_plant_in_play`: the game itself in Area 2: the ball can't pass it, only the Beam Burst's hits get through, its place is free then, a bomb opens the rock to the tank, and it is still dead when the level is entered again.

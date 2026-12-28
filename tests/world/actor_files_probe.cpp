@@ -27,6 +27,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/electric_mine_movement.h"
+#include "game/world/blocking_plant_ai.h"
 #include "game/world/bomb_fan.h"
 #include "game/world/dummy_movement.h"
 #include "game/world/gamma_ai.h"
@@ -186,6 +187,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassGravittAIComponent*>(&part)) std::printf(" %08x", bits(p->m_attack_distance));
     if (const auto* const p = dynamic_cast<const CCharClassMotoAIComponent*>(&part)) std::printf(" %08x", bits(p->m_near_after_push));
+    if (const auto* const p = dynamic_cast<const CCharClassBlockingPlantAIComponent*>(&part)) std::printf(" %08x", bits(p->m_deactivated_for));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))
         std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))

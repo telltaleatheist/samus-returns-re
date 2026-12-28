@@ -42,6 +42,7 @@
 #include "game/tunables/tunable.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/blocking_plant_ai.h"
 #include "game/world/ability_component.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
@@ -319,6 +320,8 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusChaseTargetAction::s_class,
         &game::CArachnusAIComponent::s_class,
         &game::CCharClassArachnusAIComponent::s_class,
+        &game::CBlockingPlantAIComponent::s_class,
+        &game::CCharClassBlockingPlantAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,

@@ -30,7 +30,7 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
     uint32_t m_edge = ShapeListener::kNoEdge;        // +0x24
     Contact m_contact;                               // +0x28
     Collider* m_by_collider = nullptr;               // +0x54, of who hits
-    StringId m_action{""};                           // +0x58, that an enemy plays when it is hurt; nothing ported sets it
+    StringId m_action{""};                           // +0x58, that an enemy plays when it is hurt; only the blocking plant sets it
     // +0x5C not kept, 4 bytes: nothing ported looks at it
     HitEffect m_effect = HitEffect::kUnknown;        // +0x60
     uint32_t m_kinds = 0;                            // +0x64, a DamageSource for each

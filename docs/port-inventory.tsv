@@ -12483,15 +12483,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CE7B8	4			354	enemies	high	class 00782EC0: vtable			
 003CE7BC	24			354	enemies	high	class 00782EC0: vtable			
 003CE7D4	132	12		354	enemies	high	class 00782EC0: vtable			
-003CE858	64	4	create	362	enemies	high	class 00783340: create			
-003CE898	4			362	enemies	high	class 00783340: vtable			
-003CE89C	4		fields	362	enemies	high	class 00783340: fields			
-003CE8A0	1172	16		362	enemies	high	file 362: between 003CE89C and 003CED34			
-003CED34	4			362	enemies	high	class 00783340: vtable			
-003CED38	56			362	enemies	high	file 362: between 003CED34 and 003CEDA0			
-003CED70	48	4		362	enemies	high	file 362: between 003CED34 and 003CEDA0			
-003CEDA0	24			362	enemies	high	class 00783340: vtable			
-003CEDB8	332	20		362	enemies	high	file 362: reads its variable 00725D7C			
+003CE858	64	4	create	362	enemies	high	class 00783340: create	src/game/world/blocking_plant_ai.h CBlockingPlantAIComponent	registrations	
+003CE898	4			362	enemies	high	class 00783340: vtable	src/game/world/blocking_plant_ai.h CBlockingPlantAIComponent::renew	blocking_plant	
+003CE89C	4		fields	362	enemies	high	class 00783340: fields	src/game/world/blocking_plant_ai.h CBlockingPlantAIComponent::declare	registrations	
+003CE8A0	1172	16		362	enemies	high	file 362: between 003CE89C and 003CED34	src/game/world/blocking_plant_ai.cpp CBlockingPlantAIComponent::keep_dead	blocking_plant blocking_plant_in_play	
+003CED34	4			362	enemies	high	class 00783340: vtable	src/game/world/blocking_plant_ai.h CBlockingPlantAIComponent	blocking_plant_in_play	
+003CED38	56			362	enemies	high	file 362: between 003CED34 and 003CEDA0	src/game/world/blocking_plant_ai.cpp CBlockingPlantAIComponent::was_hurt	blocking_plant blocking_plant_in_play	
+003CED70	48	4		362	enemies	high	file 362: between 003CED34 and 003CEDA0	src/game/world/blocking_plant_ai.cpp CBlockingPlantAIComponent::met_hit	blocking_plant blocking_plant_in_play	
+003CEDA0	24			362	enemies	high	class 00783340: vtable	src/game/world/blocking_plant_ai.h CBlockingPlantAIComponent		
+003CEDB8	332	20		362	enemies	high	file 362: reads its variable 00725D7C	src/game/world/blocking_plant_ai.cpp CBlockingPlantAIComponent::came_from_point	blocking_plant blocking_plant_in_play	
 003CEF04	16			362	enemies	high	class 00783340: vtable			
 003CEF14	172	8	create	662	enemies	high	class 0078E48C: create	src/game/world/attack_component.h CCharClassAttackComponent	registrations	
 003CEFC0	932	564	fields	662	enemies	high	class 0078E48C: fields	src/game/world/attack_component.cpp CCharClassAttackComponent::declare	registrations	
@@ -14646,11 +14646,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043F43C	88	4	create	357	enemies	high	class 00783058: create			
 0043F494	116	52	fields	357	enemies	high	class 00783058: fields			
 0043F508	16			357	enemies	high	class 00783058: vtable			
-0043F518	36			363	enemies	high	class 007833F8: vtable			
+0043F518	36			363	enemies	high	class 007833F8: vtable	src/game/world/blocking_plant_ai.cpp CCharClassBlockingPlantAIComponent::set_defaults	actor_files actor_files_real	
 0043F53C	4			363	enemies	high	class 007833F8: vtable			
-0043F540	164			363	enemies	high	class 007833F8: vtable			
-0043F5E4	76	4	create	363	enemies	high	class 007833F8: create			
-0043F630	88	56	fields	363	enemies	high	class 007833F8: fields			
+0043F540	164			363	enemies	high	class 007833F8: vtable	src/game/world/blocking_plant_ai.h CCharClassBlockingPlantAIComponent::add_presets	actor_files	
+0043F5E4	76	4	create	363	enemies	high	class 007833F8: create	src/game/world/blocking_plant_ai.h CCharClassBlockingPlantAIComponent	registrations	
+0043F630	88	56	fields	363	enemies	high	class 007833F8: fields	src/game/world/blocking_plant_ai.cpp CCharClassBlockingPlantAIComponent::declare	registrations actor_files actor_files_real	
 0043F688	16			363	enemies	high	class 007833F8: vtable			
 0043F698	96	8	create	586	enemies	high	class 0078B82C: create			
 0043F6F8	300	196	fields	586	enemies	high	class 0078B82C: fields			
@@ -19786,7 +19786,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CA5CC	276	140		363	enemies	high	class 007833F8: vtable			
 005CA6E0	20			363	enemies	high	class 007833F8: vtable			
 005CA6F4	628	316		363	enemies	high	class 007833F8: vtable			
-005CA968	108	4		363	enemies	high	class 007833F8: vtable			
+005CA968	108	4		363	enemies	high	class 007833F8: vtable	src/game/world/blocking_plant_ai.cpp CCharClassBlockingPlantAIComponent::add_states	blocking_plant_in_play	
 005CA9D4	8			363	enemies	high	class 007833F8: vtable			
 005CA9DC	12	4	returns constant	363	enemies	high	class 007833F8: vtable			
 005CA9E8	12	4	returns constant	586	enemies	high	class 0078B82C: vtable			
