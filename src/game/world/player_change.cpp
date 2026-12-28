@@ -154,7 +154,7 @@ const StringId& stands_up_with(StandsUp how, bool on_ground, const StringId& act
     return how == StandsUp::kCrouched ? kCrouched : how == StandsUp::kUpright ? kUpright : kNone;
 }
 
-// Left out: the ball's sounds end (0x001F2EC4) and its effects (0x001F32FC).
+// Left out: the ball's effects (0x001F32FC).
 void become_samus(EntityLists& lists, const RoomForSamus* room, StandsUp how, const StringId& action) {
     constexpr float kLeastSpeed = 0.1f, kPushed = 150;
     CEntity* const samus = lists.m_first_player.get();

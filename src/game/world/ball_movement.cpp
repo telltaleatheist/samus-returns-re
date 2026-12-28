@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
@@ -14,8 +15,10 @@
 #include "game/engine/game_object.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class.h"
+#include "game/world/audio_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/inventory_component.h"
@@ -122,6 +125,7 @@ void CMorphBallMovement::shaken_off() {
 }
 
 void CMorphBallMovement::begin_moving_as(BallWay to, Looks how) {
+    end_rolling_sound();
     const BallWay before = std::exchange(moves_as, to);
     if (how != Looks::kStays) look_like_spider(is_on_surface(), how == Looks::kFlashes);
     slides_back = false;
@@ -219,6 +223,7 @@ void CMorphBallMovement::turned_off() {
     before_samus_seconds = 0;
     m_holds_on = m_is_spider = false;
     spider_seconds = 0;
+    end_rolling_sound();
 }
 
 void CMorphBallMovement::stop(bool starts_action) {
@@ -226,6 +231,14 @@ void CMorphBallMovement::stop(bool starts_action) {
     slides_seconds = 0;
     throws_since_ground = 0;
     rises_off_wall = false;
+}
+
+void CMorphBallMovement::air_changed() {
+    CPlayerMovement::air_changed();
+    if (in_air || no_fall_sound_seconds > 0) return;
+    static const StringId kFalls("actors/morphball/mball_fall_01.wav"), kOther("actors/morphball/mball_fall_02.wav");
+    no_fall_sound_seconds = 0.35f;
+    sound_of(*entity, any_of({&kFalls, &kOther}), {.volume = 0.35f, .near = 500, .far = 50000, .pitch = 1});
 }
 
 void CMorphBallMovement::ground_changed() {
@@ -442,12 +455,59 @@ void CMorphBallMovement::jump() {
     jump_began();
 }
 
-// Left out: one of two sounds, by chance (0x00593378).
 void CMorphBallMovement::jump_began() {
+    static const StringId kJumps("actors/morphball/mball_jump_01.wav"), kOther("actors/morphball/mball_jump_02.wav");
     if (!in_air) in_air = true, air_changed();
     jumps = holds_jump = true;
     falling_seconds = m220 = 0;
     speed.z = 0;
+    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    sound_of(*entity, whole(share) > whole(0.5f) ? kJumps : kOther, {.volume = 0.22f, .near = 5000, .far = 20000, .pitch = 1.5f});
+}
+
+// --- what is heard as it rolls ---
+
+CMorphBallMovement::Rolling CMorphBallMovement::rolling() {
+    static const StringId kRolls("actors/morphball/loop_morphball.wav"), kSpider("actors/morphball/loop_spiderball.wav");
+    static const StringId kOil("actors/morphball/spiderball_oil_loop.wav"), kOilBack("actors/morphball/spiderball_oilmove_loop.wav");
+    if (moves_as == BallWay::kSlides) return slides_back ? Rolling{kOilBack, m_oil_back_sound, 1, 0.1f, true} : Rolling{kOil, m_oil_sound, 1, 1, false};
+    return moves_as == BallWay::kHolds ? Rolling{kSpider, m_spider_sound, 0.6f, 0.1f, true} : Rolling{kRolls, m_rolls_sound, 0.8f, 0.1f, true};
+}
+
+// It is given a loudness as it begins, but has never more than 0.4: this sets it in the same step.
+void CMorphBallMovement::sound_rolling(float delta) {
+    const Rolling its = rolling();
+    if (!look_at_sound(its.sound)) its.sound = sound_of(*entity, its.file, {.volume = its.volume, .near = 500, .far = 5000, .pitch = its.pitch, .loops = true, .ends_with_action = true});
+    const auto* const heard = look_at_sound(its.sound);
+    if (!heard) return;
+    const float by = canonical(delta * 1.8f), louder = canonical(heard->volume + by), higher = canonical(heard->pitch + by);
+    set_sound_loudness(its.sound, std::clamp(louder, 0.0f, 0.4f));
+    set_sound_pitch(its.sound, its.rises ? std::clamp(higher, 0.0f, 1.1f) : 1.0f);
+    place_sound(its.sound, entity->place.place());
+}
+
+void CMorphBallMovement::quiet_rolling(float delta) {
+    const Rolling its = rolling();
+    const auto* const heard = look_at_sound(its.sound);
+    if (!heard) return end_rolling_sound();
+    if (!(heard->volume > 0)) return;
+    const float quieter = canonical(heard->volume - canonical(delta * 2.0f)), lower = canonical(heard->pitch - canonical(delta * 3.0f));
+    set_sound_loudness(its.sound, std::clamp(quieter, 0.0f, 0.4f));
+    set_sound_pitch(its.sound, std::clamp(lower, 0.3f, 1.1f));
+    place_sound(its.sound, entity->place.place());
+    if (quieter <= 0) end_sound_of(*entity, its.file, 0);
+}
+
+void CMorphBallMovement::end_rolling_sound() {
+    const BallWay way = moves_as;
+    const bool back = slides_back;
+    for (const auto& [as, goes_back] : {std::pair{BallWay::kSlides, true}, {BallWay::kSlides, false}, {BallWay::kHolds, false}, {BallWay::kRolls, false}}) {
+        moves_as = as, slides_back = goes_back;
+        const Rolling each = rolling();
+        end_sound_of(*entity, each.file, 0);
+        each.sound = 0;
+    }
+    moves_as = way, slides_back = back;
 }
 
 // Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
@@ -538,6 +598,7 @@ void CMorphBallMovement::count(float delta) {
     const auto runs_out = [delta](float& seconds) {
         if (seconds > 0) seconds = canonical(seconds - delta), seconds = seconds <= 0 ? 0 : seconds;
     };
+    runs_out(no_fall_sound_seconds);
     runs_out(slides_seconds);
     runs_out(through_creatures_seconds);
     if (in_oil_seconds > 0) {
@@ -848,6 +909,9 @@ void CMorphBallMovement::roll(float delta) {
     frame.to.take_angles(turned_by_rolling(frame.to.angles(), wanted, turned));
     frame.put(*entity);
     find_real_speed(delta);
+    const float fast = running_speed(), length = canonical(canonical(speed.x * speed.x + speed.y * speed.y) + canonical(speed.z * speed.z));
+    if (!in_air && whole(length) >= whole(canonical(canonical(fast * fast) * 0.25f))) sound_rolling(delta);
+    else quiet_rolling(delta);
     if (no_stick_seconds > 0) {
         no_stick_seconds = canonical(no_stick_seconds - delta);
         if (no_stick_seconds < 0) takes_stick = true;

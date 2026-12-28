@@ -1,6 +1,7 @@
 """What the player's end shows and how long each part lasts, against the original's beginning (0x0024F68C) and step of it (0x0024FD90): the calls that each step makes, with what they
 are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. The menu is stood in for:
-what it is told and asked for, and the color of the upper screen, are compared too. Not compared: the effect and the sounds, which ours leaves out."""
+what it is told and asked for, and the color of the upper screen, are compared too. So is what becomes of the effects' volume.
+Not compared: the effect and the music, which ours leaves out."""
 import itertools
 import struct
 
@@ -17,7 +18,8 @@ PLAYER, THIRD, LIFE, BOSS_LIFE, CONTROLLER, TREE = (PAGE + 0x7000 + 0x1000 * i f
 ITS, MODELS, HANDLES = {PLAYER: PAGE + 0xD000, THIRD: PAGE + 0xD400}, {PLAYER: PAGE + 0xE000, THIRD: PAGE + 0xE400}, PAGE + 0xF000
 WHO = {PLAYER: "player", THIRD: "third", CAMERA: "camera"}
 DEATH, PLACE = 0x708164, 0x64
-LEFT_OUT = """0x12b8b4 0x1510d8 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cfed0 0x1d4054 0x27109c 0x51d560""".split()
+VOLUME = 0x1D70, 0x1D88, 0x1DA0                                      # the effects', what it gains in a second, and to where: the original sets them itself
+LEFT_OUT = """0x12b8b4 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cfed0 0x1d4054 0x27109c""".split()
 
 
 def before(calls, case):
@@ -26,6 +28,8 @@ def before(calls, case):
     for at in (0x76F360, 0x76F340, 0x76F228):
         calls.write(at, ANYTHING)
     calls.write(0x76F314, GAME)
+    for at, number in zip(VOLUME, (0x3F400000, 0, 0x3F400000)):
+        calls.write(ANYTHING + at, number)
     for i, who in enumerate((PLAYER, THIRD)):
         calls.write(who, *[ANYTHING] * 0x80)
         calls.write(HANDLES + 0x10 * i, 0, 1, who)
@@ -100,7 +104,7 @@ CALLS = {NOTHING: (None, ""), 0x1A5654: lambda calls: PLAYER, 0x26A488: lambda c
          0x144CE8: lambda calls: CAMERA, 0x19B850: steps, 0x1EB828: lambda calls: 1, WANT: said("wants", "r1/3"), AGAIN: said("starts again"), 0x198D28: said("picture", "r2/4"), 0x1D80A0: said("hides level"),
          0x382CBC: said("flash", "s0", "r1"), 0x382CF0: said("flashes", "s0"), 0x382BBC: said("flash ends"), 0x1B9B64: said("turn", "who", "r1"), 0x1D73E0: said("put", "who", "r1/3", "r2"),
          0x1D7200: said("face", "who", "r1/3"), 0x1E1FF8: plays, 0x1D6480: said("show", "who", "r1"), 0x1B73A8: said("fog", "r1"), 0x12BB44: said("fog's range", "s0", "s1"), 0x13FDD4: said("fog's color", "r1/4"),
-         0x1EF544: along, 0x47A678: said("covers", "r1/4"),
+         0x1EF544: along, 0x47A678: said("covers", "r1/4"), 0x1510D8: lambda calls: calls.note(f"silences {calls.reg('r1')} {calls.word(calls.reg('r2'))}"), 0x51D560: said("muffles", "r1"),
          0x49E630: lambda calls: calls.note(f"asks {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}"), **{int(at, 16): (None, "") for at in LEFT_OUT}}
 
 
@@ -113,6 +117,7 @@ class ProgramNames(Names):
 
 def left(calls, _case):
     hidden = " ".join(str(calls.byte(MODELS[one] + 0xDC)) for one in (PLAYER, THIRD))
+    calls.note("effects " + " ".join(f"{calls.word(ANYTHING + at):08X}" for at in VOLUME))
     calls.note(f"place {floats(calls, PLAYER + PLACE, 22)} {calls.word(PLAYER + PLACE + 0x58):X} {calls.byte(PLAYER + 0x108)} hidden {hidden}")
 
 

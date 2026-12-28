@@ -7,6 +7,7 @@
 #include <span>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/edges.h"
 #include "game/collision/find_contact.h"
@@ -19,6 +20,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
@@ -30,6 +32,7 @@
 #include "game/world/model_component.h"
 #include "game/world/player_change.h"
 #include "game/world/player_in_water.h"
+#include "game/world/script_component.h"
 #include "game/world/inventory_component.h"
 
 namespace msr::game {
@@ -40,6 +43,9 @@ using plane::whole;
 using plane::xy;
 
 namespace {
+
+const StringId& screw_sound() { static const StringId its("actors/samus/screwattack_init_01.wav"); return its; }
+const StringId& other_screw_sound() { static const StringId its("actors/samus/screwattack_init_02.wav"); return its; }
 
 constexpr float kHerGravity = 3700.0f;               // from 0x005AA000, unless an action says otherwise
 constexpr float kFlattest = -0.3f;                   // from 0x002C7530, 0x002C981C, 0x002CB2E4
@@ -342,7 +348,7 @@ void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, 
     if (auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) hers->hide_laser();
 }
 
-// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4); the sound of the change at once.
+// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4).
 void CSamusMovement::crouch_or_ball() {
     static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
     static const StringId kBecomes("crouch2mb"), kBecomesFalling("fall2mb"), kBecomesAtOnce("spinfall2mb");
@@ -362,7 +368,10 @@ void CSamusMovement::crouch_or_ball() {
         if (!asked || !may_be_ball || !has_ball) return;
         const bool at_once = action_has(*entity, "Instant Morphball Conversion");
         begin_ball(*its, at_once ? kBecomesAtOnce : kBecomesFalling, at_once ? 8 : 0);
-        if (at_once) ask_for_ball(*g_game, true, false);
+        if (!at_once) return;
+        static const StringId kSound("actors/samus/samus_to_mb_03.wav");
+        ask_for_ball(*g_game, true, false);
+        sound_of(*entity, kSound, {.volume = 0.4f, .near = 500, .far = 3000, .pitch = 1.3f});
         return;
     }
     if (asked && may_be_ball) {
@@ -422,9 +431,9 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), and the Screw Attack's sounds.
+// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), and what goes on to be heard as she spins with the Screw Attack (0x0074AD54).
 void CSamusMovement::jump() {
-    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
+    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kScrew("ITEM_SCREW_ATTACK"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
     const bool slowed = is_slowed();
@@ -451,6 +460,7 @@ void CSamusMovement::jump() {
             since_spin = 0;
             if (now) {
                 speed.y = up, ++space_jumps;
+                if (has(kScrew)) sound_of(*entity, crt::random() % 2 == 0 ? screw_sound() : other_screw_sound(), {.volume = 0.5f, .near = 500, .far = 3000, .pitch = 0.9f});
                 return;
             }
         }
@@ -467,12 +477,15 @@ void CSamusMovement::jump() {
     const bool to_side = how_much > 0 && may_spin;
     if (!to_side && spins) return;
     its->play(to_side ? kSpin : kJump, -1.0f, kOnlyAfter);
+    if (to_side && has(kScrew)) {
+        crt::random();                               // which of two, but both are the first
+        sound_of(*entity, screw_sound(), {.volume = 0.7f, .near = 500, .far = 3000, .pitch = 1});
+    }
     if (whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * across);
     speed.y = up;
     jump_began();
 }
 
-// Left out: "OnKickJump", which her audio part is told.
 void CSamusMovement::jump_off_wall(float up, float across) {
     static const StringId kOff("spinfall");
     // Behind her there has to be room: 112 wide and 56 high.
@@ -489,6 +502,7 @@ void CSamusMovement::jump_off_wall(float up, float across) {
     speed.y = up;
     entity->face(angles);
     jumps_off_wall = turned_by_wall = true;
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnKickJump");
 }
 
 void CSamusMovement::leave_wall() {
@@ -522,9 +536,13 @@ void CSamusMovement::look_for_wall(float delta) {
     else if (upright >= 2) at_wall = true, at_wall_seconds = canonical(at_wall_seconds + delta), at_wall_angles = angles;
 }
 
-// Left out: the sound.
+// Her usual jumps sound by their action. Of the free aim's two sounds the original draws from one alone, and it is the same as she lands.
 void CSamusMovement::jump_began() {
-    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(nullptr);
+    static const StringId kWhoosh("actors/samus/samus_jumpwhoosh_01.wav");
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) {
+        aim->lock_on(nullptr);
+        if (aim_state() == AimState::kFree) crt::random(), sound_of(*entity, kWhoosh, {.volume = 0.24f, .near = 500, .far = 3000, .pitch = 1.3f});
+    }
     if (auto* const hers = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) hers->fire_nothing();
     if (!in_air) in_air = true, air_changed();
     jumps_off_wall = turned_by_wall = false;
@@ -1049,7 +1067,7 @@ void CSamusMovement::fall_ended() {
     jumps_off_wall = turned_by_wall = false;
 }
 
-// Left out: the sound and the dust (from 0x002CC6F8).
+// Left out: the dust (from 0x002CC6F8).
 void CSamusMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
     jumps_off_wall = turned_by_wall = false;
@@ -1058,6 +1076,11 @@ void CSamusMovement::landed() {
     since_spin = spin_seconds = space_jump_seconds = falling_seconds = not_rising_seconds = 0;
     rise = usual_rise;
     other_rise_seconds = -1;
+    if (aim_state() != AimState::kFree || action_has(*entity, "Hang") || action_has(*entity, "Climbing")) return;
+    static const StringId kFalls("actors/samus/samus_genfall_01.wav"), kStep("actors/samus/samus_stepright_01.wav"), kOtherStep("actors/samus/samus_stepright_02.wav");
+    crt::random();
+    sound_of(*entity, kFalls, {.volume = 0.15f, .near = 500, .far = 3000, .pitch = 1.3f});
+    sound_of(*entity, any_of({&kStep, &kOtherStep}), {.volume = 0.3f, .near = 500, .far = 3000, .pitch = 0.9f});
 }
 
 }  // namespace msr::game

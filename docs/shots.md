@@ -101,7 +101,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), and
+**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -185,11 +185,11 @@ she stands right at.
 - **The numbers** are of the tunable "SuperMissile" (0x5AC558, 0x5AC568, 0x5AC548), half a second is between two, and its part in her cannon is `C01_SuperMissile_Ch` (0x2F83EC, 0x2F81A0, 0x2F8F30).
 - **What it breaks** (0x3A0960): the blocks of missiles and those of Super Missiles. A missile takes the scenery off one of the latter, no more. A door's shield for them goes by its own numbers ([doors.md](doors.md)).
 - **After the last one** (0x2F82B8, 0x2AC220) the next of the secondary guns is the one readied at once: the missiles. With none left they can't be chosen for a shot either: readied, they give way to the next in the same way (in 0x2A8C14).
-- **Left out:** its sounds, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
+- **Left out:** what it sounds like as it strikes, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
 its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
-after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
+after a shot (+0xB8, +0xBC), the effects, and what the displays and scripts are told of a change.
 
 ### What a hornoad spits
 
@@ -217,8 +217,8 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **Creatures and things** (0x2A5100): their life part is hit away from the bomb, by its damage. One that was hurt isn't hit again; one that answers anything else is hit again in the next step.
 - **Whoever plays** isn't hurt (0x2A58FC), but the ball is thrown, once by each bomb: [movement.md](movement.md), "The bomb jump".
 
-**Left out:** that it goes round with ground that turns itself (0x2A52E0), a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
-("OnExplosion"), which make the sounds, the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
+**Left out:** that it goes round with ground that turns itself (0x2A52E0), a list of bombs that nothing ported goes through (0x2A59C4, 0x2A4818), and one of all that is fired (0x59DAB4), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) hears of one laid and gone off,
+the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
 
 ### The power bomb
 
@@ -233,7 +233,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 - **Creatures and things** are hit as by a bomb. Most lose all their life ([life.md](life.md)). Whom it hurt it doesn't hurt again.
 - **Whoever plays** isn't hurt. As it goes off, and only then, it asks for the player where it lies (0x347DA0). A ball that rolls is left alone; one that clings by the Spider Ball is flung off what it clings to (0x33FFEC), which isn't ported, as the Spider Ball isn't.
 
-**Left out:** the effect that it carries (0x26A488), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
+**Left out:** the effect that it carries (0x26A488), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
 
 ## The fans
 

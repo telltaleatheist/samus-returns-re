@@ -23,6 +23,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -171,11 +172,11 @@ void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     if (life->lets_through(hit.m_kinds, hit.m_touched) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.push_back(EntityHandle(&whom));
 }
 
-// Left out: the sound that its script makes ("OnExplosion", 0x0020F0F0).
 void CBombMovement::go_off() {
     m_went_off = true;
     if (!m_effect.empty()) shared_effects().fire(m_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1});
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnExplosion");
 }
 
 // @ 0x00347CB4
@@ -221,7 +222,7 @@ void CPowerBombMovement::blast_meets(CEntity& whom, const Touch&) {
     m_met.push_back(EntityHandle(&whom));
 }
 
-// Left out: its effects (0x001A058C, 0x0026A488), the sound that its script makes ("OnExplosion", 0x0020F0F0), and what the boss of
+// Left out: its effects (0x001A058C, 0x0026A488), and what the boss of
 // the place does (0x003DA914).
 void CPowerBombMovement::go_off() {
     g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
@@ -236,6 +237,7 @@ void CPowerBombMovement::go_off() {
     m_waits = false;
     blast(m_reach, kHittablePlayer, &CBombMovement::blast_meets);
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnExplosion");
 }
 
 }  // namespace msr::game

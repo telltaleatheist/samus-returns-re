@@ -23,6 +23,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/audio_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
@@ -79,6 +80,7 @@ std::string who(const CEntity* one) { return one == player.get() ? " player" : o
 
 void Plays::want_position(const Vector3& to) { said("wants" + numbers(to)); }
 
+static float effects[3];                             // their volume, what it gains in a second, and to where
 void begin_player(const uint32_t* given) {
     std::memset(lists.bytes, 0, sizeof lists.bytes);
     std::memcpy(&player->place.m_matrix, given, 64);
@@ -86,6 +88,7 @@ void begin_player(const uint32_t* given) {
     std::memcpy(&player->place.m_scale, given + 19, 12);
     player->place.m_known = given[22];
     player->was_turned = false;
+    effects[0] = effects[2] = 0.75f, effects[1] = 0;
     new (&lists->m_player) EntityHandle(player_handle);
     new (&lists->m_first_player) EntityHandle(given[23] ? player_handle : third_handle);
     new (&lists->m_third_player) EntityHandle(third_handle);
@@ -106,6 +109,7 @@ void begin_player(const uint32_t* given) {
 }
 
 std::string left_player() {
+    said("effects" + numbers(effects, 3));
     const ObjectPlace& at = player->place;
     char end[64];
     std::snprintf(end, sizeof end, " %X %d hidden %d %d", at.m_known, player->was_turned, held[0]->m_object.m_left_out, held[1]->m_object.m_left_out);
@@ -161,6 +165,14 @@ void GameObject::go_back_to_checkpoint() { said("goes on"); }
 void GameObject::ease_speed(float to, float seconds) { said("speed" + numbers(&to, 1) + numbers(&seconds, 1)); }
 void log_once(const std::string&) {}
 void stop_all_sounds_of(const CEntity&) {}
+void set_sound_volume(SoundGroup group, float volume, float seconds) {
+    if (group != kSoundGroup0) return said("another group's volume");
+    effects[1] = seconds > 0 ? (volume - effects[0]) / seconds : 0;
+    if (seconds <= 0) effects[0] = volume;
+    effects[2] = volume;
+}
+void silence_effects() { said("silences 1 1"); }
+void end_muffling() { said("muffles FFFFFFFF"); }
 // The rest of a controller, so that it can be made:
 CClass CCameraCtrl::s_class;
 void CCameraCtrl::begin(CameraObject&) {}

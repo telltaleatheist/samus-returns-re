@@ -83,7 +83,7 @@ The object also has two lists for bosses that aren't ported (0x3A4164, 0x3A3984,
 ## What isn't ported
 
 - **An effect at the third player** as she comes, in the color of Samus's suit (in 0x24FD90, from 0x250418 on). It needs the effects' component, which isn't ported.
-- **The sounds and the music of the end** (0x172CA4, 0x1B5CB0, 0x1510D8, 0x57A988, 0x51D560, 0x51CC58).
+- **The music of the end** (0x172CA4, 0x1B5CB0, 0x57A988, 0x51CC58).
 - **A mode of the picture** (0x12B8B4, the renderer's +0x234): it is 0 from the second part until she goes on, which sets two numbers of the shaders to 0. The names of these numbers weren't found, so what one sees of it: not checked.
 - **What a checkpoint doesn't keep yet:** the line of text that a save is shown with (0x1A4F4C).
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.

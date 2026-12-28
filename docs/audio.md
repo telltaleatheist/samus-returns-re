@@ -52,7 +52,8 @@ there it may sound a little brighter or duller than on a 3DS.
 
 **The rear.** An effect is given to the front and the rear alike, 0.99 each (0x19C06C, 0x598C94); music to the front alone (0x5989C4).
 So how much of the rear is heard in stereo decides how loud effects are beside music. In full, an effect at the loudest that the game
-allows goes past 16 bits: two that I tried were cut off at 20 samples each. That speaks against "in full", but proves nothing.
+allows goes past 16 bits: two that I tried were cut off at 20 samples each. A door of the Charge Beam that opens three steps beside Samus
+goes past them for a second, 1,003 samples in all: four sounds at once, all to one side. That speaks against "in full", but proves nothing.
 A recording from a 3DS would settle both.
 
 A volume that isn't a finite number counts as 0. A sum past 16 bits is held there, and one that is no number is silence.
@@ -100,6 +101,13 @@ farther away it ends. The side it is on takes up to 0.6 from the other ear (0x59
 - **Refused:** while the entity is off or waits for its group; the player's while the screen goes dark on the way to another area (0x19DBB0); everyone else's while the player's death goes on (0x5A4244); and when an actor's file says how many of a sound there may be (+0x110) and as many are heard.
 - **The end:** each says whether it ends with its action, or only as its entity goes. Turned off, or no longer the player's: the first kind (0x181B78). Deleted: both. Those with neither are heard to their end.
 - **A stop after some seconds** (0x5933E0) without a fade is a stop at once: the original looks at the seconds only when there is a fade.
+
+## Samus's sounds
+
+- **A shot and a bomb** are sounded by her script: each gun has the name of a function in it (+0x3C), which is called after the shot (0x20F0F0) and told whether it was a charged one. A bomb's own script hears that it goes off.
+- **The charge** has a file of its own (+0x159C of the gun), which begins low and quiet as she starts to charge. It rises to half its loudness and to its own pitch within about a second, and then stays at a quarter (0x2AC8D4).
+- **The ball** has four that go on: rolling, held by the Spider Ball, sliding on oil, and moving there against it. Each is louder and higher as it goes on rolling, up to 0.4 and 1.1, and goes again within a quarter of a second once it is slower than half its speed (0x33F990, 0x1F2EC4).
+- **By chance:** where there are two or more of a sound, one is drawn from the game's shared random sequence.
 
 ## Groups
 
@@ -186,7 +194,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- The music and all other streams, and the calls in the code of Samus, creatures, doors and stations: each is "Left out" at its place.
+- The music and all other streams, and the calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
+- Of Samus: a shot that strikes a wall (0x24DBA0, 0x254360) or a creature (0x5CC1B0), what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her other abilities, the aim that finds a creature, and spikes (0x2C19B8).
 - A rumble or a named sound that a cutscene ends with.
 
 ## Tests
@@ -196,6 +205,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
 - `heard_in_play`: the game from its start, without a device: silence at the title, and the buttons in the mixed samples. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
+- `samus_heard_in_play`: the first level, without a device: Samus's shot and jump, the ball as it rolls and jumps, and a bomb. With `MSR_WAV=<file>` a minute of it is written there.
 - `audio_component`: 10,000 drawn calls of an entity's part, on the original's whole player.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the

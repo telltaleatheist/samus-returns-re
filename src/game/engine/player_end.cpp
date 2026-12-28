@@ -15,6 +15,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/menus/ingame_menu.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/animation_component.h"
 #include "game/world/audio_component.h"
 #include "game/world/component.h"
@@ -61,18 +62,20 @@ void draw_anyway(const CEntity* who) {
 }
 
 // Only she is still seen, white and as usual by turns, and the camera goes back to where it sees all of her.
-// Left out: the sounds, and two numbers of the shaders (0x0012B8B4) that are 0 from here on.
+// Left out: the music, and two numbers of the shaders (0x0012B8B4) that are 0 from here on.
 void leave_her_alone(CEntity& player) {
     const Vector3 at = player.place.place();
     CCameraComponent* const camera = game_camera(game_entities());
     if (CCameraCtrl* const plays = camera ? camera->first() : nullptr) plays->want_position({at.x, at.y, canonical(at.z + CDeathCameraCtrl::kAway)});
     if (level_is_there()) leave_out_things(kPassWorld, true);
+    set_sound_volume(kSoundGroup0, 0.0f, 0.5f);
+    end_muffling();
     draw_anyway(&player);
     draw_anyway(game_entities().m_third_player.get());
     if (CPlayerLifeComponent* const life = life_of_player(player)) life->flash(CPlayerLifeComponent::Flash::kUnhurt);
 }
 
-// The third player comes in her place, in the same pose, before black fog. Left out: the sounds, and an effect of the third player's in the color of her suit.
+// The third player comes in her place, in the same pose, before black fog, and all effects of the level are silent until the next one. Left out: an effect of the third player's in the color of her suit.
 void change_to_third(CEntity& player) {
     if (CEntity* const third = game_entities().m_third_player.get()) {
         third->turn(true);
@@ -86,6 +89,8 @@ void change_to_third(CEntity& player) {
     set_world_fog_range(10, 7000);
     set_picture_color({1, 1, 1, 1});
     set_world_fog_color({0, 0, 0, 1});
+    silence_effects();
+    set_sound_volume(kSoundGroup0, 1.0f, 0.0f);
 }
 
 void put_third_away() {
@@ -106,7 +111,7 @@ Color shared_out(const Color& first, const Color& last, float t) {
 
 }  // namespace
 
-// Left out: the sounds and the music.
+// Left out: the music.
 void IngameMode::begin_end() {
     if (CCameraComponent* const camera = game_camera(game_entities())) camera->play(StringId("death"), false);
     if (m_end) return;

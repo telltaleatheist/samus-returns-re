@@ -10,6 +10,7 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/collision/space.h"
+#include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/inventory_component.h"
@@ -399,12 +400,16 @@ void CMorphBallMovement::push_out_of_corner() {
 
 // --- oil, on which it slides down ---
 
-// Left out: the sounds (0x0033DD80, 0x0033D5F4) as it comes to oil and leaves it.
+// It is heard as it comes to oil (0x0033DD80) and leaves it (0x0033D5F4).
 void CMorphBallMovement::find_oil() {
+    static const StringId kOut("actors/morphball/spiderball_oil_out_01.wav"), kOtherOut("actors/morphball/spiderball_oil_out_02.wav");
+    static const StringId kIn("actors/morphball/spiderball_oil_in_01.wav"), kOtherIn("actors/morphball/spiderball_oil_in_02.wav");
+    const auto sound = [this](const StringId& one, const StringId& other, float volume, float pitch) { sound_of(*entity, any_of({&one, &other}), {.volume = volume, .near = 500, .far = 50000, .pitch = pitch}); };
     if (m_at_corner) {
         const bool oils = is_on_surface() && in_oil_seconds > 0 && !m_lost_it;
         if (oils ? is_below_zero(m_next_normal.y) : is_below_zero(m_normal.y) && m_next_made_of == kOil) {
             m_lost_it = true;
+            sound(kOut, kOtherOut, 0.65f, 1.3f);
             if (!(is_on_surface() && in_oil_seconds > 0)) splash_oil();
             return;
         }
@@ -414,11 +419,11 @@ void CMorphBallMovement::find_oil() {
     if (whole(m_normal.y) >= whole(0.7f)) return move_as(BallWay::kHolds, Looks::kFlashes);
     const bool comes_to_it = moves_as != BallWay::kSlides;
     if (std::bit_cast<uint32_t>(m_normal.y) <= 0xBC23D70A) {   // -0.01: all but what is overhead
-        if (comes_to_it) splash_oil();
+        if (comes_to_it) splash_oil(), sound(kIn, kOtherIn, 0.55f, 1);
         return move_as(BallWay::kSlides, Looks::kFlashes);
     }
     m_lost_it = true;
-    if (comes_to_it && m_made_of == kOil) splash_oil();
+    if (comes_to_it && m_made_of == kOil) splash_oil(), sound(kOut, kOtherOut, 0.65f, 1.3f);
 }
 
 void CMorphBallMovement::slide_on_oil() {
@@ -435,6 +440,7 @@ void CMorphBallMovement::slide_on_oil() {
         if (goes_down) pull = kPullAlong;
         if (!is_oil(m_made_of)) move_as(BallWay::kHolds, Looks::kFlashes), pull = 0;
     }
+    if (slides_back != back) end_rolling_sound();
     slides_back = back;
     added = plus(added, times(kDown, pull));
 }

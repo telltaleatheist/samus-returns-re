@@ -7,6 +7,7 @@
 
 #include "game/base/string_id.h"
 #include "game/combat/guns.h"
+#include "game/sound/sound_id.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
 
@@ -47,8 +48,8 @@ class CGunComponent : public CComponent {
     void fire_nothing();
     bool fires() const { return mA6 || mA8 > 0; }                    // inline at 0x003BA7A8
 
-    // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects and
-    // sounds (0x002A94F0). @ 0x002A7CE4
+    // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects.
+    // @ 0x002A7CE4
     void end_charge(bool fires);
     // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
     // @ 0x002ABAB4
@@ -89,7 +90,10 @@ class CGunComponent : public CComponent {
     bool m_second_readied = false;                   // +0xDD, or put away in this step
     bool m_second_chosen = false;                    // +0xDE, another one in this step
     // +0xDB not kept, 2 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
-    // +0xDF not kept, 101 bytes: nothing ported reads it
+    // +0xDF not kept, 81 bytes: nothing ported reads it
+    sound::SoundId m_charge_heard = 0;               // +0x130, a handle in the original
+    bool m_charge_is_loud = false;                   // +0x138: as loud as it gets, and then half as loud for good
+    // +0x139 not kept, 11 bytes: the sound with which a charge of the ability that fires in bursts ends
 
  private:
     void hear_input();                               // @ 0x002A7FE0
@@ -105,6 +109,8 @@ class CGunComponent : public CComponent {
     void fire_charge(bool fires);                    // the gun is put away: the charge ends as it is. @ 0x002ABEAC
     void step_charge(float delta);                   // @ 0x002A8B10
     void forget_charge();                            // inline
+    void sound_charge(float delta);                  // a part of 0x002AC8D4
+    void end_charge_sound();                         // @ 0x002A94F0
 };
 
 // vtable 0x006D28C0

@@ -1,10 +1,12 @@
 // The guns that Samus's gun part holds, and how they fire. The five beams', the missiles' and the ball's two are ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
+#include <initializer_list>
 
 #include "game/base/string_id.h"
 #include "game/combat/shots.h"
 #include "game/reflection/class.h"
+#include "game/script/arguments.h"
 
 namespace msr::game {
 
@@ -42,9 +44,12 @@ class CGun : public CTypedObject {
     float m_between = 0;                             // +0x18, the seconds from one shot to the next
     // +0x1C not kept, 4 bytes: for the ability that fires in bursts
     float m_fired_at = 0;                            // +0x20, the game's time
-    // +0x24 not kept, 28 bytes: its effects and sounds
+    // +0x24 not kept, 24 bytes: its effects
+    StringId m_tells;                                // +0x3C, the function of her script that hears of a shot, which makes its sound
     bool m_charges = false;                          // +0x40
-    // +0x44 not kept, 5476 bytes: more of these, the charge's too, and whom it tells of a shot
+    // +0x44 not kept, 5464 bytes: more effects, the charge's too, and whom it tells of a shot
+    StringId m_charge_sound;                         // +0x159C
+    // +0x15A0 not kept, 9 bytes: two sounds of the ability that fires in bursts
     bool m_in_use = false;                           // +0x15A9
 
  protected:
@@ -56,6 +61,7 @@ class CGun : public CTypedObject {
         uint8_t aims = 0;                            // an Aim
     };
     Aimed aimed() const;                             // inline at 0x002B07D0, 0x002DC420
+    void tell(std::initializer_list<script::ScriptValue> values = {}) const;   // her script, of a shot. 0x0020F0F0
 };
 
 // vtable 0x006CBEC4. A group is what one choice of beam stands for; of a group's guns the one with the greatest rank that she has counts.
@@ -213,7 +219,7 @@ class CMissileBaseGun : public CSecondaryGun {
     bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
     float left() const override;                     // of who plays. @ 0x002DB8A8
     float most() const override;                     // @ 0x002DB884
-    // Left out: whom it tells (0x0020F0F0), and the Grapple Beam as in added_speed().
+    // Left out: the Grapple Beam as in added_speed().
     bool fire(const FireKind& how) override;         // @ 0x002DC420
 
     virtual void count_one() = 0;                    // vtable +0xA8, she has one less

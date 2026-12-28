@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
 #include "game/world/sub_areas.h"
 
@@ -12,6 +13,7 @@ namespace {
 
 constexpr float kFar = 80.0f;                    // at 0x00146048, 0x0015FD30: farther than this she is taken along
 constexpr uint32_t kDarkSteps = 5;               // in 0x0015E330
+constexpr float kSoundFade = 0.25f;              // seconds, at 0x0015E008 and 0x0015F8F4
 
 int32_t bits(float x) { return std::bit_cast<int32_t>(x); }
 float sign(float x) { return static_cast<float>((x > 0) - (x < 0)); }
@@ -20,7 +22,7 @@ Vector3 less(const Vector3& a, const Vector3& b) { return {a.x - b.x, a.y - b.y,
 
 }  // namespace
 
-// Left out: the sounds of the one before that end (0x00186A04, 0x00172CA4) and a volume that goes to 0 (at *0x0076F340, +0x1D70), and what her life part is told
+// Left out: the music of the one before that ends (0x00186A04, 0x00172CA4), and what her life part is told
 // (+0x50, until it is over).
 void SubAreas::cross_faded() {
     m_crossing = Crossing::kFaded;
@@ -31,6 +33,7 @@ void SubAreas::cross_faded() {
         m_walk.angle = her.angles.y;
         m_walk.from = m_walk.farthest = her.place;
     }
+    set_sound_volume(kSoundGroup0, 0.0f, kSoundFade);
     m_walk.steps_left = kDarkSteps;
     if (crossing_fade().is_out) return arrive();
     fade_crossing_out();
@@ -66,6 +69,7 @@ void SubAreas::step_faded() {
 void SubAreas::arrive() {
     const SubArea &from = *m_before->m_area, &to = *m_now->m_area;   // of a crossing that the camera begins meanwhile the script isn't told here
     const StringId &from_setup = m_before->m_setup, &to_setup = m_now->m_setup;
+    set_sound_volume(kSoundGroup0, 1.0f, kSoundFade);
     if (const CrossingPlayer her = crossing_player(); her.is_led && her.is_samus && from.m_name != to.m_name && squared(m_walk.farthest) != 0.0f) {
         free_crossing_player();
         const float x = her.stick_x, y = her.angles.y;
@@ -92,6 +96,7 @@ void SubAreas::arrive() {
 void SubAreas::let_player_go() {
     free_crossing_player();
     deafen_crossing_player(false);
+    set_sound_volume(kSoundGroup0, 1.0f, kSoundFade);
     m_walk = {};
 }
 

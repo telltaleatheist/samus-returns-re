@@ -22,6 +22,8 @@ void fade_sound_out(sound::SoundId sound, float seconds, float after = -1);   //
 void set_sound_pitch(sound::SoundId sound, float pitch);            // 0x0019BC68
 void set_sound_loudness(sound::SoundId sound, float volume);        // 0x0019BB6C
 void place_sound(sound::SoundId sound, const Vector3& at);          // 0x0019BC04
+void silence_effects();                                             // 0x001510D8, until let_sound_groups_go_on()
+void end_muffling();                                                // the low-pass over them. 0x0051D560 with -1
 Vector3 sound_ear();                                                // where the player of sounds has the ear
 void place_sound_ear(const Vector3& at, const Vector3& looks_at);   // upright. 0x001B2090
 void load_sound(const StringId& file);                                                              // 0x001B1A7C, from the game's resources

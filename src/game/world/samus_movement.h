@@ -53,7 +53,7 @@ struct SamusHanging :                                // @ 0x003BBD34
     bool m_aimed_freely = false;                     // +0x56, in the last step
 };
 
-// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures, sounds.
+// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures.
 class CSamusMovement : public CPlayerMovement {
  public:
     static constexpr uint32_t k3dsSize = 0xBE4;

@@ -38,6 +38,12 @@ void set_sound_loudness(SoundId sound, float volume) {
 void place_sound(SoundId sound, const Vector3& at) {
     if (g_sounds) g_sounds->set_place(sound, at);
 }
+void silence_effects() {
+    if (g_sounds) g_sounds->silence_groups(1u << sound::kEffects, true);
+}
+void end_muffling() {
+    if (g_sounds) g_sounds->muffle(-1, 0);
+}
 Vector3 sound_ear() { return g_sounds ? g_sounds->ear() : Vector3{0, 0, 0}; }
 void place_sound_ear(const Vector3& at, const Vector3& looks_at) {
     if (g_sounds) g_sounds->place_ear(at, looks_at, {0, 1, 0});

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <utility>
 
+#include "crt/random.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -212,6 +213,26 @@ void CAudioComponent::step(float) {
     take_along();
     const Vector3 ear = sound_ear();
     for (Playing& each : m_sounds) near_or_far(each, ear);
+}
+
+// FIX (A), here and below: the original reads through null when the entity has no audio part.
+SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& how) {
+    static const StringId kNoJoint(""), kGroup("DEFAULT");
+    auto* const its = dynamic_cast<EntitySounds*>(entity.way(Way::kAudio));
+    if (!its) return 0;
+    SoundAsked asked;
+    asked.sound = file, asked.joint = kNoJoint, asked.group = kGroup;
+    asked.volume = how.volume, asked.nearest = how.near, asked.farthest = how.far, asked.pitch = how.pitch;
+    asked.fade_in = how.fade_in, asked.loops = how.loops, asked.stops_with_action = how.ends_with_action, asked.stops_with_entity = true;
+    return its->play(asked);
+}
+
+void end_sound_of(const CEntity& entity, const StringId& file, float fade_out) {
+    if (auto* const its = dynamic_cast<EntitySounds*>(entity.way(Way::kAudio))) its->stop(file, fade_out);
+}
+
+const StringId& any_of(std::initializer_list<const StringId*> files) {
+    return *files.begin()[(uint32_t(crt::random()) & 0x7FFF) % files.size()];
 }
 
 }  // namespace msr::game

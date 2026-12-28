@@ -27,6 +27,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -99,6 +100,10 @@ bool CGun::can_charge(int32_t kind) const {
 
 bool CGun::can_fire() const { return m_between <= 0 || m_between <= crt::canonical(g_game->m_game_time - m_fired_at); }
 
+void CGun::tell(std::initializer_list<script::ScriptValue> values) const {
+    if (CScriptComponent* const script = script_of(*m_entity)) script->call_own(m_tells.c_str(), values);
+}
+
 void CGun::fired() { m_fired_at = g_game->m_game_time; }
 
 CGun::Aimed CGun::aimed() const {
@@ -148,17 +153,21 @@ bool CBeamGun::fire_three(Beam beam, const FireKind& how, const BeamNumbers& num
 }
 
 // Left out, of all beams: a charged shot of the kind that is three at once, whose shots are strewn and shake the camera (0x0041BDC0, 0x0041BF90, 0x0026EFC0),
-// and that her scripts, sounds and displays hear of it (0x0020F0F0).
+// and what the displays are told.
 bool CPowerBeamGun::fire(const FireKind& how) {
     if (!can_fire()) return false;
     const CTunablePowerBeam& its = CTunablePowerBeam::s_tunable;
-    return fire_one(Beam::kPower, how, {its.source.kinds, its.damage, its.charge_damage_factor, how.m_kind == FireKind::kThree ? its.boost_metroid_damage_factor : 1.0f, its.heat, 0}, aimed());
+    const bool left = fire_one(Beam::kPower, how, {its.source.kinds, its.damage, its.charge_damage_factor, how.m_kind == FireKind::kThree ? its.boost_metroid_damage_factor : 1.0f, its.heat, 0}, aimed());
+    tell({how.m_charged && m_charges});
+    return left;
 }
 
 bool CIceBeamGun::fire(const FireKind& how) {
     if (!can_fire()) return false;
     const CTunableIceBeam& its = CTunableIceBeam::s_tunable;
-    return fire_one(Beam::kIce, how, {its.source.kinds, its.damage, its.charge_damage_factor, its.metroid_damage_factor, its.heat, 0}, aimed());
+    if (!fire_one(Beam::kIce, how, {its.source.kinds, its.damage, its.charge_damage_factor, its.metroid_damage_factor, its.heat, 0}, aimed())) return false;
+    tell({how.m_charged && m_charges});
+    return true;
 }
 
 namespace {
@@ -173,16 +182,27 @@ BeamNumbers numbers_of(const auto& its, const FireKind& how) {
 
 }  // namespace
 
-bool CWaveBeamGun::fire(const FireKind& how) { return can_fire() && fire_one(Beam::kWave, how, numbers_of(CTunableWaveBeam::s_tunable, how), aimed()); }
+bool CWaveBeamGun::fire(const FireKind& how) {
+    if (!can_fire()) return false;
+    const bool left = fire_one(Beam::kWave, how, numbers_of(CTunableWaveBeam::s_tunable, how), aimed());
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    return left;
+}
 
 bool CPlasmaBeamGun::fire(const FireKind& how) {
     const CTunablePlasmaBeam& its = CTunablePlasmaBeam::s_tunable;
-    return can_fire() && fire_three(Beam::kPlasma, how, numbers_of(its, how), its.perpendicular_offset);
+    if (!can_fire()) return false;
+    fire_three(Beam::kPlasma, how, numbers_of(its, how), its.perpendicular_offset);
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    return true;
 }
 
 bool CSpazerBeamGun::fire(const FireKind& how) {
     const CTunableSpazerBeam& its = CTunableSpazerBeam::s_tunable;
-    return can_fire() && fire_three(Beam::kSpazer, how, numbers_of(its, how), its.perpendicular_offset);
+    if (!can_fire()) return false;
+    fire_three(Beam::kSpazer, how, numbers_of(its, how), its.perpendicular_offset);
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    return true;
 }
 
 // Left out, here and in fire(): that the ball's action names another actor than "bomb" ("CharClass"), as inside the queen.
@@ -193,16 +213,16 @@ bool CBombGun::can_fire() const {
     return items && items->amount(kItem) >= 1.0f;
 }
 
-// Left out: on ground that turns itself the bomb goes round with it (0x002A52E0), the boss of the place hears of it (its AI's vtable +0x16C), and the scripts
-// do, for the sound ("OnBombFire", 0x0020F0F0).
+// Left out: on ground that turns itself the bomb goes round with it (0x002A52E0), and the boss of the place hears of it (its AI's vtable +0x16C).
 bool CBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
     CEntity* const bomb = make_entity(game_entities(), bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(bomb_actor()) : nullptr, kFired);   // 0x001C8540
     if (!bomb) return false;
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
-    if (!its) return true;
+    if (!its) return tell(), true;
     lay(*its, *m_entity, CTunableBomb::s_tunable);
+    tell();
     return true;
 }
 
@@ -221,8 +241,7 @@ float CPowerBombGun::most() const {
     return items ? items->amount(m_item) : 0;
 }
 
-// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen, that the game remembers the last one (0x0026D0CC),
-// and that the scripts hear of it, for the sound ("OnPowerBombFire", 0x0020F0F0).
+// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen, and that the game remembers the last one (0x0026D0CC).
 bool CPowerBombGun::fire(const FireKind&) {
     static const StringId kMovement("MOVEMENT");
     if (!can_fire()) return false;
@@ -230,8 +249,9 @@ bool CPowerBombGun::fire(const FireKind&) {
     if (!bomb) return false;
     if (auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory))) items->set(m_left_item, items->amount(m_left_item) - 1);
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
-    if (!its) return true;
+    if (!its) return tell(), true;
     lay(*its, *m_entity, CTunablePowerBomb::s_tunable);
+    tell();
     return true;
 }
 
@@ -261,7 +281,7 @@ bool CMissileBaseGun::fire(const FireKind&) {
     shot->put_at(its.muzzle);
     shot->face(CMovementComponent::angles_along({its.direction.x, its.direction.y, 0}));
     auto* const flies = dynamic_cast<CWeaponMovement*>(shot->part(kMovement));
-    if (!flies) return true;
+    if (!flies) return tell(), true;
     flies->way = its.direction;
     flies->set_shooter(m_entity);
     flies->m_hit.m_damage = damage();
@@ -271,6 +291,7 @@ bool CMissileBaseGun::fire(const FireKind&) {
     flies->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
     if (auto* const missile = dynamic_cast<CProjectileMovement*>(flies); missile && ends_in_gun(*shot, *missile, its.muzzle, its.direction))
         game_entities().delete_later(*shot);
+    tell();
     return true;
 }
 

@@ -14,7 +14,7 @@ namespace msr::game {
 // How the ball goes about now, +0x284. Left out: 3, the Spider Ball's boost.
 enum class BallWay : uint8_t { kRolls = 1, kHolds = 2, kSlides = 4, kRidesAlong = 5 };   // on a surface; on oil; on something round that turns
 
-// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8), sounds.
+// vtable 0x006D2208. Left out: the Spider Ball's boost, what holds the ball inside the queen (+0x4A8).
 // What only the Spider Ball does is in spider_ball.cpp.
 class CMorphBallMovement : public CPlayerMovement,   // +0x000
                            public ColliderListener { // +0x244, to what the Spider Ball is on
@@ -32,6 +32,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void turned_off() override;                                      // @ 0x00337970
     void take_step(float delta) override;                            // @ 0x0033CCE4
     void stop(bool starts_action) override;                          // @ 0x00338AD4
+    void air_changed() override;                                     // @ 0x0033D55C, with 0x00340478
     void ground_changed() override;                                  // @ 0x00340FD0
     void find_collider() override;                                   // @ 0x0033D1DC
     void keep_touch(const Touch& given) override;                    // @ 0x0033F73C
@@ -74,7 +75,13 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     PlayerActionListener m_hears;                    // +0x288
     Vector3 m_way{0, 0, 0};                          // +0x2B0, what the stick asked for last
     float m_way_much = 0;                            // +0x2BC
-    // +0x2C0 not kept, 41 bytes: a sound, and whether it may run
+    // What is heard as it rolls, by the way it goes, each a handle in the original.
+    uint32_t m_rolls_sound = 0;                      // +0x2C0
+    uint32_t m_spider_sound = 0;                     // +0x2C8
+    // +0x2D0 not kept, 8 bytes: the boost's
+    uint32_t m_oil_sound = 0;                        // +0x2D8
+    uint32_t m_oil_back_sound = 0;                   // +0x2E0
+    // +0x2E8 not kept, 1 byte: whether it may run
     bool jumps = false;                              // +0x2E9, by itself, until it is on the ground again. vtable +0x124: 0x0034320C
     bool holds_jump = false;                         // +0x2EA, since it jumped
     // +0x2EB not kept, 9 bytes: padding, and two numbers that stay 0
@@ -154,8 +161,11 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
     // +0x4D1 not kept, 7 bytes: padding, and how long it doesn't rise, which nothing reads
     float falling_seconds = 0;                       // +0x4D8
-    // +0x4DC not kept, 16 bytes: sounds, and what holds it inside the queen
+    // +0x4DC not kept, 4 bytes: nothing was found to read it
+    float no_fall_sound_seconds = 0;                 // +0x4E0, that are left: the ball doesn't sound twice as it falls and bounces
+    // +0x4E4 not kept, 8 bytes: what holds it inside the queen
 
+    void end_rolling_sound();                        // at once. @ 0x001F2EC4 with 0
     void shaken_off();                               // the Spider Ball lets go, and can't hold on for a second. In 0x00257D00
 
  private:
@@ -173,6 +183,15 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     bool cannot_steer() const override { return CPlayerMovement::cannot_steer() || rises_off_wall; }   // @ 0x005B2314
     void roll(float delta);                                          // @ 0x0033B980, whatever way it moves
+    struct Rolling {
+        const StringId& file;
+        uint32_t& sound;
+        float volume, pitch;
+        bool rises;                                                  // in pitch
+    };
+    Rolling rolling();                                               // what is heard the way that it goes now
+    void sound_rolling(float delta);                                 // @ 0x0033F990
+    void quiet_rolling(float delta);                                 // it goes slowly, or flies. @ 0x001F2EC4 with 1
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x0033D7C4
     bool find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const;
     void look_below(const MoveOptions& options, const MoveState& state);

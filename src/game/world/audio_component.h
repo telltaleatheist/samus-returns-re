@@ -1,6 +1,7 @@
 // The part of an entity that has its sounds: it begins them where the entity is, or one of its joints, and takes them along. docs/audio.md, "An entity's sounds"
 #pragma once
 #include <cstdint>
+#include <initializer_list>
 #include <vector>
 
 #include "game/base/string_id.h"
@@ -68,6 +69,17 @@ class CAudioComponent : public EntitySounds {        // @ 0x002D0E40
     Vector3 place_of(const StringId& joint) const;   // the entity's own when it has no such joint
 };
 
+// How the game's code asks for one of an entity's: at its place, and along with it.
+struct ItsSound {
+    float volume, near, far, pitch;
+    float fade_in = 0;
+    bool loops = false, ends_with_action = false;
+};
+// Which it is from now on; 0: none. One that loops ends as the entity goes. @ 0x00593378
+sound::SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& how);
+void end_sound_of(const CEntity& entity, const StringId& file, float fade_out);   // @ 0x0020EEBC
+// One of so many, each as likely.
+const StringId& any_of(std::initializer_list<const StringId*> files);
 // The same of an entity's part, if it has one. @ 0x0019B834
 void stop_sounds_of(const CEntity& entity, bool with_action, bool with_entity);
 // The same with CAudioComponent::stop_all.

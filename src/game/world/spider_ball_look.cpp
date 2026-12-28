@@ -5,10 +5,12 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "crt/random.h"
 #include "game/collision/plane.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/particle_system.h"
 #include "game/graphics/shared_effects.h"
+#include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/fx_component.h"
@@ -39,7 +41,7 @@ void CMorphBallMovement::show_part_of_spider(bool shown) const {
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kPart, shown);
 }
 
-// Left out: that it doesn't while the Energy Shield was just hit (0x005A47DC) or is on (the game's +0x130), nor just after the boost (+0x43C); its sounds.
+// Left out: that it doesn't while the Energy Shield was just hit (0x005A47DC) or is on (the game's +0x130), nor just after the boost (+0x43C).
 void CMorphBallMovement::look_like_spider(bool on, bool flashes) {
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
     if (m_is_spider == on || (was_thrown_now && !on) || !has_spider_ball() || (life && life->cannot_be_hurt())) return;
@@ -51,6 +53,15 @@ void CMorphBallMovement::look_like_spider(bool on, bool flashes) {
     effects->enable(change_material, flashes, true);
     if (HeldEffect* const material = effects->effect(change_material)) material->m_object.fade_to(0, 0.25f, 1, flashes, true);   // 0x00202C0C
     if (HeldEffect* const glow = effects->effect(change_effect)) effects->enable(change_effect, true, true), glow->m_object.restart();
+    if (!flashes) return;
+    static const StringId kTo("actors/morphball/mball_tospid_01.wav"), kTo2("actors/morphball/mball_tospid_02.wav");
+    static const StringId kFrom[] = {StringId("actors/morphball/mball_fromspid_01.wav"), StringId("actors/morphball/mball_fromspid_02.wav"), StringId("actors/morphball/mball_fromspid_03.wav")};
+    if (on) {                                        // of a third one the original has the name, but it draws from two
+        sound_of(*entity, any_of({&kTo, &kTo2}), {.volume = 0.35f, .near = 500, .far = 5000, .pitch = 1.5f});
+        return;
+    }
+    const float share = crt::canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    sound_of(*entity, kFrom[int(crt::canonical(crt::canonical(share * 2.0f) + 0.5f))], {.volume = 0.35f, .near = 500, .far = 5000, .pitch = 1});
 }
 
 bool CMorphBallMovement::is_fast_on_surface() const {

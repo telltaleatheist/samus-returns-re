@@ -14,9 +14,11 @@
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
 #include "game/world/entity_lists.h"
@@ -58,8 +60,8 @@ void CGunComponent::prepare() {
     m_hears.m_part = this;
 }
 
-// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects), the
-// charge's sound, that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what +0xDC and +0xDF are for, and the attacks in a spin (0x0034D41C).
+// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects),
+// that a full charge hurts in a spin (vtable +0x8C, 0x0034BD28), what +0xDC and +0xDF are for, and the attacks in a spin (0x0034D41C).
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
     hear_input();
@@ -69,6 +71,7 @@ void CGunComponent::step(float delta) {
         mA8 = left <= 0 ? 0 : left;
     }
     if (CGun* const gun = in_use()) gun->step_in_use();
+    sound_charge(delta);
     if (mAC) mAC = false, shoot(m_uses_first);
     if (std::exchange(m_second_chosen, false)) script::call("guicallbacks.OnPlayerSecondaryGunLoop");
     if (std::exchange(m_second_readied, false) && g_game) g_game->m_second_gun_listeners.tell();
@@ -101,7 +104,7 @@ void CGunComponent::hear_input() {
     hold_charge(may_charge && answer == 0);
 }
 
-// Left out: a missile's sound when it can't be fired, the Grapple Beam's part (0x002BFEBC), the second player's gun while one that she controls can't fire
+// Left out: the Grapple Beam's part (0x002BFEBC), the second player's gun while one that she controls can't fire
 // ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
 void CGunComponent::shoot(bool first) {
     static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action");
@@ -117,7 +120,13 @@ void CGunComponent::shoot(bool first) {
         if (keeps && cant->arguments->get(kBufferAction.hash(), &then) && *then.c_str()) its->play(StringId(then.c_str()), 0.0f, kKeepsSeconds);
         return;
     }
-    if (!gun->can_fire()) return;
+    if (!gun->can_fire()) {
+        static const StringId kFails("weapons/fail_weapon.wav");
+        const auto* const counted = dynamic_cast<const CSecondaryGun*>(gun);
+        const CEntity* const player = game_entities().m_player.get();
+        if (counted && player && counted->left() <= 0) sound_of(*player, kFails, {.volume = 0.2f, .near = 500, .far = 5000, .pitch = 1.3f});
+        return;
+    }
     recoil_as_action_says();
     auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
     if (mB0 != FireKind::kThree && aim) aim->about_to_fire();
@@ -169,15 +178,38 @@ void CGunComponent::forget_charge() {
 
 void CGunComponent::end_charge(bool fires) {
     if (!m_charge_stays) {
-        if (!mC8) return;
+        if (!mC8) return end_charge_sound();
         m_charge_waits = false;
         if (fires && mB0 != FireKind::kThree && m_charge_fires_at <= m_charge) {
             if (action_has(*entity, "Cant Fire")) m_charge_waits = true;
             else shoot(m_uses_first);
         }
-        if (m_charge_waits) return;
+        if (m_charge_waits) return end_charge_sound();
     }
     forget_charge();
+    end_charge_sound();
+}
+
+// It begins low and quiet, and rises: to half its loudness, from where it falls back to a quarter, and to its own pitch.
+void CGunComponent::sound_charge(float delta) {
+    if (!m_charge_shows) return end_charge_sound();
+    const CGun* const gun = in_use();
+    if (!gun) return;                                // FIX (A): the original reads through null
+    const auto* const heard = look_at_sound(m_charge_heard);
+    if (!heard) {
+        m_charge_heard = sound_of(*entity, gun->m_charge_sound, {.volume = 0.1f, .near = 500, .far = 2000, .pitch = 0.1f, .loops = true});
+        m_charge_is_loud = false;
+        return;
+    }
+    const float louder = crt::canonical(heard->volume + crt::canonical(delta * 0.4f)), higher = crt::canonical(heard->pitch + crt::canonical(delta * 0.8f));
+    if (!m_charge_is_loud && louder > 0.5f) m_charge_is_loud = true;
+    set_sound_loudness(m_charge_heard, m_charge_is_loud ? 0.25f : std::max(louder, 0.1f));
+    set_sound_pitch(m_charge_heard, std::clamp(higher, 0.1f, 1.0f));
+}
+
+void CGunComponent::end_charge_sound() {
+    if (const CGun* const gun = in_use()) end_sound_of(*entity, gun->m_charge_sound, 0.25f);
+    m_charge_heard = 0;
 }
 
 namespace {
@@ -234,9 +266,9 @@ void CGunComponent::fire_charge(bool fires) {
     end_charge(false);
 }
 
-// Not kept: its effects, its sounds and their loudness, and whom it tells of a shot.
+// Not kept: its effects, what makes its light, and two sounds of the ability that fires in bursts.
 void CGunComponent::add_primary_gun(MemoryStream& given) {
-    Text name, type, actor, item, unused;
+    Text name, type, actor, item, unused, tells, charge;
     float between = 0;
     int32_t group = -1, rank = -1;
     given.read_text(name);
@@ -244,7 +276,9 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     given.read_text(actor);
     given.read(&between, sizeof between);
     given.read_text(item);
-    for (int i = 0; i < 5; ++i) given.read_text(unused);
+    for (int i = 0; i < 3; ++i) given.read_text(unused);
+    given.read_text(tells);
+    given.read_text(charge);
     given.read(&group, sizeof group);
     given.read(&rank, sizeof rank);
     const CClass* const its = class_table().find(StringId(type));
@@ -260,13 +294,15 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     gun->m_item = StringId(item);
     gun->m_group = group;
     gun->m_rank = rank;
+    gun->m_tells = StringId(tells);
+    gun->m_charge_sound = StringId(charge);
     if (m_groups.size() <= static_cast<size_t>(group)) m_groups.resize(group + 1);
     m_groups[group].push_back(std::move(gun));
 }
 
-// Not kept: the effect at the muzzle, and whom it tells of a shot.
+// Not kept: the effect at the muzzle.
 void CGunComponent::add_secondary_gun(MemoryStream& given) {
-    Text name, type, actor, item, left_item;
+    Text name, type, actor, item, left_item, unused, tells;
     float between = 0;
     given.read_text(name);
     given.read_text(type);
@@ -274,6 +310,8 @@ void CGunComponent::add_secondary_gun(MemoryStream& given) {
     given.read(&between, sizeof between);
     given.read_text(item);
     given.read_text(left_item);
+    given.read_text(unused);
+    given.read_text(tells);
     const CClass* const its = class_table().find(StringId(type));
     if (!its || !its->code->create || !its->derives_from(&CSecondaryGun::s_class))
         return log_once(std::string("A gun of Samus's that isn't ported: ") + name);
@@ -285,6 +323,7 @@ void CGunComponent::add_secondary_gun(MemoryStream& given) {
     gun->m_fired_at = -between;
     gun->m_item = StringId(item);
     gun->m_left_item = StringId(left_item);
+    gun->m_tells = StringId(tells);
     m_seconds.push_back(std::move(gun));
 }
 

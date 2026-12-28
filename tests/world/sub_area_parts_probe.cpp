@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/sub_areas.h"
@@ -40,6 +41,7 @@ struct Samus {
     int mode = 1;
     float forced = 0;
     bool deaf = false, led = false;
+    float effects = 1, gains = 0;                      // where their volume goes, and by how much in a second; here it never gets there
 
     // 0: nobody plays; 1: Samus, 2: the ball, 3: without controls, 4: moving in the air.
     void is_there(int to, int x, int y, int how) {
@@ -48,7 +50,7 @@ struct Samus {
     }
     void show() const {
         say({"her", hex(is.place.x).c_str(), hex(is.place.y).c_str(), hex(is.place.z).c_str(), hex(is.angles.y).c_str(), hex(0).c_str(), hex(forced).c_str(), hex(0).c_str(),
-             deaf ? "1" : "0", led ? "1" : "0"});
+             deaf ? "1" : "0", led ? "1" : "0", hex(effects).c_str(), hex(gains).c_str()});
     }
 };
 std::unique_ptr<Samus> her;
@@ -137,7 +139,7 @@ void run(SubAreas& all, std::istream& lines) {
 bool cut_short(SubAreas& all) {
     const std::string kept = said;
     const int asked_before = asked;
-    const auto free = [] { return !her->deaf && !her->led; };
+    const auto free = [] { return !her->deaf && !her->led && her->effects == 1; };
     her->is_there(1, 50, 50, 0);
     aims_at = nullptr, plays_file = false, fade = {};
     SubAreaState &one = all.begin()[0], *other = nullptr;
@@ -192,6 +194,9 @@ CrossingPlayer crossing_player() { return her->mode ? her->is : CrossingPlayer{}
 void put_crossing_player(const Vector3& to) { her->is.place = to; }
 void face_crossing_player(const Vector3& angles) { her->is.angles = angles; }
 void deafen_crossing_player(bool deaf) { if (her->mode && her->mode != 3) her->deaf = deaf; }
+void set_sound_volume(SoundGroup group, float volume, float seconds) {
+    if (group == kSoundGroup0) her->effects = volume, her->gains = (volume - 1) / seconds;
+}
 void lead_crossing_player(float stick_x) { her->led = true, her->forced = stick_x; }
 void free_crossing_player() { if (her->mode) her->led = false, her->forced = 0; }
 void relax_crossing_player() { if (her->mode != 4) say({"steps", "3d088889"}); }

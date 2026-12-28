@@ -23,6 +23,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
@@ -31,6 +32,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -191,7 +193,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (!m_only_reacts) result = melee ? melee->keeps_off(hit) : HitResult::kNothing;
     if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {
-        if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds
+        if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds, which are left out (0x002C19B8)
         if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);
     }
@@ -224,12 +226,17 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 
-// Left out: the script's "OnBeforeDamage" (0x0020F0F0), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,
+// Left out: that she becomes the ball in "crouch2mb" and by a tag (0x001F2074),
 // and what the gun does after a hit with an action of its own (0x002A89AC).
 void CPlayerLifeComponent::react(Hit& hit) {
+    if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnBeforeDamage", {hit.m_strength == 2 || hit.m_strength == 3});
     if (CGrabComponent* const holds = grab_of(*entity); holds && holds->is_in_grab()) holds->let_go();
     if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->let_go_when_hurt();
-    if (hit.m_kinds & kLaser) crt::random();                       // which of two sounds
+    if (hit.m_kinds & kLaser) {
+        static const StringId kOne("weapons/grapple_hit_01.wav"), kOther("weapons/grapple_hit_02.wav");
+        const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+        sound_of(*entity, std::bit_cast<int32_t>(share) <= std::bit_cast<int32_t>(0.5f) ? kOther : kOne, {.volume = 1, .near = 5000, .far = 20000, .pitch = 1});
+    }
     const CAnimationComponent* const animation = animation_of(*entity);
     if (!animation) return;
     if (!hit.m_action.empty()) return play(hit.m_action, -1, kOnlyAfter);

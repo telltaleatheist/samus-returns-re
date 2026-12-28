@@ -90,9 +90,12 @@ const Part kParts[] = {
         static bool began = false;
         static float before = 0;
         const Alpha it = alpha();
-        if (before == 0) {                           // into the middle, away from the wall
-            press({kRight});
-            if (here().x < -3000) return false;
+        if (before == 0) {                           // into the middle, away from the wall, and until no mine of another attack is left
+            const bool goes = here().x < -3000;
+            press({});
+            if (goes) press({kRight});
+            look_for_mines();
+            if (goes || attack_of(it)[0] || gone() < mines.size()) return false;
             it.ai->m_forced_attack = StringId("SINGLEMINES"), before = energy(), mines.clear();
         }
         press({});

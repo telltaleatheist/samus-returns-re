@@ -132,7 +132,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), the state of the Grapple Beam, and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
-the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
+the dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
 
 ## Samus jumps
@@ -159,9 +159,9 @@ the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
-**Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
-sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
-"Where she aims"), and the sounds.
+**Left out by name:** the sound that goes on while she spins with the Screw Attack (its handle at 0x74AD54), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+"Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
+their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its sounds are the same file.
 
 ## Samus hangs from an edge
 
@@ -262,8 +262,8 @@ about, so a spin goes on until she lands or does something else.
 | turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
 | a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
-| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done, but for the sound |
-| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | none of these is ported |
+| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | done |
+| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | the sounds |
 | her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
@@ -359,7 +359,7 @@ Sizes are bytes of the original's code.
 - **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, on oil and on something
   round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
 
-Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands", but for the two sounds; "The ball rolls" below says how it goes.
+Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands"; "The ball rolls" below says how it goes.
 
 | for rolling | functions |
 |---|---|
@@ -380,7 +380,7 @@ Each function with its size. "Part" says how much of a function rolling reaches,
 |---|---|
 | jumps, with "ITEM_SPRING_BALL" | 0x342FD0 (384) may, 0x342B48 (680) and its end 0x342E78 (344), 0x34320C (12), 0x341EC0 (8) |
 | bombs | 0x33C760 (1,288) thrown by one, 0x5B23C0 (224) whether it may be, 0x5B1DF8 (576) which way |
-| the Spider Ball, ported but for its sounds ("The Spider Ball" below) | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) the last six seen and heard, 0x340FF0 (564) on something round |
+| the Spider Ball, ported ("The Spider Ball" below) | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) the last six seen and heard, 0x340FF0 (564) on something round |
 | the Spider Boost | 0x33FFEC (124) begins, 0x33C69C (196), 0x341684 (1,096), 0x34145C (268), 0x33F458 (740) ends at a wall |
 | names | 0x33DD6C, 0x340928, 0x341224, 0x341ACC (20 each) |
 
@@ -406,7 +406,7 @@ Both ways, the triggers that one stood in have the other in them, without anyone
 
 When she became the ball while she rose off a wall, the ball does so, too (+0x4D0), and nobody steers until the fall has lasted 0.06 seconds. Back to Samus it is handed on.
 
-**Left out:** the end of the ball's sounds (0x1F2EC4) and effects (0x1F32FC) as she stands up, and +0x208 of a movement, which is only set back.
+**Left out:** the end of the ball's effects (0x1F32FC) as she stands up, and +0x208 of a movement, which is only set back.
 
 **Who asks for Samus:**
 
@@ -450,12 +450,12 @@ While the player is slowed the speed is 0.72 of that, and less with each throw b
 found). The Spider Ball lets go when the bomb is near enough, and is thrown like any other.
 
 **The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
-a block that gives way under it. While the player is slowed it jumps at 0.72 of that. Left out: the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
+a block that gives way under it. While the player is slowed it jumps at 0.72 of that. The jump has two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), sounds
-and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
+**Left out:** the Spider Boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0),
+and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 ### The Spider Ball
 
@@ -478,7 +478,7 @@ In Area 1 it climbs the shaft to the last save station: up the left wall, along 
 - **Dust** (in 0x33AE60) lies where it touches while it goes along a surface at half its rolling speed or more. **Drops of oil** (0x33F2DC, in 0x3432AC) do the same on oil, another kind of them as it slides back.
 - **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** as it comes to oil that it can't hold on to (0x34034C).
 
-**Left out:** its sounds (in 0x33E830, 0x33D5F4, 0x33DD80, 0x33F990); the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
+**Left out:** the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
 walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); the game's +0x130, the Energy Shield's state, which forbids it; and the game's +0x144, which does too and wasn't looked into.
 
 

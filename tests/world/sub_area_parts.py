@@ -4,7 +4,7 @@
 crossing smoothly from one into another (0x15E4C0, 0x146300, 0x146318, 0x145D28, 0x2DF800, 0x2DFB98), also back again and into a third on the way: what the level is asked to do, in which order, and what each sub-area then says is on.
 
 The files are made up, as in sub_areas.py. What the level does is said, not done; every third time a group isn't turned yet and is asked for again.
-Whether files change is drawn; then the crossing is faded (0x15E008, 0x15F8F4): also what the player's place, angles, controls and stick are is compared, as
+Whether files change is drawn; then the crossing is faded (0x15E008, 0x15F8F4): also what the player's place, angles, controls and stick are and where the effects' volume goes is compared, as
 she walks on. The fade itself, the camera and her parts' steps are only said. When the camera is started again it looks for its sub-area, and may enter another.
 Which lights fade (0x162364) and how strong each is are compared too; what lights a group has is made up.
 Then scripts: a sub-area gets another of its setups (0x2DF470, 0x2DFBB8), all of it is turned on or off (0x2DF08C), and which crossing is preferred.
@@ -26,7 +26,7 @@ lines, asked, filmed, files_change, change = [], 0, 0, 0, 1.0
 CAMERA = MANAGER + 0x2600
 CONTROLLER, NODE, FADE, VOLUME, CLOCK, HEARS, STUB = (MANAGER + 0x60000 + 0x100 * i for i in (0, 1, 2, 3, 0x22, 0x23, 0x24))
 STEPS, AIMED, FINDS = guest.RETURN + 0x300, guest.RETURN + 0x340, guest.RETURN + 0x400     # where code can be
-on_the_way, faded = {"back": 0, "into a third": 0}, {"begun": 0, "over": 0, "stick freed": 0}
+on_the_way, faded = {"back": 0, "into a third": 0}, {"begun": 0, "over": 0, "stick freed": 0, "effects back": 0}
 her = {}
 real = lambda at: struct.unpack("<f", uc.mem_read(at, 4))[0]  # noqa: E731
 number = lambda register: struct.unpack("<f", struct.pack("<I", uc.reg_read(register)))[0]  # noqa: E731
@@ -181,7 +181,8 @@ def is_there(mode, x, y, how):
 def show_her():
     at = her["entity"]
     say("her", *(f"{word(each):08x}" for each in (at + 0x70, at + 0x80, at + 0x90, at + 0xA8, her["input"] + 0xC2C, her["movement"] + 0x218, her["movement"] + 0x21C)),
-        str(uc.mem_read(her["input"] + 0xC32, 1)[0]), str(uc.mem_read(her["movement"] + 0x214, 1)[0]))
+        str(uc.mem_read(her["input"] + 0xC32, 1)[0]), str(uc.mem_read(her["movement"] + 0x214, 1)[0]),
+        *(f"{word(VOLUME + at):08x}" for at in (0x1DA0, 0x1D88)))
     if word(MANAGER + 8) == 2:
         say("walk", *(f"{word(MANAGER + each):08x}" for each in (0x34, 0x38, 0x3C, 0x4C, 0x50, 0x54, 0x58)))
 
@@ -194,6 +195,15 @@ def as_fixed():
         faded["stick freed"] += 1
         uc.mem_write(her["movement"] + 0x214, bytes(12))
     uc.mem_write(MANAGER + 0x34, bytes(0x2C))
+    if word(VOLUME + 0x1DA0) == 0:
+        faded["effects back"] += 1
+        volume()
+
+
+def volume():
+    put(VOLUME + 0x1D70, bits(1.0))
+    put(VOLUME + 0x1D88, 0)
+    put(VOLUME + 0x1DA0, bits(1.0))
 
 
 def lights():
@@ -282,6 +292,7 @@ def original(commands):
     fade(0, 0)
     uc.mem_write(guest.SURROUNDINGS + 0x1E5, b"\1")   # the sounds say that nothing is to be ended
     put(0x76F340, VOLUME)
+    volume()
     put(0x76F368, CLOCK)
     put(CLOCK + 0x28, 0x3D088889)
     for at in (0x170, 0x188):
