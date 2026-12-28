@@ -28,6 +28,7 @@
 #include "game/reflection/class.h"
 #include "game/script/report.h"
 #include "game/text/button_signs.h"
+#include "game/text/language_of_copy.h"
 #include "game/text/texts.h"
 #include "game/tunables/balance_file.h"
 #include "platform/audio/sound_output.h"
@@ -224,6 +225,14 @@ int main(int argc, char** argv) {
             });
         }
         msr::text::g_console_language = settings.language;
+        msr::text::g_language_changed = [&say](int asked, int taken) {
+            const auto name = [](int language) {
+                std::string all = msr::text::language_name(language);
+                for (char& each : all) each = char(SDL_tolower(each));
+                return all;
+            };
+            say(stderr, {"language.not_in_copy", {{"asked", name(asked)}, {"taken", name(taken)}}});
+        };
         msr::PcInput input(settings.controls);
         if (!arguments.presses.empty())
             msr::MadeUpInput::only_made_up_gamepads();

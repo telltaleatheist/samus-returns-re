@@ -61,7 +61,11 @@ Five of the game's texts are about the touch screen in every language. Three of 
 - What Samus has is told in two lines at a time, of about 32 letters each. A line with a button is written shorter, as a key's name may be long.
 - The six translations are ours, made with the words that the game uses for its things, and not yet checked by a speaker.
 
-**The fonts for Japanese aren't on the US cartridge**: the menus' script names two others for it (`contm10`, `contm12`), and neither file is there. With `language = 'japanese'` and that copy a label has no font, and shows nothing, the game's texts as well as ours. How our Japanese lines look was therefore not seen.
+### A language without its fonts
+
+**The fonts for Japanese aren't on the US cartridge**: the menus' script names two others for it (`contm10`, `contm12`), and neither file is there. In that language a label would have no font and show nothing, the game's texts as well as ours. How our Japanese lines look was therefore not seen.
+
+The original takes the console's language as it is (0x11F844, called once by 0x10D6B8), and the script `guimanager.lua` then names the fonts for it; neither looks whether they are there. Ours looks once the script has named them (`src/game/text/language_of_copy.h`): if the copy hasn't all of them, or hasn't the language's texts, it takes English, or else the first of French, Spanish, German, Italian, Dutch and Japanese that has both, has the script name the fonts anew, and says so in the log. Only what is in the copy decides, so a Japanese copy that has these fonts is played in Japanese.
 
 ## Keys
 
@@ -131,6 +135,8 @@ Each of these is a FIX (A) in ours, which has no such bounds.
 - Credits of more than 1,024 lines overwrite the language's number behind them. The files have at most 178.
 
 ## Tests
+
+`language_in_play` starts the game in Japanese, and finds it in English with English's fonts; the five others stay.
 
 `help_texts_in_play` opens the page for each of the three in every language, for a gamepad, the keyboard and keys that the player has set, and looks at the lines, the letters, the button, and that nothing is about touching.
 

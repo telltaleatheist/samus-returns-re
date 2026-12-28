@@ -1,5 +1,6 @@
 #include "game/text/fonts.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace msr::text {
@@ -23,6 +24,10 @@ void Fonts::name(const std::string& name, const Named& font) {
 const Fonts::Named* Fonts::named(const std::string& name) const {
     const auto found = names_.find(name);
     return found == names_.end() ? nullptr : &found->second;
+}
+
+bool Fonts::are_there() const {
+    return std::ranges::all_of(names_, [this](const auto& each) { return loaded_[0].contains(each.second.file); });
 }
 
 const Font* Fonts::get(int stage, const std::string& name) {

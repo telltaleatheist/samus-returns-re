@@ -34,6 +34,7 @@
 #include "game/script/script_host.h"
 #include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
+#include "game/text/language_of_copy.h"
 #include "game/text/texts.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/shared_animations.h"
@@ -131,6 +132,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_surroundings = &surroundings;
     surroundings.start();
     menus->start();   // 0x00109928
+    text::take_language_of_copy();
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
 

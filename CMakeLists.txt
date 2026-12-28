@@ -559,6 +559,7 @@ add_library(msr_data STATIC
   src/game/text/button_signs.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
+  src/game/text/language_of_copy.cpp
   src/game/menus/button_sign.cpp
   src/game/menus/label.cpp
   src/game/menus/label_items.cpp
@@ -768,6 +769,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(items_in_play_probe EXCLUDE_FROM_ALL tests/world/items_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(items_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(items_in_play_probe PRIVATE tests/graphics)
+add_executable(language_in_play_probe EXCLUDE_FROM_ALL tests/world/language_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(language_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(language_in_play_probe PRIVATE tests/graphics)
 add_executable(help_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/help_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/run_game.cpp)
 target_link_libraries(help_texts_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(help_texts_in_play_probe PRIVATE tests/graphics)
