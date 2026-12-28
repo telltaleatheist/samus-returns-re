@@ -142,6 +142,16 @@ bool ScriptHost::run_file(const std::string& path, const char* name, bool run_ma
     return true;
 }
 
+bool run_text(const char* text) {
+    lua_State* const L = lua::g_state;
+    if (luaL_loadstring(L, text) == 0 && lua_pcall(L, 0, LUA_MULTRET, 0) == 0) return true;   // what it returns stays on the stack, as in the original
+    if (lua_type(L, -1) != LUA_TNIL) {
+        report(Report::kCallFailed, text, error_text(L));
+        lua_pop(L, 1);
+    }
+    return false;
+}
+
 // FIX (A): the original has room for 255 characters on each side of the dot and doesn't check.
 bool find_function(lua_State* L, const char* name) {
     const char* const dot = std::strchr(name, '.');

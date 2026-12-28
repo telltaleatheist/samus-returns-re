@@ -572,7 +572,7 @@ add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/mad
 target_link_libraries(msr_native PRIVATE msr_data msr_platform rekit_sdl_core)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp,
-# and those that play the game itself, but for the one that sees the arrival whole, arrival_is_passed_over.cpp. Those of the first Alpha's fight get alpha_scene_is_passed_over.cpp too.
+# and those that play the game itself, but for the one that sees the arrival whole, arrival_is_passed_over.cpp. Those of the first Alpha's fight get alpha_scene_is_passed_over.cpp too, those of the first Gamma's gamma_scene_is_passed_over.cpp.
 function(msr_quiet_crashes)
   get_property(targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(target IN LISTS targets)
@@ -586,6 +586,9 @@ function(msr_quiet_crashes)
       endif()
       if(target MATCHES "^(alpha_(in_play|dies|rams|grip|mines_in_play)|map_gives_way)_probe$")
         target_sources(${target} PRIVATE tests/world/alpha_scene_is_passed_over.cpp)
+      endif()
+      if(target MATCHES "^gamma_(in_play|attacks_in_play|lightning_in_play)_probe$")
+        target_sources(${target} PRIVATE tests/world/gamma_scene_is_passed_over.cpp)
       endif()
     endif()
   endforeach()

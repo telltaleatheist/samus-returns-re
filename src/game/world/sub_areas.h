@@ -17,6 +17,7 @@ class Blackboard;
 class CCharClass;
 class ScenarioEntities;
 struct LoadedAnimation;
+struct ModelObject;
 
 // What of a sub-area is turned on and off by itself, by number. 0x00147FAC
 enum SubAreaPart : uint32_t { kWallsPart, kAreaLightsPart, kLightsPart, kAreaActorsPart, kSetupActorsPart, kSceneryPart, kActorsPart, kBlocksPart, kSubAreaPartCount };
@@ -308,6 +309,7 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);
 void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names);   // 0x0017AC94
 void set_light_strength(uint32_t name, float strength);      // 0x00156AE4
 void lock_take_packs(const StringId& pack, bool locked);     // while they are locked nothing in them is found. @ 0x0019CBA0
+void have_light_follow(const StringId& light, const ModelObject* model, const StringId& material, uint32_t color);   // @ 0x0059173C
 void turn_level_thing(const StringId& name, bool on);        // of the scenery. @ 0x001B7A8C
 void animate_scenery(const StringId& model, const LoadedAnimation& by);            // @ 0x00581DE0
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4

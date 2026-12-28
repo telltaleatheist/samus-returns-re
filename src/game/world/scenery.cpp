@@ -166,6 +166,15 @@ void Scenery::set_light_strength(uint32_t name, float strength) {
         }
 }
 
+void Scenery::have_light_follow(uint32_t name, const ModelObject* model, const StringId& material, uint32_t color) {
+    const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& one) { return one.name == name && dynamic_cast<LightInPass*>(one.thing); });
+    if (named == m_names.end()) return;
+    DrawnLight& light = *static_cast<LightInPass*>(named->thing)->m_item;
+    if (!model) return light.follow(nullptr, nullptr);
+    const int32_t found = model->find_material(material);
+    if (found >= 0 && color < 3) light.follow(model, model->m_materials[size_t(found)].m_mix[color] + 3);   // FIX (A): the original takes what lies behind the third color
+}
+
 void Scenery::turn_thing(const StringId& name, bool on) {
     const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& one) { return one.name == name.hash(); });
     if (named != m_names.end()) named->thing->set_on(on);

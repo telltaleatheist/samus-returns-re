@@ -4535,7 +4535,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F8118	52				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 001F814C	108	24			graphics-engine	weak	related code 0.75, strength 1.7: callers	src/game/graphics/camera.cpp	camera_looks_back_00199884 make_camera_00150770	
 001F81B8	132	8			unknown	none	no evidence			
-001F823C	64	4			unknown	none	no evidence			
+001F823C	64	4			unknown	none	no evidence	src/game/graphics/model_object.h animate_materials_again	area_scenes_in_play callbacks	
 001F827C	120				graphics-engine	weak	related code 0.77, strength 1.1: callers	src/game/graphics/model_in_pass.cpp DrawnModel::take_file_colors	callbacks	
 001F82F4	444	8			unknown	none	no evidence	src/game/graphics/animation.cpp set	animations animations_real	
 001F84B0	212	16			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp move_to	effect_in_pass, effect_in_pass_real	
@@ -5088,7 +5088,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00220250	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 0022027C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00220284	124	8			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
-00220300	40	4			lua	likely	related code 1.00, strength 2.0: neighbors			
+00220300	40	4			lua	likely	related code 1.00, strength 2.0: neighbors	src/game/script/script_host.cpp run_text	area_scenes_in_play	
 00220328	232	12			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00220410	64	4			lua	likely	related code 1.00, strength 2.8: callers, neighbors	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00220450	296	76			lua	weak	related code 0.69, strength 1.5: neighbors	src/game/lua/lua_state.cpp	lua_scripts lua_suite	
@@ -5154,7 +5154,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00222C4C	372	104			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00222DC0	456	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00222F88	220	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
-00223064	200	16			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
+00223064	200	16			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/script_host.cpp run_text	area_scenes_in_play	
 0022312C	80	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0022317C	12				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00223188	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -17566,7 +17566,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057DDAC	84				unknown	none	no evidence			
 0057DE00	40				unknown	none	no evidence			
 0057DE28	20				unknown	none	no evidence	src/game/world/scenery.cpp animate	plants_in_play	
-0057DE3C	28				unknown	none	no evidence			
+0057DE3C	28				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 0057DE58	28				unknown	none	no evidence			
 0057DE74	40				unknown	none	no evidence			
 0057DE9C	20				unknown	none	no evidence			
@@ -17694,17 +17694,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00581D50	76				unknown	none	no evidence			
 00581D9C	68				unknown	none	no evidence			
 00581DE0	68				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/world/level_loading_steps.cpp animate_scenery	plants_in_play	
-00581E24	84				unknown	none	no evidence			
+00581E24	84				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 00581E78	84				unknown	none	no evidence			
 00581ECC	96				unknown	none	no evidence			
-00581F2C	56				lua	weak	related code 1.00, strength 1.5: callers			
+00581F2C	56				lua	weak	related code 1.00, strength 1.5: callers	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 00581F64	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F70	12				unknown	none	no evidence			
 00581F7C	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F88	12				unknown	none	no evidence			
 00581F94	188				unknown	none	no evidence			
 00582050	124	4			unknown	none	no evidence	src/game/world/scenery.cpp animate	plants_in_play	
-005820CC	192				unknown	none	no evidence			
+005820CC	192				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 0058218C	268				unknown	none	no evidence			
 00582298	204				unknown	none	no evidence			
 00582364	112				unknown	none	no evidence			
@@ -17975,7 +17975,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00591684	68				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	step_world_00591684	
 005916C8	100				gui	weak	related code 1.00, strength 1.8: callers			
 0059172C	16				gui	weak	related code 1.00, strength 1.8: callers			
-0059173C	40				unknown	none	no evidence			
+0059173C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp have_light_follow	area_scenes_in_play	
 00591764	36				lua	weak	related code 1.00, strength 1.5: callers			
 00591788	36				bosses	weak	related code 1.00, strength 1.5: callers			
 005917AC	108	8			unknown	none	no evidence			
@@ -20111,7 +20111,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF2BC	164				unknown	none	no evidence			
 005DF360	60				graphics-engine	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 005DF39C	112				unknown	none	no evidence			
-005DF40C	20				unknown	none	no evidence			
+005DF40C	20				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::have_light_follow	area_scenes_in_play	
 005DF420	44				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
 005DF44C	44				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/world_entries.cpp add	draw_world_0058F59C	
 005DF478	72				graphics-engine	weak	related code 0.79, strength 1.1: callers, callees	src/game/graphics/flat_items.cpp	settle_screen_picture_005DF478 draw_screen_picture_0058BFA0	

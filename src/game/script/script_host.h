@@ -55,6 +55,8 @@ void add_game_to_scripts(lua_State* L);
 // The seven scripts the game starts with, from 0x0010D6B8.
 void load_start_up_scripts(ScriptHost& host);
 
+bool run_text(const char* text);        // lines of a script. False when they don't run. @ 0x00220300, 0x00223064
+
 // Pushes the function a name like Scenario.OnEvent stands for, split at its first dot. False, with nothing pushed, when
 // there is none. @ 0x001DE238
 bool find_function(lua_State* L, const char* name);

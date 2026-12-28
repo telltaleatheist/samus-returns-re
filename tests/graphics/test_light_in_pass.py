@@ -93,7 +93,7 @@ def light_steps_0057E05C(rng):
             yield Case(thing, uses=[made, loaded, clock(rng)])
 
 
-@tested(0x00585974, "p->step()", thing="DrawnLight")
+@tested(0x00585974, "p->m_strength_of = nullptr, p->step()", thing="DrawnLight")   # ours alone, so the harness leaves it filled
 def light_pulses_00585974(rng):
     for i in range(300):
         ends = [rng.uniform(0, 3), rng.uniform(0, 3)] if i % 5 else [rng.choice((1.0, *SPECIAL)) for _ in range(2)]

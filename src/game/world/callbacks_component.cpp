@@ -11,6 +11,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/world/ai_attack_component.h"
@@ -148,17 +149,16 @@ void CCallbacksComponent::fades(int16_t kind, NamedValues& given) {
     else fade.fade_in(0.1f, seconds, 0.25f, color);
 }
 
-// An actor of the take that plays is seen (80) or not (81), by a part of its name; without one the entity itself. Left out: that the animations of its materials begin again when it says so
-// ("Reset Material Animation", 0x001F823C).
+// An actor of the take that plays is seen (80) or not (81), by a part of its name; without one the entity itself. The animations of its materials begin again when it says so.
 void CCallbacksComponent::shows(bool seen, NamedValues& given) {
     static const StringId kLike("Actor Name Like"), kAgain("Reset Material Animation");
     String like;
     bool again = false;
     given.get(kLike.hash(), &like);
     given.get(kAgain.hash(), &again);
-    if (like.length() > 0) g_cutscenes.show_actor(like, seen);
-    else entity->show(seen);
-    if (again) log_once("The animations of an actor's materials don't begin again, as that isn't ported");
+    if (like.length() > 0) return g_cutscenes.show_actor(like, seen, again);
+    entity->show(seen);
+    if (again) animate_materials_again(*entity);
 }
 
 void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimatedNode&) {
@@ -258,6 +258,33 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             String look;
             arguments->get(kLook.hash(), &look);
             choose_look(StringId(look.c_str()), true, false);
+            return;
+        }
+        case 242: {   // 0x003594D0
+            static const StringId kLines("LUA Function");
+            String lines;
+            if (arguments->get(kLines.hash(), &lines)) script::run_text(lines.c_str());   // FIX (A): the original goes on with null
+            return;
+        }
+        case 246: {   // 0x0035924C, a light or a model of the level
+            static const StringId kName("Item Name"), kOn("Enable");
+            String name;
+            bool on = true;
+            arguments->get(kName.hash(), &name);
+            arguments->get(kOn.hash(), &on);
+            turn_level_thing(StringId(name.c_str()), on);
+            return;
+        }
+        case 247: {   // 0x0035A7E4, a light of the level that is as strong as a color of the entity's own model is opaque
+            static const StringId kLight("Light"), kMaterial("Material"), kColor("Constant");
+            String light, material;
+            int32_t color = 0;
+            arguments->get(kMaterial.hash(), &material);
+            arguments->get(kLight.hash(), &light);
+            arguments->get(kColor.hash(), &color);
+            CComponent* const its = entity->way(Way::kModelUpdater);
+            const DrawnModel* const drawn = its && *material.c_str() ? its->drawn_model() : nullptr;
+            have_light_follow(StringId(light.c_str()), drawn ? drawn->model() : nullptr, StringId(material.c_str()), uint32_t(color));
             return;
         }
         // Nothing in the original either.

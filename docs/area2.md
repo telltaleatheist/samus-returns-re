@@ -245,7 +245,7 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 | `Game.SetSubAreaEnvironmentLocked` 0x242588 | 02b | the Varia Suit's cutscene |
 | `Game.SetEntitySoundPitch` 0x2361A0 | 02b | sound |
 
-`area2cam01` is played. Three cutscenes are passed over: `energyshield01` (tried), `introgamma01`, `variasuit01`.
+`area2cam01` is played. So is `introgamma01`. Two cutscenes are passed over: `energyshield01` (tried) and `variasuit01`.
 
 Sounds and music aren't there anywhere: [audio.md](audio.md).
 

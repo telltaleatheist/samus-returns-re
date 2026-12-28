@@ -53,9 +53,10 @@ Sting sting;
 
 const Part kParts[] = {
     {"the fight begins", 400, [](uint32_t since) {
-        if (!goes_to_it(since)) return false;
-        script::call("Game.SetItemAmount", {"Samus", "ITEM_MAX_LIFE", 599.0f}), is_well();
-        only(gamma(), "AERIALRAMMING");
+        const bool fights = goes_to_it(since);
+        if (const Gamma it = gamma()) only(it, "AERIALRAMMING");   // from its first attack on: she stands near it, and has little energy yet
+        if (!fights) return false;
+        life_of(her())->set_most(599), is_well();
         return true;
     }},
     {"it rams her", 1500, [](uint32_t) {

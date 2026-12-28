@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/engine/game_clock.h"
+#include "game/graphics/model_object.h"
 
 namespace msr::game {
 
@@ -86,6 +87,7 @@ void DrawnLight::step() {
     } else if (m_pulse == kNothingRandom) {
         crt::random();   // what it gives isn't used
     }
+    if (m_strength_of && !ModelObject::is_there(m_strength_of)) follow(nullptr, nullptr);   // FIX (A): the original goes on with the memory that a model had
     if (m_strength_too) light()->m_strength_too = *m_strength_too;
 }
 

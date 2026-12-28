@@ -208,6 +208,12 @@ bool CModelUpdaterComponent::is_out_of_view() const { return m_held && m_held->m
 void CModelUpdaterComponent::link_to(MemoryStream&) { log_once("A model that is hung on another stays where it is, as that isn't ported"); }
 void CModelUpdaterComponent::unlink(MemoryStream&) {}
 
+void animate_materials_again(const CEntity& entity) {
+    CComponent* const its = entity.way(Way::kModelUpdater);
+    DrawnModel* const drawn = its ? its->drawn_model() : nullptr;
+    if (drawn && drawn->model()) drawn->model()->animate_materials_again();
+}
+
 DrawnModel* CModelUpdaterComponent::drawn_model() { return m_held ? m_held->m_object.m_item : nullptr; }
 
 void CModelUpdaterComponent::show_part(const StringId& name, bool shown) {

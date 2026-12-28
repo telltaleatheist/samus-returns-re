@@ -9,6 +9,8 @@ namespace msr::game {
 
 enum LightPulse : int32_t { kNoPulse = 0, kUpAndDown = 1, kNothingRandom = 2 };
 
+struct ModelObject;
+
 struct DrawnLight : DrawnItem {                        // @ 0x001743F0, 0x001564F8
     static constexpr uint32_t k3dsSize = 0x88;
 
@@ -22,6 +24,7 @@ struct DrawnLight : DrawnItem {                        // @ 0x001743F0, 0x001564
     void step();                                       // @ 0x00585974, by the clock's own time
     void show(SceneLight* light, bool moves);          // in 0x00585718, in place of the one it has
     void move(const Vector3& to);                      // @ 0x001B8DE4
+    void follow(const ModelObject* model, const float* strength) { m_strength_of = model, m_strength_too = strength; }
     void settle_bounds();                              // @ 0x00174388, 0x001D964C: as far as it reaches
 
     Bounds m_bounds;                                   // +0x08
@@ -40,6 +43,7 @@ struct DrawnLight : DrawnItem {                        // @ 0x001743F0, 0x001564
     float m_pulse_rest = 0.0f;                         // +0x7C, in seconds, at the first of the two ends
     float m_pulse_rest_left = 0.0f;                    // +0x80
     const float* m_strength_too = nullptr;             // +0x84, taken in each step; null: it stays
+    const ModelObject* m_strength_of = nullptr;        // ours alone: the model that has that number, null for none
 };
 
 // vtable 0x006E82F4

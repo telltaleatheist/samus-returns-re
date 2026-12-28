@@ -79,6 +79,8 @@ class CModelUpdaterComponent : public CComponent {
     void let_go();
 };
 
+void animate_materials_again(const CEntity& entity);                  // those of its model
+
 // Where it stands: its place, lower by the model's m_floor. @ 0x0019E79C
 Vector3 foot_of(const CEntity& entity);
 

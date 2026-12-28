@@ -157,8 +157,11 @@ Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or 
 Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it.
 
 Mostly in cutscenes: 56 has the picture go to a color, "R", "G" and "B", in "Time" seconds, and 57 brings it back from one, a tenth of a second later (0x358804, 0x358894; the first screen fade). 79 calls the script's function "LUA Function" (0x3592F0).
-80 shows and 81 hides (0x359504, 0x359648): the actor of the take that plays that has "Actor Name Like" in its name before the first `_`, the main one looked at last (0x59C930), or without such a text the entity itself. 85 shows or hides the entity's own model, by "Visible" (0x3A8B74). Left out: "Reset Material Animation", with which
-the animations of its materials begin again (0x1F823C). The takes that say yes to it are the first Gamma's and Ridley's.
+80 shows and 81 hides (0x359504, 0x359648): the actor of the take that plays that has "Actor Name Like" in its name before the first `_`, the main one looked at last (0x59C930), or without such a text the entity itself. 85 shows or hides the entity's own model, by "Visible" (0x3A8B74). With "Reset Material Animation"
+the animations of its materials begin again too (0x1F823C). The takes that say yes to it are the first Gamma's and Ridley's.
+
+242 runs its "LUA Function" as lines of a script (0x3594D0, 0x220300). 246 turns a thing of the level's scenery on or off, by "Item Name" and "Enable", on without the latter (0x35924C, 0x1B7A8C).
+247 has a light of the level, "Light", be as strong from then on as a color, "Constant" of 0 to 2, of the material "Material" of the entity's own model is opaque (0x35A7E4, 0x59173C, 0x5820CC); without a material or a model the light goes by nothing again (0x581F2C).
 
 47 waits for a button of the player's and calls a script then (0x357E5C): [cutscenes.md](cutscenes.md), "It waits for the player's blow".
 

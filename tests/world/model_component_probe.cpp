@@ -163,6 +163,8 @@ void show_colors(const DrawnModel& item) {
     }
     std::printf("\nchanges");
     for (uint32_t i = 0; i < item.m_change_count; ++i) std::printf(" "), say(&item.m_changes[i], sizeof(MixChange));
+    std::printf("\ntimes");
+    for (const auto& each : model.m_material_animations) each ? std::printf(" %08x", std::bit_cast<uint32_t>(each->m_time)) : std::printf(" none");
     std::puts("");
 }
 
@@ -394,6 +396,12 @@ int main() {
             continue;
         } else if (what == "colors") {
             if (part->m_held) show_colors(*part->m_held->m_object.m_item);
+            continue;
+        } else if (what == "times") {
+            const auto frame = float(number());
+            if (part->m_held)
+                for (const auto& each : part->m_held->m_object.m_item->model()->m_material_animations)
+                    if (each) each->m_time = frame;
             continue;
         } else if (what == "drop") {
             for (There* const one : {other.get(), there.get()})

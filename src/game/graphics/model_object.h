@@ -70,6 +70,7 @@ struct ModelObject : LoadedObject {
     int32_t find_material(const StringId& name) const;        // the last of that name, below 0 for none. @ 0x0019E400
     // One of the three colors of a material becomes this one, unless an animation of the file moves it. @ 0x001F73BC
     void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);
+    void animate_materials_again() { for (const auto& each : m_material_animations) if (each) each->m_time = 0; }   // from their first frame. @ 0x001F823C
     ObjectMeshId* find_id(uint32_t name);                     // inline in 0x00553400: the last with that hash, null for none
 
     uint32_t m_triangles = 0;                                 // +0x14

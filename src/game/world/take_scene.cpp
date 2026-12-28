@@ -166,7 +166,9 @@ void Take::cast_begins(TakeActor& actor) {
     its.put_at(m_at);
     if (const CModelUpdaterComponent* const model = model_of(its); model && model->m_held) {
         model->m_held->m_object.set_can_be_unseen(false);
-        if (m_has_file_colors) model->m_held->m_object.m_item->take_file_colors();
+        DrawnModel& drawn = *model->m_held->m_object.m_item;
+        if (m_has_file_colors && drawn.model()->m_material_animations.empty()) drawn.take_file_colors();   // else they would no longer move
+        if (m_has_file_colors) drawn.model()->animate_materials_again();
     }
     static const StringId kFirst("0");
     if (auto* const effects = static_cast<CFXComponent*>(its.way(Way::kFX)); effects && m_effects_begin_off && actor.m_action != kFirst) effects->enable_all(false, true);
@@ -379,7 +381,7 @@ void Take::pass() {
     cast_goes();
 }
 
-void Take::show_actor(const String& like, bool seen) {
+void Take::show_actor(const String& like, bool seen, bool animates_again) {
     const auto is_meant = [&like](const TakeActor& each) {
         const std::string_view name = each.m_plays ? each.m_plays->m_entity->name.c_str() : "";
         const size_t found = name.find(like.c_str());
@@ -392,6 +394,7 @@ void Take::show_actor(const String& like, bool seen) {
     if (!meant) return;
     for (const Way which : {Way::kModelUpdater, Way::kFX})
         if (CComponent* const part = meant->m_plays->m_entity->way(which)) part->set_visible(seen);
+    if (animates_again) animate_materials_again(*meant->m_plays->m_entity);
 }
 
 // Left out: the ear of a take that has one of its own.

@@ -638,6 +638,10 @@ void lock_take_packs(const StringId& pack, bool locked) {
     files->manager->lock(file::twin_of(pack), locked);
 }
 
+void have_light_follow(const StringId& light, const ModelObject* model, const StringId& material, uint32_t color) {
+    if (level->scenery) level->scenery->have_light_follow(light.hash(), model, material, color);
+}
+
 void turn_level_thing(const StringId& name, bool on) {
     if (level->scenery) level->scenery->turn_thing(name, on);
 }

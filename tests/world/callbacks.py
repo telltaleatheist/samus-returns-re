@@ -168,9 +168,20 @@ def colors():
             shown += (" file" if own else f" {place - model - 0x11C}" if 0 <= place - model - 0x11C < 0x420 else " moved") + bytes(uc.mem_read(material + 0x3F, 12))[which::3].hex()
     out.append(shown)
     out.append(" ".join(["changes", *(hexed(word(item + 0x290 + 4 * i), 12) for i in range(word(item + 0x2B4)))]))
+    moving = [word(word(model + 0x38) + 4 * i) for i in range(word(model + 0x24))]
+    out.append(" ".join(["times", *(f"{word(each + 0xC):08x}" if each else "none" for each in moving)]))
 
 
-ONLY = ("sounds", "happens", "colors")   # after these the model isn't looked at
+def times(frame):
+    """Its materials' animations are at that frame."""
+    if held := word(at["part"] + 0x30):
+        model = word(word(held + 0xE8) + 0x44)
+        for i in range(word(model + 0x24)):
+            if each := word(word(model + 0x38) + 4 * i):
+                uc.mem_write(each + 0xC, struct.pack("<f", frame))
+
+
+ONLY = ("sounds", "happens", "colors", "times")   # after these the model isn't looked at
 
 
 def shows(what):
@@ -185,7 +196,7 @@ def show():
         models.show()
 
 
-files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors))})
+files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors), ("times", times))})
 files.show = show
 
 
@@ -221,7 +232,7 @@ def of_model(rng, kind, parts, materials):
     if kind in FADES:
         return [("Time", "f", rng.choice((0.0, 0.01, 0.3, 1.5))), *((each, "f", rng.choice((0.0, 1.0, rng.random()))) for each in "RGB")]
     if kind in SEEN:   # a name asks the cutscene that plays, and there is none here
-        return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", False) for _ in range(rng.randrange(2))]
+        return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", rng.random() < 0.7) for _ in range(rng.randrange(2))]
     if kind == SHOWN:
         return [("Visible", "b", rng.random() < 0.5)]
     if kind == 224:
@@ -269,6 +280,8 @@ def drawn(rng):
         kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
+        if kind in SEEN:
+            yield "times", rng.randrange(1, 60)
         yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:

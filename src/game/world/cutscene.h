@@ -64,7 +64,7 @@ struct Take {
     void end();                                      // @ 0x0013FFB4
     bool skip();                                     // whether it is over then. @ 0x0059CAC0
     void pass();                                     // ours alone: its cast comes, plays to the end at once and goes, and nothing is seen of it
-    void show_actor(const String& like, bool seen);  // the main one is looked at last. @ 0x0059C930
+    void show_actor(const String& like, bool seen, bool animates_again);  // the main one is looked at last. @ 0x0059C930
     // Where the scene is heard from, between the camera and what it looks at. Inline in 0x001BAB74
     Vector3 ear_between(const Vector3& from, const Vector3& to);
 
@@ -91,7 +91,7 @@ struct Take {
     bool m_can_be_skipped = false;                   // +0x109; 0x0059C40C asks
     Vector3 m_at{0, 0, 0};                           // +0x10C, where the scene is
     bool m_effects_begin_off = false;                // +0x12C, of an actor that has played before
-    bool m_has_file_colors = false;                  // +0x12D, their materials begin with their files' colors
+    bool m_has_file_colors = false;                  // +0x12D, their materials begin with their files' colors, and those that move from their first frame
     // +0x118 not kept, 20 bytes: not known
     // +0x12E not kept, 1 byte: whether the world's own light shines in it; never, whatever the file says
     bool m_own_light_was_on = false;                 // +0x12F
@@ -141,7 +141,7 @@ class Cutscenes {
     // By a script, for the first take, and by the manager for each next one. False while the player is dead. @ 0x00162A1C, and with it 0x00182740
     bool launch(const String& name);
     // Of the take that plays: the first whose name has that in it, before the first _. @ 0x002EDAD0, 0x0059C930
-    void show_actor(const String& like, bool seen) { m_take.show_actor(like, seen); }
+    void show_actor(const String& like, bool seen, bool animates_again) { m_take.show_actor(like, seen, animates_again); }
     bool plays() const { return m_plays; }           // not while the script at a take's end is called
     bool is_skipping() const { return m_is_skipping; }
     // Once in a step of the world, before the entities, while one plays. @ 0x002EDC8C
