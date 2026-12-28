@@ -386,6 +386,7 @@ add_library(msr_game STATIC
   src/game/combat/met.cpp
   src/game/world/billboard_component.cpp
   src/game/world/billboard_parts.cpp
+  src/game/world/swarm_attack.cpp
   src/game/world/swarm_controller.cpp
   src/game/world/dummy_movement.cpp
   src/game/world/moto_ai.cpp

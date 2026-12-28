@@ -1,7 +1,9 @@
 // The game itself, without a window: a swarm of parabites in Area 2. All fifty are seen, stay around their home, and die one by one of her beam, some at once of the Plasma Beam, of an electric blow and of a missile; a plain blow goes through
-// them; what dies leaves something behind now and then; and with the last one the swarm is gone. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+// them; a group hurts who touches it, and her Lightning Armor kills those that it meets; what dies leaves something behind now and then; and with the last one the swarm is gone. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
+#include "game/tunables/ability_tunables.h"
+#include "game/world/attack_component.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_group.h"
 #include "game/world/swarm_controller.h"
@@ -71,21 +73,57 @@ void has_plasma(bool on) {
 
 bool she_strikes(uint32_t since, bool electric) {
     static int before = 0;
+    static float paid = 0;
     static Vector3 its;
     CAbilityComponent& abilities = *dynamic_cast<CAbilityComponent*>(who().part(StringId("ABILITY")));
     if (!since) {
         script::call("Game.SetItemAmount", {"Samus", "ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", 1.0f});
         abilities.unlock_ability("EnergyShield", true), abilities.choose_any();
         electric ? lightning_armor_of_player()->turn_on() : lightning_armor_of_player()->turn_off(true);
-        aeion_of(who())->fill(), before = left(), its = first_one();
+        aeion_of(who())->fill(), before = left(), paid = 0, its = first_one();
     }
+    paid = std::max(paid, 1000 - aeion_of(who())->amount());   // what they leave gives some back
     if (since < 20) stay({its.x - 150, kAway.y, 0});
     tap("x", since, 5);
     if (since == 12 || since == 16) save((electric ? "electric" : "plain") + std::to_string(since));
     if (since < 60) return false;
-    std::printf("  %d of them, %.0f Aeion\n", before - left(), double(aeion_of(who())->amount()));
-    if (electric) check(left() < before && aeion_of(who())->amount() < 1000, "an electric blow takes some of them, for Aeion");
+    const auto& prices = CTunableAbilityEnergyShield::s_tunable;
+    std::printf("  %d of them, for %.0f Aeion\n", before - left(), double(paid));
+    if (electric) check(left() < before && std::abs(paid - prices.default_impact_consumption * prices.melee_parabite_default) < 0.01f, "an electric blow takes some of them, for the Aeion that they cost");
     else check(left() == before, "a plain blow goes through them");
+    lightning_armor_of_player()->turn_off(true);
+    return true;
+}
+
+// The middle of the group with the most left that is over the ground, and how many those are.
+Vector3 middle_of_most(int* count) {
+    Vector3 found{0, 0, 0};
+    *count = 0;
+    for (const auto& group : leader().m_billboards->m_groups)
+        if (const int its = leader().left_in(group.m_index); group.m_shown && group.moved_place().y > kAway.y + 60 && its > *count) found = group.moved_place(), *count = its;
+    return found;
+}
+
+// She is put amid them. With the armor on they die of it, for Aeion; without it they hurt her, by how many there are.
+bool she_touches(uint32_t since, bool armor) {
+    static int before = 0, most = 0, hurt_at = -1;
+    static std::vector<int> lived;
+    static float had = 0, lost = 0, paid = 0;
+    static Vector3 its;
+    if (!since) {
+        armor ? lightning_armor_of_player()->turn_on() : lightning_armor_of_player()->turn_off(true);
+        aeion_of(who())->fill(), before = left(), had = life().m_life, lost = 0, hurt_at = -1, its = middle_of_most(&most), lived.clear();
+        for (const auto& each : leader().m_groups) lived.push_back(each.m_left);
+    }
+    if (since < 20 && lost == 0) stay({its.x, its.y - 90, 0});
+    if (hurt_at < 0 && (life().m_life < had || left() < before)) hurt_at = int(since), lost = had - life().m_life, paid = 1000 - aeion_of(who())->amount();
+    if (hurt_at >= 0 && since == uint32_t(hurt_at) + 4) save(armor ? "armor" : "harm");
+    if (since < 40) return false;
+    const auto& prices = CTunableAbilityEnergyShield::s_tunable;
+    const float of_one = attack_damage("fDamageParabiteDefault");
+    std::printf("  amid a group of %d at step %d: %.1f lost at first, %d of them gone, %.0f Aeion\n", most, hurt_at, double(lost), before - left(), double(paid));
+    if (armor) check(lost == 0 && life().m_life == had && left() < before && std::abs(paid - prices.default_impact_consumption * prices.parabite_default) < 0.01f, "her Lightning Armor keeps them off for Aeion, and those near die of it");
+    else check(left() == before && std::ranges::any_of(lived, [of_one](int count) { return count > 1 && lost == of_one * float(count); }), "a group hurts who touches it, as often as it has creatures left");
     lightning_armor_of_player()->turn_off(true);
     return true;
 }
@@ -144,6 +182,8 @@ const std::vector<Part> kParts = {
         return true;
     }},
     {"a plain blow", 200, [](uint32_t since) { return she_strikes(since, false); }},
+    {"their harm", 200, [](uint32_t since) { return she_touches(since, false); }},
+    {"her armor", 200, [](uint32_t since) { return she_touches(since, true); }},
     {"an electric one", 200, [](uint32_t since) { return she_strikes(since, true); }},
     {"a missile", 200, [](uint32_t since) {
         static int before = 0;
@@ -192,4 +232,4 @@ void each_step() { if (wrong && !std::getenv("MSR_TRACE")) request_close(); }
 const std::vector<Part>& parts() { return kParts; }
 }  // namespace
 
-int main() { return play("parabites-in-play", 3400, 11); }
+int main() { return play("parabites-in-play", 3400, 13); }

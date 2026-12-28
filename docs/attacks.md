@@ -13,9 +13,10 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CAttackPreset_Default` | `CAttackPreset`, `CTypedObject` | `attack_settings.h` (0x77C4A0, vtable 0x6D59E0, 0xA0 bytes): one of the presets in them |
 | `CGulluggDiveAttack` | `CAttack` | `gullugg_ai.h` (0x7864E4, vtable 0x6D1AF8, 0x44 bytes): the gullugg's one attack. Its settings are a `CCharClassGulluggDiveAttack` (0x786458, vtable 0x6DC1F4) |
 | `CTsumuriAttackComponent` | `CAIAttackComponent` | `tsumuri_trail.h` (0x78BAE4, vtable 0x6D8BD8, 0x20C bytes): of the trail that a tsumuri leaves |
-| `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
+| `CSwarmAttackComponent` | `CAttackComponent` | `swarm_attack.h` (0x78E0B8, vtable 0x6D6844, 0xA8 bytes): of a swarm, [swarms.md](swarms.md). Its settings are a `CCharClassSwarmAttackComponent` (0x78DE28, vtable 0x6DE45C, 0xBC bytes) |
+| eight of bosses and others | `CAttackComponent` or `CAIAttackComponent` | not ported |
 
-Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the tsumuri's trail and the first of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
+Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the tsumuri's trail and the swarm's, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
 
 ## Who touches her (0x2EDFC8)
 
@@ -277,7 +278,7 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   +0xD88).
 
 - **Samus's charged spin:** while her gun part has it on (+0x148; its effect is "spinattack"), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
-- **Her spin against an attack:** in 0x2E58C4, while she has the charged spin or the Screw Attack on (+0x150), her gun part is asked first (0x34BF3C with 0x34C200 and 0x34CAF8), and may hurt the creature instead. Her [melee](melee.md) is asked by her life part, in the hit.
+- **Her spin against an attack:** in 0x2E58C4, while she has the charged spin or the Screw Attack on (+0x150), her gun part is asked first (0x34BF3C with 0x34C200 and 0x34CAF8), and may hurt the creature instead. Nothing ported turns either on: the charged spin begins in 0x34BD28, and both strike in 0x34D41C. Her [melee](melee.md) is asked by her life part, in the hit.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).

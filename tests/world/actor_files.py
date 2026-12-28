@@ -38,7 +38,8 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassBlockingPlantAIComponent",
           "CCharClassAlphaGiantElectricMineMovement", "CCharClassArachnusBallAIComponent", "CCharClassArachnusAIComponent", "CCharClassArachnusFireSplash",
           "CCharClassFleechSwarmAIComponent", "CCharClassFleechSwarmMovement",
-          "CCharClassBillboardComponent", "CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent"]
+          "CCharClassBillboardComponent", "CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent",
+          "CCharClassSwarmAttackComponent"]
 WALLFIRE_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x128, 0x13C, 4))]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
@@ -202,10 +203,12 @@ def show_part(part):
             says += hexed(part + 0x74, 1)
         if kind == "CCharClassArachnusFireSplash":
             says += f"{hexed(part + 0x74, 1)} {byte(part + 0x78)}{hexed(part + 0x7C, 3)}"
-    elif kind in (PORTED[17], "CCharClassTsumuriAttackComponent"):
+    elif kind in (PORTED[17], "CCharClassTsumuriAttackComponent", "CCharClassSwarmAttackComponent"):
         says += f" {text_at(word(part + 0x30))} {text_at(word(part + 0x44))}{hexed(part + 0x58, 1)} {' '.join(str(byte(part + at)) for at in (0x5C, 0x5D, 0x64, 0x65))} {word(part + 0x60)}"
         says += "".join(" " + text_at(word(part + at)) for at in (0x68, 0x7C, 0x90, 0xA4))
-        if kind != PORTED[17]:
+        if kind == "CCharClassSwarmAttackComponent":
+            says += hexed(part + 0xB8, 1)
+        elif kind != PORTED[17]:
             says += f"{hexed(part + 0xB8, 2)} {name_at(part + 0xC0)}"
     elif kind == "CCharClassPersistenceComponent":
         says += names_in(part + 0x30, 4)

@@ -2,10 +2,10 @@
 """A swarm of pictures, ours (src/game/world/billboard_component.h, billboard_group.h, billboard_parts.h, swarm_controller.h) against the original's: what its settings' lists are read as (0x4100B4, 0x441B5C), how its groups
 are made, turned on and off and take their steps, how large and how loud it is (0x356960, 0x3568CC, 0x357130, 0x356024, 0x356C54, 0x35703C, 0x3560D4), its colliders (0x40EA48, 0x40ECF0) and its life part (0x3B1A14,
 0x3B1CC4, 0x3B1CB4), and its controller: the beginning with the drops counted out (0x3E20B4, 0x3E3D74, 0x43A85C, 0x5C9F48, 0x5CA0C4), how a group goes to a place (0x3E1210, 0x3E1F20), hits of every kind (0x356E74, 0x3E336C,
-0x3E2980, 0x3E2BF8, 0x3E2F30, 0x3E1544, 0x54627C, 0x309498), her blow and her armor (0x3E143C, 0x3E2E40), and how the creatures die (0x3E1CFC, 0x3E30BC). Drawn swarms, hits that go by, several lives, sounds that end,
+0x3E2980, 0x3E2BF8, 0x3E2F30, 0x3E1544, 0x54627C, 0x309498), her blow and her armor (0x3E143C, 0x3E2E40), what its attack part makes of a touch (0x3A0C5C, 0x3A0A5C, 0x3A0BC4), and how the creatures die (0x3E1CFC, 0x3E30BC). Drawn swarms, hits that go by, several lives, sounds that end,
 missing parts. After each request what was asked for, every group, picture and collider, the lives and the next random number are compared.
 
-Stood in for: the texture and the pass as in `picture_pool`, sounds, the effect of a blow (0x1A058C), what falls (0x2B3D84, of which `drops` has its own requests), the life part's end (vtable +0x88), colliders being made
+Stood in for: the texture and the pass as in `picture_pool`, sounds, the effect of a blow (0x1A058C), what falls (0x2B3D84, of which `drops` has its own requests), how the base hurts (0x2E58C4, `attack`), the life part's end (vtable +0x88), colliders being made
 (0x35E4B4), what classes and settings say of themselves, a level's paths, and the kinds' own ways of a controller: how fast a group goes and where to (vtable +0xB8, +0xBC). Not in it: how they flock. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -22,7 +22,7 @@ from picture_pool import bits, byte, flags, guest, real, room, uc, word  # noqa:
 
 STATE = 0x7CC11C, 0xE4                             # of the random numbers
 ZERO, ONE = 0, bits(1)
-NAMES = {0x707EC8: b"BILLBOARD", 0x707F58: b"CIRCLE", 0x708044: b"COLLISION", 0x708170: b"DEFAULT", 0x7081F8: b"DROP", 0x708230: b"", 0x745400: b"CONTROLLER", 0x7467F8: b"death", 0x7467FC: b"impact", 0x746800: b"impact2"}
+NAMES = {0x707EC8: b"BILLBOARD", 0x707F58: b"CIRCLE", 0x708044: b"COLLISION", 0x708170: b"DEFAULT", 0x7081F8: b"DROP", 0x708230: b"", 0x707CE4: b"CONTROLLER", 0x745400: b"CONTROLLER", 0x7467F8: b"death", 0x7467FC: b"impact", 0x746800: b"impact2"}
 SLOTS = {name: guest.RETURN + 0x9A0 + 4 * i for i, name in enumerate(("dies", "speed", "target", "arrived", "group died", "lines", "line", "places", "place", "point"))}
 BOMB, REST = 0xB0B0, 0xB0C0
 out, found, now = [], collections.Counter(), {}
@@ -66,6 +66,7 @@ def new_collider():
     guest.new_name(row, its[0].encode()), guest.new_name(row + 4, its[1].encode()), guest.new_name(row + 8, b"")
     flags(row + 0xC, 1)
     guest.put(row + 0x10, 0, its[3], at)
+    guest.put(at + 0x24, len(self.colliders))      # 0x35E638
     self.colliders.append(at)
     guest.put(part + 0x34, len(self.colliders))
     return at
@@ -133,11 +134,18 @@ def is_of():
     return guest.arg(0)
 
 
+def hurts():
+    if (guest.arg(0), guest.arg(1), guest.arg(3)) != (now["world"].attack, now["world"].samus, 0):
+        raise SystemExit("another is hurt")
+    return say(f"hurts{hexes([word(guest.arg(2) + 4)])}", 7)
+
+
 def number_of(which):
     return now["world"].index[(which, guest.arg(0))]
 
 
 STANDS = {
+    0x2E58C4: hurts,
     0x1035B8: writes, 0x35E4B4: new_collider, 0x16C948: begins, 0x1B1CA8: once, 0x1B237C: lambda: ends("stops"), 0x1E490C: lambda: ends(f"fades{hexes(floats(0, 2))}"), 0x19BB6C: louder,
     0x1A058C: lambda: say(f"effect {said(guest.arg(1))}{hexes(floats(0, 10))}"), 0x301920: lambda: guest.new_name(room(4), b"system/fx/generic/energyblock.bcptl") if (guest.arg(0), guest.arg(1)) == (2, 3) else 1 / 0,
     0x2B3D84: falls, 0x1A3BEC: lambda: guest.arg(0), 0x1E9878: part_named, 0x1EB828: is_of, 0x11EC9C: lambda: BOMB, 0x1D0E40: read_names, 0x59D734: named_way, 0x59DA4C: lambda: now["world"].shape,
@@ -189,6 +197,9 @@ class Original:
         for part, settings in ((self.pictures, b), (self.controller, c), (self.collision, room(0x60)), (self.life, room(0x60))):
             guest.put(part + 8, self.swarm)
             guest.put(part + 0x28, settings)
+        self.attack, self.of_attack = room(0xA8), room(0xBC)
+        guest.put(self.attack + 8, self.swarm), guest.put(self.attack + 0x28, self.of_attack)
+        guest.call(0x3A0C5C, self.attack)
         guest.put(self.pictures + 0x30, b), guest.put(self.controller + 0x5C, c), guest.put(self.controller + 0x70, c)
         own = room(0x100)
         uc.mem_write(own, bytes(uc.mem_read(0x6DF730, 0x100)))
@@ -201,6 +212,7 @@ class Original:
         guest.put(self.collision + 0x30, room(0x1C * 16), 0, 16), flags(self.collision + 0x48, 1)
         guest.put(self.swarm + 0x1A0, self.collision), guest.put(self.swarm + 0x12C, self.life)
         self.hers, self.bomb = room(0x90), room(0x2E0)
+        guest.put(self.hers + 0x24, 0xFFFFFFFF)
         self.circle, self.box = room(0x54), room(0x54)
         guest.put(self.circle, 0x6E74E0), guest.put(self.box, 0x6E74B8)
         guest.call(0x101000 | 1, seed)
@@ -254,7 +266,7 @@ class Original:
         elif what == "away":
             c(0x356C54, self.pictures)
         elif what == "begins":
-            c(0x40EA48, self.collision), c(0x3B1A14, self.life), c(0x3E20B4, self.controller), c(0x3E3D74, self.controller)
+            c(0x40EA48, self.collision), c(0x3B1A14, self.life), c(0x3A0A5C, self.attack), c(0x3E20B4, self.controller), c(0x3E3D74, self.controller)
         elif what == "steps":
             which, delta, *place = given[:5]
             now["plays"] = self.samus if which & 1 else 0
@@ -292,6 +304,13 @@ class Original:
                 guest.put(touch, link, 0xFFFFFFFF, *rest[:6]), guest.put(touch + 8 + 0x28, rest[6])
                 guest.put(guest.STACK_TOP - 64, int(bool(how & 16)))
                 c(0x3E143C, self.controller, self.by, self.hers, touch)
+        elif what == "touches":
+            group, damage, most = given
+            guest.put(hit := room(0x80), 0, damage)
+            guest.put(self.of_attack + 0xB8, most)
+            guest.put(hit + 0x54, 0 if group == 0xFF else self.colliders[group] if group < len(self.colliders) else self.hers)
+            c(0x3A0BC4, self.attack, self.samus, hit, 0)
+            say(f"answer {uc.reg_read(guest.R[0])}")
         elif what == "through":
             c(0x3B1CB4, self.life, 0, given[0])
             say(f"through {uc.reg_read(guest.R[0])}")
@@ -459,13 +478,15 @@ def main():
             course.say("on")
             course.say("begins")
             for _ in range(rng.randrange(20, 90)):
-                what = a(("steps", "steps", "steps", "hit", "hit", "hit", "armor", "blow", "through", "numbers"))
+                what = a(("steps", "steps", "steps", "hit", "hit", "hit", "armor", "blow", "through", "numbers", "touches", "touches"))
                 if what == "steps":
                     there = [bits(value(each) + rng.uniform(-900, 900) * a((0, 1))) for each in place]
                     for _ in range(a((1, 1, 3, 12))):
                         course.say("steps", flag(0.9) | a((0, 0, 0, 2)), bits(a((1 / 30, 1 / 30, 1 / 60, 0.2))), *there, a((0, some(10, 900))), *(some(-300, 300) for _ in range(3)))
                 elif what == "through":
                     course.say(what, a((0x8000, 1, 0x8001, 0xFFFF7FFF)))
+                elif what == "touches":
+                    course.say(what, a((*range(groups), *range(groups + 1), 0xFF)), a((some(1, 60), bits(20), 0x7FC00000)), a((0, bits(99), some(1, 200))))
                 elif what == "numbers":
                     course.say(what, rng.randrange(groups + 2))
                 else:

@@ -8,7 +8,7 @@ A swarm is one actor without a model. It is seen as groups of small flat picture
 | "COLLISION", `CBillboardCollisionComponent` | a round collider for each group | `billboard_parts.h` |
 | "LIFE", `CBillboardLifeComponent` | hands each hit to the group that is met | `billboard_parts.h` |
 | "CONTROLLER", `CSwarmControllerComponent`, `CFlockingSwarmControllerComponent` | where the groups go, who of them a hit reaches, how each and the whole end | `swarm_controller.h` |
-| "ATTACK", `CSwarmAttackComponent` | its harm | not ported |
+| "ATTACK", `CSwarmAttackComponent` | its harm | `swarm_attack.h` |
 
 ## What is seen
 
@@ -42,7 +42,13 @@ A creature on the line counts wherever it is in depth. The Plasma Beam goes on, 
 
 At first each group is around the first place of its path, by chance, within 0.8 of the reach that its settings have, and its creatures are around its middle (0x43A85C, 0x5C9F48). The level's script gives a parabite one path for its rest, and two shapes with a path each.
 
-**They stay there.** Not ported: how they flock and turn (0x439CFC, 0x439A64), how they go along a path (0x439300, 0x439778) and attack who is in a shape, also after a hit (0x43AD9C, 0x6A8270), and their harm (0x3A0A0C). So they don't hurt her, and her armor is never touched by them.
+**They stay there.** Not ported: how they flock and turn (0x439CFC, 0x439A64), how they go along a path (0x439300, 0x439778) and attack who is in a shape, also after a hit (0x43AD9C, 0x6A8270). So they hurt her only when she comes to them.
+
+## What a touch does
+
+Each group touches by itself, with its round collider, and hurts as often as it has creatures left: their damage times that number, up to the most that the settings allow (0x3A0BC4). A full group of parabites hurts five times as much as the last of one, and just comes to that most. The rest is as with any creature, [attacks.md](attacks.md): Samus is thrown back and can't be hurt for a while, so a second group doesn't count at once.
+
+**Her Lightning Armor** keeps it off for a part of the plain price. It strikes back along the line of the touch, from where she was met: a creature of that group on the line dies, with all around it. When none is on the line, nobody dies, and the touch costs all the same.
 
 ## What is heard
 
@@ -50,11 +56,11 @@ One loop while more than a share of all is left, another while fewer are; and a 
 
 ## What an electric blow costs
 
-It asks the attack part for the name of its damage, which has its own price ([abilities.md](abilities.md)). Without that part the plain price counts, which is higher.
+It asks the attack part for the name of its damage, which has its own price ([abilities.md](abilities.md)): for parabites a small part of the plain one, and it counts once, however many of them die.
 
 ## Checked
 
-- `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for and the random numbers. Stood in for: what the kinds of controllers have of their own (speed, target), and the effect.
+- `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. Stood in for: what the kinds of controllers have of their own (speed, target), and the effect.
 - `drops`: what a creature leaves. `melee_hits`: whom a blow strikes. `lightning_armor`: that a swarm that is kept off is told.
-- `parabites_in_play`: Area 2's first swarm, with her beams, her blows and a missile, until none is left.
+- `parabites_in_play`: Area 2's first swarm, with her beams, her blows, a missile, their harm and her armor, until none is left.
 - Not compared by themselves: the lists of who a shot has met.

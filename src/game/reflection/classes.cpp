@@ -132,6 +132,7 @@
 #include "game/world/ship_recharge_component.h"
 #include "game/world/smart_object.h"
 #include "game/world/start_point.h"
+#include "game/world/swarm_attack.h"
 #include "game/world/swarm_controller.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/teleporter_component.h"
@@ -450,8 +451,10 @@ std::span<CClass* const> all_classes() {
         &game::CBillboardLifeComponent::s_class,
         &game::CCharClassBillboardComponent::s_class,
         &game::CCharClassFlockingSwarmControllerComponent::s_class,
+        &game::CCharClassSwarmAttackComponent::s_class,
         &game::CCharClassSwarmControllerComponent::s_class,
         &game::CFlockingSwarmControllerComponent::s_class,
+        &game::CSwarmAttackComponent::s_class,
         &game::CSwarmControllerComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
         &game::CBombFanComponent::s_class,

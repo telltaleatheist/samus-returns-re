@@ -56,7 +56,8 @@ class Collider {                                     // @ 0x001D279C
     HandleLink<Collider> m_link;                     // +0x04
     CCollisionComponent* m_part = nullptr;           // +0x08, whose it is; for an entity's only
     std::vector<ColliderListener*> m_listeners;      // +0x0C, who is told when it changes; a list there, 24 bytes
-    StringId m_name;                                 // +0x28, its hash at +0x24
+    // +0x24 not kept, 4 bytes: the number of its row in its part, -1 without one; number_of() looks for it
+    StringId m_name;                                 // +0x28
     Space* m_space = nullptr;                        // +0x2C, that it is in
     uint32_t m_number = kNowhere;                    // +0x30, in the space's m_in_tree, 0 for one that isn't in a tree
     Matrix m_place{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x34

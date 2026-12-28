@@ -32,6 +32,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/scenario.h"
+#include "game/world/swarm_attack.h"
 #include "game/world/swarm_controller.h"
 
 using namespace msr;
@@ -49,6 +50,9 @@ bool heard = false;
 
 struct Life : CBillboardLifeComponent {
     void die(bool with_action, bool by_player) override { std::printf("dies %d %d\n", with_action, by_player); }
+};
+struct Hurts : CLifeComponent {
+    HitResult hit(Hit& hit) override { return std::printf("hurts"), say(hit.m_damage), std::puts(""), HitResult::kCannotBeHurt; }
 };
 struct Controller : CFlockingSwarmControllerComponent {
     using CSwarmControllerComponent::its;
@@ -74,6 +78,9 @@ struct World {
     CBillboardCollisionComponent* colliders = new CBillboardCollisionComponent;
     Life* life = new Life;
     CDropComponent* drops = new CDropComponent;
+    CCharClassSwarmAttackComponent of_attack;
+    CSwarmAttackComponent* attack = new CSwarmAttackComponent;
+    Hurts of_samus;
     Collider hers;
     Bomb bomb;
     Other other;
@@ -84,6 +91,8 @@ struct World {
         for (int i = 0; i < 3; ++i) of_rest[i].name = StringId(names[i]);
         CComponent* const parts[] = {pictures, controller, colliders, life, drops};
         CCharClassComponent* const settings[] = {&of_pictures, &of_controller, &of_rest[0], &of_rest[1], &of_rest[2]};
+        of_attack.name = StringId("ATTACK"), attack->take_settings(&of_attack, false), swarm.add(std::unique_ptr<CComponent>(attack));
+        samus.ways[size_t(Way::kLife)] = &of_samus;
         for (int i = 0; i < 5; ++i) {
             parts[i]->settings = settings[i];
             swarm.add(std::unique_ptr<CComponent>(parts[i]));
@@ -299,7 +308,7 @@ int main() {
         } else if (what == "away") {
             b.put_away();
         } else if (what == "begins") {
-            w.colliders->prepare(), w.life->prepare(), w.controller->prepare(), w.controller->begin_play();
+            w.colliders->prepare(), w.life->prepare(), w.attack->prepare(), w.controller->prepare(), w.controller->begin_play();
         } else if (what == "steps") {
             const uint32_t which = next();
             const float delta = real();
@@ -340,6 +349,12 @@ int main() {
                 touch.m_collider = Handle<Collider>(touched), touch.m_contact = hit.m_contact;
                 w.controller->struck_by_blow(w.by, &w.hers, touch, how & 16);
             }
+        } else if (what == "touches") {
+            const uint32_t group = next();
+            Hit hit;
+            hit.m_damage = real(), w.of_attack.m_most_damage = real();
+            if (const auto& rows = w.colliders->m_rows; group != 0xFF) hit.m_by_collider = group < rows.size() ? rows[group].m_collider.get() : &w.hers;
+            std::printf("answer %d\n", int(w.attack->hurt(w.samus, hit, nullptr)));
         } else if (what == "through") {
             std::printf("through %d\n", int(w.life->lets_through(next(), nullptr)));
         } else if (what == "numbers") {

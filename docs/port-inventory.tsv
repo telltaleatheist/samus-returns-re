@@ -11609,12 +11609,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A0960	152	16	create	792	samus	high	class 00793AF4: create	src/game/world/projectile_movement.cpp CSuperMissileMovement::CSuperMissileMovement	guns super_missiles_in_play	
 003A09F8	4		fields	792	samus	high	class 00793AF4: fields	src/game/world/projectile_movement.h declare	guns super_missiles_in_play	
 003A09FC	16			792	samus	high	class 00793AF4: vtable	src/game/world/projectile_movement.h	super_missiles_in_play	
-003A0A0C	80	4	create	656	enemies	high	class 0078E0B8: create			
-003A0A5C	356	8		656	enemies	high	class 0078E0B8: vtable			
-003A0BC0	4		fields	656	enemies	high	class 0078E0B8: fields			
-003A0BC4	152			656	enemies	high	file 656: between 003A0BC0 and 003A0C5C			
-003A0C5C	24			656	enemies	high	class 0078E0B8: vtable			
-003A0C74	80	4		656	enemies	high	class 0078E0B8: vtable			
+003A0A0C	80	4	create	656	enemies	high	class 0078E0B8: create	src/game/world/swarm_attack.h CSwarmAttackComponent	swarm_controller parabites_in_play	
+003A0A5C	356	8		656	enemies	high	class 0078E0B8: vtable	src/game/world/swarm_attack.cpp CSwarmAttackComponent::prepare	swarm_controller parabites_in_play	
+003A0BC0	4		fields	656	enemies	high	class 0078E0B8: fields	src/game/world/swarm_attack.h CSwarmAttackComponent::declare	swarm_controller parabites_in_play	
+003A0BC4	152			656	enemies	high	file 656: between 003A0BC0 and 003A0C5C	src/game/world/swarm_attack.cpp CSwarmAttackComponent::hurt	swarm_controller parabites_in_play	
+003A0C5C	24			656	enemies	high	class 0078E0B8: vtable	src/game/world/swarm_attack.cpp CSwarmAttackComponent::take_settings	swarm_controller parabites_in_play	
+003A0C74	80	4		656	enemies	high	class 0078E0B8: vtable	src/game/world/swarm_attack.h CSwarmAttackComponent	swarm_controller parabites_in_play	
 003A0CC4	48	4		812	bosses	high	class 007945E8: vtable			
 003A0CF4	64	4	create	812	bosses	high	class 007945E8: create			
 003A0D34	92	4		812	bosses	high	class 007945E8: vtable			
@@ -14164,9 +14164,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042CE40	24	4		528	bosses	high	class 007896D0: sets its vtable			
 0042CE58	16			528	bosses	high	class 007896D0: vtable			
 0042CE68	4			528	bosses	high	class 007896D0: vtable			
-0042CE6C	80	8	create	651	enemies	high	class 0078DE28: create			
-0042CEBC	88	44	fields	651	enemies	high	class 0078DE28: fields			
-0042CF14	16			651	enemies	high	class 0078DE28: vtable			
+0042CE6C	80	8	create	651	enemies	high	class 0078DE28: create	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent	registrations actor_files	
+0042CEBC	88	44	fields	651	enemies	high	class 0078DE28: fields	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
+0042CF14	16			651	enemies	high	class 0078DE28: vtable	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent	registrations actor_files	
 0042CF24	84	4	create	811	bosses	high	class 00794568: create			
 0042CF78	96	44	fields	811	bosses	high	class 00794568: fields			
 0042CFD8	40	4		811	bosses	high	class 00794568: constructor			
@@ -21028,8 +21028,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7ECC	8			341	bosses	high	class 0078277C: accessor	src/game/world/arachnus.cpp CCharClassArachnusAIComponent::declare	registrations actor_files	
 005E7ED4	24	4		741	graphics-engine	high	class 00791DFC: accessor	src/game/world/scene_model_animation.h name	registrations	
 005E7EEC	60			741	graphics-engine	high	class 00791DFC: accessor	src/game/world/scene_model_animation.cpp animate	plants_in_play	
-005E7F28	8			651	enemies	high	class 0078DE28: accessor			
-005E7F30	8			651	enemies	high	class 0078DE28: accessor			
+005E7F28	8			651	enemies	high	class 0078DE28: accessor	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
+005E7F30	8			651	enemies	high	class 0078DE28: accessor	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
 005E7F38	44	12		811	bosses	high	class 00794568: accessor			
 005E7F64	76	8		811	bosses	high	class 00794568: accessor			
 005E7FB0	8			635	collision	high	class 0078D58C: accessor			

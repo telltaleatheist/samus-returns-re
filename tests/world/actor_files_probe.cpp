@@ -36,6 +36,7 @@
 #include "game/world/gamma_movement.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/scene_model_animation.h"
+#include "game/world/swarm_attack.h"
 #include "game/world/swarm_controller.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
@@ -173,6 +174,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassAttackComponent*>(&part))
         std::printf(" %s %s %08x %d %d %d %d %d %s %s %s %s", p->m_damage.c_str(), p->source(), p->m_source.kinds, p->m_without_turn, p->m_turns_to_collider, p->m_without_reaction, p->m_always_reacts,
                     int(p->m_effect), p->m_down.c_str(), p->m_up.c_str(), p->m_front.c_str(), p->m_back.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassSwarmAttackComponent*>(&part)) std::printf(" %08x", bits(p->m_most_damage));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAttackComponent*>(&part)) std::printf(" %08x %08x %s", bits(p->m_damage_every), bits(p->m_dies_after), p->m_cloud.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassPersistenceComponent*>(&part)) std::printf(" %s %s %s %s", p->m_truth.c_str(), p->m_count.c_str(), p->m_number.c_str(), p->m_section.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
