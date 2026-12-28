@@ -711,7 +711,7 @@ int main() {
                 for (uint32_t left = step.a; left; left /= 4) gun->m_hears.m_messages.push_back({.action = PlayerAction::kFire, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 for (uint32_t left = step.b; left; left /= 4) gun->m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
-            case 'Z': gun->step(read_one<float>()); break;
+            case 'Z': gun->CGunComponent::step(read_one<float>()); break;   // what all guns do, as the original's here; her own on top of it is in spin_attack
             case 'q': {                                           // what waits is fired, and all shots fly
                 const auto delta = read_one<float>();
                 const float speed = movement->real_speed.y;
