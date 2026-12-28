@@ -17,6 +17,7 @@ app.window_title,"The window's title. The name of the game stays as it is.","Met
 app.main_menu,"For the log, at the end of a run. {state} is the number of the main menu's state in the original; 12 is the title.","The main menu was in state {state}."
 app.drawn,"For the log. {drawn} and {refused} are numbers of pieces of the picture, over the whole run.","Pieces of the picture drawn: {drawn}. Left out: {refused}."
 app.draws_failed,"For the log. {count} is a number of pieces of the picture; {detail} is the system's own words.","The graphics card refused {count} pieces of the picture. ({detail})"
+app.no_sound,"In the log, once, when the computer has nothing to play sound with. {detail} is the system's own words.","There is no sound, as I can't use this computer's sound device. The game goes on without it. ({detail})"
 app.no_picture,{detail} is the system's own words.,"I can't draw on this computer's graphics card. ({detail})"
 app.picture_of_what,"--picture and --frames are typed as they are.","--picture needs --frames <count> too: the picture after that many frames is saved."
 app.press_when,"--press, --frames and --window are typed as they are.","--press needs --frames <count> too, and no --window."

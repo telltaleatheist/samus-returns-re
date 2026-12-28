@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/collision/shape.h"
 #include "game/data/file_reader.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/area_components.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -169,13 +170,12 @@ void read_music_area(data::FileReader& from, EntityLists& lists, Scenario& to) {
 
 }  // namespace
 
-// Left out: the sounds that it names aren't loaded (0x001B1A7C).
 bool read_level_sounds(data::Bytes file, EntityLists& lists, Scenario& to) {
     data::FileReader from(file);
     from.skip(8);
     counted(from, [&] {                                              // @ 0x0019D460
         const char* const name = from.text();
-        if (from.good()) to.m_sounds.emplace_back(name);
+        if (from.good()) load_sound(to.m_sounds.emplace_back(name));
     });
     counted(from, [&] { read_placed_sound(from, lists, to); });
     counted(from, [&] { read_sound_area(from, lists, to); });

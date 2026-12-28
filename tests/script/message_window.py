@@ -52,7 +52,7 @@ def plays():
     """The two sounds of the answers are played once."""
     if text_at(word(word(arg(3)))) in ("gui/hud_energytuto.wav", "gui/hud_typingtext.wav", "actors/samus/lifealarm_000.wav", "actors/samus/lifealarm_01.wav"):
         return over_and_over()
-    out.append(f"not ported 16c948 {ms.sound_told(None)}\n")
+    out.append(f"call 16c948 {ms.sound_told(None)}\n")
     return 0
 
 

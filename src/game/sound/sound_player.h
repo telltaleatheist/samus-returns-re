@@ -3,7 +3,6 @@
 #pragma once
 #include <array>
 #include <cstdint>
-#include <map>
 #include <memory>
 #include <vector>
 
@@ -59,10 +58,10 @@ class SoundPlayer {
 
     // A class's or a level's effect, before it can be heard. Whoever loads one unloads it. False: no such file.
     bool load(resource::ResourceManager& from, const StringId& file);   // 0x001B1A7C
-    // It goes with the last who loaded it; one that is still heard then stays until all are unloaded. False: it isn't loaded.
+    // It goes with the last who loaded it; one that is still heard then stays until end_all. False: it isn't loaded.
     bool unload(const StringId& file);          // 0x0051C578
-    // Ends every effect and forgets every file. Not `also_heard`: those that are heard go on, and only what waits to be forgotten goes.
-    void unload_all(bool also_heard);           // 0x001511E0
+    // What waits to be forgotten goes. `also_heard`: every effect ends; else those that are heard go on. `and_files`: they end too, and every file is forgotten.
+    void end_all(bool also_heard, bool and_files);   // 0x001511E0
 
     SoundId begin(const Effect& what, float now);   // the same everywhere. `now`: the game's clock. 0: refused. 0x0016C948
     // At a place: whole up to `near`, gone from `far` on. With `far` below `near` it is the same everywhere. 0x001B1CA8
@@ -87,6 +86,7 @@ class SoundPlayer {
     void step(float delta);                     // 0x0051D620
     bool m_goes_on = true;                      // +0x1EE6: no loading screen is up. Else a step only clears away what is over
 
+    void (*on_not_loaded)(const StringId& file) = nullptr;   // ours alone, for the log: it was asked for in vain
     // For tests and the ones who look: how many are heard.
     size_t heard() const { return m_heard.size(); }
 
@@ -160,7 +160,6 @@ class SoundPlayer {
     void set_voice_volume(Voice& voice, float volume);        // 0x001BA174
     void set_voice_sides(Voice& voice, float left, float right);   // 0x001BA1E8
     void set_voice_filter(Voice& voice, int32_t hertz, bool on);   // 0x0059A758
-    void give_back(const Loaded* file, bool all_uses);
 
     audio::Mixer& m_mixer;
     std::array<Voice, 16> m_voices;             // +0x04

@@ -47,6 +47,11 @@ struct ViewSettings {
     int ride_ground = 55;                  // how much its background hides
 };
 
+// How the game's sound comes out.
+struct SoundSettings {
+    int ahead = 70;   // so much is mixed before it is heard, in milliseconds
+};
+
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
     int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
@@ -55,6 +60,7 @@ struct Settings {
     MessagePlace messages;      // [messages]
     MapSettings map;            // [map]
     ViewSettings view;          // [view]
+    SoundSettings sound;        // [sound]
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,

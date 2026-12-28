@@ -7,6 +7,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/shared_effects.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/level_loading_steps.h"
@@ -25,7 +26,9 @@ CAnimatedCameraCtrl* filmed_controller(const CCameraComponent& camera) {
 
 }  // namespace
 
-void stop_level_sounds() { leave_out("the end of the sounds (0x001511E0)"); }
+void stop_level_sounds() {
+    if (g_sounds) g_sounds->end_all(true, false);
+}
 void delete_entities_going() { game_entities().delete_those_going(); }
 
 void let_effects_go() { shared_effects().end_all(); }

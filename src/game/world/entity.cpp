@@ -10,6 +10,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/script/arguments.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_classes.h"
 #include "game/world/attack_turns.h"
@@ -126,6 +127,7 @@ CEntity::~CEntity() {
         delete first;
     }
     if (!actor_class) return;
+    for (const StringId& sound : actor_class->sounds) unload_sound(sound);
     if (g_actor_classes)
         g_actor_classes->let_go(*actor_class);
     else
@@ -370,7 +372,7 @@ CEntity* make_new(EntityLists& lists, const char* name, CCharClass* of, uint8_t 
             told.call.arguments.move_to(told.start);
             entity->call(told.call);
         }
-    // Left out: the class's sounds are loaded here (0x001B1A7C).
+    for (const StringId& sound : of->sounds) load_sound(sound);
     if (flags & kBeginsPlay) entity->pre_begin_play();
     return entity;
 }

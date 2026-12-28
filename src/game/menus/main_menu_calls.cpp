@@ -1,7 +1,6 @@
 #include "game/menus/main_menu_calls.h"
 
 #include <cstdio>
-#include <utility>
 
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
@@ -9,6 +8,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/script/arguments.h"
 #include "game/script/report.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -29,40 +29,82 @@ void report_menu_call(uint32_t function, const std::string& with) {
     script::report(script::Report::kMenuNotPorted, address, with, function);
 }
 
-void play_menu_sound(const char* file) { report_menu_call(0x16C948, file); }
+namespace {
+
+sound::SoundId typing_sound = 0;
+
+std::string as_text(float number) {
+    char text[16];
+    std::snprintf(text, sizeof text, "%g", double(number));
+    return text;
+}
+
+sound::Effect menu_effect(const char* file, float loudness, bool repeats) {
+    sound::Effect effect;
+    effect.file = StringId(file), effect.volume = loudness, effect.group = sound::kMenus, effect.repeats = repeats;
+    return effect;
+}
+
+}  // namespace
+
+void play_menu_sound(const char* file) {
+    note(0x16C948, file);
+    begin_sound(menu_effect(file, 1, false));
+}
+
 void fill_gallery_numbers(CLowerScreenMenu&) {}
 
 bool start_typing_sound() {
-    report_menu_call(0x16C948, "gui/hud_typingtext.wav 0.5 over and over");   // of 0x00755A5C
-    return true;
+    note(0x16C948, "gui/hud_typingtext.wav 0.5 over and over");   // of 0x00755A5C
+    typing_sound = begin_sound(menu_effect("gui/hud_typingtext.wav", 0.5f, true));
+    return typing_sound != 0;
 }
 
-void stop_typing_sound() { note(0x1B237C, ""); }
+void stop_typing_sound() {
+    note(0x1B237C, "");
+    if (g_sounds) g_sounds->stop(typing_sound);
+    typing_sound = 0;
+}
 
 void LoopedMenuSound::play(const char* file, float loudness) {
-    char as_text[16];
-    std::snprintf(as_text, sizeof as_text, "%g", double(loudness));
-    if (std::exchange(m_plays, true)) note(0x19BB6C, as_text);
-    else report_menu_call(0x16C948, std::string(file) + " " + as_text + " over and over");
+    if (sound_is_heard(m_sound)) {
+        note(0x19BB6C, as_text(loudness));
+        if (g_sounds) g_sounds->set_volume(m_sound, loudness);
+        return;
+    }
+    note(0x16C948, std::string(file) + " " + as_text(loudness) + " over and over");
+    m_sound = begin_sound(menu_effect(file, loudness, true));
 }
 
 void LoopedMenuSound::play_at(const char* file, float pitch) {
-    char as_text[16];
-    std::snprintf(as_text, sizeof as_text, "%g", double(pitch));
-    if (std::exchange(m_plays, true)) note(0x19BC68, as_text);
-    else report_menu_call(0x16C948, std::string(file) + " 1 over and over at " + as_text);
+    if (sound_is_heard(m_sound)) {
+        note(0x19BC68, as_text(pitch));
+        if (g_sounds) g_sounds->set_pitch(m_sound, pitch);
+        return;
+    }
+    note(0x16C948, std::string(file) + " 1 over and over at " + as_text(pitch));
+    sound::Effect effect = menu_effect(file, 1, true);
+    effect.pitch = pitch;
+    m_sound = begin_sound(effect);
 }
 
 void LoopedMenuSound::fade() {
-    if (std::exchange(m_plays, false)) note(0x1E490C, "0.25");
+    if (!sound_is_heard(m_sound)) return;
+    note(0x1E490C, "0.25");
+    if (g_sounds) g_sounds->fade_out(m_sound, 0.25f);   // and is still this one until it is over
+    else m_sound = 0;
 }
 
 void LoopedMenuSound::stop() {
-    if (std::exchange(m_plays, false)) note(0x1B237C, "");
+    if (!sound_is_heard(m_sound)) return;
+    note(0x1B237C, "");
+    if (g_sounds) g_sounds->stop(m_sound);
+    m_sound = 0;
 }
 
 void choose_menu_music(bool on, bool at_title, bool with_tune) {
     note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));
+    if (g_sounds) g_sounds->silence_groups(1u << sound::kEffects, on);   // the scene behind the menu
 }
 
 void play_menu_tune(const char* name) { note(0x1B5CB0, name); }

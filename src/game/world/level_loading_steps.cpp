@@ -1,4 +1,5 @@
 #include "game/world/fx_component.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/husks.h"
 #include "game/world/level_loading_steps.h"
 
@@ -465,7 +466,9 @@ void turn_scenery_on() {
     const float black[3] = {0, 0, 0};
     g_game->m_first_fade.fade_in(0.033f, 1.0f, 0.25f, black);
 }
-void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
+void let_sound_groups_go_on() {
+    if (g_sounds) g_sounds->silence_groups((1u << sound::kGroups) - 1, false);
+}
 void show_level_camera(const String& name) {
     CCameraComponent* const camera = game_camera(game_entities());
     if (CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(name.c_str())); camera && wanted) camera->show(*wanted, true, true, true);
@@ -476,7 +479,7 @@ void start_player_music() {
     if (a_player_is_there()) leave_out("the music for the player (0x001544DC)");
 }
 
-void hold_level_sounds() { leave_out("the holding of the sounds (0x0016CBF4)"); }
+void hold_level_sounds() { leave_out("the holding of the streams (0x0016CBF4)"); }
 
 // --- the start ---
 

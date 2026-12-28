@@ -74,7 +74,8 @@ target_include_directories(msr_clock PUBLIC src)
 # The mixer: no sound device in here (docs/audio.md).
 add_library(msr_audio STATIC
   src/platform/audio/adpcm.cpp
-  src/platform/audio/mixer.cpp)
+  src/platform/audio/mixer.cpp
+  src/platform/audio/step_sound.cpp)
 target_include_directories(msr_audio PUBLIC src)
 
 # What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as
@@ -326,6 +327,7 @@ add_library(msr_game STATIC
   src/game/world/camera_shapes.cpp
   src/game/world/character_movement.cpp
   src/game/world/collision_component.cpp
+  src/game/sound/game_sounds.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/entity_for_scripts.cpp
@@ -488,6 +490,7 @@ target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
+  src/platform/audio/sound_output.cpp
   src/platform/fs/folders.cpp
   src/platform/fs/game_code.cpp
   src/platform/fs/sha1.cpp
@@ -633,6 +636,13 @@ add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.
 target_link_libraries(input_steps_probe PRIVATE msr_game)
 add_executable(mixer_test EXCLUDE_FROM_ALL tests/audio/mixer_test.cpp)
 target_link_libraries(mixer_test PRIVATE msr_platform)
+add_executable(step_sound_test EXCLUDE_FROM_ALL tests/audio/step_sound_test.cpp)
+target_link_libraries(step_sound_test PRIVATE msr_audio)
+add_executable(heard_in_play_probe EXCLUDE_FROM_ALL tests/audio/heard_in_play_probe.cpp src/app/made_up_input.cpp src/app/run_game.cpp)
+target_link_libraries(heard_in_play_probe PRIVATE msr_data msr_platform)
+target_compile_definitions(heard_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(sound_output_test EXCLUDE_FROM_ALL tests/audio/sound_output_test.cpp)
+target_link_libraries(sound_output_test PRIVATE msr_platform)
 add_executable(sound_player_probe EXCLUDE_FROM_ALL tests/audio/sound_player_probe.cpp)
 target_link_libraries(sound_player_probe PRIVATE msr_data)
 add_executable(wave_files_probe EXCLUDE_FROM_ALL tests/audio/wave_files_probe.cpp)

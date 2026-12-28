@@ -33,7 +33,7 @@ def plays():
     put(at, at, 7)
     put(arg(0), at, 7)
     at_pitch = f" at {ms.as_g(ms.arm.UC_ARM_REG_S1)}" if "energytuto" in file else ""
-    out.append(f"not ported 16c948 {file} {volume} over and over{at_pitch}\n")
+    out.append(f"call 16c948 {file} {volume} over and over{at_pitch}\n")
     return 0
 
 

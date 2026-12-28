@@ -98,7 +98,7 @@ SoundPlayer::SoundPlayer(audio::Mixer& mixer) : m_mixer(mixer) {
 }
 
 SoundPlayer::~SoundPlayer() {
-    unload_all(true);
+    end_all(true, true);
     m_mixer.set_event_callback(nullptr, nullptr);
     for (const Voice& each : m_voices) m_mixer.free_voice(each.voice);
 }
@@ -144,14 +144,15 @@ bool SoundPlayer::unload(const StringId& file) {
     return true;
 }
 
-void SoundPlayer::unload_all(bool also_heard) {
+void SoundPlayer::end_all(bool also_heard, bool and_files) {
+    also_heard |= and_files;
     for (Handle& each : m_handles) {                 // 0x001513DC
         if (!each.used || (!also_heard && std::ranges::find(m_playing, &each) != m_playing.end())) continue;
         remove(*each.sound);
         free_handle(each);
     }
-    if (also_heard) {
-        m_playing.clear();
+    if (also_heard) m_playing.clear();
+    if (and_files) {
         for (const std::unique_ptr<Loaded>& each : m_files)
             for (int uses = each->resource->uses(); uses > 0; --uses) m_resources->give_back(each->resource);
         m_files.clear();
@@ -189,7 +190,10 @@ SoundId SoundPlayer::begin(const Effect& what, const Vector3* at, float near, fl
     if (!m_limits.allows(limited_as) || !(group.between <= now - group.last_began)) return 0;
     group.last_began = now;
     const auto file = std::ranges::find(m_files, what.file, &Loaded::name);
-    if (file == m_files.end()) return 0;
+    if (file == m_files.end()) {
+        if (on_not_loaded) on_not_loaded(what.file);
+        return 0;
+    }
     Handle* const handle = new_handle(**file);
     if (!handle) return 0;
     Sound& sound = *handle->sound;
@@ -205,7 +209,7 @@ SoundId SoundPlayer::begin(const Effect& what, const Vector3* at, float near, fl
     sound.held = m_held >> what.group & 1;
     if (!give_voice(sound, what.repeats)) {
         // Without a voice: this also takes one off its name's count, though it was never on it. One without a place keeps its handle and its sound
-        // until unload_all; that ends by itself, as with eight lost there are no more handles than voices.
+        // until end_all; that ends by itself, as with eight lost there are no more handles than voices.
         if (at) end(*handle);
         return 0;
     }

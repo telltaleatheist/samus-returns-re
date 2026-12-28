@@ -60,9 +60,9 @@ void finish_save_or_load();                    // 0x00116CB0
 enum SoundGroup : unsigned { kSoundGroup0 = 0, kSoundGroup5 = 5 };
 float sound_volume(SoundGroup group);          // the sound player's +0x1D70, a float for each: the volume now
 void set_sound_volume(SoundGroup group, float volume, float seconds);   // 0x0013AF84
-void pause_sound_group(SoundGroup group);      // 0x0013B028
-void resume_sound_group(SoundGroup group);     // 0x0051D434
-void pause_sounds(bool paused);                // 0x001274E8, with 1: the player's flag for all of one kind (?)
+void pause_sound_group(SoundGroup group);      // 0x0013B028. Only streams, which ours has none of yet
+void resume_sound_group(SoundGroup group);     // 0x0051D434. The same
+void pause_sounds(bool paused);                // 0x001274E8: those of group 0 stand still
 void set_music_volume(float volume);           // 0x0013CF08, of the object at 0x0076F2C8, unless its +0x4ED is set
 void let_music_volume_change();                // clears that +0x4ED
 

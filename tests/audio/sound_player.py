@@ -263,8 +263,8 @@ def original(words):
         return call(0x1B1A7C, GAME, name_at(given_with[0]), name_at(given_with[0]))
     elif what == "unload":
         return call(0x51C578, GAME, name_at(given_with[0]))
-    elif what == "unload_all":
-        call(0x1511E0, GAME, 0, number(0))
+    elif what == "end_all":
+        call(0x1511E0, GAME, number(0), number(1))
     elif what in ("begin", "begin_at"):
         file, limited_as = name_at(given_with[0]), name_at(given_with[1])
         volume, pitch, fade, group, repeats, now = (number(i) for i in range(2, 8))
@@ -437,9 +437,11 @@ class Draw:
             return "load " + rng.choice(FILES)
         if kind < 0.99:
             return "unload " + rng.choice(FILES)
+        if rng.random() < 0.6:
+            return "end_all 1 0"
         self.next = ["load " + name for name in FILES]
         # A file that is unloaded but still heard: there the original gives back what it plays from, and ours waits.
-        return f"unload_all {1 if self.leaving else rng.randrange(2)}"
+        return f"end_all {rng.randrange(2)} {1 if self.leaving else rng.randrange(2)}"
 
 
 def main():

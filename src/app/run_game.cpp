@@ -32,6 +32,7 @@
 #include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 #include "game/world/level_loading_steps.h"
@@ -64,7 +65,7 @@ void take_events(PcInput& input, OverGame* over) {
 }  // namespace
 
 RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up, const MapSettings& map, const ViewSettings& view_settings,
-                   OverGame* over) {
+                   OverGame* over, audio::SoundDevice* sound_device, const SoundSettings& sound_settings) {
     crt::set_game_float_mode();
     file::Registry& files = packed_files.devices;
 
@@ -102,6 +103,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_clock = &clock;
     clock.restart();
     const auto resources = resource::start_resources(&files);
+    game::GameSound sound(files, *resources, sound_device, sound_settings.ahead);
     auto shared_animations = std::make_unique<game::SharedAnimations>(*resources);   // the original makes these two at their first use
     game::g_shared_animations = shared_animations.get();
     game::AnimationTreeFiles animation_trees(files);
@@ -157,6 +159,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     if (over) game::g_open_controls_page = [over] { over->open(); };
     bool lay_over = false;           // at the step before: the game itself may open it since
     game::run_main_loop(game::run_frame, [&] {
+        sound.step();
         do {   // the whole map holds the game still, also as a Teleport Station is chosen on it, and so does what is over all: its next frame comes once they are closed
             one_view->step(*map_view);   // by what was just drawn, before it is shown
             wait_for_step(pacer, host);
@@ -173,6 +176,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             if (was_held && !held())
                 input.game_goes_on();   // what closes them is no jump and no shot
             lay_over = over && over->holds_game();
+            if (held())
+                sound.hold();
             if (pacer.steps_taken() == frames)
                 request_close();
         } while (held() && !close_requested());

@@ -26,6 +26,9 @@ constexpr const char* kGamepadName = "name";
 constexpr const char* kVideo = "video";
 constexpr const char* kVsync = "vsync";
 constexpr const char* kMessages = "messages";
+constexpr const char* kSound = "sound";
+constexpr const char* kAhead = "ahead";
+constexpr int kLeastAhead = 45, kMostAhead = 500;
 constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
@@ -40,6 +43,10 @@ constexpr const char* kVideoSection =
     "[video]\n"
     "# true: each picture waits for the screen's refresh, so none is torn. false: it is shown at once.\n"
     "vsync = true\n";
+constexpr const char* kSoundSection =
+    "\n"
+    "[sound]\n"
+    "# How much of the sound is ready before it is heard, in milliseconds, 45 to 500. If the sound crackles or stops for moments, try more; with less it comes sooner.\n";
 constexpr const char* kMessagesSection =
     "\n"
     "# The window at the bottom of the view with a message that teaches you something.\n"
@@ -224,7 +231,7 @@ std::string control_line(const char* name, const std::vector<std::string>& value
 
 std::string default_file() {
     const ControlSettings standard;
-    std::string text = std::string(kGameSection) + kVideoSection + kMessagesSection;
+    std::string text = std::string(kGameSection) + kVideoSection + kSoundSection + kAhead + " = " + std::to_string(SoundSettings{}.ahead) + "\n" + kMessagesSection;
     for (const PlaceSetting& p : kPlaces)
         text += std::string("# ") + p.comment + "\n" + p.name + " = " + std::to_string(MessagePlace{}.*p.value) + "\n";
     text += kMapSection;
@@ -461,9 +468,10 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const PlaceSetting* const place = place_named(table, read.name);
             const MapSetting* const map = map_named(table, read.name);
             const bool small = table == kMapTable && read.name == kSmall;
+            const bool ahead = table == kSound && read.name == kAhead;
             const ViewSetting* const view = view_named(table, read.name);
             bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
-            if (!dump && !vsync && !language && !place && !map && !small && !view && !view_switch && !is_control_setting(table, read.name))
+            if (!dump && !vsync && !language && !place && !map && !small && !ahead && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -477,6 +485,8 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_switch(line, read, at, key, view_switch, problems);
             else if (small)
                 read_switch(line, read, at, key, &settings.map.small, problems);
+            else if (ahead)
+                read_whole_number(line, read, at, key, kLeastAhead, kMostAhead, &settings.sound.ahead, problems);
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
             else if (language)

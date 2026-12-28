@@ -1,0 +1,46 @@
+#include "game/sound/game_sounds.h"
+
+#include <string>
+
+#include "game/engine/game_clock.h"
+#include "game/file/devices.h"
+#include "game/world/component.h"
+#include "platform/clock/step_pacer.h"
+
+namespace msr::game {
+
+using sound::Effect;
+using sound::SoundId;
+
+sound::SoundPlayer* g_sounds = nullptr;
+static resource::ResourceManager* sound_files = nullptr;
+
+static float now() { return g_clock ? g_clock->m_total : 0; }
+
+SoundId begin_sound(const Effect& what) { return g_sounds ? g_sounds->begin(what, now()) : 1; }
+SoundId begin_sound_at(const Effect& what, const Vector3& at, float near, float far) { return g_sounds ? g_sounds->begin_at(what, at, near, far, now()) : 1; }
+bool sound_is_heard(SoundId sound) { return g_sounds ? g_sounds->is_heard(sound) : sound != 0; }
+
+void load_sound(const StringId& file) {
+    if (g_sounds && !g_sounds->load(*sound_files, file)) log_once(std::string("A sound's file isn't there: ") + file.c_str());
+}
+
+void unload_sound(const StringId& file) {
+    if (g_sounds) g_sounds->unload(file);
+}
+
+GameSound::GameSound(const file::Registry& files, resource::ResourceManager& resources, audio::SoundDevice* device, int ahead_milliseconds)
+    : m_player(m_mixer), m_steps(m_mixer, device, ahead_milliseconds, int(kStepsPerSecond)) {
+    file::FilePtr limits;
+    if (files.open_file("system/snd/soundlimits.blsnd", &limits)) m_player.start(limits->bytes());
+    m_player.on_not_loaded = [](const StringId& file) { log_once(std::string("A sound was asked for that isn't loaded: ") + file.c_str()); };
+    sound_files = &resources;
+    g_sounds = &m_player;
+}
+
+GameSound::~GameSound() {
+    g_sounds = nullptr;
+    sound_files = nullptr;
+}
+
+}  // namespace msr::game

@@ -1,14 +1,16 @@
 # Sound
 
-What plays the game's sound on a PC, and how the original does it. So far ours is the mixer, which makes samples in a buffer, the
-reader of the game's sound files and the player of its effects. The game itself is still silent: nothing in it calls them, and no sound device is opened.
+What plays the game's sound on a PC, and how the original does it. The menus are heard so far; Samus, creatures, doors and music aren't yet.
 
 | file | what |
 |---|---|
 | `src/platform/audio/adpcm` | one sample of DSP-ADPCM, the 3DS's 4-bit format |
 | `src/platform/audio/mixer` | the 3DS's sound processor (the DSP) done on the CPU: 24 voices, filters, the main mix, two aux buses |
+| `src/platform/audio/step_sound` | how much of it is mixed in each step of the game |
+| `src/platform/audio/sound_output` | the computer's sound device, through SDL |
 | `src/game/sound/wave_file` | the game's sound files, and what a voice plays of one |
 | `src/game/sound/sound_player` | the game's effects: what is asked for, refused, and heard by which voice |
+| `src/game/sound/game_sounds` | the game's one player, and how the rest of the game asks it for a sound |
 | `tools/sound_to_wav.py` | one sound of your own dump, by our mixer, into a WAV file outside the repository |
 
 **Where it comes from:** the A Link Between Worlds rebuild, by the same author, MIT. The mixer's interface, the order of a frame's steps
@@ -73,7 +75,7 @@ A callback runs inside the call that caused it. It may queue a buffer; it may no
 All of it is in `SoundPlayer`. What it does that one wouldn't expect, each compared with the original:
 
 - **It begins a step late.** A new effect is silent until the sound processor has begun it, and then until the game's next step gives it its volume.
-- **Without a free voice**, one that is the same everywhere keeps its handle and its sound until the level's sounds are unloaded. No more than
+- **Without a free voice**, one that is the same everywhere keeps its handle and its sound until the level's sounds end. No more than
   eight can be lost: then there are as few handles as voices, and the next is refused before that. One at a place gives both back, and takes one off its name's count, where it never was.
 - **A file that loops, asked for once, isn't heard:** nn::snd turns it down. A file that doesn't loop, asked to go on, is played whole again and again.
 - **One with a length that is to come in slowly** is over at once.
@@ -85,7 +87,7 @@ All of it is in `SoundPlayer`. What it does that one wouldn't expect, each compa
 farther away it ends. The side it is on takes up to 0.6 from the other ear (0x598C94). Where the ear is: [placed-sounds.md](placed-sounds.md).
 
 **Loading** (0x1B1A7C): a class's or a level's effects, by name: `.wav` becomes `.bcwav`. Unloading is 0x51C578; the file of one that is still heard stays until
-all are unloaded (0x1511E0).
+0x1511E0. That one has two flags: end every effect, and forget every file too. As a level or its files change it only does the first, so what is loaded stays loaded.
 
 ## Groups
 
@@ -137,9 +139,19 @@ loop's. All on the cartridge are ADPCM. 46 streams loop but just one effect: oth
 ## What the original does at the same time
 
 Six threads, with two locks: one keeps nn::snd's beat (0x59B9F8), one steps the streams on each frame of the DSP's (0x59BB00), four read the
-streams' files (0x59BA84). Ours needs none of them. The proposal: the game's step does all three, one after the other, and mixes as many
-frames as time has passed, a little ahead of what is heard. A stream's file is in memory already, so its next piece is there at once.
-Then tests hear the same every time. The price: a step that takes longer than what was mixed ahead is a gap in the sound.
+streams' files (0x59BA84). Ours needs none of them.
+
+## Mixing in the step
+
+After each step of the game, 30 in a second, ours mixes as many of the DSP's frames as it takes to have **70 ms ready** (`[sound] ahead` in the
+settings), and never more. Without a device, as in tests, it mixes as much as a step lasts, so tests hear the same every time.
+
+- **Why 70:** a step comes every 33 ms, the device takes about 11 ms at a time, and what is left, 26 ms, is how late a step may be: more than one picture of a 60 Hz screen.
+- **What it costs:** 16 voices, all with ADPCM and the filter, take 0.35 ms of a step's 33 on an M-series Mac (`step_sound` prints it).
+- **A step that takes longer,** as when a level loads: what was ready is heard to its end, then the last sample goes down to silence in 5 ms, so it doesn't click. The step after
+  it mixes 70 ms again and no more. So nothing piles up, and each sound goes on where it stopped.
+- **While the game stands still** under the whole map or the page of the controls, the sound goes in 5 ms and comes back in 5 ms, where it was.
+- **The device** is SDL's for playing, and SDL follows when the player chooses another. Only the game in its window opens one. Without any the log says so once and the game goes on.
 
 ## How much there is
 
@@ -162,11 +174,15 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 ## Not here yet
 
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
-- The game's own calls that feed the voices, and the output to a device.
+- The music and all other streams, and most of the game's calls: each is "Left out" at its place.
 
 ## Tests
 
 - `mixer`: the rules, on samples worked out by hand.
+- `step_sound`: by a made-up device, how much each step mixes, the long step and the standing still; and how long mixing takes.
+- `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
+- `heard_in_play`: the game from its start, without a device: silence at the title, and the buttons in the mixed samples. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
+  many steps, too: `heard_in_play_probe 40:a,70:a 120`.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the
   original is told as our mixer has it.

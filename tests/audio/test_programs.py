@@ -1,7 +1,10 @@
-"""The sound's test programs. None opens a sound device."""
+"""The sound's test programs. None opens a sound device but sound_output, and that one SDL's dummy, which plays nothing."""
 from harness.program import program
 
 program("mixer", target="mixer_test")
+program("step_sound", target="step_sound_test")
+program("sound_output", target="sound_output_test")
+program("heard_in_play", target="heard_in_play_probe", needs=["MSR_DUMP"])
 program("sound_player", target="sound_player_probe", script="tests/audio/sound_player.py", files=["tests/audio/cwav.py", "tests/harness/original.py"],
         needs=["MSR_CODE_BIN"])
 program("wave_files", target="wave_files_probe", script="tests/audio/wave_files.py", files=["tests/audio/cwav.py", "tests/harness/original.py"], needs=["MSR_CODE_BIN"])

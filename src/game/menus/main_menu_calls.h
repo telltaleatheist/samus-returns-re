@@ -5,6 +5,7 @@
 #include <string>
 
 #include "game/base/string_id.h"
+#include "game/sound/sound_player.h"
 
 namespace msr::game {
 
@@ -15,7 +16,7 @@ void report_menu_call(uint32_t function, const std::string& with = {});
 
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
 void play_menu_sound(const char* file);               // 0x0016C948
-bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays
+bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays. One at a time
 void stop_typing_sound();                            // 0x001B237C
 // A sound that goes on until it is stopped.
 class LoopedMenuSound {
@@ -26,7 +27,7 @@ class LoopedMenuSound {
     void fade();                                     // stops within a quarter of a second. 0x001E490C
 
  private:
-    bool m_plays = false;
+    sound::SoundId m_sound = 0;
 };
 void choose_menu_music(bool on, bool at_title, bool with_tune = true);   // 0x004C1570
 void play_menu_tune(const char* name);               // 0x001B5CB0

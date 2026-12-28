@@ -9,6 +9,7 @@
 #include "game/menus/main_menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/component.h"
 
 namespace msr::game {
@@ -192,10 +193,13 @@ void CLowerScreenMenu::press_play() {
     go_to_state(35, true, false);
 }
 
-// The sound's part of it does nothing yet: besides what is called here, all of it goes down to nothing in 0.4 seconds (+0x1D70 to +0x1DA0 of the player).
 // Without a game, but not by Play: one that is started over.
 void CLowerScreenMenu::start_game() {
     report_menu_call(0x1510D8, "0 1");
+    if (g_sounds) {
+        g_sounds->silence_groups(1u << sound::kEffects, false);
+        g_sounds->set_group_volume(sound::kEffects, 0, 0.4f);
+    }
     call_51D388(false);
     report_menu_call(0x172CA4, "1 12");
     if (!g_game->find_mode(String("MAINMENU"))) return;

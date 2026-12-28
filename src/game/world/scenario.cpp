@@ -10,6 +10,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 
@@ -98,6 +99,7 @@ void Scenario::empty() {
 
 Scenario::~Scenario() {
     empty();
+    for (const StringId& sound : m_sounds) unload_sound(sound);
     if (m_lists->m_scenario == this) m_lists->m_scenario = nullptr;
 }
 

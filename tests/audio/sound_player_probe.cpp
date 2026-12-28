@@ -135,8 +135,9 @@ int main() {
             answer = player->load(*resources, StringId(word().c_str()));
         } else if (what == "unload") {
             answer = player->unload(StringId(word().c_str()));
-        } else if (what == "unload_all") {
-            player->unload_all(number() != 0);
+        } else if (what == "end_all") {
+            const bool also_heard = number() != 0;
+            player->end_all(also_heard, number() != 0);
         } else if (what == "begin" || what == "begin_at") {
             Effect effect;
             effect.file = StringId(word().c_str());

@@ -743,7 +743,7 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
 - **A state that isn't ported isn't gone to.** `CLowerScreenMenu::can_go_to` looks whether the functions that the change needs are there. If one isn't, the log names it and the menu stays
   where it is, as it would hang in a change that never ends. Nothing has to be taken out later: the check passes by itself once a state's functions are in `find_function`. A test that
   compares the press alone turns it off (`s_stays_out_of_unported_states`).
-- The sounds are only named in the log (0x16C948).
+- The sounds are group 4's ([audio.md](audio.md)), which no pause holds.
 
 ### The three files' data
 
@@ -799,7 +799,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 
 | in the original | bytes | what a player misses |
 |---|---:|---|
-| 0x16C948 | 604 | the sounds of the buttons (told to the log) |
+| 0x16C948 | 604 | the sounds of the buttons |
 | 0x1B237C | 240 | the end of the sound that a page of the story types with |
 | 0x4C1570 | 464 | the title's music, and that of the file screen when it isn't come to from the title |
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1 on coming to the title and 5 and 0 on leaving it; what is heard of it: not checked |
@@ -851,7 +851,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 - **The way:** B in state 14 leads back to 13. Its button (0x4E30C8) sets +0xF9C, moves the camera in ("zoom.bccam") and goes to 35. There is nothing else to choose. A on the last page in 35 goes to 34 (0x4D16D4).
 - **The menu's own helpers that they need:** 0x4C41B8 1,308 (a large button is chosen) with 0x4D6F38 428, 0x4C840C 164, 0x4D74F4 1,636; for 35, 0x4CA3A8 276, 0x4D70E4 228 and 0x4D71C8 508. That is 4,548, and 17,368 with the three states.
 - **Outside the menu:** 0x1B237C 240 (the typing sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
-- **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. None of that is heard in ours yet. Then the chosen file goes one of three ways:
+- **State 34** (0x4A94C0) first ends the sound: a flag of the player is taken back (0x1510D8), the music ends within a second (0x172CA4), and all of it goes down to nothing in 0.4 seconds. Ours has no music yet. Then the chosen file goes one of three ways:
   - **Without a game, and Play was pressed** (+0xF9C). Ported, about 0.6 KB of the 3.8. The profile gets its name, `profile0` to `profile2` (0x26CD54), and is begun (0x26D13C): the five boards are emptied, the script `Init.InitDefaultSettings` fills the settings, and the
     version goes into the profile's GAME as `CreatedBuildVersionNumber`. Then the script `Init.CreateAndInitNewGame` gets the difficulty. It calls `Game.SaveNewGame` and `Game.ResetTotalPlayTime`, and `Game.LoadScenario` (0x229AB0), which asks for INGAME, unless that is on, and for the level.
   - **Without a game, but not by Play:** 0x26C11C, 0x116CB0, and six flags of the reserve tanks into the profile's SETTINGS, which written out are most of the function. Then the same script. That is a new game over the one in the file: "A new game over a file", below.
@@ -963,7 +963,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   step if there is any at all.
   - **Less** is shown at once; what is gone stays in red behind it and shrinks by 30 steps a second.
   - **More** waits for 0.15 seconds, in which the strip gets brighter, then grows by 2 steps in each 30th of a second and pulses, with a sound (`gui/hud_energytuto.wav`) that gets higher the fuller it is. At her most a flare (`FlareSE`) shines.
-    In ours the sound is only asked for. Its end takes a quarter of a second (0x1E490C), in which the original would go on with it if more comes; ours would begin it anew.
+    Its end takes a quarter of a second (0x1E490C). If more comes meanwhile, only its pitch changes, and it still ends.
   - **A strip in blue at its end** is what the Scan Pulse would take, blinking. Its alpha (+0x2564) is 0, and nothing was found that sets it, so it isn't seen in ours.
   - **It is hidden until she has an ability**, and so is the cross (0x1AF6D4), by the script that begins the HUD. Three functions change its container's color: 0x49883C makes it clear and 0x48ACC0 brings it back, in the scene in which she gets the Scan Pulse
     (`Game.ScanningPulseTutorialSE_XY`, 0x2401B4), which has emptied her Aeion before; 0x46AA94 makes it blink, which isn't ported.
@@ -971,8 +971,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
     at once what she has. `..._B` (0x23F5D0) fills her up and `..._C` (0x23F5F0, 0x498810) has the bar grow as fast as ever again; no script of the game calls these two, as the message does both itself.
 - **The cross of her abilities** (0x4FA808, 0x4F8930, 0x4FA3D0): a frame and an icon for each of the four, at the top the Scan Pulse, at the left the Lightning Armor, at the right the Beam Burst, below the Phase Drift. One that she lacks has no icon, the chosen one a bright frame. The icon
   is dark while it can't be used, faint while it is ready, and full while it is on. Then a glow lies over it too, which grows as it charges and pulses while it is active.
-- **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come. In ours the sounds are only
-  asked for.
+- **The alarm** (0x16A0A8): a sound that goes on while the energy shown is below 50, and is louder and has a second one with it below 25. It is silent without energy, outside state 2, and until the state has come.
 
 - **Steady harm** has four states of its own (0x4FC67C, 0x6A96B0, 0x6A97A4), and none of them shows anything in play:
   - 0, nothing; 2, something goes on harming her, by the scripts' `OnContinuousDamageStart` and `...End`. Their functions are empty.

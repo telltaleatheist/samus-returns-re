@@ -29,6 +29,7 @@
 #include "game/text/button_signs.h"
 #include "game/text/texts.h"
 #include "game/tunables/balance_file.h"
+#include "platform/audio/sound_output.h"
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
 #include "platform/fs/storages.h"
@@ -264,7 +265,13 @@ int main(int argc, char** argv) {
             controls_page = std::make_unique<msr::ControlsPage>(window->window(), folder, settings_name, strings, input);
             say(stdout, {"app.controls_keys", {{"keys", msr::ControlsPage::keys()}}});
         }
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get());
+        std::unique_ptr<msr::audio::SoundDevice> sound_device;
+        if (arguments.window) {
+            sound_device = msr::audio::open_sound_device(&detail);
+            if (!sound_device)
+                say(stderr, {"app.no_sound", {{"detail", detail}}});
+        }
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get(), settings.map, settings.view, controls_page.get(), sound_device.get(), settings.sound);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

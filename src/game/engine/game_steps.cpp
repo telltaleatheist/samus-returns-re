@@ -12,6 +12,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
 #include "game/minimap/minimap.h"
+#include "game/sound/game_sounds.h"
 #include "game/text/texts.h"
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
@@ -76,7 +77,9 @@ void step_1255F8(float delta) { flying_drops().step(delta); }
 void step_1211E8(float) {}
 void step_effects() { shared_effects().step(); }
 void step_sound_manager(float) {}
-void step_sound_player(float) {}
+void step_sound_player(float delta) {
+    if (g_sounds) g_sounds->step(delta);
+}
 void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen(bool) {}
@@ -95,11 +98,15 @@ void step_entities(float delta) {
 void add_and_delete_entities() { game_entities().settle(); }
 void step_save_thread(float) { saving().step(); }
 void finish_save_or_load() { saving().tell(); }
-float sound_volume(SoundGroup) { return 1.0f; }
-void set_sound_volume(SoundGroup, float, float) {}
+float sound_volume(SoundGroup group) { return g_sounds ? g_sounds->group_volume(sound::Group(group)) : 1.0f; }
+void set_sound_volume(SoundGroup group, float volume, float seconds) {
+    if (g_sounds) g_sounds->set_group_volume(sound::Group(group), volume, seconds);
+}
 void pause_sound_group(SoundGroup) {}
 void resume_sound_group(SoundGroup) {}
-void pause_sounds(bool) {}
+void pause_sounds(bool paused) {
+    if (g_sounds) g_sounds->hold_groups(1u << sound::kEffects, paused);
+}
 void set_music_volume(float) {}
 void let_music_volume_change() {}
 bool cutscene_holds_fades() { return g_cutscenes.is_skipping(); }

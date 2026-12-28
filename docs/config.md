@@ -21,6 +21,7 @@ fails instead of writing among a player's files.
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
 | `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'` |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
+| `[sound] ahead` | 70 | how much of the sound is ready before it is heard, in milliseconds, 45 to 500 ([audio.md](audio.md), "Mixing in the step"). More helps if it crackles; with less it comes sooner |
 | `[messages] across`, `down` | 0 | how far the window with a message that teaches something is moved from the original's place, to the right and down, in percent of the view, -100 to 100 |
 | `[messages] size` | 100 | how large that window and its text are, in percent, 25 to 200. The middle of its lower edge stays |
 | `[map] small` | `true` | the small map in the upper right corner while you play is there ([map-view.md](map-view.md)) |

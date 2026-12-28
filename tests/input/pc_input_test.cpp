@@ -435,6 +435,12 @@ void the_settings_file(const std::string& folder) {
     CHECK(read.map.cursor_zoom == 60 && read.map.cursor_speed == 12 && read.map.list_height == 6);
     CHECK(read.view.one && read.view.wide && read.view.hud && read.view.hud_size == 75 && read.view.hud_across == 1 && read.view.hud_down == 2 && read.view.menu_size == 100 && read.view.menu_ground == 70 && read.view.ride_size == 45);
     CHECK(read.view.title_down == 82 && read.view.skip_down == 88 && read.view.ride_across == 2 && read.view.ride_down == 3 && read.view.ride_ground == 55);
+    CHECK(read.sound.ahead == 70);
+    std::ofstream(path) << "[sound]\nahead = 120\n";
+    CHECK(load_settings(path, &problems).sound.ahead == 120 && problems.empty());
+    std::ofstream(path) << "[sound]\nahead = 10\n";
+    CHECK(load_settings(path, &problems).sound.ahead == 70 && problems.size() == 1 && problems[0].key == "settings.bad_number");
+    problems.clear();
     std::ofstream(path) << "[map]\nsmall = false\nsmall_width = 25\nwhole_ground = 0\nsmall_zoom = 401\nsmall_across = 95\nsmall_behind = 100\ncursor_speed = 20\nwide = 3\n[keyboard]\nmap = ['N']\n[gamepad]\nmap = ['start']\n";
     const Settings with_map = load_settings(path, &problems);
     CHECK(!with_map.map.small && with_map.map.small_width == 25 && with_map.map.whole_ground == 0 && with_map.map.small_zoom == 110 && with_map.map.small_across == 95 && with_map.map.small_behind == 100 && with_map.map.cursor_speed == 20);

@@ -136,7 +136,7 @@ def ways():
             area(1, i)
             before = len(out)
             im.press(button)
-            out[before:] = [line for line in out[before:] if line.startswith("not ported")]
+            out[before:] = [line for line in out[before:] if line.startswith(("not ported", "call 16c948"))]
             said.append((word(at + 0x2488) - at - 0x12F0) // 0x60)
         out.append(f"from {i} {' '.join(map(str, said))}\n")
 

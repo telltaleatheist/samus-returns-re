@@ -27,7 +27,7 @@ def fades_out():
 
 
 def sound():
-    out.append(f"not ported 16c948 {ms.sound_told(None)}\n")
+    out.append(f"call 16c948 {ms.sound_told(None)}\n")
     return 0
 
 

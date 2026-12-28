@@ -2038,9 +2038,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00151084	48	4			unknown	none	no evidence			
 001510B4	36	4			unknown	none	no evidence			
 001510D8	264				gui	likely	related code 0.88, strength 3.1: callers	src/game/sound/sound_player.cpp silence_groups	sound_player	
-001511E0	484	8			unknown	none	no evidence	src/game/sound/sound_player.cpp unload_all	sound_player	
+001511E0	484	8			unknown	none	no evidence	src/game/sound/sound_player.cpp end_all	sound_player	
 001513C4	24				unknown	none	no evidence			
-001513DC	324				unknown	none	no evidence	src/game/sound/sound_player.cpp unload_all	sound_player	
+001513DC	324				unknown	none	no evidence	src/game/sound/sound_player.cpp end_all	sound_player	
 00151520	68				unknown	none	no evidence			
 00151564	24	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
 0015157C	8				lua	weak	related code 0.92, strength 1.8: callers			
