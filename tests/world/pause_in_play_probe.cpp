@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
-// shown; the pages that aren't there yet are asked for and change nothing. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
+// shown; the pages that aren't there yet are asked for and change nothing. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
 // checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
 // before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -60,6 +60,13 @@ void check(bool good, const std::string& what) {
 }
 
 void press(const std::string& control, bool down) {
+    if (control.starts_with("key ")) {
+        SDL_Event key{};
+        key.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        key.key.scancode = SDL_GetScancodeFromName(control.c_str() + 4), key.key.down = down;
+        SDL_PushEvent(&key);
+        return;
+    }
     if (control.starts_with("stick ")) {
         const bool across = control == "stick left" || control == "stick right", back = control == "stick left" || control == "stick up";
         return void(SDL_SetJoystickVirtualAxis(pad, across ? SDL_GAMEPAD_AXIS_LEFTX : SDL_GAMEPAD_AXIS_LEFTY, Sint16(!down ? 0 : back ? -32767 : 32767)));
@@ -116,10 +123,34 @@ bool has_only(std::initializer_list<size_t> which) {
 }
 std::u16string count(size_t which) { return menu().m_count_texts[which].get()->m_text; }
 std::string picture_of_her() { return menu().m_samus_picture.get()->m_picture_name.c_str(); }
+bool has_abilities(std::initializer_list<size_t> which) {
+    for (size_t i = 0; i < menu().m_ability_buttons.size(); ++i) {
+        const BigMenuButton& each = menu().m_ability_buttons[i];
+        const bool has = std::ranges::find(which, i) != which.end();
+        if (!each.m_base || !each.m_badge || each.m_base->m_focusable != has || each.m_badge->m_own.m_enabled != has) return false;
+    }
+    return true;
+}
+void give(std::initializer_list<const char*> what) {
+    for (const char* const item : what) static_cast<CInventoryComponent*>(samus()->way(Way::kInventory))->set(StringId(item), 1);
+}
 bool is_about(const std::string& key) {
     const CLabel& text = *menu().m_long_text.get();
     return text.m_given == std::u16string(key.begin(), key.end()) && !text.m_text.empty() && text.m_text != text.m_given;
 }
+
+bool is_ability(size_t which, const char* key) { return menu().m_chosen == &menu().m_ability_buttons[which] && is_about(key); }
+bool page_can_go() { return !menu().m_back.m_is_on; }
+
+// As an item does that she takes, up to where its window goes.
+void opens_page(const char* item, const char* native) {
+    give({item});
+    static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())->m_new_item = StringId(item);
+    stood = samus()->place.place(), clock_then = g_game->m_time_played;
+    check(script::call(native), std::string(native) + " is called");
+}
+// Pages are turned until the last has been read.
+const std::vector<const char*> kReadsAll{"a", "a", "a", "a", "a", "a", "a", "a"};
 
 const std::vector<Part>& all_parts() {
     static uint32_t waited = 0;
@@ -150,7 +181,7 @@ const std::vector<Part>& all_parts() {
                    "the menu names the area, where nothing was found and no mark was put");
          }},
         {"the pages", {"a", "l", "right", "a", "right", "a"}, for_steps(20), [] {
-             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, and the D-pad goes along the buttons, past the amiibo's");
+             check(is_in(CIngameMenu::kPause) && menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseLegend], "the pages that aren't there change nothing, nor L while she has no Aeion ability, and the D-pad goes along the buttons, past the amiibo's");
          }},
         {"what she has", {"r"}, in(CIngameMenu::kStatusPage), [] {
              check(has_only({0, 7}) && picture_of_her() == "Samus_power", "R: what Samus has; at the start the Power Beam and missiles, and her suit without anything");
@@ -175,9 +206,42 @@ const std::vector<Part>& all_parts() {
              check(has_only({0, 1, 2, 7, 8, 11, 13}) && picture_of_her() == "Samus_Varia" && count(3) == u"4 / 10", "what she was given is there, the suit too, and is counted");
              check(menu().m_chosen == &menu().m_items[11] && is_about("#GUI_STATUS_VARIASUIT"), "from the missiles, chosen last, the Ice Beam is up and the suit right of it");
          }},
+        {"by the D-pad", {"left", "left", "left", "left", "left", "left", "left", "right"}, for_steps(4), [] {
+             check(menu().m_chosen == &menu().m_items[1] && is_about("#GUI_STATUS_CHARGEBEAM"), "the D-pad's left goes back through all of them in the order of reading, and its right on by one");
+         }},
         {"START on it", {"start"}, plays, [] { check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START there leads to the game"); }},
         {"R once more", {"start", "r"}, in(CIngameMenu::kStatusPage), [] { check(menu().m_chosen == &menu().m_items[0], "once the menu was closed the first is chosen again"); }},
-        {"B on it", {"b"}, plays, [] { check(!g_game->is_paused(), "B there leads to the game as well"); }},
+        {"B on it", {"b"}, plays, [] {
+             check(!g_game->is_paused(), "B there leads to the game as well");
+             give({"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", "ITEM_SPECIAL_ENERGY_ENERGY_WAVE", "ITEM_SPECIAL_ENERGY_PHASE_DISPLACEMENT"});
+         }},
+        {"her abilities", {"start", "l"}, in(CIngameMenu::kAbilitiesPage), [] {
+             check(has_abilities({0, 2, 3}) && !g_map_view->shows_in_pause() && is_ability(0, "#GUI_SPECIALABILITIES_SCANNINGPULSE"), "with three of them L shows them; the first is chosen and told of");
+         }},
+        {"the stick", {"stick right", "stick left"}, for_steps(4), [] { check(is_ability(2, "#GUI_SPECIALABILITIES_ENERGYWAVE"), "the stick to the right: the one there; to the left there is none yet"); }},
+        {"the arrow right", {"key Right"}, for_steps(4), [] { check(is_ability(3, "#GUI_SPECIALABILITIES_PHASEDISPLACEMENT"), "a keyboard's arrow right, which is the D-pad's: the next"); }},
+        {"the arrow left", {"key Left", "key Left", "key Left"}, for_steps(4), [] { check(is_ability(0, "#GUI_SPECIALABILITIES_SCANNINGPULSE"), "and left, back to the first and no further"); }},
+        {"S and the arrow down", {"key S", "key L", "key Down"}, for_steps(4), [] {
+             const CLabel& text = *menu().m_long_text.get();
+             check(is_ability(3, "#GUI_SPECIALABILITIES_PHASEDISPLACEMENT") && text.m_page == (text.page_count() > 1 ? 1 : 0), "S, the stick's down: the lowest; the arrow down turns its text's page");
+         }},
+        {"E", {"key E"}, for_steps(20), [] { check(is_in(CIngameMenu::kPause), "E, which is R: back to the map"); }},
+        {"and to the game", {"b"}, plays, [] {}},
+        {"a new thing", {}, [] { return plays() && is_free(); }, [] { opens_page("ITEM_WEAPON_WAVE_BEAM", "Game.GoToStateItemStatus"); }},
+        {"its page", {}, in(CIngameMenu::kNewItemPage), [] {
+             check(g_game->is_paused() && !page_can_go() && is_about("#GUI_STATUS_WAVEBEAM") && g_one_view->shown() == OneView::Shown::kMenu, "the page with what is new comes by itself, and tells of it");
+         }},
+        {"too early", {"b", "start", "l", "r", "stick left", "left"}, for_steps(20), [] { check(is_in(CIngameMenu::kNewItemPage) && is_about("#GUI_STATUS_WAVEBEAM"), "nothing leads away before it is read"); }},
+        {"it is read", kReadsAll, page_can_go, [] { check(is_in(CIngameMenu::kNewItemPage) && menu().m_long_text.get()->m_page == menu().m_long_text.get()->page_count() - 1, "A turns its pages, and with the last B can be pressed"); }},
+        {"it goes", {"b"}, plays, [] {
+             check(!g_game->is_paused() && !g_game->m_menu_fades_sound && far(samus()->place.place(), stood) == 0, "B: the game goes on where it was");
+             opens_page("ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", "Game.GoToStateItemSpecialAbilities");
+         }},
+        {"a new ability", {"stick right"}, in(CIngameMenu::kNewAbilityPage), [] {
+             check(g_game->is_paused() && is_ability(1, "#GUI_SPECIALABILITIES_ENERGYSHIELD"), "a new ability has the other page, and stays the one that is chosen");
+         }},
+        {"it is read too", kReadsAll, page_can_go, [] {}},
+        {"it goes too", {"b"}, plays, [] { check(!g_game->is_paused(), "and it goes the same way"); }},
         {"the menu again", {"start"}, in(CIngameMenu::kPause), [] {}},
         {"START again", {"start"}, plays, [] {
              check(!g_game->is_paused() && far(samus()->place.place(), stood) == 0, "START again: the game goes on, and she is where she was");
@@ -315,7 +379,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 51;
+    constexpr int kChecks = 66;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

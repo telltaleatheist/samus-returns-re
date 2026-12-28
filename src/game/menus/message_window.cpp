@@ -136,7 +136,7 @@ void MessageWindow::begin(Kind kind, const String& yes, const String& no) {
     m_kind = kind;
     m_part = 0;
     m_seconds = m_there_seconds = 0;
-    m_said_yes = m_said_no = m_asked_for_page = false;
+    m_said_yes = m_said_no = false;
     m_yes_function = yes;
     m_no_function = no;
 }
@@ -232,7 +232,7 @@ void MessageWindow::go() {
     m_seconds = 0;
     m_comes = false;
     if (m_kind == Kind::kScanPulse && m_part < 2) ++m_part;
-    else if (leads_to_page()) m_asked_for_page = true, script::call(String(m_said_yes ? m_yes_function : m_no_function).c_str());
+    else if (leads_to_page()) script::call(String(m_said_yes ? m_yes_function : m_no_function).c_str());
 }
 
 void MessageWindow::close() {
@@ -260,11 +260,8 @@ void MessageWindow::end() {
     else if (m_said_no) script::call(String(m_no_function).c_str());
 }
 
-// FIX (A): an ability's window goes as the pause menu's page for items (states 11 and 12) comes, which also gives what is new. As that page isn't ported, the window does it when it has gone,
-// and the sounds that it had fade are back, which the page's end does.
-void MessageWindow::end_without_page() {
-    close();
-    if (g_game) g_game->fade_sound_for_menu(false);
+// Its item is what the page shows as new.
+void MessageWindow::give_item() {
     CEntity* const item = m_item.get();
     m_item = EntityHandle();
     static const StringId kPickable("PICKABLE");
@@ -300,9 +297,9 @@ bool MessageWindow::step(float seconds) {
     }
     if (!is_over) return false;
     if (!m_comes) {
-        if (m_asked_for_page) end_without_page();
-        else if (m_kind == Kind::kScanPulse) go_on();
-        else end();
+        // The page's coming closes an ability's, which stays clear until then, and the row, whose last text begins to come once more.
+        if (m_kind == Kind::kScanPulse) go_on();
+        else if (m_kind != Kind::kAbility) end();
         return false;
     }
     m_is_moving = false;

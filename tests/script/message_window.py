@@ -4,14 +4,15 @@ out around a text of any size (0x48D844). How a script opens it (0x2290DC, 0x454
 (0x479B70, 0x44F824), and that the answer's function is called, which here asks the next question. The same window for a new tank, a new ability and those
 that bring their own texts (0x23DF28, 0x240798, 0x240690, 0x236C40, 0x495264, 0x49A388, 0x487470): its flash, when its button comes (0x4887A8), and the three texts in a row. When play counts the time that was played (0x2513FC): not while the window is there. The end of the mode's step is left out by a pause.
 
-Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, the camera's other place and Aeion with the Scan Pulse. The page for items isn't there in ours: where the original goes to it, it is told here that it
-comes, whose start closes the window (0x49E3F4). No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
+Stood in for as in hud.py, but for the window's own step; and the panels' lock, the pieces of music, the camera's other place and Aeion with the Scan Pulse. An ability leads to the page for what is new,
+whose coming closes the window (0x49E3F4); B leads out of it. The page and what comes with it (0x49C84C) are compared in new_item_pages.py. No side has fonts, so a text has no size here. Run by the test ledger (docs/testing.md)."""
 import random
 import struct
 
 import hud
 import ingame_menu as im
 import menu_scripts as ms
+import status_page as sp
 from hud import bits
 from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
@@ -40,20 +41,7 @@ def lay_out(wide, high):
 
 def steps(count):
     for _ in range(count):
-        at = menu()
-        kind, part, seconds = word(at + 0x25D8), word(at + 0x25E8), struct.unpack("<f", uc.mem_read(at + 0x25E0, 4))[0]
-        # It has gone with this step, and the page is to be there.
-        to_page = asked_for["page"] and uc.mem_read(at + 0x25D4, 1)[0] and not uc.mem_read(at + 0x25E4, 1)[0] and seconds + 1 / 30 >= 0.25
-        if to_page:
-            put(at + 0x25D8, 3)
-        call(0x49DFDC, at, floats=(bits(0.0625),))
-        if to_page:
-            asked_for["page"] = False
-            next_state = word(at + 0x13C)
-            put(at + 0x13C, 11)
-            call(0x49E3F4, at)
-            put(at + 0x13C, next_state)
-            uc.mem_write(word(GAME) + 0x1840, b"\0")          # as the page's end does
+        call(0x49DFDC, menu(), floats=(bits(0.0625),))
         shown()
 
 
@@ -62,13 +50,13 @@ over_and_over = hud.plays
 
 def plays():
     """The two sounds of the answers are played once."""
-    if text_at(word(word(arg(3)))) in ("gui/hud_energytuto.wav", "actors/samus/lifealarm_000.wav", "actors/samus/lifealarm_01.wav"):
+    if text_at(word(word(arg(3)))) in ("gui/hud_energytuto.wav", "gui/hud_typingtext.wav", "actors/samus/lifealarm_000.wav", "actors/samus/lifealarm_01.wav"):
         return over_and_over()
     out.append(f"not ported 16c948 {ms.sound_told(None)}\n")
     return 0
 
 
-asked_for = {"page": False, "checkpoint": ""}
+asked_for = {"checkpoint": ""}
 
 
 def fades_sound():
@@ -84,17 +72,15 @@ def keeps():
     return 1
 
 
-def goes_to_page():
-    asked_for["page"] = True
-    return 0
-
-
 def make():
-    hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps, 0x47BC98: goes_to_page, 0x49AE04: goes_to_page})
-    hud.STANDS.update(dict.fromkeys((0x47BD2C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
+    hud.STANDS.update({0x270AB0: fades_sound, 0x1802E0: keeps})
+    hud.STANDS.update(dict.fromkeys((0x49C84C, 0x47BD2C, 0x1E7F4C, 0x57ADB4, 0x15454C, 0x2DF470, 0x4984F8, 0x4FC730), lambda: 0))
     del hud.STANDS[0x48A604]
     hud.STANDS[0x16C948] = plays
     hud.make()
+    sp.stand_in()
+    hud.aeion(0, 1000, 0)                                # only here, as filling it up is stood in for: the page reads it, and ours can do without
+    sc.CALLED[0x1B237C] = hud.stops                      # of what plays() here gives out
 
 
 MODE, TAKE, CLOCK = allocate(0x70), allocate(0x110), allocate(0x20)
@@ -119,7 +105,7 @@ def counts(microseconds, plays_a_cutscene, played=12.0):
     out.append(f"played {word(word(GAME) + 0x3B0):08x}\n")
 
 
-ms.COMMANDS.update({"message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps,
+ms.COMMANDS.update({"message_new": lambda name: put(menu() + 0x2460, word(ms.name_id(name))), "message_counts": counts, "message_hud": make, "message": shown, "message_fit": lay_out, "message_steps": steps,
                     "hud_play": lambda: (call(0x470424, menu()), None)[1]})
 
 ANSWERS = b"""Answers = {}                                         -- a function is found by a table's name and its own
@@ -193,6 +179,7 @@ def commands():
         yield "file", f"asks_{number}.lc", f"GUI.LaunchMessage{asks}".encode()
         yield "run", f"asks_{number}.lua"
         yield "message",
+        yield "message_new", "ITEM_SPECIAL_ENERGY_SCANNING_PULSE" if "(4)" in asks else "ITEM_MORPH_BALL"
         for _ in range(3 if "(4)" in asks else 1):
             yield "message_steps", rng.randrange(1, 7)
             yield "ingame_press", rng.choice("ab")           # too early: kept until it is there, where nothing can be pressed yet
@@ -204,6 +191,10 @@ def commands():
             yield "ingame_press", "a"
             yield "message_steps", 9
         yield "message_steps", 12
+        yield "status_text", 1, 20                           # out of the page that an ability leads to, once its text is read
+        yield "ingame_press", "a"
+        yield "ingame_press", "b"
+        yield "message_steps", 24
 
 
 if __name__ == "__main__":

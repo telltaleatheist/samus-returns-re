@@ -326,8 +326,8 @@ Each then puts the menu in one of its 30 states:
 | 0x49AE04 | the script function `Game.GoToStateItemSpecialAbilities` (0x243C64) | 0xB, 0x4967E4 |
 | 0x499C24 | 0x3FAFA4, a virtual function of `CTeleporterUsableComponent`: a Teleport Station | by a value of a blackboard: 0xD, 0x493598, which goes through the areas and whether each was discovered; or 0x16, 0x46B718. Ours has a choice of its own ([map-view.md](map-view.md)) |
 
-The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only, and what 0xB, 0xC and 0x16 show was
-not read.
+The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only. 0xC and 0xB are the
+pages for what is new ([menus.md](menus.md)); what 0x16 shows was not read.
 
 **INGAME_MENU: nothing in the shipped game was found that asks for it.** Two script functions do, `OpenIngameMenuMode` (0x231044) and `SetIngameMenuModeEnabled` (0x23D8E4), and neither
 name is in any file on the cartridge (searched as plain text). The mode has no menu of its own to show first: that would be up to the script. `Game.OpenIngameMenu` (0x22CD28) has

@@ -1,4 +1,4 @@
-// The pause menu's state 9: Samus with what she has, how much of it, and a text about the one that is chosen. docs/menus.md, "What Samus has".
+// The pause menu's states 9 and 12: Samus with what she has, how much of it, and a text about the one that is chosen, or that is new. docs/menus.md, "What Samus has".
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -55,15 +55,15 @@ constexpr int32_t kAcross = 4, kDown = 5;
 
 constexpr const char* kBackSound = "gui/hud_back.wav";    // of 0x00755564
 
-float amount_of(const char* item) {
+int32_t rounded(float x) { return crt::to_s32(std::floor(x + 0.5f)); }
+
+}  // namespace
+
+float CIngameMenu::amount_she_has(const char* item) {
     const CEntity* const player = game_entities().m_player.get();
     const auto* const its = player ? static_cast<const CInventoryComponent*>(player->way(Way::kInventory)) : nullptr;
     return its ? its->amount(StringId(item)) : 0;         // FIX (A): without a player the original reads through null
 }
-
-int32_t rounded(float x) { return crt::to_s32(std::floor(x + 0.5f)); }
-
-}  // namespace
 
 void CIngameMenu::find_status() {
     static_assert(std::size(kStatusItems) == std::tuple_size_v<decltype(m_items)>);
@@ -98,54 +98,65 @@ BigMenuButtons CIngameMenu::items() {
     return {m_items, m_chosen, m_state_seconds, m_accepted, {nullptr, nullptr, m_state_seconds, m_accepted, m_lines_alpha, m_lines_width}, kNarrowButtonLines};
 }
 
-void CIngameMenu::enter_status() {
+// Which of the two pages it is shows in one ornament, one sign and one title at the top, and in the middle.
+void CIngameMenu::show_page(bool abilities) {
     enable_all(false, m_of_play);
     enable_all(false, m_of_map);
     enable_all(false, m_of_others);
     enable_all(false, m_of_middle);
-    enable(false, m_top_info, m_title_line, m_top_ornament_right, m_bottom_ornament_left, m_bottom_ornament_right, m_info, m_highlight_top, m_highlight_bottom, m_percent, m_more_text);
-    enable(true, m_top, m_ornament_right, m_status_data, m_top_ornament_left, m_bottom, m_button_ornament, m_long_text, m_text_ornaments[0], m_text_ornaments[1], m_middle, m_status_core,
-           m_circle, m_top_fade);
-    for (const MenuButton* const button : {&m_abilities_button, &m_status_button, &m_accept}) enable(false, *button);
-    for (const MenuButton* const button : {&m_map_left_button, &m_back, &m_text_up, &m_text_down}) enable(true, *button);
+    enable(false, m_top_info, m_title_line, m_top_ornament_left, m_top_ornament_right, m_bottom_ornament_left, m_bottom_ornament_right, m_info, m_highlight_top, m_highlight_bottom, m_percent,
+           m_more_text);
+    enable(true, m_top, m_bottom, m_button_ornament, m_long_text, m_text_ornaments[0], m_text_ornaments[1], m_middle, m_circle, m_top_fade);
+    if (abilities) enable(true, m_ornament_left, m_title_line, m_top_ornament_right, m_abilities_core);
+    else enable(true, m_ornament_right, m_status_data, m_top_ornament_left, m_status_core);
+    for (const MenuButton* const button : {&m_abilities_button, &m_status_button, &m_accept, abilities ? &m_map_left_button : &m_map_right_button}) enable(false, *button);
+    for (const MenuButton* const button : {abilities ? &m_map_right_button : &m_map_left_button, &m_back, &m_text_up, &m_text_down}) enable(true, *button);
     for (const BigMenuButton& button : m_pause_buttons) enable_small(false, button);
     for (const BigMenuButton& button : m_big_buttons) enable(false, button);
     place(m_button_ornament.get(), {0.5f, -0.025f});
     place(m_circle.get(), {0, -0.020833f}, Edge::kMiddle, Edge::kMiddle);
-    m_back.turn_off(true);
-    m_map_left_button.turn_off(true);
     g_menus->set_focus(this, false);
-    show_items();
-    write_counts();
-    const char* suit = "Samus_GravitySuit";
-    if (!g_game->m_fusion) suit = amount_of(kStatusItems[kGravity].m_item) > 0 ? "Samus_Gravity" : amount_of(kStatusItems[kVaria].m_item) > 0 ? "Samus_Varia" : "Samus_power";
-    if (CSprite* const her = m_samus_picture.get()) her->set_picture(String(suit));
-    show_reserve_tanks();
     m_more_seconds = 0;
     if (auto* const sign = static_cast<CSprite*>(m_back.m_icon_b)) sign->set_picture(String("IconBackingame"));   // of 0x007951CC
 }
 
-// What she hasn't is an empty place that can't be chosen. The one that was chosen last is so again until the menu closes.
-void CIngameMenu::show_items() {
-    m_chosen = nullptr;
-    for (size_t i = 0; i < m_items.size(); ++i) {
-        BigMenuButton& item = m_items[i];
-        const bool has = !*kStatusItems[i].m_item || amount_of(kStatusItems[i].m_item) > 0;
-        if (!has) {
-            item.m_fading = 0;
-            if (item.m_base) item.m_base->set_picture(String(item.m_normal_picture));
-            paint(item.m_base, item.m_colors[0]);
-        }
-        if (item.m_base) item.m_base->set_focusable(has);
-        if (item.m_badge) item.m_badge->set_enabled(has);
-    }
+void CIngameMenu::enter_status() {
+    show_page(false);
+    m_back.turn_off(true);
+    m_map_left_button.turn_off(true);
+    show_items();
     m_chosen = m_item ? m_item : &m_items[0];
     m_item = m_chosen;
     items().go_to_item(*m_chosen, true);
     set_long_text(kStatusItems[m_chosen - m_items.data()].m_text, true);
+    write_counts(false);
 }
 
-void CIngameMenu::write_counts() {
+// What she hasn't is an empty place that can't be chosen.
+void CIngameMenu::show_things(std::span<BigMenuButton> things, bool (*has)(size_t)) {
+    for (size_t i = 0; i < things.size(); ++i) {
+        BigMenuButton& thing = things[i];
+        const bool is_there = has(i);
+        if (!is_there) {
+            thing.m_fading = 0;
+            if (thing.m_base) thing.m_base->set_picture(String(thing.m_normal_picture));
+            paint(thing.m_base, thing.m_colors[0]);
+        }
+        if (thing.m_base) thing.m_base->set_focusable(is_there);
+        if (thing.m_badge) thing.m_badge->set_enabled(is_there);
+    }
+}
+
+void CIngameMenu::show_items() {
+    show_things(m_items, [](size_t i) { return !*kStatusItems[i].m_item || amount_she_has(kStatusItems[i].m_item) > 0; });
+    const char* suit = "Samus_GravitySuit";
+    if (!g_game->m_fusion) suit = amount_she_has(kStatusItems[kGravity].m_item) > 0 ? "Samus_Gravity" : amount_she_has(kStatusItems[kVaria].m_item) > 0 ? "Samus_Varia" : "Samus_power";
+    if (CSprite* const her = m_samus_picture.get()) her->set_picture(String(suit));
+    show_reserve_tanks();
+}
+
+// The page for a new item rounds her energy to the nearest, the other up.
+void CIngameMenu::write_counts(bool whole_energy) {
     const auto write = [this](size_t which, bool there, int32_t has, int32_t most) {
         char text[32] = "";
         if (there) std::snprintf(text, sizeof text, "%d / %d", has, most);
@@ -154,14 +165,14 @@ void CIngameMenu::write_counts() {
     };
     const CEntity* const player = game_entities().m_player.get();
     if (const CLifeComponent* const life = player ? life_of(*player) : nullptr)   // FIX (A): without one the original reads through null
-        write(0, true, crt::to_s32(std::ceil(life->m_life - 0x1.4f8b58p-17f)), rounded(life->m_most));
+        write(0, true, whole_energy ? rounded(life->m_life) : crt::to_s32(std::ceil(life->m_life - 0x1.4f8b58p-17f)), rounded(life->m_most));
     const CSpecialEnergyComponent* const aeion = aeion_of_player();
     write(1, aeion && can_use_aeion(), aeion ? rounded(aeion->amount()) : 0, aeion ? rounded(aeion->most()) : 0);
     static constexpr const char* kKinds[][2] = {{"ITEM_WEAPON_MISSILE_CURRENT", "ITEM_WEAPON_MISSILE_MAX"}, {"ITEM_WEAPON_SUPER_MISSILE_CURRENT", "ITEM_WEAPON_SUPER_MISSILE_MAX"},
                                                 {"ITEM_WEAPON_POWER_BOMB_CURRENT", "ITEM_WEAPON_POWER_BOMB_MAX"}};
     for (size_t i = 0; i < std::size(kKinds); ++i) {
-        const int32_t most = crt::to_s32(amount_of(kKinds[i][1]));
-        write(2 + i, most >= 1, crt::to_s32(amount_of(kKinds[i][0])), most);
+        const int32_t most = crt::to_s32(amount_she_has(kKinds[i][1]));
+        write(2 + i, most >= 1, crt::to_s32(amount_she_has(kKinds[i][0])), most);
     }
 }
 
@@ -192,23 +203,32 @@ void CIngameMenu::leave_status() {
 }
 
 // The D-pad's up and down are asked for here and not heard of as events.
-void CIngameMenu::step_status(float seconds) {
+void CIngameMenu::step_page(float seconds) {
     const PadDevice* const pad = g_input_devices ? &g_input_devices->m_pad : nullptr;
     const bool up = pad && pad->was_pressed(kInputUp);
     if ((up || (pad && pad->was_pressed(kInputDown))) && !m_is_changing) turn_text_page(!up);
+    const bool left = pad && pad->was_pressed(kInputLeft);   // whose events the stick has too
+    if (left || (pad && pad->was_pressed(kInputRight))) go_by_one(!left);
     type_text(seconds);
     blink_more_text(seconds);
-    BigMenuButtons all = items();
-    for (BigMenuButton& item : m_items) all.step(item, seconds);
-    for (MenuButton* const button : {&m_back, &m_map_left_button, &m_text_up, &m_text_down}) button->step(seconds);
+    for (MenuButton* const button : {&m_back, &m_text_up, &m_text_down}) button->step(seconds);
 }
 
-void CIngameMenu::change_status_a(float seconds) {
+void CIngameMenu::step_status(float seconds) {
+    step_page(seconds);
+    BigMenuButtons all = items();
+    for (BigMenuButton& item : m_items) all.step(item, seconds);
+    m_map_left_button.step(seconds);
+}
+
+void CIngameMenu::change_page(float seconds, float from_across) {
     const float shown = step_change(seconds);
-    step_status(seconds);
-    move_question(shown, 0.09375f, true);
+    (this->*now().m_step)(seconds);
+    move_question(shown, from_across, true);
     if (is_change_over()) end_change();
 }
+
+void CIngameMenu::change_status_a(float seconds) { change_page(seconds, 0.09375f); }
 
 void CIngameMenu::go_back_status() {
     m_back.press(false);
@@ -224,14 +244,14 @@ void CIngameMenu::accept_status() {
     letters < 0 || letters >= text->m_glyphs ? turn_text_page(true) : end_typing();
 }
 
-BigMenuButton* CIngameMenu::item_at(int32_t place) {
+BigMenuButton* CIngameMenu::item_at(int32_t place) const {
     for (size_t i = 0; i < m_items.size(); ++i)
-        if (kStatusItems[i].m_place == place) return m_items[i].m_base && m_items[i].m_base->m_focusable ? &m_items[i] : nullptr;
+        if (kStatusItems[i].m_place == place) return m_items[i].m_base && m_items[i].m_base->m_focusable ? const_cast<BigMenuButton*>(&m_items[i]) : nullptr;
     return nullptr;
 }
 
 // First straight ahead, then along the lines beside that one, the nearest first, from one step ahead on for each line that it is away.
-BigMenuButton* CIngameMenu::next_item(KeptInput way) {
+BigMenuButton* CIngameMenu::next_item(KeptInput way) const {
     const bool beside = way == kKeptLeft || way == kKeptRight, forward = way == kKeptRight || way == kKeptDown;
     const int32_t ahead = (beside ? 1 : kAcross) * (forward ? 1 : -1), across = beside ? kAcross : 1, lines = beside ? kDown : kAcross;
     const auto line_of = [&](int32_t place) { return beside ? place / kAcross : place % kAcross; };
@@ -255,14 +275,67 @@ BigMenuButton* CIngameMenu::next_item(KeptInput way) {
     return nullptr;
 }
 
+// FIX (A): where the original finds nothing, the next in the order of reading for the right and the one before for the left, and by columns for down and up. With some sets of things the
+// original's stick can't reach all of them, and there a touch does; so each can be reached (docs/menus.md).
+BigMenuButton* CIngameMenu::item_beyond(KeptInput way) const {
+    if (m_chosen < m_items.data() || m_chosen >= m_items.data() + m_items.size()) return nullptr;
+    const bool by_columns = way == kKeptUp || way == kKeptDown, forward = way == kKeptRight || way == kKeptDown;
+    const int32_t from = kStatusItems[m_chosen - m_items.data()].m_place, count = kAcross * kDown;
+    int32_t at = by_columns ? from % kAcross * kDown + from / kAcross : from;
+    while ((at += forward ? 1 : -1) >= 0 && at < count)
+        if (BigMenuButton* const item = item_at(by_columns ? at % kDown * kAcross + at / kDown : at)) return item;
+    return nullptr;
+}
+
 void CIngameMenu::go_along_items(KeptInput way) {
-    if (keeps(way) || m_state != kStatusPage) return;
+    if (keeps(way)) return;
+    if (m_state == kAbilitiesPage) return go_to_ability(way);
+    if (m_state != kStatusPage) return;
+    if (BigMenuButton* const item = item_for(way)) choose_item(*item);
+}
+
+BigMenuButton* CIngameMenu::item_for(KeptInput way) const {
     BigMenuButton* const item = next_item(way);
-    if (!item) return;
-    m_item = item;
-    items().go_to_item(*item, false);
-    set_long_text(kStatusItems[item - m_items.data()].m_text, false);
+    return item || !m_reaches_all ? item : item_beyond(way);
+}
+
+// FIX (B): with the D-pad alone, or a keyboard's arrows, nothing could be chosen: up and down turn the text's pages, and in the original left and right do nothing.
+void CIngameMenu::go_by_one(bool forward) {
+    if (m_is_changing || !m_reaches_all) return;
+    if (m_state == kStatusPage) {
+        if (BigMenuButton* const item = item_beyond(forward ? kKeptRight : kKeptLeft)) choose_item(*item);
+    } else if (m_state == kAbilitiesPage && m_chosen) {
+        const auto count = std::ssize(m_ability_buttons), step = std::ptrdiff_t(forward ? 1 : -1);
+        for (auto at = m_chosen - m_ability_buttons.data() + step; at >= 0 && at < count; at += step)
+            if (CSprite* const base = m_ability_buttons[size_t(at)].m_base; base && base->m_focusable) return choose_ability(m_ability_buttons[size_t(at)]);
+    }
+}
+
+void CIngameMenu::choose_item(BigMenuButton& item) {
+    m_item = &item;
+    items().go_to_item(item, false);
+    set_long_text(kStatusItems[&item - m_items.data()].m_text, false);
     play_menu_sound("gui/hud_habilities_select.wav");
+}
+
+// The new item is the one that is chosen, and stays so.
+void CIngameMenu::enter_new_item() {
+    m_message.give_item();
+    settle_hud();
+    show_page(false);
+    m_back.turn_on(true);
+    m_map_left_button.turn_on(true);
+    show_items();
+    m_ability = m_item = nullptr;
+    ability_buttons().go_to_item(m_items[0], true);       // which also turns those off that aren't seen here
+    for (size_t i = 0; i < m_items.size() && !m_item; ++i) {
+        if (StringId(kStatusItems[i].m_item) != m_new_item) continue;
+        m_item = &m_items[i];
+        items().go_to_item(*m_item, true);
+        set_long_text(kStatusItems[i].m_text, true);
+    }
+    if (!m_item) m_back.turn_off(true);                   // FIX (A): with nothing new to read about, the button would never come
+    write_counts(true);
 }
 
 void CIngameMenu::set_long_text(const char* key, bool at_once) {
@@ -303,8 +376,10 @@ void CIngameMenu::stop_typing() {
 void CIngameMenu::end_typing() {
     stop_typing();
     if (CLabel* const text = m_long_text.get()) text->set_glyphs_shown(text->m_glyphs);
-    enable(m_text_page != m_text_pages - 1, m_more_text);
+    const bool is_last = m_text_page == m_text_pages - 1;
+    enable(!is_last, m_more_text);
     m_text_letters = -1;
+    if ((m_state == kNewAbilityPage || m_state == kNewItemPage) && is_last && m_back.m_is_on) m_back.turn_off(false);   // now that all was read
     m_more_seconds = 0;
 }
 

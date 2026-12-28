@@ -198,7 +198,10 @@ sees nothing
 
 # Back, and by the ball's tunnel down to the save station
 none 20
-a* free 200
+a* read 400
+none 2
+b 3                             # out of the page for what is new
+none free 60
 none 4
 left x<10000 60
 left 8
@@ -338,4 +341,4 @@ sees small
 left 1
 sees small
 # It gave way to the lesson, the whole one was opened twice more, and no door took away what she has
-came nothing hud nothing hud nothing hud
+came nothing hud nothing hud nothing hud menu hud

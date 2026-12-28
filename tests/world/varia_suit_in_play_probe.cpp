@@ -1,6 +1,7 @@
 // The game itself, without a window, in the third level of Area 2: Samus shoots the sphere with the Varia Suit, walks into the suit, the picture goes white, the cutscene is passed over and she stands where it
 // ends, in the suit, with a message; and then in heat, which hurt her before. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
+#include "new_item_page.h"
 
 #include "game/world/pickable_component.h"
 #include "game/world/samus_model.h"
@@ -81,6 +82,15 @@ const std::vector<Part> kParts = {
         press_a(since > 200 && since % 8 < 4);
         return !menu().m_message.m_is_open;
     }},
+    {"its page", 400, [](uint32_t since) {
+        if (!since) check(is_on_new_page(menu()), "the message leads to the page with what is new");
+        if (since == 30) save("varia_suit_page"), check(menu().m_samus_picture.get()->m_picture_name == "Samus_Varia" && menu().m_long_text.get()->m_given == u"#GUI_STATUS_VARIASUIT", "she wears it there, and it is told of");
+        press_a(since > 30 && since % 8 < 4 && !new_page_is_read(menu()));
+        press_b(since % 8 < 4 && new_page_is_read(menu()));
+        if (is_on_new_page(menu())) return false;
+        press_a(false), press_b(false);
+        return true;
+    }},
     {"she walks on", 90, [](uint32_t since) {
         press_a(false);
         if (since == 30) save("varia_suit");
@@ -105,4 +115,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("varia-suit-in-play", 2000, 12); }
+int main() { return play("varia-suit-in-play", 2000, 14); }

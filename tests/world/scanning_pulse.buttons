@@ -2,7 +2,10 @@
 # lit: squares of the map that the wave shows; shown: hidden blocks that it shows.
 
 none 20
-a* free 700
+a* read 700
+none 2
+b 3                             # out of the page for what is new
+none free 60
 expect ITEM_SPECIAL_ENERGY_SCANNING_PULSE 1
 expect ITEM_CURRENT_SPECIAL_ENERGY 1000   # she is Samus again for the cutscene, which gives her room for Aeion, and the message fills it
 up stands 20

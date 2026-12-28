@@ -30,7 +30,7 @@ void CIngameMenu::answer_message(bool yes) {
 // To the first that is there of those that the original asks for, from each button in its own order. Which of two sounds: some ways
 // around the end have that of the other way.
 void CIngameMenu::go_along(bool down) {
-    if (m_state == kStatusPage || keeps(down ? kKeptDown : kKeptUp)) return;   // there only the stick chooses
+    if (is_page_of_things() || keeps(down ? kKeptDown : kKeptUp)) return;   // there only the stick chooses
     if (m_state != kOptions && m_state != kSureToLeave && m_state != kRestartAtCheckpoint && m_state != kRestartAtSave && m_state != kAfterDeath) return;
     struct Way {
         int8_t to[3];                                 // from 0, -1: none
@@ -52,7 +52,7 @@ void CIngameMenu::go_along(bool down) {
 void CIngameMenu::press_start() {
     if (keeps(kKeptStart)) return;
     if (m_state == kPlay) open_pause();
-    else if (m_state == kPause || m_state == kStatusPage) go_back();
+    else if (m_state == kPause || m_state == kAbilitiesPage || m_state == kStatusPage) go_back();
     else if (m_state == kResting && m_play_follows) skip_cutscene();
 }
 
@@ -64,13 +64,11 @@ void CIngameMenu::press_side(bool right) {
         MenuButton& button = right ? m_status_button : m_abilities_button;
         const int32_t page = right ? kStatusPage : kAbilitiesPage;
         if (!right && button.m_is_on) return;
-        if (find_state(page)) {
-            button.press(false);
-            play_menu_sound(kSound);
-        }
+        button.press(false);
+        play_menu_sound(kSound);
         go_to_state(page, true, false, true);
-    } else if (m_state == kStatusPage && !right) {
-        m_map_left_button.press(false);
+    } else if (m_state == (right ? kAbilitiesPage : kStatusPage)) {
+        (right ? m_map_right_button : m_map_left_button).press(false);
         play_menu_sound(kSound);
         go_to_state(kPause, false, false, true);
     }
@@ -82,7 +80,7 @@ void CIngameMenu::do_kept_input() {
         case kKeptAccept: accept(); break;
         case kKeptBack: go_back(); break;
         case kKeptUp: case kKeptDown: case kKeptLeft: case kKeptRight:
-            if (m_state == kStatusPage) go_along_items(KeptInput(m_kept_input));
+            if (is_page_of_things()) go_along_items(KeptInput(m_kept_input));
             else if (m_kept_input == kKeptUp || m_kept_input == kKeptDown) go_along(m_kept_input == kKeptDown);
             break;
         case kKeptStart: press_start(); break;
@@ -102,11 +100,11 @@ void CIngameMenu::on_start_button(WidgetEvent& event) { press_start(), event.m_s
 void CIngameMenu::on_r_button(WidgetEvent& event) { press_side(true), event.m_stopped = true; }
 void CIngameMenu::on_l_button(WidgetEvent& event) { press_side(false), event.m_stopped = true; }
 void CIngameMenu::on_go_left(WidgetEvent& event) {
-    if (m_state != kStatusPage) keeps(kKeptLeft);
+    if (!is_page_of_things()) keeps(kKeptLeft);
     event.m_stopped = true;
 }
 void CIngameMenu::on_go_right(WidgetEvent& event) {
-    if (m_state != kStatusPage) keeps(kKeptRight);
+    if (!is_page_of_things()) keeps(kKeptRight);
     event.m_stopped = true;
 }
 void CIngameMenu::on_left_stick_left(WidgetEvent& event) { go_along_items(kKeptLeft), event.m_stopped = true; }

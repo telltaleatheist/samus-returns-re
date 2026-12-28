@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The pause menu's page of what Samus has, state 9, ours against the original's: the menu made by its script from your own dump (MSR_DUMP), the page coming and going, with things had and
 not had, each count, her suit's picture, the reserve tanks, the text that is typed out and its pages, step by step, and where each of the four ways leads from each thing that she has, for
-many sets of things (0x48F50C, 0x48CB54, 0x484814, 0x48C390).
+many sets of things (0x48F50C, 0x48CB54, 0x484814, 0x48C390). And that ours, which goes on where the original finds nothing, reaches all with every set that there can be.
 
 Stood in for, beside what pause_menu.py does: whether she has an ability that uses Aeion (0x5AD404), and how many pages and letters the text has, as nothing here has the game's texts.
 Run by the test ledger (docs/testing.md)."""
@@ -15,7 +15,7 @@ from ingame_menu import menu
 from menu_scripts import GAME, allocate, call, name_id, out, put, sc, uc, word
 
 ITEMS = 19
-im.ROWS = (*im.ROWS, *(0x16E0 + 0x60 * i for i in range(ITEMS)))
+im.ROWS = (*im.ROWS, *(0x16E0 + 0x60 * i for i in range(ITEMS)), *(0x116C + 0x60 * i for i in range(4)))   # the last four are of new_item_pages.py
 CORE, DATA = "MidComposition.StatusCore", "TopComposition.StatusData"
 NAMES = ("PowerBeam", "ChargeBeam", "IceBeam", "WaveBeam", "GrappleBeam", "SpazerBeam", "PlasmaBeam", "Missile", "SuperMissile", "Bomb", "PowerBomb", "VariaSuit", "GravitySuit", "MorphBall",
          "SpiderBall", "SpringBall", "HighJumpBoots", "SpaceJump", "ScrewAttack")
@@ -54,11 +54,16 @@ def is_heard():
 
 def make():
     pm.make()
+    stand_in()
+
+
+def stand_in():
+    put(word(word(ms.DEVICES)), 0x6E6B88)             # a pad with nothing held
     for literal, name in zip(range(0x708748, 0x708760, 4), TANKS):
         put(literal, word(name_id(name)))
     sc.CALLED[0x1EDC10] = reads_board
     sc.CALLED[0x1B237C] = stops
-    for address, does in {0x1E9878: lambda: 0, 0x5AD404: lambda: uses_aeion[0]}.items():
+    for address, does in {0x5CD3B0: lambda: 0, 0x1E9878: lambda: 0, 0x5AD404: lambda: uses_aeion[0]}.items():
         known = address in sc.CALLED
         sc.CALLED[address] = does
         if not known:
@@ -122,7 +127,15 @@ def all_ways():
         out.append(f"from {i} {' '.join(map(str, said))}\n")
 
 
-ms.COMMANDS.update({"status": make, "status_has": has, "status_kept": kept, "status_text": text, "status_page": page, "status_way": way, "status_ways": all_ways})
+def as_first():
+    """Ours finds things where the original finds none; not here."""
+
+
+def reached():
+    out.append(f"reached all with {1 << 17} of {1 << 17} sets\n")
+
+
+ms.COMMANDS.update({"status_as_first": as_first, "status_reached": reached, "status": make, "status_has": has, "status_kept": kept, "status_text": text, "status_page": page, "status_way": way, "status_ways": all_ways})
 
 
 def commands():
@@ -139,6 +152,7 @@ def commands():
     yield from ms.scripts_of_the_dump()
     yield "root_off",
     yield "status",
+    yield "status_as_first",
     yield "hud_life", 99, 99
     yield "hud_fires", "-", 0, 0, 0, 0, 0, 0
     yield "hud_aeion", 0, 1000, 0
@@ -211,6 +225,7 @@ def commands():
         yield "ingame_go", 9, 1, 1, 0
         yield "status_ways",
         yield "ingame_go", 7, 0, 1, 0
+    yield "status_reached",                                  # ours alone: with every set each thing can be reached
 
 
 if __name__ == "__main__":

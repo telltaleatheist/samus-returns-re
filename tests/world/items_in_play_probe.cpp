@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level: what Samus finds on her way there. A shot breaks the sphere with the Morph Ball, she walks into the item and has it, the game keeps a checkpoint,
 // and she rolls through the passage below. Missile and energy tanks give her more, which the HUD shows; one lies behind a block until a shot breaks that. With the Charge Beam from its sphere a held
 // shot opens the door that a plain one doesn't. What was taken is gone as the level is entered again, after a checkpoint and in a save; what was taken after a checkpoint is there again.
-// Each new thing is told in a window, which A closes: play and its time stand still until then. So does the row of three for the Scan Pulse, which its item's script would ask for.
+// Each new thing is told in a window, which A closes, and an ability then has its page in the pause menu, which goes with B once it is read: play and its time stand still until then. So does the row of three for the Scan Pulse, which its item's script would ask for.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -16,6 +16,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "new_item_page.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -201,6 +202,24 @@ struct Told_of {
     std::vector<float> waits;                        // for each text's button
 };
 std::vector<Told_of> windows;
+std::vector<std::u16string> pages;                   // each page's text for what is new, by its key
+
+// The page that an ability's window leads to: A turns its text, and B leads back to the game.
+bool reads_page() {
+    static bool was_there = false;
+    static float played = 0;
+    const bool is_there = is_on_new_page(menu()) || (was_there && (menu().m_is_changing || g_game->is_paused()));
+    if (is_there && !was_there) pages.emplace_back(), played = g_game->m_time_played;
+    if (is_on_new_page(menu()) && !menu().m_is_changing) pages.back() = menu().m_long_text.get()->m_given;
+    if (!is_there && was_there) check(g_game->m_time_played - played < 0.1f && !g_game->m_menu_fades_sound, "then the page for what is new, which goes with B once it is read");
+    static uint32_t steps = 0;
+    ++steps;
+    SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[1][0]), steps % 8 < 4 && is_there && new_page_is_read(menu()));
+    if (is_there) SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), steps % 8 < 4 && !new_page_is_read(menu()));
+    if (is_there || was_there) SDL_UpdateJoysticks();
+    was_there = is_there;
+    return is_there;
+}
 bool reads_message(uint32_t frame) {
     const MessageWindow& window = menu().m_message;
     static bool was_open = false, stood_still = true, had_text = true;
@@ -226,7 +245,7 @@ bool reads_message(uint32_t frame) {
         const auto waits = [&](size_t i, float wanted) { return i >= last.waits.size() || std::fabs(last.waits[i] - wanted) < 0.05f; };
         const bool is_long = last.kind == MessageWindow::Kind::kAbility || last.kind == MessageWindow::Kind::kScanPulse;
         const bool in_time = last.kind == MessageWindow::Kind::kAmiibo || (waits(0, is_long ? 6.42f : 3.02f) && waits(1, 3.02f) && waits(2, 3.02f));
-        check(stood_still && had_text && in_time && !g_game->m_menu_fades_sound, "a message is told, and play and its time stand still until it is answered");
+        check(stood_still && had_text && in_time && (is_long ? is_on_new_page(menu()) : !g_game->m_menu_fades_sound), "a message is told, and play and its time stand still until it is answered");
     }
     was_open = window.m_is_open;
     SDL_SetJoystickVirtualButton(pad, gamepad_source(ControlSettings{}.buttons[0][0]), window.m_is_open && frame % 8 == 0 && (window.m_yes.m_is_on || window.m_yes.m_seconds_left <= 0));
@@ -288,7 +307,7 @@ const Part kParts[] = {
     {"the Morph Ball", 100, [](uint32_t since) {
         push(1, 0);
         if (one_called(kBall)) return false;
-        check(has("ITEM_MORPH_BALL") == 1 && last_told(MessageWindow::Kind::kAbility, 1), "she walks into it, has the Morph Ball, and it is gone");
+        check(has("ITEM_MORPH_BALL") == 1 && last_told(MessageWindow::Kind::kAbility, 1) && pages.back() == u"#GUI_STATUS_MORPHBALL_V2", "she walks into it, has the Morph Ball, and it is gone");
         std::printf("  taken after %u steps at %.0f %.0f, a checkpoint at %s\n", since, double(at().x), double(at().y), kept_start().c_str());
         const CEntity* const start = one_called(kept_start().c_str());
         check(start && std::hypot(start->place.place().x - at().x, start->place.place().y - at().y) < 400, "the game keeps a checkpoint at the nearest start point");
@@ -394,7 +413,7 @@ const Part kParts[] = {
         if (since > 100) push(1, 0);
         if (is_on(kChargeSphere) || one_called(kChargeItem)) return false;
         std::printf("  a checkpoint at %s\n", kept_start().c_str());
-        check(has(kCharge) == 1 && last_told(MessageWindow::Kind::kAbility, 1), "she has the Charge Beam from it");
+        check(has(kCharge) == 1 && last_told(MessageWindow::Kind::kAbility, 1) && pages.back() == u"#GUI_STATUS_CHARGEBEAM", "she has the Charge Beam from it");
         kept_missiles = has(kMissilesMost);
         return true;
     }},
@@ -448,7 +467,7 @@ void at_step(uint32_t frame) {
     static size_t now = 0;
     static uint32_t began = kPut;
     if (now == std::size(kParts)) return;
-    if (reads_message(frame)) return void(++began);
+    if (reads_message(frame) || reads_page()) return void(++began);
     const Part& part = kParts[now];
     if (std::getenv("MSR_TRACE") && (frame - began) % 5 == 0)
         std::printf("%u %s %u: %s %.1f %.1f %s energy %.0f\n", frame, part.name, frame - began, is_ball() ? "ball" : "samus", double(at().x), double(at().y), actions_of(who()).c_str(), double(life().m_life));
@@ -501,6 +520,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 51 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 51 && !wrong ? 0 : 1;
+    if (right != 54 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 54 && !wrong ? 0 : 1;
 }

@@ -33,6 +33,7 @@ void CIngameMenu::on_start() {
     find_hud();
     find_others();
     find_status();
+    find_abilities();
     find_world_map();
     show_map_alone();
     mF0 = true;                                           // its step comes once a step of the game, whatever has changed

@@ -6,6 +6,7 @@
 #include <set>
 
 #include "by_keys.h"
+#include "new_item_page.h"
 
 #include "game/camera/animated_camera.h"
 #include "game/graphics/animation.h"
@@ -85,14 +86,21 @@ std::vector<SDL_Scancode> pulse(uint32_t since, std::vector<SDL_Scancode> held, 
 void has_bombs() {
     for (const char* const item : {"ITEM_MORPH_BALL", "ITEM_WEAPON_BOMB"}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
 }
-// The key that closes a message.
-void says_yes(bool down) {
-    static bool is_down = false;
+void press_key(SDL_Scancode key, bool& is_down, bool down) {
     if (std::exchange(is_down, down) == down) return;
     SDL_Event event{};
     event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-    event.key.scancode = SDL_SCANCODE_L, event.key.down = down;
+    event.key.scancode = key, event.key.down = down;
     keyboard->handle_event(event);
+}
+// The keys that close a message, and the page after it.
+void says_yes(bool down) {
+    static bool is_down = false;
+    press_key(SDL_SCANCODE_L, is_down, down);
+}
+void goes_back(bool down) {
+    static bool is_down = false;
+    press_key(SDL_SCANCODE_K, is_down, down);
 }
 void has_full_energy() { life_of(her())->m_most = 599, life_of(her())->set_life(599, false); }
 void looks_at(float x) { her().face({0, x < here().x ? -1.5707964f : 1.5707964f, 0}); }
@@ -415,7 +423,12 @@ const Part kParts[] = {
     {"takes the ball", 1500, [](uint32_t since) {
         static uint32_t told = 0;
         if (menu().m_message.m_is_open) return told = since, press(kNone), says_yes(since % 8 < 4), false;
-        says_yes(false);
+        if (is_on_new_page(menu())) {
+            const bool is_read = new_page_is_read(menu());
+            says_yes(!is_read && since % 8 < 4), goes_back(is_read && since % 8 < 4);
+            return told = since, press(kNone), false;
+        }
+        says_yes(false), goes_back(false);
         if (!told) {
             const CEntity* const it = thing(kSpringBall);
             const float x = it ? it->place.place().x : here().x;

@@ -19,6 +19,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "new_item_page.h"
 #include "game/collision/find_contact.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
@@ -306,6 +307,7 @@ bool holds(const Command& command) {
     if (command.until == "ball") return is_ball();
     if (command.until == "stands") return who() && !is_ball();
     if (command.until == "message") return message_is_open();
+    if (command.until == "read") return play_menu() && new_page_is_read(*play_menu());
     if (command.until == "clear") return is_clear(command.bound > 0 ? command.bound : 1000, 350);
     if (command.until == "area") return who() && !(g_game->m_scenario == StringId("s000_surface"));
     return false;

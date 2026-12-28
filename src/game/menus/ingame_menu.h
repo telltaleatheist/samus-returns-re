@@ -52,6 +52,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     const CClass* get_class() const override { return &s_class; }
 
     enum StateNumber : int32_t { kResting = 1, kPlay = 2, kOptions = 3, kControlsPage = 5, kSureToLeave = 6, kPause = 7, kAbilitiesPage = 8, kStatusPage = 9, kWorldMapPage = 10,
+                                 kNewAbilityPage = 11, kNewItemPage = 12,
                                  kAmiiboPage = 16, kMarkersPage = 17, kLegendPage = 18, kRestartAtCheckpoint = 19, kRestartAtSave = 20, kAfterDeath = 25, kRide = 26 };
     enum PauseButton : int32_t { kPauseWorldMap, kPauseAmiibo, kPauseOptions, kPauseMarkers, kPauseLegend };   // in the order of their records
 
@@ -108,10 +109,13 @@ class CIngameMenu : public CDisplayObjectContainer {
     void set_elevator(const char* name, bool goes_down);
     void show_ride(bool by_a);                            // goes to state 26. @ 0x0049AEBC
     void end_ride();                                      // goes from there to state 2. @ 0x0049AE90
+    void show_new_item(bool ability);                     // goes to state 11 or 12, for what is in m_new_item. @ 0x0049AE04, 0x0047BC98
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
     enum KeptInput : int32_t { kKeptNone = 0, kKeptAccept = 1, kKeptBack = 2, kKeptStart = 3, kKeptL = 9, kKeptR = 10, kKeptRight = 17, kKeptLeft = 18,
                                kKeptUp = 19, kKeptDown = 20, kKeptButtonBefore = 26, kKeptNextButton = 27 };
+
+    BigMenuButton* item_for(KeptInput way) const;         // where the stick leads from the one that is chosen on it; null: nowhere
 
     int32_t m_state = kResting;       // +0x134
     int32_t m_state_before = kResting;// +0x138
@@ -142,7 +146,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     MenuButton m_abilities_button;                        // +0x580, on as long as she has none
     MenuButton m_status_button;                           // +0x618
     MenuButton m_map_left_button;                         // +0x6B0, of L: from the status page back to the map
+    MenuButton m_map_right_button;                        // +0x748, of R: from the page of abilities
     PartRef<CDisplayObject> m_ornament_right;             // +0x910
+    PartRef<CDisplayObject> m_ornament_left;              // +0x914
     PartRef<CDisplayObjectContainer> m_status_data;       // +0x918, how much she has of what is counted
     std::array<PartRef<CDisplayObject>, 5> m_count_icons; // +0x91C, energy, Aeion, missiles, super missiles, power bombs
     std::array<PartRef<CLabel>, 5> m_count_texts;         // +0x930
@@ -165,6 +171,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObjectContainer> m_middle;            // +0xFE0
     PartRef<CLabel> m_info;                               // +0xFE4
     std::array<BigMenuButton, 4> m_big_buttons;           // +0xFE8, each without the mark that the title's have
+    PartRef<CDisplayObjectContainer> m_abilities_core;    // +0x1168
+    std::array<BigMenuButton, 4> m_ability_buttons;       // +0x116C, of kAbilityItems, each with its picture as the mark
     PartRef<CDisplayObjectContainer> m_world_map;         // +0x12EC
     std::array<BigMenuButton, kWorldMapAreas.size()> m_areas;   // +0x12F0, of kWorldMapAreas, its sprites alone
     std::array<PartRef<CSprite>, kWorldMapAreas.size()> m_area_elevators;   // +0x1650
@@ -187,7 +195,9 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_state_seconds = 0;                            // +0x23FC
     bool m_accepted = false;                              // +0x2400
     BigMenuButton* m_area = nullptr;                      // +0x2424, where she is; null in one that the map doesn't have
+    StringId m_new_item;                                  // +0x2460, what an item last gave her
     BigMenuButton* m_chosen = nullptr;                    // +0x2488
+    BigMenuButton* m_ability = nullptr;                   // +0x248C, the last that was chosen on the page of abilities
     BigMenuButton* m_item = nullptr;                      // +0x2490, the last that was chosen on the status page
     PauseButton m_chosen_in_pause = kPauseWorldMap;       // +0x2494
     float m_lines_alpha = 1;                              // +0x2498
@@ -213,6 +223,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     LoopedMenuSound m_alarm;                              // +0x2598, of low energy
     LoopedMenuSound m_second_alarm;                       // +0x25A0, of very low energy
     bool m_rests_unseen = false;                          // ours alone: what isn't ported of the HUD and the map isn't seen
+    bool m_reaches_all = true;                            // ours alone: the stick finds a thing on the status page where the original finds none, and the D-pad's left and right choose too
     bool m_ground_unseen = false;                         // ours alone: the pictures behind the whole of the lower screen aren't seen
     // Of what isn't ported, and only shown or hidden here. In the original each part has a member of its own.
     std::array<PartRef<CDisplayObject>, 3> m_of_play;     // +0x160, +0x298, +0x3B4: the HUD's upper, lower and side panel
@@ -235,6 +246,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void go_along(bool down);
     void press_start();                                   // @ 0x00488C34
     void press_side(bool right);                          // L and R. @ 0x00476C08, 0x00476DD4
+    bool is_page_of_things() const { return m_state == kAbilitiesPage || m_state == kStatusPage || m_state == kNewAbilityPage || m_state == kNewItemPage; }
     void do_kept_input();                                 // @ 0x00471904
     void answer_message(bool yes);                        // once the window that asks is there
     void accept_message() { answer_message(true); }       // @ 0x00479B70
@@ -325,23 +337,47 @@ class CIngameMenu : public CDisplayObjectContainer {
     // State 9, what she has, and its long text, in ingame_menu_status.cpp.
     void find_status();                                   // of on_start
     void enter_status();                                  // @ 0x004527C4
-    void leave_status();                                  // @ 0x004506E0
+    void leave_status();                                  // @ 0x004506E0, 0x00489F44
     void step_status(float seconds);                      // @ 0x00455278
     void change_status_a(float seconds);                  // @ 0x0047F5E4
-    void change_status_b(float) { end_change(); }         // @ 0x0047A644
-    void go_back_status();                                // @ 0x0046DA34
-    void accept_status();                                 // @ 0x0046DA24 with 0x0046B510
+    void change_status_b(float) { end_change(); }         // @ 0x0047A644, 0x0049AD94, 0x0048BFD0, 0x0049C6E0
+    void go_back_status();                                // @ 0x0046DA34, 0x00492CE4
+    void accept_status();                                 // @ 0x0046DA24, 0x00492CD4, 0x00479364, 0x0049A2D8, all with 0x0046B510
+    void show_page(bool abilities);                       // what both pages have in common
+    void show_things(std::span<BigMenuButton> things, bool (*has)(size_t));
+    void step_page(float seconds);
+    void change_page(float seconds, float from_across);
+    static float amount_she_has(const char* item);
     void show_items();
-    void write_counts();
+    void write_counts(bool whole_energy);
     void show_reserve_tanks();                            // @ 0x001E2FEC, without the HUD's own
     void go_along_items(KeptInput way);                   // @ 0x0048F50C, 0x0048CB54, 0x00484814, 0x0048C390
-    BigMenuButton* item_at(int32_t place);                // of the grid; null: none, or she hasn't it
-    BigMenuButton* next_item(KeptInput way);
+    BigMenuButton* item_at(int32_t place) const;           // of the grid; null: none, or she hasn't it
+    BigMenuButton* next_item(KeptInput way) const;        // null where the original finds none
+    BigMenuButton* item_beyond(KeptInput way) const;      // ours alone, for then
+    void choose_item(BigMenuButton& item);
+    void go_by_one(bool forward);                         // ours alone: the D-pad's left and right on both pages
     void set_long_text(const char* key, bool at_once);    // @ 0x00476490
     void type_text(float seconds);                        // @ 0x00493374
     void end_typing();                                    // in it and in 0x0046B510
     void stop_typing();
     void blink_more_text(float seconds);                  // @ 0x004805B8
+    // States 8, 11 and 12, in ingame_menu_abilities.cpp: her Aeion abilities, and both pages for what is new.
+    void find_abilities();                                // of on_start
+    BigMenuButtons ability_buttons();
+    void enter_abilities();                               // @ 0x0048DFA4
+    void show_abilities_page();
+    void choose_at_once(BigMenuButton& ability);          // @ 0x00455430, and its text
+    void choose_ability(BigMenuButton& ability);
+    void go_to_ability(KeptInput way);                    // @ 0x00498078, 0x0049A9E8, 0x0049B034, 0x0049CCB0
+    void step_abilities(float seconds);                   // @ 0x00491080, 0x00499D44
+    void change_abilities_a(float seconds);               // @ 0x0049B198, 0x0049CA30
+    void enter_new_ability();                             // @ 0x004967E4
+    void leave_new_ability();                             // @ 0x00495178
+    void enter_new_item();                                // @ 0x0047281C
+    void leave_new_item();                                // @ 0x0047033C
+    void go_back_from_new();                              // @ 0x0049A2E8, 0x00479374
+    void settle_hud();                                    // of 0x0049E70C and 0x0049C84C, in ingame_menu_play.cpp
     // State 26, in ingame_menu_ride.cpp.
     void enter_ride();                                    // @ 0x0046A354
     void leave_ride();                                    // @ 0x00453ED0

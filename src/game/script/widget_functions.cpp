@@ -145,7 +145,7 @@ int add_font(lua_State* L) {
     return 0;
 }
 
-// FIX (A): of these nine, the original reads through null when there is no such menu, as in the messages' below.
+// FIX (A): of these eleven, the original reads through null when there is no such menu, as in the messages' below.
 int leave_hud(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->rest();
     return 0;
@@ -166,6 +166,16 @@ int show_ride(lua_State*) {
 
 int show_ride_again(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->show_ride(true);
+    return 0;
+}
+
+int show_new_item(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->show_new_item(false);
+    return 0;
+}
+
+int show_new_ability(lua_State*) {
+    if (game::CIngameMenu* const menu = menu_of_play()) menu->show_new_item(true);
     return 0;
 }
 

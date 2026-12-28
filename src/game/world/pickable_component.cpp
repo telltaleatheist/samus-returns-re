@@ -249,7 +249,6 @@ bool CPickableItemComponent::player_has_it() const {
 }
 
 // Of an item that isn't there yet the amount counts whatever is known of it: a negative one is what she can't use yet.
-// Left out: that the menu shows which came last (0x0048EA6C).
 void CPickableItemComponent::give() {
     static const StringId kGame("GAME"), kProgress("GAME_PROGRESS");
     m_was_given = true;
@@ -277,6 +276,7 @@ void CPickableItemComponent::give() {
     if (m_function.length()) script::call(m_function.c_str(), {player->name.c_str()});
     if (CAbilityComponent* const its = abilities_of(*player)) its->choose_any();
     script::call("guicallbacks.OnPlayerReinit");
+    if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->m_new_item = m_item;   // 0x0048EA6C. FIX (A): without the menu the original writes through null
     Blackboard& board = g_game->m_board;
     if (!m_is_ability) {
         const StringId* const area = g_minimap ? g_minimap->area() : nullptr;   // whose first level counts for all of its levels

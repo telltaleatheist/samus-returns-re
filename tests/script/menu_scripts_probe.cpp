@@ -639,8 +639,8 @@ void show_ingame_kept(const CIngameMenu& m) {
     for (const float x : {m.m_change_seconds, m.m_state_seconds, m.m_lines_alpha, m.m_lines_width}) show(x);
     const auto small = m.m_chosen - m.m_pause_buttons.data();
     const bool is_small = small >= 0 && small < std::ssize(m.m_pause_buttons);
-    const auto item = m.m_chosen - m.m_items.data();
-    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : item >= 0 && item < std::ssize(m.m_items) ? int(item) + 9 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
+    const auto item = m.m_chosen - m.m_items.data(), ability = m.m_chosen - m.m_ability_buttons.data();
+    std::printf(" %d %d\n", !m.m_chosen ? -1 : is_small ? int(small) + 4 : item >= 0 && item < std::ssize(m.m_items) ? int(item) + 9 : ability >= 0 && ability < std::ssize(m.m_ability_buttons) ? int(ability) + 28 : int(m.m_chosen - m.m_big_buttons.data()), g_menus->m_focus.get() == &m);
     for (const MenuButton* const hint : {&m.m_back, &m.m_accept}) {
         std::printf("hint %x", hint->m_is_on | hint->m_is_pressed << 8);
         show(hint->m_seconds_left);
@@ -685,6 +685,38 @@ struct StatusRequests {
     static void go(M& m, M::KeptInput way) {
         WidgetEvent event{ObjectRef(), EventKind::kEntered, nullptr, false, EventPhase::kAtWidget};
         way == M::kKeptRight ? m.on_left_stick_right(event) : way == M::kKeptLeft ? m.on_left_stick_left(event) : way == M::kKeptUp ? m.on_left_stick_up(event) : m.on_left_stick_down(event);
+    }
+    // With every set of things that she can have, how many of them the stick reaches all of, from the first.
+    static void show_reached(M& m) {
+        m.m_reaches_all = true;
+        int all = 0, sets = 0;
+        for (uint32_t set = 0; set < 1u << 17; ++set, ++sets) {
+            uint32_t has = 0, seen = 1, bit = 0;
+            for (uint32_t i = 0; i < 19; ++i) {
+                const bool there = i == 0 || i == 7 || (set >> bit++ & 1);   // the Power Beam and the missiles
+                m.m_items[i].m_base->m_focusable = there;
+                has |= uint32_t(there) << i;
+            }
+            std::vector<uint32_t> open{0};
+            while (!open.empty()) {
+                m.m_chosen = &m.m_items[open.back()];
+                open.pop_back();
+                for (const M::KeptInput to : {M::kKeptRight, M::kKeptLeft, M::kKeptUp, M::kKeptDown}) {
+                    const BigMenuButton* const next = m.item_for(to);
+                    if (!next) continue;
+                    const uint32_t i = uint32_t(next - m.m_items.data());
+                    if (!(seen >> i & 1)) seen |= 1u << i, open.push_back(i);
+                }
+            }
+            all += seen == has;
+        }
+        m.m_reaches_all = false;
+        std::printf("reached all with %d of %d sets\n", all, sets);
+    }
+    static void show_abilities(const M& m) {
+        std::printf("abilities %x", m.m_map_right_button.m_is_on | m.m_map_right_button.m_is_pressed << 8), show(m.m_map_right_button.m_seconds_left);
+        for (const BigMenuButton& ability : m.m_ability_buttons) std::printf(" %d", ability.m_base->m_focusable), show(ability.m_fading);
+        std::printf(" %d\n", m.m_ability && m.m_ability >= m.m_ability_buttons.data() ? int(m.m_ability - m.m_ability_buttons.data()) : -1);
     }
     static void show_all_ways(M& m) {
         const auto tell = std::exchange(on_menu_call, nullptr);
@@ -1113,8 +1145,8 @@ int main() {
             GameObject::s_modes.push_back(new IngameMode);
             make_ingame_menu(ingame);
             set_cutscene(true);                      // so that the menu rests
-        } else if (what == "hud" || what == "message_hud" || what == "pause" || what == "status") {
-            if (what == "pause" || what == "status") {
+        } else if (what == "hud" || what == "message_hud" || what == "pause" || what == "status" || what == "page") {
+            if (what == "pause" || what == "status" || what == "page") {
                 GameObject::s_modes.push_back(new MapMenuMode);
                 g_game->m_checkpoint_board.set(StringId("probe").hash(), StringId("from"), String("checkpoint"));
                 g_game->m_saved_board.set(StringId("probe").hash(), StringId("from"), String("save"));
@@ -1151,7 +1183,12 @@ int main() {
         } else if (what == "message") {
             show_message(ingame_menu(ingame));
         } else if (what == "message_steps") {
-            for (int i = std::stoi(part[1]); i > 0; --i) ingame_menu(ingame).step(0.0625f), show_message(ingame_menu(ingame));
+            for (int i = std::stoi(part[1]); i > 0; --i) {
+                g_game->m_mode_is_asked_for = false;
+                ingame_menu(ingame).step(0.0625f);
+                if (g_game->m_mode_is_asked_for) std::printf("mode %s\n", g_game->m_mode_asked_for.c_str());
+                show_message(ingame_menu(ingame));
+            }
         } else if (what == "message_counts") {
             set_cutscene(part[2] == "1");
             script::DelayedCalls none;
@@ -1218,6 +1255,23 @@ int main() {
         } else if (what == "status_way") {
             StatusRequests::go(ingame_menu(ingame), StatusRequests::way(part[1]));
             show_ingame_kept(ingame_menu(ingame));
+        } else if (what == "status_as_first") {
+            ingame_menu(ingame).m_reaches_all = false;
+        } else if (what == "status_reached") {
+            StatusRequests::show_reached(ingame_menu(ingame));
+        } else if (what == "page_kept") {
+            StatusRequests::show_abilities(ingame_menu(ingame));
+        } else if (what == "page_has") {
+            auto& items = *static_cast<CInventoryComponent*>(game_entities().m_player.get()->ways[size_t(Way::kInventory)]);
+            static constexpr const char* kKinds[] = {"SCANNING_PULSE", "ENERGY_SHIELD", "ENERGY_WAVE", "PHASE_DISPLACEMENT"};
+            for (size_t i = 0; i < 4; ++i) items.set(StringId((std::string("ITEM_SPECIAL_ENERGY_") + kKinds[i]).c_str()), std::stof(part[1 + i]));
+        } else if (what == "message_new") {
+            ingame_menu(ingame).m_new_item = StringId(part[1].c_str());
+        } else if (what == "page_new") {
+            ingame_menu(ingame).m_new_item = StringId(part[1].c_str());
+            g_game->m_mode_is_asked_for = false;
+            ingame_menu(ingame).show_new_item(part[2] == "1");
+            if (g_game->m_mode_is_asked_for) std::printf("mode %s\n", g_game->m_mode_asked_for.c_str());
         } else if (what == "status_ways") {
             StatusRequests::show_all_ways(ingame_menu(ingame));
         } else if (what == "ingame_kept") {

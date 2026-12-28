@@ -37,6 +37,8 @@ class MessageWindow {
     void give_at_end(CEntity& item);                     // the item that an ability's is about. @ 0x0048EA78
     bool fills_aeion() const { return m_kind == Kind::kScanPulse && m_part == 1; }
     bool begins_last() const { return m_kind == Kind::kScanPulse && m_part == 2 && m_is_moving && m_comes && m_seconds == 0; }
+    void give_item();                                    // as the page for it comes. In 0x0049C84C
+    void close();                                        // in 0x0048EE24 and 0x0049E3F4
     void answer(bool yes);                               // by its button, if that is there; then the window goes. @ 0x00479BA8, 0x0044F854
     bool step(float seconds);                            // true as soon as it has come. In 0x0048A604
     void step_buttons(float seconds);                    // the end of that
@@ -68,9 +70,6 @@ class MessageWindow {
     void wait_for_button(float seconds);                 // @ 0x004887A8
     bool leads_to_page() const { return m_kind == Kind::kAbility || (m_kind == Kind::kScanPulse && m_part == 2); }
     void go_on();
-    void close();
-    void end_without_page();
-    bool m_asked_for_page = false;                       // ours alone: the window has to end itself. FIX (A)
     void go();                                           // @ 0x00492BC8
     void end();                                          // @ 0x0048EE24
 };

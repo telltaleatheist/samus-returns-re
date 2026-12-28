@@ -117,7 +117,7 @@ void CIngameMenu::enter_pause() {
     g_menus->set_focus(this, false);
     if (m_state_before == kPlay) {
         m_chosen_in_pause = kPauseWorldMap;
-        m_item = nullptr;
+        m_ability = m_item = nullptr;
     }
     m_amiibo_is_unlocked = false;
     g_game->m_board.get(kGame.hash(), kUnlocked, &m_amiibo_is_unlocked);

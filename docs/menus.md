@@ -922,7 +922,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 ## 13. The pause menu
 
 `CIngameMenu` (0x2990 bytes) is there all through play: it holds the lower screen's HUD and map, what is seen in a pause, and the questions before the game is left or goes back. It is made as the mode INGAME is
-entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), **the page of what Samus has** (below, "What Samus has"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
+entered (0x250CAC) and has the focus from then on. **Ported so far: play with Samus's energy and missiles** (below, "The HUD"), **what START opens, with its options and questions** (below, "What START opens"), **the page of what Samus has** (below, "What Samus has"), **that of her Aeion abilities** (below, "Her Aeion abilities"), both as they come for something new (below, "The pages for what is new"), the window that asks (below), and the window with the tutorials' messages ([tutorials.md](tutorials.md)). Ours makes the menu at the same moment and takes it
 away as the mode is left (0x24EFA0).
 
 - **Its screen is made by a script**, `hud`, whose `Create` calls `GUI.CreateHUDRoot` (0x228A10), which makes the composition `IngameMenuComposition`. The widget on top of that is a `CHUD` ("The HUD").
@@ -935,7 +935,7 @@ away as the mode is left (0x24EFA0).
 
 ### Its states
 
-There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 9, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
+There are 29, in a table of the menu's own (+0x2654, filled by 0x46CC14), each with eleven functions, as the main menu's (section 12). Ours has 1, 2, 3, 6, 7, 8, 9, 11, 12, 19, 20, 25 and 26. One that is asked for and isn't there isn't gone to, and the log
 names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that has passed.
 
 - **State 1, at rest** (0x44D00C, 0x49EE4C, 0x47265C), is where the menu begins and where every way out of a question leads. After most states the HUD and the map come back (0x473710, 0x47B374), after a question only the round
@@ -1020,14 +1020,14 @@ that is asked for, over changes of energy, missiles and Aeion by chance and by h
 
 - The seconds count once the window is there (0x4887A8), in steps of a 30th. An input that is kept from before does nothing by then. It comes with a flash: twice as bright, and back.
 - All but amiibo's have the other sounds fade as in a menu. A tank's closes with a sound (`generic/obtencion.wav`) and gives them back by `guicallbacks.OnPickableItemHide`.
-- **An ability's button leads to the pause menu's page for items** (state 12; for the Scan Pulse 11, for special abilities), by the script that it was given. The window goes as that page comes (0x49E3F4), and the page gives her the item (0x49C84C). **That page isn't ported.** So in ours
-  the button only closes the window, which then gives the item itself (FIX (A)); it looks the same, a tick, and says nothing of a page.
+- **An ability's button leads to the pause menu's page for items** (state 12; for the Scan Pulse 11, for special abilities), by the script that it was given. The window stays, clear, until that page comes (0x49E3F4), and the page gives her the item (0x49C84C): "The pages
+  for what is new".
 - As the second of the Scan Pulse's texts is there, her Aeion is filled up, half as fast as else (0x4984F8).
 
 **Left out:** the pieces of music are only asked for; that the HUD's panels are locked meanwhile (0x480BD8, 0x47BD2C); what the Scan Pulse's messages do to the camera's place (0x2DF470), to the map (0x1CCF2C) and to a mark of the game's (+0x180);
 that the counter of Metroid DNA lights up and blinks for one text, "#GUI_USEDNA_CANNOTUSE" (0x4887A8), and that what the menu's screen plays is stopped (0x4FC730).
 
-`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. There the page is stood in for by its start alone, the pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
+`message_window_of_the_dump` compares its making, its layout for 409 sizes, and 35 messages with A and B before, during and after them; and when play counts the time. `new_game_in_play` has the ship ask. And 11 messages about what is new: when each button comes, the flash, the texts in a row, the checkpoint. An ability's goes on to its page and out of it. The pieces of music aren't compared, and filling up Aeion isn't. `items_in_play` has the
 ones that the first level brings, answered by a gamepad's A.
 
 ### An elevator's ride
@@ -1050,7 +1050,7 @@ State 26 ([ingame_menu_ride.cpp](../src/game/menus/ingame_menu_ride.cpp); 0x46A3
   It asks for the mode MAP_MENU (0x24F168), in which the world stands still and the sounds fade ([game-object.md](game-object.md)); play with the HUD asks for INGAME again as it has come back (0x46FEAC). START or B closes it.
 - **The D-pad's left and right** go along the buttons and around (0x495E64, 0x492610): the map of the world, amiibo, the markers, the legend, the options. It reads the pad itself, so the stick doesn't do it: on the 3DS that moves the map. Amiibo's is dark and passed over until "AMIIBO_MENU_UNLOCKED" is set.
   The one that was chosen is kept while a page is open, and forgotten once the menu is closed.
-- **Ported of the pages: the options and what Samus has** (R, state 9). The map of the world (state 10), amiibo (16), the markers (17), the legend (18) and her Aeion abilities (L, 8) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
+- **Ported of the pages: the options, what Samus has** (R, state 9) **and her Aeion abilities** (L, state 8, once she has the Scan Pulse). The map of the world (state 10), amiibo (16), the markers (17) and the legend (18) aren't. Their buttons are shown and can be chosen; accepting one changes nothing, and the log names the state.
 - **The line at the top names the area** (0x46DB44): one of nine texts by the first level of the map that is shown, `#GUI_AREA_AREA_1_TITLE` and so on; without a map it is the level's own, `#SCENARIO_` and its name in capitals.
 - **Beside it stand what was found and the marks** (0x485FD0): the items that were found in the area ([items.md](items.md), "The count") as a share of all that are there, 14, 14, 18, 21, 21, 23, 12, 13 and 14 from the surface to area 8, and how many of the ten marks she has put on the map (0x4E6794 counts those that are left).
   **Left out:** the same for an area that is chosen on the map of the world, which isn't ported.
@@ -1071,9 +1071,11 @@ each question with no and with yes, and the title, and compares the bytes of the
 
 - **R opens it** from state 7 (0x476DD4) and **L goes back** there (0x476C08), each with a flash of its sign and a sound. **B and START leave the menu** and go on with the game (0x46DA34, 0x488C34).
 - **19 things** in a grid of four across and five down, with one place left empty: the beams and missiles at the left, the bombs, suits, the ball's things and the jumps at the right. The Power Beam and the missiles are always there; of the others each whose amount is above 0. An empty place can't be chosen.
-- **The stick chooses** (0x48F50C, 0x48CB54, 0x484814, 0x48C390), and only the stick: in the original a touch does it too (0x490028). It goes to the first thing straight ahead, else to one in the lines beside that, the nearest line first, from one step ahead on for each line that it is away.
-  - Three of these looks can't find anything, by slips in the original, which are kept: going left, three and four lines down; going up, three to the left; going down, one to the right. With some rare sets of things one of them can't be reached by the stick from the Power Beam: 7 of the 19, each in fewer than 600 of the 131,072 sets
-    there can be, such as the Morph Ball with only the Charge Beam and super missiles beside it.
+- **The stick chooses** (0x48F50C, 0x48CB54, 0x484814, 0x48C390), and in the original only the stick and a touch (0x490028). It goes to the first thing straight ahead, else to one in the lines beside that, the nearest line first, from one step ahead on for each line that it is away.
+  - Three of these looks can't find anything, by slips in the original, which are kept: going left, three and four lines down; going up, three to the left; going down, one to the right.
+  - **With 1,528 of the 131,072 sets of things that there can be, the original's stick can't reach all of them** from the Power Beam. The slips aren't why: without them it is the same 1,528. The looks beside begin a step further ahead for each line, so what lies more across than ahead isn't seen from anywhere.
+  - **In ours each thing can be reached** ([fixes.md](fixes.md)): where the original finds nothing, right goes to the next thing in the order of reading and left to the one before, down and up the same by columns, and none of them around the end. Where the original finds something, ours finds the same.
+  - **The D-pad's left and right**, which do nothing here in the original, go through the things in the order of reading. So the page can be used with the D-pad alone, and on a keyboard with the arrows as well as with W, A, S and D, which are the stick.
   - What was chosen is chosen again as the page comes back, until the menu closes (+0x2490).
 - **The text** (0x476490, 0x493374) comes by 33 letters a second, with a sound that goes on as long. **A** shows the page whole, then the next (0x46B510); the **D-pad's up and down** turn the pages (0x473EA8, 0x479D08), and the two arrows show whether there is one. While there is another, a sign blinks. In English 14 of the 19 texts have two pages or more, the Grapple Beam's five.
 - **The counts:** energy, rounded up as the HUD has it; Aeion, only once she has an ability; missiles, super missiles and power bombs, each only if she can have any.
@@ -1081,10 +1083,31 @@ each question with no and with yes, and the title, and compares the bytes of the
 - **The reserve tanks** (0x1E2FEC) are full or empty, by "ITEM_RESERVE_TANK_LIFE_ACTIVE", "..._FULL" and so on in the game's blackboard. The HUD's own, by the same function, aren't there yet.
 - **In our one view** it lies in the middle of the darkened view, as every page does, and our map isn't seen meanwhile.
 
-**Left out:** touches; that the map goes back to where she is as the menu closes (0x150980, 0x492E30). **Not ported:** state 8, her Aeion abilities, and states 12 and 11, the same two pages as a script opens them after an item was taken (0x47BC98, 0x49AE04).
+**Left out:** touches; that the map goes back to where she is as the menu closes (0x150980, 0x492E30).
 
-`status_page_of_the_dump` compares the page with the original step by step, with nothing, something and all, each count and picture, the text with one page and more, what each button does, and where the stick leads from each thing for 252 sets of things. The texts themselves aren't there: their pages and letters are set by hand.
+`status_page_of_the_dump` compares the page with the original step by step, with nothing, something and all, each count and picture, the text with one page and more, what each button does, and where the stick leads from each thing for 252 sets of things. Ours alone is asked with every set whether the stick reaches each thing. The texts themselves aren't there: their pages and letters are set by hand.
 `pause_in_play` opens it by a gamepad in the first level, with what a new game has and then with more, and sees that the texts are the game's.
+
+### Her Aeion abilities
+
+**State 8** ([ingame_menu_abilities.cpp](../src/game/menus/ingame_menu_abilities.cpp); 0x48DFA4, 0x489F44, 0x491080, 0x49B198, 0x49AD94) is the page that L opens, once she has the Scan Pulse: the four abilities in a cross, as the D-pad chooses them in play, and a text about the one that is chosen.
+
+- **The stick chooses the one that lies its way**, from wherever it was (0x498078, 0x49A9E8, 0x49B034, 0x49CCB0): up the Scan Pulse, left the Lightning Armor, right the Beam Burst, down the Phase Drift. What she hasn't is an empty place.
+- The Scan Pulse is chosen first, and later the one that was chosen last, until the menu closes (+0x248C).
+- **The text, its pages, B and START** are as on the page of what she has. **R** goes back to the map.
+- In ours the D-pad's left and right go through the abilities here too.
+
+### The pages for what is new
+
+**States 12 and 11** (0x47281C, 0x4967E4) are the same two pages as an ability's window leads to them, by the scripts' functions `Game.GoToStateItemStatus` and `Game.GoToStateItemSpecialAbilities` (0x47BC98, 0x49AE04).
+
+- **What is new is chosen**: the item that was given last (+0x2460, set by 0x48EA6C). Nothing else can be chosen.
+- **Only B leads out, and only once the last page of the text was read** (0x493374, 0x46B510). Until then its button is gray. START, L and R do nothing. A and the D-pad's up and down turn the pages.
+- State 12 first gives her the item (0x49C84C) and settles the HUD's numbers. Her energy is rounded to the nearest here, and up on the page that R opens.
+- Each page's end calls a function of the scripts (`guicallbacks.OnStateItemStatusExit`, `OnItemSpecialAbilitiesExit`), which brings the sounds back.
+- For something that isn't on the page B can be pressed at once in ours, as it would never come else ([fixes.md](fixes.md)).
+
+`new_item_pages_of_the_dump` compares the three states with the original: every set of abilities that begins with the Scan Pulse, the stick and each button, and each new thing with its text read page by page. `pause_in_play` uses them by a gamepad and a keyboard in the first level, and `items_in_play`, `varia_suit_in_play` and `arachnus_in_play` take something new and read its page.
 
 ### The question after Samus's death
 

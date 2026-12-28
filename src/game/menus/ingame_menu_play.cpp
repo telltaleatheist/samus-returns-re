@@ -54,6 +54,11 @@ void CIngameMenu::go_on_to_play() {
 // From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the weapons (0x0048AE28), the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
 void CIngameMenu::enter_hud() {
     if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
+    settle_hud();
+    g_menus->set_focus(this, false);
+}
+
+void CIngameMenu::settle_hud() {
     HudNumber& energy = m_energy;
     energy.m_phase = HudNumber::kStill;
     energy.m_seconds = kFlareSeconds;
@@ -63,7 +68,6 @@ void CIngameMenu::enter_hud() {
     write_energy(energy.m_wanted, true);
     settle_aeion();
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) settle_ammo(kind);
-    g_menus->set_focus(this, false);
 }
 
 void CIngameMenu::show_hud_again() {
@@ -75,8 +79,11 @@ void CIngameMenu::show_hud_again() {
     g_menus->set_focus(this, false);
 }
 
-// Left out: what becomes of the touch that a widget has hold of (0x00449CF8), and that the window that asks is gone where the pause menu's states 11 and 12 come.
-void CIngameMenu::leave_hud() { g_menus->set_focus(this, false); }
+// Left out: what becomes of the touch that a widget has hold of (0x00449CF8).
+void CIngameMenu::leave_hud() {
+    if (m_next_state == kNewAbilityPage || m_next_state == kNewItemPage) m_message.close();
+    g_menus->set_focus(this, false);
+}
 
 void CIngameMenu::step_message(float seconds) {
     if (m_message.step(seconds)) {
