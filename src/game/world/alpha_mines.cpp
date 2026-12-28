@@ -67,11 +67,34 @@ void CBaseAlphaAIComponent::plan_mine(float seconds, bool the_first) {
     m_mine_distance = canonical(least + canonical(canonical(float(draw()) * 0x1.0002p-15f) * canonical(most - least)));
 }
 
-void CBaseAlphaAIComponent::leave_mine() {
+CEntity* CBaseAlphaAIComponent::make_mine(const StringId& actor) {
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
+    return make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFlags);   // 0x001C8540
+}
+
+std::optional<float> CBaseAlphaAIComponent::camera_floor() const {
+    const std::optional<float> floor = CBossAIComponent::camera_floor();
+    return m_shows_mine ? floor ? std::min(*floor, m_mine_low) : m_mine_low : floor;
+}
+
+// The place where the giant mine is, and once that is gone it goes back up to the Alpha; the camera shows as much below.
+void CBaseAlphaAIComponent::follow_giant_mine(float delta) {
+    constexpr float kUp = 800.0f;                    // in a second
+    if (m_shows_mine) {
+        const float here = entity->place.place().y;
+        if (m_mine_low < here) m_mine_low = canonical(m_mine_low + canonical(delta * kUp));
+        if (!(m_mine_low < here)) m_shows_mine = false;
+    }
+    const CEntity* const mine = m_giant_mine.get();
+    if (!mine) return;
+    const float at = mine->place.place().y;
+    if (!m_shows_mine || !(m_mine_low <= at)) m_mine_low = at;
+    m_shows_mine = true;
+}
+
+void CBaseAlphaAIComponent::leave_mine() {
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(settings().m_mines_effect, false, true);
-    const StringId& actor = settings().m_mine;
-    CEntity* const mine = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFlags);   // 0x001C8540
+    CEntity* const mine = make_mine(settings().m_mine);
     if (!mine) return;
     mine->drift_factor = entity->drift_factor;
     const Vector3 &here = entity->place.place(), &off = settings().m_mine_offset;

@@ -3,7 +3,7 @@
 what it is when it is new (0x30D97C, 0x30A434), what a blow of Samus's melee does to it (0x5C1C20), whether it goes as fast as its action moves (0x5AD820), what a hit does to it (0x30CA44 with 0x30B218, 0x5B4BCC), its paths
 for mines (0x39144C), whether something is within the shape of its spawn point (0x25B0FC), what a boss's step counts (0x2E941C), the two nodes that ask about that (0x29B39C, 0x28A900), the ground
 far under it (0x30BF84), and an arena of several layers: which one it and Samus are in and which it is to be in (0x30A830, 0x30B9AC), whether it may attack (0x30BD28) or is on its way to another (0x5AD84C), which paths
-are its own there (0x5AD7E0, 0x5AD7A4, 0x5AD8C8, told by 0x30BB9C, 0x30BC8C, 0x30BDCC) and the two nodes of that (0x29B2FC, 0x29B264, 0x29B1F8). Places, shapes, kinds of hits and times are drawn.
+are its own there (0x5AD7E0, 0x5AD7A4, 0x5AD8C8, told by 0x30BB9C, 0x30BC8C, 0x30BDCC) and the two nodes of that (0x29B2FC, 0x29B264, 0x29B1F8); over which of its group's floors both are, and how far down the camera shows its giant mine (both in 0x30BF84, and 0x5BA564). Places, shapes, kinds of hits and times are drawn.
 
 Stood in for: the target (0x19E80C: none but in the layers), what a thing is (0x1EB828), the action's tags (0x1ED38C, 0x1ED304), whether two shapes touch (0x1FBB34) and what a line comes to first (0x20B438), which
 `shapes_drawn` and `lines_drawn` compare: here by the test's own reckoning, for circles in and around polygons, without those that nearly touch; the space that its spawn point has (vtable +0x12C),
@@ -117,6 +117,7 @@ class Original(attack_choice.Original):
         guest.put(self.plain, table)
         self.node, self.level = room(0x1C), room(0x500)
         self.her, self.watch = room(0x1C8), room(0x1C)
+        self.mine, self.mine_handle, self.lowest = room(0x1C8), room(12), room(0x24)
         guest.put(self.watch + 0x18, 0xFFFFFFFF)
         guest.put(self.level + 0x4D8, LEVEL_SPACE)
         guest.put(guest.GAME + 0x318, self.level)
@@ -270,6 +271,36 @@ class Original(attack_choice.Original):
                 guest.put(text := room(64), *[0] * 16)
                 uc.mem_write(text, name.encode())
                 guest.call((0x30BB9C, 0x30BC8C, 0x30BDCC)[kind], a, layer, text)
+        elif what == "under":
+            delta, x, y, her_x, her_y, there, mine_y, low, *its = given
+            now["target"] = self.her
+            for whose, *at in ((entity, x, y), (self.her, her_x, her_y), (self.mine, 0, mine_y)):
+                for offset, value in zip((0x70, 0x80, 0x90), (*at, 0)):
+                    guest.put(whose + offset, value)
+                guest.put(whose + 0xBC, 3)
+            guest.put(a + 0xD1C, floors := room(0x10))
+            guest.put(floors, rows := room(0x1C * (len(its) // 4 + 1)), len(its) // 4)
+            for i in range(0, len(its), 4):
+                guest.put(rows + 7 * i, *its[i:i + 4])
+            guest.put(a + 0xCB0, self.mine_handle if there else 0)
+            guest.put(self.mine_handle, 0, 1000, self.mine)
+            guest.put(entity + 0x12C, 0)
+            uc.reg_write(attack_choice.S0, delta)
+            uc.hook_del(guest.HOOKS.pop(0x391AC0))   # here the original's own, without a boss's step
+            guest.CALLED[0x2E941C] = lambda: 0
+            guest.HOOKS[0x2E941C] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x2E941C, end=0x2E941C)
+            guest.call(0x30BF84, a)
+            uc.hook_del(guest.HOOKS.pop(0x2E941C))
+            guest.HOOKS[0x391AC0] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x391AC0, end=0x391AC0)
+            out.clear()
+            guest.put(a + 0x960, self.lowest if low else 0)
+            guest.put(at := room(4), bits(9999.0))
+            guest.put(self.lowest + 0x18, low)
+            guest.call(0x5BA564, a, at)
+            out.append(f"floors {word(a + 0xD20):x} {word(a + 0xD24):x}")
+            out.append(f"mine {byte(a + 0xCB4)} {word(a + 0xCB8):x} low {uc.reg_read(guest.R[0]) & 0xFF} {word(at):x}")
+            now["target"] = 0
+            guest.put(a + 0xD1C, 0)
         elif what == "layer":
             has, fights, preset, delta, x, y, her_x, her_y = given
             now["target"], kept = self.her if has else 0, now["is"]
@@ -354,6 +385,7 @@ def requests(rng):
             yield "around", 3, 0, bits(x), bits(y), bits(60), 0
             yield "falls", a((0, 1, 1, 1, 2)), bits(1 / 60)
         yield from layers(rng)
+        yield from under(rng)
 
 
 def layers(rng):
@@ -374,6 +406,23 @@ def layers(rng):
         if any(apart(place, shape) < 0.5 for place in places for shape in shapes):
             continue
         yield "layer", int(rng.random() < 0.9), int(rng.random() < 0.8), a((9, 9, 9, 9, 9, 0, 1, 2)), bits(a((1 / 30, 0.3, 0.6))), *(bits(value) for place in places for value in place)
+
+
+def under(rng):
+    """Floors of which some go on one from another; it and Samus above and below them, and a mine that falls and is gone."""
+    a = rng.choice
+    floors, x, y = [], -600.0, 0.0
+    for _ in range(a((0, 1, 3, 5))):
+        x, y = (x, y) if rng.random() < 0.5 else (x + a((0.05, 0.3, 90)), y + a((0.05, -40, 60)))
+        to = x + rng.uniform(100, 400), y + a((0, 0, 50))
+        floors += (x, y, *to)
+        x, y = to
+    height, there = 500.0, 0
+    for _ in range(12):
+        there = a((there, there, 0, 1))
+        height = height - 80 if there else 500.0
+        yield "under", *(bits(each) for each in (a((1 / 30, 0.1, 0.4)), rng.uniform(-700, 900), a((600.0, 200.0, -20.0)), rng.uniform(-700, 900), a((300.0, 20.0, -90.0)))), there, bits(height), bits(a((0.0, 0.0, 100.0, 450.0))), \
+            *map(bits, floors)
 
 
 def main():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The electric mines that an Alpha leaves, ours (src/game/world/electric_mines.h, alpha_ai.h) against the original's: the two attacks' settings (0x3E60B0, 0x3E6AD0), when it leaves one (0x3913FC,
 0x390DD8, 0x391AC0 with 0x39158C and 0x3909E0), the attack that leaves them as it flies about (0x3CC9F8, 0x3CC6FC with 0x41D1D8, 0x41CF80; 0x41CE38), and the one that leaves a few close together (0x42EBF4, 0x390E94,
-0x42EAC4), whether each may be chosen (0x5BFDEC with 0x5C5920, 0x5C8348, 0x5E19D4), the pause after (0x5C5A38), which of its paths it takes (0x5A0984, 0x5A0424) and whether a path turns round (0x5C4574
+0x42EAC4), whether each may be chosen (0x5BFDEC with 0x5C5920, 0x5C8348, 0x5E19D4), the pause after (0x5C5A38), which of its paths it takes (0x5A0984, 0x5A0424) the giant mine (0x3E6200, 0x5C5844 with 0x5C9344, 0x41CC0C with 0x4379E4, 0x41C644, 0x41C520 with 0x437984, 0x4375F4), and whether a path turns round (0x5C4574
 with 0x5C4170, 0x5C407C). Compared is all that they keep, what they ask the navigation for and which actions they start.
 
 Stood in for, but for what alpha_ram has: the mine that is made (0x1C8540) with its movement (0x1E9878), the navigation's own numbers on a path, which are ours (`ai` compares them), where she is for the ram (0x3916E4),
@@ -21,7 +21,9 @@ import alpha_ram  # noqa: E402
 from alpha_ram import FOLLOW, S0, bits, byte, guest, now, only, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
 
-TRIPLE, MINES, SINGLE = 0x12D0, 0x1450, 0x1494
+TRIPLE, MINES, SINGLE, GIANT = 0x12D0, 0x1450, 0x1494, 0x1470
+GROUND = 0x76F218                                    # what has the electric ground
+LEAVES = "attackgiantelectricmine"
 MAY = guest.RETURN + 0xA00                            # what the rams' tables have here
 SHOOTER = MAY + 4
 found = collections.Counter()
@@ -62,7 +64,7 @@ def turned_too():
 
 def made():
     self = Original.now
-    if guest.said(guest.arg(2)) != "alphaelectricmine":
+    if guest.said(guest.arg(2)) != now["makes"]:
         raise SystemExit("a mine is made otherwise")
     entity, moves = room(0x1C8), room(0x400)
     guest.put(moves, table := room(0x100))
@@ -82,8 +84,13 @@ def shooter():
     return 0
 
 
-STANDS = {**alpha_ram.OF_THE_RAM, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x5E2F40: turned_too, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
-          0x3916E4: lambda: 0, 0x2E941C: lambda: 0, 0x19E888: lambda: int(now["plays"] and guest.said(guest.arg(1)) == "attacksingleelectricmines"), 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
+def touch():
+    guest.put(guest.arg(0), now["touches"])
+    return guest.arg(0)
+
+
+STANDS = {**alpha_ram.OF_THE_RAM, 0x19DEA4: lambda: Original.now.body if now["has_ground"] else 0, 0x1FDFD0: lambda: guest.arg(0), 0x1FBB34: touch, 0x42E58C: lambda: 0, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x5E2F40: turned_too, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
+          0x3916E4: lambda: 0, 0x2E941C: lambda: 0, 0x19E888: lambda: int(now["plays"] and guest.said(guest.arg(1)) in ("attacksingleelectricmines", LEAVES)), 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
           0x59D734: lambda: now["level"].get(guest.text_at(guest.arg(1)).decode(), 0), MAY: lambda: int(now["rams"] >> (guest.arg(0) != Original.now.ram) & 1)}
 for each in (0x103580, 0x5E19D4, 0x391AC0):                     # the original's own
     STANDS.pop(each, None)
@@ -94,9 +101,12 @@ class Original(alpha_ram.Original):
         super().__init__(walls)
         only(STANDS)
         Original.now = self
-        now.update(plays=0, rams=0, level={})
+        now.update(plays=0, rams=0, level={}, has_ground=0, touches=0, makes="alphaelectricmine")
+        guest.put(GROUND, room(0x71F4))
         for at, text in ((word(0x41D1C8), b"Dodge"), (word(0x391274), b"Dodge"), (word(0x3CC9E4), b"Dodge"), (word(0x391268), b"attacksingleelectricmines"), (word(0x5A9F40), b"Spin Jump"), (0x70891C, b"MOVEMENT"), (word(0x3CC9EC), b"RAMMING"),
                          (word(0x3CC9F4), b"TRIPLERAMMING"), (word(0x5BFFB4), b"SINGLEMINES"), (word(0x5C8548), b"MINES")):
+            guest.new_name(at, text)
+        for at, text in ((0x71F9A4, b"Dodge"), (0x71F9A8, b"attackgiantelectricmine")):
             guest.new_name(at, text)
         for at in (word(0x5BFFB0), word(0x5C8544)):
             guest.put(at, guest.name(b"") - 4)
@@ -104,10 +114,12 @@ class Original(alpha_ram.Original):
         guest.put(word(0x5C4760), *f(1, 0, 0))
         self.mines, self.mode, self.nav, self.nav_settings = [], room(0x1200), word(self.entity + 0x19C), room(0x100)
         guest.put(self.mode + 0xC, self.entity)
+        guest.put(self.hers + 0x14C, self.samus)
+        guest.put(self.entity + 0x1A0, room(0x40))
         guest.put(self.nav + 0x28, self.nav_settings)
         guest.put(self.nav_settings + 0x40, bits(10))
-        self.attacks = {"mines": self.alpha + MINES, "single": self.alpha + SINGLE, "ram": self.ram}
-        self.their = {"mines": self.settings + 0x3F0, "single": self.settings + 0x52C, "ram": self.ram_settings}
+        self.attacks = {"giant": self.alpha + GIANT, "mines": self.alpha + MINES, "single": self.alpha + SINGLE, "ram": self.ram}
+        self.their = {"giant": self.settings + 0x48C, "mines": self.settings + 0x3F0, "single": self.settings + 0x52C, "ram": self.ram_settings}
         everything = now["is"][self.alpha]
         for each in self.their.values():
             now["is"][each] = everything
@@ -146,6 +158,10 @@ class Original(alpha_ram.Original):
         names = ("look", "much", *(("stands", "place") if nav["at"] == 1 else ("follows", *(name for name, _ in FOLLOW))))
         out.append(f"goes {nav['at']} " + " ".join(name + " " + ("-" if mode[name] is None else " ".join(each if isinstance(each, str) else f"{each:x}" for each in mode[name])) for name in names))
 
+    def giant(self):
+        g = self.alpha + GIANT
+        out.append(f"giant {word(g + 0x1C):x} {byte(g + 0x20)} {byte(g + 0x14)} taken {byte(word(GROUND) + 0x164)}")
+
     def do(self, what, *given):
         entity, alpha = self.entity, self.alpha
         if what == "settings":
@@ -158,7 +174,8 @@ class Original(alpha_ram.Original):
             guest.call(0x42EFF4, self.alpha + TRIPLE, self.settings + 0x2FC)
             guest.call(0x3CCA64, self.attacks["mines"], self.their["mines"])
             guest.call(0x42ED48, self.attacks["single"], self.their["single"])
-            for name, more in (("mines", range(0x84, 0x9C, 4)), ("single", (0x84, 0x88))):
+            guest.call(0x41CD5C, self.attacks["giant"], self.their["giant"])
+            for name, more in (("mines", range(0x84, 0x9C, 4)), ("single", (0x84, 0x88)), ("giant", (0x88, 0x8C, 0x90, 0x9C))):
                 its = self.their[name]
                 out.append(f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' {byte(its + 0x28)} " + " ".join(f"{word(its + each):x}" for each in (0x2C, 0x68, *more)))
                 for preset in guest.words(word(its + 8), word(its + 0xC)):
@@ -201,8 +218,26 @@ class Original(alpha_ram.Original):
                 guest.call(0x1D1378, at, text, 5 + len(name), 1)
                 guest.call(0x1D1240, at, 0, 0)
                 guest.call(0x30BD74, alpha, at)
+        elif what == "ground":
+            floor, hers, has, touches, taken, closed, *its = given
+            guest.put(alpha + 0xD20, floor, hers)
+            now["has_ground"], now["touches"] = has, touches
+            guest.put(self.samus + 0x240, self.body if has < 2 else 0)
+            guest.put(word(GROUND) + 0x164, taken, 1)
+            guest.put(alpha + 0x4C, points := room(max(1, len(its)) * 6), len(its) // 2)
+            for i in range(0, len(its), 2):
+                guest.put(points + 6 * i, its[i], its[i + 1], 1)
+            uc.mem_write(alpha + 0x68, bytes([closed]))
+        elif what == "falls":
+            now["makes"] = "alphagiantelectricmine"
+            guest.call(0x4375F4, self.attacks["giant"], entity)
+            now["makes"] = "alphaelectricmine"
+            moves = self.mines.pop()
+            out.append("falls from " + " ".join(f"{word(moves[0] + each):x}" for each in (0x70, 0x80, 0x90)) + " way " + " ".join(f"{word(moves[1] + each):x}" for each in (0x30, 0x34, 0x38, 0x60, 0x388))
+                       + f" {int(word(moves[1] + 0x178) == entity)} floor {byte(moves[1] + 0x34C)} {word(moves[1] + 0x350) if byte(moves[1] + 0x34C) else 0:x}")
+            self.giant()
         elif what == "numbers":
-            for name, first, count in (("mines", 0x84, 6), ("single", 0x84, 2)):
+            for name, first, count in (("mines", 0x84, 6), ("single", 0x84, 2), ("giant", 0x88, 3), ("giant", 0x9C, 1)):
                 guest.put(self.their[name] + first, *given[:count])
                 given = given[count:]
             guest.put(self.settings + 0x198, *given[:7])
@@ -218,7 +253,7 @@ class Original(alpha_ram.Original):
             guest.put(self.samus + 0x324, jumps)
             uc.mem_write(alpha + 0x974, bytes([how >> 5 & 1]))
             now["plays"], now["rams"] = how >> 6 & 1, how >> 8 & 3
-            now["may"] = {"relaxes", *(("attacksingleelectricmines",) if how >> 7 & 1 else ())}
+            now["may"] = {"relaxes", *(("attacksingleelectricmines", LEAVES) if how >> 7 & 1 else ())}
             for whose, at in ((entity, here), (self.hers, her)):
                 for offset, value in zip((0x70, 0x80, 0x90), at):
                     guest.put(whose + offset, value)
@@ -252,7 +287,7 @@ class Original(alpha_ram.Original):
             guest.put(attack + 0xC, self.none)
             guest.put(alpha + 0x7F4, bits(5))
             guest.call(0x2E3E90, asked := room(0x30), entity, alpha + 0x1DC)
-            guest.call({"mines": 0x5BFDEC, "single": 0x5C8348}[given[0]], attack, asked, 0)
+            guest.call({"mines": 0x5BFDEC, "single": 0x5C8348, "giant": 0x5C5844}[given[0]], attack, asked, 0)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
             guest.put(attack + 0xC, its)
         elif what == "pause":
@@ -267,12 +302,13 @@ class Original(alpha_ram.Original):
             guest.call(0x391AC0, alpha)
         else:
             attack = self.attacks[given[0]]
-            mines = given[0] == "mines"
+            which = ("single", "mines", "giant").index(given[0])
             if what == "step":
                 uc.reg_write(S0, given[1])
-            guest.call({"begins": (0x42EBF4, 0x3CC9F8), "step": (0x390E94, 0x3CC6FC), "ends": (0x42EAC4, 0x41CE38)}[what][mines], attack)
+            guest.call({"begins": (0x42EBF4, 0x3CC9F8, 0x41CC0C), "step": (0x390E94, 0x3CC6FC, 0x41C644), "ends": (0x42EAC4, 0x41CE38, 0x41C520)}[what][which], attack)
         if what in ("starts", "stops", "leaves", "begins", "step", "ends"):
             self.show()
+            self.giant()
         done = out[:]
         out.clear()
         return done
@@ -315,19 +351,29 @@ def requests(rng):
     def ai():
         return "ai", *f(a((-1, -1, -1, 0, 1, 2, 2.5)), a((-1, 0, 1, 3, 4)), a((0, 1, 2, 5)), a((0, 1, 2, 3, 9)), a((0, 0, 0, 0.1, -0.1)), clock), a((kind, 1, 2, 3))
 
+    def ground(taken):
+        corners, x, y = [], rng.uniform(-900, 0), rng.uniform(-300, 0)
+        for _ in range(a((0, 1, 2, 3, 5))):
+            corners += f(x, y)
+            x, y = x + a((1, 1, 1, 0, -0.5)) * rng.uniform(50, 500), y + rng.uniform(-90, 90)
+        return "ground", a((0xFFFFFFFF, 0, 1, 2)), a((0xFFFFFFFF, 0, 1, 2)), a((0, 1, 1, 1, 2)), a((0, 0, 1)), taken, a((0, 0, 0, 1)), *corners
+
     def mode():
         name = a(followed)
         return "mode", name, a((1, 2, 3)), rng.randrange(kinds[name]), a((1, 0xFFFFFFFF)), 0
 
     for _ in range(6):
         yield ("numbers", *f(a((6, 6, 1, 0.2)), a((1, 1, 0, 0.5)), a((10, 10, 0, 2)), a((3, 3, -1)), a((1, 0.5)), a((0.3, 1, 0))), *f(a((3, 0.3, 1)), a((300, 100, 900))),
-               *f(a((0, 0, 30)), a((0, -40)), 0, a((1, 0.4)), a((300, 90)), a((150, 60)), 0), *f(a((80, 80, 5, 300))), *f(a((2.5, 1, 0))), *f(a((-1, 0, 2, 2))))
+               *f(a((0, 0, 7)), a((0, -9)), a((0, 2)), a((3, 0.5))), *f(a((0, 0, 30)), a((0, -40)), 0, a((1, 0.4)), a((300, 90)), a((150, 60)), 0), *f(a((80, 80, 5, 300))), *f(a((2.5, 1, 0))), *f(a((-1, 0, 2, 2))))
         yield around()
         for _ in range(3):
             yield ai()
             yield alpha_ram.layers_drawn(rng)
             yield "may", "mines"
             yield "may", "single"
+            yield ground(a((0, 0, 0, 1)))
+            yield "may", "giant"
+            yield ("falls",)
             yield ("pause",)
             yield around()
             if chance(0.4):
@@ -337,7 +383,8 @@ def requests(rng):
             for _ in range(4):
                 yield mode()
                 yield "turns", bits(a((100, 200, 300, 900, 4000)))
-        which = a(("mines", "single"))
+        which = a(("mines", "single", "giant"))
+        yield ground(0)
         yield ("ai", *f(-1, -1, 5, 9, 0, clock), kind)
         yield alpha_ram.layers_drawn(rng)
         yield "begins", which
@@ -348,6 +395,8 @@ def requests(rng):
             here[0] += speed * delta
             speed = -speed if abs(here[0]) > 900 or chance(0.03) else speed
             yield around(1 if which == "single" else 0.95)
+            if chance(0.2):
+                yield ground(1)
             if chance(0.3):
                 yield alpha_ram.layers_drawn(rng)
             yield "step", which, bits(delta)
@@ -393,7 +442,7 @@ def main():
             if wanted != got:
                 raise SystemExit(f"request {count}: {line} after {last}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
             last = line if line[0] == "around" else last
-    for case in ("may 0", "may 1", "turns 0", "turns 1", "starts 'relaxes'", "starts 'attacksingleelectricmines'", "mine", "at once", "passes"):
+    for case in ("may 0", "may 1", "turns 0", "turns 1", "starts 'relaxes'", "starts 'attacksingleelectricmines'", "mine", "at once", "passes", "falls", "starts 'attackgiantelectricmine'"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['mine']} mines seen, {found['may 1']} times an attack may come and {found['may 0']} times not, {found['turns 1']} paths turn round")

@@ -2,11 +2,13 @@
 #pragma once
 #include <cstdint>
 
+#include "game/math/vector3.h"
 #include "game/world/attack.h"
 #include "game/world/attack_settings.h"
 
 namespace msr::game {
 
+class CAlphaAIComponent;
 class CBaseAlphaAIComponent;
 
 // What Alphas and Gammas share. vtable 0x006E0114
@@ -51,6 +53,34 @@ class CCharClassAlphaSingleElectricMinesAttack : public CCharClassAttack {
 
     float m_lasts = 3.0f;                            // +0x84, seconds, if it never comes near to her
     float m_near = 300.0f;                           // +0x88, how far ahead of it she is as it leaves them
+};
+
+// What Alphas and Gammas share. vtable 0x006E03E8
+class CCharClassBaseAlphaGiantElectricMineAttack : public CCharClassAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x9C;
+    static CClass s_class;   // @ 0x00781820
+    static void declare(Declare<CCharClassBaseAlphaGiantElectricMineAttack>&) {}   // @ 0x005180F4
+    const CClass* get_class() const override { return &s_class; }
+
+    CCharClassBaseAlphaGiantElectricMineAttack() = default;          // @ 0x005180F8
+
+    StringId m_mine{"alphagiantelectricmine"};       // +0x84, the actor that it leaves
+    Vector3 m_mine_offset{0, 0, 0};                  // +0x88, from its own place
+    // +0x94 not kept, 8 bytes: 40 and 40, not known
+};
+
+// vtable 0x006E00EC
+class CCharClassAlphaGiantElectricMineAttack : public CCharClassBaseAlphaGiantElectricMineAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0xA0;
+    static CClass s_class;   // @ 0x007815F0
+    static void declare(Declare<CCharClassAlphaGiantElectricMineAttack>&) {}   // @ 0x00448A14
+    const CClass* get_class() const override { return &s_class; }
+
+    CCharClassAlphaGiantElectricMineAttack() = default;              // @ 0x00448A18
+
+    float m_lasts = 3.0f;                            // +0x9C, seconds, if she never comes on its ground
 };
 
 // It flies about on its preset's paths for mines, and leaves one now and then. vtable 0x006DD924
@@ -114,6 +144,48 @@ class CAlphaSingleElectricMinesAttack : public CAttack {
 
  private:
     void end_and_attack(CBaseAlphaAIComponent& ai);  // the next attack comes at once. In 0x00390E94
+};
+
+// One mine that electrifies the ground, when nobody else does. vtable 0x006DF448
+class CBaseAlphaGiantElectricMineAttack : public CAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x18;
+    static CClass s_class;   // @ 0x007814D8
+    static void declare(Declare<CBaseAlphaGiantElectricMineAttack>&) {}   // @ 0x004375EC
+    const CClass* get_class() const override { return &s_class; }
+
+    CBaseAlphaGiantElectricMineAttack() = default;                   // @ 0x00437A6C
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x00437A34
+    void begins() override;                                          // the electric ground is its own from now on, until the mine goes. @ 0x004379E4
+    void ends() override;                                            // @ 0x00437984
+    void event_148() override;                                       // it leaves the mine. @ 0x004375F4
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // @ 0x005C9344
+
+    const CCharClassBaseAlphaGiantElectricMineAttack* m_its_giant = nullptr;   // +0x10, its settings, if they are such
+    bool m_left_it = false;                          // +0x14
+};
+
+// It flies about until she is on the ground below it. vtable 0x006DD8D8
+class CAlphaGiantElectricMineAttack : public CBaseAlphaGiantElectricMineAttack {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x007812A8
+    static void declare(Declare<CAlphaGiantElectricMineAttack>&) {}  // @ 0x0041C51C
+    const CClass* get_class() const override { return &s_class; }
+
+    CAlphaGiantElectricMineAttack() = default;                       // @ 0x0041CD94
+    void take_settings(const CCharClassAttack* its) override;        // @ 0x0041CD5C
+    void begins() override;                                          // @ 0x0041CC0C
+    void step(float delta) override;                                 // @ 0x0041C644
+    void ends() override;                                            // @ 0x0041C520
+    bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;   // only for an Evolved one, and not while she keeps up Space Jumps. @ 0x005C5844
+
+    const CCharClassAlphaGiantElectricMineAttack* m_its_own = nullptr;   // +0x18, its settings, if they are such
+    float m_for = 0;                                 // +0x1C, seconds
+    bool m_was_ahead = false;                        // +0x20, it has looked to her side
+
+ private:
+    bool is_over_her(CAlphaAIComponent& ai) const;   // the same ground is under both, or she touches what it can electrify. In 0x0041C644
 };
 
 }  // namespace msr::game

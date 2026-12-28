@@ -14,12 +14,14 @@
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
+#include "game/collision/shape.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/shared_effects.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/world/action_tags.h"
@@ -30,6 +32,8 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/alpha_ai.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
+#include "game/world/electric_mine_movement.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/entity.h"
@@ -66,31 +70,33 @@ struct Node : CAnimatedNode {
     void play(float, const Action&, uint32_t) override {}
 };
 
-// Every actor file: the mine, with its movement alone.
+// Every actor file: a mine, with its movement alone.
 struct Actor : file::Storage {
-    static std::vector<uint8_t> made() {
+    static std::vector<uint8_t> made(const std::string& path) {
+        const bool giant = path.find("giant") != std::string::npos;
         std::vector<uint8_t> data;
         MemoryStream to;
         const auto put = [&to](auto value) { to.write(&value, sizeof value); };
         const auto text = [&to](const char* what) { to.write(what, static_cast<uint32_t>(std::string(what).size() + 1)); };
-        text("MSAD123"), text("alphaelectricmine"), text("");
+        text("MSAD123"), text(giant ? "alphagiantelectricmine" : "alphaelectricmine"), text("");
         put(uint8_t{0});
         for (int i = 0; i < 9; ++i) put(0.0f);
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text("Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text("MOVEMENT"), text("CAlphaElectricMineMovement");
+        text("MOVEMENT"), text(giant ? "CAlphaGiantElectricMineMovement" : "CAlphaElectricMineMovement");
         put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
         put(int32_t{0});                             // no actions
         data.resize(to.size());
         to.move_to(0), to.read(data.data(), to.size());
         return data;
     }
-    file::Status read(const std::string&, std::vector<uint8_t>* out) override { return *out = made(), file::Status::Ok; }
-    file::Status size(const std::string&, uint64_t* out) override { return *out = made().size(), file::Status::Ok; }
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override { return *out = made(path), file::Status::Ok; }
+    file::Status size(const std::string& path, uint64_t* out) override { return *out = made(path).size(), file::Status::Ok; }
     file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
 };
 
+constexpr char kLeaves[] = "attackgiantelectricmine";
 bool plays_leaving;
 std::set<std::string> its_tags, her_tags, may_start;
 const CEntity* she = nullptr;
@@ -121,8 +127,14 @@ struct Creature {
     CCharClassAttack none;                           // so that what all attacks ask for is asked in vain
     Ram ram, triple;
     std::vector<CEntity*> mines;
-    CAttack& attack(const std::string& name) { return name == "ram" ? static_cast<CAttack&>(ram) : name == "mines" ? static_cast<CAttack&>(ai.m_mines_attack) : ai.m_single_mines; }
+    CAttack& attack(const std::string& name) { return name == "ram" ? static_cast<CAttack&>(ram) : name == "mines" ? static_cast<CAttack&>(ai.m_mines_attack) : name == "giant" ? static_cast<CAttack&>(ai.m_giant_mine_attack) : ai.m_single_mines; }
 };
+
+std::unique_ptr<Shape> circle(float at) {
+    auto its = std::make_unique<CircleShape>();
+    its->m_middle = {at, 0}, its->m_radius = 10;
+    return its;
+}
 
 template <class T> void say(const char* name, const std::optional<T>& what) {
     std::printf(" %s", name);
@@ -158,6 +170,11 @@ void show(Creature& of) {
     std::puts("");
 }
 
+void show_giant(const Creature& of) {
+    const CAlphaGiantElectricMineAttack& its = of.ai.m_giant_mine_attack;
+    std::printf("giant %x %d %d taken %d\n", bits(its.m_for), its.m_was_ahead, its.m_left_it, shared_effects().m_electric_ground.m_taken);
+}
+
 FollowingMode* following(Creature& of) { return const_cast<FollowingMode*>(dynamic_cast<const FollowingMode*>(of.navigation.mode())); }
 
 }  // namespace
@@ -170,7 +187,7 @@ bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, i
     return may_start.contains(name);
 }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
-bool msr::game::plays_action(const CEntity&, const char* name) { return plays_leaving && std::string(name) == "attacksingleelectricmines"; }
+bool msr::game::plays_action(const CEntity&, const char* name) { return plays_leaving && (std::string(name) == "attacksingleelectricmines" || std::string(name) == kLeaves); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -184,6 +201,7 @@ int main() {
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
     ActorClasses& classes = *new ActorClasses(files);   // these stay to the end
     classes.load(StringId("alphaelectricmine"), "memory:alphaelectricmine");
+    classes.load(StringId("alphagiantelectricmine"), "memory:alphagiantelectricmine");
     CEntity &entity = *new CEntity, &hers = *new CEntity;
     she = &hers;
     CAnimationComponent &animation = *new CAnimationComponent, &her_animation = *new CAnimationComponent;
@@ -195,6 +213,11 @@ int main() {
     node.m_tree = &tree, node.m_runs = true, node.m_playing.m28 = &playing;
     tree.m_animated.push_back(&node);
     animation.m_tree = &tree;
+    CCollisionComponent& colliders = *new CCollisionComponent;
+    colliders.entity = &entity;
+    colliders.m_rows.emplace_back().m_collider = std::make_unique<Collider>();
+    colliders.m_rows[0].m_collider->m_shape = circle(5.0f);
+    Collider hers_all;                               // hers, at the same place as what can be electric, or it is far from there
     std::unique_ptr<Creature> now;
     Scenario* scenario = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
@@ -213,7 +236,8 @@ int main() {
             now->navigation.pre_begin_play();
             entity.ways[size_t(Way::kMovement)] = entity.ways[size_t(Way::kEnemyMovement)] = &now->moves, entity.ways[size_t(Way::kAI)] = &now->ai, entity.ways[size_t(Way::kAIAttack)] = &now->part;
             entity.ways[size_t(Way::kAINavigation)] = &now->navigation, entity.ways[size_t(Way::kAnimation)] = &animation;
-            hers.ways[size_t(Way::kAnimation)] = &her_animation;
+            hers.ways[size_t(Way::kAnimation)] = &her_animation, hers.ways[size_t(Way::kPlayerMovement)] = &now->samus;
+            entity.ways[size_t(Way::kCollision)] = &colliders;
             scenario = new Scenario(game_entities(), StringId("a"), StringId("b"));
             game_entities().m_scenario = scenario;
         } else if (what == "settings") {
@@ -241,6 +265,8 @@ int main() {
             };
             tell(mines, {mines.m_lasts, mines.m_pause_chance, mines.m_again_after, mines.m_again_if_pushed, mines.m_how_much, mines.m_ram_chance});
             tell(single, {single.m_lasts, single.m_near});
+            const auto& giant = now->settings.m_giant_mine;
+            tell(giant, {giant.m_mine_offset.x, giant.m_mine_offset.y, giant.m_mine_offset.z, giant.m_lasts});
         } else if (what == "paths") {
             crt::seed_random(words.next());
             for (uint32_t left = words.next(); left--;) {
@@ -266,10 +292,31 @@ int main() {
             for (uint32_t left = words.next(); left--;) its.m_shapes.append(nullptr);
             now->ai.m_mines_if_hanging = words.next(), its.m_here_for = words.real();
             for (int32_t* const each : {&its.m_next, &its.m_now, &its.m_own, &its.m_hers}) *each = int32_t(words.next());
+        } else if (what == "ground") {
+            now->ai.m_own_floor = int32_t(words.next()), now->ai.m_her_floor = int32_t(words.next());
+            const uint32_t has = words.next();
+            colliders.m_rows[0].m_name = StringId(has ? "electrify" : "other");
+            now->samus.m_hittable = has < 2 ? &hers_all : nullptr;
+            hers_all.m_shape = circle(words.next() ? 5.0f : 500.0f);
+            shared_effects().m_electric_ground.m_taken = words.next();
+            now->ai.m_path.clear();
+            now->ai.m_path.m_closed = words.next();
+            while (words.line >> std::ws && !words.line.eof()) {
+                const float x = words.real(), y = words.real();
+                now->ai.m_path.m_points.append({{x, y}});
+            }
+        } else if (what == "falls") {
+            now->ai.m_giant_mine_attack.event_148();
+            CEntity& mine = *game_entities().m_waiting.back();
+            const auto& moves = dynamic_cast<const CAlphaGiantElectricMineMovement&>(*mine.part(StringId("MOVEMENT")));
+            std::printf("falls from"), say(mine.place.place()), std::printf(" way"), say(moves.way);
+            std::printf(" %x %x %d floor %d %x\n", bits(moves.how_much), bits(moves.m_goes_after), moves.m_shooter.get() == &entity, moves.m_has_floor, moves.m_has_floor ? bits(moves.m_floor) : 0);
+            show_giant(*now);
         } else if (what == "numbers") {
             auto& mines = now->settings.m_mines_attack;
             auto& single = now->settings.m_single_mines;
             for (float* const each : {&mines.m_lasts, &mines.m_pause_chance, &mines.m_again_after, &mines.m_again_if_pushed, &mines.m_how_much, &mines.m_ram_chance, &single.m_lasts, &single.m_near}) *each = words.real();
+            now->settings.m_giant_mine.m_mine_offset = words.vector(), now->settings.m_giant_mine.m_lasts = words.real();
             now->settings.m_mine_offset = words.vector();
             now->settings.m_mines_most_pause = words.real(), now->settings.m_mines_most_distance = words.real(), now->settings.m_mines_least_distance = words.real();
             words.next();                            // its effect: none
@@ -287,7 +334,7 @@ int main() {
             hers.ways[size_t(Way::kSamusMovement)] = how & 16 ? nullptr : &now->samus;
             now->ai.m_target_inside = how >> 5 & 1;
             plays_leaving = how >> 6 & 1;
-            if (how >> 7 & 1) may_start.insert("attacksingleelectricmines");
+            if (how >> 7 & 1) may_start.insert("attacksingleelectricmines"), may_start.insert(kLeaves);
             now->ram.may = how >> 8 & 1, now->triple.may = how >> 9 & 1;
             entity.place = {}, hers.place = {};
             entity.place.put_at(here), hers.place.put_at(her);
@@ -334,7 +381,7 @@ int main() {
                 attack.step(words.real());
             }
         }
-        if (shows) show(*now);
+        if (shows) show(*now), show_giant(*now);
         if (const FollowingMode* const mode = now ? following(*now) : nullptr; shows && mode) std::printf("mode %x %x %x\n", uint32_t(mode->m_at), uint32_t(mode->m_way), uint32_t(mode->m_first));
         std::puts(".");
         std::fflush(stdout);

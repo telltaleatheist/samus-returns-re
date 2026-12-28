@@ -25,6 +25,7 @@
 #include "game/world/grab_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
+#include "game/world/spawn_point.h"
 #include "game/world/tutorial_message.h"
 
 namespace msr::game {
@@ -147,6 +148,13 @@ void CCharClassAlphaAIComponent::add_attacks() {
     m_mines_attack.m_again_after = 10.0f, m_mines_attack.m_again_if_pushed = 3.0f;
     add_presets_to(m_mines_attack, 1.0f);
 
+    m_giant_mine.m_name = StringId("GIANTMINE");
+    m_giant_mine.m_action = StringId("attackgiantelectricminerelax");
+    m_giant_mine.m_flying = CCharClassAttack::Flying::kOnly;
+    m_giant_mine.m_on_screen_for = 0.01f;
+    m_giant_mine.m_after_fight_began = 2.0f;
+    add_presets_to(m_giant_mine, 1.0f, 6.0f);
+
     m_single_mines.m_name = StringId("SINGLEMINES");
     m_single_mines.m_action = StringId("attacksingleelectricminesrelax");
     m_single_mines.m_flying = CCharClassAttack::Flying::kOnly;
@@ -174,6 +182,7 @@ void CBaseAlphaAIComponent::declare(Declare<CBaseAlphaAIComponent>& d) { d.funct
 
 void CBaseAlphaAIComponent::renew() {
     CBossAIComponent::renew();
+    m_shows_mine = false, m_mine_low = 0;
     m_mine_first_before = 0;
     m_mine_first = -1;
     m_mine_paths.clear();
@@ -220,7 +229,7 @@ CAerialRammingAttack::She CBaseAlphaAIComponent::where_she_is() const {
 
 void CBaseAlphaAIComponent::step(float delta) {
     m_she = where_she_is();
-    if (!is_dead(entity)) step_mines(delta);
+    if (!is_dead(entity)) follow_giant_mine(delta), step_mines(delta);
     CBossAIComponent::step(delta);
 }
 
@@ -286,12 +295,13 @@ void CAlphaAIComponent::declare(Declare<CAlphaAIComponent>& d) {
 
 void CAlphaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBaseAlphaAIComponent::take_settings(its, its_own);
-    for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_triple_ram), static_cast<CAttack*>(&m_mines_attack), static_cast<CAttack*>(&m_single_mines)}) m_attacks.append(each);
+    for (CAttack* const each : {static_cast<CAttack*>(&m_ram), static_cast<CAttack*>(&m_triple_ram), static_cast<CAttack*>(&m_mines_attack), static_cast<CAttack*>(&m_single_mines), static_cast<CAttack*>(&m_giant_mine_attack)}) m_attacks.append(each);
     const auto* const own = dynamic_cast<const CCharClassAlphaAIComponent*>(its);
     m_ram.take_settings(own ? &own->m_ram : nullptr);
     m_triple_ram.take_settings(own ? &own->m_triple_ram : nullptr);
     m_mines_attack.take_settings(own ? &own->m_mines_attack : nullptr);
     m_single_mines.take_settings(own ? &own->m_single_mines : nullptr);
+    m_giant_mine_attack.take_settings(own ? &own->m_giant_mine : nullptr);
 }
 
 void CAlphaAIComponent::renew() {
@@ -300,6 +310,31 @@ void CAlphaAIComponent::renew() {
     m_ground.m_collider = {};
     m_was_countered = m_attacks_now = false;
     m_layers = ArenaLayers();
+}
+
+void CAlphaAIComponent::begin_play() {
+    CBaseAlphaAIComponent::begin_play();
+    const CSpawnPointComponent* const point = m_uses_group_edges && g_nav_mesh ? point_of(*entity) : nullptr;
+    if (point) m_floors = point->spawn_group() ? g_nav_mesh->floors(StringId(point->group())) : nullptr;
+}
+
+// Which of its group's floors is under it, and which under her. Floors that go on one from another count as one, by the number of their first.
+void CAlphaAIComponent::find_floors() {
+    constexpr float kApart = 0.1f;
+    m_own_floor = m_her_floor = -1;
+    const CEntity* const her = target_of(*entity);
+    if (!m_floors || !her) return;
+    const Vector3 here = entity->place.place(), there = her->place.place();
+    const auto is_near = [](float a, float b) { return canonical(b - kApart) <= a && a <= canonical(b + kApart); };
+    const auto is_over = [](const Vector3& at, const NavFloors::Floor& floor) { return floor.m_from.y < at.y && !(at.x < floor.m_from.x) && !(floor.m_to.x < at.x); };
+    int32_t first = -1;
+    for (uint32_t i = 0; i < m_floors->m_floors.size() && !(m_own_floor >= 0 && m_her_floor >= 0); ++i) {
+        const NavFloors::Floor& floor = m_floors->m_floors.begin()[i];
+        const NavFloors::Floor* const before = i ? &floor - 1 : nullptr;
+        if (!before || !is_near(floor.m_from.x, before->m_to.x) || !is_near(floor.m_from.y, before->m_to.y)) first = int32_t(i);
+        if (is_over(here, floor)) m_own_floor = first;
+        if (is_over(there, floor)) m_her_floor = first;
+    }
 }
 
 bool CAlphaAIComponent::goes_by_motion_speed() const {
@@ -375,7 +410,7 @@ void CAlphaAIComponent::step(float delta) {
             if (CAttack* const next = choose_attack(asked, false)) part->begin(-1.0f, next, 0, StringId(""), 0);
         }
     }
-    if (!is_dead(entity)) find_ground(m_ground, kDown);
+    if (!is_dead(entity)) find_ground(m_ground, kDown), find_floors();
     CBaseAlphaAIComponent::step(delta);
 }
 

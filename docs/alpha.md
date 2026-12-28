@@ -1,7 +1,7 @@
 # The first Metroid, and bosses
 
 The first Metroid is an `alphanewborn`, the smallest of three kinds of Alpha: `CCharClassAlphaAIComponent`'s `m_eType` is `Newborn`, `Normal` or `Evolved`. Its code: `src/game/world/boss_ai.h`, `alpha_ai.h` and
-`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus and leaves electric mines, and it dies in a scene of its own and leaves its DNA, which Samus takes. The giant mine of the oldest Alphas isn't there yet.** Where it comes in the game: [first-hour.md](first-hour.md).
+`src/game/behavior/boss_behaviors.h`. **Ported so far: it is there, flies its idle path and hurts whom it touches; the fight begins with its doors and its camera, hits take its life, it rams Samus and leaves electric mines, and it dies in a scene of its own and leaves its DNA, which Samus takes. The oldest Alphas leave a giant mine.** Where it comes in the game: [first-hour.md](first-hour.md).
 
 | class | base | what it is |
 |---|---|---|
@@ -119,7 +119,7 @@ the distance fits, and 10,000 if she stays on the same side of the creature. Bey
 
 ## Its attacks
 
-All but the last are ported. Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. Which of them each kind uses:
+Its settings make five (0x3E6AD0) and its AI takes them in this order (0x30D780): `RAMMING`, `TRIPLERAMMING`, `MINES`, `SINGLEMINES`, `GIANTMINE`. Which of them each kind uses:
 
 | | newborn | normal | Evolved |
 |---|---|---|---|
@@ -158,6 +158,15 @@ Both attacks have it fly loops along a path for mines, one of those that the scr
 - **A mine** (`CAlphaElectricMineMovement`, `electric_mine_movement.cpp`) falls. It goes off at the ground, at blocks, and at anyone with a life part but the one that left it (0x3E5180). That hurts everyone within 100, other creatures too: 21 for a newborn's, 60 for a grown Alpha's (`fDamageAlphaNewbornElectricMine`, `fDamageAlphaElectricMine`).
 - **It can be shot:** its life is 10 and its part asks its movement what a hit does (0x3E5020). Then it is gone without hurting anyone.
 
+### The giant mine
+
+`GIANTMINE`, of an Evolved alone (`CAlphaGiantElectricMineAttack`, `CAlphaGiantElectricMineMovement`). One creature at a time has the electric ground ([effects.md](effects.md)), so it waits while another has it (0x5C9344).
+
+- **It flies** the loops of the mines, for three seconds at most (0x41C644). It gives up and attacks another way when they are over, when its path turns round after it was once turned to her, and when she begins a space jump.
+- **It leaves the mine** as soon as she is on the same floor that it is over, or touches the ground that it could electrify. The floors are those of its spawn group in the level's navigation file (in 0x30BF84); some that go on one from another count as one.
+- **The mine falls** at 100 a second and faster, as far as the ground that was below as it was left (0x4375F4, 0x42E03C). There the whole ground that the Alpha walks around is electric for a third of a second and hurts her who touches it. The mine itself hurts her too, and can be shot.
+- **The camera** shows as far down as the mine is, and then goes back up at 800 a second (in 0x391AC0, 0x5BA564).
+
 ## Held after a counter
 
 Its ram has the tag that lets a blow in time end it, and so has one more of its actions, from frame 23 on ([melee.md](melee.md), "A counter against a boss"). Then she can hold it by a shot ([smart-objects.md](smart-objects.md), "The melee's hold on a Metroid"): both play `grabsamusalpha`, about 80 steps.
@@ -169,19 +178,18 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 ## Not ported
 
-- **The fight:** the giant mine (0x3E6200; settings +0x48C), which only an Evolved uses.
 - **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); the music (0x57A988); a newborn's message (0x496658, 0x492430); that its ice ends (0x309F34); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in
-  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance); the edges of its spawn group (+0xD20).
-- **Of the mines:** that water keeps them off (in 0x391AC0, +0xCB0 on). **Of three rams:** that it does nothing while it is frozen (in 0x5C8558).
+  0x30CA44); how ice slows it (0x30A1B4, 0x309F34); how a hit has it go faster (in 0x30C4D0, 0x30B9F4; a newborn's file gives that no chance).
+- **Of three rams:** that it does nothing while it is frozen (in 0x5C8558).
 - **Of the ram:** that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests
 
-`alpha_ai`: its settings, what a hit and a blow do, held or not, whether something is inside, a boss's step, its ground, its paths for mines and the layers of an arena, against the original. `layers_in_play` and `layers_in_play_other`: `Alpha_001` and `Alpha_004` follow her through their layers. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, three in a row as well, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
+`alpha_ai`: its settings, what a hit and a blow do, held or not, whether something is inside, a boss's step, its ground, its paths for mines and the layers of an arena, against the original. `layers_in_play` and `layers_in_play_other`: `Alpha_001` and `Alpha_004` follow her through their layers and leave their giant mine. `boss_fight`: how the fight begins and ends, its doors, what it recovers, its presets, what the camera keeps in view, the stagger, and its death and what Samus gets back, against the original. `alpha_ram`: its settings, when it may ram, where she is, the path, and each state's orders, step by step among made-up walls, three in a row as well, against the original; its glow as it comes near (0x37C0F8) isn't compared. `boss_checkpoints`: where she comes back to, against the original. `boss_camera`: the camera.
 `ai`: the tree's new nodes. `alpha_in_play`: the game itself, told not to attack, from the trigger on: the door, the camera, missiles and beams, a flight and the way back. `alpha_dies`: the same, with her death in the fight and a second one, its death, the scene of it from afar, its DNA until Samus has it, what is counted and when, the seal that she is shown, the checkpoint, the door, the level's setup after it, a save and Continue. Its shots are hits that the test gives it, not Samus's own. `alpha_dies_near`: the same until the DNA is hers, with her too near for that camera: she is put at a landmark, and the close camera shows it.
 `death_scene`: 3,000 drawn deaths (the search, what is wrong with a place, the floor, the landmarks, where both end up, which camera and with what options) and 1,500 scores, against the original. What a drop, a collider's box, a trigger and the script answer is made up; a camera that begins as far as the action is (first frame -1) isn't compared.
 `dna`: ADN, the DNA's flight, and where her hand points, step by step against the original; her part's states and what she plays aren't compared.

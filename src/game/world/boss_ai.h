@@ -1,6 +1,7 @@
 // The AI that the creatures share whom Samus fights in a place of their own: the Metroids and the others with a fight's camera and doors. docs/alpha.md.
 #pragma once
 #include <cstdint>
+#include <optional>
 
 #include "game/base/list.h"
 #include "game/base/string.h"
@@ -93,6 +94,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
 
     void add_camera(const char* name);                               // @ 0x002E7070
     void set_camera(MemoryStream& given);                            // whether at once. @ 0x002E71E4
+    virtual std::optional<float> camera_floor() const;        // vtable +0x178. @ 0x005ABC8C
     void add_floor(const char* landmark);                            // @ 0x002E8D20
     void add_ceiling(const char* landmark);                          // @ 0x002E8E60
     void add_door(const char* name);                                 // @ 0x002E6D8C

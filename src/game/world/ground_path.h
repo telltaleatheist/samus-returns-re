@@ -23,6 +23,8 @@ struct GroundPath {
     uint32_t lines() const { return m_points.size() - (m_closed || m_points.empty() ? 0 : 1); }
     Line line(uint32_t number) const;                // @ 0x006BE208
     float length(uint32_t number) const { return number < lines() ? m_lengths.begin()[number] : -1.0f; }   // @ 0x005B9458
+    // How high it is there, or at the nearer end for a place beside it. False for none. In 0x004375F4
+    bool height_at(float x, float& height) const;
     // The line after one, or the one before, all round, also where the path isn't closed.
     uint32_t next(uint32_t number, bool onward) const;
     float distance(uint32_t number, const Vector2& from, Vector2* at = nullptr) const;   // of a place from that line, and where on it. @ 0x005CDBE8

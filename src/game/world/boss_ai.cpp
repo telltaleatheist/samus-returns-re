@@ -145,6 +145,8 @@ void CBossAIComponent::find_names() {
     m_time_name = name("_Time");
 }
 
+std::optional<float> CBossAIComponent::camera_floor() const { return m_floor ? std::optional(m_floor->at.y) : std::nullopt; }
+
 void CBossAIComponent::attack_ended(const CAttack* attack) {
     CBehaviorTreeAIComponent::attack_ended(attack);
     m_since_attack = 0;

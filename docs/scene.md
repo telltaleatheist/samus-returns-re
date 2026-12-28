@@ -163,7 +163,7 @@ BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](a
 
 - **An arena can have a floor and a ceiling** for it, landmarks that the boss's script names (`AddBossCameraFloorLandmark` 0x2E8D20, `AddBossCameraCeilingLandmark` 0x2E8E60): the box reaches at least that far. Two Metroids of Area 1 have a floor.
 
-**Not ported:** a boss that wants other room above and below her (its AI's vtable +0x170), and the floor of an arena of several layers (0x5BA564).
+**Not ported:** a boss that wants other room above and below her (its AI's vtable +0x170). An Evolved Alpha's giant mine has the box reach down to it ([alpha.md](alpha.md)).
 
 ### When a blow strikes back
 

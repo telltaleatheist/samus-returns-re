@@ -157,6 +157,21 @@ GroundPath::Line GroundPath::line(uint32_t number) const {
     return {m_points.begin()[number].at, m_points.begin()[number + 1 == m_points.size() ? 0 : number + 1].at};
 }
 
+bool GroundPath::height_at(float x, float& height) const {
+    const uint32_t count = lines();
+    if (!count) return false;
+    const Line first = line(0), last = line(count - 1);
+    if (!(first.from.x < x)) return height = first.from.y, true;
+    if (!(x < last.to.x)) return height = last.to.y, true;
+    for (uint32_t i = 0; i < count; ++i) {
+        const Line each = line(i);
+        if (!(each.from.x <= x && x <= each.to.x)) continue;
+        const float share = canonical(canonical(x - each.from.x) / canonical(each.to.x - each.from.x));
+        return height = canonical(each.from.y + canonical(canonical(each.to.y - each.from.y) * share)), true;
+    }
+    return false;
+}
+
 uint32_t GroundPath::next(uint32_t number, bool onward) const {
     if (onward) return number == lines() - 1 ? 0 : number + 1;
     return (number == 0 ? lines() : number) - 1;

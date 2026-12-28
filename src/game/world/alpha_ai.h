@@ -11,6 +11,7 @@
 #include "game/world/aerial_ramming.h"
 #include "game/world/boss_ai.h"
 #include "game/world/electric_mines.h"
+#include "game/world/nav_mesh.h"
 
 namespace msr::game {
 
@@ -40,7 +41,7 @@ class CCharClassBaseAlphaAIComponent : public CCharClassBossAIComponent {
     static Bounds3 with_margin(Bounds3 box, const CEntity& own, const Vector3& margin);   // so much around its place is in it too. In 0x005C1C54, 0x005C1EA4
 };
 
-// Left out: the giant mine's settings (0x003E6200), which is for an Evolved one alone. vtable 0x006DB100
+// vtable 0x006DB100
 class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5B8;
@@ -52,7 +53,7 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     void after_reading() override;                                   // @ 0x003E56DC
     void name_death_cameras() override;                              // @ 0x003E5CD8
     void add_presets() override { m_presets += 3; }                  // @ 0x003E5654
-    void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04, 0x003E6C44 and 0x003E60B0
+    void add_attacks() override;                                     // @ 0x003E6AD0, with 0x003E5E04, 0x003E6C44, 0x003E60B0 and 0x003E6200
     float preset_from(int32_t preset) const override { return preset == 1 ? 0.66f : preset == 2 ? 0.33f : 0.0f; }   // in 0x003E5654
     Bounds3 fight_box(const CEntity& own) const override;            // @ 0x005C1C54
     Struck struck(const CEntity& own) const override;                // @ 0x005C1C20
@@ -80,11 +81,11 @@ class CCharClassAlphaAIComponent : public CCharClassBaseAlphaAIComponent {
     CCharClassAerialRammingAttack m_ram;             // +0x210
     CCharClassAlphaTripleAerialRammingAttack m_triple_ram;   // +0x2FC
     CCharClassAlphaElectricMinesAttack m_mines_attack;   // +0x3F0
-    // +0x48C not kept, 160 bytes: the giant mine
+    CCharClassAlphaGiantElectricMineAttack m_giant_mine;   // +0x48C, for an Evolved one alone
     CCharClassAlphaSingleElectricMinesAttack m_single_mines;   // +0x52C
 };
 
-// Left out: what the water does. vtable 0x006D5A08
+// vtable 0x006D5A08
 class CBaseAlphaAIComponent : public CBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xCC4;
@@ -96,6 +97,8 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     void renew() override;                                           // @ 0x00390808
     void step(float delta) override;                                 // @ 0x00391AC0
 
+    static CEntity* make_mine(const StringId& actor);                // null without such an actor. In 0x003909E0 and 0x004375F4
+    std::optional<float> camera_floor() const override;              // where its giant mine is, if that is lower. @ 0x005BA564
     void add_mine_path(float preset, const char* path);              // of the level, where it leaves mines. @ 0x0039144C
     CAerialRammingAttack::She where_she_is() const;                  // she hangs, or she stands on a slope or near to a wall. @ 0x003916E4
 
@@ -117,7 +120,9 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
     uint32_t m_mines_left = 0;                       // +0xAB0, how many of these there are
     std::array<EntityHandle, 3> m_mines;             // +0xAB4, of this time
     List<List<String>> m_mine_paths;                 // +0xAC0, for each preset; the original has room for 3 presets with 8 names each
-    // +0xCB0 not kept, 12 bytes: the water
+    EntityHandle m_giant_mine;                       // +0xCB0, that it left
+    bool m_shows_mine = false;                       // +0xCB4, the camera has that in view, and the way back up from there
+    float m_mine_low = 0;                            // +0xCB8, as far down as this
     CAerialRammingAttack::She m_she = CAerialRammingAttack::She::kInTheOpen;   // +0xCBC, where Samus is, for its ram
     // +0xCC0 not kept, 4 bytes: its settings once more
 
@@ -130,6 +135,7 @@ class CBaseAlphaAIComponent : public CBossAIComponent {
  private:
     const CCharClassBaseAlphaAIComponent& settings() const { return *static_cast<const CCharClassBaseAlphaAIComponent*>(own()); }
     void plan_mine(float seconds, bool the_first);                   // @ 0x0039158C
+    void follow_giant_mine(float delta);                             // in 0x00391AC0
     void leave_mine();                                               // it falls from there. @ 0x003909E0
 };
 
@@ -155,9 +161,7 @@ struct ArenaLayers {
     List<List<String>> m_idle_paths;                 // +0x1000
 };
 
-// Left out: the giant mine, what ice and a hold of Samus's
-// melee do to it (0x0030A1B4, 0x00309F34), that a hit has it go faster for a time (0x0030B9F4), and the edges
-// of its spawn group, for one of its attacks (+0xD1C). vtable 0x006D0000
+// Left out: what ice and a hold of Samus's melee do to it (0x0030A1B4, 0x00309F34), and that a hit has it go faster for a time (0x0030B9F4). vtable 0x006D0000
 class CAlphaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x14B4;
@@ -167,6 +171,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
     CAlphaAIComponent() = default;                                   // @ 0x0030D97C
     void renew() override;                                           // @ 0x0030A434
+    void begin_play() override;                                      // Left out: the material that its colors are of. @ 0x0030D5C0
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x0030D780
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
     bool goes_by_motion_speed() const override;                      // while it flies. @ 0x005AD820
@@ -191,7 +196,10 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
     // +0xCC4 not kept, 16 bytes: how frozen it is, and its settings once more
     Touch m_ground;                                  // +0xCD4, under it, however far down
-    // +0xD0C not kept, 28 bytes: how fast a hit has it go, and its spawn group's edges
+    // +0xD0C not kept, 16 bytes: how fast a hit has it go
+    const NavFloors* m_floors = nullptr;             // +0xD1C, of its spawn group, or null
+    int32_t m_own_floor = -1;                        // +0xD20, the one of those that it is over
+    int32_t m_her_floor = -1;                        // +0xD24, and that Samus is over
     bool m_uses_group_edges = true;                  // +0xD28
     // +0xD2C not kept, 24 bytes: how long a Super Missile holds it, and its colors
     bool m_attacks_now = false;                      // +0xD44, once the one that it is at has ended
@@ -201,7 +209,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     CAlphaAerialRammingAttack m_ram;                 // +0x1158
     CAlphaTripleAerialRammingAttack m_triple_ram;    // +0x12D0
     CAlphaElectricMinesAttack m_mines_attack;        // +0x1450
-    // +0x1470 not kept, 36 bytes: the giant mine
+    CAlphaGiantElectricMineAttack m_giant_mine_attack;   // +0x1470
     CAlphaSingleElectricMinesAttack m_single_mines;  // +0x1494
 
  protected:
@@ -209,6 +217,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
  private:
     bool is_newborn() const;
+    void find_floors();                              // in 0x0030BF84
 };
 
 }  // namespace msr::game

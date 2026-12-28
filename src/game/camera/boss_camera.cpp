@@ -137,7 +137,7 @@ CBossCameraCtrl::Room CBossCameraCtrl::find_space() {
     m_least.x = std::min(canonical(canonical(m_samus_at.x - half) - its.left), canonical(m_boss_at.x - across));
     m_least.y = std::min(canonical(canonical(m_samus_at.y - half_up) - its.below), canonical(m_boss_at.y - up));
     if (const CBossAIComponent* const ai = boss_ai(boss())) {
-        if (ai->m_floor) m_least.y = std::min(m_least.y, ai->m_floor->at.y);
+        if (const auto floor = ai->camera_floor()) m_least.y = std::min(m_least.y, *floor);
         if (ai->m_ceiling) m_most.y = std::max(m_most.y, ai->m_ceiling->at.y);
     }
     return its;

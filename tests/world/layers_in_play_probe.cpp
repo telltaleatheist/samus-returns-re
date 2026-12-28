@@ -4,7 +4,9 @@
 
 #include <string>
 
+#include "game/graphics/shared_effects.h"
 #include "game/world/ai_attack_component.h"
+#include "game/world/electric_mine_movement.h"
 
 namespace {
 uint64_t now_ns = 0;
@@ -44,6 +46,8 @@ bool attacks(const Alpha& a) {
 }
 bool attacks_in(const Alpha& a, int32_t layer) { return a.ai->m_layers.m_own == layer && a.ai->m_layers.m_hers == layer && attacks(a); }
 int waited = 0;
+EntityHandle mine;
+float before = 0;
 const Stage kStages[] = {
     {"it comes, and has its two layers with paths of its own in each", 600, [] { puts_her(arena->comes); },
      [](const Alpha& a) {
@@ -60,6 +64,16 @@ const Stage kStages[] = {
          return waited > 300;
      }},
     {"until she comes there too", 900, [] { puts_her(arena->low); }, [](const Alpha& a) { return a.ai->m_layers.m_next == -1 && attacks_in(a, 0); }},
+    {"it leaves its giant mine above her", 1500, [] { it().ai->m_forced_attack = StringId("GIANTMINE"); }, [](const Alpha& a) { mine = a.ai->m_giant_mine; return mine.get() != nullptr; }},
+    {"which falls as far as the ground and electrifies it, and the camera follows it down", 200, [] { before = energy(); },
+     [](const Alpha& a) {
+         const auto* const falls = mine.get() ? dynamic_cast<const CAlphaGiantElectricMineMovement*>(mine.get()->way(Way::kMovement)) : nullptr;
+         const auto& ground = shared_effects().m_electric_ground;
+         return falls && falls->m_is_down && mine.get()->place.place().y == falls->m_floor && ground.m_count > 10 && a.ai->camera_floor() == falls->m_floor;
+     }},
+    {"she who stands there is hurt", 30, [] {}, [](const Alpha&) { return energy() < before; }},
+    {"and soon the ground is as before", 60, [] {},
+     [](const Alpha& a) { return !a.ai->m_giant_mine.get() && !shared_effects().m_electric_ground.m_taken && !shared_effects().m_electric_ground.m_count; }},
 };
 
 void at_step(uint32_t frame) {
@@ -79,7 +93,7 @@ void at_step(uint32_t frame) {
     if (now == std::size(kStages)) return;
     const Stage& stage = kStages[now];
     if (!began) began = frame, stage.begins();
-    life_of(her())->set_life(99, true);
+    if (before == 0) life_of(her())->set_life(99, true);
     const Alpha a = it();
     const bool is_so = a && a.ai && stage.is_so(a);
     if (!is_so && frame - began < stage.frames) return;
@@ -92,5 +106,5 @@ void at_step(uint32_t frame) {
 
 int main(int count, char** arguments) {
     if (count > 1 && std::string(arguments[1]) == "Alpha_004") arena = &kArenas[1];
-    return play(1300, int(std::size(kStages)));
+    return play(1500, int(std::size(kStages)));
 }

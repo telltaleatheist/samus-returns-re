@@ -100,7 +100,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | moto | 9 in 02c, 18 in 02 | | | ported, [ai.md](ai.md) |
 | rock icicle | 11 in 02, 10 in 02b | | | ported, [ai.md](ai.md) |
 | the normal Alpha | five | | | ported, [alpha.md](alpha.md) |
-| Evolved Alphas | three | below | 12.8 | fight without their giant mine |
+| Evolved Alphas | three | below | 0 | fight |
 | parabites | 2 in 02c, 1 in 02b | below | 45.5 | nothing |
 | fleech swarm | 1 in 02c, 1 in 02b | below | 14.9 | nothing |
 | wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
@@ -149,11 +149,7 @@ The puzzle is a creature of its own, `CGlowflyPuzzleAIComponent` 0x786084 (2.9),
 
 ### The Evolved Alphas
 
-Everything that a normal Alpha has works for them. Missing is what [alpha.md](alpha.md) lists:
-
-- **The giant mine**, 11.1: the attack 0x7812A8 over 0x7814D8 (3.2, 2.0), its movement 0x792F00 (3.6), settings 0x7815F0, 0x781820, 0x792F8C (0.8, 0.9, 0.6).
-
-**Arenas of several layers** (`Alpha_001` and `Alpha_004`) are there: [alpha.md](alpha.md).
+Everything that a normal Alpha has works for them, and so do their giant mine and the arenas of several layers of `Alpha_001` and `Alpha_004`: [alpha.md](alpha.md).
 
 ## Arachnus
 
@@ -224,7 +220,7 @@ Each row is one hand-in. The first four open the way.
 | 5 | done: the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
 | 7 | the wallfires and the enemy's shield | 16 | |
-| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | the layers are there |
+| 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | done |
 | 9 | Arachnus as a ball | 23 | |
 | 10 | Arachnus on his feet; the wave in the floor; the Spring Ball where he was beaten | 31 | 1, 9 |
 | 11 | the blocking plant | 4 | |

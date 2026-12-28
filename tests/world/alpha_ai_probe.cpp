@@ -131,7 +131,8 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
-    CEntity entity, hers;
+    CEntity entity, hers, mine;
+    LevelPoint lowest;
     Life life;
     CCharClassComponent point_settings;
     point_settings.name = StringId("SPAWNPOINT");
@@ -281,6 +282,31 @@ int main() {
                 if (kind == 1) now->ai.add_layer_idle_path(layer, name.c_str());
                 if (kind == 2) now->ai.add_layer_mine_path(layer, name.c_str());
             }
+        } else if (what == "under") {
+            const float delta = words.real(), x = words.real(), y = words.real(), her_x = words.real(), her_y = words.real();
+            const bool there = words.next();
+            const float mine_y = words.real();
+            lowest.at.y = words.real();
+            game_entities().m_player = EntityHandle(&hers);
+            entity.place.put_at({x, y, 0}), hers.place.put_at({her_x, her_y, 0}), mine.place.put_at({0, mine_y, 0});
+            NavFloors floors;
+            while (words.line >> std::ws && !words.line.eof()) {
+                NavFloors::Floor floor;
+                floor.m_from.x = words.real(), floor.m_from.y = words.real(), floor.m_to.x = words.real(), floor.m_to.y = words.real();
+                floors.m_floors.append(floor);
+            }
+            now->ai.m_floors = &floors;
+            now->ai.m_giant_mine = there ? EntityHandle(&mine) : EntityHandle();
+            entity.ways[size_t(Way::kLife)] = nullptr;
+            now->ai.step(delta);
+            entity.ways[size_t(Way::kLife)] = &life;
+            now->ai.m_floor = lowest.at.y != 0 ? &lowest : nullptr;
+            const std::optional<float> low = now->ai.camera_floor();
+            std::printf("floors %x %x\nmine %d %x low %d %x\n", uint32_t(now->ai.m_own_floor), uint32_t(now->ai.m_her_floor), now->ai.m_shows_mine, bits(now->ai.m_mine_low), low.has_value(),
+                        bits(low.value_or(9999.0f)));
+            game_entities().m_player = {};
+            now->ai.m_floors = nullptr, now->ai.m_floor = nullptr;
+            now->ai.m_giant_mine = {};
         } else if (what == "layer") {
             const bool has = words.next();
             now->ai.m_fights = words.next();
