@@ -216,6 +216,16 @@ struct Shooter {
 
 std::unique_ptr<Shooter> shooter;
 
+// The gun of what is given none by a gun of its own: it says what it hears of.
+struct Hears : CMissileGun {
+    void heard(int what, uint32_t kinds, const Vector3& at, const CEntity* whom) const { said += "gun " + std::to_string(what), say(kinds), say_vector(at), say(uint32_t(whom != nullptr)), said += "\n"; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override { heard(0, kinds, at, nullptr); }
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override { heard(1, kinds, at, whom); }
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override { heard(2, kinds, at, whom); }
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override { heard(3, kinds, at, whom); }
+};
+Hears& hears() { static Hears& its = *new Hears; return its; }
+
 // How she aims, for the guns: her upper half in the animation tree says it. These stay to the end.
 struct Aiming {
     AnimationTreeFile no_file{StringId("made up")};
@@ -414,7 +424,7 @@ int main() {
                 Shot* const shot = g_shots.take(Beam(step.a));
                 if (!shot) { said = "none\n"; break; }
                 shot->m_at = muzzle, shot->m_direction = direction, shot->m_added_speed = added, shot->m_bits = 0;
-                shot->begin({step.b & 1 ? 2 : 0, (step.b & 2) != 0, (step.b & 4) != 0}, shooter ? &shooter->entity : nullptr, step.b & 8);
+                shot->begin({step.b & 1 ? 2 : 0, (step.b & 2) != 0, (step.b & 4) != 0}, &hears(), shooter ? &shooter->entity : nullptr, step.b & 8);
                 if (leave_gun(*shot, shooter ? &shooter->entity : nullptr, muzzle, direction, step.b & 16)) shot->m_flies = false;
                 say_shot(uint32_t(shot - g_shots.m_shots.data()), *shot);
                 break;
@@ -487,6 +497,7 @@ int main() {
                 flying->entity.place.take_angles({0, step.b & 64 ? -0x1.921fb6p+0f : 0, 0});
                 moves.renew(), moves.way = direction, moves.m_added_speed = added;
                 moves.set_shooter(shooter ? &shooter->entity : nullptr);
+                moves.m_gun = ObjectRef(&hears());
                 CMissileGun gun;
                 gun.m_entity = shooter ? &shooter->entity : nullptr;
                 const bool ends = gun.ends_in_gun(flying->entity, moves, muzzle, direction);

@@ -10,9 +10,12 @@
 #include "game/combat/shot_hits.h"
 #include "game/combat/shot_pictures.h"
 #include "game/math/vector3.h"
+#include "game/reflection/class.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
+
+class CGun;
 
 enum class Beam : uint8_t { kPower, kIce, kWave, kPlasma, kSpazer };
 
@@ -31,7 +34,7 @@ class Shot {                                         // @ 0x00128C28
     static constexpr uint32_t kMostPictures = 5;
 
     // From its place and direction on. Its time begins; and it starts from where the shooter is, whose movements count.
-    void begin(const FireKind& how, CEntity* shooter, bool m_b9);   // @ 0x005485B8
+    void begin(const FireKind& how, CGun* gun, CEntity* shooter, bool m_b9);   // @ 0x005485B8
     void step(float delta);                          // @ 0x00548944
     // Whether something is in the way from one place to the other, or as far again behind that. Then it is where it hit.
     bool hits(const Vector3& from, const Vector3& to);   // @ 0x00547980
@@ -50,7 +53,7 @@ class Shot {                                         // @ 0x00128C28
     // +0x24 not kept, 4 bytes: 0, for the hit's +0x54
     uint32_t m_hit_edge = ShapeListener::kNoEdge;    // +0x28
     Contact m_hit;                                   // +0x2C
-    // +0x58 not kept, 4 bytes: the gun, which hears of a hit
+    ObjectRef m_gun;                                 // +0x58, which hears of a hit
     EntityHandle m_shooter;                          // +0x5C
     float m_quickness = 2700.0f;                     // +0x60, in a second
     Vector3 m_speed{0, 0, 0};                        // +0x64
@@ -76,10 +79,9 @@ class Shot {                                         // @ 0x00128C28
     bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC, 0x005471A0, 0x005476D4
     HitResult hurt(CEntity& whom);                   // @ 0x00547368
     // What the parts of others would do about it, which aren't ported: each says in docs/shots.md what is left out.
-    // Left out: that the gun hears of it (its vtable +0x78 to +0x80).
-    void show_hit_on(const CEntity& whom, HitResult result) const;   // the rest of 0x00548ABC
+    void show_hit_on(const CEntity& whom, HitResult result) const;   // and the gun hears of it: the rest of 0x00548ABC
     void show_hit(bool hurts, float angle) const;    // where it hit. @ 0x00547920
-    void tell_gun_of_wall(const Touch& touch);       // the gun's vtable +0x74
+    void tell_gun_of_wall(const Touch& touch) const;   // the gun's vtable +0x74
 };
 
 // How far behind the muzzle what is fired is tried from, and whether a wall there counts first. @ 0x005CC070

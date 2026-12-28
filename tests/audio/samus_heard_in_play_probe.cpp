@@ -1,4 +1,4 @@
-// The game itself without a window, in the first level, and what it mixes, which no device plays: Samus's shots, her charge and her jump are heard as they are asked for, the ball as it rolls and
+// The game itself without a window, in the first level, and what it mixes, which no device plays: Samus's shots, what they strike, her charge and her jump are heard as they are asked for, the ball as it rolls and
 // jumps, and a bomb as it goes off. The dump is MSR_DUMP's; saves go into a folder made for this. With MSR_WAV, a file outside the repository, all that is mixed is written there.
 #include <algorithm>
 #include <cstdint>
@@ -86,7 +86,7 @@ void at_step(uint32_t frame) {
     if (frame < kStart || !game_entities().m_player.get()) return;
     uint32_t t = frame - kStart;
     if (const char* const music = std::getenv("MSR_MUSIC"); music && t == 0) play_music(music, sound::kScript, sound::kForgets);   // for a look: the effects under a piece
-    static bool rolled = false, jumped = false;
+    static bool rolled = false, jumped = false, on_door = false, burst = false;
     if (std::getenv("MSR_TRACE")) std::printf("%u: %s heard %zu loudest %d\n", t, is_ball() ? "ball" : "samus", g_sounds->heard(), loudest_since(mixed.size() - std::min(mixed.size(), size_t(2 * kStep))));
     if (t == 0 && !std::getenv("MSR_MUSIC")) g_music->enable(false);           // the level's own is louder than what is waited for
     if (t == 0) who().put_at({kQuiet.x, kQuiet.y, who().place.place().z}), script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f});
@@ -95,6 +95,8 @@ void at_step(uint32_t frame) {
     if (t == 60) heard.begin();
     if (t >= 60 && t < 70) hold(kInputY, t - 60, 2);
     if (t == 66) check(heard.comes(10000), "Samus's shot is heard");
+    if (t >= 60 && t < 90) on_door |= heard_of("weapons/singleshot_shieldimpact_01.wav", "weapons/singleshot_shieldimpact_02.wav") + heard_of("weapons/singleshot_shieldimpact_03.wav") > 0;
+    if (t == 90) check(on_door, "and the door that keeps it off");
     // With the Charge Beam what goes on is the charge, until the button is let go. Then a missile, with R held.
     if (t == 80) script::call("Game.SetItemAmount", {"Samus", "ITEM_WEAPON_CHARGE_BEAM", 1.0f}), script::call("Game.SetItemAmount", {"Samus", "ITEM_WEAPON_MISSILE_MAX", 5.0f}), script::call("Game.SetItemAmount", {"Samus", "ITEM_WEAPON_MISSILE_CURRENT", 5.0f});
     if (t >= 90 && t < 135) hold(kInputY, t - 90, 40);
@@ -106,6 +108,8 @@ void at_step(uint32_t frame) {
     if (t == 184) check(!charge_is_heard(), "but not any more once it is fired"), heard.begin();
     if (t >= 185 && t < 195) hold(kInputY, t - 185, 2);
     if (t == 190) check(heard.comes(10000), "and a missile");
+    if (t >= 185 && t < 220) burst |= heard_of("weapons/rocket_hit_01.wav", "weapons/rocket_hit_02.wav") + heard_of("weapons/rocket_hit_03.wav") > 0;
+    if (t == 219) check(burst, "and that one as it bursts");
     if (t < 220) return;
     t -= 120;
     if (t == 120) heard.begin();
@@ -167,6 +171,6 @@ int main() {
     check(held < 300, "hardly anything is louder than a sample can be");   // docs/audio.md, "The rear"
     if (const char* const path = std::getenv("MSR_WAV")) write_wav(path);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 13 || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
-    return right == 13 && !wrong ? 0 : 1;
+    if (right != 15 || wrong) std::fprintf(stderr, "%d right, %d wrong\n", right, wrong);
+    return right == 15 && !wrong ? 0 : 1;
 }

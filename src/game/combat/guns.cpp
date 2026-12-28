@@ -136,7 +136,7 @@ bool CBeamGun::fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbe
     shot->m14 = numbers.heat;
     shot->m18 = numbers.heat_of_shot;
     shot->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
-    shot->begin(how, m_entity, false);
+    shot->begin(how, const_cast<CBeamGun*>(this), m_entity, false);
     if (leave_gun(*shot, m_entity, its.muzzle, its.direction, !through)) shot->m_flies = false;
     return true;
 }
@@ -282,6 +282,7 @@ bool CMissileBaseGun::fire(const FireKind&) {
     shot->face(CMovementComponent::angles_along({its.direction.x, its.direction.y, 0}));
     auto* const flies = dynamic_cast<CWeaponMovement*>(shot->part(kMovement));
     if (!flies) return tell(), true;
+    if (auto* const missile = dynamic_cast<CProjectileMovement*>(flies)) missile->m_gun = ObjectRef(this);   // vtable +0x100, 0x0036C4C0
     flies->way = its.direction;
     flies->set_shooter(m_entity);
     flies->m_hit.m_damage = damage();

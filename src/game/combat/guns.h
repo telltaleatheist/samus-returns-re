@@ -37,6 +37,13 @@ class CGun : public CTypedObject {
     virtual bool fire(const FireKind& how) = 0;      // vtable +0x18. Whether a shot left it, also one that ended at once
     virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
 
+    // What a shot of it sounds like where it ends, by its kinds (a DamageSource for each). gun_sounds.cpp
+    virtual void sound_of_wall(uint32_t /*kinds*/, const Vector3& /*at*/) {}   // vtable +0x74. @ 0x0051B244
+    // It hurts someone. Whoever is missed in the next while is heard less. vtable +0x78. @ 0x0051B180
+    virtual void sound_of_hurt(uint32_t /*kinds*/, const Vector3& /*at*/, const CEntity* /*whom*/) { note_hurt(); }
+    virtual void sound_of_no_harm(uint32_t /*kinds*/, const Vector3& /*at*/, const CEntity* /*whom*/) {}   // vtable +0x7C, it is kept off. @ 0x0051B1E8
+    virtual void sound_of_nothing(uint32_t /*kinds*/, const Vector3& /*at*/, const CEntity* /*whom*/) {}   // vtable +0x80, it can't be hurt. @ 0x0051B1EC
+
     StringId m_actor;                                // +0x08, the class of the actor that it fires; of the beams nothing reads it
     CEntity* m_entity = nullptr;                     // +0x0C
     StringId m_name;                                 // +0x10
@@ -44,7 +51,8 @@ class CGun : public CTypedObject {
     float m_between = 0;                             // +0x18, the seconds from one shot to the next
     // +0x1C not kept, 4 bytes: for the ability that fires in bursts
     float m_fired_at = 0;                            // +0x20, the game's time
-    // +0x24 not kept, 24 bytes: its effects
+    float m_hurt_at = 0;                             // +0x24, the same, when a shot last hurt someone
+    // +0x28 not kept, 20 bytes: its effects
     StringId m_tells;                                // +0x3C, the function of her script that hears of a shot, which makes its sound
     bool m_charges = false;                          // +0x40
     // +0x44 not kept, 5464 bytes: more effects, the charge's too, and whom it tells of a shot
@@ -54,6 +62,9 @@ class CGun : public CTypedObject {
 
  protected:
     CGun() = default;                                // @ 0x0051B804
+    void note_hurt();
+    // Of someone whom a beam does no harm: by the creature's settings, or a door's. @ 0x005CC1C0
+    void sound_of_shield(uint32_t kinds, const Vector3& at, const CEntity* whom) const;
 
     // From where a shot leaves, and where to: the joint "DC_Shot" of her model, or her place without one, and where her upper half aims.
     struct Aimed {
@@ -110,6 +121,10 @@ class CPowerBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FFFC
     static void declare(Declare<CPowerBeamGun>&) {}                  // @ 0x002B07CC
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002AFA18
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002AF82C
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002AF938
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002AF948
 
     bool fire(const FireKind& how) override;         // @ 0x002B07D0, with 0x005A86DC to 0x005A8728
 
@@ -123,6 +138,10 @@ class CIceBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FC2C
     static void declare(Declare<CIceBeamGun>&) {}                    // @ 0x0024EBAC
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x0024EA68
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x0024DBA0
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x0024E830
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x0024E94C
 
     bool fire(const FireKind& how) override;         // @ 0x0024EBB0, with 0x0059FE70 to 0x0059FEBC
 };
@@ -134,6 +153,10 @@ class CWaveBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0079064C
     static void declare(Declare<CWaveBeamGun>&) {}                   // @ 0x00278878
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002785B8
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x0027737C
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x005CC1B0
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x00277678
 
     bool fire(const FireKind& how) override;         // @ 0x002788CC, with 0x005A4E64 to 0x005A4EEC
 
@@ -147,6 +170,10 @@ class CPlasmaBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FEC8
     static void declare(Declare<CPlasmaBeamGun>&) {}                 // @ 0x002C2B38
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002C2878
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002C2688
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002C278C
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002C279C
 
     bool fire(const FireKind& how) override;         // @ 0x002C3A80, with 0x005A99EC to 0x005A9A74
 
@@ -160,6 +187,10 @@ class CSpazerBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x00790418
     static void declare(Declare<CSpazerBeamGun>&) {}                 // @ 0x002CDC00
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002CD940
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002CD740
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002CD848
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002CD864
 
     bool fire(const FireKind& how) override;         // @ 0x002CEB10, with 0x005AA504 to 0x005AA58C
 
@@ -215,6 +246,10 @@ class CMissileBaseGun : public CSecondaryGun {
     static CClass s_class;   // @ 0x0078FD38
     static void declare(Declare<CMissileBaseGun>&) {}                // @ 0x002DC0A4
     const CClass* get_class() const override { return &s_class; }
+    void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002DBE58
+    void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002DB8D0
+    void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002DBB20
+    void sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002DBCBC
 
     bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
     float left() const override;                     // of who plays. @ 0x002DB8A8

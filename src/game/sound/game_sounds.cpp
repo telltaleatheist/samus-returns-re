@@ -18,8 +18,17 @@ static resource::ResourceManager* sound_files = nullptr;
 
 static float now() { return g_clock ? g_clock->m_total : 0; }
 
-SoundId begin_sound(const Effect& what) { return g_sounds ? g_sounds->begin(what, now()) : 1; }
-SoundId begin_sound_at(const Effect& what, const Vector3& at, float near, float far) { return g_sounds ? g_sounds->begin_at(what, at, near, far, now()) : 1; }
+void (*on_sound_asked)(const Effect& what, const Vector3* at, float near, float far) = nullptr;
+
+SoundId begin_sound(const Effect& what) {
+    if (on_sound_asked) on_sound_asked(what, nullptr, 0, 0);
+    return g_sounds ? g_sounds->begin(what, now()) : 1;
+}
+SoundId begin_sound_at(const Effect& what, const Vector3& at, float near, float far) {
+    if (on_sound_asked) on_sound_asked(what, &at, near, far);
+    return g_sounds ? g_sounds->begin_at(what, at, near, far, now()) : 1;
+}
+
 bool sound_is_heard(SoundId sound) { return g_sounds ? g_sounds->is_heard(sound) : sound != 0; }
 
 const sound::SoundPlayer::Sound* look_at_sound(SoundId sound) { return g_sounds ? g_sounds->look_at(sound) : nullptr; }

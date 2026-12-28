@@ -232,7 +232,7 @@ void end_sound_of(const CEntity& entity, const StringId& file, float fade_out) {
 }
 
 const StringId& any_of(std::initializer_list<const StringId*> files) {
-    return *files.begin()[(uint32_t(crt::random()) & 0x7FFF) % files.size()];
+    return *files.begin()[size_t(crt::random()) % files.size()];
 }
 
 }  // namespace msr::game

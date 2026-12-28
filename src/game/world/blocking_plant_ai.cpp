@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_loading.h"
 #include "game/world/life_component.h"
@@ -30,6 +31,12 @@ void CCharClassBlockingPlantAIComponent::add_states(AIStateMachine& to, CEntity&
     auto first = std::make_unique<CAIInitialState>();
     first->belong_to(creature);
     to.add(std::move(first));
+}
+
+const StringId& CCharClassBlockingPlantAIComponent::shield_sound(uint32_t kinds) const {
+    static const StringId kOne("weapons/wboost_impact_01.wav"), kTwo("weapons/wboost_impact_02.wav"), kThree("weapons/wboost_impact_03.wav"), kFour("weapons/wboost_impact_04.wav"),
+        kFive("weapons/wboost_impact_05.wav");
+    return kinds & kWeaponBoost ? any_of({&kOne, &kTwo, &kThree, &kFour, &kFive}) : any_shield_sound();
 }
 
 HitResult CBlockingPlantAIComponent::met_hit(Hit& hit) {

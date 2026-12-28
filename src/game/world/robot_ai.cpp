@@ -29,6 +29,11 @@ void CRobotAIComponent::has_hurt(CEntity& who, const Hit& hit) {
     if (hit.m_kinds != kLaser) bumped(who, hit);
 }
 
+const StringId& CCharClassRobotAIComponent::hit_sound(uint32_t) const {
+    static const StringId kOne("weapons/singleshot_metalimpact_01.wav"), kTwo("weapons/singleshot_metalimpact_02.wav"), kThree("weapons/singleshot_metalimpact_03.wav");
+    return any_of({&kOne, &kTwo, &kThree});
+}
+
 void CRobotAIComponent::blocked(CEntity& by) {
     static const StringId kImpacted("bImpacted");
     CBehaviorTreeAIComponent::blocked(by);

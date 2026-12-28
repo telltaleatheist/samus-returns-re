@@ -6,7 +6,7 @@
 
 namespace msr::game {
 
-// Left out: the sounds of a hit that hurts it and of one that its shield keeps off (vtable +0x48, +0x4C, 0x005CA5CC, 0x005CA6F4), as nothing ported asks for them. vtable 0x006DF960
+// vtable 0x006DF960
 class CCharClassBlockingPlantAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x128;
@@ -18,6 +18,8 @@ class CCharClassBlockingPlantAIComponent : public CCharClassBehaviorTreeAICompon
     void set_defaults() override;                                    // @ 0x0043F518
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x0043F540
     void add_states(AIStateMachine& to, CEntity& creature) const override;   // the one to begin with alone, which nothing begins. @ 0x005CA968
+
+    const StringId& shield_sound(uint32_t kinds) const override;     // of three shots at once another. @ 0x005CA6F4; the hit's is as others have it, 0x005CA5CC
 
     float m_deactivated_for = 3.0f;                  // +0x124, seconds, which nothing found reads
 };

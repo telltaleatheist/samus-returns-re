@@ -6,7 +6,7 @@
 
 namespace msr::game {
 
-// Left out: the sound of a hit that does nothing, one of three (vtable +0x48, 0x005C28D0), as nothing ported asks for it. vtable 0x006DB3CC
+// vtable 0x006DB3CC
 class CCharClassRobotAIComponent : public CCharClassBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x128;
@@ -15,6 +15,7 @@ class CCharClassRobotAIComponent : public CCharClassBehaviorTreeAIComponent {
     const CClass* get_class() const override { return &s_class; }
     CCharClassRobotAIComponent() { m_follows = Follows::kGround; }   // @ 0x003F2B74
     Struck struck(const CEntity&) const override { return Struck::kBlocked; }   // @ 0x005C2A78
+    const StringId& hit_sound(uint32_t kinds) const override;                   // metal. @ 0x005C28D0
 
     StringId m_bump_effect{""};                      // +0x124, where someone ran into it
 };

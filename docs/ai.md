@@ -207,7 +207,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 
 Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
 
-Left out: the sound of a hit that does no harm (its settings' +0x48), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
+What a hit on one sounds like is in [audio.md](audio.md#shots-that-hit). Left out: in `CSetWallfireFrequency` the wallfire that throws balls of fire.
 
 ## The blocking plant
 
@@ -217,7 +217,7 @@ Left out: the sound of a hit that does no harm (its settings' +0x48), and in `CS
 - **It dies for good.** Once a hit has killed it, the level's section of the blackboard keeps `_Active` after its spawn point's name as false (0x3CED38, 0x3CE8A0). When its spawn point makes it again, it is put into `relaxdeath`, what is left of it (0x3CEDB8). That action's own event is what lets her through: it turns its body into one that can only be hit.
 - **A new try** does nothing to it (0x3CE898).
 
-Left out: the sounds of a hit that hurts it, and of one that the shield keeps off (its settings' +0x48, +0x4C), as for all creatures.
+What a hit on it sounds like is in [audio.md](audio.md#shots-that-hit).
 
 ## Electrified
 

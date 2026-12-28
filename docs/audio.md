@@ -114,6 +114,27 @@ farther away it ends. The side it is on takes up to 0.6 from the other ear (0x59
 - **The ball** has four that go on: rolling, held by the Spider Ball, sliding on oil, and moving there against it. Each is louder and higher as it goes on rolling, up to 0.4 and 1.1, and goes again within a quarter of a second once it is slower than half its speed (0x33F990, 0x1F2EC4).
 - **By chance:** where there are two or more of a sound, one is drawn from the game's shared random sequence.
 
+## Shots that hit
+
+The gun that fired a shot is told where it ends, by one of four functions of its table (`src/game/combat/gun_sounds.cpp`): at a wall or a block (+0x74), on someone whom it hurts (+0x78), on someone who keeps it off (+0x7C), and on what
+can't be hurt (+0x80). Each begins one sound of a few, drawn by chance, at that place. The last of three is a little higher.
+
+| | a wall | it hurts | it does no harm |
+|---|---|---|---|
+| the power beam | the wall's | the creature's | the shield's |
+| the ice beam | ice | ice | ice |
+| the wave beam | none | flesh, whatever it is | the shield's |
+| the plasma and the spazer beam | none | the creature's | the shield's |
+| missiles | a burst | a burst | a dull knock, heard from farther off |
+
+- **The three beams that go through walls** are silent there, as long as the rule for blocks is the usual one, by which beams don't uncover them ([blocks.md](blocks.md)).
+- **The creature's** and **the shield's** are named by the creature's settings (+0x48, +0x4C of their table), which are given the shot's kinds. All 46 classes of creatures have one of four pairs: most have flesh (0x5BA5E8, 0x5BA7B0); the machines,
+  the gunzoo and the wallfires have metal (0x5C28D0); the blob thrower (0x5C89BC, 0x5C8AD4), which isn't ported, and the blocking plant (0x5CA5CC, 0x5CA6F4) have flesh as well, and another sound for three shots at once that their shield
+  keeps off. A door and a door's shield sound as shields do (0x5B00E0, 0x5BF49C); other things don't.
+- **After a hit that hurt,** what is kept off within the next 0.7 seconds is heard at a fifth (`fTimeHitMissedModifierDuration`, `fVolumeHitMissedModifier`). Only beams note the time.
+- **Three shots at once** (the Beam Burst) have five sounds of their own for walls and for whom they hurt (0x254360).
+- **A missile that is kept off** knocks twice in the same step: as it begins to bounce (0x2F43F0) and as the gun hears of it (0x36C5AC).
+
 ## The wallfires' sounds
 
 - **By their actions:** opening, closing, the start of the flame, the flame itself, and two for the end.
@@ -267,7 +288,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - A cutscene's music and the sounds of the surroundings: 0x1657E0, 0x16477C, the actions 67, 82, 244 and 237.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
-- Of Samus: a shot that strikes a wall (0x24DBA0, 0x254360) or a creature (0x5CC1B0), what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her abilities but the Lightning Armor, the aim that finds a creature, and spikes (0x2C19B8).
+- Of Samus: what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her abilities but the Lightning Armor, the aim that finds a creature, and spikes (0x2C19B8).
 - A rumble or a named sound that a cutscene ends with.
 
 ## Tests
@@ -277,13 +298,14 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
 - `heard_in_play`: the game from its start, without a device: the music of the title and of the files, and the buttons in the mixed samples, for which the music is turned off. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
-- `samus_heard_in_play`: the first level, without a device: Samus's shot and jump, the ball as it rolls and jumps, and a bomb. The music is turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
+- `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music is turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.
 - `music`: 14,000 drawn calls to the original's streams and keeper and to ours: drawn files and a drawn `.bmdefs`; begun, faded, paused, held, ended, frames and steps. After each, all that either keeps is
   compared, and of each buffer its samples and what the decoder begins with. So is what goes on: modes, states, drawn bosses, groups and levels, and loading. Left out: the threads, which are woken by hand.
 - `level_music`: 6,000 more on both with a drawn `.bmsem`: chosen, held, begun again, ended on the dark way, fights, levels loaded.
 - `level_music_in_play`: a new game's first level, without a device: which files are open there, across an area's border, as the first Alpha is shown, fought and dies, and after it.
 - `music_loop`: the title's music from the player's dump past its loop, as measured above; `music_loop_probe <piece> ...` for others.
 - `music_functions`: what the scripts' functions tell the keeper, the streams and the level's music, 700 drawn scripts.
+- `gun_sounds`: 6,000 drawn hits of the seven guns, on nobody, on creatures of each class, on doors and other things: what each side asks for. That the gun hears of each hit, and where, is in `shots`, `shots_hurt`, `shots_into_blocks`, `missiles_among_shapes`, `missiles_hurt` and `missiles_into_blocks`.
 - `audio_component`: 10,000 drawn calls of an entity's part, on the original's whole player.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the

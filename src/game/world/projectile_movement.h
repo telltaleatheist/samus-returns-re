@@ -112,7 +112,7 @@ class CProjectileMovement : public CWeaponMovement {
 
     // vtable +0x120, on its way to that place: it ends at what is there. @ 0x0036C374
     virtual void meet(const Vector3& to);
-    // vtable +0xF8. Left out: the rumble, that the gun hears of it (its +0x78 to +0x80), and what scripts are told ("OnCollision"). @ 0x0036C5AC
+    // vtable +0xF8. Its gun hears of it. Left out: the rumble, and what scripts are told ("OnCollision"). @ 0x0036C5AC
     HitResult strike(CEntity& whom) override;
     // vtable +0x124: the effect of a hit, `name` or, if that is empty, its own; none at all without one of its own. Then the camera shakes. @ 0x0036AD98
     virtual void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name);
@@ -138,7 +138,7 @@ class CProjectileMovement : public CWeaponMovement {
     Handle<Collider> m_collider;                     // +0x2D0
     Vector3 m_velocity{0, 0, 0};                     // +0x2D4
     Vector3 m_shooter_was_at{0, 0, 0};               // +0x2E0
-    // +0x2EC not kept, 4 bytes: the gun, for whom it tells of a hit
+    ObjectRef m_gun;                                 // +0x2EC, a CGun, which hears of a hit; what enemies fire has none
     // +0x2F0 not kept, 20 bytes: a color for its trail, and whether it has one
     // +0x304 not kept, 12 bytes: 0 in each flight, not known
     Vector3 m_push{0, 0, 0};                         // +0x310, a push that dies away; nothing ported gives it one

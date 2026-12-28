@@ -41,6 +41,10 @@ enum class Struck : int32_t {
     kCountered = 5,                                  // a boss: its attack is over, and she may take hold of it
 };
 
+// One of three, each time another. Every class of the original has names of its own for them.
+const StringId& any_flesh_sound();                   // weapons/singleshot_fleshimpact
+const StringId& any_shield_sound();                  // weapons/singleshot_shieldimpact. A door's too: 0x005B00E0, its shield's: 0x005BF49C
+
 // Left out: the attacks' presets by name (+0x34). vtable 0x006D5C08
 class CCharClassAIComponent : public CCharClassComponent {
  public:
@@ -61,6 +65,10 @@ class CCharClassAIComponent : public CCharClassComponent {
 
     // What becomes of its creature if that hit of its is stopped by the lightning armor; kUnset as kNone. vtable +0x40. @ 0x005BABB4
     virtual ElectrifiedReaction reaction_to_armor(const Hit& /*hit*/) const { return m_electrified_reaction; }
+
+    // The file that a beam's hit is heard as, by the shot's kinds (a DamageSource for each): one that hurts its creature, vtable +0x48, and one that is kept off, +0x4C.
+    virtual const StringId& hit_sound(uint32_t /*kinds*/) const { return any_flesh_sound(); }       // @ 0x005BA5E8
+    virtual const StringId& shield_sound(uint32_t /*kinds*/) const { return any_shield_sound(); }   // @ 0x005BA7B0
 
     // The share of its life at which that preset begins; 0 or less: it never does. In the original each preset has its own (a CEnemyPreset's +0x0C, -1; asked at 0x005A41B4).
     virtual float preset_from(int32_t /*preset*/) const { return 0; }

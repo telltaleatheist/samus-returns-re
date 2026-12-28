@@ -138,6 +138,7 @@ add_library(msr_game STATIC
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp
+  src/game/combat/gun_sounds.cpp
   src/game/combat/guns.cpp
   src/game/combat/shot_hits.cpp
   src/game/combat/shot_pictures.cpp
@@ -961,6 +962,8 @@ target_link_libraries(effect_in_level_probe PRIVATE msr_data msr_platform)
 target_include_directories(effect_in_level_probe PRIVATE tests/graphics)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
+add_executable(gun_sounds_probe EXCLUDE_FROM_ALL tests/world/gun_sounds_probe.cpp)
+target_link_libraries(gun_sounds_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
 add_executable(drops_probe EXCLUDE_FROM_ALL tests/world/drops_probe.cpp)

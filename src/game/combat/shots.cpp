@@ -14,6 +14,7 @@
 #include "game/collision/space.h"
 #include "game/combat/added_speed.h"
 #include "game/combat/damage_source.h"
+#include "game/combat/guns.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
 #include "game/reflection/class.h"
@@ -101,7 +102,8 @@ bool is_metroid(const StringId& who) {
 
 }  // namespace
 
-void Shot::begin(const FireKind& how, CEntity* shooter, bool m_b9) {
+void Shot::begin(const FireKind& how, CGun* gun, CEntity* shooter, bool m_b9) {
+    m_gun = ObjectRef(gun);
     m_shooter = EntityHandle(shooter);
     m_shooter_was_at = shooter ? shooter->place.place() : Vector3{0, 0, 0};
     mB9 = m_b9;
@@ -270,9 +272,16 @@ void Shot::show_hit_on(const CEntity& whom, HitResult result) const {
     float angle = canonical(crt::f32_atan2(m_direction.y, m_direction.x) + 0x1.921fb6p+0f);
     if (angle < 0) angle = canonical(angle + 0x1.921fb6p+2f);
     show_hit(result != HitResult::kNoHarm && result != HitResult::kCannotBeHurt && result != HitResult::kOpensLater, angle);
+    auto* const gun = static_cast<CGun*>(m_gun.get());
+    if (!gun) return;
+    if (result == HitResult::kHurt) gun->sound_of_hurt(m_bits, m_at, &whom);
+    else if (result == HitResult::kNoHarm) gun->sound_of_no_harm(m_bits, m_at, &whom);
+    else if (result == HitResult::kCannotBeHurt) gun->sound_of_nothing(m_bits, m_at, &whom);
 }
 
-void Shot::tell_gun_of_wall(const Touch&) {}
+void Shot::tell_gun_of_wall(const Touch& touch) const {
+    if (auto* const gun = static_cast<CGun*>(m_gun.get())) gun->sound_of_wall(m_bits, touch.m_contact.m_at);
+}
 
 bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind) {
     bool looks = false;

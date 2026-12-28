@@ -141,15 +141,17 @@ void lays_bombs(uint32_t since) {
 bool is_hurt_by(uint32_t since, const char* actor, const char* action, const std::string& what) {
     static bool did = false;
     static float farthest = 0;
-    if (since == 0) did = false, farthest = 0;
+    static uint32_t last = 0;
+    if (since == 0) did = false, farthest = 0, last = 0;
     const Feet it = feet();
     if (!it.own->on) return has_full_energy(), press(is_ball() ? pulse(since, kNone, kUp, 10) : kNone), false;   // until he gets up
     if (is_ball()) return has_full_energy(), press(pulse(since, kNone, kUp, 10)), false;
     press(kNone);
     const CEntity* const shot = sent(actor);
     did |= plays(it.own).starts_with(action);
-    if (shot) farthest = std::max(farthest, std::fabs(shot->place.place().x - it.x()));
-    if (energy() < 599 && shot && std::fabs(here().x - it.x()) > 400) {
+    if (shot) last = since, farthest = std::max(farthest, std::fabs(shot->place.place().x - it.x()));
+    if (energy() < 599 && last && since - last < 3 &&   // what hits her is gone in the same step
+        std::fabs(here().x - it.x()) > 400) {
         std::printf("  after %u steps, %.0f from him, she has %.0f left; it came %.0f far\n", since, double(std::fabs(here().x - it.x())), double(energy()), double(farthest));
         return check(did && farthest > 200, what), true;
     }

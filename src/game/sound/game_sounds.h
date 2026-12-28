@@ -15,6 +15,7 @@ extern sound::SoundPlayer* g_sounds;   // at 0x0076F340. Null in tests of single
 
 sound::SoundId begin_sound(const sound::Effect& what);                                              // 0x0016C948, by the game's clock
 sound::SoundId begin_sound_at(const sound::Effect& what, const Vector3& at, float near, float far);   // 0x001B1CA8
+extern void (*on_sound_asked)(const sound::Effect& what, const Vector3* at, float near, float far);   // ours alone, for the tests: before the two above. Without a place both numbers are 0
 bool sound_is_heard(sound::SoundId sound);
 const sound::SoundPlayer::Sound* look_at_sound(sound::SoundId sound);   // null when it isn't heard
 uint32_t sounds_heard_of(const StringId& file);                     // 0x005CC75C

@@ -104,14 +104,6 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 **Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
-**Of a shot,** each of these is one function of `Shot` that does nothing yet:
-
-| function | what the original does there | where |
-|---|---|---|
-| `show_hit_on` | what the gun makes of who was hit. Who is hurt, and how, is ported: [life.md](life.md) | the gun's +0x78, +0x7C, +0x80 |
-| `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on ([blocks.md](blocks.md)). In ours it is all there. | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
-| `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
-
 ## Her guns
 
 Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an object of a class of its own that her actor file names in a call (0x2A874C).
@@ -140,7 +132,7 @@ Each has a class of its own, and their fire functions are nearly one and the sam
 
 - **Three side by side:** first one to the right of her aim, seen the way it flies, then one to the left, then the middle one, by the tunable `perpendicular_offset`. Each takes a place among the fifty; with too few left the last ones aren't fired, and the gun has fired all the same.
 - **What they do** comes from the beam's tunable numbers. Two of them say how hot a shot is (the hit's +0x6C and +0x70); those of the Wave, Plasma and Spazer Beams have others for three at once. The power beam and the ice beam have 0 for the second.
-- **Freezing** isn't the gun's: the Ice Beam's shot has "ICE_BEAM" among its kinds, and who is hit makes of that what it will. The gun's own calls about a hit (+0x74 to +0x80) are sounds.
+- **Freezing** isn't the gun's: the Ice Beam's shot has "ICE_BEAM" among its kinds, and who is hit makes of that what it will. The gun's own calls about a hit (+0x74 to +0x80) are sounds: [audio.md](audio.md#shots-that-hit).
 
 ### The missiles
 
@@ -185,10 +177,10 @@ she stands right at.
 - **The numbers** are of the tunable "SuperMissile" (0x5AC558, 0x5AC568, 0x5AC548), half a second is between two, and its part in her cannon is `C01_SuperMissile_Ch` (0x2F83EC, 0x2F81A0, 0x2F8F30).
 - **What it breaks** (0x3A0960): the blocks of missiles and those of Super Missiles. A missile takes the scenery off one of the latter, no more. A door's shield for them goes by its own numbers ([doors.md](doors.md)).
 - **After the last one** (0x2F82B8, 0x2AC220) the next of the secondary guns is the one readied at once: the missiles. With none left they can't be chosen for a shot either: readied, they give way to the next in the same way (in 0x2A8C14).
-- **Left out:** what it sounds like as it strikes, its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
+- **Left out:** its trail's color, and the amiibo's reserve tank, as with the missile. What it does to an Alpha and a Gamma beyond the damage is in [alpha.md](alpha.md) and [gamma.md](gamma.md).
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' and Super Missiles' guns, and how both fly. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
+its place. **Not ported:** those guns, the reserve tanks, a missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), the rumble, that the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects, and what the displays and scripts are told of a change.
 
 ### What a hornoad spits

@@ -26,6 +26,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement.h"
@@ -151,6 +152,16 @@ template <class Then> void add_two(AIStateMachine& to, CEntity& creature) {
 
 void CCharClassAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIIdleState>(to, creature); }
 void CCharClassBehaviorTreeAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIBehaviorTreeState>(to, creature); }
+
+const StringId& any_flesh_sound() {
+    static const StringId kOne("weapons/singleshot_fleshimpact_01.wav"), kTwo("weapons/singleshot_fleshimpact_02.wav"), kThree("weapons/singleshot_fleshimpact_03.wav");
+    return any_of({&kOne, &kTwo, &kThree});
+}
+
+const StringId& any_shield_sound() {
+    static const StringId kOne("weapons/singleshot_shieldimpact_01.wav"), kTwo("weapons/singleshot_shieldimpact_02.wav"), kThree("weapons/singleshot_shieldimpact_03.wav");
+    return any_of({&kOne, &kTwo, &kThree});
+}
 
 Struck CCharClassAIComponent::struck_by_action(const CEntity& own) const {
     if (is_frozen(own)) return m_struck_frozen;

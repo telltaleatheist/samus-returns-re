@@ -27,7 +27,7 @@ import shapes  # noqa: E402
 import space  # noqa: E402
 from space import bits, byte, guest, uc, word, words  # noqa: E402
 
-STAND_IN = guest.RETURN + 0x900
+STAND_IN, HEARS = guest.RETURN + 0x900, [guest.RETURN + 0x910 + 4 * i for i in range(4)]   # the gun hears of a wall, of one that is hurt, that isn't and that can't be
 THE_GAME, SCREEN, NUMBERS = 0x76F314, 0x76F360, 0x78FAC4
 CLASSES = (0, 0x790778, 0x79BF74, 0x798340)                     # whose a collider is, as ours numbers them
 NOBODYS, ENTITYS, LEVELS, BLOCKS = range(4)
@@ -59,6 +59,7 @@ class Original(shapes.Original):
         guest.call(0x10F86C, self.shots)
         guest.put(self.gun, table := self.room(0x100))
         guest.put(table, *[STAND_IN] * 0x40)
+        guest.put(table + 0x74, *HEARS)
         uc.mem_write(NUMBERS + 0x38, floats(90, 120, 140, 125))
         creature = self.room(0x1C8)
         self.parts = {}
@@ -158,7 +159,9 @@ class Original(shapes.Original):
                 uc.mem_write(at + 0xBA, b"\0")
             i = (at - word(self.shots)) // SHOT
             found["begun", "flies" if byte(at + 0xBA) else "ends at once"] += 1
-            return [self.shot(i)]
+            said = [*told, self.shot(i)]
+            told.clear()
+            return said
         elif what == "T":
             flew = self.flying()
             uc.reg_write(guest.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
@@ -200,6 +203,26 @@ NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"ho
 CHARACTER, THING, DEAD, GOING, NOT_MET, HAS_AI = 1, 2, 4, 8, 16, 32
 HURT, UNMET = guest.RETURN + 0x904, guest.RETURN + 0x908
 told = []
+
+
+def hears(what):
+    def its():
+        told.append(f"gun {what}" + bits(guest.arg(1), *words(guest.arg(2), 3), int(what > 0 and guest.arg(3) != 0)))
+        found["the gun hears", ("of a wall", "of a hurt one", "of no harm", "of nothing")[what]] += 1
+        return 0
+    return its
+
+
+def as_with_none_met(*_):
+    """FIX (A): while no block takes hits, the original goes by whatever its stack holds whether the gun hears of one; ours tells it."""
+    if byte(word(THE_GAME) + 0x1594):
+        guest.put(uc.reg_read(guest.arm.UC_ARM_REG_SP) + 0x29C, 0)
+
+
+uc.hook_add(guest.UC_HOOK_CODE, as_with_none_met, begin=0x547F7C, end=0x547F7C)
+for i, each in enumerate(HEARS):
+    guest.CALLED[each] = hears(i)
+    guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 
 
 def hurt():
