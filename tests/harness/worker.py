@@ -53,7 +53,8 @@ def main():
     if asked["do"] == "builds":
         reach.build(tests, asked["changed"], asked["secs"], say)
         return
-    other = x86_64.Half(asked["x86_64"]) if asked.get("x86_64") else None
+    # While another test builds, this one's time stands still.
+    other = x86_64.Half(asked["x86_64"], lambda: say(state="waits")) if asked.get("x86_64") else None
 
     def x86_64_half(name, key, state):
         """After the ARM64 half: only a pass there makes this one mean anything."""
@@ -64,6 +65,7 @@ def main():
             return
         say(**row, state="started")
         started = time.time()
+        other.waited = 0
         try:
             row["key"] = other.key(tests[name], key)
             if row["key"] in asked["passed_x86_64"].get(name, []) and not asked["force"]:
@@ -75,7 +77,7 @@ def main():
             return say(**row, state="left out", note=str(why))
         except Exception as error:
             wrong, note = str(error) if isinstance(error, RuntimeError) else traceback.format_exc(), ""
-        say(**row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started, 2))
+        say(**row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started - other.waited, 2))
 
     def finish(row, **more):
         say(**row, **more)

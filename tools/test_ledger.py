@@ -87,6 +87,8 @@ def reports(do, tests, ledger, args, python=None):
                 report = json.loads(line)
                 if do == "list":
                     yield report
+                elif report["state"] == "waits":
+                    continue
                 elif report["state"] == "started":
                     at = report
                 else:

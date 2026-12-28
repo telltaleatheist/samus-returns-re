@@ -1,5 +1,6 @@
 """The harness and the ledger on made-up tests, in a scratch copy of what they need: what makes a test due, what doesn't,
 and what a test that goes wrong does to the rest. Run by the ledger as the test `harness`."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -7,8 +8,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -716,6 +719,24 @@ class BothProcessors(Scratch):
         _, said = self.run_all()
         self.assertIn("between as x86-64: it crashed (SIGSEGV)", said)
         self.assertIn("as x86-64: 1 ok, 1 failed", said)
+
+    def test_waiting_for_the_builder_takes_none_of_its_time(self):
+        self.write("tests/toy/test_toy.py", "from harness.program import program\n\nprogram('echo', target='echo', script='tests/toy/asks.py', x86_64=True)\n")
+        self.write("tests/toy/asks.py", "import os, subprocess\n\nsubprocess.run([os.environ['MSR_PROGRAM']], input=b'four', check=True)\n")
+        self.write("tools/ninja", '#!/bin/sh\nprintf "#!/bin/sh\\ncat\\n" > "$2/echo"\nchmod +x "$2/echo"\n')
+        (self.root / "tools/ninja").chmod(0o755)
+        for folder in ("build", "build/x86_64"):
+            self.write(f"{folder}/build.ninja", "")
+        with open(self.root / "build/x86_64.lock", "w") as lock, mock.patch.dict(os.environ, PATH=f"{self.root / 'tools'}:{os.environ['PATH']}", MSR_BUILD=str(self.root / "build")):
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            done = threading.Timer(8, fcntl.flock, (lock, fcntl.LOCK_UN))
+            done.start()
+            code, said = self.run_all("--secs", "4")
+            self.assertTrue(done.finished.is_set(), "it waited: " + said)
+            done.join()
+        self.assertEqual(code, 0, said)
+        self.assertIn("as x86-64: 1 ok, 0 failed", said)
+        self.assertLess(json.loads((self.root / "ledger.jsonl").read_text().splitlines()[-1])["secs"], 4)
 
 
 class OneBuilderAtATime(unittest.TestCase):

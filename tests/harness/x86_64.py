@@ -17,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from harness import native, program, registry  # noqa: E402
@@ -50,6 +51,9 @@ def find():
     return None, "no Python 3.9 or later here runs as x86-64 (it needs Rosetta; MSR_X86_64_PYTHON names one)"
 
 
+WAITS = 0.5   # seconds between two looks whether the other builder is done
+
+
 class LeftOut(Exception):
     """This test can't run in the x86-64 Python: neither a pass nor a failure."""
 
@@ -57,8 +61,14 @@ class LeftOut(Exception):
 class Half:
     """The x86-64 half of the tests, for the worker."""
 
-    def __init__(self, command):
-        self._command, self._process = command, None
+    def __init__(self, command, waits=lambda: None):
+        """waits() is called again and again while another builds; `waited` is for how long, in seconds, since it was last set to 0."""
+        self._command, self._process, self._waits, self.waited = command, None, waits, 0
+
+    def _wait(self):
+        time.sleep(WAITS)
+        self.waited += WAITS
+        self._waits()
 
     def _ask(self, **question):
         if self._process is None:
@@ -87,7 +97,7 @@ class Half:
     def key(self, test, key):
         """What a pass stands for. key: the ARM64 half's, whose answers the original has given."""
         if isinstance(test, program.Program):
-            self._programs = _programs(test)
+            self._programs = _programs(test, self._wait)
             parts = {"program": registry.digest(self._programs[1].read_bytes()), "arm64": registry.digest(json.dumps(key, sort_keys=True).encode())}
             if test.x86_64 is not True:
                 parts["script"] = registry.digest(registry.python_text(native.ROOT / test.x86_64).encode())
@@ -135,18 +145,23 @@ exit 1
 
 
 @contextlib.contextmanager
-def _one_builder(build):
-    """The others wait, then find it done. The builder's programs hold the lock too, so that it lasts as long as they do if this process is stopped."""
+def _one_builder(build, waits=lambda: time.sleep(WAITS)):
+    """The others wait, then find it done; waits(), which sleeps, is called again and again meanwhile. The builder's programs hold the lock too, so that it lasts as long as they do if this process is stopped."""
     build.parent.mkdir(parents=True, exist_ok=True)
     with open(f"{build}.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                waits()
         yield {"capture_output": True, "text": True, "pass_fds": [lock.fileno()]}
 
 
-def _programs(test):
+def _programs(test, waits=lambda: time.sleep(WAITS)):
     """The test's program as both processors run it: (ARM64, x86-64)."""
     build = program.BUILD / "x86_64"
-    with _one_builder(build) as how:
+    with _one_builder(build, waits) as how:
         if not (build / "build.ninja").exists():
             done = subprocess.run(["cmake", "-S", native.ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_OSX_ARCHITECTURES=x86_64"], **how)
             if done.returncode:
