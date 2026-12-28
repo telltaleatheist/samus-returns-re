@@ -9,6 +9,7 @@ namespace msr::text {
 
 std::function<std::u16string(uint64_t input)> g_button_name;
 std::function<std::u16string(uint64_t input)> g_button_sign;
+std::function<std::u16string(int number)> g_own_sign;
 
 namespace {
 struct Sign {
@@ -34,19 +35,25 @@ const Sign* sign_of(char16_t character) {
         if (one.character == character) return &one;
     return nullptr;
 }
+bool is_own(char16_t character) { return character >= kOwnSigns && character < kOwnSignsEnd; }
 }  // namespace
 
-bool has_button_signs(const std::u16string& text) { return std::ranges::any_of(text, sign_of) || has_named_sign(text); }
+bool has_button_signs(const std::u16string& text) { return std::ranges::any_of(text, sign_of) || std::ranges::any_of(text, is_own) || has_named_sign(text); }
 
 std::u16string with_button_names(const std::u16string& text) {
-    if (!g_button_name || !has_button_signs(text)) return text;
+    if (!has_button_signs(text)) return text;
     std::u16string out;
     for (const char16_t each : text) {
-        const Sign* const sign = sign_of(each);
+        if (is_own(each)) {
+            if (g_own_sign) out += g_own_sign(each - kOwnSigns);
+            continue;
+        }
+        const Sign* const sign = g_button_name ? sign_of(each) : nullptr;
         const std::u16string name = sign ? g_button_name(sign->input) : std::u16string();
         if (!sign || (sign->letter && name == std::u16string(1, sign->letter))) out += each;
         else out += name;
     }
+    if (!g_button_name) return out;
     for (const NamedSign& each : kNamed)
         if (const size_t at = out.find(each.mark); at != out.npos)
             if (const std::u16string name = g_button_name(each.input); name != each.letter) out.replace(at, each.mark.size(), name);
@@ -55,8 +62,15 @@ std::u16string with_button_names(const std::u16string& text) {
 
 std::u16string sign_in_line(uint64_t input) {
     const std::u16string said = g_button_sign ? g_button_sign(input) : std::u16string();
+    if (!said.empty()) return as_sign(said);
     for (const Sign& each : kSigns)
-        if (said.empty() ? each.input == input : each.letter && said == std::u16string(1, each.letter)) return {each.character};
+        if (each.input == input) return {each.character};
+    return said;
+}
+
+std::u16string as_sign(const std::u16string& said) {
+    for (const Sign& each : kSigns)
+        if (each.letter && said == std::u16string(1, each.letter)) return {each.character};
     return said;
 }
 

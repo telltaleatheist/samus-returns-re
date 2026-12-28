@@ -1,6 +1,7 @@
 // What the game says: one file of texts per language, looked up by key. docs/texts.md.
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -62,6 +63,9 @@ class Texts {
     bool started_ = false;                                 // +0x3D
     int language_ = 0x7FFFFFFF;                            // +0x1040, none yet
 };
+
+// A text of ours in the place of the game's with that key, in a language of the game's; empty: the game's own. Not set: the game's own in all. docs/texts.md, "Texts of ours".
+extern std::function<std::u16string(const char* key, int language)> g_own_text;
 
 extern Texts* g_texts;   // @ 0x0076F250
 // The language to start with, by the 3DS's number for it. Ours alone: the original asks the console. The player's setting.

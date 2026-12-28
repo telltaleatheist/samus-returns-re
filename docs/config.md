@@ -114,6 +114,8 @@ of our table, `controls.…`. The menus keep Metroid's: the right button is yes 
 ## Text
 
 Every line the program shows is a row of `shared/strings.csv`, copied beside the program: `key`, `context` (a note for
-translators), then a column per language. Code names the key. `{places}` are named, so a translation can reorder them, and an
+translators), then a column per language (`en`, `fr`, `de`, `it`, `es`, `nl`, `ja`; so far only the `game.` rows have more than English). Code names the key. `{places}` are named, so a translation can reorder them, and an
 empty cell shows the English. The one line outside the table is the one that says the table is missing. The setup kit's
 short technical reason for an unreadable file is shown as the kit words it.
+
+A row whose key begins with `game.` is one of the game's own texts in our words: [texts.md](texts.md), "Texts of ours".

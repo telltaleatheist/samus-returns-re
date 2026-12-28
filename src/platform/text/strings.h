@@ -17,12 +17,17 @@ public:
     // Reads the table's `language` column; a cell left empty takes the English one. False when the file can't be read or
     // has no key or English column. `path` is UTF-8.
     bool load(const std::string& path, const std::string& language = "en");
+    // The same, but a row whose cell is empty is as if it weren't there.
+    bool load_only(const std::string& path, const std::string& language);
+    bool has(const std::string& key) const { return rows_.contains(key); }
 
     // The message's text with its places filled in; the key itself when the table has no such row, and a place nobody
     // filled as it is written, so that a gap shows.
     std::string text(const Message& message) const;
 
 private:
+    bool load(const std::string& path, const std::string& language, bool or_english);
+
     std::map<std::string, std::string> rows_;
 };
 

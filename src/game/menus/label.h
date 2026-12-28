@@ -61,6 +61,7 @@ class CLabel : public CDisplayObject {
     uint32_t first_page_lines() const;                   // @ 0x00503420
     int32_t page_count() const { return int32_t(m_pages.size()); }   // of +0x164, at +0x168
     std::u16string laid_out() const;                     // ours alone: the lines as they show, a space between two
+    const std::vector<text::LabelPage>& pages() const { return m_pages; }   // ours alone, for the tests
 
     std::u16string m_text;                 // +0xF4, its keys replaced
     std::u16string m_given;                // +0x108

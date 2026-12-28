@@ -584,7 +584,7 @@ target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game msr_audio)
 msr_game_code(msr_data)
 
-add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/made_up_input.cpp src/app/run_game.cpp src/app/script_log.cpp)
+add_executable(msr_native src/app/main.cpp src/app/controls_page.cpp src/app/made_up_input.cpp src/app/own_texts.cpp src/app/run_game.cpp src/app/script_log.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform rekit_sdl_core)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp,
@@ -768,6 +768,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(items_in_play_probe EXCLUDE_FROM_ALL tests/world/items_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(items_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(items_in_play_probe PRIVATE tests/graphics)
+add_executable(help_texts_in_play_probe EXCLUDE_FROM_ALL tests/world/help_texts_in_play_probe.cpp src/app/own_texts.cpp src/app/run_game.cpp)
+target_link_libraries(help_texts_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(help_texts_in_play_probe PRIVATE tests/graphics)
 add_executable(seal_in_play_probe EXCLUDE_FROM_ALL tests/world/seal_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(seal_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(seal_in_play_probe PRIVATE tests/graphics)

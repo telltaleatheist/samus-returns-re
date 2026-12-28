@@ -100,22 +100,28 @@ std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gam
     return strings.text({"button.none", {}});
 }
 
+// Nothing when that is what is on the console's own.
+static std::string sign_of(Control control, const std::string& own, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) {
+    std::string sign;
+    if (gamepad && !settings.buttons[control].empty()) {
+        const std::string& button = settings.buttons[control].front();
+        if (button == own) return {};
+        sign = short_name_on(gamepad, button, strings);
+    } else if (!settings.keys[control].empty()) {
+        const std::string& key = settings.keys[control].front();
+        sign = key.size() == 1 && key != own ? strings.text({"button.key.letter", {{"key", key}}}) : short_key(key, strings);
+    }
+    if (sign.empty()) return strings.text({"button.short.none", {}});
+    return sign == own ? std::string() : sign;
+}
+
 std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) {
     if (input == game::kInputStickX) return short_stick(settings, gamepad, strings);
-    for (const InputControl& each : kButtons) {
-        if (each.input != input) continue;
-        std::string sign;
-        if (gamepad && !settings.buttons[each.control].empty()) {
-            const std::string& button = settings.buttons[each.control].front();
-            if (button == each.sign) return {};
-            sign = short_name_on(gamepad, button, strings);
-        } else if (!settings.keys[each.control].empty()) {
-            const std::string& key = settings.keys[each.control].front();
-            sign = key.size() == 1 && key != each.sign ? strings.text({"button.key.letter", {{"key", key}}}) : short_key(key, strings);
-        }
-        if (!sign.empty()) return sign == each.sign ? std::string() : sign;
-    }
+    for (const InputControl& each : kButtons)
+        if (each.input == input) return sign_of(each.control, each.sign, settings, gamepad, strings);
     return strings.text({"button.short.none", {}});
 }
+
+std::string button_sign(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings) { return sign_of(control, "", settings, gamepad, strings); }
 
 }  // namespace msr

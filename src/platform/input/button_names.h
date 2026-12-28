@@ -16,5 +16,7 @@ std::string button_name(uint64_t input, const ControlSettings& settings, SDL_Gam
 
 // The same as short as can be, to stand where the game has a small picture of the button: LB, LShift, Esc. Empty: the console's own picture says it right.
 std::string button_sign(uint64_t input, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
+// For one of ours, which no button of the console was for: never empty.
+std::string button_sign(Control control, const ControlSettings& settings, SDL_Gamepad* gamepad, const Strings& strings);
 
 }  // namespace msr

@@ -2779,7 +2779,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00183CF0	172				world	weak	related code 0.77, strength 1.5: neighbors			
 00183D9C	228				world	likely	called only by 001761BC and what it calls			
 00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors	src/game/world/cutscene.cpp take_away	cutscenes_in_play	
-00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors	src/game/text/texts.cpp	text_requests	
+00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors	src/game/text/texts.cpp	text_requests, help_texts_in_play	
 0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees	src/game/world/actor_classes.cpp ActorClasses::load	actor_files, actor_files_real	
 00184250	688				unknown	none	no evidence			

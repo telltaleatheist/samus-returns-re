@@ -8,6 +8,7 @@ namespace msr::text {
 
 Texts* g_texts = nullptr;
 int g_console_language = 1;
+std::function<std::u16string(const char* key, int language)> g_own_text;
 
 namespace {
 
@@ -124,6 +125,8 @@ void Texts::add_credits_line(const StringId& key, std::u16string text) {
 std::u16string Texts::find(const StringId& key) const {
     if (!started_)
         return {};
+    if (g_own_text)   // FIX (A): some of the game's texts are about the touch screen
+        if (std::u16string own = g_own_text(key.c_str(), language_); !own.empty()) return own;
     if (const auto text = texts_.find(key.hash()); text != texts_.end())
         return text->second;
     return u"[!:" + widen(key.c_str()) + u"]";

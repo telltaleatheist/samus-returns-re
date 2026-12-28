@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "app/controls_page.h"
+#include "app/own_texts.h"
 #include "app/run_game.h"
 #include "app/script_log.h"
 #include "game/engine/saving.h"
@@ -130,7 +131,8 @@ std::string full_path(const std::string& path) {
 int main(int argc, char** argv) {
     msr::Strings strings;
     const char* base = SDL_GetBasePath();
-    if (!strings.load(std::string(base ? base : "") + "strings.csv")) {
+    const std::string table = std::string(base ? base : "") + "strings.csv";
+    if (!strings.load(table)) {
         std::fprintf(stderr, "strings.csv, which holds this program's text, is missing or damaged. It belongs beside the program.\n");
         return 1;
     }
@@ -246,6 +248,7 @@ int main(int argc, char** argv) {
         };
         msr::text::g_button_name = [&](uint64_t button) { return widened(msr::button_name(button, input.in_use(), input.playing(), strings)); };
         msr::text::g_button_sign = [&](uint64_t button) { return widened(msr::button_sign(button, input.in_use(), input.playing(), strings)); };
+        msr::use_own_texts(table, strings, [&input] { return msr::OwnTextsPlayer{&input.in_use(), input.playing()}; });
         const auto with_signs = [&](const std::string& key) {      // a line below the map, with the buttons as the menus show them
             const auto sign = [](uint64_t button) {
                 std::string utf8;

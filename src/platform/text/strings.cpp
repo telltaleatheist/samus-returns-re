@@ -50,7 +50,10 @@ std::vector<Row> parse_csv(const std::string& csv) {
 
 }  // namespace
 
-bool Strings::load(const std::string& path, const std::string& language) {
+bool Strings::load(const std::string& path, const std::string& language) { return load(path, language, true); }
+bool Strings::load_only(const std::string& path, const std::string& language) { return load(path, language, false); }
+
+bool Strings::load(const std::string& path, const std::string& language, bool or_english) {
     rows_.clear();
     size_t size = 0;
     void* data = SDL_LoadFile(path.c_str(), &size);
@@ -71,7 +74,7 @@ bool Strings::load(const std::string& path, const std::string& language) {
     const auto cell = [](const Row& row, size_t at) { return at < row.size() ? row[at] : std::string(); };
     for (size_t r = 1; r < rows.size(); ++r) {
         const std::string translated = cell(rows[r], wanted);
-        rows_[cell(rows[r], key)] = translated.empty() ? cell(rows[r], english) : translated;
+        if (!translated.empty() || or_english) rows_[cell(rows[r], key)] = translated.empty() ? cell(rows[r], english) : translated;
     }
     return true;
 }
