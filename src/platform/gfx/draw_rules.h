@@ -31,6 +31,9 @@ const ProgramFacts& facts_of(Program program);
 // A bit for each Missing. `program` is find_program's.
 uint32_t find_missing(const DrawSettings& settings, const Draw& draw, Program program);
 
+// The first of the texture's sizes that decode_texture can't read, the largest being 0; -1: none, or the unit is off.
+int unreadable_size(const DrawSettings& settings, int unit);
+
 // Whether a stage mixes one of the lights' two colors.
 bool takes_light(const DrawSettings& settings);
 

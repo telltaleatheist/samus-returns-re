@@ -20,7 +20,7 @@ vertex programs without one of ours, texture kinds other than flat, formats othe
 shadows, bumps, geometry factors, light tables used in a way the game's files don't, dot products, the fourth texture, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
-`msr_native` prints the counts when the game ends.
+`msr_native` prints the counts when the game ends, and a texture that is refused at once, with its size and why, once for each size and format. That holds for the draws that put the screens together, too, which the counts leave out.
 
 ## Pictures
 

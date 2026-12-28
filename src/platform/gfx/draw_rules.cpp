@@ -313,6 +313,14 @@ Program find_program(const char* name) {
 
 const ProgramFacts& facts_of(Program program) { return kPrograms[size_t(program)]; }
 
+int unreadable_size(const DrawSettings& s, int unit) {
+    const TextureUnit& t = s.textures[unit];
+    if (!on(s, unit)) return -1;
+    for (int size = 0; size <= (uses_sizes(t) ? t.last_size : 0); ++size)
+        if (!can_decode(t.format, uint32_t(t.width) >> size, uint32_t(t.height) >> size)) return size;
+    return -1;
+}
+
 uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) {
     uint32_t found = 0;
     const auto miss = [&](Missing m, bool when) { found |= uint32_t(when) << unsigned(m); };
@@ -326,12 +334,9 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
         if (!on(s, i))
             continue;
         miss(Missing::kTextureKind, i == 0 && t.kind != 0);
-        miss(Missing::kTextureFormat, !can_decode(t.format, t.width, t.height));
-        if (uses_sizes(t)) {
-            miss(Missing::kSmallerSizes, t.first_size > t.last_size);
-            for (int size = 1; size <= t.last_size; ++size)
-                miss(Missing::kSmallerSizes, !can_decode(t.format, uint32_t(t.width) >> size, uint32_t(t.height) >> size));
-        }
+        const int unreadable = unreadable_size(s, i);
+        miss(Missing::kTextureFormat, unreadable == 0);
+        miss(Missing::kSmallerSizes, unreadable > 0 || (uses_sizes(t) && t.first_size > t.last_size));
     }
     for (int i = 0; i < 6; ++i) {
         const Stage& stage = s.stages[i];

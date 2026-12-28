@@ -79,6 +79,11 @@ TextureUnit flat_texture(const std::vector<uint8_t>& texels, uint8_t format, uin
     return t;
 }
 
+void no_texture_is_refused(const RefusedTexture& texture) {
+    same("a window's texture refused, its width", texture.width, 0);
+    same("a window's texture refused, its height", texture.height, 0);
+}
+
 // The mixing's rules, one part of a color at a time.
 double part_of(const Float4& c, int part, bool for_alpha, int channel) {
     static constexpr int kAlphaParts[4] = {3, 0, 1, 2};
@@ -475,6 +480,28 @@ void kept_and_counted() {
     same("draws left out for blending", (long long)renderer.left_out()[size_t(Missing::kBlending)], 0);
 }
 
+void a_refused_texture() {
+    const GraphicsCard::Picture picture = card->make_picture(8, 8);
+    SettingsRenderer renderer(card);
+    renderer.draw_in(picture);
+    std::vector<RefusedTexture> told;
+    renderer.on_refused_texture = [&](const RefusedTexture& texture) { told.push_back(texture); };
+    const std::vector<uint8_t> texels(16 * 16 * 4, 255);
+    DrawSettings s = plain_settings(8, 8);
+    s.stages[0].color_sources[0] = 3;
+    TextureUnit& unit = s.textures[0] = flat_texture(texels, kGray8, 0);
+    unit.height = 12;
+    const Quad quad({1, 1, 1, 1});
+    for (int i = 0; i < 2; ++i) renderer.draw(s, quad.draw(s));
+    unit.format = 2, unit.height = 8;
+    for (int i = 0; i < 2; ++i) renderer.draw(s, quad.draw(s));
+    unit.format = kGray8;
+    renderer.draw(s, quad.draw(s));
+    const std::vector<RefusedTexture> wanted = {{8, 12, kGray8, true}, {8, 8, 2, false}};
+    CHECK(told == wanted);
+    same("draws left out for a texture", (long long)renderer.refused(), 4);
+}
+
 // One pipeline for the same rules, whatever lies between their fields; another for other rules.
 void pipelines_kept() {
     const GraphicsCard::Picture picture = card->make_picture(8, 8);
@@ -526,6 +553,7 @@ void one_above_the_other() {
     CHECK(window != nullptr);
     if (!window)
         return;
+    window->on_refused_texture(no_texture_is_refused);
     CHECK(!window->show());   // there is no window to show it in
     SettingsRenderer& game = window->renderer();
     game.clear({false, true, true, {0, 0, 1, 1}, 1});
@@ -569,6 +597,7 @@ void one_over_the_other() {
     const auto window = GameWindow::open(false, false, "", &why, kOneView);
     CHECK(window != nullptr);
     if (!window) return;
+    window->on_refused_texture(no_texture_is_refused);
     window->fit(800, 600);
     SettingsRenderer& game = window->renderer();
     game.clear({false, true, true, {0, 0, 1, 1}, 1});
@@ -603,6 +632,7 @@ void the_wider_view() {
     const auto window = GameWindow::open(false, false, "", &why, wide_view(13));
     CHECK(window != nullptr);
     if (!window) return;
+    window->on_refused_texture(no_texture_is_refused);
     SettingsRenderer& game = window->renderer();
     game.clear({false, true, true, {0, 0, 1, 1}, 1});
     DrawSettings s = plain_settings(240, 426);
@@ -624,6 +654,7 @@ void a_picture_over_all() {
     const auto window = GameWindow::open(false, false, "", &why, kOneView);
     CHECK(window != nullptr);
     if (!window) return;
+    window->on_refused_texture(no_texture_is_refused);
     window->fit(100, 60);
     window->renderer().clear({false, true, true, {0, 0, 1, 1}, 1});
     constexpr int kWide = 120, kHigh = 60, kPitch = kWide * 4 + 16;
@@ -911,6 +942,7 @@ int main(int count, char** arguments) {
     shown_or_not();
     effects_laid_over();
     kept_and_counted();
+    a_refused_texture();
     pipelines_kept();
     each_screen();
     one_above_the_other();

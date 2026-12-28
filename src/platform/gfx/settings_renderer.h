@@ -3,7 +3,9 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <tuple>
 
@@ -12,6 +14,13 @@
 #include "platform/gfx/graphics_card.h"
 
 namespace msr::gfx {
+
+struct RefusedTexture {
+    uint32_t width, height;   // of the first size that can't be read; the others are halves
+    uint8_t format;
+    bool is_known_format;     // then it is the size
+    auto operator<=>(const RefusedTexture&) const = default;
+};
 
 class SettingsRenderer : public Renderer {
 public:
@@ -40,6 +49,8 @@ public:
 
     // How many draws were left out for each Missing. One draw may count for several.
     const std::array<uint64_t, size_t(Missing::kCount)>& left_out() const { return left_out_; }
+    // Told once for each size and format of a texture that can't be read, at the first draw that is left out for it.
+    std::function<void(const RefusedTexture& texture)> on_refused_texture;
     // The vertex programs asked for that have none of ours, by name, and how many draws were left out for each.
     const std::map<std::string, uint64_t>& unknown_programs() const { return unknown_programs_; }
     // Draws that reached the picture, and draws left out for any reason.
@@ -51,6 +62,7 @@ public:
 private:
     using Key = std::tuple<const void*, uint8_t, uint16_t, uint16_t, uint8_t>;   // texels, format, width, height, last size
 
+    void tell_refused(const DrawSettings& settings);
     bool find_source(const TextureUnit& unit, GraphicsCard::Source* out);
 
     GraphicsCard* card_;
@@ -60,6 +72,7 @@ private:
     std::map<const void*, GraphicsCard::Texture> lent_;
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
+    std::set<RefusedTexture> refused_textures_;
     Program program_ = Program::kNone;
     bool sees_through_ = false;
     uint64_t failed_ = 0, drawn_ = 0, refused_ = 0;

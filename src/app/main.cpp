@@ -214,6 +214,10 @@ int main(int argc, char** argv) {
                 say(stderr, {"app.no_picture", {{"detail", detail}}});
                 return 1;
             }
+            window->on_refused_texture([&](const msr::gfx::RefusedTexture& texture) {
+                say(stderr, {texture.is_known_format ? "not_drawn.texture_size" : "not_drawn.unknown_format",
+                             {{"width", std::to_string(texture.width)}, {"height", std::to_string(texture.height)}, {"format", std::to_string(texture.format)}}});
+            });
         }
         msr::text::g_console_language = settings.language;
         msr::PcInput input(settings.controls);

@@ -57,6 +57,8 @@ not_drawn.program,"For the log. {count} is a number of pieces of the picture; on
 not_drawn.vertices,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces whose corners I can't read: {count}"
 not_drawn.texture_kind,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a texture that isn't flat: {count}"
 not_drawn.texture_format,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a texture format I can't read yet: {count}"
+not_drawn.texture_size,"For the log. {width} and {height} are numbers of points, {format} is a number that programmers know.","Not drawn yet: a texture of {width} by {height} (format {format}). Both sides must be multiples of 8."
+not_drawn.unknown_format,"For the log. {width} and {height} are numbers of points, {format} is a number that programmers know.","Not drawn yet: a texture of {width} by {height}, as I can't read its format {format} yet."
 not_drawn.texture_off,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces that read a texture that is off: {count}"
 not_drawn.smaller_sizes,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a texture's smaller sizes: {count}"
 not_drawn.light_colors,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces that use the lights' colors but have no normals: {count}"

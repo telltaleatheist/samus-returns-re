@@ -70,6 +70,17 @@ bool SettingsRenderer::find_source(const TextureUnit& unit, GraphicsCard::Source
     return out->texture >= 0;
 }
 
+void SettingsRenderer::tell_refused(const DrawSettings& settings) {
+    const uint32_t read = textures_read(settings);
+    for (int i = 0; i < 3; ++i) {
+        const int size = read >> i & 1 ? unreadable_size(settings, i) : -1;
+        if (size < 0) continue;
+        const TextureUnit& unit = settings.textures[i];
+        const RefusedTexture texture{uint32_t(unit.width) >> size, uint32_t(unit.height) >> size, unit.format, can_decode(unit.format, 8, 8)};
+        if (refused_textures_.insert(texture).second && on_refused_texture) on_refused_texture(texture);
+    }
+}
+
 void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
     if (settings.changed & kProgram)
         program_ = find_program(settings.program);
@@ -80,6 +91,7 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
         left_out_[i] += missing >> i & 1;
     if (missing) {
         ++refused_;
+        if (missing & (1u << unsigned(Missing::kTextureFormat) | 1u << unsigned(Missing::kSmallerSizes))) tell_refused(settings);
         return;
     }
     GraphicsCard::Source sources[3];
