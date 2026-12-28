@@ -51,7 +51,7 @@ class CGunComponent : public CComponent {
     void end_charge(bool fires);
     // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
     // @ 0x002ABAB4
-    bool fill_charge();
+    bool fill_charge(float locked_seconds = 0);
 
     // By name, from actor files and scripts. Those that only a gun which isn't ported needs say so in the log.
     void add_primary_gun(MemoryStream& given);                       // @ 0x002A874C, with 0x002A8368
@@ -81,7 +81,8 @@ class CGunComponent : public CComponent {
     float m_charge = 0;                              // +0xCC, seconds
     bool m_charge_shows = false;                     // +0xD0, it is far enough to be fired: it has its effects, and pulls what creatures dropped
     bool m_charge_stays = false;                     // +0xD1, whether the button is held or not
-    // +0xD4 not kept, 5 bytes: a time that the locked aim asks for (0x002A0944), and a switch that nothing turns on
+    float m_charge_locked_seconds = 0;               // +0xD4, by fill_charge(): how long the charge stays while she aims at one alone; 0: as ever, 0.4
+    // +0xD8 not kept, 1 byte: a switch that nothing turns on
     bool m_charge_given = false;                     // +0xD9, by fill_charge(): the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
     bool m_second_readied = false;                   // +0xDD, or put away in this step

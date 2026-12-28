@@ -942,9 +942,9 @@ names it. The step (0x49DFDC) goes by a 30th of a second, not by the time that h
   background. That background takes a quarter of a second to come and go.
 - **State 2, play with the HUD** (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264), comes after it, but **not by itself**: something has to bring it. That is a script (`Game.HUDIdleScreenLeave`, 0x233EB4), which nearly every start point of the
   levels names, so it happens at a checkpoint, and which the script of the ship calls once Samus has left it; the way back from her death (0x24F23C); the end of an elevator (0x2427D0); the end of a save station's use (0x4058A4). `Game.HUDIdleScreenGo` and the elevators' start lead back to
-  state 1. A mark (+0x24C1) makes state 2 come from state 1 as soon as no cutscene plays: `GUI.ForceIdleCinematicControlledOn` and `Off` set it and take it back, and a cutscene sets it as it sends state 2 away.
+  state 1. A mark (+0x24C1) makes state 2 come from state 1 as soon as no cutscene plays: `GUI.ForceIdleCinematicControlledOn` and `Off` set it and take it back, and a cutscene that can be skipped sets it as it sends state 2 away. Through one that can't be (0x59C40C) state 2 stays, and with it the window that the lesson about the counter shows.
   **Not ported** of what brings it: the places in which a Teleport Station's part and one for changes of level do so (0x3FB8A4, 0x3AFF8C). The two for the elevators' first step (0x2450D8, 0x24280C) bring state 26 (0x49AEBC): "An elevator's ride".
-- State 2 holds the window with messages, too: it has its steps there, and a message is dropped as a cutscene, a script or Samus's death ends the state.
+- State 2 holds the window with messages, too: it has its steps there, and a message is dropped as such a cutscene, a script or Samus's death ends the state.
 - **Coming and going** (0x49E630) works as in the main menu with one more choice: whether the menu stands still for one step more between the two states.
 
 ### The HUD

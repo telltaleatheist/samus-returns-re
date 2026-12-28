@@ -10,6 +10,7 @@
 #include "game/script/native_functions.h"
 #include "game/script/object_types.h"
 #include "game/text/fonts.h"
+#include "game/world/tutorial_message.h"
 
 namespace msr::script {
 
@@ -213,6 +214,31 @@ int launch_message(lua_State* L) {
     const char *text = "", *yes = "", *no = "";
     read_arguments(L, "sss", &text, &yes, &no);
     if (game::CIngameMenu* const menu = menu_of_play()) menu->m_message.ask(String(text), String(yes), String(no));
+    return 0;
+}
+
+int start_melee_tutorial(lua_State*) {
+    game::show_tutorial_message(game::TutorialMessage::kMelee);
+    return 0;
+}
+
+int end_melee_tutorial(lua_State*) {
+    game::drop_tutorial_message(false);
+    return 0;
+}
+
+int start_melee_reminder(lua_State*) {
+    if (menu_of_play()) game::show_tutorial_message(game::TutorialMessage::kMeleeAgain);
+    return 0;
+}
+
+int end_melee_reminder(lua_State*) {
+    if (menu_of_play()) game::drop_tutorial_message();
+    return 0;
+}
+
+int force_end_melee_reminder(lua_State*) {
+    if (menu_of_play()) game::forget_tutorial_message();
     return 0;
 }
 

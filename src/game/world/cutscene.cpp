@@ -14,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/drawer.h"
+#include "game/input/input_queue.h"
 #include "game/menus/ingame_menu.h"
 #include "game/script/script_host.h"
 #include "game/world/ability_component.h"
@@ -49,7 +50,7 @@ void mark(Section& section, const StringId& name) {
 
 // The cutscenes that ours has all of, but for the sounds: each with all of its takes.
 constexpr std::string_view kPlayed[] = {
-    "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/intrometroidlarvasurface/", "cutscenes/introalpha/"};
+    "cutscenes/planetarrival/", "cutscenes/introdnastatue/", "cutscenes/firstchozostatue/", "cutscenes/introspenergystatue/", "cutscenes/introteleporter/", "cutscenes/brokenchozostatue/", "cutscenes/area2cam/", "cutscenes/area3cam/", "cutscenes/scaningpulse/", "cutscenes/intrometroidlarvasurface/", "cutscenes/introalpha/", "cutscenes/meleetuto/"};
 
 // An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
 void change_player_for(const Take& take) {
@@ -116,6 +117,52 @@ bool Take::is_played() const {
     return has_cast() && std::ranges::any_of(kPlayed, [name](std::string_view each) { return name.starts_with(each); });
 }
 
+void Cutscenes::change(const String& name) {
+    if (!m_plays) {
+        launch(name);
+        return;
+    }
+    m_take.m_next = name;
+    m_take.m_is_over = true;
+    m_take.m_is_under_way = false;
+    m_take.m_ear_share = -1.0f;
+}
+
+void Cutscenes::wait_for(PlayerAction action, const String& script) {
+    if (!m_waits_for && g_input_queue) {
+        m_input.m_inputs = kInputA | kInputB | kInputX | kInputY;
+        g_input_queue->listen(&m_input);
+    }
+    m_waits_for = bit_of(action);
+    m_heard_script = script;
+}
+
+void Cutscenes::wait_no_more() {
+    if (!m_waits_for) return;
+    if (g_input_queue) g_input_queue->stop_listening(&m_input, true);
+    m_waits_for = 0;
+}
+
+void Cutscenes::hear() {
+    if (!m_waits_for) return;
+    uint64_t wanted = 0;                             // 0x0059FF40
+    for (const ButtonLayout::Row& each : layout_in_use().rows)
+        if (bit_of(each.action) == m_waits_for) wanted = each.inputs;
+    for (uint32_t i = 0, count = m_input.m_count; i < count; ++i) {
+        const InputMessage& each = m_input.m_messages[i];
+        if (each.m_event != InputEvent::kPressed || each.m_input != wanted) continue;
+        const String script = m_heard_script;
+        call(script);
+        wait_no_more();
+    }
+    m_input.m_count = 0;
+}
+
+void Cutscenes::end() {
+    wait_no_more();
+    *this = {};
+}
+
 bool Cutscenes::launch(const String& name) {
     const CEntity* const before = game_entities().m_player.get();
     if (const auto* const life = before ? static_cast<const CLifeComponent*>(before->way(Way::kLife)) : nullptr; life && !(life->m_life > 0)) return false;
@@ -146,6 +193,7 @@ bool Cutscenes::launch(const String& name) {
 
 void Cutscenes::finish() {
     m_player_told = false;
+    wait_no_more();
     if (CInputComponent* const its = input_of_player()) its->hear_again();
     const CEntity* const player = game_entities().m_player.get();
     if (CAbilityComponent* const its = player ? abilities_of(*player) : nullptr) its->cutscene_is_over();
@@ -219,6 +267,7 @@ void Cutscenes::play(float delta) {
         its->step(game_entities(), delta);
         ++i;
     }
+    hear();
 }
 
 namespace {

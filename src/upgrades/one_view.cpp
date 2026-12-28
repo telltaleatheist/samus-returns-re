@@ -8,6 +8,7 @@
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_parts.h"
+#include "game/world/cutscene.h"
 
 namespace msr {
 
@@ -38,6 +39,9 @@ const CLowerScreenMenu* main_menu() {
 }
 CIngameMenu* menu_of_play() { return g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr; }
 
+// One that can't be skipped: the HUD stays on the lower screen meanwhile, and would lie over the scene here.
+bool cutscene_that_stays() { return g_cutscenes.plays() && !g_cutscenes.take().m_can_be_skipped && g_cutscenes.take().is_played(); }
+
 Shown what_is_shown() {
     if (!g_game || !g_game->m_mode) return Shown::kLoading;
     if (g_game->m_mode->m_name == "MAINMENU") {
@@ -62,7 +66,7 @@ void OneView::step(const MapView& map) {
     const Shown before = shown_;
     shown_ = what_is_shown();
     goes_through_door_ = goes_into_dark_door() || (goes_through_door_ && view_is_black());
-    if (shown_ == Shown::kHud && (!settings_.hud || map.is_open() || (view_is_black() && !goes_through_door_))) shown_ = Shown::kNothing;
+    if (shown_ == Shown::kHud && (!settings_.hud || map.is_open() || cutscene_that_stays() || (view_is_black() && !goes_through_door_))) shown_ = Shown::kNothing;
     // The lower screen's own ground would hide all of the view.
     if (auto* const menu = menu_of_play()) menu->m_ground_unseen = true;
     if (const auto* const menu = main_menu()) {

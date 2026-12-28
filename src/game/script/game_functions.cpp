@@ -194,6 +194,12 @@ int launch_cutscene(lua_State* L) {
     return 0;
 }
 
+int change_cutscene(lua_State* L) {
+    const char* name = nullptr;
+    if (read_arguments(L, "s", &name)) game::g_cutscenes.change(String(name));
+    return 0;
+}
+
 game::CEntity* entity_named(lua_State* L) {
     const char* name = nullptr;
     return read_arguments(L, "s", &name) ? game::game_entities().find(StringId(name), game::EntityLists::kAsScripts) : nullptr;

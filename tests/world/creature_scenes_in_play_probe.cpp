@@ -6,9 +6,15 @@
 
 #include "game/camera/camera_component.h"
 #include "game/math/matrix.h"
+#include "game/menus/tutorial_window.h"
+#include "game/text/button_signs.h"
+#include "game/world/aim_component.h"
 #include "game/world/cutscene.h"
+#include "game/world/gun_component.h"
 #include "game/world/player_change.h"
 #include "game/world/spawn_point.h"
+#include "platform/input/button_names.h"
+#include "upgrades/one_view.h"
 
 namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
 extern "C" uint64_t msr_test_ticks() { return now_ns; }
@@ -127,10 +133,66 @@ bool alpha(uint32_t since) {
     return check(!camera_plays() && !g_drawer->m_in_cutscene && !was_dark, "the first Alpha: the level's camera has her again, and the picture was never dark"), true;
 }
 
-const std::vector<Part> kParts = {{"larva", 1300, larva}, {"alpha", 800, alpha}};
+void strike_key(bool down) {
+    static bool was = false;
+    if (std::exchange(was, down) == down) return;
+    SDL_Event event{};
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.scancode = SDL_SCANCODE_I, event.key.down = down;
+    SDL_PushEvent(&event);
+}
+
+// The lesson about the melee counter. Its second take, of 108 frames, begins again and again until the player strikes: first by the gamepad, late, and after another button that does nothing; then by the keyboard.
+template <bool kOnKeyboard> bool lesson(uint32_t since) {
+    static const std::string name = std::string("the lesson, by ") + (kOnKeyboard ? "the keyboard" : "the gamepad");
+    constexpr uint32_t kStrikesAt = kOnKeyboard ? 40 : 150;
+    static Watch watch;
+    static bool named = false, over_scene = false;
+    if (!since) put({1420, 1247, 0}), script::call("CurrentScenario.OnEndMeleeReminderTutoTrigger");   // what the first lesson has yet to say
+    if (since < 60) return false;
+    if (since == 60) check(script::call("CurrentScenario.LaunchMeleeTutoCutscene") && g_cutscenes.plays(), name + ": it begins");
+    if (!watch.over && g_cutscenes.plays()) {
+        watch.look(since);
+        const uint32_t now = since - watch.take_began;
+        const auto is_down = [&](uint32_t at) { return watch.take == "02" && now >= at && now < at + 4; };
+        if (kOnKeyboard) strike_key(is_down(kStrikesAt));
+        else press(SDL_GAMEPAD_BUTTON_EAST, is_down(40)), press(SDL_GAMEPAD_BUTTON_NORTH, is_down(kStrikesAt));
+        const TutorialWindow& window = menu().m_tutorial;
+        if (watch.take == "02" && now == 30) {
+            const std::u16string text = window.m_text.get()->laid_out();
+            named = window.m_message == TutorialMessage::kMelee && window.m_window.get()->m_own.m_enabled && window.m_window.get()->m_own.m_color.a == 1 && text.find(text::g_button_name(kInputX)) != text.npos;
+        }
+        over_scene |= since > 61 && g_one_view && g_one_view->shown() == OneView::Shown::kHud;
+        return false;
+    }
+    if (!watch.over) {
+        const std::string waited = std::to_string(kStrikesAt + 2);
+        watch.over = since, watch.take_ends(since);
+        check(watch.is(name, {178, kStrikesAt + 2, 5}, {"01 gullugg 0-178", "01 samus 0-178", "02 gullugg 0-" + waited, "02 samus 0-" + waited, "03 gullugg 0-5", "03 samus 0-5"}), name + ": it goes on at the blow and at nothing else, and both actors are seen all the while");
+        check(named && !over_scene, name + ": the message names the player's button for a blow, and the HUD doesn't lie over the scene");
+        check(stands_at(1568.8f, 1187), name + ": she stands where it ends");
+        const auto* const aim = static_cast<const CAimComponent*>(who().way(Way::kAim));
+        check(aim->m_locked_on.get() == made_by("Gullugg_002") && static_cast<const CGunComponent*>(who().way(Way::kGun))->m_charge_given, name + ": she aims at the creature with a full charge");
+        return false;
+    }
+    if (since - watch.over < 60) return false;
+    return check(!camera_plays() && menu().m_tutorial.m_message != TutorialMessage::kMelee, name + ": the level's camera has her again, and the message is gone"), true;
+}
+
+const std::vector<Part> kParts = {{"larva", 1300, larva}, {"alpha", 800, alpha}, {"by the gamepad", 600, lesson<false>}, {"by the keyboard", 500, lesson<true>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 
 }  // namespace
 
-int main() { return play("creature-scenes-in-play", 2500, 1 + 6 + 5); }
+int main(int count, char** arguments) {
+    Strings strings;
+    if (count < 2 || !strings.load(arguments[1])) return std::fprintf(stderr, "the table of texts can't be read\n"), 1;
+    text::g_button_name = [&strings](uint64_t button) {
+        const std::string name = button_name(button, ControlSettings{}, nullptr, strings);
+        return std::u16string(name.begin(), name.end());
+    };
+    const int failed = play("creature-scenes-in-play", 3800, 1 + 6 + 5 + 2 * 6);
+    text::g_button_name = {};
+    return failed;
+}

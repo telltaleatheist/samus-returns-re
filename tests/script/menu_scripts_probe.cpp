@@ -794,7 +794,7 @@ void set_cutscene(bool plays) {
     g_drawer->m_in_cutscene = plays;
     g_cutscenes.end();
     if (!plays) return;
-    g_cutscenes.start([](const String&, Take&) { return true; });
+    g_cutscenes.start([](const String&, Take& take) { return take.m_can_be_skipped = true; });
     lua_getglobal(lua::g_state, "guicallbacks");     // the scripts' own, which don't hear of it
     lua_pushnil(lua::g_state);
     lua_setglobal(lua::g_state, "guicallbacks");

@@ -64,12 +64,13 @@ template <size_t kWhich> bool scene(uint32_t since) {
     const bool message = menu().m_message.m_is_open;   // that the scene before left
     if (!begun) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_EAST, message && since % 8 < 4), SDL_UpdateJoysticks();
     if (!begun && since >= 90 && !message && !its.trigger && !was_played(its.last)) begun = true, script::call("Game.LaunchCutscene", {its.file}), g_cutscenes.step(1.0f / 30);   // before whoever it leaves moves on
+    if (kWhich == 0) SDL_SetJoystickVirtualButton(pad, SDL_GAMEPAD_BUTTON_NORTH, g_cutscenes.plays() && since % 8 < 4), SDL_UpdateJoysticks();   // the lesson waits for a blow
     if (!over) {
         if (!was_played(its.last)) return false;
         over = since;
         check(is_near(&who(), its.x, its.y, 0, 1, name + ", Samus"), name + ": she stands where it ends");
-        // The actor may lean to a side, and the other is only turned about its height: the lesson's Gullugg is 24 away by that.
-        if (its.other) check(is_near(meant(its.other), its.other_x, its.other_y, its.other_begins, 30, name + ", " + its.other), name + ": so does the other");
+        // The actor may lean to a side, and the other is only turned about its height: the lesson's Gullugg is 24 away by that, and flies 48 in the step in which the scene ends.
+        if (its.other) check(is_near(meant(its.other), its.other_x, its.other_y, its.other_begins, kWhich == 0 ? 75 : 30, name + ", " + its.other), name + ": so does the other");
         check(static_cast<const CModelUpdaterComponent*>(who().way(Way::kModelUpdater))->m_visible && !g_cutscenes.plays(), name + ": she is seen, and no cutscene plays");
         return false;
     }
@@ -77,7 +78,7 @@ template <size_t kWhich> bool scene(uint32_t since) {
     std::printf("  40 steps later she is at %.1f %.1f, does %s\n", double(at().x), double(at().y), actions_of(who()).c_str());
     return true;
 }
-const std::vector<Part> kParts = {{"lesson", 300, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 800, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 1700, scene<3>}};
+const std::vector<Part> kParts = {{"lesson", 500, scene<0>}, {"statue", 700, scene<1>}, {"energy", 700, scene<2>}, {"alpha", 800, scene<4>}, {"pulse", 300, scene<5>}, {"larva", 1700, scene<3>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {}
 

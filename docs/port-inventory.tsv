@@ -5346,7 +5346,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022C334	116	8			lua	high	in the script function table 006C7E18			
 0022C3A8	24	8			lua	high	in the script function table 006C6BE8			
 0022C3C0	64	4			lua	high	in the script function table 006C6BE8			
-0022C400	88	8			lua	high	in the script function table 006C6BE8			
+0022C400	88	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp change_cutscene	creature_scenes_in_play	
 0022C458	88	8			lua	high	in the script function table 006C6BE8			
 0022C4B0	188	24			lua	high	in the script function table 006C6BE8			
 0022C56C	20	4			lua	high	in the script function table 006C6BE8			
@@ -5377,7 +5377,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022D2E0	276	36			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
 0022D3F4	132	4			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	script_calls menu_scripts menu_scripts_of_the_dump	
-0022D478	36	4			lua	high	in the script function table 006C7E18			
+0022D478	36	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_melee_tutorial	creature_scenes_in_play	
 0022D49C	48	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 0022D4CC	292	12			lua	high	in the script function table 006C7E18			
 0022D5F0	120	24			lua	high	in the script function table 006C6BE8			
@@ -5398,7 +5398,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022DAB4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DABC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DAC4	64	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-0022DB04	248	36		873	lua	high	in the script function table 006C6BE8			
+0022DB04	248	36		873	lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp on_melee_tutorial	creature_scenes_in_play	
 0022DBFC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DC04	264	28			lua	high	in the script function table 006C6BE8			
 0022DD0C	504	40			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
@@ -5461,7 +5461,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00231044	216	28			lua	high	in the script function table 006C7E18			
 0023111C	172	16			lua	high	in the script function table 006C7E18			
 002311C8	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
-002311D0	36	4			lua	high	in the script function table 006C7E18			
+002311D0	36	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp start_melee_tutorial	creature_scenes_in_play	
 002311F4	112	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_camera_fx_preset	script_calls	
 00231264	3016	104			lua	high	in the script function table 006C6BE8			
 00231E2C	64	4			lua	high	in the script function table 006C6BE8			
@@ -5689,7 +5689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D748	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023D750	244	92			unknown	none	no evidence			
 0023D844	108	8			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp set_default_blackboard_package	script_calls	
-0023D8B0	52	4			lua	high	in the script function table 006C7E18			
+0023D8B0	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_melee_reminder	creature_scenes_in_play	
 0023D8E4	224	28			lua	high	in the script function table 006C7E18			
 0023D9C4	96	8			lua	high	in the script function table 006C6BE8			
 0023DA24	80	8			lua	high	in the script function table 006C6BE8			
@@ -5737,7 +5737,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F14C	148	12			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp exists_props	script_calls	
 0023F1E0	180	12			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
 0023F294	64	8			lua	high	in the script function table 006C7E18			
-0023F2D4	52	4			lua	high	in the script function table 006C7E18			
+0023F2D4	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp start_melee_reminder	creature_scenes_in_play	
 0023F308	148	16			lua	high	in the script function table 006C6BE8			
 0023F39C	36	12			lua	high	in the script function table 006C6BE8			
 0023F3C0	84	12			lua	high	in the script function table 006C6BE8			
@@ -5794,7 +5794,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024260C	452	16		677	lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp reset_with_exception_list	script_calls	
 002427D0	60	4		677	lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp come_back_to_hud	hud_of_the_dump	
 0024280C	36	4		677	lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp show_ride_again	elevator_in_play	
-00242830	52	4		677	lua	high	in the script function table 006C7E18			
+00242830	52	4		677	lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp force_end_melee_reminder		
 00242864	48	4		677	lua	high	in the script function table 006C7E18			
 00242894	32	4		677	lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_ride	elevator_in_play	
 002428B4	44	4		677	lua	high	in the script function table 006C7E18			
@@ -5885,7 +5885,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024544C	112	12			lua	high	in the script function table 006C6BE8			
 002454BC	192	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_collision_camera_transition_override	script_calls	
 0024557C	108	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_drops_attraction_acceleration	script_calls	
-002455E8	116	12			lua	high	in the script function table 006C6BE8			
+002455E8	116	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp add_made_entity_to_update_in_cutscene		
 0024565C	28	4			lua	high	in the script function table 006C6BE8			
 00245678	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245680	104	8			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp open_way_on_map_to_left	minimap_signs minimap_signs_real	
@@ -5896,7 +5896,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002457E4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002457EC	84	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00245840	52	4			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp copy_board_to_checkpoint_and_save	script_calls	
-00245874	116	12			lua	high	in the script function table 006C6BE8			
+00245874	116	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp remove_made_entity_to_update_in_cutscene	creature_scenes_in_play	
 002458E8	56	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_set_scenario_fade_in_time_002458E8	
 00245920	48	8			lua	high	in the script function table 006C6BE8			
 00245950	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
@@ -8735,13 +8735,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EC514	1236	4		144	enemies	high	class 0077BAC8: vtable			
 002EC9E8	236	16			enemies	weak	related code 0.75, strength 1.0: neighbors			
 002ECAD4	872	64			world	weak	related code 0.61, strength 1.5: callees, neighbors	src/game/world/cutscene.cpp Cutscenes::pass_over	level_start	
-002ECE3C	84	4			unknown	none	no evidence			
+002ECE3C	84	4			unknown	none	no evidence	src/game/world/cutscene.cpp Cutscenes::change	creature_scenes_in_play	
 002ECE90	1040	32		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::play	level_start cutscenes_in_play	
 002ED2A0	52	8		39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2D4	20			39	world	high	file 39: between 002ECE90 and 002ED658			
 002ED2E8	604	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::let_step_too	cutscenes_in_play	
 002ED544	172	48		39	world	high	file 39: between 002ECE90 and 002ED658			
-002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658			
+002ED5F0	104	8		39	world	high	file 39: between 002ECE90 and 002ED658	src/game/world/cutscene.cpp Cutscenes::wait_for	creature_scenes_in_play	
 002ED658	748	76		39	world	high	file 39: reads its variable 00706EB0	src/game/world/cutscene.cpp Cutscenes::ask_to_skip	cutscene_skips_in_play	
 002ED944	20				world	weak	related code 0.86, strength 1.0: neighbors			
 002ED958	20				lua	weak	related code 0.68, strength 1.5: callers			

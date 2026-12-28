@@ -12,6 +12,7 @@
 #include "game/menus/menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/widget_call.h"
+#include "game/world/cutscene.h"
 
 namespace msr::game {
 
@@ -29,7 +30,7 @@ int32_t whole_energy(float energy) { return crt::to_s32(std::ceil(energy - kNear
 
 void set_alpha_of(const PartRef<CDisplayObject>& part, float alpha) { set_alpha(part.get(), alpha); }
 
-// A cutscene plays, by what the drawer (0x0013FA98) and the cutscenes (0x0059C40C) say.
+// A cutscene plays or is made ready, as the drawer knows. @ 0x0013FA98
 bool in_cutscene() { return g_drawer && g_drawer->m_in_cutscene; }
 
 }  // namespace
@@ -89,7 +90,7 @@ void CIngameMenu::step_message(float seconds) {
 // Left out: the map, the panels' lock (0x0049BB2C), the weapons (0x0049C12C, 0x00475A00), the signs for what was found (0x00480128, 0x0047BB30), the
 // reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the count of Metroids (0x004787D8).
 void CIngameMenu::step_hud(float seconds) {
-    if (in_cutscene() && cutscene_is_playing() && !m_is_changing) {
+    if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
         rest();
         m_play_follows = true;
         return;

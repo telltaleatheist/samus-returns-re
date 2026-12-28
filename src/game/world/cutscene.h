@@ -10,6 +10,7 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
+#include "game/input/button_layout.h"
 #include "game/math/vector3.h"
 #include "game/world/entity.h"
 
@@ -145,13 +146,17 @@ class Cutscenes {
     bool is_skipping() const { return m_is_skipping; }
     // Once in a step of the world, before the entities, while one plays. @ 0x002EDC8C
     void step(float delta);
+    // Another take comes next, and the one that plays ends at once. When none plays it begins. @ 0x002ECE3C
+    void change(const String& name);
+    // While a cutscene plays: once the player presses what that action is on, the script is called. @ 0x002ED5F0
+    void wait_for(PlayerAction action, const String& script);
     // The player pressed START. The first time a text says that the next one skips it. @ 0x002ED658
     void ask_to_skip();
     const Take& take() const { return m_take; }
     // Who takes steps while a cutscene plays, when nobody else does. Once a take has begun, from its next step on; else at once.
     void step_too(CEntity& entity);                  // @ 0x00183958
     void step_no_more(const CEntity& entity);        // @ 0x00162928
-    void end() { *this = {}; }                       // with the game. In 0x001204F8
+    void end();                                      // with the game. In 0x001204F8
 
  private:
     void play(float delta);                          // @ 0x002ECE90
@@ -160,6 +165,8 @@ class Cutscenes {
     void tell_of_skip(bool tells);                   // the text comes, for 2 seconds, or goes. Inline where it is asked for
     void take_is_over();                             // the second half of 0x002ECE90
     void let_step_too();                             // @ 0x002ED2E8
+    void hear();                                     // the end of 0x002ECE90
+    void wait_no_more();                             // inline in 0x002ECE90 and 0x002ED96C
     void finish();                                   // the last take is over. @ 0x002ED96C
 
     ReadTake m_read;                                 // ours alone: the original has a sub-area's takes loaded before
@@ -169,6 +176,9 @@ class Cutscenes {
     std::vector<EntityHandle> m_stepped_soon;        // +0x4C
     // +0x60 not kept, 28 bytes: where the camera is, which way it looks and how wide it sees, for three functions of the scripts that aren't ported (0x0023E74C, 0x0023E6F0, 0x0023E728)
     bool m_player_told = false;                      // +0x7C
+    uint16_t m_waits_for = 0;                        // +0xB4, a PlayerAction; 0: for nothing
+    String m_heard_script;                           // +0xB8
+    InputListener m_input;                           // +0xD0, only while it waits
     bool m_skips = false;                            // +0xC38, from the second press until it is done
     float m_dark_in = 0;                             // +0xC3C, seconds until the picture is dark
     float m_asks_for = 0;                            // +0xC40, seconds in which a second press skips

@@ -244,7 +244,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 
 | what | functions | bytes |
 |---|---|---|
-| of the lock: what a script sets | 0x22DB04 | not counted |
+| of the lock: what a script sets | 0x22DB04 | done |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
 
@@ -332,12 +332,11 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
   ("m_fAutoAimLockOnPredictionTime"), as far as its action still goes.
 - **It ends** when the stick points more than 0.3 away from there (into the free aim with L held, else at any push), when the creature has neither the tag "Crazy" nor "Can Be Grabbed" any more and isn't frozen, or when it is gone. With L held the free aim follows, but not
   while she points behind herself. Without L she lowers the gun with "crouchshotend" or "relaxshotend".
-- **The charge that the blow gave her** goes when she hasn't fired after 0.4 seconds, and in any case when the lock ends.
+- **The charge that the blow gave her** goes when she hasn't fired after 0.4 seconds, or 0.8 after the lesson about the counter (0x22DB04, the gun's +0xD4), and in any case when the lock ends.
 
 How the camera draws near meanwhile is in [scene.md](scene.md), "When a blow strikes back".
 
-Left out: what is the queen's own (0x1203A0, 0x2A8A58), the time that a
-tutorial's script sets in place of the 0.4 seconds (0x22DB04, the gun's +0xD4).
+Left out: what is the queen's own (0x1203A0, 0x2A8A58).
 
 Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.
 

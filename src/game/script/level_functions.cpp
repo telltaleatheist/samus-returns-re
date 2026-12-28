@@ -2,17 +2,22 @@
 // item_functions.cpp, some give back 1 without a value pushed when there is no such entity.
 #include <string_view>
 
+#include "game/camera/camera_presets.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/world/aim_component.h"
 #include "game/world/callbacks_component.h"
+#include "game/world/cutscene.h"
 #include "game/world/dna_seal.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/gun_component.h"
 #include "game/world/hazardous_pool.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -151,11 +156,41 @@ int desaturate_spawn_group(lua_State* L) {
     return with_part<game::CSpawnGroupComponent>(L, "SPAWNGROUP", [](game::CSpawnGroupComponent& its) { its.m_makes_none = false; });
 }
 
-int entity_from_spawn_point(lua_State* L) {              // with 0x001F2000
+// Whom that spawn point made last. @ 0x001F2000
+static game::CEntity* made_by(const char* name) {
+    const auto* const point = part_of<game::CSpawnPointComponent>(name, "SPAWNPOINT");
+    return point ? point->m_last.get() : nullptr;
+}
+
+int entity_from_spawn_point(lua_State* L) {
+    const char* name = nullptr;
+    return read_arguments(L, "s", &name) ? push_one(L, made_by(name)) : 0;
+}
+
+int add_made_entity_to_update_in_cutscene(lua_State* L) {
+    const char* name = nullptr;
+    if (game::CEntity* const its = read_arguments(L, "s", &name) ? made_by(name) : nullptr) game::g_cutscenes.step_too(*its);
+    return 0;
+}
+
+int remove_made_entity_to_update_in_cutscene(lua_State* L) {
+    const char* name = nullptr;
+    if (const game::CEntity* const its = read_arguments(L, "s", &name) ? made_by(name) : nullptr) game::g_cutscenes.step_no_more(*its);
+    return 0;
+}
+
+// The lesson of the counter is over: she aims at the creature that it was about, with a full charge that stays longer than after another blow, and the game is slow for a moment.
+int on_melee_tutorial(lua_State* L) {
     const char* name = nullptr;
     if (!read_arguments(L, "s", &name)) return 0;
-    const auto* const point = part_of<game::CSpawnPointComponent>(name, "SPAWNPOINT");
-    return push_one(L, point ? point->m_last.get() : nullptr);
+    const game::CEntity* const player = game::game_entities().m_player.get();
+    if (auto* const aim = player ? dynamic_cast<game::CAimComponent*>(player->way(game::Way::kAim)) : nullptr) {
+        if (game::CEntity* const its = made_by(name)) aim->lock_on(its);
+        if (auto* const gun = dynamic_cast<game::CGunComponent*>(player->way(game::Way::kGun)); gun && gun->mB0 != game::FireKind::kThree) gun->fill_charge(0x1.99999ap-1f);   // it stays 0.8 seconds
+    }
+    game::g_game->ease_speed_for(0x1.47ae14p-7f, 0x1.51eb86p-2f, StringId("diss"));   // 0.01 in 0.33 seconds
+    game::shake_camera(StringId("MELEE"), {-1, 0, 0});
+    return 0;
 }
 
 int set_entity_effect_enabled(lua_State* L) {

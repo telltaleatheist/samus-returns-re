@@ -11,9 +11,14 @@ void show_tutorial_message(TutorialMessage message) {
     if (g_tutorial_window) g_tutorial_window->show(message);
 }
 
-void drop_tutorial_message() {
+void drop_tutorial_message(bool also_waiting) {
     g_tutorial_message = TutorialMessage::kNone;
-    if (g_tutorial_window) g_tutorial_window->drop(true);
+    if (g_tutorial_window) g_tutorial_window->drop(also_waiting);
+}
+
+void forget_tutorial_message() {
+    g_tutorial_message = TutorialMessage::kNone;
+    if (g_tutorial_window) g_tutorial_window->forget(true);
 }
 
 std::span<const PlayerAction> actions_taught(TutorialMessage message) {

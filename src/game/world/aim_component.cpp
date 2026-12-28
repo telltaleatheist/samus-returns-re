@@ -436,11 +436,12 @@ void CAimComponent::end_locked(AimState next) {
     m_locked_for = 0, m_shots = 0;
 }
 
-// The charge that her blow gave her goes when she doesn't fire it. Left out: a gun's own time for that (its +0xD4), which only a tutorial's script sets (0x0022DB04), and its +0xD8.
+// The charge that her blow gave her goes when she doesn't fire it. Left out: the gun's +0xD8.
 void CAimComponent::step_locked(float delta) {
     m_locked_for = canonical(m_locked_for + delta);
     auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun));
-    if (m_shots == 0 && m_locked_for > 0x1.99999ap-2f && gun && gun->m_charge_stays) gun->fire_nothing();
+    const float stays = gun && gun->m_charge_locked_seconds > 0 ? gun->m_charge_locked_seconds : 0x1.99999ap-2f;
+    if (m_shots == 0 && m_locked_for > stays && gun && gun->m_charge_stays) gun->fire_nothing();
     find_direction();
     m_free_speed = canonical(m_free_speed + canonical(delta * kTurn));
     if (settings_of_it().analog_interp < m_free_speed) m_free_speed = settings_of_it().analog_interp;

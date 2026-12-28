@@ -188,7 +188,7 @@ struct ChargeTimes {
 constexpr ChargeTimes times_of(int32_t kind) { return kind == FireKind::kThree ? ChargeTimes{0, 0} : ChargeTimes{0.5f, 1.2f}; }
 }  // namespace
 
-bool CGunComponent::fill_charge() {
+bool CGunComponent::fill_charge(float locked_seconds) {
     if (is_full()) return false;
     const CGun* const gun = in_use();
     if (!gun || !gun->m_charges) return false;
@@ -196,6 +196,7 @@ bool CGunComponent::fill_charge() {
         m_charge_waits = false;
         m_charge_fires_at = times_of(mB0).fires_at, m_charge_full_at = times_of(mB0).full_at;
         mC8 = m_charge_stays = true;
+        m_charge_locked_seconds = locked_seconds;
     }
     m_charge_given = m_charge_shows = true;
     m_charge = m_charge_full_at;

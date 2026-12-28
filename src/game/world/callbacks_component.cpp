@@ -173,6 +173,15 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 45:
             if (!cutscene_holds_fades()) play_sound(*arguments);
             return;
+        case 47: {   // 0x00357E5C
+            static const StringId kAction("InputAction"), kFunction("Lua Callback");
+            int32_t action = 0;
+            String function;
+            arguments->get(kAction.hash(), &action);
+            arguments->get(kFunction.hash(), &function);
+            if (!g_cutscenes.is_skipping()) g_cutscenes.wait_for(PlayerAction(uint16_t(1u << (action & 0xFF))), function);
+            return;
+        }
         case 56: case 57: fades(kind, *arguments); return;   // 0x00358804, 0x00358894
         case 60: goes_in(*arguments); return;
         case 77: case 78: case 85: case 162: case 163: case 224:   // 0x003587F0

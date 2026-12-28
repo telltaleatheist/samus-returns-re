@@ -85,8 +85,12 @@ left x<3700 60
 left x<3450 60
 none 10
 left+y* 60
-left 22
-left y<1000 40
+left 22                         # the lesson about the counter begins
+none 215
+x 4                             # and waits for the blow
+none free 120
+y* 40
+left y<1000 60
 none 5
 right 1
 right+y* x>1500 60
@@ -333,5 +337,5 @@ left 1
 sees small
 left 1
 sees small
-# The whole one was opened twice more, and no door took away what she has
-came nothing hud nothing hud
+# It gave way to the lesson, the whole one was opened twice more, and no door took away what she has
+came nothing hud nothing hud nothing hud

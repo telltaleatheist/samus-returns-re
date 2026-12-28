@@ -880,6 +880,7 @@ void at_step(uint32_t frame) {
     const Vector3 at = samus->place.place();
     static Vector3 start;
     if (frame == kPut) {
+        script::call("Scenario.WriteToBlackboard", {"MeleeTutoPlayed", "b", true});   // the lesson would wait for a blow, where she goes left
         g_renderer = &keeper;
         const CEntity* const point = start_point();
         check(point && g_sub_areas->now(), "the start point is there, and a sub-area is entered");

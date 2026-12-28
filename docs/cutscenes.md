@@ -111,7 +111,20 @@ She looks at what her suit shows her, the camera goes down through the rock, and
 From the trigger on the picture is never dark. The last take leaves Samus and the Alpha where the fight begins.
 **Missing in ours is only what is heard** (45, 55, 67, 68, 82, 232).
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 237, the level's music again; 47, the wait for a button; and 123, 140, 141, 153, 165, 189, 191, 233 and 247.
+**The lesson about the melee counter** (`meleetuto`), begun by the script as Samus comes through `Door001` (`LaunchMeleeTutoCutscene`); it can't be skipped. The camera is there at once. Samus and the Gullugg, for the one that `Gullugg_002` made, are seen in all three takes:
+
+| take | frames | what |
+|---|---|---|
+| 01 | 174, in 178 steps as its last part is slower | the Gullugg comes, and dives at her |
+| 02 | 108, again and again | the time stands almost still, and message 5 of the tutorials names the button ([tutorials.md](tutorials.md)) |
+| 03 | 5 | the blow |
+
+**It waits for the player's blow.** Kind 47 of what an action sets off (0x357E5C) names one of the player's actions and a function of the scripts, in the last frame of the first take and again in the second (0x2ED5F0). From then on the manager listens for A, B, X and Y itself, as Samus hears nothing meanwhile. As soon as the button is pressed that the layout has for the action (0x59FF40), it calls the function and listens no more (0x2ECE90).
+The function asks for the third take (`Game.ChangeCutscene`, 0x22C400, 0x2ECE3C): the one that plays is over at once, and that one is next. In ours it is whatever the player has on that button, keyboard or gamepad.
+**After it** (`Game.OnMeleeTutorial`, 0x22DB04) she aims at the Gullugg with a full charge, which stays 0.8 seconds in place of 0.4, the game is slow for a third of a second and the camera shakes, as after another blow in time.
+**Missing in ours is only what is heard** (45, 55), and that the level's music is held (233, 0x365BCC, of whose three switches only that one is on here).
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 242, scripts; 152 and 246, showing and hiding; 237, the level's music again; and 123, 140, 141, 153, 165, 189, 191, 233 and 247.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
@@ -180,7 +193,7 @@ Of one that is passed over:
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.
 - `simple_scenes_in_play`: the six of the table above, each in its own level, begun by the level's script's function: how long each takes, who is seen in every step, where she ends, that the level's camera has her again, her energy and missiles, and that she can walk. The Scan Pulse too: when the ball is seen and when she, and that the two effects of frame 70 are there. In the first also the kinds 56, 79, 80 and 81, asked of the actor. `callbacks`: the same kinds against the original, but for the actor by name (0x59C930).
-- `creature_scenes_in_play`: those with creatures, begun by the level's script: how long each take is, in which steps each actor is seen, that nobody is seen beside the actor who stands for them, the dark, where she stands, and that she can walk after it.
-- `scene_ends_in_play`: six cutscenes of the first level, five of them played and one passed over: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
+- `creature_scenes_in_play`: those with creatures, begun by the level's script: how long each take is, in which steps each actor is seen, that nobody is seen beside the actor who stands for them, the dark, where she stands, and that she can walk after it. The lesson is played twice: by the gamepad, late and after another button that does nothing, and by the keyboard. Its message names the button.
+- `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `new_game_in_play`: the arrival's four takes are passed over in the first step of the first level, no script fails, and Samus walks after it.

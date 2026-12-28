@@ -60,6 +60,7 @@ int previous_game_mode(lua_State* L);                // @ 0x00235928
 int reset_total_play_time(lua_State* L);             // @ 0x002343C0
 int get_from_game_blackboard_section(lua_State* L);  // @ 0x00242DE0
 int launch_cutscene(lua_State* L);                   // @ 0x0022C964
+int change_cutscene(lua_State* L);                   // @ 0x0022C400
 int add_entity_to_update_in_cutscene(lua_State* L);  // @ 0x002408B0
 int remove_entity_to_update_in_cutscene(lua_State* L);   // @ 0x002446DC
 int is_cutscene_playing(lua_State* L);               // @ 0x00232AF8
@@ -108,6 +109,9 @@ int on_teleport_approached(lua_State* L);            // @ 0x00237778
 int saturate_spawn_group(lua_State* L);              // @ 0x002343E0
 int desaturate_spawn_group(lua_State* L);            // @ 0x00236FF4
 int entity_from_spawn_point(lua_State* L);           // @ 0x0023DB50
+int add_made_entity_to_update_in_cutscene(lua_State* L);      // @ 0x002455E8
+int remove_made_entity_to_update_in_cutscene(lua_State* L);   // @ 0x00245874
+int on_melee_tutorial(lua_State* L);                 // @ 0x0022DB04
 int set_entity_effect_enabled(lua_State* L);         // @ 0x00234670
 int play_entity_sound(lua_State* L);                 // @ 0x0022DD0C
 int play_entity_sound_continue_on_dead(lua_State* L); // @ 0x00243DF8
@@ -176,6 +180,11 @@ int fill_aeion(lua_State* L);                // @ 0x0023F5D0
 int grow_aeion_as_ever(lua_State* L);        // @ 0x0023F5F0
 int bring_aeion_back(lua_State* L);          // @ 0x002401B4
 int launch_message(lua_State* L);            // @ 0x002290DC
+int start_melee_tutorial(lua_State* L);      // @ 0x002311D0
+int end_melee_tutorial(lua_State* L);        // @ 0x0022D478
+int start_melee_reminder(lua_State* L);      // @ 0x0023F2D4
+int end_melee_reminder(lua_State* L);        // @ 0x0023D8B0
+int force_end_melee_reminder(lua_State* L);  // @ 0x00242830
 int launch_message_item(lua_State* L);       // @ 0x0023DF28
 int launch_message_power_up(lua_State* L);   // @ 0x00240798
 int launch_message_ability(lua_State* L);    // @ 0x00240690
