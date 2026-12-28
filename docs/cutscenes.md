@@ -102,6 +102,11 @@ While all this goes on no fade can begin (+0xC44), a script's neither. In the en
 **What a take's actors call** by their animations goes missing with them. Two of those calls find a thing that nothing else finds then, so ours makes them itself, between the skip script and the mark (`kActorCalls` in `cutscene.cpp`): `Usable.Discover` for the Teleport Station of Area 1 (in the first of three
 takes, `introteleporterarea0101`) and for the first level's seal (`introdnastatue01`).
 
+## A room for a cutscene
+
+`collision_camera_056` of `s010_area1` is a set. The nearest other room ends 3,800 below it, no actor of the level is in it, and of all packed files only the level's own name it. Its surroundings are the preset `default`, whose fog, and with it what the picture is cleared to, is a bright cyan.
+The one thing that shows it is the second take of `introteleporterarea01`: its camera stands at -17292, 10096 and comes nearer, from 1441 to 912. **The room's right end and its upper edge have no scenery, so the cyan is seen there, but not from that camera**, in the 3DS's view or in the wider one. It was looked at with that cutscene switched on for a try.
+
 ## What stays different
 
 Of one that is played:
