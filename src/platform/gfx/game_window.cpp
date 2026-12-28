@@ -41,7 +41,7 @@ DrawSettings stood_up(const void* texels, int across, int length, const Rect& to
     s.target_writes = {true, false, false};
     s.textures[0].texels = texels;
     s.textures[0].width = uint16_t(across);
-    s.textures[0].height = uint16_t(length);
+    s.textures[0].height = uint16_t((length + 7) / 8 * 8);   // as every texture's is; how large the picture is the card knows
     s.textures[0].magnify_linear = true;
     s.textures[0].minify = 3;
     for (Stage& stage : s.stages)
@@ -157,7 +157,7 @@ void GameWindow::draw_picture(const WindowPicture& picture) {
         if (over_ < 0) return;
     }
     const float left = float(seen.x) / float(picture.width), right = float(seen.x + seen.width) / float(picture.width);
-    const float top = 1 - float(seen.y) / float(picture.height), bottom = 1 - float(seen.y + seen.height) / float(picture.height);
+    const float top = float(seen.y) / float(picture.height), bottom = float(seen.y + seen.height) / float(picture.height);   // its first row is the uppermost
     const Corner upright[4] = {{{-1, 1}, {left, top}}, {{-1, -1}, {left, bottom}}, {{1, 1}, {right, top}}, {{1, -1}, {right, bottom}}};
     DrawSettings s = stood_up(&over_, 8, 8, {0, 0, layout_.width, layout_.height}, layout_.height);   // its true size is the texture's to know
     s.blend.color_source = 6, s.blend.color_target = 7;   // by its alpha

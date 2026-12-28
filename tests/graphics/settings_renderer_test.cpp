@@ -597,6 +597,27 @@ void one_over_the_other() {
     for (const auto& p : points) expect("one screen over the other", number++, got, p.x, p.y, p.wanted, 2);
 }
 
+// The wider view: the game's picture is 426 points long, which no texture could be, and all of it is seen, in any size.
+void the_wider_view() {
+    std::string why;
+    const auto window = GameWindow::open(false, false, "", &why, wide_view(13));
+    CHECK(window != nullptr);
+    if (!window) return;
+    SettingsRenderer& game = window->renderer();
+    game.clear({false, true, true, {0, 0, 1, 1}, 1});
+    DrawSettings s = plain_settings(240, 426);
+    game.draw(s, Quad({1, 0, 0, 1}, 0.5f, 0, 1, 0.5f).draw(s));
+    const Color blue = {0, 0, 255, 255}, red = {255, 0, 0, 255};
+    int number = 0;
+    for (const int larger : {1, 3}) {
+        window->fit(426 * larger, 240 * larger);
+        Image got;
+        CHECK(window->read(&got) && got.width == 426 * larger && got.height == 240 * larger);
+        const struct { int x, y; Color wanted; } points[] = {{0, 0, blue}, {200, 100, blue}, {216, 100, red}, {425, 0, red}, {425, 110, red}, {425, 130, blue}, {0, 239, blue}};
+        for (const auto& p : points) expect("the wider view", number++, got, p.x * larger, p.y * larger, p.wanted, 0);
+    }
+}
+
 // A picture as large as a window with bars at its sides, over all: only its middle is seen, by its alpha, and it is taken anew when its number is another.
 void a_picture_over_all() {
     std::string why;
@@ -894,6 +915,7 @@ int main(int count, char** arguments) {
     each_screen();
     one_above_the_other();
     one_over_the_other();
+    the_wider_view();
     a_picture_over_all();
     never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);
