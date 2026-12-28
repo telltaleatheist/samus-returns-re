@@ -46,6 +46,7 @@ class CLifeComponent : public CComponent {
     virtual void died(State before, const Hit* hit);                 // vtable +0xA0. @ 0x002C1CA0
     virtual void came_alive(State before);                           // vtable +0xA4. @ 0x002C1E6C
     void set_state(State to, const Hit* hit);                        // vtable +0xA8. @ 0x002C0FE4
+    void tell_hurt(const Hit& hit, bool to_script);                  // its script, and who listens: spikes are heard. @ 0x002C19B8
 
     // Each answers whether anything changed.
     bool gain_part(float part);                                      // of all it can have. @ 0x002C0EE4
@@ -75,7 +76,7 @@ class CLifeComponent : public CComponent {
     bool m_leaves_space = true;                      // +0x84, its colliders go when it dies
     bool m85 = true;                                 // +0x85, "Wants Camera FX Preset"
     Vector3 m_hit_shift{0, 0, 0};                    // +0x88, of what is seen of a hit
-    float m_hurt_at = 0;                             // +0x94, the game's time when something in the level last hurt it
+    float m_hurt_at = 0;                             // +0x94, the game's time when fire last hurt Samus and was told
     Vector3 m_hit_at{0, 0, 0};                       // +0x98, where the last hit of an enemy was
     Vector3 m_hit_toward{0, 0, 0};                   // +0xA4, and its direction
     bool mB0 = false;                                // +0xB0, where it was made was told of its end

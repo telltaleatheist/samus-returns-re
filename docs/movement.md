@@ -317,7 +317,7 @@ on: [effects.md](effects.md). Its length along itself is all that is set, and it
 - **It is away** when an action says "Cant Fire", from a shot until "m_fLaserDeactivationTime" (0.4 seconds) after it, as a blow begins, as she becomes the ball, and as the free aim ends.
 - **"lockon"** (0x70F380) is switched on with it while it goes to a creature. It is one of particles in her file, and takes the first color.
 
-Left out: that a gun may hold it back (its vtable +0x20; none that is ported does), the Grapple Beam's colors and what it looks for (0x29FAC0 to 0x29FDAC), the script "OnAnalogAimingLaserCreated", and the sound "weapons/gotcha.wav" as it finds one (0x593378).
+Left out: that a gun may hold it back (its vtable +0x20; none that is ported does), the Grapple Beam's colors and what it looks for (0x29FAC0 to 0x29FDAC), and the script "OnAnalogAimingLaserCreated".
 
 Checked by `aim_laser` against the original over drawn aims, and in the first level by `near_aim_in_play`.
 

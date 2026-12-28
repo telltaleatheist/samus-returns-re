@@ -113,11 +113,11 @@ This is the way out of spikes. In the test in the first level she drifts against
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
 - The ball's Spider Boost, which hurts who hits it (her part's +0xE4).
 - That she becomes the ball by a tag of her action, "Convert To Mb On Damage", or in "crouch2mb" (0x1F2074), and when the ball counts a hit of nothing.
-- The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), sounds, scripts, and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
+- The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
 
 ## What isn't ported
 
-- **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
+- **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); that nobody aims at the dead (0x180B24).
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
 - That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).

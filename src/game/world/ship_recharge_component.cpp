@@ -6,7 +6,9 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/input_component.h"
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
@@ -53,8 +55,17 @@ void CShipRechargeComponent::was_accepted() {
         if (good) part->m_has_saved = true;
         else if (part->state() == kIsUsed) part->end_use(false);
     };
-    if (!g_game->save(String(entity->name.c_str()), String("ST_SamusShip"), true, finished)) end_use(false);
+    const bool is_asked = g_game->save(String(entity->name.c_str()), String("ST_SamusShip"), true, finished);
+    static const StringId kSaves("props/savestation/savestation_loop.wav");
+    goes_on_with(kSaves);
+    if (!is_asked) end_use(false);
 }
+
+void CShipRechargeComponent::goes_on_with(const StringId& sound) {
+    if (!sound_is_heard(m_sound)) m_sound = sound_of(*entity, sound, {.volume = 0.6f, .near = 500, .far = 5000, .pitch = 1, .fade_in = 0.25f, .loops = true});
+}
+
+void CShipRechargeComponent::use_ends() { end_sound(*entity, m_sound, 0.25f); }
 
 void CShipRechargeComponent::use_begins() {
     if (!m_player.get() || m_asked_to_save) return;
@@ -62,6 +73,8 @@ void CShipRechargeComponent::use_begins() {
         show_dialog("ShowDialogCanNotUse", can_not_use_text());
         return;
     }
+    static const StringId kFills("props/savestation/savestation_recharge.wav");
+    goes_on_with(kFills);
     fill_life();
     fill_special_energy();
     fill_ammunition();

@@ -8,10 +8,12 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/drop_component.h"
 #include "game/world/enemy_movement.h"
@@ -131,6 +133,11 @@ void CFrozenComponent::pre_begin_play() {
     keep_extra_color();
 }
 
+void CFrozenComponent::put_away() {
+    end_flash();
+    end_sound(*entity, m_melts, 0.1f);
+}
+
 void CFrozenComponent::renew() {
     CComponent::renew();
     m_was_charged = false;
@@ -202,12 +209,15 @@ void CFrozenComponent::leave_state(State to) {
     }
 }
 
-// FIX (A): without a movement the original writes through null.
 void CFrozenComponent::end_in_frame() {
     CAnimationComponent* const its = animation_of(*entity);
-    if (!its) return;
-    its->hold(false);
-    if (!action_has(*entity, "Fall After Frozen")) return;
+    if (its) its->hold(false);
+    if (its && action_has(*entity, "Fall After Frozen")) fall();
+    end_sound(*entity, m_melts, 0.1f);
+}
+
+// FIX (A): without a movement the original writes through null.
+void CFrozenComponent::fall() {
     if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement)); moves && !moves->in_air) {
         moves->in_air = true;
         moves->air_changed();
@@ -254,11 +264,11 @@ void CFrozenComponent::thaw() {
     if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->thawed();
 }
 
-// Left out: the pieces themselves (0x0026D768), the sound, and what it drops (0x002B6278).
 void CFrozenComponent::go_to_pieces() {
     static const StringId kPiece("ice_casquery");
     fly_off_in_pieces(*entity, kPiece, 5, {-1200, -100, -100}, {1200, 1200, 3000});
-    crt::random();                                   // which of two sounds
+    static const StringId kFirst("weapons/ice_explode_01.wav"), kSecond("weapons/ice_explode_02.wav");
+    sound_of(*entity, any_of({&kFirst, &kSecond}), {.volume = 1, .near = 500, .far = 3000, .pitch = 1, .follows = false, .ends_with_entity = false});
     if (CDropComponent* const drops = drop_of(*entity)) drops->fall(drops->m_usual);
     game_entities().delete_later(*entity);
 }
@@ -297,11 +307,18 @@ void CFrozenComponent::step(float delta) {
         }
         case State::kInFrame: {
             show_melting(m_seconds > 0 ? share_of(m_for, m_seconds) : 1);
+            static const StringId kMelts("generic/ice_unfreeze_02.wav");
+            if (!sound_is_heard(m_melts) && !crt::lt_or_nan(m_for, canonical(m_seconds - 1.0f))) m_melts = sound_of(*entity, kMelts, {.volume = 0.9f, .near = 200, .far = 1150, .pitch = 1.3f, .loops = true});
             // A model that doesn't tremble begins to, also when the time is over already. So it thaws in the first step after that time in which its model still trembles.
             auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
             const float shakes_for = its ? its->m_shakes_for : 0, by = its ? its->m_shakes_by : 0;
             if (shakes_for > 0 && by > 0 && !crt::gt_or_nan(canonical(m_seconds - shakes_for), m_for) && model && !crt::gt_or_nan(model->m_shakes_for, 0)) model->shake(shakes_for, by);
-            else if (!crt::gt_or_nan(m_seconds, m_for)) burst(), set_state(State::kNot, false);
+            else if (!crt::gt_or_nan(m_seconds, m_for)) {
+                burst();
+                static const StringId kBursts("weapons/ice_explode_02.wav");
+                sound_of(*entity, kBursts, {.volume = 0.3f, .near = 400, .far = 1900, .pitch = 2});
+                set_state(State::kNot, false);
+            }
             break;
         }
         case State::kThawsAtOnce:

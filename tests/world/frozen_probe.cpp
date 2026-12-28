@@ -37,6 +37,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -126,6 +127,7 @@ int main() {
     CCollisionComponent& colliders = *new CCollisionComponent;
     CModelUpdaterComponent& model = *new CModelUpdaterComponent;
     CAnimationComponent& animation = *new CAnimationComponent;
+    SoundsNoted& sounds = *new SoundsNoted;
     AnimationTree& tree = *new AnimationTree(*new AnimationTreeFile(StringId("made up")));
     CAnimatedNode* const nodes[] = {new CAnimatedNode, new CAnimatedNode};
     Action* const plays[] = {new Action(1), new Action(1)};
@@ -192,7 +194,7 @@ int main() {
             const uint32_t how = words.next();
             moves = how & 8 ? static_cast<CEnemyMovement*>(&side_moves) : &any_moves;
             entity.ways = {};
-            entity.ways[size_t(Way::kFrozen)] = part.get(), entity.ways[size_t(Way::kAI)] = &ai;
+            entity.ways[size_t(Way::kFrozen)] = part.get(), entity.ways[size_t(Way::kAI)] = &ai, entity.ways[size_t(Way::kAudio)] = &sounds;
             if (how & 1) entity.ways[size_t(Way::kAnimation)] = &animation;
             if (how & 2) entity.ways[size_t(Way::kMovement)] = moves;
             if (how & 2 && how & 16) entity.ways[size_t(Way::kEnemyMovement)] = moves;
@@ -280,7 +282,9 @@ int main() {
         }
         std::printf("nodes");
         for (const CAnimatedNode* const node : nodes) std::printf(" %x %x", bits(node->m_playing.m04), bits(node->m_playing.m10));
-        std::puts("\n.");
+        std::puts("");
+        say_sounds();
+        std::puts(".");
         std::fflush(stdout);
     }
     std::_Exit(0);

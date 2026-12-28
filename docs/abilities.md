@@ -75,7 +75,7 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 
 - **Of the Lightning Armor:** what it does to a swarm of the parabites' kind (their controller's +0x8C; [area2.md](area2.md)), and a reserve of Aeion that would count too (0x5BD534).
 
-- **The sounds:** charging, breaking off, going off, and a Metroid's scream in the distance, now and then while the blocks are shown (0x4A48E0). The scream draws a random number, which ours doesn't.
+- **A Metroid's scream** in the distance, now and then while the blocks are shown (0x4A48E0). It draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).

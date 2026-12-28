@@ -10,6 +10,7 @@
 #include "game/collision/space.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
@@ -74,7 +75,9 @@ void CRockIcicleAIComponent::step(float delta) {
     const float above = canonical(entity->place.place().y - m_ground.y);
     if (!m_landed && plane::whole(canonical(above - m_half_height)) <= kNear) {
         m_landed = true;
-        crt::random();                               // which of the two sounds
+        static const StringId kFirst("actors/rockicicle/rockicicle_in_01.wav"), kSecond("actors/rockicicle/rockicicle_in_02.wav");
+        const float drawn = canonical(static_cast<float>(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+        sound_of(*entity, drawn >= 0.5f ? kSecond : kFirst, {.volume = 1, .near = 200, .far = 1150, .pitch = 1, .ends_with_entity = false});
     }
     if (plane::whole(above) <= kNear) breaks(*entity);
 }

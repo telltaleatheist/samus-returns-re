@@ -1,6 +1,7 @@
 // The statue that Samus gives the Metroids' DNA to, as a thing that she uses: it takes one after another, and with the last that it wants the pool drains. docs/seal.md
 #pragma once
 #include "game/base/string.h"
+#include "game/sound/sound_id.h"
 #include "game/world/usable_component.h"
 
 namespace msr::game {
@@ -27,7 +28,7 @@ class CCharClassMetroidDNAUsableComponent : public CCharClassUsableComponent {
     StringId m_waits_after;                          // +0xC0, what she does as it is over; m_use_idle once it has all
 };
 
-// vtable 0x006DBA7C. Left out: its sounds (0x00593378, 0x005933E0, 0x001CF684); and that the lower screen shows where the next
+// vtable 0x006DBA7C. Left out: that the lower screen shows where the next
 // Metroid is while it wants more (0x00335BF4, 0x00335B40), for which nothing is found here, as where the original has nothing left to show;
 // and with that its camera meanwhile (in 0x003F488C).
 class CMetroidDNAUsableComponent : public CUsableComponent {
@@ -94,7 +95,8 @@ class CMetroidDNAUsableComponent : public CUsableComponent {
     StringId m_receive_effect{"receive"};            // +0x258
     StringId m_left_eye_glow{"liteyesa"};            // +0x25C; nothing found reads these two
     StringId m_right_eye_glow{"liteyesb"};           // +0x260
-    // +0x264 not kept, 12 bytes: its settings once more, and the sound that plays
+    // +0x264 not kept, 4 bytes: its settings once more
+    sound::SoundId m_sound = 0;                      // +0x268, while it takes
 };
 
 // Samus came to the level's seal: that is the one she needs DNA for from now on, and so much, unless it has some or another is; and it is found. False without an entity of that name.

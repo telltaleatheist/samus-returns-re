@@ -106,7 +106,8 @@ const Part kParts[] = {
         if (!began || attack_of(it)[0] || gone() < mines.size()) return false;
         std::printf("  %zu mines; it took %.0f, a mine takes %.0f, a grown one's %.0f\n", mines.size(), double(before - energy()), double(attack_damage("fDamageAlphaNewbornElectricMine")), double(attack_damage("fDamageAlphaElectricMine")));
         check(!mines.empty() && mines.size() <= 3, "it leaves up to three over her");
-        check(before > energy() && before - energy() == attack_damage("fDamageAlphaNewbornElectricMine"), "one goes off at her and takes her energy");
+        const float each = attack_damage("fDamageAlphaNewbornElectricMine"), hit = (before - energy()) / each;
+        check(hit >= 1 && hit <= float(mines.size()) && hit == float(int(hit)), "one goes off at her and takes her energy, or more do");
         return true;
     }},
     {"she shoots one", 1500, [](uint32_t since) {

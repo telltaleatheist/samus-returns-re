@@ -10,7 +10,9 @@
 #include "game/graphics/model_object.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -60,10 +62,17 @@ void CDoorShieldLifeComponent::pre_begin_play() {
     its->m_object.m_item->set_mix_color(0, 0, {m_tint == Tint::kGreen ? 0.0f : 1.0f, m_tint == Tint::kRed ? 0.0f : 1.0f, 0.0f, 1.0f});
 }
 
-// Left out: its hum, by its tint (0x003C6664).
 void CDoorShieldLifeComponent::begin_play() {
     CItemLifeComponent::begin_play();
     if (g_game) player_is_reset(g_game->m_board);
+    if (!entity->is_going) hum();
+}
+
+void CDoorShieldLifeComponent::hum() {
+    static const StringId kHum("props/doorchargecharge/missiledoor_hum.wav");
+    if (sound_is_heard(m_hums) || m_tint == Tint::kNone) return;
+    const bool is_green = m_tint == Tint::kGreen;
+    m_hums = sound_of(*entity, kHum, {.volume = is_green ? 0.5f : 0.4f, .near = 400, .far = 1200, .pitch = is_green ? 1.3f : 1.0f, .loops = true, .ends_far_off = false});
 }
 
 void CDoorShieldLifeComponent::player_is_reset(Blackboard& kept) {
@@ -100,7 +109,6 @@ void CDoorShieldLifeComponent::keep_broken() {
     if (g_game) g_game->m_board.set(section_of_level(), m_was_broken, true);
 }
 
-// Left out: that its hum ends (0x005933E0).
 HitResult CDoorShieldLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt) return HitResult::kNothing;
     if (hit.m_kinds & kPowerBomb) hit.m_damage = m_life;
@@ -112,6 +120,7 @@ HitResult CDoorShieldLifeComponent::hit(Hit& hit) {
     const bool hurt = breaks(hit);
     if (is_broken()) {
         keep_broken();
+        end_sound(*entity, m_hums, 0.5f);
         if (g_minimap) g_minimap->cover_breaks(entity->place.place(), hit.m_contact.m_at.x, true);
     }
     return hurt ? HitResult::kHurt : HitResult::kNothing;
@@ -128,19 +137,25 @@ Passes CDoorShieldLifeComponent::lets_through(uint32_t kinds, const Collider* to
     return colliders && colliders->kind_of(*touched) == (is_wave ? kShield : kBody) ? Passes::kUnmet : Passes::kNo;
 }
 
-// A rule that it was given may take the hit instead. Left out: its two sounds (0x001B1CA8).
+// A rule that it was given may take the hit instead.
 bool CDoorShieldLifeComponent::breaks(Hit& hit) {
     if (CItemLifeComponent::breaks(hit)) return true;
     if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && m_hurt_effect_for > 0) effects->show_hurt(m_hurt_effect_for);
     const float before = m_life;
     lose_to(hit);
+    const auto sound = [this](const String& file) {
+        static const StringId kLimit("DEFAULT");
+        if (file.length()) begin_sound_at({.file = StringId(file.c_str()), .limited_as = kLimit}, entity->place.place(), 300, 3000);
+    };
     if (m_most <= 0 || (before > 0 && m_life <= 0)) {
+        sound(m_end_sound);
         if (CComponent* const colliders = entity->way(Way::kCollision)) colliders->enable(false);
         const float seconds = start_action(*entity, "death") ? 1.0f : 0.5f;
         const auto* const its = settings && is_a(*settings, &CCharClassDoorShieldLifeComponent::s_class) ? static_cast<const CCharClassDoorShieldLifeComponent*>(settings) : nullptr;
         if (its && its->m_goes_after > 0) m_goes_in = its->m_goes_after;
         else go(seconds);
     } else if (before > 0 && m_life > 0) {
+        sound(m_hurt_sound);
         if (!start_action(*entity, "impacta")) start_action(*entity, "impactb");
     }
     return true;

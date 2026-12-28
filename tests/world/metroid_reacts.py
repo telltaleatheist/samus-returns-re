@@ -3,8 +3,8 @@
 is hurt (0x30C4D0 with 0x30A1B4, 0x5AD888), how that and its speed after a hit go by (0x30BF84 with 0x309F34, 0x30B9F4), and what a Super Missile does to either, by the room that is left along its path
 (0x30CA44, 0x3141A8 with 0x5A22F8, 0x5C4300, 0x5C407C, 0x5C4768, 0x5C4574). Hits, numbers, places and paths are drawn, also what its action says and which actions may start.
 
-Stood in for, but for what alpha_mines has: what every boss does when it is hurt and in a step (0x2E97EC, 0x391AC0), the ground and the arena's layers in that step (0x20B438, 0x30A830; `alpha_ai` has them), sounds
-(0x593378, 0x5933E0, 0x2D2150), and the flying pieces of ice (0x26D768). Not compared: effects, the color and the script's two calls, which `metroids_react_in_play` sees; the actions that an action names instead.
+Stood in for, but for what alpha_mines has: what every boss does when it is hurt and in a step (0x2E97EC, 0x391AC0), the ground and the arena's layers in that step (0x20B438, 0x30A830; `alpha_ai` has them), and
+whether its own sound is heard (0x2D2150), and the flying pieces of ice (0x26D768). Not compared: effects, the color and the script's two calls, which `metroids_react_in_play` sees; the actions that an action names instead.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -17,9 +17,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alpha_mines  # noqa: E402
 import alpha_ram  # noqa: E402
+import sounds_noted  # noqa: E402
 from alpha_mines import S0, bits, byte, f, guest, now, only, out, real, room, uc, word  # noqa: E402
 
-NAMES = {0x7210FC: b"core", 0x721100: b"head", 0x721104: b"Alpha Allow Missile Stagger", 0x721108: b"dodge", 0x72110C: b"Alpha Tweak Dodge Action", 0x721114: b"stagger", 0x721118: b"staggercorner",
+NAMES = {0x708230: b"", 0x721120: b"generic/freezed_bosses_loop.wav", 0x721124: b"actors/alpha/alpha_loop.wav", 0x7210FC: b"core", 0x721100: b"head", 0x721104: b"Alpha Allow Missile Stagger", 0x721108: b"dodge", 0x72110C: b"Alpha Tweak Dodge Action", 0x721114: b"stagger", 0x721118: b"staggercorner",
          0x72111C: b"Alpha Ignore Super Missile Reaction", 0x721128: b"frozenimpact", 0x72112C: b"Alpha Tweak Frozen Impact Anim", 0x721130: b"icemodel", 0x721134: b"iceparticles", 0x708DC4: b"stagger",
          0x708F18: b"unfreeze", 0x708304: b"Flying", 0x708364: b"FX Control", 0x708F08: b"Tweak Motion Speed", 0x72C6C0: b"Gamma Ignore Damage", 0x72C670: b"core", 0x72C674: b"mouth", 0x72C678: b"neck", 0x72C67C: b"chin",
          0x72C680: b"back", 0x72C69C: b"Gamma FX Mouth", 0x72C66C: b"Gamma Ignore Super Missile Reaction", 0x72C6B4: b"airstagger", 0x72C6B8: b"airstaggercorner"}
@@ -40,7 +41,7 @@ def thrown():
     return 0
 
 
-STANDS = {**alpha_mines.STANDS, **{each: lambda: 0 for each in (0x2E97EC, 0x391AC0, 0x20B438, 0x30A830, 0x5933E0, 0x26D768, 0x20F0F0)}, 0x593378: none, 0x2D2150: none, 0x203F0C: thrown}
+STANDS = {**alpha_mines.STANDS, **{each: lambda: 0 for each in (0x2E97EC, 0x391AC0, 0x20B438, 0x30A830, 0x26D768, 0x20F0F0)}, 0x2D2150: none, 0x203F0C: thrown, **sounds_noted.STANDS}
 for each in (0x30B9F4, 0x309F34, 0x30A1B4, 0x5AD888):         # the original's own
     STANDS.pop(each, None)
 
@@ -138,7 +139,7 @@ class Original(alpha_mines.Original):
         else:
             return super().do(what, *given)
         self.state()
-        done = out[:]
+        done = out + sounds_noted.said()
         out.clear()
         return done
 
@@ -188,7 +189,7 @@ def main():
     for _ in range(int(os.environ.get("ROUNDS", 40))):
         _, walls = alpha_ram.level(rng)
         now["motion"] = [0, 0, 0]
-        send("new")
+        send("new"), send("hear")
         theirs = Original(walls)
         before = []
         for line in requests(rng):
@@ -201,7 +202,7 @@ def main():
                 found[" ".join(words[:2]) if words[0] in ("starts", "ice", "answers") else words[0]] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {before[-6:]}\n  original " + "\n           ".join(wanted) + "\n  ours     " + "\n           ".join(got))
-    for case in ("ice 0", "ice 1", "ice 2", "thrown", "answers 0", "answers 1", *(f"starts '{each}'" for each in ACTIONS)):
+    for case in ("sound", "stops", "ice 0", "ice 1", "ice 2", "thrown", "answers 0", "answers 1", *(f"starts '{each}'" for each in ACTIONS)):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['thrown']} times thrown, " + ", ".join(f"{found[chr(39).join(('starts ', each, ''))]} {each}" for each in ACTIONS))

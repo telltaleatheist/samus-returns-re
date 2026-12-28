@@ -237,7 +237,7 @@ A fan (`CBombFanComponent`, `src/game/world/bomb_fan.h`) does nothing to Samus. 
   the more the nearer the bomb is, and one to its middle. The bomb's time begins anew in each step, so **it never goes off** while it is drawn in.
 - **At the fan** (0x30E174) the bomb is deleted, the fan's script hears "OnBombSwallowed", and an effect is fired, another one for a power bomb.
 
-**Left out:** its sound (0x593378, 0x20EEBC). What the levels' scripts do when a bomb was swallowed wasn't looked at.
+What the levels' scripts do when a bomb was swallowed wasn't looked at.
 
 ## How it is checked
 

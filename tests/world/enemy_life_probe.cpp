@@ -20,6 +20,7 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/tunables/enemy_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
@@ -33,6 +34,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/player_info.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -153,6 +155,11 @@ int main() {
     hers.ways[size_t(Way::kLife)] = &her_life;
     entity.ways[size_t(Way::kModelUpdater)] = &looks;
     std::unique_ptr<Told> part;
+    SoundsNoted sounds;
+    CCharClassAbilityComponent abilities;
+    CAbilityComponent hers_are;
+    abilities.name = StringId("ABILITY"), abilities.m_kill_effect = StringId("kill effect"), abilities.m_kill_sound = StringId("kill.wav");
+    hers_are.entity = &hers, hers_are.settings = &abilities, hers.parts.append(&hers_are);
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
         const std::string what = words.text();
@@ -177,6 +184,8 @@ int main() {
         } else if (what == "around") {           // what there is of it and of her, how it stands, the tags and actions
             const uint32_t how = words.next();
             entity.ways[size_t(Way::kCollision)] = how & 1 ? &colliders : nullptr;
+            entity.ways[size_t(Way::kAudio)] = &sounds;
+            hers_are.settings = how & 1024 ? &abilities : nullptr;
             its_moves = how & 128 ? static_cast<CCharacterMovement*>(&side_moves) : &any_moves;
             entity.ways[size_t(Way::kMovement)] = how & 2 ? its_moves : nullptr;
             entity.ways[size_t(Way::kAnimation)] = &animation;
@@ -247,6 +256,7 @@ int main() {
             hit.m_contact.m_at = {words.real(), 5, 6}, hit.m_contact.m_toward = {words.real(), 7, 8};
             const HitResult result = part->hit(hit);
             say_effects();
+            say_sounds();
             std::printf("answers %d %x %x %x %d\n", int(result), bits(hit.m_damage), bits(hit.m6C), bits(hit.m70), hit.m_turned);
         } else if (what == "step") {
             part->step(words.real());

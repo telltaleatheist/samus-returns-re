@@ -63,9 +63,7 @@ file (`AddDamageSource`, [life.md](life.md)).
 ## What isn't ported
 
 - **Its colors and glow** (0x32DB00, 0x32E0B0, and their parts of 0x32D110, 0x32F204, 0x32F580, 0x32C7E0, 0x32CF70, 0x32C270 and 0x32C0A4), and an overcharged one's particles (0x2657FC, 0x266208, 0x17C6B0). So doors for different weapons look alike.
-- **Its sounds**: opening and closing (0x593378, 0x32EDA0, 0x32C204, 0x32C3EC with 0x20EEBC) and that of a shot that doesn't open it (0x1B1CA8).
 - **The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
-- **Of a shield:** its hum (0x3C6664, 0x5933E0) and its sounds when it is hurt and when it breaks (0x1B1CA8).
 
 ## How it is checked
 

@@ -135,6 +135,21 @@ can't be hurt (+0x80). Each begins one sound of a few, drawn by chance, at that 
 - **Three shots at once** (the Beam Burst) have five sounds of their own for walls and for whom they hurt (0x254360).
 - **A missile that is kept off** knocks twice in the same step: as it begins to bounce (0x2F43F0) and as the gun hears of it (0x36C5AC).
 
+## What the code asks for besides
+
+Most of what creatures and things sound like is in their actions. These ask in their code:
+
+- **Who is hurt:** by spikes, one of two sounds of pain (0x2C19B8). The same function tells the scripts of a hit, of fire at most once a second.
+- **An alarm on Samus** while a tsumuri's gas hurts her: as loud everywhere, and gone a tenth of a second after the next hit should have come (0x3BD0D0, 0x3BCF58). The gas itself hums, with numbers that its script may give (0x2E09AC).
+- **Ice:** a loop in a creature's last second in it, and one of two as it breaks (0x2EFB20, [freezing.md](freezing.md)); on an Alpha a loop for as long as it is frozen, while its own goes slower (0x30A1B4, 0x309F34).
+- **A boss that a missile hits** cries out a tenth of a second later: by a chance of its settings, one of two (0x2E97EC, in 0x2E941C; [alpha.md](alpha.md)).
+- **Blocks,** as they break, one of four, and as they come back, one of two (0x180FC4). Every second one is a little higher.
+- **Doors** with fire about them, open and shut each their own; a shot that opens nothing; a shield's hum, by its color (0x32EDA0, 0x32F580, 0x3C6664).
+- **What she uses:** the ship, a save station, the places that fill her up, a Teleport Station as it is found, the seal and its pool ([smart-objects.md](smart-objects.md), [seal.md](seal.md)). A sound that goes on begins only if it isn't heard yet, and ends with the use.
+- **What lies there to take:** an item hums (0x346F48). A drop is heard as it is taken, unless one before it still is (0x14DADC), and all that fly to her share one hum. Its loudness is 0.2, or how long her beam has charged, and it is higher by as much (0x14DC4C).
+- **The Scan Pulse:** charging, breaking off, and a hum while the blocks are shown, which goes quiet with them (0x38DCFC, 0x38E030, 0x38EE3C).
+- **Her laser,** as it finds someone, and again every 0.43 seconds while it does (0x29F608).
+
 ## The wallfires' sounds
 
 - **By their actions:** opening, closing, the start of the flame, the flame itself, and two for the end.
@@ -287,8 +302,8 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
 - A cutscene's music and the sounds of the surroundings: 0x1657E0, 0x16477C, the actions 67, 82, 244 and 237.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
-- The calls in the code of creatures, doors, stations and what lies there to take: each is "Left out" at its place.
-- Of Samus: what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, her abilities but the Lightning Armor, the aim that finds a creature, and spikes (0x2C19B8).
+- The Metroid's scream that answers a Scan Pulse (0x4A48E0), and the ball's jump out of oil (0x5A9C7C, in 0x2CB7B0).
+- Of Samus: what goes on while she spins with the Screw Attack (0x74AD54), the burst ability of the beams, the Spider Boost, and her abilities but the Lightning Armor and the Scan Pulse.
 - A rumble or a named sound that a cutscene ends with.
 
 ## Tests
@@ -306,6 +321,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `music_loop`: the title's music from the player's dump past its loop, as measured above; `music_loop_probe <piece> ...` for others.
 - `music_functions`: what the scripts' functions tell the keeper, the streams and the level's music, 700 drawn scripts.
 - `gun_sounds`: 6,000 drawn hits of the seven guns, on nobody, on creatures of each class, on doors and other things: what each side asks for. That the gun hears of each hit, and where, is in `shots`, `shots_hurt`, `shots_into_blocks`, `missiles_among_shapes`, `missiles_hurt` and `missiles_into_blocks`.
+- What the rest asks for is compared by the test of each: file, loudness, distances, pitch and whether it goes on (`tests/world/sounds_noted.py`). So for Samus and the ball in `ball_rolls`, `spider_ball`, `moves_in_water` and those of `samus_walks.py`, where the four that go on as it rolls aren't.
 - `audio_component`: 10,000 drawn calls of an entity's part, on the original's whole player.
 - `sound_player`: 6,000 drawn calls to the original's whole player and to ours: effects loaded, begun, moved, faded, ended and unloaded, groups, the ear, steps.
   After each, all that either keeps is compared, and what each voice was told: its state, volume, sides, pitch and filter. How far a voice has played, the

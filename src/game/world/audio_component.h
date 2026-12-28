@@ -33,7 +33,7 @@ class CAudioComponent : public EntitySounds {        // @ 0x002D0E40
     // Those that end as its action does, or as it goes itself; with neither, all. @ 0x00181B78
     void stop_those(bool with_action, bool with_entity);
     void stop_all();                                                 // at once, and it knows of none any more. @ 0x002D0EE4
-    sound::SoundId heard(const StringId& sound) const;               // the first of that file, to change it; 0: none is heard. @ 0x002D2150
+    uint32_t heard(const StringId& sound) const override;
 
     enum Flag : uint32_t { kLoops = 1, kFollows = 2, kWithAction = 4, kWithEntity = 8, kEndsFarOff = 16 };
     struct Playing {                                 // 0x4C bytes
@@ -74,11 +74,14 @@ struct ItsSound {
     float volume, near, far, pitch;
     float fade_in = 0;
     bool loops = false, ends_with_action = false;
+    bool follows = true, ends_with_entity = true, ends_far_off = true;
     const StringId* group = nullptr;                 // null: "DEFAULT"
 };
-// Which it is from now on; 0: none. One that loops ends as the entity goes. @ 0x00593378
+// Which it is from now on; 0: none. @ 0x00593378
 sound::SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& how);
 void end_sound_of(const CEntity& entity, const StringId& file, float fade_out);   // @ 0x0020EEBC
+// That one, if it is still heard, and then it is forgotten which it was. Asks 0x005933E0
+void end_sound(const CEntity& entity, sound::SoundId& which, float fade_out);
 // One of so many, each as likely.
 const StringId& any_of(std::initializer_list<const StringId*> files);
 // The same of an entity's part, if it has one. @ 0x0019B834

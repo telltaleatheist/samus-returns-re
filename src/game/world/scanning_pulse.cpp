@@ -14,10 +14,12 @@
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_looks.h"
 #include "game/minimap/minimap.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/engine/game_steps.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -135,11 +137,13 @@ void CAbilityScanningPulse::lay_on(HeldEffect* effect, CEntity* whom) {
 void CAbilityScanningPulse::begin_charging() {
     CAbility::begin_charging();
     if (g_minimap) g_minimap->begin_wave();
-    if (!m_charge) return;
-    m_charge->set_on(true);
-    m_charge->set_shown(true);
-    m_charge->m_object.restart();
-    lay_on(m_charge, &whose());
+    if (m_charge) {
+        m_charge->set_on(true);
+        m_charge->set_shown(true);
+        m_charge->m_object.restart();
+        lay_on(m_charge, &whose());
+    }
+    sound_of(whose(), numbers().charge_play_sound, {.volume = 1, .near = 500, .far = 2000, .pitch = 1});
 }
 
 void CAbilityScanningPulse::step_charging(float delta) {
@@ -156,9 +160,9 @@ void CAbilityScanningPulse::step_charging(float delta) {
 void CAbilityScanningPulse::end_charging() {
     const bool is_done = m_states.soon() == kActive;
     if (!is_done && m_charge) m_charge->set_on(false), show_on_her();
-    if (!g_minimap) return;
-    if (is_done) g_minimap->wave_is_done();
-    else g_minimap->end_wave(false);
+    if (!is_done) sound_of(whose(), numbers().charge_cancel_sound, {.volume = 1, .near = 500, .far = 2000, .pitch = 1.3f});
+    if (g_minimap) is_done ? g_minimap->wave_is_done() : g_minimap->end_wave(false);
+    if (!is_done) end_sound_of(whose(), numbers().charge_play_sound, 0.5f);
 }
 
 void CAbilityScanningPulse::begin_active() {
@@ -236,11 +240,14 @@ void CAbilityScanningPulse::find_blocks() {
             if (item->m_block && item->m_block->m_state < BlockState::kBroken) take(*item->m_block);
 }
 
-// Left out: its sound.
 void CAbilityScanningPulse::show_blocks() {
     m_blocks.clear();
     find_blocks();
-    PictureGroup* const all = m_blocks.empty() ? nullptr : pictures();
+    if (m_blocks.empty()) return;
+    const CrossingFade fade = crossing_fade();
+    if (static const StringId kShows("generic/scanpulse_ok.wav"); !cutscene_is_playing() && !fade.runs && !fade.is_out && !sound_is_heard(m_sound))
+        m_sound = begin_sound({.file = kShows, .volume = 0.6f, .repeats = true});
+    PictureGroup* const all = pictures();
     if (!all) return;
     all->turn(true);
     for (size_t i = 0; i < m_blocks.size(); ++i) {
@@ -264,12 +271,15 @@ void CAbilityScanningPulse::step_blocks(float delta) {
     if (!(m_shows_for > 0)) return;
     const float before = m_shows_for;
     m_shows_for = canonical(m_shows_for - delta);
+    if (m_shows_for > 0 && sound_is_heard(m_sound)) set_sound_loudness(m_sound, canonical(m_shows_for / numbers().discovered_tiles_time));
     if (PictureGroup* const all = m_shows_for > 0 && !m_blocks.empty() ? pictures() : nullptr) {
         const bool ends = before >= kFades && m_shows_for < kFades;
+        size_t gone = 0;
         for (size_t i = 0; i < m_blocks.size(); ++i) {
-            if (m_blocks[i] && !is_still_hidden(*m_blocks[i])) all->m_pictures[i].m_shown = false;
+            if (m_blocks[i] && !is_still_hidden(*m_blocks[i])) all->m_pictures[i].m_shown = false, ++gone;
             else if (ends) all->m_pictures[i].fade(kFades, full_color().all, last_color().all, false, true);
         }
+        if (gone == m_blocks.size()) end_loop();
     }
     const SubAreaState* const now = g_sub_areas ? g_sub_areas->now() : nullptr;
     if (!now) return;
@@ -308,6 +318,10 @@ void CAbilityScanningPulse::blocks_have_turned(BlockGroup& group, bool on) {
     }
 }
 
+void CAbilityScanningPulse::end_loop() {
+    if (sound_is_heard(m_sound)) stop_sound(m_sound), m_sound = 0;
+}
+
 void CAbilityScanningPulse::drop_blocks() {
     m_blocks.clear();
     if (PictureGroup* const all = pictures()) all->turn(false);
@@ -321,6 +335,7 @@ void CAbilityScanningPulse::left() {
 void CAbilityScanningPulse::hide(bool at_once) {
     m_shows_for = 0;
     drop_blocks();
+    end_loop();
     if (g_minimap) g_minimap->stop_wave_clock();
     if (m_place_effect) m_place_effect->set_on(false);
     if (!m_her_effect) return;

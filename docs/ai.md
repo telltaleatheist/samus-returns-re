@@ -184,8 +184,6 @@ It hangs from the ceiling until Samus is in the shape of its spawn point. A seco
 - **Its top,** by which it hangs, can hurt and be hit only once it is more than 75 below its spawn point (0x3AF96C).
 - **A blow** always hits it, and if it dies of that it is as by a counter in time (0x5C86F8).
 
-Left out: the one of two sounds that it lands with.
-
 What the trees of these two ask and no other's does is in `src/game/behavior/target_conditions.h`:
 
 | node | what it asks |

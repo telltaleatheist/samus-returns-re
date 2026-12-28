@@ -16,7 +16,9 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -78,9 +80,16 @@ void CPickableComponent::set_params(MemoryStream& given) {
 void CPickableComponent::renew() {
     CComponent::renew();
     m_living_time = -1.0f;
+    static const StringId kHums("generic/pickableammoloop.wav");
+    if (!sound_is_heard(m_hums)) m_hums = sound_of(*entity, kHums, {.volume = 1, .near = 500, .far = 2000, .pitch = 1, .fade_in = 1, .loops = true});
 }
 
-void CPickableComponent::put_away() { show_whole(1.0f); }
+void CPickableComponent::put_away() {
+    fade_out();
+    show_whole(1.0f);
+}
+
+void CPickableComponent::fade_out() { fade_sound_out(m_hums, 0.25f, 0); }
 
 void CPickableComponent::show_whole(float alpha) {
     static const StringId kMaterial("Material");
@@ -98,11 +107,11 @@ void CPickableComponent::step(float delta) {
     CEntity* const player = game_entities().m_player.get();
     if (!player) return;
     if (const auto* const input = static_cast<const CInputComponent*>(player->way(Way::kInput)); input && input->m_is_deaf) return;
-    if (touch(*entity, *player)) return taken(*player);
+    if (touch(*entity, *player)) return taken(*player), fade_out();
     if (!(m_living_time > 0)) return;
     m_living_time = canonical(m_living_time - delta);
     if (std::bit_cast<int32_t>(m_living_time) <= std::bit_cast<int32_t>(1.0f)) show_whole(m_living_time <= 0 ? 0.0f : m_living_time);
-    if (m_living_time <= 0) game_entities().delete_later(*entity);
+    if (m_living_time <= 0) game_entities().delete_later(*entity), fade_out();
 }
 
 int32_t CPickableComponent::call(FunctionCall& given) {

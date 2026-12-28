@@ -4,6 +4,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/sound/sound_id.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/trail_attack.h"
 #include "game/world/trail_collision.h"
@@ -76,12 +77,13 @@ class CTsumuriAttackComponent : public CAIAttackComponent {
     float m_not_for = 0;                             // +0x1F0, seconds until it hurts again; goes on only while it touches her
     float m_dies_in = 0;                             // +0x1F4
     float m_gone_in = -1.0f;                         // +0x1F8
-    // +0x1FC not kept, 8 bytes: its sound, on her
+    sound::SoundId m_alarm = 0;                      // +0x1FC, on her
     bool m_harms = false;                            // +0x204, and the scripts know that
     const CCharClassTsumuriAttackComponent* m_its_own = nullptr;   // +0x208
 
  private:
-    void tell_harm();                                // @ 0x003BD0D0, without its sound, as the next
+    void tell_harm();                                // @ 0x003BD0D0
+    void sound_alarm();                              // on her, until some time after the last hit
     void tell_harm_ended();                          // not while something else goes on harming her. @ 0x003BCF58
 };
 

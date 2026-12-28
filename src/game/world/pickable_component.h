@@ -4,6 +4,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/sound/sound_id.h"
 #include "game/world/component.h"
 
 namespace msr::game {
@@ -11,7 +12,7 @@ namespace msr::game {
 enum class BlockKind : uint8_t;
 struct Block;
 
-// vtable 0x006D2484. Left out: the sound that it makes as long as it lies there (0x00346F48, 0x00346EB8).
+// vtable 0x006D2484.
 class CPickableComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x58;
@@ -33,11 +34,12 @@ class CPickableComponent : public CComponent {
     // +0x34 not kept, 4 bytes: a second one, which no function of the class reads
     float m_living_time = -1.0f;                     // +0x38, seconds until it is gone, fading in the last; 0 or less: it stays
     StringId m_effect;                               // +0x3C
-    // +0x40 not kept, 8 bytes: a handle to its sound
+    sound::SoundId m_hums = 0;                       // +0x40
     // +0x48 not kept, 8 bytes: an object and its function that says whether it may be taken; nothing ported sets it
     // +0x50 not kept, 8 bytes: the same, told that it was taken
 
  protected:
+    void fade_out();                                                 // its sound. @ 0x00346EB8
     void show_whole(float alpha);                                    // how much is seen of it. In 0x00347120 and 0x00347248
 };
 

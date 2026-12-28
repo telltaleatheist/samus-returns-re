@@ -698,7 +698,6 @@ void block_has_changed(const Block& block, BlockState from, bool quiet) {
                 break;
             }
     show_block_change(block, from, quiet);
-    if (block.m_state != BlockState::kCovered) leave_out("the sounds of a block that changes (0x00180FC4)");
 }
 bool block_may_come_back(const Block& block) {
     const CEntity* const player = game_entities().m_player.get();

@@ -7,16 +7,19 @@
 #include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/movement.h"
+#include "game/world/script_component.h"
 #include "game/world/spawn_point.h"
 
 namespace msr::game {
@@ -166,6 +169,18 @@ HitResult CLifeComponent::lose_to(const Hit& hit) {
     if (m_keeps_last && m_life <= 0) m_life = 1.0f;
     if (before > 0 && m_life <= 0) lost_all(before, hit);
     return result;
+}
+
+// Fire that goes on hurting Samus is told of once a second.
+void CLifeComponent::tell_hurt(const Hit& hit, bool to_script) {
+    static const StringId kFirst("levels/spikes_pain_01.wav"), kSecond("levels/spikes_pain_02.wav");
+    CScriptComponent* const script = to_script ? script_of(*entity) : nullptr;
+    if (script && *m_when_hurt.c_str()) script->call_own(m_when_hurt.c_str(), {hit.m_by ? hit.m_by->name.c_str() : "", hit.m_damage});
+    if (hit.m_effect == HitEffect::kFire && game_entities().m_player.get() == entity) {
+        if (std::bit_cast<int32_t>(canonical(g_game->m_game_time - m_hurt_at)) < std::bit_cast<int32_t>(1.0f)) return;
+        m_hurt_at = g_game->m_game_time;
+    }
+    if (hit.m_kinds & kSpikes) sound_of(*entity, any_of({&kFirst, &kSecond}), {.volume = 1, .near = 200, .far = 1500, .pitch = 1});
 }
 
 void CLifeComponent::tell_point() {

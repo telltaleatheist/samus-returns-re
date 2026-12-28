@@ -3,6 +3,7 @@
 #include "game/engine/game_object.h"
 #include "game/graphics/held_effect.h"
 #include "game/reflection/declare.h"
+#include "game/world/audio_component.h"
 #include "game/world/fx_component.h"
 
 namespace msr::game {
@@ -53,7 +54,16 @@ bool CLifeRechargeComponent::can_be_used() const {
     return !is_life_full();
 }
 
-void CAmmoRechargeComponent::player_uses_it() { show_effects(*this); }
-void CLifeRechargeComponent::player_uses_it() { show_effects(*this); }
+void CAmmoRechargeComponent::player_uses_it() {
+    static const StringId kFills("props/ammorecharge/ammo_recharge.wav");
+    show_effects(*this);
+    sound_of(*entity, kFills, {.volume = 1, .near = 5000, .far = 50000, .pitch = 1});
+}
+
+void CLifeRechargeComponent::player_uses_it() {
+    static const StringId kFills("props/energyrecharge/energy_recharge.wav");
+    show_effects(*this);
+    sound_of(*entity, kFills, {.volume = 1, .near = 5000, .far = 50000, .pitch = 1});
+}
 
 }  // namespace msr::game

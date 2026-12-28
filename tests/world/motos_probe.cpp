@@ -33,6 +33,7 @@
 #include "game/world/rock_icicle.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/spawn_point.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -152,6 +153,7 @@ int main() {
     LevelShapes level;
     ScenarioEntities scenario{game_entities()};
     std::unique_ptr<Creature> now;
+    SoundsNoted sounds;
     CAIComponent* ai = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -277,7 +279,9 @@ int main() {
             std::printf("ground %x %x %x %x %d\n", bits(at.x), bits(at.y), bits(at.z), bits(now->icicle.m_half_height), now->icicle.m_landed);
         } else if (what == "falls") {
             crt::seed_random(words.next());
+            now->icicle.entity->ways[size_t(Way::kAudio)] = &sounds;
             now->icicle.step(0);
+            say_sounds();
             std::printf("lands %d %d %x\n", now->icicle.m_landed, top.m8A, uint32_t(crt::random()));
         } else if (what == "meets") {
             now->icicle.met({});

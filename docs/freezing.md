@@ -87,7 +87,6 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 
 ## Left out
 
-- **Its sounds** (0x593378), and their end (in 0x2EFB20).
 - **Those that differ:** what a Metroid does as it thaws (its AI's vtable +0x138, 0x36A5F0); the glowfly's part (0x785F6C), which doesn't freeze while its AI's +0x8E0 is set (0x3B7590); the nodes `CSetAnimationForImpact` (0x28D038,
   0x28D204) and `CGammaIsFrozenCondition`.
 

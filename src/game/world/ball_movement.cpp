@@ -229,6 +229,7 @@ void CMorphBallMovement::turned_off() {
 void CMorphBallMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     slides_seconds = 0;
+    no_fall_sound_seconds = 0;
     throws_since_ground = 0;
     rises_off_wall = false;
 }
@@ -686,6 +687,7 @@ void CMorphBallMovement::fall_into_gap() {
     speed.x = canonical(static_cast<float>(side(real_speed.x)) * (kept < kLeast ? kLeast : kept));
     speed.y = kFastest < down ? kFastest : down;
     drop(canonical(late_jump + 0x1p-23f));           // too late for a jump
+    no_fall_sound_seconds = std::max(no_fall_sound_seconds, 0.05f);
 }
 
 void CMorphBallMovement::move_through_level(StepFrame& frame) {

@@ -4,6 +4,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/sound/sound_id.h"
 #include "game/world/item_life.h"
 
 namespace msr::game {
@@ -46,7 +47,7 @@ class CDoorShieldLifeComponent : public CItemLifeComponent {
     float m_hurt_effect_for = 0x1.333334p-3f;        // +0xF0, seconds; 0.15
     Tint m_tint = Tint::kNone;                       // +0xF4
     StringId m_was_broken;                           // +0xF8, "entity_NAME_dead": what the blackboard has it under
-    // +0xFC not kept, 8 bytes: a handle to its hum
+    sound::SoundId m_hums = 0;                       // +0xFC
     float m_goes_in = 0;                             // +0x104, seconds until it fades
     // +0x108 not kept, 4 bytes: its settings once more
 
@@ -56,6 +57,7 @@ class CDoorShieldLifeComponent : public CItemLifeComponent {
     void keep_broken();                                              // on the blackboard. @ 0x003C68CC
 
  private:
+    void hum();                                                      // by its tint, while it is there. @ 0x003C6664
     void go(float seconds);                                          // it fades, and is gone a little later. @ 0x003C5FA0
 };
 

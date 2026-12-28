@@ -10,7 +10,7 @@ Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 
 keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), what comes of no
 life (0x382A18), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. What a blow of hers keeps off is asked (0x3099DC), and that the blow answers then is only noted
 (0x308D14): `melee_hits` has both. Left out, as in ours: her abilities (0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
-the camera's shaking (0x26EFC0), sounds (0x593378), whoever else is told,
+the camera's shaking (0x26EFC0), whoever else is told,
 and of her death the gun's charge (0x2A7CE4), what is shown of it (0x24F68C) and a boss's lists (0x3A3984). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -23,11 +23,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import effects_noted  # noqa: E402
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
          0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x70889C: b"Melee Damage", 0x708894: b"Melee", 0x708494: b"Hang", 0x707E58: b"Attack",
-         0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b""}
+         0x707F98: b"Cant Be Blocked With Melee", 0x70824C: b"EnergyShield", 0x7049F8: b"", 0x708230: b"", 0x75E790: b"levels/spikes_pain_01.wav", 0x75E794: b"levels/spikes_pain_02.wav"}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
 STOPS, GROUND, AIR, ALIVE, KEEPS, DEAD, HEARS = (guest.RETURN + 0x920 + 4 * i for i in range(7))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
@@ -59,13 +60,25 @@ def starts():
     return base.say(f"plays {guest.said(guest.arg(1))} {uc.reg_read(base.S0):x} {guest.arg(2):x} {guest.arg(3)}")
 
 
+def after(seed):
+    guest.call(0x101000 | 1, seed)
+    return [guest.call(0x103580 | 1) or uc.reg_read(guest.R[0]) for _ in range(9)]
+
+
+drawn = [after(seed) for seed in (8, 1, 2, 3, 4, 5, 6, 7)]                # each time another, so that each of two sounds is asked for
+
+
+def draws():
+    return base.say("draws", drawn[0][out.count("draws")])
+
+
 colors, scene = {}, {"keeps": 0, "ingame": 0, "melee": 0}
-NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
+NOTHING = (0x5A99A4, 0x5ACD34, 0x1C84BC, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"), HEARS: lambda: base.say(f"hears {guest.arg(0)}", 1),
     0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
     0x270C60: lambda: scene["melee"], 0x308D14: lambda: base.say("strikes back"),
-    0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: lambda: base.say("draws"),
+    0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: draws,
     0x382A18: lambda: base.say(f"lost all of {uc.reg_read(base.S0):x}"), STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -74,6 +87,7 @@ for at, its in STANDS.items():
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 base.player = 0
 effects_noted.listen()
+sounds_noted.listen()
 
 
 class Original:
@@ -120,6 +134,8 @@ class Original:
 
     def do(self, what, *given):
         part, entity, answer = self.part, self.entity, None
+        if what in ("hit", "trigger"):
+            drawn.append(drawn.pop(0))
         scene["melee"] = self.melee
         guest.put(part + 0xE0, self.held)
         if what == "around":
@@ -225,6 +241,9 @@ class Original:
         if draws := out.count("draws"):                          # ours says it at the end
             out[:] = [each for each in out if each != "draws"] + [f"draws {draws}"]
         out.extend(effects_noted.said())
+        heard = sounds_noted.said()
+        found.update(each.split()[1].split("/")[-1] for each in heard if each.startswith("sound "))
+        out.extend(heard)
         if answer is not None:
             out.append(f"answers {answer}")
         w = lambda offset: f"{word(part + offset):x}"            # noqa: E731
@@ -304,7 +323,7 @@ def main():
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7"):
+    for each in ("hears", "died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 4", "strikes", "hit answers 7", "sound", "spikes_pain_01.wav", "spikes_pain_02.wav"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")

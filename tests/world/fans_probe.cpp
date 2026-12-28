@@ -27,6 +27,7 @@
 #include "game/world/model_component.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -62,6 +63,7 @@ struct Level {
     ModelObject& looks = *new ModelObject;
     Effect& wind = *new Effect;
     std::vector<Bomb*> bombs;
+    SoundsNoted sounds;
 
     explicit Level(const std::vector<uint32_t>& given) {
         const auto number = [&](size_t i) { return std::bit_cast<float>(given.at(i)); };
@@ -82,6 +84,7 @@ struct Level {
             each.m_from = &materials[i];
         }
         held.m_object.m_item->m_drawn = &looks, model.m_held = &held;
+        entity.ways[size_t(Way::kAudio)] = &sounds;
         if (given[9] & 1) entity.ways[size_t(Way::kFX)] = &effects;
         if (given[9] & 2) entity.ways[size_t(Way::kModelUpdater)] = &model;
         forget_colors();
@@ -102,6 +105,7 @@ struct Level {
         for (const uint32_t each : script.m_missing) std::puts(each == name_hash("LE_Fan.OnBombSwallowed") ? "script OnBombSwallowed" : "script ?");
         script.m_missing.clear();                        // there is no such script here
         say_effects();
+        say_sounds();
         const Vector3 at = entity.place.place();
         std::printf("fan %x %x %x %x %x %x %x %x\n", bits(fan.m_way.x), bits(fan.m_way.y), bits(fan.m_side.x), bits(fan.m_side.y), fan.m_works, bits(at.x), bits(at.y), bits(at.z));
         for (const Bomb* const each : bombs) {

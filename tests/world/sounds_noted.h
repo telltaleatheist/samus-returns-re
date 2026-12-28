@@ -24,11 +24,14 @@ struct SoundsNoted : msr::game::EntitySounds {
     uint32_t play(const msr::game::SoundAsked& a) override {
         sounds_asked += std::string("sound ") + a.sound.c_str();
         for (const float value : {a.volume, a.nearest, a.farthest, a.pitch, a.fade_in}) add_sound_number(value);
-        sounds_asked += a.loops ? " 1" : " 0", sounds_asked += a.stops_with_action ? " 1\n" : " 0\n";
+        for (const bool is : {a.loops, a.stops_with_action, a.follows, a.stops_with_entity, a.ends_far_off}) sounds_asked += is ? " 1" : " 0";
+        sounds_asked += "\n";
         return ++last;
     }
     void stop(const msr::StringId& sound, float fade_out) override { sounds_asked += std::string("ends ") + sound.c_str(), add_sound_number(fade_out), sounds_asked += "\n"; }
-    void stop_later(uint32_t, float fade_out, float seconds) override { sounds_asked += "stops", add_sound_number(fade_out), add_sound_number(seconds), sounds_asked += "\n"; }
+    void stop_later(uint32_t which, float fade_out, float seconds) override {
+        if (which) sounds_asked += "stops", add_sound_number(fade_out), add_sound_number(seconds), sounds_asked += "\n";
+    }
 };
 
 // And those that begin at a place, or everywhere.

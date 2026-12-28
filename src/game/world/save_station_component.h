@@ -1,5 +1,6 @@
 // A save station as a thing that Samus uses: it saves the game while she stands on it, and she comes back there as a save is gone on with. docs/smart-objects.md
 #pragma once
+#include "game/sound/sound_id.h"
 #include "game/world/usable_component.h"
 
 namespace msr::game {
@@ -18,7 +19,7 @@ class CCharClassSaveStationUsableComponent : public CCharClassUsableComponent {
     StringId m_save_effect;                          // +0xA0, one of the station's own, on while it saves
 };
 
-// vtable 0x006DC910. Left out: its sound (0x00593378, 0x005933E0), and what the lower screen's menu is told (0x00480BD8, 0x0049ADC8).
+// vtable 0x006DC910. Left out: what the lower screen's menu is told (0x00480BD8, 0x0049ADC8).
 class CSaveStationUsableComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x214;
@@ -42,7 +43,7 @@ class CSaveStationUsableComponent : public CUsableComponent {
     void show_saving(bool on);                                       // the settings' effect
     String start_point() const;                                      // ST_SaveStation_001 of LE_SaveStation_001. In 0x004051A0
 
-    // +0x204 not kept, 8 bytes: the sound that plays
+    sound::SoundId m_sound = 0;                      // +0x204
     bool m_has_saved = false;                        // +0x20C
     float m_leaves_for = 0;                          // +0x210, seconds
 };

@@ -19,6 +19,10 @@ void play_music_file(size_t place, sound::Piece piece, uint32_t way) {
     g_music->play(place, piece, way);
 }
 
+void play_effect_stream(const char* file) {
+    if (g_sounds) g_sounds->streams().begin(sound::kEffects, StringId(file), {.volume = g_music ? g_music->volume_of(StringId(file)) : 1.0f});
+}
+
 void stop_music(uint32_t importances, uint32_t how, float fade_out) {
     if (g_music) g_music->stop(importances, how, fade_out);
 }

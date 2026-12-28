@@ -5,7 +5,7 @@ among them.
 
 Stood in for: the start of an action (0x1E1FF8), the model's colors (0x5E0E30, 0x5860A4, 0x5863D0) and parts (0x553F20), a part turned on or off (0x17F5A0), an entity that goes
 (0x1D71EC), the blackboard's section (0x1C5428) and what is written there (0x3C68CC), where it was made (0x2C1144), the action's tags (0x1ED38C), who plays (0x1A5654), the colliders
-going out (0x35EF70). Left out, as in ours: the hum (0x3C6664, 0x5933E0), the other sounds (0x1B1CA8), the map (0x1AE614), and what its effects part
+going out (0x35EF70). What is heard is compared as both ask for it (sounds_noted.py). Left out, as in ours: the map (0x1AE614), and what its effects part
 makes of a hit (0x588DAC, 0x212C44, 0x209B04) and of being told to dissolve (0x266F50), but for the seconds. What every life part does besides is tests/world/life.py's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -17,11 +17,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import NAN, bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S0 = guest.arm.UC_ARM_REG_S0
 NAMES = {0x708164: b"death", 0x74C06C: b"impacta", 0x74C070: b"impactb", 0x7081C8: b"doorshieldmissile", 0x7081D0: b"doorshieldsupermissile", 0x7081CC: b"doorshieldpowerbomb",
-         0x7081D4: b"doorwave", 0x708D08: b"shield", 0x7081BC: b"doorcreature", 0x707F14: b"body", 0x708230: b"", 0x74C250: b"C01_EyeLid_Ch", 0x74C254: b"C02_EyeLid_Ch",
+         0x7081D4: b"doorwave", 0x708D08: b"shield", 0x7081BC: b"doorcreature", 0x707F14: b"body", 0x708230: b"", 0x708170: b"DEFAULT", **dict.fromkeys((0x74C074, 0x74C078, 0x74C07C), b"props/doorchargecharge/missiledoor_hum.wav"), 0x74C250: b"C01_EyeLid_Ch", 0x74C254: b"C02_EyeLid_Ch",
          0x74C258: b"C03_EyeLid_Ch", 0x74C244: b"eye1", 0x74C248: b"eye2", 0x74C24C: b"eye3"}
 LIDS = ("C01_EyeLid_Ch", "C02_EyeLid_Ch", "C03_EyeLid_Ch")
 ROWS = (b"eye1", b"eye2", b"eye3", b"shield", b"body")
@@ -81,7 +82,7 @@ def dissolves():
     return 0
 
 
-STANDS = {each: lambda: 0 for each in (0x2C1144, 0x3C6664, 0x5933E0, 0x1B1CA8, 0x1AE614, 0x20A154)} | {
+STANDS = {each: lambda: 0 for each in (0x2C1144, 0x1AE614, 0x20A154)} | {
     0x1E1FF8: starts, 0x5E0E30: color_of, 0x5860A4: takes_color, 0x5863D0: changes_color, 0x553F20: shows, 0x17F5A0: turned, 0x3C68CC: keeps, 0x1C5428: lambda: now["section"],
     0x588DAC: lambda: 0, 0x212C44: lambda: 0, 0x209B04: lambda: 0, 0x266F50: dissolves, 0x1A5654: lambda: 0}
 for at, its in STANDS.items():
@@ -89,6 +90,7 @@ for at, its in STANDS.items():
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 
 
 def section_with(was):
@@ -152,7 +154,11 @@ class Cover:
     def do(self, what, *given):
         part, entity = self.part, self.entity
         if what == "is":
-            name, tint, effect, by_material, after, *colors = given
+            name, tint, effect, by_material, after, sounds, *colors = given
+            for i in range(2):                                   # as it is hurt, and as it breaks
+                file = (b"hurt.wav", b"end.wav")[i] * (sounds >> i & 1)
+                uc.mem_write(text := room(16), file)
+                guest.put(part + (0xC8, 0xDC)[i], text if file else 0, len(file), 0, 0, guest.hash_of(file))
             guest.new_name(self.its + 0x38, name.encode())
             uc.mem_write(part + 0xF4, bytes([tint]))
             guest.put(part + 0xF0, effect)
@@ -206,7 +212,9 @@ class Cover:
         # What is said of its end and its colliders is tests/world/life.py's. Ours knows only at the end what is kept.
         done = [line for line in out if line.split(" ")[0] not in ("died", "alive", "lost", "into", "out")]
         out.clear()
-        return sorted(done, key=lambda line: ("keeps", "part ").index(line[:5]) + 1 if line[:5] in ("keeps", "part ") else 0)
+        done = sorted(done, key=lambda line: ("keeps", "part ").index(line[:5]) + 1 if line[:5] in ("keeps", "part ") else 0)
+        done[-1:-1] = sounds_noted.said()
+        return done
 
 
 ACTORS = ("doorshieldmissile", "doorshieldsupermissile", "doorshieldpowerbomb", "doorwave", "doorwave", "doorcreature", "doorcreature", "doorspazerbeam")
@@ -216,7 +224,7 @@ KINDS = (0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x20, 0x40, 0x80, 0x2000, 0x4000, 0x400
 def requests(rng, spazer, fresh):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
     if fresh:
-        yield "is", a(ACTORS), rng.randrange(4), a((bits(0.15), bits(0.15), 0, bits(-1), NAN)), a((0, 1)), a((0, 0, bits(0.5), bits(-1), NAN)), *(f(0, 0.25, 0.5, 1) for _ in range(8))
+        yield "is", a(ACTORS), rng.randrange(4), a((bits(0.15), bits(0.15), 0, bits(-1), NAN)), a((0, 1)), a((0, 0, bits(0.5), bits(-1), NAN)), a((3, 3, 3, 1, 2, 0)), *(f(0, 0.25, 0.5, 1) for _ in range(8))
         yield ("pre_begin",)
     yield ("around", a((7, 7, 7, 7, 7, 7, 3, 6, 5)), rng.randrange(8), a((bits(100), bits(1), bits(1), 0, NAN)), a((bits(100), bits(1), bits(30), 0, bits(-1), NAN)),
            a((0, 0, 0, bits(0.1), bits(0.5), NAN)), a((bits(-1), bits(-1), 0, bits(0.5), NAN)), *(a((0, 0, bits(0.15), bits(0.1), bits(0.1), NAN)) for _ in range(3) if spazer))
@@ -265,7 +273,7 @@ def main():
         if wanted != got:
             raise SystemExit(f"{kind}, request {count}: {asked}\n  original {wanted}\n  ours     {got}")
     for each in ("shield answers 0", "shield answers 1", "shield answers 2", "spazer answers 0", "spazer answers 1", "spazer answers 2", "shield starts death", "spazer starts death",
-                 "shield starts impacta", "shield starts impactb", "shield keeps entity_Shield01_dead", "spazer keeps entity_Shield01_dead", "a lid opens", "changes", "dissolves", "shows a hit"):
+                 "shield starts impacta", "shield starts impactb", "shield keeps entity_Shield01_dead", "spazer keeps entity_Shield01_dead", "a lid opens", "changes", "dissolves", "shows a hit", "shield sound props/doorchargecharge/missiledoor_hum.wav", "shield stops 3f000000", "shield sound of", "spazer sound of"):
         if found[each] < 20:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['shield starts death']} shields and {found['spazer starts death']} Spazer doors break, {found['a lid opens']} times an eye opens again")

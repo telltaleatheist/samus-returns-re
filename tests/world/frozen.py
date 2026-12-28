@@ -8,7 +8,7 @@ The original's own, too: what an action's nodes say of it (0x5B3498, 0x1D8414, 0
 tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8), whether there is one (0x203F64), what its file says of one (0x1BBCD4), the nodes by a name (0x1D77CC), the time of a node (0x1F2420),
 the turn of an entity (0x1D7200), the colliders by the action (0x35F810), the next random number (0x103580), and that it goes (0x1D71EC). So is what the look goes to: a model of ice is
 made or goes (0x2F0148), its place, angles and size (0x1733B0, 0x173384, 0x57D368), the joint for it (0x19DFBC), the materials' colors (0x57D2A8, 0x586048, 0x5E0D98). Not compared: the effects (0x26A488, 0x2EF5EC, 0x1BD000, 0x1A058C), which
-`frozen_in_play` looks at. The pieces that it goes to (0x26D768) are only asked for: `pieces` has them. Left out, as in ours: the sounds (0x593378). Not covered: an action that
+`frozen_in_play` looks at. The pieces that it goes to (0x26D768) are only asked for: `pieces` has them. Not covered: an action that
 a value names (0x5A5F88), and one that a tag names. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -21,10 +21,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
-NAMES = {0x708230: b"", 0x707D40: b"Action", 0x708560: b"Ignore Freeze", 0x708334: b"Freeze In Frame", 0x708354: b"FullBody", 0x708348: b"frozen", 0x708F18: b"unfreeze", 0x7088BC: b"metroid", 0x748D58: b"Fall After Frozen",
+NAMES = {0x748D30: b"weapons/ice_explode_01.wav", 0x748D34: b"weapons/ice_explode_02.wav", 0x708230: b"", 0x707D40: b"Action", 0x708560: b"Ignore Freeze", 0x708334: b"Freeze In Frame", 0x708354: b"FullBody", 0x708348: b"frozen", 0x708F18: b"unfreeze", 0x7088BC: b"metroid", 0x748D58: b"Fall After Frozen",
          0x7082BC: b"fall", 0x7081F8: b"DROP", 0x768654: b"left", 0x768658: b"right", 0x76865C: b"water", 0x768660: b""}
 CREATURES = ("chuteleech", "drivel", "drivelstronger", "gawron", "glowfly", "glowflypuzzle", "gravitt", "gravittadamant", "gullugg", "gulluggstronger", "gulluggelectric", "halzyn", "hornoad",
              "hornoadstronger", "metroid", "moheek", "moheekwall", "moto", "motostronger", "ramulken", "ramulkenstronger", "rockicicle", "tsumuri", "tsumurialternative", "moheekgreen", "Hornoad")
@@ -102,11 +103,6 @@ def joint():
     return 1
 
 
-def no_sound():
-    guest.put(guest.arg(0), 0, 0)
-    return guest.arg(0)
-
-
 def pieces():
     stack = uc.reg_read(guest.arm.UC_ARM_REG_SP)
     return say(" ".join([f"pieces {guest.said(guest.arg(2))} {guest.arg(3)}", *(f"{each:x}" for at in (stack, stack + 4) for each in guest.words(word(at), 3))]))
@@ -130,7 +126,7 @@ def get_one():
     return 0
 
 
-STANDS = {0x2F0148: ice, 0x26D768: pieces, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint, 0x593378: no_sound} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608)} | {
+STANDS = {0x2F0148: ice, 0x26D768: pieces, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608)} | {
     0x1BD000: lambda: 1, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: lambda: now["empty"] if guest.said(guest.arg(1)) in base.tags else 0, 0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]),
     0x1BBCD4: lambda: now["thaws"] if guest.said(guest.arg(2)) in now["actions"] else 0, 0x1D77CC: lambda: now["named"], 0x1F2420: time_of_node, 0x1D7200: turns,
     0x35F810: lambda: say("colliders"), 0x103580: draws, ON: lambda: say("moves"), OFF: lambda: say("stops"), AIR: lambda: say("falls"), ENDS: lambda: now["ends"], ALLOWS: lambda: now["allows"]}
@@ -139,6 +135,7 @@ for at, its in STANDS.items():
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 
 
 class Original:
@@ -287,7 +284,7 @@ class Original:
         for slot in (0x4C, 0x50):
             out.append("ice " + " ".join(f"{each:x}" for each in looks[word(part + slot)]) if word(part + slot) else "no ice")
         out.append("nodes " + " ".join(f"{w(node + 0x60)} {w(node + 0x6C)}" for node in self.nodes))
-        done = out[:]
+        done = out + sounds_noted.said()
         out.clear()
         return done
 
@@ -362,12 +359,14 @@ def main():
             found["at the joint"] += any(each.startswith("ice 41200000 41a00000") for each in wanted)
             found["where it is"] += any(each.startswith("ice 40400000 40800000") for each in wanted)
             found["both kinds of ice"] += sum(each.startswith("ice") for each in wanted) == 2
+            found.update(" ".join(each.split(" ")[:2]) for each in wanted if each.startswith(("sound ", "stops 3")))
             found["gone"] += "drew 1 gone 1" in wanted
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for each in ("starts 'frozen'", "starts 'unfreeze'", "starts 'fall'", "starts 'walk'", "holds 0", "holds 1", "sets runs 2", "sets runs 5", "sets runs 6", "ends runs 2", "ends runs 5", "ends runs 6", "answers 0", "answers 1", "answers 7", "colliders", "falls", "moves", "stops", "shakes", "gone", "hit from 0 to 2",
                  "hit from 0 to 3", "hit from 0 to 5", "hit from 0 to 6", "hit from 0 to 7", "hit from 3 to 3", "step from 1 to 0", "step from 1 to 1", "step from 2 to 1", "step from 2 to 2",
-                 "step from 3 to 2", "step from 3 to 3", "step from 5 to 0", "step from 5 to 5", "step from 6 to 5", "step from 6 to 6", "step from 7 to 0", "step from 7 to 7", "flashes", "at the joint", "where it is", "both kinds of ice"):
+                 "step from 3 to 2", "step from 3 to 3", "step from 5 to 0", "step from 5 to 5", "step from 6 to 5", "step from 6 to 6", "step from 7 to 0", "step from 7 to 7", "flashes", "at the joint", "where it is", "both kinds of ice",
+                 "sound generic/ice_unfreeze_02.wav", "sound weapons/ice_explode_02.wav", "stops 3dcccccd"):
         if found[each] < 10:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['step']} steps")

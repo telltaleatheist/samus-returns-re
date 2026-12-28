@@ -10,6 +10,8 @@ extern sound::MusicKeeper* g_music;             // at 0x0076F2C8
 void play_music(const char* name, uint32_t importance, uint32_t way, float fade_out = -1, float fade_in = -1, uint32_t change = 0, int32_t from = 0);
 // By its file: no more than that and how it comes need be given, its volume is the list's.
 void play_music_file(size_t place, sound::Piece piece, uint32_t way);
+// A stream among the effects', which the keeper of the music doesn't know; its volume is the list's all the same.
+void play_effect_stream(const char* file);
 void stop_music(uint32_t importances, uint32_t how, float fade_out = -1);
 bool music_is_heard();                          // 0x005E01AC
 void end_all_streams_of_music();                // at once, whoever began them. 0x0051CA14 with 1

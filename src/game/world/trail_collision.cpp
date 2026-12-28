@@ -8,8 +8,13 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
 #include "game/reflection/declare.h"
+#include "game/script/arguments.h"
+#include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/script_component.h"
 #include "game/world/trail_attack.h"
 
 namespace msr::game {
@@ -52,6 +57,16 @@ void CTrailCollision::begin(const StringId& name, const StringId& kind, uint16_t
     m_line_collider = &add(name, kind, layers, "POLYCOLLECTION2D", true);
     show_line();
     m_speeds.assign(1, m_goes_at);
+    if (!sound_is_heard(m_sound)) hum();
+}
+
+void CTrailCollision::hum() {
+    script::Properties told;
+    if (const CScriptComponent* const script = script_of(*entity)) told = script::properties_from((std::string(script->m_name.c_str()) + ".GetSoundProperties").c_str());
+    const std::string file = told.get(StringId("sSoundId"), std::string("actors/tsumuri/tsumuri_gas_loop.wav"));
+    m_fade_out = told.number(StringId("fFadeOutTime"), m_fade_out);
+    m_sound = sound_of(*entity, StringId(file.c_str()), {.volume = told.number(StringId("fRelativeGain"), 0.3f), .near = told.number(StringId("fRadiusMinAtt"), 100), .far = told.number(StringId("fRadiusMaxAtt"), 1400),
+                                                         .pitch = told.number(StringId("fPitch"), 1), .fade_in = told.number(StringId("fFadeInTime"), 0.3f), .loops = true});
 }
 
 void CTrailCollision::extend(const Vector2& to, bool corner) {
@@ -106,7 +121,10 @@ void CTrailCollision::step(float delta) {
         if (!shorten(by)) {
             auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
             const HeldEffect* const effect = effects ? effects->effect(m_effect) : nullptr;
-            if (!(effect && effect->m_object.is_alive()) && m_goes_with_it) game_entities().delete_later(*entity);
+            if (!(effect && effect->m_object.is_alive())) {
+                end_sound(*entity, m_sound, m_fade_out);
+                if (m_goes_with_it) game_entities().delete_later(*entity);
+            }
         }
     }
     show_line();

@@ -45,7 +45,9 @@
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "crt/random.h"
 #include "game/world/entity.h"
+#include "sounds_noted.h"
 #include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
@@ -203,6 +205,8 @@ struct LaserAsked {
     float alpha[2], wide[2];
     Vector2 corner;
     Vector3 size;
+    uint32_t lock_on;
+    float found_for, since_found;
 };
 
 
@@ -276,7 +280,11 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
     const bool settled = std::exchange(model.m_skeleton->m_settled, true);
     const ObjectPlace place = std::exchange(acting.model.thing.m_place, ObjectPlace());
     screen_from = &asked.corner;
+    aim.m_lock_on_sound = asked.lock_on, aim.m_found_for = asked.found_for, aim.m_since_found = asked.since_found;
+    static SoundsNoted sounds;
+    CComponent* const own_sounds = std::exchange(aim.entity->ways[static_cast<size_t>(Way::kAudio)], &sounds);
     aim.step_laser(asked.delta);
+    aim.entity->ways[static_cast<size_t>(Way::kAudio)] = own_sounds;
     if (asked.then == 1) aim.hide_laser();
     if (asked.then == 2) aim.begin_locked(AimState::kFree);
     if (asked.then == 3) aim.end_locked(AimState::kFree);
@@ -291,6 +299,8 @@ void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
         say(uint32_t(its.m_on), its.size.x, its.size.y, its.size.z);
         for (const int which : {0, 2}) say(its.colors[which][0], its.colors[which][1], its.colors[which][2], its.colors[which][3]);
     }
+    say(aim.m_found_for, aim.m_since_found);
+    if (!sounds_asked.empty()) sounds_asked.pop_back(), said += " " + sounds_asked, sounds_asked.clear();
 }
 
 void say_actions(const CAnimationComponent& part) {
@@ -485,6 +495,7 @@ bool msr::game::find_on_screen(const Vector3& at, uint32_t, ScreenPoint& point) 
 int main() {
     crt::set_game_float_mode();
     build_classes();
+    listen_to_sounds();
     Cartridge rom, save;
     std::unique_ptr<file::Files> files;
     std::unique_ptr<ActorClasses> actors;
@@ -546,6 +557,7 @@ int main() {
             case 'c': {                                           // a character
                 const auto made = read_one<Made>();
                 acting.reset(), entity.reset(), aim = nullptr, fires = nullptr;
+                crt::seed_random(step.b);
                 with_ball(game), g_looks_for_edges_alone = false;
                 scale_now = made.scale;
                 times_landed = 0, g_step_count = 1;
@@ -575,6 +587,8 @@ int main() {
                 entity->add(std::move(its)), entity->add(std::move(moves));
                 colliders->start(), movement->start();
                 test_stick.now = {}, fill(bag, 0);
+                static SoundsNoted sounds;
+                entity->ways[static_cast<size_t>(Way::kAudio)] = &sounds;
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
                 if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare(), balls_look = std::make_unique<BallsLook>(*entity, dynamic_cast<CMorphBallMovement&>(*movement));
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
@@ -1091,7 +1105,7 @@ int main() {
         if (acting) say_actions(acting->part);
         if (acting && aim) say_aim(*aim, acting->part);
         if (fires) say_gun(*gun, *fires), say_shots();
-        said += answer;
+        said += answer, said += sounds_asked, sounds_asked.clear();
         const uint32_t size = static_cast<uint32_t>(said.size());
         std::fwrite(&size, 4, 1, stdout);
         std::fwrite(said.data(), 1, size, stdout);

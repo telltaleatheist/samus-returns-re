@@ -21,6 +21,7 @@
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario_entities.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -110,6 +111,7 @@ void add_call(lua_State* L, const char* table, const char* function) {
 
 int main() {
     build_classes();
+    listen_to_sounds();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) new (board) Blackboard;
@@ -128,6 +130,7 @@ int main() {
             pool = std::make_unique<Pool>(given);
         } else pool->obey(what, given);
         pool->show();
+        say_sounds();
         std::puts(".");
         std::fflush(stdout);
     }

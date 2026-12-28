@@ -4,7 +4,7 @@ projectile that it derives from (src/game/world/projectile_movement.h) the effec
 hit (0x36C5AC) get, for each answer. And a thing that is shot to pieces (0x334FFC, 0x334ED8). Compared is what is fired, with which numbers, and what is changed on it afterwards (effects_noted.py); the names and numbers of the original are those that its own
 start-up functions put there (0x616E78, 0x642D4C).
 
-Stood in for in the original: what the hit does (its vtable +0xFC), which here only answers, whether the thing breaks, what deletes it, and sounds, random numbers, the rumble, the blocks' neighbors and scripts. Run by the test ledger
+Stood in for in the original: what the hit does (its vtable +0xFC), which here only answers, whether the thing breaks, what deletes it, and the rumble, the blocks' neighbors and scripts. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import effects_noted  # noqa: E402
 from effects_noted import bits  # noqa: E402
+import sounds_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc, word  # noqa: E402
 
@@ -36,12 +37,13 @@ def hurts():
     return answer[0]
 
 
-nothing = (0x1BCE0C, 0x1B1CA8, 0x103580, 0x307608, 0x26EFC0, 0x1C5C40, 0x26A488, 0x20F0F0, 0x523158, 0x1E1FF8, 0x1337E8, 0x107CB0, 0x1D71EC)
+nothing = (0x1BCE0C, 0x26EFC0, 0x1C5C40, 0x26A488, 0x20F0F0, 0x523158, 0x1E1FF8, 0x1337E8, 0x107CB0, 0x1D71EC)
 for at, its in ({each: lambda: 0 for each in nothing} | {HURTS: hurts, BREAKS: lambda: answer[0], 0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1912A8: lambda: guest.arg(0)}).items():
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 effects_noted.listen()
+sounds_noted.listen(0x103580, 0x307608)
 
 
 def begin():
@@ -50,16 +52,23 @@ def begin():
     uc.mem_write(guest.GAME, bytes(0x1C00))
     guest.put(0x76F228, room(0x98))
     guest.put(0x76F300, room(0x20))
+    guest.put(0x76F340, room(0x2000))
+    uc.mem_write(0x76A9F0, bytes(0x30))                         # the files of its sounds, made as they are first asked for
+    guest.new_name(0x708170, b"DEFAULT")
     for start_up in (0x616E78, 0x642D4C):
         guest.call(start_up)
 
 
-def block(kind, was, now, quiet, x, y):
+def block(kind, was, now, quiet, seed, x, y):
     at = room(0x50)
     guest.put(at + 4, kind << 5 | 1)
     guest.put(at + 0x2C, x, y)
     guest.put(at + 0x38, now)
+    guest.call(0x101000 | 1, seed)
     guest.call(0x180FC4, at, was, now, quiet)
+    guest.call(0x103580 | 1)
+    asked = sounds_noted.said()
+    sounds_noted.asked.extend([*asked, f"draws {uc.reg_read(guest.R[0]):x}"])
 
 
 def projectile(missile, own, no_harm, turn, scale, drift):
@@ -142,7 +151,7 @@ def requests(rng):
         for was in range(STATES):
             for now in range(STATES):
                 for quiet in (0, 1):
-                    yield "block", kind, was, now, quiet, bits(100 * rng.randrange(-90, 90)), bits(rng.uniform(-9000, 9000))
+                    yield "block", kind, was, now, quiet, rng.randrange(1, 9999), bits(100 * rng.randrange(-90, 90)), bits(rng.uniform(-9000, 9000))
     for turn in range(900):
         its = (turn % 2, rng.choice(("own", "own", "own", "-")), rng.choice(("bounces", "bounces", "-")), f(0, 0, 1.5707964, -0.3), f(1, 0.5, 2.25), f(1, 1, 0.4, 0))
         angle = rng.uniform(-math.pi, math.pi)
@@ -158,11 +167,15 @@ def requests(rng):
 def main():
     rng = random.Random("fired effects")
     all_of_them, wanted, found = list(requests(rng)), [], collections.Counter()
+    heard = collections.Counter()
     for one in all_of_them:
         begin()
         do(*("" if each == "-" else each for each in one))
         said = effects_noted.said()
         found[f"{one[0]}: {'an effect' if said else 'none'}"] += 1
+        asked = sounds_noted.said()
+        heard.update(each.split()[3] for each in asked if each.startswith("sound of"))
+        said += asked
         wanted.append(said)
     lines = "\n".join(" ".join(each if isinstance(each, str) else f"{each:x}" for each in one) for one in all_of_them)
     ours = subprocess.run([os.environ["MSR_PROGRAM"]], input=lines + "\n", stdout=subprocess.PIPE, text=True)
@@ -172,6 +185,8 @@ def main():
     for one, said, got in zip(all_of_them, wanted, answers):
         if said != got:
             raise SystemExit(f"{one}:\n  the original: {said}\n  ours:         {got}")
+    if len(heard) != 6 or min(heard.values()) < 3:
+        raise SystemExit(f"too few sounds of blocks: {dict(heard)}")
     if len(found) != 12 or min(found.values()) < 40:
         raise SystemExit(f"too few of a kind: {dict(found)}")
     print(", ".join(f"{count} {what}" for what, count in sorted(found.items())))

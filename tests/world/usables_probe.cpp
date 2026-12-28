@@ -46,6 +46,7 @@
 #include "game/world/special_energy_component.h"
 #include "game/world/teleporter_component.h"
 #include "game/world/usable_component.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -171,6 +172,7 @@ struct Life : CLifeComponent {
 };
 
 struct Level {
+    SoundsNoted sounds;
     explicit Level(const std::vector<std::string>& given)
         : is_ship(given[1] == "ship"), is_station(given[1] == "station"), is_elevator(given[1] == "elevator"), is_teleporter(given[1] == "teleporter"), fills(is_ship || given[1] == "ammo" || given[1] == "life"), kept_its(is_elevator ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassElevatorUsableComponent) : is_station ? std::unique_ptr<CCharClassUsableComponent>(new CCharClassSaveStationUsableComponent) : std::make_unique<CCharClassShipRechargeComponent>()), its(*kept_its),
           kept_part(is_elevator ? std::unique_ptr<CUsableComponent>(new OpenUsable<CElevatorUsableComponent>) : is_ship ? std::unique_ptr<CUsableComponent>(new OpenUsable<CShipRechargeComponent>) : is_station ? std::unique_ptr<CUsableComponent>(new OpenUsable<CSaveStationUsableComponent>) : is_teleporter ? std::unique_ptr<CUsableComponent>(new OpenUsable<CTeleporterUsableComponent>) : given[1] == "ammo" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CAmmoRechargeComponent>) : given[1] == "life" ? std::unique_ptr<CUsableComponent>(new OpenUsable<CLifeRechargeComponent>)
@@ -178,6 +180,7 @@ struct Level {
           part(*kept_part) {
         saving().keep_in(is_station ? &nowhere : nullptr);
         end_music_stream();
+        thing.ways[size_t(Way::kAudio)] = &sounds;
         thing.ways[size_t(Way::kFX)] = &effects, effects.entity = &thing;
         thing.on = true, thing.waits_for_group = false;
         for (const StringId& each : fills && !is_ship ? kEffectsOfPlace : kEffects) {
@@ -402,6 +405,7 @@ int main() {
         for (std::string word; std::getline(words, word, '\t');) given.push_back(word);
         if (given[0] == "new") keep(2), forget("Legend"), forget_stations(), level.reset(), level = std::make_unique<Level>(given);
         else obey(*level, given);
+        say_sounds();
         dynamic_cast<Open&>(level->part).show();
         if (level->fills) {
             uint32_t tanks = 0;

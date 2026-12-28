@@ -4,6 +4,7 @@
 
 #include "game/base/string_id.h"
 #include "game/combat/hit.h"
+#include "game/sound/sound_id.h"
 #include "game/world/component.h"
 
 namespace msr::game {
@@ -51,7 +52,7 @@ class CCharClassFrozenComponent : public CCharClassComponent {
     float m_extra_usual_color_acc1 = 1;              // +0xB4
 };
 
-// vtable 0x006CF3C4. Left out: its sounds, and what stands on it or strikes it. docs/freezing.md has the addresses. How it looks is in frozen_look.cpp.
+// vtable 0x006CF3C4. Left out: what stands on it or strikes it. docs/freezing.md has the addresses. How it looks is in frozen_look.cpp.
 class CFrozenComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA0;
@@ -73,7 +74,7 @@ class CFrozenComponent : public CComponent {
     void pre_begin_play() override;                                  // how long it stays frozen. @ 0x002EED24
     void renew() override;                                           // @ 0x002EFEBC
     void turned_off() override { set_state(State::kNot, false); }    // @ 0x002F35D0
-    void put_away() override { end_flash(); }                        // @ 0x002EFB20, less its sound
+    void put_away() override;                                        // @ 0x002EFB20
     void step(float delta) override;                                 // @ 0x002F3328
     // What its life asks before it loses any: the hit may freeze it, and hurts a frozen one less or more. vtable +0x80. @ 0x002F3530
     virtual HitResult hit(Hit& hit);
@@ -98,13 +99,14 @@ class CFrozenComponent : public CComponent {
     Color m_extra_color;                             // +0x80, of the material that some have over them
     float m_extra_cover = 0;                         // +0x90, how much of that is seen
     float m_flash_left = 0;                          // +0x94, seconds
-    // +0x98 not kept, 8 bytes: a handle to its sound
+    sound::SoundId m_melts = 0;                      // +0x98, its last second in the middle of an action
 
  private:
     const CCharClassFrozenComponent* own() const;                    // null without settings of that class
     void set_state(State to, bool again);                            // `again`: though it is so already. @ 0x002F35DC
     void leave_state(State to);                                      // in 0x002F35DC
-    void end_in_frame();                                             // it may fall now. @ 0x002F02A0
+    void end_in_frame();
+    void fall();                                             // it may fall now. @ 0x002F02A0
     void thaw();                                                     // @ 0x002EF960
     void go_to_pieces();                                             // @ 0x002EFBB0
     HitResult freeze(uint32_t kinds);                                // @ 0x002F0000

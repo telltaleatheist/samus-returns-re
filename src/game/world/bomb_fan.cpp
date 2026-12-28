@@ -10,6 +10,8 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
+#include "game/world/audio_component.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -32,6 +34,12 @@ void CBombFanComponent::declare(Declare<CBombFanComponent>& d) {
     d.field<&CBombFanComponent::m_wind>("m_sWindFX", "wind");
 }
 
+static const StringId& fan_loop() { static const StringId kLoop("props/fan/fan_loop.wav"); return kLoop; }   // @ 0x007469D4
+
+void CBombFanComponent::hum() {
+    if (!sound_is_heard(m_hums)) m_hums = sound_of(*entity, fan_loop(), {.volume = 0.5f, .near = 200, .far = 900, .pitch = 1, .fade_in = 0.6f, .loops = true});
+}
+
 void CBombFanComponent::pre_begin_play() {
     const Matrix stands = entity->place.matrix();
     m_way = {stands.rows[0][2], stands.rows[1][2]};
@@ -42,9 +50,10 @@ void CBombFanComponent::pre_begin_play() {
     set_working(m_works);
 }
 
-// Left out: its sound while it works (0x00593378, 0x0020EEBC).
 void CBombFanComponent::set_working(bool on) {
     m_works = on;
+    if (on) hum();
+    else end_sound_of(*entity, fan_loop(), 0.6f), m_hums = 0;
     if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) on ? effects->enable(m_wind, true, true) : effects->activate(m_wind, false, true);
     const auto drawn = entity->way(Way::kModelUpdater) ? entity->way(Way::kModelUpdater)->drawn_model() : nullptr;
     if (!drawn) return;
@@ -56,6 +65,7 @@ void CBombFanComponent::set_working(bool on) {
 // A bomb before it is drawn in, the faster the nearer it is, and to its middle. Its time begins again in each step, so it doesn't go off.
 void CBombFanComponent::step(float delta) {
     if (!m_works) return;
+    hum();
     const ScenarioEntities* const level = game_entities().m_scenario;
     if (!level) return;                              // FIX (A): the original goes on without one
     const float reach = canonical(static_cast<const CCharClassBombFanComponent&>(*settings).m_length + 20.0f);

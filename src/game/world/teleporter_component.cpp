@@ -10,6 +10,7 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_music.h"
+#include "game/world/audio_component.h"
 #include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading.h"
@@ -129,6 +130,8 @@ void CTeleporterUsableComponent::switch_on() {
         drawn->change_mix_color(flow(), 0, kFlash, m_seconds_to_brighten);
         if (float its[4]; glow_with(*drawn, 1, its)) drawn->change_mix_color(glow(), 0, its, m_seconds_to_brighten);
     }
+    static const StringId kOnSound("props/teleporter/teleporter_on.wav");
+    sound_of(*entity, kOnSound, {.volume = 1, .near = 500, .far = 2000, .pitch = 1});
     if (g_minimap) g_minimap->station_has_changed(entity->name);
 }
 

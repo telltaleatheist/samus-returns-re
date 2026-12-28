@@ -3,6 +3,7 @@
 #include "alpha_by_keys.h"
 
 #include "game/graphics/held_effect.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
 #include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
@@ -48,11 +49,14 @@ const Part kParts[] = {
         is_well();
         press({});
         ice += is_seen(it, "icemodel");
+        static bool heard = false;
+        heard |= sounds_heard_of(StringId("generic/freezed_bosses_loop.wav")) > 0;
         if (since % 15 == 5) save("alpha_ice_" + std::to_string(since));
         if (it.ai->m_frozen != Frozen::kNot) return false;
         std::printf("  thawed after %u steps, in ice for %u\n", since, ice);
         save("alpha_thaws");
         check(ice > 30 && !is_seen(it, "icemodel"), "it is seen in ice, which falls off");
+        check(heard, "the ice is heard meanwhile");
         check(it.ai->speed_factor() >= 1, "and is as fast as before");
         return true;
     }},
@@ -86,4 +90,4 @@ const std::span<const Part> parts = kParts;
 
 }  // namespace
 
-int main() { return play(4500, 8); }
+int main() { return play(4500, 9); }

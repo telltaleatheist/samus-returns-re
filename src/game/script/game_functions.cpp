@@ -296,10 +296,10 @@ int set_drops_attraction_acceleration(lua_State* L) {
     return 0;
 }
 
-// What it is given only says whether they are heard.
+// What it is given says whether they are heard.
 int take_all_drops(lua_State* L) {
     bool heard = false;
-    if (read_arguments(L, "b", &heard)) game::flying_drops().take_all();
+    if (read_arguments(L, "b", &heard)) game::flying_drops().take_all(heard);
     return 0;
 }
 

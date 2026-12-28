@@ -61,7 +61,7 @@ That script stops the game and lets it go on after half a second, by the menus' 
 ## Left out
 
 - The pause menu's page for items, which an ability's message leads to.
-- The sound of an item that lies there (0x346F48, 0x346EB8); which item came last, for the pause menu (0x48EA6C).
+- Which item came last, for the pause menu (0x48EA6C).
 
 What was taken and says so only by the ability itself stays away by another part: [entities.md](entities.md), "There only once".
 

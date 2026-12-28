@@ -215,6 +215,16 @@ std::vector<StringId> names_from(const char* name, std::initializer_list<ScriptV
     return names;
 }
 
+Properties properties_from(const char* name) {
+    Properties told;
+    lua_State* const L = lua::g_state;
+    if (!name || !find_function(L, name)) return told;
+    if (lua_pcall(L, 0, 1, 0) != 0) report(Report::kCallFailed, name, error_text(L));
+    else read_properties(L, &told, -1);
+    lua_pop(L, 1);
+    return told;
+}
+
 int does_nothing(lua_State*) { return 0; }
 int answers_no(lua_State* L) { return push_values(L, {false}); }
 int answers_yes(lua_State* L) { return push_values(L, {true}); }

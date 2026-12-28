@@ -12,6 +12,7 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/fx_component.h"
@@ -95,6 +96,7 @@ void CAimComponent::step_laser(float delta) {
     constexpr float kFar = 3000, kBehind = 120, kWaitsMore = 0x1.47ae14p-7f, kSame = 0x1.333334p-2f;
     constexpr int32_t kNear = 0x44AF0000;            // 1400
     CFXComponent* const effects = effects_of(*entity);
+    m_since_found = canonical(m_since_found + delta);
     if (action_has(*entity, "Cant Fire")) {
         hide_laser();
         m_laser_waits = kWaitsMore;
@@ -151,9 +153,25 @@ void CAimComponent::step_laser(float delta) {
         knows = ++m_laser_steps % 3 == 0 && (!hits || crt::gt_or_nan(product(apart(at, muzzle), way), 0));
         finds = knows && has_one_near();
     }
-    if (knows) m_laser_finds = finds;
+    // Left out: that it isn't heard of what the Grapple Beam takes hold of.
+    constexpr float kBetween = 0.433f, kNothing = 0.001f;
+    const auto hears = [this] {
+        static const StringId kFinds("weapons/gotcha.wav");
+        sound_of(*entity, kFinds, {.volume = 0.3f, .near = 500, .far = 2000, .pitch = 1});
+        m_since_found = 0;
+    };
+    if (knows && finds != m_laser_finds) {
+        m_laser_finds = finds;
+        m_found_for = 0;
+        const bool is_new = canonical(m_since_found - kNothing) <= 0 && 0 <= canonical(m_since_found + kNothing);
+        if (finds && m_lock_on_sound && (is_new || crt::gt_or_nan(m_since_found, kBetween))) hears();
+    }
     effects->activate(kFoundEffect, m_laser_finds, false);
-    if (m_laser_finds) m_laser_steps = 2;
+    if (m_laser_finds) {
+        m_found_for = canonical(m_found_for + delta);
+        m_laser_steps = 2;
+        if (m_lock_on_sound && crt::gt_or_nan(m_since_found, kBetween)) hears();
+    }
 
     const CTunableAim& looks = CTunableAim::s_tunable;
     const Vector3& first = finds ? looks.locked_color_0 : looks.unlocked_color_0;

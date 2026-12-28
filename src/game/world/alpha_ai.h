@@ -8,6 +8,7 @@
 #include "game/base/string_id.h"
 #include "game/collision/contact.h"
 #include "game/math/matrix.h"
+#include "game/sound/sound_id.h"
 #include "game/world/aerial_ramming.h"
 #include "game/world/boss_ai.h"
 #include "game/world/electric_mines.h"
@@ -188,6 +189,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
 
     CAlphaAIComponent() = default;                                   // @ 0x0030D97C
     void renew() override;                                           // @ 0x0030A434
+    void put_away() override;                                        // @ 0x0030A658
     void begin_play() override;                                      // @ 0x0030D5C0
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x0030D780
     void step(float delta) override;                                 // the ground under it, and its path along that. @ 0x0030BF84
@@ -230,6 +232,7 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
     float m_own_color[4] = {1, 1, 1, 1};             // +0xD34, that it has without ice
     bool m_attacks_now = false;                      // +0xD44, once the one that it is at has ended
     ArenaLayers m_layers;                            // +0xD48
+    sound::SoundId m_ice_sound = 0;                  // +0x114C, while a charged shot's ice holds it
     bool m_mines_if_hanging = true;                  // +0x1154, it may leave some while Samus hangs where it can't get
     bool m_was_countered = false;                    // +0x1155
     CAlphaAerialRammingAttack m_ram;                 // +0x1158
@@ -245,9 +248,10 @@ class CAlphaAIComponent : public CBaseAlphaAIComponent {
  private:
     bool is_newborn() const;
     const CCharClassAlphaAIComponent& settings() const { return *static_cast<const CCharClassAlphaAIComponent*>(own()); }
-    void freeze(bool by_charged);                    // Left out: its sound. @ 0x0030A1B4
-    void thaw();                                     // Left out: its sound. @ 0x00309F34
+    void freeze(bool by_charged);                    // @ 0x0030A1B4
+    void thaw();                                     // @ 0x00309F34
     void show_ice();                                 // @ 0x0030A71C
+    void cry_at(float pitch) const;                  // in the two before
     void thrown_by_super_missile(const Hit& hit);    // in 0x0030CA44
     bool may_dodge() const;                          // in 0x0030C4D0
     void find_floors();                              // in 0x0030BF84

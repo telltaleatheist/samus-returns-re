@@ -28,6 +28,7 @@
 #include "game/graphics/held_model.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
@@ -143,6 +144,9 @@ void shoots_shield(uint32_t step, CEntity& samus) {
         std::printf("  %u: \"%s\", goes in %.2f, gone in %.2f, its first color %.2f\n", since, actions_of(*shield).c_str(), double(its.m_goes_in), double(shield->seconds_left),
                     double(shield->way(Way::kModelUpdater)->drawn_model()->model()->m_materials[0].m_mix[0][3]));
     }
+    const bool hums = sounds_heard_of(StringId("props/doorchargecharge/missiledoor_hum.wav")) > 0;
+    if (part == kShot && since == kPart - 1) check(hums, "the shield hums");
+    if (part == kMissile && since == kPart - 1) check(!hums, "and doesn't any more");
     if (part == kShot && since == 0) check(shield && one_called(kDoor), "a shield is before the door");
     if (part == kShot && since == kPart - 1) check(shield && shield->seconds_left < 0 && !is_open(kDoor), "a plain shot does the shield no harm, and its door stays shut");
     if (part == kMissile && since == kPart - 1) check(!shield && !is_open(kDoor), "a missile breaks it, and it is gone, with the door still shut");
@@ -244,6 +248,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 14 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 14 && !wrong ? 0 : 1;
+    if (right != 16 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 16 && !wrong ? 0 : 1;
 }

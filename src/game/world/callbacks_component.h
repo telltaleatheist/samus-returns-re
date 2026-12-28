@@ -19,7 +19,7 @@ struct SoundAsked {
     bool loops = false;                             // until it is stopped, and one that plays already goes on. It is what scripts call a loop
     bool stops_with_action = false, stops_with_entity = false;
     bool follows = true;                            // the entity or its joint; else it stays where it began
-    bool ends_far_off = true;                       // while it is, and goes on once it is near again
+    bool ends_far_off = true;                       // while nobody can hear it; one that loops comes back
 };
 
 // What an entity's audio part (CAudioComponent) has to be for its actions to be heard. No class of the original.
@@ -28,6 +28,7 @@ class EntitySounds : public CComponent {
     virtual uint32_t play(const SoundAsked& asked) = 0;                          // which it is from now on, 0: none plays. @ 0x002D12FC
     virtual void stop(const StringId& sound, float fade_out) = 0;                // all that it plays of that file. @ 0x0020EEC4
     virtual void stop_later(uint32_t which, float fade_out, float seconds) = 0;   // @ 0x002D21E0
+    virtual uint32_t heard(const StringId&) const { return 0; }                 // the first of that file, to change it; 0: none is heard. @ 0x002D2150
 };
 
 // vtable 0x006D319C

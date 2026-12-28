@@ -29,6 +29,7 @@
 #include "game/world/trigger_component.h"
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tsumuri_trail.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -95,6 +96,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    SoundsNoted sounds;
     crt::set_game_float_mode();
     CTunableCharClassAttackComponent::s_tunable.autoad_default = 10.0f;
     CTunableCharClassAttackComponent::s_tunable.autoad_shockwave = 50.0f;
@@ -195,7 +197,8 @@ int main() {
                 hers.triggers_in.push_back(&its.entity);
             }
         } else if (what == "touches") {
-            hers.ways[size_t(Way::kLife)] = &life;
+            hers.ways[size_t(Way::kLife)] = &life, hers.ways[size_t(Way::kAudio)] = &sounds;
+            game_entities().m_player = EntityHandle(&hers);
             life.comes = HitResult(words.next());
             Hit hit;
             const HitResult result = acid->part.hurt(hers, hit, nullptr);
@@ -222,6 +225,7 @@ int main() {
             asked.m_minds_look = how & 16;
             std::printf("may %d\n", preset.allows(asked, now->settings.m_drool));
         }
+        say_sounds();
         std::puts(".");
         std::fflush(stdout);
     }

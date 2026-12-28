@@ -20,11 +20,13 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
+#include "game/world/audio_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
@@ -444,16 +446,36 @@ void CAlphaAIComponent::show_ice() {
 void CAlphaAIComponent::freeze(bool by_charged) {
     const Frozen before = m_frozen, now = by_charged ? Frozen::kByCharged : Frozen::kByShot;
     if (before == Frozen::kNot) call_script("OnFrozenStart");
-    if (before > now) return;
-    m_frozen_left = by_charged ? settings().m_frozen_charged_for : settings().m_frozen_for;
-    if (by_charged) m_frozen_damage = 0;
-    m_frozen = now;
-    if (before != now) show_ice();
+    if (before <= now) {
+        m_frozen_left = by_charged ? settings().m_frozen_charged_for : settings().m_frozen_for;
+        if (by_charged) m_frozen_damage = 0;
+        m_frozen = now;
+        if (before != now) show_ice();
+    }
+    static const StringId kIce("generic/freezed_bosses_loop.wav");
+    if (m_frozen != Frozen::kByCharged || sound_is_heard(m_ice_sound)) return;
+    m_ice_sound = sound_of(*entity, kIce, {.volume = 1, .near = 5000, .far = 20000, .pitch = 1, .loops = true});
+    cry_at(0.8f);
+}
+
+// What it sounds like all the time goes on, lower.
+void CAlphaAIComponent::cry_at(float pitch) const {
+    static const StringId kCry("actors/alpha/alpha_loop.wav");
+    const auto* const its = dynamic_cast<const EntitySounds*>(entity->way(Way::kAudio));
+    if (const sound::SoundId heard = its ? its->heard(kCry) : 0) set_sound_pitch(heard, pitch);
+}
+
+void CAlphaAIComponent::put_away() {
+    CBaseAlphaAIComponent::put_away();
+    end_sound(*entity, m_ice_sound, 0);
+    if (is_newborn()) forget_tutorial_message();
 }
 
 void CAlphaAIComponent::thaw() {
     if (m_frozen == Frozen::kByCharged) fly_off_in_pieces(*entity, StringId("ice_casquery"), 5, {-1200, -100, -100}, {1200, 1200, 3000});
     if (m_frozen != Frozen::kNot) call_script("OnFrozenEnd");
+    end_sound(*entity, m_ice_sound, 0.1f);
+    cry_at(1);
     m_frozen_left = m_frozen_damage = 0;
     m_frozen = Frozen::kNot;
     show_ice();

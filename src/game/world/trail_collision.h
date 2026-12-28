@@ -7,6 +7,7 @@
 #include "game/collision/shape.h"
 #include "game/math/vector2.h"
 #include "game/math/vector3.h"
+#include "game/sound/sound_id.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 
@@ -14,7 +15,7 @@ namespace msr::game {
 
 class CTrailAttack;
 
-// Left out: its sound, the gas of a tsumuri, by the actor's script. vtable 0x006CEC64
+// vtable 0x006CEC64
 class CTrailCollision : public CCollisionComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x110;
@@ -40,13 +41,15 @@ class CTrailCollision : public CCollisionComponent {
     float m_lasts = 0;                               // +0xE4, until it begins to go; 0: it stays
     float m_goes_at = 0;                             // +0xE8
     Vector3 m_began{0, 0, 0};                        // +0xEC
-    // +0xF8 not kept, 12 bytes: its sound
+    sound::SoundId m_sound = 0;                      // +0xF8, of a tsumuri's gas if its actor's script says nothing else
+    float m_fade_out = 0;                            // +0x100, seconds, of that
     CTrailAttack* m_attack = nullptr;                // +0x104, that made it
     bool m_goes_with_it = true;                      // +0x108, the actor too, when it is gone and the last of its effect
     StringId m_effect{""};                           // +0x10C
     EntityHandle m_creature;                         // ours alone: whose that attack is. A tsumuri's keeps a handle to its AI (tsumuri_trail.h)
 
  private:
+    void hum();                                                      // in 0x002E09AC
     void show_line();                                // the collider has the shape that the line has now
 };
 

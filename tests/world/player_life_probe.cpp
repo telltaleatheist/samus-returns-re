@@ -33,6 +33,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/triggered_action.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -96,11 +97,12 @@ struct Words {
     uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
     float real() { return number(next()); }
 };
-// How many random numbers were drawn since the seed 1.
-void begin_draws() { crt::seed_random(1); }
+// How many random numbers were drawn since the seed, which is another each time.
+uint32_t g_seed = 0;
+void begin_draws() { crt::seed_random(g_seed = g_seed % 8 + 1); }
 void say_draws() {
     const auto next = crt::random();
-    crt::seed_random(1);
+    crt::seed_random(g_seed);
     for (int count = 0; count < 9; ++count)
         if (crt::random() == next) {
             if (count) std::printf("draws %d\n", count);
@@ -126,6 +128,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    SoundsNoted sounds;
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     static int32_t who[] = {1, 2};
@@ -170,7 +173,7 @@ int main() {
             action.m_since = 0;                  // as the test's room for the original's is
             looks.clear(), others_looks.clear();
             entity.place.take_angles({0, 0, 0}), gun.mAC = false;
-            entity.ways[size_t(Way::kAnimation)] = &animation;
+            entity.ways[size_t(Way::kAnimation)] = &animation, entity.ways[size_t(Way::kAudio)] = &sounds;
             for (const Way way : {Way::kAim, Way::kGun, Way::kModelUpdater}) entity.ways[size_t(way)] = nullptr;
         } else if (what == "around") {
             const uint32_t how = words.next();
@@ -228,6 +231,7 @@ int main() {
             other.ways[size_t(Way::kAnimation)] = other.ways[size_t(Way::kFrozen)] = nullptr;
             say_draws();
             say_effects();
+            say_sounds();
             std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);
         } else if (what == "trigger") {
             g_game->m_game_time = words.real();
@@ -240,6 +244,7 @@ int main() {
             action.carry_out(entity);
             say_draws();
             say_effects();
+            say_sounds();
             std::printf("answers %x\n", bits(action.m_since));
         } else if (what == "flashes") {
             const float seconds = words.real();

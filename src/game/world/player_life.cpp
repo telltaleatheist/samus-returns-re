@@ -164,7 +164,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
 }
 
 // Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); that in the ball with both ways shut nothing at all counts as with her;
-// that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what scripts and others hear (0x002C19B8, +0x1750 of the game's object); and what comes of no life with "Ignore Death".
+// that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what others hear (+0x1750 of the game's object); and what comes of no life with "Ignore Death".
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
     constexpr uint32_t kOfLevels = kSpikes | kBrambles | kHeat | kPoison | kLava | kFleechSwarm;
     const CTunablePlayerLifeComponent& numbers = CTunablePlayerLifeComponent::s_tunable;
@@ -196,7 +196,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     if (result == HitResult::kCannotBeHurt) return result;
     if (!m_only_reacts && result == HitResult::kNothing) result = lose_to(hit);
     if (result == HitResult::kHurt) {
-        if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds, which are left out (0x002C19B8)
+        tell_hurt(hit, true);
         if (armor_gives_back(*entity, hit)) {}                     // nothing is seen of it. 0x005A99A4
         else if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);

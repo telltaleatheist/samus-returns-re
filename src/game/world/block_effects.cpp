@@ -1,5 +1,7 @@
 // What a block shows when it breaks, is uncovered or comes back. docs/effects.md, "Fired once".
 #include "game/graphics/shared_effects.h"
+#include "crt/random.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/blocks.h"
 
 namespace msr::game {
@@ -28,6 +30,11 @@ void show_block_change(const Block& block, BlockState from, bool quiet) {
     // The angles are the original's: a scale of 1 where they belong, so each is turned by one radian about each axis.
     HeldEffect* const effect = shared_effects().fire(name, {block.m_at.x + 50.0f, block.m_at.y + 50.0f, 100.0f}, {1, 1, 1}, kSpeed, {1, 1, 1});
     if (!ruptures) tint(effect, kColors[uint32_t(block.m_kind)]);
+    static const StringId kBreaks[] = {StringId("generic/tile_break_01.wav"), StringId("generic/tile_break_02.wav"), StringId("generic/tile_break_03.wav"), StringId("generic/tile_break_04.wav")};
+    static const StringId kComesBack[] = {StringId("generic/kaerb_elit_01.wav"), StringId("generic/kaerb_elit_02.wav")};
+    const bool comes_back = from == BlockState::kBroken;
+    const int32_t which = crt::random() % (comes_back ? 2 : 4);
+    begin_sound_at({.file = comes_back ? kComesBack[which] : kBreaks[which], .volume = 0.8f, .pitch = which % 2 ? 1.3f : 1.2f}, {block.m_at.x + 50.0f, block.m_at.y + 50.0f, 100.0f}, comes_back ? 100.0f : 400.0f, comes_back ? 1100.0f : 1200.0f);
 }
 
 }  // namespace msr::game

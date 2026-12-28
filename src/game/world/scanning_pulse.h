@@ -4,6 +4,7 @@
 
 #include "game/math/vector2.h"
 #include "game/math/vector3.h"
+#include "game/sound/sound_id.h"
 #include "game/world/ability.h"
 
 namespace msr::game {
@@ -12,8 +13,8 @@ struct Block;
 struct PictureGroup;
 struct PooledPicture;
 
-// Vtable 0x006D57F4, class record 0x0077B198. Its sounds are left out: as it charges and is broken off, as it shows something, and the Metroid that screams meanwhile
-// (0x0038EE3C, with a random number of its own; +0x25C).
+// Vtable 0x006D57F4, class record 0x0077B198. Left out: the scream that answers it where a Metroid of a level is near (0x004A48E0, 0x0038EE3C, each with
+// a random number; +0x25C).
 class CAbilityScanningPulse : public CAbility {
  public:
     static constexpr uint32_t k3dsSize = 0x260;
@@ -48,7 +49,8 @@ class CAbilityScanningPulse : public CAbility {
     int32_t m_pictures = -1;                         // +0x174, their group's number
     float m_shows_for = 0;                           // +0x178, seconds in which the blocks are still shown
     std::vector<const Block*> m_blocks;              // +0x17C, a picture each; null: that one is free
-    // +0x220 not kept, 12 bytes: that it was full, and the sound
+    // +0x220 not kept, 4 bytes: that it was full
+    sound::SoundId m_sound = 0;                      // +0x224, while blocks are shown
     Vector2 m_her_place{0, 0};                       // +0x22C, as it began: the blocks are near that
     StringId m_blocks_of;                            // +0x234, the group of blocks that is on, and of actors: with another, what is shown is looked for again. Texts there
     StringId m_actors_of;                            // +0x248
@@ -70,6 +72,7 @@ class CAbilityScanningPulse : public CAbility {
     bool is_near(const Block& block) const;                           // @ 0x001D8564
     void show(PooledPicture& picture, const Block& block);
     void drop_blocks();
+    void end_loop();                                                 // the sound of what is shown
     PictureGroup* pictures() const;
 };
 

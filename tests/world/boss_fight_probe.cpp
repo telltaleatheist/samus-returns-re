@@ -13,6 +13,7 @@
 #include "lua.h"
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/boss_camera.h"
@@ -43,6 +44,7 @@
 #include "../audio/asked_music.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -210,6 +212,7 @@ int main() {
         Door doors[3];
     };
     std::unique_ptr<Boss> now;
+    SoundsNoted sounds;
     const uint32_t kLevel = section_of_level(), kLife = StringId("LIFE").hash();
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -229,6 +232,7 @@ int main() {
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->seen)}) each->entity = &now->entity;
             now->entity.ways[size_t(Way::kAI)] = &now->ai, now->entity.ways[size_t(Way::kLife)] = &now->life, now->entity.ways[size_t(Way::kMovement)] = &now->moves;
             now->entity.ways[size_t(Way::kModelUpdater)] = &now->seen, now->entity.ways[size_t(Way::kAnimation)] = &now->animation;
+            now->entity.ways[size_t(Way::kAudio)] = &sounds;
             now->holds.entity = &now->entity, now->entity.ways[size_t(Way::kGrab)] = &now->holds;
             now->hers.entity = &player, player.ways[size_t(Way::kMovement)] = &now->hers;
             now->her_life.entity = now->input.entity = &player, now->her_life.m_state = CLifeComponent::State::kNew, now->her_life.m_life = 99;
@@ -293,7 +297,14 @@ int main() {
             if (has & 1) g_game->m_volatile_board.set(kLife, StringId("SG_Boss_Life"), life), g_game->m_volatile_board.set(kLife, StringId("SG_Boss_Time"), time);
             if (has & 2) g_game->m_board.set(kLevel, StringId(kFound), true);
         } else if (what == "step") {
-            ai.CBossAIComponent::step(words.real());
+            const float delta = words.real();
+            crt::seed_random(words.next());
+            ai.CBossAIComponent::step(delta);
+            std::printf("draws %x\n", uint32_t(crt::random()));
+        } else if (what == "cries") {
+            now->settings.m_missile_sound_chance = words.real(), now->settings.m_missile_sound_pause = words.real();
+            const uint32_t has = words.next();
+            now->settings.m_missile_sound_1 = StringId(has & 1 ? "one.wav" : ""), now->settings.m_missile_sound_2 = StringId(has & 2 ? "two.wav" : "");
         } else if (what == "ask") {
             ai.ask(words.next());
         } else if (what == "away") {
@@ -341,7 +352,9 @@ int main() {
             float value = 0;
             g_game->m_volatile_board.get(kLife, StringId(name), &value) ? std::printf(" %x", bits(value)) : std::printf(" -");
         }
-        std::puts("\n.");
+        std::printf("\ncries %x %x\n", bits(ai.m_cries_in), bits(ai.m_cry_pause));
+        say_sounds();
+        std::puts(".");
         std::fflush(stdout);
     }
     std::fflush(stdout);

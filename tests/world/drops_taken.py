@@ -4,7 +4,7 @@ from 0x141E08, 0x141E30 and 0x141E58; Aeion: 0x141E80), and that their creatures
 code compares with, NaN among them; so are the balance file's numbers, her energy, missiles, beam and aim. Compared bit by bit: all that the places keep, the group's count and time, and what she has.
 
 Stood in for: a wall (0x158E4C: one line, here by its formula), her parts by name (0x1E9878, 0x1EB828), her action's tag (0x1ED38C), the setting of her energy (her vtable's +0x80) and amounts (0x1C895C, 0x1A9FE0), that
-the menus are told (0x15D9BC) and those who listen for Aeion (0x18A6B8), the effect (0x1A058C), and the sounds (0x16C948, 0x14DADC, 0x14DBCC, 0x14DC4C). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the menus are told (0x15D9BC) and those who listen for Aeion (0x18A6B8), the effect (0x1A058C), and that a sound begins (0x16C948), of which both sides say what they ask for (sounds_noted.py), ends or gets louder (0x1B237C, 0x19BB6C, 0x19BC68: how loud isn't compared). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
 from pathlib import Path
@@ -15,6 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flying_drops as flying  # noqa: E402
+import sounds_noted  # noqa: E402
 from flying_drops import KINDS, S, bits, byte, found, guest, hers, now, room, uc, word  # noqa: E402
 
 LIFE_SET, NO_TANK = guest.RETURN + 0x980, guest.RETURN + 0x990
@@ -58,18 +59,18 @@ def crosses():
     return int(its)
 
 
-def no_sound():
-    guest.put(guest.arg(0), 0, 0)
-    return 0
-
-
-for at, its in {LIFE_SET: set_life, NO_TANK: lambda: 0, 0x1C895C: amount, 0x1A9FE0: set_amount, 0x15D9BC: tell, 0x18A6B8: aeion_given, 0x158E4C: crosses, 0x16C948: no_sound, 0x14DADC: lambda: 1, 0x14DBCC: lambda: 0, 0x14DC4C: lambda: 0,
+for at, its in {LIFE_SET: set_life, NO_TANK: lambda: 0, 0x1C895C: amount, 0x1A9FE0: set_amount, 0x15D9BC: tell, 0x18A6B8: aeion_given, 0x158E4C: crosses, 0x1B237C: lambda: 0, 0x19BB6C: lambda: 0, 0x19BC68: lambda: 0,
                 0x1A058C: lambda: 0, 0x1ED38C: lambda: int(now["melee"]), 0x1E9878: lambda: now.get(guest.said(guest.arg(1)), 0)}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
-uc.mem_map(0, 0x1000)       # for the loudness of the sound the original reads the charge through null when she has no beam; ours has no sound
+sounds_noted.listen()
+for at in (0x14DADC, 0x14DBCC, 0x14DC4C):
+    if at in guest.HOOKS:
+        uc.hook_del(guest.HOOKS.pop(at))
+        guest.CALLED.pop(at)
+uc.mem_map(0, 0x1000)       # for the loudness of the sound the original reads the charge through null when she has no beam
 TAKERS = {1: 0x141D24, 2: 0x141D24, 3: 0x141E08, 4: 0x141E58, 5: 0x141E30, 6: 0x141E80, 7: 0x141E80}
 
 
@@ -77,6 +78,9 @@ class Original(flying.Original):
     def __init__(self, amounts):
         super().__init__(amounts)
         guest.new_name(0x708490, b"GUN"), guest.new_name(0x7082E0, b"FIRE"), guest.new_name(0x757F8C, b"Melee Camera Allowed"), guest.new_name(0x757F90, b"onpick")
+        for at, text in ((0x757F78, b"actors/samus/ener_bringloop.wav"), (0x757F7C, b"generic/lifeget.wav"), (0x757F84, b"generic/energyget.wav"), (0x757F88, b"generic/obtencion.wav"), (0x708170, b"DEFAULT")):
+            guest.new_name(at, text)
+        guest.put(0x757F94, *[0] * 8)                                # what is heard of those that were taken
         guest.put(0x76F218, room(0x71F4))
         for i, each in enumerate(ITEMS):
             guest.new_name(0x798BD4 + 0x50 + 4 * i, each)
@@ -192,16 +196,20 @@ def main():
                 beyond[which] = not given[11] and not (given[15] and numbers[11]) and far > 180 + (real(numbers[8]) if numbers[11] else 400)
                 theirs.poke(*given)
                 send("poke", given)
+            if rng.random() < 0.5:                                   # what was taken isn't heard any more
+                guest.put(0x757F94, *[0] * 8)
+                send("quiet")
             before, waited = [theirs.drop(i) for i in range(count)], word(theirs.group + 0xBC)
             if rng.random() < 0.03:
-                what, delta = "all", []
-                uc.reg_write(guest.R[1], 1)
-                guest.call(0x3C80B0, theirs.holds, 1)
+                what, delta = "all", [int(rng.random() < 0.7)]
+                guest.call(0x3C80B0, theirs.holds, *delta)
             else:
                 what, delta = "step", [bits(a((1 / 60, 1 / 30, 0.1)))]
                 uc.reg_write(S[0], delta[0])
                 guest.call(0x1255F8, theirs.holds)
-            mine, said = send(what, delta), theirs.lines()
+            heard = sounds_noted.said()
+            found.update(each.split("/")[-1].split(".")[0] for each in heard)
+            mine, said = send(what, delta), [f"brings {int(word(theirs.holds + 0x1B8C) != 0)}", *heard, *theirs.lines()]
             if mine != said:
                 differ = next((pair for pair in zip(said, mine) if pair[0] != pair[1]), (said[-1], mine[-1:]))
                 sys.exit(f"turn {turn}, step {step}, {what} {[hex(x) for x in delta]}, her {how:x}: differs\n  theirs {differ[0]}\n  ours   {differ[1]}")
@@ -216,7 +224,7 @@ def main():
                     found["fades"] += is_[5] != was[5]
                     found["blinks"] += is_[6] != was[6]
             found["the group goes on"] += group[0] and group[1] == bits(2) and waited > 0 and word(theirs.group + 0xBC) == 0 and word(theirs.group + 0x98) == 0
-    for each in ("steps", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "Aeion given", "through a wall"):
+    for each in ("steps", "gone or taken", "comes", "pulled by her beam", "flies out on", "slows down", "fades", "blinks", "the group goes on", "energy given", "missiles given", "Aeion given", "through a wall", "ener_bringloop", "lifeget", "energyget", "obtencion"):
         if found[each] < 25:
             sys.exit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in sorted(found.items())))

@@ -1,4 +1,4 @@
-"""Notes what the original asks to be heard: of an entity (0x593378, 0x593220) and that it ends (0x5933E0, 0x20EEBC), at a place (0x1B1CA8) and everywhere (0x16C948): the file, how loud, how
+"""Notes what the original asks to be heard: of an entity (0x593378, 0x593220, 0x592A38) and that it ends (0x5933E0, 0x20EEBC), at a place (0x1B1CA8) and everywhere (0x16C948): the file, how loud, how
 near and far, the pitch, and the rest that is given. sounds_noted.h does the same for ours; both give one line for each. That a sound begun so is heard as the original's is, `sound_player` and
 `audio_component` compare."""
 import sub_areas as guest
@@ -19,8 +19,9 @@ def begins(line):
 
 
 def stops():
-    asked.append("stops" + floats(2))
-    guest.put(word(guest.arg(1)), 0, 0)
+    if (its := word(guest.arg(1))) and word(its + 4):                                                                   # else there is none that it could stop
+        asked.append("stops" + floats(2))
+        guest.put(its, 0, 0)
     return 0
 
 
@@ -29,7 +30,17 @@ def ends():
     return 0
 
 
-STANDS = {0x593378: lambda: begins(f"sound {guest.said(guest.arg(3))}{floats(5)} {stack(1)} {stack(2)}"), 0x593220: lambda: begins(f"sound {guest.said(guest.arg(3))}{floats(5)} {stack(2)} {stack(3)}"),
+def of_entity(first):
+    """Behind the group: whether it loops, ends with the action, goes along, ends with the entity, and while it is far off."""
+    return lambda: begins(" ".join([f"sound {guest.said(guest.arg(3))}{floats(5)}", *(str(stack(i) & 0xFF) for i in range(first, first + 5))]))
+
+
+def follows():
+    volume, pitch, near, far, fade_in = floats(5).split()
+    return begins(f"sound {guest.said(guest.arg(2))} {volume} {near} {far} {pitch} {fade_in} {stack(1) & 0xFF} {stack(0) & 0xFF} 1 {stack(2) & 0xFF} 1")
+
+
+STANDS = {0x593378: of_entity(1), 0x593220: of_entity(2), 0x592A38: follows,
           0x5933E0: stops, 0x20EEBC: ends,
           0x1B1CA8: lambda: begins(f"sound of {guest.said(stack(2))}: {guest.said(guest.arg(3))}{floats(5)} at" + "".join(f" {each:x}" for each in words(stack(0), 3)) + f" {stack(1)}"),
           0x16C948: lambda: begins(f"sound of {guest.said(stack(1))}: {guest.said(guest.arg(3))}{floats(3)} {stack(0)}")}

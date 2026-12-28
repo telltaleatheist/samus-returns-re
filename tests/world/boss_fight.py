@@ -2,7 +2,7 @@
 """How a boss's fight begins and ends, ours (src/game/world/boss_ai.h, with alpha_ai.h) against the original's: whether Samus is in its place (0x2E9034), that the fight is asked for (0x2E7E78, 0x2E71E4), its doors
 (0x2E6C5C, 0x32F480, 0x32C0A4), that it is on or off (0x2E6DF4, 0x2E79BC), the names it is kept by (0x2E98F8, 0x2E7488), what is kept of its life and what it recovers (0x2E88C4, 0x2E89BC, 0x5ABB10), what is done as
 it is put away (0x2E7B58, 0x2E9174; Samus is given back), its presets by its life (0x257F68, 0x2570F0, 0x256C50), what the camera keeps in view (0x5BAA4C, 0x5C1C54) and that a missile staggers it (0x30C4D0), and
-what its death does (0x2E9274, 0x30BE64). All that they go by is drawn.
+what its death does (0x2E9274, 0x30BE64), and that a missile has it cry out a little later (0x2E97EC; sounds_noted.py). All that they go by is drawn.
 
 Stood in for: the target (0x19E80C), whether something is in the shape of its spawn point (0x25B0FC, which `alpha_ai` has), whether it is out of view (0x1BBDC4), the action's tags, and the start of one (0x1E1FF8),
 the camera and its controllers (0x1802CC, 0x18267C, 0x1826E8, 0x2D2BFC, 0x162564, 0x1C6B84), the level's camera by its name (0x1801E8), the script that brings back the usual one (0x18406C), a door by its name
@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alpha_ai  # noqa: E402
+import sounds_noted  # noqa: E402
 from alpha_ai import attack_choice, bits, byte, guest, now, out, real, room, uc, word  # noqa: E402
 
 BOSS_CAMERA, OTHER_CAMERA, ANIMATED_CAMERA = word(0x1C68C0), 1, 2
@@ -96,7 +97,7 @@ STANDS = {0x145164: is_ignored, 0x133BD8: lambda: is_ignored(uc.reg_read(attack_
           0x18267C: lambda: now["boss camera"], 0x1826E8: lambda: now["first"], 0x2D2BFC: watch, 0x162564: shows, 0x1C6B84: lambda: 0, 0x18406C: leaves,
           0x1C5E0C: lambda: now["doors"].get(guest.said(guest.arg(1)), 0), 0x5B01F8: lambda: 0, 0x1C5428: lambda: now["sections"].get((guest.arg(0), word(guest.arg(1))), 0), 0x1BF92C: keeps_number,
           0x1ED424: lambda: guest.SECTION_ID, 0x20A154: lambda: 1, 0x1D412C: lambda: 0,
-          **{each: lambda: 0 for each in (0x25C1AC, 0x256BD8, 0x1A4D30, 0x2E97EC)},
+          **{each: lambda: 0 for each in (0x25C1AC, 0x256BD8, 0x1A4D30, 0x25BBA0)},
           0x1E1FF8: lambda: out.append(f"starts {guest.said(guest.arg(1))} {guest.arg(2)}") or 1}
 for each in (0x2E9034, 0x2E7E78):
     uc.hook_del(guest.HOOKS.pop(each))
@@ -108,6 +109,7 @@ for each, its in STANDS.items():
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+sounds_noted.listen(0x103580)
 
 
 class Original(alpha_ai.Original):
@@ -204,6 +206,10 @@ class Original(alpha_ai.Original):
                 guest.call(0x1D1230, its + 0x34, said := room(4), 1)
                 self.found = byte(said)
 
+    def draws(self):
+        guest.call(0x103580 | 1)
+        out.append(f"draws {uc.reg_read(guest.R[0]):x}")
+
     def do(self, what, *given):
         a, entity, life = self.alpha, self.entity, self.life
         self.give_sections()
@@ -253,7 +259,13 @@ class Original(alpha_ai.Original):
             self.give_sections()
         elif what == "step":
             uc.reg_write(attack_choice.S0, given[0])
+            guest.call(0x101000 | 1, given[1])
             guest.call(0x2E941C, a)
+            self.draws()
+        elif what == "cries":
+            guest.put(self.settings + 0x184, *given[:2])
+            for i in range(2):
+                guest.new_name(self.settings + 0x18C + 4 * i, (b"one.wav", b"two.wav")[i] if given[2] >> i & 1 else b"")
         elif what == "ask":
             guest.call(0x2E7E78, a, 1, given[0])
         elif what == "away":
@@ -309,6 +321,7 @@ class Original(alpha_ai.Original):
         kept = [now["life board"].get(f"{GROUP}{each}") for each in ("_Life", "_Time")]
         out.append(f"life {word(life + 0x38):x} {byte(life + 0x51)} preset {word(a + 0x1C0)} found {self.found} kept {' '.join('-' if each is None else f'{each:x}' for each in kept)}")
         done = [each for each in out if not each.startswith("alive")]
+        done += [f"cries {w(0xA70, 0xA74)}", *sounds_noted.said()]
         out.clear()
         return done
 
@@ -331,13 +344,14 @@ def requests(rng):
         yield ("names",)
     for _ in range(a((0, 1, 2, 3, 4))):
         yield "door", a((*DOORS, *DOORS, "Plate", "Nothing")), a((0, 0, 1))
+    yield "cries", bits(a((0.6, 0.6, 1, 0))), bits(a((1, 1, 0.1, 0))), a((3, 3, 3, 1, 2))
     yield "camera", a(("CAM", "CAM", "CAM", "CAM", "OTHER", "-"))
     for _ in range(14):
         what = a(("around", "step", "step", "step", "step", "step", "doors", "doors", "life", "sizes", "ask", "away", "preset", "preset", "hurt", "hurt", "board", "died", "died", "her", "file"))
         if what == "around":
             yield around(rng.random() < 0.6)
         elif what == "step":
-            yield what, bits(a((1 / 30, 1 / 60, 0.5)))
+            yield what, bits(a((1 / 30, 1 / 60, 0.5))), rng.randrange(1, 9999)
         elif what == "doors":
             yield what, *((a((3, 3, 3, 1, 2)) for _ in DOORS) if rng.random() < 0.6 else (3, 3, 3))
         elif what == "life":
@@ -357,6 +371,8 @@ def requests(rng):
                 yield ("away",)
         elif what == "hurt":
             yield what, a((4, 4, 4, 1, 8, 0x404)), *(bits(rng.uniform(-1, 1)) for _ in range(2)), 0
+            for _ in range(a((0, 3, 5))):
+                yield "step", bits(1 / 30), rng.randrange(1, 9999)
         elif what == "board":
             yield what, a((0, 1, 1, 3)), bits(a((-1, 90, 300, 690, 0))), bits(a((-1, 50, 150, 199, 0)))
         else:
@@ -393,9 +409,10 @@ def main():
             found.update(name for name, is_so in (("died: she hears nothing", said == "died" and hers[3] == "1"), ("died: she only reacts", said == "died" and hers[2] == "1"), ("died: thrown", said == "died" and its["speed"][1] != "0"),
                                                   ("away: she is given back", said == "away" and hers[4] == "3dcccccd"), ("away: not yet", said == "away" and hers[3] == "1"), ("it begins with all its life", hers[7] != "''")) if is_so)
             found.update(each.split(" ")[0] for each in wanted if each[:3] in ("sta", "the"))
+            found.update(each.split(" ")[1] for each in wanted if each.startswith("sound "))
             before = fights, waits, preset, its["life"][1], kept
     for case in ("step: it begins", "ask: it begins", "step: it ends", "away: it ends", "waits for a door", "no longer waits", "next preset", "recovers", "keeps its life", "starts", "the", "died: she hears nothing", "died: she only reacts", "died: thrown", "away: she is given back", "away: not yet",
-                 "it begins with all its life"):
+                 "it begins with all its life", "one.wav", "two.wav"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

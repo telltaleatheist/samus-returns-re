@@ -79,6 +79,8 @@ bool call(const char* name, std::initializer_list<ScriptValue> values = {});
 
 // The names in the table that a script's function answers with, in the table's order; none without a function or a table. In 0x001E1E04, 0x001FFA38
 std::vector<StringId> names_from(const char* name, std::initializer_list<ScriptValue> values = {});
+// All of it. @ 0x001FFA38 as 0x0021AC94 asks it
+Properties properties_from(const char* name);
 
 // Makes the calls scripts have put off that are due (delayed_calls.h). `only_gui`: while the game is paused.
 void make_delayed_calls(float delta, bool only_gui);

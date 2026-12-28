@@ -5,7 +5,8 @@ whether the tsumuri's path goes on for as long as the trail gets (0x5BD758, 0x5E
 
 Stood in for: what `tsumuri` names, the step of all that touch (0x14B344), the shape that the line is put into (0x1E5338, 0x1E5358, 0x1ED028), how far off the target is along the path (`tsumuri`
 has it), which way the creature goes (0x5A9018, which `crawl` has), what comes of a hit, the scripts (0x18406C), who plays (0x1A5654, 0x1D8124), what she carries (0x1C895C), what is deleted
-(0x1D71EC), and where an interpolation shows someone (0x5E2F40: where they are). Not run, as ours leaves it out: the sounds; to begin with there is no player, so none starts.
+(0x1D71EC), and where an interpolation shows someone (0x5E2F40: where they are). Of the sounds, none is heard before (0x2D2150), so that the alarm begins anew each time; what
+it does to one that is heard already isn't compared.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -16,13 +17,14 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sounds_noted  # noqa: E402
 import tsumuri  # noqa: E402
 from tsumuri import S0, attack_choice, bits, byte, guest, now, out, room, uc, word  # noqa: E402
 
 HIT, FAR, KIND = attack_choice.attack.HIT, guest.RETURN + 0x9A0, guest.RETURN + 0x9B0
 SIDEWAYS, ATTACK_TABLE = 0x791754, 0x6D8BD8
 HEAT, LAVA = 1 << 18, 1 << 21
-SUITS = {0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT"}
+NAMES = {0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x73F4A8: b"actors/samus/damage_alarm.wav", 0x708230: b"", 0x708170: b"DEFAULT"}
 found = collections.Counter()
 
 
@@ -44,18 +46,19 @@ def deleted():
 
 for each, its in {HIT: hit, FAR: lambda: floats(now["far"]), KIND: lambda: 0x10, 0x5A9018: lambda: now["onward"], 0x5AFD78: lambda: 0, 0x14B344: lambda: 0, 0x1E5338: lambda: 0, 0x1E5358: lambda: 0,
                   0x1ED028: lambda: 0, 0x1D71EC: deleted, 0x18406C: lambda: out.append("script " + guest.text_at(guest.arg(0)).decode().split(".")[1]) or 0, 0x1A5654: lambda: now["player"], 0x1D8124: lambda: 1,
-                  0x1C895C: lambda: floats(now["items"].get(guest.said(guest.arg(1)), 0)), 0x593220: lambda: 0, 0x20EEBC: lambda: 0,
+                  0x1C895C: lambda: floats(now["items"].get(guest.said(guest.arg(1)), 0)), 0x2D2150: lambda: guest.put(guest.arg(0), 0, 0) or guest.arg(0), 0x19BB40: lambda: 0,
                   0x5E2F40: lambda: floats(*guest.words(guest.arg(0) + 0xA4, 3)), 0x35EF70: lambda: 0}.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+sounds_noted.listen()
 
 
 class Original(tsumuri.Original):
     def __init__(self):
         super().__init__()
-        for at, text in SUITS.items():
+        for at, text in NAMES.items():
             guest.new_name(at, text)
         now.update(comes=0, far=0, onward=0, player=0, items={}, deleted=0)
         its = self.settings
@@ -151,7 +154,7 @@ class Original(tsumuri.Original):
             guest.put(hers + 0x18C, room(4))
         elif what in ("touches", "beat"):
             if what == "touches":
-                now["comes"], now["player"] = given[0], 0
+                now["comes"], now["player"] = given[0], hers
                 guest.put(hers + 0x12C, self.life)
                 uc.mem_write(self.life + 0x51, b"\1")
                 guest.put(guest.STACK_TOP - 64, 0)
@@ -185,7 +188,7 @@ class Original(tsumuri.Original):
             uc.mem_write(asked + 0x11, bytes([how >> 4 & 1]))
             guest.call(0x5B9784, preset, asked, self.drool)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
-        done = out[:]
+        done = out + sounds_noted.said()
         out.clear()
         return done
 
@@ -247,11 +250,11 @@ def main():
         for line in requests():
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update([line[0]] + [each for each in wanted if each[:4] in ("room", "may ", "scri", "answ")] + [each[each.index("left"):] for each in wanted if "left" in each] + [each[-6:] for each in wanted if "gone" in each])
+            found.update([line[0]] + [each for each in wanted if each[:4] in ("room", "may ", "scri", "answ")] + [each.split()[0] for each in wanted if each[:4] in ("soun", "stop")] + [each[each.index("left"):] for each in wanted if "left" in each] + [each[-6:] for each in wanted if "gone" in each])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case, least in {"room 0": 100, "room 1": 100, "left 0": 20, "left 1": 100, "gone 1": 30, "gone 0": 500, "answer 1": 100, "answer 7": 100, "script OnPlayerContinuousDamageStart": 50,
-                        "script OnPlayerContinuousDamageEnd": 20, "may 0": 100, "may 1": 100}.items():
+                        "script OnPlayerContinuousDamageEnd": 20, "may 0": 100, "may 1": 100, "sound": 50, "stops": 50}.items():
         if found[case] < least:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike: {found['room 1']} of {found['room']} times there is room, {found['shorten'] + found['goes_on']} times the line may get shorter, "

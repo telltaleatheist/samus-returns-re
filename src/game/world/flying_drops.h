@@ -7,6 +7,7 @@
 #include "game/base/handle.h"
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
+#include "game/sound/sound_id.h"
 #include "game/world/drop_component.h"
 
 namespace msr::game {
@@ -83,14 +84,16 @@ class FlyingDrops {
     void start(const DropAsked& asked, const Vector3& from, CSpawnGroupComponent* group);
     void forget();                                   // the level goes. @ 0x0014DF28
     void step(float delta);                          // @ 0x001255F8
-    // Samus takes all of them, wherever they are: the scripts' "PickUpAllDroppedItems". Left out, as elsewhere: the sounds. @ 0x003C80B0
-    void take_all();
+    // Samus takes all of them, wherever they are: the scripts' "PickUpAllDroppedItems". @ 0x003C80B0
+    void take_all(bool are_heard);
 
     bool m_grow_old = true;                          // +0x00
     std::array<FlyingDrop, kCount> m_drops;          // +0x04
     int32_t m_lit_pictures = -1;                     // +0x1B84, their group in the pool: these add their light
     int32_t m_plain_pictures = -1;                   // +0x1B88
-    // +0x1B8C not kept, 8 bytes: the sound of one that flies to Samus
+    sound::SoundId m_brings = 0;                     // +0x1B8C, what is heard while one flies to Samus
+    // +0x1B90 not kept, 4 bytes: the same one's number
+    sound::SoundId m_taken = 0;                      // ours alone: of the last that was taken; the original has one for each kind, but only begins one while none is heard. 0x0014DADC
     bool m_attracts = true;                          // +0x1BBC, from as far as the next number says; else from 400
     float m_attraction_radius = 800.0f;              // +0x1BC0
     float m_attraction_acceleration = 160.0f;        // +0x1BC4, of those that come from farther
@@ -101,7 +104,8 @@ class FlyingDrops {
  private:
     void take_pictures(FlyingDrop& its, const Vector3& at);
     void step_one(FlyingDrop& its, float delta);     // @ 0x00136B58
-    void take(FlyingDrop& its, CEntity& player);     // @ 0x00157158
+    void take(FlyingDrop& its, CEntity& player, bool is_heard);   // @ 0x00157158
+    void end_bringing();
 };
 FlyingDrops& flying_drops();
 

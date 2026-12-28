@@ -29,6 +29,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -73,6 +74,7 @@ class Door {
         m_colliders.entity = &m_entity, m_entity.ways[size_t(Way::kCollision)] = &m_colliders;
         m_player.ways[size_t(Way::kMovement)] = &m_moves, m_moves.entity = &m_player;
         m_part.entity = &m_entity, m_part.settings = &m_settings;
+        m_entity.ways[size_t(Way::kAudio)] = &m_sounds;
         plays.clear();
     }
     ~Door() { game_entities().m_player = {}, game_entities().m_idle.remove(m_shield.name); }
@@ -115,7 +117,11 @@ class Door {
                 const uint8_t overcharged = uint8_t(given.next());
                 stream.write(&least, 4), stream.write(&beyond, 4), stream.write(&overcharged, 1);
                 write_text();
-                stream.fill(0, 8), stream.move_to(0);
+                for (int i = 0; i < 2; ++i) {
+                    const uint32_t glow = given.next();
+                    stream.write(&glow, 4);
+                }
+                stream.move_to(0);
                 m_part.set_scenario_params(stream);
             } else {
                 for (int i = 0; i < 4; ++i) write_text();
@@ -152,6 +158,7 @@ class Door {
         if (bool now; !asks && board.get(section_of_level(), StringId("entity_Door001_dead"), &now)) std::printf("keeps entity_Door001_dead %d\n", now);
     }
     void show() const {
+        say_sounds();
         const CDoorLifeComponent& p = m_part;
         std::printf("door %x %x %d %d %d %x %d %x %x %x %x %x %x %x %x %x %x %x %d %x %s\n", bits(p.m_least_open), bits(p.m_closes_beyond), p.m_overcharged, p.m_shield.get() != nullptr, int(p.state()),
                     int(p.m_wanted), p.m_steps_state, bits(p.m_open_for), p.m_opens_from_left, p.m_opens_from_right, p.m_later_from_left, p.m_later_from_right, p.m_open_to, bits(p.m_middle.x),
@@ -164,6 +171,7 @@ class Door {
     CCollisionComponent m_colliders;
     Player m_moves;
     CInventoryComponent m_items;
+    SoundsNoted m_sounds;
     CDoorLifeComponent m_part;
     ScenarioEntities& m_scenario = *static_cast<ScenarioEntities*>(std::calloc(1, 0x4000));   // which it doesn't look at
     CEntity &m_entity = *new CEntity, &m_player = *new CEntity, &m_bomb = *new CEntity, &m_shield = *new CEntity;
@@ -241,6 +249,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    listen_to_sounds();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;

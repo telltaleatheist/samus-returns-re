@@ -223,12 +223,19 @@ SoundId sound_of(const CEntity& entity, const StringId& file, const ItsSound& ho
     SoundAsked asked;
     asked.sound = file, asked.joint = kNoJoint, asked.group = how.group ? *how.group : kGroup;
     asked.volume = how.volume, asked.nearest = how.near, asked.farthest = how.far, asked.pitch = how.pitch;
-    asked.fade_in = how.fade_in, asked.loops = how.loops, asked.stops_with_action = how.ends_with_action, asked.stops_with_entity = true;
+    asked.fade_in = how.fade_in, asked.loops = how.loops, asked.stops_with_action = how.ends_with_action, asked.stops_with_entity = how.ends_with_entity;
+    asked.follows = how.follows, asked.ends_far_off = how.ends_far_off;
     return its->play(asked);
 }
 
 void end_sound_of(const CEntity& entity, const StringId& file, float fade_out) {
     if (auto* const its = dynamic_cast<EntitySounds*>(entity.way(Way::kAudio))) its->stop(file, fade_out);
+}
+
+void end_sound(const CEntity& entity, SoundId& which, float fade_out) {
+    if (!sound_is_heard(which)) return;
+    if (auto* const its = dynamic_cast<EntitySounds*>(entity.way(Way::kAudio))) its->stop_later(which, fade_out, 0);
+    which = 0;
 }
 
 const StringId& any_of(std::initializer_list<const StringId*> files) {

@@ -150,7 +150,9 @@ class CAimComponent : public CComponent {
     float m_locked_for = 0;                          // +0x258, seconds
     int32_t m_shots = 0;                             // +0x25C, since then
     bool m_lock_on_sound = true;                     // +0x260
-    // +0x264 not kept, 12 bytes: the lock's
+    float m_found_for = 0;                           // +0x264, seconds since m_laser_finds changed, while it does find one
+    float m_since_found = 0;                         // +0x268, seconds since that was heard
+    // +0x26C not kept, 4 bytes: the lock's
 
  private:
     const CCharClassAimComponent& settings_of_it() const;

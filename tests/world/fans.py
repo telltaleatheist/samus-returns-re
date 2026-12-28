@@ -3,7 +3,7 @@
 0x203F0C) and swallows them (0x30E174). Drawn fans and bombs, which go on by the speed that they are given; after each call all that the fan and its bombs keep is compared bit by bit, and what it asks
 of its effect, of its model's colors, of its script and of the effects that are fired once (effects_noted.py).
 
-Stood in for in the original: its sound (0x593378, 0x20EEBC), the effect that it carries (0x1C5C40, 0x17FF4C), the colors (0x586048), what scripts hear (0x20F0F0) and what deletes a bomb (0x1D71EC): each
+Stood in for in the original: the effect that it carries (0x1C5C40, 0x17FF4C), the colors (0x586048), what scripts hear (0x20F0F0) and what deletes a bomb (0x1D71EC): each
 only says that it was called, the script once for two bombs."""
 import collections
 import math
@@ -16,12 +16,13 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import effects_noted  # noqa: E402
+import sounds_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc, word, words  # noqa: E402
 
 FAN, BOMB, POWER = 0x6D01D4, 0x6CCA6C, 0x6D251C
 CLASSES = 0x793388, 0x7931A4, 0x7944DC                   # the power bomb's movement, the bomb's and what they derive from
-NAMES = {0x7469CC: b"actors/props/fan/fx/powerexplosion.bcptl", 0x7469D0: b"actors/props/fan/fx/explosion.bcptl", 0x708230: b"", 0x7049F8: b""}
+NAMES = {0x7469CC: b"actors/props/fan/fx/powerexplosion.bcptl", 0x7469D0: b"actors/props/fan/fx/explosion.bcptl", 0x708230: b"", 0x7469D4: b"props/fan/fan_loop.wav", 0x7049F8: b""}
 asked, found = [], collections.Counter()
 real, bits = effects_noted.real, effects_noted.bits
 byte = lambda at: uc.mem_read(at, 1)[0]
@@ -34,7 +35,7 @@ def notes(line, result=0):
     return result
 
 
-for at, its in {0x593378: lambda: guest.put(guest.arg(0), 0, 0) or 0, 0x20EEBC: lambda: 0, 0x1C5C40: lambda: notes(f"wind {named(guest.arg(1))} {guest.arg(2)} {guest.arg(3)}"),
+for at, its in {0x1C5C40: lambda: notes(f"wind {named(guest.arg(1))} {guest.arg(2)} {guest.arg(3)}"),
                 0x17FF4C: lambda: notes(f"wind {named(guest.arg(1))} {guest.arg(2)} {guest.arg(3)} over"),
                 0x586048: lambda: notes(" ".join([f"color {named(guest.arg(1))} {guest.arg(2)}", *(f"{each:x}" for each in words(guest.arg(3), 4))])),
                 0x20F0F0: lambda: notes(f"script {guest.text_at(guest.arg(1)).decode()}"), 0x1D71EC: lambda: uc.mem_write(guest.arg(0) + 0x40, b"\1") or 0}.items():
@@ -42,6 +43,7 @@ for at, its in {0x593378: lambda: guest.put(guest.arg(0), 0, 0) or 0, 0x20EEBC: 
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 effects_noted.listen()
+sounds_noted.listen()
 
 
 def room(count):
@@ -122,7 +124,7 @@ class Original:
             uc.reg_write(guest.arm.UC_ARM_REG_S0, given[0])
             guest.call(0x30E434, self.fan)
         line = lambda what, *all: " ".join([what, *(f"{each:x}" for each in all)])
-        said = [*dict.fromkeys(asked), *effects_noted.said(), line("fan", *words(self.fan + 0x30, 4), byte(self.fan + 0x40), *(word(self.entity + 0x70 + 0x10 * i) for i in range(3)))]
+        said = [*dict.fromkeys(asked), *effects_noted.said(), *sounds_noted.said(), line("fan", *words(self.fan + 0x30, 4), byte(self.fan + 0x40), *(word(self.entity + 0x70 + 0x10 * i) for i in range(3)))]
         asked.clear()
         return said + [line("bomb", byte(word(at + 8) + 0x40), *words(at + 0x128, 3), *words(at + 0x2CC, 3)) for at in self.bombs]
 

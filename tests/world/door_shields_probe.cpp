@@ -25,6 +25,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -64,6 +65,7 @@ class Cover {
         }
         for (const char* const lid : {"C01_EyeLid_Ch", "C02_EyeLid_Ch", "C03_EyeLid_Ch"}) object->m_ids.push_back({StringId(lid), false});
         m_held.m_object.m_item->m_drawn = object, m_held.m_object.m_shown = true;
+        m_entity.ways[size_t(Way::kAudio)] = &m_sounds;
         m_effects.entity = &m_entity, m_entity.ways[size_t(Way::kFX)] = &m_effects;
         m_effects.m_dissolving = &m_dissolving, m_effects.m_bursts = false, m_dissolving.m_object.m_on = false;
     }
@@ -77,6 +79,8 @@ class Cover {
             m_part->m_tint = CDoorShieldLifeComponent::Tint(given.next());
             m_part->m_hurt_effect_for = given.real();
             m_settings.m_by_material = given.next(), m_settings.m_goes_after = given.real();
+            const uint32_t sounds = given.next();
+            m_part->m_hurt_sound = String(sounds & 1 ? "hurt.wav" : ""), m_part->m_end_sound = String(sounds & 2 ? "end.wav" : "");
             for (auto& of : m_of)
                 for (float& each : of.colors.mix[0]) each = given.real();
         } else if (what == "around") {
@@ -114,6 +118,7 @@ class Cover {
     }
 
     void show() {
+        say_sounds();
         const CDoorShieldLifeComponent& p = *m_part;
         std::printf("part %x %x %d %x %x %d '%s' %x %d %d", bits(p.m_most), bits(p.m_life), int(p.m_state), bits(p.m_hurt_effect_for), bits(p.m_goes_in), int(p.m_tint), p.m_was_broken.c_str(),
                     bits(m_entity.seconds_left), m_entity.is_going, m_colliders.is_enabled);
@@ -146,6 +151,7 @@ class Cover {
     HeldEffect& m_dissolving = *new HeldEffect(std::make_unique<CoverInPass>(), HeldEffect::kCover);
     Collider m_other;                            // of none of its rows
     Rule m_rule;
+    SoundsNoted m_sounds;
     std::unique_ptr<CDoorShieldLifeComponent> m_part;
 };
 
@@ -165,6 +171,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    listen_to_sounds();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;

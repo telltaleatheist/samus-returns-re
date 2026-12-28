@@ -73,8 +73,8 @@ class CCharClassBossAIComponent : public CCharClassBehaviorTreeAIComponent {
 
 // A script makes a fight of it: until it says that the creature is no placeholder, that does nothing and nothing touches it. The fight begins when Samus is in its place and it is in view: its doors
 // lock, and once all are its camera, BOSS, comes. Until then no hit takes any of its life. The fight ends when one of the two leaves its place.
-// Left out: that it gets angry (0x002E6A78), its colors by its life (0x002E86D4), its cries
-// at missiles, that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
+// Left out: that it gets angry (0x002E6A78), its colors by its life (0x002E86D4),
+// that the map hears of a boss that is found (in 0x002E7488), and what its death does besides (0x002E9274). vtable 0x006CF048
 class CBossAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA84;
@@ -86,6 +86,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void begin_play() override;                                      // the names under which its fight is kept. @ 0x002E98F8
     void put_away() override;                                        // @ 0x002E7B58
     void step(float delta) override;                                 // @ 0x002E941C
+    void was_hurt(const Hit& hit) override;                          // by a missile it may cry. @ 0x002E97EC
     HitResult met_hit(Hit& hit) override;                            // @ 0x002E98E0
     void died(const Hit& hit) override;                              // Samus can neither act nor be hurt until it is put away. @ 0x002E9274
     void attack_ended(const CAttack* attack) override;               // @ 0x002E6DD0
@@ -132,7 +133,9 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     bool m_waits_for_door = false;                   // +0xA64
     StringId m_life_name{""};                        // +0xA68, on the blackboard that is forgotten with the level: how much life it had when Samus left it
     StringId m_time_name{""};                        // +0xA6C, and when that was
-    // +0xA70 not kept, 20 bytes: its cries and its flashes, and its settings once more
+    float m_cries_in = 0;                            // +0xA70, seconds, after a missile hurt it
+    float m_cry_pause = 0;                           // +0xA74, seconds since the last one; the original counts them and then looks only whether they are below 0
+    // +0xA78 not kept, 12 bytes: its flashes, and its settings once more
 
  protected:
     virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
@@ -143,6 +146,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
  private:
     const CCharClassBossAIComponent& settings() const { return *static_cast<const CCharClassBossAIComponent*>(own()); }
     void keep_door(const char* name, bool until_death);              // @ 0x002E6C5C
+    void cry();                                                      // or not, by chance. In 0x002E941C
     void look_for_player(float delta);                               // @ 0x002E9034
     void ask_for_fight(bool wanted, bool at_once);                   // @ 0x002E7E78
     void set_fights(bool on);                                        // @ 0x002E6DF4

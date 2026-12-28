@@ -36,6 +36,7 @@
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/smart_object.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -75,6 +76,7 @@ std::vector<std::string> parts_of_model() {
 }
 
 struct Level {
+    SoundsNoted sounds;
     explicit Level(const std::vector<std::string>& given) {
         seal.name = StringId("LE_Seal"), samus.name = StringId("Samus"), platform.name = StringId("P");
         for (int i = 0; i < 2; ++i) pools[i].name = StringId(kPools[i]);
@@ -115,6 +117,7 @@ struct Level {
             entity->ways[size_t(Way::kAnimation)] = animation;
             animation->entity = entity, animation->m_default = StringId("relax");
         }
+        seal.ways[size_t(Way::kAudio)] = &sounds;
         seal.ways[size_t(Way::kModelUpdater)] = &model, seal.ways[size_t(Way::kFX)] = &effects;
         life.m_life = 1, life.m_most = 99;
         samus.ways[size_t(Way::kInventory)] = &items, samus.ways[size_t(Way::kLife)] = &life;
@@ -175,6 +178,7 @@ struct Level {
     }
 
     void show() const {
+        say_sounds();
         part.show();
         std::printf(" default %s\nmodel ", animations[1].m_default.c_str());
         const DrawnModel& drawn = *held.m_object.m_item;

@@ -43,6 +43,7 @@ void play_music_file(size_t place, sound::Piece piece, uint32_t way) {
     keeper.play(place, piece, way);
 }
 void stop_music(uint32_t importances, uint32_t how, float fade_out) { std::printf("stop %x how %x fade %x\n", importances, how, bits(fade_out)); }
+void play_effect_stream(const char*) {}
 bool music_is_heard() { return false; }
 void end_all_streams_of_music() { std::printf("end streams 1 %x\n", bits(-1)); }
 void fade_all_streams_of_music(float seconds) { std::printf("fade streams 1 %x 0\n", bits(seconds)); }

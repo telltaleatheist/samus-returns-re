@@ -86,7 +86,9 @@ One use goes through numbered states (`src/game/base/numbered_states.h`, 0x6A65F
 - **Then it asks whether to save** (0x3B0410, 0x3B04EC), once in a use, when the player has read either message. Accepted, the game is saved under the start point "ST_SamusShip" (0x26F074), and the use ends once that is done; declined, it ends at once.
 - **On the way to another level** (0x3AFF80) its script's `OnLevelChangeUse` is called. As its actions are over the player's input is off, and once a piece of music has ended, or after 10 seconds, `OnLevelChangeUseEnd` is called and the input is on again (0x3B0570). The part is idle once the player walks.
 
-**Left out:** its two sounds, and what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424).
+**It is heard** as it fills her up, and with another loop as it saves (0x3AFC74, 0x3B01E0).
+
+**Left out:** what the upper and lower screen show of it (0x49C9F8, 0x49BAF4, 0x49D358, 0x470424).
 
 Its script shows each message, and asks, by `GUI.LaunchMessage`: [menus.md](menus.md), "The window that asks".
 
@@ -103,7 +105,7 @@ The part is on the entity `LE_SaveStation_...`, and the platform is another, `LE
 
 Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.cpp`, for the ship too.
 
-**Left out:** its sound (0x593378, 0x5933E0), and what the lower screen's menu is told (0x480BD8, 0x49ADC8).
+**Left out:** what the lower screen's menu is told (0x480BD8, 0x49ADC8).
 
 ## The places that fill up missiles or energy
 
@@ -114,7 +116,7 @@ Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.c
 - **Its sign is in the map's legend** from the first time that Samus tried it, as a save station's: "ammorecharge" or "energyrecharge" becomes 2.
 - **An event of Samus's action, 37, lights it up** (0x2DD5A8, then the platform's 0x519C94): three effects of its own shine once, two at the eyes and one around it (0x3A2434, 0x3A7C84). Their names are fields of the class, "eyeglowr", "eyeglowl" and "recharge".
 
-**Left out:** the sounds that go with them (0x593378; `props/ammorecharge/ammo_recharge.wav`, `props/energyrecharge/energy_recharge.wav`), and what the lower screen's menu is told (0x480BD8, by 0x3A2404 and 0x3A7C54).
+**Left out:** what the lower screen's menu is told (0x480BD8, by 0x3A2404 and 0x3A7C54).
 
 ## The elevator
 
@@ -142,7 +144,7 @@ Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.c
 4. **Event 89 of its action begins the ride** (0x3FB714): the script's `TeleportToDestination` loads the other level, at that station's start point.
 5. **There she comes out**, and as that is over a checkpoint is kept (0x3FB404), as the elevator does.
 
-**Left out:** its sound as it is switched on (0x593378), the sounds that end as she goes (0x3FB110's own fading), what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
+**Left out:** what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
 
 ## Held by a thing
 

@@ -7,6 +7,8 @@
 #include "game/engine/game_object.h"
 #include "game/menus/ingame_menu.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
+#include "game/world/audio_component.h"
 #include "game/world/fx_component.h"
 #include "game/world/script_component.h"
 #include "game/world/sound_there.h"
@@ -51,6 +53,8 @@ void CSaveStationUsableComponent::use_begins() {
     const bool is_asked = g_game->save(String(entity->name.c_str()), start_point(), true, finished);
     m_has_saved = false;
     show_saving(true);
+    static const StringId kSaves("props/savestation/savestation_loop.wav");
+    if (!sound_is_heard(m_sound)) m_sound = sound_of(*entity, kSaves, {.volume = 0.6f, .near = 500, .far = 5000, .pitch = 1, .fade_in = 0.25f, .loops = true});
     if (!is_asked) end_use(false);
 }
 
@@ -58,7 +62,10 @@ void CSaveStationUsableComponent::use_steps(float) {
     if (m_has_saved) end_use(true);
 }
 
-void CSaveStationUsableComponent::use_ends() { show_saving(false); }
+void CSaveStationUsableComponent::use_ends() {
+    end_sound(*entity, m_sound, 0.25f);
+    show_saving(false);
+}
 
 void CSaveStationUsableComponent::end_use(bool says_so) {
     play_with_hud_again(g_game->m_menu_of_play);

@@ -12,8 +12,10 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/character_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -27,6 +29,9 @@ using crt::canonical;
 constinit CClass CDoorLifeComponent::s_class = a_class<CDoorLifeComponent, CItemLifeComponent>("CDoorLifeComponent");
 
 namespace {
+
+const StringId& fire_when_open() { static const StringId kFile("props/doorchargecharge/doorfire_opened.wav"); return kFile; }
+const StringId& fire_when_shut() { static const StringId kFile("props/doorchargecharge/doorfire_closed.wav"); return kFile; }
 
 constexpr const char *kOpen = "open", *kOpened = "opened", *kClose = "close", *kClosed = "closed", *kOpenBroken = "openBroken";
 
@@ -51,7 +56,7 @@ void CDoorLifeComponent::declare(Declare<CDoorLifeComponent>& d) {
     d.function<&C::can_be_closed_safely>("CanBeClosedSafely");
 }
 
-// "ffbsii". Left out: the last two, which say what glow stands before each side, and an overcharged one's own (0x0017C6B0, 0x00266208).
+// "ffbsii". Left out: the glow that the last two ask for, and an overcharged one's own (0x0017C6B0, 0x00266208).
 void CDoorLifeComponent::set_scenario_params(MemoryStream& given) {
     constexpr float kNearest = 200.0f;               // at 0x006C573C
     CItemLifeComponent::set_scenario_params(given);
@@ -60,6 +65,7 @@ void CDoorLifeComponent::set_scenario_params(MemoryStream& given) {
     char shield[MemoryStream::kText + 1];
     given.read(&least, sizeof least), given.read(&beyond, sizeof beyond), given.read(&m_overcharged, 1);
     given.read_text(shield);
+    given.read(&m_left_glow, sizeof m_left_glow), given.read(&m_right_glow, sizeof m_right_glow);
     if (0 <= least) m_least_open = least;
     if (0 <= beyond) m_closes_beyond = beyond < kNearest ? kNearest : beyond;
     m_shield = EntityHandle(shield[0] ? game_entities().find(StringId(shield), EntityLists::kAsScripts) : nullptr);
@@ -86,6 +92,7 @@ void CDoorLifeComponent::begin_play() {
     static const StringId kDoor("door");
     CItemLifeComponent::begin_play();
     if (g_game) player_is_reset(g_game->m_board);
+    if (m_state == State::kClosed) burns_shut();
     const Vector3& at = entity->place.place();
     m_middle = {canonical(at.x), canonical(at.y + 150.0f), canonical(at.z)};
     m_size = {0, 0};
@@ -150,22 +157,26 @@ void CDoorLifeComponent::want(State state) {
     if (!m_steps_state) change();
 }
 
-// Left out: the end of a state's sounds (0x0032C3EC, 0x0032C204).
+void CDoorLifeComponent::burns_shut() const {
+    if (has_fire()) sound_of(*entity, fire_when_shut(), {.volume = 1, .near = 300, .far = 1000, .pitch = 1, .loops = true});
+}
+
 void CDoorLifeComponent::change() {
     if (m_wanted != State::kNone && m_wanted != m_state) {
-        if (m_state == State::kLocked) m_unlocks_in = -1.0f;  // Left out: its color and its sound. @ 0x0032C270
+        if (m_state != State::kNone) end_sound_of(*entity, m_state == State::kOpen ? fire_when_open() : fire_when_shut(), 0.5f);   // @ 0x0032C3EC, 0x0032C204
+        if (m_state == State::kLocked) m_unlocks_in = -1.0f;  // Left out: its color. @ 0x0032C270
         m_state = m_wanted;
         m_state == State::kOpen ? open_starts() : m_state == State::kLocked ? locked_starts() : closed_starts();
     }
     m_wanted = State::kNone;
 }
 
-// Left out: its sound (0x00593378).
 void CDoorLifeComponent::open_starts() {
     if (plays_action(*entity, kOpen) || plays_action(*entity, kOpened)) return;
     m_open_for = 0;
     // One that is closing opens from as far as it is.
     start_action(*entity, m_overcharged ? kOpenBroken : kOpen, plays_action(*entity, kClose) ? kKeepsPlace | kMirrors : 0);
+    if (has_fire()) sound_of(*entity, fire_when_open(), {.volume = 1, .near = 500, .far = 1400, .pitch = 1.4f, .loops = true});
     const bool for_charge = (m_opens_from_left | m_opens_from_right) & kChargeBeam;
     if (g_game) g_game->m_board.set(section_of_level(), m_was_opened, true);
     if (g_game && for_charge) g_game->m_board.set(section_of_level(), m_was_broken, true);
@@ -174,15 +185,18 @@ void CDoorLifeComponent::open_starts() {
 }
 
 void CDoorLifeComponent::closed_starts() {
-    if (!plays_action(*entity, kClose) && !plays_action(*entity, kClosed)) start_action(*entity, kClose);
+    if (plays_action(*entity, kClose) || plays_action(*entity, kClosed)) return;
+    start_action(*entity, kClose);
+    burns_shut();
 }
 
-// Left out: its sound (0x0032EDA0) and its color.
+// Left out: its color.
 void CDoorLifeComponent::locked_starts() {
     m_locks_after_her = false;
     m_unlocks_in = -1.0f;
     if (plays_action(*entity, kClose) || plays_action(*entity, kClosed)) return;
     start_action(*entity, kClose);
+    burns_shut();
     if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
 }
 
@@ -253,7 +267,7 @@ bool CDoorLifeComponent::unlock() {
     return true;
 }
 
-// Left out: the byte at the game object's +0xC61, with which nothing opens, and the sound and flash of a door that stays shut.
+// Left out: the byte at the game object's +0xC61, with which nothing opens, and the flash of a door that stays shut.
 HitResult CDoorLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt || m_not_hurt_for > 0 || !enabled()) return HitResult::kNothing;
     const CEntity* const shield = m_shield.get();
@@ -262,7 +276,11 @@ HitResult CDoorLifeComponent::hit(Hit& hit) {
     withstood(hit);
     if (hit.m_contact.m_says & Contact::kToward) {
         const float toward = canonical(hit.m_contact.m_toward.x);
-        if ((toward > 0 && hit.m_kinds & m_later_from_left) || (toward < 0 && hit.m_kinds & m_later_from_right)) return HitResult::kOpensLater;
+        if ((toward > 0 && hit.m_kinds & m_later_from_left) || (toward < 0 && hit.m_kinds & m_later_from_right)) {
+            static const StringId kFails("props/doorchargecharge/door_fail.wav"), kLimit("DOOR_FAIL");
+            begin_sound_at({.file = kFails, .limited_as = kLimit, .volume = 0.5f, .pitch = 1.4f}, m_middle, 500, 2000);
+            return HitResult::kOpensLater;
+        }
     }
     return HitResult::kNoHarm;
 }

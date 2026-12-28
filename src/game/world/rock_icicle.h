@@ -21,7 +21,7 @@ class CCharClassRockIcicleAIComponent : public CCharClassBehaviorTreeAIComponent
     // +0x124 not kept, 4 bytes: nothing of its class reads or writes them
 };
 
-// Left out: the one of two sounds that it lands with (0x00592A38, in its step). vtable 0x006D77CC
+// vtable 0x006D77CC
 class CRockIcicleAIComponent : public CBehaviorTreeAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x8F0;

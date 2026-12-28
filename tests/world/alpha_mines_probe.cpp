@@ -53,6 +53,7 @@
 extern "C" {
 #include "lauxlib.h"
 }
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -285,6 +286,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    SoundsNoted sounds;
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     lua::g_state = luaL_newstate();                  // making an entity collects the scripts' garbage
@@ -316,7 +318,8 @@ int main() {
         Words words{std::istringstream(line)};
         const std::string what = words.text();
         bool shows = false;
-        if (what == "new") {
+        if (what == "hear") entity.ways[size_t(Way::kAudio)] = &sounds;   // from now on the lines have its sounds
+        else if (what == "new") {
             entity.ways = hers.ways = {};
             now = std::make_unique<Creature>();
             now->navigation.take_settings(&now->navigation_settings, false);
@@ -477,6 +480,7 @@ int main() {
         }
         if (shows) show(*now), show_giant(*now);
         if (const FollowingMode* const mode = now ? following(*now) : nullptr; shows && mode) std::printf("mode %x %x %x\n", uint32_t(mode->m_at), uint32_t(mode->m_way), uint32_t(mode->m_first));
+        say_sounds();
         std::puts(".");
         std::fflush(stdout);
     }

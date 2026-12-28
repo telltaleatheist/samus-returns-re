@@ -27,6 +27,7 @@
 #include "game/graphics/world_drawer.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
@@ -196,6 +197,8 @@ void leave(uint32_t frame, float lost) {
     static EntityHandle trail;
     static std::vector<std::pair<uint32_t, float>> hurts;
     static float whole = 0;
+    static const StringId kAlarm("actors/samus/damage_alarm.wav"), kGas("actors/tsumuri/tsumuri_gas_loop.wav");
+    static bool alarm = false, hums = false;
     CEntity& it = *all[1].it;
     CTsumuriAIComponent& ai = ai_of(it);
     const auto line_of = [&]() -> const CTrailCollision* { return trail ? dynamic_cast<const CTrailCollision*>(trail->way(Way::kCollision)) : nullptr; };
@@ -219,6 +222,7 @@ void leave(uint32_t frame, float lost) {
         hurt_at = frame;
     } else if (frame < hurt_at + 75) {
         if (lost > 0) hurts.push_back({frame, lost});
+        alarm |= sounds_heard_of(kAlarm) > 0, hums |= sounds_heard_of(kGas) > 0;
         if (frame == hurt_at + 74) stand = kAmong;
         if (frame == hurt_at + 5) save("trail_hurts");
     } else if (line_of() && line_of()->m_age < 3) {
@@ -232,6 +236,7 @@ void leave(uint32_t frame, float lost) {
         for (const auto& [at, much] : hurts) std::printf("  hurt at %u by %.2f\n", at - hurt_at, double(much));
         check(hurts.size() >= 2 && hurts[0].second == hurts[1].second && std::abs(int(hurts[1].first - hurts[0].first) - 16) < 2, "on it Samus is hurt, and again half a second later");
         std::printf("  gone %u steps after\n", frame - over_at);
+        check(hums, "the trail is heard"), check(alarm, "and an alarm while it hurts her"), check(!sounds_heard_of(kAlarm), "but not when she is off it");
         check(!ai.m_has_trail, "at last it is gone, and the tsumuri may leave another");
         leg = Leg::kDone;
     }
@@ -282,6 +287,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 20 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 20 && !wrong ? 0 : 1;
+    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 23 && !wrong ? 0 : 1;
 }

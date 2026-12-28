@@ -15,7 +15,7 @@ Its actor (`hazarouspool_surface` in the first level, one of its own in most are
 - **Filling** (0x3A72A4) turns a pool on, puts it as far down as it rises in those four seconds, and lets it come up at an even speed. A seal can have such a second pool; the first level's hasn't.
 - **Scripts** call `Activate` of the part (0x3A79AC), and `Game.IsPoolActivated` (0x22D938). For what isn't a pool the original's gives back the name that it was given, and so does ours.
 
-While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0x510704). **Left out:** that the lower screen's map loses the pool's color square by square while it goes down (0x509054, with 27 KB of the map's squares), what that screen's menu is told (0x480BD8, 0x478138), and its sound, `generic/drenaje_adn.wav` (0x16C948). The part names a second one, `m_sFanfareSound`, that nothing plays.
+While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0x510704). **Left out:** that the lower screen's map loses the pool's color square by square while it goes down (0x509054, with 27 KB of the map's squares), what that screen's menu is told (0x480BD8, 0x478138). Its settings name its sound, and a second one, `m_sFanfareSound`, that nothing plays.
 
 ## The seal
 
@@ -30,7 +30,9 @@ While the camera shows it, [the map](minimap.md) follows the camera (0x51053C, 0
 - **With the last one** it opens, and stays open. The camera goes around her 0.15 seconds later: with the file that the level names, else with that of its settings. 1.4 seconds later the pool begins to drain, the platform stays down for good, and Samus gets all her energy, missiles and special energy back, with the reserve tanks (0x3F4DFC). 4.6 seconds after the last one it is over.
 - **After a save or a checkpoint** its model shows what it has (0x3F5F4C).
 
-**Left out:** its sounds (0x593378, 0x5933E0, 0x1CF684), but not the piece of music as it has all; what the lower screen shows of it (0x478138, 0x480BD8, 0x50FF88, and 0x3F5BF4 as she comes); and that one that wants more shows her where the next Metroid is (a [husk](husks.md) that shines: 0x335BF4, 0x335B40, 0x499B74), without which it does as the original where there is none to show (with one, that second camera begins later, in 0x3F488C). That one ends on the lower screen, with a checkpoint (0x480128). The same function has a second kind of end, which the scanner's part begins (0x3C046C) and which tells that part that it is over (0x3C2004); no seal does that.
+**What is heard:** a place that lights up, each piece of DNA, and a loop while it takes them, which fades over as long as those that are left will take (0x3F4024).
+
+**Left out:** what the lower screen shows of it (0x478138, 0x480BD8, 0x50FF88, and 0x3F5BF4 as she comes); and that one that wants more shows her where the next Metroid is (a [husk](husks.md) that shines: 0x335BF4, 0x335B40, 0x499B74), without which it does as the original where there is none to show (with one, that second camera begins later, in 0x3F488C). That one ends on the lower screen, with a checkpoint (0x480128). The same function has a second kind of end, which the scanner's part begins (0x3C046C) and which tells that part that it is over (0x3C2004); no seal does that.
 
 ## Tests
 

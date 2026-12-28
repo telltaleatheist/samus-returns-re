@@ -5,6 +5,7 @@
 
 #include "game/graphics/held_effect.h"
 #include "game/graphics/model_object.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/dna_seal.h"
 #include "game/world/fx_component.h"
 #include "game/world/hazardous_pool.h"
@@ -112,8 +113,9 @@ const std::vector<Part> kParts = {
     }},
     {"it takes the DNA", 900, [](uint32_t since) {
         static uint32_t used = 0;
-        static bool held_out = false;
+        static bool held_out = false, inserts = false, orb = false;
         held_out |= static_cast<CFXComponent*>(one_called(kSeal)->way(Way::kFX))->effect(StringId("receive"))->m_object.m_on;
+        inserts |= sounds_heard_of(StringId("props/unlockarea/adn_insert_loop.wav")) > 0, orb |= sounds_heard_of(StringId("props/unlockarea/adn_orb.wav")) > 0;
         const bool is_used = seal()->state() == CUsableComponent::kIsUsed;
         if (!used) walks_onto_seal();
         if (is_used && !used) used = since;
@@ -123,6 +125,7 @@ const std::vector<Part> kParts = {
         std::printf("  used after %u steps, it drains after %u\n", used, since - used);
         check(held_out && kept_dna() == 1 && has("ITEM_ADN") == 0 && seal()->m_has_all, "it takes hers, and has all that it wants");
         check(life().m_life == life().m_most, "she is filled up");
+        check(inserts && orb, "it is heard as it does");
         check(platform()->state() == CWeightActivatedPlatformSmartObjectComponent::kIsFinished, "its platform stays down for good");
         return true;
     }},
@@ -133,7 +136,7 @@ const std::vector<Part> kParts = {
         const float y = its.entity->place.place().y;
         if (!since) from = last = y;
         only_down &= y <= last, last = y;
-        if (since == 30) save("pool_drains");
+        if (since == 30) save("pool_drains"), check(sounds_heard_of(StringId("generic/drenaje_adn.wav")) > 0, "it is heard");
         if (!its.m_is_drained) return false;
         std::printf("  it went down by %.0f in %u steps\n", double(from - y), since);
         check(only_down && from - y > 1000 && since >= 117 && since <= 122, "it goes down for four seconds");
@@ -178,4 +181,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("seal-in-play", 2400, 23); }
+int main() { return play("seal-in-play", 2400, 25); }

@@ -5,7 +5,7 @@ waits, whether it is on and goes to one, and what its effects are told: the leng
 
 Stood in for in the original: the part for effects (0x26A488, 0x1E0858, 0x17FF4C, 0x1C5C40) and what an effect does with what it is told (0x5801C4, 0x585F5C, 0x57D8D0, 0x57D384), which
 fx_component.py and model_effect_in_pass.py have; the joint of her muzzle (0x19DFBC) and where on the screen a place is (0x1D9BD0), which are drawn; what a class is (0x1EB828), and the
-script that is told (0x20F0F0). The gun that fires (0x2A8AFC) is one that doesn't hold the laser back. Not covered: the Grapple Beam's part and the sound, which aren't ported.
+script that is told (0x20F0F0). The gun that fires (0x2A8AFC) is one that doesn't hold the laser back. Not covered: the Grapple Beam's part, which isn't ported.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
@@ -14,12 +14,13 @@ import struct
 import subprocess
 
 import near_aims as near
+import sounds_noted
 from near_aims import actions, floats, found, guest, movements, real, walks, word
 
-FOUND = 0x70F380
+FOUND, FOUND_SOUND = 0x70F380, 0x70F36C
 TABLES = 0x6E81D0, 0x6E8048                                            # of particles, of a model
 LOOKS = 0x77B6B4
-WORDS = 43                                                             # of what is asked: LaserAsked in movements_probe.cpp
+WORDS = 46                                                             # of what is asked: LaserAsked in movements_probe.cpp
 # Which ways the original goes.
 WAYS = {0x29F720: "it comes on", 0x29F764: "she can't fire", 0x29F900: "it starts at what is behind her muzzle", 0x29FE68: "it touches one far away", 0x29FE7C: "it goes to what it touches",
         0x29FE90: "she is locked", 0x29FF38: "it asks who is near", 0x2A0028: "it goes to one, or no more", 0x2A022C: "it is seen"}
@@ -46,9 +47,10 @@ class Original(near.Original):
             return super().do(what, a, b, more)
         aim, asked = self.real_aim, struct.unpack(f"<{WORDS}I", more[-4 * WORDS:])
         has, then, steps, finds, waits, delta = asked[:6]
-        self.muzzle, colors, looks, self.corner, self.size = asked[6:22], asked[22:34], asked[34:38], struct.unpack("<2f", more[-20:-12]), asked[40:43]
+        self.muzzle, colors, looks, self.corner, self.size = asked[6:22], asked[22:34], asked[34:38], struct.unpack("<2f", more[-32:-24]), asked[40:43]
         for at, value in ((0x38, colors[:3]), (0x44, looks[:1]), (0x48, colors[3:6]), (0x54, looks[1:2]), (0x58, colors[6:]), (0x70, looks[2:])):
             guest.put(LOOKS + at, *value)
+        guest.new_name(FOUND_SOUND, b"weapons/gotcha.wav")
         put, _ = self.given(a, b, more)
         self.held = []
         for i in range(3):
@@ -64,6 +66,8 @@ class Original(near.Original):
         guest.put(aim + 0x120, waits)
         guest.put(aim + 0x24C, steps)
         guest.uc.mem_write(aim + 0x250, bytes([finds, 0]))
+        guest.uc.mem_write(aim + 0x260, bytes([asked[43]]))
+        guest.put(aim + 0x264, *asked[44:46])
         now = word(aim + 0x38)
         guest.put(aim + 0x38, aim + (0xB4 if has & 512 else 0x90))     # the state of one who is locked, or aims freely
         guest.uc.reg_write(guest.arm.UC_ARM_REG_S0, delta)
@@ -80,6 +84,8 @@ class Original(near.Original):
             guest.call(at, aim, *more_of_it)
         for hook in hooks:
             guest.uc.hook_del(hook)
+        heard = sounds_noted.said()
+        found["she hears that it finds one"] += len(heard)
         guest.CALLED.update({at: its for at, its in before.items() if its})
         guest.HOOKS.update({at: guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at) for at in put_back})
         guest.put(aim + 0x38, now)
@@ -87,7 +93,7 @@ class Original(near.Original):
         self.aims_with(with_them)
         laser = word(aim + 0x194)
         said = "laser" + movements.bits(word(aim + 0x120), word(aim + 0x24C), movements.byte(aim + 0x250), self.held.index(laser) + 1 if laser else 0,
-                                        *(each for its in self.held for each in (movements.byte(its + 0xE5), *self.told[its][0], *self.told[its][1], *self.told[its][2])))
+                                        *(each for its in self.held for each in (movements.byte(its + 0xE5), *self.told[its][0], *self.told[its][1], *self.told[its][2])), word(aim + 0x264), word(aim + 0x268)) + "".join(f" {each}" for each in heard)
         self.gone(put)
         return [*self.lines(), said]
 
@@ -133,7 +139,7 @@ def on_screen():
 
 
 STOOD_IN = {0x26A488: at_name, 0x1E0858: lambda: switched(guest.arg(1), guest.arg(2)), 0x17FF4C: lambda: switched(at_name(), 1) if guest.arg(2) else 0, 0x1C5C40: lambda: switched(at_name(), guest.arg(2)),
-            0x57D384: lambda: switched(guest.arg(0), guest.arg(1)), 0x5801C4: kept(None), 0x585F5C: kept(0), 0x57D8D0: kept(0), 0x19DFBC: muzzle, 0x1D9BD0: on_screen, 0x20F0F0: lambda: 0}
+            0x57D384: lambda: switched(guest.arg(0), guest.arg(1)), 0x5801C4: kept(None), 0x585F5C: kept(0), 0x57D8D0: kept(0), 0x19DFBC: muzzle, 0x1D9BD0: on_screen, 0x20F0F0: lambda: 0, 0x593378: sounds_noted.STANDS[0x593378]}
 
 
 def ask(rng, both):
@@ -174,7 +180,7 @@ def ask(rng, both):
         has |= 4 | 32
     waits, delta = rng.choice((0, 0, 0.001, 0.02, 0.05, math.nan)), rng.choice((1 / 30, 1 / 30, 1 / 60, 0.02, math.nan))
     asked = struct.pack("<4I", has, rng.choice((0, 0, 0, 1, 2, 3)), rng.choice((0, 1, 2, 2, 2, 3, 4, 5)), rng.randrange(2)) + floats(waits, delta, *joint, *colors, *(rng.choice((0.5, 1, 0.2, 2, -1, math.nan)) for _ in range(2)),
-             rng.uniform(1, 9), rng.uniform(1, 9), *corner, rng.uniform(10, 200), rng.uniform(10, 200), rng.uniform(-20, 90))
+             rng.uniform(1, 9), rng.uniform(1, 9), *corner, rng.uniform(10, 200), rng.uniform(10, 200), rng.uniform(-20, 90)) + struct.pack("<I", int(rng.random() < 0.85)) + floats(rng.choice((0, 0.2)), rng.choice((0, 0.2, 0.42, 0.433, 0.5, 3, math.nan)))
     if rng.random() < 0.3:
         both.do("f", more=floats(0, rng.choice((1, -1)) * math.pi / 2, 0))
     both.do("&", count, 8 | rng.choice((2, 2, 2, 0)), floats(length, width, cone, side, -1, -1, *pointed, *pointed, off, off_to, 0, 0, 0, 0) + around + asked)
@@ -220,7 +226,7 @@ def main(rng):
     walks.shoots = lambda rng, both, *rest, **more: questions(rng, both) or (lambda *_: None)
     walks.walked = lambda *_, **__: None
     walks.drawn(rng, aimed=True, freely=True, fires=True)
-    for each in (*WAYS.values(), "it ends at something", "it ends nowhere"):
+    for each in (*WAYS.values(), "she hears that it finds one", "it ends at something", "it ends nowhere"):
         if found[each] < 40:
             raise SystemExit(f"hardly any time {each}: {movements.summary()}")
     return movements.summary()

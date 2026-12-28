@@ -12,7 +12,6 @@ for it are compared too. Not covered, as this file answers in place of the origi
 - what the laser (0x29F608) shows, as there is no part for effects: how long it waits is compared, and aim_laser.py has the rest;
 - 0x1D42CC, her model brought up to date at once: nothing;
 - 0x2184F0, where an action's animation is kept: an object for each entry;
-- the sounds of a jump and a landing (0x593378), and the chance that chooses one (0x103580): nothing;
 - what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370): nothing.
 Her movement (0x2C6478) asks the same aim and gun, with 0x2C8230, and hears event 182 (0x2C86B4). In the other modes both do nothing.
 The lock comes in "locks" alone, and off never.
@@ -23,7 +22,7 @@ In "frees" and "frees_real" she also aims freely, with L held for long: 0x5A72A8
 In "shoots" and "shoots_real" she fires: a gun part and a part "FIRE" from the original's constructors, heard and told as their 0x2A92B0 and the aim's
 0x2A0678 make it, with the power beam's gun alone. A step is the original's: aim, movement, gun (0x2AC8D4 with 0x2A7FE0 and 0x2AC270), action, model, "FIRE"
 (0x2BD17C with 0x2B07D0), and after them the shots (0x273E94). What the gun and the part hold and every shot are compared too. Stood in for there: whether the gun
-can charge (0x5CC460: no), effects (0x51AE18, 0x547920), sounds (0x2AFA18), scripts (0x20F0F0), the map on the touch screen, how the shots are drawn, and that the
+can charge (0x5CC460: no), effects (0x51AE18, 0x547920), scripts (0x20F0F0), the map on the touch screen, how the shots are drawn, and that the
 place behind a shot is off the screen (0x5DECBC). She has the input part's attention all the time.
 
 While she aims freely her shots also look for who is near her aim (0x5A65C0, 0x5A68C8), and there is nobody; near_aims.py has it with creatures.
@@ -67,6 +66,7 @@ def one_memory(uc, at, size, perms=unicorn.UC_PROT_ALL, own=unicorn.Uc.mem_map):
 unicorn.Uc.mem_map = one_memory
 import actions  # noqa: E402
 import movements  # noqa: E402
+import sounds_noted  # noqa: E402
 from movements import Both, SAMUS, a_box, a_file, a_floor, floats, found, guest, made_up_samus, real, start, stick, word  # noqa: E402
 
 files, trees = actions.files, actions.trees
@@ -108,9 +108,6 @@ for each in (0x354294, 0x186814):                               # the actions fo
     guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 for each in (*THERE, *MODEL_TOLD):
     guest.CALLED[each] = run_there(each) if each in THERE else lambda: 0
-    guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
-for each in (0x103580, 0x593378):                              # the sounds of a jump and a landing while she aims freely, one of a few by chance
-    guest.CALLED[each] = lambda: 0
     guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 files.CALLED[0x2A127C] = lambda: 0                              # her aim, brought up to date
 NO_AIM = files.uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x2A127C, end=0x2A127C)
@@ -1448,11 +1445,12 @@ def is_a():
     return int((of, its) in ((now.fires, FIRE), (now.level_part, SCENARIO), (now.colliding, COLLIDING), (now.a_block, BLOCKS)) or (its in (SAMUS_NODE, ANIMATED_NODE) and of in actions.nodes()))
 
 
-def no_sound():
-    """0x593378: the gun's step looks at once at what became of its charge's sound. It is hooked twice, and what the second is given is the answer of the first."""
-    if guest.arg(0) and 0x2AC8D4 <= guest.uc.reg_read(guest.arm.UC_ARM_REG_LR) < 0x2AD270:
+def charge_sounds():
+    """0x593378: the gun's step looks at once at what became of its charge's sound."""
+    sounds_noted.STANDS[0x593378]()
+    if 0x2AC8D4 <= guest.uc.reg_read(guest.arm.UC_ARM_REG_LR) < 0x2AD270:
         guest.put(guest.arg(0), 0, 0)
-    return 0
+    return guest.arg(0)
 
 
 def with_her_gun():
@@ -1463,10 +1461,10 @@ def with_her_gun():
     guest.uc.mem_write(nothing, bytes(0x2500))
     for each in (0x212C5C, 0x1BD000):                              # where a joint of her model is: in an action, and now
         guest.CALLED[each] = run_there(each)
-    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5A9388, 0x2A94F0, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC), 0)}
+    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5A9388, 0x2A94F0, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x29EB80, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC), 0)}
     for each, answer in answers.items():
         guest.CALLED[each] = lambda its=answer: its
-    guest.CALLED[0x593378] = no_sound
+    guest.CALLED[0x593378] = charge_sounds
     others = guest.CALLED[0x1C895C]
     guest.CALLED[0x1C895C] = lambda: movements.with_float(movements.current.charges) or 0 if word(guest.arg(1)) == word(0x708710) else others()
     guest.CALLED[0x1147C0] = lambda: guest.uc.mem_write(guest.arg(0), bytes(0x2C)) or 0

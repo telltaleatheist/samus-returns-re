@@ -3,7 +3,7 @@
 (0x3A79AC, 0x3A79EC, 0x3A7A94, 0x1732E0, by the entity's own 0x1B9B64), drained and filled (0x3A7340, 0x3A72A4) and stepped (0x3A755C). Compared after each: which scripts are called with what, all that the part keeps, where the pool is, whether its model is there, and what the
 blackboard has, which is the original's own (0x114D0C, 0x1C5428, 0x3A7078, 0x1A0A18).
 
-Stood in for: the scripts (0x18406C), the checkpoint (0x1802E0), and the model's own part of being shown, on and put somewhere (0x17334C, 0x173314, 0x154F18, 0x1733B0). Left out, as in ours: the map (0x16BF5C, 0x509054), what the lower screen's menu is told (0x480BD8, 0x478138) and the sound (0x16C948). Run by the test ledger
+Stood in for: the scripts (0x18406C), the checkpoint (0x1802E0), and the model's own part of being shown, on and put somewhere (0x17334C, 0x173314, 0x154F18, 0x1733B0). Left out, as in ours: the map (0x16BF5C, 0x509054), what the lower screen's menu is told (0x480BD8, 0x478138). Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import NAN, S0, bits, byte, guest, real, room, say, uc, word  # noqa: E402
 
 POOL = b"LE_HazarousPool"
@@ -21,6 +22,8 @@ KEPT_AS = b"entity_LE_HazarousPool_enabled"
 NAMES = {0x70839C: b"GAME", 0x708230: b"", 0x708170: b"DEFAULT", 0x707BFC: b"CurrentDNAMechID", 0x707C00: b"CurrentDNAMechScenario", 0x707C04: b"CurrentDNAMechMax", 0x708508: b"ID", 0x74B870: b"AfterDNAHazardousPoolDrained"}
 BOARD = guest.GAME + 0x4A8
 found = collections.Counter()
+
+DRAINS = b"generic/drenaje_adn.wav"
 
 
 def calls_script():
@@ -47,12 +50,13 @@ def switches(offset, inside=0):
 
 for at in (0x1C5428,):                                   # the blackboard is the original's own here
     uc.hook_del(guest.HOOKS.pop(at))
-for at, its in {0x18406C: calls_script, 0x1802E0: keeps, 0x17334C: switches(0xE0), 0x173314: switches(0xE1), 0x154F18: switches(0xE1, 0x10), 0x16BF5C: lambda: 0, 0x509054: lambda: 0, 0x480BD8: lambda: 0, 0x478138: lambda: 0, 0x16C948: lambda: 0,
+for at, its in {0x18406C: calls_script, 0x1802E0: keeps, 0x17334C: switches(0xE0), 0x173314: switches(0xE1), 0x154F18: switches(0xE1, 0x10), 0x16BF5C: lambda: 0, 0x509054: lambda: 0, 0x480BD8: lambda: 0, 0x478138: lambda: 0,
                 0x1A4D30: lambda: 0, 0x1733B0: lambda: 0, 0x1A5654: lambda: 0, 0x20A154: lambda: 0}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 
 
 def value_of(section, name):
@@ -96,6 +100,8 @@ class Original:
         guest.put(self.entity + 0x80, y)
         uc.mem_write(self.entity + 0x1C4, bytes([on]))
         guest.put(self.part + 0x30, *numbers)
+        guest.put(self.part + 0x44, held := room(32), len(DRAINS), 0, 0, guest.hash_of(DRAINS))
+        uc.mem_write(held, DRAINS)
         self.slot(0x2C)
 
     def slot(self, offset, *arguments):
@@ -139,7 +145,7 @@ class Original:
         base.out.append(f"part {words} {flags} '{guest.said(p + 0x74)}' at {word(e + 0x70):x} {word(e + 0x80):x} {word(e + 0x90):x} on {byte(e + 0x1C4)} model {byte(self.held + 0xE0)} {byte(self.held + 0xE1)}")
         game = guest.hash_of(b"GAME")
         base.out.append(f"kept {value_of(guest.SECTION_ID, KEPT_AS)} {value_of(game, b'CurrentDNAMechID')} {value_of(game, b'CurrentDNAMechScenario')} {value_of(game, b'CurrentDNAMechMax')}")
-        done = base.out[:]
+        done = base.out + sounds_noted.said()
         base.out.clear()
         return done
 

@@ -56,7 +56,8 @@ class CDoorLifeComponent : public CItemLifeComponent {
     uint32_t m_opens_from_right = 0;                 // +0x19C
     uint32_t m_later_from_left = 0;                  // +0x1A0, once a charged shot has opened it
     uint32_t m_later_from_right = 0;                 // +0x1A4
-    // +0x1A8 not kept, 8 bytes: which of its two sides is hot
+    int32_t m_left_glow = 0;                         // +0x1A8, what stands before its left side; 1: a charged shot's fire, which is heard
+    int32_t m_right_glow = 0;                        // +0x1AC
     StringId m_was_opened;                           // +0x1B0, the name of that on the blackboard
     StringId m_was_broken;                           // +0x1B4, the same for the map: that a charged shot opened it
     Vector3 m_middle{0, 0, 0};                       // +0x1B8
@@ -73,6 +74,8 @@ class CDoorLifeComponent : public CItemLifeComponent {
 
     void want(State state);                                          // inline, many times
     void change();                                                   // @ 0x006A6DBC
+    bool has_fire() const { return m_left_glow == 1 || m_right_glow == 1; }
+    void burns_shut() const;                                         // it is heard, as long as it is shut. @ 0x0032EDA0
     void open_starts();                                              // @ 0x0032C998
     void open_step(float delta);                                     // @ 0x0032D110
     void closed_starts();                                            // @ 0x0032C73C

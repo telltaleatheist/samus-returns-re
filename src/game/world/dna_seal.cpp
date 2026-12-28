@@ -14,9 +14,11 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_music.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_by_name.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/audio_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/hazardous_pool.h"
@@ -64,6 +66,7 @@ constexpr int32_t kPlaces = 10;                      // that its model has
 const StringId& dna() { static const StringId kName("ITEM_ADN"); return kName; }
 const StringId& game_section() { static const StringId kName("GAME"); return kName; }
 const StringId& is_explained() { static const StringId kName("DNAMechIntroDone"); return kName; }
+const StringId& orb() { static const StringId kFile("props/unlockarea/adn_orb.wav"); return kFile; }   // @ 0x00750EE0
 const StringId& open_action() { static const StringId kName("relaxon"); return kName; }
 
 // The parts of its model for one DNA: 0x007929A4, 0x0079297C, 0x00792954 and the material at 0x007929CC.
@@ -223,6 +226,7 @@ void CMetroidDNAUsableComponent::explained(MemoryStream&) {
     m_is_explained = true;
     glow(1, 0.1f);
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_blink_effect, true, false);   // FIX (A): without that part the original reads through null, here and in begin_begins
+    play_effect_stream("streams/music/event_jingle_placeholder.wav");
     g_game->keep(String("AfterDNAStatueEnable"), String("[MANTAIN]"), {});
 }
 
@@ -246,6 +250,7 @@ void CMetroidDNAUsableComponent::found_steps(float delta) {
         Vector3 at{0, 0, 0};
         place_of_joint(*entity, place(next).crystal, &at);
         shared_effects().fire(kFlash, at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
+        sound_of(*entity, orb(), {.volume = 1, .near = 500, .far = 2500, .pitch = 1.5f});
         if (next < m_wants - 1) {
             m_until_next = 0.2f;
             return;
@@ -260,13 +265,21 @@ void CMetroidDNAUsableComponent::begin_begins() {
 
 void CMetroidDNAUsableComponent::player_uses_it() {
     if (CFXComponent* const effects = effects_of(*entity)) effects->activate(m_receive_effect, true, false);
+    static const StringId kBegins("props/unlockarea/adn_insert.wav"), kGoesOn("props/unlockarea/adn_insert_loop.wav");
+    sound_of(*entity, kBegins, {.volume = 0.5f, .near = 500, .far = 2000, .pitch = 1});
+    if (!sound_is_heard(m_sound)) m_sound = sound_of(*entity, kGoesOn, {.volume = 0.3f, .near = 500, .far = 2000, .pitch = 1, .fade_in = 2, .loops = true});
 }
 
 void CMetroidDNAUsableComponent::take_one() {
-    if (CInventoryComponent* const items = items_of_samus()) items->set(dna(), canonical(items->amount(dna()) - 1.0f));
+    if (CInventoryComponent* const items = items_of_samus()) {
+        const float left = canonical(items->amount(dna()) - 1.0f);
+        items->set(dna(), left);
+        end_sound(*entity, m_sound, canonical(canonical(left + 1.0f) * 0.65f));   // it fades out over as long as all of them take, and doesn't begin anew
+    }
     const int32_t now = has(-1) + 1;
     g_game->m_board.set(section_of_level(), m_kept_as, now);
     fill_place(now - 1, true, 0x1.f33332p-2f);       // 0.4875
+    sound_of(*entity, orb(), {.volume = 1, .near = 500, .far = 2000, .pitch = 1});
 }
 
 void CMetroidDNAUsableComponent::around_samus(StringId Its::* file, StringId Its::* camera, float exit_seconds, bool loops, const StringId& instead) const {

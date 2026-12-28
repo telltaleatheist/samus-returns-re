@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sounds_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc, word  # noqa: E402
 
@@ -28,7 +29,7 @@ NAN = 0x7FC00000
 found, out, now = collections.Counter(), [], {}
 CHARGE = {"attackcharge": 0x84, "attackchargeend": 0x88, "attackchargehit": 0x8C, "attackchargesecondaryhit": 0x90, "attackchargewall": 0x98}
 MOTO, ICICLE, BOSS, CHARACTER, ENEMY, CHARGE_ATTACK, CHARGE_SETTINGS = 0x788330, 0x78B4E4, 0x78101C, 0x7915EC, 0x799CD4, 0x77C040, 0x77BB54
-NAMES = {0x7080D4: b"Crazy", 0x708ECC: b"Turn", 0x73E3DC: b"in", 0x73E3D8: b"bodytop", 0x73E3D0: b"one", 0x73E3D4: b"two", word(0x5B283C): b"Flying", 0x707DA8: b"Allow Crazy"}
+NAMES = {0x7080D4: b"Crazy", 0x708ECC: b"Turn", 0x73E3DC: b"in", 0x73E3D8: b"bodytop", 0x73E3D0: b"actors/rockicicle/rockicicle_in_01.wav", 0x73E3D4: b"actors/rockicicle/rockicicle_in_02.wav", 0x708230: b"", word(0x5B283C): b"Flying", 0x707DA8: b"Allow Crazy"}
 SPACE = 0x4D8
 
 
@@ -72,13 +73,14 @@ def base_may_go():
 STANDS_IN = {0x19E80C: lambda: now["target"], 0x1EB828: lambda: int(guest.arg(1) in now["is"].get(guest.arg(0), ())), 0x1D28A0: lambda: 1, 0x19E888: lambda: int(guest.said(guest.arg(1)) in now["plays"]),
              0x1E1FF8: starts, 0x1ED38C: lambda: int(guest.said(guest.arg(1)).replace(" ", "_") in now["tags"]), 0x2BC504: lambda: out.append(f"turns {guest.arg(1)}") or 1, 0x5DE638: goes, 0x1BD84C: shape, 0x20B438: line,
              0x25B630: lambda: 0, 0x25BC1C: lambda: 0, 0x258400: lambda: 0, 0x5E19D4: lambda: now["may"], 0x2BA748: base_may_go, 0x25B0FC: lambda: guest.arg(2), 0x1EB9FC: lambda: guest.arg(0) and now["usual"],
-             0x19DEA4: lambda: now["colliders"].get(guest.said(guest.arg(1)), 0), 0x1337E8: lambda: 0, 0x592A38: lambda: out.append("sound") or 0, 0x2C1148: lambda: 0, 0x19E928: lambda: guest.allocate(guest.arg(0)),
+             0x19DEA4: lambda: now["colliders"].get(guest.said(guest.arg(1)), 0), 0x1337E8: lambda: 0, 0x2C1148: lambda: 0, 0x19E928: lambda: guest.allocate(guest.arg(0)),
              0x170098: lambda: guest.put(guest.arg(0) + 0x44, *guest.words(guest.arg(1), 4)) or guest.arg(0), 0x1E545C: lambda: 0}
 for each, its in STANDS_IN.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
     guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+sounds_noted.listen()
 
 
 class Original:
@@ -228,9 +230,10 @@ class Original:
         elif what == "falls":
             guest.call(0x101000 | 1, given[0])
             guest.call(0x3AF96C, ai)
-            if "sound" in out:
-                out.remove("sound")
-                found["lands"] += 1
+            heard = sounds_noted.said()
+            out.extend(heard)
+            found.update(each.split()[1] for each in heard)
+            found["lands"] += len(heard)
             guest.call(0x103580 | 1)
             out.append(f"lands {byte(ai + 0x8EC)} {byte(self.top + 0x8A)} {uc.reg_read(guest.R[0]):x}")
         elif what == "meets":

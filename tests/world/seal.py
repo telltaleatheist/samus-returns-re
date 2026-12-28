@@ -4,7 +4,7 @@ found and lights up (0x3F4F70, 0x3F4FB0), explained (0x3F5A44), used, and takes 
 0x2FB07C. Compared after each: what both do, which of the parts of its model are there with which colors, its effects, how much DNA she has, the pools, what the blackboard has, and all that the part keeps.
 
 Stood in for: actions (0x1E1FF8, 0x203F64, 0x19E888), her inventory (0x1C895C, 0x1A9FE0), the model's own part (0x3AB26C, 0x3AB28C, 0x5BC3A0, 0x586048, 0x586214, 0x5E0D98, 0x1BD000), effects (0x17FF4C, 0x26A488, 0x1B6054, 0x577320), the pools' own part (0x3A7340, 0x3A72A4), what fills
-her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. How the camera's file is played (0x2FA4A0) is only looked at, too, and compared in camera_around.py. Left out, as in ours: sounds and music, the lower screen (0x478138,
+her up (0x2F9B90, 0x2F99FC, 0x2FAD44), the platform (0x519880) and the checkpoint (0x1802E0). The flash as one lights up is only looked at on the original's side: where it is, and how large. How the camera's file is played (0x2FA4A0) is only looked at, too, and compared in camera_around.py. What is heard is compared as both ask for it (sounds_noted.py), but not the piece of music. Left out, as in ours: the lower screen (0x478138,
 0x480BD8, 0x50FF88), and where the next Metroid is (0x335BF4, which finds none). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -18,11 +18,12 @@ import pool as pools  # noqa: E402
 from pool import BOARD, value_of  # noqa: E402
 from life import NAN, S0, bits, byte, guest, real, room, say, uc, word  # noqa: E402
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 
 SEAL, POOLS = b"LE_Seal", ("LE_HazarousPool", "LE_B")
 FLASH = b"actors/props/systemmechdna/fx/systemflash.bcptl"
 PLACES = {at + 4 * i: text(i + 1) for at, text in ((0x792954, lambda i: b"dna%02d" % i), (0x79297C, lambda i: b"cristal0%d" % i), (0x7929A4, lambda i: b"empty%02d" % i), (0x7929CC, lambda i: b"MP_DNABubbleMtl00_04%d" % i)) for i in range(10)}
-NAMES = {**pools.NAMES, **PLACES, 0x707C08: b"DNAMechIntroDone", 0x7086B8: b"ITEM_ADN", 0x708938: b"MP_FXMeshMtl00_00", 0x708D48: b"SMARTOBJECT", 0x707C94: b"relaxon", 0x707C90: b"activating", 0x7084D8: b"LE_HazarousPool", 0x7084D4: b"HAZAROUSPOOL", 0x708F3C: b"USABLE",
+NAMES = {**pools.NAMES, 0x750EE8: b"props/unlockarea/adn_orb.wav", 0x750EE0: b"props/unlockarea/adn_orb.wav", 0x750ED0: b"props/unlockarea/adn_insert.wav", 0x750ED8: b"props/unlockarea/adn_insert_loop.wav", **PLACES, 0x707C08: b"DNAMechIntroDone", 0x7086B8: b"ITEM_ADN", 0x708938: b"MP_FXMeshMtl00_00", 0x708D48: b"SMARTOBJECT", 0x707C94: b"relaxon", 0x707C90: b"activating", 0x7084D8: b"LE_HazarousPool", 0x7084D4: b"HAZAROUSPOOL", 0x708F3C: b"USABLE",
          0x707D84: b"AfterDNAStatueEnable", 0x750EFC: FLASH, 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b""}
 KEPT = ((b"", b"entity_LE_Seal_usedDNA"), (b"", b"|LE_Seal"), (b"GAME", b"DNAMechIntroDone"), (b"GAME", b"CurrentDNAMechID"), (b"GAME", b"CurrentDNAMechScenario"), (b"GAME", b"CurrentDNAMechMax"))
 PLACED, SIZED, TURNED, NOTHING = (guest.RETURN + 0xA00 + 0x10 * i for i in range(4))
@@ -160,22 +161,18 @@ def camera():
     return say(f"camera '{guest.text_at(word(word(guest.arg(2)))).decode()}' '{guest.text_at(word(guest.arg(3))).decode()}' {uc.reg_read(S0):x} {other} {loops}")
 
 
-def no_sound():
-    guest.put(guest.arg(0), 0, 0)
-    return 0
-
-
 nothing = lambda: 0                                                                                          # noqa: E731
 for at, its in {0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: lambda: now["busy"], 0x3AB26C: shows(0), 0x3AB28C: shows(1), 0x5BC3A0: lambda: now["shown"].get(guest.said(guest.arg(1)), 0), 0x586048: sets_color, 0x586214: changes_color, 0x5E0D98: tells_color, 0x1BD000: joint,
                 PLACED: placed, SIZED: sized, TURNED: turned, NOTHING: nothing, 0x1D7510: lambda: now["flash"], 0x1C534C: nothing, 0x17FF4C: activates, 0x26A488: lambda: now["effects"][now["names"][guest.said(guest.arg(1))]], 0x1B6054: goes_on, 0x577320: nothing,
                 0x1C895C: lambda: real(now["dna"]), 0x1A9FE0: sets_item, 0x1A5654: lambda: now["samus"] if now["there"] else 0, 0x1C5E0C: finds_entity, 0x1E9878: finds_part, 0x1EB828: lambda: 1, 0x3A7340: with_pool("drains"), 0x3A72A4: with_pool("fills"), 0x519880: finishes,
-                0x2F9B90: lambda: say("she is filled up"), 0x2F99FC: nothing, 0x2FAD44: nothing, 0x1802E0: keeps, 0x2251B8: approaches, 0x2FA4A0: camera, 0x593378: no_sound, 0x5933E0: nothing, 0x1B5CB0: nothing, 0x57ADB4: nothing, 0x1CF684: nothing, 0x307608: nothing,
+                0x2F9B90: lambda: say("she is filled up"), 0x2F99FC: nothing, 0x2FAD44: nothing, 0x1802E0: keeps, 0x2251B8: approaches, 0x2FA4A0: camera, 0x1B5CB0: nothing, 0x57ADB4: nothing, 0x1CF684: nothing, 0x307608: nothing,
                 0x335BF4: nothing, 0x478138: nothing, 0x480BD8: nothing, 0x50FF88: nothing, 0x1A4D30: nothing, 0x1AE614: nothing, 0x249974: nothing, 0x1ED404: lambda: guest.hash_of(b""), 0x1ED424: lambda: guest.hash_of(b""),
                 0x1D9F34: lambda: guest.new_name(guest.arg(0), b"") and 0, 0x18F964: lambda: guest.ALLOCATOR, base.ASKED: lambda: say("the platform is told")}.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 
 
 def keep(section, name, kind, value):
@@ -291,7 +288,7 @@ class Original:
             self.slot({"renew": 0x34, "find": 0x94, "receive": 0xD0}[what])
         p = self.part
         texts = " ".join(f"'{guest.text_at(word(p + at)).decode() if word(p + at) else ''}'" for at in (0x214, 0x228, 0x23C))
-        lines = list(base.out)
+        lines = [*base.out, *sounds_noted.said()]
         base.out.clear()
         lines.append(f"state {word(word(p + 0xD0) + 8) if word(p + 0xD0) else 8} {byte(p + 0x204)} {byte(p + 0x205)} {byte(p + 0x206)} {word(p + 0x208):x} {word(p + 0x20C):x} wants {word(p + 0x210)} found {byte(p + 0xC4)} {texts} default {guest.said(self.animation + 0x34)}")
         lines.append("model " + "".join(str(now["shown"].get(PLACES[at + 4 * i].decode(), 0)) for at in (0x792954, 0x79297C, 0x7929A4) for i in range(10)) + " "

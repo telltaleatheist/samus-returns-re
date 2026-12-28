@@ -5,6 +5,7 @@
 #include <variant>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
 #include "game/base/named_values.h"
 #include "game/combat/damage_source.h"
@@ -16,11 +17,13 @@
 #include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/enemy_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_turns.h"
+#include "game/world/audio_component.h"
 #include "game/world/boss_ai.h"
 #include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
@@ -155,7 +158,7 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
 
 // Left out, as those parts aren't ported: that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
 // ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most),
-// what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: 0x2C19B8 "LaunchDamageSound",
+// what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: "LaunchDamageSound",
 // and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
     static const StringId kImpacted("bImpacted"), kDamaged("bDamaged");
@@ -215,7 +218,9 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     } else if (reacts) {
         react(hit);
     }
+    if (result == HitResult::kNoHarm) tell_hurt(hit, false);
     if (result != HitResult::kHurt) return result;
+    tell_hurt(hit, true);
     if (ai) {
         if (!ai->shown_placeholder()) ai->was_hurt(hit);
         float so_far = 0;
@@ -247,7 +252,6 @@ void CEnemyLifeComponent::react(const Hit& hit) {
     }
 }
 
-// Left out: the effect and sound of one that a charged shot stops in its charge.
 void CEnemyLifeComponent::died(State before, const Hit* given) {
     CCharacterLifeComponent::died(before, given);
     const Hit none;
@@ -262,6 +266,20 @@ void CEnemyLifeComponent::died(State before, const Hit* given) {
     if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) moves->speed = {0, 0, 0};
     attack_turns().leave(*entity);
     if (CAIComponent* const ai = ai_of(*entity)) ai->died(hit);
+    if (m_died_charging && m_died_of & kChargeBeam) show_stopped(hit);
+}
+
+// By a charged shot in the middle of its charge: what Samus's abilities name for that.
+void CEnemyLifeComponent::show_stopped(const Hit& hit) const {
+    static const StringId kAbilities("ABILITY");
+    if (!(hit.m_contact.m_says & Contact::kAt) || !(hit.m_contact.m_says & Contact::kToward)) return;
+    const CEntity* const player = game_entities().m_player.get();
+    const auto* const abilities = player ? dynamic_cast<const CAbilityComponent*>(player->part(kAbilities)) : nullptr;
+    const auto* const its = abilities ? dynamic_cast<const CCharClassAbilityComponent*>(abilities->settings) : nullptr;
+    if (!its) return;
+    const float turned = crt::f32_atan2(-hit.m_contact.m_toward.y, -hit.m_contact.m_toward.x);
+    if (!its->m_kill_effect.empty()) shared_effects().fire(its->m_kill_effect, hit.m_contact.m_at, {0, 0, turned}, entity->drift_factor, {1, 1, 1});
+    if (!its->m_kill_sound.empty()) sound_of(*entity, its->m_kill_sound, {.volume = 1, .near = 400, .far = 3000, .pitch = 1.1f});
 }
 
 void CEnemyLifeComponent::play_death(const Hit& hit) {

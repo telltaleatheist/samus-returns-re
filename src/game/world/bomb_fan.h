@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/math/vector2.h"
+#include "game/sound/sound_id.h"
 #include "game/world/component.h"
 
 namespace msr::game {
@@ -37,9 +38,10 @@ class CBombFanComponent : public CComponent {
     Vector2 m_side{0, 0};                            // +0x38
     bool m_works = true;                             // +0x40
     StringId m_wind{""};                             // +0x44, the entity's effect
-    // +0x48 not kept, 8 bytes: the sound that plays
+    sound::SoundId m_hums = 0;                       // +0x48
 
  private:
+    void hum();                                                      // in 0x0030DE30 and 0x0030E434
     void swallow(const CBombMovement& bomb) const;                   // @ 0x0030E174
 };
 

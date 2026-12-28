@@ -5,15 +5,18 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/boss_camera.h"
 #include "game/camera/camera_component.h"
+#include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
 #include "game/world/door_life.h"
@@ -184,7 +187,27 @@ void CBossAIComponent::step(float delta) {
     other = 0;
     look_for_player(delta);
     ask_for_fight(m_target_inside, false);
+    if (m_cry_pause > 0) m_cry_pause = std::max(canonical(m_cry_pause - delta), 0.0f);
+    if (m_cries_in > 0) {
+        m_cries_in = canonical(m_cries_in - delta);
+        if (!(m_cries_in > 0)) cry();
+    }
     CBehaviorTreeAIComponent::step(delta);
+}
+
+void CBossAIComponent::cry() {
+    constexpr float kShare = 0x1.0002p-15f;          // 1 / 32767
+    const auto drawn = [] { return canonical(static_cast<float>(crt::random() & 0x7FFF) * kShare); };
+    m_cries_in = 0;
+    if (drawn() > settings().m_missile_sound_chance) return;
+    m_cry_pause = settings().m_missile_sound_pause;
+    sound_of(*entity, drawn() < 0.5f ? settings().m_missile_sound_1 : settings().m_missile_sound_2, {.volume = 1, .near = 400, .far = 3000, .pitch = 1.1f});
+}
+
+void CBossAIComponent::was_hurt(const Hit& hit) {
+    CBehaviorTreeAIComponent::was_hurt(hit);
+    if (m_cry_pause < 0 || !(hit.m_kinds & (kMissile | kSuperMissile)) || !entity->way(Way::kAnimation) || plays_action(*entity, "stagger")) return;
+    if (settings().m_missile_sound_chance > 0 && !settings().m_missile_sound_1.empty() && !settings().m_missile_sound_2.empty()) m_cries_in = 0.1f;
 }
 
 void CBossAIComponent::set_camera(MemoryStream& given) {

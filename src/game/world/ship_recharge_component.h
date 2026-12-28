@@ -1,5 +1,6 @@
 // Samus's ship as a thing that she uses: it fills up her energy and ammunition, and then asks whether to save. docs/smart-objects.md
 #pragma once
+#include "game/sound/sound_id.h"
 #include "game/world/usable_component.h"
 
 namespace msr::game {
@@ -19,7 +20,7 @@ class CCharClassShipRechargeComponent : public CCharClassUsableComponent {
     String m_save_question;                          // +0xB4
 };
 
-// vtable 0x006D7940. Left out: its two sounds (props/savestation, 0x00593378, 0x005933E0).
+// vtable 0x006D7940.
 class CShipRechargeComponent : public CUsableComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x214;
@@ -44,7 +45,9 @@ class CShipRechargeComponent : public CUsableComponent {
     void use_begins() override;                                      // @ 0x003AFC74
     void use_steps(float delta) override;                            // @ 0x003AFEBC
     void leave_steps(float delta) override;                          // @ 0x003B0570
+    void use_ends() override;                                        // @ 0x003B07B0
     void end_ends() override;                                        // @ 0x003AFF58
+    void goes_on_with(const StringId& sound);                        // in use_begins and was_accepted
 
     void ask_to_save();                                              // once in a use
     const CCharClassShipRechargeComponent* own() const;
@@ -53,7 +56,7 @@ class CShipRechargeComponent : public CUsableComponent {
     bool m_only_waits = false;                       // +0x205, no other level follows
     bool m_has_saved = false;                        // +0x206
     float m_leaves_for = 0;                          // +0x208, seconds
-    // +0x20C not kept, 8 bytes: the sound that plays
+    sound::SoundId m_sound = 0;                      // +0x20C
 };
 
 }  // namespace msr::game

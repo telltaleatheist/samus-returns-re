@@ -7,6 +7,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/math/vector2.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
@@ -86,6 +87,14 @@ void drift(FlyingDrop& its, float delta) {
     pass_walls(its, from);
 }
 
+// @ 0x0014DC4C
+void sound_bringing(sound::SoundId sound, float loudness) {
+    if (!sound_is_heard(sound)) return;
+    const float pitch = canonical(loudness + 1.0f);
+    set_sound_loudness(sound, loudness);
+    set_sound_pitch(sound, !(pitch > 0) ? 0 : pitch >= 2.0f ? 2.0f : pitch);
+}
+
 // @ 0x00141D24
 void give_energy(CEntity& player, float amount) {
     auto* const life = static_cast<CLifeComponent*>(player.way(Way::kLife));
@@ -122,6 +131,21 @@ void give(CEntity& player, const FlyingDrop& its) {
     }
 }
 
+// Big energy sounds as small energy does. @ 0x00141D24, 0x00141E80 and 0x0014DD78
+const StringId* sound_of_taking(DropKind kind) {
+    static const StringId kEnergy("generic/lifeget.wav"), kAeion("generic/energyget.wav"), kAmmo("generic/obtencion.wav");
+    switch (kind) {
+        case DropKind::kLife:
+        case DropKind::kBigLife: return &kEnergy;
+        case DropKind::kAeion:
+        case DropKind::kBigAeion: return &kAeion;
+        case DropKind::kMissile:
+        case DropKind::kSuperMissile:
+        case DropKind::kPowerBomb: return &kAmmo;
+        default: return nullptr;
+    }
+}
+
 }  // namespace
 
 // FIX (A): the original asks for her life without looking whether she has that part.
@@ -148,7 +172,8 @@ void FlyingDrops::step_one(FlyingDrop& its, float delta) {
     const Vector3 way{canonical(whole.x * share), canonical(whole.y * share), canonical(whole.z * share)};
     const float far_at_most = within(far, 16000000.0f);
     if (far_at_most < 2500.0f && !its.m_fades) {
-        take(its, *player);
+        take(its, *player, true);
+        end_bringing();
         return its.use(false);
     }
 
@@ -157,7 +182,12 @@ void FlyingDrops::step_one(FlyingDrop& its, float delta) {
     const bool goes_on = its.m_flies_out && (its.m_age < numbers.time_to_be_collectible || (!(far <= 20000.0f) && its.m_age < seconds));
     const bool comes = its.m_attracted || (far < reach && !goes_on);
     if (its.m_attracted && its.m_speed < 1000.0f) its.m_speed = 1000.0f;
-    if (!comes && (!is_pulled(*player, gun, far) || goes_on)) return its.m_flies_out ? fly_out_further(its, delta) : drift(its, delta);
+    if (!comes && (!is_pulled(*player, gun, far) || goes_on)) {
+        if (its.m_flies_out) return fly_out_further(its, delta);
+        const bool moves = its.m_speed > 0;
+        drift(its, delta);
+        return moves ? sound_bringing(m_brings, gun ? gun->m_charge : 0) : end_bringing();   // FIX (A): without a gun the original reads through null
+    }
     if (its.m_fades) {
         const float left = canonical(its.m_opacity - canonical(delta * CTunableDropComponent::s_tunable.time_to_fade));
         if (!(left > 0)) return its.go();
@@ -177,7 +207,15 @@ void FlyingDrops::step_one(FlyingDrop& its, float delta) {
     }
     its.put_at(along(from, way, speed, delta));
     pass_walls(its, from);
+    static const StringId kBrings("actors/samus/ener_bringloop.wav");
+    if (!sound_is_heard(m_brings)) m_brings = begin_sound({.file = kBrings, .volume = 0.1f, .repeats = true});
+    sound_bringing(m_brings, comes ? 0.2f : canonical(gun->m_charge - gun->m_charge_fires_at));
     its.m_speed = speed, its.m_way = way;
+}
+
+// @ 0x0014DBCC
+void FlyingDrops::end_bringing() {
+    if (sound_is_heard(m_brings)) stop_sound(m_brings), m_brings = 0;
 }
 
 void FlyingDrops::step(float delta) {
@@ -186,9 +224,10 @@ void FlyingDrops::step(float delta) {
         if (each.m_used) step_one(each, delta);
 }
 
-void FlyingDrops::take(FlyingDrop& its, CEntity& player) {
+void FlyingDrops::take(FlyingDrop& its, CEntity& player, bool is_heard) {
     static const StringId kTaken("system/fx/generic/onpick.bcptl");
     give(player, its);
+    if (const StringId* const sound = sound_of_taking(its.m_kind); is_heard && sound && !sound_is_heard(m_taken)) m_taken = begin_sound({.file = *sound});
     if (m_effects_left > 0) {                        // 0x0016888C
         --m_effects_left;
         shared_effects().fire(kTaken, its.m_at, {0, 0, 0}, player.drift_factor, {1, 1, 1});
@@ -196,11 +235,12 @@ void FlyingDrops::take(FlyingDrop& its, CEntity& player) {
     its.leave_group();
 }
 
-void FlyingDrops::take_all() {
+void FlyingDrops::take_all(bool are_heard) {
     CEntity* const player = game_entities().m_player.get();
     if (!player) return;
     for (FlyingDrop& each : m_drops)
-        if (each.m_used) take(each, *player), each.use(false);
+        if (each.m_used) take(each, *player, are_heard), each.use(false);
+    end_bringing();
 }
 
 }  // namespace msr::game

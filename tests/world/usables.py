@@ -5,9 +5,9 @@ is kept of the game (0x2FAB98), made anew (0x2F9E20) and stepped (0x2FB07C, 0x6A
 and actions play or are over, or take hold of it (0x2F9FDC, 0x2BDBEC). The same for the one of Samus's ship (0x3AFEF4, vtable 0x6D7940), which fills up her life, items and reserve tanks (0x5AC738, 0x2F9B90, 0x2FAD44, 0x2F99FC),
 for the two places that fill up only her ammunition or only her energy (0x3A22EC and 0x3A7B3C, vtables 0x6D6AE4 and 0x6D71A0; 0x5AC5A8, 0x5AC6C8, and their effects by 0x3A2434 and 0x3A7C84), and for a save station's (0x405400, vtable 0x6DC910), with two effects of its own (0x1C5C40, 0x1F1F4C, 0x1E0858) and the sign in the map's legend (0x1E472C), and for an elevator's (0x3C7320, vtable 0x6D9420; 0x3C7364, 0x3C73D8, 0x3C7434, 0x3C75E8, 0x3C7678, 0x3C7790, 0x5BF5BC, 0x5BF5EC), and for a Teleport Station's (0x3FAFD8, vtable 0x6DBCF0, with the stations that are kept, its two materials' colors and the ride's text; 0x3FAEF4, 0x3FB040, 0x3FACBC, 0x3FB478, 0x3FB8F0, 0x3FB97C, 0x3FB110, 0x3FB714), while the music is there or not as Samus comes into a level. Compared after each: which actions are started for whom, which scripts are called, what each function answers, all that the part keeps, where the player is and what is kept.
 
-Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's sounds and music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
+Stood in for: what the player has of life and items (0x145114's last call, 0x1C895C, 0x1A9FE0), filling her Aeion (0x3BC410; special_energy compares that), the ship's music, that the game is saved (0x26F074; of a station's under which names), after which the ship's
 original's use is ended by the test as ours does by itself, the player's input (0x145164), the actions (0x1E1FF8, 0x203F64, 0x19E888), scripts (0x20F0F0, 0x18406C), the smart object it belongs to, and the
-blackboard's section (0x1C5428). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8), which ours leaves out, isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+blackboard's section (0x1C5428). What is heard is compared as both ask for it (sounds_noted.py). That the gun's charge ends (0x2A7CE4), the camera's file stops (0x1344BC) what the lower screen is told (0x480BD8, 0x470424, 0x49ADC8), and an elevator's music and map (0x172CA4, 0x365CF4, 0x508660, 0x50885C, 0x270EA8), which ours leaves out, isn't compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import NAN, S0, bits, byte, guest, room, say, uc, word  # noqa: E402
 from unicorn import UcError  # noqa: E402
 
@@ -25,7 +26,7 @@ NAMES = {0x708748: b"ITEM_RESERVE_TANK_LIFE_ACTIVE", 0x70874C: b"ITEM_RESERVE_TA
          0x708754: b"ITEM_RESERVE_TANK_SPECIAL_ENERGY_FULL", 0x708758: b"ITEM_RESERVE_TANK_MISSILE_ACTIVE", 0x70875C: b"ITEM_RESERVE_TANK_MISSILE_FULL", 0x70839C: b"GAME",
          0x708720: b"ITEM_WEAPON_MISSILE_MAX", 0x70871C: b"ITEM_WEAPON_MISSILE_CURRENT", 0x708738: b"ITEM_WEAPON_SUPER_MISSILE_MAX", 0x708734: b"ITEM_WEAPON_SUPER_MISSILE_CURRENT",
          0x70872C: b"ITEM_WEAPON_POWER_BOMB_MAX", 0x708728: b"ITEM_WEAPON_POWER_BOMB_CURRENT", 0x708D8C: b"SPECIALENERGY", 0x7082E0: b"GUN",
-         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x707CD4: b"Legend", 0x707CBC: b"savestation", 0x707CC4: b"ammorecharge", 0x707CC0: b"energyrecharge",
+         0x708D48: b"SMARTOBJECT", 0x708F3C: b"USABLE", 0x708F48: b"useend", 0x708414: b"Grabber Track", 0x708230: b"", 0x7514D4: b"props/teleporter/teleporter_on.wav", 0x7508C8: b"props/ammorecharge/ammo_recharge.wav", 0x7512F8: b"props/savestation/savestation_recharge.wav", 0x751100: b"props/savestation/savestation_loop.wav", 0x751300: b"props/savestation/savestation_loop.wav", 0x750CCC: b"props/energyrecharge/energy_recharge.wav", 0x707CD4: b"Legend", 0x707CBC: b"savestation", 0x707CC4: b"ammorecharge", 0x707CC0: b"energyrecharge",
          0x707C80: b"useelevatorenddown", 0x707C84: b"useelevatorendup", 0x707C88: b"initopenelevator", 0x7049F8: b"None", 0x708E68: b"teleport_locations", 0x708E74: b"TeleportToDestination", 0x708930: b"MP_FlowAdditiveAlphaClipMtl00_00", 0x7514E8: b"MP_FXMeshMtl00_00"}
 KINDS = {"usable": (0x2FB60C, 0x210), "ship": (0x3AFEF4, 0x220), "station": (0x405400, 0x220), "ammo": (0x3A22EC, 0x220), "life": (0x3A7B3C, 0x220), "elevator": (0x3C7320, 0x220), "teleporter": (0x3FAFD8, 0x220)}
 STATION, STATIONS = "LE_Teleporter_00_01", ("LE_Teleporter_00_01", "LE_Teleporter_01_01", "LE_Teleporter_02_02")
@@ -166,18 +167,13 @@ def fills():
     return 0
 
 
-def no_sound():
-    guest.put(guest.arg(0), 0, 0)
-    return 0
-
-
 def part_of():
     return {"SMARTOBJECT": now["smart"], "GUN": now["gun"], "SPECIALENERGY": now["energy"]}.get(guest.said(guest.arg(1)), 0)
 
 
 for at, its in {0x586048: mixes, 0x5E0D98: mix_of, 0x586214: mix_changes, 0x499C24: asks, 0x270C3C: lambda: 0, 0x1E1FF8: starts, 0x203F64: can_do, 0x19E888: plays, 0x20F0F0: calls_script,
                 0x18406C: calls_any_script, 0x1C895C: lambda: base.real(now["items"].get(guest.said(guest.arg(1)), 0)), 0x1A9FE0: set_item,
-                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x593378: no_sound, 0x5933E0: lambda: 0, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
+                SET_LIFE: lambda: say(f"life {uc.reg_read(S0):x} {guest.arg(1)}"), 0x145164: ignores, 0x1B21C0: music_is_there, 0x365CF4: own_music, 0x49ADC8: lambda: 0, 0x1AE614: lambda: 0, 0x18F964: lambda: guest.ALLOCATOR, SWITCHED: switches, 0x1B6054: switches, RESTARTED: lambda: say(f"effect {now['effects'][guest.arg(0)]} begins again"), 0x581568: lambda: say(f"effect {now['effects'][guest.arg(0) - 0x14]} begins again"), 0x26F074: saves, 0x1802E0: keeps, 0x3A03CC: lambda: now["there"] and say("script All"), 0x172CA4: lambda: 0, 0x508660: lambda: 0, 0x50885C: lambda: 0, 0x270EA8: lambda: 0, 0x1A4D30: lambda: now["screen"],
                 0x470424: lambda: 0, 0x49C9F8: lambda: 0, 0x49BAF4: lambda: 0, 0x49D358: lambda: 0, 0x3BC410: fills, 0x2A7CE4: lambda: 0,
                 0x1802CC: lambda: now["camera"], 0x1344BC: lambda: 0, 0x1C5428: section, 0x480BD8: lambda: 0, 0x1A5654: lambda: now["there"],
                 0x1E9878: part_of, 0x1EB828: lambda: 1, FOUND: lambda: say("the thing is told")}.items():
@@ -185,6 +181,7 @@ for at, its in {0x586048: mixes, 0x5E0D98: mix_of, 0x586214: mix_changes, 0x499C
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 
 
 def string(at, text):
@@ -399,6 +396,7 @@ class Original:
         lines = list(base.out)
         if what in ("use", "leave", "may", "can"):
             lines.append(f"answer {answers}")
+        lines.extend(sounds_noted.said())
         part = self.part
         lines.append(f"state {word(word(part + 0xD0) + 8) if word(part + 0xD0) else 8} moves {byte(part + 0x9C)} {word(part + 0xA0):x} {word(part + 0xA4):x} " + " ".join(f"{word(part + at):x}" for at in (0xA8, 0xAC, 0xB0))
                      + f" player {int(word(part + 0xB8) != 0)} timed {byte(part + 0xBC)} {word(part + 0xC0):x} found {byte(part + 0xC4)} active {byte(part + 0xC5)}" + self.more())

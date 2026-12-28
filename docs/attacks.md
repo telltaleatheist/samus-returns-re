@@ -214,7 +214,7 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 
 `tsumuri_trail` compares the line, the room on the path, the hurting and what the scripts hear with the original's. That the attack begins, grows with the creature and ends is seen in `tsumuri_in_play` only.
 
-Left out: the sound of the gas (in 0x2E09AC, 0x2E1004), the sound on her while it hurts (in 0x3BD0D0, 0x3BCF58), and that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
+Left out: that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
 
 ## The moto's charge (0x77C040)
 

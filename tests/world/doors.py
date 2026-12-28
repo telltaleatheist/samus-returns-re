@@ -6,22 +6,24 @@ off (0x32DDA8, 0x32EC6C), what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8) and ho
 
 Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10), an action's tags (0x1ED304, 0x1ED38C), who plays (0x1A5654) with the collider and the
 inventory, where someone is (0x1D9E7C), the door's own collider (0x19DEA4), the blackboard (0x1C5428, 0x1DB19C), the look-up of its shield (0x1C5E0C), where it was made (0x2C1144),
-the colliders going into the space (0x35ECA0) and, for a door, following its action (0x35F810). The door has no model, so that nothing colors it. Left out, as in ours: colors (0x32DB00, 0x32E0B0, 0x1B87C8), sounds (0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8), effects and the map. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the colliders going into the space (0x35ECA0) and, for a door, following its action (0x35F810). The door has no model, so that nothing colors it. Left out, as in ours: colors (0x32DB00, 0x32E0B0, 0x1B87C8), effects and the map. Its sounds are what both ask for (sounds_noted.py). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
 import random
+import re
 import struct
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
-NAMES = {0x708014: b"close", 0x708018: b"closed", 0x708A50: b"open", 0x708A58: b"opened", 0x708A54: b"openBroken", 0x708AEC: b"powerbomb", 0x708710: b"ITEM_WEAPON_CHARGE_BEAM",
-         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x74BE88: b"sound", 0x708934: b"material",
+NAMES = {0x708170: b"DEFAULT", 0x708230: b"", 0x707CD0: b"DOOR_FAIL", 0x74BE68: b"props/doorchargecharge/door_fail.wav", 0x708014: b"close", 0x708018: b"closed", 0x708A50: b"open", 0x708A58: b"opened", 0x708A54: b"openBroken", 0x708AEC: b"powerbomb", 0x708710: b"ITEM_WEAPON_CHARGE_BEAM",
+         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x74BE84: b"props/doorchargecharge/doorfire_opened.wav", 0x74BE88: b"props/doorchargecharge/doorfire_closed.wav", 0x708934: b"material",
          0x708034: b"Colliders Enabled", 0x7087B4: b"Layers Enabled", 0x708028: b"Colliders Disabled", 0x7087A8: b"Layers Disabled",
          0x708038: b"Colliders Enabled (2)", 0x7087B8: b"Layers Enabled (2)", 0x70802C: b"Colliders Disabled (2)", 0x7087AC: b"Layers Disabled (2)"}
 now = {"plays": "", "player": 0, "collider": 0, "tag": 0, "takes_out": False, "opened": 2}
@@ -66,8 +68,8 @@ def tag():
     return int(its != 0)
 
 
-NOTHING = (0x1B87C8, 0x2C1144, 0x32DB00, 0x32E0B0, 0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
-           0x508B60, 0x20A154, 0x32C204, 0x32C3EC)
+NOTHING = (0x1B87C8, 0x2C1144, 0x32DB00, 0x32E0B0, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
+           0x508B60, 0x20A154)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x19E888: lambda: int(now["plays"] == guest.said(guest.arg(1))), 0x1E1FF8: starts, 0x1D846C: lambda: 5,
     0x351C10: lambda: base.say("at its end" if uc.reg_read(S[0]) == bits(5 / 30) else "elsewhere"), 0x1A5654: lambda: now["player"], 0x1EB9FC: lambda: now["collider"],
@@ -78,6 +80,7 @@ for at, its in STANDS.items():
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+sounds_noted.listen()
 uc.hook_del(guest.HOOKS.pop(0x35EF70))                          # out of the space: the original's own
 
 
@@ -146,8 +149,8 @@ class Door:
             base.amounts.clear()
             base.amounts["ITEM_WEAPON_CHARGE_BEAM"] = bits(how >> 3 & 1)
         elif what == "level":
-            least, beyond, overcharged, shield = given
-            self.slot(0x24, stream(struct.pack("<IIB", least, beyond, overcharged) + shield.strip("-").encode() + b"\0" + bytes(8)))
+            least, beyond, overcharged, shield, *glows = given
+            self.slot(0x24, stream(struct.pack("<IIB", least, beyond, overcharged) + shield.strip("-").encode() + b"\0" + struct.pack("<2I", *glows)))
         elif what == "sides":
             self.slot(0xB8, stream(b"".join(each.strip("-").encode() + b"\0" for each in given)))
         elif what in ("pre_begin", "begin", "renew", "entered", "left", "reset"):
@@ -191,6 +194,7 @@ class Door:
         out.append(f"door {w(0xC8)} {w(0xCC)} {byte(part + 0xD0)} {int(shield != 0)} {word(state + 8) if state else 4} {w(0x10C)} {byte(part + 0x110)} {0 if byte(part + 0xD0) else word(part + 0x180):x} {w(0x198)} {w(0x19C)} "
                    f"{w(0x1A0)} {w(0x1A4)} {w(0xB4)} {w(0x1B8)} {w(0x1BC)} {w(0x1C4)} {w(0x1C8)} {w(0x184)} {byte(part + 0x1CC)} {word(entity + 0x11C):x} {now['plays'] or '-'}")
         done = sorted(out, key=lambda line: line[:5] in ("keeps", "door "))    # ours knows only at the end what is kept
+        done[-1:-1] = sounds_noted.said()
         out.clear()
         return done
 
@@ -210,7 +214,7 @@ def door_requests(rng, fresh):
                 f(-1, 0, 0.5), f(-1, 1, 0.5), a((3, 3, 3, 7, 15, 1, 0, 2)))
     yield around()
     if fresh:
-        yield "level", f(-1, 0, 3, 0.1), f(-1, 0, 100, 200, 201, 400), a((0, 0, 0, 1)), a(("-", "-", "LE_Shield", "LE_None"))
+        yield "level", f(-1, 0, 3, 0.1), f(-1, 0, 100, 200, 201, 400), a((0, 0, 0, 1)), a(("-", "-", "LE_Shield", "LE_None")), a((0, 1, 1, 2)), a((0, 0, 1, 3))
         yield "sides", *(a(SIDES) for _ in range(4))
         yield ("pre_begin",)
         yield ("begin",)
@@ -333,11 +337,11 @@ def main():
             if kind == "door":
                 of_it = wanted[-1].split()
                 found.update(each for each, is_so in (("locked", of_it[5] == "3"), ("waits for her", of_it[-3] == "1")) if is_so)
-            found.update([line[0]] + [each for each in wanted if each[:5] not in ("door ", "colli")] + ([wanted[-1].split(" in ")[0]] if kind != "door" else []))
+            found.update([line[0]] + [each for each in wanted if each[:5] not in ("door ", "colli", "sound", "ends ")] + [f"{each.split()[0]} {name}" for each in wanted for name in re.findall(r"^(?:sound|ends).*/(\w+)\.wav", each)] + ([wanted[-1].split(" in ")[0]] if kind != "door" else []))
         if wanted != got:
             raise SystemExit(f"{kind}, request {count}: {requests}\n  original {wanted}\n  ours     {got}")
     if kind == "door":
-        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her", "keeps entity_Door001_dead 1"):
+        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her", "keeps entity_Door001_dead 1", "sound door_fail", "sound doorfire_closed", "sound doorfire_opened", "ends doorfire_closed", "ends doorfire_opened"):
             if found[each] < 20:
                 raise SystemExit(f"hardly any case of {each}: {found}")
         print(f"{count} requests alike, {found['answers 8']} hits open a door, {found['answers 2']} don't, {found['answers 9']} won't before it is charged, {found['starts close 0']} times it closes")

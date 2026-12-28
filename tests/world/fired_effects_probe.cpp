@@ -8,6 +8,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "effects_noted.h"
 #include "game/collision/contact.h"
 #include "game/engine/game_object.h"
@@ -19,6 +20,7 @@
 #include "game/world/life_component.h"
 #include "game/world/projectile_movement.h"
 #include "no_actions.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -59,6 +61,7 @@ bool msr::game::action_has(const CEntity&, const char*) { return false; }
 
 int main() {
     build_classes();
+    listen_to_sounds();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     for (std::string line; std::getline(std::cin, line);) {
@@ -71,6 +74,7 @@ int main() {
             const auto was = BlockState(words.next());
             block.m_state = BlockState(words.next());
             const bool quiet = words.next();
+            crt::seed_random(words.next());
             block.m_at.x = words.real(), block.m_at.y = words.real();
             show_block_change(block, was, quiet);
         } else if (what == "thing") {
@@ -116,6 +120,8 @@ int main() {
             }
         }
         say_effects();
+        say_sounds();
+        if (what == "block") std::printf("draws %x\n", uint32_t(crt::random()));
         std::puts(".");
     }
 }

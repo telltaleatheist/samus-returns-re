@@ -22,6 +22,7 @@ import moves  # noqa: E402
 import shapes  # noqa: E402
 import colliders  # noqa: E402
 import space  # noqa: E402
+import sounds_noted  # noqa: E402
 from space import bits, byte, guest, uc, word, words  # noqa: E402
 
 STAND_IN, LANDED = guest.RETURN + 0x900, guest.RETURN + 0x904
@@ -124,11 +125,14 @@ def begins_ball(*_):
     found["times the ball was asked for"] += 1
 
 
-for at, its in ((0x186F58, amount_of), (0x1C895C, has_ball), (0x5A46E4, lambda: 1), (0x1F2074, to_ball), (0x593378, lambda: 0), (0x2AAA18, lambda: 0), (0x2A1A94, lambda: 0), (0x29EB7C, lambda: 0),
+for at, its in ((0x186F58, amount_of), (0x1C895C, has_ball), (0x5A46E4, lambda: 1), (0x1F2074, to_ball), (0x2AAA18, lambda: 0), (0x2A1A94, lambda: 0), (0x29EB7C, lambda: 0),
                 (0x2D7D80, ignores), (0x2D7F64, ignores_nothing), (0x2D8FC0, hears), (0x2D906C, deaf_to), (0x5A9960, lambda: current.unhurt)):
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 uc.hook_add(guest.UC_HOOK_CODE, begins_ball, begin=0x2CA734, end=0x2CA734)
+
+
+sounds_noted.listen()
 
 
 def to_movement(_uc, _address, _size, _data):
@@ -240,6 +244,10 @@ class Original(moves.Original):
         landed = 0
         friction, motion, interval, scale, greatest = numbers
         guest.put(STEP_COUNT, 1)
+        for at, size in ((0x74D4E0, 0x6C), (0x74ED00, 0x68), (0x74A790, 0x1C)):     # the files of her sounds, made as they are first asked for
+            uc.mem_write(at, bytes(size))
+        for at, text in ((0x74D560, b"actors/morphball/mball_jump_01.wav"), (0x74D564, b"actors/morphball/mball_jump_02.wav"), (0x708230, b""), (0x708170, b"DEFAULT")):
+            guest.new_name(at, text)
         sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=(0x244, 0x244, 0xBE4, 0x4EC)[player], frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
         sizes["moving"] = max(sizes["moving"], 0x4EC)            # the ball's is written to when Samus comes in its place
         sizes["vector"] = 0x80
@@ -302,6 +310,7 @@ class Original(moves.Original):
         numbers = struct.unpack(f"<{len(more) // 4}f", more) if what not in "cnajJ" else ()
         if what == "c":
             player, follows, in_tree, *rest = struct.unpack("<3I5f", more[:32])
+            guest.call(0x101000 | 1, b)                          # the random numbers, which choose its sounds
             self.make(more[32:], player, follows, in_tree, *rest)
         elif what == "b":
             guest.call(0x361D10, self.colliding)
@@ -672,6 +681,9 @@ class Original(moves.Original):
         return lines
 
 
+SEEDS = random.Random("seeds")
+
+
 class Both:
     without = ()                                                # what lines that aren't compared begin with
 
@@ -684,21 +696,24 @@ class Both:
         ours.stdin.write(struct.pack("<3I", ord(what), a, b) + more)
         ours.stdin.flush()
         wanted = self.original.do(what, a, b, more)
+        heard = sounds_noted.said()
         if wanted is None:                                      # nothing is said
             return
         length = ours.stdout.read(4)
         if len(length) != 4:
             raise SystemExit(f"our program stopped with {ours.wait()}")
         got = ours.stdout.read(struct.unpack("<I", length)[0]).decode("latin-1").split("\n")[:-1]
-        got, wanted = ([each for each in lines if not each.startswith(self.without)] for lines in (got, wanted))
+        found.update(each.split(" ")[1] for each in heard)
+        wanted = [*wanted, *heard]
+        got, wanted = ([each for each in lines if not each.startswith((*self.without, *GOES_ON))] for lines in (got, wanted))
         if got != wanted:
-            pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (len(wanted), len(got)))
+            pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (wanted[len(got):], got[len(wanted):]))
             raise SystemExit(f"step {self.count} ({what}):\n  the original: {pair[0]!s:.600}\n  ours:         {pair[1]!s:.600}")
 
     def make(self, data, **how):
         how = dict(player=1, follows=1, in_tree=0, friction=0, motion=0, interval=0, scale=1, greatest=0) | how
         self.scale = how["scale"]
-        self.do("c", len(data), more=struct.pack("<3I5f", *how.values()) + data)
+        self.do("c", len(data), SEEDS.randrange(1, 1 << 30), more=struct.pack("<3I5f", *how.values()) + data)
 
     def move(self, delta=1 / 30, crushing=2, rounds=2, carried=ZERO, turn=LEVEL, scale=None):
         self.do("t", more=floats(delta))
@@ -885,7 +900,11 @@ def lets_play(_uc, _address, _size, _data):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
 
-BALLS_LOOK = 0x33F990, 0x340478, 0x1F2EC4, 0x20EEBC, 0x1EE840, 0x103580, 0x5A47DC, 0x33D5F4, 0x33DD80   # its sounds, and the chance that chooses one; and the Energy Shield
+BALLS_LOOK = 0x33F990, 0x1F2EC4, 0x1EE840, 0x5A47DC          # what it sounds like as it goes on; and the Energy Shield
+GOES_ON = tuple(f"{does} actors/morphball/{each}" for does in ("sound", "ends") for each in ("loop_morphball", "loop_spiderball", "spiderball_oil_loop", "spiderball_oilmove_loop"))
+GOES_ON += ("ends  ",)                                       # nor that her charge ends, whose sound has no name here
+GOES_ON += ("sound of DEFAULT: generic/tile_", "sound of DEFAULT: generic/kaerb_elit_")   # nor what a block sounds like, whose change is stood in for (0x180FC4); `fired_effects` has it
+
 
 
 class Effect:
@@ -1003,11 +1022,6 @@ def shows_part(*_):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x33E90C)
 
 
-def unheard(*_):
-    """0x33E998 to 0x33EB04: that it is the Spider Ball is heard."""
-    uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x33EB08)
-
-
 def samus_wanted():
     guest.CALLED[0x1A52D8] = to_samus
     guest.HOOKS[0x1A52D8] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x1A52D8, end=0x1A52D8)
@@ -1015,7 +1029,7 @@ def samus_wanted():
 
 def answers_nothing(*functions):
     if 0x343240 not in guest.HOOKS:
-        for at, its in {0x33E8EC: shows_part, 0x33E998: unheard, 0x343240: shows_no_part}.items():
+        for at, its in {0x33E8EC: shows_part, 0x343240: shows_no_part}.items():
             guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, its, begin=at, end=at)
         for at, its in SEEN.items():
             if at in guest.HOOKS:
@@ -1444,6 +1458,15 @@ def with_blocks():
     for at in {*blocks.HOOKED, 0x12091C} & {*guest.HOOKS}:         # blocks.py hooks them once more; and one that is the original's own here
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[0x1EB828], guest.CALLED[0x1ED38C] = of_blocks, lambda: 0
+
+    def changes(*_):
+        """Of what is seen and heard of a change only that a number is drawn for its sound."""
+        was, now, quiet = (guest.arg(i) for i in (1, 2, 3))
+        if now and not quiet and not (was == 2 and now != 1):         # 0 covered, 1 standing, 2 broken
+            uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x103580 | 1)
+
+    guest.CALLED[0x180FC4] = lambda: 0                              # whose hook is the first of the two
+    uc.hook_add(guest.UC_HOOK_CODE, changes, begin=0x180FC4, end=0x180FC4)
 
     class WithBlocks(Original):
         blocks = 0

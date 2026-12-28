@@ -29,6 +29,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
 #include "game/world/action_tags.h"
@@ -262,6 +263,9 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
         most = std::max(most, size), least = std::min(least, size);
     }
     if (froze && frame == froze + 2) save(name + "_frozen");
+    static const StringId kMelts("generic/ice_unfreeze_02.wav");
+    static bool melts = false;
+    melts = frame != froze && (melts || (ice.is_frozen() && sounds_heard_of(kMelts)));
     constexpr float kLate = 0.12f;
     const bool thaws_now = ice.m_state == CFrozenComponent::State::kThaws;
     if (froze && !is_late && (thaws_now || ice.m_state == CFrozenComponent::State::kInFrame) && ice.m_for > (thaws_now ? ice.m_thaw_seconds : ice.m_seconds) - kLate) is_late = true, save(name + "_late");
@@ -272,6 +276,7 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
     std::printf("  %s: frozen at %u, thaws at %u, thawed at %u, moved at %u\n", from.kind, froze, thaws, thawed, moved);
     const float seconds = float(thawed - froze) / 30, all = std::max(ice.m_seconds, ice.m_thaw_seconds) + (charged ? ice.m_seconds_charged - ice.m_seconds : 0);
     std::printf("  %.3f s of %.3f\n", double(seconds), double(all));
+    check(melts && !sounds_heard_of(kMelts), name + ": it is heard as it melts, and not after");
     check(!moved && seconds + ahead > all - 0.05f && seconds < all + 0.4f, name + ": it stands still, and thaws after its time");
     check(now.x != at.x || now.y != at.y, name + ": then it goes on");
     next(frame);
@@ -396,6 +401,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 35 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 35 && !wrong ? 0 : 1;
+    if (right != 39 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 39 && !wrong ? 0 : 1;
 }

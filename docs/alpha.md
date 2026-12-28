@@ -39,6 +39,8 @@ A blow of Samus's melee is blocked, unless its action has the tag `Alpha Allow P
 
 **A missile staggers it** (0x30C4D0): when it flies with the tag "Alpha Allow Missile Stagger" the action "stagger" begins and it is thrown the way the missile flew, at `m_fStaggerImpulse`. A Super Missile has more to it, below.
 
+**A missile may have it cry out** (0x2E97EC, then in 0x2E941C), as every boss: a tenth of a second later, unless it staggers, by the chance `m_fMissileDamageSoundProbability`, one of two sounds. The settings' pause between two cries never holds one back.
+
 **Ice makes it slower** (0x30C4D0, 0x30A1B4, 0x5AD888). A plain shot of the Ice Beam does no more than that, for `m_fFrozenTime`. A charged one is seen: ice grows around its core, the core is colored, and it is thrown back as by a missile, by the action "frozenimpact" or the one that its own action names with the tag "Alpha Tweak Frozen Impact Anim" (0x30A71C). It lasts for a time of its own, 6 seconds with the first one, which then goes at 0.8 of its speed. Each further charged shot begins that time anew; a plain one does nothing then. It is over after the time, or once it took more than a number of damage since the last charged shot, as soon as its action lets it begin "unfreeze" (0x309F34): the ice flies off in pieces, and the color goes back in 0.3 seconds. A hit by a spin with the Ice Beam doesn't count. It goes on fighting all the while, but a charged shot keeps it from three rams in one.
 
 **A Super Missile throws it** (in 0x30CA44) the way it flew, at `m_fStaggerImpulse`, unless its action has "Alpha Ignore Super Missile Reaction". What else happens goes by the room along the path that it would take, from where it is (0x5C4300, 0x5C407C, 0x5C4574): could it go on for as long as it is faster after a hit, it plays "stagger", and 0.77 seconds later gets faster, as after a dodge. Else it plays "staggercorner", and for that time and 0.77 seconds no other Super Missile throws it.
@@ -187,8 +189,8 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 - **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 153 and 55.
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
-- **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
-- **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44), and the sounds of its ice: one that goes on while it is frozen (0x593378, 0x5933E0), and that its own goes slower then (0x2D2150).
+- **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), and where its arena ends (0x5A0384).
+- **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44).
 - **Of the ram:** that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 

@@ -11,7 +11,9 @@
 #include "game/graphics/held_model.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/action_tags.h"
+#include "game/world/audio_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
@@ -208,6 +210,9 @@ HitResult CTsumuriAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs
 
 namespace {
 
+const StringId& alarm() { static const StringId kAlarmFile("actors/samus/damage_alarm.wav"); return kAlarmFile; }   // @ 0x0073F4A8
+constexpr ItsSound kAlarm{.volume = 0.4f, .near = 1e6f, .far = 1, .pitch = 1, .loops = true};
+
 // She is in lava or heat that harms her. A slip of the original's: heat counts only with the Gravity Suit and no Varia Suit, not without either. @ 0x005E30C4, 0x005E3000
 bool harmed_by_place(const CEntity& her) {
     static const StringId kGravity("ITEM_GRAVITY_SUIT"), kVaria("ITEM_VARIA_SUIT");
@@ -224,9 +229,29 @@ bool harmed_by_place(const CEntity& her) {
 
 }  // namespace
 
+// One that fades out already is told to the scripts as a new one. Far is less than near: it is as loud everywhere.
+void CTsumuriAttackComponent::sound_alarm() {
+    const CEntity* const her = game_entities().m_player.get();
+    auto* const sounds = her ? dynamic_cast<EntitySounds*>(her->way(Way::kAudio)) : nullptr;
+    if (!sounds) return;                             // FIX (A): the original reads that part through null
+    m_alarm = sounds->heard(alarm());
+    const auto* const before = look_at_sound(m_alarm);
+    if (m_harms && !(before && before->fading_out <= 0)) {
+        m_harms = false;
+        if (before) set_sound_loudness(m_alarm, 0.4f);
+    }
+    if (!before) m_alarm = sound_of(*her, alarm(), kAlarm);
+    if (!sound_is_heard(m_alarm)) return;
+    const float until = canonical(m_its_own->m_damage_every + 0.1f);
+    sounds->stop_later(m_alarm, 0.3f, until);
+    fade_sound_out(m_alarm, 0.3f, until);
+}
+
 // The two only for a hit that she doesn't react to.
 void CTsumuriAttackComponent::tell_harm() {
-    if (!m_its_own || !m_its_own->m_without_reaction || m_harms) return;
+    if (!m_its_own || !m_its_own->m_without_reaction) return;
+    sound_alarm();
+    if (m_harms) return;
     script::call("guicallbacks.OnPlayerContinuousDamageStart");
     m_harms = true;
 }
@@ -234,7 +259,14 @@ void CTsumuriAttackComponent::tell_harm() {
 void CTsumuriAttackComponent::tell_harm_ended() {
     if (!m_its_own || !m_its_own->m_without_reaction || !m_harms) return;
     m_harms = false;
-    if (const CEntity* const her = game_entities().m_player.get(); !her || !harmed_by_place(*her)) script::call("guicallbacks.OnPlayerContinuousDamageEnd");
+    const CEntity* const her = game_entities().m_player.get();
+    if (her && harmed_by_place(*her)) {
+        sound_of(*her, alarm(), kAlarm);
+        return;
+    }
+    script::call("guicallbacks.OnPlayerContinuousDamageEnd");
+    if (her) end_sound_of(*her, alarm(), canonical(m_its_own->m_damage_every + 0.1f));
+    m_alarm = 0;
 }
 
 }  // namespace msr::game

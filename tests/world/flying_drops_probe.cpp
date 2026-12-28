@@ -36,6 +36,7 @@
 #include "game/world/special_energy_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -143,6 +144,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();
+    listen_to_sounds();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     World& world = *new World;
@@ -247,8 +249,10 @@ int main() {
             d.m_at = three(), d.m_aims_at = three(), d.m_attracted = next(), d.m_fades = next(), d.m_opacity = real(), d.m_size = real(), d.m_taken_at_once = next();
         } else if (what == "step") {
             flying_drops().step(real());
+        } else if (what == "quiet") {
+            flying_drops().m_taken = 0;
         } else if (what == "all") {
-            flying_drops().take_all();
+            flying_drops().take_all(next());
         } else if (what == "forget") {
             flying_drops().forget();
         } else {
@@ -261,6 +265,7 @@ int main() {
             else if (what == "turned") fly_out_from(asked, at, angles);
             else fly_out_from(asked, at);
         }
+        if (what == "step" || what == "all") std::printf("brings %d\n", int(flying_drops().m_brings != 0)), say_sounds();
         show(world);
     }
     std::_Exit(0);
