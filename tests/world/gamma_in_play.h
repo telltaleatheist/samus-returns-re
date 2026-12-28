@@ -5,10 +5,6 @@
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_movement.h"
 
-namespace { uint64_t now_ns = 0; }
-extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
-extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 namespace {
 
 using Door = CDoorLifeComponent::State;

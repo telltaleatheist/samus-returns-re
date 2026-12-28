@@ -11,10 +11,6 @@
 #include "platform/input/button_names.h"
 #include "upgrades/one_view.h"
 
-namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
-extern "C" uint64_t msr_test_ticks() { return now_ns; }
-extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 namespace {
 
 bool larva(uint32_t since) {

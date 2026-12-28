@@ -55,10 +55,6 @@
 #include "platform/gfx/settings_renderer.h"
 #include "platform/system/close_request.h"
 
-namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
-extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
-extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 using namespace msr;
 using namespace msr::game;
 

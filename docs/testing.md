@@ -282,9 +282,9 @@ Our function always runs in the game's float mode, whatever kind the test is.
 `script=`, a Python script is run instead, and finds the program in `MSR_PROGRAM`. `needs=` names the environment
 variables it can't run without: without them it is reported as such, not as a failure.
 
-A program that plays the game itself (`src/app/run_game.cpp`) rests between two steps as the game does, and so takes as
-long as is played. One that defines `msr_test_ticks` and `msr_test_delay`, with the line for it in CMakeLists.txt
-(`SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay`), has a clock that its rests move on, and waits for nothing.
+A program that plays the game itself (`src/app/run_game.cpp`) gets a clock that the game's rests move on
+(`tests/world/made_up_clock.cpp`, added by CMakeLists.txt), so that each step is due at once and no test waits. How
+the game waits for its steps by a clock is what `step_pacer` tests.
 
 A program that does the game's arithmetic also runs as x86-64 when the test says so ("Both processors"); the build folder
 for that, `build/x86_64`, is made at the first run. One test at a time builds there and the others wait

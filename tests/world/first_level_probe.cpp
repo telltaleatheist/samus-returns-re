@@ -58,11 +58,6 @@
 #include "upgrades/map_view.h"
 #include "upgrades/one_view.h"
 
-// The time that run_game goes by: each step is due at once.
-namespace { uint64_t now_ns = 0; }
-extern "C" uint64_t SDLCALL msr_test_ticks() { return now_ns; }
-extern "C" void SDLCALL msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 using namespace msr;
 using namespace msr::game;
 

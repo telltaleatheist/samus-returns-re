@@ -7,10 +7,6 @@
 #include "game/world/samus_model.h"
 #include "platform/system/close_request.h"
 
-namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
-extern "C" uint64_t msr_test_ticks() { return now_ns; }
-extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 namespace {
 
 constexpr const char *kLevel = "s025_area2b", *kSphere = "LE_PowerUp_VariaSuite", *kSuit = "ITEM_VARIA_SUIT";

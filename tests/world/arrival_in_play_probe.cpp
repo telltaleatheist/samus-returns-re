@@ -10,10 +10,6 @@
 #include "game/world/cutscene.h"
 #include "game/world/sub_areas.h"
 
-namespace { uint64_t now_ns = 0; }                   // one step after another, without a wait
-extern "C" uint64_t msr_test_ticks() { return now_ns; }
-extern "C" void msr_test_delay(uint64_t ns) { now_ns += ns; }
-
 namespace {
 
 // Of the takes' files: how long each is, how many lights of space it has, and whether its actors stand for the ship and for her.
