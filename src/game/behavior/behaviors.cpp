@@ -33,6 +33,7 @@ constinit CClass CIsElectrified::s_class = a_class<CIsElectrified, CBaseConditio
 constinit CClass CIsFrozen::s_class = a_class<CIsFrozen, CBaseCondition>("CIsFrozen");
 constinit CClass CSetAnimAction::s_class = a_class<CSetAnimAction, CBaseAction>("CSetAnimAction");
 constinit CClass CIsAIIgnored::s_class = a_class<CIsAIIgnored, CBaseCondition>("CIsAIIgnored");
+constinit CClass CCurrentActionCondition::s_class = a_class<CCurrentActionCondition, CBaseCondition>("CCurrentActionCondition");
 constinit CClass CHasTrackAtCondition::s_class = a_class<CHasTrackAtCondition, CBaseCondition>("CHasTrackAtCondition");
 constinit CClass CCanAttackCondition::s_class = a_class<CCanAttackCondition, CBaseCondition>("CCanAttackCondition");
 constinit CClass CBaseAction::s_class = an_abstract_class<CBaseAction, CBehavior>("CBaseAction");
@@ -83,6 +84,7 @@ void CIsDead::declare(Declare<CIsDead>&) {}
 void CIsElectrified::declare(Declare<CIsElectrified>&) {}
 void CIsFrozen::declare(Declare<CIsFrozen>&) {}
 void CIsAIIgnored::declare(Declare<CIsAIIgnored>&) {}
+void CCurrentActionCondition::declare(Declare<CCurrentActionCondition>& d) { d.field<&CCurrentActionCondition::m_action>("m_sAction", ""); }
 void CHasTrackAtCondition::declare(Declare<CHasTrackAtCondition>& d) { d.field<&CHasTrackAtCondition::m_tag>("m_sTrack", ""); }
 void CCanAttackCondition::declare(Declare<CCanAttackCondition>& d) {
     d.field<&CCanAttackCondition::m_attack>("m_sAttack", "");
@@ -178,6 +180,8 @@ bool CIsAIIgnored::holds() const {
     const CAIComponent* const ai = ai_of(m_entity);
     return ai && (ai->m_ignored || ai->shown_placeholder());
 }
+
+bool CCurrentActionCondition::holds() const { return m_entity && action_goes_on(*m_entity, m_action); }
 
 bool CHasTrackAtCondition::holds() const { return m_entity && action_has(*m_entity, m_tag.c_str()); }
 

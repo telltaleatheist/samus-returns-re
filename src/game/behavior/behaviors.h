@@ -51,6 +51,18 @@ class CIsAIIgnored : public CBaseCondition {
     bool holds() const override;                                     // @ 0x0027A2F4
 };
 
+// The action of just that name plays, and isn't at its end. vtable 0x006E26BC
+class CCurrentActionCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077EC94
+    static void declare(Declare<CCurrentActionCondition>& d);        // @ 0x0028F050
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0028F094
+
+    StringId m_action{""};                           // +0x1C
+};
+
 // Its action has that tag. vtable 0x006E1EE0
 class CHasTrackAtCondition : public CBaseCondition {
  public:

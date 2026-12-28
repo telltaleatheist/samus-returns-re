@@ -67,7 +67,7 @@ class CEnemyLifeComponent : public CCharacterLifeComponent {
     float m_since_sound = -1.0f;                     // +0xD8, seconds since its script was last told to cry out; below 0: never
     float m_next_sound = 0;                          // +0xDC, as many until it is told again
     // +0xE0 not kept, 4 bytes: a handle to its part that freezes: frozen_of
-    // +0xE4 not kept, 4 bytes: the same to its shield
+    // +0xE4 not kept, 4 bytes: the same to its shield: shield_of
     // +0xE8 not kept, 4 bytes: its settings once more
     // +0xEC not kept, 1 byte: it is being hit
     float m_flash_left = 0;                          // +0xF0, seconds

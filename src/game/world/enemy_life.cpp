@@ -22,6 +22,7 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_turns.h"
 #include "game/world/boss_ai.h"
+#include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -122,6 +123,13 @@ void CEnemyLifeComponent::step(float delta) {
     if (m_flash_left <= 0) end_flash();
 }
 
+namespace {
+const StringId& block_effect() {
+    static const StringId kBlock("system/fx/generic/block.bcptl");
+    return kBlock;
+}
+}  // namespace
+
 bool CEnemyLifeComponent::is_behind(float x) const {
     const float own = entity->place.place().x;
     return entity->place.angles().y > 0 ? x < own : own < x;
@@ -145,9 +153,10 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
     navigation->order(back, false);
 }
 
-// Left out, as those parts aren't ported: what its shield and its ice answer, that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
-// ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most), the sound and the spark of a hit that does
-// nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
+// Left out, as those parts aren't ported: that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
+// ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most),
+// what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: 0x2C19B8 "LaunchDamageSound",
+// and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
     static const StringId kImpacted("bImpacted"), kDamaged("bDamaged");
     CAIComponent* const ai = ai_of(*entity);
@@ -186,6 +195,8 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         return HitResult::kNothing;
     }
 
+    CEnemyShieldComponent* const shield = shield_of(*entity);
+    const bool is_shielded = shield && shield->hit(hit) == HitResult::kNoHarm;
     bool reacts = !hit.m_without_reaction && m44 <= 0 && entity->way(Way::kAnimation) && !action_has(*entity, "Ignore Reaction");
     if (hit.m_by && is_behind(hit.m_by->place.place().x) && has_action(*entity, "turn180"))
         reacts = false;
@@ -193,7 +204,8 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         turn_to_who_hit(hit);
     if (hit.m_kinds == kSpiderImpulse && minds && minds->m_dies_of_spider_boost) hit.m_damage = m_life;
 
-    const HitResult result = lose_to(hit);
+    const HitResult result = is_shielded ? HitResult::kNoHarm : lose_to(hit);
+    if (is_shielded && !reacts) shared_effects().fire(block_effect(), entity->place.place(), {0, 0, 0}, entity->drift_factor, {1, 1, 1});
     if (ai) ai->next_preset();
     if (m_life <= 0) {
         if (!action_has(*entity, "Ignore Death")) {
@@ -283,7 +295,7 @@ void CEnemyLifeComponent::play_death(const Hit& hit) {
 
 // The tag of an enemy that nothing hurts can ask for an effect: where it stands, or that far from there toward its target.
 void CEnemyLifeComponent::show_block(NamedValues& tag) {
-    static const StringId kShows("Launch Block FX"), kToward("Block FX Relative To Player"), kFar("Block FX Relative To Player Radius"), kBlock("system/fx/generic/block.bcptl");
+    static const StringId kShows("Launch Block FX"), kToward("Block FX Relative To Player"), kFar("Block FX Relative To Player Radius");
     bool shows = false, toward = false;
     if (!tag.get(kShows.hash(), &shows) || !shows) return;
     float far = 0;                                  // below 0: its own radius
@@ -298,7 +310,7 @@ void CEnemyLifeComponent::show_block(NamedValues& tag) {
         const float one = canonical(1.0f / canonical(long_ + 0.0001f));
         at = {canonical(at.x + canonical(canonical(x * one) * far)), canonical(at.y + canonical(canonical(y * one) * far)), canonical(at.z + canonical(canonical(z * one) * far))};
     }
-    shared_effects().fire(kBlock, at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
+    shared_effects().fire(block_effect(), at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
 }
 
 // Left out: the spark of a hit, that its effects part can name a blood of its own (its +0x5C), the effect that some have in place of the flash

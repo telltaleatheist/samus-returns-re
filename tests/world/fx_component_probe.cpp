@@ -4,6 +4,7 @@
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <memory>
 #include <string>
 #include <vector>
@@ -14,6 +15,8 @@
 #include "game/data/file_reader.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
 #include "game/graphics/cover_in_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
@@ -25,7 +28,9 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/skeleton.h"
+#include "game/world/actor_actions.h"
 #include "game/world/actor_class.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -249,6 +254,13 @@ int main() {
     std::unique_ptr<CFXComponent> part;
     CCharClassComponent settings;
     std::vector<std::unique_ptr<PartCall>> told;
+    CAnimationComponent animation;
+    const AnimationTreeFile no_file{StringId("made up")};
+    AnimationTree& tree = *new AnimationTree(no_file);   // these stay to the end
+    CAnimatedNode& node = *new CAnimatedNode;
+    tree.m_animated.push_back(&node), node.m_runs = true, animation.m_tree = &tree;
+    who[0].entity.ways[size_t(Way::kAnimation)] = &animation;
+    std::deque<Action> actions;
     struct Life : CLifeComponent {
         HitResult hit(Hit&) override { return HitResult::kNothing; }
     } life;
@@ -277,6 +289,7 @@ int main() {
                 covers.clear();
                 cover("hurt", true);
                 part = std::make_unique<CFXComponent>();
+                node.m_playing.m28 = nullptr;
                 part->entity = &who[0].entity, part->settings = &settings;
                 who[0].entity.on = false;
                 who[0].entity.ways[size_t(Way::kLife)] = nullptr;
@@ -335,6 +348,18 @@ int main() {
                         if (each.held->m_object.m_on) each.held->m_object.cover()->m_item.m_cover.m_color[3] = each.held->m_object.m_alpha = 0.5f;
                 say_kept(*part);
                 break;
+            case 'T': {                                      // another action. which: it switches effects, by the names in what follows
+                const auto given = bytes(step.a);
+                node.m_playing.m28 = nullptr;
+                if (!step.which) continue;
+                data::FileReader from(given);
+                ActionCall& call = actions.emplace_back(0u).calls.emplace_back();
+                call.name = StringId("FX Control"), call.whole = true;
+                call.spans.emplace_back().arguments = std::make_unique<NamedValues>();
+                call.spans[0].arguments->read(from, false);
+                node.m_playing.m28 = &actions.back();
+                continue;
+            }
             case 'D':                                        // its life part: none, in play, dead, or not in play
                 life.is_enabled = step.which != 3, life.m_state = step.which == 2 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
                 who[0].entity.ways[size_t(Way::kLife)] = step.which ? &life : nullptr;

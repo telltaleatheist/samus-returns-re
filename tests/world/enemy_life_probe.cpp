@@ -27,6 +27,7 @@
 #include "game/world/character_movement.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_life.h"
+#include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
@@ -71,6 +72,10 @@ template <class Moves> struct ByTag : Moves {       // it keeps its angles as th
 };
 struct Ice : CFrozenComponent {
     HitResult hit(Hit&) override { return std::printf("asks the ice\n"), answer; }
+    HitResult answer = HitResult::kNothing;
+};
+struct Shield : CEnemyShieldComponent {
+    HitResult hit(const Hit&) override { return std::printf("asks the shield\n"), answer; }
     HitResult answer = HitResult::kNothing;
 };
 struct Minds : CCharClassAIComponent {
@@ -135,6 +140,10 @@ int main() {
     Colliders colliders;
     Ice ice;
     ice.entity = &entity, ice.m_flash_left = -7;
+    Shield shield;
+    CCharClassComponent shield_settings;
+    shield_settings.name = StringId("ENEMYSHIELD");
+    shield.entity = &entity, shield.settings = &shield_settings;
     Looks looks;
     ByTag<CCharacterMovement> any_moves;
     ByTag<CSideEnemyMovement> side_moves;
@@ -216,6 +225,9 @@ int main() {
         } else if (what == "ice") {
             entity.ways[size_t(Way::kFrozen)] = words.next() ? &ice : nullptr;
             ice.m_state = CFrozenComponent::State(words.next()), ice.answer = HitResult(words.next()), player_info().m_ice_first = words.next();
+        } else if (what == "shield") {
+            if (words.next()) entity.parts.append(&shield);
+            shield.answer = HitResult(words.next());
         } else if (what == "poke") {
             CEnemyLifeComponent& p = *part;
             p.m_most = words.real(), p.m_life = words.real(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next(), p.m_state = CLifeComponent::State(words.next());

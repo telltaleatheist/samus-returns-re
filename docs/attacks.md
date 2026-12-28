@@ -240,6 +240,24 @@ Arachnus's wave and fire have a list of actions that they can begin with (`CChar
 
 The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 
+## The wallfire's flame (0x78BF44)
+
+`FLAME`, `src/game/world/wallfire_ai.h`. It asks for no target: a wallfire burns by its times, whether Samus is there or not. Its AI is told of under ["The machines"](ai.md#the-machines).
+
+| phase | action | how long |
+|---|---|---|
+| it opens | "attackflameopen", then "attackflamepreparation" | the action's own time |
+| it prepares, with smoke | "attackflamepreparation" | half a second |
+| it lights | "attackflameinit", whose event 142 begins the flame (0x38BE30) | the action's own time |
+| it burns | "attackflame", or "attackflameshort" | `m_fDuration`, 3 seconds |
+| it closes | "attackflameend", "attackflameclose" | |
+
+- **The flame hurts** by a collider of its own, "Flame" or "ShortFlame". It is met only from `m_fFlameDelay` after the event on until the time is up (0x38BEA0). How it is seen is said by the actions' tag "FX Control" ([effects.md](effects.md), "By the action").
+- **The short one** is for a wallfire with a wall closer than `m_fShortFlameDistance`, 450, before it. That is looked at once, as it begins to play (0x3E4C0C).
+- **The next** comes by the node `CSetWallfireFrequency` of its tree (0x28BE74): so many seconds from one beginning to the next, here 7, less what the actions, the preparation and the flame take.
+- **Two numbers of its file do nothing:** `m_fTimeBetweenAttacks` is read by nobody, and `m_fPreparationTime` never gets to the attack, which prepares for the half second that the code gives it.
+- Her Screw Attack is no help against a flame: the hit is given the kind for that (0x4220FC).
+
 ## A shock wave (0x791E7C)
 
 `src/game/world/shock_wave.h`. An actor of its own that whoever sends it makes (0x36F4A0) and tells what it is to be, a `ShockWave` (0x2CF2F4): from where, how far, in how many seconds, how long it stays then, how much it hurts and whom.
@@ -272,4 +290,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
 - Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, which asks 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - What the lightning armor does to a moheek (0x5C3C5C, 0x3374D4).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail and the moto's charge: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge and the wallfire's flame: its list is empty, and no attack begins.

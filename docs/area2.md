@@ -18,7 +18,7 @@ The Varia Suit can be taken, and the hot caves before the Gamma do nothing to he
 
 **Arachnus locks her in until he is beaten.** By the scripts `Door004` shuts behind her, and `Door014` is unlocked when he is beaten. She gets out by the game's own way: a block for bombs at the foot of the right wall, up a wall by bombs, another block behind two fans that swallow every bomb laid too low, so she lays it at the top of the Spring Ball's jump, then up on the far side of `Door014`, which she opens by a shot from there. Tried with the keys, from his room back to the passage before it. Nothing else on the way was found to need his Spring Ball.
 
-All the rest makes the area poorer, but doesn't stop her. The black wallfires at the door to the Varia Suit let her by (tried), and all three elevators ride (tried).
+All the rest makes the area poorer, but doesn't stop her. The black wallfires at the door to the Varia Suit burn over her head, so she gets by (tried), and all three elevators ride (tried).
 
 ## The way
 
@@ -57,7 +57,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | the elevator rides (tried) |
-| 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires do nothing and let her by; the suit can be taken |
+| 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires' flames go over her head; the suit can be taken |
 | 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | | tried: with the Varia Suit the heat does nothing; without it, it kills her in some four seconds |
 | 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | [gamma.md](gamma.md) | tried: it flies, both doors are locked until it is dead, and she gets its DNA |
 | 23 | blocks for missiles, weight and bombs, black wallfires, a long shaft up, a block for the Power Beam, `LE_AmmoCharge` | [blocks.md](blocks.md) | |
@@ -103,7 +103,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 | Evolved Alphas | three | below | 0 | fight |
 | parabites | 2 in 02c, 1 in 02b | below | 45.5 | nothing |
 | fleech swarm | 1 in 02c, 1 in 02b | below | 14.9 | nothing |
-| wallfires | 17 and 7 black ones in 02b | below | 16.1 | stand there |
+| wallfires | 17 and 7 black ones in 02b | | | ported, below |
 | blocking plant | 1 in 02 | 0x783340; settings 0x7833F8 | 4.4 | stands there |
 | glowfly's puzzle | 1 in 02 | below | 20.1 | stands there |
 | Arachnus | 02 | below | about 39 | on his feet he has all his attacks; as a ball he rams, jumps and stomps; he can be beaten |
@@ -133,11 +133,11 @@ The first, second and third rows serve other swarms of the game as well, the bee
 
 ### The wallfires
 
-Here only the kind with a flame, and the black one, which comes of it; the one that throws a ball of fire isn't in the area.
+Here only the kind with a flame, and the black one, which comes of it; the one that throws a ball of fire isn't in the area. Ported: [ai.md](ai.md), "The machines"; [attacks.md](attacks.md), "The wallfire's flame"; and the black one's shield, [life.md](life.md), "The shield".
 
-- **Both:** `CWallfireFlameAIComponent` 0x78C174 (1.6), over `CWallfireAIComponent` 0x78C0E8 (0.9) and `CRobotAIComponent` 0x78B570 (1.8); settings 0x78C05C (2.2) and 0x7837D0 (1.0); the attack 0x78BF44 (1.8), over `CTimedAttack` 0x77C52C (0.7), its settings 0x78BE2C (0.9), `CWallfireFlameAttackComponent` 0x78C200 (0.9).
-- **The black one:** 0x78BD14 and 0x78BBFC (0.7 each).
-- **A shield round an enemy:** `CEnemyShieldComponent` 0x790DD0 (2.9). Which of them has it wasn't looked up.
+- **Each burns** for three seconds, every seven. Missiles, Super Missiles and Power Bombs hurt it; her beam doesn't.
+- **The black ones** can't be hurt but by the Beam Burst or a Power Bomb. Two hang over the corridor before the Varia Suit, 001 and 002; two in the shaft of row 23; three in that of row 26.
+- **Looked for in the game:** 003, a plain one, at -11200, -1150, and the black 001 at -4300, -200.
 
 ### The blocking plant
 
@@ -259,7 +259,7 @@ Each row is one hand-in. The first four open the way.
 | 4 | done: the Gamma's attacks with its body, and its electric floor | 15 | 3 |
 | 5 | done: the Gamma's attacks with lightning and its pulse | 22 | 3 |
 | 6 | done: the moto and the rock icicle, both of them all over the hall | 7 | |
-| 7 | the wallfires and the enemy's shield | 16 | |
+| 7 | done: the wallfires and the enemy's shield | 16 | |
 | 8 | the Evolved Alphas' giant mine; arenas of several layers | 13 | done |
 | 9 | Arachnus as a ball: done | 15 | |
 | 10 | Arachnus on his feet: done; the Spring Ball where he was beaten: done | 27 | 1, 9 |

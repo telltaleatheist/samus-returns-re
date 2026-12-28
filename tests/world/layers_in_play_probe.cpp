@@ -87,6 +87,7 @@ void at_step(uint32_t frame) {
     if (now == std::size(kStages)) return;
     const Stage& stage = kStages[now];
     if (!began) began = frame, stage.begins();
+    life_of(her())->m_cannot_be_hurt = before == 0;   // with a tank of energy a ram and a mine together may kill her
     if (before == 0) life_of(her())->set_life(99, true);
     const Alpha a = it();
     const bool is_so = a && a.ai && stage.is_so(a);

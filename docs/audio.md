@@ -112,6 +112,11 @@ farther away it ends. The side it is on takes up to 0.6 from the other ear (0x59
 - **The ball** has four that go on: rolling, held by the Spider Ball, sliding on oil, and moving there against it. Each is louder and higher as it goes on rolling, up to 0.4 and 1.1, and goes again within a quarter of a second once it is slower than half its speed (0x33F990, 0x1F2EC4).
 - **By chance:** where there are two or more of a sound, one is drawn from the game's shared random sequence.
 
+## The wallfires' sounds
+
+- **By their actions:** opening, closing, the start of the flame, the flame itself, and two for the end.
+- **By code:** one of two when someone runs into one (0x320AC0). A shield hums while it is hot, louder with its heat, and another sound is heard as it is hot through (0x396750, 0x396A24).
+
 ## Groups
 
 Every sound is of one of six groups. What each may do is set in 0x1275C8:

@@ -42,7 +42,6 @@ constexpr Known kKnown[] = {
     {"CCallbacksComponent", kPlain},
     {"CColliderTriggerComponent", kPlain},
     {"CDamageComponent", kPlain},
-    {"CEnemyShieldComponent", kPlain},
     {"CEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CEnergyWaveQueenMovement", &CCharClassProjectileMovement::s_class},
     {"CFactionComponent", kPlain},
@@ -96,7 +95,6 @@ constexpr Known kKnown[] = {
     {"CTutorialAimingComponent", kPlain},
     {"CTutorialMissileAimingComponent", kPlain},
     {"CTutorialMissileComponent", kPlain},
-    {"CWallfireFlameAttackComponent", &CCharClassAttackComponent::s_class},
     {"CWeightActivatedPlatformSmartObjectComponent", kPlain},
 };
 

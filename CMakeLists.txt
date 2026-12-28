@@ -122,6 +122,7 @@ add_library(msr_game STATIC
   src/game/behavior/target_distance_condition.cpp
   src/game/behavior/tsumuri_behaviors.cpp
   src/game/behavior/value_behaviors.cpp
+  src/game/behavior/wallfire_behaviors.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
@@ -392,6 +393,7 @@ add_library(msr_game STATIC
   src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
   src/game/world/return_area.cpp
+  src/game/world/robot_ai.cpp
   src/game/world/persistence_component.cpp
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
@@ -402,6 +404,7 @@ add_library(msr_game STATIC
   src/game/world/sound_there.cpp
   src/game/world/tutorial_component.cpp
   src/game/world/usable_component.cpp
+  src/game/world/wallfire_ai.cpp
   src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
   src/game/world/level_sounds.cpp
@@ -479,6 +482,7 @@ add_library(msr_game STATIC
   src/game/world/ground_walk.cpp
   src/game/world/action_asked.cpp
   src/game/world/enemy_movement_settings.cpp
+  src/game/world/enemy_shield_component.cpp
   src/game/world/life_component.cpp
   src/game/world/player_life.cpp
   src/game/world/spawn_group.cpp
@@ -811,6 +815,9 @@ target_include_directories(area_scenes_in_play_probe PRIVATE tests/graphics)
 add_executable(arrival_in_play_probe EXCLUDE_FROM_ALL tests/world/arrival_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(arrival_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(arrival_in_play_probe PRIVATE tests/graphics)
+add_executable(wallfires_in_play_probe EXCLUDE_FROM_ALL tests/world/wallfires_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(wallfires_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(wallfires_in_play_probe PRIVATE tests/graphics)
 add_executable(varia_suit_in_play_probe EXCLUDE_FROM_ALL tests/world/varia_suit_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(varia_suit_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(varia_suit_in_play_probe PRIVATE tests/graphics)
@@ -1003,6 +1010,8 @@ add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_prob
 target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
 add_executable(gravitt_claws_probe EXCLUDE_FROM_ALL tests/world/gravitt_claws_probe.cpp)
 target_link_libraries(gravitt_claws_probe PRIVATE msr_game)
+add_executable(wallfires_probe EXCLUDE_FROM_ALL tests/world/wallfires_probe.cpp)
+target_link_libraries(wallfires_probe PRIVATE msr_game)
 add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.cpp)
 target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)

@@ -52,18 +52,18 @@ const Part kParts[] = {
     }},
     {"it flies", 400, [](uint32_t since) {
         static float went = 0, left = 1e9f, right = -1e9f;
-        static bool flew = true;
+        static int gaps = 0;                         // a step between two ways to move is neither
         static Vector3 last;
         life_of(her())->m_cannot_be_hurt = true;
         const Gamma it = gamma();
         if (since) went += std::hypot(it.at().x - last.x, it.at().y - last.y);
         last = it.at();
-        flew &= it.moves->is_flying() && action_has(*it.own, "Gamma FX Mouth");
+        gaps += !(it.moves->is_flying() && action_has(*it.own, "Gamma FX Mouth"));
         left = std::min(left, last.x), right = std::max(right, last.x);
         if (since % 60 == 0) save("gamma_flies_" + std::to_string(since));
         if (since < 300) return false;
         std::printf("  it went %.0f, between %.0f and %.0f, at %.0f %.0f\n", double(went), double(left), double(right), double(last.x), double(last.y));
-        check(flew && went > 750 && right - left > 400, "for ten seconds it flies about");
+        check(gaps <= 3 && went > 750 && right - left > 400, "for ten seconds it flies about");
         const Touch* const under = it.ai->ground_touch();
         check(under == &it.ai->m_ground && under->m_collider.get() && under->m_contact.m_at.y < last.y, "it knows the ground under it");
         return true;

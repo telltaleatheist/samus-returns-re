@@ -8,7 +8,7 @@ model_component.py's models have, the lookup of an entity (0x1C5E0C, 0x1A5654), 
 kind than particles.
 
 Then effects that are kept by name: made, linked and switched by the calls of an actor file (0x26A5E8), by scripts (0x267388, 0x267580, 0x2690A0) and by events, and with their entity, which is turned on (0x26A49C), off, put away,
-renewed (0x265604) and hidden. Those that go along by themselves (0x24A9A8) do so in the part's step (0x2691B4). After each step all that are kept are compared, in their order, and which fly or are given back (0x142AA4, stood in for).
+renewed (0x265604) and hidden. The part's step switches them too, by the tag "FX Control" of the action at play (0x1ED304, stood in for). Those that go along by themselves (0x24A9A8) do so in the part's step (0x2691B4). After each step all that are kept are compared, in their order, and which fly or are given back (0x142AA4, stood in for).
 
 What hangs on a model or a joint (0x57DAA4, 0x194FC4, 0x1B608C) is compared again after what carries it has moved (0x1734CC), and once more when it has let go (0x57D7A4). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -254,10 +254,17 @@ def entity_of_name():
     return scene["entities"][2]["at"] if guest.said(guest.arg(1)) == OTHER.decode() else 0
 
 
-scene = {}
+def tag_of_action():
+    if word(guest.arg(1)) != guest.hash_of(b"FX Control") and guest.said(guest.arg(1)) != "FX Control":
+        raise SystemExit("the original asks for another tag")
+    guest.put(guest.arg(2), scene["tag"], 0)
+    return int(scene["tag"] != 0)
+
+
+scene = {"tag": 0}
 SCRIPTS = {"SetAllEffectsActive": 0x2690A0, "SetEffectActive": 0x267388, "SetEffectEnabled": 0x267580}
 nothing = (0x1D8124, 0x267A34, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
-for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
+for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x6A3ED0: taken, 0x1C534C: begins, 0x1ED304: tag_of_action, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
                  0x1A5654: lambda: scene["entities"][1]["at"],
                  METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, 0x1D440C: switched, 0x5E0A50: joint_number, 0x1D9AA8: numbered_joint,
                  METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
@@ -312,6 +319,13 @@ class Original(shapes.Original):
             if chr(which) in "IOARV":
                 guest.call({"I": 0x26A49C, "O": 0x2651D8, "A": 0x26B724, "R": 0x265604, "V": 0x265544}[chr(which)], self.part, b)
             return self.kept()
+        if what == "T":                         # another action, which may have the tag
+            scene["tag"] = 0
+            if which:
+                values, _ = self.named(more)
+                guest.put(tag := room(0xC), 0, 0, values)
+                scene["tag"] = tag
+            return None
         if what == "D":                         # its life part: none, in play, dead, or not in play
             guest.put(scene["life"] + 8, scene["entities"][0]["at"])
             uc.mem_write(scene["life"] + 0x18, bytes([which != 3]))
@@ -336,7 +350,7 @@ class Original(shapes.Original):
     def make(self, given, texts):
         guest.call(0x26BA44, room(0x108))
         self.part = uc.reg_read(guest.R[0])
-        scene["entities"], scene["life"] = [], room(0x60)
+        scene["entities"], scene["life"], scene["tag"] = [], room(0x60), 0
         covers.clear()
         went.clear()
         for i in range(3):
@@ -347,6 +361,7 @@ class Original(shapes.Original):
             guest.put(entity + 0x194, self.part)     # the others too: who takes an effect along is taken off the list of the part of whom it goes by
             scene["entities"].append({"at": entity, "updater": updater, "held": held, "item": item})
         guest.put(self.part + 8, scene["entities"][0]["at"])
+        guest.put(scene["entities"][0]["at"] + 0x15C, room(0x40))   # its animations
         guest.call(0x18F964)
         guest.put(word(word(0x76F360) + 0x210) + 4, uc.reg_read(guest.R[0]))
         guest.put(word(0x76F218) + 4, 0, 0, 0, uc.reg_read(guest.R[0]))   # who takes effects along, and where the room for that comes from
@@ -559,6 +574,11 @@ def kept(rng, both, spots):
             both.do("S", how | (GOING if rng.random() < 0.05 else 0), bits(rng.choice((1, 0.4))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
         if rng.random() < 0.1:
             both.do("D", rng.randrange(4))
+        if rng.random() < 0.2:                      # another action: some names twice, some that it hasn't, an empty one
+            rows = [(each, "s", b",".join(rng.choice((b"left", b"right", b"third", b"none", b"")) for _ in range(rng.randrange(5)))) for each in ("Enabled", "Active") if rng.random() < 0.7]
+            data = values(rows)
+            both.do("T", int(rng.random() < 0.8), len(data), more=data)
+            found["another action"] += 1
         what, step = asked(rng)
         said = both.do(**step)
         found[what] += 1
@@ -614,7 +634,7 @@ def drawn(rng):
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
     least = {"on a floor that is there": 40, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
              "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
-             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "InitDamageFX": 50, **{f"own {each}": 20 for each in "IOARVS"}}
+             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "another action": 300, "InitDamageFX": 50, **{f"own {each}": 20 for each in "IOARVS"}}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")
     return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))

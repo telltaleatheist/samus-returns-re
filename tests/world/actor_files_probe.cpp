@@ -44,6 +44,7 @@
 #include "game/world/elevator_component.h"
 #include "game/world/save_station_component.h"
 #include "game/world/ship_recharge_component.h"
+#include "game/world/wallfire_ai.h"
 
 #include "printing_cartridge.h"
 
@@ -185,6 +186,8 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassGravittAIComponent*>(&part)) std::printf(" %08x", bits(p->m_attack_distance));
     if (const auto* const p = dynamic_cast<const CCharClassMotoAIComponent*>(&part)) std::printf(" %08x", bits(p->m_near_after_push));
+    if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))
+        std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
     if (const auto* const p = dynamic_cast<const CCharClassTsumuriAIComponent*>(&part))
         for (const float each : {p->m_trail_length, p->m_trail_between, p->m_trail_lasts, p->m_trail_goes_at, p->m_sight_x, p->m_sight_y}) std::printf(" %08x", bits(each));
     if (const auto* const p = dynamic_cast<const CCharClassGammaAIComponent*>(&part)) {

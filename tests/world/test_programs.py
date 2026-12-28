@@ -172,6 +172,7 @@ program("area_scenes_in_play", target="area_scenes_in_play_probe", needs=["MSR_D
 program("arrival_in_play", target="arrival_in_play_probe", needs=["MSR_DUMP"])
 program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cutscene_takes.py", needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py"])
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
+program("wallfires_in_play", target="wallfires_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)
@@ -251,6 +252,9 @@ program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gravitt_claws", target="gravitt_claws_probe", script="tests/world/gravitt_claws.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+program("wallfires", target="wallfires_probe", script="tests/world/wallfires.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
 program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bomb.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],

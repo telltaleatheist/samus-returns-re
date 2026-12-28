@@ -196,6 +196,20 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 | `CIsAttacking` | whether an attack is under way |
 | `CDoDamageToTargetRecievedCondition` | whether it has just hurt its target (the AI's +0x8C0) |
 
+## The machines
+
+`CRobotAIComponent` (0x78B570, `src/game/world/robot_ai.h`) is under the wallfires and, not ported, the autoads, autracks and their like.
+
+- **Its armor** (0x320D34) lets in a missile, a Super Missile, a Power Bomb, the Beam Burst, the Spider Ball's impulse and the Plasma Beam. All else does no harm.
+- **Who runs into it** and is hurt by that sets off one of two sounds, and the effect that its settings name (0x320AC0), but not when it was a laser. For a wallfire not when it was the flame (0x3E4B94).
+- **A blow** is blocked. It then counts as hit, if it was on its way to Samus (0x3209B0).
+
+**A wallfire** (0x78C174, `wallfire_ai.h`) sits in a wall and doesn't move. It has no part for ice and none for a movement, so it can't be frozen, and there is no counter to it. All that it does is [its flame](attacks.md#the-wallfires-flame-0x78bf44). The black one (0x78BD14) has [a shield](life.md#the-shield), and wakes when it is hit (0x42D3BC).
+
+Two nodes of its tree are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
+
+Left out: the sound of a hit that does no harm (its settings' +0x48), what the Lightning Armor does to it (+0x40; 0x34CAF8), and in `CSetWallfireFrequency` the wallfire that throws balls of fire.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -271,3 +285,4 @@ its states are compared with the original's, bit by bit; and with a drawn file i
 `within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
 ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
+`wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.

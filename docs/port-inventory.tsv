@@ -6376,7 +6376,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002648E4	16			379	enemies	high	class 00783DC8: vtable			
 002648F4	8			913	graphics-engine	high	class 0079AEA8: vtable			
 002648FC	2268	76		913	graphics-engine	high	file 913: between 002648F4 and 002651D8			
-002651D8	868	40		913	graphics-engine	high	class 0079AEA8: vtable			
+002651D8	868	40		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::turned_off	fx_component	
 0026553C	8			913	graphics-engine	high	file 913: between 002651D8 and 00265544			
 00265544	192			913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::set_visible	fx_component	
 00265604	504	8		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::renew	fx_component	
@@ -6407,7 +6407,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002690A0	176	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_all_active	fx_component	
 00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable			
 00269190	36			913	graphics-engine	high	file 913: between 00269150 and 002691B4			
-002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::step	fx_component	
+002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::step	fx_component wallfires_in_play	
 00269F7C	868	76		913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::put_on_floor	fx_component	
 0026A2E0	272			913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
 0026A3F0	128			913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
@@ -6578,7 +6578,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027498C	300	8			unknown	none	no evidence	src/game/world/attack_turns.cpp AttackTurns::step	attack_turns	
 00274AB8	296				enemies	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/attack_turns.cpp AttackTurns::join	attack_choice	
 00274BE0	80	8	create	163	enemies	high	class 0077C52C: create			
-00274C30	4		fields	163	enemies	high	class 0077C52C: fields			
+00274C30	4		fields	163	enemies	high	class 0077C52C: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 00274C34	36	8		163	enemies	high	class 0077C52C: constructor			
 00274C58	16			163	enemies	high	class 0077C52C: vtable			
 00274C68	4			598	enemies	high	class 0078BEB8: vtable			00274C6C
@@ -7075,11 +7075,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028BCC0	48	8		257	enemies	high	class 0077F7F8: sets its vtable			
 0028BCF0	44	4		257	enemies	high	class 0077F7F8: vtable			
 0028BD1C	92	8	create	227	enemies	high	class 0077E7D8: create			
-0028BD78	8			227	enemies	high	file 227: between 0028BD1C and 0028BD88			
-0028BD80	8			227	enemies	high	file 227: between 0028BD1C and 0028BD88			
-0028BD88	232	132	fields	227	enemies	high	class 0077E7D8: fields			
+0028BD78	8			227	enemies	high	file 227: between 0028BD1C and 0028BD88	src/game/behavior/wallfire_behaviors.h	wallfires wallfires_in_play	
+0028BD80	8			227	enemies	high	file 227: between 0028BD1C and 0028BD88	src/game/behavior/wallfire_behaviors.h	wallfires wallfires_in_play	
+0028BD88	232	132	fields	227	enemies	high	class 0077E7D8: fields	src/game/behavior/wallfire_behaviors.cpp CSetWallfireFrequency::declare	wallfires wallfires_in_play	
 0028BE70	4			227	enemies	high	file 227: between 0028BD88 and 0028BE74			
-0028BE74	620	32		227	enemies	high	file 227: reads its variable 00718554			
+0028BE74	620	32		227	enemies	high	file 227: reads its variable 00718554	src/game/behavior/wallfire_behaviors.cpp CSetWallfireFrequency::begin	wallfires wallfires_in_play	
 0028C0E0	48	8		227	enemies	high	class 0077E7D8: sets its vtable			
 0028C110	44	4		227	enemies	high	class 0077E7D8: vtable			
 0028C13C	92	8	create	178	enemies	high	class 0077CD54: create			
@@ -7184,8 +7184,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028EEE0	16			623	bosses	high	class 0078CC64: vtable			
 0028EEF0	268	16		623	bosses	high	class 0078CC64: vtable			
 0028EFFC	84	8	create	236	enemies	high	class 0077EC94: create			
-0028F050	68	28	fields	236	enemies	high	class 0077EC94: fields			
-0028F094	72			236	enemies	high	file 236: between 0028F050 and 0028F0DC			
+0028F050	68	28	fields	236	enemies	high	class 0077EC94: fields	src/game/behavior/behaviors.cpp CCurrentActionCondition::declare	wallfires wallfires_in_play	
+0028F094	72			236	enemies	high	file 236: between 0028F050 and 0028F0DC	src/game/behavior/behaviors.cpp CCurrentActionCondition::holds	wallfires wallfires_in_play	
 0028F0DC	40	8		236	enemies	high	class 0077EC94: sets its vtable			
 0028F104	36	4		236	enemies	high	class 0077EC94: vtable			
 0028F128	64	4	create	413	bosses	high	class 0078519C: create			
@@ -9682,11 +9682,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003208D8	52	4		565	bosses	high	class 0078ABE0: sets its vtable			
 0032090C	16			565	bosses	high	class 0078ABE0: vtable			
 0032091C	80	8	create	581	enemies	high	class 0078B570: create			
-0032096C	64			581	enemies	high	file 581: between 0032091C and 003209AC			
-003209AC	4		fields	581	enemies	high	class 0078B570: fields			
-003209B0	272	40		581	enemies	high	file 581: between 003209AC and 00320AC0			
-00320AC0	628	136		581	enemies	high	file 581: reads its variable 0078B590			
-00320D34	44	4		581	enemies	high	file 581: between 00320AC0 and 00320D60			
+0032096C	64			581	enemies	high	file 581: between 0032091C and 003209AC	src/game/world/robot_ai.cpp CRobotAIComponent::has_hurt	wallfires wallfires_in_play	
+003209AC	4		fields	581	enemies	high	class 0078B570: fields	src/game/world/robot_ai.h	wallfires wallfires_in_play	
+003209B0	272	40		581	enemies	high	file 581: between 003209AC and 00320AC0	src/game/world/robot_ai.cpp CRobotAIComponent::blocked	wallfires wallfires_in_play	
+00320AC0	628	136		581	enemies	high	file 581: reads its variable 0078B590	src/game/world/robot_ai.cpp CRobotAIComponent::bumped	wallfires wallfires_in_play	
+00320D34	44	4		581	enemies	high	file 581: between 00320AC0 and 00320D60	src/game/world/robot_ai.cpp CRobotAIComponent::met_hit	wallfires wallfires_in_play	
 00320D60	24			581	enemies	high	class 0078B570: vtable			
 00320D78	32	4		581	enemies	high	class 0078B570: constructor			
 00320D98	16			581	enemies	high	class 0078B570: vtable			
@@ -11224,12 +11224,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038BD94	36	4		602	enemies	high	class 0078C0E8: vtable			
 0038BDB8	32	4		602	enemies	high	class 0078C0E8: vtable			
 0038BDD8	84	4	create	599	enemies	high	class 0078BF44: create			
-0038BE2C	4		fields	599	enemies	high	class 0078BF44: fields			
-0038BE30	80	4		599	enemies	high	class 0078BF44: vtable			
-0038BE80	32			599	enemies	high	class 0078BF44: vtable			
-0038BEA0	364	20		599	enemies	high	class 0078BF44: vtable			
-0038C00C	192	20		599	enemies	high	class 0078BF44: vtable			
-0038C0CC	56			599	enemies	high	class 0078BF44: vtable			
+0038BE2C	4		fields	599	enemies	high	class 0078BF44: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
+0038BE30	80	4		599	enemies	high	class 0078BF44: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAttack::event_142	wallfires wallfires_in_play	
+0038BE80	32			599	enemies	high	class 0078BF44: vtable	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
+0038BEA0	364	20		599	enemies	high	class 0078BF44: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAttack::step	wallfires wallfires_in_play	
+0038C00C	192	20		599	enemies	high	class 0078BF44: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAttack::begins	wallfires wallfires_in_play	
+0038C0CC	56			599	enemies	high	class 0078BF44: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAttack::take_settings	wallfires wallfires_in_play	
 0038C104	40	4		599	enemies	high	class 0078BF44: sets its vtable			
 0038C12C	36	4		599	enemies	high	class 0078BF44: vtable			
 0038C150	32	4		599	enemies	high	class 0078BF44: vtable			
@@ -11397,16 +11397,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00396154	4			155	enemies	high	class 0077C0CC: vtable			
 00396158	124	12	create	714	enemies	high	class 00790DD0: create			
 003961D4	356	8		714	enemies	high	class 00790DD0: vtable			
-00396338	16	4		714	enemies	high	class 00790DD0: vtable			
-00396348	104	72	fields	714	enemies	high	class 00790DD0: fields			
+00396338	16	4		714	enemies	high	class 00790DD0: vtable	src/game/world/enemy_shield_component.h	wallfires wallfires_in_play	
+00396348	104	72	fields	714	enemies	high	class 00790DD0: fields	src/game/world/enemy_shield_component.cpp CEnemyShieldComponent::declare	wallfires wallfires_in_play	
 003963B0	8		create	714	enemies	high	class 00790E44: create			
 003963B8	852	184	fields	714	enemies	high	class 00790E44: fields	src/game/tunables/enemy_shield.cpp CTunableEnemyShield::declare	registrations	
 0039670C	36	4		714	enemies	high	class 00790E44: vtable			
 00396730	32	4		714	enemies	high	class 00790E44: vtable			
-00396750	724	60		714	enemies	high	class 00790DD0: vtable			
-00396A24	380	28		714	enemies	high	file 714: reads its variable 0074C438			
+00396750	724	60		714	enemies	high	class 00790DD0: vtable	src/game/world/enemy_shield_component.cpp CEnemyShieldComponent::step	wallfires wallfires_in_play	
+00396A24	380	28		714	enemies	high	file 714: reads its variable 0074C438	src/game/world/enemy_shield_component.cpp CEnemyShieldComponent::hit	wallfires wallfires_in_play	
 00396BA0	4			714	enemies	high	class 00790DD0: vtable			00396BA4
-00396BA4	128	4		714	enemies	high	file 714: between 00396BA0 and 00396C24			
+00396BA4	128	4		714	enemies	high	file 714: between 00396BA0 and 00396C24	src/game/world/enemy_shield_component.cpp CEnemyShieldComponent::end_hum	wallfires wallfires_in_play	
 00396C24	104	4		714	enemies	high	class 00790DD0: vtable			
 00396C8C	64	4	create	156	enemies	high	class 0077C158: create			
 00396CCC	4		fields	156	enemies	high	class 0077C158: fields			
@@ -12772,11 +12772,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E4B0C	20			594	enemies	high	file 594: between 003E4B08 and 003E4B20			
 003E4B20	16			594	enemies	high	class 0078BC88: vtable			
 003E4B30	96	8	create	603	enemies	high	class 0078C174: create			
-003E4B90	4		fields	603	enemies	high	class 0078C174: fields			
-003E4B94	120	8		603	enemies	high	file 603: reads its variable 00740A40			
-003E4C0C	480	16		603	enemies	high	class 0078C174: vtable			
+003E4B90	4		fields	603	enemies	high	class 0078C174: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
+003E4B94	120	8		603	enemies	high	file 603: reads its variable 00740A40	src/game/world/wallfire_ai.cpp CWallfireFlameAIComponent::bumped	wallfires wallfires_in_play	
+003E4C0C	480	16		603	enemies	high	class 0078C174: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAIComponent::begin_play	wallfires wallfires_in_play	
 003E4DEC	4			595	enemies	high	class 0078BD14: vtable			003E4DF0
-003E4DF0	100			603	enemies	high	class 0078C174: vtable			
+003E4DF0	100			603	enemies	high	class 0078C174: vtable	src/game/world/wallfire_ai.cpp CWallfireFlameAIComponent::take_settings	wallfires wallfires_in_play	
 003E4E54	44	4		603	enemies	high	class 0078C174: constructor			
 003E4E80	40	4		603	enemies	high	class 0078C174: vtable			
 003E4EA8	36	4		603	enemies	high	class 0078C174: vtable			
@@ -12940,8 +12940,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F2AD0	4		fields	552	bosses	high	class 0078A4C4: fields			
 003F2AD4	64	16		552	bosses	high	class 0078A4C4: sets its vtable			
 003F2B14	16			552	bosses	high	class 0078A4C4: vtable			
-003F2B24	80	40	fields	368	enemies	high	class 007837D0: fields			
-003F2B74	48	8		368	enemies	high	class 007837D0: constructor			
+003F2B24	80	40	fields	368	enemies	high	class 007837D0: fields	src/game/world/robot_ai.cpp CCharClassRobotAIComponent::declare	wallfires wallfires_in_play	
+003F2B74	48	8		368	enemies	high	class 007837D0: constructor	src/game/world/robot_ai.h	wallfires wallfires_in_play	
 003F2BA4	36	4		368	enemies	high	class 007837D0: vtable			
 003F2BC8	32	4		368	enemies	high	class 007837D0: vtable			
 003F2BE8	64	4	create	748	enemies	high	class 00792234: create			
@@ -13702,7 +13702,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041F204	44	4		600	enemies	high	class 0078BFD0: vtable			
 0041F230	40	4		600	enemies	high	class 0078BFD0: vtable			
 0041F258	124	16	create	597	enemies	high	class 0078BE2C: create			
-0041F2D4	4		fields	597	enemies	high	class 0078BE2C: fields			
+0041F2D4	4		fields	597	enemies	high	class 0078BE2C: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 0041F2D8	84	16		597	enemies	high	class 0078BE2C: sets its vtable			
 0041F32C	36	4		597	enemies	high	class 0078BE2C: vtable			
 0041F350	32	4		597	enemies	high	class 0078BE2C: vtable			
@@ -13803,8 +13803,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00422018	124	72	fields	741	graphics-engine	high	class 00791DFC: fields	src/game/world/scene_model_animation.cpp	registrations	
 00422094	36	4		741	graphics-engine	high	class 00791DFC: vtable	src/game/world/scene_model_animation.h	plants_in_play	
 004220B8	64	4	create	604	enemies	high	class 0078C200: create			
-004220F8	4		fields	604	enemies	high	class 0078C200: fields			
-004220FC	88	8		604	enemies	high	file 604: reads its variable 00740C1C			
+004220F8	4		fields	604	enemies	high	class 0078C200: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
+004220FC	88	8		604	enemies	high	file 604: reads its variable 00740C1C	src/game/world/wallfire_ai.cpp CWallfireFlameAttackComponent::hurt	wallfires wallfires_in_play	
 00422154	16			604	enemies	high	class 0078C200: vtable			
 00422164	64				unknown	none	no evidence			
 004221A4	124	8			sdk	high	same code as A Link Between Worlds 003C7BAC			
@@ -14180,8 +14180,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042D334	48	4		796	bosses	high	file 796: between 0042D2C4 and 0042D364			
 0042D364	16			796	bosses	high	class 00793D24: vtable			
 0042D374	68	8	create	595	enemies	high	class 0078BD14: create			
-0042D3B8	4		fields	595	enemies	high	class 0078BD14: fields			
-0042D3BC	20			595	enemies	high	file 595: between 0042D3B8 and 0042D3D0			
+0042D3B8	4		fields	595	enemies	high	class 0078BD14: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
+0042D3BC	20			595	enemies	high	file 595: between 0042D3B8 and 0042D3D0	src/game/world/wallfire_ai.cpp CWallfireFlameBlackAIComponent::met_hit	wallfires wallfires_in_play	
 0042D3D0	16			595	enemies	high	class 0078BD14: vtable			
 0042D3E0	576	8		1062	bosses	high	file 1062: reads its variable 007C36E0			
 0042D620	12			618	bosses	high	class 0078C9A8: vtable			0042D62C
@@ -14709,10 +14709,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00442348	4		fields	592	enemies	high	class 0078BB70: fields			
 0044234C	16			592	enemies	high	class 0078BB70: vtable			
 0044235C	4			601	enemies	high	class 0078C05C: vtable			
-00442360	600	32		601	enemies	high	class 0078C05C: vtable			
-004425B8	164			601	enemies	high	class 0078C05C: vtable			
+00442360	600	32		601	enemies	high	class 0078C05C: vtable	src/game/world/wallfire_ai.cpp CCharClassWallfireFlameAIComponent::add_attacks	wallfires wallfires_in_play	
+004425B8	164			601	enemies	high	class 0078C05C: vtable	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 0044265C	116	12	create	601	enemies	high	class 0078C05C: create			
-004426D0	496	344	fields	601	enemies	high	class 0078C05C: fields			
+004426D0	496	344	fields	601	enemies	high	class 0078C05C: fields	src/game/world/wallfire_ai.cpp CCharClassWallfireFlameAIComponent::declare	wallfires wallfires_in_play	
 004428C0	68	12		601	enemies	high	class 0078C05C: constructor			
 00442904	36	4		601	enemies	high	class 0078C05C: vtable			
 00442928	32	4		601	enemies	high	class 0078C05C: vtable			
@@ -14882,7 +14882,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044965C	4		fields	740	graphics-engine	high	class 00791D70: fields	src/game/world/scene_model_animation.h	registrations	
 00449660	192	8		740	graphics-engine	high	class 00791D70: vtable	src/game/world/scene_model_animation.h	actor_files	
 00449720	64	4	create	593	enemies	high	class 0078BBFC: create			
-00449760	4		fields	593	enemies	high	class 0078BBFC: fields			
+00449760	4		fields	593	enemies	high	class 0078BBFC: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 00449764	16			593	enemies	high	class 0078BBFC: vtable			
 00449774	156	4			gui	weak	related code 0.69, strength 2.2: callers, neighbors	src/game/menus/line_items.cpp	pictures_on_stages	
 00449810	340	12			gui	weak	related code 0.80, strength 2.0: callers, neighbors			
@@ -18341,7 +18341,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4A60	12	4	returns constant	529	bosses	high	class 0078975C: vtable			
 005A4A6C	12	4	returns constant	936	world	high	class 0079C0A0: vtable			
 005A4A78	64	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/attack_turns.cpp AttackTurns::distance_of	attack_choice	
-005A4AB8	8			163	enemies	high	class 0077C52C: vtable			
+005A4AB8	8			163	enemies	high	class 0077C52C: vtable	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 005A4AC0	12	4	returns constant	163	enemies	high	class 0077C52C: vtable			
 005A4ACC	12	4	returns constant	164	enemies	high	class 0077C5B8: vtable			
 005A4AD8	108				unknown	none	no evidence	src/game/reflection/class.cpp CClass::field	registration	
@@ -19459,7 +19459,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C28B8	12	4	returns constant	799	bosses	high	class 00793EC8: vtable			
 005C28C4	12	4	returns constant	552	bosses	high	class 0078A4C4: vtable			
 005C28D0	424	156		368	enemies	high	class 007837D0: vtable			
-005C2A78	8			368	enemies	high	class 007837D0: vtable			
+005C2A78	8			368	enemies	high	class 007837D0: vtable	src/game/world/robot_ai.h	wallfires wallfires_in_play	
 005C2A80	12	4	returns constant	368	enemies	high	class 007837D0: vtable			
 005C2A8C	12	4	returns constant	748	enemies	high	class 00792234: vtable			
 005C2A98	12	4	returns constant	808	enemies	high	class 007943D0: vtable			

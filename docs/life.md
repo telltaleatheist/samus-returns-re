@@ -58,6 +58,16 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 **Its death** (0x363F30): the colliders leave the space, it stops, and it plays an action: the one that the tag "Tweak Death Action" names, from the frame that it says; or in the air `m_sDeadAirBackAnim` from behind, else `m_sDeadAirAnim`; or `m_sDeadBackAnim` from behind, else `m_sDeadAnim`, with "left" or "right" before the name if it has such an action and isn't one that is seen from the side (`CSideEnemyMovement`). From then on Phase Drift slows it by a number of its own. The action itself takes it away: its event of kind 60 says in how many seconds the entity goes, or at once ([animation-trees.md](animation-trees.md), "What an action sets off").
 
+## The shield
+
+`CEnemyShieldComponent` (0x790DD0, `src/game/world/enemy_shield_component.h`), a part of its own beside an enemy's life. It keeps off every hit until it is hot through.
+
+- **Who has it:** the black wallfires (7 in Area 2's `s025_area2b`, 7 in Area 9), the blocking plants (one in Area 2, more in 3 and 6), and in later areas the adamant gravitt, the blob thrower, and the black kinds of the wallfire with balls, the autoad and the autrack. None in Area 1.
+- **A hit** (0x396A24) says how hot it can make the shield and how much of that it adds (its +0x6C, +0x70). The shield's own factor, `m_fFractionOfHeatMultiplier`, is multiplied in. Below 1 the hit does no harm. At 1 it is through: the hit counts, and so do those that follow while it stays that hot.
+- **Only the Beam Burst and a Power Bomb** have such numbers, so nothing else gets through. The Beam Burst isn't ported.
+- **It cools** (0x396750) by 0.6 a second by the game's file, and by 3 once the enemy is dead. As it gets hot the model turns yellow, and then red, and hums.
+- **Left out:** a sound without a name that scripts are asked for (`Sound.BlockSound`).
+
 ## Samus
 
 Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with a `Hit` that says how much, of which kinds, by whom and where.
@@ -108,7 +118,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 ## What isn't ported
 
-- **Of the enemies:** that a boss flashes its own way (0x2E7228); what its shield, its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
+- **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks and sounds of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.

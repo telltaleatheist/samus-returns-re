@@ -290,7 +290,7 @@ void CAIComponent::pre_begin_play() {
     for (const auto& each : m_states->m_states) each->prepare();
 }
 
-void CAIComponent::has_hurt() {
+void CAIComponent::has_hurt(CEntity&, const Hit&) {
     static const StringId kHurt("bEntityImpacted");
     m_values.set(section(), kHurt, true);
 }

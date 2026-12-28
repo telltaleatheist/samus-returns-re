@@ -186,7 +186,7 @@ class CAIComponent : public CComponent {
     virtual void movement_changed() {}                               // its movement is in another state. vtable +0x154. @ 0x002594E8
     virtual float speed_factor() const { return m_speed_factor; }    // of its settings' speed. vtable +0x8C. @ 0x005A1AD0
     virtual bool may_change_path() const { return true; }            // for a better one. vtable +0x108. @ 0x005A057C
-    void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    virtual void has_hurt(CEntity& who, const Hit& hit);             // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
     // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418).

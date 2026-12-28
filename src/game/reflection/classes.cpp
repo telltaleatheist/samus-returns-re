@@ -12,6 +12,7 @@
 #include "game/behavior/target_conditions.h"
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
+#include "game/behavior/wallfire_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
@@ -115,6 +116,7 @@
 #include "game/world/gamma_movement.h"
 #include "game/world/grab_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/enemy_shield_component.h"
 #include "game/world/entity.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
@@ -132,7 +134,9 @@
 #include "game/world/tsumuri_ai.h"
 #include "game/world/tutorial_component.h"
 #include "game/world/usable_component.h"
+#include "game/world/wallfire_ai.h"
 #include "game/world/return_area.h"
+#include "game/world/robot_ai.h"
 #include "game/world/persistence_component.h"
 
 namespace msr {
@@ -189,6 +193,7 @@ std::span<CClass* const> all_classes() {
         &game::CRamAttack::s_class,
         &game::CAttackPreset::s_class,
         &game::CAttackPreset_Default::s_class,
+        &game::CTimedAttack::s_class,
         &game::CTrailAttack::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
         &game::CSetAnimAction::s_class,
@@ -224,12 +229,14 @@ std::span<CClass* const> all_classes() {
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
+        &game::CSetWallfireFrequency::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
         &game::CBaseAction::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
         &game::CComposite::s_class,
+        &game::CCurrentActionCondition::s_class,
         &game::CHasTrackAtCondition::s_class,
         &game::CCanAttackCondition::s_class,
         &game::CBoolCondition::s_class,
@@ -316,6 +323,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAIComponent::s_class,
         &game::CCharClassBehaviorTreeAIComponent::s_class,
         &game::CCharClassBossAIComponent::s_class,
+        &game::CCharClassRobotAIComponent::s_class,
         &game::CCharClassChuteLeechAIComponent::s_class,
         &game::CChuteLeechAIComponent::s_class,
         &game::CCharClassDrivelAcidBombAttack::s_class,
@@ -393,6 +401,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassRidleyAIComponent::s_class,
         &game::CCharClassRockIcicleAIComponent::s_class,
         &game::CRockIcicleAIComponent::s_class,
+        &game::CRobotAIComponent::s_class,
         &game::CRockIcicleMovement::s_class,
         &game::CCharClassTsumuriAcidDroolAttack::s_class,
         &game::CTsumuriAcidDroolAttack::s_class,
@@ -401,6 +410,13 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassTsumuriAttackComponent::s_class,
         &game::CTsumuriAIComponent::s_class,
         &game::CTsumuriAttackComponent::s_class,
+        &game::CCharClassWallfireFlameBlackAIComponent::s_class,
+        &game::CWallfireFlameBlackAIComponent::s_class,
+        &game::CCharClassWallfireFlameAttack::s_class,
+        &game::CWallfireFlameAttack::s_class,
+        &game::CCharClassWallfireFlameAIComponent::s_class,
+        &game::CWallfireFlameAIComponent::s_class,
+        &game::CWallfireFlameAttackComponent::s_class,
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,
@@ -473,6 +489,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableDoorLifeComponent::s_class,
         &game::CDoorShieldLifeComponent::s_class,
         &game::CDoorSpazerBeamLifeComponent::s_class,
+        &game::CEnemyShieldComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
         &game::CPowerUpLifeComponent::s_class,

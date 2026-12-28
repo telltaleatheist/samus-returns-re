@@ -158,7 +158,7 @@ HitResult CAIAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {
     if (result != HitResult::kHurt && (result != kNotNow || hit.m_without_reaction)) return result;
     m_attack_hurt = true;
     if (m_attack) m_attack->has_hurt(*entity, who, hit);
-    if (CAIComponent* const ai = ai_of(*entity)) ai->has_hurt();
+    if (CAIComponent* const ai = ai_of(*entity)) ai->has_hurt(who, hit);
     return result;
 }
 

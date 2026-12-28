@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
@@ -15,6 +16,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
@@ -135,11 +137,48 @@ void CFXComponent::Follower::step(bool in_any_case) const {
     m_effect->set_angles({canonical(turned.x + m_angles.x), canonical(turned.y + m_angles.y), canonical(turned.z + m_angles.z)});
 }
 
-// Left out: the times of what a special ability shows and of a boss that nothing hurts, and what an action switches (its +0xC8).
+namespace {
+// Its names, with "," between them; the end of the last has no text after it. As 0x006AD700
+std::vector<std::string> names_in(const char* text) {
+    std::vector<std::string> all;
+    for (std::string_view left = text; !left.empty();) {
+        const size_t end = left.find(',');
+        all.emplace_back(left.substr(0, end));
+        left.remove_prefix(end == left.npos ? left.size() : end + 1);
+    }
+    return all;
+}
+// Each that both have goes out of both, once for each time.
+void drop_shared(std::vector<std::string>& before, std::vector<std::string>& now) {
+    std::erase_if(before, [&now](const std::string& each) {
+        const auto same = std::ranges::find(now, each);
+        return same != now.end() && (now.erase(same), true);
+    });
+}
+}  // namespace
+
+void CFXComponent::take_tag(const ActionCall::Span* now) {
+    static const uint32_t kEnabled = name_hash("Enabled"), kActive = name_hash("Active");
+    if (now == m_tag) return;
+    const auto names = [](const ActionCall::Span* of, uint32_t which) {
+        String text;
+        return of && of->arguments && of->arguments->get(which, &text) && text.length() ? names_in(text.c_str()) : std::vector<std::string>{};
+    };
+    std::vector<std::string> was_enabled = names(m_tag, kEnabled), enabled_now = names(now, kEnabled), was_active = names(m_tag, kActive), active_now = names(now, kActive);
+    drop_shared(was_enabled, enabled_now), drop_shared(was_active, active_now);
+    for (const std::string& each : was_enabled) enable(StringId(each.c_str()), false, false);
+    for (const std::string& each : enabled_now) enable(StringId(each.c_str()), true, false);
+    for (const std::string& each : was_active) activate(StringId(each.c_str()), false, was_enabled.empty());
+    for (const std::string& each : active_now) activate(StringId(each.c_str()), true, false);
+    m_tag = now;
+}
+
+// Left out: the times of what a special ability shows and of a boss that nothing hurts.
 void CFXComponent::step(float delta) {
     CComponent::step(delta);
     if (!entity->is_going && !(m_hurt_left > 0 && (m_hurt_left = canonical(m_hurt_left - delta)) > 0)) end_hurt();
     for (const Follower* const each : m_followers) each->step(false);
+    take_tag(action_tag(*entity, "FX Control"));
 }
 
 // FIX (A): without an entity's model part the original reads through null.
@@ -278,8 +317,8 @@ void CFXComponent::turned_on() {
     for (const Follower* const each : m_followers) each->step(false);
 }
 
-// Left out: what its action switches when it is broken off.
 void CFXComponent::turned_off() {
+    take_tag(nullptr);
     for (Kept& each : m_kept) {
         each.m_was_on = each.m_effect->m_object.m_on;
         if (each.m_effect->m_object.cover()) lay(*each.m_effect, false);

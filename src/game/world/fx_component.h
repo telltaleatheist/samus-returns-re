@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "game/graphics/shared_effects.h"
+#include "game/world/actor_actions.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
 
@@ -76,12 +77,14 @@ class CFXComponent : public CComponent {
     bool m_bursts = true;                            // +0x98
     float m_selected_low_radius = 1000.0f;           // +0xA8
     float m_selected_high_radius = 400.0f;           // +0xAC
-    // +0xB0 not kept, 28 bytes: times of what isn't ported, and its action's list
+    // +0xB0 not kept, 24 bytes: times of what isn't ported
+    const ActionCall::Span* m_tag = nullptr;         // +0xC8, its action's "FX Control", by which effects are switched
     ModelObject* m_hurt_model = nullptr;             // +0xCC, null: it isn't lit up as one that was hurt
     std::vector<StringId> m_hurt_parts;              // +0xD0, +0xD4, the meshes that are; none: all of them
     // +0xD8 not kept, 20 bytes: other models that something is laid on
 
  private:
+    void take_tag(const ActionCall::Span* now);      // what its action has on, from its beginning to its end. In 0x002691B4, and as it ends in 0x002651D8
     // How an effect stands to its entity. The others go along with it.
     enum class Link : uint8_t { kNone = 0, kEntity = 1, kModel = 2, kJoint = 3, kWithEntity = 4, kWithModel = 5, kWithJoint = 6, kWithPlace = 7, kWithJointPlace = 8, kWithJointTurn = 9 };
     struct Where {
