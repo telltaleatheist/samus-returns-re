@@ -25,6 +25,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
@@ -34,14 +35,18 @@
 #include "game/world/item_life.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
+#include "lua.h"
+#include "lauxlib.h"
+#include "game/lua/script_garbage.h"
 
 using namespace msr;
 using namespace msr::game;
 
 namespace {
 
-enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256, kLocked = 512 };
-enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192, kFrozen = 16384 };
+enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256, kLocked = 512, kElectric = 1024, kHasArmor = 2048, kArmorOn = 4096, kArmorWasOn = 8192 };
+enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192, kFrozen = 16384, kOpenToElectric = 32768 };
 const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
 enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
 uint32_t scene = 0;
@@ -70,8 +75,26 @@ struct Creature : CEnemyMovement {                   // in place of what `ground
 };
 struct Mind : CAIComponent {
     bool can_be_blocked() const override { return !unblocked; }
+    void struck(CEntity& by) override { std::printf("struck by her %d %d\n", number, &by == hers_is); }
+    int number = 0;
     bool unblocked = false;
 };
+std::unique_ptr<Shape> everywhere() {                // so all touch it
+    auto round = std::make_unique<CircleShape>();
+    round->m_radius = 1e6f;
+    return round;
+}
+struct Armor : CAbilityEnergyShield {
+    using CAbilityEnergyShield::CAbilityEnergyShield;
+    void be(bool on) {
+        for (const State each : {kActive, kReady}) m_states.add({each, nullptr, nullptr, nullptr});   // which do nothing here
+        ask(on ? kActive : kReady);
+    }
+};
+const AbilityKind& armor_kind() {
+    static const AbilityKind kKind{StringId("EnergyShield"), StringId("ITEM_SPECIAL_ENERGY_ENERGY_SHIELD")};
+    return kKind;
+}
 struct One {
     CEntity entity;
     CCollisionComponent body;
@@ -91,7 +114,8 @@ struct One {
     CCharClassAIComponent any;
     uint32_t tags = 0, how = 0;
     One() {
-        collider.m_part = &body;
+        entity.drift_factor = 0.5f;
+        collider.m_part = &body, collider.m_shape = everywhere();
         any_moves.settings = moves.settings = &speeds;
         entity.ways[size_t(Way::kAnimation)] = &animation;
         for (CComponent* const each : std::initializer_list<CComponent*>{&body, &thing, &creature, &ai, &any_moves, &moves}) each->entity = &entity;
@@ -111,6 +135,13 @@ HitResult is_hit(const CLifeComponent& life, const Hit& hit) {
 HitResult ThingLife::hit(Hit& hit) { return is_hit(*this, hit); }
 HitResult CreatureLife::hit(Hit& hit) { return is_hit(*this, hit); }
 
+int script_is_called(lua_State* L) {                 // with her, and one more
+    const bool says_more = lua_gettop(L) > 1;
+    std::printf("script %s", lua_tostring(L, lua_upvalueindex(1)));
+    if (says_more) std::printf(" %d", lua_toboolean(L, 2));
+    return std::puts(""), 0;
+}
+
 }  // namespace
 
 // In place of the game's, which would need the actions of a file.
@@ -125,6 +156,11 @@ bool msr::game::action_has(const CEntity& entity, const char* tag) {
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
     static ActionCall::Span its;
+    static ActionCall::Span blow;                    // of the action of a blow
+    if (std::string(tag) == "Melee Damage") {
+        if (!blow.arguments) blow.arguments = std::make_unique<NamedValues>(), blow.arguments->set(name_hash("CheckCollider"), true);
+        return &blow;
+    }
     if (std::string(tag) != "Melee Success Action" || !(scene & kSays)) return nullptr;
     its.arguments = std::make_unique<NamedValues>();
     if (scene & kHasAction) its.arguments->set(name_hash("Action"), "wins");
@@ -183,15 +219,27 @@ int main() {
     CCollisionComponent colliders;
     ColliderRow& row = colliders.m_rows.emplace_back();
     row.m_name = StringId("Melee"), row.m_collider = std::make_unique<Collider>();
-    Collider& blow = *row.m_collider;
-    melee = &blow;
+    ColliderRow& other_row = colliders.m_rows.emplace_back();
+    other_row.m_name = StringId("ElectricMelee"), other_row.m_collider = std::make_unique<Collider>();
+    Collider& plain = *colliders.m_rows[0].m_collider;
+    Collider& electric = *other_row.m_collider;
+    for (Collider* const each : {&plain, &electric}) each->m_shape = everywhere(), each->m_bounds_are_old = false;
+    lua::g_state = luaL_newstate();                  // where her script says what is called
+    lua_State* const L = lua::g_state;
+    lua_newtable(L);
+    for (const char* const name : {"OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact", "OnMeleeAttackBlocked"})
+        lua_pushstring(L, name), lua_pushcclosure(L, script_is_called, 1), lua_setfield(L, -2, name);
+    lua_setglobal(L, "Hers");
+    CScriptComponent script;
+    script.m_name = String("Hers"), script.entity = &entity, entity.ways[size_t(Way::kScript)] = &script;
     beam.m_charges = true, gun.m_gun = &beam, beam.m_entity = &entity;
     CCharClassAbilityComponent settings;
     for (CComponent* const each : std::initializer_list<CComponent*>{&moves, &gun, &colliders}) each->entity = &entity;
     entity.ways[size_t(Way::kMovement)] = &moves, entity.ways[size_t(Way::kGun)] = &gun, entity.ways[size_t(Way::kCollision)] = &colliders, entity.ways[size_t(Way::kModelUpdater)] = &model;
-    blow.m_bounds_are_old = false;
     entity.drift_factor = 0.75f;
     std::unique_ptr<CAbilityComponent> part;
+    std::unique_ptr<CAbility> kept_armor;            // while she can't have it
+    Armor* armor = nullptr;
     std::array<std::unique_ptr<One>, 4> theirs;
     all = &theirs;
     for (std::string line; std::getline(std::cin, line);) {
@@ -204,7 +252,10 @@ int main() {
         if (what == "new") {
             part = std::make_unique<CAbilityComponent>();
             part->entity = &entity, part->settings = &settings;
-            for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->moves.number = i++;
+            auto shield = std::make_unique<Armor>(armor_kind());
+            armor = shield.get(), armor->m_part = part.get();
+            kept_armor = std::move(shield);
+            for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->ai.number = each->moves.number = i++;
         } else {
             const uint32_t by = next(), whatever = next();
             scene = next(), hers = next();
@@ -213,7 +264,13 @@ int main() {
             entity.ways[size_t(Way::kAim)] = scene & kNoAim ? nullptr : &aim;
             aim.entity = &entity, aim.lock_on(scene & kLocked ? &another : nullptr);
             model.m_floor = real();
-            blow.m_bounds.least = {0, 0}, blow.m_bounds.most.x = real(), blow.m_bounds.most.y = real();
+            plain.m_bounds.least = electric.m_bounds.least = {0, 0}, plain.m_bounds.most.x = real(), plain.m_bounds.most.y = real();
+            electric.m_bounds.most.x = plain.m_bounds.most.y, electric.m_bounds.most.y = 150;
+            Collider& blow = scene & kElectric ? electric : plain;
+            melee = &blow;
+            if (kept_armor && scene & kHasArmor) part->m_abilities.push_back(std::move(kept_armor));
+            if (!kept_armor && !(scene & kHasArmor)) kept_armor = std::move(part->m_abilities.back()), part->m_abilities.clear();
+            armor->be(scene & kArmorOn), armor->m_hit_by = EntityHandle();
             entity.ways[size_t(Way::kSamusMovement)] = scene & kNoSamus ? nullptr : &moves;
             moves.in_air = scene & kInAir, settings.m_locks_on = scene & kLocks, gun.mB0 = scene & kGun ? 1 : 2;
             gun.end_charge(false), gun.m_charge_given = false;
@@ -237,7 +294,8 @@ int main() {
                 for (CLifeComponent* const life : std::initializer_list<CLifeComponent*>{&each->thing, &each->creature}) life->m_state = is & kDead ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
                 each->entity.ways[size_t(Way::kFrozen)] = &each->ice, each->ice.m_state = is & kFrozen ? CFrozenComponent::State::kInFrame : CFrozenComponent::State::kNot;
                 each->thing.m_life = each->creature.m_life = 37.5f;
-                each->thing.m_open_to = is & kOpen ? 0x800 : 0x7FF;
+                each->thing.m_open_to = is & kOpen ? 0x800 : is & kOpenToElectric ? 0x80000000 : 0x7FF;
+                each->moves.pushed_by_electric_blow = false;
                 each->says.answer = answer;
                 CCharClassAIComponent* const own = answer == 0x100 ? &each->hornoad : answer == 0x101 ? &each->gullugg : answer == 0x102 ? &each->any : static_cast<CCharClassAIComponent*>(&each->says);
                 own->m_follows = each->how & kWalls ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
@@ -247,7 +305,7 @@ int main() {
                 each->entity.ways[size_t(Way::kAnimation)] = is & kNoActions ? nullptr : &each->animation;
                 each->entity.ways[size_t(Way::kCollision)] = is & kNoBody ? nullptr : &each->body;
                 each->body.m_rows[0].m_name = StringId(is & kCalledBody ? "Body" : "Other");
-                each->collider.m8A = is & kMarked, each->collider.m_layers = 0x100;
+                each->collider.m8A = is & kMarked, each->collider.m_layers = 0x100 | 0x1080;
             }
             EightTouches touches;
             touches.m_count = next();
@@ -259,9 +317,11 @@ int main() {
                 touch.m_contact.m_share = real(), touch.m_contact.m_says = decltype(touch.m_contact.m_says)(next());
                 next();
             }
-            part->m_struck_at = 5, part->m_blow = 1;
+            part->m_struck_at = 5, part->m_blow = scene & kElectric ? CAbilityComponent::kElectricBlow : CAbilityComponent::kPlainBlow;
             if (by == 5) {
                 if (touches.m_count) part->strike_all(blow, touches);
+            } else if (by == 6) {
+                std::printf("strikes %d\n", part->strikes_who_touches(theirs[whatever]->entity));
             } else {
                 Hit hit;
                 hit.m_by = by < 4 ? &theirs[by]->entity : nullptr, hit.m_whatever = whatever;
@@ -273,6 +333,8 @@ int main() {
             if (gun.m_charge_given) std::puts("a full charge");
             for (int i = 0; i < 4; ++i)
                 if (aim.m_locked_on.get() == &theirs[size_t(i)]->entity) std::printf("locks on %d\n", i);
+            const auto shocked = std::ranges::find_if(theirs, [&](const auto& each) { return &each->entity == armor->m_hit_by.get(); });
+            std::printf("the armor %s\n", shocked == theirs.end() ? "-" : std::to_string(shocked - theirs.begin()).c_str());
             std::printf("struck");
             for (const CEntity* const who : part->m_struck) std::printf(" %d", int(std::ranges::find_if(theirs, [who](const auto& each) { return &each->entity == who; }) - theirs.begin()));
             std::printf("%s at %x blocked", part->m_struck.empty() ? " " : "", bits(part->m_struck_at));
@@ -283,7 +345,7 @@ int main() {
                 std::printf("%d: %x %x", i++, bits(each->ai.m2C4), bits(each->ai.m2C8));
                 const auto say = [](const Vector3& of) { std::printf(" %x %x %x", bits(of.x), bits(of.y), bits(of.z)); };
                 say(each->entity.place.angles()), std::printf(" %d", each->entity.was_turned), say(movement.speed), say(movement.push), say(movement.push_leaves);
-                std::printf(" %x\n", bits(movement.push_seconds));
+                std::printf(" %x %d\n", bits(movement.push_seconds), each->how & kEnemy && each->moves.pushed_by_electric_blow);
             }
         }
         std::puts(".");

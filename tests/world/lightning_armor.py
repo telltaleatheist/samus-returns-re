@@ -21,7 +21,7 @@ import effects_noted  # noqa: E402
 from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
 
 ARMOR, ITEM, TUNABLES = b"EnergyShield", b"ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", 0x77A788
-NAMES = {0x70E444: b"Lightning Armor Behavior", 0x70E448: b"Reaction", 0x708220: b"Electrified", 0x707CE4: b"CONTROLLER", 0x70E438: b"FLEECHSWARMEFFECTS", 0x70E43C: b"electrifiedloop",
+NAMES = {0x7049F8: b"", 0x70E444: b"Lightning Armor Behavior", 0x70E448: b"Reaction", 0x708220: b"Electrified", 0x707CE4: b"CONTROLLER", 0x70E438: b"FLEECHSWARMEFFECTS", 0x70E43C: b"electrifiedloop",
          0x70E440: b"system/fx/generic/energyblock.bcptl", 0x70E450: b"fDamageTsumuriAlternativeAcidDrool", 0x708218: b"electrify", 0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT",
          0x70E424: b"actors/samus/lightningarmour_loop.wav", 0x70E45C: b"actors/samus/ener_shieldend.wav", 0x70E458: b"actors/samus/ener_shieldinit.wav", 0x70E454: b"actors/samus/ener_shieldloop.wav",
          0x708170: b"DEFAULT", 0x7406AC: b"Flame", 0x7406A8: b"ShortFlame", 0x708928: b"MP_EnergyShieldMtl00"}
@@ -29,9 +29,10 @@ NUMBERS = (0.5, 0.25, 0.75, 7, 5, 20, 50, 6, 4, 3, 2, 8, 9)      # from +0x38 on
 WEAPON, DROOL, PUSHES, THROWS, SHOCKS = (guest.RETURN + at for at in (0xA10, 0xA20, 0xA30, 0xA40, 0xA50))
 REACTS = {"base": 0x5BABB4, "moheek": 0x5C3C5C, "tsumuri": 0x5C547C, "wallfire": 0x5CAC70}
 DAMAGES = (b"", b"fDamageAlphaDefault", b"fDamageTsumuriAlternativeAcidDrool", b"fDamageOfNobody")
-MULTIPLIERS = {b"fDamageAlphaDefaultConsumptionMultiplier": 0.5, b"fDamageTsumuriAlternativeAcidDroolConsumptionMultiplier": 3}
+MULTIPLIERS = {b"fDamageAlphaDefaultConsumptionMultiplier": 0.5, b"fDamageTsumuriAlternativeAcidDroolConsumptionMultiplier": 3,
+               b"fDamageAlphaDefaultElectricMeleeConsumptionMultiplier": 0.375, b"fDamageTsumuriAlternativeAcidDroolElectricMeleeConsumptionMultiplier": 1.75}
 COLLIDERS = (b"Body", b"electrify", b"Flame", b"ShortFlame")
-ANIMATED, ELECTRIFIED, DEAD, TRIGGER, IS_WEAPON, IS_DROOL, NO_AI = (1 << i for i in range(7))
+ANIMATED, ELECTRIFIED, DEAD, TRIGGER, IS_WEAPON, IS_DROOL, NO_AI, HAS_ATTACKS = (1 << i for i in range(8))
 found = collections.Counter()
 said = ab.base.out
 
@@ -75,6 +76,15 @@ def has_tag():
     return int(who is not None and who["how"] & ELECTRIFIED and guest.said(guest.arg(1)) == "Electrified")
 
 
+def action_says():                                   # what the attack's action says of its damage
+    who = ab.now["parts"].get(guest.arg(0))
+    assert guest.arg(1) == 0
+    if not who["said"]:
+        return 0
+    guest.new_name(guest.arg(2), DAMAGES[who["said"]])
+    return 1
+
+
 def is_class():
     who = ab.now["parts"].get(guest.arg(0))
     if guest.arg(1) in (WEAPON, DROOL):
@@ -113,7 +123,7 @@ def does(what):                                      # to who hits
 
 
 STANDS = {0x5B342C: tag_says, 0x1ED38C: has_tag, 0x1EB828: is_class, 0x11F1EC: lambda: WEAPON, 0x125DF8: lambda: DROOL, 0x1E1FF8: plays, 0x593220: sounds(2), 0x593378: sounds(1), 0x1B1CA8: crackles,
-          PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x19BB40: lambda: 0,
+          PUSHES: does("pushes"), THROWS: does("throws"), SHOCKS: does("shocks"), 0x3090D8: lambda: 0, 0x37A100: lambda: 0, 0x373228: lambda: 0, 0x372934: lambda: 0, 0x5A4CDC: number_of, 0x1035B8: writes, 0x2E4D80: action_says, 0x19BB40: lambda: 0,
           0x19BC04: lambda: 0, 0x586048: lambda: 0, 0x307608: lambda: 0,
           0x20EEBC: lambda: said.append(f"ends {guest.said(guest.arg(1))} {uc.reg_read(ab.base.S0):x}") or 0}
 for at, its in STANDS.items():
@@ -147,12 +157,13 @@ class Original(ab.Original):
         listed = room(4)
         guest.put(listed, self.armor)
         guest.put(self.part + 0x30, listed, 1, 1)
+        uc.mem_write(self.part + 0x9B, b"\1")                    # as its registered field has it
         amounts[ITEM.decode()] = bits(1)
         guest.call(0x5948CC, self.armor, self.part, kind)
         self.who, ab.now["who"], ab.now["parts"], ab.now["ais"], ab.now["her"] = [], {}, {}, {}, self.entity
 
-    def meets(self, how, says, settings, reaction, weapon):
-        who = {"how": how, "says": says, "at": room(0x1C8)}
+    def meets(self, how, says, settings, reaction, weapon, damage, said_by_action):
+        who = {"how": how, "says": says, "at": room(0x1C8), "said": said_by_action}
         at = who["at"]
         if how & ANIMATED:
             animation = room(0x1100)
@@ -176,6 +187,12 @@ class Original(ab.Original):
         guest.put(settings_of + 0x64, weapon)
         guest.put(at + 0x148, moves)
         guest.put(at + 0x1A0, collides)
+        attacks, its = room(0xA0), room(0x80)
+        for each in (settings_of + 0x34, its + 0x30):
+            guest.put(each, *guest.words(guest.name(DAMAGES[damage]), 5))
+        guest.put(attacks + 0x28, its)
+        guest.put(at + 0x180, attacks if how & HAS_ATTACKS else 0)
+        ab.now["parts"][attacks] = who
         ab.now["parts"].update({moves: who, collides: who})
         guest.put(at + 0x12C, life := room(0x60))
         uc.mem_write(life + 0x51, bytes([2 if how & DEAD else 0]))
@@ -221,6 +238,18 @@ class Original(ab.Original):
         elif what == "step":
             uc.reg_write(ab.base.S0, given[0])
             guest.call(0x37A24C, armor)
+        elif what == "costs":
+            uc.mem_write(self.part + 0x9B, bytes([given[0]]))
+        elif what == "blow":
+            guest.call(0x37A398, armor, self.who[given[0]]["at"], 0, 1)
+        elif what == "counters":
+            hit = room(0x80)
+            guest.call(0x20EE08, hit)
+            guest.new_name(hit + 0x68, DAMAGES[given[2]])
+            guest.call(0x372264, armor, self.who[given[0]]["at"], hit if given[1] else 0)
+        elif what == "reacted":
+            guest.call(0x5A47DC, guest.GAME)
+            answer = str(uc.reg_read(guest.R[0]))
         elif what in ("hit", "again", "gives"):
             at = self.hit(*given)
             if what == "hit":
@@ -244,8 +273,8 @@ def requests(rng):
     a, some = rng.choice, lambda chance: rng.random() < chance
     number = lambda size: bits(rng.uniform(-size, size))     # noqa: E731
     for _ in range(4):
-        how = sum(bit for bit, chance in ((ANIMATED, 0.8), (ELECTRIFIED, 0.15), (DEAD, 0.1), (TRIGGER, 0.2), (IS_WEAPON, 0.4), (IS_DROOL, 0.2), (NO_AI, 0.5)) if some(chance))
-        yield "meets", how, a((-1, -1, -1, 0, 1, 2, 3, 4, 5, 6)), a(list(REACTS)), rng.randrange(7), rng.randrange(7)
+        how = sum(bit for bit, chance in ((ANIMATED, 0.8), (ELECTRIFIED, 0.15), (DEAD, 0.1), (TRIGGER, 0.2), (IS_WEAPON, 0.4), (IS_DROOL, 0.2), (NO_AI, 0.5), (HAS_ATTACKS, 0.6)) if some(chance))
+        yield "meets", how, a((-1, -1, -1, 0, 1, 2, 3, 4, 5, 6)), a(list(REACTS)), rng.randrange(7), rng.randrange(7), rng.randrange(4), a((0, 0, 1, 2))
     time = 5.0
     yield "time", bits(time)
     yield ("on",)
@@ -257,6 +286,8 @@ def requests(rng):
             places = [number(3000) for _ in range(3)] + [number(1) for _ in range(3)] + [number(3000) for _ in range(3)]
             yield (a(("hit", "hit", "hit", "again", "gives")), bits(a((30, 30, 5, 100, 0))), by, rng.randrange(8) if some(0.6) else 0, a((0x18, 0x18, 8, 0)), rng.randrange(5) if by else 0, kinds,
                    rng.randrange(4), *places)
+        elif what < 0.62:
+            yield a((("blow", rng.randrange(4)), ("counters", rng.randrange(4), a((0, 1)), rng.randrange(4)), ("reacted",)))
         elif what < 0.75:
             time += a((0.03, 0.05, 0.1, 0.4, 0.7, 1.1))
             yield "time", bits(time)
@@ -264,6 +295,8 @@ def requests(rng):
             yield "step", bits(a((1 / 30, 1 / 30, 0.1, 0.5, 1)))
         elif what < 0.92:
             yield "aeion", bits(a((1000, 1000, 60, 30, 5, 0)))
+        elif what < 0.93:
+            yield "costs", a((0, 1, 1))
         elif what < 0.94:
             yield "suits", a((0, 1)), a((0, 0, 1))
         elif what < 0.98:
@@ -287,7 +320,7 @@ def main():
 
     count = 0
     for _ in range(600):
-        theirs, history = Original(), []
+        theirs, history, before = Original(), [], ""
         send("new", *(bits(each) for each in NUMBERS))
         for line in requests(rng):
             history.append(line)
@@ -297,11 +330,15 @@ def main():
                 found[f"hit {wanted[-2].split()[1]}"] += 1
             elif line[0] in ("again", "gives"):
                 found[f"{line[0]} {wanted[-2].split()[1]}"] += 1
+            elif line[0] in ("blow", "counters", "reacted"):
+                found[f"{line[0]} {wanted[-2].split()[1]}"] += 1
+                found[f"{line[0]} costs"] += wanted[-1].split()[-1] != before
+            before = wanted[-1].split()[-1]
             for each in wanted[:-2]:
                 found[each.split()[0]] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}, {line}, after {history[-6:]}\n  original {wanted}\n  ours     {got}")
-    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "shocks"):
+    for each in ("hit 5", "hit 0", "again 1", "again 0", "gives 1", "gives 0", "fired", "crackles", "sound", "ends", "plays", "multiplied", "pushes", "throws", "shocks", "blow costs", "counters costs", "reacted 0", "reacted 1"):
         if found[each] < 50:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

@@ -164,6 +164,12 @@ HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* /*theirs*/) {
     return result;
 }
 
+// FIX (A): the original reads settings through null.
+StringId CAttackComponent::damage_name() const {
+    if (Said said; action_says(nullptr, &said)) return said.damage;
+    return m_its ? StringId(m_its->m_damage.c_str()) : StringId();
+}
+
 HitResult CAttackComponent::touched(CEntity& who, const Touch& touch, Collider* theirs, bool whatever) {
     if (action_has(*entity, "Melee Hit Reaction") && action_has(who, "Ignore Melee Hit Reaction Damage")) return HitResult::kNothing;
     const CLifeComponent* const life = life_of(who);

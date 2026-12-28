@@ -15,6 +15,7 @@
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
+#include "game/world/ability_component.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/cutscene.h"
@@ -213,6 +214,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             if (CComponent* const its = entity->part(kPersistence); its && is_a(*its, &CPersistenceComponent::s_class)) static_cast<CPersistenceComponent*>(its)->happened(kind);
             return;
         }
+        case 28: case 38:   // 0x00359E80
+            if (CAbilityComponent* const its = abilities_of(*entity)) its->happened(kind, *arguments);
+            return;
         case 117: play_camera_around(*entity, *arguments); return;
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);

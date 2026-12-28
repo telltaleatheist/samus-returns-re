@@ -23,6 +23,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/enemy_life.h"
@@ -45,7 +46,7 @@ namespace {
 
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
-enum How : uint32_t { kAnimated = 1, kElectrified = 2, kDead = 4, kIsTrigger = 8, kIsWeapon = 16, kIsDrool = 32, kNoAi = 64 };
+enum How : uint32_t { kAnimated = 1, kElectrified = 2, kDead = 4, kIsTrigger = 8, kIsWeapon = 16, kIsDrool = 32, kNoAi = 64, kHasAttacks = 128 };
 
 struct Sounds : EntitySounds {
     uint32_t play(const SoundAsked& asked) override {
@@ -72,7 +73,9 @@ struct Mind : CBlockingPlantAIComponent {            // as good as any
 struct Other {                                       // one who hits
     CEntity entity;
     uint32_t how = 0;
-    ActionCall::Span tag;
+    ActionCall::Span tag, says;                      // of the armor, and of its own damage
+    CAttackComponent attacks;
+    CCharClassAttackComponent attack_settings;
     CAnimationComponent animation;
     CEnemyLifeComponent life;
     CColliderTriggerComponent trigger;
@@ -105,7 +108,9 @@ bool msr::game::action_has(const CEntity& who, const char* tag) {
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity& who, const char* tag) {
     const auto its = others.find(&who);
-    return its != others.end() && std::string(tag) == "Lightning Armor Behavior" ? &its->second->tag : nullptr;
+    if (its == others.end()) return nullptr;
+    if (std::string(tag) == "Modify Damage") return its->second->says.arguments ? &its->second->says : nullptr;
+    return std::string(tag) == "Lightning Armor Behavior" ? &its->second->tag : nullptr;
 }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
@@ -122,7 +127,8 @@ int main() {
     g_game = new GameObject;
     lua::g_state = luaL_newstate();                  // without scripts, so nobody hears what is called
     CTunableAbilityEnergyShield& numbers = CTunableAbilityEnergyShield::s_tunable;
-    numbers.alpha_default = 0.5f, numbers.tsumuri_alternative_acid_drool = 3;
+    static const char* const kDamages[] = {"", "fDamageAlphaDefault", "fDamageTsumuriAlternativeAcidDrool", "fDamageOfNobody"};
+    numbers.melee_alpha_default = 0.375f, numbers.melee_tsumuri_alternative_acid_drool = 1.75f, numbers.alpha_default = 0.5f, numbers.tsumuri_alternative_acid_drool = 3;
     CCharClassComponent ability_settings, aeion_settings;
     ability_settings.name = StringId("ABILITY"), aeion_settings.name = StringId("SPECIALENERGY");
     CEntity* her = nullptr;
@@ -173,11 +179,15 @@ int main() {
             one.settings = settings_of(its);
             one.settings->m_electrified_reaction = ElectrifiedReaction(next());
             one.shot_settings.m_lightning = CCharClassWeaponMovement::LightningReaction(next());
-            for (CComponent* const each : std::initializer_list<CComponent*>{&one.animation, &one.life, &one.trigger, &one.ai, &one.shot, &one.drool}) each->entity = &one.entity;
+            const char* const damage = kDamages[next()];
+            one.shot_settings.set_damage_name(damage), one.attack_settings.m_damage = String(damage), one.attacks.m_its = &one.attack_settings;
+            if (const uint32_t said = next()) one.says.arguments = std::make_unique<NamedValues>(), one.says.arguments->set(StringId("Damage ID"), kDamages[said]);
+            for (CComponent* const each : std::initializer_list<CComponent*>{&one.animation, &one.life, &one.trigger, &one.ai, &one.shot, &one.drool, &one.attacks}) each->entity = &one.entity;
             one.ai.take_settings(one.settings.get(), false), one.shot.settings = &one.shot_settings;
             auto& ways = one.entity.ways;
             if (one.how & kAnimated) ways[size_t(Way::kAnimation)] = &one.animation;
             if (!(one.how & kNoAi)) ways[size_t(Way::kAI)] = &one.ai;
+            if (one.how & kHasAttacks) ways[size_t(Way::kAttack)] = &one.attacks;
             if (one.how & kIsTrigger) ways[size_t(Way::kTrigger)] = &one.trigger;
             if (one.how & kIsWeapon) ways[size_t(Way::kMovement)] = &one.shot;
             if (one.how & kIsDrool) ways[size_t(Way::kCollision)] = &one.drool;
@@ -199,9 +209,20 @@ int main() {
             part->m_can_be_used = next(), armor->settle();
         } else if (what == "step") {
             armor->step(real());
+        } else if (what == "costs") {
+            part->m_electric_costs = next();
+        } else if (what == "blow") {
+            armor->struck(met[next()]->entity);
+        } else if (what == "counters") {
+            const CEntity& who = met[next()]->entity;
+            const bool came = next();
+            Hit hit;
+            hit.m_damage_name = StringId(kDamages[next()]);
+            armor->countered(who, came ? &hit : nullptr);
+        } else if (what == "reacted") {
+            answer = armor_had_reaction() ? "1" : "0";
         } else if (what == "hit" || what == "again" || what == "gives") {
             static const char* const kColliders[] = {"", "Body", "electrify", "Flame", "ShortFlame"};
-            static const char* const kDamages[] = {"", "fDamageAlphaDefault", "fDamageTsumuriAlternativeAcidDrool", "fDamageOfNobody"};
             Hit hit;
             Collider by;
             hit.m_damage = real();

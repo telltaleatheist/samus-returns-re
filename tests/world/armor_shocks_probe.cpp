@@ -135,6 +135,7 @@ int main() {
             }
             g_level_shapes = &level;
             if (what == "throws") one->ai.armor_throws(samus);
+            else if (what == "strikes") one->ai.m2CC = -1, one->ai.struck(samus), std::printf("blow %x\n", bits(one->ai.m2CC));
             else if (what == "pushes") one->ai.armor_pushes(samus, seconds, damage, touch);
             else one->ai.shocked(samus, seconds, damage, touch);
             g_level_shapes = nullptr;

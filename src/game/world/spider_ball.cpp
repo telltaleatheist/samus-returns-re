@@ -12,6 +12,7 @@
 #include "game/collision/space.h"
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
@@ -121,10 +122,9 @@ bool CMorphBallMovement::may_hold(const Touch& touch) const {
     return holds_what_is_new && !(kept_touch.m_collider && touch.m_collider && near(kept_touch.m_contact.m_normal, touch.m_contact.m_normal, 0.1f));
 }
 
-// Left out: that it doesn't while the Energy Shield was just hit (0x005A47DC).
 bool CMorphBallMovement::may_begin_to_hold(const Touch& touch) {
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
-    if (!touch.m_collider || !may_hold(touch) || !life || life->cannot_be_hurt() || !(touch.m_collider->m_layers & m1C8)) return false;
+    if (!touch.m_collider || !may_hold(touch) || !life || life->cannot_be_hurt() || armor_had_reaction() || !(touch.m_collider->m_layers & m1C8)) return false;
     return !in_its_way(touch).m_collider;
 }
 

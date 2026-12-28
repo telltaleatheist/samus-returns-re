@@ -236,7 +236,11 @@ void CEnemyMovement::take_step(float delta) {
     if (!entity || !entity->way(Way::kAnimation) || !its) return;   // FIX (A): without settings the original reads through null
     since_turn = canonical(since_turn + delta);
     way = asked_way, look = asked_look, how_much = asked_how_much;
-    if (!its->along_ground) return fly(delta);
+    if (!its->along_ground) {
+        fly(delta);
+        pushed_by_electric_blow = false;
+        return;
+    }
     auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
     if (!ai) return;                                     // FIX (A): the original reads through null
     if (!in_air && ai->m_path.lines() > 0) return step_on_path(delta, *ai);
@@ -613,6 +617,7 @@ void CEnemyMovement::move_through_level(StepFrame& frame) {
     options.m_rounds = static_cast<uint32_t>(its->collision_rounds);
     options.m_layers = options.m_pushing = options.m_pushing_last = stopping;
     options.m0C = its->stops_in_last_round ? 1 : 2;
+    if (pushed_by_electric_blow && options.m_rounds < 2) options.m_rounds = 2, options.m0C = 1;
     options.m_in_level = its->only_its_scenery;
     if (const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr; point && point->m_within)
         options.m_spaces[options.m_other_spaces++] = point->m_within.get();

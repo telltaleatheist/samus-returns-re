@@ -57,6 +57,7 @@ class CAttackComponent : public CComponent {
     virtual void end_attack();                                       // vtable +0x88. @ 0x002E6820
     // It hurts someone, whose collider that is; or their life says why it doesn't. vtable +0x94. @ 0x002E58C4
     virtual HitResult hurt(CEntity& who, Hit& hit, Collider* theirs);
+    StringId damage_name() const;                    // of its action or its settings, whatever it is that touches. In 0x00372264
     // Someone is touched: a hit is made of its settings and its action. whatever: also while nothing can hurt them. vtable +0x98. @ 0x002E63F8
     virtual HitResult touched(CEntity& who, const Touch& touch, Collider* theirs, bool whatever);
     // It has hurt someone: the action after that, by where its target is, and it may turn to them. Whether it plays one. vtable +0x9C. @ 0x002E46A0

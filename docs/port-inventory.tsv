@@ -6231,7 +6231,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
 00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.cpp CAIComponent::shocked	armor_shocks armor_shocks_in_play	
-00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
+00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::struck	armor_shocks	
 00255E24	4			900	enemies	high	file 900: between 00255B68 and 00255EFC			00255E28
 00255E28	128	8		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::pushed	melee_hits melee_in_play	
 00255EA8	76	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
@@ -9197,10 +9197,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00300978	68			128	sdk	high	Thumb code: only the libraries have any			
 003009BC	36	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp turned_off	abilities	
 003009E0	16			128	sdk	high	Thumb code: only the libraries have any			
-003009F0	824	36		128	samus	high	file 128: reads its variable 0070E1C8	src/game/world/ability_component.cpp CAbilityComponent::strike	melee melee_in_play samus_in_play	
+003009F0	824	36		128	samus	high	file 128: reads its variable 0070E1C8	src/game/world/ability_component.cpp CAbilityComponent::strike	melee melee_in_play samus_in_play electric_blow_in_play	
 00300D28	12	2		128	sdk	high	Thumb code: only the libraries have any			
 00300D34	268	16		128	samus	high	file 128: between 003009F0 and 00300E40			
-00300E40	600	72		128	samus	high	file 128: reads its variable 0070E1AC	src/game/world/ability_component.cpp CAbilityComponent::step_blow	melee melee_in_play samus_in_play	
+00300E40	600	72		128	samus	high	file 128: reads its variable 0070E1AC	src/game/world/ability_component.cpp CAbilityComponent::step_blow	melee melee_in_play samus_in_play electric_blow_in_play	
 00301098	32	8		128	sdk	high	Thumb code: only the libraries have any			
 003010B8	12	4		128	sdk	high	Thumb code: only the libraries have any			
 003010C4	24			128	samus	high	file 128: between 00300E40 and 003010DC			
@@ -9219,7 +9219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003017B8	56			128	sdk	high	same code as A Link Between Worlds 0010C180			
 003017F0	288	16		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::may_strike	melee melee_in_play samus_in_play	
 00301910	16	2		128	sdk	high	Thumb code: only the libraries have any			
-00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0	src/game/world/ability_component.cpp CAbilityComponent::keep_away	melee_hits melee_in_play	
+00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0	src/game/world/ability_component.cpp effect_of_blow	melee_hits melee_in_play electric_blow_in_play	
 00301AA0	20			128	sdk	high	Thumb code: only the libraries have any			
 00301AB4	76			128	sdk	high	Thumb code: only the libraries have any			
 00301B00	76			128	sdk	high	Thumb code: only the libraries have any			
@@ -9251,7 +9251,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00302D50	4			128	samus	high	file 128: between 00302A44 and 00302DFC			
 00302D54	60			128	sdk	high	Thumb code: only the libraries have any			
 00302D90	108	16		128	sdk	high	Thumb code: only the libraries have any			
-00302DFC	3196	252		128	samus	high	file 128: reads its variable 0077A6FC	src/game/world/ability_component.cpp CAbilityComponent::strike_one	melee_hits melee_in_play samus_in_play	
+00302DFC	3196	252		128	samus	high	file 128: reads its variable 0077A6FC	src/game/world/ability_component.cpp CAbilityComponent::strike_one	melee_hits melee_in_play samus_in_play electric_blow_in_play	
 00303A78	560	4		128	sdk	high	same code as A Link Between Worlds 001104E4	src/crt/arm_int.h		
 00303CA8	200	24		128	crt	high	called only by the C library			
 00303D70	40			128	crt	high	called only by the C library			
@@ -9259,7 +9259,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00303DD8	1008	102		128	crt	high	read: the printf engine			
 003041C8	772	16		128	samus	high	file 128: between 00302DFC and 00304884	src/game/world/ability_component.cpp CAbilityComponent::hit_thing	melee_hits frozen_in_play	
 003044CC	32			128	crt	high	called only by the C library			
-003044EC	444	32		128	samus	high	file 128: between 00302DFC and 00304884			
+003044EC	444	32		128	samus	high	file 128: between 00302DFC and 00304884	src/game/world/ability_component.cpp CAbilityComponent::show_where_it_reaches	melee_hits	
 003046A8	12			128	samus	high	file 128: between 00302DFC and 00304884			
 003046B4	28			128	sdk	high	Thumb code: only the libraries have any			003046D0
 003046D0	158			128	sdk	high	Thumb code: only the libraries have any			
@@ -9285,7 +9285,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00304FBC	28				sdk	high	Thumb code: only the libraries have any			
 00304FD8	76	16			sdk	high	Thumb code: only the libraries have any			
 00305024	40	2			sdk	high	Thumb code: only the libraries have any			
-0030504C	488	36		128	samus	high	file 128: reads its variable 0077A658			
+0030504C	488	36		128	samus	high	file 128: reads its variable 0077A658	src/game/world/ability_component.cpp CAbilityComponent::show_block	melee_hits	
 00305234	240	24			sdk	high	Thumb code: only the libraries have any			
 00305324	192	20		1190	sdk	high	Thumb code: only the libraries have any			
 003053E4	36				sdk	high	Thumb code: only the libraries have any			
@@ -9331,7 +9331,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030614C	12			128	sdk	high	Thumb code: only the libraries have any			
 00306158	20	6		128	sdk	high	Thumb code: only the libraries have any			
 0030616C	128	28		128	samus	high	file 128: between 003060D0 and 003061EC			
-003061EC	328	20		128	samus	high	class 0077A658: vtable			
+003061EC	328	20		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::happened	melee electric_blow_in_play	
 00306334	34			128	sdk	high	Thumb code: only the libraries have any			
 00306356	186	2		128	sdk	high	Thumb code: only the libraries have any			
 00306410	240	8		128	samus	high	file 128: between 003061EC and 00306860			
@@ -9342,7 +9342,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003065C8	72	12		128	sdk	high	Thumb code: only the libraries have any			
 00306610	264	12		128	sdk	high	Thumb code: only the libraries have any			
 00306718	72	2		128	sdk	high	Thumb code: only the libraries have any			
-00306760	56			128	samus	high	file 128: between 003061EC and 00306860			
+00306760	56			128	samus	high	file 128: between 003061EC and 00306860	src/game/world/ability_component.cpp CAbilityComponent::use_aeion	lightning_armor electric_blow_in_play	
 00306798	36	6		128	sdk	high	Thumb code: only the libraries have any			
 003067BC	128	6		128	sdk	high	Thumb code: only the libraries have any			
 0030683C	36			128	sdk	high	Thumb code: only the libraries have any			
@@ -9429,11 +9429,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308D14	448	8		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::answer	melee_hits melee_in_play	
 00308ED4	368	16		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp choose_any	abilities	
 00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0			
-003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::strikes_who_touches	lightning_armor_in_play	
+003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::strikes_who_touches	melee_hits lightning_armor_in_play	
 003092A0	504	28		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp release_button	abilities	
 00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play samus_in_play	
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
-003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
+003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840	src/game/world/ability_component.cpp CAbilityComponent::touches_with	melee_hits	
 00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
 003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play alpha_grip	
 00309B60	32	4		128	samus	high	class 0077A658: vtable			
@@ -10906,7 +10906,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00372218	40	4			enemies	weak	related code 0.75, strength 1.5: callers			
 00372240	32	4			enemies	weak	related code 0.60, strength 1.5: callers			
 00372260	4			129	samus	high	class 0077A768: vtable			
-00372264	388	28		129	samus	high	file 129: reads its variable 0077A788			
+00372264	388	28		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::countered	lightning_armor	
 003723E8	388	64		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::end_active	lightning_armor lightning_armor_in_play	
 0037256C	364	28		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::step_active	lightning_armor lightning_armor_in_play	
 003726D8	64		create	129	samus	high	class 0077A768: create			
@@ -10918,7 +10918,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00372E10	652	440	fields	129	samus	high	class 0077A768: fields	src/game/world/energy_shield.cpp CAbilityEnergyShield	lightning_armor lightning_armor_in_play	
 0037309C	396	20		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::stop_push	lightning_armor lightning_armor_in_play	
 00373228	456	32		129	samus	high	file 129: reads its variable 0077AE28	src/game/world/energy_shield.cpp CAbilityEnergyShield::show	lightning_armor_in_play	
-003733F0	264	8		129	samus	high	file 129: between 00373228 and 003734F8	src/game/world/energy_shield.cpp CAbilityEnergyShield::keep_off	lightning_armor lightning_armor_in_play	
+003733F0	264	8		129	samus	high	file 129: between 00373228 and 003734F8	src/game/world/energy_shield.cpp CAbilityEnergyShield::price_of_blow	lightning_armor lightning_armor_in_play	
 003734F8	388	36		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::stop_electrified	lightning_armor lightning_armor_in_play	
 0037367C	164	12		129	samus	high	file 129: reads its variable 0077A788	src/game/world/energy_shield.cpp CAbilityEnergyShield::cost	lightning_armor lightning_armor_in_play	
 00373720	8		create	129	samus	high	class 0077AD6C: create			
@@ -10928,7 +10928,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037A100	152	8		129	samus	high	file 129: reads its variable 0070E44C	src/game/world/energy_shield.cpp CAbilityEnergyShield::show_hit	lightning_armor_in_play	
 0037A198	180	76		129	samus	high	file 129: reads its variable 0077A788			
 0037A24C	332	8		129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.cpp CAbilityEnergyShield::step	lightning_armor lightning_armor_in_play	
-0037A398	368	12		129	samus	high	file 129: between 0037A24C and 0037A508			
+0037A398	368	12		129	samus	high	file 129: between 0037A24C and 0037A508	src/game/world/energy_shield.cpp CAbilityEnergyShield::struck	lightning_armor electric_blow_in_play	
 0037A508	1252	52		129	samus	high	file 129: reads its variable 0077AE08	src/game/world/energy_shield.cpp CAbilityEnergyShield::keep_off	lightning_armor lightning_armor_in_play	
 0037A9EC	172	20		129	samus	high	class 0077A768: constructor	src/game/world/energy_shield.h CAbilityEnergyShield	lightning_armor lightning_armor_in_play	
 0037AA98	16			129	samus	high	class 0077A768: vtable	src/game/world/energy_shield.h CAbilityEnergyShield	lightning_armor_in_play	
@@ -18329,7 +18329,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4754	12				lua	weak	related code 0.77, strength 1.5: callers			
 005A4760	104	4			unknown	none	no evidence	src/game/world/energy_shield.cpp armor_gives_back	lightning_armor lightning_armor_in_play	
 005A47C8	20	4			unknown	none	no evidence			
-005A47DC	180	12			samus	weak	related code 0.81, strength 2.1: callers			
+005A47DC	180	12			samus	weak	related code 0.81, strength 2.1: callers	src/game/world/energy_shield.cpp armor_had_reaction	lightning_armor	
 005A4890	12	4	returns constant		unknown	none	no evidence			
 005A489C	4			412	bosses	high	class 00785110: vtable			005A48A0
 005A48A0	260	8		399	bosses	high	class 007849F4: vtable	src/game/world/gamma_attacks.cpp CGammaAttack::may_be_chosen		
@@ -19012,7 +19012,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4BB4	12	4	returns constant	939	engine	high	class 0079C224: vtable			
 005B4BC0	12	4	returns constant	150	enemies	high	class 0077BE10: vtable	src/game/world/moheek_ai.h		
 005B4BCC	80	4			unknown	none	no evidence	src/game/world/collision_component.cpp CCollisionComponent::kind_of	attack	
-005B4C1C	800	24			samus	weak	related code 0.79, strength 1.8: callers	src/game/world/collision_component.cpp CCollisionComponent::test_shape	lightning_armor_in_play	
+005B4C1C	800	24			samus	weak	related code 0.79, strength 1.8: callers	src/game/world/collision_component.cpp CCollisionComponent::test_shape	shapes_and_bodies electric_blow_in_play	
 005B4F3C	100				unknown	none	no evidence	src/game/world/collision_component.cpp CCollisionComponent::find_kind	enemy_contacts	
 005B4FA0	64				unknown	none	no evidence			
 005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers			

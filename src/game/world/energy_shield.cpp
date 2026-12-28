@@ -21,6 +21,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/audio_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -60,9 +61,9 @@ Touch touch_of(const Hit& hit) {
 }
 
 // The number of the armor's that has that name; 1 when there is none. @ 0x005A4CDC
-float multiplier(const StringId& damage) {
+float multiplier(const StringId& damage, const char* of = "") {
     char name[256];
-    std::snprintf(name, sizeof name, "%sConsumptionMultiplier", damage.c_str());
+    std::snprintf(name, sizeof name, "%s%sConsumptionMultiplier", damage.c_str(), of);
     const CTunableAbilityEnergyShield& numbers = CTunableAbilityEnergyShield::s_tunable;
     const Field* const field = numbers.get_class()->field(StringId(name));
     if (!field) return 1;
@@ -94,6 +95,11 @@ bool armor_gives_back(const CEntity& who, const Hit& hit) {
     if (!g_game || game_entities().m_player.get() != &who) return false;
     const CAbilityEnergyShield* const armor = lightning_armor_of_player();
     return armor && armor->shields(hit);
+}
+
+bool armor_had_reaction() {
+    const CAbilityEnergyShield* const armor = lightning_armor_of_player();
+    return armor && armor->had_reaction();
 }
 
 Color CAbilityEnergyShield::color() const { return {0, 1, 0.1f, 1}; }
@@ -237,6 +243,30 @@ float CAbilityEnergyShield::price_of(const Hit& hit) const {
 }
 
 // Left out: that a reserve of Aeion counts too (0x005BD534).
+float CAbilityEnergyShield::price_of_blow(const StringId& damage) const {
+    const float price = CTunableAbilityEnergyShield::s_tunable.default_impact_consumption;
+    if (!m_part->m_electric_costs) return 0;
+    return damage.empty() ? price : canonical(price * multiplier(damage, "ElectricMelee"));
+}
+
+void CAbilityEnergyShield::struck(CEntity& who) {
+    StringId damage;
+    if (const auto* const attacks = dynamic_cast<const CAttackComponent*>(who.way(Way::kAttack))) damage = attacks->damage_name();
+    else if (const auto* const flies = dynamic_cast<const CWeaponMovement*>(who.way(Way::kMovement)))
+        if (const auto* const its = dynamic_cast<const CCharClassWeaponMovement*>(flies->settings)) damage = StringId(its->damage_name());   // FIX (A): the original reads settings through null
+    if (const float price = canonical(suit_factor(whose(), 0) * price_of_blow(damage)); price > 0) m_part->use_aeion(price);
+    m_hit_by = EntityHandle(&who), m_hit_at = g_game->m_game_time;
+}
+
+void CAbilityEnergyShield::countered(const CEntity& who, const Hit* hit) {
+    StringId damage;
+    if (hit) damage = hit->m_damage_name;
+    else if (const auto* const attacks = dynamic_cast<const CAttackComponent*>(who.way(Way::kAttack))) damage = attacks->damage_name();
+    if (m_part->m_electric_costs) m_part->use_aeion(price_of_blow(damage));
+}
+
+bool CAbilityEnergyShield::had_reaction() const { return seconds_since(m_reaction_at) < kReactsAgainAfter; }
+
 void CAbilityEnergyShield::cost(Hit& hit, float aeion) {
     if (!(aeion > 0)) {
         hit.m_damage = 0;

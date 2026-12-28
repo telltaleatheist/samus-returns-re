@@ -151,7 +151,7 @@ const std::vector<Part> kParts = {
         one.m_damage = 30, one.m_by = it;
         const float before = aeion();
         if (lightning_armor_of_player()->keep_off(one) != HitResult::kCannotBeHurt) return false;   // out of the blow's reach: then the armor pushes it
-        check(aeion() == before, "a blow under way strikes who hits her, and then the hit doesn't even cost Aeion");
+        check(aeion() == before - 50, "a blow under way strikes who hits her, and then the hit costs no Aeion, only the blow does");
         return true;
     }},
     {"thorns", 400, [](uint32_t since) {

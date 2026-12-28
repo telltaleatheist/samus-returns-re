@@ -9,12 +9,14 @@
 #include "game/world/ai_component.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
 struct Hit;
 enum class HitResult : int32_t;
 
+class CAbilityEnergyShield;
 class EightTouches;
 
 // What the actor file says of it. vtable 0x006DB0DC
@@ -49,6 +51,7 @@ class CAbilityComponent : public CComponent {
     void level_changed() override;                                   // @ 0x00306978
     void turned_off() override;                                      // @ 0x003009BC
     void step(float delta) override;                                 // @ 0x00309840
+    void happened(int16_t kind, NamedValues& with);                  // in an action: 28, the trail of the blow. vtable +0x74. @ 0x003061EC
     int32_t call(FunctionCall& given) override;                      // "AddAbility". @ 0x00309B9C
 
     // By name, for scripts.
@@ -77,7 +80,7 @@ class CAbilityComponent : public CComponent {
     bool strikes_who_touches(CEntity& who);                          // with the blow under way, if that one touches its collider. @ 0x003090D8
     // A blow in time against an attack that says "Attack Fail Action": whether this one is, and what comes of it. @ 0x005ACD34; 0x00307B88, for a hit by way of 0x00307B78
     bool counters(CEntity& who, const Collider* its) const;
-    void counter(CEntity& who);
+    void counter(CEntity& who, const Hit* hit = nullptr);            // `hit`: of theirs, if one came
 
     std::vector<std::unique_ptr<CAbility>> m_abilities;   // +0x30
     CAbility* m_chosen = nullptr;                    // +0x48
@@ -91,7 +94,8 @@ class CAbilityComponent : public CComponent {
     bool m_can_be_used = true;                       // +0x86, the abilities now
     bool m_begun = false;                            // +0x87, a blow whose action goes on
     float m_seconds = 0x1.fffffep127f;               // +0x88, since it began
-    uint32_t m_blow = 0;                             // +0x8C: 1 a blow, 2 an electric one, which is an ability's; 0 none
+    enum : uint32_t { kNoBlow, kPlainBlow, kElectricBlow };
+    uint32_t m_blow = kNoBlow;                       // +0x8C, the one under way, electric with the Lightning Armor on
     float m_struck_at = -1;                          // +0x90, the game's time. kAgainAtOnce: the next one waits for nothing
     float m_struck_angle = 0;                        // +0x94, hers about y as it began
     bool m_waits = false;                            // +0x98, the button was pressed when she couldn't: she does as soon as she can
@@ -125,6 +129,14 @@ class CAbilityComponent : public CComponent {
     void throw_back(CEntity& who);                                   // a blow in time does. @ 0x00301E04
     void keep_away(CEntity& who, bool in_time);                      // as far as her collider reaches, with the blow's effect. In 0x00302DFC
     void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
+    // Who touches the collider of such a blow while she strikes: that collider, or null. @ 0x003096A0
+    Collider* touches_with(CEntity& who, uint32_t blow, Touch* touch = nullptr) const;
+    CAbilityEnergyShield* armor() const;                             // null: she can't have it
+    uint32_t kinds_of_blow() const;                                  // a DamageSource for each
+    void call_script(const char* function, CScriptComponent::Values values = {}) const;   // of hers, which sounds
+    void show_trail(bool on, bool end) const;                        // of the blow, and what comes at its end
+    void show_where_it_reaches(const CEntity& who) const;            // @ 0x003044EC
+    void show_block(const Touch& touch) const;                       // @ 0x0030504C
     bool blocks(const Hit& hit) const;                               // @ 0x005AD58C
     void aim_at(CEntity& who);                                       // from now on, with a full charge for her gun at once
     void follow_up(CEntity& who);                                    // her own action after a blow in time. In 0x00302DFC

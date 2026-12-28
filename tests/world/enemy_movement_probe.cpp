@@ -388,6 +388,11 @@ int main() {
             if (navigation) navigation->entity = entity.get(), navigation->pre_begin_play(), const_cast<NavigationMode*>(navigation->mode())->m_place = three();
         } else if (what == "how") {              // what else counts: more speed, half of what falls, the tree's word on a turn, whether it is stopped, and limits
             its->m80 = next(), animation->m_tree->m149 = next(), its->is_limited = next(), its->added = three(), its->more_speed = three();
+        } else if (what == "electric") {         // whether a blow with the Lightning Armor on pushed it, and from now on
+            std::printf("electric %d\n.\n", its->pushed_by_electric_blow);
+            its->pushed_by_electric_blow = next();
+            std::fflush(stdout);
+            continue;
         } else if (what == "pre_begin_play") {
             its->pre_begin_play();
         } else if (what == "begin_play") {

@@ -478,7 +478,7 @@ In Area 1 it climbs the shaft to the last save station: up the left wall, along 
 - **Dust** (in 0x33AE60) lies where it touches while it goes along a surface at half its rolling speed or more. **Drops of oil** (0x33F2DC, in 0x3432AC) do the same on oil, another kind of them as it slides back.
 - **A puff** as it takes hold after the air, half as large, of dust or of oil (in 0x341EC8), and **a splash** as it comes to oil that it can't hold on to (0x34034C).
 
-**Left out:** the boost, way 3; that it doesn't hold while the Energy Shield was just hit (0x5A47DC); that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
+**Left out:** the boost, way 3; that the hits of one boss, of the class `CManicMinerBotAIComponent`, throw it off
 walls too (0x34093C), and that a bomb does nothing on a part named as that one's stunned head (0x5B23C0); the game's +0x130, the Energy Shield's state, which forbids it; and the game's +0x144, which does too and wasn't looked into.
 
 

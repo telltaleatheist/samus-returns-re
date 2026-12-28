@@ -12,6 +12,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/world/audio_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/energy_shield.h"
 #include "game/world/entity.h"
 #include "game/world/fx_component.h"
 #include "game/world/life_component.h"
@@ -41,10 +42,10 @@ void CMorphBallMovement::show_part_of_spider(bool shown) const {
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) model->show_part(kPart, shown);
 }
 
-// Left out: that it doesn't while the Energy Shield was just hit (0x005A47DC) or is on (the game's +0x130), nor just after the boost (+0x43C).
+// Left out: that it doesn't while the Energy Shield is on (the game's +0x130), nor just after the boost (+0x43C).
 void CMorphBallMovement::look_like_spider(bool on, bool flashes) {
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
-    if (m_is_spider == on || (was_thrown_now && !on) || !has_spider_ball() || (life && life->cannot_be_hurt())) return;
+    if (m_is_spider == on || (was_thrown_now && !on) || !has_spider_ball() || (life && life->cannot_be_hurt()) || armor_had_reaction()) return;
     m_is_spider = on;
     spider_seconds = 0;
     show_part_of_spider(on);

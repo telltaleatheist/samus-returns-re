@@ -213,6 +213,7 @@ class CAIComponent : public CComponent {
     virtual void armor_pushes(CEntity& by, float seconds, float damage, const Touch& touch) { push(by), shocked(by, seconds, damage, touch); }
     virtual void armor_throws(CEntity& by);
     virtual void shocked(CEntity& by, float seconds, float damage, const Touch& touch);
+    virtual void struck(CEntity& by) { struck_away(by), m2CC = 0; }   // a blow that hits it. vtable +0xE8. @ 0x00255E08
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     virtual void countered(CEntity& /*by*/) {}                       // a blow ended its attack. vtable +0x13C. @ 0x00255AC8
     // Whether the player may take hold of it in that way, once it is countered. vtable +0xD4, and +0xD0, which is asked too when she shoots at it. @ 0x005A2B70, 0x005A3058

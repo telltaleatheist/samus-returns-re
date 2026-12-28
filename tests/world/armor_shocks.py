@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What the Lightning Armor does to a creature that touches Samus, ours (src/game/world/ai_component.h) against the original's: that it is pushed (0x25803C), thrown away (0x2560D4 with 0x2560EC) or
-shocked (0x255CE8), and how long it stays electrified (0x2592F8). Drawn places and speeds, floors near and far, and actions that it has or hasn't. After each the hit it takes, the actions that
+shocked (0x255CE8), what a blow in time does to one that takes a hit (0x255E08), and how long it stays electrified (0x2592F8). Drawn places and speeds, floors near and far, and actions that it has or hasn't. After each the hit it takes, the actions that
 begin, its movement, how it is turned and its times are compared.
 
 Stood in for: the action's tags (0x1ED38C), the start of an action (0x1E1FF8), the floor that the space finds (0x1BD84C, by its height), what it does as it leaves the ground (its movement's vtable
@@ -110,6 +110,10 @@ class Original:
             uc.reg_write(S0 + 1, s1)
             if what == "throws":
                 guest.call(0x2560D4, self.ai, self.her)
+            elif what == "strikes":
+                guest.put(self.ai + 0x2CC, bits(-1))
+                guest.call(0x255E08, self.ai, self.her)
+                out.append(f"blow {word(self.ai + 0x2CC):x}")
             else:
                 guest.call(0x25803C if what == "pushes" else 0x255CE8, self.ai, self.her, at)
         lines = out[:]
@@ -121,7 +125,7 @@ class Original:
 def request(rng):
     a, near = rng.choice, lambda size: rng.uniform(-size, size)      # noqa: E731
     how = sum(1 << i for i, chance in enumerate((0.2, 0.2, 0.7, 0.05, 0.1, 0.1, 0.1, 0.5, 0.3)) if rng.random() < chance)
-    what = a(("pushes", "throws", "throws", "throws", "shocks", "shocks", "for"))
+    what = a(("pushes", "throws", "throws", "throws", "strikes", "shocks", "shocks", "for"))
     seconds = bits(a((0, 0.25, 0.25, 0.1, -1, 0.5)))
     if what == "for":
         return what, how, 0, seconds, 0

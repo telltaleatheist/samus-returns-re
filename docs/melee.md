@@ -59,6 +59,24 @@ A hit that comes from someone while she strikes asks the blow first (0x3099DC, f
 Then she loses no energy, isn't thrown back and doesn't turn, and nothing keeps the next hit off her. The blow ends, and strikes who hit her as if it had touched them (0x308D14): a hornoad that jumps into it is thrown back. A hit against which
 nothing helps (`Hit::m_whatever`) goes through.
 
+## The electric blow
+
+With the Lightning Armor on as it begins ([abilities.md](abilities.md)), a blow is an electric one to its end (`m_blow` is 2, not 1; 0x3009F0), also if the armor goes off meanwhile.
+
+- **It reaches twice as far:** 320 to each side of her instead of 160, by a collider of its own, "ElectricMelee".
+- **It clears more:** its hit is of two kinds, melee and electric melee (0x80000800). The electric mines of the Alphas and Gammas, Arachnus' splashes of fire and the balls of fire that some wallfires and Zetas throw are open to the second and not to the first, so a plain blow goes
+  through them. A drivel's drop and a hornoad's spit are open to both. To a creature it does what a plain one does.
+- **It costs Aeion** for each that it pushes, throws back, hits or counters (0x37A398, 0x372264): `default_impact_consumption`, 50, times a number that the attack of that one may have for it, and, but for a counter, times the suit's. A blow at nothing costs nothing. Who was struck can't hit her for a tenth of a second.
+- **One that it pushed** goes on in another direction once at least when something stops it (+0x3DC of its movement, [enemy-movement.md](enemy-movement.md)), if it flies.
+- **One that blocks**, which the plain blow's collider doesn't touch (0x3096A0), only has lightning at where the blow's reach ends (0x3044EC); she isn't stopped.
+- **The effects** are others: the trail, what is seen where it hits (0x301920), and at her cannon as it is blocked.
+
+## The trail, and what sounds
+
+The action itself switches the trail (0x3061EC, its event 28, with "EnabledFX": 1 the trail, 2 its end, 0 neither), and both are off as the blow ends. They are the effects "meleetrail" and "meleetrailend" of hers, or "meleetrailelectric" and
+"meleetrailendelectric". What stops her blow shows "block" or "energyblock" at her cannon (0x30504C), the second pointing back from there. The sounds are her script's: "OnElectricMeleeStart", "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact",
+"OnMeleeAttackBlocked", which is told whether that one is frozen, and "OnShieldSynchronizedBlock" for a counter.
+
 ## A counter against a boss
 
 A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", and a blow in time ends that (0x5ACD34 says whether, 0x307B88 does it). It comes to the same whether the blow touches it or it touches her while she strikes.
@@ -70,13 +88,9 @@ A boss isn't thrown back. Its attack's action has the tag "Attack Fail Action", 
 
 ## Not ported yet
 
-- **A creature that isn't frozen and takes a hit** instead of being pushed (its AI's vtable +0xE8, 0x255E08 with 0x2560EC, and +0xF4, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
+- That a creature that takes a hit instead of being pushed is brought to a height that fits her blow (0x258418, 0x345DB4). The rest of it is there (its AI's vtable +0xE8, 0x255E08): it is thrown away as by the armor.
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
-- **Of a counter against a boss:** what the Energy Shield does besides (0x372264), and the script "OnShieldSynchronizedBlock".
-- **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
-  "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394).
-- **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **As the ball during the Spider Ball's boost** she can't strike (its +0x284 at 3): the boost isn't ported. While it holds on to a wall (2) she can't either, and that is asked; on oil and on something that turns she may.
 
-Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, and by `melee_in_play`, in the first level.
+Checked by `countered`, against the original's answer whether it counters a boss, where that puts the boss and whether she can hold it then, by `alpha_grip`, in play against the first Metroid, by `melee`, against the original's whole step, by `melee_hits`, against the original's strike, plain and electric, and with whom it strikes that touches her armor (0x3090D8), by `shapes_and_bodies`, against how the original finds what a collider touches (0x5B4C1C), by `lightning_armor`, for what the electric one costs, and by `melee_in_play` and `electric_blow_in_play`, in the first level and in Areas 1 and 2. That a trail starts anew each time it is switched is only read, not compared, and so is where her cannon is as a blow is blocked.

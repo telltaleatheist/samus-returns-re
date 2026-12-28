@@ -344,6 +344,56 @@ void CAbilityComponent::step_button(float delta) {
 
 // --- the blow ---
 
+namespace {
+
+const StringId& blow_collider(uint32_t blow) {
+    static const StringId kPlain("Melee"), kElectric("ElectricMelee");
+    return blow == CAbilityComponent::kElectricBlow ? kElectric : kPlain;
+}
+
+// @ 0x00301920
+const StringId& effect_of_blow(uint32_t blow, bool in_time) {
+    static const StringId kNames[2][2] = {{StringId("system/fx/hits/melee.bcptl"), StringId("system/fx/hits/meleesuc.bcptl")},
+                                          {StringId("system/fx/generic/energyblock.bcptl"), StringId("system/fx/generic/energyblocksuc.bcptl")}};
+    return kNames[blow == CAbilityComponent::kElectricBlow][in_time];
+}
+
+float reach_of(Collider& hers) {
+    if (hers.m_bounds_are_old) hers.find_bounds();
+    const float wide = hers.m_bounds.most.x - hers.m_bounds.least.x, high = hers.m_bounds.most.y - hers.m_bounds.least.y;
+    return (wide > high ? wide : high) * 0.5f;
+}
+
+}  // namespace
+
+CAbilityEnergyShield* CAbilityComponent::armor() const {
+    static const StringId kArmor("EnergyShield");
+    return dynamic_cast<CAbilityEnergyShield*>(ability(kArmor));
+}
+
+uint32_t CAbilityComponent::kinds_of_blow() const { return m_blow == kElectricBlow ? kMelee | kElectricMelee : uint32_t(kMelee); }
+
+void CAbilityComponent::call_script(const char* function, CScriptComponent::Values values) const {
+    if (auto* const script = dynamic_cast<CScriptComponent*>(entity->way(Way::kScript))) script->call_own(function, values);
+}
+
+void CAbilityComponent::show_trail(bool on, bool end) const {
+    static const StringId kTrail("meleetrail"), kEnd("meleetrailend"), kElectricTrail("meleetrailelectric"), kElectricEnd("meleetrailendelectric");
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (!effects) return;
+    const bool electric = m_blow == kElectricBlow;
+    effects->enable(electric ? kElectricTrail : kTrail, on, true);
+    effects->enable(electric ? kElectricEnd : kEnd, end, true);
+}
+
+void CAbilityComponent::happened(int16_t kind, NamedValues& with) {
+    static const StringId kEnabled("EnabledFX");
+    if (kind != 28) return;                          // 38 comes here, too, and does nothing
+    int32_t which = 0;
+    with.get(kEnabled.hash(), &which);
+    show_trail((which & 0xFF) == 1, (which & 0xFF) == 2);
+}
+
 // As the ball she needs room to stand up, and doesn't strike from what it holds on to. Left out: nor during its boost (+0x284 at 3).
 bool CAbilityComponent::may_strike() {
     bool may = true;
@@ -358,7 +408,7 @@ bool CAbilityComponent::may_strike() {
     return false;
 }
 
-// Left out: an electric blow, which one of the abilities makes of it, with its script "OnElectricMeleeStart"; and that the Grapple Beam lets go (0x002C8394).
+// With the Lightning Armor on it is an electric one. Left out: that the Grapple Beam lets go (0x002C8394).
 void CAbilityComponent::strike() {
     if (!plays_samus()) {
         ask_for_samus(*g_game, true, false, StandsUp::kUpright, StringId(), true);
@@ -367,7 +417,9 @@ void CAbilityComponent::strike() {
     }
     m_waits = false;
     if (!start_action_of_blow()) return;
-    m_blow = 1;
+    const CAbilityEnergyShield* const shield = armor();
+    m_blow = shield && shield->state() == CAbility::kActive ? kElectricBlow : kPlainBlow;
+    if (m_blow == kElectricBlow) call_script("OnElectricMeleeStart");
     mark(true);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->end_charge(false);
     if (const auto* const movement = dynamic_cast<const CSamusMovement*>(entity->way(Way::kSamusMovement))) {
@@ -398,15 +450,15 @@ bool CAbilityComponent::start_action_of_blow() {
     return start_action(*entity, name, flags);
 }
 
-// Left out: the Aeion that it costs (0x003BC088), by the game's own numbers none.
+// It costs Aeion by itself, too, but by the game's own numbers none.
 void CAbilityComponent::mark(bool begun) {
     if (m_begun == begun) return;
     m_begun = begun;
-    if (begun) m_seconds = 0;
+    if (begun) m_seconds = 0, use_aeion(CTunableAbilityComponent::s_tunable.energy_used_on_block);
     else if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->as_in_file();
 }
 
-// In the air a blow ends when she turns round. Left out: its trail (the effects "meleetrail" and "meleetrailend").
+// In the air a blow ends when she turns round.
 void CAbilityComponent::step_blow(float delta) {
     bool strikes = action_has(*entity, "Melee");
     if (m_begun && !strikes) mark(false);
@@ -420,8 +472,9 @@ void CAbilityComponent::step_blow(float delta) {
         }
     }
     if (m_blow == 0) return;
-    if (strikes) strike_touched();
-    else m_blow = 0;
+    if (strikes) return strike_touched();
+    show_trail(false, false);
+    m_blow = 0;
 }
 
 void CAbilityComponent::strike_touched() {
@@ -429,7 +482,7 @@ void CAbilityComponent::strike_touched() {
     const ActionCall::Span* const tag = action_tag(*entity, "Melee Damage");
     if (!tag || !tag->arguments || !tag->arguments->get(name_hash("CheckCollider"), &checks) || !checks) return;
     auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
-    Collider* const hers = colliders ? colliders->find(StringId("Melee")) : nullptr;
+    Collider* const hers = colliders ? colliders->find(blow_collider(m_blow)) : nullptr;
     if (!hers || !hers->m_shape || !g_level_shapes) return;   // FIX (A): the original reads a shape and a level through null
     EightTouches touches;
     if (g_level_shapes->m_space.test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &touches)) strike_all(*hers, touches);
@@ -468,7 +521,7 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
     return !only_ahead || !crt::lt_or_nan(crt::canonical(to.x * (left ? -1.0f : 1.0f) + to.y * 0 + to.z * 0), 0);
 }
 
-// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: swarms, an electric blow, and the scripts that sound (0x0020F0F0).
+// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: swarms.
 Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") && !is_frozen(who)) return Struck::kNothing;
@@ -480,31 +533,42 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& 
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
     Struck does = ai && ai->own() ? ai->own()->struck(who) : Struck::kNothing;
     if (does == Struck::kNothing)
-        if (const auto* const thing = dynamic_cast<const CItemLifeComponent*>(life_of(who)); thing && thing->m_open_to & kMelee) does = Struck::kImpact;
+        if (const auto* const thing = dynamic_cast<const CItemLifeComponent*>(life_of(who)); thing && thing->m_open_to & kinds_of_blow()) does = Struck::kImpact;
     switch (does) {
         case Struck::kPushed:
+            call_script("OnMeleeAttackPush");
             if (ai) ai->pushed(*entity);
+            if (CAbilityEnergyShield* const shield = armor(); shield && shield->state() == CAbility::kActive) shield->struck(who);
             keep_away(who, false);
             break;
         case Struck::kCrazy:
+            call_script("OnMeleeAttackCrazy");
             throw_back(who);
+            if (CAbilityEnergyShield* const shield = armor(); shield && m_blow == kElectricBlow) shield->struck(who);
             m_struck_at = kAgainAtOnce;
             keep_away(who, true);
             follow_up(who);
             break;
-        case Struck::kImpact: hit_thing(who, hers, touch); break;
+        case Struck::kImpact:
+            call_script("OnMeleeAttackImpact");
+            hit_thing(who, hers, touch);
+            break;
         case Struck::kBlocked:
             if (const auto* const aim = dynamic_cast<const CAimComponent*>(entity->way(Way::kAim)); !aim || aim->m_locked_on) break;
-            start_action(*entity, action_has(*entity, "Hang") ? "meleehangfail" : "meleefail", kOnlyAfter);
+            if (m_blow == kElectricBlow && !touches_with(who, kPlainBlow)) {   // the lightning alone reaches it
+                show_where_it_reaches(who);
+                break;
+            }
+            call_script("OnMeleeAttackBlocked", {is_frozen(who)});
+            if (start_action(*entity, action_has(*entity, "Hang") ? "meleehangfail" : "meleefail", kOnlyAfter)) show_block(touch);
             if (ai) ai->blocked(*entity);
             break;
-        case Struck::kNothing:
+        case Struck::kNothing: call_script("OnMeleeAttack"); break;
         case Struck::kCountered: break;
     }
     return does;
 }
 
-// Left out: what an electric blow does besides (0x0037A398).
 void CAbilityComponent::throw_back(CEntity& who) {
     if (!who.way(Way::kAnimation) || action_has(who, "Ignore Crazy")) return;
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
@@ -527,20 +591,54 @@ void CAbilityComponent::throw_back(CEntity& who) {
     if (of_no_side) who.place.take_angles(movement->angles_on_path()), who.was_turned = true;
 }
 
+void CAbilityComponent::show_where_it_reaches(const CEntity& who) const {
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    Collider* const hers = colliders ? colliders->find(blow_collider(m_blow)) : nullptr;
+    const float reach = hers ? reach_of(*hers) : 0;
+    if (!(reach > 0)) return;
+    const auto part = [](float x) { return crt::canonical(x); };
+    const Vector3 from = entity->place.place(), its = who.place.place();
+    const Vector3 far{part(its.x - from.x), part(its.y - from.y), part(its.z - from.z)};
+    const float share = 1.0f / (std::sqrt(part(part(part(far.x * far.x) + part(far.y * far.y)) + part(far.z * far.z))) + 0x1.a36e2ep-14f);
+    const Vector3 way{part(far.x * share), part(far.y * share), part(far.z * share)};
+    const Vector3 at{part(from.x + part(way.x * reach)), part(from.y + part(way.y * reach)), part(from.z + part(way.z * reach))};
+    shared_effects().fire(effect_of_blow(m_blow, false), at, {0, 0, crt::f32_atan2(way.y, way.x)}, who.drift_factor, {1, 1, 1});
+}
+
+// At her cannon, whatever stopped the blow.
+void CAbilityComponent::show_block(const Touch& touch) const {
+    static const StringId kPlain("system/fx/generic/block.bcptl"), kElectric("system/fx/generic/energyblock.bcptl"), kCannon("DC_Shot");
+    CComponent* const model = entity->way(Way::kModelUpdater);
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    Matrix cannon;
+    if (!drawn || !drawn->joint_place(kCannon, cannon)) cannon = {};
+    float angle = 0;
+    if (m_blow == kElectricBlow) {
+        const auto part = [](float x) { return crt::canonical(x); };
+        const Contact& its = touch.m_contact;
+        Vector3 back{-its.m_toward.x, -its.m_toward.y, 0};
+        if (!(its.m_says & Contact::kToward)) {
+            const Vector3 from = entity->place.place(), far{part(its.m_at.x - from.x), part(its.m_at.y - from.y), part(its.m_at.z - from.z)};
+            const float length = std::sqrt(part(part(part(far.x * far.x) + part(far.y * far.y)) + part(far.z * far.z)));
+            const float one = plane::whole(length) > 0x34000000 ? part(1.0f / length) : 0.0f;
+            back = one > 0 ? Vector3{part(-far.x * one), part(-far.y * one), 0} : Vector3{0, 0, 0};
+        }
+        angle = crt::f32_atan2(back.y, back.x);
+    }
+    shared_effects().fire(m_blow == kElectricBlow ? kElectric : kPlain, {cannon.rows[0][3], cannon.rows[1][3], cannon.rows[2][3]}, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
+}
+
 // One that stands on the ground stays at its height, its foot where the round about her ends. Nobody is drawn nearer. The effect points to where it goes from there.
 void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
     auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
-    Collider* const hers = colliders ? colliders->find(StringId("Melee")) : nullptr;
+    Collider* const hers = colliders ? colliders->find(blow_collider(m_blow)) : nullptr;
     if (!hers) return;
     constexpr float kSeconds = 0x1.eb851ep-6f;           // 0.03
-    // The names are 0x00301920's.
-    static const StringId kHit("system/fx/hits/melee.bcptl"), kHitInTime("system/fx/hits/meleesuc.bcptl"), kRoot("C01_Master_SKN");
+    static const StringId kRoot("C01_Master_SKN");
     const auto part = [](float x) { return crt::canonical(x); };
     const auto between = [&](const Vector3& a, const Vector3& b) { return Vector3{part(b.x - a.x), part(b.y - a.y), part(b.z - a.z)}; };
     const auto squared = [&](const Vector3& of) { return part(part(part(of.x * of.x) + part(of.y * of.y)) + part(of.z * of.z)); };
-    if (hers->m_bounds_are_old) hers->find_bounds();
-    const float wide = hers->m_bounds.most.x - hers->m_bounds.least.x, high = hers->m_bounds.most.y - hers->m_bounds.least.y;
-    const float reach = (wide > high ? wide : high) * 0.5f;
+    const float reach = reach_of(*hers);
     if (!(reach > 0)) return;
     const Vector3 from = entity->place.place(), its = who.place.place(), far = between(from, its);
     const float share = 1.0f / (std::sqrt(squared(far)) + 0x1.a36e2ep-14f);
@@ -556,6 +654,7 @@ void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
         }
         if (squared(between(from, to)) < squared(far)) to = its;
         movement->push_to(to, kSeconds);
+        if (m_blow == kElectricBlow) movement->pushed_by_electric_blow = true;
         at.y = its.y;
         if (Vector3 root{0, 0, 0}; model && place_of_joint(who, kRoot, &root)) at.y = root.y;
         Vector3 goes = between(at, to);
@@ -568,7 +667,7 @@ void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
             angle = crt::f32_atan2(part(goes.y * one), part(goes.x * one));
         }
     }
-    shared_effects().fire(in_time ? kHitInTime : kHit, at, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
+    shared_effects().fire(effect_of_blow(m_blow, in_time), at, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
 }
 
 void CAbilityComponent::follow_up(CEntity& who) {
@@ -593,20 +692,27 @@ void CAbilityComponent::aim_at(CEntity& who) {
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && gun->mB0 != FireKind::kThree) gun->fill_charge();
 }
 
-// What is frozen loses all the life that it has. Left out: a creature that isn't (its AI's vtable +0xE8, 0x00255E08), and a swarm.
+// What is frozen loses all the life that it has, and a creature that isn't is thrown away. Left out: a swarm.
 void CAbilityComponent::hit_thing(CEntity& who, Collider* hers, const Touch& touch) {
     const bool frozen = is_frozen(who);
     CLifeComponent* const its = life_of(who);
-    if (!its || (!frozen && (who.way(Way::kAI) || !dynamic_cast<const CItemLifeComponent*>(its)))) return;
+    CAbilityEnergyShield* const shield = m_blow == kElectricBlow ? armor() : nullptr;
+    auto* const ai = frozen ? nullptr : dynamic_cast<CAIComponent*>(who.way(Way::kAI));
+    if (ai) ai->struck(*entity);
+    if (ai || !its || (!frozen && !dynamic_cast<const CItemLifeComponent*>(its))) {
+        if (shield) shield->struck(who);
+        return;
+    }
     Hit hit;
     hit.m_damage = frozen ? its->life() : 1000.0f;
     hit.m_by = entity;
-    hit.m_kinds = kMelee;
+    hit.m_kinds = kinds_of_blow();
     hit.m_touched = touch.m_collider.get();
     hit.m_edge = touch.m_edge;
     hit.m_contact = touch.m_contact;
     hit.m_by_collider = hers;
     its->hit(hit);
+    if (shield) shield->struck(who);
 }
 
 // It is early enough for a time that the action gives, or that of her own numbers. The action may say which of the creature's colliders she has to meet.
@@ -635,9 +741,10 @@ bool CAbilityComponent::counters(CEntity& who, const Collider* its) const {
     return false;
 }
 
-// Left out: what the Energy Shield does besides (0x00372264), and the script that sounds ("OnShieldSynchronizedBlock"). For one that isn't a boss the original has time go slower; none comes here.
-void CAbilityComponent::counter(CEntity& who) {
+// For one that isn't a boss the original has time go slower; none comes here.
+void CAbilityComponent::counter(CEntity& who, const Hit* hit) {
     static const StringId kInTime("blocksync");
+    if (CAbilityEnergyShield* const shield = armor(); shield && m_blow == kElectricBlow) shield->countered(who, hit);
     CGrabComponent* const its = grab_of(who);
     const Grab* const kind = its ? its->kind_for(*entity) : nullptr;
     if (kind) its->be_ready_for(*entity);
@@ -646,6 +753,7 @@ void CAbilityComponent::counter(CEntity& who) {
     if (hangs || (moves && !moves->in_air)) start_action(*entity, hangs ? "blockhang" : "block", kOnlyAfter);
     if (auto* const attacks = dynamic_cast<CAttackComponent*>(who.way(Way::kAttack))) attacks->countered(*entity, kind);
     if (const auto* const any = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement)); !any || !any->in_air) aim_at(who);
+    call_script("OnShieldSynchronizedBlock");
     if (const float now = g_game->m_game_time; plane::whole(crt::canonical(now - m_shown_at)) > 0x3E800000) {   // 0.25
         if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->play_to_end(m_block_effect);
         m_shown_at = now;
@@ -667,18 +775,25 @@ HitResult CAbilityComponent::keeps_off(Hit& hit) {
     return armor ? armor->keep_off(hit) : HitResult::kNothing;
 }
 
-bool CAbilityComponent::strikes_who_touches(CEntity& who) {
-    static const StringId kBlow("Melee"), kElectric("ElectricMelee");
+// FIX (A): the original reads the shape through null.
+Collider* CAbilityComponent::touches_with(CEntity& who, uint32_t blow, Touch* touch) const {
     auto* const his = dynamic_cast<CCollisionComponent*>(who.way(Way::kCollision));
     bool checks = false;
     const ActionCall::Span* const tag = his ? action_tag(*entity, "Melee Damage") : nullptr;
-    if (!tag || !tag->arguments || !tag->arguments->get(name_hash("CheckCollider"), &checks) || !checks) return false;
+    if (!tag || !tag->arguments || !tag->arguments->get(name_hash("CheckCollider"), &checks) || !checks) return nullptr;
     auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
-    Collider* const hers = colliders ? colliders->find(m_blow == 2 ? kElectric : kBlow) : nullptr;
+    Collider* const hers = colliders ? colliders->find(blow_collider(blow)) : nullptr;
     FirstTouch first;
-    // FIX (A): the original reads the shape through null
-    if (!hers || !hers->m_shape || !his->test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &first)) return false;
-    return reaches(who, who.place.place()) && strike_one(who, hers, first.m_touch) != Struck::kNothing;
+    if (!hers || !hers->m_shape || !his->test_shape(kHittableEnemyNoAutoaim | kHittableEnemy, *hers->m_shape, hers->m_place, &first)) return nullptr;
+    if (!reaches(who, who.place.place())) return nullptr;
+    if (touch) *touch = first.m_touch;
+    return hers;
+}
+
+bool CAbilityComponent::strikes_who_touches(CEntity& who) {
+    Touch touch;
+    Collider* const hers = touches_with(who, m_blow, &touch);
+    return hers && strike_one(who, hers, touch) != Struck::kNothing;
 }
 
 bool CAbilityComponent::blocks(const Hit& hit) const {

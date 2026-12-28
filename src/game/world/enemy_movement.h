@@ -95,7 +95,8 @@ class CEnemyMovement : public CCharacterMovement {
     float seconds_not_flying = 0;                    // +0x358
     bool looks_for_ground = true;                    // +0x35C, to follow
     bool shows_fall = true;                          // +0x35D, not since it began
-    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC, with which it has two rounds of the mover at least; nothing found sets it
+    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC, below
+    bool pushed_by_electric_blow = false;            // +0x3DC, in this step: then it is pushed out of walls in two rounds at least
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
 
  protected:

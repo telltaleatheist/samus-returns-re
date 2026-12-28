@@ -25,6 +25,11 @@ class CAbilityEnergyShield : public CAbility {
     bool was_just_hit_by(const Hit& hit) const;                       // who hits did so a moment ago. @ 0x005B7620
     // What comes of a hit: kShielded, kCannotBeHurt when her blow struck who hits, else kNothing. What of it is left then hurts her. @ 0x0037A508
     HitResult keep_off(Hit& hit);
+    // Her electric blow struck that one: it costs Aeion by what a touch of theirs does, and they can't hit her for a moment. @ 0x0037A398, with 0x003733F0
+    void struck(CEntity& who);
+    // It countered that one, by a touch or by that hit of theirs, which costs the same whatever suit she has. @ 0x00372264
+    void countered(const CEntity& who, const Hit* hit);
+    bool had_reaction() const;                                        // a hit a moment ago did more than cost Aeion. In 0x005A47DC
 
     static constexpr float kSameAgainAfter = 0.1f;   // +0x1DC, seconds: "m_fIgnoreLastBlockedImpactDamageForTime"
     static constexpr float kReactsAgainAfter = 0.7f;   // +0x1E0: "m_fIgnoreDamageWithReactionForTime"
@@ -58,6 +63,7 @@ class CAbilityEnergyShield : public CAbility {
     void cost(Hit& hit) { cost(hit, price_of(hit)); }
     void cost(Hit& hit, float aeion);                                 // and what she can't pay for is left of the hit. @ 0x0037367C
     float price_of(const Hit& hit) const;                             // @ 0x005B77BC
+    float price_of_blow(const StringId& damage) const;                // against one that does such; the same with its last argument
     void tell(const Hit& hit, bool kept_off, float hit_before);       // with the sound of one that goes on. @ 0x00372AD4
 };
 
@@ -65,5 +71,6 @@ class CAbilityEnergyShield : public CAbility {
 CAbilityEnergyShield* lightning_armor_of_player();
 // Whether that is the player, whose armor has what it lost to such a hit given back. @ 0x005A99A4, 0x0059F588, 0x005A4760
 bool armor_gives_back(const CEntity& who, const Hit& hit);
+bool armor_had_reaction();                           // that of the player. @ 0x005A47DC
 
 }  // namespace msr::game

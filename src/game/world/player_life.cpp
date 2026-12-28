@@ -212,7 +212,7 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
         return result;
     }
     if (reacts) react(hit);
-    if (counters) return melee->counter(*hit.m_by), result;
+    if (counters) return melee->counter(*hit.m_by, &hit), result;
     if (result == HitResult::kBlocked) return melee->answer(hit), result;
     if (result != HitResult::kNoHarm && result != HitResult::kShielded && !hit.m_without_reaction && is_safe_then) {
         m_not_hurt_for = m_safe_for;

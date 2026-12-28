@@ -144,6 +144,11 @@ class Original(alone.Original):
             uc.mem_write(m + 0x21D, bytes([limited]))
             guest.put(m + 0x150, *numbers[:3])
             guest.put(m + 0x134, *numbers[3:])
+        elif what == "electric":                                # whether a blow with the Lightning Armor on pushed it, and from now on
+            was = byte(m + 0x3DC)
+            uc.mem_write(m + 0x3DC, bytes([given[0]]))
+            found["pushed by an electric blow"] += given[0]
+            return [f"electric {was}"]
         elif what == "on_walls":
             guest.put(e + 0x16C, self.ai)
             uc.mem_write(self.ai_settings + 0x99, b"\2")
@@ -233,6 +238,8 @@ def requests(rng):
             if rng.random() < 0.15:
                 turned = a((0.5, math.pi, 3.0))
                 yield "motion", bits(math.cos(turned)), bits(math.sin(turned)), *(bits(u(-9, 9)) for _ in range(2)), 0
+            if rng.random() < 0.4:
+                yield "electric", a((0, 1, 1))
             yield "step", a((STEP, STEP, STEP, bits(1 / 60), bits(0.05), 0))
 
 
@@ -306,9 +313,9 @@ def main():
         if not byte(theirs.its + 0x1B0) or not -0.01 < height < 1:
             raise SystemExit(f"one that fell isn't on the floor: {height}")
         found["landed"] += 1
-    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", *PLACES.values())) < 20:
+    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *PLACES.values())) < 20:
         raise SystemExit(f"hardly any of something: {found}")
-    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", *PLACES.values(), "landed")))
+    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", "pushed by an electric blow", *PLACES.values(), "landed")))
 
 
 if __name__ == "__main__":
