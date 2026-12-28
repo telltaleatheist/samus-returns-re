@@ -1,5 +1,6 @@
 #include "game/world/callbacks_component.h"
 
+#include <cstring>
 #include <iterator>
 #include <string>
 
@@ -9,6 +10,7 @@
 #include "game/camera/camera_around.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/dna_taking.h"
@@ -192,6 +194,15 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 4: case 161: case 169:
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->happened(kind);
             return;
+        case 234: {   // 0x00359328, with a text; one that has "true" in it is a yes
+            static const StringId kFunction("LUA Function"), kFirst("Param1");
+            String function, first;
+            arguments->get(kFunction.hash(), &function);
+            arguments->get(kFirst.hash(), &first);
+            if (std::strstr(first.c_str(), "true")) script::call(function.c_str(), {true});
+            else script::call(function.c_str(), {first.c_str()});
+            return;
+        }
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
         case 107: case 110: case 125: case 126: case 133: case 134: case 135: case 136: case 139: case 143: case 144: case 145: case 149: case 150:

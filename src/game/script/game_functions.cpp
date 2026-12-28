@@ -194,6 +194,21 @@ int launch_cutscene(lua_State* L) {
     return 0;
 }
 
+game::CEntity* entity_named(lua_State* L) {
+    const char* name = nullptr;
+    return read_arguments(L, "s", &name) ? game::game_entities().find(StringId(name), game::EntityLists::kAsScripts) : nullptr;
+}
+
+int add_entity_to_update_in_cutscene(lua_State* L) {
+    if (game::CEntity* const its = entity_named(L)) game::g_cutscenes.step_too(*its);
+    return 0;
+}
+
+int remove_entity_to_update_in_cutscene(lua_State* L) {
+    if (const game::CEntity* const its = entity_named(L)) game::g_cutscenes.step_no_more(*its);
+    return 0;
+}
+
 int is_cutscene_playing(lua_State* L) { return push_values(L, {game::cutscene_is_playing()}); }
 
 int set_player_input_enabled(lua_State* L) {

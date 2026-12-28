@@ -60,6 +60,8 @@ int previous_game_mode(lua_State* L);                // @ 0x00235928
 int reset_total_play_time(lua_State* L);             // @ 0x002343C0
 int get_from_game_blackboard_section(lua_State* L);  // @ 0x00242DE0
 int launch_cutscene(lua_State* L);                   // @ 0x0022C964
+int add_entity_to_update_in_cutscene(lua_State* L);  // @ 0x002408B0
+int remove_entity_to_update_in_cutscene(lua_State* L);   // @ 0x002446DC
 int is_cutscene_playing(lua_State* L);               // @ 0x00232AF8
 
 int lock_map(lua_State* L);                          // @ 0x00234038

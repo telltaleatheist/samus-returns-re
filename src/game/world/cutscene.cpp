@@ -1,7 +1,9 @@
 #include "game/world/cutscene.h"
 
+#include <algorithm>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "game/combat/shots.h"
@@ -10,6 +12,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/drawer.h"
 #include "game/script/script_host.h"
 #include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
@@ -23,6 +26,7 @@
 namespace msr::game {
 
 Cutscenes g_cutscenes;
+bool g_plays_takes = false;
 
 namespace {
 
@@ -50,12 +54,16 @@ void call_as_actors(const String& take) {
         if (take == each.take) script::call(each.function, {each.thing});
 }
 
+// The cutscenes that ours has all of, but for the sounds: each with all of its takes.
+constexpr std::string_view kPlayed[] = {"cutscenes/introdnastatue/"};
+
 // An actor that stands for Samus, or for the ball, has that one play from here on, whichever does now. In 0x001EB080
 void change_player_for(const Take& take) {
     static const StringId kSamus("Samus"), kBall("morphball");
-    for (const StringId& each : take.m_actors) {
-        if (each == kSamus) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
-        else if (each == kBall) ask_for_ball(*g_game, true, true);
+    for (const TakeActor& each : take.m_actors) {
+        if (each.m_is_made) continue;                // it isn't the game's own
+        if (each.m_name == kSamus) ask_for_samus(*g_game, true, true, StandsUp::kCrouched, StringId(), false);
+        else if (each.m_name == kBall) ask_for_ball(*g_game, true, true);
     }
 }
 
@@ -75,24 +83,39 @@ bool Take::read(data::Bytes file) {
     its.m_next.set(from.text());
     from.text(), from.text();                        // +0x7C, +0x90
     for (String* const each : {&its.m_start_script, &its.m_end_script, &its.m_skip_script, &its.m_last_script}) each->set(from.text());
-    from.flag();                                     // +0x108
+    its.m_shows_level = from.flag();
     its.m_can_be_skipped = from.flag();
-    from.flag();                                     // +0x208
-    from.skip(3 * sizeof(float));                    // +0x10C, its place
-    from.flag();                                     // +0x12E
-    from.skip(3 * sizeof(float));                    // +0x148
-    from.flag(), from.flag();                        // +0x12C, +0x12D
+    its.m_about_camera = from.flag();
+    its.m_at = from.take<Vector3>();
+    from.flag();                                     // +0x12E, which the original then sets to 0
+    for (float* const each : {&its.m_ear_before_target, &its.m_ear_nearest, &its.m_ear_farthest}) *each = from.take<float>();
+    its.m_effects_begin_off = from.flag();
+    its.m_has_file_colors = from.flag();
     for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) {
-        from.text();                                 // who plays it
-        from.flag();
-        const StringId name(from.text());
-        if (const bool is_made = from.flag(); !is_made && !name.empty()) its.m_actors.append(name);   // one that is made for it isn't the game's own
-        from.text(), from.text();                    // the action it has after the take, and the joint where it is then
-        from.take<int32_t>();
+        TakeActor& actor = its.m_actors.emplace_back();
+        actor.m_who = StringId(from.text());
+        if (from.flag()) its.m_main = int32_t(its.m_actors.size()) - 1;
+        actor.m_name = StringId(from.text());
+        actor.m_is_made = from.flag();
+        actor.m_after = StringId(from.text());
+        actor.m_joint = StringId(from.text());
+        actor.m_from = from.take<int32_t>();
     }
     if (!from.good()) return false;
+    its.m_camera_file = StringId(from.text());
+    for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text();                // what of the level is hidden
+    for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) from.text(), from.text();   // two texts by name each; no take has any
+    for (float* const each : {&its.m_enter_factor, &its.m_leave_time, &its.m_enter_time})
+        if (from.good() && from.left()) *each = from.take<float>();
+    for (int i = 0; i < 4 && from.good() && from.left(); ++i) from.flag();                                 // +0x1A4, what of the music and the sounds ends with it
+    if (from.good() && from.left()) its.m_keeps_slanted_view = from.flag();
+    // Left out: in the mode CUTSCENE the camera is where the file says at once, whatever these three numbers are.
     *this = its;
     return true;
+}
+
+bool Take::can_be_played() const {
+    return g_plays_takes && !m_actors.empty() && std::ranges::any_of(kPlayed, [this](std::string_view each) { return std::string_view(m_name.c_str()).starts_with(each); });
 }
 
 bool Cutscenes::launch(const String& name) {
@@ -103,8 +126,14 @@ bool Cutscenes::launch(const String& name) {
     m_plays = m_read && m_read(name, take);
     if (!m_plays) return true;
     m_take = take;
-    call(take.m_start_script);
-    change_player_for(take);
+    if (m_take.has_cast()) {
+        g_drawer->m_about_camera = m_take.m_about_camera;
+        log_once("A cutscene plays without its sounds, as they aren't ported");
+        m_take.begin();
+    } else {
+        call(take.m_start_script);
+        change_player_for(take);
+    }
     CEntity* const player = game_entities().m_player.get();
     if (!std::exchange(m_player_told, true) && player) {
         // Left out: of the parts with input of their own, those for her guns (0x002AA260, 0x0034C198), and what 0x002C753C does to her movement.
@@ -112,6 +141,7 @@ bool Cutscenes::launch(const String& name) {
         if (auto* const its = static_cast<CAimComponent*>(player->way(Way::kAim))) its->forget();
         if (CAbilityComponent* const its = abilities_of(*player)) its->cutscene_begins();
     }
+    if (m_take.has_cast()) m_take.step(0);
     script::call("guicallbacks.OnCutsceneStarted", {name.c_str(), false});
     return true;
 }
@@ -122,26 +152,83 @@ void Cutscenes::finish() {
     const CEntity* const player = game_entities().m_player.get();
     if (CAbilityComponent* const its = player ? abilities_of(*player) : nullptr) its->cutscene_is_over();
     script::call("guicallbacks.OnCutsceneFinished", {false});
+    if (g_drawer) g_drawer->m_about_camera = false;
     m_plays = false;
+}
+
+void Cutscenes::play(float delta) {
+    if (!m_plays) return;
+    m_take.step(delta);
+    if (m_take.m_is_over) {
+        take_is_over();
+        if (!m_plays) return;
+    }
+    game_entities().settle();                        // in 0x002ED2E8; for one that is passed over the step of the game does it
+    let_step_too();
+    for (size_t i = 0; i < m_stepped.size();) {
+        CEntity* const its = m_stepped[i].get();
+        if (!its) {
+            m_stepped.erase(m_stepped.begin() + ptrdiff_t(i));
+            continue;
+        }
+        its->step(game_entities(), delta);
+        ++i;
+    }
+}
+
+namespace {
+
+void take_away(std::vector<EntityHandle>& from, const CEntity& entity) {
+    std::erase_if(from, [&entity](const EntityHandle& each) { return each.get() == &entity; });
+}
+
+void add(std::vector<EntityHandle>& to, CEntity& entity) {
+    if (std::ranges::none_of(to, [&entity](const EntityHandle& each) { return each.get() == &entity; })) to.emplace_back(&entity);
+}
+
+}  // namespace
+
+void Cutscenes::step_too(CEntity& entity) {
+    take_away(m_stepped_soon, entity);
+    if (std::ranges::any_of(m_stepped, [&entity](const EntityHandle& each) { return each.get() == &entity; })) return;
+    add(m_plays && (m_take.m_is_under_way || *m_take.m_next.c_str()) ? m_stepped_soon : m_stepped, entity);
+}
+
+void Cutscenes::step_no_more(const CEntity& entity) {
+    take_away(m_stepped_soon, entity);
+    take_away(m_stepped, entity);
+}
+
+void Cutscenes::let_step_too() {
+    for (const EntityHandle& each : m_stepped_soon)
+        if (CEntity* const its = each.get()) add(m_stepped, *its);
+    m_stepped_soon.clear();
+}
+
+void Cutscenes::take_is_over() {
+    static const StringId kPlayed("PlayedCutscenes");
+    for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(m_take.m_name.c_str()));
+    if (m_take.has_cast()) m_take.end();
+    const Take take = std::exchange(m_take, {});
+    m_plays = false;
+    call(take.m_end_script);
+    if (*take.m_next.c_str() && launch(take.m_next) && m_plays) return;
+    finish();
+    call(take.m_last_script);
 }
 
 // FIX (A): the original plays it, and does this when the player skips it, from the fade out to the fade in. docs/cutscenes.md has what stays different.
 void Cutscenes::pass_over() {
-    static const StringId kPlayed("PlayedCutscenes");
     if (!m_plays) return;
-    while (m_plays) {
+    while (m_plays && !m_take.has_cast()) {
         const Take take = m_take;
         m_is_skipping = take.m_can_be_skipped;
         log_once("A cutscene is passed over, as nothing plays it yet: " + std::string(take.m_name.c_str()));
         if (take.m_can_be_skipped) call(take.m_skip_script);
         call_as_actors(take.m_name);
-        for (Blackboard* const board : {&g_game->m_board, &g_game->m_checkpoint_board}) mark(board->section(kPlayed.hash()), StringId(take.m_name.c_str()));
-        m_plays = false;
-        call(take.m_end_script);
-        if (*take.m_next.c_str() && launch(take.m_next) && m_plays) continue;
-        finish();
-        call(take.m_last_script);
+        take_is_over();
     }
+    let_step_too();
     const bool was_skipping = std::exchange(m_is_skipping, false);
     ScreenFade& fade = g_game->m_first_fade;
     // A fade in that waits would have come while the original plays one that can't be skipped: a message right after would keep it waiting, and be in the dark.

@@ -368,6 +368,7 @@ add_library(msr_game STATIC
   src/game/world/recharge_components.cpp
   src/game/world/elevator_component.cpp
   src/game/world/scene_model_animation.cpp
+  src/game/world/take_scene.cpp
   src/game/world/teleporter_component.cpp
   src/game/world/hazardous_pool.cpp
   src/game/world/smart_object.cpp
@@ -651,6 +652,8 @@ add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
 target_link_libraries(entities_probe PRIVATE msr_data)
 add_executable(camera_probe EXCLUDE_FROM_ALL tests/world/camera_probe.cpp)
 target_link_libraries(camera_probe PRIVATE msr_data)
+add_executable(cutscene_takes_probe EXCLUDE_FROM_ALL tests/world/cutscene_takes_probe.cpp)
+target_link_libraries(cutscene_takes_probe PRIVATE msr_data)
 add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camera_probe.cpp)
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
@@ -710,6 +713,9 @@ add_executable(teleporter_in_play_probe EXCLUDE_FROM_ALL tests/world/teleporter_
 target_link_libraries(teleporter_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(teleporter_in_play_probe PRIVATE tests/graphics)
 target_compile_definitions(teleporter_in_play_probe PRIVATE SDL_GetTicksNS=msr_test_ticks SDL_DelayNS=msr_test_delay)
+add_executable(cutscenes_in_play_probe EXCLUDE_FROM_ALL tests/world/cutscenes_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(cutscenes_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(cutscenes_in_play_probe PRIVATE tests/graphics)
 add_executable(varia_suit_in_play_probe EXCLUDE_FROM_ALL tests/world/varia_suit_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(varia_suit_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(varia_suit_in_play_probe PRIVATE tests/graphics)

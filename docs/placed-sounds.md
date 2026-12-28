@@ -42,7 +42,7 @@ Turned off it ends what it has begun (0x3DFA54). Scripts may set its numbers (`I
 
 - **The sounds themselves**, and loading them (0x1B1A7C). In ours every one that is asked for begins; the original refuses one whose file isn't loaded, with no volume, or asked for again too soon (0x1B1CA8).
 - **Which way the ear looks** (+0x1D04 to +0x1D30 of the original's sound object).
-- **A file's camera that has the ear** where it stands or where it looks (0x2EA6D8), and a cutscene's (0x1BAB74), which steps the placed sounds by a list of the scenario's (+0x2D0; 0x3DFF5C, 0x3E0068, 0x1D8048).
+- **A file's camera that has the ear** where it stands or where it looks (0x2EA6D8). A cutscene's ear is placed ([cutscenes.md](cutscenes.md)), but not that the original (0x1BAB74) then steps the placed sounds by a list of the scenario's (+0x2D0; 0x3DFF5C, 0x3E0068, 0x1D8048).
 - **A bone that a placed sound follows** (+0xAC, +0xC0, in 0x3E00F8): no level's file gives one.
 - **A script that makes one** (0x24093C, 0x592A38).
 

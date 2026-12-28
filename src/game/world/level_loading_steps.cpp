@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cstring>
 #include <limits>
 #include <memory>
 #include <set>
@@ -17,10 +18,12 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
 #include "game/collision/find_contact.h"
+#include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/camera_animation.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/item_pools.h"
@@ -55,6 +58,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
+#include "game/world/shared_animations.h"
 #include "game/world/start_point.h"
 #include "game/world/sub_areas.h"
 
@@ -97,6 +101,52 @@ template <class Read> void read_file(const char* path, Read read) {
     if (const file::FilePtr file = open(path); file && !read(file->bytes())) std::fprintf(stderr, "A level's file is damaged: %s\n", path);
 }
 
+// The file of a cutscene's cast (.bcut): what each does in each take, under a number. False when an actor of the take isn't in it.
+bool find_actions(const std::string& path, Take& take, std::string& cutscene) {
+    const file::FilePtr file = open(path.c_str());
+    if (!file || file->bytes().size() < 8 || std::memcmp(file->bytes().data(), "CUT ", 4) != 0) return false;
+    data::FileReader from(file->bytes(), 8);
+    cutscene = from.text();
+    from.take<int32_t>();                            // how many takes
+    size_t found = 0;
+    for (int32_t actors = from.take<int32_t>(); actors > 0 && from.good(); --actors) {
+        const StringId who(from.text());
+        for (int32_t left = from.take<int32_t>(); left > 0 && from.good(); --left) {
+            const bool is_it = take.m_name == from.text();
+            const int32_t number = from.take<int32_t>();
+            for (TakeActor& each : take.m_actors)
+                if (is_it && each.m_who == who) each.m_action = StringId(std::to_string(number).c_str()), ++found;
+        }
+    }
+    return from.good() && found == take.m_actors.size();
+}
+
+// Whoever plays in the take, each from an actor file of its own beside the takes, in the pack's twin; and the camera's file. Without one of them the take has no cast, and is passed
+// over. The original does it as a sub-area comes, for all its takes. A part of 0x001761BC, with 0x001829FC
+void make_cast(Take& take, const StringId& pack, const std::string& stem) {
+    const StringId twin = file::twin_of(pack);
+    file::PackDevice& packs = *files->packs;
+    if (!files->manager->mount(twin)) return;
+    file::Pack& its = *packs.find_pack(twin);
+    const bool was_locked = std::exchange(its.locked, false);
+    const std::string folder = "cutscenes/" + stem + "/";
+    std::string cutscene;
+    bool all = find_actions(folder + stem + ".bcut", take, cutscene);
+    for (TakeActor& each : take.m_actors) {
+        if (!all) break;
+        const std::string name = std::string(each.m_who.c_str()) + "_CUTSCENE_" + cutscene, path = folder + "actors/" + each.m_who.c_str() + ".bmsad";
+        CEntity* const made = make_entity(game_entities(), name.c_str(), classes->use(StringId(name.c_str()), path.c_str()), kBeginsPlay | kFromStore | kFlag118 | kStaysOff);
+        if (made) each.m_plays = std::make_shared<CastMember>(made);
+        CAnimationComponent* const plays = made ? animation_of(*made) : nullptr;
+        all = plays && plays->use_tree(StringId("system/animtrees/base.bmsat"));
+    }
+    if (all) take.m_camera_animation = KeptCameraAnimation::load(g_shared_animations->resources(), take.m_camera_file);
+    if (!take.m_camera_animation)
+        for (TakeActor& each : take.m_actors) each.m_plays.reset();
+    its.locked = was_locked;
+    files->manager->unmount(twin, false);
+}
+
 // The pack of a take: named as its file, or as the cutscene that it is of, which is the file's name without its number or without that and a letter. @ 0x0019C5C8, where the pack must be
 // mounted. One that a sub-area keeps locked is opened for this alone.
 bool read_take(const String& name, Take& take) {
@@ -107,14 +157,14 @@ bool read_take(const String& name, Take& take) {
     for (const size_t shorter : {0, 2, 3}) {
         if (stem.size() <= shorter) break;
         const StringId pack(("packs/cutscenes/" + stem.substr(0, stem.size() - shorter) + ".pkg").c_str());
-        const bool was_there = packs.find_pack(pack);
-        if (!was_there && !files->manager->mount(pack)) continue;
+        if (!files->manager->mount(pack)) continue;   // once more, if it is there
         file::Pack& its = *packs.find_pack(pack);
         const bool was_locked = std::exchange(its.locked, false);
         bool good = false;
         if (const file::FilePtr file = open(name.c_str())) good = take.read(file->bytes());
+        if (good && take.can_be_played()) make_cast(take, pack, stem.substr(0, stem.size() - shorter));
         its.locked = was_locked;
-        if (!was_there) files->manager->unmount(pack, false);
+        files->manager->unmount(pack, false);
         return good;
     }
     return false;

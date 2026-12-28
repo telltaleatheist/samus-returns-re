@@ -66,7 +66,8 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     Vector3 m_offset{0, 0, 0};               // +0x2E8, "AnimPosOffsetX", Y and Z
     EntityHandle m_around;                   // +0x2F4, whom it is played around
     Vector3 m_turn{0, 0, 0};                 // +0x2F8, angles: how the file's places are turned for that
-    // +0x304 not kept, 16 bytes: where the file's camera looks, which nothing was seen to read, and four bytes not known
+    Vector3 m_target{0, 0, 0};               // +0x304, where the file's camera looks
+    // +0x310 not kept, 4 bytes: not known
     uint16_t m_state = kNotStarted;          // +0x314
     CameraStand m_from;                      // +0x318, where it was when the file started
     StringId m_action;                       // +0x33C, what whom it is played around did as it began

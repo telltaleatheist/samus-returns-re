@@ -90,7 +90,7 @@ Sounds and music aren't there anywhere: [audio.md](audio.md).
 
 | functions | hang on |
 |---|---|
-| `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station: ours passes it over |
+| `AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC | the cutscene of the Teleport Station, which ours passes over; the calls are there ([cutscenes.md](cutscenes.md)) |
 | `Game.LockAeionReserveTank` 0x237714 | the Scan Pulse's script, which comes with every level |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | sounds, and the picture while a level loads |
 

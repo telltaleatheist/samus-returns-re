@@ -1,28 +1,120 @@
-// The game's cutscenes. Nothing plays one yet: each is passed over at once, as the original does with one that the player skips, so that its scripts are called and the player can go on.
+// The game's cutscenes. Those that nothing plays yet are passed over at once, as the original does with one that the player skips, so that their scripts are called and the player can go on.
 // docs/cutscenes.md
 #pragma once
 #include <functional>
+#include <memory>
+#include <vector>
 
-#include "game/base/list.h"
+#include "game/base/handle.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
+#include "game/math/vector3.h"
+#include "game/world/entity.h"
 
 namespace msr::game {
 
-// What a take says before its scene: a cutscene is one or more, each a file (.bmscu) that names the next.
-struct Take {
-    // False, and nothing changed, for what isn't such a file. The beginning of 0x001761BC.
-    bool read(data::Bytes file);
+struct KeptCameraAnimation;
 
-    String m_name;                                   // +0x190, the file
-    String m_next;                                   // +0x068
-    String m_start_script;                           // +0x0A4, a script's function for each
-    String m_end_script;                             // +0x0B8
-    String m_skip_script;                            // +0x0CC
-    String m_last_script;                            // +0x0E0
+// Someone of a cutscene's cast: made for it, in none of the lists. The original keeps them as long as the sub-area has the cutscene.
+struct CastMember {
+    explicit CastMember(CEntity* entity) : m_entity(entity) {}
+    ~CastMember();
+    CastMember(const CastMember&) = delete;
+    CEntity* m_entity;
+};
+
+// An actor of a take.
+struct TakeActor {
+    static constexpr uint32_t k3dsSize = 0x38;
+
+    std::shared_ptr<CastMember> m_plays;             // +0x00, of the cast; null while the take isn't to be played
+    StringId m_who;                                  // ours alone: its name in the cast
+    EntityHandle m_stands_for;                       // +0x04, the game's own that isn't there meanwhile
+    StringId m_name;                                 // +0x08, of that one; empty: it stands for none
+    StringId m_joint;                                // +0x0C, where that one is afterwards,
+    StringId m_after;                                // +0x10, and what it does then
+    StringId m_action;                               // +0x14, what the actor itself does
+    int32_t m_after_frame = 0;                       // +0x18, of m_after; nothing ported sets it
+    // +0x1C not kept, 12 bytes: how the one that it stands for is let go before the end; no take that is played says so
+    int32_t m_from = 0;                              // +0x28, the frame from which it is seen
+    int32_t m_until = -1;                            // +0x2C, that after which it isn't any more; -1: it stays
+    bool m_is_made = false;                          // +0x30, whom it stands for is made for the take
+    bool m_other_is_seen = true;                     // +0x31, whom it stands for, afterwards
+    bool m_is_over = false;                          // +0x32
+    bool m_ai_is_off = false;                        // +0x33, of whom it stands for
+    bool m_movement_is_off = false;                  // +0x34
+};
+
+// A cutscene is one take or more, each a file (.bmscu) that names the next.
+struct Take {
+    static constexpr uint32_t k3dsSize = 0x20C;
+
+    // False, and nothing changed, for what isn't such a file. A part of 0x001761BC.
+    bool read(data::Bytes file);
+    // Whether ours has all of it, but for the sounds: then read_take makes its cast.
+    bool can_be_played() const;
+    bool has_cast() const { return !m_actors.empty() && m_actors.front().m_plays; }
+
+    // The scene, in take_scene.cpp.
+    void begin();                                    // @ 0x001BA3F4
+    void step(float delta);                          // @ 0x001BAB74
+    void end();                                      // @ 0x0013FFB4
+    // Where the scene is heard from, between the camera and what it looks at. Inline in 0x001BAB74
+    Vector3 ear_between(const Vector3& from, const Vector3& to);
+
+    std::vector<TakeActor> m_actors;                 // ours alone, in the file's order; the original has the main one apart, and the others in a chain
+    // +0x00 not kept, 52 bytes: that chain, and its category
+    StringId m_camera_file;                          // +0x34
+    std::shared_ptr<KeptCameraAnimation> m_camera_animation;   // +0x38, held so that it is there as the take begins
+    // +0x3C not kept, 44 bytes: the lights' file, and what of the level is hidden; no take that is played has either
+    String m_next;                                   // +0x68
+    // +0x7C not kept, 40 bytes: two texts, which one take has
+    String m_start_script;                           // +0xA4, a script's function for each
+    String m_end_script;                             // +0xB8
+    String m_skip_script;                            // +0xCC
+    String m_last_script;                            // +0xE0
+    bool m_is_under_way = false;                     // +0xF4
+    bool m_is_over = false;                          // +0xF5
+    float m_time = 0;                                // +0xF8, seconds into it
+    bool m_went_to_its_end = false;                  // +0xFC
+    int32_t m_main = 0;                              // +0x100, by whose action it goes; a pointer in the original
+    // +0x104 not kept, 4 bytes: its lights
+    bool m_shows_level = true;                       // +0x108
     bool m_can_be_skipped = false;                   // +0x109; 0x0059C40C asks
-    List<StringId> m_actors;                         // of a list of the original's: whom of the game each of its actors stands for (its +0x08), without those that are made for it (its +0x30)
+    Vector3 m_at{0, 0, 0};                           // +0x10C, where the scene is
+    bool m_effects_begin_off = false;                // +0x12C, of an actor that has played before
+    bool m_has_file_colors = false;                  // +0x12D, their materials begin with their files' colors
+    // +0x118 not kept, 20 bytes: not known
+    // +0x12E not kept, 1 byte: whether the world's own light shines in it; never, whatever the file says
+    bool m_own_light_was_on = false;                 // +0x12F
+    float m_leave_time = -1.0f;                      // +0x130, seconds before the end from which the camera goes to where it is next
+    float m_enter_time = -1.0f;                      // +0x134, seconds in which it comes from where it was
+    float m_enter_factor = -1.0f;                    // +0x138, or how fast; both below 0: it is there at once
+    float m_nearest = 0;                             // +0x13C, the camera's before
+    float m_farthest = 0;                            // +0x140
+    bool m_ear_is_placed = false;                    // +0x144
+    float m_ear_before_target = 200.0f;              // +0x148, how far before what the camera looks at the ear is at first
+    float m_ear_nearest = -1.0f;                     // +0x14C, to the target; below 0: it doesn't matter
+    float m_ear_farthest = -1.0f;                    // +0x150
+    float m_ear_share = -1.0f;                       // +0x154, of the way from the camera to the target
+    bool m_keeps_slanted_view = true;                // +0x158
+    float m_slanted_view_before = 0;                 // +0x15C
+    // +0x160 not kept, 48 bytes: the game's camera and the controller that has the file, which ours looks for each time; the rest isn't known
+    String m_name;                                   // +0x190, the file
+    // +0x1A4 not kept, 100 bytes: what of the music and the sounds ends with it, the frames at which it stands, texts by name and an ear of its own
+    bool m_about_camera = false;                     // +0x208, it is drawn from where the camera is
+
+ private:
+    TakeActor* main() { return size_t(m_main) < m_actors.size() ? &m_actors[size_t(m_main)] : nullptr; }
+    bool someone_stands_for_player() const;
+    void cast_begins(TakeActor& actor);              // @ 0x001EAE3C, and inline in 0x001D78C0
+    void bind(TakeActor& actor);                     // @ 0x001EB080
+    void pass_frames(TakeActor& actor, int32_t from, int32_t to);   // @ 0x001EAFA0
+    void step_other(TakeActor& actor, float delta);  // @ 0x001D7B50
+    void take_place(TakeActor& actor);               // whom it stands for is put where it ends. @ 0x001FA324
+    void hand_over(TakeActor& actor);                // @ 0x001D7EE0
+    void actor_ends(TakeActor& actor);               // inline in 0x0013FFB4, twice
 };
 
 // *0x0076F320
@@ -36,19 +128,29 @@ class Cutscenes {
     bool plays() const { return m_plays; }           // not while the script at a take's end is called
     bool is_skipping() const { return m_is_skipping; }
     // Once in a step of the world, before the entities, while one plays. In the place of 0x002EDC8C
-    void step() { pass_over(); }
+    void step(float delta) { m_take.has_cast() ? play(delta) : pass_over(); }
+    const Take& take() const { return m_take; }
+    // Who takes steps while a cutscene plays, when nobody else does. Once a take has begun, from its next step on; else at once.
+    void step_too(CEntity& entity);                  // @ 0x00183958
+    void step_no_more(const CEntity& entity);        // @ 0x00162928
     void end() { *this = {}; }                       // with the game. In 0x001204F8
 
  private:
+    void play(float delta);                          // @ 0x002ECE90
     void pass_over();                                // 0x002ECAD4 with 0x0059CAC0 and 0x002ECE90
+    void take_is_over();                             // the second half of 0x002ECE90
+    void let_step_too();                             // @ 0x002ED2E8
     void finish();                                   // the last take is over. @ 0x002ED96C
 
     ReadTake m_read;                                 // ours alone: the original has a sub-area's takes loaded before
     Take m_take;                                     // +0x00
     bool m_plays = false;                            // that there is one there
+    std::vector<EntityHandle> m_stepped;             // +0x34
+    std::vector<EntityHandle> m_stepped_soon;        // +0x4C
     bool m_player_told = false;                      // +0x7C
     bool m_is_skipping = false;                      // +0xC44, while the scripts of one that is skipped are called: no fade begins
 };
 extern Cutscenes g_cutscenes;
+extern bool g_plays_takes;                           // ours alone: off, all of them are passed over
 
 }  // namespace msr::game

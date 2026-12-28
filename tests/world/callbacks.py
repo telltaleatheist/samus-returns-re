@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
 that the model part takes (0x3A8B74) and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
-random number, whether the entity goes and in how long, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
+random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
 others on the first model that their own file names. Run by the test ledger, which sets MSR_PROGRAM.
 
-Written here in place of the original: what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), the list of those to delete (0x18002C), and what model_component.py names."""
+Written here in place of the original: what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), calling a script (0x18406C), the list of those to delete (0x18002C), and what model_component.py names."""
 import os
 from pathlib import Path
 import struct
@@ -19,9 +19,10 @@ import model_component as models  # noqa: E402
 from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, out, put, uc, word, zeros  # noqa: E402
 
 CUTSCENES, PLAYER_OF = 0x76F320, 0x1A5654
-SOUNDS, OF_MODEL, GOES = (0, 45), (77, 78, 162, 163, 224), 60
+SOUNDS, OF_MODEL, GOES, SCRIPT = (0, 45), (77, 78, 162, 163, 224), 60, 234
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
+TRUE = 0x75D8DC
 SIZES = {"b": 1, "f": 4, "i": 4, "u": 4, "v": 12}
 
 
@@ -52,7 +53,14 @@ def goes():
     return 0
 
 
-for address, answer in {0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
+def script():
+    given, is_flag = files.arg(2), files.text_at(files.arg(1)) == "b"
+    value = ("no", "yes")[given & 1] if is_flag else bytes(uc.mem_read(given, 16)).split(b"\0")[0].decode() if given else ""   # it is on the stack
+    out.append(f"call {files.text_at(files.arg(0))} " + (value if is_flag else f"[{value}]"))
+    return 1
+
+
+for address, answer in {0x18406C: script, 0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
     files.CALLED[address] = answer
     uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -60,6 +68,7 @@ for address, answer in {0x18002C: goes, 0x2D12FC: played, 0x2D21E0: stopped, PLA
 def sounds(how):
     if "values" not in at:
         call(NAMES)
+        files.name_of("true", TRUE)
         for place, name in models.CALLS.items():
             files.name_of(name, place)
         at.update(values=zeros(0x54), entries=zeros(0x200), event=zeros(0x10), sound=zeros(8), callbacks=zeros(0x30))
@@ -168,6 +177,8 @@ def sound(rng, kind):
 def of_model(rng, kind, parts, materials):
     if kind in (77, 78):
         return [("Node", "s", rng.choice((*parts, "none")))] if rng.random() < 0.95 else []
+    if kind == SCRIPT:
+        return [("LUA Function", "s", rng.choice(("Told.One", "Told.Two"))), ("Param1", "s", rng.choice(("LE_One", "true", "untrue", "True", "tru", "", "false")))]
     if kind == 224:
         return [("Enabled", "b", rng.random() < 0.5)] if rng.random() < 0.8 else []
     rows = [(f"Color{each}", "f", rng.choice((0.0, 1.0, 1.7, -0.5, rng.random()))) for each in "RGBA"] + [("MaterialName", "s", rng.choice((*materials, *materials, "none")))]
@@ -210,10 +221,10 @@ def drawn(rng):
             yield "sounds", rng.choice(("1", "0", "none"))
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in OF_MODEL else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)

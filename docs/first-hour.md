@@ -78,7 +78,7 @@ Its 44 scripts call 86 of the functions in the tables `Game` and `GUI`. All but 
 | `Game.SetLoadScreenType` 0x23318C (0x39AEC4) | the picture while a level loads |
 | `Game.PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `StopMusic` 0x224FAC, `SetInGameMusicState` 0x23630C, `SetSFXMuted` 0x2283CC (0x1510D8) | the music of a level and of loading, and the sounds' volume |
 | `GUI.StartMeleeTutorial` 0x2311D0, `EndMeleeTutorial` 0x22D478, `StartMeleeReminderTutorial` 0x23F2D4, `EndMeleeReminderTutorial` 0x23D8B0, `ForceEndMeleeReminderTutorial` 0x242830; `Game.OnMeleeTutorial` 0x22DB04 | the lesson of the counter, on the HUD |
-| `Game.AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC, `RemoveSpawnPointEntityToUpdateInCutscene` 0x245874 (0x183958, 0x162928), `ChangeCutscene` 0x22C400 (0x2ECE3C) | cutscenes: ours passes them over |
+| `Game.AddEntityToUpdateInCutscene` 0x2408B0, `RemoveEntityToUpdateInCutscene` 0x2446DC, `RemoveSpawnPointEntityToUpdateInCutscene` 0x245874 (0x183958, 0x162928), `ChangeCutscene` 0x22C400 (0x2ECE3C) | cutscenes: ours has the first two, and passes most cutscenes over |
 | `Game.HUDAvailabilityGoOn` 0x235984, `HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C (0x480BD8, 0x47BD2C, 0x49DFD0) | the lower screen's parts that come and go |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48 (0x1E2FB8) | the sign of a Metroid nearby |
 | `Game.LockAeionReserveTank` 0x237714 | that the reserve tank for Aeion fills nothing up meanwhile: no reserve tank does yet |

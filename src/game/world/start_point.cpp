@@ -141,7 +141,7 @@ bool put_at_landmark(CEntity& entity, const char* landmark, const AtLandmark& ho
         moves->stop(true);
         if (CAnimationComponent* const its = animation_of(entity); its && !moves->in_air) its->play(StringId("relax"), -1.0f, 0);
     }
-    if (const CCameraComponent* const camera = how.camera_too ? game_camera(game_entities()) : nullptr) camera->look_again_at_once();
+    if (const CCameraComponent* const camera = how.camera_too ? game_camera(game_entities()) : nullptr) camera->look_again(true);
     return true;
 }
 

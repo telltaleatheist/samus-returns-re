@@ -57,7 +57,7 @@ void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
 void tell_renderer_of_pause(bool) {}
 bool cutscene_is_playing() { return g_cutscenes.plays(); }
-void step_played_cutscene(float) { g_cutscenes.step(); }
+void step_played_cutscene(float delta) { g_cutscenes.step(delta); }
 void count_time_played() {
     const float passed = g_clock->elapsed_seconds();
     g_game->m_time_played += 1.0f < passed ? 1.0f : passed;

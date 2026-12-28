@@ -1,13 +1,15 @@
 # Cutscenes
 
-A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Nothing in ours plays one yet: each is passed over at once, as the original does with one that the
-player skips. So its scripts are called, and the player can go on.
+A cutscene is one take or more, each a file (`.bmscu`) that names the next. The game has 120 takes in 50 cutscenes. Ours can play one of them, that of the first level's seal (`introdnastatue`); the others are passed over at once, as the original
+does with one that the player skips. So their scripts are called, and the player can go on.
 
-Ours: `src/game/world/cutscene.h`. The reading of the file is in `src/game/world/level_loading_steps.cpp`, `read_take`.
+One switch, `g_plays_takes`, says whether any is played. It is off as long as START can't skip one. With it on, the cutscenes listed in `kPlayed` (`cutscene.cpp`) play, each with all of its takes: ours has all that is in them, but for the sounds.
+
+Ours: `src/game/world/cutscene.h`; the scene itself is `take_scene.cpp`. The reading of the file is in `src/game/world/level_loading_steps.cpp`, `read_take`.
 
 ## The file
 
-"MSCU" and four bytes, then eight texts, each up to a 0. Then come numbers, and what the scene is made of, which ours doesn't read (0x1761BC, 8.1 KB).
+"MSCU" and four bytes, then eight texts, each up to a 0. Then come numbers, and what the scene is made of (0x1761BC, 8.1 KB).
 
 | text | kept at | what it is | takes with one |
 |---:|---|---|---:|
@@ -21,8 +23,17 @@ Ours: `src/game/world/cutscene.h`. The reading of the file is in `src/game/world
 
 After the texts come a byte (+0x108), and **a byte that says whether the take can be skipped** (+0x109, 0x59C40C).
 
-Then a byte, three floats, a byte, three floats and two bytes, and **its actors**: a count, and for each of them who plays it, a byte, **whom of the game it stands for** (none for most), whether that one is made for the take, the
-action that one has afterwards, the joint of the actor where it is then, and a number.
+Then a byte (the picture is drawn from where the camera is, +0x208), three floats (where the scene is, +0x10C), a byte that the reader sets to 0, three floats (where it is heard from, +0x148) and two bytes (+0x12C: its actors' effects
+begin off; +0x12D: their materials begin with their files' colors), and **its actors**: a count, and for each of them who plays it, a byte, **whom of the game it stands for** (none for most), whether that one is made for the take, the
+action that one has afterwards, the joint of the actor where it is then, and a number: the frame from which the actor is seen. The byte says who is the main one, by whose action the take goes; without it the first is.
+
+After the actors come the camera's file; a count, and what of the level is hidden; a count, and two texts for each, which no take has. The file may end after that. Else three floats follow: how the camera comes (+0x138, +0x134) and for how long before the end it goes
+back (+0x130), -1 for each that isn't said; and five bytes: four about the music and the sounds (+0x1A4), and one that keeps the drawer's slanted view (+0x158), a yes when it isn't said.
+
+**In all 120 takes:** 298 actors. 98 stand for someone. For 20 that someone is made for the take; 83 have a number that isn't below 0, 3 of them above it. 5 takes hide something of the level, 7 are elsewhere than at 0, and 25 name no main actor.
+
+**The cast** is in the pack's twin. A file (`.bcut`) says for each of the cast which take has it do which action, by a number. Each has an actor file of its own beside the takes; its class is named `<who>_CUTSCENE_<cutscene>`. They get the common animation tree
+(`system/animtrees/base.bmsat`), are in none of the entities' lists, and stay as long as the sub-area has the cutscene. The camera's file, the animations and the sounds are in the main pack. Ours makes them as the take begins.
 
 **Its pack** is `packs/cutscenes/<name>.pkg`: the file's name, or without its last two letters, or without its last three (0x19C5C8). A sub-area brings the packs of its cutscenes along ([sub-areas.md](sub-areas.md)), locked; ours opens one
 only to read the take. The original has the takes of a sub-area loaded before, and nothing plays for one that isn't.
@@ -36,11 +47,43 @@ A script's `Game.LaunchCutscene` (0x22C964) asks the manager at `*0x76F320` (0x1
 2. for the first take only, each part of the player is told that input ends (table +0x60, 0x1B9C24);
 3. `guicallbacks.OnCutsceneStarted`, with the take's file.
 
+## How a take plays
+
+**It begins** (0x1BA3F4). The camera sees from 10 to 50,000, and the controller `ANIMATED` ([scene.md](scene.md)) gets the file, which it follows only as the take says. The world's own light is off. Whom an actor stands for isn't seen from here on, is put at once where the take ends
+(below), and its AI and its movement stop, but for Samus's. Each actor plays its action from the start. If the picture is dark it comes back.
+
+**Each step** (0x1BAB74) the time goes on, by the main actor's action and its tag "Anim Speed". The main actor takes a step, then the others, set to the same time; then the camera. When the action has no frame left the take is over.
+
+**Who else takes steps** is up to the scripts: the entities stand still, but for those given to `Game.AddEntityToUpdateInCutscene` (0x183958), until `RemoveEntityToUpdateInCutscene` (0x162928). One that is given while a take plays joins from the take's next step on.
+
+**The ear** is between the camera and what it looks at: at first as far before that as the take says, then always at the same share of the way, but no nearer and no farther than two more numbers say (below 0: they don't count).
+
+**Where someone stands at the end** (0x1FA324). A joint of the actor in the take's last frame says where, and which way: the one that it stands for is put so that its own joint, in the action it has afterwards, is there.
+
+**It ends** (0x13FFB4): the camera has its own values again and goes back in the time that the take says, or at once. The actors are gone, and those they stood for are seen again and can be moved.
+
+**The seal's:** 510 frames, with Samus alone. The camera is there at once, looks at her, goes to the seal and is with her again; it goes back to the level's in 2 seconds. In frame 308 her actor calls `Usable.Discover` for the seal (kind 234 of what an action sets off, [animation-trees.md](animation-trees.md)).
+She ends at 9917 by her body's joint, 332 to the left of the middle of the trigger that began it.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 82, 232, 244 and 245 of sounds and music; 56 and 57, fades; 79 and 242, scripts; 80, 81, 152 and 246, showing and hiding; 85, a model's part; 236 to 239, the surroundings; 47, the wait for a button; and 68, 123, 140, 141, 153, 165, 189, 191, 233 and 247.
+166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
+
+**In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is
+drawn. Whether what is behind the scene reaches to the new edges: not checked.
+
 The manager steps (0x2EDC8C) in INGAME before the entities, which stand still while one plays, and in MAINMENU, CUTSCENE and LOADING.
 
 ## How one is skipped
 
 **When it may be** (0x2ED658): the take's byte says so, and the player has seen it before, by the blackboard's section `PlayedCutscenes`; a mark in the profile (0x26E080) lifts the second. 20 of the 120 takes say no.
+Of the scenes up to the end of Area 1 and the Varia Suit: the arrival, the first seal, the first Alpha, the first Gamma, the Teleport Stations and the Varia Suit may be skipped; the first larva, the lesson about the melee counter and the Scan Pulse may not.
+
+**It takes START twice.** The pause menu asks as START is pressed in its state 1, while the HUD is to follow (+0x24C1; 0x488C30), and the mode CUTSCENE by itself (0x2A6570). The first press shows "press START to skip" for 2 seconds (+0xC40 of the manager, +0x2594 of the menu);
+a second one in that time begins the skip (+0xC38). While the picture goes dark, for 0.6 seconds (+0xC3C), a third does nothing.
+
+**Only a take can be skipped so.** What the game shows without the manager isn't one, and START does nothing about it: a Metroid's death and its DNA, an item that is taken, the short scenes in which the camera goes around a thing.
+
+**In ours START skips nothing yet.** A take that isn't played is passed over in the step after its launch, before a button could be pressed. What it leaves behind is what a skip leaves, but for "What stays different" below.
 
 **What happens** (0x2ECAD4): the picture goes dark. Then in one step, for each take in turn as long as they can be skipped:
 
@@ -53,23 +96,34 @@ The manager steps (0x2EDC8C) in INGAME before the entities, which stand still wh
 
 While all this goes on no fade can begin (+0xC44), a script's neither. In the end the picture comes back in half a second (0x15C8F8). `Game.IsCutscenePlaying` (0x232AF8) says no while an end script is called, though another take is to follow.
 
-**Ours does 1, 2, 4, 5 and 6 in this order**, for all takes and without the dark, in the first step after the launch in INGAME, MAINMENU or CUTSCENE. It is all in `Cutscenes::step`. In LOADING it waits, as a player can't skip there. The scripts of a take that can be skipped begin no fade here either. If the picture is dark then, it comes back as there; also when a fade in only waits, after a take that can't be skipped. The original's would have come while the take plays; a message that the last script opens would stop it here, and be read in the dark, as the one after the larva's cutscene. The log names each take once.
+**Ours does 1, 2, 4, 5 and 6 in this order**, for all takes and without the dark, in the first step after the launch in INGAME, MAINMENU or CUTSCENE. It is all in `Cutscenes::pass_over`. In LOADING it waits, as a player can't skip there. The scripts of a take that can be skipped begin no fade here either. If the picture is dark then, it comes back as there; also when a fade in only waits, after a take that can't be skipped. The original's would have come while the take plays; a message that the last script opens would stop it here, and be read in the dark, as the one after the larva's cutscene. The log names each take once.
 
 **What a take's actors call** by their animations goes missing with them. Two of those calls find a thing that nothing else finds then, so ours makes them itself, between the skip script and the mark (`kActorCalls` in `cutscene.cpp`): `Usable.Discover` for the Teleport Station of Area 1 (in the first of three
 takes, `introteleporterarea0101`) and for the first level's seal (`introdnastatue01`).
 
 ## What stays different
 
+Of one that is played:
+
+- **It is silent**, as the sounds of actions in a take aren't ported. The log says so once.
+- **Its cast is made as it begins**, not as the sub-area comes.
+- What no take of ours needs is left out, and named at the code: things of the level that are hidden, layers and lights of the scene, the frames at which time stands, and whoever stands for a creature. So is where a sound in the scene is stepped, and that in the mode CUTSCENE the camera never eases.
+
+Of one that is passed over:
+
 - **Other calls by actors aren't made:** `Teleporter.DiscoverFX` for the two stations, which being found does too; the first level's slow blinking of the Metroid radar; the egg of `introalpha`; and two of the digger's last cutscene, `SetAfterChaseSubAreaSetup` and `UpdateMinimapItemsphereIcon`, which its level will need.
 - **Takes that can't be skipped are passed over too.** The original would play them. Their skip script isn't called; none of them has one.
 - **Where someone stands at the end.** A take's actor may stand for one of the game's. As the take ends that one is put where a joint of the actor is, turned, and given an action (0x1FA324). The original's skip does this too, as the take runs to its end. Ours doesn't: after
-  the arrival Samus stays at the level's start point, and after the statue's gift she stands where the ball was. Whether that is the same place: not checked.
+  the arrival Samus stays at the level's start point, and after the statue's gift she stands where the ball was. By the joint in the last frame, against the middle of the trigger or the start point: the arrival -9345, not -9351; the seal 9917, not 10249; the first Alpha -3282, not -4359;
+  the Scan Pulse 1023, not 2050; the first Chozo statue 9783, not 9341; the Teleport Station of Area 1 6236, not 6310.
 - **The camera** needs nothing: its values are put back in the original too. Not seen or heard: the fade to black before, the effects and the sounds, and that a named sound ends (0x37FEE8).
 - **The player's parts** that are told: ours tells the input part (0x2D7FC8, 0x2D8144), the aim (0x2A0B80) and the abilities (0x3054FC, 0x305BB0). Left out are the guns (0x2AA260, 0x34C198), Samus's movement (0x2C753C) and her life (0x3832F8), and that shots or what flies in the level end (0x1A5664, 0x1BB220,
   0x1BB5A0).
 
 ## Tests
 
+- `cutscenes_in_play`: with the switch on, Samus walks to the first seal, its cutscene begins by the level's script and plays to its end. Checked: who is seen, the frame in which the seal is found, that only the seal takes steps, that the camera never jumps, where she stands, and that she can walk after it.
+- `cutscene_takes`: made-up files, whole and cut short, are read by the original and by ours, and the ear is compared at drawn places. Of the actors only that they are passed by. `callbacks`: kind 234.
 - `level_start`: 200 made-up cutscenes of one to four takes, launched by a script and passed over, with and without a player, dead or alive, with scripts that are missing or fail. Compared are the order of all scripts, what each finds in the blackboard and whether a cutscene plays then, and both sections. Every call
   of the original's functions that isn't about scripts, marks or the next take is stood in for.
 - `teleporter_in_play`: the seal is found by its cutscene, which is passed over. `plants_in_play`: so is the Teleport Station of Area 1, as Samus comes into its room.

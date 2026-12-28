@@ -82,6 +82,17 @@ void CAnimationComponent::turned(const Vector3&) {
     forget_motion();
 }
 
+// Left out: without a tree its model gets a player of its own (0x001B9328). docs/animation-trees.md
+bool CAnimationComponent::use_tree(const StringId& path) {
+    if (!m_tree && g_animation_tree_files && (m_tree = g_animation_tree_files->make(path).release())) m_tree->belong_to(*entity);
+    return m_tree;
+}
+
+void CAnimationComponent::stop_all() {
+    if (!m_tree) return;
+    for (CAnimatedNode* const node : m_tree->m_animated) node->m_playing.stop(false);
+}
+
 int32_t CAnimationComponent::call(FunctionCall& given) {
     static const StringId kFirst("SetInitialAction"), kFirstDefault("SetInitialDefaultLoop"), kTree("LoadAnimTree"), kDefault("GetDefaultLoop"),
         kAnimation("Anim");
@@ -95,9 +106,7 @@ int32_t CAnimationComponent::call(FunctionCall& given) {
     } else if (given.function == kFirstDefault) {
         m_first_default = name();
     } else if (given.function == kTree) {
-        const StringId path = name();
-        if (!m_tree && g_animation_tree_files && (m_tree = g_animation_tree_files->make(path).release())) m_tree->belong_to(*entity);
-        // Left out: without a tree its model gets a player of its own (0x001B9328). docs/animation-trees.md
+        use_tree(name());
     } else if (!given.m30 && given.function == kDefault) {
         given.arguments.write(m_default.c_str(), static_cast<uint32_t>(std::strlen(m_default.c_str())) + 1);
     } else if (!given.m30 && given.function == kAnimation) {
@@ -167,10 +176,10 @@ void CAnimationComponent::set_time(float seconds, bool tells_events) {
         if (node->m_runs) node->m_playing.set_time(seconds, tells_events, true, false);
 }
 
-void CAnimationComponent::set_time_in(const char* nodes, float seconds) {
+void CAnimationComponent::set_time_in(const char* nodes, float seconds, bool since_last) {
     const AnimationTree::Named* const named = m_tree ? m_tree->named(StringId(nodes)) : nullptr;
     if (!named) return;
-    for (CAnimatedNode* const node : named->nodes) node->m_playing.set_time(seconds, false, true, false);
+    for (CAnimatedNode* const node : named->nodes) node->m_playing.set_time(seconds, since_last, true, false);
 }
 
 static const CAnimatedNode* first_of(const AnimationTree* tree, const char* nodes) {

@@ -155,6 +155,8 @@ program("items_in_play", target="items_in_play_probe", needs=["MSR_DUMP"])
 program("seal_in_play", target="seal_in_play_probe", needs=["MSR_DUMP"])
 program("elevator_in_play", target="elevator_in_play_probe", needs=["MSR_DUMP"])
 program("teleporter_in_play", target="teleporter_in_play_probe", needs=["MSR_DUMP"])
+program("cutscenes_in_play", target="cutscenes_in_play_probe", needs=["MSR_DUMP"])
+program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cutscene_takes.py", needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py"])
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]

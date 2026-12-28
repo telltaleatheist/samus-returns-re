@@ -125,7 +125,7 @@ struct Drawer {
     DrawerNumbers m_found[100] = {};             // +0x9028, each shader's, kept from when it was first chosen
     uint32_t m_found_count = 0;                  // +0xCEA8
     int32_t m_look = -1;                         // +0xCEAC, the last picture's or text's; -1: there was none yet
-    bool m_in_cutscene = false;                  // +0xCEB0, a cutscene plays or is made ready (0x001B972C); nothing ported sets it
+    bool m_in_cutscene = false;                  // +0xCEB0, a cutscene plays or is made ready (0x001B972C)
     bool m_clears_color = true;                  // +0xCEB3
     bool m_clears_depth = true;                  // +0xCEB4
     // +0xCEB6 not kept, 1 byte: on, the world stands before a dark blue, whatever color it has
@@ -134,7 +134,7 @@ struct Drawer {
     bool m_draws_nodes = true;                   // +0xCEBA, off: none of a model
     bool m_drew_node = false;                    // +0xCEBB
     bool m_sets_materials = true;                // +0xCEBC, off: the settings stay as they are
-    bool m_about_camera = false;                 // +0xCEBD, the camera is made to stand at 0, 0 and the meshes are shifted
+    bool m_about_camera = false;                 // +0xCEBD (0x0019B330), the camera is made to stand at 0, 0 and the meshes are shifted
     bool m_fog = false;                          // +0xCEBE
     bool m_shows_home_sign = false;              // +0xCEC2
     float m_light_strength = 0.0f;               // +0xCEC4

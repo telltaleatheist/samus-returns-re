@@ -359,7 +359,7 @@ struct Start {
             takes[take.m_name.c_str()] = take;
         } else if (what == "cutscenes") {
         } else if (what == "passes") {
-            game::g_cutscenes.step();
+            game::g_cutscenes.step(0);
             std::printf("plays %d\n", game::g_cutscenes.plays());
         } else {
             return false;

@@ -263,7 +263,7 @@ void CAnimatedCameraCtrl::look_for() {
         target = msr::turned(sum(target, m_offset), m_turn);
         if (CEntity* const around = m_around.get()) find_ground(*around);
         place = sum(place, m_ground);
-        target = sum(target, m_ground);
+        target = m_target = sum(target, m_ground);
         if (m_camera) {
             const CameraView& view = *m_camera->m_object.m_view;
             m_wanted.position = sum(placed(turn_by(view.m_carrier_angles), place), view.m_carrier);

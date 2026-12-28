@@ -46,6 +46,8 @@ class CAnimationComponent : public CComponent {
     // that they name, change how fast its actions play and how joints look at her. @ 0x00351C7C, with 0x00354200
     void happened(int16_t kind, NamedValues& arguments);
 
+    bool use_tree(const StringId& path);                             // unless it has one. @ 0x001A9420
+    void stop_all();                                                 // what runs is cut short. @ 0x0017607C
     void set_action(MemoryStream& given);                            // "SetAction". @ 0x00354504
     void set_default_loop(MemoryStream& given);                      // "SetDefaultLoop". @ 0x0035156C
     bool has_track(const char* name);                                // "HasTrack". @ 0x0035419C
@@ -58,7 +60,8 @@ class CAnimationComponent : public CComponent {
     bool may_play(const StringId& name, uint32_t flags) const;       // some node may. @ 0x003512D0
     void set_default(const StringId& name);                          // @ 0x0035153C
     void set_time(float seconds, bool tells_events);                 // of all that runs. @ 0x00351C10
-    void set_time_in(const char* nodes, float seconds);              // of those that go by that name; no events are told. @ 0x001C8804
+    // Of those that go by that name. That frame's events are told, or all since the last that were. @ 0x001C8804, and by a frame 0x001C8840
+    void set_time_in(const char* nodes, float seconds, bool since_last = false);
     // What the first of those that go by that name plays, or null, and how far in it is: 0 without one.
     const Action* action_in(const char* nodes) const;                // @ 0x001D83EC, 0x005B3498
     float seconds_in(const char* nodes) const;                       // @ 0x001D8414

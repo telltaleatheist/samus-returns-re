@@ -26,6 +26,8 @@
 #include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/texture_pool.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
@@ -165,8 +167,26 @@ void show_colors(const DrawnModel& item) {
 
 }  // namespace
 
+// The scripts' functions that an action calls here say so.
+void add_told() {
+    lua_State* const L = lua::g_state = lua::new_state();
+    lua_newtable(L);
+    for (const char* const function : {"One", "Two"}) {
+        lua_pushstring(L, function);
+        lua_pushcclosure(L, [](lua_State* state) {
+            std::printf("call Told.%s ", lua_tostring(state, lua_upvalueindex(1)));
+            const bool is_flag = lua_isboolean(state, 1);
+            std::printf(is_flag ? "%s\n" : "[%s]\n", is_flag ? lua_toboolean(state, 1) ? "yes" : "no" : lua_tostring(state, 1));
+            return 0;
+        }, 1);
+        lua_setfield(L, -2, function);
+    }
+    lua_setglobal(L, "Told");
+}
+
 int main() {
     crt::set_game_float_mode();
+    add_told();
     build_classes();
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));   // only its speed is looked at
     g_drawer->m_speed = 1;
