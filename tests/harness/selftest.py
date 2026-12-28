@@ -718,6 +718,28 @@ class BothProcessors(Scratch):
         self.assertIn("as x86-64: 1 ok, 1 failed", said)
 
 
+class OneBuilderAtATime(unittest.TestCase):
+    """The tests of several runs that share a program, with a made-up cmake and ninja that fail when another one is at work."""
+    BUSY = 'mkdir "$MSR_BUILD/busy" || exit 1\nsleep 0.2\nrmdir "$MSR_BUILD/busy"\n'
+
+    def test_the_x86_64_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tools, build = Path(folder) / "tools", Path(folder) / "build"
+            tools.mkdir()
+            for tool, does in (("cmake", 'mkdir -p "$MSR_BUILD/x86_64"\necho made >> "$MSR_BUILD/x86_64/build.ninja"\n'), ("ninja", 'echo built >> "$MSR_BUILD/built"\n')):
+                (tools / tool).write_text("#!/bin/sh\n" + self.BUSY + does)
+                (tools / tool).chmod(0o755)
+            asks = "import sys, types; sys.path.insert(0, 'tests'); from harness import x86_64; x86_64._programs(types.SimpleNamespace(target='toy'))"
+            env = dict(os.environ, MSR_BUILD=str(build), PATH=f"{tools}:{os.environ['PATH']}")
+            build.mkdir()
+            started = [subprocess.Popen([sys.executable, "-c", asks], cwd=ROOT, env=env, stderr=subprocess.PIPE, text=True) for _ in range(5)]
+            for each in started:
+                said = each.communicate(timeout=60)[1]
+                self.assertEqual(each.returncode, 0, said)
+            self.assertEqual((build / "built").read_text(), "built\n" * 5)
+            self.assertEqual((build / "x86_64/build.ninja").read_text(), "made\n")
+
+
 class ObjectsAndGlobals(Failing):
     TESTS = OBJECTS
 

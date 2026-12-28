@@ -5,6 +5,8 @@ The original isn't run for it. A test's ARM64 half has passed, so its answers ar
 when it gives the same ones to the same inputs. What is wrong here fails that half, so this file counts for no test by itself.
 
 Run as a program, this is the x86-64 Python's end: a line of JSON in for each question, one out."""
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -132,14 +134,24 @@ exit 1
 """
 
 
+@contextlib.contextmanager
+def _one_builder(build):
+    """The others wait, then find it done. The builder's programs hold the lock too, so that it lasts as long as they do if this process is stopped."""
+    build.parent.mkdir(parents=True, exist_ok=True)
+    with open(f"{build}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield {"capture_output": True, "text": True, "pass_fds": [lock.fileno()]}
+
+
 def _programs(test):
     """The test's program as both processors run it: (ARM64, x86-64)."""
     build = program.BUILD / "x86_64"
-    if not (build / "build.ninja").exists():
-        done = subprocess.run(["cmake", "-S", native.ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_OSX_ARCHITECTURES=x86_64"], capture_output=True, text=True)
-        if done.returncode:
-            raise RuntimeError(f"the x86-64 build folder can't be made:\n{done.stderr[-3000:]}")
-    done = subprocess.run(["ninja", "-C", build, "-j2", test.target], capture_output=True, text=True)
+    with _one_builder(build) as how:
+        if not (build / "build.ninja").exists():
+            done = subprocess.run(["cmake", "-S", native.ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_OSX_ARCHITECTURES=x86_64"], **how)
+            if done.returncode:
+                raise RuntimeError(f"the x86-64 build folder can't be made:\n{done.stderr[-3000:]}")
+        done = subprocess.run(["ninja", "-C", build, "-j2", test.target], **how)
     if done.returncode:
         raise RuntimeError(f"{test.target} doesn't build as x86-64:\n{done.stdout[-3000:]}")
     return program.BUILD / test.target, build / test.target
