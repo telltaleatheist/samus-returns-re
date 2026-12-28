@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "game/base/list.h"
+#include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
 #include "game/math/vector3.h"
@@ -93,11 +94,13 @@ struct SubAreaState {
     uint32_t m_is_on = 0;                        // +0x28, a bit for each part
 };
 
-// The level's music by setup and sub-area (.bmsem, 0x00164B60): only the names, the music itself isn't read yet.
+// The level's music by setup and sub-area (.bmsem): level_music.h.
 struct MusicOfArea {
     static constexpr uint32_t k3dsSize = 0x40;
     StringId m_area;                             // +0x00
-    // +0x04 not kept, 60 bytes: the music, 0x00164B60
+    StringId m_setup;                            // +0x04
+    String m_music;                              // +0x08, a piece of music_keeper.h by its name; empty: none
+    // +0x1C not kept, 36 bytes: how it comes and goes, after which other one; nothing looks at them
 };
 struct MusicOfSetup {
     static constexpr uint32_t k3dsSize = 0x1C;

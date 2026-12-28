@@ -24,19 +24,21 @@
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/input/prompt.h"
-#include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/menu_manager.h"
 #include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
 #include "game/text/fonts.h"
 #include "game/text/language_of_copy.h"
 #include "game/text/texts.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/level_music.h"
 #include "game/world/shared_animations.h"
 #include "game/world/sound_there.h"
 #include "platform/clock/step_wait.h"
@@ -105,6 +107,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     clock.restart();
     const auto resources = resource::start_resources(&files);
     game::GameSound sound(files, *resources, sound_device, sound_settings.ahead);
+    game::g_music->states().fight = game::fight_now;
     auto shared_animations = std::make_unique<game::SharedAnimations>(*resources);   // the original makes these two at their first use
     game::g_shared_animations = shared_animations.get();
     game::AnimationTreeFiles animation_trees(files);
@@ -212,6 +215,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     fonts.reset();   // while the resources are there
     text::g_texts = nullptr;
     game::g_sound_files = nullptr;
+    game::forget_level_music();
     game::end_music_stream();
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;

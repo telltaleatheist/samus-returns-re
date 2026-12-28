@@ -17,6 +17,7 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_actions.h"
 #include "game/world/ai_component.h"
@@ -356,6 +357,13 @@ void CADNScannerUserComponent::end_taking_in() {
 
 void CADNScannerUserComponent::camera_back(bool at_once) {
     m_camera_is_back = true;
+    if ((m_next == State::kNone ? m_state : m_next) == State::kSeesSeal) {
+        m_music_stays = true;
+    } else {
+        if (m_music_stays) keep_music(false);
+        ask_for_music(sound::MusicState::kRelax);
+        m_music_stays = false;
+    }
     if (CADNCameraCtrl* const camera = dna_camera()) camera->m_is_over = true;
     script::call("Scenario.ActivateDefaultCamera", {!at_once});
 }

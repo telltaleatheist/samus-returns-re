@@ -33,17 +33,20 @@ def tells(name, of):
 def piece():
     at, place, way = arg(2), signed(arg(1)), word(arg(3))
     number = lambda offset: f"{word(at + offset):x}"  # noqa: E731
-    assert word(at + 0x3C) == 0 and word(at + 0xC) == 0
+    assert word(at + 0x3C) == 0 and word(at + 0xC) in (0, 0x23DEF0)
     return (f"{place} {text_at(word(at + 0x10))} repeats {signed(word(at + 8))} importance {word(at + 0x24)} volume {number(0x28)} fades {number(0x2C)} {number(0x30)}"
-            f" change {word(at + 0x34)} follows {uc.mem_read(at + 0x48, 1)[0]} way {way:x}")
+            f" change {word(at + 0x34)} follows {uc.mem_read(at + 0x48, 1)[0]} way {way:x} then {int(word(at + 0xC) != 0)}")
 
 
+kept = lambda: uc.mem_read(KEEPER + 0x44, 1)[0]  # noqa: E731
 stack = lambda i: word(uc.reg_read(SP) + 4 * i)  # noqa: E731
 for address, answer in {
         0x1B5CB0: tells("play", lambda: f"{text_at(word(arg(1)))} importance {arg(2)} way {word(arg(3)):x} fades {real(0)} {real(1)} change {stack(0)} from {signed(stack(1))}"),
         0x1E7F4C: tells("piece", piece), 0x172CA4: tells("stop", lambda: f"{word(arg(2)):x} how {word(arg(1)):x} fade {real(0)}"),
         0x51CA14: tells("end streams", lambda: f"{arg(1)} {real(0)}"), 0x1CFFCC: tells("fade streams", lambda: f"{arg(1)} {real(0)} {real(1)}"),
         0x1CFFDC: tells("fade streams", lambda: f"{arg(1):x} {real(0)} {real(1)}"),
+        0x57A988: tells("ask", lambda: f"{arg(1)} in {real(1)} always {arg(2)} kept {kept()}"), 0x26DAE0: tells("fights", lambda: f"{text_at(word(word(arg(1))))} kept {kept()}"),
+        0x365BCC: tells("holds music", lambda: arg(3)), 0x365CF4: tells("again", lambda: ""), 0x1362DC: tells("loads", lambda: arg(1)), 0x449BE8: lambda: 0,
         0x13CF08: tells("volume", lambda: real(0)), 0x57B8E0: tells("enable", lambda: arg(1)), 0x57ADB4: lambda: uc.reg_write(S0, 0x3F400000) or 0}.items():
     host.CALLED[address] = answer
     uc.hook_add(UC_HOOK_CODE, host.at_call, begin=address, end=address)
@@ -53,11 +56,12 @@ FILES = ("'streams/some.wav'", "'streams/Other.wav'")
 IMPORTANCES = ("'NONE'", "'LOWEST'", "'ENVIRONMENT'", "'TRIGGER'", "'NORMAL'", "'EVENT'", "'STATE'", "'SCRIPT'", "'LOADING'", "'nobody'", "''")
 FUNCTIONS = {"PlayMusic": "n|bbbi", "PlayMusicFromLoopStart": "n|bbbi", "PlayMusicFromSecond": "nf|bbbi", "PlayLoadingMusic": "n", "PlayCustomMusic": "nffi", "PlayMusicStream": "ipiiiffi",
              "PlayStream": "pbff", "PlayLoadingStream": "pif", "StopStream": "", "StopStreamSound": "", "FadeOutStream": "f", "FadeOutStreamSound": "f", "StopMusic": "b|w", "StopMusicWithFade": "f|bw",
+             "PlayMusicStreamOnSaveStation": "ipiiiffi", "SetInGameMusicState": "s|b", "SetCameraEnemy": "k", "PlayCurrentEnvironmentMusic": "", "SetSubAreaEnvironmentLocked": "bbb", "SetLoadingScreen": "b",
              "SetMusicVolume": "f", "EnableMusic": "b"}
 
 
 def a_value(rng, letter):
-    return {"n": lambda: rng.choice(NAMES), "p": lambda: rng.choice(FILES), "w": lambda: rng.choice(IMPORTANCES), "b": lambda: rng.choice(("true", "false")),
+    return {"n": lambda: rng.choice(NAMES), "p": lambda: rng.choice(FILES), "w": lambda: rng.choice(IMPORTANCES), "k": lambda: rng.choice(("'queen'", "'gammaevolved'")), "s": lambda: rng.choice(("'RELAX'", "'DEATH'", "'COMBAT'", "'nobody'")), "b": lambda: rng.choice(("true", "false")),
             "i": lambda: str(rng.choice((0, 1, 2, 5, -1, 9, 100))), "f": lambda: rng.choice(("0", "0.5", "-1", "1", "12.25", "3"))}[letter]()
 
 
@@ -76,9 +80,9 @@ def a_script(rng):
 def main():
     rng, theirs, lines = random.Random("music_functions"), [], ["new"]
     host.new()
-    put(0x76F2C8, KEEPER)
+    put(0x76F2C8, KEEPER), put(KEEPER + 0x44, 0)
     out.clear()
-    for run in range(500):
+    for run in range(700):
         script = a_script(rng)
         for command in (("file", f"t{run}.lc", script.encode()), ("run", f"t{run}.lua")):
             out.clear()
@@ -95,7 +99,7 @@ def main():
             at += 1
     if program.returncode or at != len(ours):
         raise SystemExit(f"our program stopped with {program.returncode} and said {len(ours) - at} lines more: {ours[at:at + 3]}")
-    assert min(asked.get(each, 0) for each in ("play", "piece", "stop", "end streams", "fade streams", "volume", "enable")) > 20, asked
+    assert min(asked.get(each, 0) for each in ("play", "piece", "stop", "end streams", "fade streams", "volume", "enable", "ask", "fights", "holds music", "again", "loads")) > 20, asked
     print(f"{len(theirs) // 2} scripts: {', '.join(f'{n} {what}' for what, n in asked.items())}")
 
 

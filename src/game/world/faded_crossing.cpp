@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_steps.h"
 #include "game/script/script_host.h"
+#include "game/world/level_music.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -22,10 +23,10 @@ Vector3 less(const Vector3& a, const Vector3& b) { return {a.x - b.x, a.y - b.y,
 
 }  // namespace
 
-// Left out: the music of the one before that ends (0x00186A04, 0x00172CA4), and what her life part is told
-// (+0x50, until it is over).
+// Left out: what her life part is told (+0x50, until it is over).
 void SubAreas::cross_faded() {
     m_crossing = Crossing::kFaded;
+    end_music_before(m_now->m_area->m_name, m_now->m_setup);
     const Vector3 camera = stop_crossing_camera();
     if (const CrossingPlayer her = crossing_player(); her.is_led && m_before->m_area->m_name != m_now->m_area->m_name) {
         deafen_crossing_player(true);

@@ -9,7 +9,7 @@
 
 namespace msr::game {
 
-// A part of hers. vtable 0x006D8D20. Left out: what the HUD shows and hides meanwhile, and the music (0x0057A988).
+// A part of hers. vtable 0x006D8D20. Left out: what the HUD shows and hides meanwhile.
 class CADNScannerUserComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x244;
@@ -52,7 +52,8 @@ class CADNScannerUserComponent : public CComponent {
     bool m_took = false;                             // +0x194
     float m_near = 0;                                // +0x198, so near, squared, she draws at it
     bool m_draws = false;                            // +0x19C
-    // +0x19D not kept, 43 bytes: whether the music stays, and not known
+    bool m_music_stays = false;                      // +0x19D, that of the boss's death, until she has seen the seal
+    // +0x19E not kept, 42 bytes: not known
     EntityHandle m_creature;                         // +0x1C8
     EntityHandle m_dna;                              // +0x1CC
     StringId m_defeated{""};                         // +0x1D0, by which the dead are counted

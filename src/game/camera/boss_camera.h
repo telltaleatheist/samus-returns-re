@@ -10,7 +10,7 @@ namespace msr::game {
 
 class CBossAIComponent;
 
-// Left out: that it tells the game which boss is fought, for the music (0x002D2D9C, 0x002D2ED4, in 0x002D4698), and that the map's signals hear of it as it begins (0x002E87CC).
+// Left out: that the map's signals hear of it as it begins (0x002E87CC).
 // vtable 0x006CE038
 class CBossCameraCtrl : public CCameraBoundaryCtrl {
  public:
@@ -25,7 +25,8 @@ class CBossCameraCtrl : public CCameraBoundaryCtrl {
     void end() override;                                             // @ 0x002D4698
     // Without a boss, or with a dead one, once its action has no "Ignore Boss Camera Finished". @ 0x002D2A84
     bool is_over() const override;
-    void went() override;                                            // it no longer shakes as something pushes it. @ 0x002D2ED4
+    void came() override;                                            // the music of the fight begins. @ 0x002D2D9C
+    void went() override;                                            // it ends, and it no longer shakes as something pushes it. @ 0x002D2ED4
     void start_over() override;                                      // @ 0x002D2B54
     void look_for() override;                                        // @ 0x002D2D6C
     void come_nearer(float delta, bool jumps) override;              // @ 0x002D36A8

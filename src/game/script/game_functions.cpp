@@ -66,14 +66,25 @@ int play_relative_camera_animation(lua_State* L) {
     return 0;
 }
 
-int play_music_stream(lua_State* L) {
+static int play_music_stream(lua_State* L, void (*when_over)(const char*)) {
     int32_t place = 0, loop_from = 0, loop_to = 0, change = 0;   // the original keeps the loop, and nothing looks at it
     sound::Piece piece;
     const char* path = nullptr;
     if (!read_arguments(L, "isiiiffi", &place, &path, &loop_from, &loop_to, &piece.repeats, &piece.fade_out, &piece.fade_in, &change) || !path || !*path) return 0;
     piece.change = uint32_t(change);
+    piece.when_over = when_over;
     game::play_music_stream(path, size_t(place), piece, 0);
     return 0;
+}
+
+int play_music_stream(lua_State* L) { return play_music_stream(L, nullptr); }
+
+// Whoever plays can be steered again as it is over. 0x0023DEF0
+int play_music_stream_on_save_station(lua_State* L) {
+    return play_music_stream(L, [](const char*) {
+        game::CEntity* const player = game::game_entities().m_player.get();
+        if (auto* const input = player ? dynamic_cast<game::CInputComponent*>(player->way(game::Way::kInput)) : nullptr) input->ignore_all(false, false);
+    });
 }
 
 int set_current_environment_preset(lua_State* L) {

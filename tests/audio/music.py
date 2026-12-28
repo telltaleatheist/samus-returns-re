@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """The streams (src/game/sound/stream_player.h) and the keeper of the music (music_keeper.h) against the original's: drawn files begin, fade, pause, go on,
-repeat and end, pieces of a drawn .bmdefs play, wait and give way, and frames and steps are taken. After each call everything that they keep is compared,
+repeat and end, pieces of a drawn .bmdefs play, wait and give way, the game's mode changes, fights begin, end and are over, levels load, and frames and
+steps are taken. After each call everything that they keep is compared,
 and of each buffer that a voice has its samples and what its decoder begins with.
 
-The original runs whole: 0x1CF684, 0x597A60 with its 0x59A350, 0x598F84 and 0x599A90, 0x1D7734, 0x1B5CB0, 0x1E7F4C, 0x172CA4, 0x57B694 and what they call.
-Stood in for, besides what sound_player.py does: files, the threads (what they are woken for is read behind the frame), and what is going on, which chooses the
-level's music (0x6A9EFC). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+The original runs whole: 0x1CF684, 0x597A60 with its 0x59A350, 0x598F84 and 0x599A90, 0x1D7734, 0x1B5CB0, 0x1E7F4C, 0x172CA4, 0x57B694, 0x113880, 0x57A988,
+0x1544DC, 0x159934, 0x15435C, 0x19E478 and what they call.
+Stood in for, besides what sound_player.py does: files, the threads (what they are woken for is read behind the frame), and where
+the game says whom Samus fights. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import random
@@ -59,7 +61,7 @@ for at in (0x59A1C0, 0x1912A8):   # sound_player.py stands in for them
     uc.mem_write(at, code[at - 0x100000:][:4])
 stand_in(0x1B2D94, intern)
 stand_in(0x1B2EBC, lambda to, string, *_: intern(to, get("I", string)))
-stand_in(0x1B2FE0, lambda to, *_: put("I", to, get("I", name_at("nothing"))) or to)
+stand_in(0x1B2FE0, lambda to, *_: put("I", to, get("I", name_at(""))) or to)
 stand_in(0x422D24, open_file)
 stand_in(0x423FB8, seek)
 stand_in(0x423F30, read_file)
@@ -67,7 +69,8 @@ stand_in(0x423100, lambda *_: 0)
 stand_in(0x599764, lambda *_: 1)
 stand_in(0x15BCC4)
 stand_in(0x2FE068, lambda at, *_: woken.append((at - 0x18C - stream_at(0)) // 0x59C))
-stand_in(0x6A9EFC)
+GAME_OBJECT, LEVEL, PLAY, NOBODY = (allocate(size) for size in (0x1900, 0x20, 0x70, 4))
+stand_in(0x1A5608, lambda *_: PLAY)
 for at, does in ((0x104BF8, lambda *_: None), (0x104C0A, lambda of, *_: int(bool(text(of)))), (0x104C30, lambda to, of, *_: put("H", to, uc.mem_read(of, 1)[0]) or 1)):
     stand_in(at, does)
     uc.mem_write(at, bytes.fromhex("7047"))   # the C library's, which is Thumb
@@ -80,6 +83,9 @@ def note(_uc, _at, _size, _user):
 
 
 uc.hook_add(base.unicorn.UC_HOOK_CODE, note, begin=0x1C94EC, end=0x1C94EC)
+
+
+entry_of = lambda name: get("I", name_at("" if name == "-" else name))  # noqa: E731
 
 
 def begin_all(limits):
@@ -95,8 +101,13 @@ def begin_all(limits):
             for k in range(4):
                 put("B", at + 0xC + 0x60 * side + 0x18 * k + 0x11, 1)
     put("I", 0x76F2C8, KEEPER)
+    put("I", 0x76F314, GAME_OBJECT), put("I", GAME_OBJECT + 0x318, LEVEL)
+    put("I", 0x7049EC, entry_of("-") - 4), put("I", 0x70816C, entry_of("default"))
+    for at in (GAME_OBJECT + 0x17F4, GAME_OBJECT + 0x17F8, LEVEL + 0xC):
+        put("I", at, entry_of("-"))
     call(0x15454C, KEEPER)
-    put("B", KEEPER + 0x3B, 1), put("If", KEEPER + 0x3C, 0, 1)   # as 0x113880 leaves it
+    base.reading[:] = [b"MDEF" + bytes(4 * 4), 8]
+    call(0x113880, KEEPER)
 
 
 # ---- the calls
@@ -158,7 +169,27 @@ def original(words):
         put("I", MASK, number(0)), put("I", FLAGS, number(1))
         call(0x172CA4, KEEPER, FLAGS, MASK, floats=(number(2),))
     elif what == "step_music":
-        call(0x57B694, KEEPER, floats=(bits(1 / 30),))
+        call(0x57B694, KEEPER, floats=(number(0),))
+    elif what == "fight":
+        for at, name in zip((GAME_OBJECT + 0x17F8, GAME_OBJECT + 0x17F4, LEVEL + 0xC), rest):
+            put("I", at, entry_of(name))
+    elif what == "her_end":
+        put("B", PLAY + 0x68, number(0))
+    elif what == "mode":
+        put("I", KEEPER + 0x34, number(0))   # the end of 0x57AEF4
+        call(0x159934, KEEPER)
+    elif what == "ask":
+        call(0x57A988, KEEPER, number(0), number(2), floats=(0, number(1)))
+    elif what == "begin_level":
+        call(0x1544DC, KEEPER)
+    elif what == "keep":
+        put("B", KEEPER + 0x44, number(0))
+    elif what == "load":
+        call(0x15435C, KEEPER, number(0))
+    elif what == "plays":
+        put("I", MASK, number(1))
+        call(0x1912A8, NAME, string(0))
+        return call(0x19E478, KEEPER, NAME, MASK)
     elif what == "volume":
         call(0x13CF08, KEEPER, floats=(number(0),))
     elif what == "enable":
@@ -235,19 +266,40 @@ def show():
     line, at = "defined", get("I", KEEPER + 0x90)
     for each in range(at, at + 0x2C * get("I", KEEPER + 0x94), 0x2C):
         line += f" {word(get('I', each))} {word(get('I', each + 4))} {get('i', each + 8)} {get('i', each + 0x14)} {get('B', each + 0x24)}" + hexed("3I", each + 0x18) + hexed("I", each + 0x28)
-    return out + [line] + base.show()
+    state = lambda at: get("I", get("I", at) + 8)  # noqa: E731
+    return out + [line, f"goes on {state(KEEPER + 8)} {get('I', KEEPER + 0x34)} in play {state(KEEPER + 0xF0)} {get('I', KEEPER + 0x11C)} before {get('I', KEEPER + 0x494)}"
+                  f" asked {get('I', KEEPER + 0x49C)}{hexed('2I', KEEPER + 0x4A0)} kept {get('B', KEEPER + 0x44)} loads {get('B', KEEPER + 0x4EC)}"] + base.show()
+
+
+def fights():
+    hexed = lambda count, at: "".join(f" {v:x}" for v in struct.unpack(f"<{count}I", uc.mem_read(at, 4 * count)))  # noqa: E731
+    word, at, out = lambda at: text(get("I", get("I", at))) or "-", get("I", KEEPER + 0xA8), []  # noqa: E731
+    for each in range(at, at + 0x50 * get("I", KEEPER + 0xAC), 0x50):
+        line = f"fight {get('I', each)} {word(each + 4)} {word(each + 8)} {word(each + 0xC)} {get('i', each + 0x10)} {word(each + 0x14)} {get('i', each + 0x2C)} {get('B', each + 0x30)}"
+        line += hexed(3, each + 0x18) + hexed(1, each + 0x34)
+        fades = get("I", each + 0x38)
+        out.append(line + "".join(f" {get('I', of)}{hexed(1, of + 4)}" for of in range(fades, fades + 8 * get("I", each + 0x3C), 8)))
+    return out
 
 
 # ---- the draws
 
 FILES = [f"drawn/{which}.wav" for which in ("one", "two", "Three", "four", "five", "six")]
 OTHERS = ["drawn/missing.wav", "drawn/one.mp3"]
+BOSSES, LEVELS, GROUPS = ["b_one", "b_two", "b_three"], ["s_one", "s_two"], ["g_one", "g_two"]
+CALLS = 14_000
 PIECES = ["m_one", "m_two", "m_three", "m_four", "m_five"]
 
 
 class Draw(base.Draw):
+    SHARE_OF_WHAT_GOES_ON = 0.1
+
     def file(self):
         return self.rng.choice(FILES)
+
+    def piece_file(self):
+        """Of one length: a piece that waits can be told the sample of another, and the original isn't to come behind the end with that."""
+        return self.rng.choice(FILES[2:])
 
     def pieces(self):
         rng, out = self.rng, b""
@@ -256,9 +308,55 @@ class Draw(base.Draw):
             out += name.encode() + b"\0" + struct.pack("<I", len(places))
             for place in places:
                 loop = rng.choice(((-1, -1), (100, 50), (10, 20000)))
-                out += struct.pack("<i", place) + self.file().encode() + b"\0" + struct.pack("<iii", *loop, rng.choice((-1, -1, 0, 1)))
+                out += struct.pack("<i", place) + self.piece_file().encode() + b"\0" + struct.pack("<iii", *loop, rng.choice((-1, -1, 0, 1)))
                 out += struct.pack("<fffBf", rng.choice((0, 0.1, 0.5)), rng.choice((0, 0.1, 0.5)), rng.choice((0.9, 0.5, 1)), rng.randrange(2), rng.choice((0, 0.4, 1)))
-        return b"MDEF" + struct.pack("<III", 1, 8, len(PIECES)) + out + bytes(4)
+        return b"MDEF" + struct.pack("<III", 1, 8, len(PIECES)) + out + self.fights()
+
+    def fights(self):
+        """Every boss anywhere, and some in a level or with a group of their own; a few in silence."""
+        rng, out = self.rng, struct.pack("<II", 100, len(BOSSES))
+        for boss in BOSSES:
+            levels = rng.sample(["default"] + LEVELS, rng.randrange(1, 4))
+            out += boss.encode() + b"\0" + struct.pack("<I", len(levels))
+            for level in levels:
+                groups = rng.sample(["default"] + GROUPS, rng.randrange(1, 4))
+                out += level.encode() + b"\0" + struct.pack("<I", len(groups))
+                for group in groups:
+                    states = [] if rng.random() < 0.15 else rng.sample(["RELAX", "DEATH", "COMBAT"], 3)
+                    out += group.encode() + b"\0" + struct.pack("<I", len(states))
+                    for state in states:
+                        places = rng.choice(([0], [0], [1], [0, 1], [0, 2]))
+                        out += state.encode() + b"\0" + struct.pack("<I", len(places))
+                        for place in places:
+                            out += struct.pack("<i", place) + (self.piece_file() if rng.random() < 0.9 else "").encode() + b"\0"
+                            out += struct.pack("<fffiiiBf", rng.choice((0, 0.1, 0.5)), rng.choice((0, 0.1, 0.5)), rng.choice((0.9, 0.5)), -1, -1, rng.choice((-1, -1, 0, 1)),
+                                               rng.randrange(2), rng.choice((0, 0.4, 1)))
+                            fades = rng.sample(["RELAX", "DEATH", "COMBAT"], rng.randrange(3))
+                            out += struct.pack("<I", len(fades)) + b"".join(each.encode() + b"\0" + struct.pack("<f", rng.choice((-1, 0, 0.1, 0.4))) for each in fades)
+        return out
+
+    def goes_on(self):
+        rng, kind = self.rng, self.rng.random()
+        if rng.random() < 0.4:   # as a fight goes: it begins, the boss dies or gets away, and it is calm again
+            fight = f"fight {rng.choice(BOSSES)} {rng.choice(GROUPS)} {rng.choice(LEVELS)}"
+            steps = [f"step_music {bits(1 / 30):x}"] * rng.randrange(1, 9)
+            self.next = steps + [f"ask {rng.choice((1, 1, 2)):x} {bits(0.03):x} 1"] + steps + ["mode 3", f"ask 3 {bits(0.03):x} 1", "her_end 0"]
+            return fight
+        if kind < 0.35:
+            return f"ask {rng.choice((0, 1, 2, 2, 3, 3, 3)):x} {self.real(0, 0.03, 0.1)} {int(rng.random() < 0.3)}"
+        if kind < 0.6:
+            return f"fight {rng.choice(BOSSES * 2 + ['-'])} {rng.choice(GROUPS + ['-'])} {rng.choice(LEVELS + ['-'])}"
+        if kind < 0.72:
+            return f"mode {rng.choice((3, 3, 3, 3, 1, 2, 4, 5, 6)):x}"
+        if kind < 0.8:
+            return "begin_level"
+        if kind < 0.85:
+            return f"keep {int(rng.random() < 0.3)}"
+        if kind < 0.88:
+            return f"her_end {int(rng.random() < 0.3)}"
+        if kind < 0.93:
+            return f"load {int(rng.random() < 0.4)}"
+        return f"plays {rng.choice(PIECES + ['m_none'])} {rng.choice((0x3FF, 0x3FF, 0x80, 8)):x}"
 
     def call(self):
         if self.next:
@@ -269,6 +367,9 @@ class Draw(base.Draw):
         start = lambda: f"{rng.choice((0, 0, 0, -1, 14, rng.randrange(280))) & 0xFFFFFFFF:x}"  # noqa: E731
         way = lambda: f"{rng.choice((0, 0, 2, 4, 0xC, 0x10, 0x14, 0x20, 0x20, 0x30, 0x60, 0x80, 0xA0)):x}"  # noqa: E731
         importance = lambda: f"{rng.randrange(1, 10):x}"  # noqa: E731
+        if rng.random() < self.SHARE_OF_WHAT_GOES_ON:
+            self.next = [f"step_music {bits(1 / 30):x}"]
+            return self.goes_on()
         if kind < 0.40:
             # A frame of the mixer's, a step of the player's: each often enough for a buffer to come to its end.
             self.next = [f"frame {bits(rng.choice((0.0049, 0.0049, 0.03, 0.2))):x}", f"mix {rng.choice((1, 1, 2, 5)):x}"]
@@ -276,7 +377,7 @@ class Draw(base.Draw):
         if kind < 0.50:
             return f"step {bits(1 / 30):x}"
         if kind < 0.57:
-            return "step_music"
+            return f"step_music {bits(rng.choice((1 / 30, 1 / 30, 0.2))):x}"
         if kind < 0.63:
             return (f"begin {rng.choice((0, 1, 1, 1, 1, 2, 5, 5)):x} {self.file() if rng.random() < 0.95 else OTHERS[1]} {repeats()} {self.real(0.5, 0.9, 1, 0)} "
                     f"{self.real(0, 0, 0.1, 0.5)} {self.real(0, 0, 0.1)} {start()}")
@@ -309,14 +410,14 @@ class Draw(base.Draw):
         if kind < 0.89:
             return f"play {rng.choice(PIECES) if rng.random() < 0.97 else 'm_none'} {importance()} {way()} {self.real(-1, -1, 0, 0.2)} {self.real(-1, -1, 0, 0.2)} {rng.randrange(3)} {start()}"
         if kind < 0.94:
-            return (f"play_piece {rng.randrange(2)} {self.file()} {importance()} {repeats()} {self.real(0.3, 1)} {self.real(0, 0.2)} {self.real(0, 0.2)} {rng.randrange(1, 3)} {start()} "
+            return (f"play_piece {rng.randrange(2)} {self.piece_file()} {importance()} {repeats()} {self.real(0.3, 1)} {self.real(0, 0.2)} {self.real(0, 0.2)} {rng.randrange(1, 3)} {start()} "
                     f"{self.real(0, 1)} {rng.randrange(2)} {rng.randrange(2)} {way()}")
         if kind < 0.965:
             return f"stop_music {rng.choice((0x3FF, 0x3FF, 0x10, 0x1F0)):x} {rng.choice((0, 2, 2, 4, 8, 0xA, 0xC)):x} {self.real(-1, 0, 0.2)}"
         if kind < 0.98:
             return f"volume {self.real(0.2, 0.5, 1)}"
         if kind < 0.985:
-            self.next = ["enable 1", "step_music"]
+            self.next = ["enable 1", f"step_music {bits(1 / 30):x}"]
             return "enable 0"
         if kind < 0.99:
             self.next = ["goes 1", f"step {bits(1 / 30):x}"]
@@ -342,12 +443,12 @@ def main():
     begin_all(limits)
     tell("limits " + limits.hex())
     # Of 14 each: one that goes on where it was does so at the next such sample, and the original isn't to come behind the end with that.
-    ends = (308, 28672, 28672 * 2, 40012, 70014, 100016)
+    ends = (308, 28672, 40012, 40012, 40012, 40012)
     lines = [f"file sounds/{name[:-4]}.bcwav {drawn(draw.rng, 2, 2 + i % 2, end, 900_000 if i % 2 else 400_000).hex()}" for i, (name, end) in enumerate(zip(FILES, ends))]
     lines += ["pieces " + draw.pieces().hex()]
-    seen = {"begun": 0, "over": 0, "loops": 0, "waited": 0, "together": 0}
-    before = []
-    for count in range(8000):
+    seen = {"begun": 0, "over": 0, "loops": 0, "waited": 0, "together": 0, "fights": 0, "dead": 0, "fights over": 0}
+    before, was_state = [], None
+    for count in range(CALLS):
         line = lines[count] if count < len(lines) else draw.call()
         said = tell(line)
         if line.startswith("mix"):
@@ -355,6 +456,8 @@ def main():
         over.clear()
         answer = original(line.split())
         theirs = [f"over {name}" for name in over] + [f"answer {answer:x}"] + show()
+        if line.startswith("pieces"):
+            theirs = fights() + theirs
         if theirs != said:
             wrong = next(((a, b) for a, b in zip(theirs, said) if a != b), (theirs[-1], said[-1]))
             sys.exit(f"call {count}, {line[:200]}: the original\n  {wrong[0]}\nours\n  {wrong[1]}")
@@ -366,12 +469,19 @@ def main():
             seen["loops"] += sum(int(now[9]) < int(was[9]) and now[2] == was[2] for was, now in zip(before[1], streams))
         seen["begun"] += line.startswith("begin") and said[0] == "answer 1"
         seen["waited"] += any(" waits" in each for each in said)
+        states = next((each.split() for each in said if each.startswith("goes on")), None)
+        now = states and int(states[6])
+        plays = any(each.startswith("place") and each.split()[3] == "7" for each in said)
+        seen["fights"] += now == 3 != was_state and plays
+        seen["dead"] += now == 2 != was_state and plays
+        seen["fights over"] += now == 1 != was_state and was_state is not None
+        was_state = now
         before = [goes, streams]
     ours.stdin.close()
     if ours.wait():
         sys.exit("our program didn't end well")
-    print("8000 calls: " + ", ".join(f"{what} {n}" for what, n in seen.items()))
-    if seen["together"] < 4 or min(seen["begun"], seen["over"], seen["loops"], seen["waited"]) < 50:
+    print(f"{CALLS} calls: " + ", ".join(f"{what} {n}" for what, n in seen.items()))
+    if seen["together"] < 4 or seen["loops"] < 25 or min(seen["begun"], seen["over"], seen["waited"], seen["fights"], seen["dead"], seen["fights over"]) < 50:
         sys.exit("too little happened")
 
 

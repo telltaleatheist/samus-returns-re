@@ -46,6 +46,10 @@ template struct msr::TableNode<StringId, SectionPackage*>;
 void begin_level(bool has_player);
 void calls_during(const char*) {}
 static GameObject* tested;
+static bool is_kept;
+namespace msr::sound { enum class MusicState : uint32_t; }
+namespace msr::game { void keep_music(bool kept) { is_kept = kept; } }
+namespace msr::game { void ask_for_music(sound::MusicState state, bool always) { note("asks the music for %d %d, kept %d", int(state), always, is_kept); } }
 void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
 void told_keeping(const char* what, const Blackboard& from) { note("keeps the %s %d", what, &from == &tested->m_board); }
 void told_reset() { note("reset_player"); }
@@ -54,7 +58,7 @@ void told_saving(const char* what) { note("%s", what); }
 const GameObject& its_game() { return *tested; }
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both) { note("to Samus %d %d %d %d %d", to_place, forced, how, no_action, both); }
 static void begin(GameObject* object) {
-    tested = object;
+    tested = object, is_kept = true;
     begin_level(given("player") != 0);
 }
 void GameObject::ask_for_scenario(const String& level, const String& scenario, const String& start_point, const StringId& player, uint8_t fade_in, const String& a, const String& b) {
@@ -66,6 +70,7 @@ void GameObject::ask_for_scenario(const String& level, const String& scenario, c
 def before(calls, _case):
     for at in SINGLETONS:
         calls.write(at, OTHER)
+    calls.write(OTHER + 0x44, 1)                 # the music's: it is kept
     calls.write(HANDLE + 8, PLAYER)
     calls.write(PLAYER + 0x18C, ITEMS)
     calls.write(ITEMS + 0x60, hashed(ITEMS_SECTION))
@@ -142,7 +147,7 @@ def save_0026F074(rng):
                        Object("String", **text(key)), Object("String", **text("ST_A")), same_too, 1, Block(bytes(8)), uses=[ID])
 
 
-BACK = {**SAVING, 0x1A52D8: to_samus, 0x57A988: (None, ""), 0x2B67E4: lambda calls: calls.note("first statue 1"),
+BACK = {**SAVING, 0x1A52D8: to_samus, 0x57A988: lambda calls: calls.note(f"asks the music for {calls.reg('r1')} {calls.reg('r2')}, kept {calls.byte(calls.reg('r0') + 0x44)}"), 0x2B67E4: lambda calls: calls.note("first statue 1"),
         0x146058: lambda calls: calls.note(f"start_sub_areas {int(calls.reg('r1') == calls.object + 0x528)}"),
         0x144938: lambda calls: calls.note("reset_player"), 0x143918: ask}
 

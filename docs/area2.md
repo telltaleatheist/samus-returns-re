@@ -86,7 +86,7 @@ By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its d
 - **Taking it** is there: [items.md](items.md), "A suit". Its script plays the cutscene `variasuit01`, five takes ([cutscenes.md](cutscenes.md)).
 - **What it does** is there: heat takes nothing (tried), and her harm is counted with the suit ([life.md](life.md)).
 - **What the cutscene owes her** when it is passed over is all in the level's two scripts; its actors' animations call nothing but sounds and effects. The second script puts her where the cutscene ends, at `LM_VariaSuit_Cutscene` and looking to the left, has her wear the suit, keeps a checkpoint and tells the message.
-- **Left out:** that the level's sound of the surroundings is held while it lasts (`SetSubAreaEnvironmentLocked`, 0x242588 with 0x365BCC, whose first two flags, for the picture, the scripts leave off), and that the lower screen's parts go off (0x237674, 0x245B4C).
+- **Left out:** that the lower screen's parts go off (0x237674, 0x245B4C).
 
 **The Spring Ball** (`CPickableSpringBallComponent`) is there too. As Arachnus begins to play it is turned off, unless he was beaten before (0x37E908), so she can't have it without the fight. When he is dead it falls out of his mouth, and that place is kept as `SpringBallPosition` (0x37D4F8). The level's file has it turned on until she comes near his room.
 
@@ -245,11 +245,10 @@ The first ability of Aeion that she needs a button for, if the Scan Pulse isn't 
 | `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 | all three | the lower screen goes off for a ride inside the area. The ride works without it |
 | `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
 | `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
-| `Game.SetSubAreaEnvironmentLocked` 0x242588 | 02b | the Varia Suit's cutscene |
 
 `area2cam01` is played. So are `introgamma01` and `variasuit01`. One is passed over: `energyshield01` (tried).
 
-Sounds and music aren't there anywhere: [audio.md](audio.md).
+The surroundings' sounds and the cutscenes' music aren't there anywhere: [audio.md](audio.md).
 
 ## What is missing, in the order for making it
 

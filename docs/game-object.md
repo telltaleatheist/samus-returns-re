@@ -43,7 +43,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x194, +0x1D4, +0x214 | three pooled lists: entities to delete; handles of those to take out; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
 | +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
 | +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |
-| +0x17EC to +0x17F8 | handle and names the AI's tools and the camera's enemy use | `GetSelectedAI`, 0x26DAE0 |
+| +0x17EC to +0x17F8 | two handles for the AI's tools; the group and the kind of the boss that is fought, for the music | `GetSelectedAI`, 0x26DAE0 |
 | +0x17FC | `m_menu_of_play`: the pause menu with the HUD (121 callers) | 0x1A4D30 |
 | +0x183C | 0.64: how far the ear sits from the camera toward the player | 0x26DBD4 |
 | +0x1858 | 1 while the player is being stepped | 0x26DBD4 |

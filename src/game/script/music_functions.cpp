@@ -3,9 +3,12 @@
 #include <string_view>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_steps.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/sound/game_music.h"
+#include "game/world/level_music.h"
+#include "game/world/sound_there.h"
 
 namespace msr::script {
 
@@ -133,6 +136,43 @@ int is_music_enabled(lua_State* L) {
 int is_music_playing(lua_State* L) {
     lua_pushboolean(L, game::music_is_heard());
     return 1;
+}
+
+int set_in_game_music_state(lua_State* L) {
+    const char* name = nullptr;
+    bool keeps = false;
+    if (!read_arguments_from(L, 0, true, "s|b", &name, &keeps)) return 0;
+    const std::string_view state(name);
+    game::keep_music(false);
+    game::ask_for_music(state == "RELAX" ? MusicState::kRelax : state == "DEATH" ? MusicState::kDeath : state == "COMBAT" ? MusicState::kCombat : MusicState::kNothing);
+    game::keep_music(keeps);
+    return 0;
+}
+
+// Its name is the original's. What it does is to tell the music which kind of boss is fought.
+int set_camera_enemy(lua_State* L) {
+    const char* kind = nullptr;
+    if (read_arguments(L, "s", &kind)) game::set_fought_kind(StringId(kind));
+    return 0;
+}
+
+int play_current_environment_music(lua_State*) {
+    game::end_music_stream();
+    return 0;
+}
+
+// Left out: the same for the look and the sounds.
+int set_sub_area_environment_locked(lua_State* L) {
+    bool look = false, sounds = false, music = false;
+    if (read_arguments(L, "bbb", &look, &sounds, &music)) game::hold_level_music(music);
+    return 0;
+}
+
+// Left out: the menus are told (0x00449BE8).
+int set_loading_screen(lua_State* L) {
+    bool shown = false;
+    if (read_arguments(L, "b", &shown)) game::show_loading_screen(shown);
+    return 0;
 }
 
 }  // namespace msr::script

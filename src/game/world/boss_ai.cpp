@@ -12,6 +12,7 @@
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
 #include "game/world/boss_checkpoints.h"
 #include "game/world/component.h"
@@ -22,6 +23,7 @@
 #include "game/world/husks.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
+#include "game/world/level_music.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 
@@ -210,7 +212,7 @@ void CBossAIComponent::unlock_doors() {
         if (CDoorLifeComponent* const door = door_of(each.m_door); door && (dead || !each.m_until_death)) door->unlock();
 }
 
-// Left out: that the game hears which boss it is, by its name and its group's, and that nothing is recovered while Samus scans for DNA (in 0x002E8EAC).
+// Left out: that nothing is recovered while Samus scans for DNA (in 0x002E8EAC).
 void CBossAIComponent::look_for_player(float delta) {
     const CEntity* const target = target_of(*entity);
     m_target_inside = target && is_inside_spawn_shape(*target, false) && is_inside_spawn_shape(*entity, false);
@@ -239,6 +241,7 @@ void CBossAIComponent::keep_life() {
 }
 
 void CBossAIComponent::recover() {
+    fights_boss(*entity);
     CLifeComponent* const life = life_of(*entity);
     if (!g_game || !life || !(settings().m_recovers > 0)) return;
     Blackboard& kept = g_game->m_volatile_board;
@@ -290,6 +293,7 @@ void CBossAIComponent::ask_for_fight(bool wanted, bool at_once) {
             set_fights(true);
             shows->watch(entity);
             camera->show(*its, false, true, true);
+            fights_boss(*entity);
             camera->play(its->controller, false);
         }
     }
@@ -329,9 +333,11 @@ void CBossAIComponent::fight_changed() {
     if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(group));
 }
 
-// Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets), and the music (0x0057A988).
+// Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets).
 void CBossAIComponent::died(const Hit& hit) {
     CBehaviorTreeAIComponent::died(hit);
+    ask_for_music(sound::MusicState::kDeath);
+    keep_music(true);
     boss_checkpoints().boss_died();
     CEntity* const player = game_entities().m_player.get();
     if (!player) return;

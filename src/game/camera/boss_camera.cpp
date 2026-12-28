@@ -14,10 +14,12 @@
 #include "game/graphics/scene_layers.h"
 #include "game/math/interpolate.h"
 #include "game/reflection/declare.h"
+#include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
 #include "game/world/ball_movement.h"
 #include "game/world/boss_ai.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_music.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
@@ -77,6 +79,7 @@ void CBossCameraCtrl::begin(CameraObject& camera) {
 
 void CBossCameraCtrl::end() {
     CCameraBoundaryCtrl::end();
+    if (is_music_of(sound::MusicState::kCombat)) ask_for_music(sound::MusicState::kRelax);
     m_boss_is_dead = false;
 }
 
@@ -86,7 +89,16 @@ bool CBossCameraCtrl::is_over() const {
     return !its || !its->way(msr::game::Way::kAnimation) || !action_has(*its, "Ignore Boss Camera Finished");
 }
 
-void CBossCameraCtrl::went() { stop_shaking_camera(knock_back()); }
+void CBossCameraCtrl::came() {
+    if (const CEntity* const its = boss()) fights_boss(*its);
+    ask_for_music(sound::MusicState::kCombat);
+}
+
+void CBossCameraCtrl::went() {
+    fights_nobody();
+    if (is_music_of(sound::MusicState::kCombat)) ask_for_music(sound::MusicState::kRelax);
+    stop_shaking_camera(knock_back());
+}
 
 void CBossCameraCtrl::start_over() {
     const CEntity* const samus = game_entities().m_player.get();

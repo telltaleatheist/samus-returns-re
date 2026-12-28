@@ -41,7 +41,9 @@
 #include "game/world/entity_lists.h"
 #include "game/world/model_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/level_music.h"
 #include "game/world/samus_model.h"
+#include "../audio/asked_music.h"
 
 #include "printing_cartridge.h"
 
@@ -201,6 +203,8 @@ int main() {
     drawing->m_scene = new Scene;
     g_frame_drawing = drawing;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only whether it is fusion mode, and the first fade
+    sound::MusicStates& music = music_that_is_asked();
+    sound::MusicStatesLook::begin(music, sound::MusicState::kRelax);
     g_game->m_first_fade.m_rectangle = new FadeRectangle;
     Cartridge rom("rom:/"), save("save:/");
     std::unique_ptr<file::Files> files;
@@ -228,6 +232,7 @@ int main() {
         };
         CModelUpdaterComponent* const part = there ? there->part.get() : nullptr;
         if (what == "new") {
+            sound::MusicStatesLook::begin(music, sound::MusicState::kRelax), forget_level_music();
             there.reset(), other.reset();
             resources.reset();
             delete g_shader_list;
@@ -379,6 +384,7 @@ int main() {
             std::string left;
             if (kind == 60) there->entity.seconds_left = std::bit_cast<float>((words >> left) ? uint32_t(std::stoul(left, nullptr, 16)) : 0xBF800000);
             there->callbacks.happened(kind, &values, there->node);
+            if (kind == 232 || kind == 233) std::printf("music %s held %d\n", sound::MusicStatesLook::asked(music).c_str(), g_level_music.is_held);
             if (kind == 60) {
                 if (there->entity.is_going) std::puts("goes"), there->entity.is_going = false, game_entities().m_going.clear();
                 std::printf("in %08x\n", std::bit_cast<uint32_t>(there->entity.seconds_left));

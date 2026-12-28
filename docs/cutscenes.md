@@ -122,7 +122,7 @@ From the trigger on the picture is never dark. The last take leaves Samus and th
 **It waits for the player's blow.** Kind 47 of what an action sets off (0x357E5C) names one of the player's actions and a function of the scripts, in the last frame of the first take and again in the second (0x2ED5F0). From then on the manager listens for A, B, X and Y itself, as Samus hears nothing meanwhile. As soon as the button is pressed that the layout has for the action (0x59FF40), it calls the function and listens no more (0x2ECE90).
 The function asks for the third take (`Game.ChangeCutscene`, 0x22C400, 0x2ECE3C): the one that plays is over at once, and that one is next. In ours it is whatever the player has on that button, keyboard or gamepad.
 **After it** (`Game.OnMeleeTutorial`, 0x22DB04) she aims at the Gullugg with a full charge, which stays 0.8 seconds in place of 0.4, the game is slow for a third of a second and the camera shakes, as after another blow in time.
-**Missing in ours is only what is heard** (45, 55), and that the level's music is held (233, 0x365BCC, of whose three switches only that one is on here).
+**Missing in ours is only what is heard** (45, 55). The level's music is held meanwhile (233, 0x365BCC, of whose three switches only that one is on here).
 
 **The Teleport Station of Area 1** (`introteleporterarea01`), begun by its trigger `TG_Intro_TeleporterArea01` as Samus comes into the room, and skippable once it was seen. The camera comes in 0.7 seconds and goes back in 2:
 
@@ -137,13 +137,13 @@ In frame 160 of the first take her actor calls `Usable.Discover` for the station
 
 **The first Gamma** (`introgamma`), 544 frames, begun by the script as Samus comes through `Door010` (`LaunchFirstTimeGammaPresentation`), and skippable once it was seen. The camera is there at once and goes back in half a second. Samus stands for the player, and the Gamma for the one that `SP_Gamma_001` makes. The shell of the Alpha and a light stand for nobody.
 Samus looks at the shell, which burns away and is gone from frame 400 on (85); then the Gamma comes to her. From frame 373 to 440 a light of the level, off otherwise, is on (246) and flickers: it is as strong as the first color of the light actor's material is opaque, and that color moves (247). In frame 406 a line of script names the boss to the camera (242, `Game.SetCameraEnemy`).
-**Missing in ours is what is heard** (45, 55, 67, 68, 232), and that call, which does nothing yet (0x22CF94): it keeps a name for the developers' tools (0x26DAE0).
+**Missing in ours is what is heard** (45, 55, 67, 68). That call tells the music which kind of boss is fought (0x22CF94, 0x26DAE0): [audio.md](audio.md), "What goes on".
 
 **The Varia Suit** (`variasuit`), five takes of 136, 43, 36, 36 and 147 frames, begun by the script as she takes the suit ([items.md](items.md), "A suit"), and skippable once it was seen. The camera is there at once in each, and goes back at once. Samus is the only one in it who stands for somebody: in the first take in her first suit, out of which the light breaks, and from the second on in the new one.
 The picture comes from white, goes to white at the end of the first take and comes back in the second: that is no fade of the screen but an actor, `planefade`, a sheet before the camera whose color goes (163). At the end of the last take the picture is dark (56), and she stands at -2300, looking to the left.
 **Missing in ours is only what is heard** (67).
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 232, 244 and 245 of sounds and music; 152, showing and hiding; 237, the level's music again; and 123, 140, 141, 153, 165, 189, 191 and 233.
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 55, 67, 68, 82, 244 and 245 of sounds and music; 152, showing and hiding; 237, the level's music again; and 123, 140, 141, 153, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

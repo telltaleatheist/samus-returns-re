@@ -1,4 +1,3 @@
-#include "game/world/blocks.h"
 #include "game/world/elevator_component.h"
 
 #include <cstring>
@@ -11,10 +10,12 @@
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
+#include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/smart_object.h"
+#include "game/world/sound_there.h"
 
 namespace msr::game {
 
@@ -82,6 +83,7 @@ void CElevatorUsableComponent::go_on_using() {
 void CElevatorUsableComponent::end_use(bool says_so) {
     const bool has_arrived = plays_action(*entity, "useelevatorendup") || plays_action(*entity, "useelevatorenddown");
     if (g_minimap && has_arrived) g_minimap->lock(false);
+    if (has_arrived) end_music_stream();
     ignore_input(!has_arrived);
     CUsableComponent::end_use(says_so);
 }

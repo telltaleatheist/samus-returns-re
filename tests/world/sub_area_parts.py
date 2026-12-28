@@ -263,6 +263,7 @@ CALLED = {0x1C5428: keeps, 0x59DD90: shape(0), 0x179BBC: shape(1), 0x1D2248: lam
           0x175AF8: answered("scenery", lambda: by_hash(3), lambda: arg(1), 2, by_hash),
           0x1795A4: answered("actors", lambda: said(arg(2)), lambda: 1, 0, NAME), 0x1798B4: answered("actors", lambda: said(arg(2)), lambda: 0, 0, NAME),
           0x166038: answered("blocks", lambda: said(arg(2)), lambda: arg(3), 0, NAME),
+          0x186A04: lambda: say("music of the one before ends", said(arg(1)), said(arg(2))) or name(b""), 0x19E478: lambda: 1,   # what that does: tests/audio/level_music.py
           0x179C3C: lambda: say("settled"), 0x179E70: lambda: say("settled")}
 
 
@@ -290,7 +291,7 @@ def original(commands):
     put(CAMERA + 0xE4, 0x3F800000)
     put(guest.GAME + 0x75C, FADE, 0)
     fade(0, 0)
-    uc.mem_write(guest.SURROUNDINGS + 0x1E5, b"\1")   # the sounds say that nothing is to be ended
+    put(0x76F2C8, guest.allocate(0x4F0))
     put(0x76F340, VOLUME)
     volume()
     put(0x76F368, CLOCK)

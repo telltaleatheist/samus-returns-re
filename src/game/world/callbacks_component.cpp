@@ -14,6 +14,7 @@
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/cutscene.h"
@@ -22,6 +23,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/level_music.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/persistence_component.h"
@@ -249,6 +251,24 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         }
         case 80: case 81: shows(kind == 80, *arguments); return;   // 0x00359504, 0x00359648
+        case 232: {   // 0x00359EE4. FIX (A): without a state the original takes whatever its stack held
+            static const StringId kState("State"), kLock("LockState");
+            int32_t state = 0;
+            bool keeps = false;
+            arguments->get(kState.hash(), &state);
+            arguments->get(kLock.hash(), &keeps);
+            keep_music(false);
+            ask_for_music(sound::MusicState(uint32_t(state) + 1));
+            keep_music(keeps);
+            return;
+        }
+        case 233: {   // 0x0035A030. Left out: the same for the look and the sounds, "Environment" and "Sound"
+            static const StringId kMusic("Music");
+            bool holds = false;
+            arguments->get(kMusic.hash(), &holds);
+            hold_level_music(holds);
+            return;
+        }
         case 236: end_music_stream(); return;   // 0x0035A0C4
         case 238:   // 0x0035A304, the surroundings are the sub-area's again
             if (g_sub_areas && g_sub_areas->now()) choose_look(look_of_sub_area(), true, false);

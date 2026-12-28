@@ -12,6 +12,7 @@
 #include "game/file/devices.h"
 #include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
+#include "game/world/level_music.h"
 
 namespace msr::game {
 namespace {
@@ -77,7 +78,7 @@ void play_music_stream(const char* path, size_t place, sound::Piece piece, uint3
 
 void end_music_stream() {
     g_music_stream = {};
-    stop_music(sound::kAllMusic & ~(1u << sound::kLoading), sound::kNorWaiting, 0);
+    if (!begin_level_music_again()) stop_music(sound::kAllMusic & ~(1u << sound::kLoading), sound::kNorWaiting, 0);
 }
 
 bool music_stream_is_there(const char* path) {

@@ -180,6 +180,7 @@ void enter_surroundings(const SubAreaState& state, bool at_once, bool again) {
     const SubAreaSetup* const setup = state.setup();
     say({"surroundings", setup ? setup->m_look.c_str() : "", setup ? setup->m_sound.c_str() : "", state.m_area->m_name.c_str(), state.m_setup.c_str(), at_once ? "1" : "0"});
 }
+void end_music_before(const StringId& area, const StringId& setup) { say({"music of the one before ends", area.c_str(), setup.c_str()}); }
 bool camera_plays_file() { return plays_file; }
 bool plan_sub_area_files(SubAreas&, const SubAreaState& to) {
     say({"plan", to.m_area->m_name.c_str()});

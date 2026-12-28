@@ -185,8 +185,8 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 
 ## Not ported
 
-- **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); the music (0x57A988); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 232, 153 and 55.
-- **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC), and that the game hears which boss it is (0x26DAE0).
+- **Of its death:** that the HUD goes meanwhile and counts the DNA (0x47BD2C, 0x49DFD0, 0x480BD8, 0x4A3878, 0x169FC0, 0x49B5D4), and goes once more while the seal is shown (0x478138, 0x16B900, 0x18C940); a newborn's message (0x496658, 0x492430); that others who wait for their turn may attack (in 0x2E9274); what its action sets off with the numbers 153 and 55.
+- **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), its cries at missiles (0x2E97EC), and where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44), and the sounds of its ice: one that goes on while it is frozen (0x593378, 0x5933E0), and that its own goes slower then (0x2D2150).
 - **Of the ram:** that an interpolation part turns it (0x5E2F40).

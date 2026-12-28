@@ -30,6 +30,7 @@ int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
 int play_camera_fx_preset(lua_State* L);             // @ 0x002340B8
 int play_directional_camera_fx_preset(lua_State* L); // @ 0x00243D84
 int play_music_stream(lua_State* L);                 // @ 0x0022DF04
+int play_music_stream_on_save_station(lua_State* L);   // @ 0x002431F4
 // In music_functions.cpp.
 int play_music(lua_State* L);                        // @ 0x00224E10
 int play_music_from_loop_start(lua_State* L);        // @ 0x0023CDEC
@@ -46,6 +47,11 @@ int set_music_volume(lua_State* L);                  // @ 0x0022D1B4
 int enable_music(lua_State* L);                      // @ 0x00227958
 int is_music_enabled(lua_State* L);                  // @ 0x0022C7A4
 int is_music_playing(lua_State* L);                  // @ 0x0022C7F0
+int set_in_game_music_state(lua_State* L);           // @ 0x0023630C
+int set_camera_enemy(lua_State* L);                  // @ 0x0022CF94
+int play_current_environment_music(lua_State*);      // @ 0x00240D84
+int set_sub_area_environment_locked(lua_State* L);   // @ 0x00242588
+int set_loading_screen(lua_State* L);                // @ 0x0023036C
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
 int play_relative_camera_animation(lua_State* L);    // @ 0x00240E04
 int set_current_environment_preset(lua_State* L);             // @ 0x002424AC

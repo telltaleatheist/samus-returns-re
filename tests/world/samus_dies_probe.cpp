@@ -41,6 +41,7 @@
 #include "game/menus/sprite.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/blocks.h"
 #include "game/world/animation_component.h"
@@ -48,6 +49,7 @@
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
+#include "game/world/level_music.h"
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
@@ -295,6 +297,7 @@ struct Death {
         if (after > 25 && after < 60)
             push_stick(samus, 1);
         if (after == 60) check(at.x - stands.x > 100, of + "she runs as the stick says");
+        if (after == 60) check(g_level_music.now && g_music->plays(StringId(g_level_music.now->m_music.c_str()), 1u << sound::kEnvironment), of + "the level's own music is back");
         return after >= 80;
     }
 } first{"first death"}, second{"second death"};
@@ -470,7 +473,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 63;
+    constexpr int kChecks = 65;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

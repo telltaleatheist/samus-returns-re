@@ -16,7 +16,12 @@ void end_all_streams_of_music();                // at once, whoever began them. 
 void fade_all_streams_of_music(float seconds);  // 0x001CFFCC with 1
 // As play is left or begun again from the pause menu or after her death: in half a second, and what is around her at once. In 0x00451178, 0x004512BC, 0x00471570
 void end_music_of_play();
-// All that plays gives way to the music of her end, which is heard once. Left out: that a script can let it go on (0x002457A4), and what is going on (0x0057A988). In 0x0024F68C
+// All that plays gives way to the music of her end, which is heard once. Left out: that a script can let it go on (0x002457A4). In 0x0024F68C
 void begin_music_of_her_end();
+
+// What goes on, which chooses the music of fights. docs/audio.md, "What goes on"
+void ask_for_music(sound::MusicState state, bool always = false);   // in half a second; `always`: also outside of play, and what was kept is so no longer. 0x0057A988
+void keep_music(bool kept);                     // what is asked for from now on is refused, or no longer
+bool is_music_of(sound::MusicState state);      // that goes on now
 
 }  // namespace msr::game

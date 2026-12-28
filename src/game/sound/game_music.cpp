@@ -35,6 +35,7 @@ void fade_all_streams_of_music(float seconds) {
 
 void end_music_of_play() {
     silence_effects();
+    ask_for_music(sound::MusicState::kRelax, true);
     stop_music(sound::kAllMusic, sound::kThenNext | sound::kStopClears | sound::kNorWaiting, 0.5f);
     if (g_sounds) g_sounds->streams().end_group(sound::kSurroundings, 0);
 }
@@ -43,7 +44,18 @@ void begin_music_of_her_end() {
     const float fade = CTunablePlayerLifeComponent::s_tunable.on_death_musics_fade;
     stop_music(sound::kAllMusic, sound::kThenNext | sound::kStopClears | sound::kNorWaiting, fade);
     if (g_sounds) g_sounds->streams().fade_groups(~0u, fade, 0);
+    ask_for_music(sound::MusicState::kRelax, true);
     play_music("death", sound::kScript, sound::kClearsWaiting | 8, 0, 0);
 }
+
+void ask_for_music(sound::MusicState state, bool always) {
+    if (g_music) g_music->states().ask(state, 0.5f, always);
+}
+
+void keep_music(bool kept) {
+    if (g_music) g_music->states().m_is_kept = kept;
+}
+
+bool is_music_of(sound::MusicState state) { return g_music && g_music->states().state() == state; }
 
 }  // namespace msr::game

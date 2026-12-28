@@ -26,7 +26,9 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/samus_movement.h"
+#include "game/world/actor_class.h"
 #include "game/world/scenario.h"
+#include "../audio/asked_music.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -65,7 +67,11 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // its fade and its lists
     g_game->m_first_fade.m_rectangle = static_cast<FadeRectangle*>(std::calloc(1, sizeof(FadeRectangle)));
 
+    new (&g_game->m17F4) StringId, new (&g_game->m17F8) StringId;
+    sound::MusicStates& music = music_that_is_asked();
+    CCharClass its_class;
     CEntity player, boss;
+    boss.actor_class = &its_class;
     LevelPoint ends[2];                                // its arena's floor and ceiling
     CSamusMovement walks;
     CMorphBallMovement rolls;
@@ -107,6 +113,7 @@ int main() {
             return Vector3{x, y, z};
         };
         if (what == "regions") {
+            g_game->m17F4 = g_game->m17F8 = StringId();
             words >> text;
             std::vector<uint8_t> bytes;
             for (size_t i = 0; i < text.size(); i += 2) bytes.push_back(uint8_t(std::stoul(text.substr(i, 2), nullptr, 16)));
@@ -148,11 +155,16 @@ int main() {
         ai.m_floor = whole() ? &ends[0] : nullptr, ai.m_ceiling = whole() ? &ends[1] : nullptr;
         asked.clear();
         one->watch(watched ? &boss : nullptr);
-        switch (whole()) {
+        const int what_now = whole();
+        constexpr const char* kKinds[] = {"queen", "gammaevolved", "zeta", "omega"};
+        its_class.name = StringId(kKinds[whole()]);
+        sound::MusicStatesLook::begin(music, sound::MusicState(whole()));
+        switch (what_now) {
             case 1: one->begin(camera); break;
             case 2: one->end(); break;
             case 3: one->start_over(); break;
             case 4: one->went(); break;
+            case 5: one->came(); break;
             default: break;
         }
         if (one->m_camera) jumps ? one->aim(delta, true) : one->step(delta);
@@ -166,7 +178,8 @@ int main() {
         int region = -1;
         for (size_t i = 0; i < shapes->m_cameras.size(); ++i)
             if (shapes->m_cameras[i].m_collider.get() == part->m_region.get()) region = int(i);
-        std::printf("%s%d %d %d %d %d %d %d %d%s\n", said.c_str(), region, one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y, one->m_boss_is_dead, one->is_over(), asked.c_str());
+        const auto named = [](const StringId& name) { return name.empty() ? "-" : name.c_str(); };
+        std::printf("%s%d %d %d %d %d %d %d %d%s asks %s fights %s %s\n", said.c_str(), region, one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y, one->m_boss_is_dead, one->is_over(), asked.c_str(), sound::MusicStatesLook::asked(music).c_str(), named(g_game->m17F8), named(g_game->m17F4));
         std::fflush(stdout);
     }
     std::fflush(stdout);

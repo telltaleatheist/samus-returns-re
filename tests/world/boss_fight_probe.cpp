@@ -38,7 +38,9 @@
 #include "game/world/input_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
+#include "game/world/actor_class.h"
 #include "game/world/scenario.h"
+#include "../audio/asked_music.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 
@@ -77,6 +79,7 @@ struct Seen : CComponent {
 struct BossCamera : CBossCameraCtrl {                // what it does with the camera is `boss_camera`'s
     void begin(CameraObject&) override {}
     void end() override {}
+    void came() override {}
     void went() override {}
 };
 struct FileCamera : CAnimatedCameraCtrl {
@@ -130,6 +133,11 @@ int main() {
     new (&g_game->m_board) Blackboard;
     new (&g_game->m_volatile_board) Blackboard;
     new (&g_game->m_scenario) StringId("s010_area1");
+    new (&g_game->m17F4) StringId, new (&g_game->m17F8) StringId;
+    sound::MusicStates& music = music_that_is_asked();
+    sound::MusicStatesLook::begin(music, sound::MusicState::kRelax);
+    CCharClass kind;
+    kind.name = StringId("gammaevolved");
     Husk& husk = g_husks.emplace_back();
     husk.map.set("s010_area1"), husk.place.set("SG_Boss"), husk.name.set("Husk");
     g_level_shapes = new LevelShapes;
@@ -215,6 +223,7 @@ int main() {
             now->settings.set_defaults(), now->settings.after_reading();
             now->ai.take_settings(&now->settings, false);
             now->entity.made_by = place->name;
+            now->entity.actor_class = &kind;
             now->entity.on = false;                  // so that what all AIs do at a step isn't done
             now->life.m_life = now->life.m_most = 0;
             for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->seen)}) each->entity = &now->entity;
@@ -315,6 +324,9 @@ int main() {
             ai.hurt(hit);
             std::printf("speed %x %x %x\n", bits(now->moves.speed.x), bits(now->moves.speed.y), bits(now->moves.speed.z));
         }
+        std::printf("music %s fights '%s' '%s'\n", sound::MusicStatesLook::asked(music).c_str(), g_game->m17F8.c_str(), g_game->m17F4.c_str());
+        g_game->m17F4 = g_game->m17F8 = StringId();
+        sound::MusicStatesLook::begin(music, sound::MusicState::kRelax);
         for (const Door& each : now->doors) std::printf("door %d %x %d\n", int(each.part.m_wanted), bits(each.part.m_unlocks_in), each.part.m_locks_after_her);
         std::printf("fights %d %x %d inside %d %x %x %x of %u\n", ai.m_fights, bits(ai.m_fights_for), ai.m_waits_for_door, ai.m_target_inside, bits(ai.m_target_inside_for), bits(ai.m_target_inside_ever), bits(ai.m_target_outside_for),
                     ai.m_doors.size());

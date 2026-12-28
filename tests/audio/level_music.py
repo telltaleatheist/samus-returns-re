@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""The music that a level has by itself (src/game/world/level_music.h) against the original's: from drawn .bmsem files it is chosen by sub-area and setup, held, begun
+again and ended on the dark way to another area, between a boss's fights and as levels load, and the kinds of bosses are told. After each call everything
+that is kept of it is compared, and all that music.py compares.
+
+The original runs whole: 0x164B60, 0x1646B0, 0x365BCC, 0x365CF4, 0x26DAE0, the part of 0x15E008 that is the music's, and what music.py runs. Stood in for as in
+music.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from audio import music  # noqa: E402
+from audio.sound_player import MEMORY_OBJECT, STREAM_TABLE, allocate, call, callable_at, get, name_at, put, read, stand_in, text  # noqa: E402
+
+CALLS = 6000
+LEVEL_MUSIC, PART, WAY, ENTERED = allocate(0x1F8), allocate(0x80), allocate(0x140), allocate(8)
+AREAS, SETUPS = ["a_one", "a_two", "a_three", "default"], ["q_one", "q_two", "Default"]
+KINDS = ["alphanewborn", "gammaevolved", "bigzeta", "omega_1", "queen"]
+
+stand_in(0x191854, lambda stream, to, size, count: read(stream, to, size * count))
+put("I", STREAM_TABLE + 0x28, callable_at(read))
+
+
+def forget():
+    """0x14B4CC, and the level's part anew."""
+    put("I", LEVEL_MUSIC, PART), put("I", LEVEL_MUSIC + 0x1D8, 0)
+    put("I", LEVEL_MUSIC + 0x1E4, 0), put("3I", LEVEL_MUSIC + 0x1E8, 0, 0, 0)
+    put("4I", PART + 0x30, 0, 0, 0, 10), put("B", PART + 0x40, 1), put("I", PART + 0x44, MEMORY_OBJECT)
+
+
+def original(words):
+    what, rest = words[0], words[1:]
+    if what == "level":
+        forget()
+        music.base.reading[:] = [bytes.fromhex(rest[0]), 8]
+        call(0x164B60, 0, 0, PART)
+    elif what == "area":
+        call(0x1646B0, LEVEL_MUSIC, name_at(rest[0]), name_at(rest[1]), int(rest[2]))
+    elif what == "hold":
+        call(0x365BCC, LEVEL_MUSIC, 0, 0, int(rest[0]))
+    elif what == "again":
+        call(0x365CF4, LEVEL_MUSIC)
+    elif what == "dark":
+        put("2I", ENTERED, name_at(rest[0]), music.entry_of(rest[1])), put("I", WAY + 0x138, ENTERED)
+        call(0x15E008, WAY, until=0x15E184)
+    elif what == "kind":
+        call(0x26DAE0, music.GAME_OBJECT, name_at(rest[0]))
+    else:
+        return music.original(words)
+    return 0
+
+
+def level():
+    entry = lambda at: f" {text(get('I', get('I', at)))} {text(get('I', get('I', at + 4)))} {text(get('I', at + 8)) or '-'}" if at else " none"  # noqa: E731
+    kind = text(get("I", get("I", music.GAME_OBJECT + 0x17F8))) or "-"
+    return f"level{entry(get('I', LEVEL_MUSIC + 0x1D8))} held {get('B', LEVEL_MUSIC + 0x1E5)}{entry(get('I', LEVEL_MUSIC + 0x1F0))} fights {kind}"
+
+
+class Draw(music.Draw):
+    SHARE_OF_WHAT_GOES_ON = 0.4
+
+    def level(self):
+        rng = self.rng
+        kinds = rng.choice((["default"], ["default"], ["other", "default"], ["other"]))
+        out = b"MSEM" + struct.pack("<II", 1, len(kinds))
+        for kind in kinds:
+            setups = rng.sample(SETUPS, rng.randrange(1, 4))
+            out += kind.encode() + b"\0" + struct.pack("<I", len(setups))
+            for setup in setups:
+                areas = rng.sample(AREAS, rng.randrange(1, 5))
+                out += setup.encode() + b"\0" + struct.pack("<I", len(areas))
+                for area in areas:
+                    others = rng.sample(AREAS, rng.randrange(3))
+                    out += area.encode() + b"\0" + (rng.choice(music.PIECES) if rng.random() < 0.8 else "").encode() + b"\0" + struct.pack("<3f", -1, -1, 0)
+                    out += struct.pack("<I", len(others)) + b"".join(each.encode() + b"\0" + struct.pack("<3f", 0, 1, 2) for each in others)
+        return out
+
+    def goes_on(self):
+        rng, kind = self.rng, self.rng.random()
+        area, setup = rng.choice(AREAS + ["a_none"]), rng.choice(SETUPS + ["q_none"])
+        if kind < 0.45:
+            return f"area {area} {setup} {int(rng.random() < 0.2)}"
+        if kind < 0.55:
+            return f"hold {int(rng.random() < 0.5)}"
+        if kind < 0.65:
+            return "again"
+        if kind < 0.75:
+            return f"dark {area} {setup}"
+        if kind < 0.8:
+            return f"kind {rng.choice(KINDS)}"
+        if kind < 0.84:
+            return "level " + self.level().hex()
+        return super().goes_on()
+
+
+def main():
+    ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def tell(line):
+        ours.stdin.write(line + "\n")
+        ours.stdin.flush()
+        out = []
+        while (said := ours.stdout.readline()) != ".\n":
+            if not said:
+                sys.exit(f"our program ended at: {line[:200]}")
+            out.append(said.rstrip("\n"))
+        return out
+
+    draw = Draw(294)
+    limits = b"CLSN" + struct.pack("<III", 0xB0001, 0, 0)
+    music.begin_all(limits)
+    put("I", 0x76F28C, LEVEL_MUSIC)
+    for at, name in ((0x708168, "Default"), (0x7083AC, "gamma"), (0x708FC4, "zeta"), (0x7089BC, "omega"), (0x708230, "")):
+        put("I", at, get("I", name_at(name)))
+    forget()
+    tell("limits " + limits.hex())
+    lines = [f"file sounds/{name[:-4]}.bcwav {music.drawn(draw.rng, 2, 2, 40012, 400_000).hex()}" for name in music.FILES]
+    lines += ["pieces " + draw.pieces().hex(), "level " + draw.level().hex()]
+    seen = {"chosen": 0, "silent": 0, "waited": 0, "ended in the dark": 0}
+    before = None
+    for count in range(CALLS):
+        line = lines[count] if count < len(lines) else draw.call()
+        said = tell(line)
+        if line.startswith("mix"):
+            music.played(said.pop(0))
+        music.over.clear()
+        answer = original(line.split())
+        now, *rest = level(), *music.show()
+        theirs = (music.fights() if line.startswith("pieces") else []) + [f"over {name}" for name in music.over] + [f"answer {answer:x}", now] + rest
+        if theirs != said:
+            wrong = next(((a, b) for a, b in zip(theirs, said) if a != b), (theirs[-1], said[-1]))
+            sys.exit(f"call {count}, {line[:200]}: the original\n  {wrong[0]}\nours\n  {wrong[1]}")
+        places = [each for each in said if each.startswith("place")]
+        if before and line.startswith(("area", "again", "hold")):
+            chosen = now.split(" held")[0]
+            seen["chosen"] += chosen != before[0].split(" held")[0]
+            seen["silent"] += chosen.endswith(" -")
+            seen["waited"] += now != before[0] and " held 1" in now
+        seen["ended in the dark"] += line.startswith("dark") and places != before[1]
+        before = now, places
+    ours.stdin.close()
+    if ours.wait():
+        sys.exit("our program didn't end well")
+    print(f"{CALLS} calls: " + ", ".join(f"{what} {n}" for what, n in seen.items()))
+    if min(seen.values()) < 5 or seen["chosen"] < 50:
+        sys.exit("too little happened")
+
+
+if __name__ == "__main__":
+    main()

@@ -42,7 +42,7 @@ extern const file::Registry* g_sound_files;          // ours alone: where the so
 // Over the music of the level, which goes on where it was, and as loud whatever the music's volume is: how a new ability is told.
 void play_music_stream(const char* path);
 void play_music_stream(const char* path, size_t place, sound::Piece piece, uint32_t way);   // Asks 0x001E7F4C
-void end_music_stream();                             // with all other music but a loading screen's. Left out: the level's own that begins then (0x00186A88). 0x00365CF4
+void end_music_stream();                             // the level's own begins again; when it has none, all ends but a loading screen's. 0x00365CF4
 // Whether that piece still plays. Without a player of sounds, in tests, for as long as its file says.
 bool music_stream_is_there(const char* path);        // @ 0x001B21C0
 // Samus stays where she came into a level while that music plays, for 10 seconds at the most. In 0x003B0570, 0x00405750

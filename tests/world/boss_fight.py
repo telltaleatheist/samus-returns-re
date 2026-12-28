@@ -91,12 +91,12 @@ def is_over():
     return 0
 
 
-STANDS = {0x145164: is_ignored, 0x133BD8: lambda: is_ignored(uc.reg_read(attack_choice.S0)), 0x3A3CE4: begins, 0x3A412C: is_over, 0x1A5654: lambda: now["target"], 0x185948: lambda: ANIMATED_CAMERA, 0x57A988: lambda: 0,
+STANDS = {0x145164: is_ignored, 0x133BD8: lambda: is_ignored(uc.reg_read(attack_choice.S0)), 0x3A3CE4: begins, 0x3A412C: is_over, 0x1A5654: lambda: now["target"], 0x185948: lambda: ANIMATED_CAMERA,
           0x25B0FC: lambda: int(now["inside"][guest.arg(1)]), 0x1BBDC4: lambda: now["out of view"], 0x1802CC: lambda: now["camera"], 0x1801E8: lambda: now["level camera"] if guest.text_at(guest.arg(1)) == b"CAM" else 0,
           0x18267C: lambda: now["boss camera"], 0x1826E8: lambda: now["first"], 0x2D2BFC: watch, 0x162564: shows, 0x1C6B84: lambda: 0, 0x18406C: leaves,
           0x1C5E0C: lambda: now["doors"].get(guest.said(guest.arg(1)), 0), 0x5B01F8: lambda: 0, 0x1C5428: lambda: now["sections"].get((guest.arg(0), word(guest.arg(1))), 0), 0x1BF92C: keeps_number,
           0x1ED424: lambda: guest.SECTION_ID, 0x20A154: lambda: 1, 0x1D412C: lambda: 0,
-          **{each: lambda: 0 for each in (0x25C1AC, 0x256BD8, 0x1A4D30, 0x26DAE0, 0x2E97EC)},
+          **{each: lambda: 0 for each in (0x25C1AC, 0x256BD8, 0x1A4D30, 0x2E97EC)},
           0x1E1FF8: lambda: out.append(f"starts {guest.said(guest.arg(1))} {guest.arg(2)}") or 1}
 for each in (0x2E9034, 0x2E7E78):
     uc.hook_del(guest.HOOKS.pop(each))
@@ -154,7 +154,14 @@ class Original(alpha_ai.Original):
         now["doors"]["Plate"] = room(0x1C8)
         self.found = 0
         guest.new_name(word(0x2E7E64), b"death")
-        guest.put(0x76F2C8, room(0x4F0))
+        self.music, mode, goes = room(0x4F0), room(0x10), room(0x10)
+        guest.put(0x76F2C8, self.music)
+        guest.put(self.music + 8, mode)
+        guest.put(mode + 8, 3)                                       # play goes on
+        guest.put(entity + 0x5C, kind := room(0x60))
+        guest.new_name(kind + 0x38, b"gammaevolved")
+        for at, text in ((0x7083AC, b"gamma"), (0x708FC4, b"zeta"), (0x7089BC, b"omega"), (0x708230, b""), (guest.GAME + 0x17F4, b""), (guest.GAME + 0x17F8, b"")):
+            guest.new_name(at, text)
         guest.put(0x76F228, room(0x98))
         now["animated camera"] = its = room(0x3A8)
         guest.put(its, table := room(0x40))
@@ -286,6 +293,12 @@ class Original(alpha_ai.Original):
             guest.call(0x30C4D0, a, hit)
             out.append("speed " + " ".join(f"{each:x}" for each in guest.words(self.its_moves + 0x128, 3)))
         self.take_sections()
+        state = word(self.music + 0x49C)
+        out.append(f"music {state} {word(self.music + 0x4A0) if state else 0:x} {byte(self.music + 0x44)} fights '{guest.said(guest.GAME + 0x17F8)}' '{guest.said(guest.GAME + 0x17F4)}'")
+        for at in (0x17F4, 0x17F8):
+            guest.new_name(guest.GAME + at, b"")
+        guest.put(self.music + 0x49C, 0)
+        uc.mem_write(self.music + 0x44, b"\0")
         w = lambda *all: " ".join(f"{word(a + each):x}" for each in all)          # noqa: E731
         out.extend(f"door {word(each + 0x10C)} {word(each + 0x184):x} {byte(each + 0x1CC)}" for each in self.doors)
         out.append(f"fights {byte(a + 0xA5C)} {w(0xA60)} {byte(a + 0xA64)} inside {byte(a + 0x974)} {w(0x978, 0x97C, 0x980)} of {word(a + 0x8D8)}")

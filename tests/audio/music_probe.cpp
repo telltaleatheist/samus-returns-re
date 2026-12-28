@@ -4,6 +4,15 @@
 #include "crt/arm_float.h"
 #include "game/sound/music_keeper.h"
 #include "player_look.h"
+#ifdef MSR_WITH_LEVEL
+#include "level_music_look.h"
+#else
+namespace {
+void begin_with(MusicKeeper&, Fight&) {}
+bool call_of_level(const std::string&) { return false; }
+void show_level() {}
+}  // namespace
+#endif
 
 namespace {
 
@@ -70,6 +79,7 @@ struct msr::sound::StreamPlayerLook {
 };
 
 struct msr::sound::MusicKeeperLook {
+    static bool loads(const MusicKeeper& of) { return of.m_loads; }
     static void piece(const Piece& of) {
         std::printf(" %s %d %u %u %x %d", named(of.file), of.repeats, of.importance, of.change, uint32_t(of.from), of.follows_volume);
         say(of.volume, of.fade_out, of.fade_in, of.surroundings);
@@ -91,6 +101,22 @@ struct msr::sound::MusicKeeperLook {
     }
 };
 
+struct msr::sound::MusicStatesLook {
+    static void all(const MusicStates& of, bool loads) {
+        std::printf("goes on %d %d in play %d %d before %d asked %d", int(of.m_mode), int(of.m_next_mode), int(of.m_state), int(of.m_next_state), int(of.m_state_before), int(of.m_asked));
+        say(of.m_in, of.m_waited);
+        std::printf(" kept %d loads %d\n", of.m_is_kept, loads);
+    }
+    static void fights(const MusicStates& of) {
+        for (const auto& each : of.m_pieces) {
+            std::printf("fight %d %s %s %s %d %s %d %d", int(each.state), each.boss.c_str(), each.group.c_str(), each.level.c_str(), each.place, named(each.file), each.repeats, each.crosses);
+            say(each.fade_in, each.fade_out, each.volume, each.surroundings);
+            for (const auto& [next, seconds] : each.fades) std::printf(" %d", int(next)), say(seconds);
+            std::printf("\n");
+        }
+    }
+};
+
 int main() {
     crt::set_game_float_mode();
     file::Registry devices;
@@ -100,12 +126,16 @@ int main() {
     StreamPlayer& streams = player->streams();
     streams.take_files(&devices);
     MusicKeeper keeper(*player);
+    Fight fight;
+    keeper.states().fight = [&fight] { return fight; };
+    begin_with(keeper, fight);
     for (std::string line; std::getline(std::cin, line);) {
         g_line = std::istringstream(line);
         const std::string what = word();
         const auto name = [] { return StringId(word().c_str()); };
         uint32_t answer = 0;
-        if (what == "file") {
+        if (call_of_level(what)) {
+        } else if (what == "file") {
             const std::string of = word();
             g_files[of] = bytes();
         } else if (what == "limits") {
@@ -114,6 +144,7 @@ int main() {
         } else if (what == "pieces") {
             const auto file = bytes();
             keeper.read(file);
+            MusicStatesLook::fights(keeper.states());
         } else if (what == "begin") {
             const auto group = Group(number());
             const StringId file = name();
@@ -183,9 +214,29 @@ int main() {
             const uint32_t importances = number(), how = number();
             keeper.stop(importances, how, real());
         } else if (what == "step_music") {
-            keeper.step();
+            keeper.step(real());
         } else if (what == "volume") {
             keeper.set_volume(real());
+        } else if (what == "fight") {
+            const auto of = [] { const std::string said = word(); return StringId(said == "-" ? "" : said.c_str()); };
+            fight.boss = of(), fight.group = of(), fight.level = of();
+        } else if (what == "her_end") {
+            fight.is_her_end = number() != 0;
+        } else if (what == "mode") {
+            keeper.states().set_mode(MusicMode(number()));
+        } else if (what == "ask") {
+            const auto state = MusicState(number());
+            const float in = real();
+            keeper.states().ask(state, in, number() != 0);
+        } else if (what == "begin_level") {
+            keeper.states().begin_level();
+        } else if (what == "keep") {
+            keeper.states().m_is_kept = number() != 0;
+        } else if (what == "load") {
+            keeper.load(number() != 0);
+        } else if (what == "plays") {
+            const StringId of = name();
+            answer = keeper.plays(of, number());
         } else if (what == "enable") {
             keeper.enable(number() != 0);
         } else if (what == "volume_of") {
@@ -200,8 +251,10 @@ int main() {
             return 1;
         }
         std::printf("answer %x\n", answer);
+        show_level();
         StreamPlayerLook::all(streams);
         MusicKeeperLook::all(keeper);
+        MusicStatesLook::all(keeper.states(), MusicKeeperLook::loads(keeper));
         SoundPlayerLook::all(*player);
         std::puts(".");
         std::fflush(stdout);

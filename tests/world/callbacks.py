@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound, the five
-that the model part takes (0x3A8B74) and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+that the model part takes (0x3A8B74), what the music is asked for and whether the level's is held (232, 233), and the one that the entity itself goes by, on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
 random number, whether the entity goes and in how long, which script's function is called with what, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
 
 With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
@@ -20,7 +20,7 @@ from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, 
 
 CUTSCENES, PLAYER_OF, GAME = 0x76F320, 0x1A5654, 0x76F314
 STEP = struct.unpack("<f", bytes.fromhex("8988083d"))[0]   # a 30th
-SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85
+SOUNDS, OF_MODEL, GOES, SCRIPT, PLAIN_SCRIPT, FADES, SEEN, SHOWN, MUSIC, HOLDS = (0, 45), (77, 78, 162, 163, 224), 60, 234, 79, (56, 57), (80, 81), 85, 232, 233
 MATERIALS = 0x14   # of a model's file
 NAMES = 0x603B8C   # the initializer of the names that code compares with
 TRUE = 0x75D8DC
@@ -110,6 +110,10 @@ def sounds(how):
         put(at["sound"], 1, 7)
         put(at["callbacks"] + 8, at["entity"])
         put(CUTSCENES, zeros(0xC48))
+        at.update(music=zeros(0x4F0), mode=zeros(0x10), surroundings=zeros(0x1F8))
+        put(at["mode"] + 8, 3)                             # play goes on
+        put(at["music"] + 8, at["mode"])
+        put(0x76F2C8, at["music"]), put(0x76F28C, at["surroundings"])
         at["parts"] = zeros(4)
     at["plays"] = how == "1"
     put(at["parts"], at["part"])
@@ -146,6 +150,9 @@ def happens(kind, given, left="bf800000"):
     if kind == GOES:
         put(at["entity"] + 0xF4, int(left, 16))
     call(0x357854, at["callbacks"], at["event"], 0)
+    if kind in (MUSIC, HOLDS):
+        state = word(at["music"] + 0x49C)
+        out.append(f"music {state} {word(at['music'] + 0x4A0) if state else 0:x} {byte(at['music'] + 0x44)} held {byte(at['surroundings'] + 0x1E5)}")
     if kind == GOES:
         out.append(f"in {word(at['entity'] + 0xF4):08x}")
     out.append(f"random {models.rand()}")
@@ -233,6 +240,10 @@ def of_model(rng, kind, parts, materials):
         return [("Time", "f", rng.choice((0.0, 0.01, 0.3, 1.5))), *((each, "f", rng.choice((0.0, 1.0, rng.random()))) for each in "RGB")]
     if kind in SEEN:   # a name asks the cutscene that plays, and there is none here
         return [("Actor Name Like", "s", rng.choice(("", "", "samus"))) for _ in range(rng.randrange(2))] + [("Reset Material Animation", "b", rng.random() < 0.7) for _ in range(rng.randrange(2))]
+    if kind == MUSIC:   # the state is always said: without it the original takes what its stack holds
+        return [("State", "i", rng.randrange(-1, 3))] + [("LockState", "b", rng.random() < 0.5) for _ in range(rng.randrange(2))]
+    if kind == HOLDS:
+        return [(each, "b", rng.random() < 0.5) for each in rng.sample(("Environment", "Sound", "Music"), rng.randrange(4))]
     if kind == SHOWN:
         return [("Visible", "b", rng.random() < 0.5)]
     if kind == 224:
@@ -277,12 +288,12 @@ def drawn(rng):
             yield "sounds", rng.choice(("1", "0", "none"))
         if rng.random() < 0.1:
             yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
-        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, *SEEN, SHOWN, SHOWN, MUSIC, HOLDS, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         if rng.random() < 0.1:   # the time is always said: without it the original takes what its stack holds
             yield "happens", GOES, values([("Time To Delete", "f", rng.choice((0.0, -0.0, 0.0, 0.5, 2.0, -1.0, float("nan"))))]), rng.choice(("bf800000", "bf800000", "00000000", "3f000000", "7fc00000"))
         if kind in SEEN:
             yield "times", rng.randrange(1, 60)
-        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN) else sound(rng, kind))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in (*OF_MODEL, SCRIPT, PLAIN_SCRIPT, *FADES, *SEEN, SHOWN, MUSIC, HOLDS) else sound(rng, kind))
         yield ("colors",)
         if rng.random() < 0.1:
             yield ("away",)

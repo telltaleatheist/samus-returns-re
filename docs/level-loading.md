@@ -62,7 +62,7 @@ Three things that the reading showed:
 | 5 | `.bmsel` | two lists of names | 0x166510 | 0.8 | no |
 | 6 | `.bmscd` | the walls, floors and other shapes (+0x4E0). INGAME and MAINMENU only | 0x1573BC | written, with row 7 ([collision.md](collision.md)) | yes |
 | 7 | `.bmscc` | the shapes that the camera keeps to, the same format (+0x4FC). INGAME and MAINMENU only | 0x157C80 | | yes |
-| 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | the first two. `.bmsev` is ported (docs/graphics.md) |
+| 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | but for the sounds. `.bmsev` is ported (docs/graphics.md) |
 | 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part, and the areas with a sound or music ([placed-sounds.md](placed-sounds.md)) | 0x157940, 0x168444 | about 9 | yes |
 | 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)); in INGAME the level's object for blocks is there before, for the items that hide behind one ([items.md](items.md)) | yes |
@@ -243,7 +243,7 @@ What it needs beyond sections 1 to 5:
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
 | creatures' paths | 0x157320 | 7.6 | MSR-9 |
-| the surroundings' sound and music | 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
+| the surroundings' sounds | 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
 | particles | 0x267B7C | 47.2 | MSR-8 |
 | the minimap told of the level; ported but for how it looks ([minimap.md](minimap.md)) | 0x150980 | 126, most of it the minimap itself | MSR-14 |
 | INGAME's enter, step and HUD | docs/game-object.md, row J | 15.9 | MSR-6 |

@@ -77,15 +77,18 @@ void step_blocks(float delta) {
 void step_1255F8(float delta) { flying_drops().step(delta); }
 void step_1211E8(float) {}
 void step_effects() { shared_effects().step(); }
-void step_sound_manager(float) {
-    if (g_music) g_music->step();
+void step_sound_manager(float delta) {
+    if (g_music) g_music->step(delta);
 }
 void step_sound_player(float delta) {
     if (g_sounds) g_sounds->step(delta);
 }
 void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
-void show_loading_screen(bool) {}
+// Left out: the screen itself.
+void show_loading_screen(bool shown) {
+    if (g_music) g_music->load(shown);
+}
 void step_attack_turns(float delta) { attack_turns().step(delta); }
 void step_shots(float delta) { g_shots.step(delta); }
 void step_pooled_pictures(float delta) { picture_pool().step(delta); }
@@ -142,7 +145,9 @@ bool transition_camera_is_there() {
     return camera && camera->first() && camera->first()->m_name == kAnimated;
 }
 void tell_player_mode_changed(const String&, const String&) {}
-void choose_mode_sounds(int32_t) {}
+void choose_mode_sounds(int32_t number) {
+    if (g_music) g_music->states().set_mode(sound::MusicMode(number));
+}
 bool menus_pause_game() { return g_menus && g_menus->pauses_game(); }
 void skip_cutscene() { g_cutscenes.ask_to_skip(); }
 void call_59CD00() {}

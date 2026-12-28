@@ -8,6 +8,7 @@
 #include "game/engine/saving.h"
 #include "game/minimap/minimap.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/world/blocks.h"
 #include "game/world/component.h"
 #include "game/world/drop_component.h"
@@ -211,7 +212,6 @@ void GameObject::go_back_to_checkpoint() {
     m_request.m5A = false;
 }
 
-// Left out: the music's (+0x44 of the object at *0x0076F2C8, 0x0057A988).
 void GameObject::go_back_to(Kept which) {
     Blackboard& from = kept(which);
     if (from.has_section(kGame.hash())) {
@@ -222,6 +222,8 @@ void GameObject::go_back_to(Kept which) {
     if (g_sub_areas) g_sub_areas->start(from, section_of_level());
     ask_for_samus(*this, false, true, StandsUp::kCrouched, StringId(), false);
     take_players_out_of_scenario();
+    keep_music(false);
+    ask_for_music(sound::MusicState::kRelax);
     reset_player();
     read_first_statue(m_board);
     if (g_minimap) g_minimap->take_back(from);

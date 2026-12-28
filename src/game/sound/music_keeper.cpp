@@ -14,7 +14,6 @@ bool is_there(const Piece& piece) { return *piece.file.c_str() != 0; }
 
 }  // namespace
 
-// Left out: what the rest of the file says, which music belongs to which level and part of it.
 void MusicKeeper::read(data::Bytes file) {
     m_defined.clear();
     data::FileReader from(file);
@@ -37,11 +36,14 @@ void MusicKeeper::read(data::Bytes file) {
             if (from.good()) m_defined.push_back(its);   // FIX (A): the original reads on behind the file's end
         }
     }
+    m_states.read(from);
 }
 
 float MusicKeeper::volume_of(const StringId& file) const {
     const auto found = std::ranges::find(m_defined, file, &Defined::file);
-    return found == m_defined.end() ? 1 : found->volume;
+    if (found != m_defined.end()) return found->volume;
+    const auto of_fight = std::ranges::find(m_states.pieces(), file, &MusicStates::OfFight::file);
+    return of_fight == m_states.pieces().end() ? 1 : of_fight->volume;
 }
 
 bool MusicKeeper::play(const StringId& name, uint32_t importance, uint32_t way, float fade_out, float fade_in, uint32_t change, int32_t from) {
@@ -73,21 +75,21 @@ bool MusicKeeper::play(const StringId& name, uint32_t importance, uint32_t way, 
     return is_there(pieces[0]) || is_there(pieces[1]);
 }
 
-// Left out: while a loading screen is up only the most important begins (+0x4EC, 0x0015435C).
 void MusicKeeper::play(size_t place, const Piece& piece, uint32_t way) {
     if (place >= m_places.size()) return;            // FIX (A): the original makes room for more, which nothing asks for
     Place& at = m_places[place];
+    if (is_there(at.now) && at.now.file == piece.file) {
+        begin(at, piece, way);
+        return;
+    }
+    const bool waits = (m_loads && piece.importance != kLoading) || (is_there(at.now) && piece.importance < at.now.importance);
+    if (waits && !(way & kInstead)) {
+        Piece later = piece;
+        later.from = 0;
+        if (is_there(later)) keep_waiting(at, std::move(later));
+        return;
+    }
     if (is_there(at.now)) {
-        if (at.now.file == piece.file) {
-            begin(at, piece, way);
-            return;
-        }
-        if (!(way & kInstead) && piece.importance < at.now.importance) {
-            Piece later = piece;
-            later.from = 0;
-            if (is_there(later)) keep_waiting(at, std::move(later));
-            return;
-        }
         const bool matters_more = piece.importance > at.now.importance;
         if ((way & kResumes || matters_more) && !(way & (kForgets | kClearsWaiting))) {
             Piece later = at.now;                    // 0x001E8140
@@ -159,9 +161,27 @@ void MusicKeeper::next(size_t place) {
     begin(at, piece, 0);
 }
 
-// Left out: what is going on, which chooses the level's music (0x006A9EFC, 0x00159934).
-void MusicKeeper::step() {
+void MusicKeeper::load(bool loads) {
+    if (m_loads == loads) return;
+    m_loads = loads;
+    constexpr float kFade = 0.5f;
+    if (loads) return stop(kAllMusic & ~(1u << kLoading), 0, kFade);
+    stop(1u << kLoading, kNorWaiting, kFade);
+    for (size_t place = 0; place < m_places.size(); ++place) next(place);
+}
+
+bool MusicKeeper::plays(const StringId& name, uint32_t importances) const {
+    std::array<StringId, 2> files;
+    for (const Defined& each : m_defined)
+        if (each.name == name && uint32_t(each.place) < files.size()) files[size_t(each.place)] = each.file;
+    return std::ranges::any_of(m_places, [&](const Place& at) {
+        return is_there(at.now) && importances >> at.now.importance & 1 && std::ranges::find(files, at.now.file) != files.end();
+    });
+}
+
+void MusicKeeper::step(float delta) {
     if (!m_enabled) return;
+    m_states.step(delta);
     for (size_t place = 0; place < m_places.size(); ++place) {
         Place& at = m_places[place];
         if (!is_there(at.now) || m_player.streams().is_there(at.now.file)) continue;

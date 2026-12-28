@@ -1,6 +1,6 @@
-#include "game/world/fx_component.h"
 #include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
+#include "game/world/fx_component.h"
 #include "game/world/husks.h"
 #include "game/world/level_loading_steps.h"
 
@@ -50,6 +50,7 @@
 #include "game/world/entity_store.h"
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
+#include "game/world/level_music.h"
 #include "game/world/level_shapes.h"
 #include "game/world/level_sounds.h"
 #include "game/world/nav_mesh.h"
@@ -365,15 +366,17 @@ void read_camera_shapes(const String& path) {
 
 void read_level_surroundings(const String& path) {
     if (g_surroundings) g_surroundings->m_name = StringId();
+    forget_level_music();
     read_file((std::string(path.c_str()) + ".bmsev").c_str(), [](data::Bytes bytes) { return read_surroundings(bytes.data(), bytes.size(), &level->looks); });
     turn_world_fog(level && level->looks.size());        // from 0x001644F4
-    leave_out("the surroundings' sounds and music, .bmses and .bmsem (0x001657E0, 0x00164B60)");
+    leave_out("the surroundings' sounds, .bmses (0x001657E0)");
+    read_file((std::string(path.c_str()) + ".bmsem").c_str(), read_level_music);
 }
 
 void read_sub_areas(const String& level_name, const StringId& scenario) {
     const std::string name = scenario.c_str();
     const std::string path = std::string(g_game->m_data_path.c_str()) + "maps/levels/" + level_name.c_str() + "/" + name + "/" + name + ".bmssa";
-    read_file(path.c_str(), [&scenario](data::Bytes bytes) { return sub_areas->read(bytes, scenario, nullptr); });
+    read_file(path.c_str(), [&scenario](data::Bytes bytes) { return sub_areas->read(bytes, scenario, &g_level_music.all); });
 }
 
 void start_sub_areas() { sub_areas->start(g_game->m_board, section_of_level()); }
@@ -477,7 +480,7 @@ void show_level_camera(const String& name) {
 bool camera_is_there() { return game_camera(game_entities()) != nullptr; }
 
 void start_player_music() {
-    if (a_player_is_there()) leave_out("the music for the player (0x001544DC)");
+    if (g_music && a_player_is_there()) g_music->states().begin_level();
 }
 
 void hold_level_sounds() {}   // the streams are open from the start on: docs/audio.md, "Streams"
@@ -546,7 +549,8 @@ StringId other_camera_region() {
 void enter_surroundings(const SubAreaState& state, bool at_once, bool again) {
     const SubAreaSetup* const setup = state.setup();
     choose_look(setup ? setup->m_look : StringId(), again, at_once);
-    leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
+    leave_out("a sub-area's sounds (0x0016477C)");
+    choose_level_music(state.m_area->m_name, state.m_setup, again);
 }
 
 bool camera_plays_file() {
