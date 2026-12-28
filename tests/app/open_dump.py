@@ -165,9 +165,9 @@ class RealDump(Program):
         self.only_what_the_title_lacks(err)   # the start-up scripts load, run and find every other function they call
 
     def only_what_the_title_lacks(self, err):
-        """The menu asks for nothing that isn't there, and the scripts only for the loading screen."""
+        """Neither the menu nor the scripts ask for anything that isn't there."""
         asked = [line.split(" asked for ")[1].split(" ")[0] for line in err.splitlines() if " asked for " in line]
-        self.assertEqual(asked, ["Game.SetLoadingScreen"], err)
+        self.assertEqual(asked, [], err)
         self.assertNotIn("The main menu needs", err)
         self.assertNotIn("stopped with an error", err)
 

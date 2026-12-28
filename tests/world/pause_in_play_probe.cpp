@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level: START pauses it and lets it go on, by a made-up gamepad. Samus stands still under the menu whatever is pressed, the clock stops, and our whole map is
-// shown; the map of the world shows another area's map, the legend is scrolled, and the map for the pins is opened and closed again. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls, and then each restart is asked for, answered with no and then with yes: from the
+// shown; the map of the world shows another area's map, the legend is scrolled, and the map for the pins is opened and closed again. What she has and her Aeion abilities are looked at with the stick, the D-pad and a keyboard, and both pages come for what is new. The options open the page for the controls and the one for how loud the game is, which is heard while that is open, and then each restart is asked for, answered with no and then with yes: from the
 // checkpoint, a save station further on, where she had 40 energy, and from the last save, the start of the game with 99. Neither writes anything: the save's files are the same bytes
 // before and after. At last she leaves the game by the menu. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -31,6 +31,7 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_sounds.h"
 #include "game/tunables/balance_file.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/world/action_tags.h"
@@ -40,9 +41,11 @@
 #include "game/world/player_life.h"
 #include "game/world/scenario.h"
 #include "game/world/start_point.h"
+#include "platform/audio/step_sound.h"
 #include "platform/fs/storages.h"
 #include "platform/input/controls.h"
 #include "platform/system/close_request.h"
+#include "upgrades/loudness_page.h"
 #include "upgrades/one_view.h"
 
 using namespace msr;
@@ -50,7 +53,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 3600, kTooLong = 500;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 4300, kTooLong = 500;
 int right = 0, wrong = 0;
 SDL_Joystick* pad = nullptr;
 std::string wrong_ones;
@@ -112,6 +115,18 @@ struct Part {
 Vector3 stood{0, 0, 0};
 float clock_then = 0;
 int asked_for_controls = 0;
+
+int loudest = 0;                                     // of the samples that were mixed since it was made 0
+std::vector<SoundSettings> kept_loudness;            // as the page asked for
+float music_before = 0, effects_before = 0;
+const LoudnessPage& page() { return *g_loudness_page; }
+bool is_loud(int all, int music, int effects) {
+    const SoundSettings& its = page().settings();
+    const auto near = [](float a, float b) { return std::fabs(a - b) < 0.001f; };
+    return its.all == all && its.music == music && its.effects == effects && near(g_sounds->group_share(sound::kMusic), music_before * float(music) / 100) &&
+           near(g_sounds->group_share(sound::kSurroundings), effects_before * float(effects) / 100);
+}
+bool page_holds() { return page().is_open() && is_in(CIngameMenu::kOptions) && menu().m_chosen == &menu().m_big_buttons[0]; }
 std::map<std::string, std::string> written;
 const std::string kStation = "ST_SaveStation_004";
 bool is_free() { return plays() && samus()->on && !dynamic_cast<const CInputComponent*>(samus()->way(Way::kInput))->is_input_ignored(); }
@@ -321,6 +336,36 @@ const std::vector<Part>& all_parts() {
         {"the controls", {"a", "a"}, for_steps(20), [] {
              check(is_in(CIngameMenu::kOptions) && menu().m_chosen == &menu().m_big_buttons[0], "it opens the options, with the controls chosen");
              check(asked_for_controls == 1, "which open the page for them, once");
+             check(page().is_offered() && !page().is_open(), "how loud the game is can be set there");
+             music_before = g_sounds->group_share(sound::kMusic), effects_before = g_sounds->group_share(sound::kSurroundings);
+         }},
+        {"how loud", {"y"}, for_steps(20), [] {
+             check(page_holds() && page().chosen() == 0 && is_loud(100, 100, 100) && music_before > 0, "Y opens the page, and all is as the game has it");
+             loudest = 0;
+         }},
+        {"heard", {}, for_steps(20), [] {
+             check(loudest > 0, "it is heard while the page is open: " + std::to_string(loudest));
+             press("left", true);
+         }},
+        {"softer", {}, for_steps(100), [] {
+             press("left", false);
+             check(page_holds() && is_loud(0, 100, 100), "left, held: down to 0, and no further");
+             loudest = 0;
+         }},
+        {"silent", {}, for_steps(20), [] {
+             check(loudest == 0, "which is silence");
+             press("stick right", true);
+         }},
+        {"louder", {}, for_steps(100), [] {
+             press("stick right", false);
+             check(is_loud(100, 100, 100), "the stick to the right: up to 100, and no further");
+         }},
+        {"the music", {"down", "left", "left"}, for_steps(4), [] { check(page().chosen() == 1 && is_loud(100, 90, 100), "down and left: the music alone, in steps of 5"); }},
+        {"the effects", {"stick down", "left", "right", "left"}, for_steps(4), [] { check(page().chosen() == 2 && is_loud(100, 90, 95), "and below it all the rest, without the music"); }},
+        {"around", {"key S", "key A"}, for_steps(4), [] { check(page().chosen() == 0 && is_loud(95, 90, 95) && kept_loudness.empty(), "by keys as well, and around from the last to the first"); }},
+        {"done", {"b"}, for_steps(20), [] {
+             check(!page().is_open() && is_in(CIngameMenu::kOptions) && is_loud(95, 90, 95), "B closes it, and the options are there again");
+             check(kept_loudness.size() == 1 && kept_loudness[0].all == 95 && kept_loudness[0].music == 90 && kept_loudness[0].effects == 95, "and what was set is to be kept, once");
          }},
         {"back", {"b"}, in(CIngameMenu::kPause), [] { check(menu().m_chosen == &menu().m_pause_buttons[CIngameMenu::kPauseOptions], "B goes back to the menu before, with the same button chosen"); }},
         {"and back", {"b"}, plays, [] {
@@ -437,6 +482,8 @@ int main() {
         if (!pad) return std::fprintf(stderr, "SDL has no made-up gamepad: %s\n", SDL_GetError()), 1;
         for (const auto trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER}) SDL_SetJoystickVirtualAxis(pad, trigger, SDL_JOYSTICK_AXIS_MIN);
         saving().keep_in(saves.get());
+        g_keep_loudness = [](const SoundSettings& its) { kept_loudness.push_back(its); };
+        audio::on_mixed = [](const int16_t* samples, uint32_t pairs) { for (uint32_t i = 0; i < 2 * pairs; ++i) loudest = std::max(loudest, std::abs(int(samples[i]))); };
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
         saving().keep_in(nullptr);
@@ -444,7 +491,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 85;
+    constexpr int kChecks = 96;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

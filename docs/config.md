@@ -22,6 +22,7 @@ fails instead of writing among a player's files.
 | `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'`. Your copy of the game must have the letters for it; if it hasn't, the game says so in its log and goes on in English, or in the first language that it can show. The US cartridge has all of them but Japanese's |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[sound] ahead` | 70 | how much of the sound is ready before it is heard, in milliseconds, 45 to 500 ([audio.md](audio.md), "Mixing in the step"). More helps if it crackles; with less it comes sooner |
+| `[sound] all`, `music`, `effects` | 100 | how loud the game is, and in it the music and all the rest, in percent, 0 to 100 ([audio.md](audio.md), "How loud the player wants it"). The pause menu's options change them too: Y there |
 | `[messages] across`, `down` | 0 | how far the window with a message that teaches something is moved from the original's place, to the right and down, in percent of the view, -100 to 100 |
 | `[messages] size` | 100 | how large that window and its text are, in percent, 25 to 200. The middle of its lower edge stays |
 | `[map] small` | `true` | the small map in the upper right corner while you play is there ([map-view.md](map-view.md)) |
@@ -99,6 +100,7 @@ game stands still under it.
 - **What is skipped keeps what it had,** even a key that was just given to something else.
 - **Closed without setting anything up,** it doesn't come by itself again: the keys in use go into `[keyboard]`, and an unknown gamepad gets a table with its name.
 - **It writes** a list of one key or button for each into `settings.toml`, and leaves every other line as it is. What it wrote counts at once, in the game's messages too.
+  The kit writes the file as it was when the program started; how loud the game is, which may have been changed since, is written again after it.
 
 | in the file | what it is |
 |---|---|

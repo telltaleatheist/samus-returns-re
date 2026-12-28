@@ -179,6 +179,17 @@ A group's volume moves to another over time (0x597A60); so that music can hold b
 under it. A group can be paused, made silent, or put behind a low-pass (0x51D388, 0x19BC80, 0x51D560). The master volume is at most
 0.95 (0x59ACA8, 0x51D37C).
 
+### How loud the player wants it
+
+**The original has no such option.** Neither of its options screens has one: the pause menu's has four buttons ([menus.md](menus.md)), and none of the game's texts has the word. There is a rest of one: 0x27179C takes a volume from 1 to 10 out of the settings
+in the profile, 10 without one, and makes (it - 1) / 10 the master volume. Nothing was found that writes that number, and only a script's function that begins a demo, which nothing was found to call, asks for it. A script can set the master volume as well (0x22E67C).
+
+**Ours has three numbers** ([loudness_page.h](../src/upgrades/loudness_page.h)), from 0 to 100: for all, for the music, which is group 1, and for the effects, which are the five other groups, the voice and the surroundings with them. They are factors on top of what the game sets: the one for
+all on the master volume, the two others on the volume of the groups. So 100 is the game's own sound to the bit, 50 is half of a sample's height, and nothing that the game reads back changes.
+
+Y, to which the original's pause menu doesn't answer (its vtable 0x6E4C98 has the empty function there), opens a small page in the pause menu's options, and a line under the four buttons says so: up and down choose, left and right change by 5, B closes. What is set counts at once and is heard, though the game stands still: the music goes on, and each
+change of a number makes a menu's sound. As the page closes, the three go into `settings.toml` ([config.md](config.md)). Not there: the same at the title, whose options aren't ported; the file is read as the program starts.
+
 ## Streams and music
 
 A stream is a loose `.bcwav`, read from the cartridge while it plays: four at once (0x59C bytes each in the sound object), each with two
@@ -338,6 +349,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - `mixer`: the rules, on samples worked out by hand.
 - `step_sound`: by a made-up device, how much each step mixes, the long step and the standing still; and how long mixing takes.
 - `sound_output`: SDL's dummy device, which plays nothing, and no device at all.
+- `pause_in_play` sets how loud all, music and effects are on the page for it: what the groups have then, that it is heard meanwhile, and silence at 0. That 100 changes nothing is in `sound_player` and `music`, which compare with the original.
 - `heard_in_play`: the game from its start, without a device: the music of the title and of the files, and the buttons in the mixed samples, for which the music is turned off. With `MSR_WAV=<file>` they are written there. It takes what is pressed and how
   many steps, too: `heard_in_play_probe 40:a,70:a 120`.
 - `samus_heard_in_play`: the first level, without a device: Samus's shot and the door that keeps it off, a missile that bursts, her jump, the ball as it rolls and jumps, and a bomb. The music and the surroundings are turned off for it. With `MSR_WAV=<file>` a minute of it is written there, and with `MSR_MUSIC=<piece>` that one plays meanwhile.

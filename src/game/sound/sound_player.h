@@ -83,6 +83,7 @@ class SoundPlayer {
     void hold_groups(uint32_t groups, bool held);     // a bit for each: they stand still. 0x001274E8
     void silence_groups(uint32_t groups, bool silent);   // 0x001510D8
     void set_master_volume(float volume);       // 0x0051D37C
+    void set_loudness(float all, float music, float effects);   // ours alone: the player's own, 1 is as the game has it. Effects: all that isn't music
     void muffle(int32_t hertz, float seconds);  // a low-pass over effects and surroundings; -1: none. 0x0051D560
     // Where it is heard from, where it looks, and which way is up there. 0x001B2090
     void place_ear(const Vector3& at, const Vector3& looks_at, const Vector3& up);
@@ -90,7 +91,7 @@ class SoundPlayer {
     StreamPlayer& streams() { return m_streams; }
     const StreamPlayer& streams() const { return m_streams; }
     uint32_t streams_at_once(Group group) const { return m_groups[group].streams; }                // 0x0013AF74
-    float group_share(Group group) const { return m_groups[group].now * m_groups[group].by_music; }
+    float group_share(Group group) const { return m_groups[group].now * m_groups[group].by_music * (group == kMusic ? m_loud_music : m_loud_effects); }
     int32_t muffling(Group group) const { return m_muffled >> group & 1 ? m_filter : kUnfiltered; }   // hertz
 
     void frame(float delta);                    // before each frame of the mixer's: the groups' volumes and the streams. 0x00597A60
@@ -180,6 +181,7 @@ class SoundPlayer {
     int32_t m_filter = 16000, m_filter_from = 16000, m_filter_to = 16000;   // +0x1EF8, +0x1EFC, +0x1F00: hertz
     float m_filter_seconds = 0, m_filter_time = 0;   // +0x1F04, +0x1F08
     float m_master = 0.95f, m_heard_master = 0;      // +0x1D34, +0x1D38
+    float m_loud = 1, m_loud_music = 1, m_loud_effects = 1;   // ours alone: set_loudness
     float m_pitch = 1;                          // +0x1D3C: of every effect but those that keep theirs
     Vector3 m_ear{0, 0, 0}, m_ear_side{1, 0, 0};   // +0x1CF8, +0x1D1C
     resource::ResourceManager* m_resources = nullptr;   // the original asks for the one manager

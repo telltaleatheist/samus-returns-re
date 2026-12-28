@@ -49,7 +49,8 @@ struct ViewSettings {
 
 // How the game's sound comes out.
 struct SoundSettings {
-    int ahead = 70;   // so much is mixed before it is heard, in milliseconds
+    int ahead = 70;                           // so much is mixed before it is heard, in milliseconds
+    int all = 100, music = 100, effects = 100;   // how loud, in percent of the game's own
 };
 
 struct Settings {
@@ -70,6 +71,9 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems);
 // As the setup page is closed, so that it doesn't ask again: [keyboard] with these keys, if the file has no such table, and one with its name for each of
 // these gamepads (by SDL's GUID) that has none. Every other line stays as it is. False when the file can't be read or written.
 bool remember_asked(const std::string& path, const ControlSettings::Names& keys, const std::map<std::string, std::string>& gamepads);
+
+// Changes [sound] all, music and effects where the file says otherwise, and leaves every other line and comment as it is. False when the file can't be read or written.
+bool remember_loudness(const std::string& path, const SoundSettings& sound);
 
 // Changes [game] dump in the file and leaves every other line and comment as it is. False when the file can't be read
 // or written; it is then as it was.

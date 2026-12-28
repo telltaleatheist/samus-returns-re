@@ -352,6 +352,7 @@ add_library(msr_game STATIC
   src/game/minimap/minimap_signs.cpp
   src/game/script/minimap_functions.cpp
   src/upgrades/behind_map.cpp
+  src/upgrades/loudness_page.cpp
   src/upgrades/lower_screen_buttons.cpp
   src/upgrades/map_cursor.cpp
   src/upgrades/map_view.cpp

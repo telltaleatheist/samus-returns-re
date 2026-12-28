@@ -41,13 +41,6 @@ std::u16string of_game(std::u16string_view key) {
 }
 std::u16string of_ours(const std::string& key) { return g_map_words ? g_map_words(key) : std::u16string(); }
 
-float width_of(const text::Font& font, std::u16string_view text, float size) {
-    float width = 0;
-    for (const char16_t each : text)
-        if (const auto* const its = font.glyph(font.glyph_of(each))) width += its->advance;
-    return font.line_height() > 0 ? width * size / font.line_height() : 0;
-}
-
 }  // namespace
 
 void MapCursor::open(const MapSquares& known, const PadSample& pad) {
@@ -183,14 +176,14 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
         head += u"  x" + std::u16string(left.begin(), left.end());
     }
     std::vector<std::u16string> texts;
-    float wide = width_of(*font, head, size);
+    float wide = Panel::width_of(*font, head, size);
     for (const Row& each : list_) {
         const auto number = std::ranges::find(MinimapScenario::kPinKinds, each.kind) - MinimapScenario::kPinKinds.begin() + 1;
         texts.push_back(each.does == Does::kPin         ? of_ours("pin." + std::to_string(number))
                         : each.does == Does::kRemove    ? of_ours("remove")
                         : each.does == Does::kRemoveAll ? of_game(u"#GUI_MARKERS_EDITOR_REMOVE_ALL_TITLE")
                                                         : of_game(each.does == Does::kYes ? u"#GUI_YES" : u"#GUI_NO"));
-        wide = std::max(wide, width_of(*font, texts.back(), size) + icon + room);
+        wide = std::max(wide, Panel::width_of(*font, texts.back(), size) + icon + room);
     }
     wide = std::round(wide + 2 * room);
     const float high = std::round(row_height * (float(list_.size()) + 1.2f));
@@ -215,7 +208,7 @@ void MapCursor::draw(gfx::Renderer& renderer, const ViewRect& at, float x, float
         its.a = shown;
         if (picture && list_[i].does == Does::kPin) pins.add(left + room, top_of(i) + (row_height - icon) / 2, icon, icon, *picture->m_frames.begin(), its);
         const float from = asks_ ? left : left + room + icon;
-        words.add_text(*font, texts[i], asks_ ? left + wide / 2 : from + room / 2 + width_of(*font, texts[i], size) / 2, top_of(i) + row_height * 0.2f, size, {1, 1, 1, shown});
+        words.add_text(*font, texts[i], asks_ ? left + wide / 2 : from + room / 2 + Panel::width_of(*font, texts[i], size) / 2, top_of(i) + row_height * 0.2f, size, {1, 1, 1, shown});
     }
     pins.draw(renderer, &map_texture, height);
     words.draw_text(renderer, *font, height);

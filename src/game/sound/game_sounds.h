@@ -42,6 +42,7 @@ class GameSound {
 
     void step() { m_steps.step(); }   // after the game's own step
     void hold() { m_steps.hold(); }   // instead of it, while the game stands still
+    void step_alone(float delta) { m_player.step(delta), m_steps.step(); }   // or this, when it is to be heard meanwhile
 
  private:
     audio::Mixer m_mixer;

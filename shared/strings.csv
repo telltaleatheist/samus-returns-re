@@ -117,6 +117,12 @@ map.pin.3,,Yellow pin
 map.pin.4,,Light blue pin
 map.pin.5,,Blue pin
 map.remove,"In the same list: takes the pin away that is under the cursor.",Remove this pin
+sound.open,"A line under the four buttons of the pause menu's options. {open} is what is pressed, a small picture of the button or a few letters. It opens the page of the next rows, where the player sets how loud the game is.",{open}: sound
+sound.title,"Above that page.",Sound
+sound.all,"On that page: how loud all of the game is, before a bar and a number from 0 to 100. There is room for about 16 letters; so in the next two.",Everything
+sound.music,,Music
+sound.effects,"All that isn't music: shots, creatures, menus, wind and water.",Effects
+sound.help,"Below them. {back} and {move} are what is pressed, each a small picture of the button or a few letters. It should stay on one line of about 40 letters.",{move}: change    {back}: done
 button.short.south,"The button.short.* and button.key.* rows stand in the place of a small picture of a button: three narrow letters or two wide ones, or what comes after is cut off. This is the lowest of the four buttons under the right thumb, when nothing says what is printed on it.",Low
 button.short.east,"The one on the right of the same four.",Rgt
 button.short.west,"The one on the left of the same four.",Lft

@@ -395,6 +395,8 @@ void SoundPlayer::set_silent(Sound& sound, bool silent) {
 
 void SoundPlayer::set_master_volume(float volume) { m_master = 0.95f < volume ? 0.95f : volume; }
 
+void SoundPlayer::set_loudness(float all, float music, float effects) { m_loud = all, m_loud_music = music, m_loud_effects = effects; }
+
 void SoundPlayer::muffle(int32_t hertz, float seconds) {
     m_filter_seconds = seconds;
     m_filter_to = hertz == -1 || hertz > kUnfiltered ? kUnfiltered : hertz;
@@ -432,8 +434,9 @@ void SoundPlayer::step(float delta) {
         m_playing[i] = m_playing.back();
         m_playing.pop_back();
     }
-    if (m_heard_master != m_master) m_mixer.set_master_volume(m_master);
-    m_heard_master = m_master;
+    const float master = m_master * m_loud;
+    if (m_heard_master != master) m_mixer.set_master_volume(master);
+    m_heard_master = master;
     if (m_goes_on) step_voices(delta);
 }
 
@@ -514,8 +517,7 @@ bool SoundPlayer::fade(float delta, Sound& sound, Voice& voice) {
         is_over = sound.length <= sound.whole;
         if (sound.length < sound.whole) sound.whole = sound.length;
     }
-    const GroupState& group = m_groups[sound.group];
-    const float by_group = group.now * group.by_music, own = voice.volume * voice.by_distance;
+    const float by_group = group_share(Group(sound.group)), own = voice.volume * voice.by_distance;
     if (!(has_length && is_over && !goes)) {         // so one with a length that comes in slowly ends at once
         if (!comes && !goes) {
             set_voice_volume(m_mixer, voice, by_group * own);

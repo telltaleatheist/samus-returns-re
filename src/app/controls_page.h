@@ -1,5 +1,6 @@
 // The page where the player sets up the keyboard and the gamepads: the setup kit's, with our list of controls. docs/config.md, "The setup page".
 #pragma once
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -26,6 +27,7 @@ public:
     bool took_new_controls() override;
 
     static std::string keys();   // that open it, in words
+    std::function<void()> after_writing;   // the kit writes the whole file as it was at the start, so what was changed there since has to be written again
 
 private:
     void open_by_itself();

@@ -44,6 +44,7 @@
 #include "game/world/surrounding_sounds.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
+#include "upgrades/loudness_page.h"
 #include "upgrades/lower_screen_buttons.h"
 #include "upgrades/map_view.h"
 #include "upgrades/one_view.h"
@@ -142,8 +143,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
 
     auto map_view = std::make_unique<MapView>(map);
     auto one_view = std::make_unique<OneView>(view_settings);
+    auto loudness = std::make_unique<LoudnessPage>(sound_settings);
     if (window)
-        window->draw_over = [&map_view, &one_view, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
+        window->draw_over = [&map_view, &one_view, &loudness, window, over](gfx::Renderer& renderer, const gfx::Rect& view, int height) {
             const ViewRect at{view.x, view.y, view.width, view.height};
             const auto draw_parts = [window](const std::vector<TouchPart>& parts) {
                 for (const TouchPart& each : parts)
@@ -153,6 +155,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             draw_parts(one_view->parts(at));
             map_view->draw(renderer, at, height);
             draw_parts(one_view->over_map(at));
+            loudness->draw(renderer, at, height);
             if (over)
                 over->draw(*window);
         };
@@ -161,7 +164,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     SDL_JoystickID playing = SDL_GetGamepadID(input.playing());   // 0: none
-    const auto held = [&] { return map_view->is_open() || (over && over->holds_game()); };
+    const auto held = [&] { return map_view->is_open() || loudness->is_open() || (over && over->holds_game()); };
     if (over) game::g_open_controls_page = [over] { over->open(); };
     bool lay_over = false;           // at the step before: the game itself may open it since
     game::run_main_loop(game::run_frame, [&] {
@@ -171,18 +174,23 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
             wait_for_step(pacer, host);
             if (made_up)
                 made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
-            const bool was_held = map_view->is_open() || lay_over;
+            const bool was_held = map_view->is_open() || loudness->is_open() || lay_over;
             take_events(input, over);
             game::PadSample pad;
             input.newest_pad(&pad);
-            if (!over || !over->holds_game())
-                map_view->step(input.map_pressed(), input.cancel_pressed(), pad);
+            if (!over || !over->holds_game()) {
+                const bool cancelled = input.cancel_pressed();
+                map_view->step(input.map_pressed(), cancelled, pad);
+                loudness->step(pad, cancelled);
+            }
             if (!was_held && held())
                 input.game_waits();
             if (was_held && !held())
                 input.game_goes_on();   // what closes them is no jump and no shot
             lay_over = over && over->holds_game();
-            if (held())
+            if (loudness->is_open() && !lay_over)
+                sound.step_alone(1.0f / float(kStepsPerSecond));
+            else if (held())
                 sound.hold();
             if (pacer.steps_taken() == frames)
                 request_close();
@@ -200,6 +208,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_open_controls_page = nullptr;
     if (window)
         window->draw_over = nullptr;
+    loudness.reset();
     map_view.reset();
     one_view.reset();
     game::wait_for_save();

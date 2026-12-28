@@ -1,5 +1,5 @@
 // The page that sets up the controls, walked through with made-up keys and a made-up gamepad, in a hidden window of SDL's driver without a screen: what it
-// writes is what PcInput then goes by. The page itself is the setup kit's and has its tests there.
+// writes is what PcInput then goes by, and what else was changed in that file stays. The page itself is the setup kit's and has its tests there.
 #include <SDL3/SDL.h>
 
 #include <cstdio>
@@ -217,6 +217,52 @@ void closed_as_it_is(const std::string& folder, const Strings& strings) {
     CHECK(read_whole_file(folder + "settings.toml", &written) && std::string(written.begin(), written.end()).starts_with(mine + "\n[keyboard]\n"));
 }
 
+// How loud the player wants it: changed in the file while the page is there, which writes the file as it was at its start.
+void loudness_stays(const std::string& folder, const Strings& strings) {
+    const std::string file = folder + "settings.toml";
+    const auto put = [&](const std::string& text) { write_whole_file(file, text.data(), text.size()); };
+    const auto text = [&] {
+        std::vector<uint8_t> written;
+        CHECK(read_whole_file(file, &written));
+        return std::string(written.begin(), written.end());
+    };
+    const auto read = [&](size_t mistakes) {
+        std::vector<Message> problems;
+        const SoundSettings its = load_settings(file, &problems).sound;
+        CHECK(problems.size() == mistakes);
+        return its;
+    };
+    const auto is = [](const SoundSettings& its, int all, int music, int effects) { return its.all == all && its.music == music && its.effects == effects; };
+    std::filesystem::remove(file);
+    CHECK(is(read(0), 100, 100, 100) && is(read(0), 100, 100, 100));      // written, and read
+    const std::string fresh = text();
+    CHECK(remember_loudness(file, {70, 100, 100, 100}) && text() == fresh);
+    CHECK(remember_loudness(file, {70, 100, 40, 0}) && is(read(0), 100, 40, 0) && text().size() == fresh.size() - 3 && text().find("\nmusic = 40\n") != std::string::npos);
+    // Files of one's own: what isn't changed stays, and what isn't there comes to its table.
+    put("[sound]  # mine\r\nmusic = 35   # not so loud\r\n[video]\r\nvsync = true\r\n");
+    CHECK(remember_loudness(file, {70, 80, 5, 100}) && text() == "[sound]  # mine\r\nall = 80\r\nmusic = 5   # not so loud\r\n[video]\r\nvsync = true\r\n" && is(read(0), 80, 5, 100));
+    put("[game]\nlanguage = 'dutch'\n");
+    CHECK(remember_loudness(file, {70, 100, 100, 50}) && text() == "[game]\nlanguage = 'dutch'\n\n[sound]\neffects = 50\n");
+    put("[sound]\nall = 101\nmusic = -1\neffects = loud\n");
+    CHECK(is(read(3), 100, 100, 100));
+
+    put("[keyboard]\na = ['L']\n");
+    Program program(folder, strings);
+    const SoundSettings wanted{70, 60, 100, 30};
+    int asked = 0;
+    program.page->after_writing = [&] { ++asked, remember_loudness(file, wanted); };
+    CHECK(remember_loudness(file, wanted));
+    program.open_or_close();
+    program.tap(SDL_SCANCODE_RIGHT), program.tap(SDL_SCANCODE_RETURN);
+    for (const SDL_Scancode each : {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_X, SDL_SCANCODE_C, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_V,
+                                    SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_RETURN, SDL_SCANCODE_TAB, SDL_SCANCODE_F6, SDL_SCANCODE_F7, SDL_SCANCODE_R, SDL_SCANCODE_F8, SDL_SCANCODE_F9,
+                                    SDL_SCANCODE_T, SDL_SCANCODE_G, SDL_SCANCODE_F, SDL_SCANCODE_H})
+        program.tap(each);
+    CHECK(program.page->took_new_controls() && asked == 1 && is(read(0), 60, 100, 30));
+    program.open_or_close();
+    CHECK(!program.page->holds_game() && asked == 2 && is(read(0), 60, 100, 30) && program.settings().keys[kB] == Names{"Space"});
+}
+
 // With the keyboard set up it doesn't open by itself. The gamepad's own buttons open it, and are asked for.
 void a_gamepad(const std::string& folder, const Strings& strings) {
     Program program(folder, strings);
@@ -314,6 +360,8 @@ int main(int count, char** arguments) {
     std::filesystem::create_directories(folder);
     const std::string at = folder.string() + "/";
     closed_as_it_is(at, strings);
+    std::filesystem::remove(folder / "settings.toml");
+    loudness_stays(at, strings);
     std::filesystem::remove(folder / "settings.toml");
     the_keyboard(at, strings);
     a_gamepad(at, strings);

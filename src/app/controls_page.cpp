@@ -72,6 +72,7 @@ ControlsPage::ControlsPage(SDL_Window* window, const std::string& folder, const 
     hooks.controls.file = file;
     hooks.controls.hotkey_default = {"guide", "back"};
     hooks.controls.reload = [this] {
+        if (after_writing) after_writing();
         std::vector<Message> told_at_the_start;
         m_input.use(load_settings(m_file, &told_at_the_start).controls);
         m_took_new = true;
@@ -127,6 +128,7 @@ void ControlsPage::closed() {
     m_asked.insert(unknown.begin(), unknown.end());
     m_keyboard_asked = true;
     remember_asked(m_file, m_input.in_use().keys, m_asked);
+    if (after_writing) after_writing();
 }
 
 void ControlsPage::step() {

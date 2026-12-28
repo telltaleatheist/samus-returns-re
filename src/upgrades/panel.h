@@ -26,6 +26,7 @@ public:
     // One line of text in that color, its middle there and `size` pixels high. Its letters come out as draw_text draws them, with that font's texture.
     void add_text(const text::Font& font, std::u16string_view text, float middle, float top, float size, const game::Color& color);
     void draw_text(gfx::Renderer& renderer, const text::Font& font, int height);
+    static float width_of(const text::Font& font, std::u16string_view text, float size);   // of such a line
 
 private:
     void draw(gfx::Renderer& renderer, const game::Texture* texture, int height, bool only_its_alpha);

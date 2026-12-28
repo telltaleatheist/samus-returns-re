@@ -56,16 +56,19 @@ void Panel::draw_text(gfx::Renderer& renderer, const text::Font& font, int heigh
     std::swap(indices_, of_pictures_);
 }
 
+float Panel::width_of(const text::Font& font, std::u16string_view text, float size) {
+    float width = 0;
+    for (const char16_t each : text)
+        if (const auto* const its = font.glyph(font.glyph_of(each))) width += its->advance;
+    return font.line_height() > 0 ? width * size / font.line_height() : 0;
+}
+
 void Panel::add_text(const text::Font& font, std::u16string_view text, float middle, float top, float size, const Color& color) {
     if (!font.texture() || !(font.line_height() > 0)) return;
     const float scale = size / font.line_height();
-    const auto glyph_of = [&font](char16_t each) { return font.glyph(font.glyph_of(each)); };
-    float width = 0;
-    for (const char16_t each : text)
-        if (const auto* const its = glyph_of(each)) width += its->advance;
-    float pen = middle - width * scale / 2;
+    float pen = middle - width_of(font, text, size) / 2;
     for (const char16_t each : text) {
-        const auto* const its = glyph_of(each);
+        const auto* const its = font.glyph(font.glyph_of(each));
         if (!its) continue;
         const SpriteFrame part{its->u, its->v, its->width / float(font.texture_width()), its->height / float(font.texture_height())};
         const bool is_picture = each >= 0x2600 && each < 0x2700;

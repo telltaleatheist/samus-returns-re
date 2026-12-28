@@ -27,8 +27,6 @@ constexpr const char* kVideo = "video";
 constexpr const char* kVsync = "vsync";
 constexpr const char* kMessages = "messages";
 constexpr const char* kSound = "sound";
-constexpr const char* kAhead = "ahead";
-constexpr int kLeastAhead = 45, kMostAhead = 500;
 constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
@@ -45,8 +43,7 @@ constexpr const char* kVideoSection =
     "vsync = true\n";
 constexpr const char* kSoundSection =
     "\n"
-    "[sound]\n"
-    "# How much of the sound is ready before it is heard, in milliseconds, 45 to 500. If the sound crackles or stops for moments, try more; with less it comes sooner.\n";
+    "[sound]\n";
 constexpr const char* kMessagesSection =
     "\n"
     "# The window at the bottom of the view with a message that teaches you something.\n"
@@ -118,6 +115,19 @@ constexpr PlaceSetting kPlaces[] = {
     {"across", "How far it is moved to the right, in percent of the view's width. Below 0: to the left.", &MessagePlace::across, -100, 100},
     {"down", "How far it is moved down, in percent of the view's height. Below 0: up.", &MessagePlace::down, -100, 100},
     {"size", "How large it is, in percent. It grows and shrinks about the middle of its lower edge.", &MessagePlace::size, 25, 200},
+};
+
+struct SoundSetting {
+    const char* name;
+    const char* comment;
+    int SoundSettings::* value;
+    int least, most;
+};
+constexpr SoundSetting kSounds[] = {
+    {"ahead", "How much of the sound is ready before it is heard, in milliseconds, 45 to 500. If the sound crackles or stops for moments, try more; with less it comes sooner.", &SoundSettings::ahead, 45, 500},
+    {"all", "How loud the game is, in percent: 100 is as the game has it, 0 is silent. The pause menu's options change this and the next two as well.", &SoundSettings::all, 0, 100},
+    {"music", "How loud its music is, in percent of that.", &SoundSettings::music, 0, 100},
+    {"effects", "The same for all that isn't music.", &SoundSettings::effects, 0, 100},
 };
 
 struct MapSetting {
@@ -231,7 +241,10 @@ std::string control_line(const char* name, const std::vector<std::string>& value
 
 std::string default_file() {
     const ControlSettings standard;
-    std::string text = std::string(kGameSection) + kVideoSection + kSoundSection + kAhead + " = " + std::to_string(SoundSettings{}.ahead) + "\n" + kMessagesSection;
+    std::string text = std::string(kGameSection) + kVideoSection + kSoundSection;
+    for (const SoundSetting& s : kSounds)
+        text += std::string("# ") + s.comment + "\n" + s.name + " = " + std::to_string(SoundSettings{}.*s.value) + "\n";
+    text += kMessagesSection;
     for (const PlaceSetting& p : kPlaces)
         text += std::string("# ") + p.comment + "\n" + p.name + " = " + std::to_string(MessagePlace{}.*p.value) + "\n";
     text += kMapSection;
@@ -355,6 +368,11 @@ const PlaceSetting* place_named(const std::string& table, const std::string& nam
     return table != kMessages || at == std::end(kPlaces) ? nullptr : at;
 }
 
+const SoundSetting* sound_named(const std::string& table, const std::string& name) {
+    const auto at = std::find_if(std::begin(kSounds), std::end(kSounds), [&](const SoundSetting& s) { return name == s.name; });
+    return table != kSound || at == std::end(kSounds) ? nullptr : at;
+}
+
 const MapSetting* map_named(const std::string& table, const std::string& name) {
     const auto at = std::find_if(std::begin(kMapNumbers), std::end(kMapNumbers), [&](const MapSetting& m) { return name == m.name; });
     return table != kMapTable || at == std::end(kMapNumbers) ? nullptr : at;
@@ -432,6 +450,42 @@ void read_switch(const std::string& line, const Line& read, const std::string& a
         problems->push_back({"settings.bad_switch", {{"line", at}, {"key", key}}});
 }
 
+// The line of that key in that table with this in the place of its value, or a new one below the table's name, or a new table at the end.
+void change_value(std::vector<std::string>* lines, const std::string& table, const std::string& key, const std::string& value) {
+    std::string in;
+    std::optional<size_t> header;
+    for (size_t i = 0; i < lines->size(); ++i) {
+        std::string& line = (*lines)[i];
+        const Line read = read_line(line);
+        if (read.kind == Line::Table) {
+            in = read.name;
+            if (in == table && !header)
+                header = i;
+        } else if (read.kind == Line::Value && in == table && read.name == key) {
+            size_t after = read.after;       // of a text; anything else goes up to its comment, with the blanks before that
+            if (!read.text) {
+                after = std::min(line.find('#', read.value), line.size());
+                while (after > read.value && (line[after - 1] == ' ' || line[after - 1] == '\t' || line[after - 1] == '\r'))
+                    --after;
+            }
+            line = line.substr(0, read.value) + value + line.substr(after);
+            return;
+        }
+    }
+    const std::string fresh = key + " = " + value;
+    if (header)
+        lines->insert(lines->begin() + static_cast<std::ptrdiff_t>(*header) + 1, (*lines)[*header].ends_with('\r') ? fresh + '\r' : fresh);
+    else
+        lines->insert(lines->end(), {"", "[" + table + "]", fresh});
+}
+
+std::string joined(const std::vector<std::string>& lines) {
+    std::string out;
+    for (const std::string& line : lines)
+        out += line + '\n';
+    return out;
+}
+
 }  // namespace
 
 Settings load_settings(const std::string& path, std::vector<Message>* problems) {
@@ -468,10 +522,10 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const PlaceSetting* const place = place_named(table, read.name);
             const MapSetting* const map = map_named(table, read.name);
             const bool small = table == kMapTable && read.name == kSmall;
-            const bool ahead = table == kSound && read.name == kAhead;
+            const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
             bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
-            if (!dump && !vsync && !language && !place && !map && !small && !ahead && !view && !view_switch && !is_control_setting(table, read.name))
+            if (!dump && !vsync && !language && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -485,8 +539,8 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_switch(line, read, at, key, view_switch, problems);
             else if (small)
                 read_switch(line, read, at, key, &settings.map.small, problems);
-            else if (ahead)
-                read_whole_number(line, read, at, key, kLeastAhead, kMostAhead, &settings.sound.ahead, problems);
+            else if (sound)
+                read_whole_number(line, read, at, key, sound->least, sound->most, &(settings.sound.*sound->value), problems);
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
             else if (language)
@@ -537,10 +591,25 @@ bool remember_asked(const std::string& path, const ControlSettings::Names& keys,
     for (const auto& [guid, name] : gamepads)
         if (!tables.count(kOneGamepad + guid))
             lines.insert(lines.end(), {"", std::string("[") + kOneGamepad + guid + "]", std::string(kGamepadName) + " = " + quoted(name)});
-    std::string out;
-    for (const std::string& line : lines)
-        out += line + '\n';
+    const std::string out = joined(lines);
     return out == text || write_file(path, out);
+}
+
+bool remember_loudness(const std::string& path, const SoundSettings& sound) {
+    std::string text;
+    if (!read_file(path, &text))
+        return false;
+    std::vector<Message> told_at_the_start;
+    const SoundSettings had = load_settings(path, &told_at_the_start).sound;
+    std::vector<std::string> lines = split(text);
+    bool changes = false;
+    for (const SoundSetting& s : kSounds) {
+        if (s.value == &SoundSettings::ahead || had.*s.value == sound.*s.value)
+            continue;
+        change_value(&lines, kSound, s.name, std::to_string(sound.*s.value));
+        changes = true;
+    }
+    return !changes || write_file(path, joined(lines));
 }
 
 bool remember_dump(const std::string& path, const std::string& dump) {
@@ -548,32 +617,8 @@ bool remember_dump(const std::string& path, const std::string& dump) {
     if (!read_file(path, &text))
         return false;
     std::vector<std::string> lines = split(text);
-    const std::string fresh = std::string(kDump) + " = " + quoted(dump);
-    std::string table;
-    std::optional<size_t> header;
-    bool done = false;
-    for (size_t i = 0; i < lines.size() && !done; ++i) {
-        const Line read = read_line(lines[i]);
-        if (read.kind == Line::Table) {
-            table = read.name;
-            if (table == kTable && !header)
-                header = i;
-        } else if (read.kind == Line::Value && table == kTable && read.name == kDump) {
-            const std::string kept = read.text ? lines[i].substr(read.after) : lines[i].ends_with('\r') ? "\r" : "";
-            lines[i] = lines[i].substr(0, read.value) + quoted(dump) + kept;
-            done = true;
-        }
-    }
-    if (!done && header) {
-        const auto after = lines.begin() + static_cast<std::ptrdiff_t>(*header) + 1;
-        lines.insert(after, lines[*header].ends_with('\r') ? fresh + '\r' : fresh);
-    } else if (!done) {
-        lines.insert(lines.end(), {"", std::string("[") + kTable + "]", fresh});
-    }
-    std::string out;
-    for (const std::string& line : lines)
-        out += line + '\n';
-    return write_file(path, out);
+    change_value(&lines, kTable, kDump, quoted(dump));
+    return write_file(path, joined(lines));
 }
 
 }  // namespace msr
