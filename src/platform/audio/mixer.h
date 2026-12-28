@@ -98,6 +98,9 @@ public:
     void set_master_volume(float v);   // not finite: 0
     float master_volume() const { return master_; }
 
+    // What goes past 16 bits is bent below the limit, in place of being cut off there. The curve is this mixer's own: the DSP's isn't known.
+    void set_soft_clipping(bool soft) { is_soft_ = soft; }
+
     // The aux buses 0 and 1 (aux A and B): a callback, given the bus's four channels (front left and right, rear left and
     // right) to change in place, and the volume they join the main mix at. A bus has nothing else on it: no effects yet.
     void set_aux_callback(int bus, AuxCallback fn, void* user);
@@ -127,6 +130,7 @@ private:
     EventCallback on_event_ = nullptr;
     void* event_user_ = nullptr;
     float master_ = 1.0f;
+    bool is_soft_ = false;
     uint64_t frames_ = 0;
     uint32_t next_serial_ = 1;
 };

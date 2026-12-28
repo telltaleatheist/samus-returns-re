@@ -224,6 +224,25 @@ void volumes() {
     gains[0] = 1, gains[2] = -1;   // more than any number, times nothing
     mixer.set_mix(voice, gains);
     check(mixed(mixer).left(0) == 0, "a sum that is no number is silence");
+    mixer.set_soft_clipping(true);
+    check(mixed(mixer).left(0) == 0, "also softly");
+    mixer.set_volume(voice, 1);
+    int last = 0;
+    bool rises = true;
+    for (const float gain : {0.7f, 0.77f, 0.9f, 1.0f, 1.5f, 2.0f, 4.0f}) {
+        gains[0] = gain, gains[2] = 0;
+        mixer.set_mix(voice, gains);
+        frame = mixed(mixer);
+        const int now = frame.left(0);
+        if (gain < 0.765f) check(now == 21000, "what is well below the limit stays");
+        rises = rises && now > last && now < 32767 && now <= int(30000 * gain) && frame.left(1) == -now;
+        last = now;
+    }
+    check(rises, "louder is louder, below the limit, up and down alike");
+    gains[0] = 3e38f;
+    mixer.set_mix(voice, gains);
+    frame = mixed(mixer);
+    check(frame.left(0) == 32767 && frame.left(1) <= -32767, "past every number, softly");
     mixer.set_volume(voice, std::numeric_limits<float>::infinity());
     check(is_silent(mixed(mixer)), "a volume without an end is none");
     mixer.set_volume(voice, 1);

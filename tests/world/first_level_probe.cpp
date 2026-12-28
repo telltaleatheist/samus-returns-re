@@ -255,6 +255,7 @@ void draw_map(float across, float up, float wide) {
 struct Command {
     std::string text;
     float x = 0, y = 0;                              // the stick
+    bool at_nearest = false;                         // it follows the nearest creature
     std::vector<std::pair<int, bool>> buttons;       // each held, or pressed again and again
     std::string until;                               // empty: for `most` steps
     char than = 0;
@@ -273,6 +274,7 @@ bool read_controls(const std::string& text, Command& to) {
         if (one == "none") continue;
         if (one == "left" || one == "right") to.x = one == "left" ? -1 : 1;
         else if (one == "up" || one == "down") to.y = one == "down" ? -1 : 1;
+        else if (one == "@near") to.at_nearest = true;
         else if (one[0] == '@') {
             const float angle = std::strtof(one.c_str() + 1, nullptr) * 0.017453292f;
             to.x = std::cos(angle), to.y = std::sin(angle);
@@ -303,6 +305,7 @@ bool holds(const Command& command) {
     if (command.until == "stands") return who() && !is_ball();
     if (command.until == "message") return message_is_open();
     if (command.until == "read") return play_menu() && new_page_is_read(*play_menu());
+    if (command.until == "alone") return is_clear(command.bound, command.bound);
     if (command.until == "clear") return is_clear(command.bound > 0 ? command.bound : 1000, 350);
     if (command.until == "area") return who() && !(g_game->m_scenario == StringId("s000_surface"));
     return false;
@@ -446,6 +449,10 @@ void at_step(uint32_t frame) {
         if (wrong && !asks) return tell_state(), draw_map(2000, 900, 50), request_close();
     }
     if (!now && !next_command()) return request_close();
+    if (float angle = 0; now->at_nearest) {
+        const bool there = who() && find_nearest(&angle);
+        now->x = there ? std::cos(angle * 0.017453292f) : 0, now->y = there ? std::sin(angle * 0.017453292f) : 0;
+    }
     const auto axis = [](float value) { return Sint16(std::lround(value * 32767)); };
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, axis(now->x));
     SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, axis(-now->y));

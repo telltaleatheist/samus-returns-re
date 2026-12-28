@@ -20,6 +20,13 @@ int32_t rounded(float v, float lowest, float highest) {
 
 int16_t to_pcm16(float v) { return (int16_t)rounded(v, -32768.0f, 32767.0f); }
 
+// As it is up to 0.7 of the limit, and from there ever flatter, without a corner.
+float softened(float v) {
+    constexpr float kFrom = 0.7f * 32767.0f, kRoom = 32767.0f - kFrom;
+    const float over = std::min((std::fabs(v) - kFrom) / kRoom, 1e6f);   // its square is a number
+    return over > 0 ? std::copysign(kFrom + kRoom * (over / std::sqrt(1.0f + over * over)), v) : v;
+}
+
 constexpr float kBusLimit = 1 << 30;   // far above what 24 voices reach
 
 // One decoded sample in the voice's look-ahead, and where it came from. serial 0: silence past the queue's end.
@@ -475,8 +482,9 @@ void Mixer::mix_frame(int16_t* out) {
     }
 
     for (uint32_t i = 0; i < kFramePairs; i++) {
-        out[2 * i] = to_pcm16(left[i] * master_);
-        out[2 * i + 1] = to_pcm16(right[i] * master_);
+        const float l = left[i] * master_, r = right[i] * master_;
+        out[2 * i] = to_pcm16(is_soft_ ? softened(l) : l);
+        out[2 * i + 1] = to_pcm16(is_soft_ ? softened(r) : r);
     }
     frames_++;
 }

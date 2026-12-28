@@ -92,6 +92,7 @@ SoundPlayer::SoundPlayer(audio::Mixer& mixer) : m_mixer(mixer), m_streams(mixer,
         player.m_streams.heard(voice, id, status);
     }, this);
     for (Voice& each : m_voices) each.voice = m_mixer.alloc_voice(kVoicePriority, nullptr, nullptr);   // in 0x0059ACA8
+    m_mixer.set_soft_clipping(true);         // 0x00427D68 with 1. FIX (A): how the DSP bends it isn't in the game, so the mixer has a curve of its own
     m_mixer.set_master_volume(0);
 }
 

@@ -322,6 +322,8 @@ creature is near, and doesn't stop when a condition isn't reached. More words wo
 | `state` | where she is |
 | `write <file>` | all lines so far |
 
+Where a creature may be in the way, let her shoot it: `l+@near+y* alone<900 300` follows the nearest one until none is there. A number of steps to wait holds only until something draws a random number more.
+
 A changed line shifts everything after it, and with it where the creatures are. One that takes as many steps as before shifts less.
 
 With `MSR_PICTURES=<folder>` a picture is saved at each `mark`. That asks the graphics card.

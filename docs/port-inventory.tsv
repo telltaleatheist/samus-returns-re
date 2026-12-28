@@ -14001,7 +14001,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00427A50	64				sdk	high	same code as A Link Between Worlds 003DCDC4			
 00427A90	404	20			sdk	high	makes a system call			
 00427C24	324	20			sdk	likely	related code 0.89, strength 3.6: neighbors, shared data			
-00427D68	16	4		1183	sdk	high	file 1183: reads its variable 007C8760			
+00427D68	16	4		1183	sdk	high	file 1183: reads its variable 007C8760	src/platform/audio/mixer.h Mixer::set_soft_clipping	mixer	
 00427D78	12	4		1183	sdk	high	file 1183: reads its variable 007C8760			
 00427D84	432	4		1184	sdk	high	same code as A Link Between Worlds 003DD78C			
 00427F34	96	8		1184	sdk	high	same code as A Link Between Worlds 003DD948			

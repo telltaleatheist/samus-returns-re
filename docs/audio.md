@@ -48,6 +48,7 @@ holds for this game is in the table's last column: "the same" was read in this g
 | between samples | none, linear, or a Catmull-Rom cubic in place of the DSP's own filter | albw-native | **differs:** see below |
 | arithmetic | floating point; whole numbers on the buses and at the end | albw-native | not in its code |
 | the rear | joins its side of the stereo output in full | albw-native | **not settled:** see below |
+| past 16 bits | bent below the limit, softly | nn::snd's setting 1, which the public libctru calls soft | asked for as its sound begins (0x427D68 in 0x59ACA8), and nn::snd's own default (0x42805C). The curve is ours: see below |
 | a bus | its callback, then back into the main mix at its volume; without one it carries nothing | albw-native | it has the reverb on one, which ours doesn't have |
 
 **Between samples.** This game never chooses how: every voice stays with the DSP's own filter (0x1E2A0C), of which nn::snd takes one of
@@ -59,9 +60,14 @@ there it may sound a little brighter or duller than on a 3DS.
 So how much of the rear is heard in stereo decides how loud effects are beside music. In full, an effect at the loudest that the game
 allows goes past 16 bits: two that I tried were cut off at 20 samples each. A door of the Charge Beam that opens three steps beside Samus
 goes past them for a second, 1,003 samples in all: four sounds at once, all to one side. That speaks against "in full", but proves nothing.
+The game leaves the rear's share at nn::snd's default, 0x8000 (0x428A04 in 0x42805C), which speaks for "in full" again; whether the DSP looks at it in stereo isn't in the game.
 A recording from a 3DS would settle both.
 
-A volume that isn't a finite number counts as 0. A sum past 16 bits is held there, and one that is no number is silence.
+**What is too loud.** The DSP's program isn't in the game, so nothing there says how it bends a sum. Ours leaves it as it is up to 0.7 of the limit; from there on it
+gets flatter without a corner, `0.7 + 0.3 u / sqrt(1 + u^2)`, where u is how far it is past that, in parts of the rest. In 138 seconds from a new game to the first
+Alpha's death, 7,713 samples of nine million were at the limit when it was cut off there, nearly all in the fight; now none is, and one in 200 is made softer.
+
+A volume that isn't a finite number counts as 0. A sum that is no number is silence.
 
 A callback runs inside the call that caused it. It may queue a buffer; it may not make, stop or free a voice.
 
@@ -242,7 +248,7 @@ Not yet: a cutscene's (67, 82, 244) and the surroundings.
 
 **How loud music and effects are together.** A minute of the first level with Samus's shots, a missile and a bomb: alone, 1 sample goes past 16 bits. Under the first level's piece 4 do, under three louder ones 60 to 96 of nearly four million,
 nearly all as a charged shot or a bomb goes off (`MSR_MUSIC=<piece>`, below). What keeps them low in the original is there: effects are at most 0.6 and most pieces 0.6 to 0.9 as loud as their files, everything at most 0.95 of that.
-What still goes past is cut off by the DSP, and by ours. Whether it does so on a 3DS as often depends on the rear, above.
+What still goes past is bent below the limit, by the DSP and by ours (above); those counts are from before ours did. Whether it does so on a 3DS as often depends on the rear, above.
 
 ## The files
 
