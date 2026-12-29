@@ -201,4 +201,44 @@ class CDistanceInPathCondition : public CBaseCondition {
     float m_within = 0;                              // +0x20
     bool m_with_rest = false;                        // +0x24, how far the place is from the path counts too
 };
+
+// Its path goes on that far. Which way it goes doesn't matter as much as it should: see holds(). vtable 0x006E2C54
+class CHasSpaceInPathCondition : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077F05C
+    static void declare(Declare<CHasSpaceInPathCondition>& d);       // @ 0x00291100
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00291148
+
+    float m_needed = 0;                              // +0x1C
+};
+
+// Until it went that far, or its movement was stopped. vtable 0x006E25C0
+class CWaitForDistanceAction : public CBaseAction,   // +0x00
+                               public StepListener { // +0x38, there three words: itself and its function
+ public:
+    static constexpr uint32_t k3dsSize = 0x48;
+    static CClass s_class;   // @ 0x0077DD80
+    static void declare(Declare<CWaitForDistanceAction>& d);         // @ 0x0028DB04
+    const CClass* get_class() const override { return &s_class; }
+    CWaitForDistanceAction() = default;                              // @ 0x0028DE40
+    ~CWaitForDistanceAction() override { listen_to(nullptr); }       // @ 0x0028DEC4
+    void begin() override;                                           // @ 0x0028DC64
+    BehaviorStatus run(float delta) override;                        // @ 0x0028DA54
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028DAE0
+    void ends(BehaviorStatus) override;                              // @ 0x0028DBE4
+    void stepped(How how) override { if (how == How::kStopped) m_left = 0; }   // @ 0x0028DAE8
+
+    float m_distance = 1.0f;                         // +0x18
+    StringId m_distance_name{""};                    // +0x1C, a value's that is used instead
+    Vector3 m_last{0, 0, 0};                         // +0x20, its place a step ago
+    float m_left = 0;                                // +0x2C
+    bool m_at_least_a_step = false;                  // +0x34
+    bool m_first = false;                            // +0x35
+    ObjectRef m_moves;                               // +0x44, the movement that tells it
+
+ private:
+    void listen_to(CEnemyMovement* moves);
+};
 }  // namespace msr::game

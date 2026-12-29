@@ -30,6 +30,8 @@ constinit CClass CIsNavPathRegenerated::s_class = a_class<CIsNavPathRegenerated,
 constinit CClass CPosOnPathCondition::s_class = a_class<CPosOnPathCondition, CBaseCondition>("CPosOnPathCondition");
 constinit CClass CIsTargetInLOSCondition::s_class = a_class<CIsTargetInLOSCondition, CBaseCondition>("CIsTargetInLOSCondition");
 constinit CClass CDistanceInPathCondition::s_class = a_class<CDistanceInPathCondition, CBaseCondition>("CDistanceInPathCondition");
+constinit CClass CHasSpaceInPathCondition::s_class = a_class<CHasSpaceInPathCondition, CBaseCondition>("CHasSpaceInPathCondition");
+constinit CClass CWaitForDistanceAction::s_class = a_class<CWaitForDistanceAction, CBaseAction>("CWaitForDistanceAction");
 constinit CClass CIsNewHomeEstablished::s_class = a_class<CIsNewHomeEstablished, CBaseCondition>("CIsNewHomeEstablished");
 
 namespace {
@@ -94,6 +96,12 @@ void CIsNavPathRegenerated::declare(Declare<CIsNavPathRegenerated>& d) { d.field
 void CPosOnPathCondition::declare(Declare<CPosOnPathCondition>& d) {
     d.field<&CPosOnPathCondition::m_place>("m_sTargetName", "");
     d.field<&CPosOnPathCondition::m_within>("m_fMaxDist", 0.0f);
+}
+void CHasSpaceInPathCondition::declare(Declare<CHasSpaceInPathCondition>& d) { d.field<&CHasSpaceInPathCondition::m_needed>("m_fNeededSpace", 0.0f); }
+void CWaitForDistanceAction::declare(Declare<CWaitForDistanceAction>& d) {
+    d.field<&CWaitForDistanceAction::m_distance>("m_fDistance", 0.0f);
+    d.field<&CWaitForDistanceAction::m_distance_name>("m_sDistance", "");
+    d.field<&CWaitForDistanceAction::m_at_least_a_step>("m_bWaitTick", false);
 }
 void CIsNewHomeEstablished::declare(Declare<CIsNewHomeEstablished>& d) {
     d.field<&CIsNewHomeEstablished::m_entity_name>("m_sEntityNameBlc", "");
@@ -297,4 +305,59 @@ bool CDistanceInPathCondition::holds() const {
     if (m_with_rest) far = canonical(far + nearest);
     return far < m_within;
 }
+// The lines after the first are counted onward in any case, all round, also for one that goes back: that one's way ends only once the count is at the path's beginning, where it is in fact all round. In 0x005A07C0
+// Left out: one that doesn't keep to its path, for which its place counts and not its foot. FIX (A): without a line the original reads what isn't there.
+bool CHasSpaceInPathCondition::holds() const {
+    const CEnemyMovement* const moves = enemy_movement_of(m_entity);
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (!moves || !ai) return false;
+    const GroundPath& path = ai->m_path;
+    if (path.m_closed) return true;
+    float share;
+    Vector2 at{0, 0};
+    const int32_t begins = path.nearest(moves->walk.m_at, &share, &at);
+    if (begins < 0) return false;
+    const bool onward = moves->walk.goes_onward();
+    const uint32_t last = path.lines() - 1;
+    uint32_t number = uint32_t(begins);
+    const GroundPath::Line line = path.line(number);
+    const Vector2 way = plane::minus(onward ? line.to : line.from, at);
+    float lacks = canonical(m_needed - canonical(std::sqrt(plane::dot(way, way))));
+    while (!(lacks <= 0)) {
+        if (number == (onward ? last : 0)) return false;
+        number = number == last ? 0 : number + 1;
+        lacks = canonical(lacks - path.length(number));
+    }
+    return true;
+}
+
+void CWaitForDistanceAction::listen_to(CEnemyMovement* moves) {
+    if (auto* const last = static_cast<CEnemyMovement*>(m_moves.get())) last->no_longer_tells(*this);
+    m_moves.clear();
+    if (!moves) return;
+    m_moves = ObjectRef(moves);
+    moves->tells(*this);
+}
+
+void CWaitForDistanceAction::begin() {
+    m_last = m_entity->place.place();
+    m_left = m_distance;
+    if (!m_distance_name.empty()) find_number(m_entity, m_distance_name, &m_left);
+    m_first = m_at_least_a_step;
+    if (CEnemyMovement* const moves = enemy_movement_of(m_entity)) listen_to(moves);
+}
+
+void CWaitForDistanceAction::ends(BehaviorStatus) {
+    if (enemy_movement_of(m_entity)) listen_to(nullptr);
+}
+
+BehaviorStatus CWaitForDistanceAction::run(float) {
+    const Vector3 here = m_entity->place.place(), way = minus(here, m_last);
+    m_left = canonical(m_left - canonical(std::sqrt(dot(way, way))));
+    if (!(0 <= m_left) && !m_first) return kSuccess;
+    m_first = false;
+    m_last = here;
+    return kRunning;
+}
+
 }  // namespace msr::game

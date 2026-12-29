@@ -21,7 +21,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **The Spazer Beam and the Super Missile can be taken and fired** (tried). So can the Space Jump, and with it she jumps again in the air (tried).
 
-**Three kinds of creatures stand still:** the autoad, the stronger moto and a tsumuri that drips acid.
+**One kind of creature stands still:** the autoad.
 
 Both levels load and run from all their 32 starting points without a crash and with less than 0.3 GB. Two of `s040_area4` lie in the first pool, and kill her as long as it is full; the game uses them only later.
 
@@ -55,7 +55,7 @@ The elevator lies on the right, behind the first pool.
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 11 | from the end of the chase up on the right and through `Door007`; the Teleport Station, `LE_SaveStation_002`, the energy recharge; two events in the background; **tsumuris that drip acid**, motos, stronger gulluggs | "The creatures" | the tsumuris stand where they are (tried) |
+| 11 | from the end of the chase up on the right and through `Door007`; the Teleport Station, `LE_SaveStation_002`, the energy recharge; two events in the background; **tsumuris that leave acid behind them**, motos, stronger gulluggs | "The creatures" | the tsumuris stand where they are (tried) |
 | 12 | a door for missiles: **the Super Missile** | [abilities.md](abilities.md) | she takes it, and it flies (tried). From there on three doors open that only it opens |
 | 13 | up on the right: **Metroid** `Gamma_002`, Evolved, with three caves; gawrons | [arenas.md](arenas.md) | fights in all three, was beaten in the first (tried) |
 | 14 | on the left, through a door for the Super Missile or one for the Spazer Beam: **stronger motos**, and **Metroid** `Zeta_001` | "The Zeta" | nothing happens in its room (tried) |
@@ -118,10 +118,8 @@ Ported of it are the numbers that can be tuned, and what all Metroids share: the
 | what | how many | what it does | records | KB |
 |---|---|---|---|---|
 | autoad | 5 in 4 | a machine that goes after her and strikes the ground, which sends out a shock wave. Now it stands still | 0x782A4C, 0x782AEC, 0x77E024, 0x77E0B0, 0x782920, 0x7829C0 | 12.5 |
-| tsumuri that drips acid, `tsumurialternative` | 21 in 5 | crawls like the others, and lets acid drip where there is room below. Now it stays where it is, but can be shot | 0x78B9B8, 0x78B82C, 0x77F05C, 0x77DD80 | 8.4 |
-| stronger moto | 15 in 5 | the moto's stronger kind. Now it stands still | 0x788218, 0x78818C | 3.5 |
 
-**Ported:** the gawron, 10 in 4 and 12 in 5 ([attacks.md](attacks.md), "The gawron's ram"); halzyn, moheek, mumbo, tsumuri, moto, stronger gullugg, parabites, a swarm of bees, a swarm of fleeches, wallfires with flames and with balls of fire.
+**Ported:** the gawron, 10 in 4 and 12 in 5 ([attacks.md](attacks.md), "The gawron's ram"); the acid tsumuri, `tsumurialternative`, 21 in 5, and the stronger moto, 15 in 5 (the same, "The acid tsumuri's trail" and "The stronger moto's charge"); halzyn, moheek, mumbo, tsumuri, moto, stronger gullugg, parabites, a swarm of bees, a swarm of fleeches, wallfires with flames and with balls of fire.
 
 ## Small things
 
@@ -143,8 +141,8 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 4 | the Zeta, third part: the bite and the leap | 8.5 | 3 | 3 |
 | 5 | the Zeta, fourth part: fire | 17.6 | 5 | 3 |
 | 6 | done: the gawron, 22 of them in both levels | 8.1 | 3 | |
-| 7 | the tsumuri that drips acid, and the stronger moto | 11.9 | 3 | |
+| 7 | done: the tsumuri that leaves acid wherever it goes, and the stronger moto | 11.9 | 3 | |
 | 8 | the autoad | 12.5 | 3 | |
 | 9 | the area on foot, from elevator to elevator | | 5 | 1 to 5 |
 
-Some 119 KB and 40 points in all, of which rows 1 and 6 are done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.
+Some 119 KB and 40 points in all, of which rows 1, 6 and 7 are done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.

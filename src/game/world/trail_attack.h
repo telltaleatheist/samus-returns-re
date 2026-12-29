@@ -10,6 +10,11 @@
 
 namespace msr::game {
 
+struct HeldEffect;
+
+// To the joint "DC_FX" of the creature, that its trail comes out of. In 0x00274CB4, 0x00275114, 0x003D6ED8 and 0x003D7338
+void put_at_trail_joint(HeldEffect& effect, const CEntity& creature);
+
 // vtable 0x006D5D00
 class CCharClassTrailAttack : public CCharClassAttack {
  public:

@@ -97,6 +97,7 @@
 #include "game/behavior/swarm_behaviors.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
+#include "game/world/continuous_drool.h"
 #include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/hazardous_pool.h"
@@ -211,6 +212,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassInitSelectorAttack::s_class,
         &game::CCharClassRamAttack::s_class,
         &game::CCharClassTrailAttack::s_class,
+        &game::CCharClassTripleChargeAttack::s_class,
         &game::CChargeAttack::s_class,
         &game::CElectrifyFloorAttack::s_class,
         &game::CFinishInLimitsAttack::s_class,
@@ -220,6 +222,7 @@ std::span<CClass* const> all_classes() {
         &game::CAttackPreset_Default::s_class,
         &game::CTimedAttack::s_class,
         &game::CTrailAttack::s_class,
+        &game::CTripleChargeAttack::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
         &game::CSetAnimAction::s_class,
         &game::CSetAnimationForImpact::s_class,
@@ -255,6 +258,7 @@ std::span<CClass* const> all_classes() {
         &game::CSetPathLimitAction::s_class,
         &game::CLogAction::s_class,
         &game::CTurnAction::s_class,
+        &game::CWaitForDistanceAction::s_class,
         &game::CGenerateNavigablePathAction::s_class,
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
@@ -275,6 +279,7 @@ std::span<CClass* const> all_classes() {
         &game::CBoolCondition::s_class,
         &game::CDistanceInPathCondition::s_class,
         &game::CFloatCondition::s_class,
+        &game::CHasSpaceInPathCondition::s_class,
         &game::CIsInCombatCondition::s_class,
         &game::CIsInsideSpawnPointShapeCondition::s_class,
         &game::CIsMarkedToDelete::s_class,
@@ -476,6 +481,8 @@ std::span<CClass* const> all_classes() {
         &game::CMoheekAIComponent::s_class,
         &game::CMoheekElectricAttack::s_class,
         &game::CMoheekAttackComponent::s_class,
+        &game::CCharClassMotoStrongerAIComponent::s_class,
+        &game::CMotoStrongerAIComponent::s_class,
         &game::CCharClassMotoAIComponent::s_class,
         &game::CMotoAIComponent::s_class,
         &game::CTunableCharClassOmegaAIComponent::s_class,
@@ -493,8 +500,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassTsumuriAcidDroolAttack::s_class,
         &game::CTsumuriAcidDroolAttack::s_class,
         &game::CTsumuriRamAttack::s_class,
+        &game::CCharClassContinuousDroolComponent::s_class,
         &game::CCharClassTsumuriAIComponent::s_class,
         &game::CCharClassTsumuriAttackComponent::s_class,
+        &game::CContinuousDroolComponent::s_class,
         &game::CTsumuriAIComponent::s_class,
         &game::CTsumuriAttackComponent::s_class,
         &game::CCharClassWallfireBlackAIComponent::s_class,

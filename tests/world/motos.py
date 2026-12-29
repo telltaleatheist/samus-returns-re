@@ -2,7 +2,8 @@
 """The moto and the rock icicle, ours (src/game/world/moto_ai.h, charge_attack.h, rock_icicle.h) against the original's: the moto's settings (0x3A4854, 0x3D362C), its charge at each step (0x2A5D1C), when
 that may begin (0x5A8564), as its movement is stopped (0x325560 with 0x2A64B4), what comes of a hit (0x2F49C4) and which way it stands (0x5A8F6C); the icicle as it comes into the level (0x3AF798), at each
 step (0x3AF96C), as it meets something (0x3AF730), how it moves (0x5BCC84) and how far (0x36E01C), and what a blow is to the two (0x5C0114, 0x5C86F8). And what their trees ask that no other's does
-(0x29B524, 0x27A388, 0x29C24C, 0x28FEF4, 0x29159C). Places, angles, paths, hits and what plays are drawn.
+(0x29B524, 0x27A388, 0x29C24C, 0x28FEF4, 0x29159C). And of the stronger moto the same as of the moto: its settings (0x41373C, 0x438AF0), its charge with two turns (0x370ED0 with 0x370BE0, 0x371484, 0x5B70B0,
+0x3714E4) and a hit (0x3C93A4). Places, angles, paths, hits and what plays are drawn.
 
 Stood in for: the target (0x19E80C), what a thing is (0x1EB828), what plays and starts (0x19E888, 0x1E1FF8, 0x1ED38C), turning round (0x2BC504), what is in the way (0x5DE638, 0x1BD84C, 0x20B438), whose answers
 are drawn and whose questions are compared, what all AIs, attacks and movements do (0x25B630, 0x25BC1C, 0x258400, 0x5E19D4, 0x2BA748), and whether the target is in the shape of a spawn point (0x25B0FC).
@@ -29,7 +30,9 @@ S0, SP = guest.arm.UC_ARM_REG_S0, guest.arm.UC_ARM_REG_SP
 NAN = 0x7FC00000
 found, out, now = collections.Counter(), [], {}
 CHARGE = {"attackcharge": 0x84, "attackchargeend": 0x88, "attackchargehit": 0x8C, "attackchargesecondaryhit": 0x90, "attackchargewall": 0x98}
+TRIPLE = CHARGE | {"attackchargeturn": 0x9C, "attackchargetowalk": 0xA0}
 MOTO, ICICLE, BOSS, CHARACTER, ENEMY, CHARGE_ATTACK, CHARGE_SETTINGS = 0x788330, 0x78B4E4, 0x78101C, 0x7915EC, 0x799CD4, 0x77C040, 0x77BB54
+TRIPLE_ATTACK, TRIPLE_SETTINGS = 0x77C644, 0x77BFB4
 NAMES = {0x7080D4: b"Crazy", 0x708ECC: b"Turn", 0x73E3DC: b"in", 0x73E3D8: b"bodytop", 0x73E3D0: b"actors/rockicicle/rockicicle_in_01.wav", 0x73E3D4: b"actors/rockicicle/rockicicle_in_02.wav", 0x708230: b"", word(0x5B283C): b"Flying", 0x707DA8: b"Allow Crazy"}
 SPACE = 0x4D8
 
@@ -92,7 +95,7 @@ class Original:
         guest.new_name(0x7049F8, b"")
         guest.put(0x77C4A0 + 8, 0x390094)
         self.settings, self.entity, self.hers, self.moves, self.her_moves = room(0x1D8), room(0x1C8), room(0x1C8), room(0x3F4), room(0x3F4)
-        self.ai, self.attack, self.part, self.navigation, self.collision = room(0xA90), room(0x1C), room(0x1EC), room(0x40), room(0x94)
+        self.ai, self.attack, self.part, self.collision = room(0xA90), room(0x1C), room(0x1EC), room(0x94)
         self.animation, self.life, self.point, self.enemy_life = room(0x100), room(0x200), room(0x1C8), room(0x200)
         self.game, self.scenario, self.usual, self.top, self.front, self.move_settings, self.frozen = room(0x400), room(0x600), room(0x90), room(0x90), room(0x90), room(0x100), room(0x80)
         guest.put(0x76F314, self.game)
@@ -102,6 +105,11 @@ class Original:
         guest.call(0x3A4854, self.settings + 0x128)
         guest.call(0x2A650C, self.attack)
         guest.put(self.attack + 8, self.entity)
+        self.stronger, self.triple = room(0x1E4), room(0x20)
+        guest.call(0x41373C, self.stronger + 0x128)
+        guest.call(0x371530, self.triple)
+        guest.put(self.triple + 8, self.entity)
+        self.its_triple = self.stronger + 0x128
         for each in (self.usual, self.front):
             guest.put(each + 0x74, room(0x54))
         guest.put(self.life + 0x30, holder := room(0x10))
@@ -128,6 +136,14 @@ class Original:
             out.append("numbers " + " ".join(f"{word(self.its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x78, 0x7C, 0x9C, 0xA8, 0xAC)))
             out.append(f"preset {word(self.its + 0xC)} " + " ".join(f"{word(preset + at):x}" for at in (0x18, 0x1C, 0x20, 0x28, 0x2C, 0x30)) + f" {byte(preset + 0x40)}")
             guest.put(self.attack + 0x10, self.its)
+            its = self.its_triple
+            guest.put(self.stronger + 0x124, given[0])
+            guest.call(0x438AF0, self.stronger)
+            preset = word(word(its + 8))
+            out.append(f"'{guest.said(its + 0x24)}' '{guest.said(its + 0x20)}' " + " ".join(f"'{guest.said(its + at)}'" for at in TRIPLE.values()) + f" {byte(its + 0x28)} {byte(its + 0xAC)} "
+                       + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x78, 0x7C, 0xB0, 0xB4, 0xB8)))
+            out.append(f"preset {word(its + 0xC)} " + " ".join(f"{word(preset + at):x}" for at in (0x18, 0x1C, 0x20, 0x28, 0x2C, 0x30)) + f" {byte(preset + 0x40)}")
+            guest.put(self.triple + 0x10, its)
         elif what == "around":
             how, frozen, *numbers = given[:-3]
             here, there, angles, (nx, ny, curve), (near, above, ahead), (walks_on,), ground, (half, point) = (numbers[a:b] for a, b in ((0, 3), (3, 6), (6, 9), (9, 12), (12, 15), (15, 16), (16, 19), (19, 21)))
@@ -137,13 +153,14 @@ class Original:
             now["target"], now["may"], now["touches"], now["usual"] = self.hers if has(0) else 0, has(6), has(19), self.usual if has(4) else 0
             now["colliders"] = {"bodytop": self.top} | ({"bump": self.front} if has(5) else {})
             icicle, boss = has(24), has(25)
-            now["is"] = {moves: (CHARACTER, ENEMY), ai: (BOSS,) if boss else (ICICLE,) if icicle else (MOTO,), self.attack: (CHARGE_ATTACK,), self.its: (CHARGE_SETTINGS,)}
+            now["is"] = {moves: (CHARACTER, ENEMY), ai: (BOSS,) if boss else (ICICLE,) if icicle else (MOTO,), self.attack: (CHARGE_ATTACK,), self.its: (CHARGE_SETTINGS,),
+                         self.triple: (TRIPLE_ATTACK,), self.its_triple: (TRIPLE_SETTINGS,)}
             guest.put(self.scenario + SPACE, self.scenario if has(1) else 0)
             guest.put(entity + 0x148, moves if has(2) else 0)
             guest.put(entity + 0x158, moves if has(2) else 0)
             guest.put(entity + 0x15C, self.animation if has(3) else 0)
             guest.put(entity + 0x16C, ai)
-            guest.put(entity + 0x190, self.navigation if has(8) else 0)
+            guest.put(entity + 0x190, self.part if has(8) else 0)
             guest.put(entity + 0x1A0, self.collision)
             guest.put(entity + 0x180, self.part)
             guest.put(entity + 0x138, self.enemy_life)
@@ -183,6 +200,27 @@ class Original:
                 guest.put(ai + 0x8D8, *ground, half)
                 uc.mem_write(ai + 0x8EC, bytes([has(17)]))
             uc.mem_write(self.top + 0x8A, b"\0")
+        elif what == "triple":
+            how, turned, past = given
+            its, has = self.its_triple, lambda bit: how >> bit & 1             # noqa: E731
+            uc.mem_write(its + 0xAC, bytes([has(0)]))
+            guest.new_name(its + 0x98, b"attackchargewall" if has(1) else b"")
+            uc.mem_write(self.triple + 0x18, bytes([has(2)]))
+            uc.mem_write(self.part + 0x1C0, bytes([has(3)]))
+            guest.put(self.triple + 0x1C, turned)
+            guest.put(its + 0xB8, past)
+            guest.call(0x370ED0, self.triple)
+            out.append(f"triple ends {byte(self.triple + 0x18)} {word(self.triple + 0x1C)}")
+            guest.put(self.part + 0xD0, self.triple)
+            guest.call(0x325560, self.part, 6 if has(4) else 1)
+            guest.put(self.part + 0xD0, self.attack)
+            out.append(f"triple ends {byte(self.triple + 0x18)} {word(self.triple + 0x1C)}")
+            guest.call(0x371484, self.triple)
+            out.append(f"triple ends {byte(self.triple + 0x18)} {word(self.triple + 0x1C)}")
+            guest.put(asked := room(0x30), ai)
+            uc.mem_write(asked + 0x11, bytes([has(5)]))
+            guest.call(0x5B70B0, self.triple, asked, 0)
+            out.append(f"triple may {uc.reg_read(guest.R[0]) & 1}")
         elif what == "path":
             closed, count, *points = given
             guest.put(ai + 0x4C, first := room(4 + 12 * count), count)
@@ -214,6 +252,8 @@ class Original:
             guest.put(by + 0x70, numbers[6])
             guest.call(0x2F49C4, ai, hit)
             out.append(f"answer {uc.reg_read(guest.R[0])}")
+            guest.call(0x3C93A4, ai, hit)
+            out.append(f"stronger's answer {uc.reg_read(guest.R[0])}")
         elif what == "struck":
             guest.put(self.settings + 0xC0, 3)
             guest.call(0x5C0114, self.settings, entity)
@@ -293,7 +333,9 @@ def main(dry=False):
                 pick = lambda share, *names: ",".join(each for each in names if rng.random() < share) or "-"     # noqa: E731
                 yield ("around", how, a((0, 0, 0, 0, 2)), *(odd(each) for each in (*here, *there)), *map(bits, (a((0, 0, 0.3)), side, 0)), *map(bits, (a((0.0, 0.6)), a((1.0, 0.8)), a((0.4, 1.6, 2.5)))),
                        *map(bits, (a((150.0, 250.0)), a((60.0, 0.0)), a((100.0, 30.0)))), a((0, max(lines - 1, 0), max(lines - 1, 0), min(1, max(lines - 1, 0)))), *map(bits, ground), bits(a((0.0, 40.0))),
-                       bits(here[1] + a((0, 74, 75, 76, 300))), pick(.2, "Crazy", "Turn", "Flying", "Allow_Crazy"), pick(.6, "attackcharge", "in"), pick(.75, *CHARGE, "in"))
+                       bits(here[1] + a((0, 74, 75, 76, 300))), pick(.2, "Crazy", "Turn", "Flying", "Allow_Crazy"), pick(.6, "attackcharge", "in"), pick(.75, *TRIPLE, "in"))
+                for turned in range(4):
+                    yield "triple", chance((0, .7), (1, .7), (2, .1), (3, .1), (4, .8), (5, .7)), turned, bits(a((1.5, 1.5, 250.0)))
                 yield ("step",)
                 yield "stopped", a((6, 6, 1, 2))
                 yield ("step",)
@@ -324,7 +366,8 @@ def main(dry=False):
             found.update([line[0], *(each if each[:3] not in ("way", "sha", "lin") else each.split()[0] for each in wanted)])
             if not dry and wanted != (got := send(*line)):
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    ends = {f"starts '{each}' bf800000 0 0": 30 for each in CHARGE if each != "attackcharge"}
+    ends = {f"starts '{each}' bf800000 0 0": 30 for each in TRIPLE if each != "attackcharge"}
+    ends |= {"triple may 1": 300, "triple ends 1 3": 20, "triple ends 0 2": 20, "stronger's answer 0": 500, "stronger's answer 2": 150}
     for case, least in {**ends, "turns 0": 20, "way": 60, "shape": 100, "answer 0": 500, "answer 2": 150, "may 1": 150, "may 0": 300, "lands": 60, "starts 'in' bf800000 0 0": 200, "line": 300}.items():
         if found[case] < least:
             raise SystemExit(f"hardly any case of {case}: {found}")

@@ -20,7 +20,6 @@
 #include "game/engine/game_steps.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
-#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
@@ -77,12 +76,13 @@ struct Creature {                                    // the settings belong to i
     CCharClassMotoAIComponent settings;
     CCharClassRockIcicleAIComponent icicle_settings;
     CMotoAIComponent moto;
+    CCharClassMotoStrongerAIComponent stronger_settings;
+    CMotoStrongerAIComponent stronger;
     CRockIcicleAIComponent icicle;
     CBossAIComponent boss;
     CCharClassEnemyMovement move_settings;
     Moves<CRockIcicleMovement> moves;
     CFrozenComponent frozen;
-    CAINavigationComponent navigation;
     Life life;
     CAIAttackComponent part;
     Collider usual;
@@ -164,28 +164,53 @@ int main() {
         CCharClassChargeAttack* const its = now ? &now->settings.m_charge : nullptr;
         CChargeAttack* const attack = now ? &now->moto.m_charge : nullptr;
         const auto say_end = [&attack] { std::printf("ends %d\n", attack->m_is_ending); };
+        const auto may_choose = [&now, &entity](const CAttack& which, bool minds_look) {
+            AttackAsked asked;
+            asked.m_own = &entity, asked.m_minds_look = minds_look;
+            CComponent* const has = entity.ways[size_t(Way::kAI)];
+            CComponent* const goes = std::exchange(entity.ways[size_t(Way::kMovement)], nullptr);
+            CComponent* const part = std::exchange(entity.ways[size_t(Way::kAIAttack)], nullptr);
+            entity.ways[size_t(Way::kAI)] = &now->moto;   // what all attacks ask is an answer of its own here
+            const bool may = which.may_be_chosen(asked, 0);
+            entity.ways[size_t(Way::kAI)] = has, entity.ways[size_t(Way::kMovement)] = goes, entity.ways[size_t(Way::kAIAttack)] = part;
+            return may;
+        };
         if (what == "new") {
             entity.ways = {}, hers.ways = {};
             now = std::make_unique<Creature>();
             now->settings.m_near_after_push = words.real();
             now->settings.add_attacks();
             now->moto.take_settings(&now->settings, false);
+            now->stronger_settings.m_near_after_push = now->settings.m_near_after_push;
+            now->stronger_settings.add_attacks();
+            now->stronger.take_settings(&now->stronger_settings, false);
             now->moves.its = &now->move_settings;
-            for (CComponent* const each : {static_cast<CComponent*>(&now->moto), static_cast<CComponent*>(&now->icicle), static_cast<CComponent*>(&now->boss), static_cast<CComponent*>(&now->moves),
-                                           static_cast<CComponent*>(&now->frozen), static_cast<CComponent*>(&now->navigation), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->part)})
+            for (CComponent* const each : {static_cast<CComponent*>(&now->moto), static_cast<CComponent*>(&now->stronger), static_cast<CComponent*>(&now->icicle), static_cast<CComponent*>(&now->boss), static_cast<CComponent*>(&now->moves),
+                                           static_cast<CComponent*>(&now->frozen), static_cast<CComponent*>(&now->life), static_cast<CComponent*>(&now->part)})
                 each->entity = &entity;
             now->icicle.is_enabled = false;          // so that the step of every AI, which isn't in this, does nothing
             now->moto.m_on_screen_for = 1.0f;
-            now->moto.m_charge.m_entity = &entity;
+            now->stronger.m_on_screen_for = 1.0f;
+            now->moto.m_charge.m_entity = now->stronger.m_charge.m_entity = &entity;
             const CCharClassChargeAttack& it = now->settings.m_charge;
             std::printf("'%s' '%s' '%s' '%s' '%s' '%s' '%s' %d %d %d %d %d %d\nnumbers", it.m_name.c_str(), it.m_action.c_str(), it.m_charge.c_str(), it.m_end.c_str(), it.m_hit.c_str(), it.m_other_hit.c_str(), it.m_wall.c_str(),
                         int(it.m_flying), it.m_on_screen, int(it.m_sight), it.m_after_pause, it.m_reaches_target, it.m_needs_room);
             for (const float each : {it.m_on_screen_for, it.m_after_begin, it.m_after_2C4, it.m_near_enough, it.m_after_2C8, it.m_after_2CC, it.m_least_distance, it.m_most_distance, it.m_near, it.m_room_above, it.m_room_ahead})
                 std::printf(" %x", bits(each));
-            const auto& preset = *dynamic_cast<const CAttackPreset_Default*>(it.preset(0));
-            std::printf("\npreset %u", it.m_presets.size());
-            for (const float each : {preset.m_least_pause, preset.m_most_pause, preset.m_again_after, preset.m_near, preset.m_medium, preset.m_far}) std::printf(" %x", bits(each));
-            std::printf(" %d\n", preset.m_looks_to_target);
+            const auto say_preset = [](const CCharClassAttack& of) {
+                const auto& preset = *dynamic_cast<const CAttackPreset_Default*>(of.preset(0));
+                std::printf("\npreset %u", of.m_presets.size());
+                for (const float each : {preset.m_least_pause, preset.m_most_pause, preset.m_again_after, preset.m_near, preset.m_medium, preset.m_far}) std::printf(" %x", bits(each));
+                std::printf(" %d\n", preset.m_looks_to_target);
+            };
+            say_preset(it);
+            const CCharClassTripleChargeAttack& three = now->stronger_settings.m_charge;
+            for (const StringId* const each : {&three.m_name, &three.m_action, &three.m_charge, &three.m_end, &three.m_hit, &three.m_other_hit, &three.m_wall, &three.m_turn, &three.m_to_walk}) std::printf("'%s' ", each->c_str());
+            std::printf("%d %d", int(three.m_flying), three.m_needs_room);
+            for (const float each : {three.m_on_screen_for, three.m_after_begin, three.m_after_2C4, three.m_near_enough, three.m_after_2C8, three.m_after_2CC, three.m_least_distance, three.m_most_distance, three.m_room_above,
+                                     three.m_room_ahead, three.m_past})
+                std::printf(" %x", bits(each));
+            say_preset(three);
         } else if (what == "around") {
             const uint32_t how = words.next();
             now->frozen.m_state = CFrozenComponent::State(words.next());
@@ -211,7 +236,7 @@ int main() {
             give(Way::kAI, *ai), give(Way::kFrozen, now->frozen), give(Way::kCollision, collision), give(Way::kEnemyLife, now->life), give(Way::kAttack, now->part);
             if (how & 4) give(Way::kMovement, now->moves), give(Way::kEnemyMovement, now->moves);
             if (how & 8) give(Way::kAnimation, animation);
-            if (how & 256) give(Way::kAINavigation, now->navigation);
+            if (how & 256) give(Way::kAIAttack, now->part);
             if (how >> 16 & 1) give(Way::kLife, now->life);
             entity.made_by = StringId("some");
             hers.ways[size_t(Way::kMovement)] = &her_moves, her_moves.entity = &hers, her_moves.in_air = how >> 20 & 1;
@@ -232,6 +257,24 @@ int main() {
             now->part.m_attack = attack, now->part.m_attacks = how >> 22 & 1;
             now->life.m_died_specially = false;
             top.m8A = false;
+        } else if (what == "triple") {
+            const uint32_t how = words.next();
+            CTripleChargeAttack& triple = now->stronger.m_charge;
+            CCharClassTripleChargeAttack& its_triple = now->stronger_settings.m_charge;
+            const auto say = [&triple] { std::printf("triple ends %d %u\n", triple.m_is_ending, triple.m_turned); };
+            its_triple.m_needs_room = how & 1, its_triple.m_wall = StringId(how & 2 ? "attackchargewall" : "");
+            triple.m_is_ending = how & 4, now->part.m_touched = how & 8;
+            triple.m_turned = words.next(), its_triple.m_past = words.real();
+            if (ai != &now->moto) ai->m_path = now->moto.m_path;
+            triple.step(0);
+            say();
+            now->part.m_attack = &triple;
+            now->part.stepped(how & 16 ? StepListener::How::kStopped : StepListener::How::kStays);
+            now->part.m_attack = attack;
+            say();
+            triple.begins();
+            say();
+            std::printf("triple may %d\n", may_choose(triple, how & 32));
         } else if (what == "path") {
             GroundPath& path = now->moto.m_path;
             path.clear();
@@ -253,13 +296,7 @@ int main() {
             attack->begins();
             say_end();
         } else if (what == "choose") {
-            AttackAsked asked;
-            asked.m_own = &entity, asked.m_minds_look = words.next();
-            CComponent* const has = entity.ways[size_t(Way::kAI)];
-            CComponent* const goes = std::exchange(entity.ways[size_t(Way::kMovement)], nullptr);
-            entity.ways[size_t(Way::kAI)] = &now->moto;   // what all attacks ask is an answer of its own here
-            std::printf("may %d\n", attack->may_be_chosen(asked, 0));
-            entity.ways[size_t(Way::kAI)] = has, entity.ways[size_t(Way::kMovement)] = goes;
+            std::printf("may %d\n", may_choose(*attack, words.next()));
         } else if (what == "hit") {
             Hit hit;
             CEntity by;
@@ -267,6 +304,7 @@ int main() {
             hit.m_contact.m_at = words.vector(), hit.m_contact.m_normal = words.vector();
             by.place.put_at({words.real(), 0, 0}), hit.m_by = &by;
             std::printf("answer %d\n", int(now->moto.met_hit(hit)));
+            std::printf("stronger's answer %d\n", int(now->stronger.met_hit(hit)));
         } else if (what == "struck") {
             const int moto = int(now->settings.struck(entity));
             std::printf("struck %d %d", moto, int(now->icicle_settings.struck(entity)));

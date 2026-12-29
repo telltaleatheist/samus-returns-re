@@ -29,6 +29,7 @@ program("plants_in_play", target="plants_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
+program("acid_tsumuri_in_play", target="acid_tsumuri_in_play_probe", needs=["MSR_DUMP"])
 program("autrack_in_play", target="autrack_in_play_probe", needs=["MSR_DUMP"])
 program("ramulken_in_play", target="ramulken_in_play_probe", needs=["MSR_DUMP"])
 program("halzyn_in_play", target="halzyn_in_play_probe", needs=["MSR_DUMP"])
@@ -352,6 +353,9 @@ program("glowfly", target="glowfly_probe", script="tests/world/glowfly.py", need
 program("tsumuri_trail", target="tsumuri_trail_probe", script="tests/world/tsumuri_trail.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/tsumuri.py"])
+program("acid_tsumuri", target="acid_tsumuri_probe", script="tests/world/acid_tsumuri.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/tsumuri.py", "tests/world/tsumuri_trail.py", "tests/world/spit_stand_ins.h"])
 program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gamma_ai", target="gamma_ai_probe", script="tests/world/gamma_ai.py", needs=["MSR_CODE_BIN"],

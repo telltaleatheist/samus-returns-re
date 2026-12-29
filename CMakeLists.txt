@@ -341,6 +341,7 @@ add_library(msr_game STATIC
   src/game/world/audio_component.cpp
   src/game/world/autrack_ai.cpp
   src/game/world/component.cpp
+  src/game/world/continuous_drool.cpp
   src/game/world/entity.cpp
   src/game/world/entity_for_scripts.cpp
   src/game/world/block_walls.cpp
@@ -946,6 +947,9 @@ target_include_directories(chute_leech_in_play_probe PRIVATE tests/graphics)
 add_executable(tsumuri_in_play_probe EXCLUDE_FROM_ALL tests/world/tsumuri_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(tsumuri_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(tsumuri_in_play_probe PRIVATE tests/graphics)
+add_executable(acid_tsumuri_in_play_probe EXCLUDE_FROM_ALL tests/world/acid_tsumuri_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(acid_tsumuri_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(acid_tsumuri_in_play_probe PRIVATE tests/graphics)
 add_executable(glowfly_probe EXCLUDE_FROM_ALL tests/world/glowfly_probe.cpp)
 target_link_libraries(glowfly_probe PRIVATE msr_game)
 add_executable(glowfly_in_play_probe EXCLUDE_FROM_ALL tests/world/glowfly_in_play_probe.cpp src/app/run_game.cpp)
@@ -1183,6 +1187,8 @@ add_executable(motos_probe EXCLUDE_FROM_ALL tests/world/motos_probe.cpp)
 target_link_libraries(motos_probe PRIVATE msr_game)
 add_executable(tsumuri_probe EXCLUDE_FROM_ALL tests/world/tsumuri_probe.cpp)
 target_link_libraries(tsumuri_probe PRIVATE msr_game)
+add_executable(acid_tsumuri_probe EXCLUDE_FROM_ALL tests/world/acid_tsumuri_probe.cpp)
+target_link_libraries(acid_tsumuri_probe PRIVATE msr_game)
 add_executable(tsumuri_trail_probe EXCLUDE_FROM_ALL tests/world/tsumuri_trail_probe.cpp)
 target_link_libraries(tsumuri_trail_probe PRIVATE msr_game)
 add_executable(boss_checkpoints_probe EXCLUDE_FROM_ALL tests/world/boss_checkpoints_probe.cpp)

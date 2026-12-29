@@ -28,8 +28,11 @@ namespace {
 CFXComponent* effects_of(const EntityHandle& trail) { return trail ? dynamic_cast<CFXComponent*>(trail->way(Way::kFX)) : nullptr; }
 CTrailCollision* collision_of(const EntityHandle& trail) { return trail ? dynamic_cast<CTrailCollision*>(trail->way(Way::kCollision)) : nullptr; }
 
-// To the joint of the creature that the trail comes out of.
-void put_at_joint(HeldEffect& effect, const CEntity& creature) {
+Vector3 minus(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
+
+}  // namespace
+
+void put_at_trail_joint(HeldEffect& effect, const CEntity& creature) {
     static const StringId kJoint("DC_FX");
     CComponent* const model = creature.way(Way::kModelUpdater);
     DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
@@ -38,10 +41,6 @@ void put_at_joint(HeldEffect& effect, const CEntity& creature) {
     effect.set_place({joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]});
     effect.set_angles(angles_of(joint));
 }
-
-Vector3 minus(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
-
-}  // namespace
 
 void CCharClassTrailAttack::declare(Declare<CCharClassTrailAttack>& d) {
     d.property<&CCharClassTrailAttack::m_length>("m_fLength", 2000.0f);
@@ -121,14 +120,14 @@ void CTrailAttack::make_trail(const Vector3& at, const float* lasts, const float
     if (!effect) return;
     effects->enable(m_its_trail->m_effect, true, true);
     effects->activate(m_its_trail->m_effect, true, false);
-    put_at_joint(*effect, *m_entity);
+    put_at_trail_joint(*effect, *m_entity);
     effect->m_object.set_can_be_unseen(false);
 }
 
 void CTrailAttack::extend(const Vector3& by, bool turned, const CEntity& creature) {
     if (CTrailCollision* const its = collision_of(m_trail)) its->extend({by.x, by.y}, turned);
     CFXComponent* const effects = effects_of(m_trail);
-    if (HeldEffect* const effect = effects ? effects->effect(m_its_trail->m_effect) : nullptr) put_at_joint(*effect, creature);
+    if (HeldEffect* const effect = effects ? effects->effect(m_its_trail->m_effect) : nullptr) put_at_trail_joint(*effect, creature);
 }
 
 void CTrailAttack::end_effect() {

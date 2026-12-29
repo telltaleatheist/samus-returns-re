@@ -49,7 +49,9 @@ void CAIAttackComponent::prepare() {
 }
 
 void CAIAttackComponent::stepped(How how) {
-    if (auto* const charge = how == How::kStopped ? dynamic_cast<CChargeAttack*>(m_attack) : nullptr) charge->was_stopped();
+    if (how != How::kStopped) return;
+    if (auto* const charge = dynamic_cast<CChargeAttack*>(m_attack)) charge->was_stopped();
+    if (auto* const charge = dynamic_cast<CTripleChargeAttack*>(m_attack)) charge->was_stopped();
 }
 
 void CAIAttackComponent::declare(Declare<CAIAttackComponent>& d) {

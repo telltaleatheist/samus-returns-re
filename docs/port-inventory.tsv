@@ -7151,14 +7151,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028D9B4	52	8		272	enemies	high	class 0078002C: sets its vtable			
 0028D9E8	44	4		272	enemies	high	class 0078002C: vtable	src/game/behavior/value_behaviors.h		
 0028DA14	64		create	208	enemies	high	class 0077DD80: create			
-0028DA54	140	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04			
-0028DAE0	8			208	enemies	high	file 208: between 0028DA14 and 0028DB04			
-0028DAE8	28	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04			
-0028DB04	224	128	fields	208	enemies	high	class 0077DD80: fields			
-0028DBE4	128			208	enemies	high	file 208: between 0028DB04 and 0028DE40			
-0028DC64	476	8		208	enemies	high	file 208: between 0028DB04 and 0028DE40			
-0028DE40	132	24		208	enemies	high	class 0077DD80: constructor			
-0028DEC4	128	8		208	enemies	high	class 0077DD80: vtable			
+0028DA54	140	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::run	acid_tsumuri acid_tsumuri_in_play	
+0028DAE0	8			208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::abort	acid_tsumuri acid_tsumuri_in_play	
+0028DAE8	28	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::stepped	acid_tsumuri acid_tsumuri_in_play	
+0028DB04	224	128	fields	208	enemies	high	class 0077DD80: fields	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::declare	acid_tsumuri acid_tsumuri_in_play	
+0028DBE4	128			208	enemies	high	file 208: between 0028DB04 and 0028DE40	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::ends	acid_tsumuri acid_tsumuri_in_play	
+0028DC64	476	8		208	enemies	high	file 208: between 0028DB04 and 0028DE40	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::begin	acid_tsumuri acid_tsumuri_in_play	
+0028DE40	132	24		208	enemies	high	class 0077DD80: constructor	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
+0028DEC4	128	8		208	enemies	high	class 0077DD80: vtable	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::~CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
 0028DF44	64	4	create	621	bosses	high	class 0078CB4C: create			
 0028DF84	4		fields	621	bosses	high	class 0078CB4C: fields			
 0028DF88	16			621	bosses	high	class 0078CB4C: vtable			
@@ -7268,8 +7268,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00291074	44			239	enemies	high	file 239: between 00291070 and 002910A0			
 002910A0	16			239	enemies	high	class 0077EE2C: vtable			
 002910B0	80	8	create	243	enemies	high	class 0077F05C: create			
-00291100	72	40	fields	243	enemies	high	class 0077F05C: fields			
-00291148	212	4		243	enemies	high	file 243: between 00291100 and 0029121C			
+00291100	72	40	fields	243	enemies	high	class 0077F05C: fields	src/game/behavior/path_behaviors.cpp CHasSpaceInPathCondition::declare	acid_tsumuri_in_play	
+00291148	212	4		243	enemies	high	file 243: between 00291100 and 0029121C	src/game/behavior/path_behaviors.cpp CHasSpaceInPathCondition::holds	acid_tsumuri acid_tsumuri_in_play	
 0029121C	16			243	enemies	high	class 0077F05C: vtable			
 0029122C	64	4	create	285	enemies	high	class 0078073C: create			
 0029126C	4		fields	285	enemies	high	class 0078073C: fields	src/game/behavior/path_behaviors.h	gotos	
@@ -10861,13 +10861,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00370AC8	84			805	enemies	high	class 0079422C: vtable			
 00370B1C	104	4		805	enemies	high	class 0079422C: vtable			
 00370B84	92	8	create	165	enemies	high	class 0077C644: create			
-00370BE0	744	8		165	enemies	high	file 165: between 00370B84 and 00370EC8			
-00370EC8	4		fields	165	enemies	high	class 0077C644: fields			
+00370BE0	744	8		165	enemies	high	file 165: between 00370B84 and 00370EC8	src/game/world/charge_attack.cpp CTripleChargeAttack::hit	motos acid_tsumuri_in_play	
+00370EC8	4		fields	165	enemies	high	class 0077C644: fields	src/game/world/charge_attack.h declare		
 00370ECC	4			165	enemies	high	class 0077C644: vtable			
-00370ED0	1460	52		165	enemies	high	class 0077C644: vtable			
-00371484	40			165	enemies	high	class 0077C644: vtable			
-003714AC	56			165	enemies	high	class 0077C644: vtable			
-003714E4	76	4		165	enemies	high	file 165: between 003714AC and 00371530			
+00370ED0	1460	52		165	enemies	high	class 0077C644: vtable	src/game/world/charge_attack.cpp CTripleChargeAttack::step	motos acid_tsumuri_in_play	
+00371484	40			165	enemies	high	class 0077C644: vtable	src/game/world/charge_attack.h CTripleChargeAttack::begins	motos acid_tsumuri_in_play	
+003714AC	56			165	enemies	high	class 0077C644: vtable	src/game/world/charge_attack.cpp CTripleChargeAttack::take_settings	motos acid_tsumuri_in_play	
+003714E4	76	4		165	enemies	high	file 165: between 003714AC and 00371530	src/game/world/charge_attack.cpp CTripleChargeAttack::was_stopped	motos acid_tsumuri_in_play	
 00371530	52	8		165	enemies	high	class 0077C644: sets its vtable			
 00371564	16			165	enemies	high	class 0077C644: vtable			
 00371574	4			165	enemies	high	class 0077C644: vtable			
@@ -12351,10 +12351,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C8E58	76	4		845	world	high	class 00798C64: vtable			
 003C8EA4	72	4		845	world	high	class 00798C64: vtable			
 003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors	src/game/world/flying_drops.cpp FlyingDrops::start	drop_looks flying_drops	
-003C9340	96	8	create	494	enemies	high	class 00788218: create			
-003C93A0	4		fields	494	enemies	high	class 00788218: fields			
-003C93A4	484	16		494	enemies	high	file 494: between 003C93A0 and 003C9588			
-003C9588	100			494	enemies	high	class 00788218: vtable			
+003C9340	96	8	create	494	enemies	high	class 00788218: create	src/game/world/moto_ai.h CMotoStrongerAIComponent	acid_tsumuri_in_play	
+003C93A0	4		fields	494	enemies	high	class 00788218: fields	src/game/world/moto_ai.h declare		
+003C93A4	484	16		494	enemies	high	file 494: between 003C93A0 and 003C9588	src/game/world/moto_ai.cpp CMotoStrongerAIComponent::met_hit	motos acid_tsumuri_in_play	
+003C9588	100			494	enemies	high	class 00788218: vtable	src/game/world/moto_ai.cpp CMotoStrongerAIComponent::take_settings	acid_tsumuri_in_play	
 003C95EC	40	4		494	enemies	high	class 00788218: vtable			
 003C9614	76	4	create	507	bosses	high	class 00788934: create			
 003C9660	4		fields	507	bosses	high	class 00788934: fields			
@@ -12585,14 +12585,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D6B2C	88			589	enemies	high	file 589: between 003D6AEC and 003D6B84			
 003D6B84	676	12		589	enemies	high	class 0078B9B8: vtable			
 003D6E28	4			589	enemies	high	class 0078B9B8: vtable			
-003D6E2C	168	8		589	enemies	high	class 0078B9B8: vtable			
-003D6ED4	4		fields	589	enemies	high	class 0078B9B8: fields			
-003D6ED8	1120	40		589	enemies	high	file 589: reads its variable 0078BA44			
-003D7338	756	12		589	enemies	high	file 589: between 003D6ED8 and 003D762C			
-003D762C	704	16		589	enemies	high	class 0078B9B8: vtable			
+003D6E2C	168	8		589	enemies	high	class 0078B9B8: vtable	src/game/world/continuous_drool.cpp put_away	acid_tsumuri	
+003D6ED4	4		fields	589	enemies	high	class 0078B9B8: fields	src/game/world/continuous_drool.h declare		
+003D6ED8	1120	40		589	enemies	high	file 589: reads its variable 0078BA44	src/game/world/continuous_drool.cpp make_trail	acid_tsumuri acid_tsumuri_in_play	
+003D7338	756	12		589	enemies	high	file 589: between 003D6ED8 and 003D762C	src/game/world/continuous_drool.cpp extend	acid_tsumuri acid_tsumuri_in_play	
+003D762C	704	16		589	enemies	high	class 0078B9B8: vtable	src/game/world/continuous_drool.cpp step	acid_tsumuri acid_tsumuri_in_play	
 003D78EC	4			589	enemies	high	class 0078B9B8: vtable			
-003D78F0	24			589	enemies	high	class 0078B9B8: vtable			
-003D7908	100	16		589	enemies	high	class 0078B9B8: constructor			
+003D78F0	24			589	enemies	high	class 0078B9B8: vtable	src/game/world/continuous_drool.cpp take_settings	acid_tsumuri acid_tsumuri_in_play	
+003D7908	100	16		589	enemies	high	class 0078B9B8: constructor	src/game/world/continuous_drool.h CContinuousDroolComponent	acid_tsumuri_in_play	
 003D796C	160	4		589	enemies	high	class 0078B9B8: vtable			
 003D7A0C	1540				unknown	none	no evidence	src/game/world/entity_lists.cpp step_enemies	entity_steps entity_steps_real level_real	
 003D8010	64	4	create	400	bosses	high	class 00784A80: create			
@@ -13463,7 +13463,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004135F8	80	20		544	enemies	high	class 0078A064: sets its vtable	src/game/world/ramulken_ai.h	ramulkens ramulken_in_play	
 00413648	16			544	enemies	high	class 0078A064: vtable	src/game/world/ramulken_ai.h		
 00413658	224	28	create	153	enemies	high	class 0077BFB4: create			
-00413738	4		fields	153	enemies	high	class 0077BFB4: fields			
+00413738	4		fields	153	enemies	high	class 0077BFB4: fields	src/game/world/charge_attack.h declare		
 0041373C	180	28		153	enemies	high	class 0077BFB4: sets its vtable			
 004137F0	92	4		153	enemies	high	class 0077BFB4: vtable			
 0041384C	88	4		153	enemies	high	class 0077BFB4: vtable			
@@ -14545,11 +14545,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00438828	236	12	create	757	world	high	class 0079271C: create	src/game/world/elevator_component.h	registrations	
 00438914	392	260	fields	757	world	high	class 0079271C: fields	src/game/world/elevator_component.cpp	registrations actor_files	
 00438A9C	60	4		757	world	high	class 0079271C: vtable			
-00438AD8	24			493	enemies	high	class 0078818C: vtable			
-00438AF0	960	184		493	enemies	high	class 0078818C: vtable			
-00438EB0	164			493	enemies	high	class 0078818C: vtable			
-00438F54	112	8	create	493	enemies	high	class 0078818C: create			
-00438FC4	116	84	fields	493	enemies	high	class 0078818C: fields			
+00438AD8	24			493	enemies	high	class 0078818C: vtable	src/game/world/moto_ai.cpp set_defaults	actor_files	
+00438AF0	960	184		493	enemies	high	class 0078818C: vtable	src/game/world/moto_ai.cpp add_attacks	actor_files	
+00438EB0	164			493	enemies	high	class 0078818C: vtable	src/game/world/moto_ai.h add_presets	actor_files	
+00438F54	112	8	create	493	enemies	high	class 0078818C: create	src/game/world/moto_ai.h CCharClassMotoStrongerAIComponent	actor_files	
+00438FC4	116	84	fields	493	enemies	high	class 0078818C: fields	src/game/world/moto_ai.cpp declare	actor_files actor_files_real	
 00439038	36	4		493	enemies	high	class 0078818C: vtable			
 0043905C	120	20	create	499	bosses	high	class 007884D4: create			
 004390D4	4		fields	499	bosses	high	class 007884D4: fields			
@@ -14653,7 +14653,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043F630	88	56	fields	363	enemies	high	class 007833F8: fields	src/game/world/blocking_plant_ai.cpp CCharClassBlockingPlantAIComponent::declare	registrations actor_files actor_files_real	
 0043F688	16			363	enemies	high	class 007833F8: vtable			
 0043F698	96	8	create	586	enemies	high	class 0078B82C: create			
-0043F6F8	300	196	fields	586	enemies	high	class 0078B82C: fields			
+0043F6F8	300	196	fields	586	enemies	high	class 0078B82C: fields	src/game/world/continuous_drool.cpp declare	actor_files actor_files_real	
 0043F824	44	4		586	enemies	high	class 0078B82C: vtable			
 0043F850	64	4	create	391	bosses	high	class 00784594: create			
 0043F890	4		fields	391	bosses	high	class 00784594: fields	src/game/world/gamma_lightning.h CCharClassGammaElectricMinesAttack::declare	gamma_lightning_in_play	
@@ -18279,7 +18279,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0584	400	12			enemies	weak	related code 0.65, strength 2.6: shared data, callers, neighbors	src/game/world/ai_component.cpp CAIComponent::side_away_from	melee_hits melee_in_play	
 005A0714	136				enemies	weak	related code 0.72, strength 2.3: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::path_end	patrol attack_choice	
 005A079C	36				enemies	weak	related code 0.67, strength 1.7: callers			
-005A07C0	452	8			enemies	weak	related code 1.00, strength 1.5: callers			
+005A07C0	452	8			enemies	weak	related code 1.00, strength 1.5: callers	src/game/behavior/path_behaviors.cpp CHasSpaceInPathCondition::holds	acid_tsumuri acid_tsumuri_in_play	
 005A0984	156	4			bosses	weak	related code 0.67, strength 1.9: callers	src/game/world/ai_component.cpp CAIComponent::choose_of	alpha_mines	
 005A0A20	8				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::can_be_blocked	melee_hits melee_in_play	
 005A0A28	12				unknown	none	no evidence			
@@ -19059,7 +19059,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B7090	8				unknown	none	no evidence			
 005B7098	12	4	returns constant	742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.h		
 005B70A4	12	4	returns constant	805	enemies	high	class 0079422C: vtable			
-005B70B0	180	4		165	enemies	high	class 0077C644: vtable			
+005B70B0	180	4		165	enemies	high	class 0077C644: vtable	src/game/world/charge_attack.cpp CTripleChargeAttack::may_be_chosen	motos acid_tsumuri_in_play	
 005B7164	12	4	returns constant	165	enemies	high	class 0077C644: vtable			
 005B7170	1024	20			enemies	likely	related code 1.00, strength 2.3: neighbors, callees	src/game/world/ai_component.cpp CAIComponent::path_distance_to_feet_or_top	tsumuri tsumuri_in_play glowfly_in_play	
 005B7570	12	4	returns constant	590	enemies	high	class 0078BA58: vtable			
@@ -19765,7 +19765,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9758	12	4	returns constant	708	world	high	class 007909A8: vtable			
 005C9764	12	4	returns constant	757	world	high	class 0079271C: vtable			
 005C9770	4			493	enemies	high	class 0078818C: vtable			
-005C9774	80	4		493	enemies	high	class 0078818C: vtable			
+005C9774	80	4		493	enemies	high	class 0078818C: vtable	src/game/world/moto_ai.h struck	acid_tsumuri_in_play	
 005C97C4	12	4	returns constant	493	enemies	high	class 0078818C: vtable			
 005C97D0	96			499	bosses	high	class 007884D4: vtable			
 005C9830	12	4	returns constant	499	bosses	high	class 007884D4: vtable			

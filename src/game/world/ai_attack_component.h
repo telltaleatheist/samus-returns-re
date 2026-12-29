@@ -21,7 +21,7 @@ class CAIAttackComponent : public CAttackComponent,  // +0x00
     CAIAttackComponent() = default;                                  // @ 0x003267E4
     ~CAIAttackComponent() override { listen_to(nullptr); }
     void prepare() override;                                         // it hears how each step of its movement went. @ 0x003253D0
-    void stepped(How how) override;                                  // a charge ends when it is stopped. Left out: a triple charge (0x003714E4). @ 0x00325560
+    void stepped(How how) override;                                  // a charge ends when it is stopped. @ 0x00325560
     void put_away() override { ends(); }                             // @ 0x0032553C
     void step(float delta) override;                                 // @ 0x00326470
     int32_t call(FunctionCall& given) override;                      // @ 0x003266E8

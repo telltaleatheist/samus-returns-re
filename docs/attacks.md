@@ -234,6 +234,18 @@ It flies by `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), at 18
 
 Left out: that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4).
 
+## The acid tsumuri's trail (0x78B9B8)
+
+`src/game/world/continuous_drool.h`. The tsumuri of Area 4 needs no attack for its acid: a part of its own, `CContinuousDroolComponent`, leaves it all the time, on floors, walls and ceilings. What lies there is the line of the other tsumuri's trail, and hurts in the same way.
+
+- **When** (0x3D762C): as long as its action has the tag "Tsumuri Activate Acid", from 0.15 seconds after it came into play. The tag says how long the trail lies (`WaitTime`) and how fast it then goes from its beginning on (`DissolveSpeed`). When it runs, the acid goes faster.
+- **While it turns** it leaves none, and begins a new trail when it walks on.
+- **Every five seconds** (`m_fResetTime`) it begins another one, and the old one goes. So the line never gets too long.
+- **How it grows** (0x3D7338): the line's end goes with the tsumuri, and gets one more corner in each step in which it turned or its speed for going changed. While the tsumuri is frozen or far off and asleep, nothing grows.
+- **When it is hit** it runs until it went 400, and then walks on. It does so only if its path goes on for so far (0x291148), and that is counted wrongly for one that goes back: [discoveries.md](discoveries.md).
+
+`acid_tsumuri` compares the trail step by step, whether the path goes on that far, and the waiting for a distance with the original's, on drawn places, angles, paths and times. `acid_tsumuri_in_play`: the game itself in Area 4's second level. One leaves its acid round the edges of its rock, the acid hurts Samus far behind it and goes, and when it is hit it runs.
+
 ## The moto's charge (0x77C040)
 
 `CHARGE`, `src/game/world/charge_attack.h`: it runs along the ground at Samus. It begins (0x5A8564) with the action "attackchargeinit", when the moto is seen from the side and she is within its reach. While "attackcharge" plays, each step (0x2A5D1C) sees whether it is over:
@@ -242,6 +254,17 @@ Left out: that an AI of the class 0x783B0C counts such an attack part (0x3F2DA4)
 - **She is behind it,** more than 250 away, or it is no longer seen from the side: "attackchargeend".
 - **It is near the end of its path,** within 128 units, with a wall in front of its collider "bump": "attackchargewall", and it turns round. In the other actions of the attack, too.
 - **Something stops its step:** "attackchargeend" (0x2A64B4). The attack part hears that from [its movement](enemy-movement.md) (0x3253D0, 0x325560).
+
+## The stronger moto's charge (0x77C644)
+
+`CTripleChargeAttack`, `src/game/world/charge_attack.h`. It begins as the moto's does (0x5B70B0), and has the same wall and the same room for its hit. What is different (0x370ED0):
+
+- **Once she is behind it,** more than 250 away, it turns round ("attackchargeturn") and charges on at her. It does that twice. The third time it lets go and walks on ("attackchargetowalk").
+- **More than 450 behind it,** she has got away: "attackchargeend".
+- **It hits only when it touches her** (0x370BE0): "attackchargehit", or "attackchargesecondaryhit" without room for that. The moto begins its hit as soon as she is near.
+- **Something stops its step:** "attackchargeend", also while it is ending in another way (0x3714E4).
+
+`motos` compares it with the original's, on the same drawn places, paths and settings as the moto's. `acid_tsumuri_in_play` has it charge and hurt Samus; and turn round twice as she is put behind it.
 
 ## One with several beginnings (0x77BD84)
 
@@ -395,7 +418,7 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   +0xD88).
 
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
-- That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).
+- That a wall ends the charge of a moto, or a stronger one, that doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: Samus as a ball
@@ -404,4 +427,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.
