@@ -70,5 +70,5 @@ An Aeion ability is chosen as she takes an item, when none is in use (0x308ED4):
 ## Tests
 
 - `items`: the item's part, the suit's, the Spring Ball's and that of the sphere against the original's, 46,392 requests: what a file gives, places at the border of each other's box, taking, giving, what is kept and what is reset.
-- `varia_suit_in_play`: heat hurts her; the sphere, the suit, the white picture, where the cutscene ends, her model, the checkpoint; and the heat does nothing. `landmarks`: how a script puts someone at a landmark, against the original.
+- `varia_suit_in_play`: heat hurts her; the sphere, the suit, the white picture, where the cutscene ends, her model, the checkpoint; and the heat does nothing. `gravity_suit_in_play`: the sphere, the suit, its cutscene, her model. `landmarks`: how a script puts someone at a landmark, against the original.
 - `items_in_play`: in the first level, by stick and button: the sphere, the Morph Ball and the passage below, a missile and an energy tank with the HUD, one behind a block, the Charge Beam and `Door004`; back at the checkpoint, and after a save.

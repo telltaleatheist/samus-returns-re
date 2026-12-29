@@ -17,8 +17,6 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **Two kinds of creatures stand still:** the stronger drivel and the gunzoo.
 
-**Two scenes are passed over:** the one of the Phase Drift and the one of the Gravity Suit.
-
 All three levels load and run from all their 45 starting points without a crash and with less than 0.3 GB. At two of them Samus is soon dead: the one from Area 7 lies in the pool as long as it is full, and at `ST_Gamma_004_Checkpoint` the Metroid is right beside her, who has only the 99 energy of a new game. No player comes to either like that.
 
 ## The way
@@ -31,7 +29,7 @@ All three levels load and run from all their 45 starting points without a crash 
 | 2 | to the left and down: ramulkens, a wallfire, a fleech swarm, water; the first Teleport Station | nothing | loads there and is right to look at (tried) |
 | 3 | **Metroid** `Alpha_001`, Evolved, between `Door021` and `Door020` | [alpha.md](alpha.md) | beaten (tried) |
 | 4 | shafts with meboids, moheeks and chute leeches; through `Door019` to `LE_SaveStation_001` | nothing | the save station's place is right (tried) |
-| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | [abilities.md](abilities.md) | as a ball she goes in at the statue's back, has it, and the message comes (tried) |
+| 5 | below that, through blocks that give way under her: **the Phase Drift**, at a statue | [abilities.md](abilities.md) | as a ball she goes in at the statue's back, has it, its cutscene plays and the message comes (tried) |
 | 6 | through `Door016`: a shaft with four **black wallfires**, and the first elevator up | [ai.md](ai.md) | the ride goes, seen from the other end (tried) |
 | 7 | far to the left, behind blocks for bombs: the second Teleport Station and **Metroid** `Gamma_004`, Evolved | [gamma.md](gamma.md) | beaten (tried) |
 
@@ -61,7 +59,7 @@ All three levels load and run from all their 45 starting points without a crash 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 19 | the second elevator; bees; an event in the background; the door for the Spazer Beam | [doors.md](doors.md) | something big goes by behind (tried); the door wasn't tried with that beam in her hand |
-| 20 | through `Door008` and a door for missiles: **the Gravity Suit** | [items.md](items.md), "A suit" | she takes it, wears it, and stands in lava unhurt (tried); the scene is passed over |
+| 20 | through `Door008` and a door for missiles: **the Gravity Suit** | [items.md](items.md), "A suit" | she takes it, wears it, and stands in lava unhurt (tried) |
 
 ### Back to the seal
 
@@ -106,13 +104,6 @@ Five in 6c, and one in Area 3 ([area3.md](area3.md)). A machine that flies along
 - its movement, `CGunzooMovement` 0x78694C: 1.4 KB;
 - the node of its tree, `CGunzooFollowPathAction` 0x77E74C: 1.1 KB.
 
-## The two scenes
-
-- **The Phase Drift's** (`phasedisplacement`): one take, begun and ended by the level's functions of the same names as at the statues before. Beside the Beam Burst's the file is the same number for number, and so is the cast, but that the ball stands for the game's own, as in the Lightning Armor's. It can't be skipped.
-- **The Gravity Suit's** (`gravitysuit`): five takes like the Varia Suit's, with the same numbers and the same cast, but that she wears the Varia Suit in the first.
-
-Both should only have to be let play (`kPlayed`, [cutscenes.md](cutscenes.md)). **Not looked at:** whether their actors' actions ask for a kind of event that isn't ported.
-
 ## Small things
 
 - **Scripts:** `Game.HUDAvailabilityGoOff` 0x237674, `Game.SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C and `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 do nothing yet. They are for the lower screen, and none of them stops her.
@@ -129,9 +120,8 @@ Each row is one hand-in, and as far as is known none of them opens the way. The 
 | 2 | what is seen of the Phase Drift | 2.5 | 5 |
 | 3 | the stronger drivel and its bomb of acid | 12.9 | 3 |
 | 4 | the gunzoo | 19.0 | 5 |
-| 5 | the scenes of the Phase Drift and the Gravity Suit | | 2 |
 
-Some 34 KB and 23 points in all.
+Some 34 KB and 21 points in all.
 
 ## What comes after: Area 7
 

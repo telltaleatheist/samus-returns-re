@@ -194,6 +194,7 @@ program("area_scenes_in_play", target="area_scenes_in_play_probe", needs=["MSR_D
 program("arrival_in_play", target="arrival_in_play_probe", needs=["MSR_DUMP"])
 program("cutscene_takes", target="cutscene_takes_probe", script="tests/world/cutscene_takes.py", needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py"])
 program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUMP"])
+program("gravity_suit_in_play", target="gravity_suit_in_play_probe", needs=["MSR_DUMP"])
 program("fleech_swarm_in_play", target="fleech_swarm_in_play_probe", needs=["MSR_DUMP"])
 program("spin_attack_in_play", target="spin_attack_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_in_play", target="grapple_in_play_probe", needs=["MSR_DUMP"])

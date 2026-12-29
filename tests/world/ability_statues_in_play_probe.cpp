@@ -1,5 +1,5 @@
-// The game itself, without a window: how the Beam Burst and the Lightning Armor are taken from their statues. The first one's hall is hidden by a black cover until a way into it is open: from the shaft below
-// Samus shoots a block out of the ceiling, and the cover goes. She rolls into the statue's mouth as the ball; to the other statue she walks. Each time its cutscene plays, begun by the item's script, and then
+// The game itself, without a window: how the Beam Burst, the Lightning Armor and the Phase Drift are taken from their statues. The first one's hall is hidden by a black cover until a way into it is open: from the shaft below
+// Samus shoots a block out of the ceiling, and the cover goes. She rolls into the statue's mouth as the ball, and so into the Phase Drift's; to the Lightning Armor's she walks. Each time its cutscene plays, begun by the item's script, and then
 // the ability's message comes. Where the scenes end was worked out from their files alone. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "watched_scene.h"
 #include "new_item_page.h"
@@ -19,6 +19,7 @@ struct Statue {
 constexpr Statue kStatues[] = {
     {"s030_area3", "LE_SpecialAbility_EnergyWave", "ITEM_SPECIAL_ENERGY_ENERGY_WAVE", "the Beam Burst's statue", {-18300, 8800, 0}, true, -16732.3f, 8809.7f},
     {"s028_area2c", "LE_SpecialAbility_EnergyShield", "ITEM_SPECIAL_ENERGY_ENERGY_SHIELD", "the Lightning Armor's statue", {6100, -2200, 0}, false, 5432.3f, -2290.3f},
+    {"s060_area6", "LE_SpecialAbility_PhaseDisplacement", "ITEM_SPECIAL_ENERGY_PHASE_DISPLACEMENT", "the Phase Drift's statue", {-4300, -6840, 0}, true, -3032.3f, -6990.3f},
 };
 constexpr Vector3 kUnderBlocks{-18080, 7760, 0};
 
@@ -93,17 +94,19 @@ template <int kWhich> bool takes(uint32_t since) {
     return check(menu().m_message.m_is_open && !camera_plays(), name + ": the level's camera has her again, and the ability's message is there"), true;
 }
 
+bool reads(uint32_t since) {
+    const bool page = is_on_new_page(menu());
+    press_a((menu().m_message.m_is_open || page) && !new_page_is_read(menu()) && since % 8 < 4), press_b(new_page_is_read(menu()) && since % 8 < 4);
+    return since > 60 && !menu().m_message.m_is_open && !page && menu().m_state == CIngameMenu::kPlay;
+}
+
 const std::vector<Part> kParts = {
-    {"to Area 3", 900, level<0>}, {"opens the way", 200, opens}, {"the Beam Burst", 600, takes<0>},
-    {"the message is read", 600, [](uint32_t since) {
-        const bool page = is_on_new_page(menu());
-        press_a((menu().m_message.m_is_open || page) && !new_page_is_read(menu()) && since % 8 < 4), press_b(new_page_is_read(menu()) && since % 8 < 4);
-        return since > 60 && !menu().m_message.m_is_open && !page && menu().m_state == CIngameMenu::kPlay;
-    }},
-    {"to Area 2", 900, level<1>}, {"the Lightning Armor", 600, takes<1>}};
+    {"to Area 3", 900, level<0>}, {"opens the way", 200, opens}, {"the Beam Burst", 600, takes<0>}, {"the message is read", 600, reads},
+    {"to Area 2", 900, level<1>}, {"the Lightning Armor", 600, takes<1>}, {"its message is read", 600, reads},
+    {"to Area 6", 900, level<2>}, {"the Phase Drift", 600, takes<2>}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() { life().set_life(life().most(), false); }
 
 }  // namespace
 
-int main() { return play("ability-statues", 4200, 1 + 1 + 2 * 4); }
+int main() { return play("ability-statues", 6300, 1 + 1 + 3 * 4); }
