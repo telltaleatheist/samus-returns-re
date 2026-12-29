@@ -5,8 +5,8 @@ What Area 2 asks of Samus from the elevator that brings her out of Area 1 to the
 The area is three levels: `s028_area2c`, with both elevators and the seal; `s020_area2`, the great hall and the shafts under it; `s025_area2b`, the hot caves. She goes through them in that order, and back to the first one's seal.
 
 - **Tried:** ours ran without a window with Samus put there and given what she would have.
-- **Read:** taken from the levels' files, their scripts and the map of what is solid. Nobody walked it. Every row that doesn't say "tried" is only read.
-- **Not played:** no part of this area was played from one end to the other. That a way is open "by the map" says nothing about whether she can jump that high.
+- **Walked:** a made-up player went the whole way from the one elevator to the other by presses of buttons alone, beat all eight Metroids and saw the pool drain ("On foot", below). Samus wasn't put anywhere and was given nothing on the way.
+- **Read:** taken from the levels' files, their scripts and the map of what is solid. What says neither "tried" nor "walked" is only read.
 
 Sizes are of the original's code, in KB; one of a class is that of its whole file. "Left" is what isn't ported of it.
 
@@ -16,9 +16,30 @@ Sizes are of the original's code, in KB; one of a class is that of its whole fil
 
 The Varia Suit can be taken, and the hot caves before the Gamma do nothing to her in it (tried).
 
-**Arachnus locks her in until he is beaten.** By the scripts `Door004` shuts behind her, and `Door014` is unlocked when he is beaten. She gets out by the game's own way: a block for bombs at the foot of the right wall, up a wall by bombs, another block behind two fans that swallow every bomb laid too low, so she lays it at the top of the Spring Ball's jump, then up on the far side of `Door014`, which she opens by a shot from there. Tried with the keys, from his room back to the passage before it. Nothing else on the way was found to need his Spring Ball.
+**Arachnus locks her in until he is beaten.** By the scripts `Door004` shuts behind her, and `Door014` is unlocked when he is beaten. She gets out by the game's own way: a block for bombs at the foot of the right wall, up a wall by bombs, another block behind two fans that swallow every bomb laid too low, so she lays it at the top of the Spring Ball's jump, then up on the far side of `Door014`, which she opens by a shot from there. Tried with the keys, from his room back to the passage before it. `Alpha_007` needs his Spring Ball too: its blocks for bombs lie behind fans of the same kind.
 
 All the rest makes the area poorer, but doesn't stop her. The black wallfires at the door to the Varia Suit burn over her head, so she gets by (tried), and all three elevators ride (tried).
+
+## On foot
+
+Walked on 2026-12-28, in 41 minutes of the game's time. She began at the elevator with what Area 1 gives: the ball, bombs, the Spider Ball, the Charge Beam, the Ice Beam, the Scan Pulse, 24 missiles and 99 energy, and the game knew that the seal had been explained to her.
+
+1. `s028_area2c`: `Alpha_002`, the Lightning Armor, the elevator to the hall.
+2. `s020_area2`: `Alpha_006`, `Alpha_001` and `Alpha_003`, and the elevator to the hot caves.
+3. `s025_area2b`: the Varia Suit, the Gamma, the Wave Beam, the High Jump Boots, back to the elevator.
+4. `s020_area2` again: Arachnus and the Spring Ball, `Alpha_007`, `Alpha_004`, `Alpha_005`, the elevator back.
+5. `s028_area2c` again: `Door003`, a block for missiles, down through the cave and `Door007` to the seal. It took all eight DNA in one go and filled up her missiles, and the pool drained. Then down through its bed, which doesn't hurt her any more, past the second parabites, through a tunnel with blocks for the Power Beam, and by the elevator to `s030_area3`.
+
+**What the way needs of what is found here:**
+
+- **The High Jump Boots**, to get back onto the elevator of `s025_area2b`, and up to the tube with the block for missiles before `Alpha_005`.
+- **The Spring Ball**, to get out of Arachnus's room and to `Alpha_007`.
+- **The Varia Suit**, for the heat before the Gamma and before `Alpha_005`. Lava hurts in it too.
+- **The Wave Beam**, for `Alpha_004`. The shield of such a door takes several shots.
+
+**What stopped her, and is mended:** the Wave Beam wasn't what she fired after she had taken it, and she never moved again after the last DNA that the seal wants ([alpha.md](alpha.md)).
+
+**Passed over:** all tanks, the husks, the Teleport Stations, the fleech swarms, the glowfly's puzzle, and the doors for later.
 
 ## The way
 
@@ -29,53 +50,53 @@ All the rest makes the area poorer, but doesn't stop her. The black wallfires at
 | 1 | the elevator; `SaveStation002`; the seal, `LE_ChozoUnlockAreaDNA`, and its pool `LE_HazarousPool` | [smart-objects.md](smart-objects.md), [seal.md](seal.md) | the seal wants eight DNA |
 | 2 | `Door006`, which opens from its left side, and `Door007`, for a charged shot; a great cave with water, gulluggs, moheeks and the first **motos**; the Teleport Station `02_01`; a cutscene, `area2cam01`, by `TG_Area2Cam` | [doors.md](doors.md), [ai.md](ai.md) | the moto walks and charges (tried) |
 | 3 | beside the way: a tunnel with a **fleech swarm**, behind blocks for the Power Beam; `LE_Item_001`, `LE_Item_003` | [fleech-swarm.md](fleech-swarm.md) | tried: it comes over to her and sucks until she is in water |
-| 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | tried: it comes and fights, the door shuts |
-| 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | |
+| 4 | **Metroid**, `Alpha_002`, an Evolved one, behind `Door008`, by `TG_Alpha_002_Intro` | [alpha.md](alpha.md); "The Evolved Alphas" | walked: it comes and fights, the door shuts |
+| 5 | a block for missiles, brambles, `Door001` for a charged shot | [blocks.md](blocks.md) | walked |
 | 6 | **the Lightning Armor**: `LE_SpecialEnergy_Statue`, `LE_SpecialAbility_EnergyShield` | "The Lightning Armor" | done: she takes it, and it keeps hits off (`lightning_armor_in_play`) |
-| 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides (tried); the parabites flock about their rest and go for her when hit |
+| 7 | **parabites**, `Parabite_001`; blocks for weight and for the Power Beam; `LE_Item_002`; the elevator to `s020_area2`. `Door003` is the short way back | "The parabites" | the elevator rides, and the short way back opens (both walked); the parabites flock about their rest and go for her when hit |
 
 ### `s020_area2`, the hall and the shafts
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 8 | the hall: `SaveStation002`, `SaveStation001`, the Teleport Station `02_02`, the elevator to `s025_area2b`; hornoads, gulluggs, drivels, moheeks, motos; **rock icicles** | [ai.md](ai.md) | the elevator rides (tried); the icicles fall (tried) |
-| 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | tried: it fights, the door shuts |
-| 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | tried: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; the fight goes round after round by itself |
-| 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | tried: it fights her in both layers |
-| 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | |
+| 9 | **Metroid**, `Alpha_006`, by `Door015`, `Door013` or `Door018`, and `Door017` | [alpha.md](alpha.md) | walked: it fights, the door shuts |
+| 10 | **Arachnus**, behind `Door004` with a shield for missiles; one on his feet and a ball by turns; he leaves **the Spring Ball**; out below `Door014` | "Arachnus" | walked: she shoots her way in, he can be beaten, the Spring Ball falls out of his mouth and is taken, she gets out; beaten by him, she can fight him again; the fight goes round after round by itself |
+| 11 | **Metroid**, `Alpha_001`, an Evolved one, behind `Door020`, in an arena of several layers. Further on `Door012`, for a Super Missile, and `LE_Item_003` | "The Evolved Alphas" | walked: it fights her in both layers |
+| 12 | `Door007` and a shaft down: `Door016`, a hot room with lava, `Door019`, `LE_AmmoCharge001`; an event, `TG_Event_02`; a tsumuri; `Door006`, which opens from one side | [doors.md](doors.md), [ai.md](ai.md) | walked; the lava hurts her in the Varia Suit too |
 | 13 | `Door008`, `SaveStation003`, `LE_EnergyCharge001`; beside them the **glowfly's puzzle** for `LE_Item_006` | "The glowfly" | solved as a player would: bomb its floor, wait beside it, up and to the tank (tried) |
-| 14 | **Metroid**, `Alpha_003`, behind `Door021`, by `TG_Alpha_003_Intro` | [alpha.md](alpha.md) | tried: it comes and rams, the door shuts |
-| 15 | **Metroid**, `Alpha_007`, by `TG_Alpha_007_Intro`, past blocks for bombs and `LE_Fan_011` | as 14 | tried: it comes, lays its mines and hurts her |
-| 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | tried: it fights her in both layers |
-| 17 | `Door011`, blocks for the Power Beam, **heat**, the Teleport Station `02_03`; a **blocking plant** by `HiddenPowerup001`; a tunnel with four fans and a block for missiles | the Varia Suit; "The blocking plant" | the plant only guards the tank; it needs the Beam Burst or a Power Bomb (tried) |
-| 18 | **Metroid**, `Alpha_005`, an Evolved one, behind `Door022`, by `TG_Alpha_005_Intro` | "The Evolved Alphas" | tried: it comes and rams, the door shuts |
+| 14 | **Metroid**, `Alpha_003`, behind `Door021`, by `TG_Alpha_003_Intro` | [alpha.md](alpha.md) | walked: it comes and rams, the door shuts |
+| 15 | **Metroid**, `Alpha_007`, by `TG_Alpha_007_Intro`, past blocks for bombs and `LE_Fan_011` | as 14; the Spring Ball | walked: it comes, lays its mines and hurts her |
+| 16 | `Door009`, for a charged shot; **Metroid**, `Alpha_004`, behind `Door010`, **for the Wave Beam**, so after row 25; an arena of several layers | "The Evolved Alphas", as to the arena | walked: it fights her in both layers |
+| 17 | `Door011`, blocks for the Power Beam, **heat**, the Teleport Station `02_03`; a **blocking plant** by `HiddenPowerup001`; a tunnel with four fans and a block for missiles | the Varia Suit; the High Jump Boots, for the tube with that block; "The blocking plant" | the plant only guards the tank; it needs the Beam Burst or a Power Bomb (tried); past it to row 18 is walked, over the lava by the Spider Ball along the ceiling |
+| 18 | **Metroid**, `Alpha_005`, an Evolved one, behind `Door022`, by `TG_Alpha_005_Intro` | "The Evolved Alphas" | walked: it comes and rams, the door shuts |
 
-By the map `Alpha_004` alone waits for the Wave Beam: `Door009` leads past its door to `Door011` and on to rows 17 and 18, which need the Varia Suit for their heat.
+`Alpha_004` alone waits for the Wave Beam: `Door009` leads past its door to `Door011` and on to rows 17 and 18, which need the Varia Suit for their heat.
 
 ### `s025_area2b`, the hot caves
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | the elevator rides (tried) |
+| 19 | the elevator, `LE_SaveStation`; to the right `Door003`, for a charged shot, or a block for the Power Beam; `Door005` | [doors.md](doors.md) | walked; back onto the elevator she needs the High Jump Boots |
 | 20 | two **black wallfires**; `Door006` with a shield for missiles; **the Varia Suit** | "The wallfires"; "The Varia Suit" | tried: `Door005` opens, the wallfires' flames go over her head; the suit can be taken |
 | 21 | to the left `Door002`; **heat**, gravitts, wallfires, `Parabite_001`, rock icicles; `HP_Item_001` | | tried: with the Varia Suit the heat does nothing; without it, it kills her in some four seconds |
-| 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | [gamma.md](gamma.md) | tried: it flies, both doors are locked until it is dead, and she gets its DNA |
+| 22 | **the Gamma**, behind `Door010`, for a charged shot; a cutscene, `introgamma01`; out by `Door018` | [gamma.md](gamma.md) | walked: it flies, both doors are locked until it is dead, and she gets its DNA |
 | 23 | blocks for missiles, weight and bombs, black wallfires, a long shaft up, a block for the Power Beam, `LE_AmmoCharge` | [blocks.md](blocks.md) | |
-| 24 | **the Wave Beam**, behind `Door009` with a shield for missiles | [items.md](items.md), [shots.md](shots.md) | tried: she takes it |
-| 25 | with it `Door008` back to the start, and `Door019`; from here row 16 | [doors.md](doors.md) | |
+| 24 | **the Wave Beam**, behind `Door009` with a shield for missiles | [items.md](items.md), [shots.md](shots.md) | walked: she takes it |
+| 25 | with it `Door008` back to the start, and `Door019`; from here row 16 | [doors.md](doors.md) | walked |
 | 26 | `Door012`, `LE_EnergyCharge`, blocks for the Power Beam, the Teleport Station `02_04`; a shaft with three events and three black wallfires | | |
-| 27 | **the High Jump Boots**, behind `Door013` with a shield for missiles | [items.md](items.md), [movement.md](movement.md) | tried: she takes them |
+| 27 | **the High Jump Boots**, behind `Door013` with a shield for missiles | [items.md](items.md), [movement.md](movement.md) | walked: she takes them |
 | 28 | beside the way: `LE_Item_001`, an energy tank; `LE_Item_002`; `Door016`, for the Wave Beam, with the second fleech swarm | [fleech-swarm.md](fleech-swarm.md) | |
 
 ### `s028_area2c` again
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 29 | **the seal**, with eight DNA; the pool drains | [seal.md](seal.md) | not tried with eight |
-| 30 | the drained pool's way: `Parabite_002`, a fan, brambles, blocks for bombs, weight and the Power Beam; `LE_Item_005` | [blocks.md](blocks.md) | |
-| 31 | **the elevator down** | [smart-objects.md](smart-objects.md) | tried: she rides, and stands in `s030_area3` |
+| 29 | **the seal**, with eight DNA; the pool drains | [seal.md](seal.md) | walked: it takes all eight, one after another, and the pool is gone |
+| 30 | the drained pool's way: `Parabite_002`, a fan, brambles, blocks for bombs, weight and the Power Beam; `LE_Item_005` | [blocks.md](blocks.md) | walked, by the blocks for the Power Beam alone |
+| 31 | **the elevator down** | [smart-objects.md](smart-objects.md) | walked: she rides, and stands in `s030_area3` |
 
-**The Metroids** are eight: `Alpha_002` in the first level, `Alpha_001` and `Alpha_003` to `Alpha_007` in the second, `Gamma_001` in the third. 001, 002 and 005 are Evolved. By the map 006, 001, 003 and 007 need nothing that Area 1 didn't give; 005 and the Gamma need the Varia Suit, 004 the Wave Beam. Each has a husk.
+**The Metroids** are eight: `Alpha_002` in the first level, `Alpha_001` and `Alpha_003` to `Alpha_007` in the second, `Gamma_001` in the third. 001, 002 and 005 are Evolved. 002, 006, 001 and 003 need nothing that Area 1 didn't give; the Gamma needs the Varia Suit, 005 that suit and the High Jump Boots, 004 the Wave Beam, 007 the Spring Ball. Each has a husk.
 
 **For later, with what she finds in other areas:** in `s020_area2` `Door012` (Super Missile), `LE_Grapple_Hang` with `LE_Item_001`, `HiddenPowerup002`; in `s025_area2b` `Door015` (Power Bomb), `Door017` (a `doorcreature`, for the Plasma Beam), `LE_Grapple_Hang_001` with `LE_Item_006`, short ways with blocks for the Screw Attack; in `s028_area2c` `LE_Grapple_002`, `HiddenPowerup001`. The two hidden tanks lie behind baby blocks, which need what she gets last.
 
@@ -270,5 +291,3 @@ Each row is one hand-in. The first four open the way.
 | 17 | done: the glowfly's puzzle | 20 | |
 
 Some 310 KB in all; the Gamma alone is 96 of it. The Gamma's valve (5.9) belongs to Area 3, the Grapple Beam and the Super Missile to the areas that give them.
-
-Before row 4 ends, a try on foot from the elevator to the seal would show what only the map says now: the climbs.
