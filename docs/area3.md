@@ -1,6 +1,6 @@
 # From the third elevator to the fourth: Area 3
 
-What Area 3 asks of Samus from the elevator that brings her out of Area 2 to the one that takes her down to Area 4, and which of the original's code does it. The page before this one is [area2.md](area2.md).
+What Area 3 asks of Samus from the elevator that brings her out of Area 2 to the one that takes her down to Area 4, and which of the original's code does it. The page before this one is [area2.md](area2.md), the one after it [area4.md](area4.md).
 
 The area is three levels: `s030_area3`, wide, with both elevators, the seal and the Grapple Beam; `s033_area3b`, a deep shaft with six of the ten Metroids; `s036_area3c`, between the two others on the right. She goes to and fro between them by five elevators.
 
