@@ -86,7 +86,7 @@ Contact wall_hit(const Touch& touch, const CEntity* shooter) {
 
 namespace {
 
-// What three shots at once do to that creature, by a tunable number with its name; 1 for one without. @ 0x00328900
+// What a shot of the Beam Burst does to that creature, by a tunable number with its name; 1 for one without. @ 0x00328900
 float boost_factor(const StringId& who) {
     CTunableAbilityEnergyWave& numbers = CTunableAbilityEnergyWave::s_tunable;
     const Field* const its = who.empty() ? nullptr : numbers.get_class()->field(StringId((std::string("fWeaponBoostDamageMult_") + who.c_str()).c_str()));
@@ -108,9 +108,9 @@ void Shot::begin(const FireKind& how, CGun* gun, CEntity* shooter, bool m_b9) {
     mB9 = m_b9;
     if (how.m_charged) m_bits |= kCharged;
     if (how.m5) m_bits |= kBit8;
-    if (how.m_kind == FireKind::kThree) m_bits |= kThreeAtOnce;
+    if (how.m_kind == FireKind::kBurst) m_bits |= kOfBurst;
     m_met.clear();
-    m_look = how.m_kind == FireKind::kThree ? 2 : how.m_charged;
+    m_look = how.m_kind == FireKind::kBurst ? 2 : how.m_charged;
     m_speed = {canonical(m_direction.x * m_quickness), canonical(m_direction.y * m_quickness), canonical(m_direction.z * m_quickness)};
     m_seconds = 0;
     m_angle = crt::f32_atan2(m_direction.y, m_direction.x);
@@ -241,7 +241,7 @@ HitResult Shot::hurt(CEntity& whom) {
     if (const auto* const item = is_a(*life, &CItemLifeComponent::s_class) ? static_cast<const CItemLifeComponent*>(life) : nullptr; item && !(m_bits & item->m_open_to))
         return item->lets_all_by() ? HitResult::kFliesOn : HitResult::kNoHarm;
     const StringId& who = whom.actor_class->name;
-    if (m_bits & kThreeAtOnce) m_damage = canonical(boost_factor(who) * m_damage);
+    if (m_bits & kOfBurst) m_damage = canonical(boost_factor(who) * m_damage);
     else if (m_bits & kCharged) m_damage = canonical(m_damage * m_charged_factor);
     if (is_metroid(who)) m_damage = canonical(m_damage * m_metroid_factor);
     Hit hit;
@@ -260,7 +260,7 @@ HitResult Shot::hurt(CEntity& whom) {
 }
 
 void Shot::show_hit(bool hurts, float angle) const {
-    const uint8_t look = !hurts ? ShotHits::kNoHarm : m_look == ShotHits::kCharged || m_look == ShotHits::kOneOfThree ? m_look : uint8_t(ShotHits::kPlain);
+    const uint8_t look = !hurts ? ShotHits::kNoHarm : m_look == ShotHits::kCharged || m_look == ShotHits::kOfBurst ? m_look : uint8_t(ShotHits::kPlain);
     g_shots.m_hits.begin(m_beam, look, m_hit.m_at, {0, 0, angle});
 }
 

@@ -52,7 +52,7 @@ struct ShotHit {                                // @ 0x001147C0
 class ShotHits {
  public:
     static constexpr uint32_t kBeams = 5, kLooks = 4, kMost = 30, kRoom = 50;
-    enum Look : uint8_t { kPlain, kCharged, kOneOfThree, kNoHarm };
+    enum Look : uint8_t { kPlain, kCharged, kOfBurst, kNoHarm };
 
     ShotHits();
     ~ShotHits();

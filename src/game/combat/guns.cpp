@@ -3,6 +3,8 @@
 #include <bit>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/space.h"
@@ -14,6 +16,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/menus/placement.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
@@ -100,7 +103,7 @@ bool CGun::is_owned() const {
 
 bool CGun::can_charge(int32_t kind) const {
     if (!m_charges) return false;
-    if (kind == FireKind::kThree) return !action_has(*m_entity, "Cant Fire");
+    if (kind == FireKind::kBurst) return !action_has(*m_entity, "Cant Fire");
     const auto* const items = kind == 1 ? static_cast<const CInventoryComponent*>(m_entity->way(Way::kInventory)) : nullptr;
     return items && items->amount(StringId("ITEM_WEAPON_CHARGE_BEAM")) > 0;
 }
@@ -134,7 +137,6 @@ CGun::Aimed CGun::aimed() const {
     return out;
 }
 
-// Left out: with a charge of the first kind the boost's factor counts (vtable +0x8C).
 bool CBeamGun::fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbers, const Aimed& its) const {
     const bool through = beam != Beam::kPower && beam != Beam::kIce;
     Shot* const shot = g_shots.take(beam);
@@ -153,23 +155,85 @@ bool CBeamGun::fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbe
     return true;
 }
 
-bool CBeamGun::fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side) const {
+bool BurstPlaces::place(uint32_t number, const Vector3& ahead, const Vector3& side, Vector3* out) const {
+    constexpr float kUnit = 0x1.0002p-15f;           // of the 15 bits of a drawn number
+    if (m_left || !(*m_shoots)[number][m_pattern]) return false;
+    float along = m_ahead;
+    if (m_least_ahead < 1) {
+        const float drawn = canonical(static_cast<float>(crt::random() & 0x7FFF) * kUnit);
+        along = canonical(canonical(m_least_ahead + canonical(drawn * canonical(1.0f - m_least_ahead))) * m_ahead);
+    }
+    const float across = canonical(m_from + canonical(canonical(canonical(m_to - m_from) / float(kPlaces - 1)) * static_cast<float>(number)));
+    if (m_draws_again) crt::random();
+    *out = {canonical(canonical(ahead.x * along) + canonical(side.x * across)), canonical(canonical(ahead.y * along) + canonical(side.y * across)),
+            canonical(canonical(ahead.z * along) + canonical(side.z * across))};
+    return true;
+}
+
+bool BurstPlaces::any_place(const Vector3& ahead, const Vector3& side, Vector3* out) const {
+    for (uint32_t i = 0; i < kPlaces; ++i)
+        if (place(i, ahead, side, out)) return true;
+    return false;
+}
+
+void BurstPlaces::next() {
+    if (m_left) return void(--m_left);
+    m_left = m_passes_over;
+    m_pattern = (m_pattern + 1) % m_patterns;
+}
+
+namespace {
+
+Vector3 side_of(const Vector3& way) { return {-way.y, way.x, way.z}; }   // as the original has it
+Vector3 sum(const Vector3& a, const Vector3& b) { return {canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; }
+
+void shake(const StringId& name, const Vector3& way) {
+    if (!name.empty()) shake_camera(name, way);
+}
+
+// The Aeion that a shot costs in the Beam Burst.
+float cost_of(const auto& its) { return std::bit_cast<int32_t>(g_time_speed) == std::bit_cast<int32_t>(1.0f) ? its.boost_energy : its.boost_energy_with_phase; }
+
+}  // namespace
+
+bool CBeamGun::fire_or_burst(Beam beam, const FireKind& how, const BeamNumbers& numbers, BurstPlaces& burst, const StringId& shakes) const {
     const Aimed its = aimed();
-    const Vector3 side{-its.direction.y, its.direction.x, its.direction.z};   // as the original has it
-    for (const float by : {-to_the_side, to_the_side, 0.0f}) {
+    if (how.m_kind != FireKind::kBurst || !how.m_charged) return fire_one(beam, how, numbers, its);
+    bool left = true;
+    for (uint32_t i = 0; left && i < BurstPlaces::kPlaces; ++i) {
+        Vector3 from;
+        if (!burst.place(i, its.direction, side_of(its.direction), &from)) continue;
         Aimed one = its;
-        one.muzzle = {canonical(its.muzzle.x + canonical(side.x * by)), canonical(its.muzzle.y + canonical(side.y * by)), canonical(its.muzzle.z + canonical(side.z * by))};
-        fire_one(beam, how, numbers, one);
+        one.muzzle = sum(its.muzzle, from);
+        if (left = fire_one(beam, how, numbers, one); left) shake(shakes, its.direction);
+    }
+    burst.next();
+    return left;
+}
+
+bool CBeamGun::fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side, BurstPlaces (&burst)[3], const StringId& shakes) const {
+    const Aimed its = aimed();
+    const Vector3 side = side_of(its.direction);
+    const bool bursts = how.m_kind == FireKind::kBurst && how.m_charged;
+    const struct { float by; BurstPlaces& from; } kAll[] = {{-to_the_side, burst[2]}, {to_the_side, burst[0]}, {0.0f, burst[1]}};
+    for (const auto& [by, places] : kAll) {
+        Vector3 from{0, 0, 0};
+        const bool shoots = !bursts || places.any_place(its.direction, side, &from);
+        if (bursts) places.next();
+        if (!shoots) continue;
+        Aimed one = its;
+        one.muzzle = sum(sum(its.muzzle, {canonical(side.x * by), canonical(side.y * by), canonical(side.z * by)}), from);
+        if (fire_one(beam, how, numbers, one) && bursts) shake(shakes, its.direction);
     }
     return true;
 }
 
-// Left out, of all beams: a charged shot of the kind that is three at once, whose shots are strewn and shake the camera (0x0041BDC0, 0x0041BF90, 0x0026EFC0),
-// and what the displays are told.
+// Left out, of all beams: what the displays are told.
 bool CPowerBeamGun::fire(const FireKind& how) {
     if (!can_fire()) return false;
     const CTunablePowerBeam& its = CTunablePowerBeam::s_tunable;
-    const bool left = fire_one(Beam::kPower, how, {its.source.kinds, its.damage, its.charge_damage_factor, how.m_kind == FireKind::kThree ? its.boost_metroid_damage_factor : 1.0f, its.heat, 0}, aimed());
+    const BeamNumbers numbers{its.source.kinds, its.damage, its.charge_damage_factor, how.m_kind == FireKind::kBurst ? its.boost_metroid_damage_factor : 1.0f, its.heat, 0};
+    const bool left = fire_or_burst(Beam::kPower, how, numbers, m_burst, StringId());
     tell({how.m_charged && m_charges});
     return left;
 }
@@ -184,38 +248,50 @@ bool CIceBeamGun::fire(const FireKind& how) {
 
 namespace {
 
-// Of the three beams that have numbers of their own for three shots at once.
+// Of the three beams that have numbers of their own for the Beam Burst.
 BeamNumbers numbers_of(const auto& its, const FireKind& how) {
-    const bool three = how.m_kind == FireKind::kThree;
-    const float heat = !three ? its.max_heat : how.m_charged ? its.boost_burst_max_heat : its.boost_max_heat;
-    const float heat_of_shot = !three ? its.heat_per_shot : how.m_charged ? its.heat_per_boost_burst_shot : its.heat_per_boost_shot;
-    return {its.source.kinds, its.damage, its.charge_damage_factor, three ? its.boost_metroid_damage_factor : 1.0f, heat, heat_of_shot};
+    const bool burst = how.m_kind == FireKind::kBurst;
+    const float heat = !burst ? its.max_heat : how.m_charged ? its.boost_burst_max_heat : its.boost_max_heat;
+    const float heat_of_shot = !burst ? its.heat_per_shot : how.m_charged ? its.heat_per_boost_burst_shot : its.heat_per_boost_shot;
+    return {its.source.kinds, its.damage, its.charge_damage_factor, burst ? its.boost_metroid_damage_factor : 1.0f, heat, heat_of_shot};
 }
+
+constexpr Color kViolet{0x1.64dd3p-1f, 0x1.4395810624dd3p-3f, 0x1.6f1aap-1f, 1};
 
 }  // namespace
 
 bool CWaveBeamGun::fire(const FireKind& how) {
     if (!can_fire()) return false;
-    const bool left = fire_one(Beam::kWave, how, numbers_of(CTunableWaveBeam::s_tunable, how), aimed());
-    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    const CTunableWaveBeam& its = CTunableWaveBeam::s_tunable;
+    const bool left = fire_or_burst(Beam::kWave, how, numbers_of(its, how), m_burst, its.boost_burst_camera_fx);
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kBurst});
     return left;
 }
 
 bool CPlasmaBeamGun::fire(const FireKind& how) {
     const CTunablePlasmaBeam& its = CTunablePlasmaBeam::s_tunable;
     if (!can_fire()) return false;
-    fire_three(Beam::kPlasma, how, numbers_of(its, how), its.perpendicular_offset);
-    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    fire_three(Beam::kPlasma, how, numbers_of(its, how), its.perpendicular_offset, m_burst, its.boost_burst_camera_fx);
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kBurst});
     return true;
 }
 
 bool CSpazerBeamGun::fire(const FireKind& how) {
     const CTunableSpazerBeam& its = CTunableSpazerBeam::s_tunable;
     if (!can_fire()) return false;
-    fire_three(Beam::kSpazer, how, numbers_of(its, how), its.perpendicular_offset);
-    tell({how.m_charged && m_charges, how.m_kind == FireKind::kThree});
+    fire_three(Beam::kSpazer, how, numbers_of(its, how), its.perpendicular_offset, m_burst, its.boost_burst_camera_fx);
+    tell({how.m_charged && m_charges, how.m_kind == FireKind::kBurst});
     return true;
 }
+
+float CWaveBeamGun::burst_cost() const { return cost_of(CTunableWaveBeam::s_tunable); }
+float CPlasmaBeamGun::burst_cost() const { return cost_of(CTunablePlasmaBeam::s_tunable); }
+float CSpazerBeamGun::burst_cost() const { return cost_of(CTunableSpazerBeam::s_tunable); }
+
+Color CGun::burst_color() const { return {1, 1, 1, 1}; }
+Color CWaveBeamGun::burst_color() const { return kViolet; }
+Color CPlasmaBeamGun::burst_color() const { return {0, 1, 0.15f, 1}; }
+Color CSpazerBeamGun::burst_color() const { return kViolet; }
 
 // Left out, here and in fire(): that the ball's action names another actor than "bomb" ("CharClass"), as inside the queen.
 bool CBombGun::can_fire() const {

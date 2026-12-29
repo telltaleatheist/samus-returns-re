@@ -23,6 +23,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_shield_component.h"
+#include "game/world/energy_wave.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -105,10 +106,46 @@ void CSamusGunComponent::color_spin(HeldEffect& effect) const {
     for (uint32_t i = 0; i < its->m_materials.size(); ++i) its->set_mix_color(i, 0, color);
 }
 
-// With the Screw Attack she never has it. Left out: the ability that fires in bursts, which fires from here at a full charge.
+// FIX (A): the original reads through null at a group that isn't there or has no gun.
+CPrimaryGun* CSamusGunComponent::first_of(size_t group) const { return group < m_groups.size() && !m_groups[group].empty() ? m_groups[group][0].get() : nullptr; }
+
+void CSamusGunComponent::burst_begins() {
+    const CGun* const fired = in_use();
+    m_ice_comes_back = m_gun && m_gun == first_of(1);
+    if (m_ice_comes_back && first_of(0)) select(first_of(0)->m_name);
+    if (fired && fired->m_bursts) hold_charge(false);
+    choose_kind();
+    g_game->m_burst_listeners.tell();
+}
+
+// With the Grapple Beam, which the third group has, she keeps that.
+void CSamusGunComponent::burst_ends() {
+    const CGun* const fired = in_use();
+    if (m_ice_comes_back && m_gun != first_of(2) && first_of(1)) select(first_of(1)->m_name);
+    m_ice_comes_back = false;
+    if (fired && fired->m_bursts) hold_charge(false);
+    choose_kind();
+    g_game->m_burst_listeners.tell();
+}
+
+void CSamusGunComponent::take(CGun& gun, bool tells) {
+    CGunComponent::take(gun, tells);
+    if (CAbilityEnergyWave* const burst = beam_burst_of_player()) burst->gun_taken(gun);
+}
+
+// With the Screw Attack she never has a charged spin. In the Beam Burst a held button fires from here, in every step or every few.
 void CSamusGunComponent::step_charge(float delta) {
     CGunComponent::step_charge(delta);
-    if (!is_full() || m_charged_spin || !is_in_spin()) return;
+    if (!is_full()) return;
+    if (!m_charged_spin && is_in_spin()) begin_charged_spin();
+    const CGun* const gun = mB0 == FireKind::kBurst ? in_use() : nullptr;
+    if (!gun) return;
+    const int32_t between = gun->m_burst_rate < 0 ? CTunableSamusGunComponent::s_tunable.boost_burst_rate_of_fire : gun->m_burst_rate;
+    if (m_until_burst_shot == 0) shoot(m_uses_first);
+    m_until_burst_shot = m_until_burst_shot > 0 ? m_until_burst_shot - 1 : between;
+}
+
+void CSamusGunComponent::begin_charged_spin() {
     const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
     if (!items || !(items->amount(StringId("ITEM_SCREW_ATTACK")) < 1)) return;
     m_charged_spin = true;

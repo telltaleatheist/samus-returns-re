@@ -19,7 +19,7 @@ class CCharClassBlockingPlantAIComponent : public CCharClassBehaviorTreeAICompon
     void add_presets() override { ++m_presets; }                     // as CCharClassHornoadAIComponent's. @ 0x0043F540
     void add_states(AIStateMachine& to, CEntity& creature) const override;   // the one to begin with alone, which nothing begins. @ 0x005CA968
 
-    const StringId& shield_sound(uint32_t kinds) const override;     // of three shots at once another. @ 0x005CA6F4; the hit's is as others have it, 0x005CA5CC
+    const StringId& shield_sound(uint32_t kinds) const override;     // of the Beam Burst another. @ 0x005CA6F4; the hit's is as others have it, 0x005CA5CC
 
     float m_deactivated_for = 3.0f;                  // +0x124, seconds, which nothing found reads
 };

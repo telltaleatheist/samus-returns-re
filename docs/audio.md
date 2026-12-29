@@ -136,10 +136,10 @@ can't be hurt (+0x80). Each begins one sound of a few, drawn by chance, at that 
 
 - **The three beams that go through walls** are silent there, as long as the rule for blocks is the usual one, by which beams don't uncover them ([blocks.md](blocks.md)).
 - **The creature's** and **the shield's** are named by the creature's settings (+0x48, +0x4C of their table), which are given the shot's kinds. All 46 classes of creatures have one of four pairs: most have flesh (0x5BA5E8, 0x5BA7B0); the machines,
-  the gunzoo and the wallfires have metal (0x5C28D0); the blob thrower (0x5C89BC, 0x5C8AD4), which isn't ported, and the blocking plant (0x5CA5CC, 0x5CA6F4) have flesh as well, and another sound for three shots at once that their shield
+  the gunzoo and the wallfires have metal (0x5C28D0); the blob thrower (0x5C89BC, 0x5C8AD4), which isn't ported, and the blocking plant (0x5CA5CC, 0x5CA6F4) have flesh as well, and another sound for shots of the Beam Burst that their shield
   keeps off. A door and a door's shield sound as shields do (0x5B00E0, 0x5BF49C); other things don't.
 - **After a hit that hurt,** what is kept off within the next 0.7 seconds is heard at a fifth (`fTimeHitMissedModifierDuration`, `fVolumeHitMissedModifier`). Only beams note the time.
-- **Three shots at once** (the Beam Burst) have five sounds of their own for walls and for whom they hurt (0x254360).
+- **The Beam Burst's shots** have five sounds of their own for walls and for whom they hurt (0x254360).
 - **A missile that is kept off** knocks twice in the same step: as it begins to bounce (0x2F43F0) and as the gun hears of it (0x36C5AC).
 
 ## What the code asks for besides
@@ -341,7 +341,7 @@ tables aren't followed, and what all of the game shares is in it where nobody po
 - **The delay and the reverb.** A bus has no effects, only its callback. The game has four presets of a reverb (0x1F3F28, 0x5978E0), which areas and scripts choose (0x1B1A58). What it does to the samples is the DSP's.
 - That the music hears of the fights with the Diggernaut, whose code asks by itself (0x4187F4, 0x4188DC, 0x418A48).
 - The Metroid's scream that answers a Scan Pulse (0x4A48E0), and the ball's jump out of oil (0x5A9C7C, in 0x2CB7B0).
-- Of Samus: the burst ability of the beams, the Spider Boost, and her abilities but the Lightning Armor and the Scan Pulse.
+- Of Samus: the Spider Boost and the Phase Drift.
 - The rumble, and the voice with its text, that a cutscene ends with.
 
 ## Tests

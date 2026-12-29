@@ -48,6 +48,7 @@
 #include "game/text/texts.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/ability_component.h"
+#include "game/world/energy_wave.h"
 #include "game/world/ball_movement.h"
 #include "game/world/cutscene.h"
 #include "game/world/dna_taking.h"
@@ -880,7 +881,9 @@ void take_guns(const std::vector<std::string>& part) {
     }
 }
 
-// The guns for weapon_buttons.py: who plays, whether missiles are readied, which beams and which others she has, which of them is in use, and her Power Bombs.
+CCharClassComponent abilities_class;                 // of the part that weapon_buttons.py gives her
+
+// The guns for weapon_buttons.py: who plays, whether missiles are readied, which beams and which others she has, which of them is in use, her Power Bombs, and whether the Beam Burst is on.
 void take_weapons(const std::vector<std::string>& part) {
     static CEntity samus;
     static CGunComponent guns;
@@ -909,6 +912,20 @@ void take_weapons(const std::vector<std::string>& part) {
         is(*guns.m_seconds[i], kSeconds[i], part[4][i] == '1');
     }
     items.set(StringId("ITEM_WEAPON_POWER_BOMB_MAX"), std::stof(part[7]));
+    static const AbilityKind kBurst{StringId("EnergyWave"), StringId("ITEM_NOTHING")};
+    static CAbilityComponent abilities;
+    struct Burst : CAbilityEnergyWave {
+        explicit Burst(const AbilityKind& kind) : CAbilityEnergyWave(kind) {
+            for (const uint32_t each : {kReady, kActive}) m_states.add({each, nullptr, nullptr, nullptr});
+        }
+        using CAbility::ask;
+    };
+    if (abilities.m_abilities.empty()) {
+        abilities_class.name = StringId("ABILITY"), abilities.settings = &abilities_class, abilities.entity = &player;
+        abilities.m_abilities.push_back(std::make_unique<Burst>(kBurst));
+        player.parts.append(&abilities);
+    }
+    static_cast<Burst&>(*abilities.m_abilities[0]).ask(part[8] == "1" ? CAbility::kActive : CAbility::kReady);
     guns.m_gun = guns.m_groups[std::stoi(part[5])][0].get(), guns.m_second = guns.m_seconds[std::stoi(part[6])].get(), guns.m_uses_first = part[2] == "0";
 }
 
@@ -1274,7 +1291,7 @@ int main() {
         } else if (what == "weapon_guns") {
             take_weapons(part);
         } else if (what == "weapon_hears") {
-            g_game->m_gun_listeners.tell();
+            part[1] == "1" ? g_game->m_burst_listeners.tell() : g_game->m_gun_listeners.tell();
         } else if (what == "weapon_look") {
             look_at_weapons(ingame_menu(ingame));
         } else if (what == "weapon_steps") {
@@ -1285,7 +1302,10 @@ int main() {
             hers_for_dna().m_goes_in = 0;
             ingame_menu(ingame).say_enough_dna();
         } else if (what == "hud_cutscene") {
+            const StringId name = abilities_class.name;
+            abilities_class.name = StringId();       // the part isn't told: it is there for its one state alone
             set_cutscene(part[1] == "1");
+            abilities_class.name = name;
         } else if (what == "hud_play") {
             ingame_menu(ingame).play_with_hud();
         } else if (what == "hud_harm") {

@@ -3,7 +3,7 @@
 with (0x117F34), how those of three beams grow and fade (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABA34, 0x5ABAB0), the lists that the step of all shots fills (0x273E94, 0x595DD0, 0x59613C) and hands over (0x13E1FC), what a shot keeps of them, and the corners
 made of them (0x587194, 0x5872D8, the turns 0x1E94F4). All bit by bit.
 
-"shots": Samus's shots, charged ones and the three at once too, among drawn shapes, as in shots.py, which has the rest of it. "corners": drawn pictures, mirrored,
+"shots": Samus's shots, charged ones and those of the Beam Burst too, among drawn shapes, as in shots.py, which has the rest of it. "corners": drawn pictures, mirrored,
 of no size, turned and not. "boxes": pictures that are on all sides of a box (0x155810), as many as fit and more. With all, the material that they are drawn in (0x174B44, 0x1729D4) and what is told to it. Stood in for: the pass's object made from a
 texture (0x141F70: one without a texture and without a pass), the shader's file and the buffers for the chip.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""

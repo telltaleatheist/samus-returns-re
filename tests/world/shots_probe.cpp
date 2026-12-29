@@ -13,6 +13,8 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/camera/camera_presets.h"
 #include "game/combat/guns.h"
 #include "game/combat/shots.h"
 #include "game/engine/fades.h"
@@ -243,6 +245,26 @@ template <class T> void read_numbers(T& its) {           // as beam_guns.py send
         *each = read_one<float>();
 }
 
+std::array<std::unique_ptr<CBeamGun>, 5> beams;          // of one level; in the Beam Burst each knows where it is in its pattern
+
+// Its sound at a wall is left out, as that draws a number.
+template <class Gun> struct Quiet : Gun {
+    void sound_of_wall(uint32_t, const Vector3&) override {}
+};
+
+// The camera, which only says that it shakes.
+struct Shake : CCameraFX {
+    void start() override { said += "shakes", say_vector(direction), said += "\n"; }
+};
+void add_shaking_camera() {
+    CEntity& camera = *new CEntity;                      // these stay to the end
+    camera.ways[size_t(Way::kCamera)] = new CCameraComponent;
+    game_entities().m_waiting.push_back(&camera);
+    g_camera_presets.push_back(new Shake), g_camera_presets.back()->id = StringId("a shake");
+    for (StringId* const each : {&CTunableWaveBeam::s_tunable.boost_burst_camera_fx, &CTunablePlasmaBeam::s_tunable.boost_burst_camera_fx}) *each = StringId("a shake");
+    CTunableSpazerBeam::s_tunable.boost_burst_camera_fx = StringId();    // nobody says that it shakes for that one
+}
+
 // It says where its burst is shown.
 struct Spits : CHornoadSpit {
     void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId&) override { said += "shows", say_vector(at), say_vector(angles), say_vector(scale), said += "\n"; }
@@ -372,6 +394,7 @@ int main() {
                 for (ColliderRow& row : level->m_walls) all.push_back(row.m_collider.get());
                 g_shots = Shots();
                 game_entities().m_going.clear(), flying.reset(), laid.reset();
+                beams = {};
                 game_entities().m_player = {};
                 shooter.reset();
                 continue;
@@ -429,31 +452,35 @@ int main() {
                 say_shot(uint32_t(shot - g_shots.m_shots.data()), *shot);
                 break;
             }
-            case 'z': {                                           // a gun fires; which: the beam's; a: where she aims; b, bits: three, charged. Then its numbers
+            case 'z': {                                           // a gun fires; which: the beam's; a: where she aims; b, bits: in the Beam Burst, charged. Then a seed and its numbers
                 static Aiming& aiming = *new Aiming;
                 CEntity& her = shooter->entity;
                 aiming.top.m_aims = uint8_t(step.a), aiming.aim.entity = &her;
                 her.ways[size_t(Way::kAnimation)] = &aiming.plays, her.ways[size_t(Way::kAim)] = &aiming.aim;
                 her.place.take_angles({0, read_one<float>(), 0});
+                crt::seed_random(read_one<uint32_t>());
+                if (g_camera_presets.empty()) add_shaking_camera();
                 CTunablePowerBeam& power = CTunablePowerBeam::s_tunable;
                 CTunableIceBeam& ice = CTunableIceBeam::s_tunable;
-                std::unique_ptr<CBeamGun> gun;
+                std::unique_ptr<CBeamGun>& gun = beams[step.which];
+                const auto make = [&gun]<class T>(T*) { if (!gun) gun = std::make_unique<Quiet<T>>(); };
                 switch (Beam(step.which)) {
                     case Beam::kPower:
-                        gun = std::make_unique<CPowerBeamGun>(), power.source.kinds = read_one<uint32_t>();
+                        make((CPowerBeamGun*)nullptr), power.source.kinds = read_one<uint32_t>();
                         for (float* const each : {&power.damage, &power.charge_damage_factor, &power.boost_metroid_damage_factor, &power.heat}) *each = read_one<float>();
                         break;
                     case Beam::kIce:
-                        gun = std::make_unique<CIceBeamGun>(), ice.source.kinds = read_one<uint32_t>();
+                        make((CIceBeamGun*)nullptr), ice.source.kinds = read_one<uint32_t>();
                         for (float* const each : {&ice.damage, &ice.charge_damage_factor, &ice.metroid_damage_factor, &ice.heat}) *each = read_one<float>();
                         break;
-                    case Beam::kWave: gun = std::make_unique<CWaveBeamGun>(), read_numbers(CTunableWaveBeam::s_tunable); break;
-                    case Beam::kPlasma: gun = std::make_unique<CPlasmaBeamGun>(), read_numbers(CTunablePlasmaBeam::s_tunable), CTunablePlasmaBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
-                    case Beam::kSpazer: gun = std::make_unique<CSpazerBeamGun>(), read_numbers(CTunableSpazerBeam::s_tunable), CTunableSpazerBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
+                    case Beam::kWave: make((CWaveBeamGun*)nullptr), read_numbers(CTunableWaveBeam::s_tunable); break;
+                    case Beam::kPlasma: make((CPlasmaBeamGun*)nullptr), read_numbers(CTunablePlasmaBeam::s_tunable), CTunablePlasmaBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
+                    case Beam::kSpazer: make((CSpazerBeamGun*)nullptr), read_numbers(CTunableSpazerBeam::s_tunable), CTunableSpazerBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
                 }
                 gun->m_entity = &her;
                 for (Shot& shot : g_shots.m_shots) shot.m_seconds = -1;   // which are new
-                said += "fires", say(uint32_t(gun->fire({step.b & 1 ? 2 : 0, (step.b & 2) != 0}))), said += "\n";
+                const bool fires = gun->fire({step.b & 1 ? 2 : 0, (step.b & 2) != 0});
+                said += "fires", say(uint32_t(fires)), say(uint32_t(crt::random())), said += "\n";   // and whether as many numbers were drawn
                 her.ways[size_t(Way::kAnimation)] = her.ways[size_t(Way::kAim)] = nullptr;
                 for (uint32_t i = 0; i < Shots::kMost; ++i) {
                     const Shot& shot = g_shots.m_shots[i];

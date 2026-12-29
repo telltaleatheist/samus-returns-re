@@ -210,7 +210,7 @@ int on_melee_tutorial(lua_State* L) {
     const game::CEntity* const player = game::game_entities().m_player.get();
     if (auto* const aim = player ? dynamic_cast<game::CAimComponent*>(player->way(game::Way::kAim)) : nullptr) {
         if (game::CEntity* const its = made_by(name)) aim->lock_on(its);
-        if (auto* const gun = dynamic_cast<game::CGunComponent*>(player->way(game::Way::kGun)); gun && gun->mB0 != game::FireKind::kThree) gun->fill_charge(0x1.99999ap-1f);   // it stays 0.8 seconds
+        if (auto* const gun = dynamic_cast<game::CGunComponent*>(player->way(game::Way::kGun)); gun && gun->mB0 != game::FireKind::kBurst) gun->fill_charge(0x1.99999ap-1f);   // it stays 0.8 seconds
     }
     game::g_game->ease_speed_for(0x1.47ae14p-7f, 0x1.51eb86p-2f, StringId("diss"));   // 0.01 in 0.33 seconds
     game::shake_camera(StringId("MELEE"), {-1, 0, 0});

@@ -8,6 +8,7 @@
 #include "game/math/ease.h"
 #include "game/menus/ingame_menu.h"
 #include "game/menus/menu_looks.h"
+#include "game/world/energy_wave.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
@@ -52,7 +53,7 @@ void CIngameMenu::find_weapons() {
 }
 
 // The three show her beams, or, while they are readied, what else she can fire; and then, before she has a third of those, that she has Power Bombs, which only the ball lays.
-// Left out: the fourth, which is there in place of the first two during the Beam Burst.
+// During the Beam Burst the fourth is there in place of the first two, with a picture of its own and no look at what she has.
 // FIX (A): a group without a gun is one she hasn't; the original reads through null.
 void CIngameMenu::show_weapons(bool at_once) {
     const CEntity *const player = game_entities().m_player.get(), *const samus = game_entities().m_first_player.get();
@@ -68,12 +69,14 @@ void CIngameMenu::show_weapons(bool at_once) {
             paint_group(each);
         }
     }
-    for (const BigMenuButton& each : m_weapons) enable_small(&each != &m_weapons[3], each);
+    const bool was_there = m_weapons[3].m_base && m_weapons[3].m_base->m_own.m_enabled, bursts = !readied && beam_burst_is_on();
+    for (size_t i = 0; i < m_weapons.size(); ++i) enable_small(i == kThird || (i == 3) == bursts, m_weapons[i]);
     BigMenuButtons buttons = weapons();
     const CGun* const fires = guns->in_use();
     bool shows_bombs = false;
     for (size_t i = 0; i < 3; ++i) {
-        BigMenuButton& button = m_weapons[i];
+        if (bursts && i == 1) continue;
+        BigMenuButton& button = m_weapons[bursts && i == 0 ? 3 : i];
         const CGun* gun = nullptr;
         if (readied) gun = i < guns->m_seconds.size() ? guns->m_seconds[i].get() : nullptr;
         else gun = i < guns->m_groups.size() && !guns->m_groups[i].empty() ? guns->m_groups[i][0].get() : nullptr;
@@ -81,7 +84,13 @@ void CIngameMenu::show_weapons(bool at_once) {
             if (button.m_base) button.m_base->set_focusable(there);
             if (button.m_badge) button.m_badge->set_enabled(there);
         };
-        if (readied && i == kThird && guns->m_seconds.size() <= kThird && bombs) {
+        if (&button == &m_weapons[3]) {
+            if (fires && gun && fires->m_name == gun->m_name) {
+                if (at_once || m_chosen != &button || m_shown_gun != fires) buttons.choose(button, at_once, true);
+            } else if (at_once || !was_there) {
+                buttons.turn_off(button);
+            }
+        } else if (readied && i == kThird && guns->m_seconds.size() <= kThird && bombs) {
             shows_bombs = true;
             if (button.m_badge) button.m_badge->set_picture(String("Icon_PowerBomb"));
             be_there(true);

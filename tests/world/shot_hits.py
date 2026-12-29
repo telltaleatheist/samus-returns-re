@@ -105,7 +105,7 @@ class Original(shot_pictures.Original):
             lines += fired
             for at in range(self.hits, self.hits + HIT * MOST, HIT):
                 if byte(at + 0x18):
-                    COUNTER["seen", ("plain", "charged", "one of three", "no harm")[byte(at + 0x29)]] += 1
+                    COUNTER["seen", ("plain", "charged", "of the Beam Burst", "no harm")[byte(at + 0x29)]] += 1
                     lines.append("hit" + bits(*words(at, 6), byte(at + 0x19), *words(at + 0x1C, 3), byte(at + 0x28), byte(at + 0x29)))
             for held, _ in self.tables():
                 if held:
@@ -159,7 +159,7 @@ if __name__ == "__main__":
     rng = random.Random("shot hits")
     drawn(rng)
     shot(rng)
-    kinds = [COUNTER["seen", each] for each in ("plain", "charged", "one of three", "no harm")] + [COUNTER["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)]
+    kinds = [COUNTER["seen", each] for each in ("plain", "charged", "of the Beam Burst", "no harm")] + [COUNTER["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)]
     if min(kinds) < 10:
         raise SystemExit(f"hardly any of a kind: {COUNTER}")
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(COUNTER.items())))

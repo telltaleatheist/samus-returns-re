@@ -72,7 +72,7 @@ class ShotPictures {
 
     uint32_t m_counts[kBeams][kLooks] = {};               // +0x30
     uint32_t m_glow_counts[kBeams][kLooks] = {};          // +0x6C
-    std::unique_ptr<HeldBillboards> m_shown[kBeams][kLooks];         // +0xA8, null: that look has no pictures, as the power and ice beams' for one of three
+    std::unique_ptr<HeldBillboards> m_shown[kBeams][kLooks];         // +0xA8, null: that look has no pictures, as the power and ice beams' for one of the Beam Burst
     std::unique_ptr<HeldBillboards> m_shown_glows[kBeams][kLooks];   // +0xE4
     // Those of one kind. All beams but the ice beam share the first group, and the third isn't used.
     Billboard m_lists[kGroups][kLooks][kRoom];            // +0x120

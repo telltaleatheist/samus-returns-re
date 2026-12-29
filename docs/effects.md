@@ -176,7 +176,7 @@ It gets a place, angles, a scale, and a speed that it goes by when the scene's c
 | A bomb (0x2A48C4), a power bomb (0x347718) | their own | where they lie; a power bomb's is as large as its wave goes far, 1 for 1,000, and goes on whether in view or not |
 | A missile that does harm, or meets a wall or a block (0x36AD98) | `m_sCollisionFX` | 20 in front of where it hit, turned to who was hit or along the wall, by its file's `m_fFXScl` and `m_fFXAngZOffset`, with a sphere of 200 around it |
 | A missile that does none (0x36AC98) | `m_sNoDamageFX` | there too, and it goes on whether in view or not. Neither of the two for a creature that dies of the hit, unless a missile did it |
-| A shot that hits (0x2A77BC): a charged one, and one of three of the power beam or the ice beam | `explosioncharge` or `chargeexplosion` of its beam, `weaponimpact` | where it hit, turned as the hits' small pictures are ([shots.md](shots.md), "Where a shot hits") |
+| A shot that hits (0x2A77BC): a charged one, and one of the Beam Burst of the power beam or the ice beam | `explosioncharge` or `chargeexplosion` of its beam, `weaponimpact` | where it hit, turned as the hits' small pictures are ([shots.md](shots.md), "Where a shot hits") |
 | A block (0x180FC4) | `rupture` as it is uncovered, `explosion` as it breaks, `respawn` as it comes back | in its middle, 0.4 as fast; the last two in the color of its kind (table 0x7C46A0) |
 | A thing that is shot to pieces (0x334ED8) | its life part's own | where it stands |
 | A creature that nothing hurts just now (0x3648F8) | `system/fx/generic/block.bcptl` | only if its action's tag "Invulnerability" says so ("Launch Block FX"); where it stands, or toward its target |

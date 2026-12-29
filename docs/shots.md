@@ -37,7 +37,7 @@ The step of all (0x273E94) comes in play (0x2513FC) **after the entities'** (0x2
 
 A shot has no model. It is a few **small flat pictures out of one texture**, turned the way it flies, and a wide glow over them. `src/game/combat/shot_pictures.h` says which, `src/game/graphics/billboards.h` makes corners of them.
 
-- **How a beam looks** (0x44 bytes from +0x13D88 on, by beam and by +0x05 of the shot: 0 plain, 1 charged, 2 one of three) is written out in the set-up (0x117F34). The power beam's plain shot: one picture of 144 by 36 at its place, one of 240 by 60 with its middle
+- **How a beam looks** (0x44 bytes from +0x13D88 on, by beam and by +0x05 of the shot: 0 plain, 1 charged, 2 of the Beam Burst) is written out in the set-up (0x117F34). The power beam's plain shot: one picture of 144 by 36 at its place, one of 240 by 60 with its middle
   30 behind that, and an orange glow of 240 by 96. The numbers there are halves, and each group has a factor (the item's +0x254, here 1.2). The charged one, with a texture of its own, has 200 by 80, 200 by 48 with its middle 100 behind, and 240 by 120, by the factor 2.
 - **After each shot's step** (0x273E94) its pictures go into the list for its kind, 0x24 bytes each, up to 125 (0x595DD0), and its glow into another (0x59613C). When all shots have had theirs, each list is handed to what draws it (0x13E1FC), and none is left for the next step.
 - **Only the first time** is a picture worked out, unless it grows (below): place, size, color, turn. The shot keeps it (+0x104, +0x108, five at most) and from then on only its place moves with the shot.
@@ -53,11 +53,11 @@ A shot has no model. It is a few **small flat pictures out of one texture**, tur
   Of the nine functions that take the shots (`*0x76F31C`), none belongs to the end of a level.
 
 **The other beams' looks.** The ice beam's shot is one picture and a blue glow, and stays as it is. The wave, spazer and plasma beams' are three pictures at one place: the core, a wave and a tail, with a glow. The spazer beam has the wave beam's texture, the plasma beam its own.
-The power and ice beams have no look for one of three.
+The power and ice beams have no look for the Beam Burst.
 
-**The shots of those three grow** (a record of 0x60 bytes by the look, 0x164A64, 0x168D40, 0x16892C), for 0.3 seconds, one of three for 0.2:
+**The shots of those three grow** (a record of 0x60 bytes by the look, 0x164A64, 0x168D40, 0x16892C), for 0.3 seconds, those of the Beam Burst for 0.2:
 
-- **Size** (0x5AB7C8): the core goes from half its width (one of three: from the whole) to three times it, the wave from half to four times, and both get lower. The tail stays. It is quick at first and slow at last: the share is (1 - (1 - t)²)², and for the core's height that squared again.
+- **Size** (0x5AB7C8): the core goes from half its width (in the Beam Burst: from the whole) to three times it, the wave from half to four times, and both get lower. The tail stays. It is quick at first and slow at last: the share is (1 - (1 - t)²)², and for the core's height that squared again.
 - **Alpha** (0x5AB830): the core and the wave fade, by t³. **The glow** (0x5AB920) grows as the core does.
 - **Their middle lies behind the shot** (0x5ABAB0), by twice half their width, and the glow's by four times its own: so they stretch backward from it.
 - While a shot grows its pictures are worked out anew in each step (0x5ABA34), and after that they are kept as the power beam's are.
@@ -66,10 +66,10 @@ The power and ice beams have no look for one of three.
 
 ## Where a shot hits
 
-A hit is seen for a quarter of a second or a little longer (0x547920, `src/game/combat/shot_hits.h`). It is not an effect of the usual kind but, like the shot, **two small pictures**: a burst that goes through eight pictures of its texture once, and a glow behind which there is only one. Only what is charged, and one of three
+A hit is seen for a quarter of a second or a little longer (0x547920, `src/game/combat/shot_hits.h`). It is not an effect of the usual kind but, like the shot, **two small pictures**: a burst that goes through eight pictures of its texture once, and a glow behind which there is only one. Only what is charged, and a shot of the Beam Burst
 of the power beam or the ice beam, has an effect file instead ([effects.md](effects.md)).
 
-- **Four looks for each of the five beams** (0x68 bytes each, from +0x25C04 on for the burst and +0x26424 for the glow), written out in the set-up (0x11B3CC): plain, charged, one of three, and **no harm**, small and red, which is the same for all beams. The power beam's burst is 30 wide and high, grows to four times that and goes from
+- **Four looks for each of the five beams** (0x68 bytes each, from +0x25C04 on for the burst and +0x26424 for the glow), written out in the set-up (0x11B3CC): plain, charged, of the Beam Burst, and **no harm**, small and red, which is the same for all beams. The power beam's burst is 30 wide and high, grows to four times that and goes from
   orange to red; its glow is 240 and grows to twice that. Size and color each go through three values, with the second at a share of the time of its own.
 - **On a wall** it is turned the way the wall faces. **On creatures and things** (0x548ABC) it is turned the way of the shot and a quarter further. "No harm" is for the answers 2, 7 and 9. Nothing is seen for 12, as the shot flies on, nor on a creature that is dead, or dies of this hit.
 - **Thirty hits** at most are seen at once (0x274374); one more isn't seen. Each of the thirty places drew a number once, as the game was started (0x1147C0), and keeps it: by it the hits in that place are always a little smaller or larger, up to a quarter, and 5 to 10 off the point.
@@ -103,7 +103,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 What a full charge and the Screw Attack do in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin".
 
-**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Power Bomb, the effects at the muzzle (0x51B698), the laser (0x29EB80), and
+**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the Power Bomb, the effects at the muzzle (0x51B698), the laser (0x29EB80), and
 what scripts are told.
 
 ## Her guns
@@ -120,7 +120,7 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
   other one shoots. When she is deaf the primary one comes back, but not while the way to another room is black. The ball's part tells Samus's, and as she comes out of the ball what was asked for last counts (0x2A9E9C).
 - **The next one** (0x2AABEC): the action "SwitchGun" goes to the next group of beams whose first gun she has, or, while the secondary ones are ready, to the next of those. That also comes by itself when a gun other than the first is readied and has none left.
 - **One that comes by itself,** and goes back to the one before: the Grapple Beam's ([grapple-beam.md](grapple-beam.md)).
-- **How it fires** (+0xB0): 1, or 2 while the ability is on that fires in bursts (0x2A8E1C).
+- **How it fires** (+0xB0): 1, or 2 in the Beam Burst (0x2A8E1C).
 
 ### The five beams
 
@@ -129,14 +129,25 @@ Each has a class of its own, and their fire functions are nearly one and the sam
 | beam | how it fires | its shot |
 |---|---|---|
 | Power (0x2B07D0, 0x2B0A94) | one shot | stopped by walls and blocks. As it leaves, a wall that she hangs at is looked for behind the muzzle |
-| Ice (0x24EBB0) | one shot | the same. Its factor for metroids always counts, for the others only for three shots at once |
+| Ice (0x24EBB0) | one shot | the same. Its factor for metroids always counts, for the others only in the Beam Burst |
 | Wave (0x2788CC, 0x278BB0) | one shot | flies through walls and blocks; no wall is looked for behind the muzzle |
 | Plasma (0x2C3A80, 0x2C3E14) | three side by side | as the Wave Beam's, and goes on through creatures ([life.md](life.md)) |
 | Spazer (0x2CEB10, 0x2CEEA0) | three side by side | as the Wave Beam's |
 
 - **Three side by side:** first one to the right of her aim, seen the way it flies, then one to the left, then the middle one, by the tunable `perpendicular_offset`. Each takes a place among the fifty; with too few left the last ones aren't fired, and the gun has fired all the same.
-- **What they do** comes from the beam's tunable numbers. Two of them say how hot a shot is (the hit's +0x6C and +0x70); those of the Wave, Plasma and Spazer Beams have others for three at once. The power beam and the ice beam have 0 for the second.
+- **What they do** comes from the beam's tunable numbers. Two of them say how hot a shot is (the hit's +0x6C and +0x70); those of the Wave, Plasma and Spazer Beams have others for the Beam Burst. The power beam and the ice beam have 0 for the second.
 - **Freezing** isn't the gun's: the Ice Beam's shot has "ICE_BEAM" among its kinds, and who is hit makes of that what it will. The gun's own calls about a hit (+0x74 to +0x80) are sounds: [audio.md](audio.md#shots-that-hit).
+
+### The Beam Burst
+
+While the ability is on ([abilities.md](abilities.md)), a beam that knows it (its +0x1588, which her actor file says of each gun with a rate, 0x2AAB5C) fires in the kind 2: the Wave, Spazer and Plasma Beams do. The Power Beam fires as ever, and that is free. The Ice Beam can't be chosen meanwhile (0x2AABEC).
+
+- **How often** (0x34BD28): with the button held her charge is full at once, and she fires. Then as many steps pass without a shot as the gun's rate says, one with the Wave Beam and none with the other two.
+- **From three places** (0x41BDC0, 0x41BF90): across her aim lie three, and a list in the code says from which one the next shot leaves, round after round in the same order. The Power Beam's gun has such a list too, which it never gets to use. The Spazer and Plasma Beams have three rows of three,
+  one for each of the shots side by side; two of the rows start a drawn way ahead, up to twice as far one time as another, and each row shoots only every other time.
+- **They go through what a charged one does,** hurt by numbers of their own for each creature ([life.md](life.md)), and heat a shield through, which the same beams' plain shots can't: those only warm it.
+- **The camera shakes** with them (0x26EFC0).
+- **A shot that is charged** as the ability begins is lost.
 
 ### The missiles
 
@@ -247,7 +258,7 @@ What the levels' scripts do when a bomb was swallowed wasn't looked at.
 
 `fans`: drawn fans with up to three bombs about them, step by step until they are swallowed, turned on and off: all that is kept, and what is asked of the wind, the colors, the script and the effects, bit by bit. `chute_leech_in_play` has a fan of Area 1 swallow a bomb and a power bomb; one behind it goes off, and one before it when it is off.
 
-`shot_pictures`: the set-up's numbers, and Samus's shots of all five beams, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
+`shot_pictures`: the set-up's numbers, and Samus's shots of all five beams, plain, charged and of the Beam Burst, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
 `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 

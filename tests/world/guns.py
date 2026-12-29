@@ -393,4 +393,5 @@ def main():
     print(", ".join(f"{count} {what}" for what, count in ((" ".join(each) if isinstance(each, tuple) else each, count) for each, count in found.items())))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -347,7 +347,7 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
 - **Who lives on** (0x34CAF8) throws her back, 1300 to the side and 1500 up, and for 0.2 seconds the stick doesn't move her. She keeps spinning, and strikes on. Its attack is told that it hurt her, though it didn't; an autrack is told that she bumped into it, and is heard.
 - **Three end it** though she still turns in the air: a boss, one with an energy shield, and one that takes no harm. It begins anew in the next step, as she still spins. A shot that is one of them hits her instead, and goes.
 
-**Left out:** that the game's +0x130 forbids all of it ([movement.md](movement.md)), and the ability that fires in bursts, which fires from 0x34BD28.
+**Left out:** that the game's +0x130 forbids all of it ([movement.md](movement.md)).
 
 `spin_attack` compares all of it on drawn creatures: how it begins and ends, whom she strikes, with which damage and kinds for each of her nine guns, what the creature's attack does then, and the effect's colors; and with the Screw Attack the sound, step by step, whom she strikes again and when, how she is thrown back and what ends it. `spin_attack_in_play` jumps from her ship with a full charge and lands with it, strikes a hornoad that lives on and one that dies, and a swarm in Area 2; then the same with the Screw Attack.
 

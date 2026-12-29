@@ -11,6 +11,7 @@
 
 namespace msr::game {
 
+struct Color;
 class CGrappleBeamComponent;
 class CProjectileMovement;
 class CGunComponent;
@@ -49,6 +50,10 @@ class CGun : public CTypedObject {
     virtual uint32_t kinds() const = 0;              // vtable +0x90, a DamageSource for each
     virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
 
+    virtual Color burst_color() const;   // vtable +0x4C, of its fire in the Beam Burst. @ 0x0051B340
+    // The Aeion that a shot costs in the Beam Burst, another number while the Phase Drift slows time. vtable +0x8C, but for three beams. @ 0x005CC3F8. The power beam's (0x005A8748) reads two numbers that nothing registers, and it never fires so
+    virtual float burst_cost() const { return 0; }
+
     // What a shot of it sounds like where it ends, by its kinds (a DamageSource for each). gun_sounds.cpp
     virtual void sound_of_wall(uint32_t /*kinds*/, const Vector3& /*at*/) {}   // vtable +0x74. @ 0x0051B244
     // It hurts someone. Whoever is missed in the next while is heard less. vtable +0x78. @ 0x0051B180
@@ -61,16 +66,18 @@ class CGun : public CTypedObject {
     StringId m_name;                                 // +0x10
     StringId m_item;                                 // +0x14
     float m_between = 0;                             // +0x18, the seconds from one shot to the next
-    // +0x1C not kept, 4 bytes: for the ability that fires in bursts
+    int32_t m_burst_rate = -1;                       // +0x1C, a float there: steps without a shot between two of the Beam Burst; below 0 the tunable number
     float m_fired_at = 0;                            // +0x20, the game's time
     float m_hurt_at = 0;                             // +0x24, the same, when a shot last hurt someone
     // +0x28 not kept, 20 bytes: its effects
     StringId m_tells;                                // +0x3C, the function of her script that hears of a shot, which makes its sound
     bool m_charges = false;                          // +0x40
-    // +0x44 not kept, 5448 bytes: more effects, the charge's too, and whom it tells of a shot
+    // +0x44 not kept, 5444 bytes: more effects, the charge's too, and whom it tells of a shot
+    bool m_bursts = false;                           // +0x1588, the Beam Burst works with it
     float m_color[4] = {1, 1, 1, 1};                 // +0x158C, that her spin has while such a charge is full
     StringId m_charge_sound;                         // +0x159C
-    // +0x15A0 not kept, 9 bytes: two sounds of the ability that fires in bursts
+    StringId m_burst_sound;                          // +0x15A0, while it fires in the Beam Burst
+    StringId m_burst_end_sound;                      // +0x15A4, and after that
     bool m_in_use = false;                           // +0x15A9
 
  protected:
@@ -112,6 +119,35 @@ struct BeamNumbers {
     float heat_of_shot;                              // vtable +0x9C, for the hit's +0x70
 };
 
+// Where the shots of the Beam Burst leave from: one of a row of places across the way she aims, some of them a drawn way ahead. The patterns, which follow each
+// other round and round, say which one. docs/shots.md, "The Beam Burst"
+struct BurstPlaces {
+    static constexpr uint32_t k3dsSize = 0x3C;
+    static constexpr uint32_t kPlaces = 3, kMostPatterns = 8;
+    using Table = uint8_t[kPlaces][kMostPatterns];
+    // Of the first two beams @ 0x006C56E0, 0x006C570A, of the others @ 0x006C56C8, 0x006C56F2
+    static constexpr Table kInSix = {{0, 1, 0, 0, 0, 1}, {1, 0, 0, 1, 0, 0}, {0, 0, 1, 0, 1, 0}};
+    static constexpr Table kInEight = {{0, 1, 0, 0, 0, 1, 0, 0}, {1, 0, 0, 1, 0, 0, 1, 0}, {0, 0, 1, 0, 1, 0, 0, 1}};
+
+    float m_ahead;                                   // +0x00, of which a share is drawn
+    float m_least_ahead;                             // +0x04, the least share; from 1 on none is drawn
+    float m_from;                                    // +0x08, to her side: the first place
+    float m_to;                                      // +0x0C, and the last
+    bool m_draws_again = false;                      // of +0x10 to +0x18: an angle, which nothing uses; but another number is drawn for it
+    // +0x1C not kept, 4 bytes: 0 or 6, which nothing uses either
+    // +0x20 not kept, 4 bytes: how many places, always kPlaces
+    uint32_t m_patterns;                             // +0x24
+    const Table* m_shoots;                           // +0x28, of each place, in which patterns it does
+    // +0x2C not kept, 4 bytes: the pattern that it begins with
+    uint32_t m_passes_over = 0;                      // +0x30, how often it doesn't shoot after a pattern
+    uint32_t m_left = 0;                             // +0x34, of those
+    uint32_t m_pattern = 0;                          // +0x38
+
+    bool place(uint32_t number, const Vector3& ahead, const Vector3& side, Vector3* out) const;   // from the muzzle. False: it doesn't shoot. @ 0x0041BDC0
+    bool any_place(const Vector3& ahead, const Vector3& side, Vector3* out) const;                // the first that does. @ 0x0041BF90
+    void next();                                     // inline at 0x002B07D0, 0x002788CC, 0x002C3E14, 0x002CEEA0
+};
+
 // vtable 0x006E0860
 class CBeamGun : public CPrimaryGun {
  public:
@@ -123,8 +159,10 @@ class CBeamGun : public CPrimaryGun {
     CBeamGun() = default;                            // @ 0x00594F10
 
     bool fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbers, const Aimed& its) const;   // @ 0x002B0A94, 0x00278BB0, and in 0x0024EBB0
-    // One to each side of her aim and one between them. True even when no place for a shot was left. @ 0x002CEB10 with 0x002CEEA0, 0x002C3A80 with 0x002C3E14
-    bool fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side) const;
+    // One to each side of her aim and one between them, which each have places of their own in the Beam Burst, in that order. True even when no place for a shot was left. @ 0x002CEB10 with 0x002CEEA0, 0x002C3A80 with 0x002C3E14
+    bool fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side, BurstPlaces (&burst)[3], const StringId& shakes) const;
+    // One, or in the Beam Burst those of the places' pattern. False: there was no room for the last. The rest of 0x002B07D0, 0x002788CC
+    bool fire_or_burst(Beam beam, const FireKind& how, const BeamNumbers& numbers, BurstPlaces& burst, const StringId& shakes) const;
 };
 
 // vtable 0x006CCD80. The one that she begins with.
@@ -144,7 +182,7 @@ class CPowerBeamGun : public CBeamGun {
     float charged_factor() const override;           // @ 0x005A8718
     uint32_t kinds() const override;                 // @ 0x005A86FC
 
-    // +0x15B4 not kept, 60 bytes: how it fires three shots at once
+    BurstPlaces m_burst{60, 1, -15, 15, false, 6, &BurstPlaces::kInSix};       // +0x15B4, in 0x002AF698
 };
 
 // vtable 0x006CBCD0
@@ -181,8 +219,10 @@ class CWaveBeamGun : public CBeamGun {
     float damage() const override;                   // @ 0x005A4E90
     float charged_factor() const override;           // @ 0x005A4EBC
     uint32_t kinds() const override;                 // @ 0x005A4EA0
+    Color burst_color() const override;              // @ 0x0027887C
+    float burst_cost() const override;               // @ 0x005A4F18
 
-    // +0x15B4 not kept, 60 bytes: how it fires three shots at once
+    BurstPlaces m_burst{0, 1, -20, 20, false, 6, &BurstPlaces::kInSix};        // +0x15B4, in 0x002771FC
 };
 
 // vtable 0x006CDBBC
@@ -201,8 +241,13 @@ class CPlasmaBeamGun : public CBeamGun {
     float damage() const override;                   // @ 0x005A9A18
     float charged_factor() const override;           // @ 0x005A9A44
     uint32_t kinds() const override;                 // @ 0x005A9A28
+    Color burst_color() const override;              // @ 0x002C3A34
+    float burst_cost() const override;               // @ 0x005A9AA0
 
-    // +0x15B4 not kept, 180 bytes: how it fires three shots at once
+    // One side, the middle, the other side. In 0x002C40C4
+    BurstPlaces m_burst[3] = {{50, 0.5f, 0, 20, true, 8, &BurstPlaces::kInEight, 1},                 // +0x15B4
+                              {0, 1, -10, 10, false, 8, &BurstPlaces::kInEight, 1, 1, 1},
+                              {50, 0.5f, -20, 0, true, 8, &BurstPlaces::kInEight, 1, 2, 2}};
 };
 
 // vtable 0x006CDDE4
@@ -221,8 +266,13 @@ class CSpazerBeamGun : public CBeamGun {
     float damage() const override;                   // @ 0x005AA530
     float charged_factor() const override;           // @ 0x005AA55C
     uint32_t kinds() const override;                 // @ 0x005AA540
+    Color burst_color() const override;              // @ 0x002CEAC0
+    float burst_cost() const override;               // @ 0x005AA5B8
 
-    // +0x15B4 not kept, 180 bytes: how it fires three shots at once
+    // One side, the middle, the other side. In 0x002CF158
+    BurstPlaces m_burst[3] = {{50, 0.5f, 0, 20, true, 8, &BurstPlaces::kInEight, 1},                 // +0x15B4
+                              {0, 1, -10, 10, false, 8, &BurstPlaces::kInEight, 1, 1, 1},
+                              {50, 0.5f, -20, 0, true, 8, &BurstPlaces::kInEight, 1, 2, 2}};
 };
 
 // vtable 0x006CE498. It comes into her hand by itself while she aims at what it can take hold of. docs/grapple-beam.md

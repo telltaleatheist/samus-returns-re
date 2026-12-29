@@ -93,12 +93,14 @@ void CHUD::on_start() {
     m_hears_items = {this, [](void* who, const ItemChange& change) { return static_cast<CHUD*>(who)->hear_of_item(change), true; }};
     m_hears_second_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_ammo(), true; }};   // @ 0x004F9A54
     m_hears_gun = {this, [](void* who) { return static_cast<CHUD*>(who)->show_weapons(false), true; }};   // @ 0x004F888C
+    m_hears_burst = {this, [](void* who) { return static_cast<CHUD*>(who)->show_weapons(false), true; }};   // @ 0x004F9A28
     m_hears_life = {this, [](void* who) { return static_cast<CHUD*>(who)->show_energy(false), true; }};   // @ 0x004F88BC
     m_hears_aeion = {this, [](void* who) { return static_cast<CHUD*>(who)->show_aeion(); }};
     if (!g_game) return;                                 // FIX (A): there is no game in some tests
     g_game->m_item_listeners.add(m_hears_items);
     g_game->m_second_gun_listeners.add(m_hears_second_gun);
     g_game->m_gun_listeners.add(m_hears_gun);
+    g_game->m_burst_listeners.add(m_hears_burst);
     g_game->m_life_listeners.add(m_hears_life);
     g_game->m_aeion_listeners.add(m_hears_aeion);
 }
@@ -108,6 +110,7 @@ CHUD::~CHUD() {
     g_game->m_item_listeners.remove(m_hears_items);
     g_game->m_second_gun_listeners.remove(m_hears_second_gun);
     g_game->m_gun_listeners.remove(m_hears_gun);
+    g_game->m_burst_listeners.remove(m_hears_burst);
     g_game->m_life_listeners.remove(m_hears_life);
     g_game->m_aeion_listeners.remove(m_hears_aeion);
 }

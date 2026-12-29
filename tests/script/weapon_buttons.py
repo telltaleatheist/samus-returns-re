@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The buttons at the side of the lower screen for what Samus's gun fires, ours against the original's: which there are, their pictures, which is lit, how they flash and come and go
-(0x48AE28, 0x475A00, 0x49C12C), as the HUD hears of another gun (0x4F888C) and of an item (0x4FA29C), and as a script asks (0x4F6EE4). The menu is made by its script from your own dump
-(MSR_DUMP), and steps in its state 2. She has drawn guns of drawn kinds, or the ball plays, with Power Bombs or without.
+(0x48AE28, 0x475A00, 0x49C12C), as the HUD hears of another gun (0x4F888C), of the Beam Burst (0x4F9A28) and of an item (0x4FA29C), and as a script asks (0x4F6EE4). The menu is made by its script from your own dump
+(MSR_DUMP), and steps in its state 2. She has drawn guns of drawn kinds, or the ball plays, with Power Bombs or without, and the Beam Burst on or off.
 
-Stood in for: the player and the guns, of which only the values that are asked are there, and what hud.py stands in for. Not compared: the Beam Burst's button, which ours leaves out."""
+Stood in for: the player and the guns, of which only the values that are asked are there, and what hud.py stands in for."""
 import random
 
 import hud
@@ -20,6 +20,8 @@ SAMUS, PARTS, HOLDS_PART, GUN_PART = allocate(0x200), allocate(4), allocate(0x2C
 MOVES, NAMED = {"samus": allocate(0x10), "ball": allocate(0x10)}, allocate(0xC)
 GROUPS, SECOND_LIST = allocate(3 * 0x18), allocate(12)
 GUNS = {name: (allocate(0x1600), allocate(4)) for name in BEAMS + SECONDS}
+BURST = allocate(0x60)                               # the ability, of which its state is asked
+hud.STANDS[0x271014] = lambda: BURST
 HANDLES = {}
 
 
@@ -49,9 +51,10 @@ def make():
     put(word(ms.GAME) + 0xF0, handle(SAMUS), handle(SAMUS))
 
 
-def guns(plays, readied, beams, seconds, first, second, bombs):
+def guns(plays, readied, beams, seconds, first, second, bombs, bursts):
     """`beams` and `seconds`: 1 for one that she has, 0 for one that she hasn't."""
     put(hud.PLAYER + 0x148, MOVES[plays])
+    put(BURST + 0x3C, 6 if bursts else 4)
     for i, name in enumerate(SECONDS):
         put(SECOND_LIST + i * 4, GUNS[name][0])
     for names, has in (BEAMS, beams), (SECONDS, seconds):
@@ -64,8 +67,8 @@ def guns(plays, readied, beams, seconds, first, second, bombs):
     uc.mem_write(GUN_PART + 0xA4, bytes([not readied]))
 
 
-def hears():
-    call(0x4F888C, hud.hud())
+def hears(of_burst):
+    call(0x4F9A28 if of_burst else 0x4F888C, hud.hud())
 
 
 SIDE = "SideComposition."
@@ -96,31 +99,36 @@ def commands():
     yield "hud",
     yield "send", "IngameMenuRoot.IngameMenuComposition", 0
     yield "hud_life", 99, 99
-    yield "weapon_guns", "samus", 0, "100", "1", 0, 0, 0
+    yield "weapon_guns", "samus", 0, "100", "1", 0, 0, 0, 0
     yield from hud.script(200, "GUI.ForceIdleCinematicControlledOn()")
     yield "weapon_steps", 24
     # She finds the Ice Beam, takes it, takes the main one again.
-    yield "weapon_guns", "samus", 0, "110", "1", 0, 0, 0
+    yield "weapon_guns", "samus", 0, "110", "1", 0, 0, 0, 0
     yield "hud_hears", "ITEM_WEAPON_ICE_BEAM"
     yield "weapon_steps", 2
     for beam, count in (1, 3), (0, 14), (1, 34):
-        yield "weapon_guns", "samus", 0, "110", "1", beam, 0, 0
-        yield "weapon_hears",
+        yield "weapon_guns", "samus", 0, "110", "1", beam, 0, 0, 0
+        yield "weapon_hears", 0
         yield "weapon_steps", count
     # The ball, with a third gun, comes and goes; then missiles, with Power Bombs, which blink for the ball.
     for plays, readied, bombs in ("ball", 0, 0), ("ball", 0, 1), ("samus", 0, 1), ("samus", 1, 1), ("ball", 1, 1), ("samus", 1, 1), ("samus", 0, 1), ("samus", 1, 0), ("ball", 1, 0):
-        yield "weapon_guns", plays, readied, "111", "10", 1, 0, bombs
-        yield "weapon_hears",
+        yield "weapon_guns", plays, readied, "111", "10", 1, 0, bombs, 0
+        yield "weapon_hears", 0
         yield "weapon_steps", 20 if plays == "ball" and readied and bombs else 9
+    # The Beam Burst goes on, with the main beam and with the Grapple Beam, while missiles are readied, and off.
+    for beam, readied, bursts, count in (0, 0, 1, 40), (2, 0, 1, 9), (0, 0, 1, 9), (0, 1, 1, 9), (0, 0, 1, 9), (0, 0, 0, 40), (2, 0, 0, 9), (2, 0, 1, 9), (2, 0, 0, 9):
+        yield "weapon_guns", "samus", readied, "111", "10", beam, 0, 0, bursts
+        yield "weapon_hears", 1
+        yield "weapon_steps", count
     yield from hud.script(201, "hud:UpdateWeaponsSelector()")
     yield "weapon_look",
     for _ in range(120):
         seconds = "".join(rng.choice("0111") for _ in range(rng.choice((1, 2, 2, 3))))
         beams = "".join(rng.choice("011") for _ in range(3))
-        yield ("weapon_guns", rng.choice(("samus", "samus", "ball")), rng.randrange(2), beams, seconds, rng.randrange(3), rng.randrange(len(seconds)), rng.randrange(2))
+        yield ("weapon_guns", rng.choice(("samus", "samus", "ball")), rng.randrange(2), beams, seconds, rng.randrange(3), rng.randrange(len(seconds)), rng.randrange(2), rng.randrange(2))
         heard = rng.randrange(6)
         if heard < 3:
-            yield "weapon_hears",
+            yield "weapon_hears", rng.randrange(2)
         elif heard == 3:
             yield "hud_hears", rng.choice(("ITEM_WEAPON_ICE_BEAM", "ITEM_WEAPON_GRAPPLE_BEAM", "ITEM_WEAPON_SUPER_MISSILE_MAX", "ITEM_NOTHING"))
         elif heard == 4:

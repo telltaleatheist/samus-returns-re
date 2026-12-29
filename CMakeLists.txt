@@ -434,6 +434,7 @@ add_library(msr_game STATIC
   src/game/world/players.cpp
   src/game/world/scanning_pulse.cpp
   src/game/world/energy_shield.cpp
+  src/game/world/energy_wave.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
@@ -954,6 +955,9 @@ target_include_directories(gamma_reacts_in_play_probe PRIVATE tests/graphics)
 add_executable(gamma_lairs_in_play_probe EXCLUDE_FROM_ALL tests/world/gamma_lairs_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gamma_lairs_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gamma_lairs_in_play_probe PRIVATE tests/graphics)
+add_executable(beam_burst_in_play_probe EXCLUDE_FROM_ALL tests/world/beam_burst_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(beam_burst_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(beam_burst_in_play_probe PRIVATE tests/graphics)
 add_executable(stronger_in_play_probe EXCLUDE_FROM_ALL tests/world/stronger_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(stronger_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
@@ -1043,6 +1047,8 @@ add_executable(gun_sounds_probe EXCLUDE_FROM_ALL tests/world/gun_sounds_probe.cp
 target_link_libraries(gun_sounds_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
+add_executable(beam_burst_probe EXCLUDE_FROM_ALL tests/world/beam_burst_probe.cpp)
+target_link_libraries(beam_burst_probe PRIVATE msr_game)
 add_executable(drops_probe EXCLUDE_FROM_ALL tests/world/drops_probe.cpp)
 target_link_libraries(drops_probe PRIVATE msr_game)
 add_executable(drop_directions_probe EXCLUDE_FROM_ALL tests/world/drop_directions_probe.cpp)

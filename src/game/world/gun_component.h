@@ -64,7 +64,7 @@ class CGunComponent : public CComponent {
     // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects.
     // @ 0x002A7CE4
     void end_charge(bool fires);
-    virtual void cutscene_begins() { end_charge(false); }            // that takes her input. vtable +0x60. Left out: the sound of the ability that fires in bursts. @ 0x002AA260
+    virtual void cutscene_begins();                                  // that takes her input. vtable +0x60. @ 0x002AA260
     // Full at once, and it stays until it is fired or something ends it: her melee gives her that. False for a gun that can't charge, or when it is full.
     // @ 0x002ABAB4
     bool fill_charge(float locked_seconds = 0);
@@ -111,26 +111,32 @@ class CGunComponent : public CComponent {
     // +0xDF not kept, 81 bytes: nothing ported reads it
     sound::SoundId m_charge_heard = 0;               // +0x130, a handle in the original
     bool m_charge_is_loud = false;                   // +0x138: as loud as it gets, and then half as loud for good
-    // +0x139 not kept, 11 bytes: the sound with which a charge of the ability that fires in bursts ends
+    bool m_burst_sounds = false;                     // +0x139, the Beam Burst's shots go on: a sound comes after them
+    StringId m_burst_end_sound;                      // +0x13C, that one, of the gun that began
+    bool m_ice_comes_back = false;                   // +0x140, she had the Ice Beam as the Beam Burst began
 
  protected:
     bool is_full() const;                            // the charge, within a thousandth. Inline at 0x002AC270, 0x002ABEAC, 0x002ABAB4, 0x0034BD28, 0x0034C200
     virtual void step_charge(float delta);           // vtable +0x8C. @ 0x002A8B10
+    virtual void charge_filled() {}                  // vtable +0x90; here only an effect, which is left out. @ 0x002A8D98
     void step_waiting_gun();                         // vtable +0x88 of Samus's own part, nothing of the ball's, for which none waits. @ 0x0034CE40, 0x002ABC28
+    void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
+    virtual void take(CGun& gun, bool tells = true);   // vtable +0x94, less the displays and the sound. @ 0x002A9680
+    void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0, and 0x002A7E18
+    void choose_kind();                              // how it fires: in the Beam Burst or not. @ 0x002A8E1C
     bool may_change_by_itself() const;               // inline at 0x002A8A58, 0x0034CE40
 
  private:
     void hear_input();                               // @ 0x002A7FE0
-    void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     void recoil(NamedValues& says);                  // her action says how. @ 0x002A9F5C
     void recoil_as_action_says();                    // inline at 0x002AC270, 0x002ABEAC
     FireKind how() const;                            // inline at 0x002AC270, 0x002ABEAC
-    void take(CGun& gun, bool tells = true);                   // vtable +0x94, less the displays and the sound. @ 0x002A9680
     void put_down(CGun* gun);                        // vtable +0x98. @ 0x002AA838
-    void hold_charge(bool may);                      // with the button held a charge begins or goes on. The last part of 0x002A7FE0
     void fire_charge(bool fires);                    // the gun is put away: the charge ends as it is. @ 0x002ABEAC
     void forget_charge();                            // inline
-    void sound_charge(float delta);                  // a part of 0x002AC8D4
+    void sound_charge(float delta, bool was_held);   // a part of 0x002AC8D4
+    void begin_charge_sound(const CGun& gun);        // inline there
+    void end_burst_sound(const StringId& file);      // inline there and at 0x002A94F0
     void end_charge_sound();                         // @ 0x002A94F0
 };
 
@@ -147,6 +153,9 @@ class CSamusGunComponent : public CGunComponent {
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
     // The Grapple Beam lets go of what it holds and comes back, or, `at_once`, is gone. @ 0x0034C9F8
     void let_go_of_grapple(bool at_once);
+    // The Beam Burst is on, or off again. It never works with the Ice Beam: the beam of the first group takes its place until then. In 0x00326F04; @ 0x0034CF2C
+    void burst_begins();
+    void burst_ends();
     bool is_in_spin() const;                         // @ 0x001FAA48
     void cutscene_begins() override;                                 // @ 0x0034C198
 
@@ -164,7 +173,7 @@ class CSamusGunComponent : public CGunComponent {
     bool m_charged_spin = false;                     // +0x148, she spins with a full charge
     StringId m_screw_effect;                         // +0x14C
     bool m_screw = false;                            // +0x150, the Screw Attack is on
-    // +0x154 not kept, 4 bytes: steps until the ability that fires in bursts fires again
+    int32_t m_until_burst_shot = 0;                  // +0x154, steps
     struct Struck {
         EntityHandle m_whom;                         // +0x00
         int32_t m_group;                             // +0x04, of a swarm, or -1
@@ -176,11 +185,15 @@ class CSamusGunComponent : public CGunComponent {
 
  protected:
     void step_charge(float delta) override;          // @ 0x0034BD28
+    void charge_filled() override { m_until_burst_shot = 0; }   // @ 0x0034BF24
+    void take(CGun& gun, bool tells = true) override;   // @ 0x0034C14C
 
  private:
     HitResult strike(CEntity* who, const Touch& touch);   // @ 0x0034C200
     bool struck_just_now(CEntity& who, const Collider* its);   // else it is from now on. Inline there
     bool bounces_off(CEntity& who, HitResult result, const Touch& touch);   // one that doesn't die of the Screw Attack. False: it ends what she does instead. @ 0x0034CAF8
+    CPrimaryGun* first_of(size_t group) const;       // the one that counts
+    void begin_charged_spin();                       // where she can. In 0x0034BD28
     void end_charged_spin();                         // inline
     void end_screw();                                // inline
     void sound_screw();                              // unless it is still heard. @ 0x0034CFF4

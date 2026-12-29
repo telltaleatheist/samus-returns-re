@@ -188,10 +188,10 @@ void ShotHits::start() {
                            look(7, 4, 2, {0.1f, 5, 7}, 0.5f, {{1, 0.2f, 0, 1}, {1, 0.2f, 0, 1}, {1, 0.2f, 0, 0}}, 0.8f, 0.25f)};
     const Pictures no_harm_glow{kFlare, {1, 1}, 1, {0, 0.5f, 0, 1}, {1, 1, 1, 0.5f},
                                 look(50, 1, 1, {0.1f, 0.5f, 1}, 0.3f, {{1, 0.2f, 0, 1}, {1, 0.2f, 0, 0.5f}, {1, 0.2f, 0, 0}}, 0.5f, 0.25f)};
-    // One of three: the power beam's and the ice beam's have an effect.
-    Pictures one_of_three{kImpact, {1.0f / 3.0f, 0.5f}, 2, {0.2f, 0.2f, 0.2f, 1}, {1, 1, 1, 0.7f},
+    // Of the Beam Burst: the power beam's and the ice beam's have an effect.
+    Pictures of_burst{kImpact, {1.0f / 3.0f, 0.5f}, 2, {0.2f, 0.2f, 0.2f, 1}, {1, 1, 1, 0.7f},
                           look(50, 4, 2, {0.1f, 0.5f, 1}, 0.5f, {{1, 1, 1, 1}, {1, 0.7f, 0, 1}, {1, 0.1f, 0, 1}}, 0.5f, 0.25f)};
-    one_of_three.look.m_one_row = true;
+    of_burst.look.m_one_row = true;
 
     const auto hold = [](std::unique_ptr<HeldBillboards>& shown, HitLook& its, const Pictures& from) {
         its = from.look;
@@ -210,12 +210,12 @@ void ShotHits::start() {
         HitLook(&looks)[kLooks] = m_looks[beam];
         hold(m_shown[beam][kPlain], looks[kPlain], set.plain), hold(m_shown_glows[beam][kPlain], m_glow_looks[beam][kPlain], set.plain_glow);
         hold(m_shown[beam][kNoHarm], looks[kNoHarm], no_harm), hold(m_shown_glows[beam][kNoHarm], m_glow_looks[beam][kNoHarm], no_harm_glow);
-        if (set.beam == Beam::kPower) m_shown[beam][kOneOfThree].reset(hold_billboards(StringId(kImpact), kPassWorld)), looks[kOneOfThree].m_way = kEffect;   // it has no room for a picture
-        else if (set.beam == Beam::kIce) looks[kOneOfThree].m_way = kEffect;
-        else hold(m_shown[beam][kOneOfThree], looks[kOneOfThree], one_of_three);
+        if (set.beam == Beam::kPower) m_shown[beam][kOfBurst].reset(hold_billboards(StringId(kImpact), kPassWorld)), looks[kOfBurst].m_way = kEffect;   // it has no room for a picture
+        else if (set.beam == Beam::kIce) looks[kOfBurst].m_way = kEffect;
+        else hold(m_shown[beam][kOfBurst], looks[kOfBurst], of_burst);
         looks[kCharged].m_way = kEffect;
         looks[kPlain].m_effect = StringId(set.effect), looks[kCharged].m_effect = StringId(set.charged);   // @ 0x00133A38
-        looks[kOneOfThree].m_effect = StringId("actors/weapons/weaponboost/fx/weaponimpact.bcptl"), looks[kNoHarm].m_effect = StringId("actors/weapons/powerbeam/fx/minor_explosion.bcptl");
+        looks[kOfBurst].m_effect = StringId("actors/weapons/weaponboost/fx/weaponimpact.bcptl"), looks[kNoHarm].m_effect = StringId("actors/weapons/powerbeam/fx/minor_explosion.bcptl");
     }
 }
 

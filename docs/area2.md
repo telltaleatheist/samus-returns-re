@@ -155,7 +155,7 @@ Here only the kind with a flame, and the black one, which comes of it; the one t
 `CBlockingPlantAIComponent` 0x783340. Ported: [ai.md](ai.md), "The blocking plant". There is one, at -14350, -7350: in a niche under the ceiling, high over the floor beside the Teleport Station `02_03`. It isn't on her way.
 
 - **It guards one missile tank,** `HiddenPowerup001`, in the rock at the niche's end. The ball doesn't get past it (tried).
-- **She can't get rid of it yet.** Its shield lets nothing in but the Beam Burst, which isn't ported, and Power Bombs, which come much later. By the shield's rule the Lightning Armor can't help either (read, not tried).
+- **She can't get rid of it on her first way.** Its shield lets nothing in but the Beam Burst, which is in Area 3, and Power Bombs, which come much later. By the shield's rule the Lightning Armor can't help either (read, not tried).
 - **Once it is dead** the niche is free, a bomb opens the rock, and the tank is hers (tried, with made-up hits of the Beam Burst). It never comes back.
 
 ### The glowfly

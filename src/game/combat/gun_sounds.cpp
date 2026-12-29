@@ -32,9 +32,9 @@ void one_of(const StringId (&files)[3], float volume, const StringId& limited_as
     sound(file, {volume, &file == &files[2] ? 1.05f : 1.0f}, limited_as, at);
 }
 
-// Three shots at once sound alike on everything. @ 0x00254360
-bool is_one_of_three(uint32_t kinds, const Vector3& at) {
-    if (!(kinds & Shot::kThreeAtOnce)) return false;
+// Shots of the Beam Burst sound alike on everything. @ 0x00254360
+bool is_of_burst(uint32_t kinds, const Vector3& at) {
+    if (!(kinds & Shot::kOfBurst)) return false;
     static const StringId kFiles[] = {StringId("weapons/wboost_impact_01.wav"), StringId("weapons/wboost_impact_02.wav"), StringId("weapons/wboost_impact_03.wav"),
                                       StringId("weapons/wboost_impact_04.wav"), StringId("weapons/wboost_impact_05.wav")};
     static constexpr float kPitches[] = {1, 1, 1.05f, 0.95f, 0.95f};
@@ -46,13 +46,13 @@ bool is_one_of_three(uint32_t kinds, const Vector3& at) {
 void beam_on_wall(uint32_t kinds, const Vector3& at, bool through, const StringId& limited_as) {
     static const StringId kFiles[] = {StringId("weapons/singleshot_wallimpact_01.wav"), StringId("weapons/singleshot_wallimpact_02.wav"), StringId("weapons/singleshot_wallimpact_03.wav")};
     // A beam that flies through walls isn't heard at them, unless it uncovers what is in them.
-    if (is_one_of_three(kinds, at) || (through && g_block_rules.m_uncovers == Uncovers::kAnyWeaponButBeams)) return;
+    if (is_of_burst(kinds, at) || (through && g_block_rules.m_uncovers == Uncovers::kAnyWeaponButBeams)) return;
     one_of(kFiles, 0.5f, limited_as, at);
 }
 
 // As the creature's settings have it.
 void beam_on_creature(uint32_t kinds, const Vector3& at, const CEntity* whom) {
-    if (is_one_of_three(kinds, at)) return;
+    if (is_of_burst(kinds, at)) return;
     const CComponent* const ai = whom ? whom->way(Way::kAI) : nullptr;
     if (ai && ai->settings) sound(static_cast<const CCharClassAIComponent*>(ai->settings)->hit_sound(kinds), {0.5f, 1.05f}, kFlesh, at);   // FIX (A): the original reads through null without settings
 }
@@ -95,7 +95,7 @@ void CPowerBeamGun::sound_of_no_harm(uint32_t kinds, const Vector3& at, const CE
 void CPowerBeamGun::sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) { sound_of_shield(kinds, at, whom); }
 
 void CIceBeamGun::sound_of_wall(uint32_t kinds, const Vector3& at) {
-    if (!is_one_of_three(kinds, at)) ice(at);
+    if (!is_of_burst(kinds, at)) ice(at);
 }
 void CIceBeamGun::sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity*) { note_hurt(), CIceBeamGun::sound_of_wall(kinds, at); }
 void CIceBeamGun::sound_of_no_harm(uint32_t, const Vector3& at, const CEntity*) { ice(at); }
@@ -105,7 +105,7 @@ void CWaveBeamGun::sound_of_wall(uint32_t kinds, const Vector3& at) { beam_on_wa
 void CWaveBeamGun::sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity*) {
     static const StringId kFiles[] = {StringId("weapons/singleshot_fleshimpact_01.wav"), StringId("weapons/singleshot_fleshimpact_02.wav"), StringId("weapons/singleshot_fleshimpact_03.wav")};
     note_hurt();
-    if (!is_one_of_three(kinds, at)) one_of(kFiles, 0.5f, kDefault, at);   // on metal too
+    if (!is_of_burst(kinds, at)) one_of(kFiles, 0.5f, kDefault, at);   // on metal too
 }
 void CWaveBeamGun::sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) { sound_of_shield(kinds, at, whom); }
 void CWaveBeamGun::sound_of_nothing(uint32_t kinds, const Vector3& at, const CEntity* whom) { sound_of_shield(kinds, at, whom); }

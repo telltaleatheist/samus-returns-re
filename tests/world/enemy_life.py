@@ -94,7 +94,7 @@ for at, its in STANDS.items():
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
-# At its end a hit of three shots at once tells the AI, without asking whether there is one.
+# At its end a hit of the Beam Burst tells the AI, without asking whether there is one.
 for each in (0x365500, 0x365558):                       # the second with the shield
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_: now["ai"] or uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x365574), begin=each, end=each)
 base.player = 0

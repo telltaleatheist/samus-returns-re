@@ -76,6 +76,7 @@ class CHUD : public CDisplayObjectContainer {
     Listeners<const ItemChange&>::Listener m_hears_items; // +0x13C
     Listeners<>::Listener m_hears_second_gun;             // +0x14C
     Listeners<>::Listener m_hears_gun;                    // +0x15C
+    Listeners<>::Listener m_hears_burst;                  // +0x16C
     Listeners<>::Listener m_hears_aeion;                  // +0x19C
     Listeners<>::Listener m_hears_life;                   // +0x18C
 };

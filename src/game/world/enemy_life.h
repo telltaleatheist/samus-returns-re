@@ -62,7 +62,7 @@ class CEnemyLifeComponent : public CCharacterLifeComponent {
     StringId m_death_air_action{""};                 // +0xC8
     StringId m_death_air_back_action{""};            // +0xCC
     uint32_t m_died_of = 0;                          // +0xD0, the kinds of the hit
-    bool m_died_specially = false;                   // +0xD4, while it charged at her, or of three shots at once or a melee hit
+    bool m_died_specially = false;                   // +0xD4, while it charged at her, or of the Beam Burst or a melee hit
     bool m_died_charging = false;                    // +0xD5, its action had the tag "Crazy"
     float m_since_sound = -1.0f;                     // +0xD8, seconds since its script was last told to cry out; below 0: never
     float m_next_sound = 0;                          // +0xDC, as many until it is told again

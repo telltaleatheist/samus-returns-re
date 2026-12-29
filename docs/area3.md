@@ -19,7 +19,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
-**The Beam Burst can be taken but not used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken and used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -79,10 +79,8 @@ Such a Gamma fights in one cave for a while, then crawls into a valve in the wal
 
 ## The Beam Burst
 
-`CAbilityEnergyWave`, record 0x77AE38 (3.2 with what sets up its settings, which are ported), and `CEnergyWaveMovement` 0x7935A0 (1.5; that it is the Burst's is a guess by its name). While it is on, the gun fires three shots at once for Aeion. It is the first thing that gets through the shields of the blocking plant and the black wallfires.
+Ported: [abilities.md](abilities.md), "The Beam Burst". It is the first thing that gets through the shields of the blocking plant, the black wallfires and the adamant gravitts.
 
-- **What asks for it is ported:** the shields, the drops, the armor of several creatures ([ai.md](ai.md)).
-- **What is left of it in the gun** isn't measured: that one beam is passed over in the choice, the three shots, their sounds (0x254360). With it some 8 KB.
 - **Its cutscene**, `energywave01`, is passed over (tried).
 - **A black surface** hides the statue's mouth and Samus before it, from her coming in from the left until the camera has moved on to the right (tried, looked at). The Lightning Armor's place in Area 2 has the same statue and no such surface. The cause isn't found.
 
@@ -129,15 +127,13 @@ Each row is one hand-in. Rows 1 to 5, the Gammas in their lairs, those that flee
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 6 | the Beam Burst: the ability, the gun's three shots, its sounds | 8 | 5 | |
 | 7 | the black surface at the Beam Burst's statue, and its cutscene | | 3 | |
 | 8 | the bees | 28 | 8 | |
 | 9 | the blob thrower | 11 | 5 | 8 |
 | 10 | the halzyn, with the ways back to its path | 12 | 5 | |
 | 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
 | 12 | the wallfires that spit fireballs | 9 | 3 | |
-| 13 | the smoothing of what is seen of creatures | 4 | 2 | |
 | 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
-Some 103 KB in all.
+Some 91 KB in all.

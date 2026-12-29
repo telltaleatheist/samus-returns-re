@@ -22,7 +22,7 @@ enum class Beam : uint8_t { kPower, kIce, kWave, kPlasma, kSpazer };
 
 // How a gun fires.
 struct FireKind {
-    static constexpr int32_t kThree = 2;             // three shots at once, and quicker ones
+    static constexpr int32_t kBurst = 2;             // in the Beam Burst, one shot after the other
     int32_t m_kind = 0;                              // +0x00
     bool m_charged = false;                          // +0x04
     bool m5 = false;                                 // +0x05, not known: the shot's bit 0x100
@@ -40,10 +40,10 @@ class Shot {                                         // @ 0x00128C28
     // Whether something is in the way from one place to the other, or as far again behind that. Then it is where it hit.
     bool hits(const Vector3& from, const Vector3& to);   // @ 0x00547980
 
-    enum Bits : uint32_t { kThreeAtOnce = 0x80, kBit8 = 0x100, kCharged = 0x400 };
+    enum Bits : uint32_t { kOfBurst = 0x80, kBit8 = 0x100, kCharged = 0x400 };
 
     Beam m_beam = Beam::kPower;                      // +0x04
-    uint8_t m_look = 0;                              // +0x05, 1 charged, 2 one of three
+    uint8_t m_look = 0;                              // +0x05, 1 charged, 2 of the Beam Burst
     float m_charged_factor = 3.0f;                   // +0x08
     float m_metroid_factor = 1.0f;                   // +0x0C
     float m_damage = 0;                              // +0x10

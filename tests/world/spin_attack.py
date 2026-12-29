@@ -6,7 +6,7 @@ and so is the part by which she is hurt otherwise (0x2EDFC8). With the Screw Att
 who throws her back, and what ends it (0x34CAF8), and its sound (0x34CFF4). Boxes and circles are drawn as in damage.py; numbers are NaN at times.
 
 Stood in for: the action's tags (0x1ED38C), the start of an action (0x1E1FF8), what she has (0x1C895C), her effect but for its colors (0x26A488, 0x1C5C40, 0x1B6054), the life parts' hit and what they
-let through, what a creature plays once it has hurt someone, her buttons (0x2A7FE0), the sounds, how she is thrown, what a robot does as she bounces off it and what one that flies at her does. Not run, as ours leaves it out: the ability that fires in bursts.
+let through, what a creature plays once it has hurt someone, her buttons (0x2A7FE0), the sounds, how she is thrown, what a robot does as she bounces off it and what one that flies at her does. Not run: the Beam Burst, which `beam_burst` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

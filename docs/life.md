@@ -34,7 +34,7 @@ A shot that touches an entity goes through these (`shots.cpp`, `hit_entity` and 
 1. Whom it met before it flies through (0x5471A0).
 2. The life part says whether the shot goes on behind it (its vtable +0x90): the Wave Beam, the Spazer Beam and the Plasma Beam go through a thing, only the Plasma Beam through a character (0x2C12F4, 0x3B6848). It may also say that it isn't hit at all.
 3. Nothing is hurt that is dead or about to go. A thing that this kind of shot can't open takes no harm (0x547368).
-4. The shot's damage is multiplied: by the tunable number `fWeaponBoostDamageMult_` with the name of who is hit for one of three shots at once (0x328900), else by the charge's factor for a charged one; and by one more factor for Metroids and the queen. **The product stays in the shot.** One that flies on is multiplied
+4. The shot's damage is multiplied: by the tunable number `fWeaponBoostDamageMult_` with the name of who is hit for one of the Beam Burst (0x328900), else by the charge's factor for a charged one; and by one more factor for Metroids and the queen. **The product stays in the shot.** One that flies on is multiplied
    again at the next it hits.
 5. The part is told of the hit (its vtable +0x8C) with a `Hit`: damage, who shot, where, and the kinds of weapon (`damage_source.h`). It may change the place, which the shot takes back.
 
@@ -64,7 +64,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 - **Who has it:** the black wallfires (7 in Area 2's `s025_area2b`, 7 in Area 9), the blocking plants (one in Area 2, more in 3 and 6), the [adamant gravitts](ai.md) from Area 3 on, and in later areas the blob thrower, and the black kinds of the wallfire with balls, the autoad and the autrack. None in Area 1.
 - **A hit** (0x396A24) says how hot it can make the shield and how much of that it adds (its +0x6C, +0x70). The shield's own factor, `m_fFractionOfHeatMultiplier`, is multiplied in. Below 1 the hit does no harm. At 1 it is through: the hit counts, and so do those that follow while it stays that hot.
-- **Only the Beam Burst and a Power Bomb** have such numbers, so nothing else gets through. The Beam Burst isn't ported.
+- **Only the Beam Burst and a Power Bomb** can make it that hot, so nothing else gets through. The Wave, Spazer and Plasma Beams warm it, but not to a third.
 - **It cools** (0x396750) by 0.6 a second by the game's file, and by 3 once the enemy is dead. As it gets hot the model turns yellow, and then red, and hums.
 - **Left out:** a sound without a name that scripts are asked for (`Sound.BlockSound`).
 
@@ -134,5 +134,5 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 `samus_in_play`: Samus is put between walls with spikes in the first level, where she can't get on foot, and drifts into them. They take 15 by the level's file less the Gravity Suit's share and throw her back, she turns red and flashes white, and she is out of them before they hurt her again. Before that she shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
 
-`shots_hurt`: shots of every beam, plain, charged and three at once, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
+`shots_hurt`: shots of every beam, plain, charged and of the Beam Burst, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
 number (0x5A4CDC), the classes (0x1EB828), the picture of the hit (0x547920). There is no gun. Not in it: grapple points, swarms, and "None" without a life part met twice, where the original reads through null.

@@ -18,7 +18,7 @@ class CTunablePowerBeam : public CTunable {
 
     float damage;                         // +0x38
     float charge_damage_factor;           // +0x3C
-    // +0x40 not kept, 8 bytes: nothing registered, and its use wasn't checked
+    // +0x40 not kept, 8 bytes: what a shot in the Beam Burst costs in Aeion; nothing registers it, and this beam never fires so
     float boost_metroid_damage_factor;    // +0x48
     DamageSources source;                 // +0x4C
     float heat;                           // +0x64

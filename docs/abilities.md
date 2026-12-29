@@ -1,7 +1,7 @@
 # Samus's Aeion abilities
 
 There are four: the Scan Pulse, the Lightning Armor, the Beam Burst and the Phase Drift, in the code `ScanningPulse`, `EnergyShield`, `EnergyWave` and `PhaseDisplacement`. Each is a class of its own on `CAbility` (record 0x77A5CC, vtable 0x6E07D8, 0x13C bytes),
-and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse`, `energy_shield` and `ability_component` in `src/game/world/`. **The Scan Pulse and the Lightning Armor are ported.** Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
+and her part "ABILITY" holds them (`CAbilityComponent`; its other half is [melee.md](melee.md)). In ours: `ability`, `scanning_pulse`, `energy_shield`, `energy_wave` and `ability_component` in `src/game/world/`. **All but the Phase Drift are ported.** Her Aeion itself is in [drops.md](drops.md), "Aeion: what Samus has".
 
 A script gives the part each ability by name ("AddAbility", 0x3004B8), with arguments that the ability reads itself (its +0x30). She has it once its item is hers.
 
@@ -71,6 +71,19 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 
 **What is seen:** her suit turns green, two more parts of her model are shown, and the ball has an effect of its own (0x3723E8, 0x373228, 0x404920). A hit has lightning about her for 0.7 seconds (0x37A100), and a burst where it struck if who hit is thrown back (0x372858). For 1.5 seconds her shell also changes between two colors, which are the same (0x372934). **What is heard:** on, off, a hum while it is on, and a crackle while thorns, acid or [leeches](fleech-swarm.md) are at her (0x372AD4). It begins 0.07 seconds after the button.
 
+## The Beam Burst
+
+`CAbilityEnergyWave` (record 0x77AE38, vtable 0x6D11F4). It has no wait and costs nothing to begin. While it is on and the button to fire is held, her gun fires shot after shot, and each costs Aeion: what the shots are is in [shots.md](shots.md), "The Beam Burst".
+
+- **On** (0x326F04): the script `OnAbilityEWBegin` sounds. With the Ice Beam in use her gun goes to the first group's beam. **Off** (0x326DA8): `OnAbilityEWEnd`, and the Ice Beam comes back, unless she chose another meanwhile (0x34CF2C). It goes off when no Aeion is left.
+- **A shot's price** (0x328988) is the beam's own tunable number `boost_energy`, or the one with `phase` in its name while time is slowed. A gun whose rate isn't the usual one pays a share of it: its rate and one, by the usual rate and one. Nothing is paid while the way to another room is black.
+- **What is seen** (0x32873C, 0x327028): three effects, named by the script that gives her the ability, on Samus alone and not on the ball: particles, a model that comes in 0.3 seconds, and fire in the beam's color. They are there only with a beam that it works with. As it ends
+  the particles die out and the model fades in 0.15 seconds (0x328680, 0x300D34).
+- **What is heard:** a sound that goes on while she fires, one after it (0x2A94F0), and the scripts' for on and off.
+- **It has no button of its own:** it is chosen by "right" and goes on by the ability button, as the others do. The buttons at the side of the lower screen show it ([menus.md](menus.md)).
+
+`CEnergyWaveMovement` (0x7935A0) has nothing to do with it as far as read: nothing of the ability asks for it.
+
 ## Left out
 
 - **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
@@ -80,11 +93,13 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
 - A tutorial's lock on them (the part's +0x9C) and the ball's effect "sedebuf".
-- The Beam Burst and the Phase Drift.
+- The Phase Drift.
 
 ## How it was compared
 
 - **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items and interruptions, against the original's whole step: which is chosen, each one's state and time, the refusals, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
+- **`beam_burst`:** the Beam Burst with her gun part, in drawn steps, presses, beams, amounts of Aeion, choices, cutscenes and changes to the ball and back: its state, her Aeion, what the gun is asked to fire, sounds, scripts, and all that is told to the three effects. The shots themselves are in `beam_guns`.
+- **`beam_burst_in_play`:** Area 3, by a gamepad and the keyboard: it is chosen, goes on and off and costs Aeion, kills an adamant gravitt, whose shield the same beam alone only warms, and a ramulken.
 - **`minimap_wave`:** the wave on made-up maps, square by square.
 - **`shot_picture_boxes`:** the corners of the boxes, bit by bit.
 - **`pulse_in_first_level`:** she takes the pulse from its statue in the first level and uses it: squares light up, hidden blocks are shown and then no more.

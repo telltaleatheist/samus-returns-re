@@ -20,6 +20,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/audio_component.h"
+#include "game/world/energy_wave.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
 #include "game/world/entity_lists.h"
@@ -72,6 +73,7 @@ void CGunComponent::pre_begin_play() {
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
     step_waiting_gun();
+    const bool was_held = mDA;
     hear_input();
     step_charge(delta);
     if (mA8 > 0) {
@@ -79,7 +81,7 @@ void CGunComponent::step(float delta) {
         mA8 = left <= 0 ? 0 : left;
     }
     if (CGun* const gun = in_use()) gun->step_in_use();
-    sound_charge(delta);
+    sound_charge(delta, was_held);
     if (mAC) mAC = false, shoot(m_uses_first);
     if (std::exchange(m_second_chosen, false)) script::call("guicallbacks.OnPlayerSecondaryGunLoop");
     if (std::exchange(m_second_readied, false) && g_game) g_game->m_second_gun_listeners.tell();
@@ -139,8 +141,14 @@ void CGunComponent::shoot(bool first) {
     }
     recoil_as_action_says();
     auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
-    if (mB0 != FireKind::kThree && aim) aim->about_to_fire(*gun);
-    if (m_fire) m_fire->ask(gun, !first, how());
+    if (mB0 != FireKind::kBurst && aim) aim->about_to_fire(*gun);
+    if (m_fire) {
+        m_fire->ask(gun, !first, how());
+        if (mB0 == FireKind::kBurst) {
+            m_burst_sounds = true;
+            if (CAbilityEnergyWave* const burst = beam_burst_of_player()) burst->pay_for_shot(*gun);
+        }
+    }
     if (m_charge_stays) end_charge(false);
     m_charge_given = false;
     if (const CGrabComponent* const holds = grab_of(*entity)) holds->shake_by_shot(mB0);
@@ -190,7 +198,7 @@ void CGunComponent::end_charge(bool fires) {
     if (!m_charge_stays) {
         if (!mC8) return end_charge_sound();
         m_charge_waits = false;
-        if (fires && mB0 != FireKind::kThree && m_charge_fires_at <= m_charge) {
+        if (fires && mB0 != FireKind::kBurst && m_charge_fires_at <= m_charge) {
             if (action_has(*entity, "Cant Fire")) m_charge_waits = true;
             else shoot(m_uses_first);
         }
@@ -200,25 +208,52 @@ void CGunComponent::end_charge(bool fires) {
     end_charge_sound();
 }
 
-// It begins low and quiet, and rises: to half its loudness, from where it falls back to a quarter, and to its own pitch.
-void CGunComponent::sound_charge(float delta) {
-    if (!m_charge_shows) return end_charge_sound();
+// It begins low and quiet, and rises: to half its loudness, from where it falls back to a quarter, and to its own pitch. In the Beam Burst one sound goes on as it is while the
+// button is held, and another comes after it, also when the first had no time to begin. One that was cut off begins anew as the charge ends, and fades.
+void CGunComponent::sound_charge(float delta, bool was_held) {
     const CGun* const gun = in_use();
     if (!gun) return;                                // FIX (A): the original reads through null
-    const auto* const heard = look_at_sound(m_charge_heard);
-    if (!heard) {
-        m_charge_heard = sound_of(*entity, gun->m_charge_sound, {.volume = 0.1f, .near = 500, .far = 2000, .pitch = 0.1f, .loops = true});
-        m_charge_is_loud = false;
+    const bool bursts = mB0 == FireKind::kBurst;
+    if (!m_charge_shows && !m_charge_heard) {
+        if (bursts && m_burst_sounds && was_held && !mDA) end_burst_sound(gun->m_burst_end_sound);
         return;
     }
+    const auto* const heard = look_at_sound(m_charge_heard);
+    if (!heard) begin_charge_sound(*gun);
+    if (!m_charge_shows) return end_charge_sound();
+    if (!heard || bursts) return;
     const float louder = crt::canonical(heard->volume + crt::canonical(delta * 0.4f)), higher = crt::canonical(heard->pitch + crt::canonical(delta * 0.8f));
     if (!m_charge_is_loud && louder > 0.5f) m_charge_is_loud = true;
     set_sound_loudness(m_charge_heard, m_charge_is_loud ? 0.25f : std::max(louder, 0.1f));
     set_sound_pitch(m_charge_heard, std::clamp(higher, 0.1f, 1.0f));
 }
 
+void CGunComponent::begin_charge_sound(const CGun& gun) {
+    m_burst_sounds = mB0 == FireKind::kBurst;
+    if (m_burst_sounds) {
+        m_charge_heard = sound_of(*entity, gun.m_burst_sound, {.volume = 1, .near = 800, .far = 5000, .pitch = 1, .loops = true});
+        m_burst_end_sound = gun.m_burst_end_sound;
+    } else {
+        m_charge_heard = sound_of(*entity, gun.m_charge_sound, {.volume = 0.1f, .near = 500, .far = 2000, .pitch = 0.1f, .loops = true});
+        m_charge_is_loud = false;
+    }
+}
+
 void CGunComponent::end_charge_sound() {
-    if (const CGun* const gun = in_use()) end_sound_of(*entity, gun->m_charge_sound, 0.25f);
+    if (const CGun* const gun = in_use()) end_sound_of(*entity, gun->m_burst_sound, 0.25f), end_sound_of(*entity, gun->m_charge_sound, 0.25f);
+    if (sound_is_heard(m_charge_heard) && m_burst_sounds) end_burst_sound(m_burst_end_sound);
+    m_charge_heard = 0;
+}
+
+void CGunComponent::end_burst_sound(const StringId& file) {
+    sound_of(*entity, file, {.volume = 0.4f, .near = 500, .far = 3000, .pitch = 1});
+    m_burst_sounds = false;
+}
+
+void CGunComponent::cutscene_begins() {
+    end_charge(false);
+    if (mB0 != FireKind::kBurst) return;
+    if (const CGun* const gun = in_use()) end_sound_of(*entity, gun->m_burst_sound, 0);
     m_charge_heard = 0;
 }
 
@@ -227,7 +262,7 @@ namespace {
 struct ChargeTimes {
     float fires_at, full_at;
 };
-constexpr ChargeTimes times_of(int32_t kind) { return kind == FireKind::kThree ? ChargeTimes{0, 0} : ChargeTimes{0.5f, 1.2f}; }
+constexpr ChargeTimes times_of(int32_t kind) { return kind == FireKind::kBurst ? ChargeTimes{0, 0} : ChargeTimes{0.5f, 1.2f}; }
 }  // namespace
 
 bool CGunComponent::fill_charge(float locked_seconds) {
@@ -242,6 +277,7 @@ bool CGunComponent::fill_charge(float locked_seconds) {
     }
     m_charge_given = m_charge_shows = true;
     m_charge = m_charge_full_at;
+    charge_filled();
     return true;
 }
 
@@ -265,6 +301,7 @@ void CGunComponent::step_charge(float delta) {
     if (m_charge <= 0) m_charge = 0;
     else if (!crt::lt_or_nan(m_charge, m_charge_full_at)) m_charge = m_charge_full_at;
     if (in_use() && (m_charge_fires_at == 0 || m_charge_fires_at > before) && m_charge >= m_charge_fires_at) m_charge_shows = true;
+    if (in_use() && m_charge >= m_charge_full_at && m_charge_full_at > before) charge_filled();
 }
 
 void CGunComponent::fire_charge(bool fires) {
@@ -276,9 +313,9 @@ void CGunComponent::fire_charge(bool fires) {
     end_charge(false);
 }
 
-// Not kept: its effects, and two sounds of the ability that fires in bursts.
+// Not kept: its effects.
 void CGunComponent::add_primary_gun(MemoryStream& given) {
-    Text name, type, actor, item, unused, tells, charge;
+    Text name, type, actor, item, unused, tells, charge, burst = "", burst_end = "";
     float between = 0;
     int32_t group = -1, rank = -1;
     given.read_text(name);
@@ -293,6 +330,7 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     given.read(&rank, sizeof rank);
     float color[4] = {0, 0, 0, 1};
     if (given.has_more()) given.read(color, 3 * sizeof(float));
+    if (given.has_more()) given.read_text(burst), given.read_text(burst_end);
     const CClass* const its = class_table().find(StringId(type));
     if (!its || !its->code->create || !its->derives_from(&CPrimaryGun::s_class))
         return log_once(std::string("A gun of Samus's that isn't ported: ") + name);
@@ -308,6 +346,8 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     gun->m_rank = rank;
     gun->m_tells = StringId(tells);
     gun->m_charge_sound = StringId(charge);
+    gun->m_burst_sound = StringId(burst);
+    gun->m_burst_end_sound = StringId(burst_end);
     std::ranges::transform(color, gun->m_color, [](float each) { return std::clamp(each, 0.0f, 1.0f); });
     if (m_groups.size() <= static_cast<size_t>(group)) m_groups.resize(group + 1);
     m_groups[group].push_back(std::move(gun));
@@ -369,7 +409,18 @@ CGun* CGunComponent::gun_of(const StringId& name) const {
     return found;
 }
 
-void CGunComponent::set_boost(MemoryStream&) { left_out("SetWeaponBoostParams"); }
+// Whether the Beam Burst works with that gun, and how quickly it fires then.
+void CGunComponent::set_boost(MemoryStream& given) {
+    Text name;
+    bool bursts = false;
+    int32_t rate = -1;
+    given.move_to(0);
+    given.read_text(name);
+    given.read(&bursts, sizeof bursts);
+    given.read(&rate, sizeof rate);
+    if (CGun* const gun = gun_of(StringId(name))) gun->m_bursts = bursts, gun->m_burst_rate = rate;
+}
+
 void CGunComponent::set_billboards(MemoryStream&) { left_out("SetBillBoardGroupParams"); }
 
 // Her script makes the sound of it, unless it comes by itself. FIX (A): the original reads through null at a group without a gun.
@@ -446,7 +497,7 @@ void CGunComponent::leave_empty() {
     if (m_second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
 }
 
-// Left out: with the ability that fires in bursts one of the beams is passed over.
+// In the Beam Burst the Ice Beam is passed over.
 void CGunComponent::next_gun() {
     const CEntity* const samus = game_entities().m_first_player.get();
     if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) return hers->next_gun();
@@ -456,7 +507,9 @@ void CGunComponent::next_gun() {
         for (size_t i = 0; i < m_groups.size(); ++i)
             if (std::ranges::any_of(m_groups[i], [this](const auto& gun) { return gun.get() == m_gun; })) now = i;
         for (size_t i = 1; i < m_groups.size(); ++i) {
-            const auto& group = m_groups[(now + i) % m_groups.size()];
+            const size_t next = (now + i) % m_groups.size();
+            const auto& group = m_groups[next];
+            if (next == 1 && beam_burst_is_on()) continue;
             if (!group.empty() && group[0]->is_owned()) return void(select(group[0]->m_name));   // FIX (A): the original reads through null at an empty group
         }
         return;
@@ -469,10 +522,17 @@ void CGunComponent::next_gun() {
     }
 }
 
-// Left out: with the ability that fires in bursts +0xB0 is 2 (0x002A8E1C).
+void CGunComponent::choose_kind() {
+    const CGun* const gun = in_use();
+    const int32_t kind = gun && gun->m_bursts && beam_burst_is_on() ? FireKind::kBurst : 1;
+    if (mB0 == kind) return;
+    end_charge(false);
+    mB0 = kind;
+}
+
 void CGunComponent::take(CGun& gun, bool tells) {
     gun.taken(*this);
-    mB0 = 1;
+    choose_kind();
     if (tells && g_game) g_game->m_gun_listeners.tell();
 }
 
@@ -505,6 +565,8 @@ void CGunComponent::renew() {
     mAC = m_charge_waits = mDA = m_is_locked = false;
     forget_charge();
     mB0 = 1;
+    end_charge_sound();
+    choose_kind();
     m_gun_before = m_gun_waits = StringId();
 }
 
