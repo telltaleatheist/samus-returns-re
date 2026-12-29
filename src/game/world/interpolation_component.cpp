@@ -36,11 +36,8 @@ Vector3 nearest(const Vector3& to, const Vector3& angles) {
     return its;
 }
 
-// Asking for them may have it find them.
-Vector3 own_angles(const CEntity& entity) {
-    ObjectPlace place = entity.place;
-    return place.angles();
-}
+// If they have to be found in the matrix first, the entity knows them from then on, also one that is only looked at here.
+Vector3 own_angles(const CEntity& entity) { return const_cast<CEntity&>(entity).place.angles(); }
 
 }  // namespace
 
