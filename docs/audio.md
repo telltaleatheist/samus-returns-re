@@ -220,7 +220,7 @@ An object of 0x4F0 bytes (0x15454C), which has two places, for the music and for
 
 ### What goes on
 
-Two machines, one inside the other, both parts of the keeper (`MusicStates`). The outer one has the game's mode, which each mode sets as it begins (0x57AEF4, 0x159934). In play the inner one is at one of three (0x17CE24): RELAX, COMBAT and DEATH, the scripts' names. The death is a boss's, not Samus's.
+Two machines, one inside the other, both parts of the keeper (`MusicStates`). The outer one has the game's mode, which each mode sets as it begins (0x57AEF4, 0x159934). Play sets it again as a menu closes (0x251778). In play the inner one is at one of three (0x17CE24): RELAX, COMBAT and DEATH, the scripts' names. The death is a boss's, not Samus's.
 
 - **Asking** (0x57A988) takes effect after half a second of play, if nothing else is asked for before. Outside of play it is refused. So it is while what goes on is kept (+0x44), as after a boss's death until Samus has its DNA and the camera is back. What was asked for is forgotten once another state is there (0x5E3B90).
 - **COMBAT** is asked for as a boss's camera comes (0x2D2D9C). RELAX is, if a fight's music is on, as that camera goes or ends (0x2D2ED4); after the DNA; at a checkpoint; and as a level begins (0x1544DC). DEATH as a boss dies (0x2E9274). Scripts can ask for each (`SetInGameMusicState`), and so can an action (232).

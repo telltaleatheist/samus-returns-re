@@ -31,7 +31,9 @@
 #include "game/minimap/minimap.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/sound/game_music.h"
 #include "game/sound/game_sounds.h"
+#include "game/sound/music_keeper.h"
 #include "game/tunables/balance_file.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/world/action_tags.h"
@@ -233,7 +235,8 @@ const std::vector<Part>& all_parts() {
         {"its map", {"a"}, for_steps(20), [] {
              check(is_in(CIngameMenu::kPause) && map_is_of("s010_area1") && g_map_view->shows_in_pause() && menu().m_title_line.get()->m_given == u"#GUI_AREA_AREA_1_TITLE" && g_game->m_scenario == StringId("s000_surface"), "A: its map is shown, and named, and she is where she was");
          }},
-        {"B from there", {"b"}, plays, [] { check(map_is_of("s000_surface") && !g_game->is_paused(), "B: the game, with her own map again"); }},
+        {"B from there", {"b"}, plays, [] { check(map_is_of("s000_surface") && !g_game->is_paused(), "B: the game, with her own map again");
+                                          check(g_music->states().mode() == sound::MusicMode::kInGame, "and the music is that of play again, or no fight could change it"); }},
         {"by the keyboard", {"key Return", "key L", "key S"}, for_steps(4), [] { check(is_in(CIngameMenu::kWorldMapPage) && is_area(1), "by a keyboard as well: Return, L and S choose the area"); }},
         {"and an arrow", {"key Up", "key Down", "key L"}, in(CIngameMenu::kPause), [] { check(map_is_of("s010_area1"), "the arrows too, and L shows its map"); }},
         {"what she has there", {"key E"}, in(CIngameMenu::kStatusPage), [] { check(!g_map_view->shows_in_pause(), "from its map to what she has"); }},
@@ -491,7 +494,7 @@ int main() {
         SDL_DetachVirtualJoystick(id);
     }
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 96;
+    constexpr int kChecks = 97;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

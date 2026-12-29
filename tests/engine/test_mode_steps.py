@@ -1,5 +1,6 @@
 """The calls that scripts have put off, in each mode's step: made with the step it was given, and its own answer to whether
-the game is paused. The rest of a mode's step isn't ported, so the original's ends where that call is made."""
+the game is paused. The rest of a mode's step isn't ported, so the original's ends where that call is made. And which music a
+mode has, that it says first of all as it is entered: the original's enter ends there too."""
 import itertools
 
 from engine.game_object_calls import BOARDS, arrange, game, text
@@ -9,6 +10,7 @@ from harness.floats import bits
 from harness.names import Names
 
 UPDATE, MADE = 0x3E0F28, 0x07610800
+MUSIC, MUSIC_CHANGES = 0x07611000, 0x159934
 SAVED = ["sp", *(f"r{i}" for i in range(4, 12)), *(f"d{i}" for i in range(8, 16))]
 SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp",
            "src/game/reflection/class.cpp", *BOARDS]
@@ -18,20 +20,31 @@ def begin(calls, case):
     arrange(calls, case)
     calls.write(0x76F2B4, MADE)                    # the list of the calls
     calls.write(0x76F314, calls.there(case.arguments[2]))
+    calls.write(0x76F2C8, MUSIC)
     calls.kept = {name: calls.reg(name) for name in [*SAVED, "lr"]}
 
 
 def update(calls):
     calls.expect("list", calls.reg("r0"), MADE)
     calls.note(f"update {calls.reg('s0'):08X} {calls.reg('r1')}")
+    return end(calls)
+
+
+def music_changes(calls):
+    calls.note(f"choose_mode_sounds {calls.word(MUSIC + 0x34)}")
+    return end(calls)
+
+
+def end(calls):
+    """Out of the whole function, as if it were over."""
     for name in SAVED:
         calls.set(name, calls.kept[name])
     calls.set("pc", calls.kept["lr"])
     return calls.RUN
 
 
-QUIET = (0x1802CC, 0x5E1160, 0x19B2E4, 0x262964, 0x262D5C)       # what comes before it
-CALLS = {**{a: (None, "") for a in QUIET}, UPDATE: update, 0x44A2FC: lambda calls: calls.given("menus_pause_game")}
+QUIET = (0x13CEE4, 0x26CD94, 0x1802CC, 0x5E1160, 0x19B2E4, 0x262964, 0x262D5C)       # what comes before it
+CALLS = {**{a: (None, "") for a in QUIET}, UPDATE: update, MUSIC_CHANGES: music_changes, 0x44A2FC: lambda calls: calls.given("menus_pause_game")}
 GLUE = """
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -48,7 +61,7 @@ namespace msr::game {
 GameObject* g_game;
 bool scenario_is_loading() { return tested->m_scenario_is_loading; }
 bool menus_pause_game() { return given("menus_pause_game") != 0; }
-void choose_mode_sounds(int32_t) {}
+void choose_mode_sounds(int32_t number) { note("choose_mode_sounds %d", number); }
 void let_world_move(bool) {}
 bool free_camera_has_controls() { return false; }
 void skip_cutscene() {}
@@ -98,3 +111,23 @@ steps(0x002AEFBC, "MainMenuMode")
 steps(0x002A68DC, "CutsceneMode", m_paused=(0, 1))
 steps(0x00262E98, "CreditsMode")
 steps(0x002729B4, "LoadingMode", m_paused=(0, 1))
+
+ENTERS = GLUE[:GLUE.index('extern "C"')] + """
+extern "C" void ours(game::GameMode* mode, const String* previous, const game::GameObject*) { static_cast<game::KIND*>(mode)->KIND::enter(*previous); }
+"""
+
+
+def enters(address, kind, own):
+    def cases(rng):
+        for name, previous in itertools.product((own, "MAP_MENU", "NAME"), ("INGAME", "INGAME_MENU", "MAP_MENU", "LOADING", "MAINMENU", "CREDITS", "")):
+            yield Case(Object(kind, m_name=text(name)), Object("String", **text(previous)), game())
+    cases.__name__ = f"mode_enter_{kind}_{address:08X}"
+    differential(address, takes=["pointer", "pointer", "pointer"], returns="void", sources=SOURCES,
+                 additions=[Calls(CALLS, at=address, before=begin), Names()], glue=ENTERS.replace("KIND", kind))(cases)
+
+
+enters(0x00251748, "IngameMode", "INGAME")
+enters(0x00263218, "CreditsMode", "CREDITS")
+enters(0x002DA83C, "IntroLogosMode", "INTRO_LOGOS")
+enters(0x00272A70, "LoadingMode", "LOADING")
+enters(0x002A6C70, "CutsceneMode", "CUTSCENE")
