@@ -1,6 +1,6 @@
 # From the fourth elevator to the sixth area: Area 4
 
-What Area 4 asks of Samus from the elevator that brings her out of Area 3 to the one that takes her down to Area 6, and which of the original's code does it. The page before this one is [area3.md](area3.md).
+What Area 4 asks of Samus from the elevator that brings her out of Area 3 to the one that takes her down to Area 6, and which of the original's code does it. The page before this one is [area3.md](area3.md), the one after it [area6.md](area6.md).
 
 The area is two levels: `s040_area4`, with the elevators from Area 3 and to Area 6, two seals and the Spazer Beam; and `s050_area5`, below it, with the Diggernaut's chase, the Super Missile, the Space Jump and the first Zeta. The files give `s050_area5` a number of its own, but it has no seal, its elevator calls the functions for rides within an area, and its two Metroids are needed for the second seal of `s040_area4`. So both are one area here.
 
