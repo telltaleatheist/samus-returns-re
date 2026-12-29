@@ -212,6 +212,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     map_view.reset();
     one_view.reset();
     game::wait_for_save();
+    game::end_cutscenes();
+    game::take_player_out_of_scenario();
+    if (game::level_is_there()) game::leave_scenario();   // before the players, whom the scripts of its triggers ask for, as in 0x0010D144
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);
     game::end_level_loading();

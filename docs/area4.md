@@ -55,7 +55,7 @@ The elevator lies on the right, behind the first pool.
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 11 | from the end of the chase up on the right and through `Door007`; the Teleport Station, `LE_SaveStation_002`, the energy recharge; two events in the background; **tsumuris that leave acid behind them**, motos, stronger gulluggs | "The creatures" | the tsumuris stand where they are (tried) |
+| 11 | from the end of the chase up on the right and through `Door007`; the Teleport Station, `LE_SaveStation_002`, the energy recharge; two events in the background; **tsumuris that leave acid behind them**, motos, stronger gulluggs | "The creatures" | the tsumuris leave their acid, and the motos charge (tried) |
 | 12 | a door for missiles: **the Super Missile** | [abilities.md](abilities.md) | she takes it, and it flies (tried). From there on three doors open that only it opens |
 | 13 | up on the right: **Metroid** `Gamma_002`, Evolved, with three caves; gawrons | [arenas.md](arenas.md) | fights in all three, was beaten in the first (tried) |
 | 14 | on the left, through a door for the Super Missile or one for the Spazer Beam: **stronger motos**, and **Metroid** `Zeta_001` | "The Zeta" | nothing happens in its room (tried) |
@@ -120,8 +120,8 @@ Ported of it are the numbers that can be tuned, and what all Metroids share: the
 - **Scripts:** `Game.MetroidRadarForceStateOnBegin` 0x243CF8 and its end, for the sign of a Metroid nearby, and `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 for the lower screen in a ride. Neither stops her. The scripts of the creatures that aren't ported fail as they are made.
 - **A fan that is blocked:** `LE_Fan_002` of `s040_area4` turns only once the Grapple Beam has moved the block before it. Its script is there; not tried.
 - **An action's event 151** and the effects' `FXCreateCustomMaterial` come up here too, as in [area3.md](area3.md).
-- **The Teleport Stations' starting points:** put there, Samus is still not free to move after 600 steps. Not looked into: she may be waiting for the ride that the try didn't make.
-- **As a level with lava is left,** a script, `LavaZone.OnDisable`, fails in ours. It was seen only as the program quits, and in Area 3 too.
+- **The Teleport Stations' starting points:** put there at the start of a new game, Samus is never free to move, as the station doesn't let out who knows no other one ([smart-objects.md](smart-objects.md), "Teleport Stations"). No player meets that: who comes by a ride knows two. With two known she can go after 193 steps (tried).
+- **As a level with lava is left,** the script `LavaZone.OnDisable` of each pool looks for Samus. She is there when she goes to another level, and when a player quits to the title (tried). Only as the program ended was she gone first, so it failed, without harm; now the level goes first, as in the original (0x10D144).
 
 ## What is missing, in the order for making it
 

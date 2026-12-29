@@ -144,6 +144,8 @@ Ours waits by the same: `music_stream_is_there` in `src/game/world/sound_there.c
 4. **Event 89 of its action begins the ride** (0x3FB714): the script's `TeleportToDestination` loads the other level, at that station's start point.
 5. **There she comes out**, and as that is over a checkpoint is kept (0x3FB404), as the elevator does.
 
+Who begins at a station's starting point without knowing another station stays in it: it can't be used then (0x5C3744), so its use never comes to the end that lets her go. Only a try that puts her there comes to that; a ride goes to one that she knows from one that she knows.
+
 **Left out:** what the HUD is told (0x480BD8), and the first time's lesson about touching the map (state 0x16 of the menu), which says nothing that is true here.
 
 ## Held by a thing
