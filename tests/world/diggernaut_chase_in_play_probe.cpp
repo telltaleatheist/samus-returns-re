@@ -1,0 +1,196 @@
+// The game itself, without a window, in Area 4, where the Diggernaut chases Samus. The scene comes and the machine goes after her; she stands still, is caught and dies, and goes on where the chase begins, with the
+// machine behind her again. Then she gets away three times, by being put ahead of it: at the two safe points it leaves her and the music calms down, and where the next stage begins it comes back, the other way
+// round and faster the farther she is. The end's scene shows it get stuck and lose a sphere; the level is that of after the chase then, with two tanks elsewhere. She breaks the sphere, takes the Space Jump and jumps
+// again in the air. The test keeps her energy while she isn't to be caught. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
+#include "new_item_page.h"
+#include "used_in_play.h"
+
+#include "game/base/named_values.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/metroid_camera.h"
+#include "game/sound/game_music.h"
+#include "game/world/collision_component.h"
+#include "game/world/cutscene.h"
+#include "game/world/diggernaut_chase.h"
+#include "game/world/level_music.h"
+
+namespace {
+
+using Machine = CManicMinerBotHiddenMovement;
+constexpr const char *kLevel = "s050_area5", *kSphere = "LE_PowerUp_SpaceJump";
+
+const CEntity* machine() {
+    for (const CEntity* const each : game_entities().m_stepped.m_entities)
+        if (each && !each->is_going && dynamic_cast<const Machine*>(each->way(Way::kMovement))) return each;
+    return nullptr;
+}
+const Machine* chase() {
+    const CEntity* const it = machine();
+    return it ? static_cast<const Machine*>(it->way(Way::kMovement)) : nullptr;
+}
+bool is_chased(int32_t stage) {
+    const Machine* const it = chase();
+    return it && it->m_stage == stage && it->m_chases && is_music_of(sound::MusicState::kCombat);
+}
+bool is_free() {
+    const auto* const input = dynamic_cast<const CInputComponent*>(who().way(Way::kInput));
+    return menu().m_state == CIngameMenu::kPlay && input && !input->m_ignores_all && !input->m_is_deaf && !cutscene_is_playing() && !menu().m_message.m_is_open;
+}
+// The collider with which it breaks the rock.
+Bounds2 drill() {
+    Collider* const its = static_cast<CCollisionComponent*>(machine()->way(Way::kCollision))->find(StringId("Drill"));
+    its->find_bounds();
+    return its->m_bounds;
+}
+bool is_in_picture() {
+    const auto* const follows = dynamic_cast<const CMetroidCameraCtrl*>(game_camera(game_entities())->controller(StringId("METROID")));
+    return follows && follows->m_target_ends.least > -5000 && follows->m_target_ends.most < 5000;
+}
+void is_well() { life().set_life(life().most(), false); }
+void put_down(float x, float y) { who().put_at({x, y, 0}); }
+void fire(bool held) {
+    static bool is_held = false;
+    if (std::exchange(is_held, held) == held) return;
+    SDL_Event key{};
+    key.type = held ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    key.key.scancode = SDL_SCANCODE_J, key.key.down = held;
+    SDL_PushEvent(&key);
+}
+float from_x = 0;                                    // where the machine was
+
+const std::vector<Part> kParts = {
+    {"the level", 900, [](uint32_t since) {
+        if (!since) g_game->ask_for_scenario(String("c10_samus"), String(kLevel), String("ST_ManicMinerBot_Stage1"), StringId("samus"), 0, String(""), String(""));
+        return since > 60 && !g_game->m_scenario_is_loading && std::string(kLevel) == g_game->m_scenario.c_str();
+    }},
+    {"the scene", 900, [](uint32_t since) {
+        if (since == 0) put_down(-2750, -4200);
+        static uint32_t taken = 0;
+        if (!is_free()) ++taken;
+        if (since % 60 == 30 && taken) save("scene_" + std::to_string(since));
+        if (taken < 60 || !is_free()) return false;
+        check(is_chased(0) && kept_start() == "ST_ManicMinerBot_Stage1", "a scene shows it come, and then it chases her, to other music; the game keeps the place");
+        from_x = machine()->place.place().x;
+        return true;
+    }},
+    {"it catches her", 900, [](uint32_t since) {
+        static uint32_t dead = 0;
+        static bool in_picture = false, digs = false;
+        if (!dead && since < 32) push(1, 0);
+        const Machine* const it = chase();
+        in_picture |= is_in_picture(), digs |= it && !it->m_spans.empty() && it->m_shown > 0;
+        if (since % 20 == 0 && !dead) save("caught_" + std::to_string(since));
+        if (!dead && life().is_dead()) {
+            dead = since + 1;
+            check(it->m_player_is_dead && drill().most.x > at().x - 300 && drill().least.x < at().x, "it catches her as she stands, and that is her end, with all of her energy");
+            check(machine()->place.place().x > from_x + 300 && in_picture && digs, "until then it went after her through the rock, and the camera kept both in view");
+        }
+        press_a(menu().m_state == CIngameMenu::kAfterDeath && since % 8 < 4);
+        if (!dead || since < dead + 100 || life().is_dead() || !is_free()) return false;
+        press_a(false);
+        check(is_chased(0) && std::fabs(at().x + 1877) < 200 && machine()->place.place().x < from_x + 600, "she goes on at the beginning of the chase, and is chased again");
+        save("again");
+        return true;
+    }},
+    {"the first safe point", 1500, [](uint32_t since) {
+        static float near = 0, far = 0;
+        is_well();
+        if (since == 0) put_down(-887, -5300);
+        if (since == 5) near = machine()->place.place().x;
+        if (since == 15) near = machine()->place.place().x - near, put_down(9000, -5000), far = machine()->place.place().x;
+        if (since == 25) far = machine()->place.place().x - far, check(far > near * 1.5f, "it goes the faster the farther she is");
+        if (since == 30) put_down(10008, -5700);
+        if (since == 45) check(chase()->m_player_is_safe && !chase()->m_chases && !is_music_of(sound::MusicState::kCombat) && !is_in_picture(), "at the safe point camera and music are the usual ones again");
+        if (since < 60 || chase()->m_stage >= 0) return false;
+        check(!life().is_dead() && machine()->place.place().x > 11000, "it goes to its way's end without her");
+        save("safe");
+        return true;
+    }},
+    {"the second stage", 1500, [](uint32_t since) {
+        is_well();
+        if (since == 0) put_down(10998, -6900);
+        if (since == 6) {
+            check(is_chased(1) && kept_start() == "ST_ManicMinerBot_Stage2" && machine()->place.place().x > 11000, "farther down it comes from the other side, and the game keeps the place");
+            from_x = machine()->place.place().x;
+            put_down(9000, -7300);
+        }
+        if (since == 26) check(machine()->place.place().x < from_x - 200 && drill().most.x > at().x, "to the left"), save("second");
+        if (since == 30) put_down(-2992, -7400);
+        if (since < 60 || chase()->m_stage >= 0) return false;
+        check(!life().is_dead() && machine()->place.place().x < -2000, "there it leaves her, too");
+        return true;
+    }},
+    {"the third stage", 1500, [](uint32_t since) {
+        is_well();
+        if (since == 0) put_down(-2743, -8650);
+        if (since == 20) check(is_chased(2) && kept_start() == "ST_ManicMinerBot_Stage3", "and it comes a third time"), save("third");
+        if (since == 40) put_down(12800, -8500);
+        if (since == 100) put_down(14150, -7850);
+        if (since > 100 && since % 60 == 0) save("end_" + std::to_string(since));
+        if (since < 120 || chase()) return false;
+        check(!life().is_dead() && !is_free(), "at the end of it a scene takes over, without the machine that chased her");
+        return true;
+    }},
+    {"the scene of its end", 1500, [](uint32_t since) {
+        if (since % 60 == 0) save("over_" + std::to_string(since));
+        if (since < 60 || !is_free()) return false;
+        bool over = false;
+        g_game->kept(GameObject::Kept::kNow).get(section_of_level(), StringId("ChaseFinished"), &over);
+        check(over && !machine() && !is_music_of(sound::MusicState::kCombat), "the level knows that it is over");
+        const auto stands_at = [](const char* tank, const char* point) {
+            const CEntity* const its = one_called(tank);
+            const LevelPoint* const there = point_of_level(point);
+            return its && there && std::hypot(its->place.place().x - there->at.x, its->place.place().y - there->at.y) < 1;
+        };
+        check(stands_at("LE_Item_003", "LM_TankPosition_AfterChase") && stands_at("LE_Item_010", "LM_TankPosition_AfterChase001"), "two tanks are where the rooms of after the chase have them");
+        const CEntity* const sphere = one_called(kSphere);
+        check(sphere && sphere->on && std::fabs(sphere->place.place().x - 13623) < 5 && has("ITEM_SPACE_JUMP") == 0, "and it has lost a sphere");
+        return true;
+    }},
+    {"the sphere", 900, [](uint32_t since) {
+        static uint32_t by_it = 0;
+        is_well();
+        if (!by_it) {
+            push(-1, 0);
+            if (at().x < 13712) by_it = since;
+            return false;
+        }
+        const uint32_t now = since - by_it;
+        if (now > 10 && now <= 14) push(0, 1);       // out of the ball
+        if (now > 40 && now <= 44) push(-1, 0);
+        if (now > 56 && now <= 59) push(0, -1);      // on her knee
+        fire((now > 72 && now <= 74) || (now > 86 && now <= 88));
+        if (now == 140) save("open");
+        if (now > 150 && has("ITEM_SPACE_JUMP") == 0) push(-1, 0);
+        static bool told = false, read = false;
+        told |= menu().m_message.m_is_open, read |= told && new_page_is_read(menu());
+        press_a(told && !read && since % 8 < 4);
+        press_b(read && !is_free() && since % 8 < 4);
+        if (!read || !is_free()) return false;
+        check(has("ITEM_SPACE_JUMP") > 0, "she breaks it and has the Space Jump, as a message says");
+        return true;
+    }},
+    {"her jump", 400, [](uint32_t since) {
+        static int again = 0;
+        static float before = 0;
+        static bool fell = false;
+        is_well();
+        if (since == 30) put_down(12700, -8500);
+        if (since > 60) push(1, 0);
+        const bool in_air = static_cast<const CMovementComponent*>(who().way(Way::kMovement))->in_air, falls = in_air && at().y < before;
+        if (in_air && fell && at().y > before) ++again, save("jump_" + std::to_string(since));
+        press_b(since > 75 && (since < 80 || (falls && at().y < -8230 && since % 4 < 2)));
+        fell = falls, before = at().y;
+        if (since < 160) return false;
+        press_b(false);
+        std::printf("  she rose %d times out of a fall\n", again);
+        check(again >= 2, "she jumps again in the air");
+        return true;
+    }},
+};
+const std::vector<Part>& parts() { return kParts; }
+void each_step() {}
+
+}  // namespace
+
+int main() { return play("diggernaut-chase", 6500, 18); }

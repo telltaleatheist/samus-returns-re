@@ -131,6 +131,14 @@ int teleport_entity_to_landmark(lua_State* L) {
     return its && game::put_at_landmark(*its, landmark, how) ? 0 : 1;
 }
 
+int landmark_position(lua_State* L) {
+    const char* name = nullptr;
+    const game::LevelPoint* const its = read_arguments(L, "s", &name) ? game::point_of_level(name) : nullptr;
+    if (!its) return 0;
+    push_vector(L, its->at);
+    return 1;
+}
+
 int enable_trigger(lua_State* L) {
     return with_part<game::CTriggerComponent>(L, "TRIGGER", [](game::CTriggerComponent& its) { its.enable_trigger(); });
 }

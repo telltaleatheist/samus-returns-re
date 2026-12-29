@@ -119,6 +119,7 @@ int exists_logic_camera(lua_State* L);               // @ 0x0023209C
 int toggle_pause(lua_State* L);                      // @ 0x002285E8
 int set_game_mode_start_button_forbidden(lua_State* L); // @ 0x00244C68
 int teleport_entity_to_landmark(lua_State* L);       // @ 0x0023EF34
+int landmark_position(lua_State* L);                 // @ 0x0023587C
 
 int player(lua_State* L);                            // @ 0x00224D14
 int default_player(lua_State* L);                    // @ 0x0022FB40

@@ -90,12 +90,12 @@ bool is_ported(int32_t kind) {
     return which == EffectKind::kParticles || which == EffectKind::kModel || which == EffectKind::kCover;
 }
 
+}  // namespace
+
 // FIX (A): without particles the original reads through null.
 void let_emit(HeldEffect& effect, bool on) {
     if (ParticleSystem* const its = effect.m_object.particles()) its->set_emits(on);
 }
-
-}  // namespace
 
 CFXComponent::~CFXComponent() {
     end_hurt();

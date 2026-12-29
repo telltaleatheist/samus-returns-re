@@ -49,7 +49,7 @@ static GameObject* tested;
 static bool is_kept;
 namespace msr::sound { enum class MusicState : uint32_t; }
 namespace msr::game { void keep_music(bool kept) { is_kept = kept; } }
-namespace msr::game { void ask_for_music(sound::MusicState state, bool always) { note("asks the music for %d %d, kept %d", int(state), always, is_kept); } }
+namespace msr::game { void ask_for_music(sound::MusicState state, bool always, float) { note("asks the music for %d %d, kept %d", int(state), always, is_kept); } }
 void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
 void told_keeping(const char* what, const Blackboard& from) { note("keeps the %s %d", what, &from == &tested->m_board); }
 void told_reset() { note("reset_player"); }

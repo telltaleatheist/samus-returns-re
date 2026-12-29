@@ -141,7 +141,7 @@ const std::vector<Native> kGameNatives = {
     {"TeleportEntityToRawPos", 0x23D5FC},
     {"Teleport", 0x223B74},
     {"SetLandmarkTransform", 0x23789C},
-    {"GetLandmarkPosition", 0x23587C},
+    {"GetLandmarkPosition", 0x23587C, landmark_position},
     {"GetLandmarkOrientation", 0x23C758},
     {"ProceduralNodeMove", 0x234300},
     {"PrintGameEntities", 0x232DE8},

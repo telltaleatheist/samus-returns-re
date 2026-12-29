@@ -104,11 +104,12 @@ This is the way out of spikes. In the test in the first level she drifts against
 4. The scripts' `OnPlayerDead` is called, with her name: that of `guicallbacks`, of `logiccallbacks` and of the level.
 5. In the mode INGAME nothing hurts her from then on, and the end begins that leads back to the last checkpoint ([checkpoints.md](checkpoints.md), "After her death").
 
+**A hit may turn her** as it likes: it names a function that finds the angles (its +0x14). Only the Diggernaut's drill does it, so that she looks the way it goes ([area4.md](area4.md)). `Hit::m_turns_to`.
+
 **Alive again** (0x384094), by any life above 0: her movement goes back to the usual way.
 
 **Not ported of her part**, by what it does:
 
-- That a hit may turn her as it likes (its +0x18, a function).
 - Of her death: an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists for other bosses that are emptied (0x3A3984, [checkpoints.md](checkpoints.md), "Before a boss").
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).

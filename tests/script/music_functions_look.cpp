@@ -53,7 +53,7 @@ void begin_music_of_her_end() {}
 
 static bool is_kept = false;
 void keep_music(bool kept) { is_kept = kept; }
-void ask_for_music(sound::MusicState state, bool always) { std::printf("ask %d in %x always %d kept %d\n", int(state), bits(0.5f), always, is_kept); }
+void ask_for_music(sound::MusicState state, bool always, float in) { std::printf("ask %d in %x always %d kept %d\n", int(state), bits(in), always, is_kept); }
 bool is_music_of(sound::MusicState) { return false; }
 
 // Of level_music.cpp.

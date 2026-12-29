@@ -11,14 +11,15 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**The area can't be finished yet.** Two things stop her, both in `s050_area5`:
+**The area can't be finished yet.** One thing stops her, in `s050_area5`:
 
 - **The Zeta doesn't fight.** It is made, but has no AI, so it leaves no DNA. The second seal wants three, one from every Metroid that is left, and without them the way to Area 6 stays under poison.
-- **The Diggernaut's chase doesn't happen.** Its two scenes are passed over and nothing follows her. The scene at the end is also what gives the Space Jump and opens the rooms behind.
+
+**The Diggernaut chases her** through all three stages, can catch her, and leaves the Space Jump at the end (tried).
 
 **Three of the four Metroids can be beaten** (tried): `Alpha_001`, `Gamma_001` and `Gamma_002`. Both seals take their DNA and drain their pools (tried).
 
-**The Spazer Beam and the Super Missile can be taken and fired** (tried). So can the Space Jump, once its sphere is there, and it jumps again in the air (tried, with the scene at the end switched on for the try).
+**The Spazer Beam and the Super Missile can be taken and fired** (tried). So can the Space Jump, and with it she jumps again in the air (tried).
 
 **Four kinds of creatures stand still or aren't seen:** the autoad, the gawron, the stronger moto and a tsumuri that drips acid.
 
@@ -47,8 +48,8 @@ The elevator lies on the right, behind the first pool.
 |---|---|---|---|
 | 7 | the elevator from `s040_area4`; `Door006` for a charged shot, `Door013` for missiles; `LE_SaveStation_001` | nothing | loads there and is right to look at (tried) |
 | 8 | a statue that is broken: the cutscene `brokenchozostatue` | [cutscenes.md](cutscenes.md) | it plays (tried) |
-| 9 | **the Diggernaut's chase**, in three stages, each with its own starting point | "The Diggernaut's chase" | nothing follows her (tried) |
-| 10 | **the Space Jump**, which falls out of the machine at the end | "The Diggernaut's chase" | only with the scene switched on (tried) |
+| 9 | **the Diggernaut's chase**, in three stages, each with its own starting point | "The Diggernaut's chase" | it chases her; caught, she begins again at the stage's starting point (tried) |
+| 10 | **the Space Jump**, which falls out of the machine at the end | "The Diggernaut's chase" | she shoots the sphere open, takes it and jumps with it (tried) |
 
 ### `s050_area5`, the upper half
 
@@ -73,9 +74,27 @@ It is the first level with two seals and two pools. The first seal wants one DNA
 
 A place on the way, after the broken statue, begins it. The cutscene `intromanicminerbotchase` shows the machine behind her. Then it follows her through the rock, and she has to outrun it.
 
-- **The machine** is an actor of its own, `manicminerbothidden`, with a movement that no other creature has, `CManicMinerBotHiddenMovement` 0x7870E8, 11.7 KB, and its settings 0x787068, 0.5 KB. The level's script calls two functions of it: `StartStage` 0x416CFC, as a stage begins, and `OnPlayerReachedSafePoint` 0x418B40, as she is safe.
-- **The end** is the cutscene `manicminerbotchaseend`: the machine bursts, and the Space Jump falls out of it. The script then changes the rooms and moves two of the area's tanks to other places. For that it asks where a landmark is, `Game.GetLandmarkPosition` 0x23587C, 104 bytes. It isn't ported, and the script fails there (tried).
-- **Both scenes play in ours** when they are added to those that it plays, and are right to look at (tried, in a build that was thrown away). They aren't switched on, as the chase between them is missing. An event of kind 66 in the first one isn't ported.
+- **The machine** is an actor of its own, `manicminerbothidden`, with a movement that no other creature has, `CManicMinerBotHiddenMovement` 0x7870E8, and its settings 0x787068 (`src/game/world/diggernaut_chase.h`). The level's script calls two functions of it: `StartStage` 0x416CFC, as a stage begins, and `OnPlayerReachedSafePoint` 0x418B40, as she is safe.
+- **The end** is the cutscene `manicminerbotchaseend`: the machine bursts, and the Space Jump falls out of it. The script then changes the rooms and moves two of the area's tanks to other places. For that it asks where a landmark is, `Game.GetLandmarkPosition` 0x23587C.
+- **Both scenes** are described in [cutscenes.md](cutscenes.md), "The Diggernaut's chase".
+
+### How the chase works
+
+**Three stages** (the table 0x731594): to the right, back to the left, and to the right again. Each has a landmark where the machine begins, a starting point of its own, and an action whose motion is the machine's way. Nobody sees that action played: the machine shows another, in which it walks, and is carried by the first (0x418B74). Nothing else moves it, and no wall stops it.
+
+**How fast it goes** (0x5C5668, 0x4193A8) hangs on how far its drill is from her, to the side. Up to 1500 it is the way's own speed; from there it grows, to one and a half times that at 2000 and more. So she can't leave it far behind. It never waits for her when she is near.
+
+**What the drill meets** (0x417DD8, 0x416AF4): blocks break, and where there is rock, dust and stones show. It has a second collider for her, whose touch does 100,000 of harm that nothing she has on keeps off, the Lightning Armor neither. She is turned the way the machine goes.
+
+**The camera** (0x418A48, 0x4186C0) is the level's `CAM_ManicMinerBotRun`, 2400 farther back than its file says. It looks back toward the machine: Samus stands 0.7 of the way from the middle of the picture to the edge before her, until the drill is so near that it would come past the edge behind her. From then on that edge stays at the drill. The numbers are those of the original's picture, so a wide window shows more of the machine (not looked at). **The music** is the one for fights, from the first moment.
+
+**A stage's end.** Triggers on the way tell the script that she is safe: the machine's sound fades in 2 seconds, and camera and music are the usual ones again. The machine goes on to its way's end out of sight, and is then no longer in a stage (`m_iCurrentStageIdx` -1). The next stage begins with a trigger farther on. The third has no safe point: at the end of the machine's way the script asks whether she lives, and the scene of the end plays. On the floor of that last hall it catches her; she has to be up on the ledge at the right (tried).
+
+**When it catches her,** she dies as always. Each stage sets a checkpoint as it begins, at its own starting point, and the level keeps the stage's number in its blackboard (`ManicMinerBotChaseStageIdx`). So after Continue she stands there and the machine begins the same stage again at once, without the scene (0x419480).
+
+**Afterwards** the level keeps `ChaseFinished`, and the machine isn't in a stage again.
+
+Tests: `diggernaut_chase` compares all of that with the original, by drawn requests; stood in for are what every movement does in a step, what is touched, blocks and her life. `diggernaut_chase_in_play` is the chase in the game itself, as the table above says it, with Samus put ahead of the machine instead of running. **Not tried:** running the whole way by hand.
 
 This isn't the fight with the Diggernaut. That is in a later area.
 
@@ -119,7 +138,7 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 1 | the Diggernaut's chase: the machine's movement, both scenes, where a landmark is, the Space Jump at the end | 12.3 | 5 | |
+| 1 | done: the Diggernaut's chase | 12.3 | 5 | |
 | 2 | the Zeta, first part: its scene, AI, settings and movement; it stands in its room, can be hurt and killed, and leaves its DNA | 26.3 | 8 | |
 | 3 | the Zeta, second part: its behavior tree, with the walls and the ceiling, and the Grapple Beam's hold | 22.1 | 5 | 2 |
 | 4 | the Zeta, third part: the bite and the leap | 8.5 | 3 | 3 |
@@ -129,4 +148,4 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 8 | the autoad | 12.5 | 3 | |
 | 9 | the area on foot, from elevator to elevator | | 5 | 1 to 5 |
 
-Some 119 KB and 40 points in all; the Zeta alone is 74.5 KB of it. For the way itself rows 1, 2 and 3 are the least; without 4 and 5 the Zeta would be harmless.
+Some 119 KB and 40 points in all, of which row 1 is done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.

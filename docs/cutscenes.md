@@ -154,6 +154,9 @@ the level's own two are turned off by the script before, for good. She is hersel
 The script also holds the level's music: the room's goes on, though it has another from then on, until she leaves the room.
 **It is a black shape on purpose.** The scene has a model of its own for the machine, not the one of the boss, and the picture on that model's body is black all over; the one on its drills is very dark. No action in the scene lights it: only its eye gets a color, red, from frame 173 on (162, 163). No light of the level reaches it or Samus there, whose suit has its usual colors, and the scene names none.
 
+**The Diggernaut's chase** ([area4.md](area4.md)) has two, both begun by the script of `s050_area5`. In `intromanicminerbotchase` (`LaunchManicMinerBotChase`) Samus hears it, turns and sees its eye in the dark, and the chase begins as it ends.
+In `manicminerbotchaseend` the machine comes after her once more, gets stuck, bursts and is gone, and a sphere is left on the floor; she is a ball on her ledge as it ends. The machine of the chase is no longer there then.
+
 **What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
@@ -248,6 +251,7 @@ Besides the sounds of its actors (0, 45), what an action sets off (0x357854):
 - `area_scenes_in_play`: that of the Teleport Station: how long each take is, in which steps each actor is seen, the surroundings of each take, that she knows the station after it and not before, and where she stands. That of the first Gamma: who is seen when, when the light of the level is on and that it flickers, and where she stands; then once more, skipped with the light on, which goes by nobody afterwards. `varia_suit_in_play` sees that of the Varia Suit.
 - `ability_statues_in_play`: those of the Lightning Armor and the Beam Burst, begun by taking the ability: who is seen when, where she stands by the files, and the message after it.
 - `digger_seen_in_play`: the Diggernaut's: Samus pulls the plate off, the scene is seen whole, she stands where the files say, the room's music goes on until she walks out to the right, and the rock is gone when the level is loaded again. Then it is skipped, once her actor is there: she must stay on the floor.
+- `diggernaut_chase_in_play`: both scenes of the Diggernaut's chase, seen whole, with the chase between them.
 - `scene_ends_in_play`: six cutscenes of the first level, all of them played: after each Samus, and the creature that an actor stands for, are where the files say. That was worked out apart, by the last frame of the actor's animation and the joints of its model.
 - `arrival_in_play`: the arrival is seen whole: how long each take is, who is seen, the looks, the lights of space and the dark between; Samus stands on the ship after it and can walk. Then it is seen again and skipped with START.
 - `callbacks`: kind 55 on both, made up and all of the cartridge's. `level_music`: 67, 68, 82, 233, 237, 244 and 245 on both, with the music and the surroundings of a level. `cutscene_takes`: the switch for the music.

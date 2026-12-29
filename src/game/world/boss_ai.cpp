@@ -96,12 +96,6 @@ void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {
 
 namespace {
 
-// @ 0x0059D3D8. Null when the level has none of that name.
-const LevelPoint* point_of_level(const char* name) {
-    const auto* const here = static_cast<const Scenario*>(game_entities().m_scenario);
-    return here ? find(here->m_points, StringId(name)) : nullptr;
-}
-
 CDoorLifeComponent* door_of(const EntityHandle& door) { return door.get() ? dynamic_cast<CDoorLifeComponent*>(life_of(*door.get())) : nullptr; }
 
 const StringId& life_section() {   // *0x007087D8

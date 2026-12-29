@@ -1,6 +1,7 @@
 // The controller METROID, which has the camera in play: it follows Samus, looks ahead of her where she faces and goes, and keeps to the level's regions.
 // docs/scene.md, "How it follows Samus".
 #pragma once
+#include <cfloat>
 #include <cstdint>
 
 #include "game/camera/boundary_camera.h"
@@ -27,9 +28,9 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     void look_for() override;                                        // @ 0x00336430
     void come_nearer(float delta, bool jumps) override;              // @ 0x00336DF4
     void be_there() override;                                        // @ 0x00337128
-    // It looks along z. Left out: ends for the way across (+0x184 to +0x190), which nothing was seen to set.
-    Vector3 target_offset() const override { return {m_ahead.x, m_ahead.y, 0}; }              // @ 0x00336D88, 0x00336DB4
-    Vector3 eye_offset() const override { return {m_ahead.x, m_ahead.y, m_distance}; }        // @ 0x00336DC0, 0x00336DEC
+    // It looks along z.
+    Vector3 target_offset() const override { return {m_target_ends.hold(m_ahead.x), m_ahead.y, 0}; }          // @ 0x00336D88, 0x00336DB4
+    Vector3 eye_offset() const override { return {m_eye_ends.hold(m_ahead.x), m_ahead.y, m_distance}; }       // @ 0x00336DC0, 0x00336DEC
     float lift() const override { return m_ahead.lift; }                   // @ 0x003370A0
     void take_lift(float to, float now) override { m_lift_room = to, m_ahead.lift = now; }          // @ 0x003370A8
     float most_lift() const override { return kMostLift; }           // @ 0x0033711C
@@ -49,7 +50,15 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
     };
     Ahead m_ahead;                           // +0x16C, now
     Ahead m_wants_ahead;                     // +0x178, where that goes
-    // +0x184 not kept, 16 bytes: the ends that are left out
+    // Between which it looks ahead, across; the chase of the Diggernaut sets them.
+    struct Ends {
+        static constexpr uint32_t k3dsSize = 8;
+        float least = -FLT_MAX;              // +0x00
+        float most = FLT_MAX;                // +0x04
+        float hold(float x) const { return x <= least ? least : !(x >= most) ? x : most; }
+    };
+    Ends m_target_ends;                      // +0x184
+    Ends m_eye_ends;                         // +0x18C
     float m_lift_room = kMostLift;           // +0x194, the most that the region had room for
     float m_across_speed = 3.0f;             // +0x198, of m_ahead
     float m_wants_across_speed = 3.0f;       // +0x19C

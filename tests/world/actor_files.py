@@ -44,7 +44,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassHornoadStrongerAIComponent", "CCharClassGravittAdamantAIComponent",
           "CCharClassAutrackAIComponent", "CCharClassAutrackBlackAIComponent", "CCharClassRamulkenAIComponent",
           "CCharClassBeeSwarmControllerComponent", "CCharClassHalzynAIComponent", "CCharClassWallfireAIComponent", "CCharClassWallfireBlackAIComponent",
-          "CCharClassWallfireFireBall", "CCharClassBlobThrowerAIComponent"]
+          "CCharClassWallfireFireBall", "CCharClassBlobThrowerAIComponent", "CCharClassManicMinerBotHiddenMovement"]
 BALL_FIELDS = [*(("f", at) for at in range(0x128, 0x138, 4)), ("t", 0x1E0)]
 BEE_FIELDS = [*(("f", at) for at in (*range(0xD4, 0xF8, 4), 0xFC, 0x100, *range(0x104, 0x11C, 4), 0xF8, 0x120, 0x124)), ("s", 0x11C), ("s", 0x128)]
 AUTRACK_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x26C, 0x28C, 4)), ("t", 0x28C)]
@@ -201,7 +201,7 @@ def show_part(part):
         says += "".join(f" {name_at(row)},{signed(word(row + 4))},{signed(word(row + 8))}" for row in rows)
     elif kind == PORTED[4]:
         says += f" {text_at(word(part + 0x30))} {byte(part + 0x44)} {byte(part + 0x45)}{hexed(part + 0x48, 3)}"
-    elif kind == PORTED[6]:
+    elif kind in (PORTED[6], "CCharClassManicMinerBotHiddenMovement"):
         says += hexed(part + 0x30, 2)
     elif kind in (PORTED[33], "CCharClassFleechSwarmMovement"):
         says += hexed(part + 0x30, 2) + f" {byte(part + 0x38)}" + (hexed(part + 0x3C, 2) if kind != PORTED[33] else "")

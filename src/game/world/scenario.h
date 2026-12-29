@@ -102,4 +102,7 @@ class Scenario : public ScenarioEntities {
     CCharClass* use(const StringId& name, ActorClasses& classes);         // counted as used once by the scenario. @ 0x001BB5E0
 };
 
+// That of the game's level by that name, or null. @ 0x0059D3D8, 0x006B6334
+const LevelPoint* point_of_level(const char* name);
+
 }  // namespace msr::game

@@ -46,10 +46,6 @@ FourNumbers first_color() { return color_of(numbers().discovered_tile_initial_co
 FourNumbers full_color() { return color_of(numbers().discovered_tile_color, numbers().discovered_tile_alpha); }
 FourNumbers last_color() { return color_of(numbers().discovered_tile_end_color, numbers().discovered_tile_end_alpha); }
 
-void let_emit(HeldEffect& effect, bool on) {
-    if (ParticleSystem* const its = effect.m_object.particles()) its->set_emits(on);
-}
-
 void end_after_last(HeldEffect* effect) {
     if (effect) let_emit(*effect, false), effect->m_object.end_after_last();
 }

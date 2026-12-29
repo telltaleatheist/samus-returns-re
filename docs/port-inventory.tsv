@@ -5554,7 +5554,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00235470	176	12			lua	high	in the script function table 006C6BE8			
 00235520	96	12			lua	high	in the script function table 006C6BE8			
 00235580	764	20			lua	high	in the script function table 006C6BE8			
-0023587C	104	12			lua	high	in the script function table 006C6BE8			
+0023587C	104	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp landmark_position	diggernaut_chase_in_play	
 002358E4	68	8			lua	high	in the script function table 006C6BE8			
 00235928	60	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	new_game_in_play	
 00235964	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp show_new_item	new_item_pages_of_the_dump pause_in_play	
@@ -5989,7 +5989,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002498CC	4			688	graphics-engine	high	class 0078F92C: vtable			002498D0
 002498D0	32			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp renew	players players_real	
 002498F0	12			881	engine	high	class 00799BBC: vtable	src/game/world/component.h begins_to_play	players players_real	
-002498FC	24			467	bosses	high	class 007870E8: vtable			00249914
+002498FC	24			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.h CManicMinerBotHiddenMovement::put_away	diggernaut_chase_in_play	00249914
 00249914	4			881	engine	high	class 00799BBC: vtable			
 00249918	4			881	engine	high	class 00799BBC: vtable			
 0024991C	4			881	engine	high	class 00799BBC: vtable			
@@ -10061,10 +10061,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003362B4	316	28		722	bosses	high	class 007912B4: vtable	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::start_over	metroid_camera metroid_camera_real samus_in_play	
 003363F0	64		create	722	bosses	high	class 007912B4: create			
 00336430	2392	188		722	bosses	high	file 722: between 003363F0 and 00336DBC	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::look_for	metroid_camera metroid_camera_real samus_in_play	
-00336D88	44			722	bosses	high	file 722: between 003363F0 and 00336DBC	src/game/camera/metroid_camera.h target_offset	metroid_camera metroid_camera_real samus_in_play	
+00336D88	44			722	bosses	high	file 722: between 003363F0 and 00336DBC	src/game/camera/metroid_camera.h target_offset	metroid_camera metroid_camera_real samus_in_play diggernaut_chase	
 00336DB4	8			722	bosses	high	file 722: between 003363F0 and 00336DBC	src/game/camera/metroid_camera.h target_offset	metroid_camera metroid_camera_real samus_in_play	
 00336DBC	4		fields	722	bosses	high	class 007912B4: fields	src/game/camera/metroid_camera.h declare	registrations	
-00336DC0	44			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h eye_offset	metroid_camera metroid_camera_real samus_in_play	
+00336DC0	44			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h eye_offset	metroid_camera metroid_camera_real samus_in_play diggernaut_chase	
 00336DEC	8			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h eye_offset	metroid_camera metroid_camera_real samus_in_play	
 00336DF4	684	68		722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::come_nearer	metroid_camera metroid_camera_real samus_in_play	
 003370A0	8			722	bosses	high	file 722: between 00336DBC and 003370B4	src/game/camera/metroid_camera.h lift	metroid_camera metroid_camera_real samus_in_play	
@@ -13524,38 +13524,38 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041686C	72	8			unknown	none	no evidence	src/game/graphics/picture_pool.cpp MovementPlayer::reset	picture_pool	
 004168B4	472	16			unknown	none	no evidence	src/game/graphics/picture_pool.cpp MovementPlayer::step	picture_pool	
 00416A8C	104	8			unknown	none	no evidence	src/game/graphics/picture_pool.cpp MovementPlayer::start	picture_pool	
-00416AF4	520	16			bosses	likely	related code 0.92, strength 4.7: callees, callers, neighbors			
-00416CFC	168	16		467	bosses	high	class 007870E8: accessor			
-00416DA4	1720	52		467	bosses	high	file 467: reads its variable 00731594			
-0041745C	172	12		467	bosses	high	file 467: between 00416DA4 and 00417508			
-00417508	212	8	create	467	bosses	high	class 007870E8: create			
-004175DC	32	4		467	bosses	high	class 007870E8: accessor			
-004175FC	612	32		467	bosses	high	file 467: reads its variable 00731594			
+00416AF4	520	16			bosses	likely	related code 0.92, strength 4.7: callees, callers, neighbors	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::met	diggernaut_chase diggernaut_chase_in_play	
+00416CFC	168	16		467	bosses	high	class 007870E8: accessor	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::start_stage	diggernaut_chase diggernaut_chase_in_play	
+00416DA4	1720	52		467	bosses	high	file 467: reads its variable 00731594	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::start_stage	diggernaut_chase diggernaut_chase_in_play	
+0041745C	172	12		467	bosses	high	file 467: between 00416DA4 and 00417508	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::let_go	diggernaut_chase diggernaut_chase_in_play	
+00417508	212	8	create	467	bosses	high	class 007870E8: create	src/game/world/diggernaut_chase.h CManicMinerBotHiddenMovement::CManicMinerBotHiddenMovement	registrations diggernaut_chase_in_play	
+004175DC	32	4		467	bosses	high	class 007870E8: accessor	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::player_is_dead	diggernaut_chase diggernaut_chase_in_play	
+004175FC	612	32		467	bosses	high	file 467: reads its variable 00731594	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::show_impacts	diggernaut_chase diggernaut_chase_in_play	
 00417860	12			467	bosses	high	file 467: between 004175FC and 00417980			
-0041786C	156	8		467	bosses	high	file 467: between 004175FC and 00417980			
-00417908	120	56		467	bosses	high	file 467: between 004175FC and 00417980			
-00417980	108			467	bosses	high	class 007870E8: vtable			
-004179EC	548	36		467	bosses	high	file 467: reads its variable 007313C4			
-00417C10	456	160	fields	467	bosses	high	class 007870E8: fields			
-00417DD8	1988	32		467	bosses	high	file 467: reads its variable 007313BC			
-0041859C	292	12		467	bosses	high	file 467: between 00417DD8 and 004186C0			
-004186C0	308	32		467	bosses	high	file 467: reads its variable 00787108			
-004187F4	228	48		467	bosses	high	file 467: reads its variable 00787108			
-004188D8	4			467	bosses	high	class 007870E8: vtable			
-004188DC	364	44		467	bosses	high	file 467: between 004188D8 and 00418A48			
-00418A48	248	32		467	bosses	high	file 467: reads its variable 00787108			
-00418B40	52	4		467	bosses	high	class 007870E8: accessor			
-00418B74	320			467	bosses	high	file 467: between 00418B40 and 00418CB4			
-00418CB4	80	12		467	bosses	high	file 467: reads its variable 00731594			
+0041786C	156	8		467	bosses	high	file 467: between 004175FC and 00417980	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::end_sound	diggernaut_chase diggernaut_chase_in_play	
+00417908	120	56		467	bosses	high	file 467: between 004175FC and 00417980	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::go_on		
+00417980	108			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::renew	diggernaut_chase_in_play	
+004179EC	548	36		467	bosses	high	file 467: reads its variable 007313C4	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::update_sound	diggernaut_chase diggernaut_chase_in_play	
+00417C10	456	160	fields	467	bosses	high	class 007870E8: fields	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::declare	registrations	
+00417DD8	1988	32		467	bosses	high	file 467: reads its variable 007313BC	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::dig	diggernaut_chase diggernaut_chase_in_play	
+0041859C	292	12		467	bosses	high	file 467: between 00417DD8 and 004186C0	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::go_on	diggernaut_chase diggernaut_chase_in_play	
+004186C0	308	32		467	bosses	high	file 467: reads its variable 00787108	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::keep_camera	diggernaut_chase diggernaut_chase_in_play	
+004187F4	228	48		467	bosses	high	file 467: reads its variable 00787108	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::chase		
+004188D8	4			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.h		
+004188DC	364	44		467	bosses	high	file 467: between 004188D8 and 00418A48	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::chase	diggernaut_chase diggernaut_chase_in_play	
+00418A48	248	32		467	bosses	high	file 467: reads its variable 00787108	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::chase	diggernaut_chase diggernaut_chase_in_play	
+00418B40	52	4		467	bosses	high	class 007870E8: accessor	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::player_is_safe	diggernaut_chase diggernaut_chase_in_play	
+00418B74	320			467	bosses	high	file 467: between 00418B40 and 00418CB4	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::take_step	diggernaut_chase diggernaut_chase_in_play	
+00418CB4	80	12		467	bosses	high	file 467: reads its variable 00731594	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::met	diggernaut_chase diggernaut_chase_in_play	
 00418D04	8		create	467	bosses	high	class 00787158: create			
 00418D0C	1128	396	fields	467	bosses	high	class 00787158: fields	src/game/tunables/metroid_tunables.cpp CTunableManicMinerBotHiddenMovement::declare	registrations	
 00419174	16			467	bosses	high	class 00787158: vtable			
 00419184	4			467	bosses	high	class 00787158: vtable			
-00419188	544	8		467	bosses	high	file 467: between 00419184 and 004193A8			
-004193A8	216	8		467	bosses	high	class 007870E8: vtable			
-00419480	868	32		467	bosses	high	class 007870E8: vtable			
-004197E4	24			467	bosses	high	class 007870E8: vtable			
-004197FC	132	4		467	bosses	high	class 007870E8: vtable			
+00419188	544	8		467	bosses	high	file 467: between 00419184 and 004193A8	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::span	diggernaut_chase diggernaut_chase_in_play	
+004193A8	216	8		467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::step	diggernaut_chase diggernaut_chase_in_play	
+00419480	868	32		467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::begin_play	diggernaut_chase diggernaut_chase_in_play	
+004197E4	24			467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.h	diggernaut_chase_in_play	
+004197FC	132	4		467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::~CManicMinerBotHiddenMovement	diggernaut_chase_in_play	
 00419880	104	8	create	788	bosses	high	class 007938D0: create			
 004198E8	92			788	bosses	high	class 007938D0: vtable			
 00419944	4		fields	788	bosses	high	class 007938D0: fields			
@@ -14820,8 +14820,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044821C	236	64		648	enemies	high	class 0078DC84: sets its vtable	src/game/world/bee_swarm.h	registrations actor_files actor_files_real	
 00448308	44	4		648	enemies	high	class 0078DC84: vtable	src/game/world/bee_swarm.h	registrations actor_files actor_files_real	
 00448334	64	4	create	466	bosses	high	class 00787068: create			
-00448374	4		fields	466	bosses	high	class 00787068: fields			
-00448378	16			466	bosses	high	class 00787068: vtable			
+00448374	4		fields	466	bosses	high	class 00787068: fields	src/game/world/diggernaut_chase.h CCharClassManicMinerBotHiddenMovement::declare	registrations actor_files actor_files_real	
+00448378	16			466	bosses	high	class 00787068: vtable	src/game/world/diggernaut_chase.h CCharClassManicMinerBotHiddenMovement	registrations actor_files actor_files_real	
 00448388	84	8	create	787	bosses	high	class 00793850: create			
 004483DC	120	68	fields	787	bosses	high	class 00793850: fields			
 00448454	40	8		787	bosses	high	class 00793850: sets its vtable			
@@ -17439,7 +17439,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057A83C	84				unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 0057A890	244	8			graphics-engine	weak	related code 0.64, strength 1.0: shared data	src/game/graphics/material.cpp	model_object	
 0057A984	4				unknown	none	no evidence			
-0057A988	76				unknown	none	no evidence	src/game/sound/music_states.cpp ask	music level_music_in_play	
+0057A988	76				unknown	none	no evidence	src/game/sound/music_states.cpp ask	music level_music_in_play diggernaut_chase_in_play	
 0057A9D4	992	12			lua	weak	related code 0.80, strength 1.6: callers, shared data			
 0057ADB4	320	8			unknown	none	no evidence	src/game/sound/music_keeper.cpp volume_of	music	
 0057AEF4	224	28			unknown	none	no evidence	src/game/sound/music_states.cpp set_mode	music level_music_in_play	
@@ -18211,7 +18211,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059D390	4		fields	123	graphics-engine	high	class 0077A3CC: fields			
 0059D394	16			123	graphics-engine	high	class 0077A3CC: vtable			
 0059D3A4	52				unknown	none	no evidence	src/game/world/death_scene.cpp best_landmark	death_scene	
-0059D3D8	792	4			unknown	none	no evidence	src/game/world/boss_ai.cpp point_of_level	plants_in_play	
+0059D3D8	792	4			unknown	none	no evidence	src/game/world/scenario.cpp point_of_level	plants_in_play diggernaut_chase diggernaut_chase_in_play	
 0059D6F0	68	4	create	934	world	high	class 0079BF74: create			
 0059D734	792	4		934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/ai_component.cpp level_path	ai	
 0059DA4C	104			934	world	high	file 934: between 0059D6F0 and 0059DAFC	src/game/world/trigger_component.cpp	triggers	
@@ -19594,9 +19594,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C54DC	12	4	returns constant	383	enemies	high	class 00784078: vtable			
 005C54E8	372	24			enemies	likely	related code 1.00, strength 3.5: neighbors, callers			
 005C565C	12	4	returns constant	654	enemies	high	class 0078DFC0: vtable			
-005C5668	380	24		467	bosses	high	file 467: reads its variable 00787108			
+005C5668	380	24		467	bosses	high	file 467: reads its variable 00787108	src/game/world/diggernaut_chase.cpp CManicMinerBotHiddenMovement::look	diggernaut_chase diggernaut_chase_in_play	
 005C57E4	12	4	returns constant	467	bosses	high	class 00787158: vtable			
-005C57F0	12	4	returns constant	467	bosses	high	class 007870E8: vtable			
+005C57F0	12	4	returns constant	467	bosses	high	class 007870E8: vtable	src/game/world/diggernaut_chase.h		
 005C57FC	12	4	returns constant	788	bosses	high	class 007938D0: vtable			
 005C5808	12	4	returns constant	718	bosses	high	class 0079108C: vtable			
 005C5814	12	4	returns constant	734	world	high	class 00791A10: vtable			
@@ -19828,7 +19828,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CAE2C	12	4	returns constant	762	world	high	class 00792A80: vtable			
 005CAE38	12	4	returns constant	476	bosses	high	class 00787644: vtable			
 005CAE44	12	4	returns constant	648	enemies	high	class 0078DC84: vtable	src/game/world/bee_swarm.h	registrations actor_files actor_files_real	
-005CAE50	12	4	returns constant	466	bosses	high	class 00787068: vtable			
+005CAE50	12	4	returns constant	466	bosses	high	class 00787068: vtable	src/game/world/diggernaut_chase.h CCharClassManicMinerBotHiddenMovement		
 005CAE5C	12	4	returns constant	787	bosses	high	class 00793850: vtable			
 005CAE68	12	4	returns constant	803	bosses	high	class 00794120: vtable			
 005CAE74	412	8		404	bosses	high	class 00784CB0: vtable	src/game/world/gamma_lightning.cpp CGammaElectricDischargeTargetedAttack::may_be_chosen	gamma_attacks gamma_lightning_in_play	
@@ -22753,7 +22753,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B5CFC	632				unknown	none	no evidence			
 006B5F74	236	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			
 006B6060	724				enemies	weak	related code 0.60, strength 1.5: callers			
-006B6334	784	4			lua	weak	related code 0.73, strength 1.8: callers			
+006B6334	784	4			lua	weak	related code 0.73, strength 1.8: callers	src/game/world/scenario.cpp point_of_level	diggernaut_chase_in_play	
 006B6644	632				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 006B68BC	632				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 006B6B34	724				gui	weak	related code 0.74, strength 1.5: callers			

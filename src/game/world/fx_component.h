@@ -68,6 +68,7 @@ class CFXComponent : public CComponent {
     void go_with_model(HeldEffect& effect, const Vector3& at) { put(effect, {at, {0, 0, 0}, Link::kWithModel, nullptr}, ""); }   // the same
     void go_with_entity(HeldEffect& effect, const Vector3& at, const Vector3& angles) { put(effect, {at, angles, Link::kWithEntity, nullptr}, ""); }   // the same
     HeldEffect* begin_once(const StringId& path, bool made_ahead = true);                    // one that it doesn't keep, on until its last particle is gone; null: there is none. As at 0x00414A48
+    HeldEffect* begin(const StringId& path) { return make(path, false, 0); }   // the same, on until who asked for it gives it back
     void give_back(HeldEffect& effect);                              // such a one. @ 0x002661AC
     void end_and_let_go(const StringId& name);                       // no more are born, and it is given back after the last. 0x00267330, 0x002673EC
 
@@ -130,5 +131,8 @@ class CFXComponent : public CComponent {
     void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC
     void put_on_floor(HeldEffect& effect, Where where);            // @ 0x00269F7C
 };
+
+// Whether particles of it are born from now on. vtable +0x2C
+void let_emit(HeldEffect& effect, bool on);
 
 }  // namespace msr::game

@@ -30,11 +30,6 @@ Vector3 plus(const Vector3& a, const Vector3& b, float times) {
     return {canonical(a.x + canonical(b.x * times)), canonical(a.y + canonical(b.y * times)), canonical(a.z + canonical(b.z * times))};
 }
 
-// FIX (A): the original takes it that the effect is one of particles.
-void let_emit(HeldEffect& effect, bool on) {
-    if (ParticleSystem* const its = effect.m_object.particles()) its->set_emits(on);
-}
-
 }  // namespace
 
 void CMorphBallMovement::show_part_of_spider(bool shown) const {

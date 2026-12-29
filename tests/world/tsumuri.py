@@ -170,6 +170,14 @@ class Original(attack_choice.Original):
             guest.call(0x351C7C, self.animations[0], 147, 0)
             out.clear()                              # that all its parts know shows in where it looks
             out.append("turned " + " ".join(f"{each:x}" for each in (*guest.words(entity + 0xA4, 3), word(moves + 0x48))))
+        elif what == "along":
+            now["raw"], angles, look = given[0], given[1:4], given[4:]
+            guest.put(entity + 0xA4, *angles)
+            guest.put(moves + 0x48, *look)
+            guest.put(self.animations[0] + 8, entity)
+            guest.call(0x351C7C, self.animations[0], 66, 0)
+            out.clear()
+            out.append("along " + " ".join(f"{each:x}" for each in (*guest.words(entity + 0xA4, 3), *guest.words(moves + 0x48, 3))))
         elif what == "another":
             name, attacks, now["another"], now["random"] = given[0], given[1], given[2:6], [given[6]]
             guest.put(entity + 0x180, self.moves if attacks else 0)
@@ -234,6 +242,7 @@ def main():
                 if how & 12 == 12:
                     yield "mirrored", a((0, 1)), *(bits(a((math.pi / 2, -math.pi / 2, 0.0, 1.2, -0.3))) for _ in range(3))
                 if how & 8:
+                    yield "along", a((0, 1)), *(bits(a((math.pi / 2, 0.0, 1.2))) for _ in range(3)), *(bits(a((1.0, -1.0, 0.0, -0.0, 0.6, rng.uniform(-1, 1)))) for _ in range(3))
                     yield "another", a(("ram", "relax", "-")), a((0, 1)), a((0, 1)), a((0, 1)), a((0, 12)), bits(a((1.0, 0.5, 0.0, 2.0, rng.random()))), rng.randrange(1 << 31)
                 for _ in range(4):
                     kinds = a((1, 0x1000, 0x1001, 0x400, 0x400, 0x2000, 1 << rng.randrange(32), 1 << rng.randrange(32), 0x401))

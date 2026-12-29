@@ -909,7 +909,7 @@ void at_step(uint32_t frame) {
     if (frame == kJump) low = seen_from.y;
     if (frame == kJump + 10) check(seen_from.y > low + 200, "the camera goes up with her");
     if (frame == kPush) {
-        check(std::abs(seen_from.x - at.x) < 15 && std::abs(seen_from.y - low) < 5, "it is back, and looks at her, as she faces neither side");
+        check(movement->look.x == -1 && std::abs(seen_from.x - at.x + 140) < 15 && std::abs(seen_from.y - low) < 5, "it is back, and looks ahead of her to the left, the side that she took as she began to wait");
         std::printf("the jump: %.1f high\n", double(top - stood));
         check(top > stood + 200 && std::abs(at.y - stood) < 0.01f, "and lands where she stood");
         from = at.x;

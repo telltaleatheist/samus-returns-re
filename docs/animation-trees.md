@@ -167,6 +167,8 @@ the animations of its materials begin again too (0x1F823C). The takes that say y
 242 runs its "LUA Function" as lines of a script (0x3594D0, 0x220300). 246 turns a thing of the level's scenery on or off, by "Item Name" and "Enable", on without the latter (0x35924C, 0x1B7A8C).
 247 has a light of the level, "Light", be as strong from then on as a color, "Constant" of 0 to 2, of the material "Material" of the entity's own model is opaque (0x35A7E4, 0x59173C, 0x5820CC); without a material or a model the light goes by nothing again (0x581F2C).
 
+66 has the entity look the way that its movement does (0x351C7C); without a movement nothing happens. "Raw" tells all its parts of it at once, as with 147. Samus's action `waiting` has it: she stands at her ship looking at us, and by it takes a side, the left one, so the camera looks ahead of her to there.
+
 47 waits for a button of the player's and calls a script then (0x357E5C): [cutscenes.md](cutscenes.md), "It waits for the player's blow".
 
 239 gives the surroundings the level's look "Preset" (0x35A3D8), 238 gives them that of the sub-area again (0x35A304), and 236 ends a piece of music that plays by itself (0x35A0C4): [cutscenes.md](cutscenes.md), "The arrival".

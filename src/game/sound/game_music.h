@@ -22,7 +22,7 @@ void end_music_of_play();
 void begin_music_of_her_end();
 
 // What goes on, which chooses the music of fights. docs/audio.md, "What goes on"
-void ask_for_music(sound::MusicState state, bool always = false);   // in half a second; `always`: also outside of play, and what was kept is so no longer. 0x0057A988
+void ask_for_music(sound::MusicState state, bool always = false, float in = 0.5f);   // in so many seconds; `always`: also outside of play, and what was kept is so no longer. 0x0057A988
 void keep_music(bool kept);                     // what is asked for from now on is refused, or no longer
 bool is_music_of(sound::MusicState state);      // that goes on now
 

@@ -173,6 +173,14 @@ int main() {
             animation.entity = &entity, animation.happened(147, says);
             const Vector3& angles = entity.place.angles();
             std::printf("turned %x %x %x %x\n", bits(angles.x), bits(angles.y), bits(angles.z), bits(now->moves.look.x));
+        } else if (what == "along") {
+            NamedValues says;
+            says.set(StringId("Raw").hash(), words.next() != 0);
+            entity.place.take_angles(words.vector());
+            now->moves.look = words.vector();
+            animation.entity = &entity, animation.happened(66, says);
+            const Vector3 &angles = entity.place.angles(), &look = now->moves.look;
+            std::printf("along %x %x %x %x %x %x\n", bits(angles.x), bits(angles.y), bits(angles.z), bits(look.x), bits(look.y), bits(look.z));
         } else if (what == "another") {
             std::string name;
             words.line >> name;

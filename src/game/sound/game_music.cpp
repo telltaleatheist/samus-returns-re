@@ -52,8 +52,8 @@ void begin_music_of_her_end() {
     play_music("death", sound::kScript, sound::kClearsWaiting | 8, 0, 0);
 }
 
-void ask_for_music(sound::MusicState state, bool always) {
-    if (g_music) g_music->states().ask(state, 0.5f, always);
+void ask_for_music(sound::MusicState state, bool always, float in) {
+    if (g_music) g_music->states().ask(state, in, always);
 }
 
 void keep_music(bool kept) {

@@ -375,6 +375,7 @@ add_library(msr_game STATIC
   src/game/world/loose_actors.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
+  src/game/world/diggernaut_chase.cpp
   src/game/world/faction_component.cpp
   src/game/world/fx_component.cpp
   src/game/world/power_up_life.cpp
@@ -985,6 +986,9 @@ target_include_directories(digger_seen_in_play_probe PRIVATE tests/graphics)
 add_executable(stronger_in_play_probe EXCLUDE_FROM_ALL tests/world/stronger_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(stronger_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
+add_executable(diggernaut_chase_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_chase_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(diggernaut_chase_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(diggernaut_chase_in_play_probe PRIVATE tests/graphics)
 add_executable(gammas_flee_in_play_probe EXCLUDE_FROM_ALL tests/world/gammas_flee_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gammas_flee_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gammas_flee_in_play_probe PRIVATE tests/graphics)
@@ -1091,6 +1095,8 @@ add_executable(interpolation_probe EXCLUDE_FROM_ALL tests/world/interpolation_pr
 target_link_libraries(interpolation_probe PRIVATE msr_game)
 add_executable(dummy_movement_probe EXCLUDE_FROM_ALL tests/world/dummy_movement_probe.cpp)
 target_link_libraries(dummy_movement_probe PRIVATE msr_game)
+add_executable(diggernaut_chase_probe EXCLUDE_FROM_ALL tests/world/diggernaut_chase_probe.cpp)
+target_link_libraries(diggernaut_chase_probe PRIVATE msr_game)
 add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)
 target_link_libraries(bombs_probe PRIVATE msr_game)
 add_executable(fired_effects_probe EXCLUDE_FROM_ALL tests/world/fired_effects_probe.cpp)

@@ -8,11 +8,13 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "crt/random.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/skeleton.h"
+#include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/resource/model.h"
 #include "game/world/action_tags.h"
@@ -20,6 +22,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/attack_component.h"
 #include "game/world/entity.h"
+#include "game/world/movement.h"
 
 namespace msr::game {
 
@@ -136,10 +139,13 @@ void CAnimationComponent::set_default_loop(MemoryStream& given) {
 void CAnimationComponent::happened(int16_t kind, NamedValues& arguments) {
     static const StringId kRaw("Raw");               // all its parts know of it at once
     if (kind == 20) return plays_another(arguments);
-    if (kind != 147) return;
+    if (kind != 147 && kind != 66) return;
+    const auto* const moves = static_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+    if (kind == 66 && !moves) return;
     bool raw = false;
     arguments.get(kRaw.hash(), &raw);
-    const Vector3 is = entity->place.angles(), other{-is.x, -is.y, -is.z};
+    const Vector3 is = entity->place.angles();
+    const Vector3 other = kind == 147 ? Vector3{-is.x, -is.y, -is.z} : within_half_turn({0, crt::f32_atan2(moves->look.x, moves->look.z), 0});   // 66: the way it looks
     if (raw) return entity->face(other);
     entity->place.take_angles(other);
     entity->was_turned = true;

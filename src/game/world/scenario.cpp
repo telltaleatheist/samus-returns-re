@@ -9,6 +9,7 @@
 #include "crt/arm_float.h"
 #include "game/collision/shape.h"
 #include "game/data/file_reader.h"
+#include "game/engine/game_steps.h"
 #include "game/lua/script_garbage.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
@@ -247,6 +248,11 @@ CCharClass* Scenario::use(const StringId& name, ActorClasses& classes) {
     CCharClass* const found = classes.use(name);
     if (found) m_classes.append(found);
     return found;
+}
+
+const LevelPoint* point_of_level(const char* name) {
+    const auto* const here = static_cast<const Scenario*>(game_entities().m_scenario);
+    return here ? find(here->m_points, StringId(name)) : nullptr;
 }
 
 }  // namespace msr::game

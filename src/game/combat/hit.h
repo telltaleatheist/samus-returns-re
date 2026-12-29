@@ -1,6 +1,7 @@
 // What someone is hit with, as the one who is hit is told; and what comes of it. docs/life.md.
 #pragma once
 #include <cstdint>
+#include <optional>
 
 #include "game/base/string_id.h"
 #include "game/collision/contact.h"
@@ -23,7 +24,8 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
     bool m_without_turn = false;                     // +0x0F, who is hit doesn't turn to it
     bool m_turns_to_collider = false;                // +0x10, but to the collider that did it, not to whose it is
     bool m_turned = false;                           // +0x11, who is hit was turned to it; its action for being hurt starts with the flag 64 then
-    // +0x12 not kept, 10 bytes: nothing ported looks at it
+    // The angles that who is hit looks along then, whatever side it comes from. There a function that finds them, and whose it is
+    std::optional<Vector3> m_turns_to;               // +0x14
     bool m_without_action = false;                   // +0x1C, who dies of it plays no action
     // +0x1D not kept, 3 bytes: nothing
     Collider* m_touched = nullptr;                   // +0x20, of who is hit

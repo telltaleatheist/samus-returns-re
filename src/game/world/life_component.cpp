@@ -249,9 +249,9 @@ Passes CCharacterLifeComponent::lets_through(uint32_t kinds, const Collider*) co
 
 CLifeComponent* life_of(const CEntity& entity) { return static_cast<CLifeComponent*>(entity.way(Way::kLife)); }
 
-// Left out: that a hit may turn it as it likes (its +0x18, a function).
 Vector3 CCharacterLifeComponent::away_angles(const Hit& hit) const {
     if (!hit.m_by) return entity->place.angles();
+    if (hit.m_turns_to) return *hit.m_turns_to;
     float x = hit.m_by->place.place().x;
     if (hit.m_turns_to_collider && hit.m_by_collider) {
         if (hit.m_by_collider->m_bounds_are_old) hit.m_by_collider->find_bounds();
