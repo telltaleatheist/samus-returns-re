@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A gravitt's claws and its shell, ours (src/game/world/gravitt_ai.h) against the original's: the settings (0x41200C, 0x411F48, 0x4120BC), that its AI has the attack (0x36845C with 0x330450),
-whether it may use its claws (0x5B0390 with 0x5E19D4, which `attack_choice` draws, and how one that is seen from the side looks along its path, 0x5B30E8), and what comes of a hit (0x368310). Places, the line of its path, tags, and hits are drawn, NaN among them.
+whether it may use its claws (0x5B0390 with 0x5E19D4, which `attack_choice` draws, and how one that is seen from the side looks along its path, 0x5B30E8), what comes of a hit (0x368310), and of the adamant one (0x3F3654), which is made and set as the other (0x4442FC, 0x444234, 0x444254). Places, the line of its path, tags, and hits are drawn, NaN among them.
 
 Stood in for: what `attack_choice` and `gullugg_dive` name, the start of an action (0x1E1FF8), and whether it sees its target (0x5A39D4), which `crawl` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -55,6 +55,12 @@ class Original(attack_choice.Original):
         guest.call(0x4120BC, its)
         guest.call(0x36845C, self.ai)
         guest.put(self.moves + 0x3E0, room(0xEC))
+        guest.call(0x4442FC, 0)
+        self.adamant = uc.reg_read(guest.R[0])
+        now["is"][self.adamant + 0x128] = (CLAWS, attack_choice.SETTINGS)
+        guest.call(0x444234, self.adamant)
+        guest.put(self.adamant + 0x124, bits(280))
+        guest.call(0x444254, self.adamant)
 
     def begun(self):
         its, ai, claws = self.settings + 0x128, self.ai, self.claws
@@ -64,7 +70,8 @@ class Original(attack_choice.Original):
                 "numbers " + " ".join(f"{word(its + at):x}" for at in (0x2C, 0x48, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x74, 0x78, 0x7C)),
                 "preset " + " ".join(f"{word(preset + at):x}" for at in (0x18, 0x1C, 0x20, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C))
                 + f" {byte(preset + 0xC)} {byte(preset + 0x40)} {byte(preset + 0x41)} {word(preset + 0x44)} {byte(preset + 0x4C)}",
-                f"{word(its + 0xC)} {word(ai + 0x818)} {int(word(ai + 0x81C) == claws)} {int(word(claws + 0xC) == its)} ai {byte(self.settings + 0x99)} {byte(self.settings + 0x54)} {byte(self.settings + 0x8C)}"]
+                f"{word(its + 0xC)} {word(ai + 0x818)} {int(word(ai + 0x81C) == claws)} {int(word(claws + 0xC) == its)} ai {byte(self.settings + 0x99)} {byte(self.settings + 0x54)} {byte(self.settings + 0x8C)}",
+                f"adamant {byte(self.adamant + 0x99)} {byte(self.adamant + 0x54)} {byte(self.adamant + 0x8C)} '{guest.said(self.adamant + 0x128 + 0x24)}' {word(self.adamant + 0x128 + 0x7C):x} {word(self.adamant + 0x128 + 0xC)}"]
 
     def do(self, what, *given):
         ai, entity, moves, hers = self.ai, self.entity, self.moves, self.hers
@@ -101,13 +108,18 @@ class Original(attack_choice.Original):
             guest.call(0x5B0390, self.claws, asked, 0)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "hit":
-            kinds, toward, normal = given
+            kinds, toward, normal, sleeps = given
             hit = room(0x80)
             guest.put(hit + 0x64, kinds)
             guest.put(hit + 0x38, toward)
             guest.put(hit + 0x44, normal)
             guest.call(0x368310, ai, hit)
             out.append(f"answer {uc.reg_read(guest.R[0])}")
+            uc.mem_write(entity + 0x1C5, bytes([sleeps]))
+            uc.mem_write(ai + 0x21C, bytes([sleeps]))
+            uc.mem_write(ai + 0x48, b"\0")
+            guest.call(0x3F3654, ai, hit)
+            out.append(f"adamant {uc.reg_read(guest.R[0])} without turn {byte(hit + 0xF)} sleeps {byte(entity + 0x1C5)} {byte(ai + 0x21C)} noted {byte(ai + 0x48)}")
         done = out[:]
         out.clear()
         return done
@@ -136,7 +148,7 @@ def main():
             yield "may", bits(abs(far)), a((1, 1, 1, 0))
             for _ in range(3):
                 kinds = a((0, 1, 1 << rng.randrange(27), 1 << rng.randrange(27), 0x2000, 0x2000, 0x2000, 0x2001, 0x2002, 0x2004))
-                yield "hit", kinds, a((0, bits(0.5), bits(-0.5), bits(-0.0), NAN)), a((bits(-1), bits(-1), bits(-0.41), 0xBED1EB84, 0xBED1EB86, bits(-0.2), 0, bits(1), NAN))
+                yield "hit", kinds, a((0, bits(0.5), bits(-0.5), bits(-0.0), NAN)), a((bits(-1), bits(-1), bits(-0.41), 0xBED1EB84, 0xBED1EB86, bits(-0.2), 0, bits(1), NAN)), a((0, 1))
 
     count = 0
     for _ in range(120):
@@ -150,7 +162,7 @@ def main():
             found.update([line[0], *wanted])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("may 0", "may 1", "answer 0", "answer 1", "answer 2", "plays block 0 0"):
+    for case in ("may 0", "may 1", "answer 0", "answer 1", "answer 2", "plays block 0 0", *(f"adamant {answer} without turn 1 sleeps 0 0 noted 0" for answer in (0, 2))):
         if found[case] < 100:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['may 1']} of {found['may']} may claw; of {found['hit']} hits {found['answer 0']} go in, {found['answer 1']} hurt it buried and {found['answer 2']} do no harm")

@@ -72,17 +72,17 @@ bool CAttack::ai_lets(const AttackAsked& asked) const {
     return !m_its->m_on_screen || ai.m_on_screen_for >= m_its->m_on_screen_for;
 }
 
-// From the middle of the target. One that is chosen already and that something stopped may begin at any distance but too near.
-bool CAttack::distance_is_right(const AttackAsked& asked) const {
-    const CEntity* const target = target_of(*asked.m_own);
-    const float outside = target ? target->mC0 : 0.0f;
-    float least = m_its->least_distance(*m_entity), most = m_its->most_distance(*m_entity);
-    least = least >= 0 ? canonical(least + outside) : -1.0f;
-    most = most >= 0 ? canonical(most + outside) : -1.0f;
-    const bool near_enough = most < 0 || asked.m_far < 0 || asked.m_far <= most;
-    const bool far_enough = least < 0 || asked.m_near < 0 || least <= asked.m_near;
+float CAttack::from_middle(float distance) const {
+    const CEntity* const target = target_of(*m_entity);
+    return distance >= 0 ? canonical(distance + (target ? target->mC0 : 0.0f)) : -1.0f;
+}
+
+bool CAttack::is_in_reach(const AttackAsked& asked, float near, float far) const {
+    const float least = from_middle(m_its->least_distance(*m_entity)), most = from_middle(m_its->most_distance(*m_entity));
+    const bool near_enough = most < 0 || far < 0 || far <= most;
+    const bool far_enough = least < 0 || near < 0 || least <= near;
     const bool right = far_enough && near_enough, may_be_wrong = !(least < 0) && (most < 0 || far_enough);
-    return (right || (may_be_wrong && was_stopped(asked))) && path_is_right(asked, least, most);
+    return right || (may_be_wrong && was_stopped(asked));
 }
 
 bool CAttack::was_stopped(const AttackAsked& asked) const {
@@ -92,7 +92,8 @@ bool CAttack::was_stopped(const AttackAsked& asked) const {
 
 // For one that goes along the ground: the target isn't farther past the end of its path ahead than the attack reaches; and one that is too near to
 // the end behind it to go back as far as it must doesn't attack a target that is nearer than what it lacks.
-bool CAttack::path_is_right(const AttackAsked& asked, float least, float most) const {
+bool CAttack::path_is_right(const AttackAsked& asked) const {
+    const float least = from_middle(m_its->least_distance(*m_entity)), most = from_middle(m_its->most_distance(*m_entity));
     const CEntity* const target = target_of(*asked.m_own);
     const auto* const moves = dynamic_cast<const CMovementComponent*>(asked.m_own->way(Way::kMovement));
     if (!target || !moves) return true;
@@ -129,13 +130,13 @@ bool CAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     const auto* const moves = dynamic_cast<const CMovementComponent*>(asked.m_own->way(Way::kMovement));
     if (moves && m_its->m_flying != CCharClassAttack::Flying::kEither && moves->is_flying() != (m_its->m_flying == CCharClassAttack::Flying::kOnly)) return false;
     if (const auto* const boss = dynamic_cast<const CBossAIComponent*>(m_entity->way(Way::kAI)); boss && 0 < m_its->m_after_fight_began && boss->m_fights_for < m_its->m_after_fight_began) return false;
-    if (!distance_is_right(asked)) return false;
+    if (!is_in_reach(asked, asked.m_near, asked.m_far) || !path_is_right(asked)) return false;
     const CEntity* const target = target_of(*asked.m_own);
     if (target && m_its->m_most_height >= 0 && m_its->m_most_height < canonical(target->place.place().y - m_entity->place.place().y)) return false;
     // When it is forced the original asks all presets, but it gets the forced one each time.
     const CAttackPreset* const its = preset(number);
     if ((its && !its->allows(asked, *m_its)) || !target_is_right()) return false;
-    return m_its->m_sight == Sight::kNone || !target || ai_of(*asked.m_own)->sees(m_its->m_sight);
+    return m_its->m_sight == Sight::kNone || !target || ai_of(*asked.m_own)->sees(m_its->m_sight, m_its->m_line);
 }
 
 }  // namespace msr::game

@@ -29,7 +29,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 1 | the elevator from Area 2; the first **autrack** and the first **stronger hornoads** | "The creatures" | the elevator arrives (tried); both kinds stand still |
+| 1 | the elevator from Area 2; the first **autrack** and the first **stronger hornoads** | "The creatures" | the elevator arrives (tried); the autrack stands still |
 | 2 | the seal and its pool, `hazarouspool_03`; the cutscene `area3cam01`; `Door002` for a charged shot; `LE_SaveStation_001` | [seal.md](seal.md) | the cutscene is one of those that ours plays; the seal is not tried |
 | 3 | `Door004`, which opens from one side; an elevator down to `s033_area3b` | [doors.md](doors.md) | |
 | 4 | up from the save station: a tall shaft and the hall of **the Beam Burst**; under it two **blob throwers**, a black wallfire | "The Beam Burst", "The creatures" | tried: she rolls into the statue's mouth and has it; a black surface hides the place |
@@ -102,9 +102,9 @@ When the special plate comes off, the level's script turns two models off, takes
 | blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
 | ramulken | 25 in 3b, 17 in 3c | walks on walls too and rushes at her | 0x78A208, 0x78A17C, 0x78A0F0, 0x78A064 | 10.4 |
 | halzyn | 13 in 3a | flies along a path and stomps down on her; one side armored | 0x786B7C, 0x786AF0, 0x786A64, 0x7869D8 | 8.0 |
-| stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits; its shot is ported | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
+| stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits. Ported: [attacks.md](attacks.md), "The stronger hornoad's spit" | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
 | fireball wallfire | 4 in 3c | sits in the wall and spits fireballs | 0x78C0E8, 0x78BFD0, 0x78BEB8, 0x78BDA0, 0x794450, 0x7943D0 | 8.5 |
-| adamant gravitt | 2 in 3a, 15 in 3b | the gravitt's stronger kind, over the ported one | 0x78619C, 0x786110 | 1.8 |
+| adamant gravitt | 2 in 3a, 15 in 3b | the gravitt's stronger kind, behind a shield that only heat gets through. Ported: [ai.md](ai.md), "The adamant gravitt" | 0x78619C, 0x786110 | 1.8 |
 
 **Steps of their trees** that aren't ported: back to its path 0x77D9C4 (3.0) and to its end 0x77D608 (1.2), in one tree, by its other steps the halzyn's; to its middle 0x77D714 (1.8), in one of 3c; a wait of drawn length 0x77EA08 (0.6). Which creature each tree belongs to isn't looked up.
 
@@ -125,11 +125,10 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 and 2, the Gammas in their lairs and those that flee, are done.
+Each row is one hand-in. Rows 1 to 3, the Gammas in their lairs, those that flee, and the stronger hornoad with the adamant gravitt, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 3 | the stronger hornoad and the adamant gravitt | 9 | 3 | |
 | 4 | the autrack | 12 | 5 | |
 | 5 | the ramulken | 10 | 5 | |
 | 6 | the Beam Burst: the ability, the gun's three shots, its sounds | 8 | 5 | |
@@ -143,4 +142,4 @@ Each row is one hand-in. Rows 1 and 2, the Gammas in their lairs and those that 
 | 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
-Some 125 KB in all.
+Some 116 KB in all.

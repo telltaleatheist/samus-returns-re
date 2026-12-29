@@ -63,7 +63,7 @@ class CAttackPreset_Default : public CAttackPreset {
     bool m_minds_distance = false;                   // +0x4C, the attack's distances count here too, with the height
 };
 
-// Left out: where the line to its target begins and ends, when that isn't their places (+0x34 to +0x44). vtable 0x006CF294
+// vtable 0x006CF294
 class CCharClassAttack : public CTypedObject {
  public:
     static constexpr uint32_t k3dsSize = 0x84;
@@ -93,6 +93,7 @@ class CCharClassAttack : public CTypedObject {
     bool m_on_screen = true;                         // +0x29, only after it was on the screen for
     float m_on_screen_for = 0.4f;                    // +0x2C, so many seconds
     Sight m_sight = Sight::kNone;                    // +0x30, there four bytes: what must see the target
+    SightLine m_line;                                // +0x34
     float m_after_begin = -1.0f;                     // +0x48, seconds of its life without an attack until this may be the first
     uint32_t m_target_is = 0;                        // +0x4C, of Target
     bool m_after_pause = true;                       // +0x50, not while it pauses after another

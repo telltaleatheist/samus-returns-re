@@ -178,6 +178,23 @@ They can also ask for a shorter piece of the path around the creature, which cou
 
 `electric_ground` compares the area, the sparks and the attack's steps with the original's code, `moheek_ram` its settings and when it may. `moheek_electric_in_play`: the game itself with the first one of Area 1 that goes round a platform.
 
+## The stronger hornoad's spit (0x786DAC)
+
+`CHornoadStrongerAIComponent` (0x786FDC, `hornoad_stronger_ai.h`), from Area 3 on, is a hornoad with a second attack beside its jump: `SPIT`, with one preset (0x4464EC). It may (0x5B1060) when what holds for all attacks does, and:
+
+- she is from 350 to 800 off to a side, and half of what she is wide more;
+- it has been on the screen for 0.6 seconds, and 3.5 have gone by since a blow of hers pushed it;
+- nothing is in the way along a high bow in three pieces, from its head to where she stands (0x5A39D4);
+- it can turn its mouth that way: no higher than 85 degrees, and no lower than 10 below where it looks.
+
+**How it aims** (0x5B150C): the spit leaves at 700 a second and falls by 1100 a second in each, and of the two angles that hit her place it takes the lower. If that is lower than it may aim, it takes the higher one, so it spits in a high bow. The lowest angle, 10 degrees, is put in degrees where the code wants a part of a turn. It comes out as 3.7 degrees below, so the high bow begins earlier than meant.
+
+**The action** (0x5B138C) goes by the angle: "attackspitup" above 45 degrees, "attackspitfrontup" above 0, else "attackspitfront". At the action's event 148 (0x334408) it aims anew, but only as far as its action goes. If she is behind it by then it spits where its mouth points. What flies is the actor `hornoadspit`, a `CHornoadSpit` ([shots.md](shots.md), "What a hornoad spits"), as the drivel's drop.
+
+**Which attack comes first** (0x3686D8, for both hornoads) is chance alone, whatever it did before. But while Samus stands on another piece of ground than it does, by the polygons of the level, jumps come after the spit.
+
+Compared by `hornoad_spit`: the settings, when it may spit, the action, the order, and how a spit begins, on drawn places, walls and ground. A place on the very edge of a wall or in it, and an aim without a number, aren't compared, nor is the way by its mouth's turn. In the game itself: `stronger_in_play`.
+
 ## The gravitt's claws (0x786228)
 
 A gravitt has one attack, `CLAW`, with one preset (0x4120BC): it leaps along the ground at Samus by the action "attack", which moves it. It may (0x5B0390) when what holds for all attacks does, and:
@@ -322,6 +339,6 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
-- Of the hornoad: that the stronger hornoads spit (how what they spit flies is ported), and in which order they take their two attacks (0x3686D8, which asks 0x5A1DA8). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
+- Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
 - Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge and the wallfire's flame: its list is empty, and no attack begins.

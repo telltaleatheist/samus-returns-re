@@ -4,6 +4,7 @@
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
+#include "game/math/vector2.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -15,8 +16,16 @@ class CEntity;
 struct Hit;
 struct Touch;
 
-// What must not stand between a creature and its target. Left out: a curve in a number of pieces (3, in 0x005A39D4), which nothing ported asks for.
+// What must not stand between a creature and its target: on the line, on two from its front and its back, or on a curve of several lines.
 enum class Sight : uint8_t { kNone = 0, kPosition = 1, kFrontAndBack = 2, kParabolic = 3 };
+
+// Where that line begins and ends, when that isn't the places of the two.
+struct SightLine {
+    static constexpr uint32_t k3dsSize = 0x14;
+    int32_t m_pieces = 3;                            // +0x00, of a curve
+    Vector2 m_from{0, 0};                            // +0x04, ahead of the creature and above it
+    Vector2 m_to{0, 0};                              // +0x0C, beside its target and above that
+};
 
 // One that is over.
 struct AttackDone {
@@ -71,13 +80,16 @@ class CAttack : public CTypedObject {
     const CAttackPreset* preset(int32_t number) const;
     const StringId& name() const;                                    // @ 0x005E2E6C
 
+    // The target, so far off for the least and for the most, isn't too near or too far. One that is chosen already and that something stopped may begin at any distance but too near.
+    bool is_in_reach(const AttackAsked& asked, float near, float far) const;
+
     CEntity* m_entity = nullptr;                     // +0x08, whose it is
     const CCharClassAttack* m_its = nullptr;         // +0x0C, its settings
 
  private:
     bool ai_lets(const AttackAsked& asked) const;
-    bool distance_is_right(const AttackAsked& asked) const;
-    bool path_is_right(const AttackAsked& asked, float least, float most) const;
+    float from_middle(float distance) const;                         // of its target, one from the outside of it; -1 for any
+    bool path_is_right(const AttackAsked& asked) const;
     bool was_stopped(const AttackAsked& asked) const;                // it is chosen already, and something stopped the creature
     bool target_is_right() const;
 };

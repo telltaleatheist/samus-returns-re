@@ -47,6 +47,8 @@ struct Hers : CPlayerMovement {
 struct Creature {                                    // the settings belong to it
     CCharClassGravittAIComponent settings;
     CGravittAIComponent ai;
+    CCharClassGravittAdamantAIComponent adamant_settings;
+    CGravittAdamantAIComponent adamant;
     CSideEnemyMovement moves;
     CFrozenComponent frozen;
 };
@@ -84,7 +86,7 @@ int main() {
             now->settings.set_defaults();
             now->settings.add_attacks();
             now->ai.take_settings(&now->settings, false);
-            for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->frozen)}) each->entity = &entity;
+            for (CComponent* const each : {static_cast<CComponent*>(&now->ai), static_cast<CComponent*>(&now->moves), static_cast<CComponent*>(&now->frozen), static_cast<CComponent*>(&now->adamant)}) each->entity = &entity;
             now->ai.m_claws.m_entity = &entity;
             now->moves.its = &walks;
             const CCharClassAttack& its = now->settings.m_claws;
@@ -100,6 +102,9 @@ int main() {
             std::printf(" %d %d %d %d %d\n", preset.m_enabled, preset.m_looks_to_target, preset.m_looks_away, int(preset.m_player_is), preset.m_minds_distance);
             std::printf("%u %u %d %d ai %d %d %d\n", its.m_presets.size(), now->ai.m_attacks.size(), now->ai.m_attacks.begin()[0] == &now->ai.m_claws, now->ai.m_claws.m_its == &its, int(now->settings.m_follows),
                         now->settings.m_leaves_path, now->settings.m_same_from_both_sides);
+            auto& adamant = now->adamant_settings;
+            adamant.set_defaults(), adamant.add_attacks();
+            std::printf("adamant %d %d %d '%s' %x %u\n", int(adamant.m_follows), adamant.m_leaves_path, adamant.m_same_from_both_sides, adamant.m_claws.m_name.c_str(), bits(adamant.m_claws.m_most_distance), adamant.m_claws.m_presets.size());
         } else if (what == "around") {
             const uint32_t how = words.next();
             now->frozen.m_state = CFrozenComponent::State(words.next());
@@ -132,6 +137,10 @@ int main() {
             hit.m_kinds = words.next(), hit.m_contact.m_toward.y = words.real(), hit.m_contact.m_normal.y = words.real();
             const int answer = int(now->ai.met_hit(hit));
             std::printf("answer %d\n", answer);
+            CGravittAdamantAIComponent& adamant = now->adamant;
+            entity.sleeps = adamant.m_may_sleep = words.next(), adamant.m_was_impacted = false;
+            const int its_answer = int(adamant.met_hit(hit));
+            std::printf("adamant %d without turn %d sleeps %d %d noted %d\n", its_answer, hit.m_without_turn, entity.sleeps, adamant.m_may_sleep, adamant.m_was_impacted);
         }
         std::puts(".");
         std::fflush(stdout);

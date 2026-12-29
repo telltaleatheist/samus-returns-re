@@ -20,11 +20,11 @@ from gullugg_dive import NAN, PRESET, attack_choice, bits, byte, guest, now, out
 AI, BOMB = 0x783D3C, 0x783B98
 DROP, SHOOTER = guest.RETURN + 0xB00, guest.RETURN + 0xB04
 found = collections.Counter()
-drop = {}
+drop, SPAT = {}, {"name": "drivelacidbomb"}
 
 
 def made():
-    if guest.said(guest.arg(2)) != "drivelacidbomb" or byte(guest.arg(3)) != 0x1F:
+    if guest.said(guest.arg(2)) != SPAT["name"] or byte(guest.arg(3)) != 0x1F:
         raise SystemExit("a drop is made otherwise")
     entity, moves = room(0x1C8), room(0x400)
     guest.put(moves, table := room(0x140))

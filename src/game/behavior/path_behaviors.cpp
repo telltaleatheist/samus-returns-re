@@ -278,7 +278,7 @@ bool CIsNewHomeEstablished::holds() const {
 
 bool CIsTargetInLOSCondition::holds() const {
     const CAIComponent* const ai = ai_of(m_entity);
-    return ai && ai->sees(m_sight);
+    return ai && ai->sees(m_sight, {m_pieces, plane::xy(m_beside), plane::xy(m_beside_target)});
 }
 
 bool CDistanceInPathCondition::holds() const {

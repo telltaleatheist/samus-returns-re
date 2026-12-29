@@ -61,6 +61,7 @@
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
+#include "game/world/hornoad_stronger_ai.h"
 #include "game/world/gravitt_ai.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/moto_ai.h"
@@ -415,6 +416,8 @@ std::span<CClass* const> all_classes() {
         &game::CGlowflyFrozenComponent::s_class,
         &game::CGlowflyMovementComponent::s_class,
         &game::CGlowflyPuzzleAIComponent::s_class,
+        &game::CCharClassGravittAdamantAIComponent::s_class,
+        &game::CGravittAdamantAIComponent::s_class,
         &game::CCharClassGravittClawAttack::s_class,
         &game::CGravittClawAttack::s_class,
         &game::CCharClassGravittAIComponent::s_class,
@@ -425,9 +428,13 @@ std::span<CClass* const> all_classes() {
         &game::CGulluggAIComponent::s_class,
         &game::CGulluggMovement::s_class,
         &game::CCharClassHornoadRabidJumpAttack::s_class,
+        &game::CCharClassHornoadSpitAttack::s_class,
         &game::CHornoadRabidJumpAttack::s_class,
+        &game::CHornoadSpitAttack::s_class,
         &game::CCharClassHornoadAIComponent::s_class,
+        &game::CCharClassHornoadStrongerAIComponent::s_class,
         &game::CHornoadAIComponent::s_class,
+        &game::CHornoadStrongerAIComponent::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,

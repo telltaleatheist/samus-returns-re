@@ -55,6 +55,7 @@ program("gamma_in_lava_lair", target="gamma_lairs_in_play_probe", arguments=["3"
 program("gamma_in_its_lair", target="gamma_lairs_in_play_probe", arguments=["6"], needs=["MSR_DUMP"])
 program("gamma_004_flees", target="gammas_flee_in_play_probe", arguments=["4"], needs=["MSR_DUMP"])
 program("gamma_005_flees", target="gammas_flee_in_play_probe", arguments=["5"], needs=["MSR_DUMP"])
+program("stronger_in_play", target="stronger_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_007_flees", target="gammas_flee_in_play_probe", arguments=["7"], needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
@@ -298,7 +299,11 @@ program("wallfires", target="wallfires_probe", script="tests/world/wallfires.py"
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
 program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bomb.py", needs=["MSR_CODE_BIN"],
-        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/spit_stand_ins.h"])
+program("hornoad_spit", target="hornoad_spit_probe", script="tests/world/hornoad_spit.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/drivel_bomb.py", "tests/world/spit_stand_ins.h"])
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/hornoad_jump.py"])

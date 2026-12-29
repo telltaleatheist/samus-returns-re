@@ -53,10 +53,6 @@ const PolygonsShape* polygons_of(const Collider* of) {
 const CircleShape* circle_of(const Collider* of) {
     return of && of->m_shape && of->m_shape->kind() == ShapeKind::kCircle ? static_cast<const CircleShape*>(of->m_shape.get()) : nullptr;
 }
-const Polygon* polygon_of(const PolygonsShape& polygons, uint32_t edge) {   // @ 0x00213924
-    const uint32_t number = edge >> 16 & 0x7FFF;
-    return number < polygons.m_polygons.size() ? polygons.m_polygons.begin() + number : nullptr;
-}
 uint32_t next_edge(const Polygon& polygon, uint32_t edge, bool forward) {   // a part of 0x006BE7EC, which gives its ends
     const uint32_t last = plane::edges_of(polygon) - 1;
     if (forward) return edge == last ? 0 : edge + 1;

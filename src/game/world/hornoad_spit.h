@@ -54,4 +54,7 @@ class CHornoadSpit : public CProjectileMovement {
     void find_edge(const Collider& touched, Vector3& at) const;
 };
 
+// Such an actor flies from there, that way; and where something is right before that place, it bursts at once. In 0x00395AC4, 0x00334408
+void let_spit_fly(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles);
+
 }  // namespace msr::game

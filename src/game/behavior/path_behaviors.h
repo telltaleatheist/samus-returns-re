@@ -173,7 +173,7 @@ class CIsNewHomeEstablished : public CBaseCondition {
     bool is_good(const CEntity& whose) const;                        // @ 0x005A5578
 };
 
-// Nothing that stops it is between it and its target. Left out: places beside the two (+0x20, +0x2C), which the trees of what is ported leave at 0. vtable 0x006E2888
+// Nothing that stops it is between it and its target. vtable 0x006E2888
 class CIsTargetInLOSCondition : public CBaseCondition {
  public:
     static constexpr uint32_t k3dsSize = 0x3C;

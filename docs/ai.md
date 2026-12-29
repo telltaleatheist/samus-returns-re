@@ -87,7 +87,7 @@ round by someone else is told to look to that side (in 0x1D7200).
 The [life part](life.md) tells the AI of a hit.
 
 - **Of every hit** the value `bImpacted` becomes true. Unless the AI's settings say otherwise (their vtable +0x30, 0x5BABA4: not of the Screw Attack), the AI hears of it before it hurts (0x25BC1C): a creature that sleeps wakes,
-  and the seconds since the last hit (+0x1AC) begin again. The AI may answer in place of the life part; the gullugg and the hornoad don't.
+  and the seconds since the last hit (+0x1AC) begin again. The AI may answer in place of the life part; the gullugg and both hornoads don't.
 - **Of one that hurt** it hears after that (0x25BBA0): the seconds since then (+0x1A8) begin again, `bDamaged` becomes true, and the damage is added to `fAccumulatedDamage`.
 - `bImpacted` and `bDamaged` are false again after the AI's next step. The damage stays, until the creature is taken into use anew or a node sets it to 0.
 
@@ -128,6 +128,13 @@ The nodes that it has besides those above are in `goto_behaviors.h`, `value_beha
 | `CLogAction`, `CDebugAttackAction` | count, and do nothing else that can be seen |
 
 The tree also asks for an attack `PINCER`, which the gravitt doesn't have.
+
+### The adamant gravitt (0x78619C)
+
+`CGravittAdamantAIComponent`, from Area 3 on, is a gravitt with the same settings, tree and claws. Two things differ:
+
+- **A hit** (0x3F3654) doesn't send it into its shell, wherever it comes from. The Ice Beam does it no harm; the AI lets everything else in. It isn't turned by a hit either, and doesn't note that it was hit.
+- **It has [a shield](life.md#the-shield)**, which keeps off what the AI lets in until it is hot through. Behind that it has 5 life by the game's file, so the first shot that gets in kills it. The Ice Beam wouldn't, even if it heated the shield.
 
 ## The chute leech
 
@@ -289,7 +296,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 - **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events, but for an action's 24 (0x371DB8). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
-- **Paths:** the sight along a curve (0x5A39D4 with 3); a path
+- **Paths:** a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the mode 4 (0x4461B8). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and those that are ported do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported that attack have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
@@ -303,7 +310,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
 its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `crawl`: the nodes and the questions of one that goes along walls, on drawn paths, with a wall between the two or not. `moheek_in_play`: the game itself with a moheek of the first level, which goes up and down its wall and along the floor below, rams Samus, freezes and thaws, and dies.
 `within`: the five nodes of the drivel's tree and the mode 3, on drawn paths, with a wall between or not, in the same way. `drivel_in_play`: the game itself with the first drivel of Area 1: it flies to its path's end and back, screams, comes over Samus and hurts her with a drop; one that misses her goes off at the
-ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's and the tsumuri's trees, as `crawl`. `tsumuri`: what is told above of the tsumuri, with drawn paths, places, angles and hits. `stronger_in_play`: the game itself in Area 3, with a stronger hornoad that jumps, spits and hurts Samus with both, and dies; and with an adamant gravitt that comes out of the ground and claws, takes no harm from beams, ice and missiles, and dies once its shield is hot through. `tsumuri_in_play`: the game itself with the three of Area 1: each goes to both ends of its path and turns there, and one is hit on its shell and from below; one leaves its trail, which hurts Samus and goes. `motos`: what is told above of the moto and the rock icicle, with drawn places, angles, paths and hits. `moto_in_play`: the game itself in Area 2, with a moto that walks to and fro, charges and hurts Samus, and an icicle that falls once she is under it and breaks. `chute_leech_in_play`: the game itself with a chute leech of Area 1, which waits, jumps to either side and when it is hit; and with a [fan](shots.md). `gravitt_in_play`: the game itself with the first gravitt, which digs itself in, comes out as the ball is near, claws, hides in its shell from a beam and dies by missiles. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
 `glowfly`: what is told above of the glowfly but its wave, its light and its bomb's touch, on drawn paths, with drawn places, times and actions. `glowfly_in_play`: the game itself in Area 2: it runs from hole to hole, bursts at Samus and hurts her, freezes and thaws, takes the other hole once a bomb has opened the floor, and behind it she gets to the tank.

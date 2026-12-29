@@ -59,8 +59,8 @@ class CHornoadAIComponent : public CBehaviorTreeAIComponent {
     static void declare(Declare<CHornoadAIComponent>&) {}                      // @ 0x003686D4
     const CClass* get_class() const override { return &s_class; }
     void take_settings(CCharClassComponent* settings, bool its_own) override;  // @ 0x00368978
-    // With a single attack that may begin nothing is drawn or changed. Left out: with more, which only the stronger hornoads have (with 0x005A1DA8). @ 0x003686D8
-    void order_attacks(AttackAsked&, int32_t /*preset*/, bool /*by_distance*/) const override {}
+    // Varied; but while its target stands on another ground, its jumps go behind what else it can do. @ 0x003686D8
+    void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const override;
 
     // +0x8D8 not kept, 4 bytes: its settings once more
     CHornoadRabidJumpAttack m_jump;                  // +0x8DC

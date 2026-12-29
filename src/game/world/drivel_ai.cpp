@@ -10,11 +10,10 @@
 #include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
-#include "game/world/actor_classes.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
-#include "game/world/entity_store.h"
 #include "game/world/frozen_component.h"
+#include "game/world/hornoad_spit.h"
 #include "game/world/model_joint.h"
 #include "game/world/projectile_movement.h"
 
@@ -42,13 +41,8 @@ bool CDrivelAcidBombAttack::may_be_chosen(const AttackAsked& asked, int32_t numb
 }
 
 void CDrivelAcidBombAttack::event_148() {
-    constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
-    constexpr float kBefore = 90.0f;                 // from 0x00395DB4
     static const StringId kJoint("DC_Shot");
     if (!m_its_bomb || !is_partly_on_screen(*m_entity)) return;   // FIX (A): without settings of its kind the original reads through null
-    const StringId& actor = m_its_bomb->m_actor;
-    CEntity* const drop = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFlags);   // 0x001C8540
-    if (!drop) return;
     Vector3 at = m_entity->place.place(), way{0, -1.0f, 0};
     place_of_joint(*m_entity, kJoint, &at);
     const Vector3& off = m_its_bomb->m_offset;
@@ -58,15 +52,8 @@ void CDrivelAcidBombAttack::event_148() {
         DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
         if (Matrix joint; drawn && drawn->joint_place(kJoint, joint)) way = {joint.rows[0][0], joint.rows[1][0], joint.rows[2][0]};   // 0x0019DFBC
     }
-    drop->put_at(at);
     const Vector3 angles = angles_to(way);
-    drop->face({angles.x, std::numbers::pi_v<float> / 2, angles.z});
-    auto* const falls = dynamic_cast<CProjectileMovement*>(drop->part(StringId("MOVEMENT")));   // of a CHornoadSpit; nothing here asks for more
-    if (!falls) return;
-    falls->way = way;
-    falls->set_shooter(m_entity);
-    const Vector3 from{canonical(at.x - canonical(way.x * kBefore)), canonical(at.y - canonical(way.y * kBefore)), canonical(at.z - canonical(way.z * kBefore))};
-    if (falls->hits(from, at, false, true)) game_entities().delete_later(*drop);
+    let_spit_fly(*m_entity, m_its_bomb->m_actor, at, way, {angles.x, std::numbers::pi_v<float> / 2, angles.z});
 }
 
 void CCharClassDrivelAIComponent::set_defaults() {

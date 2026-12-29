@@ -1,13 +1,18 @@
 #include "game/world/hornoad_ai.h"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <memory>
 #include <numbers>
 #include <optional>
 
 #include "crt/arm_float.h"
+#include "game/collision/collider.h"
+#include "game/collision/shape.h"
 #include "game/reflection/declare.h"
 #include "game/world/animation_component.h"
+#include "game/world/character_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 
@@ -90,6 +95,25 @@ void CCharClassHornoadAIComponent::add_attacks() {
     preset->m_least_pause = 0.2f, preset->m_most_pause = 0.3f;
     preset->m_near = preset->m_medium = preset->m_far = preset->m_abused_near = preset->m_abused_medium = preset->m_abused_far = 1.0f;
     m_jump.add_preset(std::move(preset));
+}
+
+// Two are on the same ground on one polygon of the level. The three names are asked for at most three times, as that many jumps could come first.
+// FIX (A): without a target, movements or an attack left the original reads through null.
+void CHornoadAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const {
+    constexpr uint32_t kEndless = 999999;            // from 0x00368968: whichever it made before, by chance alone
+    static const StringId kJumps[] = {StringId("RABIDJUMP"), StringId("SMALLRABIDJUMP"), StringId("MEDIUMRABIDJUMP")};
+    order_varied(asked, preset, kEndless, kEndless);
+    const CEntity* const target = asked.m_own ? target_of(*asked.m_own) : nullptr;
+    const auto* const moves = target ? dynamic_cast<const CCharacterMovement*>(asked.m_own->way(Way::kMovement)) : nullptr;
+    const auto* const its = target ? dynamic_cast<const CCharacterMovement*>(target->way(Way::kMovement)) : nullptr;
+    const Collider* const here = moves ? moves->kept_touch.m_collider.get() : nullptr;
+    const Collider* const there = its ? its->kept_touch.m_collider.get() : nullptr;
+    List<CAttack*>& may = asked.m_may;
+    if (!here || !there || may.empty()) return;
+    const auto polygons_of = [](const Collider& of) { return of.m_shape && of.m_shape->kind() == ShapeKind::kPolygons ? static_cast<const PolygonsShape*>(of.m_shape.get()) : nullptr; };
+    const PolygonsShape *const own = polygons_of(*here), *const theirs = polygons_of(*there);
+    if (own && theirs && polygon_of(*own, moves->kept_touch.m_edge) == polygon_of(*theirs, its->kept_touch.m_edge)) return;
+    for (int i = 0; i < 3 && std::ranges::find(kJumps, may.begin()[0]->name()) != std::end(kJumps); ++i) std::rotate(may.begin(), may.begin() + 1, may.end());
 }
 
 void CHornoadAIComponent::take_settings(CCharClassComponent* its, bool its_own) {

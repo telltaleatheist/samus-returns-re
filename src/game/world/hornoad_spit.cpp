@@ -12,9 +12,11 @@
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/world/ability_component.h"
+#include "game/world/actor_classes.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/script_component.h"
@@ -136,6 +138,21 @@ void CHornoadSpit::show_burst(HitResult result, const CEntity* whom, const Conta
     }
     show_hit(at, {0, 0, crt::f32_atan2(away.y, away.x)}, {1, 1, 1}, StringId(""));
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnDestroy");
+}
+
+void let_spit_fly(CEntity& whose, const StringId& actor, const Vector3& at, const Vector3& way, const Vector3& angles) {
+    constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
+    constexpr float kBefore = 90.0f;                 // from 0x00395DB4, 0x00334890
+    CEntity* const drop = make_entity(game_entities(), actor.c_str(), g_actor_classes ? g_actor_classes->find(actor) : nullptr, kFlags);   // 0x001C8540
+    if (!drop) return;
+    drop->put_at(at);
+    drop->face(angles);
+    auto* const flies = dynamic_cast<CProjectileMovement*>(drop->part(StringId("MOVEMENT")));   // of a CHornoadSpit; nothing here asks for more
+    if (!flies) return;
+    flies->way = way;
+    flies->set_shooter(&whose);
+    const Vector3 from{canonical(at.x - canonical(way.x * kBefore)), canonical(at.y - canonical(way.y * kBefore)), canonical(at.z - canonical(way.z * kBefore))};
+    if (flies->hits(from, at, false, true)) game_entities().delete_later(*drop);
 }
 
 }  // namespace msr::game

@@ -859,21 +859,32 @@ void CAIComponent::limit_path(float after, float before) {
     find_path_along_ground();
 }
 
-bool CAIComponent::sees(Sight how) const {
+bool CAIComponent::sees(Sight how, const SightLine& line) const {
     const CEntity* const target = target_of(*entity);
     auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement));
     if (!target || !g_level_shapes || !movement) return false;   // FIX (A): without a movement of a creature's the original reads through null
-    const Vector2 to = plane::xy(target->place.place());
-    const auto free_from = [&](const Vector3& place) {
-        const Vector2 from = plane::xy(place);
-        return !g_level_shapes->m_space.test_line(movement->stopping, {from, to, plane::minus(to, from)}, nullptr);
-    };
-    const Vector3 middle = entity->place.place();
+    const Vector3 middle = entity->place.place(), ahead = msr::turned(turn_by(entity->place.angles()), {0, 0, 1});
+    const Contact& ground = movement->kept_touch.m_contact;
+    const Vector2 up = ground.m_says & Contact::kToward ? Vector2{-ground.m_toward.x, -ground.m_toward.y} : ahead.x < 0 ? Vector2{ahead.y, -ahead.x} : Vector2{-ahead.y, ahead.x};
+    const Vector2 by{canonical(canonical(line.m_from.x * ahead.x) + canonical(line.m_from.y * ahead.y)), canonical(canonical(line.m_from.x * up.x) + canonical(line.m_from.y * up.y))};
+    Vector2 to = plane::plus(plane::xy(target->place.place()), line.m_to);
+    const auto is_free = [&](const Vector2& from, const Vector2& until) { return !g_level_shapes->m_space.test_line(movement->stopping, {from, until, plane::minus(until, from)}, nullptr); };
+    const auto free_from = [&](const Vector3& place) { return is_free(plane::plus(plane::xy(place), by), to); };
     if (how == Sight::kPosition) return free_from(middle);
+    if (how == Sight::kParabolic) {                  // each piece goes toward a place that comes down to the target's own
+        const uint32_t pieces = uint32_t(line.m_pieces);
+        const Vector2 down = plane::times(line.m_to, canonical(1.0f / float(pieces - 1)));
+        Vector2 from = plane::plus(plane::xy(middle), by);
+        for (uint32_t i = 0; i < pieces; ++i) {
+            const Vector2 until = plane::plus(plane::times(plane::minus(to, from), canonical(1.0f / float(pieces - i))), from);
+            if (!is_free(from, until)) return false;
+            to = plane::minus(to, down), from = until;
+        }
+        return true;
+    }
     const Shape* const own = how == Sight::kFrontAndBack ? shape_of(*entity, Way::kMovement) : nullptr;
     if (!own) return false;
     const float half = canonical(size_of(*own).x * 0.5f);
-    const Vector3 ahead = msr::turned(turn_by(entity->place.angles()), {0, 0, 1});
     const auto aside = [&](float by) { return Vector3{canonical(middle.x + ahead.x * by), canonical(middle.y + ahead.y * by), canonical(middle.z + ahead.z * by)}; };
     return free_from(aside(half)) && free_from(aside(-half));
 }

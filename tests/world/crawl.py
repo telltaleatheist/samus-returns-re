@@ -6,7 +6,7 @@ src/game/world/ai_component.h) against the original's. The nodes: 0x279EE4, 0x27
 what stands between the two are drawn. The orders, the AI's values and what the nodes keep are compared after each call, bit by bit.
 
 Stood in for: what `patrol` names, that the path is made anew (the AI's vtable +0x10C), what a shape's box is, and what a line comes to in the level (0x20B438), which is worked out here; ours asks its own space.
-Not in it: CSetFXAction with an effect, as the creature here has no effects; and what ours leaves out: the sight along a curve, and one in front of which the target is by the edge that it stands on.
+Not in it: CSetFXAction with an effect, as the creature here has no effects; the sight along a curve, which `hornoad_spit` has; and what ours leaves out: one in front of which the target is by the edge that it stands on.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math

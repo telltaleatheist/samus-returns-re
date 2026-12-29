@@ -187,6 +187,11 @@ void PolygonsShape::find_bounds() {
     m_bounds_are_old = false;
 }
 
+const Polygon* polygon_of(const PolygonsShape& polygons, uint32_t edge) {
+    const uint32_t number = edge >> 16 & 0x7FFF;
+    return number < polygons.m_polygons.size() ? polygons.m_polygons.begin() + number : nullptr;
+}
+
 std::unique_ptr<Shape> new_shape(std::string_view name) {
     if (name == "AABOX2D") return std::make_unique<BoxShape>();
     if (name == "SEGMENT2D") return std::make_unique<SegmentShape>();

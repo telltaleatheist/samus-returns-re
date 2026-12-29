@@ -266,7 +266,7 @@ class CAIComponent : public CComponent {
     float path_distance_to_feet_or_top(bool only_ahead, bool unreached_too) const;
     Vector3 looks_along(const CMovementComponent& movement) const;   // on walls the way that it stands; the movement's own, vtable +0xD8. @ 0x005A8FDC, and a CSideEnemyMovement's
     void limit_path(float after, float before);      // how long its path is at most, which is made anew. @ 0x002590C4
-    bool sees(Sight how) const;                      // its target. vtable +0x11C. @ 0x005A39D4
+    bool sees(Sight how, const SightLine& line = {}) const;          // its target. vtable +0x11C. @ 0x005A39D4
     virtual void thawed() {}                         // vtable +0x138. @ 0x0025C1A4
 
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8

@@ -64,4 +64,24 @@ class CGravittAIComponent : public CBehaviorTreeAIComponent {
     CGravittClawAttack m_claws;                      // +0x8DC
 };
 
+// vtable 0x006DFDE8
+class CCharClassGravittAdamantAIComponent : public CCharClassGravittAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1B0;
+    static CClass s_class;   // @ 0x00786110
+    static void declare(Declare<CCharClassGravittAdamantAIComponent>&) {}      // @ 0x00444348
+    const CClass* get_class() const override { return &s_class; }
+    // Its defaults and presets are the gravitt's again, written out once more. @ 0x00444234, 0x00444258
+};
+
+// vtable 0x006DB704
+class CGravittAdamantAIComponent : public CGravittAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x90C;
+    static CClass s_class;   // @ 0x0078619C
+    static void declare(Declare<CGravittAdamantAIComponent>&) {}     // @ 0x003F3650
+    const CClass* get_class() const override { return &s_class; }
+    HitResult met_hit(Hit& hit) override;                            // it doesn't duck or turn; ice alone does no harm. @ 0x003F3654
+};
+
 }  // namespace msr::game

@@ -15,6 +15,8 @@ constinit CClass CCharClassGravittClawAttack::s_class = a_class<CCharClassGravit
 constinit CClass CGravittClawAttack::s_class = a_class<CGravittClawAttack, CAttack>("CGravittClawAttack");
 constinit CClass CCharClassGravittAIComponent::s_class = a_class<CCharClassGravittAIComponent, CCharClassBehaviorTreeAIComponent>("CCharClassGravittAIComponent");
 constinit CClass CGravittAIComponent::s_class = a_class<CGravittAIComponent, CBehaviorTreeAIComponent>("CGravittAIComponent");
+constinit CClass CCharClassGravittAdamantAIComponent::s_class = a_class<CCharClassGravittAdamantAIComponent, CCharClassGravittAIComponent>("CCharClassGravittAdamantAIComponent");
+constinit CClass CGravittAdamantAIComponent::s_class = a_class<CGravittAdamantAIComponent, CGravittAIComponent>("CGravittAdamantAIComponent");
 
 bool CGravittClawAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     if (!m_entity->way(Way::kAnimation) || action_has(*m_entity, "Turn") || !CAttack::may_be_chosen(asked, number)) return false;
@@ -65,6 +67,13 @@ HitResult CGravittAIComponent::met_hit(Hit& hit) {
     if (hit.m_kinds & kGoesIn) return HitResult::kNothing;
     const bool from_below = uint32_t(plane::whole(hit.m_contact.m_normal.y)) >= kFromBelow && !(hit.m_contact.m_toward.y < 0);
     return hit.m_kinds & kWaveBeam && from_below ? HitResult::kNothing : HitResult::kNoHarm;
+}
+
+// Unlike others it doesn't note that it was hit.
+HitResult CGravittAdamantAIComponent::met_hit(Hit& hit) {
+    if (entity->sleeps) entity->sleeps = m_may_sleep = false;        // 0x00255CBC
+    hit.m_without_turn = true;
+    return hit.m_kinds & kIceBeam ? HitResult::kNoHarm : HitResult::kNothing;
 }
 
 }  // namespace msr::game
