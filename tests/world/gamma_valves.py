@@ -210,18 +210,19 @@ class Original(gamma_ai.Original):
 
 def requests(rng, distance):
     a, u = rng.choice, rng.uniform
+    odd = lambda value: a((value,) * 15 + (float("nan"),))        # noqa: E731
     valves = [u(-3000, 3000) for _ in range(a((0, 1, 2, 2, 3)))]
     x = a((u(-3000, 3000), *(each + a((-1, 1)) * (distance + a((0, 0, 0, 4.9, -4.9, 5.1, -5.1, 60, -60))) for each in valves for _ in range(2))))
     most = a((600, 900, 1e-8))
     pct, time, hers = u(0, 1), a((0, u(0, 60))), a((0, u(1, 99)))
-    values = [(a((0, 1, 1)), a((pct, pct, -1))), (a((0, 1, 1)), a((time, -1))), (a((0, 1)), hers), (a((0, 1, 1)), u(0, 5))]
-    yield ("fight", a((0, 1, 1, 1)), bits(x), a((0, 1, 1, 1, 2)), bits(a((x, u(-3000, 3000), u(-3000, 3000), *valves))), bits(a((hers, u(0, 99)))), bits(most), bits(most * a((0, pct, u(0, 1), u(0, 1), 1))), a((0, 0, 0, 1, 2)),
-           bits(a((0, 0, 1 / 60, u(0, 2)))), a((0, 0, 1)), bits(a((time, u(0, 60)))), a((0, 0, 1)), a((0, 1)), a((0, 0, 1)), bits(a((-1, -1, u(0, 900)))), a((0, 1, 2, 9, 9)), *(part for has, value in values for part in (has, bits(value))),
+    values = [(a((0, 1, 1)), odd(a((pct, pct, -1)))), (a((0, 1, 1)), odd(a((time, -1)))), (a((0, 1)), odd(hers)), (a((0, 1, 1)), u(0, 5))]
+    yield ("fight", a((0, 1, 1, 1)), bits(x), a((0, 1, 1, 1, 2)), bits(a((x, u(-3000, 3000), u(-3000, 3000), *valves))), bits(odd(a((hers, u(0, 99))))), bits(most), bits(odd(most * a((0, pct, u(0, 1), u(0, 1), 1)))), a((0, 0, 0, 1, 2)),
+           bits(odd(a((0, 0, 1 / 60, u(0, 2))))), a((0, 0, 1)), bits(odd(a((time, u(0, 60))))), a((0, 0, 1)), a((0, 1)), a((0, 0, 1)), bits(a((-1, -1, u(0, 900)))), a((0, 1, 2, 9, 9)), *(part for has, value in values for part in (has, bits(value))),
            *map(bits, valves))
     for _ in range(8):
         what = a(("wants", "wants", "choose", "into", "into", "ended", "comes_with", *(("part", "part") if valves else ()), "node", "node", "node"))
         if what == "wants":
-            yield what, bits(a((1 / 60, 1)))
+            yield what, bits(odd(a((1 / 60, 1))))
         elif what == "choose":
             yield what, a((0, 1, 1))
         elif what == "into":

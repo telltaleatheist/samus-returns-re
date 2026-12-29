@@ -117,22 +117,26 @@ void CGammaAIComponent::choose_valve(bool one) {
 }
 
 // It has lost enough of its life; or Samus was long enough in its cave, if hers is low enough. In the air it can't go there, and frozen only once it has attacked.
+// A NaN is never a reason.
 void CGammaAIComponent::step_wants_valve(float delta) {
     constexpr int32_t kNothing = 0x34000000;
-    if (m_no_valve_for > 0) m_no_valve_for = std::max(canonical(m_no_valve_for - delta), 0.0f);
+    if (m_no_valve_for > 0) {
+        const float still = canonical(m_no_valve_for - delta);
+        m_no_valve_for = still > 0 ? still : 0;
+    }
     const float least = of_tree(*this, "fGotoValveLifePct", -1.0f), time = of_tree(*this, "fGotoValveTime", -1.0f), hers = of_tree(*this, "fGotoValveSamusLife", -1.0f);
     m_wants_a_valve = false;
     if (m_valve_reason == ValveReason::kNone) {
         if (m_valves.empty() || m_no_valve_for != 0) return;
         const CLifeComponent* const life = life_of(*entity);
         const float left = life && std::bit_cast<int32_t>(life->most()) > kNothing ? canonical(life->life() / life->most()) : 0;
-        if (!(least < 0) && life && !(least < left)) {
+        if (least >= 0 && life && left <= least) {
             m_valve_reason = ValveReason::kLife;
         } else {
-            if (m_ignores_time || time < 0 || m_target_inside_ever < time) return;
+            if (m_ignores_time || !(time >= 0) || !(m_target_inside_ever >= time)) return;
             const CEntity* const target = target_of(*entity);
             const CLifeComponent* const its = target ? life_of(*target) : nullptr;
-            if (hers > 0 && (!its || hers < its->life())) return;
+            if (!(hers <= 0) && !(its && its->life() <= hers)) return;
             m_valve_reason = ValveReason::kTime;
         }
     }
