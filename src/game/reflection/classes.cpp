@@ -16,6 +16,7 @@
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
 #include "game/behavior/wallfire_behaviors.h"
+#include "game/behavior/zeta_behaviors.h"
 #include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
@@ -302,6 +303,7 @@ std::span<CClass* const> all_classes() {
         &game::CIsDead::s_class,
         &game::CIsElectrified::s_class,
         &game::CIsFrozen::s_class,
+        &game::CIsGrappled::s_class,
         &game::CIsInGrab::s_class,
         &game::CIsNavPathRegenerated::s_class,
         &game::CTimeBetweenImpactsGreaterThan::s_class,
@@ -531,6 +533,15 @@ std::span<CClass* const> all_classes() {
         &game::CWallfireAIComponent::s_class,
         &game::CWallfireFlameAIComponent::s_class,
         &game::CWallfireFlameAttackComponent::s_class,
+        &game::CZetaChaseTargetAction::s_class,
+        &game::CZetaClimbDownWallAction::s_class,
+        &game::CZetaClimbUpWallAction::s_class,
+        &game::CZetaStoreAttackInitPosInBlcAction::s_class,
+        &game::CZetaTurnOnWallAction::s_class,
+        &game::CZetaWaitForTargetAction::s_class,
+        &game::CZetaNumAttacksOnCurrentSurfaceCondition::s_class,
+        &game::CZetaTimeWithoutAttackingOnCurrentSurfaceCondition::s_class,
+        &game::CZetaIsOnSurfaceTypeCondition::s_class,
         &game::CCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,

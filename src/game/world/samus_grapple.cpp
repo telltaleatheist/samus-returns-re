@@ -332,7 +332,8 @@ float CSamusMovement::pull_way(const CGrapplePointComponent& point, float* angle
 }
 
 void CSamusMovement::begin_pulling() {
-    const CGrapplePointComponent& point = *grapple_point();
+    CGrapplePointComponent& point = *grapple_point();
+    point.pull_begins(*entity);
     auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
     if (!hers) return;                               // FIX (A): the original reads through null
     m_grapple.m_pulls = true;
@@ -349,7 +350,10 @@ void CSamusMovement::step_pulling(StepFrame& frame) {
     CGrapplePointComponent& point = *grapple_point();
     int32_t stage = 0;
     if (const ActionCall::Span* const tag = action_tag(*entity, "Grapple"); tag && tag->arguments) tag->arguments->get(kStage.hash(), &stage);
-    if (m_grapple.m_stage != stage) point.pulled_at(*entity, stage), m_grapple.m_stage = stage;
+    if (const int32_t before = m_grapple.m_stage; before != stage) {
+        point.pulled_at(*entity, stage, before);
+        m_grapple.m_stage = stage;
+    }
     if (stage == 3) {                                // it is off
         constexpr float kShort = 350;
         m_grapple.m_has_finished = true;

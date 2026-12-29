@@ -129,6 +129,7 @@ add_library(msr_game STATIC
   src/game/behavior/tsumuri_behaviors.cpp
   src/game/behavior/value_behaviors.cpp
   src/game/behavior/wallfire_behaviors.cpp
+  src/game/behavior/zeta_behaviors.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boss_camera.cpp
   src/game/camera/boundary_camera.cpp
@@ -935,6 +936,9 @@ target_include_directories(autoad_in_play_probe PRIVATE tests/graphics)
 add_executable(zeta_in_play_probe EXCLUDE_FROM_ALL tests/world/zeta_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(zeta_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(zeta_in_play_probe PRIVATE tests/graphics)
+add_executable(zeta_climbs_in_play_probe EXCLUDE_FROM_ALL tests/world/zeta_climbs_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(zeta_climbs_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(zeta_climbs_in_play_probe PRIVATE tests/graphics)
 add_executable(leaving_levels_in_play_probe EXCLUDE_FROM_ALL tests/world/leaving_levels_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(leaving_levels_in_play_probe PRIVATE msr_data msr_platform)
 add_executable(gawron_in_play_probe EXCLUDE_FROM_ALL tests/world/gawron_in_play_probe.cpp src/app/run_game.cpp)
@@ -1217,6 +1221,8 @@ add_executable(minimap_probe EXCLUDE_FROM_ALL tests/world/minimap_probe.cpp)
 target_link_libraries(minimap_probe PRIVATE msr_game)
 add_executable(zeta_ai_probe EXCLUDE_FROM_ALL tests/world/zeta_ai_probe.cpp)
 target_link_libraries(zeta_ai_probe PRIVATE msr_game)
+add_executable(zeta_behaviors_probe EXCLUDE_FROM_ALL tests/world/zeta_behaviors_probe.cpp)
+target_link_libraries(zeta_behaviors_probe PRIVATE msr_game)
 add_executable(gamma_ai_probe EXCLUDE_FROM_ALL tests/world/gamma_ai_probe.cpp)
 target_link_libraries(gamma_ai_probe PRIVATE msr_game)
 add_executable(gamma_valves_probe EXCLUDE_FROM_ALL tests/world/gamma_valves_probe.cpp)

@@ -17,6 +17,7 @@
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/boss_ai.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -130,12 +131,19 @@ void CGrapplePointComponent::keep_used(int32_t used) {
     m_used = used;
 }
 
-void CGrapplePointComponent::pulled_at(const CEntity& samus, int32_t stage) {
+CBossAIComponent* CGrapplePointComponent::creature() const { return kind() == GrappleKind::kEnemy ? dynamic_cast<CBossAIComponent*>(entity->way(Way::kAI)) : nullptr; }
+
+void CGrapplePointComponent::pull_begins(CEntity& samus) {
+    if (CBossAIComponent* const its = creature()) its->pull_begins(samus);
+}
+
+void CGrapplePointComponent::pulled_at(CEntity& samus, int32_t stage, int32_t before) {
     const int32_t side = canonical(samus.place.place().x - entity->place.place().x) > 0 ? 1 : -1;
     if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) {
         const bool dusts = stage == 1 && m_used != side;
         effects->activate(kDust(), dusts, !dusts);
     }
+    if (CBossAIComponent* const its = creature()) its->pulled(samus, stage, before);
 }
 
 // The box of the side that she pulls at must fit there, but for a hundredth of it, and is moved from a little behind.
@@ -189,7 +197,7 @@ void CGrapplePointComponent::move_toward(const CEntity& samus) {
     keep_used(int32_t(side_from(m_at_first.x, x)));
 }
 
-void CGrapplePointComponent::pull_ends(const CEntity& samus, bool finished) {
+void CGrapplePointComponent::pull_ends(CEntity& samus, bool finished) {
     static const StringId kBreaks("actors/props/grapplepulloffpoint/fx/grapplebreak.bcptl");
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnGrapplePullFinished", {finished});
     if (finished && kind() == GrappleKind::kMovable) move_toward(samus);
@@ -198,6 +206,7 @@ void CGrapplePointComponent::pull_ends(const CEntity& samus, bool finished) {
         entity->turn(false);
         shared_effects().fire(kBreaks, entity->place.place(), {0, 0, 0}, entity->drift_factor, {1, 1, 1});
     }
+    if (CBossAIComponent* const its = creature()) its->pull_ends(samus, finished);
     if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->activate(kDust(), false, true);
 }
 

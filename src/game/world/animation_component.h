@@ -131,7 +131,9 @@ class CAnimationComponent : public CComponent {
     bool m_back = false;                            // +0xB8, time goes back
     // +0xBC not kept, 24 bytes: Samus's place and way, as an event of kind 0x32 finds them (0x00351C7C)
     std::vector<ActionEndListener*> m_ends_told;    // +0xD8, who is told that an action ended
-    // +0xF0 not kept, 52 bytes: who joins and leaves while they are being told, which nobody does
+    std::vector<ActionEndListener*> m_joins;        // +0xF0, while they are being told
+    std::vector<ActionEndListener*> m_leaves;       // +0x108
+    bool m_is_telling = false;                      // +0x120
     ActionGroup* m_actions = nullptr;               // +0x124, "Default"
     uint32_t m_place = 0;                           // +0x128, where it is: 1 on the left, 2 on the right, 4 in water, or so their names say
     // +0x12C not kept, 20 bytes: the last action that was found, and by what

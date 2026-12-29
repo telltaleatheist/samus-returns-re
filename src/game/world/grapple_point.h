@@ -8,6 +8,7 @@
 namespace msr::game {
 
 class Blackboard;
+class CBossAIComponent;
 class CGrappleBeamComponent;
 struct Touch;
 
@@ -27,7 +28,7 @@ class CCharClassGrapplePointComponent : public CCharClassComponent {
     StringId m_drag_action{""};                      // +0x38, of hers, as she pulls it
 };
 
-// Left out: that a block which she moves is seen to glide (in 0x003A66B0); and what a creature does as she pulls it (0x003A57E8, and a part of 0x003A5964 and 0x003A5B8C).
+// Left out: that a block which she moves is seen to glide (in 0x003A66B0).
 // vtable 0x006D7080
 class CGrapplePointComponent : public CComponent {
  public:
@@ -47,8 +48,9 @@ class CGrapplePointComponent : public CComponent {
     // The beam holds it, or no longer; its script is told. @ 0x003A5ECC, 0x003A615C
     void taken_by(CGrappleBeamComponent& beam);
     void let_go();
-    void pulled_at(const CEntity& samus, int32_t stage);             // her action is at another stage: in the first dust is seen. @ 0x003A5B8C
-    void pull_ends(const CEntity& samus, bool finished);             // finished, it comes off or is a tile nearer to her, and the save keeps it. @ 0x003A5964
+    void pull_begins(CEntity& samus);                                // a creature hears of it, as of the next two. @ 0x003A57E8
+    void pulled_at(CEntity& samus, int32_t stage, int32_t before);   // her action is at another stage: in the first dust is seen. @ 0x003A5B8C
+    void pull_ends(CEntity& samus, bool finished);                   // finished, it comes off or is a tile nearer to her, and the save keeps it. @ 0x003A5964
     Vector3 grabbed_at(const Vector3& from, float side) const;       // where dust is seen at one that moved from there, beside its place. In 0x003A66B0
     static float grabbed_turn(float angle, float side);               // and how it is turned about the upright, by half a turn to the left
     Vector3 hangs_at() const;                                        // where she hangs from it. @ 0x004361AC
@@ -63,6 +65,7 @@ class CGrapplePointComponent : public CComponent {
     // +0x50 not kept, 8 bytes: its settings once more
 
  private:
+    CBossAIComponent* creature() const;                              // of a point that is one's, or null
     bool has_room(float side) const;                                 // for a tile more to that side. @ 0x005BBF58
     void move_toward(const CEntity& samus);                          // @ 0x003A66B0
     void keep_used(int32_t used);                                    // @ 0x003A61D0

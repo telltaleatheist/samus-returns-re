@@ -1,8 +1,8 @@
 # The Zeta Metroid
 
-The third form of a Metroid. The first one, `Zeta_001`, is in `s050_area5`, and Area 4 can't be finished without its DNA ([area4.md](area4.md)). `src/game/world/zeta_ai.h` and `zeta_movement.h`, over what all Metroids share ([alpha.md](alpha.md)). Tests: `zeta_ai` compares both with the original by drawn requests, `zeta_in_play` is the game itself.
+The third form of a Metroid. The first one, `Zeta_001`, is in `s050_area5`, and Area 4 can't be finished without its DNA ([area4.md](area4.md)). `src/game/world/zeta_ai.h` and `zeta_movement.h`, over what all Metroids share ([alpha.md](alpha.md)). Its tree's nodes are in `src/game/behavior/zeta_behaviors.h`. Tests: `zeta_ai` and `zeta_behaviors` compare them with the original by drawn requests, `zeta_in_play` and `zeta_climbs_in_play` are the game itself.
 
-So far it comes out of its Gamma's skin, stands, can be hurt and killed, and leaves its DNA. It doesn't go anywhere and doesn't attack: its behavior tree, bite, leap and fire aren't ported.
+So far it comes out of its Gamma's skin, goes after Samus over the floor, the walls and the ceiling, can be pulled down with the Grapple Beam, hurt and killed, and leaves its DNA. It doesn't attack: its bite, leap and fire aren't ported.
 
 ## How it comes
 
@@ -31,6 +31,30 @@ It also writes how many attacks it makes at least and at most before it leaves a
 
 **When she stays out of its reach** (in 0x2FF088) it jumps back from her, if it is on the floor, looks at her, and has at least as much room behind it as before it. That is so when she has been in a Space Jump's spin for more than a second and it had to turn round for her twice, or when she holds on to the ceiling as a Spider Ball for more than two seconds. Its action for that is "abusejumpback".
 
+## How it goes there
+
+These are nodes of its tree. The tree asks what it is on and what it was on before (0x298ED8), how many attacks it made there (0x29C444), and for how long it made none (0x29C844). Without its attacks the last of these decides: after four seconds on the floor without one it leaves.
+
+- **To a wall and onto it** (0x28E678). It runs away from Samus, to the wall on that side. The place where it leaves the floor is reckoned from how far its action "runground2wall" will carry it, so that it ends 101 from the wall. If it looked the other way, was not to attack on the way, and has at least 300 to go, it plays "turn2run" first. From the ceiling the same leads down onto a wall ("runceiling2wall").
+- **Off the wall** (0x291F38): with its head up to the ceiling, with its head down to the floor. A small push in the first fifth of a second evens out what the action alone would miss by.
+- **It turns on the wall** (0x28C46C) if its head is on the wrong side for where it means to go, and is pushed at the same time to the height from which the next action ends right.
+- **No going back:** while one of the actions on a wall plays, the tree can't take it away from it (0x28E08C, 0x291E68, 0x28C894).
+- **When she isn't in its arena** it comes down and waits at the end that is farther from her, 600 from the wall, and looks into the arena (0x292D18).
+- **Along the ceiling** (0x29B7A4) it goes to a place by chance: not nearer to the ends than 600, and not within 200 of itself.
+
+## When the Grapple Beam holds it
+
+Its point for the beam is open only in some of its actions: "exhausted" after its fire, and those of the hold itself. Four states (0x2FDB04):
+
+1. **Free.**
+2. **She has it** (0x2FCE20), for five seconds. Then it breaks away ("yankbreak"), unless she pulls just then.
+   - **As she pulls** (0x2FC0C8) it is dragged. If she eases off after 0.2 seconds or more, it breaks away at once; before that it only hangs on again.
+   - **If she lets go** (0x2FEA48), it goes into "exhaustedfirearcinit" and is to spit fire for three seconds.
+3. **It falls** (0x2FC894) once she pulled for long enough. The place that counts is 200 behind it: with Samus within 500 of that, it is pushed the other way by 200 a second.
+4. **It lies stunned** (0x2FC048) from the end of "yankfallendleft" or "yankfallendright" for three seconds. Then it gets up: "attackrecovery", with the side, and with "back" if she is behind it (0x2FBC94).
+
+That it broke away is said by its action's event 73 (0x2FC1C4).
+
 ## What hurts it
 
 A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): its core, the two places at the core for the Grapple Beam, and its mouth. Only ice, missiles and a boost of Samus's do anything there; a beam without ice and a bomb don't. Everywhere else it has armor. The harm is multiplied by the numbers of the balance file: a missile does less than its worth, ice does more, and a charged shot of it three times its worth. The Screw Attack touches it without harm, unless it comes with ice and touches one of those places.
@@ -41,6 +65,7 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 ## What is missing
 
-- Its tree, with climbing, turning, chasing and the Grapple Beam's hold on it; its bite and leap; its fire. In that order in [area4.md](area4.md).
-- With the hold: the four states of its AI for it (0x2FDB04), and what it does with its balls of fire (0x2FC0C8, 0x2FE2DC, 0x2FEA48).
-- Tried only in the test beside the original, not in the game: walls, the ceiling, the jump back. Without its tree it never gets there.
+- Its bite and leap; its fire. In that order in [area4.md](area4.md).
+- With its fire: what the hold does with its balls and its burst (in 0x2FC0C8, 0x2FEA48 and 0x2FF088), and the actions that it chooses by whether it is angry (0x5ACAA4).
+- As nothing exhausts it without its fire, the test of the hold in the game starts that action itself.
+- Tried only in the test beside the original, not in the game: the jump back.

@@ -99,6 +99,11 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void set_camera(MemoryStream& given);                            // whether at once. @ 0x002E71E4
     virtual void block_was_uncovered(const Block& /*block*/) {}       // or broken, of the last boss that came out. vtable +0x198. @ 0x002E7280
     virtual std::optional<float> camera_floor() const;        // vtable +0x178. @ 0x005ABC8C
+    // The Grapple Beam holds its point and she begins to pull; she is at another stage of that; she ended it, or it did. vtable +0x188, +0x18C, +0x190. @ 0x002E8D18, 0x002E86D0, 0x002E8E30
+    virtual void pull_begins(CEntity& /*her*/) {}
+    virtual void pulled(CEntity& /*her*/, int32_t /*stage*/, int32_t /*before*/) {}
+    virtual void pull_ends(CEntity& /*her*/, bool /*finished*/) {}
+    virtual bool is_grappled() const { return false; }               // from then on until it has come to itself again. vtable +0x194. @ 0x005ABB00
     void add_floor(const char* landmark);                            // @ 0x002E8D20
     void add_ceiling(const char* landmark);                          // @ 0x002E8E60
     void add_door(const char* name);                                 // @ 0x002E6D8C

@@ -35,6 +35,16 @@ class CIsInGrab : public CBaseCondition {
     bool holds() const override ;                                     // @ 0x0029D708
 };
 
+// The Grapple Beam pulls it, or what came of that isn't over. vtable 0x006E0E98
+class CIsGrappled : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0077FCE4
+    static void declare(Declare<CIsGrappled>&) {}                    // @ 0x00279E34
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x00279E38
+};
+
 // Along one of the paths that it has for when it doesn't fight, any of them. vtable 0x006E2040
 class CFollowIdlePathAction : public CFollowPathAction {
  public:

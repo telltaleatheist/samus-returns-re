@@ -254,18 +254,26 @@ StringId CAnimationComponent::asked_for() const {
     return StringId();
 }
 
+// Who joins or leaves while they are being told does so afterwards.
 void CAnimationComponent::listen(ActionEndListener& who) {
-    stop_listening(who);
-    m_ends_told.push_back(&who);
+    std::erase(m_is_telling ? m_leaves : m_ends_told, &who);
+    (m_is_telling ? m_joins : m_ends_told).push_back(&who);
 }
 
-void CAnimationComponent::stop_listening(ActionEndListener& who) { std::erase(m_ends_told, &who); }
+void CAnimationComponent::stop_listening(ActionEndListener& who) {
+    std::erase(m_is_telling ? m_joins : m_ends_told, &who);
+    if (m_is_telling) m_leaves.push_back(&who);
+}
 
 // With 0x00353330. One of those that are told may have begun another action.
 void CAnimationComponent::go_on(const Action& ended, const CAnimatedNode& node) {
+    m_is_telling = true;
     for (size_t i = 0; i < m_ends_told.size();)
         if (m_ends_told[i]->action_ended(ended)) ++i;
         else m_ends_told.erase(m_ends_told.begin() + static_cast<ptrdiff_t>(i));
+    for (ActionEndListener* const who : std::exchange(m_leaves, {})) std::erase(m_ends_told, who);
+    for (ActionEndListener* const who : std::exchange(m_joins, {})) m_ends_told.push_back(who);
+    m_is_telling = false;
     if (node.m_playing.m28 != &ended || ended.m04 == Action::kStays) return;
     const bool names_none = ended.m24.empty();
     play(names_none ? m_default : ended.m24, ended.m18, names_none ? kOnlyAfter : kOnlyAfter | kGoesOn, 0, &node);

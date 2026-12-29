@@ -1,5 +1,6 @@
 // The game itself, without a window, with the first Zeta Metroid of Area 4. Samus shoots the door open and walks in. The scene in which it comes plays to its end, the fight begins, and it stands in its
-// room. A missile hurts it at its core and in its mouth and nowhere else, those that she shoots too; beams without ice and bombs do nothing; the Screw Attack does nothing either.
+// room, where the test keeps it from there on. A missile hurts it at its core and in its mouth and nowhere else, those that she shoots too; beams without ice and bombs do nothing; the Screw Attack does
+// nothing either.
 // Then missiles take all its life: its DNA comes out, and once Samus has it the Metroid is counted and the door opens.
 #include "zeta_in_play.h"
 
@@ -84,7 +85,7 @@ const Part kParts[] = {
     }},
     {"it stands", 200, [](uint32_t since) {
         const Zeta it = zeta();
-        if (since < 120) return false;
+        if (since < 100) return false;
         save("zeta_stands");
         check(it.moves->surface == Surface::kFloor && it.moves->off_floor_for == 0 && std::hypot(it.at().x - stood.x, it.at().y - stood.y) < 5 && std::strcmp(plays(*it.own), "relax") == 0, "it stands on the floor");
         check(it.ai->m_since_attack_here > 1.9f && it.ai->m_attacks_here == 0, "and counts the time since its last attack there");
@@ -92,6 +93,7 @@ const Part kParts[] = {
     }},
     {"she shoots", 200, [](uint32_t since) {
         const Zeta it = zeta();
+        it.ai->m_ignored_for_time = true, it.ai->m_ignored_for = 1;   // so it stays
         std::vector<SDL_Scancode> keys{kFreely, kMissiles, since < 80 ? kRight : kLeft};
         if (since % 80 == 30) keys.push_back(kFires);
         press(since % 80 < 5 ? std::vector<SDL_Scancode>{} : keys);
@@ -103,13 +105,13 @@ const Part kParts[] = {
         }
         if (since < 158) return false;
         press({});
-        life_of(her())->m_cannot_be_hurt = false;
         check(it.life->life() == it.life->most() - 70, "the next one, from between its legs, hits the core");
         stands_at(her(), -10075, 3950);
         return true;
     }},
     {"it is hurt", 100, [](uint32_t since) {
         const Zeta it = zeta();
+        it.ai->m_ignored_for_time = true, it.ai->m_ignored_for = 1;   // so it stays
         if (since == 0) {
             HitResult result{};
             check(takes_from(it, kMissile, "core") == 70 && takes_from(it, kMissile, "mouth") == 70, "a missile hurts it at its core and in its mouth, for less than its worth");

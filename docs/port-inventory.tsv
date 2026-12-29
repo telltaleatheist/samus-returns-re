@@ -6682,10 +6682,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00279D84	8			203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.h CBaseAction::abort	ai	
 00279D8C	88	48	fields	203	enemies	high	class 0077DADC: fields	src/game/behavior/behaviors.cpp CIdleAction::declare	registrations	
 00279DE4	16			203	enemies	high	class 0077DADC: vtable			
-00279DF4	64	4	create	266	samus	high	class 0077FCE4: create			
-00279E34	4		fields	266	samus	high	class 0077FCE4: fields			
-00279E38	80			266	samus	high	file 266: between 00279E34 and 00279E88			
-00279E88	16			266	samus	high	class 0077FCE4: vtable			
+00279DF4	64	4	create	266	samus	high	class 0077FCE4: create	src/game/behavior/boss_behaviors.h	registrations	
+00279E34	4		fields	266	samus	high	class 0077FCE4: fields	src/game/behavior/boss_behaviors.h CIsGrappled::declare	registrations	
+00279E38	80			266	samus	high	file 266: between 00279E34 and 00279E88	src/game/behavior/boss_behaviors.cpp CIsGrappled::holds	zeta_behaviors zeta_climbs_in_play	
+00279E88	16			266	samus	high	class 0077FCE4: vtable	src/game/behavior/boss_behaviors.h	registrations	
 00279E98	76	4	create	207	enemies	high	class 0077DCF4: create	src/game/behavior/path_behaviors.h	crawl	
 00279EE4	236	12		207	enemies	high	file 207: between 00279E98 and 00279FD8	src/game/behavior/path_behaviors.cpp CTurnAction::run	crawl	
 00279FD0	8			207	enemies	high	file 207: between 00279E98 and 00279FD8	src/game/behavior/path_behaviors.h	crawl	
@@ -7095,20 +7095,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028C378	8				bosses	weak	related code 0.67, strength 2.0: callers, neighbors			
 0028C380	8				bosses	weak	related code 0.83, strength 2.5: callers, neighbors			
 0028C388	8				bosses	likely	related code 0.88, strength 2.5: callers, neighbors			
-0028C390	64		create	625	bosses	high	class 0078CD7C: create			
-0028C3D0	8			625	bosses	high	file 625: between 0028C390 and 0028C46C			
-0028C3D8	100			625	bosses	high	file 625: between 0028C390 and 0028C46C			
-0028C43C	48			625	bosses	high	file 625: between 0028C390 and 0028C46C			
-0028C46C	1064	52		625	bosses	high	file 625: reads its variable 0078CDA8			
-0028C894	116	8		625	bosses	high	file 625: reads its variable 00743240			
-0028C908	296	24		625	bosses	high	file 625: between 0028C894 and 0028CA30			
-0028CA30	4		fields	625	bosses	high	class 0078CD7C: fields			
-0028CA34	136	4		625	bosses	high	file 625: between 0028CA30 and 0028CB70			
-0028CABC	124			625	bosses	high	file 625: between 0028CA30 and 0028CB70			
-0028CB38	56			625	bosses	high	file 625: between 0028CA30 and 0028CB70			
-0028CB70	220	16		625	bosses	high	class 0078CD7C: constructor			
-0028CC4C	16			625	bosses	high	class 0078CD7C: vtable			
-0028CC5C	248	16		625	bosses	high	class 0078CD7C: vtable			
+0028C390	64		create	625	bosses	high	class 0078CD7C: create	src/game/behavior/zeta_behaviors.h	registrations	
+0028C3D0	8			625	bosses	high	file 625: between 0028C390 and 0028C46C	src/game/behavior/zeta_behaviors.h	registrations	
+0028C3D8	100			625	bosses	high	file 625: between 0028C390 and 0028C46C	src/game/behavior/zeta_behaviors.h	registrations	
+0028C43C	48			625	bosses	high	file 625: between 0028C390 and 0028C46C	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::run	zeta_behaviors zeta_climbs_in_play	
+0028C46C	1064	52		625	bosses	high	file 625: reads its variable 0078CDA8	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::start	zeta_behaviors zeta_climbs_in_play	
+0028C894	116	8		625	bosses	high	file 625: reads its variable 00743240	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::abort	zeta_behaviors zeta_climbs_in_play	
+0028C908	296	24		625	bosses	high	file 625: between 0028C894 and 0028CA30	src/game/behavior/zeta_behaviors.h	registrations	
+0028CA30	4		fields	625	bosses	high	class 0078CD7C: fields	src/game/behavior/zeta_behaviors.h	registrations	
+0028CA34	136	4		625	bosses	high	file 625: between 0028CA30 and 0028CB70	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::action_ended	zeta_behaviors zeta_climbs_in_play	
+0028CABC	124			625	bosses	high	file 625: between 0028CA30 and 0028CB70	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::ends	zeta_behaviors zeta_climbs_in_play	
+0028CB38	56			625	bosses	high	file 625: between 0028CA30 and 0028CB70	src/game/behavior/zeta_behaviors.cpp CZetaTurnOnWallAction::begin	zeta_behaviors zeta_climbs_in_play	
+0028CB70	220	16		625	bosses	high	class 0078CD7C: constructor	src/game/behavior/zeta_behaviors.h	registrations	
+0028CC4C	16			625	bosses	high	class 0078CD7C: vtable	src/game/behavior/zeta_behaviors.h	registrations	
+0028CC5C	248	16		625	bosses	high	class 0078CD7C: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0028CD54	92	8	create	274	enemies	high	class 00780144: create			
 0028CDB0	132	56	fields	274	enemies	high	class 00780144: fields	src/game/behavior/value_behaviors.cpp CEntityExistsCondition::declare	glowfly_in_play	
 0028CE34	300	16		274	enemies	high	file 274: between 0028CDB0 and 0028CF60	src/game/behavior/value_behaviors.cpp CEntityExistsCondition::holds	glowfly_in_play	
@@ -7159,30 +7159,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028DC64	476	8		208	enemies	high	file 208: between 0028DB04 and 0028DE40	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::begin	acid_tsumuri acid_tsumuri_in_play	
 0028DE40	132	24		208	enemies	high	class 0077DD80: constructor	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
 0028DEC4	128	8		208	enemies	high	class 0077DD80: vtable	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::~CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
-0028DF44	64	4	create	621	bosses	high	class 0078CB4C: create			
-0028DF84	4		fields	621	bosses	high	class 0078CB4C: fields			
-0028DF88	16			621	bosses	high	class 0078CB4C: vtable			
+0028DF44	64	4	create	621	bosses	high	class 0078CB4C: create	src/game/behavior/zeta_behaviors.h	registrations	
+0028DF84	4		fields	621	bosses	high	class 0078CB4C: fields	src/game/behavior/zeta_behaviors.h	registrations	
+0028DF88	16			621	bosses	high	class 0078CB4C: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0028DF98	8				bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
 0028DFA0	8				bosses	likely	related code 1.00, strength 2.5: callers, neighbors			
 0028DFA8	8				bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
-0028DFB0	64		create	623	bosses	high	class 0078CC64: create			
-0028DFF0	48			623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E020	8			623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E028	100			623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E08C	60			623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E0C8	580	16		623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E30C	444	36		623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E4C8	8			623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E4D0	348	12		623	bosses	high	file 623: between 0028DFB0 and 0028E62C			
-0028E62C	76	36	fields	623	bosses	high	class 0078CC64: fields			
-0028E678	1212	44		623	bosses	high	file 623: reads its variable 00742E9C			
-0028EB34	136	4		623	bosses	high	file 623: between 0028E678 and 0028EBBC			
-0028EBBC	240	12		623	bosses	high	file 623: reads its variable 0078CCCC			
-0028ECAC	140			623	bosses	high	file 623: between 0028EBBC and 0028ED88			
-0028ED38	80			623	bosses	high	file 623: between 0028EBBC and 0028ED88			
-0028ED88	344	24		623	bosses	high	class 0078CC64: constructor			
-0028EEE0	16			623	bosses	high	class 0078CC64: vtable			
-0028EEF0	268	16		623	bosses	high	class 0078CC64: vtable			
+0028DFB0	64		create	623	bosses	high	class 0078CC64: create	src/game/behavior/zeta_behaviors.h	registrations	
+0028DFF0	48			623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::run	zeta_behaviors zeta_climbs_in_play	
+0028E020	8			623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.h	registrations	
+0028E028	100			623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.h	registrations	
+0028E08C	60			623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::abort	zeta_behaviors zeta_climbs_in_play	
+0028E0C8	580	16		623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::start_to_climb	zeta_behaviors zeta_climbs_in_play	
+0028E30C	444	36		623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.h	registrations	
+0028E4C8	8			623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.h	registrations	
+0028E4D0	348	12		623	bosses	high	file 623: between 0028DFB0 and 0028E62C	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::step_run	zeta_behaviors zeta_climbs_in_play	
+0028E62C	76	36	fields	623	bosses	high	class 0078CC64: fields	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::declare	registrations	
+0028E678	1212	44		623	bosses	high	file 623: reads its variable 00742E9C	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::start_to_run	zeta_behaviors zeta_climbs_in_play	
+0028EB34	136	4		623	bosses	high	file 623: between 0028E678 and 0028EBBC	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::action_ended	zeta_behaviors zeta_climbs_in_play	
+0028EBBC	240	12		623	bosses	high	file 623: reads its variable 0078CCCC	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::is_at_foot	zeta_behaviors zeta_climbs_in_play	
+0028ECAC	140			623	bosses	high	file 623: between 0028EBBC and 0028ED88	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::ends	zeta_behaviors zeta_climbs_in_play	
+0028ED38	80			623	bosses	high	file 623: between 0028EBBC and 0028ED88	src/game/behavior/zeta_behaviors.cpp CZetaClimbUpWallAction::begin	zeta_behaviors zeta_climbs_in_play	
+0028ED88	344	24		623	bosses	high	class 0078CC64: constructor	src/game/behavior/zeta_behaviors.h	registrations	
+0028EEE0	16			623	bosses	high	class 0078CC64: vtable	src/game/behavior/zeta_behaviors.h	registrations	
+0028EEF0	268	16		623	bosses	high	class 0078CC64: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0028EFFC	84	8	create	236	enemies	high	class 0077EC94: create			
 0028F050	68	28	fields	236	enemies	high	class 0077EC94: fields	src/game/behavior/behaviors.cpp CCurrentActionCondition::declare	wallfires wallfires_in_play	
 0028F094	72			236	enemies	high	file 236: between 0028F050 and 0028F0DC	src/game/behavior/behaviors.cpp CCurrentActionCondition::holds	wallfires wallfires_in_play	
@@ -7300,30 +7300,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00291D74	8				bosses	weak	related code 0.67, strength 2.0: callers, neighbors			
 00291D7C	8				bosses	weak	related code 0.83, strength 2.5: callers, neighbors			
 00291D84	8				bosses	likely	related code 0.88, strength 2.5: callers, neighbors			
-00291D8C	64		create	622	bosses	high	class 0078CBD8: create			
-00291DCC	48			622	bosses	high	file 622: between 00291D8C and 00291F38			
-00291DFC	8			622	bosses	high	file 622: between 00291D8C and 00291F38			
-00291E04	100			622	bosses	high	file 622: between 00291D8C and 00291F38			
-00291E68	208			622	bosses	high	file 622: between 00291D8C and 00291F38			
-00291F38	1272	56		622	bosses	high	file 622: reads its variable 00742CC4			
-00292430	296	24		622	bosses	high	file 622: between 00291F38 and 00292558			
-00292558	4		fields	622	bosses	high	class 0078CBD8: fields			
-0029255C	268	8		622	bosses	high	file 622: between 00292558 and 00292828			
-00292668	268	16		622	bosses	high	file 622: between 00292558 and 00292828			
-00292774	124			622	bosses	high	file 622: between 00292558 and 00292828			
-002927F0	56			622	bosses	high	file 622: between 00292558 and 00292828			
-00292828	220	16		622	bosses	high	class 0078CBD8: constructor			
-00292904	16			622	bosses	high	class 0078CBD8: vtable			
-00292914	248	16		622	bosses	high	class 0078CBD8: vtable			
-00292A0C	64		create	626	bosses	high	class 0078CE08: create			
-00292A4C	368	20		626	bosses	high	file 626: between 00292A0C and 00292BDC			
-00292BBC	8			626	bosses	high	file 626: between 00292A0C and 00292BDC			
-00292BC4	24			626	bosses	high	file 626: between 00292A0C and 00292BDC			
-00292BDC	4		fields	626	bosses	high	class 0078CE08: fields			
-00292BE0	312	8		626	bosses	high	file 626: between 00292BDC and 00292D18			
-00292D18	608	24		626	bosses	high	file 626: reads its variable 0074343C			
-00292F78	88	16		626	bosses	high	class 0078CE08: constructor			
-00292FD0	116	8		626	bosses	high	class 0078CE08: vtable			
+00291D8C	64		create	622	bosses	high	class 0078CBD8: create	src/game/behavior/zeta_behaviors.h	registrations	
+00291DCC	48			622	bosses	high	file 622: between 00291D8C and 00291F38	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::run	zeta_behaviors zeta_climbs_in_play	
+00291DFC	8			622	bosses	high	file 622: between 00291D8C and 00291F38	src/game/behavior/zeta_behaviors.h	registrations	
+00291E04	100			622	bosses	high	file 622: between 00291D8C and 00291F38	src/game/behavior/zeta_behaviors.h	registrations	
+00291E68	208			622	bosses	high	file 622: between 00291D8C and 00291F38	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::abort	zeta_behaviors zeta_climbs_in_play	
+00291F38	1272	56		622	bosses	high	file 622: reads its variable 00742CC4	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::start	zeta_behaviors zeta_climbs_in_play	
+00292430	296	24		622	bosses	high	file 622: between 00291F38 and 00292558	src/game/behavior/zeta_behaviors.h	registrations	
+00292558	4		fields	622	bosses	high	class 0078CBD8: fields	src/game/behavior/zeta_behaviors.h	registrations	
+0029255C	268	8		622	bosses	high	file 622: between 00292558 and 00292828	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::action_ended	zeta_behaviors zeta_climbs_in_play	
+00292668	268	16		622	bosses	high	file 622: between 00292558 and 00292828	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::goes_on_ahead	zeta_behaviors zeta_climbs_in_play	
+00292774	124			622	bosses	high	file 622: between 00292558 and 00292828	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::ends	zeta_behaviors zeta_climbs_in_play	
+002927F0	56			622	bosses	high	file 622: between 00292558 and 00292828	src/game/behavior/zeta_behaviors.cpp CZetaClimbDownWallAction::begin	zeta_behaviors zeta_climbs_in_play	
+00292828	220	16		622	bosses	high	class 0078CBD8: constructor	src/game/behavior/zeta_behaviors.h	registrations	
+00292904	16			622	bosses	high	class 0078CBD8: vtable	src/game/behavior/zeta_behaviors.h	registrations	
+00292914	248	16		622	bosses	high	class 0078CBD8: vtable	src/game/behavior/zeta_behaviors.h	registrations	
+00292A0C	64		create	626	bosses	high	class 0078CE08: create	src/game/behavior/zeta_behaviors.h	registrations	
+00292A4C	368	20		626	bosses	high	file 626: between 00292A0C and 00292BDC	src/game/behavior/zeta_behaviors.cpp CZetaWaitForTargetAction::run	zeta_behaviors zeta_climbs_in_play	
+00292BBC	8			626	bosses	high	file 626: between 00292A0C and 00292BDC	src/game/behavior/zeta_behaviors.h CZetaWaitForTargetAction::abort	zeta_behaviors zeta_climbs_in_play	
+00292BC4	24			626	bosses	high	file 626: between 00292A0C and 00292BDC	src/game/behavior/zeta_behaviors.h CZetaWaitForTargetAction::stepped	zeta_behaviors zeta_climbs_in_play	
+00292BDC	4		fields	626	bosses	high	class 0078CE08: fields	src/game/behavior/zeta_behaviors.h	registrations	
+00292BE0	312	8		626	bosses	high	file 626: between 00292BDC and 00292D18	src/game/behavior/zeta_behaviors.cpp CZetaWaitForTargetAction::ends	zeta_behaviors zeta_climbs_in_play	
+00292D18	608	24		626	bosses	high	file 626: reads its variable 0074343C	src/game/behavior/zeta_behaviors.cpp CZetaWaitForTargetAction::begin	zeta_behaviors zeta_climbs_in_play	
+00292F78	88	16		626	bosses	high	class 0078CE08: constructor	src/game/behavior/zeta_behaviors.h	registrations	
+00292FD0	116	8		626	bosses	high	class 0078CE08: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 00293044	164	12	create	220	enemies	high	class 0077E3F8: create			
 002930E8	412	20		220	enemies	high	file 220: reads its variable 0071789C			
 00293284	8			220	enemies	high	file 220: between 002930E8 and 002932EC			
@@ -7459,10 +7459,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00298CA8	4		fields	419	bosses	high	class 007854E4: fields	src/game/behavior/gamma_behaviors.h CGammaWantsGotoValveCondition::declare	registrations	
 00298CAC	64			419	bosses	high	file 419: between 00298CA8 and 00298CEC	src/game/behavior/gamma_behaviors.cpp CGammaWantsGotoValveCondition::holds	gamma_in_play	
 00298CEC	16			419	bosses	high	class 007854E4: vtable			
-00298CFC	84	4	create	629	bosses	high	class 0078CFAC: create			
-00298D50	392	268	fields	629	bosses	high	class 0078CFAC: fields			
-00298ED8	164	4		629	bosses	high	file 629: between 00298D50 and 00298F7C			
-00298F7C	16			629	bosses	high	class 0078CFAC: vtable			
+00298CFC	84	4	create	629	bosses	high	class 0078CFAC: create	src/game/behavior/zeta_behaviors.h	registrations	
+00298D50	392	268	fields	629	bosses	high	class 0078CFAC: fields	src/game/behavior/zeta_behaviors.cpp CZetaIsOnSurfaceTypeCondition::declare	registrations	
+00298ED8	164	4		629	bosses	high	file 629: between 00298D50 and 00298F7C	src/game/behavior/zeta_behaviors.cpp CZetaIsOnSurfaceTypeCondition::holds	zeta_behaviors zeta_climbs_in_play	
+00298F7C	16			629	bosses	high	class 0078CFAC: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 00298F8C	156	12	create	329	bosses	high	class 007820EC: create	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
 00299028	4			329	bosses	high	file 329: between 00298F8C and 00299030			
 0029902C	4			329	bosses	high	file 329: between 00298F8C and 00299030			
@@ -7559,12 +7559,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029B6F0	4		fields	255	enemies	high	class 0077F6E0: fields	src/game/behavior/glowfly_behaviors.h CGlowflyShouldEnterBurrowCondition::declare	glowfly_in_play	
 0029B6F4	76			255	enemies	high	file 255: between 0029B6F0 and 0029B740	src/game/behavior/glowfly_behaviors.cpp CGlowflyShouldEnterBurrowCondition::holds	glowfly glowfly_in_play	
 0029B740	16			255	enemies	high	class 0077F6E0: vtable			
-0029B750	84	8	create	624	bosses	high	class 0078CCF0: create			
-0029B7A4	424	20		624	bosses	high	file 624: between 0029B750 and 0029B954			
-0029B94C	8			624	bosses	high	file 624: between 0029B750 and 0029B954			
-0029B954	72	32	fields	624	bosses	high	class 0078CCF0: fields			
-0029B99C	40	8		624	bosses	high	class 0078CCF0: sets its vtable			
-0029B9C4	36	4		624	bosses	high	class 0078CCF0: vtable			
+0029B750	84	8	create	624	bosses	high	class 0078CCF0: create	src/game/behavior/zeta_behaviors.h	registrations	
+0029B7A4	424	20		624	bosses	high	file 624: between 0029B750 and 0029B954	src/game/behavior/zeta_behaviors.cpp CZetaStoreAttackInitPosInBlcAction::run	zeta_behaviors zeta_climbs_in_play	
+0029B94C	8			624	bosses	high	file 624: between 0029B750 and 0029B954	src/game/behavior/zeta_behaviors.h CZetaStoreAttackInitPosInBlcAction::abort	zeta_behaviors zeta_climbs_in_play	
+0029B954	72	32	fields	624	bosses	high	class 0078CCF0: fields	src/game/behavior/zeta_behaviors.cpp CZetaStoreAttackInitPosInBlcAction::declare	registrations	
+0029B99C	40	8		624	bosses	high	class 0078CCF0: sets its vtable	src/game/behavior/zeta_behaviors.h	registrations	
+0029B9C4	36	4		624	bosses	high	class 0078CCF0: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0029B9E8	64	4	create	252	enemies	high	class 0077F53C: create			
 0029BA28	4		fields	252	enemies	high	class 0077F53C: fields			
 0029BA2C	68	4		252	enemies	high	file 252: between 0029BA28 and 0029BA70			
@@ -7581,18 +7581,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029C248	4		fields	283	world	high	class 00780624: fields	src/game/behavior/target_conditions.h declare		
 0029C24C	116	4		283	world	high	file 283: between 0029C248 and 0029C2C0	src/game/behavior/target_conditions.cpp CIsTargetInsideSpawnPointShapeCondition::holds	motos moto_in_play	
 0029C2C0	16			283	world	high	class 00780624: vtable			
-0029C2D0	88	4	create	627	bosses	high	class 0078CE94: create			
-0029C328	284	168	fields	627	bosses	high	class 0078CE94: fields			
-0029C444	252	28		627	bosses	high	file 627: between 0029C328 and 0029C540			
-0029C540	36	4		627	bosses	high	class 0078CE94: vtable			
+0029C2D0	88	4	create	627	bosses	high	class 0078CE94: create	src/game/behavior/zeta_behaviors.h	registrations	
+0029C328	284	168	fields	627	bosses	high	class 0078CE94: fields	src/game/behavior/zeta_behaviors.cpp CZetaNumAttacksOnCurrentSurfaceCondition::declare	registrations	
+0029C444	252	28		627	bosses	high	file 627: between 0029C328 and 0029C540	src/game/behavior/zeta_behaviors.cpp CZetaNumAttacksOnCurrentSurfaceCondition::holds	zeta_behaviors zeta_climbs_in_play	
+0029C540	36	4		627	bosses	high	class 0078CE94: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0029C564	88	8	create	250	enemies	high	class 0077F424: create			
 0029C5BC	148	80	fields	250	enemies	high	class 0077F424: fields			
 0029C650	220	8		250	enemies	high	file 250: between 0029C5BC and 0029C72C			
 0029C72C	16			250	enemies	high	class 0077F424: vtable			
-0029C73C	88	8	create	628	bosses	high	class 0078CF20: create			
-0029C794	176	96	fields	628	bosses	high	class 0078CF20: fields			
-0029C844	304	28		628	bosses	high	file 628: between 0029C794 and 0029C974			
-0029C974	16			628	bosses	high	class 0078CF20: vtable			
+0029C73C	88	8	create	628	bosses	high	class 0078CF20: create	src/game/behavior/zeta_behaviors.h	registrations	
+0029C794	176	96	fields	628	bosses	high	class 0078CF20: fields	src/game/behavior/zeta_behaviors.cpp CZetaTimeWithoutAttackingOnCurrentSurfaceCondition::declare	registrations	
+0029C844	304	28		628	bosses	high	file 628: between 0029C794 and 0029C974	src/game/behavior/zeta_behaviors.cpp CZetaTimeWithoutAttackingOnCurrentSurfaceCondition::holds	zeta_behaviors zeta_climbs_in_play	
+0029C974	16			628	bosses	high	class 0078CF20: vtable	src/game/behavior/zeta_behaviors.h	registrations	
 0029C984	64	4	create	263	enemies	high	class 0077FB40: create			
 0029C9C4	4		fields	263	enemies	high	class 0077FB40: fields	src/game/behavior/behaviors.cpp CIsDead::declare	registrations	
 0029C9C8	44			263	enemies	high	file 263: between 0029C9C4 and 0029C9F4	src/game/behavior/behaviors.cpp CIsDead::holds	ai	
@@ -8664,7 +8664,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E7B58	800	60		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
 002E7E78	1116	56		302	bosses	high	file 302: reads its variable 0071F260	src/game/world/boss_ai.cpp CBossAIComponent::ask_for_fight	boss_fight	
 002E82D4	1020	432	fields	302	bosses	high	class 0078101C: fields	src/game/world/boss_ai.cpp CBossAIComponent::declare	registrations	
-002E86D0	4			302	bosses	high	file 302: between 002E82D4 and 002E86D4			
+002E86D0	4			302	bosses	high	file 302: between 002E82D4 and 002E86D4	src/game/world/boss_ai.h CBossAIComponent::pulled		
 002E86D4	240	12		302	bosses	high	file 302: reads its variable 0071F25C			
 002E87C4	8			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
 002E87CC	64	4		302	bosses	high	file 302: between 002E86D4 and 002E8D20			
@@ -8674,12 +8674,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E89BC	780	16		302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/world/boss_ai.cpp CBossAIComponent::recover	boss_fight	
 002E8CC8	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20			002E8CCC
 002E8CCC	76	4		302	bosses	high	file 302: between 002E86D4 and 002E8D20			
-002E8D18	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
+002E8D18	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/world/boss_ai.h CBossAIComponent::pull_begins		
 002E8D1C	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/world/ai_component.h CAIComponent::met_beam_burst		
 002E8D20	76	8		302	bosses	high	class 0078101C: accessor	src/game/world/boss_ai.cpp add_floor	plants_in_play	
 002E8D6C	64	4		302	bosses	high	class 0078101C: accessor	src/game/world/boss_ai.cpp CBossAIComponent::add_door_until_death	boss_fight	
 002E8DAC	132			302	bosses	high	file 302: between 002E8D6C and 002E8E60	src/game/world/boss_ai.cpp CBossAIComponent::target_in_arena	arachnus_ball arachnus_in_play	
-002E8E30	4			302	bosses	high	file 302: between 002E8D6C and 002E8E60			
+002E8E30	4			302	bosses	high	file 302: between 002E8D6C and 002E8E60	src/game/world/boss_ai.h CBossAIComponent::pull_ends		
 002E8E34	44	4		302	bosses	high	file 302: between 002E8D6C and 002E8E60			
 002E8E60	76	8		302	bosses	high	class 0078101C: accessor	src/game/world/boss_ai.cpp add_ceiling	plants_in_play	
 002E8EAC	260	12		302	bosses	high	file 302: between 002E8E60 and 002E941C	src/game/world/boss_ai.cpp CBossAIComponent::look_for_player	boss_fight	
@@ -8995,26 +8995,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FB8B8	16			767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
 002FB8C8	408	12		767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
 002FBA60	52	4			unknown	none	no evidence	src/game/world/zeta_ai.cpp CZetaAIComponent::attack_ended	zeta_ai	
-002FBA94	180	16		632	bosses	high	file 632: reads its variable 00743F1C			
+002FBA94	180	16		632	bosses	high	file 632: reads its variable 00743F1C	src/game/world/zeta_ai.cpp CZetaAIComponent::break_away	zeta_behaviors zeta_climbs_in_play	
 002FBB48	68	4	create	632	bosses	high	class 0078D328: create	src/game/world/zeta_ai.h	zeta_in_play	
 002FBB8C	264	12		632	bosses	high	file 632: reads its variable 00743F60	src/game/world/zeta_ai.cpp CZetaAIComponent::attack_begun		
-002FBC94	360	32		632	bosses	high	file 632: reads its variable 00743F44			
+002FBC94	360	32		632	bosses	high	file 632: reads its variable 00743F44	src/game/world/zeta_ai.cpp CZetaAIComponent::get_up	zeta_behaviors zeta_climbs_in_play	
 002FBDFC	244	12		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::renew	zeta_ai zeta_in_play	
 002FBEF0	84	44	fields	632	bosses	high	class 0078D328: fields	src/game/world/zeta_ai.h CZetaAIComponent::declare	registrations	
 002FBF44	260	8		632	bosses	high	file 632: reads its variable 0078D434	src/game/world/zeta_ai.cpp CZetaAIComponent::look_at_surface	zeta_ai zeta_in_play	
-002FC048	128	8		632	bosses	high	file 632: reads its variable 00743F38			
-002FC0C8	252	20		632	bosses	high	file 632: reads its variable 00743F18			
-002FC1C4	88			632	bosses	high	class 0078D328: vtable			
+002FC048	128	8		632	bosses	high	file 632: reads its variable 00743F38	src/game/world/zeta_ai.cpp CZetaAIComponent::action_ended	zeta_behaviors zeta_climbs_in_play	
+002FC0C8	252	20		632	bosses	high	file 632: reads its variable 00743F18	src/game/world/zeta_ai.cpp CZetaAIComponent::pulled	zeta_behaviors zeta_climbs_in_play	
+002FC1C4	88			632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::happened	zeta_behaviors zeta_climbs_in_play	
 002FC21C	1544	16		632	bosses	high	file 632: between 002FC1C4 and 002FC894	src/game/world/zeta_ai.cpp CZetaAIComponent::met_hit	zeta_ai zeta_in_play	
-002FC824	88	4		632	bosses	high	file 632: between 002FC1C4 and 002FC894			
+002FC824	88	4		632	bosses	high	file 632: between 002FC1C4 and 002FC894	src/game/world/zeta_ai.cpp CZetaAIComponent::step_grapple	zeta_behaviors zeta_climbs_in_play	
 002FC87C	24			632	bosses	high	file 632: between 002FC1C4 and 002FC894	src/game/world/zeta_ai.cpp CZetaAIComponent::order_attacks		
-002FC894	660	36		632	bosses	high	file 632: reads its variable 00743F20			
-002FCB28	44			632	bosses	high	file 632: between 002FC894 and 002FCBD4			
-002FCB54	104	8		632	bosses	high	file 632: between 002FC894 and 002FCBD4			
-002FCBBC	24	4		632	bosses	high	file 632: between 002FC894 and 002FCBD4			
+002FC894	660	36		632	bosses	high	file 632: reads its variable 00743F20	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_fall	zeta_behaviors zeta_climbs_in_play	
+002FCB28	44			632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
+002FCB54	104	8		632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::step_grapple	zeta_behaviors zeta_climbs_in_play	
+002FCBBC	24	4		632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
 002FCBD4	544	20		632	bosses	high	file 632: reads its variable 0078D348			
 002FCDF4	44	8		632	bosses	high	file 632: reads its variable 0078D434			
-002FCE20	200	24		632	bosses	high	file 632: reads its variable 00743F10			
+002FCE20	200	24		632	bosses	high	file 632: reads its variable 00743F10	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_pulled	zeta_behaviors zeta_climbs_in_play	
 002FCEE8	72	16		632	sdk	high	Thumb code: only the libraries have any			
 002FCF30	28	2		632	sdk	high	Thumb code: only the libraries have any			
 002FCF4C	16	6		632	sdk	high	Thumb code: only the libraries have any			
@@ -9065,7 +9065,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FDACE	34	2			sdk	high	Thumb code: only the libraries have any			
 002FDAF0	16			632	bosses	high	class 0078D388: vtable			
 002FDB00	4			632	bosses	high	class 0078D388: vtable			
-002FDB04	544	24		632	bosses	high	class 0078D328: vtable			
+002FDB04	544	24		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
 002FDD24	128	6		632	sdk	high	Thumb code: only the libraries have any			
 002FDDA4	20	6		632	sdk	high	Thumb code: only the libraries have any			
 002FDDB8	44			632	sdk	high	Thumb code: only the libraries have any			
@@ -9099,7 +9099,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FE2A0	40	6		632	sdk	high	Thumb code: only the libraries have any			
 002FE2C8	12	4		632	sdk	high	Thumb code: only the libraries have any			
 002FE2D4	8			632	sdk	high	makes a system call			
-002FE2DC	284	4		632	bosses	high	file 632: between 002FE12C and 002FE554			
+002FE2DC	284	4		632	bosses	high	file 632: between 002FE12C and 002FE554	src/game/world/zeta_ai.cpp CZetaAIComponent::pull_begins	zeta_behaviors zeta_climbs_in_play	
 002FE3F8	12	2		632	sdk	high	Thumb code: only the libraries have any			
 002FE404	66	20		632	sdk	high	Thumb code: only the libraries have any			
 002FE446	38	6		632	sdk	high	Thumb code: only the libraries have any			
@@ -9125,19 +9125,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FEA10	8			632	bosses	high	file 632: between 002FE878 and 002FEA48			
 002FEA18	40			632	sdk	high	Thumb code: only the libraries have any			
 002FEA40	8			632	sdk	high	Thumb code: only the libraries have any			
-002FEA48	348	20		632	bosses	high	file 632: reads its variable 00743F50			
+002FEA48	348	20		632	bosses	high	file 632: reads its variable 00743F50	src/game/world/zeta_ai.cpp CZetaAIComponent::pull_ends	zeta_behaviors zeta_climbs_in_play	
 002FEBA4	16	2			sdk	high	Thumb code: only the libraries have any			
 002FEBB4	92	4		1143	sdk	high	Thumb code: only the libraries have any			
 002FEC10	16				sdk	high	Thumb code: only the libraries have any			
 002FEC20	12	2			sdk	high	Thumb code: only the libraries have any			
 002FEC2C	32				bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
-002FEC4C	324	28		632	bosses	high	file 632: reads its variable 00743F58			
+002FEC4C	324	28		632	bosses	high	file 632: reads its variable 00743F58	src/game/world/zeta_ai.cpp CZetaAIComponent::end_exhaustion	zeta_behaviors zeta_climbs_in_play	
 002FED90	176			632	sdk	high	Thumb code: only the libraries have any			
 002FEE40	22			632	sdk	high	Thumb code: only the libraries have any			
 002FEE56	22			632	sdk	high	Thumb code: only the libraries have any			
 002FEE6C	40			632	bosses	high	file 632: between 002FEC4C and 002FF000			
 002FEE94	152			632	sdk	high	same code as A Link Between Worlds 00300180			
-002FEF2C	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
+002FEF2C	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::attacks_here	zeta_behaviors zeta_climbs_in_play	
 002FEF48	84	12		632	sdk	high	Thumb code: only the libraries have any			
 002FEF9C	44	8		632	sdk	high	Thumb code: only the libraries have any			
 002FEFC8	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
@@ -10213,12 +10213,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	enemy_movement samus_walks samus_walks_in_first_level	
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
-003455F4	64			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play	
+003455F4	64			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play zeta_behaviors zeta_climbs_in_play	
 00345634	856	20		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/movement.cpp CMovementComponent::turn_by_action	samus_walks samus_walks_in_first_level	
 0034598C	152	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/aim_component.cpp CAimComponent::side_of_motion	samus_aims_freely samus_aims_freely_in_first_level	
 00345A24	264	8		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345B2C	372	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
-00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play	
+00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play zeta_behaviors zeta_climbs_in_play	
 00345D44	112	8		886	engine	high	file 886: reads its variable 00799E0C			
 00345DB4	112			886	engine	high	file 886: between 00345D44 and 00345E24			
 00345E24	216	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
@@ -11715,7 +11715,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A56C0	4		fields	844	engine	high	class 00798B40: fields			
 003A56C4	16			844	engine	high	class 00798B40: vtable			
 003A56D4	276	32		844	engine	high	class 00798B40: vtable			
-003A57E8	104				samus	weak	related code 0.71, strength 2.5: callers, neighbors			
+003A57E8	104				samus	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/grapple_point.cpp CGrapplePointComponent::pull_begins	zeta_climbs_in_play	
 003A5850	140	12	create	685	samus	high	class 0078F710: create	src/game/world/grapple_point.h CGrapplePointComponent	registrations	
 003A58DC	136	8		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::pre_begin_play	grapple_in_play grapple_moves_in_play	
 003A5964	452	56		685	samus	high	file 685: reads its variable 0078F730	src/game/world/grapple_point.cpp CGrapplePointComponent::pull_ends	samus_pulls grapple_in_play grapple_moves grapple_moves_in_play	
@@ -18712,7 +18712,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ABADC	12	4	returns constant	112	graphics-engine	high	class 00779E28: vtable			
 005ABAE8	12	4	returns constant	113	graphics-engine	high	class 00779EA8: vtable			
 005ABAF4	12	4	returns constant	906	enemies	high	class 0079A9BC: vtable			
-005ABB00	8				enemies	weak	related code 0.83, strength 1.0: neighbors			
+005ABB00	8				enemies	weak	related code 0.83, strength 1.0: neighbors	src/game/world/boss_ai.h CBossAIComponent::is_grappled		
 005ABB08	8				unknown	none	no evidence			
 005ABB10	264	8			unknown	none	no evidence	src/game/world/boss_ai.cpp CBossAIComponent::was_found	boss_fight	
 005ABC18	12	4	returns constant		enemies	weak	related code 0.62, strength 1.1: shared data, neighbors			
@@ -18785,7 +18785,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ACA24	12				unknown	none	no evidence	src/game/world/usable_component.cpp CUsableComponent::usable_action	usables	
 005ACA30	8				world	weak	related code 1.00, strength 1.0: neighbors	src/game/world/usable_component.h CUsableComponent	usables	
 005ACA38	12	4	returns constant	767	world	high	class 00792D68: vtable			
-005ACA44	96				unknown	none	no evidence			
+005ACA44	96				unknown	none	no evidence	src/game/world/zeta_ai.h CZetaAIComponent::is_grappled	zeta_behaviors zeta_climbs_in_play	
 005ACAA4	64	8		632	bosses	high	file 632: reads its variable 00743F5C			
 005ACAE4	36			632	bosses	high	file 632: between 005ACAA4 and 005ACB08			
 005ACB08	12	4	returns constant	632	bosses	high	class 0078D388: vtable			
@@ -22381,8 +22381,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A67CC	264				world	likely	related code 0.87, strength 2.2: callers, neighbors	src/game/base/numbered_states.h ask		
 006A68D4	4				world	weak	related code 0.67, strength 1.0: neighbors			
 006A68D8	4				bosses	weak	related code 0.67, strength 1.0: neighbors			
-006A68DC	244				bosses	likely	related code 0.96, strength 2.6: callers			
-006A69D0	372				bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
+006A68DC	244				bosses	likely	related code 0.96, strength 2.6: callers	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
+006A69D0	372				bosses	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/zeta_ai.cpp CZetaAIComponent::step_grapple	zeta_behaviors zeta_climbs_in_play	
 006A6B44	4				bosses	weak	related code 1.00, strength 1.5: neighbors			
 006A6B48	4				bosses	weak	related code 1.00, strength 1.5: neighbors			
 006A6B4C	244				bosses	likely	related code 0.95, strength 2.3: callers			

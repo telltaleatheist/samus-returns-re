@@ -1,6 +1,7 @@
 #include "game/world/zeta_ai.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <utility>
 
@@ -8,6 +9,7 @@
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
@@ -115,10 +117,140 @@ void CZetaAIComponent::declare(Declare<CZetaAIComponent>& d) { d.field<&CZetaAIC
 
 void CZetaAIComponent::renew() {
     CBossAIComponent::renew();
+    change(Grapple::kFree);
     mean(Means::kUsual);
     m_means_for = -1.0f;
     m_attacks_here = 0;
     m_since_attack_here = 0;
+    m_fires_up = false, m_fires_up_for = 0;
+    listen_to(nullptr);
+}
+
+void CZetaAIComponent::listen_to(CAnimationComponent* animation) {
+    if (auto* const last = static_cast<CAnimationComponent*>(m_listened.get())) last->stop_listening(*this);
+    m_listened.clear();
+    if (!animation) return;
+    m_listened = ObjectRef(animation);
+    animation->listen(*this);
+}
+
+void CZetaAIComponent::change(Grapple to) {
+    if (m_grapple == to) return;
+    if (m_grapple == Grapple::kIsPulled) {           // @ 0x002FCB28
+        const CEntity* const her = m_puller.get();
+        if (auto* const samus = her ? dynamic_cast<CSamusMovement*>(her->way(Way::kSamusMovement)) : nullptr) samus->let_go_of_grapple(true);
+    }
+    m_grapple = to;
+    if (to == Grapple::kIsPulled) begin_pulled();
+    if (to == Grapple::kFalls) begin_fall();
+    if (to == Grapple::kLies) m_grapple_seconds = 3;   // @ 0x002FCBBC
+}
+
+void CZetaAIComponent::happened(int16_t kind, NamedValues* arguments) {
+    CBossAIComponent::happened(kind, arguments);
+    if (kind == 73 && m_grapple == Grapple::kIsPulled) change(Grapple::kFree);
+}
+
+void CZetaAIComponent::pull_begins(CEntity& her) {
+    m_puller = EntityHandle(&her);
+    change(Grapple::kIsPulled);
+}
+
+void CZetaAIComponent::begin_pulled() {
+    if (CAnimationComponent* const animation = animation_of(*entity)) {
+        if (const Action* const now = animation->action_in("FullBody")) m_action_before = now->name;   // FIX (A): the original reads through null without one
+        animation->play(StringId("yankinit"), -1.0f, kOnlyAfter);
+    }
+    m_grapple_seconds = 5;
+    m_is_dragged = false, m_dragged_for = 0;
+}
+
+void CZetaAIComponent::break_away(bool late) const {
+    if (CAnimationComponent* const animation = animation_of(*entity)) animation->play_named(StringId("yankbreak"), -1.0f, false, late ? 16 : 0, true);
+}
+
+void CZetaAIComponent::pulled(CEntity&, int32_t stage, int32_t before) {
+    CAnimationComponent* const animation = animation_of(*entity);
+    if (stage != 0) {
+        if (before != 0) return;
+        if (animation) animation->play(StringId("yankdrag"));
+        m_is_dragged = true, m_dragged_for = 0;
+    } else if (plane::whole(m_dragged_for) >= plane::whole(0.2f)) {
+        m_grapple_seconds = -1.0f;
+        break_away(false);
+    } else {
+        m_is_dragged = false, m_dragged_for = 0;
+        if (animation) animation->play(StringId("yank"));
+    }
+}
+
+void CZetaAIComponent::pull_ends(CEntity&, bool finished) {
+    if (is_dead(entity) || m_grapple != Grapple::kIsPulled) return;
+    if (finished) {
+        end_exhaustion();
+        return change(Grapple::kFalls);
+    }
+    m_is_dragged = false, m_dragged_for = 0;
+    if (CAnimationComponent* const animation = animation_of(*entity)) animation->play(StringId("exhaustedfirearcinit"), -1.0f, kOnlyAfter);
+    if (!m_fires_up) m_fires_up = true, m_fires_up_for = 0;
+    change(Grapple::kFree);
+}
+
+void CZetaAIComponent::end_exhaustion() {
+    if (m_grapple != Grapple::kFree) {
+        break_away(true);
+        change(Grapple::kFree);
+    } else if (CAnimationComponent* const animation = animation_of(*entity)) {
+        if (action_goes_on(*entity, StringId("exhausted"))) animation->play(StringId("attackbouncingfireend"), -1.0f, kOnlyAfter);
+        else if (action_goes_on(*entity, StringId("exhaustedfirearc"))) animation->play(StringId("exhaustedfirearcend"), -1.0f, kOnlyAfter);
+    }
+    m_fires_up = false, m_fires_up_for = 0;
+}
+
+void CZetaAIComponent::begin_fall() {
+    constexpr float kBehind = 200, kNear = 500, kDown = -2500;
+    const auto sign = [](float x) { return float((x > 0) - (x < 0)); };
+    CAnimationComponent* const animation = animation_of(*entity);
+    if (animation) animation->play(StringId("yankfallinit"), -1.0f, kOnlyAfter);
+    auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    const CEntity* const her = target_of(*entity);
+    if (moves && her) {                              // FIX (A): the original reads through null without them
+        const float off = canonical(her->place.place().x - canonical(entity->place.place().x - canonical(sign(moves->look.x) * kBehind)));
+        moves->set_speed({plane::whole(std::fabs(off)) <= plane::whole(kNear) ? canonical(sign(off) * -kBehind) : 0.0f, kDown, 0});
+    }
+    listen_to(animation);
+}
+
+bool CZetaAIComponent::action_ended(const Action& ended) {
+    static const StringId kLeft("yankfallendleft"), kRight("yankfallendright");
+    if (!(ended.name == kLeft) && !(ended.name == kRight)) return true;
+    change(Grapple::kLies);
+    return false;
+}
+
+void CZetaAIComponent::step_grapple(float delta) {
+    if (m_grapple == Grapple::kIsPulled) {
+        if (m_is_dragged) m_dragged_for = canonical(m_dragged_for + delta);
+        if (!(m_grapple_seconds > 0)) return;
+        m_grapple_seconds = canonical(m_grapple_seconds - delta);
+        if (!m_is_dragged && m_grapple_seconds <= 0) break_away(false);
+    } else if (m_grapple == Grapple::kLies) {
+        if (!(m_grapple_seconds > 0) || is_dead(entity)) return;
+        m_grapple_seconds = canonical(m_grapple_seconds - delta);
+        if (m_grapple_seconds <= 0) get_up();
+    }
+}
+
+void CZetaAIComponent::get_up() {
+    if (CAnimationComponent* const animation = animation_of(*entity); animation && entity->way(Way::kLife) && !is_dead(entity)) {
+        const CEntity* const her = target_of(*entity);
+        const bool is_ahead = !her || canonical(entity->place.matrix().rows[0][2] * canonical(her->place.place().x - entity->place.place().x)) >= 0;
+        const char* name = "";
+        if (action_goes_on(*entity, StringId("stunleft"))) name = is_ahead ? "attackrecoveryleft" : "attackrecoveryleftback";
+        else if (action_goes_on(*entity, StringId("stunright"))) name = is_ahead ? "attackrecoveryright" : "attackrecoveryrightback";
+        animation->play(StringId(name), -1.0f, kOnlyAfter);
+    }
+    change(Grapple::kFree);
 }
 
 void CZetaAIComponent::write_chances(const float (&four)[4]) {
@@ -174,6 +306,11 @@ void CZetaAIComponent::look_at_surface(float delta) {
     m_since_attack_here = counts ? canonical(m_since_attack_here + delta) : 0;
 }
 
+int32_t CZetaAIComponent::attacks_here() {
+    look_at_surface(0);
+    return m_attacks_here;
+}
+
 void CZetaAIComponent::attack_begun(const CAttack& attack) {
     CBossAIComponent::attack_begun(attack);
     look_at_surface(0);
@@ -196,6 +333,11 @@ void CZetaAIComponent::hold_ends() {
 
 void CZetaAIComponent::step(float delta) {
     CBossAIComponent::step(delta);
+    if (m_fires_up) {
+        m_fires_up_for = canonical(m_fires_up_for + delta);
+        if (plane::whole(m_fires_up_for) > plane::whole(3.0f)) end_exhaustion();
+    }
+    step_grapple(delta);
     look_at_surface(delta);
     if (m_means_for > 0) {
         m_means_for = canonical(m_means_for - delta);

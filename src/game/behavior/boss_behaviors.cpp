@@ -11,6 +11,7 @@ namespace msr::game {
 constinit CClass CIsInsideSpawnPointShapeCondition::s_class = a_class<CIsInsideSpawnPointShapeCondition, CBaseCondition>("CIsInsideSpawnPointShapeCondition");
 constinit CClass CIsInCombatCondition::s_class = a_class<CIsInCombatCondition, CBaseCondition>("CIsInCombatCondition");
 constinit CClass CIsInGrab::s_class = a_class<CIsInGrab, CBaseCondition>("CIsInGrab");
+constinit CClass CIsGrappled::s_class = a_class<CIsGrappled, CBaseCondition>("CIsGrappled");
 constinit CClass CFollowIdlePathAction::s_class = a_class<CFollowIdlePathAction, CFollowPathAction>("CFollowIdlePathAction");
 constinit CClass CAlphaHasMultiLayerArenaCondition::s_class = a_class<CAlphaHasMultiLayerArenaCondition, CBaseCondition>("CAlphaHasMultiLayerArenaCondition");
 constinit CClass CAlphaCheckMultiLayerChangeAction::s_class = a_class<CAlphaCheckMultiLayerChangeAction, CBaseAction>("CAlphaCheckMultiLayerChangeAction");
@@ -28,6 +29,11 @@ bool CIsInsideSpawnPointShapeCondition::holds() const {
 bool CIsInCombatCondition::holds() const {
     const auto* const boss = dynamic_cast<const CBossAIComponent*>(ai_of(m_entity));
     return boss && boss->m_fights;
+}
+
+bool CIsGrappled::holds() const {
+    const auto* const boss = dynamic_cast<const CBossAIComponent*>(ai_of(m_entity));
+    return boss && boss->is_grappled();
 }
 
 bool CAlphaHasMultiLayerArenaCondition::holds() const {

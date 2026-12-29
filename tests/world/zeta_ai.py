@@ -6,7 +6,7 @@ the others come to (0x2FF808 with 0x2FC21C), what her armor answers (0x5C05E4), 
 0x2FE554 and 0x2FCF5C; 0x2FBDFC, 0x2FE12C, 0x2FFFE8, 0x2FBA60), and when it jumps back from her. Places, times, hits and what its action says are drawn; NaN are among them where a place or a time is compared.
 
 Stood in for: as in `alpha_ai`, and what an action says (0x5B33F8), whether it is over (0x5B37F8) and its start (0x1E1FF8), what a boss does at each step and as it is renewed (0x2E941C, 0x2E7284),
-and the writing of a number for the tree (0x1DB444, 0x1BF92C). Not run, as ours leaves it out: the Grapple Beam's hold (0x6A69D0, 0x6A68DC) and its balls of fire (0x2FE878).
+and the writing of a number for the tree (0x1DB444, 0x1BF92C). Not run: the Grapple Beam's hold (0x6A69D0, 0x6A68DC), which is in `zeta_behaviors`; and, as ours leaves it out, its balls of fire (0x2FE878).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os

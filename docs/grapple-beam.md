@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, that she pulls a block off the wall with it, and that she pulls one along. Not in it yet: what creatures do as she pulls at them.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, that she pulls a block off the wall with it, that she pulls one along, and that a creature hears of it as she pulls at it.
 
 ## What it takes hold of
 
@@ -101,7 +101,7 @@ With a point of the kinds Movable, PullOff or AI she pulls. If her feet are on t
 - **It ends before that** (0x34B740) as the button is let go, or her action is another: then she plays "relaxshot", or falls, no faster to the side than twice what she runs in the air. So it does as she dies (0x2CC310) or leaves the level.
 - An action's event 42 names one to play as she stands so, unless L is held (0x436B24).
 
-A point with the tag "Ignore Grapple Pull" in its action isn't dragged. Left out: what a creature does as she pulls at it (0x3A57E8).
+A point with the tag "Ignore Grapple Pull" in its action isn't dragged. A creature with a point of its own, of the kind for that, is told as she begins, as her action comes to another stage, and as it ends (0x3A57E8, 0x3A5B8C, 0x3A5964); what comes of it is the creature's own: [zeta.md](zeta.md), "When the Grapple Beam holds it".
 
 ## A gun that comes by itself
 
