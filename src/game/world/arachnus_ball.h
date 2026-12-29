@@ -163,7 +163,7 @@ class CArachnusBallAIComponent : public CBossAIComponent {
     void came_from_point() override;                                 // @ 0x003C3ABC
     HitResult met_hit(Hit& hit) override;                            // @ 0x003C36B8
     void happened(int16_t kind, NamedValues* arguments) override;    // of an action: 92, he gets on his feet; 193, he hits a wall. @ 0x003C3348
-    void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset); }   // @ 0x003C33C0
+    void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset, 2, 3); }   // @ 0x003C33C0
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005BEED8, 0x005BEEE0
 
     bool goes_by_motion_speed() const override { return true; }      // @ 0x005BEED0

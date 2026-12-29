@@ -53,7 +53,7 @@ class CArachnusAIComponent : public CBossAIComponent {
     void happened(int16_t kind, NamedValues* arguments) override;    // of an action: 92, he is the ball; 98, Samus turns to him; 189, the Spring Ball falls. @ 0x0037D4F8
     HitResult met_hit(Hit& hit) override;                            // @ 0x0037E8E4
     void attack_ended(const CAttack* attack) override;               // @ 0x0037D278
-    void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset); }   // @ 0x0037DA10
+    void order_attacks(AttackAsked& asked, int32_t preset, bool) const override { order_varied(asked, preset, 2, 3); }   // @ 0x0037DA10
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005B89F0, 0x005B89F8
     void hold_ends() override {}                                     // @ 0x0037EDD4
     void died(const Hit& hit) override;                              // @ 0x0037DE10

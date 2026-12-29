@@ -233,8 +233,8 @@ class CAIComponent : public CComponent {
     // Puts first the one that comes next, by chance; by_distance: then those last whose distance is wrong. vtable +0x124.
     // Left out: a boss's own, which prefers one attack to others (0x002584E4, in the vtable at 0x006D0758). @ 0x00258794
     virtual void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const;
-    // Another order: by chance alone, without the one that it made last; and first the one that it didn't make for the longest time, by its settings. @ 0x005A1DA8, there with 1 and 4 for these numbers
-    void order_varied(AttackAsked& asked, int32_t preset) const;
+    // Another order: by chance alone, without one that was each of its last `in_a_row`; and first one that isn't among so many of the last ones as its settings say, or else `left_out`. @ 0x005A1DA8
+    void order_varied(AttackAsked& asked, int32_t preset, uint32_t in_a_row, uint32_t left_out) const;
     CAttack* choose_attack(AttackAsked& asked, bool by_distance) const;   // of those that may begin; null without one. @ 0x00256CC4
     // The attack that it chose isn't to come any more. vtable +0x98. @ 0x00256B58
     virtual void let_attack_go();

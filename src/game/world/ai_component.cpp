@@ -400,14 +400,15 @@ void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_dis
 }
 
 // FIX (A): an attack without settings counts as one with nothing in them; the original reads through null.
-void CAIComponent::order_varied(AttackAsked& asked, int32_t preset) const {
-    constexpr uint32_t kLeftOut = 4;
+void CAIComponent::order_varied(AttackAsked& asked, int32_t preset, uint32_t in_a_row, uint32_t left_out) const {
     List<CAttack*>& may = asked.m_may;
     if (!asked.m_own || may.size() < 2) return;
     draw_first(asked, preset);
     const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
     const auto made = [&](uint32_t ago) { return asked.m_done->begin()[done - 1 - ago].m_attack; };
-    if (done)
+    uint32_t same = 0;
+    while (same < done && same < in_a_row && made(same) == made(0)) ++same;
+    if (same && same == in_a_row)
         if (CAttack** const at = std::find(may.begin(), may.end(), made(0)); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
     for (CAttack** each = may.begin(); each != may.end(); ++each) {
         const CCharClassAttack* const its = (*each)->m_its;
@@ -416,7 +417,7 @@ void CAIComponent::order_varied(AttackAsked& asked, int32_t preset) const {
             const CAttack* const other = made(ago);
             if (other == *each || (its && other->m_its && !other->m_its->m_alike.empty() && other->m_its->m_alike == its->m_alike)) break;
         }
-        if (ago < (its && its->m_left_out > 0 ? uint32_t(its->m_left_out) : kLeftOut)) continue;
+        if (ago < (its && its->m_left_out > 0 ? uint32_t(its->m_left_out) : left_out)) continue;
         std::rotate(may.begin(), each, each + 1);
         return;
     }

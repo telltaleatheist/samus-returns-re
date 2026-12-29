@@ -830,7 +830,7 @@ void CGammaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) 
             if (!first && has(*each)) first = each;
         if (first) asked.m_may.clear(), asked.m_may.append(const_cast<CAttack*>(first));
     }
-    order_varied(asked, preset);
+    order_varied(asked, preset, 1, 4);
 }
 
 HitResult CGammaAttackComponent::hurt(CEntity& who, Hit& hit, Collider* theirs) {

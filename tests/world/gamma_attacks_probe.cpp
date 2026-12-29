@@ -31,6 +31,8 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/arachnus.h"
+#include "game/world/arachnus_ball.h"
 #include "game/world/gamma_ai.h"
 #include "game/world/gamma_movement.h"
 #include "game/world/grab_component.h"
@@ -217,7 +219,10 @@ int main() {
             const std::vector<Pair> all = pairs(*now);
             for (uint32_t i = 0; i < all.size(); ++i)
                 if (mask >> i & 1) asked.m_may.append(all[i].attack);
-            now->ai.order_attacks(asked, 0, false);
+            static const CArachnusAIComponent arachnus;                      // these two order theirs in the same way, with other numbers
+            static const CArachnusBallAIComponent ball;
+            const CAIComponent* const whose[] = {&now->ai, &arachnus, &ball};
+            whose[in.next()]->order_attacks(asked, 0, false);
             std::string order;
             for (const CAttack* const each : asked.m_may) order += "0123456789abcdef"[std::ranges::find(all, each, &Pair::attack) - all.begin()];
             std::printf("order %s of %u drawn %zu\n", order.empty() ? "-" : order.c_str(), asked.m_may.size(), 1 - drawn.size());
