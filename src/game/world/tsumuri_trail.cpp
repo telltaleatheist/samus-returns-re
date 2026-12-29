@@ -38,32 +38,6 @@ constexpr uint32_t kOnlyAfter = 1;                  // once the action at play i
 
 CTsumuriAIComponent* tsumuri_of(const CEntity* entity) { return entity ? dynamic_cast<CTsumuriAIComponent*>(entity->way(Way::kAI)) : nullptr; }
 
-// Its path goes on for that long from where it is, the way it looks, or for a length below 0 the other way.
-bool path_goes_on(const CEntity& own, float length) {
-    const auto* const moves = dynamic_cast<const CEnemyMovement*>(own.way(Way::kMovement));
-    const auto* const ai = dynamic_cast<const CAIComponent*>(own.way(Way::kAI));
-    if (!moves || !ai || !moves->kept_touch.m_collider || !ai->m_path_is_limited || ai->m_path.lines() == 0) return false;
-    const GroundPath& path = ai->m_path;
-    if (path.m_closed) return true;
-    const bool onward = moves->walk.goes_onward() != (length < 0);
-    length = std::fabs(length);
-    float share;
-    Vector2 at{0, 0};
-    const int32_t begins = path.nearest(plane::xy(own.place.place()), &share, &at);
-    if (begins < 0) return false;
-    const auto far = [](const Vector2& way) { return canonical(std::sqrt(plane::dot(way, way))); };
-    uint32_t number = uint32_t(begins);
-    const GroundPath::Line first = path.line(number);
-    length = canonical(length - far(plane::minus(onward ? first.to : first.from, at)));
-    while (!(length <= 0)) {
-        if (onward ? number + 1 >= path.lines() : number == 0) return false;
-        number += onward ? 1 : -1;
-        const GroundPath::Line line = path.line(number);
-        length = canonical(length - far(plane::minus(line.to, line.from)));
-    }
-    return true;
-}
-
 }  // namespace
 
 void CTsumuriAcidDroolAttack::draw_wait() { m_waits = canonical(0.1f + canonical(canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) * 0.4f)); }
@@ -92,11 +66,15 @@ bool CTsumuriAcidDroolAttack::has_trail() const {
 
 bool CTsumuriAcidDroolAttack::turns() const { return m_entity && action_has(*m_entity, "Turn"); }
 
+// Whether its path goes on for long enough, 0x005E27FC does.
 bool CTsumuriAcidDroolAttack::has_room() const {
     if (!m_entity || !m_its_drool) return false;     // FIX (A): without its settings the original reads through null
     const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
     const bool ahead = ai && 0 <= ai->path_distance(false, true);
-    return path_goes_on(*m_entity, ahead ? -m_its_drool->m_length : m_its_drool->m_length);
+    const auto* const moves = dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kMovement));
+    if (!moves || !ai || !moves->kept_touch.m_collider || !ai->m_path_is_limited || ai->m_path.lines() == 0) return false;
+    Vector3 there;
+    return ai->m_path.m_closed || place_on_path(ahead ? -m_its_drool->m_length : m_its_drool->m_length, &there);
 }
 
 bool CTsumuriAcidDroolAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {

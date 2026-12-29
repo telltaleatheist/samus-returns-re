@@ -129,7 +129,7 @@ void CFrozenComponent::pre_begin_play() {
         break;
     }
     const CAnimationComponent* const its = animation_of(*entity);
-    if (const Action* const thaws = its ? its->find_action(StringId(kFullBody), StringId("unfreeze"), false) : nullptr) m_thaw_seconds = thaws->seconds;
+    if (const Action* const thaws = its ? its->find_action(StringId(kFullBody), m_thaw_action, false) : nullptr) m_thaw_seconds = thaws->seconds;
     keep_extra_color();
 }
 
@@ -236,11 +236,11 @@ void CFrozenComponent::set_state(State to, bool again) {
     if (to == State::kNot) show(Shade::kUsual);
     switch (to) {
         case State::kNot: return thaw();
-        case State::kThaws: return play(*entity, "unfreeze");
+        case State::kThaws: return play(*entity, m_thaw_action.c_str());
         case State::kGoesToPieces: return go_to_pieces();
         case State::kFrozen:
         case State::kCharged:
-        case State::kThawsAtOnce: play(*entity, "frozen"); break;
+        case State::kThawsAtOnce: play(*entity, m_action.c_str()); break;
         case State::kInFrame:
         case State::kChargedInFrame:
             if (CAnimationComponent* const its = animation_of(*entity)) its->hold(true);
@@ -287,7 +287,7 @@ void CFrozenComponent::step(float delta) {
         case State::kThaws: {
             place_ice(0);
             const CAnimationComponent* const animation = animation_of(*entity);
-            if (!animation || !animation->m_tree || !plays_action(*entity, "unfreeze") || animation->is_over()) set_state(State::kNot, false);
+            if (!animation || !animation->m_tree || !plays_action(*entity, m_thaw_action.c_str()) || animation->is_over()) set_state(State::kNot, false);
             break;
         }
         case State::kFrozen: {

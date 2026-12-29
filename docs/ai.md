@@ -108,6 +108,14 @@ A creature whose settings' +0x99 is 2 goes along walls and ceilings as well as f
 The nodes of the moheek's tree are in `path_behaviors.h` and `value_behaviors.h`. It walks to the end of its path, turns (`CTurnAction`, the action "turn180") and walks back. If Samus has been within reach for 0.8 seconds, no more than 550 off along the path, and nothing is between them, it turns to her
 and comes. When it can it rams her: [attacks.md](attacks.md), "The moheek's ram". A hit makes it look to her, if none came in the 1.5 seconds before; it follows her then for a time.
 
+## The ramulken
+
+It (0x78A208, `src/game/world/ramulken_ai.h`) goes to and fro along ground, walls and ceilings, as the moheek of the walls does, with the same nodes. When Samus is within its reach it rolls up and [rushes at her](attacks.md#the-ramulkens-rush-0x78a0f0).
+
+- **Its shell** (0x386364): only a hit on its collider of the kind "body", its soft side, hurts it. Elsewhere a missile, a Super Missile, a Power Bomb, the Beam Burst, the Plasma Beam and the Lightning Armor get through, and nothing else, but for a charged shot while its action has the tag "Crazy". A frozen one is hurt anywhere. The Spider Ball's impulse beats it at once, by a setting (+0x98) that is on unless something turns it off.
+- **A bomb** that it meets in its rush ends that, and does it no harm.
+- **A blow that throws it back** (0x386114) has its navigation told to a place 500 to the player's side.
+
 ## The gravitt
 
 It follows the ground, and is seen from the side ([enemy-movement.md](enemy-movement.md), "Seen from the side"). Its tree has it lie in the ground at a place of its own, and come out by the action that the value `sSpawnAnim` names once Samus is no more than 700 off and not below it.
@@ -316,5 +324,6 @@ ground; missiles kill it. `gotos`: the nodes of the gravitt's, the chute leech's
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
 `autrack`: the shot with all that it asks for, step by step, with drawn places, walls, times and a drawn screen, and the answers to a blow and to the armor. `autrack_in_play`: the game itself in Area 3: it opens, aims, charges, fires and hurts her, closes without her, and missiles beat it.
+`ramulkens`: its settings, when it may rush, the rush step by step, also with several in one attack, and the answers to hits and blows, with drawn paths, places and settings. `ramulken_in_play`: the game itself in Area 3: one goes over ground, wall and ceiling, rushes at Samus and hurts her; its shell keeps a beam off and its belly doesn't; a bomb stops it, ice holds it as a ball, and missiles beat it.
 `glowfly`: what is told above of the glowfly but its wave, its light and its bomb's touch, on drawn paths, with drawn places, times and actions. `glowfly_in_play`: the game itself in Area 2: it runs from hole to hole, bursts at Samus and hurts her, freezes and thaws, takes the other hole once a bomb has opened the floor, and behind it she gets to the tank.
 `blocking_plant`: what a hit does to the plant, that its death is kept, and how it comes back, with drawn names and values on the board. `blocking_plant_in_play`: the game itself in Area 2: the ball can't pass it, only the Beam Burst's hits get through, its place is free then, a bomb opens the rock to the tank, and it is still dead when the level is entered again.

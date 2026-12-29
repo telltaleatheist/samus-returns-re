@@ -24,6 +24,8 @@ A hornoad and a gullugg: 10 and 1.5 by the code; the game's own tunables say 10 
 
 After a charged shot it is in state 3 or 6 for the difference between the two times, then goes on as after a plain one. Another plain shot begins the time anew, but not while a charged one's difference lasts.
 
+**A ramulken in its rush** (0x36DAA8) has "frozenball" and "unfreezeball" in place of "frozen" and "unfreeze"; the part keeps both names (+0x30, +0x34), and the rush puts them back when it ends (0x36D718). It ends a few steps into "unfreezeball", whose tag "Attack" ends there. The part asks whether the action of its present name still plays, so the ramulken moves again at once.
+
 ## The states (+0x44)
 
 | State | What happens | What follows |

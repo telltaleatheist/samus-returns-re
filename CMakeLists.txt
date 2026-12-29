@@ -378,6 +378,7 @@ add_library(msr_game STATIC
   src/game/world/fx_component.cpp
   src/game/world/power_up_life.cpp
   src/game/world/projectile_movement.cpp
+  src/game/world/ramulken_ai.cpp
   src/game/world/samus_model.cpp
   src/game/world/samus_grapple.cpp
   src/game/world/samus_swing.cpp
@@ -909,6 +910,9 @@ target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
 add_executable(gravitt_in_play_probe EXCLUDE_FROM_ALL tests/world/gravitt_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gravitt_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
+add_executable(ramulken_in_play_probe EXCLUDE_FROM_ALL tests/world/ramulken_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(ramulken_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(ramulken_in_play_probe PRIVATE tests/graphics)
 add_executable(moto_in_play_probe EXCLUDE_FROM_ALL tests/world/moto_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(moto_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(moto_in_play_probe PRIVATE tests/graphics)
@@ -1127,6 +1131,8 @@ add_executable(autrack_probe EXCLUDE_FROM_ALL tests/world/autrack_probe.cpp)
 target_link_libraries(autrack_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
+add_executable(ramulkens_probe EXCLUDE_FROM_ALL tests/world/ramulkens_probe.cpp)
+target_link_libraries(ramulkens_probe PRIVATE msr_game)
 add_executable(motos_probe EXCLUDE_FROM_ALL tests/world/motos_probe.cpp)
 target_link_libraries(motos_probe PRIVATE msr_game)
 add_executable(tsumuri_probe EXCLUDE_FROM_ALL tests/world/tsumuri_probe.cpp)

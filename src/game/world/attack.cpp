@@ -139,4 +139,33 @@ bool CAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     return m_its->m_sight == Sight::kNone || !target || ai_of(*asked.m_own)->sees(m_its->m_sight, m_its->m_line);
 }
 
+bool CAttack::place_on_path(float length, Vector3* there) const {
+    const auto* const moves = m_entity ? dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kMovement)) : nullptr;
+    const CAIComponent* const ai = m_entity ? ai_of(*m_entity) : nullptr;
+    if (!moves || !ai || ai->m_path.lines() == 0) return false;
+    const GroundPath& path = ai->m_path;
+    const bool onward = moves->walk.goes_onward() != (length < 0);
+    length = std::fabs(length);
+    float share;
+    Vector2 at{0, 0};
+    const int32_t begins = path.nearest(plane::xy(m_entity->place.place()), &share, &at);
+    if (begins < 0) return false;
+    const auto far = [](const Vector2& way) { return canonical(std::sqrt(plane::dot(way, way))); };
+    uint32_t number = uint32_t(begins);
+    GroundPath::Line line = path.line(number);
+    length = canonical(length - far(plane::minus(onward ? line.to : line.from, at)));
+    while (!(length <= 0)) {
+        const uint32_t last = path.lines() - 1;
+        if (!path.m_closed && number == (onward ? last : 0)) return false;
+        number = onward ? (number == last ? 0 : number + 1) : number == 0 ? last : number - 1;
+        line = path.line(number);
+        length = canonical(length - far(plane::minus(line.to, line.from)));
+    }
+    float along = canonical(canonical(length / far(plane::minus(line.to, line.from))) + 1.0f);
+    if (!onward) along = canonical(1.0f - along);
+    const Vector2 way = plane::minus(line.to, line.from);
+    *there = {canonical(line.from.x + canonical(along * way.x)), canonical(line.from.y + canonical(along * way.y)), 0};
+    return true;
+}
+
 }  // namespace msr::game

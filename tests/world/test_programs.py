@@ -30,6 +30,7 @@ program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
 program("autrack_in_play", target="autrack_in_play_probe", needs=["MSR_DUMP"])
+program("ramulken_in_play", target="ramulken_in_play_probe", needs=["MSR_DUMP"])
 program("moto_in_play", target="moto_in_play_probe", needs=["MSR_DUMP"])
 program("chute_leech_in_play", target="chute_leech_in_play_probe", needs=["MSR_DUMP"])
 program("spider_ball_in_play", target="spider_ball_in_play_probe", needs=["MSR_DUMP"])
@@ -311,6 +312,9 @@ program("hornoad_spit", target="hornoad_spit_probe", script="tests/world/hornoad
 program("moheek_ram", target="moheek_ram_probe", script="tests/world/moheek_ram.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/hornoad_jump.py"])
+program("ramulkens", target="ramulkens_probe", script="tests/world/ramulkens.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
+               "tests/world/hornoad_jump.py", "tests/world/moheek_ram.py"])
 program("motos", target="motos_probe", script="tests/world/motos.py", needs=["MSR_CODE_BIN"], files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py"])
 program("tsumuri", target="tsumuri_probe", script="tests/world/tsumuri.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])

@@ -276,6 +276,20 @@ The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 - **Two numbers of its file do nothing:** `m_fTimeBetweenAttacks` is read by nobody, and `m_fPreparationTime` never gets to the attack, which prepares for the half second that the code gives it.
 - Her Screw Attack is no help against a flame: the hit is given the kind for that (0x4220FC).
 
+## The ramulken's rush (0x78A0F0)
+
+`ROLLING_RUSH`, `src/game/world/ramulken_ai.h`, over the moheek's ram, whose conditions hold here too. But:
+
+- **How far she may be** is as far as it rushes, `m_fAttackDistance`, and not what an action carries it (0x5B7054). Corners don't matter.
+- **Behind it** she counts too, once she has been within its reach for longer than `m_fMinTimeReachableBehind` (0x5B6E2C).
+- **After a blow** that threw it back it doesn't rush for `m_fTimeSinceLastMeleeCrazy` seconds, unless she is nearer than `m_fDistanceToOverrideMeleeTime`.
+
+It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the place that far along its path (0x5E293C) and tells its navigation to go there. **It is over** (0x36D7D0) once it has gone that far or is within 25 of the place, or when something stops its movement (0x36D0F8); then it plays "attackend". It doesn't stop at her. If its path ends sooner, the place is where it stands: so the rush would be over at the next step.
+
+**Several in one attack:** the code can have it turn and rush again, `m_iMaxAttacks` times. It turns (0x36D178, the action "attackturn") when it has gone `m_fMinDistanceAttacking` and is `m_fMinDistanceToTarget` past her, or when something stops it. The ramulken's file doesn't set the number, and by itself it is 1; its stronger kind's file, of later areas, does.
+
+**While it is rolled up** it freezes by other actions ([freezing.md](freezing.md), "How long").
+
 ## The autrack's shot (0x782C90)
 
 `ENERGYSHOT`, `src/game/world/autrack_ai.h`. It begins (0x5BEF80) when three of the middles of the creature's four sides are on the screen (0x1BE718 with 3) and **a line to her** is free: from the joint "DC_Shot" to her place, or else to the top of what can be hit of her, or else to its bottom (0x5BF00C).
@@ -352,4 +366,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame, the ramulken's rush and the autrack's shot: its list is empty, and no attack begins.

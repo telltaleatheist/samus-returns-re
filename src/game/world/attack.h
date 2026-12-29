@@ -5,6 +5,7 @@
 #include "game/base/list.h"
 #include "game/base/string_id.h"
 #include "game/math/vector2.h"
+#include "game/math/vector3.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -82,6 +83,9 @@ class CAttack : public CTypedObject {
 
     // The target, so far off for the least and for the most, isn't too near or too far. One that is chosen already and that something stopped may begin at any distance but too near.
     bool is_in_reach(const AttackAsked& asked, float near, float far) const;
+    // The place that far along its creature's path, the way that it goes, or for a length below 0 the other way. False, and nothing written, where the path ends sooner:
+    // the original writes a place past the end then, which nothing found reads. @ 0x005E293C
+    bool place_on_path(float length, Vector3* there) const;
 
     CEntity* m_entity = nullptr;                     // +0x08, whose it is
     const CCharClassAttack* m_its = nullptr;         // +0x0C, its settings

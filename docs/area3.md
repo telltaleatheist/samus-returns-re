@@ -38,7 +38,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 5 | **Metroid** `Alpha_002`, Evolved; the first **adamant gravitts** and **ramulkens** | [alpha.md](alpha.md) | it fights (tried) |
+| 5 | **Metroid** `Alpha_002`, Evolved; the first **adamant gravitts** and **ramulkens** | [alpha.md](alpha.md), [ai.md](ai.md#the-ramulken) | the Metroid and the ramulkens fight (tried) |
 | 6 | up a shaft to the elevator back to `s030_area3`; down it to **Metroid** `Gamma_001` | [gamma.md](gamma.md) | it fights (tried) |
 | 7 | **Metroid** `Gamma_002`, over water, which first waits in the wall; the Teleport Stations, two more save stations | [gamma.md](gamma.md) | not brought about in the tries |
 | 8 | up on the right: **Metroid** `Alpha_003`, Evolved | [alpha.md](alpha.md) | it fights (tried) |
@@ -59,7 +59,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | |
+| 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | the ramulkens work (one was tried in 3b) |
 | 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | | it was beaten, with Samus put before its door (tried) |
 | 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
@@ -99,7 +99,6 @@ When the special plate comes off, the level's script turns two models off, takes
 | **bees**, `beeswarm` | 2 in 3a, 1 in 3c, and those that blob throwers send | a swarm along a path; some of it leave it and fly at her | 0x78DA54, 0x78DC84 | 28.2 |
 | gunzoo | 1 in 3c, behind the Power Bomb door | by its settings: moves on a rail and fires a laser; armored | 0x7868C0, 0x786834, 0x78694C, 0x7867A8, 0x786708, 0x77E74C | 19.0 |
 | blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
-| ramulken | 25 in 3b, 17 in 3c | walks on walls too and rushes at her | 0x78A208, 0x78A17C, 0x78A0F0, 0x78A064 | 10.4 |
 | halzyn | 13 in 3a | flies along a path and stomps down on her; one side armored | 0x786B7C, 0x786AF0, 0x786A64, 0x7869D8 | 8.0 |
 | stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits. Ported: [attacks.md](attacks.md), "The stronger hornoad's spit" | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
 | fireball wallfire | 4 in 3c | sits in the wall and spits fireballs | 0x78C0E8, 0x78BFD0, 0x78BEB8, 0x78BDA0, 0x794450, 0x7943D0 | 8.5 |
@@ -107,7 +106,7 @@ When the special plate comes off, the level's script turns two models off, takes
 
 **Steps of their trees** that aren't ported: back to its path 0x77D9C4 (3.0) and to its end 0x77D608 (1.2), in one tree, by its other steps the halzyn's; to its middle 0x77D714 (1.8), in one of 3c; a wait of drawn length 0x77EA08 (0.6). Which creature each tree belongs to isn't looked up.
 
-**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)).
+**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)); the ramulken, 25 in 3b and 17 in 3c ([ai.md](ai.md#the-ramulken)).
 
 **Ported, and here again:** gullugg and its stronger kind, moheek, gravitt, drivel, tsumuri, mumbo, parabites, wallfire, blocking plant, rock icicle, glowfly.
 
@@ -126,11 +125,10 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 to 4, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, and the autrack, are done.
+Each row is one hand-in. Rows 1 to 5, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack and the ramulken, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 5 | the ramulken | 10 | 5 | |
 | 6 | the Beam Burst: the ability, the gun's three shots, its sounds | 8 | 5 | |
 | 7 | the black surface at the Beam Burst's statue, and its cutscene | | 3 | |
 | 8 | the bees | 28 | 8 | |

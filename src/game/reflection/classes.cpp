@@ -106,6 +106,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/power_up_life.h"
 #include "game/world/projectile_movement.h"
+#include "game/world/ramulken_ai.h"
 #include "game/world/recharge_components.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
@@ -454,6 +455,10 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassOmegaAIComponent::s_class,
         &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
         &game::CTunableCharClassQueenAIComponent::s_class,
+        &game::CCharClassRamulkenRushAttack::s_class,
+        &game::CRamulkenRushAttack::s_class,
+        &game::CCharClassRamulkenAIComponent::s_class,
+        &game::CRamulkenAIComponent::s_class,
         &game::CTunableCharClassRidleyAIComponent::s_class,
         &game::CCharClassRockIcicleAIComponent::s_class,
         &game::CRockIcicleAIComponent::s_class,

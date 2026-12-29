@@ -83,6 +83,8 @@ class CFrozenComponent : public CComponent {
 
     bool is_frozen() const { return m_state != State::kNot; }
 
+    StringId m_action{"frozen"};                     // +0x30, that it plays when it freezes; another while a ramulken is rolled up
+    StringId m_thaw_action{"unfreeze"};              // +0x34
     bool m_restores_action = false;                  // +0x38, thawed, it goes on where it was
     StringId m_action_before;                        // +0x3C
     float m_seconds_before = -1.0f;                  // +0x40, into that action
@@ -90,7 +92,7 @@ class CFrozenComponent : public CComponent {
     float m_for = 0;                                 // +0x48, seconds in that state
     HeldModel* m_ice[2]{};                           // +0x4C, the second one only after a charged shot
     // +0x54 not kept, 8 bytes: their passes, which their marks have
-    float m_thaw_seconds = 0;                        // +0x5C, of the action "unfreeze"
+    float m_thaw_seconds = 0;                        // +0x5C, of the action for it, as it was named when play began
     float m_seconds_charged = 0;                     // +0x60, that it is frozen after a charged shot
     float m_seconds = 0;                             // +0x64, after any other
     bool m_was_charged = false;                      // +0x68, the last shot
