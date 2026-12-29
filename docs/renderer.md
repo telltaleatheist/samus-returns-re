@@ -31,6 +31,9 @@ Rows count up from the lowest on the console and down from the top on the PC. A 
 
 A texture that the game made by drawing is told with `read_as_picture`. When a texture's bytes change, `texture_changed` has to say so; until then the first picture made of them is used.
 
+**Copies.** `copy_picture` keeps what the top screen shows so far in a texture that later draws read, and makes smaller ones of it ([graphics.md](graphics.md), "The finished picture"). The game names each by an address that stands for its bytes. They are made at the first use and
+kept. Copying is SDL's blit with linear filtering: at half the size that is the average of four points. **Not tried on Vulkan and Direct3D 12**, where nothing special is asked of them: blits, and textures that are drawn in and then read.
+
 ## The window
 
 `GameWindow` puts the two screens upright into one picture, the touch screen under the middle of the top one, and shows it as large as the window allows, with its proportions kept and black around it.

@@ -37,6 +37,22 @@ void set_world_fog_range(float start, float end) {
     if (WorldItemDrawer* const drawer = world()) drawer->set_fog(drawer->m_fog_color, start, end);
 }
 
+void tell_world_effect(EffectNumber which, const float (&value)[4]) {
+    if (WorldItemDrawer* const drawer = world()) drawer->tell_effect(which, value);
+}
+// The original also tells the top screen's overlay pass, whose drawer hears of nothing.
+void choose_picture_effect(PictureEffect which) {
+    if (!g_frame_drawing || g_frame_drawing->m_effect == which) return;
+    g_frame_drawing->m_effect = which;
+    if (which == PictureEffect::kNone) {
+        tell_world_effect(EffectNumber::kOn, {0, 0, 0, 0});
+        tell_world_effect(EffectNumber::kWhich, {0, 0, 0, 0});
+    } else {
+        tell_world_effect(EffectNumber::kOn, {1, 1, 1, 1});
+        tell_world_effect(EffectNumber::kWhich, {static_cast<float>(which), 0, 0, 0});
+    }
+}
+
 void step_player_light(float) {}
 void color_player_light(const float (&)[3][4]) {}
 void set_player_light_range(float, float) {}

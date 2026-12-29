@@ -87,6 +87,7 @@ struct Drawer {
     float m_view_height = 1.0f;                  // +0x8AE8
     float m_view_nearest = 0.0f;                 // +0x8AEC
     float m_view_farthest = 1.0f;                // +0x8AF0
+    // +0x8AF4 not kept, 12 bytes: what an effect lays over all, the one in use and one for each eye (PictureEffects has ours)
     float m_depth_color[4] = {};                 // +0x8B88, m_third_color as it was set; the last also stands in two of the rows
     Vector3 m_sky{0, 0, 0};                      // +0x8B98, for light at the corners
     Vector3 m_ground{0, 0, 0};                   // +0x8BA4

@@ -16,6 +16,7 @@ const std::string kFolder = "system/shd/", kEnding = "_ctr.bshdat";
 
 VertexProgram* program_of(const Shader& shader) { return shader.m_file ? shader.m_file->program(shader.m_program) : nullptr; }
 
+const ProgramNumber* number_named(const Shader& shader, const char* name) { return shader.m_file ? shader.m_file->number(name, shader.m_program) : nullptr; }
 const ProgramNumber* number_of(const Shader& shader, uint32_t id) { return shader.m_file ? shader.m_file->number(id, shader.m_program) : nullptr; }
 
 void ShaderList::read_materials() {

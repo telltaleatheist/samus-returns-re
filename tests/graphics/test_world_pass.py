@@ -291,6 +291,8 @@ void set_clear_color(Drawer& d, const float (&c)[3]) {
     d.m_clear_color = byte_of(c[0]) << 24 | byte_of(c[1]) << 16 | byte_of(c[2]) << 8 | 0xFF;
 }
 void choose_screen(uint32_t screen) { note("screen %u", screen); }
+PictureEffects g_picture_effects;
+bool PictureEffects::draw_bloom(Drawer& d, const Vector3& color, const Vector3& factor) { note("bloom %08X %08X, fog %d", shown(color.y), shown(factor.z), d.m_fog); return true; }
 void FlatItemDrawer::draw(const PassLook&, const CameraView*, DrawnItem* const*, uint32_t) {}
 void draw_world(Drawer& d, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count) {
     note("world %u %u, fog %d, clear %08X, items %u, lights %u", view.m_width, view.m_height, d.m_fog, d.m_clear_color, count, lights.size());
@@ -318,19 +320,24 @@ def note_world(calls):
         calls.note(f"item {first & 0xFFFF} {first >> 16}")
 
 
-def no_effects(calls, case):
+def note_bloom(calls):
+    this = calls.reg("r0")
+    calls.note(f"bloom {calls.word(this + 0xAC0):08X} {calls.word(this + 0xAD0):08X}, fog {calls.byte(calls.word(this + 0x4C) + 0xCEBE)}")
+    return 0
+
+
+def no_other_effects(calls, case):
     no_other_items(calls, case)
     calls.sent = calls.reg("r0")
-    calls.write(calls.sent + 0xAE4, 0)
     calls.uc.mem_write(calls.word(calls.sent + 0x4C) + 0xCEB6, b"\0")   # else all is dark blue
 
 
 FRAME = {0x549DA8: lambda calls: calls.note(f"screen {calls.reg('r0')}"), 0x549F04: NOTHING, 0x58D160: lambda calls: 1, 0x58A758: says("camera"), 0x1536BC: note_clear, 0x58F59C: note_world,
-         0x58C5D0: a_picture, 0x58ABEC: NOTHING, 0x54A008: NOTHING, 0x58A65C: NOTHING, 0x58B0B4: NOTHING, 0x58D1B8: NOTHING, 0x58FEF8: NOTHING, 0x590140: NOTHING}   # the picture between, and the effects
+         0x58C5D0: a_picture, 0x58ABEC: NOTHING, 0x54A008: NOTHING, 0x58A65C: NOTHING, 0x58B0B4: NOTHING, 0x58D1B8: NOTHING, 0x58FEF8: note_bloom, 0x590140: NOTHING}   # the picture between, and the effects
 
 
 @differential(0x00590608, takes=["pointer", "pointer", "pointer", "u32", "f32", "f32", "f32", "f32", "pointer", "u32", "u32"], returns="void",
-              sources=[GRAPHICS + "world_drawer.cpp", GRAPHICS + "color_mixing.cpp", "src/game/base/list.cpp"], additions=[Calls(FRAME, at=0x00590608, before=no_effects), Heap()], glue=DRAWER_GLUE)
+              sources=[GRAPHICS + "world_drawer.cpp", GRAPHICS + "color_mixing.cpp", "src/game/base/list.cpp"], additions=[Calls(FRAME, at=0x00590608, before=no_other_effects), Heap()], glue=DRAWER_GLUE)
 def world_drawer_draws_00590608(rng):
     unit = lambda: rng.choice((0.0, 0.5, 1.0, rng.random()))
     for i in range(80):
@@ -339,7 +346,8 @@ def world_drawer_draws_00590608(rng):
         drawer = Object("Drawer", m_camera=None, m_picture_colors=[1.0, 0.0, 0.0, 0.0, rng.choice((1.0, 0.3)), 1.0, 0.0, 0.0, 0.0, 1.0], m_clear_stencil=5, m_fog=0)
         this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_lights=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
                       m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), m_fog_reach=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),
-                      m_screen=rng.choice((0, 1, 2)), m_draws_always=rng.getrandbits(1), m_fog=rng.getrandbits(1))
+                      m_screen=rng.choice((0, 1, 2)), m_draws_always=rng.getrandbits(1), m_fog=rng.getrandbits(1),
+                      m_bloom_color=vector(rng), m_color_factor=vector(rng), m_effects_on=int(rng.random() < 0.7), m_bloom_on=int(rng.random() < 0.7), m_phase_drift_on=rng.getrandbits(1))
         camera = Object("CameraView", m_matrices=Object("CameraMatrices"))
         yield Case(this, camera, pointers(things, 12)["data_"], count, unit(), unit(), unit(), unit(), Object("PassView", m_width=320, m_height=240), rng.getrandbits(1), rng.getrandbits(1),
                    uses=[Global("g_drawer", value=drawer), Global("g_draw_defaults", m_off=int(rng.random() < 0.3))])

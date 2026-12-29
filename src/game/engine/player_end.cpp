@@ -10,6 +10,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
@@ -63,7 +64,7 @@ void draw_anyway(const CEntity* who) {
 }
 
 // Only she is still seen, white and as usual by turns, and the camera goes back to where it sees all of her.
-// Left out: the music, and two numbers of the shaders (0x0012B8B4) that are 0 from here on.
+// Left out: the music.
 void leave_her_alone(CEntity& player) {
     const Vector3 at = player.place.place();
     CCameraComponent* const camera = game_camera(game_entities());
@@ -160,6 +161,10 @@ void IngameMode::step_end(float delta) {
         ++m_end, m_end_seconds = kSeconds[m_end];
         // FIX (A): without a player nothing is shown. The original reads through null
         if (m_end == 2 && player) leave_her_alone(*player);
+        if (m_end == 2) {
+            m_effect_before = g_frame_drawing ? g_frame_drawing->m_effect : PictureEffect::kNone;
+            choose_picture_effect(PictureEffect::kNone);
+        }
         if (m_end == 3 && player) change_to_third(*player);
     }
     if (CEntity* const camera = lists.camera()) camera->step(lists, delta);
@@ -172,6 +177,7 @@ void IngameMode::go_on() {
     tell_renderer_of_menu(false);
     drop_end();
     if (player.get()) stop_all_sounds_of(*player.get());
+    choose_picture_effect(m_effect_before);
     g_game->go_back_to_checkpoint();
     if (auto* const life = player.get() ? static_cast<CPlayerLifeComponent*>(life_of(*player.get())) : nullptr) life->revived();
     play_with_hud_again(m_menu);

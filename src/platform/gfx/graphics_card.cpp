@@ -265,6 +265,12 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
     return int(textures_.size()) - 1;
 }
 
+void GraphicsCard::forget_picture(Picture picture) {
+    PictureParts& its = pictures_.at(size_t(picture));
+    SDL_ReleaseGPUTexture(device_, std::exchange(its.color, nullptr));
+    SDL_ReleaseGPUTexture(device_, std::exchange(its.depth, nullptr));
+}
+
 void GraphicsCard::forget_texture(Texture texture) {
     SDL_ReleaseGPUTexture(device_, std::exchange(textures_.at(size_t(texture)), nullptr));
 }

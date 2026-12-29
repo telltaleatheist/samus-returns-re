@@ -117,7 +117,8 @@ bool ShaderFile::read() {
         const size_t pixels = bytes.word(size_t{at} + 20), size = bytes.word(size_t{at} + 16);
         if (!bytes.good() || pixels > bytes_.size() || size > bytes_.size() - pixels || !read_pixel_settings(&bytes_[pixels], size, &program->pixels))
             return false;
-        ProgramNames names(bytes, bytes.word(size_t{at} + 12));
+        program->names = bytes.word(size_t{at} + 12);
+        ProgramNames names(bytes, program->names);
         for (uint32_t number : numbers)
             program->numbers.push_back(names.find(bytes.text(bytes.word(number)), false));
         for (uint32_t input : inputs) {
@@ -145,6 +146,17 @@ const ProgramNumber* ShaderFile::number(uint32_t id, int program) const {
         return nullptr;
     const ProgramNumber& found = programs_[which]->numbers[static_cast<size_t>(indices_[index])];
     return found.m_name ? &found : nullptr;
+}
+
+const ProgramNumber* ShaderFile::number(const char* name, int program) {
+    const uint32_t which = program < 0 ? first_choice_ : static_cast<uint32_t>(program);
+    if (which >= programs_.size()) return nullptr;
+    const auto [at, fresh] = programs_[which]->by_name.try_emplace(name);
+    if (fresh) {
+        Bytes bytes(bytes_);
+        at->second = ProgramNames(bytes, programs_[which]->names).find(at->first.c_str(), false);
+    }
+    return at->second.m_name ? &at->second : nullptr;
 }
 
 VertexProgram* ShaderFile::program(int which) {

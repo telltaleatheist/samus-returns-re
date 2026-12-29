@@ -79,14 +79,19 @@ std::string actions_of(const CEntity& one) {
 const char* const pictures = std::getenv("MSR_PICTURES");
 
 struct Told {
-    std::optional<gfx::ScreenClear> clear;           // or a draw
+    std::optional<gfx::ScreenClear> clear;           // or one of the others
     gfx::DrawSettings settings;
     gfx::Draw draw;
+    std::optional<gfx::PictureCopy> copy;            // or a copy
 };
 struct Keeper : gfx::Renderer {
     std::vector<Told> told;
     void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({{}, settings, draw}); }
     void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
+    bool copy_picture(const gfx::PictureCopy& what) override {
+        told.push_back({{}, {}, {}, what});
+        return true;
+    }
 } keeper;
 
 // The level with the menus over it, and below it the touch screen.
@@ -112,6 +117,10 @@ void save(const std::string& name) {
         for (Told one : keeper.told) {
             if (one.clear) {
                 renderer.clear(*one.clear);
+                continue;
+            }
+            if (one.copy) {
+                if (!renderer.copy_picture(*one.copy)) check(false, "a picture is copied");
                 continue;
             }
             one.settings.changed = ~0u;

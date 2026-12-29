@@ -54,6 +54,11 @@ int from_dump(const char* dump, const char* folder) {
     const Shader* const asked = shaders.ask("pp_mixer");
     const Shader* const again = shaders.ask("pp_mixer");
     std::printf("asked %d %s %s\n", asked->m_number, program_of(*asked)->m_shader->m_file, asked == again ? "same" : "other");
+    for (const char* const name : {"uTex0Matrix", "uTex1Matrix", "uTex0Pivot", "uTex1Pivot", "uTex9Matrix"}) {
+        const ProgramNumber* const number = number_named(*asked, name);
+        std::printf("%d ", number ? number->m_place : -1);
+    }
+    std::printf("named\n");
     std::printf("missing %s\n", shaders.ask("no_such_shader") ? "found" : "none");
     return 0;
 }

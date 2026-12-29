@@ -2,6 +2,7 @@
 #pragma once
 #include "game/base/list.h"
 #include "game/graphics/item_drawer.h"
+#include "game/graphics/picture_effects.h"
 
 namespace msr::game {
 
@@ -16,6 +17,7 @@ class WorldItemDrawer : public ItemDrawer {
     explicit WorldItemDrawer(uint32_t screen) : m_screen(screen) {}   // @ 0x0019ADF4
     void start() override;                    // @ 0x00590774
     void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) override;   // @ 0x00590608
+    void tell_effect(EffectNumber which, const float (&value)[4]);   // @ 0x00590788
     void set_fog(const float (&color)[4], float start, float end);   // @ 0x00590C80
     WorldItemDrawer* world_drawer() override { return this; }
 
@@ -33,7 +35,14 @@ class WorldItemDrawer : public ItemDrawer {
     float m_fog_end = 0.0f;                   // +0xC0
     float m_fog_reach = 1.0f;                 // +0xC4, how many times farther the fog ends, for the drawer's m8C54
     uint32_t m_screen;                        // +0xC8
-    // +0xCC not kept, 2588 bytes: the effects on the finished picture, and what they are set to
+    // +0xCC not kept, 2544 bytes: the effects' programs, which PictureEffects has
+    Vector3 m_bloom_color{0.2f, 0.2f, 0.2f};  // +0xABC
+    Vector3 m_color_factor{1, 1, 1};          // +0xAC8
+    // +0xAD4 not kept, 16 bytes: of an effect that nothing turns on
+    bool m_effects_on = true;                 // +0xAE4
+    bool m_bloom_on = true;                   // +0xAE5
+    bool m_phase_drift_on = false;            // +0xAE6
+    // +0xAE7 not kept, 1 byte: for the effect that nothing turns on
     bool m_draws_always = false;              // +0xAE8, even when no other pass draws
     bool m_fog = false;                       // +0xAE9
     // +0xAEA not kept, 2 bytes: only copied in what was read

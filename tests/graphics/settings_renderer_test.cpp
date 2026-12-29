@@ -440,6 +440,73 @@ void effects_laid_over() {
     same("the mixing program: failed", (long long)renderer.failed(), 0);
 }
 
+// The finished picture copied, made smaller three times by half, and laid over itself: what the original does for things that glow.
+void copies_of_the_picture() {
+    constexpr int kLength = 426, kWidths = 256, kHeights = 512;
+    const GraphicsCard::Picture drawn = card->make_picture(SettingsRenderer::kAcross, kLength);
+    std::vector<uint8_t> texels(64);
+    for (uint8_t& each : texels) each = uint8_t(any(256));
+    const std::vector<uint8_t> plain = decode_texture(kGray8, 8, 8, texels.data());
+    std::vector<double> full(size_t(kWidths * kHeights));
+    for (int y = 0; y < kLength; ++y)
+        for (int x = 0; x < SettingsRenderer::kAcross; ++x) full[size_t(y * kWidths + x)] = plain[size_t((((2 * y + 1) * 4 / kLength) * 8 + (2 * x + 1) * 4 / SettingsRenderer::kAcross) * 4)];
+    std::vector<double> small = full;   // the averages, each kept as a whole number as a picture does
+    int width = kWidths, height = kHeights;
+    for (int half = 0; half < 3; ++half) {
+        std::vector<double> next(size_t(width / 2 * height / 2));
+        for (int y = 0; y < height / 2; ++y)
+            for (int x = 0; x < width / 2; ++x) {
+                double sum = 0;
+                for (const int at : {0, 1, width, width + 1}) sum += small[size_t(2 * y * width + 2 * x + at)];
+                next[size_t(y * width / 2 + x)] = std::round(sum / 4);
+            }
+        small = next, width /= 2, height /= 2;
+    }
+    SettingsRenderer renderer(card);
+    renderer.draw_in(drawn);
+    DrawSettings s = plain_settings(SettingsRenderer::kAcross, kLength);
+    s.textures[0] = flat_texture(texels, kGray8, 0);
+    s.stages[0].color_sources[0] = 3;
+    const Quad quad({1, 1, 1, 1});
+    renderer.draw(s, quad.draw(s));
+
+    static const char names[4] = {};
+    CHECK(!renderer.copy_picture({&names[0], &names[1], 128, 256}));   // of a copy that there isn't
+    CHECK(renderer.copy_picture({nullptr, &names[0], kWidths, kHeights}));
+    for (int half = 1; half < 4; ++half) CHECK(renderer.copy_picture({&names[half - 1], &names[half], uint16_t(kWidths >> half), uint16_t(kHeights >> half)}));
+    for (const int row : {25, 26})
+        for (float& v : s.numbers.rows[row]) v = -v;
+    for (const int row : {13, 15}) s.numbers.rows[row][0] = s.numbers.rows[row + 1][1] = 1;
+    // The corner of the copies that the picture lies in: the texture's rows run down from its first one.
+    Quad part({1, 1, 1, 1});
+    for (Corner& corner : part.corners) corner.uv[0] *= 240.0f / kWidths, corner.uv[1] *= float(kLength) / kHeights;
+    for (int unit = 0; unit < 2; ++unit) {
+        s.textures[unit] = {};
+        s.textures[unit].texels = &names[unit ? 3 : 0];
+        s.textures[unit].width = uint16_t(unit ? kWidths / 8 : kWidths), s.textures[unit].height = uint16_t(unit ? kHeights / 8 : kHeights);
+        s.textures[unit].kind = uint8_t(unit);
+    }
+    s.textures[1].wrap_s = s.textures[1].wrap_t = 1;
+    s.textures[1].magnify_linear = true, s.textures[1].minify = 3;
+    s.stages[0].combine[0] = 8;   // the small one times a color, and the picture itself
+    s.stages[0].color_sources[0] = 4, s.stages[0].color_sources[1] = 14, s.stages[0].color_sources[2] = 3;
+    s.stages[0].color[0] = s.stages[0].color[1] = s.stages[0].color[2] = 102;
+    renderer.draw(s, part.draw(s, "pp_mixer_ctr"));
+    const Image got = read(drawn);
+    const auto at = [&](int x, int y) { return x < 0 || y < 0 || x >= width || y >= height ? 0.0 : small[size_t(y * width + x)]; };
+    for (int y = 0; y < kLength; y += 3)
+        for (int x = 0; x < SettingsRenderer::kAcross; ++x) {
+            const double sx = (x + 0.5) / 8 - 0.5, sy = (y + 0.5) / 8 - 0.5;
+            const int left = int(std::floor(sx)), top = int(std::floor(sy));
+            const double right = sx - left, down = sy - top;
+            const double glow = (at(left, top) * (1 - right) + at(left + 1, top) * right) * (1 - down) + (at(left, top + 1) * (1 - right) + at(left + 1, top + 1) * right) * down;
+            const uint8_t wanted = uint8_t(std::lround(std::min(255.0, full[size_t(y * kWidths + x)] + glow * 0.4)));
+            const uint8_t* const pixel = &got.rgba[size_t((y * got.width + x) * 4)];
+            expect("a copy laid over the picture", x, got, x, y, {wanted, wanted, wanted, pixel[3]}, 1);
+        }
+    CHECK(renderer.failed() == 0);
+}
+
 void kept_and_counted() {
     std::vector<uint8_t> texels = one_color({10, 20, 30, 255});
     const GraphicsCard::Picture picture = card->make_picture(8, 8);
@@ -941,6 +1008,7 @@ int main(int count, char** arguments) {
     lit();
     shown_or_not();
     effects_laid_over();
+    copies_of_the_picture();
     kept_and_counted();
     a_refused_texture();
     pipelines_kept();

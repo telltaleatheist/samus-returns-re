@@ -24,8 +24,13 @@ def give_color(calls):
     calls.write(calls.reg("r1"), *(calls.given(f"fog{i}") for i in range(4)))
 
 
+def note_effect(calls):
+    calls.note(" ".join(["bloom", *(f"{calls.word(calls.reg('r2') + 4 * i):08X}" for i in range(3))]))
+    return 0
+
+
 CALLS = {0x13FDD4: note_color, 0x155454: lambda calls: calls.note(f"fog reach {calls.reg('s0'):08X}"), 0x1D9BAC: give_color,
-         0x1D993C: lambda calls: calls.set("s0", calls.given("reach")), 0x13D93C: lambda calls: 0,   # an effect is told bloom's color
+         0x1D993C: lambda calls: calls.set("s0", calls.given("reach")), 0x13D93C: note_effect,
          0x1A9718: lambda calls: 0}   # finds the preset before, for nothing
 GLUE = """
 #include <bit>
@@ -48,6 +53,7 @@ void settle_target() {}
 void set_world_fog_color(const float (&c)[4]) { note("fog color %08X %08X %08X %08X", shown(c[0]), shown(c[1]), shown(c[2]), shown(c[3])); }
 void set_world_fog_reach(float reach) { note("fog reach %08X", shown(reach)); }
 void set_world_fog_range(float, float) {}
+void tell_world_effect(EffectNumber which, const float (&c)[4]) { if (which == EffectNumber::kBloomColor) note("bloom %08X %08X %08X", shown(c[0]), shown(c[1]), shown(c[2])); }
 void world_fog_color(float (&c)[4]) { for (int i = 0; i < 4; ++i) c[i] = std::bit_cast<float>(given(("fog" + std::to_string(i)).c_str())); }
 float world_fog_reach() { return std::bit_cast<float>(given("reach")); }
 void step_player_light(float) {}

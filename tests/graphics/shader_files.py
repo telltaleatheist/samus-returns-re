@@ -191,9 +191,9 @@ def main():
     materials = [name for name in names if name.startswith("mp_")]
     good = sorted(rows) == names and all(rows[n] == ["0", "-"] for n in names if n not in materials)
     good = good and all(rows[n][1] == n.split(".")[0] for n in materials) and sorted(int(rows[n][0]) for n in materials) == list(range(1, len(materials) + 1))
-    good = good and lines[55:57] == [f"asked {len(materials) + 1} pp_mixer_ctr same", "missing none"]
+    good = good and lines[55:58] == [f"asked {len(materials) + 1} pp_mixer_ctr same", "13 15 17 18 -1 named", "missing none"]   # as the original tells them, seen in what it sent
     if not good:
-        print("the list of shaders isn't what the dump's folder says:", lines[55:57])
+        print("the list of shaders isn't what the dump's folder says:", lines[55:58])
     print(f"{len(files) - wrong} of {len(files)} files as the original reads them; {len(materials)} materials")
     return 1 if wrong or not good else 0
 

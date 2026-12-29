@@ -6,6 +6,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/graphics/picture_effects.h"
 #include "game/menus/file_summary.h"
 #include "game/reflection/class.h"
 
@@ -72,7 +73,7 @@ class IngameMode : public GameMode {
     String m48;                                         // +0x48
     uint32_t m5C = 0;                                   // +0x5C
     ObjectRef m_menu;                                   // +0x60, a CIngameMenu
-    uint32_t m64 = 0;                                   // +0x64
+    PictureEffect m_effect_before{};                    // +0x64, of her end: chosen again after it
     uint8_t m_end = 0;                                  // +0x68, how far the player's end is, 1 to 6; 0: there is none
     float m_end_seconds = 0.0f;                         // +0x6C, that are left of that
 

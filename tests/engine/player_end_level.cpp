@@ -19,6 +19,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
@@ -126,6 +127,9 @@ std::string left_boss() { return "boss " + std::to_string(boss_life->m_only_reac
 
 namespace msr::game {
 GameObject* g_game;
+Room<FrameDrawing> drawing;
+FrameDrawing* g_frame_drawing = [] { drawing->m_effect = PictureEffect::kBloom; return drawing.get(); }();
+void choose_picture_effect(PictureEffect which) { char all[16]; std::snprintf(all, sizeof all, "effect %08X", unsigned(which)); said(all); }
 EntityLists& game_entities() { return *lists.get(); }
 CEntity* EntityLists::camera() { return ::camera.get(); }
 CCameraComponent* game_camera(EntityLists&) { return camera_part.get(); }

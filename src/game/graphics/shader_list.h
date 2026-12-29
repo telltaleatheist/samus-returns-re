@@ -37,6 +37,7 @@ struct Shader {
 
 VertexProgram* program_of(const Shader& shader);                        // @ 0x001BDC8C
 const ProgramNumber* number_of(const Shader& shader, uint32_t id);      // @ 0x001BDFE8
+const ProgramNumber* number_named(const Shader& shader, const char* name);   // @ 0x001E560C
 
 class ShaderList {
  public:

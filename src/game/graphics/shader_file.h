@@ -2,6 +2,7 @@
 // ours are written by hand. docs/graphics.md, "The shader files".
 #pragma once
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -19,6 +20,8 @@ class ShaderFile {
 
     // The one of `program` (negative: the file's first choice) that `id` stands for, null when it has none.
     const ProgramNumber* number(uint32_t id, int program) const;   // @ 0x001D94CC, for the ids of a vertex program's numbers
+    // The same by its name in the program itself, whether or not the file lists it.
+    const ProgramNumber* number(const char* name, int program);    // @ 0x001E560C
     VertexProgram* program(int which);                             // in 0x001BDC8C
     uint32_t program_for(uint32_t wants) const;                    // @ 0x005DEEE8
     const std::string& name() const { return name_; }
@@ -29,6 +32,8 @@ class ShaderFile {
         VertexProgram made;
         VertexShader shader;
         PixelSettings pixels;
+        uint32_t names;                       // where in the file the vertex program says what is where
+        std::map<std::string, ProgramNumber> by_name;   // those asked for
         std::vector<ProgramNumber> numbers;   // in the file's order; no name: the program doesn't have it
     };
     struct Choice {

@@ -75,6 +75,8 @@ void FrameDrawing::start(file::Registry& devices, resource::ResourceManager& res
     start_drawer(*m_drawer, devices, resources);
     m_scene = new Scene;
     m_scene->start();
+    g_picture_effects.start();
+    choose_picture_effect(PictureEffect::kBloom);   // @ 0x00113B0C
     m_on = true;
 }
 
@@ -82,6 +84,7 @@ FrameDrawing::~FrameDrawing() {
     if (!m_drawer)
         return;
     delete m_scene;
+    g_picture_effects.end();
     end_drawer(*m_drawer);
     delete m_drawer;
     g_drawer = nullptr;

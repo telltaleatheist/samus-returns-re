@@ -25,6 +25,7 @@ constexpr const char* kHotkey = "hotkey";
 constexpr const char* kGamepadName = "name";
 constexpr const char* kVideo = "video";
 constexpr const char* kVsync = "vsync";
+constexpr const char* kBloom = "bloom";
 constexpr const char* kMessages = "messages";
 constexpr const char* kSound = "sound";
 constexpr const char* kGameSection =
@@ -40,7 +41,9 @@ constexpr const char* kVideoSection =
     "\n"
     "[video]\n"
     "# true: each picture waits for the screen's refresh, so none is torn. false: it is shown at once.\n"
-    "vsync = true\n";
+    "vsync = true\n"
+    "# true: bright things glow, as on the 3DS. false: they don't.\n"
+    "bloom = true\n";
 constexpr const char* kSoundSection =
     "\n"
     "[sound]\n";
@@ -517,7 +520,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             if (is_the_pages(table, read.name))
                 continue;
             const std::string key = table.empty() ? read.name : table + "." + read.name;
-            const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
+            const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync, bloom = table == kVideo && read.name == kBloom;
             const bool language = table == kTable && read.name == kLanguage;
             const PlaceSetting* const place = place_named(table, read.name);
             const MapSetting* const map = map_named(table, read.name);
@@ -525,7 +528,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             const SoundSetting* const sound = sound_named(table, read.name);
             const ViewSetting* const view = view_named(table, read.name);
             bool* const view_switch = table != kViewTable ? nullptr : read.name == "one" ? &settings.view.one : read.name == "wide" ? &settings.view.wide : read.name == "hud" ? &settings.view.hud : nullptr;
-            if (!dump && !vsync && !language && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
+            if (!dump && !vsync && !bloom && !language && !place && !map && !small && !sound && !view && !view_switch && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
@@ -543,6 +546,8 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
                 read_whole_number(line, read, at, key, sound->least, sound->most, &(settings.sound.*sound->value), problems);
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
+            else if (bloom)
+                read_switch(line, read, at, key, &settings.bloom, problems);
             else if (language)
                 read_language(read, at, key, &settings.language, problems);
             else if (!dump)

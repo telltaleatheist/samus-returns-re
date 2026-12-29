@@ -1,6 +1,7 @@
 #include "game/graphics/world_drawer.h"
 
 #include <algorithm>
+#include <bit>
 
 #include "crt/arm_float.h"
 #include "game/graphics/beside_view.h"
@@ -20,6 +21,19 @@ void WorldItemDrawer::set_fog(const float (&color)[4], float start, float end) {
     std::copy_n(color, 4, m_fog_color);
     m_fog_start = start;
     m_fog_end = end;
+}
+
+void WorldItemDrawer::tell_effect(EffectNumber which, const float (&value)[4]) {
+    const Vector3 all{value[0], value[1], value[2]};
+    switch (which) {
+        case EffectNumber::kOn: m_effects_on = std::bit_cast<int32_t>(value[0]) > 0x3DCCCCCD; break;   // 0.1, compared as whole numbers
+        case EffectNumber::kWhich:
+            m_bloom_on = value[0] > 0.5f && value[0] < 1.5f;
+            m_phase_drift_on = value[0] > 1.5f && value[0] < 2.5f;
+            break;
+        case EffectNumber::kBloomColor: m_bloom_color = all; break;
+        case EffectNumber::kColorFactor: m_color_factor = all; break;
+    }
 }
 
 void WorldItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) {
@@ -62,6 +76,7 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
     if (m_screen != 1) view.m_width += 2 * g_points_beside;
     draw_world(drawer, *m_camera, view, m_lights, m_drawn.begin(), m_drawn.size());
 
+    if (m_effects_on && m_bloom_on) g_picture_effects.draw_bloom(drawer, m_bloom_color, m_color_factor);
     drawer.m_fog = false;
     m_camera = nullptr;
 }

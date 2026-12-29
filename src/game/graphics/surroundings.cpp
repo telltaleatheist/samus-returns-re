@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/picture_effects.h"
 #include "game/math/interpolate.h"
 #include "game/math/unit.h"
 
@@ -102,6 +103,7 @@ void SurroundingValues::step(float delta) {
     if (!m_done[kBloom]) {
         move_on(kBloom, delta);
         m_bloom = mix(m_bloom_from, m_bloom_to, m_at[kBloom]);
+        tell_world_effect(EffectNumber::kBloomColor, {m_bloom.x, m_bloom.y, m_bloom.z, 0});
     }
 }
 

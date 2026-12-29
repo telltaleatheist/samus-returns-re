@@ -198,11 +198,19 @@ struct ScreenClear {
     float to_depth;
 };
 
+// A copy of what is drawn, for the draws that read it: the top screen's picture as it is by now, or an earlier copy made smaller.
+struct PictureCopy {
+    const void* from;            // an earlier copy's `to`; null: the top screen, which then lies in the texture's first corner
+    const void* to;              // what the draws give as the texture's bytes. None are read there
+    uint16_t width, height;      // of the copy. Made of an earlier one, all of that is stretched to it
+};
+
 class Renderer {
 public:
     virtual ~Renderer() = default;
     virtual void draw(const DrawSettings& settings, const Draw& draw) = 0;   // done with every byte it was told of when it returns
     virtual void clear(const ScreenClear& /*what*/) {}
+    virtual bool copy_picture(const PictureCopy& /*what*/) { return false; }  // false: it makes none
     virtual void texture_changed(const void* /*texels*/) {}                  // these texels changed, or are about to go
 };
 

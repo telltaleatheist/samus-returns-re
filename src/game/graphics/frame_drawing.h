@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/graphics/drawer.h"
+#include "game/graphics/picture_effects.h"
 #include "game/graphics/scene.h"
 
 namespace msr::file {
@@ -27,6 +28,7 @@ struct FrameDrawing {
     // +0x210 not kept, 4 bytes: the list of all things that go in passes; ours are found from who holds them
     Scene* m_scene = nullptr;                // +0x214
     Drawer* m_drawer = nullptr;              // +0x230
+    PictureEffect m_effect = PictureEffect::kNone;   // +0x234, by choose_picture_effect
     bool m_on = false;                       // +0x23C
     bool m_paused = false;                   // +0x23D
 };

@@ -158,7 +158,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 **Left out of 0x13E8CC:**
 
 - the 3DS's own screens and memory (0x155934, 0x153154), and the thread that draws the loading screen (0x15660C);
-- the pictures the effects draw in (0x152CF4), with the two at +0x8AF8 and +0x8AFC that show one of them and whose corners 0x1562FC sets. They come with the effects;
+- the pictures the effects draw in (0x152CF4), with the two at +0x8AF8 and +0x8AFC that show one of them. Ours has its own: "The finished picture";
 - a list of indices at +0x8FF8, two triangles for each four corners (0 1 2, 0 2 3): the small pictures' (0x1B9708), and `billboards.cpp` has it;
 - the texture `debug` at +0x900C: who reads it: not checked.
 
@@ -193,10 +193,38 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 **What isn't ported of it:**
 
-- **The picture between.** The original draws the world into a picture of its own, puts its effects on that (0x58FEF8, 0x590140) and then puts it on the screen (0x590898). Ours draws straight to the screen, without the effects.
+- **The picture between.** The original draws the world into a picture of its own, puts its effects on that and then puts it on the screen (0x590898). Ours draws straight to the screen and puts the effects on what is there: "The finished picture". Of its two effects, that of the Phase Drift (0x590140) is missing.
 - **Models with a stencil number**, which are drawn before all others.
 - **Other kinds of item:** 0x20 and 0x1000 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
+
+### The finished picture
+
+At the end of the world's pass the original adds a small, soft copy of the picture to itself, so that bright things glow (0x58FEF8; ours: `picture_effects.cpp`). Without it the title is a third darker, and its planet a dull green.
+
+1. The picture is copied into a texture of 256 by 512, and that three times into one half as large (0x58FD90), down to 32 by 64. Each point is the average of four.
+2. The shader `pp_mixer` draws the picture once more over the whole view, with the smallest copy added, magnified smoothly. That one is multiplied by a color and counts twice. The color is the look's `PP_BLOOM_COLOR_FACTOR` times
+   2.25 (3, 1.5 and a half, 0x765F74), and 0.2 of each until a look says otherwise. The sum is multiplied by `PP_COLOR_CORR_FACTOR`, which is white: nothing found sets it.
+   Each part of a color is cut to a byte's lowest eight bits, not to the largest: a look with more than 0.444 would begin again at dark. Ours does the same.
+
+A blur between the two (`pp_blurer`) is there and never runs: the switch for it (0x765F54) is off in the file, and nothing found writes it.
+
+**What glows:** all that the world's pass draws, models, effects and creatures alike. HUD, menus, texts, the game's messages and the fades come in later passes, over it, and don't.
+
+**On and off.** The renderer keeps a number (+0x234, 0x12B8B4): 0 no effect, 1 bloom, 2 that of the Phase Drift. The world's drawer hears of it by the names `PP_ENABLED` and `PP_TYPE` (0x590788). It is 1 from the start (0x113B0C). While
+Samus dies it is 0, from where only she is left to be seen, and afterwards what it was before (0x250214, 0x24F284). Scripts have `Game.SetPostprocessEnabled` and `Game.GetPostprocessEnabled`.
+
+**Ours:**
+
+- The renderer makes the copies (`copy_picture`, [renderer.md](renderer.md)) and the draw goes straight to the screen, as it reads only copies. The shader has long been there.
+- The copies have room for the wide view too: 426 of 512 points.
+- Where the picture ends in them they are black, so the glow is a little weaker at the upper and the right edge. The original's textures keep there what was in that memory before.
+- The player can turn it off: `[video] bloom` ([config.md](config.md)).
+
+**Checked:** each setting, number and draw against 0x58FEF8, in order (`draw_bloom`); which effect is on against 0x590788 and 0x12B8B4; the copies and the sum on the graphics card against values worked out (`settings_renderer`, within 1 of 255); the
+title beside the emulator's by eye: the same colors. The emulator shows the small copy in blocks of 8 by 8 there, though the game asks for it smoothly. What a console shows is not checked.
+
+**Cost:** 0.3 to 0.8 ms a frame on an M1 Ultra (Metal), of which 0.2 ms to hand the work over. It is the same in a window of 1280 by 720 and in 4K, as the screens keep the console's size until they are put together.
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the
 light, the constant colors if one takes them, whether light falls on it, and how its textures move. The original keeps the commands of the textures and of the state with the material.
@@ -242,7 +270,7 @@ has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes o
 | 4, 5 | a color of the picture and its strength | the drawer, +0x8B74 | constant color 5, which no shader takes |
 | 6, 7 | three colors and a range | the light that follows the player | nothing: black with range 0 in all 232 presets |
 | 8, 9 | sky and ground | the drawer, +0x8B98 and +0x8BA4 | light at the corners (0x19A2A4; [renderer.md](renderer.md)) |
-| 10 | bloom's color | +0x15C, then `PP_BLOOM_COLOR_FACTOR` | an effect on the finished picture |
+| 10 | bloom's color | +0x15C, then `PP_BLOOM_COLOR_FACTOR` | what glows: "The finished picture" |
 
 - **A speed** is a part of the way in a second: 0.5 takes two seconds. Below a thousandth it is there at once (0x1C8900). From 0.99 on it has arrived (0x14B698).
 - **The fog's reach is uneven:** it grows at 8 times its speed, and shrinks or stays at a third of it.
@@ -273,9 +301,7 @@ cartridge's 19 (`surroundings_files.py`).
 **Not ported:**
 
 - what picks a preset for the boss of file 738;
-- the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing;
-- **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them. It isn't faint: at the title
-  the original draws the finished picture once more with a picture of 32 by 64 added to it, twice as strong, in a color. That makes the planet bright green. Seen in the emulator, in the commands of one frame.
+- the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing.
 
 ## The lights
 

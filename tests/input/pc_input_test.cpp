@@ -481,6 +481,11 @@ void the_settings_file(const std::string& folder) {
     CHECK(!load_settings(path, &problems).vsync && problems.empty());
     write_whole_file(path, "[video]\nvsync = 'no'\n", 21);
     CHECK(load_settings(path, &problems).vsync && problems.size() == 1 && problems[0].key == "settings.bad_switch");
+    CHECK(read.bloom);
+    problems.clear();
+    std::ofstream(path) << "[video]\nbloom = false\n";
+    CHECK(!load_settings(path, &problems).bloom && problems.empty());
+    problems.clear();
     // [messages]: where the window with messages stands.
     CHECK(read.messages.across == 0 && read.messages.down == 0 && read.messages.size == 100);
     problems.clear();

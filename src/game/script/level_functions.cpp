@@ -7,6 +7,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
@@ -230,6 +231,17 @@ int on_primary_guns_changed(lua_State*) {
     for (const game::CEntity* const player : {game::game_entities().m_first_player.get(), game::game_entities().m_second_player.get()})
         if (auto* const gun = player ? dynamic_cast<game::CGunComponent*>(player->way(game::Way::kGun)) : nullptr) gun->use_strongest();
     return 0;
+}
+
+int set_postprocess_enabled(lua_State* L) {
+    bool on = false;
+    if (read_arguments(L, "b", &on)) game::choose_picture_effect(on ? game::PictureEffect::kBloom : game::PictureEffect::kNone);
+    return 0;
+}
+
+int get_postprocess_enabled(lua_State* L) {
+    lua_pushboolean(L, game::g_frame_drawing && game::g_frame_drawing->m_effect != game::PictureEffect::kNone);
+    return 1;
 }
 
 int set_entity_effect_enabled(lua_State* L) {

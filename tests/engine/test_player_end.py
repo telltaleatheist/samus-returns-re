@@ -1,7 +1,7 @@
 """What the player's end shows and how long each part lasts, against the original's beginning (0x0024F68C) and step of it (0x0024FD90): the calls that each step makes, with what they
 are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. The menu is stood in for:
 what it is told and asked for, and the color of the upper screen, are compared too. So is what becomes of the effects' volume.
-Not compared: the effect and the music, which ours leaves out."""
+Not compared: the music, which ours leaves out."""
 import itertools
 import struct
 
@@ -19,7 +19,7 @@ ITS, MODELS, HANDLES = {PLAYER: PAGE + 0xD000, THIRD: PAGE + 0xD400}, {PLAYER: P
 WHO = {PLAYER: "player", THIRD: "third", CAMERA: "camera"}
 DEATH, PLACE = 0x708164, 0x64
 VOLUME = 0x1D70, 0x1D88, 0x1DA0                                      # the effects', what it gains in a second, and to where: the original sets them itself
-LEFT_OUT = """0x12b8b4 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cfed0 0x1d4054 0x27109c""".split()
+LEFT_OUT = """0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cfed0 0x1d4054 0x27109c""".split()
 
 
 def before(calls, case):
@@ -28,6 +28,7 @@ def before(calls, case):
     for at in (0x76F360, 0x76F340, 0x76F228):
         calls.write(at, ANYTHING)
     calls.write(0x76F314, GAME)
+    calls.write(ANYTHING + 0x234, 1)                                # the effect of the finished picture so far
     for at, number in zip(VOLUME, (0x3F400000, 0, 0x3F400000)):
         calls.write(ANYTHING + at, number)
     for i, who in enumerate((PLAYER, THIRD)):
@@ -105,7 +106,7 @@ CALLS = {NOTHING: (None, ""), 0x1A5654: lambda calls: PLAYER, 0x26A488: lambda c
          0x382CBC: said("flash", "s0", "r1"), 0x382CF0: said("flashes", "s0"), 0x382BBC: said("flash ends"), 0x1B9B64: said("turn", "who", "r1"), 0x1D73E0: said("put", "who", "r1/3", "r2"),
          0x1D7200: said("face", "who", "r1/3"), 0x1E1FF8: plays, 0x1D6480: said("show", "who", "r1"), 0x1B73A8: said("fog", "r1"), 0x12BB44: said("fog's range", "s0", "s1"), 0x13FDD4: said("fog's color", "r1/4"),
          0x1EF544: along, 0x47A678: said("covers", "r1/4"), 0x1510D8: lambda calls: calls.note(f"silences {calls.reg('r1')} {calls.word(calls.reg('r2'))}"), 0x51D560: said("muffles", "r1"),
-         0x49E630: lambda calls: calls.note(f"asks {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}"), **{int(at, 16): (None, "") for at in LEFT_OUT}}
+         0x12B8B4: said("effect", "r1"), 0x49E630: lambda calls: calls.note(f"asks {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}"), **{int(at, 16): (None, "") for at in LEFT_OUT}}
 
 
 class ProgramNames(Names):
@@ -150,7 +151,7 @@ def step_player_end_0024FD90(rng):
         matrix = b"".join(b"".join(number(-1, 1) for _ in range(3)) + number(-9000, 9000) for _ in range(3)) + matrix[48:]
         player = matrix + struct.pack("<6f", *turn, *(rng.uniform(0.5, 2) for _ in range(3))) + struct.pack("<3I", known, samus, level)
         side = struct.unpack("<I", struct.pack("<f", rng.choice((turn[1], turn[1] + 0.02, rng.uniform(-3, 3)))))[0]
-        return Case(Object("IngameMode", m_name=text("INGAME"), m64=ANYTHING, m_end=part, m_end_seconds=left_), delta, Block(player), answers={"side": [side]})
+        return Case(Object("IngameMode", m_name=text("INGAME"), m_effect_before=2, m_end=part, m_end_seconds=left_), delta, Block(player), answers={"side": [side]})
 
     for part, left_, delta in itertools.product(range(1, 7), (1.75, 0.5, 0.4, 0.1, 1 / 30, 0.02, 0.0, -0.01), (1 / 30, 1 / 60, 0.0)):
         yield one(part, left_, delta, rng.random() < 0.7, rng.random() < 0.7, rng.choice((7, 7, 4, 5, 6, 3)))
@@ -170,4 +171,4 @@ extern "C" void ours(game::IngameMode* mode, uint32_t boss) { begin_boss(boss), 
 """)
 def begin_player_end_0024F68C(rng):
     for part, boss in itertools.product((0, 1, 4), (0, 1)):
-        yield Case(Object("IngameMode", m_name=text("INGAME"), m64=7, m_end=part, m_end_seconds=0.25), boss)
+        yield Case(Object("IngameMode", m_name=text("INGAME"), m_effect_before=2, m_end=part, m_end_seconds=0.25), boss)

@@ -112,7 +112,7 @@ struct SurroundingValues {
     Vector3 m_ground_to{0, 0, 0};                // +0x138
     Vector3 m_bloom_from{0, 0, 0};               // +0x144
     Vector3 m_bloom_to{0, 0, 0};                 // +0x150
-    Vector3 m_bloom{0, 0, 0};                    // +0x15C, for the effect "bloom", which isn't ported
+    Vector3 m_bloom{0, 0, 0};                    // +0x15C, told to the world's drawer
     // By SurroundingNumber. FIX (A): the original leaves these as the memory was; ours begin at 0.
     float m_at[kSurroundingCount] = {};          // +0x168, 0 to 1
     float m_speed[kSurroundingCount] = {};       // +0x194

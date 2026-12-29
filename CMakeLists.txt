@@ -625,6 +625,7 @@ add_library(msr_data STATIC
   src/game/graphics/surroundings.cpp
   src/game/graphics/surroundings_drawing.cpp
   src/game/graphics/surroundings_file.cpp
+  src/game/graphics/picture_effects.cpp
   src/game/graphics/world_drawer.cpp
   src/game/graphics/world_entries.cpp
   src/game/sound/game_music.cpp

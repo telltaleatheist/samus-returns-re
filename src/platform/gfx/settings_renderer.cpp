@@ -21,6 +21,22 @@ void keep_what_is_hidden(SDL_GPUColorTargetBlendState& blend) {
 SettingsRenderer::~SettingsRenderer() {
     for (const auto& [key, texture] : textures_)
         card_->forget_texture(texture);
+    for (const auto& [key, copy] : copies_)
+        card_->forget_picture(copy.picture);
+}
+
+bool SettingsRenderer::copy_picture(const PictureCopy& what) {
+    const auto from = copies_.find(what.from);
+    if (what.from ? from == copies_.end() : top_ < 0) return false;
+    const auto [at, fresh] = copies_.try_emplace(what.to, Copy{-1, what.width, what.height});
+    if (fresh && (at->second.picture = card_->make_picture(what.width, what.height)) < 0) {
+        copies_.erase(at);
+        return false;
+    }
+    const Copy& to = at->second;
+    if (what.from) return card_->copy(from->second.picture, {0, 0, from->second.width, from->second.height}, to.picture, {0, 0, to.width, to.height});
+    const int length = card_->height(top_);
+    return card_->copy(top_, {0, 0, kAcross, length}, to.picture, {0, 0, kAcross, length});
 }
 
 void SettingsRenderer::read_as_picture(const void* texels, GraphicsCard::Picture picture) {
@@ -45,6 +61,10 @@ void SettingsRenderer::texture_changed(const void* texels) {
 bool SettingsRenderer::find_source(const TextureUnit& unit, GraphicsCard::Source* out) {
     if (const auto picture = pictures_.find(unit.texels); picture != pictures_.end()) {
         out->picture = picture->second;
+        return true;
+    }
+    if (const auto copy = copies_.find(unit.texels); copy != copies_.end()) {
+        out->picture = copy->second.picture;
         return true;
     }
     if (const auto lent = lent_.find(unit.texels); lent != lent_.end()) {

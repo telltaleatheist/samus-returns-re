@@ -1,5 +1,6 @@
 // What test_drawing_start.py has in place of the resources and the shaders' list. The harness can't lay their classes out, so they stand apart from its glue.
 #include "game/graphics/drawing_start.h"
+#include "game/graphics/picture_effects.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model.h"
@@ -37,6 +38,10 @@ int ResourceManager::give_back(Resource*) { return 0; }
 
 namespace msr::game {
 void start_lights() {}
+PictureEffects g_picture_effects;
+void PictureEffects::start() {}
+void PictureEffects::end() {}
+void choose_picture_effect(PictureEffect) {}
 ShaderFile::~ShaderFile() {}
 ShaderList* g_shader_list;
 Shader* ShaderList::read_material(const std::string& name) {

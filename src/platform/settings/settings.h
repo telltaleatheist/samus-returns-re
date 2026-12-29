@@ -58,6 +58,7 @@ struct Settings {
     int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
     ControlSettings controls;   // [keyboard] and [gamepad]
     bool vsync = true;          // [video] vsync: each picture waits for the screen's refresh
+    bool bloom = true;          // [video] bloom: bright things glow, as in the original
     MessagePlace messages;      // [messages]
     MapSettings map;            // [map]
     ViewSettings view;          // [view]

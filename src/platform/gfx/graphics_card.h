@@ -62,6 +62,7 @@ public:
     // With more `sizes` than one, each is half the one before, and `rgba` has them one after the other.
     Texture make_texture(int width, int height, const uint8_t* rgba, int sizes = 1);
     bool resize_picture(Picture picture, int width, int height);   // black again
+    void forget_picture(Picture picture);   // the same as forget_texture
     void forget_texture(Texture texture);   // let go once what was asked for with it is done
     int height(Picture picture) const { return pictures_.at(size_t(picture)).height; }
     bool clear(Picture picture, const Clear& what);
