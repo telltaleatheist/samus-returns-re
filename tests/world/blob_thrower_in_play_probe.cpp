@@ -4,6 +4,7 @@
 // energy and Aeion. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
+#include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/bee_swarm.h"
@@ -114,10 +115,13 @@ const std::vector<Part> kParts = {
         const CLifeComponent& its = *life_of(*it);
         if (!warm && actions_of(*it) == "impact") warm = since, check(its.life() == its.most() && shield_of(*it)->m_heat > 0, "the first shots of the Beam Burst are kept off, but it twitches");
         if (!hurt && its.life() < its.most()) hurt = since, save("hurt");
+        static bool hums = false;
+        hums |= sounds_heard_of(StringId("generic/wboost_enemyheat.wav")) > 0;
         if (!its.is_dead()) return false;
         fire(false);
         std::printf("  twitches at %u, is hurt at %u and dead at %u\n", warm, hurt, since);
         check(warm && hurt > warm, "hot through it is hurt, and dies");
+        check(!hums, "its shield doesn't hum, as its file doesn't load that sound");
         return true;
     }},
     {"it is dead", 200, [](uint32_t since) {
@@ -152,4 +156,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("blob-thrower", 5500, 10); }
+int main() { return play("blob-thrower", 5500, 11); }

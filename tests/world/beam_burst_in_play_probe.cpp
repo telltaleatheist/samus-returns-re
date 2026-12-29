@@ -4,6 +4,7 @@
 #include "used_in_play.h"
 
 #include "game/combat/shots.h"
+#include "game/sound/game_sounds.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/energy_wave.h"
@@ -143,7 +144,9 @@ const std::vector<Part> kParts = {
         if (since < 60) return false;
         if (!its.get() && !out) its = EntityHandle(gravitt());
         CEntity* const it = its.get();
-        if (!it) return check(on, "the Beam Burst kills it"), std::printf("  after %u steps of the Beam Burst\n", since - on), fire(false), out > 0;
+        static bool hums = false;
+        hums |= on && sounds_heard_of(StringId("generic/wboost_enemyheat.wav")) > 0;
+        if (!it) return check(on, "the Beam Burst kills it"), check(hums, "its hot shield hums"), std::printf("  after %u steps of the Beam Burst\n", since - on), fire(false), out > 0;
         if (action_has(*it, "Buried")) return false;
         keeps_by(*it, 400, since);
         if (!out) out = since, whole = life_of_it(it)->life();
@@ -193,4 +196,4 @@ void each_step() {}
 
 }  // namespace
 
-int main() { return play("beam-burst", 6500, 11); }
+int main() { return play("beam-burst", 6500, 12); }

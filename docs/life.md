@@ -66,6 +66,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 - **A hit** (0x396A24) says how hot it can make the shield and how much of that it adds (its +0x6C, +0x70). The shield's own factor, `m_fFractionOfHeatMultiplier`, is multiplied in. Below 1 the hit does no harm. At 1 it is through: the hit counts, and so do those that follow while it stays that hot.
 - **Only the Beam Burst and a Power Bomb** can make it that hot, so nothing else gets through. The Wave, Spazer and Plasma Beams warm it, but not to a third.
 - **It cools** (0x396750) by 0.6 a second by the game's file, and by 3 once the enemy is dead. As it gets hot the model turns yellow, and then red, and hums.
+- **Not every shield is heard to hum.** Every one asks for the sound once it is as hot as it gets, but only a creature's own actor file loads it, and the blob thrower's and the blocking plant's don't list it. Those of the adamant gravitt and of the black machines do. No level's list and no script loads it either, so a plant hums only while one of the others is there. Ours does the same, and says in the log that the sound isn't loaded.
 - **Left out:** a sound without a name that scripts are asked for (`Sound.BlockSound`).
 
 ## Samus
