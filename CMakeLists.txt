@@ -145,6 +145,7 @@ add_library(msr_game STATIC
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp
+  src/game/combat/gun_effects.cpp
   src/game/combat/gun_sounds.cpp
   src/game/combat/guns.cpp
   src/game/combat/shot_hits.cpp

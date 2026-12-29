@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <initializer_list>
+#include <string>
 
 #include "game/base/string_id.h"
 #include "game/combat/shots.h"
@@ -15,6 +16,10 @@ struct Color;
 class CGrappleBeamComponent;
 class CProjectileMovement;
 class CGunComponent;
+struct HeldEffect;
+
+// The arm cannon of a model of Samus's. In 0x0051B248, 0x00404EB4
+void color_cannon(CComponent* model, const float (&color)[4]);
 
 // vtable 0x006E0600
 class CGun : public CTypedObject {
@@ -26,8 +31,8 @@ class CGun : public CTypedObject {
     bool is_owned() const;                           // she has the item it needs, or it needs none. @ 0x005CC004
     // It is chosen, though it may be a gun of the other kind that fires now. vtable +0x58, less its sound. @ 0x0051B778
     void taken(const CGunComponent& by) { m_in_use = true, show_taken(by); }
-    // Her model shows whether it is the one that fires. vtable +0x70; of the beams only effects, which are left out
-    virtual void show_taken(const CGunComponent&) {}
+    // Her model shows whether it is the one that fires; one of the primary guns gives her cannon its color. vtable +0x70. @ 0x0051B248
+    virtual void show_taken(const CGunComponent& by);
     virtual void step_in_use() {}                    // vtable +0x50, in each step while it is the one that fires; of the beams nothing
     virtual void put_away() { m_in_use = false; }    // vtable +0x5C. @ 0x0051AE08
     virtual bool may_change() const;                 // vtable +0x68, one that comes by itself may take its place: a while after a shot. @ 0x005CC14C
@@ -48,7 +53,15 @@ class CGun : public CTypedObject {
     virtual float damage() const = 0;                // vtable +0x84
     virtual float charged_factor() const { return 1; }   // vtable +0x88, as of all but the beams. @ 0x005CC1A4
     virtual uint32_t kinds() const = 0;              // vtable +0x90, a DamageSource for each
-    virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
+    virtual void fired(const FireKind& how);         // vtable +0x1C. @ 0x0051B698
+
+    // At the muzzle, by effects that Samus's own part keeps. `kind`: FireKind's. gun_effects.cpp
+    void take_burst(const std::string& name);        // that and a 0 or a 1, one shot after the other. @ 0x0051A7C0
+    void charge_shows(int32_t kind) const;           // vtable +0x40, a charge can be fired. @ 0x0051AF3C
+    void charge_is_full(int32_t kind) const;         // vtable +0x44. @ 0x0051B018
+    void charge_ends(int32_t kind) const;            // vtable +0x48. @ 0x0051AEBC
+    void end_bursts() const;                         // @ 0x0051B298
+    virtual Color charge_color() const;              // vtable +0x3C. @ 0x0051B19C
 
     virtual Color burst_color() const;   // vtable +0x4C, of its fire in the Beam Burst. @ 0x0051B340
     // The Aeion that a shot costs in the Beam Burst, another number while the Phase Drift slows time. vtable +0x8C, but for three beams. @ 0x005CC3F8. The power beam's (0x005A8748) reads two numbers that nothing registers, and it never fires so
@@ -69,12 +82,20 @@ class CGun : public CTypedObject {
     int32_t m_burst_rate = -1;                       // +0x1C, a float there: steps without a shot between two of the Beam Burst; below 0 the tunable number
     float m_fired_at = 0;                            // +0x20, the game's time
     float m_hurt_at = 0;                             // +0x24, the same, when a shot last hurt someone
-    // +0x28 not kept, 20 bytes: its effects
+    bool m_second_burst = false;                     // +0x28, of the next shot
+    StringId m_bursts_of[2];                         // +0x2C, as it fires
+    StringId m_charged_burst;                        // +0x34, with a full charge
+    StringId m_boosted_burst;                        // +0x38, in the Beam Burst
     StringId m_tells;                                // +0x3C, the function of her script that hears of a shot, which makes its sound
     bool m_charges = false;                          // +0x40
-    // +0x44 not kept, 5444 bytes: more effects, the charge's too, and whom it tells of a shot
+    StringId m_charge_effect;                        // +0x44, a charge that isn't full yet
+    StringId m_full_effect;                          // +0x48
+    StringId m_boost_end_effect;                     // +0x4C, as the Beam Burst's fire ends; of no gun
+    StringId m_boost_effect;                         // +0x50, while it lasts
+    // +0x54 not kept, 5428 bytes: the strips behind its shots, and whom it tells of a shot
     bool m_bursts = false;                           // +0x1588, the Beam Burst works with it
-    float m_color[4] = {1, 1, 1, 1};                 // +0x158C, that her spin has while such a charge is full
+    bool m_colors_cannon = false;                    // +0x1589, a primary one
+    float m_color[4] = {1, 1, 1, 1};                 // +0x158C, that her cannon has, and her spin while such a charge is full
     StringId m_charge_sound;                         // +0x159C
     StringId m_burst_sound;                          // +0x15A0, while it fires in the Beam Burst
     StringId m_burst_end_sound;                      // +0x15A4, and after that
@@ -93,6 +114,11 @@ class CGun : public CTypedObject {
     };
     Aimed aimed() const;                             // inline at 0x002B07D0, 0x002DC420
     void tell(std::initializer_list<script::ScriptValue> values = {}) const;   // her script, of a shot. 0x0020F0F0
+    void show_fired(const FireKind& how);            // in 0x0051B698
+
+ private:
+    HeldEffect* begin_effect(const StringId& name, bool restarts) const;   // null: she has none of that name. @ 0x0051AE18
+    void end_effect(const StringId& name, bool after_last) const;          // @ 0x0051A8AC
 };
 
 // vtable 0x006CBEC4. A group is what one choice of beam stands for; of a group's guns the one with the greatest rank that she has counts.
@@ -172,6 +198,7 @@ class CPowerBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FFFC
     static void declare(Declare<CPowerBeamGun>&) {}                  // @ 0x002B07CC
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x002AF8E8
     void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002AFA18
     void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002AF82C
     void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002AF938
@@ -192,6 +219,7 @@ class CIceBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FC2C
     static void declare(Declare<CIceBeamGun>&) {}                    // @ 0x0024EBAC
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x0024DCF4
     void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x0024EA68
     void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x0024DBA0
     void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x0024E830
@@ -210,6 +238,7 @@ class CWaveBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0079064C
     static void declare(Declare<CWaveBeamGun>&) {}                   // @ 0x00278878
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x0027762C
     void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002785B8
     void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x0027737C
     void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x005CC1B0
@@ -232,6 +261,7 @@ class CPlasmaBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x0078FEC8
     static void declare(Declare<CPlasmaBeamGun>&) {}                 // @ 0x002C2B38
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x002C2744
     void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002C2878
     void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002C2688
     void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002C278C
@@ -257,6 +287,7 @@ class CSpazerBeamGun : public CBeamGun {
     static CClass s_class;   // @ 0x00790418
     static void declare(Declare<CSpazerBeamGun>&) {}                 // @ 0x002CDC00
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x002CD7FC
     void sound_of_wall(uint32_t kinds, const Vector3& at) override;                          // @ 0x002CD940
     void sound_of_hurt(uint32_t kinds, const Vector3& at, const CEntity* whom) override;      // @ 0x002CD740
     void sound_of_no_harm(uint32_t kinds, const Vector3& at, const CEntity* whom) override;   // @ 0x002CD848
@@ -283,6 +314,7 @@ class CGrappleBeamGun : public CPrimaryGun {
     static CClass s_class;   // @ 0x0078F9B8
     static void declare(Declare<CGrappleBeamGun>&) {}                // @ 0x002D6760
     const CClass* get_class() const override { return &s_class; }
+    Color charge_color() const override;             // @ 0x002D5EBC
     void sound_of_hurt(uint32_t, const Vector3&, const CEntity*) override {}   // @ 0x002D5EB8
 
     CGrappleBeamGun() = default;                     // @ 0x002D6A98

@@ -38,6 +38,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/samus_model.h"
 #include "game/world/script_component.h"
 #include "game/world/special_energy_component.h"
 
@@ -58,25 +59,32 @@ struct Particles : EffectObject {
     void set_angles(const Vector3&) override {}
     void set_scale(const Vector3&) override {}
     void show_file(resource::Resource*) override {}
-    void set_on(bool on) override { m_on = on, off_at_end = false; }
+    void set_on(bool on) override { m_on = on, off_at_end = false, m_until_turned = 0; }
     void restart() override { ++restarts; }
     void end_after_last() override { off_at_end = off_at_end || m_on; }
     DrawnItem* item() override { return nullptr; }
     ParticleSystem* particles() override { return &system; }
+    void set_mix_color(uint32_t which, const float (&color)[4]) override {
+        for (uint32_t i = 0; i < system.m_materials.size(); ++i) system.set_mix_color(i, which, color);
+    }
 };
 
 const char* const kEffects[] = {"its_particles", "its_model", "its_fire"};
+const char* const kOfGuns[] = {"burst0", "burst1", "charged", "boosted", "grows", "full", "ends", "lasts"};
 
-// What an entity shows: the three, as its actor file has them.
+// What an entity shows: the three, as its actor file has them, and those of the guns that it has, a bit for each.
 struct Shown {
     CFXComponent part;
     std::vector<std::unique_ptr<HeldEffect>> held;
-    explicit Shown(CEntity& whose, bool has_fire) {
+    explicit Shown(CEntity& whose, bool has_fire, uint32_t of_guns) {
         part.entity = &whose;
         whose.ways[size_t(Way::kFX)] = &part;
         static auto* const file = static_cast<resource::ModelMaterial*>(std::calloc(1, sizeof(resource::ModelMaterial)));
-        for (int i = 0; i < (has_fire ? 3 : 2); ++i) {
-            if (i == 1) {
+        std::vector<const char*> names(kEffects, kEffects + (has_fire ? 3 : 2));
+        for (int i = 0; i < 8; ++i)
+            if (of_guns >> i & 1) names.push_back(kOfGuns[i]);
+        for (const char* const name : names) {
+            if (name == kEffects[1]) {
                 auto its = std::make_unique<ModelEffectInPass>();
                 auto* const model = new ModelObject;
                 model->m_materials.resize(1), model->m_materials[0].m_from = file;
@@ -91,7 +99,7 @@ struct Shown {
                 held.push_back(std::make_unique<HeldEffect>(std::move(its), HeldEffect::kOfParticles | kNoPass));
             }
             held.back()->m_object.m_on = false;
-            part.m_kept.push_back({.m_effect = held.back().get(), .m_name = StringId(kEffects[i])});
+            part.m_kept.push_back({.m_effect = held.back().get(), .m_name = StringId(name)});
         }
     }
     void say() const {
@@ -99,7 +107,7 @@ struct Shown {
             const EffectObject& its = each->m_object;
             std::printf("effect %d %x %x %x %x %d", its.m_on, bits(its.m_fade_to), bits(its.m_fade_seconds), bits(its.m_fade_left), bits(its.m_fade_from), its.m_off_after_fade);
             if (const auto* const of = dynamic_cast<const Particles*>(&its)) {
-                std::printf(" %d %d %d", of->system.m_emits, of->off_at_end, of->restarts);
+                std::printf(" %d %d %d %x %d %d %x", of->system.m_emits, of->off_at_end, of->restarts, bits(its.m_until_turned), its.m_turned_on, its.m_with_scene, bits(its.m_least_speed));
                 for (const Material& material : of->system.m_materials)
                     for (int c = 0; c < 4; ++c) std::printf(" %x", bits(material.m_mix[0][c]));
             } else {
@@ -118,7 +126,7 @@ void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), ui
 // Her script, and who listens.
 void listen() {
     lua_newtable(lua::g_state);
-    for (const char* const each : {"OnAbilityEWBegin", "OnAbilityEWEnd", "OnBeamWeaponChanged"}) {
+    for (const char* const each : {"OnAbilityEWBegin", "OnAbilityEWEnd", "OnAbilityChargeCharged", "OnBeamWeaponChanged"}) {
         lua_pushstring(lua::g_state, each);
         lua_pushcclosure(lua::g_state, [](lua_State* state) { return std::printf("script %s\n", lua_tostring(state, lua_upvalueindex(1))), 0; }, 1);
         lua_setfield(lua::g_state, -2, each);
@@ -127,6 +135,21 @@ void listen() {
     static Listeners<>::Listener hears{nullptr, [](void*) { return std::puts("told of the burst"), true; }};
     g_game->m_burst_listeners.add(hears);
 }
+
+// Her model, of which only the arm cannon's material is there.
+struct Looks : CSamusModelUpdaterComponent {
+    resource::ModelMaterial cannon{};
+    DrawnModel drawn;
+    Looks() {
+        cannon.name = "MP_SamusMtl00_31";
+        auto* const object = new ModelObject;
+        Material& its = object->m_materials.emplace_back();
+        its.m_from = &cannon;
+        for (int which = 0; which < 3; ++which) its.m_mix[which] = cannon.colors.mix[which];
+        drawn.m_drawn = object;
+    }
+    DrawnModel* drawn_model() override { return &drawn; }
+};
 
 struct One {
     CEntity samus, ball;
@@ -141,9 +164,10 @@ struct One {
     CScriptComponent script;
     SoundsNoted sounds;
     Shown hers, balls;
+    Looks looks;
     CAbilityEnergyWave* burst;
 
-    One(AnimationTree& tree, bool has_fire) : hers(samus, has_fire), balls(ball, true) {
+    One(AnimationTree& tree, bool has_fire, uint32_t shows) : hers(samus, has_fire, shows), balls(ball, true, 0) {
         static CCharClassComponent of_guns, of_aeion, of_abilities;
         of_guns.name = StringId("GUN"), of_aeion.name = StringId("SPECIALENERGY"), of_abilities.name = StringId("ABILITY");
         for (CEntity* const each : {&samus, &ball}) {
@@ -157,6 +181,7 @@ struct One {
         guns.settings = &of_guns, aeion.settings = &of_aeion, abilities.settings = &of_abilities;
         guns.m_fire = &fires;
         samus.ways[size_t(Way::kGun)] = &guns, samus.ways[size_t(Way::kInput)] = &input, samus.ways[size_t(Way::kAnimation)] = &plays, samus.ways[size_t(Way::kAim)] = &aim;
+        looks.entity = &samus, samus.ways[size_t(Way::kModelUpdater)] = &looks;
         aeion.m_most = aeion.m_amount = 1000;
         game_entities().m_first_player = game_entities().m_player = EntityHandle(&samus), game_entities().m_second_player = EntityHandle(&ball);
         items.set(StringId("ITEM_SPECIAL_ENERGY_ENERGY_WAVE"), 1), items.set(StringId("ITEM_WEAPON_CHARGE_BEAM"), 1);
@@ -220,8 +245,9 @@ int main() {
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         const auto name = [&words] { std::string its; words >> its; return its; };
         if (what == "new") {                             // the one before stays, as nothing here takes it apart
-            one = new One(tree, next());
+            const uint32_t has_fire = next();
             CTunableSamusGunComponent::s_tunable.boost_burst_rate_of_fire = int32_t(next());
+            one = new One(tree, has_fire, next());
             auto& wave = CTunableWaveBeam::s_tunable;
             auto& plasma = CTunablePlasmaBeam::s_tunable;
             auto& spazer = CTunableSpazerBeam::s_tunable;
@@ -237,13 +263,13 @@ int main() {
         } else if (what == "gun") {                      // its name, class and group; how it bursts, unless nothing is said of that; whether it can charge
             const std::string its = name(), type = name();
             const int32_t group = int32_t(next()), rank = 0;
-            const uint32_t says = next(), bursts = next(), rate = next(), charges = next(), old = next();
+            const uint32_t says = next(), bursts = next(), rate = next(), charges = next(), old = next(), unnamed = next();
             const float none = 0;
             MemoryStream given;
             text(given, its), text(given, type), text(given, "third"), given.write(&none, 4), text(given, "");
-            for (const char* const each : {"burst", "charge", "", ""}) text(given, each);
+            for (const char* const each : {"burst", "charged", "boosted", ""}) text(given, unnamed ? "" : each);
             text(given, its + "_charges"), given.write(&group, 4), given.write(&rank, 4);
-            for (int i = 0; i < 3; ++i) given.write(&none, 4);
+            for (int i = 0; i < 3; ++i) { const uint32_t color = next(); given.write(&color, 4); }
             if (!old) text(given, its + "_fires"), text(given, its + "_ends");
             given.move_to(0);
             one->guns.add_primary_gun(given);
@@ -252,7 +278,26 @@ int main() {
                 text(boost, its), boost.write(&bursts, 1), boost.write(&rate, 4);
                 one->guns.set_boost(boost);
             }
-            if (charges) one->guns.gun_of(StringId(its.c_str()))->m_charges = true;
+            if (charges) {
+                MemoryStream charge;
+                text(charge, its);
+                for (const char* const each : {"grows", "full", "ends", "lasts"}) text(charge, unnamed ? "" : each);
+                one->guns.set_charge(charge);
+            }
+        } else if (what == "fired") {
+            FireKind how;
+            how.m_kind = int32_t(next()), how.m_charged = next();
+            one->guns.m_gun->fired(how);
+        } else if (what == "filled") {
+            one->guns.fill_charge(real());
+        } else if (what == "stops") {
+            one->guns.stops_playing(&one->ball);
+        } else if (what == "drift") {
+            one->samus.drift_factor = real();
+        } else if (what == "cannon") {
+            const std::string its = name();
+            one->looks.m_gun = StringId(its == "-" ? "" : its.c_str());
+            one->looks.update_gun_color();
         } else if (what == "first") {
             one->guns.use_strongest();
         } else if (what == "select") {
@@ -301,6 +346,9 @@ int main() {
         one->fires.m_gun = nullptr, one->fires.m_second = false, one->fires.m_how = {};
         std::printf("gun %s %d %d %x %x %x %d %d %d %d %d %d %s %d %d\n", g.m_gun ? g.m_gun->m_name.c_str() : "-", g.mB0, g.mC8, bits(g.m_charge), bits(g.m_charge_fires_at), bits(g.m_charge_full_at), g.m_charge_shows,
                     g.m_charge_stays, g.m_charge_given, g.mDA, g.m_charge_heard != 0, g.m_burst_sounds, said(g.m_burst_end_sound), g.m_ice_comes_back, g.m_until_burst_shot);
+        std::printf("cannon");
+        for (int c = 0; c < 4; ++c) std::printf(" %x", bits(one->looks.drawn.model()->m_materials[0].m_mix[0][c]));
+        std::puts("");
         std::printf("ability %u %d %x aeion %x\n", one->burst->state(), one->burst->m_is_on, bits(one->burst->m_seconds), bits(one->aeion.m_amount));
         one->hers.say(), one->balls.say();
         std::puts("."), std::fflush(stdout);

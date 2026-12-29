@@ -68,7 +68,7 @@ void CGunComponent::pre_begin_play() {
     for (const auto& each : m_seconds) each->pre_begin_play();
 }
 
-// Left out: what all guns do in each step (their +0x54: the charge's effects),
+// Left out: what all guns do in each step (their +0x54: the strips behind the shots),
 // and what +0xDC and +0xDF are for.
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
@@ -113,7 +113,7 @@ void CGunComponent::hear_input() {
     if (gun && held == mDA && jumps) gun->jump_pressed();
     use_second(readies);
     if (answer == 1) shoot(m_uses_first);
-    hold_charge(may_charge && answer == 0);
+    if (!m_charge_stays) hold_charge(may_charge && answer == 0);
 }
 
 // Left out: the second player's gun while one that she controls can't fire
@@ -204,6 +204,7 @@ void CGunComponent::end_charge(bool fires) {
         }
         if (m_charge_waits) return end_charge_sound();
     }
+    if (const CGun* const gun = in_use(); gun && (m_charge_stays || m_charge_fires_at <= m_charge)) gun->charge_ends(mB0);
     forget_charge();
     end_charge_sound();
 }
@@ -272,6 +273,7 @@ bool CGunComponent::fill_charge(float locked_seconds) {
     if (!mC8) {
         m_charge_waits = false;
         m_charge_fires_at = times_of(mB0).fires_at, m_charge_full_at = times_of(mB0).full_at;
+        gun->charge_shows(mB0);
         mC8 = m_charge_stays = true;
         m_charge_locked_seconds = locked_seconds;
     }
@@ -283,7 +285,6 @@ bool CGunComponent::fill_charge(float locked_seconds) {
 
 // Left out: that she can't while someone holds her or she them, as their hold may say (0x005A9388).
 void CGunComponent::hold_charge(bool may) {
-    if (m_charge_stays) return;
     const CGun* const gun = in_use();
     if (!gun || !gun->can_charge(mB0)) return end_charge(true);
     if (mC8 == may) return;
@@ -300,8 +301,12 @@ void CGunComponent::step_charge(float delta) {
     m_charge = crt::canonical(m_charge + delta);
     if (m_charge <= 0) m_charge = 0;
     else if (!crt::lt_or_nan(m_charge, m_charge_full_at)) m_charge = m_charge_full_at;
-    if (in_use() && (m_charge_fires_at == 0 || m_charge_fires_at > before) && m_charge >= m_charge_fires_at) m_charge_shows = true;
+    if (in_use() && (m_charge_fires_at == 0 || m_charge_fires_at > before) && m_charge >= m_charge_fires_at) in_use()->charge_shows(mB0), m_charge_shows = true;
     if (in_use() && m_charge >= m_charge_full_at && m_charge_full_at > before) charge_filled();
+}
+
+void CGunComponent::charge_filled() {
+    if (const CGun* const gun = in_use()) gun->charge_is_full(mB0);
 }
 
 void CGunComponent::fire_charge(bool fires) {
@@ -313,9 +318,8 @@ void CGunComponent::fire_charge(bool fires) {
     end_charge(false);
 }
 
-// Not kept: its effects.
 void CGunComponent::add_primary_gun(MemoryStream& given) {
-    Text name, type, actor, item, unused, tells, charge, burst = "", burst_end = "";
+    Text name, type, actor, item, at_muzzle, charged_there, boosted_there, tells, charge, burst = "", burst_end = "";
     float between = 0;
     int32_t group = -1, rank = -1;
     given.read_text(name);
@@ -323,7 +327,9 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     given.read_text(actor);
     given.read(&between, sizeof between);
     given.read_text(item);
-    for (int i = 0; i < 3; ++i) given.read_text(unused);
+    given.read_text(at_muzzle);
+    given.read_text(charged_there);
+    given.read_text(boosted_there);
     given.read_text(tells);
     given.read_text(charge);
     given.read(&group, sizeof group);
@@ -348,14 +354,17 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     gun->m_charge_sound = StringId(charge);
     gun->m_burst_sound = StringId(burst);
     gun->m_burst_end_sound = StringId(burst_end);
+    gun->take_burst(at_muzzle);
+    gun->m_charged_burst = StringId(charged_there);
+    gun->m_boosted_burst = StringId(boosted_there);
+    gun->m_colors_cannon = true;
     std::ranges::transform(color, gun->m_color, [](float each) { return std::clamp(each, 0.0f, 1.0f); });
     if (m_groups.size() <= static_cast<size_t>(group)) m_groups.resize(group + 1);
     m_groups[group].push_back(std::move(gun));
 }
 
-// Not kept: the effect at the muzzle.
 void CGunComponent::add_secondary_gun(MemoryStream& given) {
-    Text name, type, actor, item, left_item, unused, tells;
+    Text name, type, actor, item, left_item, at_muzzle, tells;
     float between = 0;
     given.read_text(name);
     given.read_text(type);
@@ -363,7 +372,7 @@ void CGunComponent::add_secondary_gun(MemoryStream& given) {
     given.read(&between, sizeof between);
     given.read_text(item);
     given.read_text(left_item);
-    given.read_text(unused);
+    given.read_text(at_muzzle);
     given.read_text(tells);
     const CClass* const its = class_table().find(StringId(type));
     if (!its || !its->code->create || !its->derives_from(&CSecondaryGun::s_class))
@@ -376,6 +385,7 @@ void CGunComponent::add_secondary_gun(MemoryStream& given) {
     gun->m_fired_at = -between;
     gun->m_item = StringId(item);
     gun->m_left_item = StringId(left_item);
+    gun->take_burst(at_muzzle);
     gun->m_tells = StringId(tells);
     m_seconds.push_back(std::move(gun));
 }
@@ -391,12 +401,18 @@ void CGunComponent::select_gun(MemoryStream& given) {
     else select_second(StringId(name));
 }
 
-// The gun can charge. Not kept: four effects.
+// The gun can charge, and what is seen then: before it is full, once it is, as the Beam Burst's fire ends, and while that lasts.
 void CGunComponent::set_charge(MemoryStream& given) {
-    Text name;
+    Text name, grows, full, boost_ends, boost;
     given.move_to(0);
-    given.read_text(name);
-    if (CGun* const gun = gun_of(StringId(name))) gun->m_charges = true;
+    for (Text* const each : {&name, &grows, &full, &boost_ends, &boost}) given.read_text(*each);
+    CGun* const gun = gun_of(StringId(name));
+    if (!gun) return;
+    gun->m_charges = true;
+    gun->m_charge_effect = StringId(grows);
+    gun->m_full_effect = StringId(full);
+    gun->m_boost_end_effect = StringId(boost_ends);
+    gun->m_boost_effect = StringId(boost);
 }
 
 CGun* CGunComponent::gun_of(const StringId& name) const {
@@ -582,6 +598,7 @@ void CGunComponent::begins_to_play(CEntity* before) {
 
 void CGunComponent::stops_playing(CEntity*) {
     go_back();
+    if (m_gun) m_gun->end_bursts();
     end_charge(false);
 }
 

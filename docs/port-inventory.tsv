@@ -6097,7 +6097,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024DB4C	16				samus	weak	related code 1.00, strength 1.0: neighbors			
 0024DB5C	68	8	create	692	samus	high	class 0078FC2C: create	src/game/combat/guns.h CIceBeamGun	beam_guns	
 0024DBA0	340	48		692	samus	high	class 0078FC2C: vtable	src/game/combat/gun_sounds.cpp CIceBeamGun::sound_of_hurt	gun_sounds	
-0024DCF4	72	8		692	samus	high	class 0078FC2C: vtable			
+0024DCF4	72	8		692	samus	high	class 0078FC2C: vtable	src/game/combat/gun_effects.cpp CIceBeamGun::charge_color	beam_burst	
 0024DD3C	8		create	692	samus	high	class 0078FCAC: create			
 0024DD44	1024	288	fields	692	samus	high	class 0078FCAC: fields	src/game/tunables/weapon_tunables.cpp CTunableIceBeam::declare	registrations	
 0024E144	1704	156		692	samus	high	file 692: between 0024DD44 and 0024E7EC	src/game/combat/damage_source.cpp DamageSources::add	add_source_IceBeam_005E3D5C	
@@ -6624,7 +6624,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002771FC	192	36	create	703	samus	high	class 0079064C: create	src/game/combat/guns.h CWaveBeamGun	beam_guns	
 002772BC	192	64		703	samus	high	class 0079064C: vtable			
 0027737C	688	188		703	samus	high	class 0079064C: vtable	src/game/combat/gun_sounds.cpp CWaveBeamGun::sound_of_hurt	gun_sounds	
-0027762C	76	12		703	samus	high	class 0079064C: vtable			
+0027762C	76	12		703	samus	high	class 0079064C: vtable	src/game/combat/gun_effects.cpp CWaveBeamGun::charge_color	beam_burst	
 00277678	16			703	samus	high	class 0079064C: vtable	src/game/combat/gun_sounds.cpp CGun::sound_of_shield	gun_sounds	
 00277688	192	64		703	samus	high	class 0079064C: vtable			
 00277748	8		create	703	samus	high	class 007906EC: create			
@@ -7829,7 +7829,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A8AFC	20			691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.h in_use	guns	
 002A8B10	260	4		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::step_charge	samus_shoots samus_shoots_in_first_level melee_in_play	
 002A8C14	388	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::use_second	guns	
-002A8D98	48			691	samus	high	file 691: between 002A874C and 002A91D4			
+002A8D98	48			691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::charge_filled	beam_burst	
 002A8DC8	84	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::go_back	guns grapple_in_play	
 002A8E1C	148	4		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp choose_kind	beam_burst, beam_burst_in_play	
 002A8EB0	804	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::add_secondary_gun	guns	
@@ -7895,7 +7895,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AF698	212	40	create	696	samus	high	class 0078FFFC: create	src/game/combat/guns.h	guns	
 002AF76C	192	64		696	samus	high	class 0078FFFC: vtable			
 002AF82C	188	28		696	samus	high	class 0078FFFC: vtable	src/game/combat/gun_sounds.cpp CPowerBeamGun::sound_of_hurt	gun_sounds	
-002AF8E8	80	16		696	samus	high	class 0078FFFC: vtable			
+002AF8E8	80	16		696	samus	high	class 0078FFFC: vtable	src/game/combat/gun_effects.cpp CPowerBeamGun::charge_color	beam_burst	
 002AF938	16			696	samus	high	class 0078FFFC: vtable	src/game/combat/gun_sounds.cpp CPowerBeamGun::sound_of_no_harm	gun_sounds	
 002AF948	16			696	samus	high	class 0078FFFC: vtable	src/game/combat/gun_sounds.cpp CPowerBeamGun::sound_of_nothing	gun_sounds	
 002AF958	192	64		696	samus	high	class 0078FFFC: vtable			
@@ -8170,7 +8170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C2584	68	4	create	695	samus	high	class 0078FEC8: create	src/game/combat/guns.h CPlasmaBeamGun	beam_guns	
 002C25C8	192	64		695	samus	high	class 0078FEC8: vtable			
 002C2688	188	28		695	samus	high	class 0078FEC8: vtable	src/game/combat/gun_sounds.cpp CPlasmaBeamGun::sound_of_hurt	gun_sounds	
-002C2744	72	8		695	samus	high	class 0078FEC8: vtable			
+002C2744	72	8		695	samus	high	class 0078FEC8: vtable	src/game/combat/gun_effects.cpp CPlasmaBeamGun::charge_color	beam_burst	
 002C278C	16			695	samus	high	class 0078FEC8: vtable	src/game/combat/gun_sounds.cpp CPlasmaBeamGun::sound_of_no_harm	gun_sounds	
 002C279C	28			695	samus	high	class 0078FEC8: vtable	src/game/combat/gun_sounds.cpp CPlasmaBeamGun::sound_of_nothing	gun_sounds	
 002C27B8	192	64		695	samus	high	class 0078FEC8: vtable			
@@ -8258,7 +8258,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CD63C	68	4	create	701	samus	high	class 00790418: create	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CD680	192	64		701	samus	high	class 00790418: vtable			
 002CD740	188	28		701	samus	high	class 00790418: vtable	src/game/combat/gun_sounds.cpp CSpazerBeamGun::sound_of_hurt	gun_sounds	
-002CD7FC	76	12		701	samus	high	class 00790418: vtable			
+002CD7FC	76	12		701	samus	high	class 00790418: vtable	src/game/combat/gun_effects.cpp CSpazerBeamGun::charge_color	beam_burst	
 002CD848	28			701	samus	high	class 00790418: vtable	src/game/combat/gun_sounds.cpp CSpazerBeamGun::sound_of_no_harm	gun_sounds	
 002CD864	28			701	samus	high	class 00790418: vtable	src/game/combat/gun_sounds.cpp CSpazerBeamGun::sound_of_nothing	gun_sounds	
 002CD880	192	64		701	samus	high	class 00790418: vtable			
@@ -8372,7 +8372,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D5E14	108	8	create	689	samus	high	class 0078F9B8: create	src/game/combat/guns.h CGrappleBeamGun	guns grapple_in_play	
 002D5E80	56			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::let_go	guns grapple_beam	
 002D5EB8	4			689	samus	high	class 0078F9B8: vtable			
-002D5EBC	72	8		689	samus	high	class 0078F9B8: vtable			
+002D5EBC	72	8		689	samus	high	class 0078F9B8: vtable	src/game/combat/gun_effects.cpp CGrappleBeamGun::charge_color		
 002D5F04	36			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::pressed	grapple_beam grapple_in_play	
 002D5F28	88			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::jump_pressed	grapple_beam samus_hangs_at_points grapple_hang_in_play	
 002D5F80	4			689	samus	high	class 0078F9B8: vtable			
@@ -9905,11 +9905,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032D3FC	8			711	world	high	file 711: between 0032D3DC and 0032D404	src/game/world/door_life.h CDoorLifeComponent::lets_through	samus_in_play	
 0032D404	640	248	fields	711	world	high	class 00790B34: fields	src/game/world/door_life.cpp CDoorLifeComponent::declare	registration	
 0032D684	1148	164		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
-0032DB00	680	28		711	world	high	file 711: between 0032D684 and 0032DDA8			
+0032DB00	680	28		711	world	high	file 711: between 0032D684 and 0032DDA8	src/game/world/door_life.cpp CDoorLifeComponent::light_up	doors	
 0032DDA8	144	20		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032DE38	440	16		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032DFF0	192	8		711	world	high	file 711: between 0032DE38 and 0032EC6C	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
-0032E0B0	340	28		711	world	high	file 711: between 0032DE38 and 0032EC6C			
+0032E0B0	340	28		711	world	high	file 711: between 0032DE38 and 0032EC6C	src/game/world/door_life.cpp CDoorLifeComponent::step_light	doors	
 0032E204	2664	292		711	world	high	file 711: between 0032DE38 and 0032EC6C	src/game/combat/damage_source.cpp damage_sources_of	doors, samus_in_play	
 0032EC6C	308	16		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032EDA0	200	28		711	world	high	file 711: reads its variable 0074BE88	src/game/world/door_life.cpp CDoorLifeComponent::burns_shut	doors	
@@ -13283,7 +13283,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00404DE0	184	76	fields	724	samus	high	class 007913CC: fields	src/game/world/samus_model.cpp declare	registrations	
 00404E98	12			724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h player_is_reset	samus_model	
 00404EA4	16			724	samus	high	class 007913CC: accessor			
-00404EB4	456	16		724	samus	high	file 724: between 00404EA4 and 0040507C			
+00404EB4	456	16		724	samus	high	file 724: between 00404EA4 and 0040507C	src/game/world/samus_model.cpp CSamusModelUpdaterComponent::update_gun_color	beam_burst	
 0040507C	256	12		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.cpp call	samus_model	
 0040517C	36	4		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
 004051A0	576	44		763	world	high	file 763: reads its variable 00751100	src/game/world/save_station_component.cpp	usables, new_game_in_play	
@@ -16503,38 +16503,38 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051A734	72	20		390	bosses	high	class 00784508: sets its vtable			
 0051A77C	36	4		390	bosses	high	class 00784508: vtable			
 0051A7A0	32	4		390	bosses	high	class 00784508: vtable			
-0051A7C0	236	16			samus	weak	related code 0.74, strength 2.8: callers, neighbors			
-0051A8AC	148	4			samus	likely	related code 0.86, strength 3.1: callers, neighbors			
+0051A7C0	236	16			samus	weak	related code 0.74, strength 2.8: callers, neighbors	src/game/combat/gun_effects.cpp CGun::take_burst	beam_burst	
+0051A8AC	148	4			samus	likely	related code 0.86, strength 3.1: callers, neighbors	src/game/combat/gun_effects.cpp CGun::end_effect	beam_burst	
 0051A940	8		create	690	samus	high	class 0078FB14: create			
 0051A948	1196	448	fields	690	samus	high	class 0078FB14: fields	src/game/tunables/weapon_tunables.cpp CTunableGun::declare	registrations	
 0051ADF4	16			690	samus	high	class 0078FB14: vtable			
 0051AE04	4			690	samus	high	class 0078FB14: vtable			
 0051AE08	16			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h	guns	
-0051AE18	164			690	samus	high	file 690: between 0051AE04 and 0051B294			
-0051AEBC	120			690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051AE18	164			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::begin_effect	beam_burst	
+0051AEBC	120			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::charge_ends	beam_burst	
 0051AF34	4			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h CGun::pre_begin_play		
 0051AF38	4			690	samus	high	file 690: between 0051AE04 and 0051B294			
-0051AF3C	212	8		690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051AF3C	212	8		690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::charge_shows	beam_burst	
 0051B010	8			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h	samus_shoots samus_shoots_in_first_level	
-0051B018	360	36		690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051B018	360	36		690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::charge_is_full	beam_burst	
 0051B180	28	4		690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_sounds.cpp CGun::note_hurt	gun_sounds	
-0051B19C	68	4		690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051B19C	68	4		690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::charge_color		
 0051B1E0	8			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h	samus_shoots samus_shoots_in_first_level	
 0051B1E8	4			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h CGun::sound_of_no_harm	shots missiles_hurt	
 0051B1EC	4			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h CGun::sound_of_nothing	shots missiles_hurt	
 0051B1F0	4			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h CGun::jump_pressed	guns	
 0051B1F4	4			690	samus	high	file 690: between 0051AE04 and 0051B294			
-0051B1F8	76			690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051B1F8	76			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/world/gun_component.cpp CGunComponent::set_charge	beam_burst	
 0051B244	4			690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/guns.h CGun::sound_of_wall	shots missiles_hurt	
-0051B248	76	8		690	samus	high	file 690: between 0051AE04 and 0051B294			
+0051B248	76	8		690	samus	high	file 690: between 0051AE04 and 0051B294	src/game/combat/gun_effects.cpp CGun::show_taken	beam_burst	
 0051B294	4		fields	690	samus	high	class 0078FAA4: fields	src/game/combat/guns.h	registrations	
-0051B298	168	4			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
+0051B298	168	4			samus	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/combat/gun_effects.cpp CGun::end_bursts	beam_burst	
 0051B340	68	4			samus	likely	related code 1.00, strength 2.0: neighbors			
 0051B384	776	16			samus	likely	related code 0.87, strength 2.3: callers, neighbors			
 0051B68C	4				samus	likely	related code 1.00, strength 2.0: neighbors	src/game/combat/guns.h CGun::turns		
 0051B690	4			696	samus	high	class 0078FFFC: vtable			0051B694
 0051B694	4				samus	likely	related code 1.00, strength 2.8: callers, neighbors			
-0051B698	216	12			samus	weak	related code 1.00, strength 1.8: neighbors, callees	src/game/combat/guns.cpp CGun::fired	samus_shoots samus_shoots_in_first_level	
+0051B698	216	12			samus	weak	related code 1.00, strength 1.8: neighbors, callees	src/game/combat/guns.cpp CGun::fired	samus_shoots samus_shoots_in_first_level beam_burst	
 0051B770	4				samus	weak	related code 1.00, strength 1.5: neighbors	src/game/combat/guns.h CGun::landed		
 0051B774	4			694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.h	guns	0051B778
 0051B778	36	4			samus	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/combat/guns.h	guns	

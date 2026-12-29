@@ -3,6 +3,9 @@
 #include "watched_scene.h"
 #include "new_item_page.h"
 
+#include "game/graphics/model_object.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/world/gun_component.h"
 #include "game/world/pickable_component.h"
 #include "game/world/samus_model.h"
 #include "platform/system/close_request.h"
@@ -14,6 +17,13 @@ constexpr Vector3 kBeside{-2350, -640, 0}, kLandmark{-2300, -600, 0}, kHeat{-850
 
 bool is_in_level() { return std::string(kLevel) == g_game->m_scenario.c_str() && !g_game->m_scenario_is_loading; }
 std::string looks_as() { return static_cast<const CSamusModelUpdaterComponent*>(who().way(Way::kModelUpdater))->alias(); }
+// Her arm cannon has the color of the beam that is chosen.
+bool cannon_has_color() {
+    const auto* const guns = static_cast<const CGunComponent*>(who().way(Way::kGun));
+    const ModelObject* const model = who().way(Way::kModelUpdater)->drawn_model()->model();
+    const int32_t cannon = model->find_material(StringId("MP_SamusMtl00_31"));
+    return cannon >= 0 && guns->m_gun && std::equal(guns->m_gun->m_color, guns->m_gun->m_color + 4, model->m_materials[size_t(cannon)].m_mix[0]);
+}
 bool start_is_forbidden() { return g_game->find_mode(String("INGAME"))->m_start_is_forbidden; }
 const CPickableSuitComponent* the_suit() {
     for (CEntity* const one : game_entities().m_stepped.m_entities)
@@ -45,6 +55,7 @@ const std::vector<Part> kParts = {
         SDL_UpdateJoysticks();
         if (since < 120) return false;
         std::printf("  sphere %d, suit %d\n", one_called(kSphere) != nullptr, the_suit() != nullptr);
+        check(cannon_has_color(), "her arm cannon has the color of her beam");
         check(!one_called(kSphere) && the_suit() && the_suit()->entity->on, "a shot breaks it, and the suit is there");
         save("varia_suit_lies");
         return true;
@@ -71,7 +82,7 @@ const std::vector<Part> kParts = {
         const Vector3 now = at();
         std::printf("  she is at %.1f %.1f, and looks %.0f\n", double(now.x), double(now.y), double(static_cast<const CMovementComponent*>(who().way(Way::kMovement))->look.x));
         check(now.x == kLandmark.x && now.y < kLandmark.y && now.y > kLandmark.y - 150 && static_cast<const CMovementComponent*>(who().way(Way::kMovement))->look.x == -1, "she stands where the cutscene ends, and looks to the left");
-        check(looks_as() == "Varia", "she wears the suit");
+        check(looks_as() == "Varia" && cannon_has_color(), "she wears the suit, and the cannon of that has the color too");
         float kept = 0;
         g_game->m_checkpoint_board.get(StringId("PLAYER_INVENTORY").hash(), StringId(kSuit), &kept);
         check(kept == 1, "a checkpoint is kept in which she has it");
@@ -115,4 +126,4 @@ const std::vector<Part>& parts() { return kParts; }
 
 }  // namespace
 
-int main() { return play("varia-suit-in-play", 2800, 15); }
+int main() { return play("varia-suit-in-play", 2800, 16); }

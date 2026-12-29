@@ -38,7 +38,7 @@ class CGunComponent : public CComponent {
 
     void renew() override;                                           // @ 0x002A945C
     void begins_to_play(CEntity* before) override;                   // @ 0x002A9E9C
-    void stops_playing(CEntity* next) override;                      // the gun before comes back. Left out: this one's effects end (0x0051B298). @ 0x002AA8C8
+    void stops_playing(CEntity* next) override;                      // the gun before comes back, and what its muzzle shows ends. @ 0x002AA8C8
     void left(ScenarioEntities&) override { end_charge(false); }          // @ 0x002ABAAC
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002A7CAC, with 0x002AA184
 
@@ -62,7 +62,7 @@ class CGunComponent : public CComponent {
     void fire_nothing();
     bool fires() const { return mA6 || mA8 > 0; }                    // inline at 0x003BA7A8
 
-    // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire. Left out, here and below: its effects.
+    // The charge ends. `fires`: one that is far enough is fired, or waits on for an action that lets her fire.
     // @ 0x002A7CE4
     void end_charge(bool fires);
     virtual void cutscene_begins();                                  // that takes her input. vtable +0x60. @ 0x002AA260
@@ -119,7 +119,7 @@ class CGunComponent : public CComponent {
  protected:
     bool is_full() const;                            // the charge, within a thousandth. Inline at 0x002AC270, 0x002ABEAC, 0x002ABAB4, 0x0034BD28, 0x0034C200
     virtual void step_charge(float delta);           // vtable +0x8C. @ 0x002A8B10
-    virtual void charge_filled() {}                  // vtable +0x90; here only an effect, which is left out. @ 0x002A8D98
+    virtual void charge_filled();                    // vtable +0x90. @ 0x002A8D98
     void step_waiting_gun();                         // vtable +0x88 of Samus's own part, nothing of the ball's, for which none waits. @ 0x0034CE40, 0x002ABC28
     void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     virtual void take(CGun& gun, bool tells = true);   // vtable +0x94, less the displays and the sound. @ 0x002A9680
@@ -187,7 +187,7 @@ class CSamusGunComponent : public CGunComponent {
 
  protected:
     void step_charge(float delta) override;          // @ 0x0034BD28
-    void charge_filled() override { m_until_burst_shot = 0; }   // @ 0x0034BF24
+    void charge_filled() override { CGunComponent::charge_filled(), m_until_burst_shot = 0; }   // @ 0x0034BF24
     void take(CGun& gun, bool tells = true) override;   // @ 0x0034C14C
 
  private:

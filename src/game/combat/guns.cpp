@@ -119,7 +119,10 @@ void CGun::tell(std::initializer_list<script::ScriptValue> values) const {
     if (CScriptComponent* const script = script_of(*m_entity)) script->call_own(m_tells.c_str(), values);
 }
 
-void CGun::fired() { m_fired_at = g_game->m_game_time; }
+void CGun::fired(const FireKind& how) {
+    m_fired_at = g_game->m_game_time;
+    show_fired(how);
+}
 
 CGun::Aimed CGun::aimed() const {
     static const StringId kTop("Top"), kMuzzle("DC_Shot");
@@ -553,7 +556,7 @@ void CMissileGun::put_away() {
     show_cannon(*m_entity, missile_part(), false);
 }
 
-void CMissileGun::show_taken(const CGunComponent& by) { show_cannon(*m_entity, missile_part(), by.in_use() == this); }
+void CMissileGun::show_taken(const CGunComponent& by) { CGun::show_taken(by), show_cannon(*m_entity, missile_part(), by.in_use() == this); }
 
 void CMissileGun::step_in_use() { show_part_of(*m_entity, missile_part(), can_fire()); }
 
@@ -572,7 +575,7 @@ void CSuperMissileGun::put_away() {
     show_cannon(*m_entity, super_missile_part(), false);
 }
 
-void CSuperMissileGun::show_taken(const CGunComponent& by) { show_cannon(*m_entity, super_missile_part(), by.in_use() == this); }
+void CSuperMissileGun::show_taken(const CGunComponent& by) { CGun::show_taken(by), show_cannon(*m_entity, super_missile_part(), by.in_use() == this); }
 
 void CSuperMissileGun::step_in_use() { show_part_of(*m_entity, super_missile_part(), can_fire()); }
 

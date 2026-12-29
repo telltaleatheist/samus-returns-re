@@ -21,7 +21,7 @@ void CFireComponent::ask(CGun* gun, bool second, const FireKind& how) {
 void CFireComponent::step(float delta) {
     CComponent::step(delta);
     if (!m_gun) return;
-    if (m_gun->fire(m_how)) m_gun->fired();
+    if (m_gun->fire(m_how)) m_gun->fired(m_how);
     if (m_second) script::call("guicallbacks.OnPlayerSecondaryGunFire");
     m_gun = nullptr;
 }

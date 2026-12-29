@@ -103,7 +103,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 What a full charge and the Screw Attack do in a spin is ported: [attacks.md](attacks.md), "What Samus does in a spin".
 
-**Of firing:** the charge's effects and script (0x51AF3C, 0x51B018, 0x51AEBC), the Power Bomb, the effects at the muzzle (0x51B698), the laser (0x29EB80), and
+**Of firing:** the laser (0x29EB80), and
 what scripts are told.
 
 ## Her guns
@@ -137,6 +137,17 @@ Each has a class of its own, and their fire functions are nearly one and the sam
 - **Three side by side:** first one to the right of her aim, seen the way it flies, then one to the left, then the middle one, by the tunable `perpendicular_offset`. Each takes a place among the fifty; with too few left the last ones aren't fired, and the gun has fired all the same.
 - **What they do** comes from the beam's tunable numbers. Two of them say how hot a shot is (the hit's +0x6C and +0x70); those of the Wave, Plasma and Spazer Beams have others for the Beam Burst. The power beam and the ice beam have 0 for the second.
 - **Freezing** isn't the gun's: the Ice Beam's shot has "ICE_BEAM" among its kinds, and who is hit makes of that what it will. The gun's own calls about a hit (+0x74 to +0x80) are sounds: [audio.md](audio.md#shots-that-hit).
+
+### At the muzzle
+
+What a gun shows are effects that Samus's own part keeps by a name; her actor file says the names with the gun (0x2A874C, 0x2A91D4) and with its charge (0x2AA934). An effect that she hasn't is passed over.
+
+- **As a shot leaves** (0x51B698), after it, two that are alike take turns, so that one can end while the next begins: their name is the given one with a 0 or a 1 (0x51A7C0). A full charge has one of its own, and so has the fire of the Beam Burst, which goes on for a tenth of a second after the last shot. The missiles have theirs, the
+  Grapple Beam and the ball's bombs none.
+- **A charge** shows sparks from where it can be fired (0x51AF3C), and a ball of light once it is full (0x51B018), when her script hears "OnAbilityChargeCharged" too. All beams share these two, in a color of each gun's own (its +0x3C). Both end with the charge (0x51AEBC). In the Beam Burst another one takes the place of
+  the ball of light, but only of a charge that a good blow gave her: one that she makes herself is full at once there, and nothing notices that it became so.
+- **The color of her cannon** (0x51B248) is the primary gun's, three numbers of the actor file. A missile has none, so the cannon keeps that of the beam.
+- **They go by her time,** not the world's, when she is faster than that (0x51AE18). As she stops playing the shots' effects end (0x51B298).
 
 ### The Beam Burst
 
@@ -308,7 +319,7 @@ After the bombs come power bombs, with the flash that each asks for. Stood in fo
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step, with and without the Charge Beam, and the charge is now and then made full or given a drawn length. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils
-too, among the walls of the first level. Stood in for in both: the charge's effects and sound, and all that "What isn't ported" names. Not in them: her input ignored or missing, and creatures near her aim, which `near_aims` has ([movement.md](movement.md)).
+too, among the walls of the first level. Stood in for in both: the charge's effects, which `beam_burst` has, and sound, and all that "What isn't ported" names. Not in them: her input ignored or missing, and creatures near her aim, which `near_aims` has ([movement.md](movement.md)).
 
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
 

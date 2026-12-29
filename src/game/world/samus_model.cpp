@@ -14,6 +14,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/texture_folders.h"
 
@@ -143,7 +144,14 @@ void CSamusModelUpdaterComponent::mix_suit_colors(const float (&one)[4], const f
     }
 }
 
-void CSamusModelUpdaterComponent::update_gun_color() { log_once("The arm cannon keeps the color of its file, as the gun isn't ported"); }
+// Of the gun that a cutscene or its own actor file names, or of the one that the player has chosen.
+void CSamusModelUpdaterComponent::update_gun_color() {
+    const CEntity* const samus = game_entities().m_first_player.get();
+    const auto* const guns = samus ? dynamic_cast<const CGunComponent*>(samus->way(Way::kGun)) : nullptr;   // FIX (A): the original reads through null without the part
+    if (!guns) return;
+    const CGun* const gun = m_gun.empty() ? guns->m_gun : dynamic_cast<const CPrimaryGun*>(guns->gun_of(m_gun));
+    if (gun) color_cannon(this, gun->m_color);
+}
 
 int32_t CSamusModelUpdaterComponent::call(FunctionCall& given) {
     static const StringId kGun("SetGunColor"), kSelect("SelectModel");
