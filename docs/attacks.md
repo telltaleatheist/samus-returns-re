@@ -290,6 +290,18 @@ It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the
 
 **While it is rolled up** it freezes by other actions ([freezing.md](freezing.md), "How long").
 
+## The halzyn's stomps (0x786A64)
+
+`STOMP_DOWN` and `STOMP_UP`, `src/game/world/halzyn_ai.h`: one class, with two sets of settings that the AI's fill (0x3FE47C). The tags of their actions carry it.
+
+- **Down** (0x5B0CF0) it goes when she is below it and no farther to the side than `m_fMinDistanceInPath`. Or, farther off, when she sticks out past an end of its path, and she and it are over one another by their widths (0x333CE0).
+- **Up** it goes only when she is above it and hangs from an edge, or holds on as the Spider Ball. At a point for the Grapple Beam she is left alone. She has to be as near to the side; or she comes toward it, and will be no farther than `m_fMinEstimatedDistance` short of it when the stomp comes there. For that its AI finds out at the start how long and how high the action before the stomp is, and how fast the stomp goes (0x333A64, 0x333C58).
+- In both cases it has to see her.
+- **It is over** when it hits the ground, or the ceiling: the camera shakes, and the action "attackfallend" or "attacktopend" plays (0x334038). Or once it has gone 1000: then it is told to go back to where it began (0x3340F4). `m_fMaxDistanceStomp` and `m_fMinVerticalDistance` stand in its settings, but nothing found reads them.
+- The next stomp upward may come after 0 to 0.4 seconds, the next one downward after 0.7 to 1.
+
+**What its AI reckons for that is too much.** The action before the stomp upward plays faster or slower by its tag, and the time goes by that. But how far it goes in that time is asked without it, and so runs on into the stomp: in the game 81 instead of 25 (tried).
+
 ## The autrack's shot (0x782C90)
 
 `ENERGYSHOT`, `src/game/world/autrack_ai.h`. It begins (0x5BEF80) when three of the middles of the creature's four sides are on the screen (0x1BE718 with 3) and **a line to her** is free: from the joint "DC_Shot" to her place, or else to the top of what can be hit of her, or else to its bottom (0x5BF00C).
@@ -366,4 +378,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame, the ramulken's rush and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.

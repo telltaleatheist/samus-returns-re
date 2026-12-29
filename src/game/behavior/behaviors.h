@@ -146,6 +146,18 @@ class CWaitAction : public CBaseAction {
     bool m_first = false;                            // +0x29
 };
 
+// Waits longer or less long by chance. vtable 0x006E191C
+class CWaitRandomAction : public CWaitAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x30;
+    static CClass s_class;   // @ 0x0077EA08
+    static void declare(Declare<CWaitRandomAction>& d);              // @ 0x002814D8
+    const CClass* get_class() const override { return &s_class; }
+    void begin() override;                                           // @ 0x0028151C
+
+    float m_by = 1.0f;                               // +0x2C, at most so many seconds
+};
+
 // Starts an action, its own or the one that a value names, and may wait for its end. vtable 0x006E12E4
 class CSetAnimAction : public CBaseAction {
  public:

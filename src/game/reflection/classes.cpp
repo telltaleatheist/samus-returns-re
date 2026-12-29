@@ -10,6 +10,7 @@
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
+#include "game/behavior/path_return_behaviors.h"
 #include "game/behavior/target_conditions.h"
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
@@ -60,6 +61,7 @@
 #include "game/world/electric_mines.h"
 #include "game/world/boss_ai.h"
 #include "game/world/gullugg_ai.h"
+#include "game/world/halzyn_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/hornoad_stronger_ai.h"
 #include "game/world/gravitt_ai.h"
@@ -235,11 +237,14 @@ std::span<CClass* const> all_classes() {
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
         &game::CGotoBlcPosAction::s_class,
+        &game::CGotoEndOfPathAction::s_class,
         &game::CGotoFarthestPathSideFromPlayer::s_class,
+        &game::CGotoMiddleOfPathAction::s_class,
         &game::CGotoSideAction::s_class,
         &game::CGotoSpawnPointAction::s_class,
         &game::CGotoTargetAction::s_class,
         &game::CPatrolBlcPosAction::s_class,
+        &game::CReturnToPathAction::s_class,
         &game::CSpeedModifierAction::s_class,
         &game::CIdleAction::s_class,
         &game::CSetPathLimitAction::s_class,
@@ -254,6 +259,7 @@ std::span<CClass* const> all_classes() {
         &game::CSetWallfireFrequency::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
+        &game::CWaitRandomAction::s_class,
         &game::CBaseAction::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
@@ -436,6 +442,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassGulluggAIComponent::s_class,
         &game::CGulluggAIComponent::s_class,
         &game::CGulluggMovement::s_class,
+        &game::CCharClassHalzynStompAttack::s_class,
+        &game::CHalzynStompAttack::s_class,
+        &game::CCharClassHalzynAIComponent::s_class,
+        &game::CHalzynAIComponent::s_class,
         &game::CCharClassHornoadRabidJumpAttack::s_class,
         &game::CCharClassHornoadSpitAttack::s_class,
         &game::CHornoadRabidJumpAttack::s_class,

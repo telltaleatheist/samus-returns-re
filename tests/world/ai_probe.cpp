@@ -22,6 +22,7 @@
 #include "game/behavior/goto_behaviors.h"
 #include "game/behavior/level_path_behaviors.h"
 #include "game/behavior/path_behaviors.h"
+#include "game/behavior/path_return_behaviors.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/behavior/tsumuri_behaviors.h"
 #include "game/behavior/value_behaviors.h"
@@ -215,6 +216,12 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CIdleAction*>(each)) std::printf(" %d", its->m_looks_at_target);
         if (const auto* its = dynamic_cast<const CWaitAction*>(each))
             std::printf(" %x '%s' %x %x %d %d", bits(its->m_seconds), its->m_seconds_name.c_str(), bits(its->m_most), bits(its->m_waited), its->m_at_least_a_step, its->m_first);
+        if (const auto* its = dynamic_cast<const CWaitRandomAction*>(each)) std::printf(" %x", bits(its->m_by));
+        if (const auto* its = dynamic_cast<const CReturnToPathAction*>(each)) {
+            std::printf(" %d %x %x %x way", int(its->m_goes), bits(its->m_goal.x), bits(its->m_goal.y), bits(its->m_goal.z));
+            for (const auto& line : its->m_way.lines) for (const Vector3& at : line) std::printf(" %x %x", bits(at.x), bits(at.y));
+        }
+        if (const auto* its = dynamic_cast<const CGotoMiddleOfPathAction*>(each)) std::printf(" %d", its->m_to_far_end);
         if (const auto* its = dynamic_cast<const CSetEndAnimAction*>(each))
             std::printf(" %d %d %d %d %d", its->m_forced, its->m_waits_for_end, its->m_waits_if_frozen, its->m_started, its->m_goes_on_from);
         if (const auto* its = dynamic_cast<const CAttackAction*>(each)) std::printf(" '%s' '%s' %d", its->m_attack.c_str(), its->m_attack_name.c_str(), its->m_ends_it_first);

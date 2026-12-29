@@ -44,6 +44,7 @@ constinit CClass CBaseAction::s_class = an_abstract_class<CBaseAction, CBehavior
 constinit CClass CIdleAction::s_class = a_class<CIdleAction, CBaseAction>("CIdleAction");
 constinit CClass CDoNothingAction::s_class = a_class<CDoNothingAction, CBaseAction>("CDoNothingAction");
 constinit CClass CWaitAction::s_class = a_class<CWaitAction, CBaseAction>("CWaitAction");
+constinit CClass CWaitRandomAction::s_class = a_class<CWaitRandomAction, CWaitAction>("CWaitRandomAction");
 constinit CClass CSetEndAnimAction::s_class = an_abstract_class<CSetEndAnimAction, CBaseAction>("CSetEndAnimAction");
 constinit CClass CSetCrazyEndAnimAction::s_class = a_class<CSetCrazyEndAnimAction, CSetEndAnimAction>("CSetCrazyEndAnimAction");
 constinit CClass CSetElectrifiedEndAnimAction::s_class = a_class<CSetElectrifiedEndAnimAction, CSetEndAnimAction>("CSetElectrifiedEndAnimAction");
@@ -107,6 +108,7 @@ void CWaitAction::declare(Declare<CWaitAction>& d) {
     d.field<&CWaitAction::m_seconds_name>("m_sTime", "");
     d.field<&CWaitAction::m_at_least_a_step>("m_bWaitTick", false);
 }
+void CWaitRandomAction::declare(Declare<CWaitRandomAction>& d) { d.field<&CWaitRandomAction::m_by>("m_fRandomOffset", 1.0f); }
 void CSetAnimAction::declare(Declare<CSetAnimAction>& d) {
     using C = CSetAnimAction;
     d.field<&C::m_action>("m_sAnim", "");
@@ -222,6 +224,12 @@ void CWaitAction::begin() {
     m_most = m_seconds;
     if (!m_seconds_name.empty()) find_number(m_entity, m_seconds_name, &m_most);
     m_first = m_at_least_a_step;
+}
+
+void CWaitRandomAction::begin() {
+    CWaitAction::begin();
+    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    m_most = canonical(canonical(-m_by + canonical(share * canonical(m_by + m_by))) + m_most);
 }
 
 BehaviorStatus CWaitAction::run(float delta) {

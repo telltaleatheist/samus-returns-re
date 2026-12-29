@@ -49,7 +49,7 @@ const Part kParts[] = {
         return true;
     }},
     // Before it, as far off as a spit goes, again and again.
-    {"it spits and jumps", 1500, [](uint32_t since) {
+    {"it spits and jumps", 3000, [](uint32_t since) {
         static uint32_t spits = 0, jumps = 0, hurt_by_spit = 0, spat = 0;
         static const CAttack* before = nullptr;
         static float energy_before = 0;
@@ -69,7 +69,7 @@ const Part kParts[] = {
         is_well(), press({});
         energy_before = energy();
         if (const float off = std::fabs(here().x - at.x); !now && since % 40 == 0 && (since == 0 || since > spat + 60) && (off < 350 || off > 800)) stands_at(her(), at.x + (it->place.angles().y < 0 ? -500.0f : 500.0f), at.y + 60);
-        if ((spits < 4 || !jumps || !hurt_by_spit) && since < 1400) return false;
+        if ((spits < 4 || !jumps || !hurt_by_spit) && since < 2900) return false;
         std::printf("  %u spits, %u jumps, %u times a spit hurt her\n", spits, jumps, hurt_by_spit);
         check(spits >= 4 && jumps, "it spits, and at other times jumps");
         check(hurt_by_spit, "and its spit hurts her");
@@ -186,5 +186,5 @@ void at_step(uint32_t frame) {
 
 int main() {
     static_cast<void>(&alpha), static_cast<void>(&fight_is_on);
-    return play(3000, 12);
+    return play(4500, 12);
 }

@@ -116,6 +116,22 @@ It (0x78A208, `src/game/world/ramulken_ai.h`) goes to and fro along ground, wall
 - **A bomb** that it meets in its rush ends that, and does it no harm.
 - **A blow that throws it back** (0x386114) has its navigation told to a place 500 to the player's side.
 
+## The halzyn
+
+It (0x786B7C, `src/game/world/halzyn_ai.h`) flies to and fro along a path that its level's script gives it. When Samus is over or under that path it flies along it to be level with her, by the drivel's node `CFollowInPathAction`, and [stomps down on her](attacks.md#the-halzyns-stomps-0x786a64). After a stomp it goes back up to its path. When she has left the path, it waits, goes to the end that is the farthest from her, waits there for 7 seconds and flies to and fro again. While it flies it goes by its settings' speed (0x5B0CB8).
+
+**Its arms** (0x5C3A2C) are colliders of the kind "protection", and its middle is one of the kind "body". Only a hit on the body hurts it. At an arm a missile, a Super Missile, the Beam Burst, the Plasma Beam and the Lightning Armor get through, and a charged shot while its action has the tag "Crazy". A frozen one is hurt anywhere.
+
+The nodes that bring a creature back to its path are in `path_return_behaviors.h`. Each looks for a place on the path, and for a way there around walls (`src/game/world/nav_search.h`), for one half as wide again as the creature. It fails without a way, and is done within 50 of the place.
+
+| node | where to |
+|---|---|
+| `CReturnToPathAction` | the place right over or under it; if none is, the nearest corner. With several lines the nearest, but of a corner the square of how far it is counts, and of a place over it the plain distance (0x2886C4) |
+| `CGotoEndOfPathAction` | the corner that is the farthest from its target, or from itself without one |
+| `CGotoMiddleOfPathAction` | the same corner, or with `m_bGotoFarEnd` off the middle of the path's first line. That is the middle only of a straight path, as each part's length is measured from the first corner (0x28F764) |
+
+`CWaitRandomAction` is `CWaitAction` with a drawn time on top, up to `m_fRandomOffset`. Neither it nor the way to the middle is in the halzyn's tree.
+
 ## The gravitt
 
 It follows the ground, and is seen from the side ([enemy-movement.md](enemy-movement.md), "Seen from the side"). Its tree has it lie in the ground at a place of its own, and come out by the action that the value `sSpawnAnim` names once Samus is no more than 700 off and not below it.
@@ -325,5 +341,6 @@ her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
 `autrack`: the shot with all that it asks for, step by step, with drawn places, walls, times and a drawn screen, and the answers to a blow and to the armor. `autrack_in_play`: the game itself in Area 3: it opens, aims, charges, fires and hurts her, closes without her, and missiles beat it.
 `ramulkens`: its settings, when it may rush, the rush step by step, also with several in one attack, and the answers to hits and blows, with drawn paths, places and settings. `ramulken_in_play`: the game itself in Area 3: one goes over ground, wall and ceiling, rushes at Samus and hurts her; its shell keeps a beam off and its belly doesn't; a bomb stops it, ice holds it as a ball, and missiles beat it.
+`halzyns`: its settings, when either stomp may begin, both step by step, and the answers to hits, with drawn paths, places, speeds and settings. `ways_back`: the nodes that go back to a path and the wait of a drawn length, as `crawl`, with ways through drawn polygons. `halzyn_in_play`: the game itself in Area 3: one flies to and fro, stomps down on Samus, hurts her and goes back up; told to, it stomps upward too; its arms keep a beam off and its body doesn't, and missiles beat it.
 `glowfly`: what is told above of the glowfly but its wave, its light and its bomb's touch, on drawn paths, with drawn places, times and actions. `glowfly_in_play`: the game itself in Area 2: it runs from hole to hole, bursts at Samus and hurts her, freezes and thaws, takes the other hole once a bomb has opened the floor, and behind it she gets to the tank.
 `blocking_plant`: what a hit does to the plant, that its death is kept, and how it comes back, with drawn names and values on the board. `blocking_plant_in_play`: the game itself in Area 2: the ball can't pass it, only the Beam Burst's hits get through, its place is free then, a bomb opens the rock to the tank, and it is still dead when the level is entered again.
