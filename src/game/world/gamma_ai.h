@@ -1,5 +1,6 @@
 // The AI of a Gamma Metroid. docs/gamma.md.
 #pragma once
+#include <bit>
 #include <cstdint>
 #include <vector>
 
@@ -20,6 +21,8 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
     static constexpr uint32_t k3dsSize = 0xC38;
     static CClass s_class;   // @ 0x00785570
     static void declare(Declare<CCharClassGammaAIComponent>& d);     // @ 0x003E7A3C
+    float hit_speed() const { return m_hit_speed; }                                   // @ 0x005E735C
+    void set_hit_speed(float times) { m_hit_speed = std::bit_cast<int32_t>(times) < 0x3F800000 ? 1.0f : times; }   // never slower than it was. @ 0x005E7364
     const CClass* get_class() const override { return &s_class; }
 
     void set_defaults() override;                                    // in the constructor. Left out: +0xD8, by which it finds its path anew when any block changes (0x002BB3F8). @ 0x003EB270

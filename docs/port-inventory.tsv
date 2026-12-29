@@ -20714,8 +20714,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7344	8			420	bosses	high	class 00785570: accessor			
 005E734C	8			420	bosses	high	class 00785570: accessor			
 005E7354	8			420	bosses	high	class 00785570: accessor			
-005E735C	8			420	bosses	high	class 00785570: accessor			
-005E7364	24	4		420	bosses	high	class 00785570: accessor			
+005E735C	8			420	bosses	high	class 00785570: accessor	src/game/world/gamma_ai.h CCharClassGammaAIComponent::hit_speed	actor_files registrations	
+005E7364	24	4		420	bosses	high	class 00785570: accessor	src/game/world/gamma_ai.h CCharClassGammaAIComponent::set_hit_speed	actor_files registrations	
 005E737C	8			420	bosses	high	class 00785570: accessor			
 005E7384	8			420	bosses	high	class 00785570: accessor			
 005E738C	8			420	bosses	high	class 00785570: accessor			

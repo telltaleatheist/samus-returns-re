@@ -7,6 +7,7 @@ isn't ported, the bytes that ours keeps are compared with those the original goe
 
 Without an argument: drawn files, and damaged ones, which only ours is given. With "real": every actor file of the player's dump. Run by
 the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import collections
 import os
 from pathlib import Path
 import random
@@ -68,6 +69,7 @@ FIGHTERS = [0x6DB100, 0x6DB1EC, 0x6DF494, 0x6DD998]   # the tables of an Alpha's
 PLAIN = ["CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
+fields, seen = {}, set()   # of each settings class by its name: what a file can set, its parents' too, if a file can have it; and the classes that a run had
 
 
 # --- the original's side -----------------------------------------------------------------------------------------------------
@@ -75,8 +77,9 @@ animations, places, records, components, without_fields, initializers = {}, {}, 
 def classes_wanted():
     """The classes of the components and of their parts."""
     reader = reflection.Reader(reflection.Image(os.environ["MSR_CODE_BIN"]))
-    reader.calls = {reflection.CLASS_REGISTRAR: []}
+    reader.calls = collections.defaultdict(list)
     reader.read_classes()
+    reader.read_fields()
     by_name = {c["name"]: c for c in reader.classes}
 
     def derives(c, name):
@@ -90,6 +93,13 @@ def classes_wanted():
             without_fields.append(c["record"])
         if component and by_name.get("CCharClass" + c["name"][1:], {"create": 0})["create"]:
             components.append(c["name"])
+    own = collections.defaultdict(list)
+    for field in reader.fields:
+        if field["kind"] != reflection.READ_ONLY:
+            own[field["class"]].append((field["name"].removeprefix("m_"), field["type"]))
+    for c in reader.classes:
+        if c["create"]:                              # the others are only parents, as an AI's
+            fields[c["name"]] = [field for each in (c, *reader.ancestors(c)) for field in own[each["name"]]]
     initializers.extend((at + reader.image.word(at)) & 0xFFFFFFFF for at in range(reflection.INIT_TABLE, reflection.INIT_TABLE_END, 4)
                         if at not in SYSTEM)
 
@@ -173,6 +183,7 @@ def hexed(at, count):
 
 def show_part(part):
     kind = records[files.slot(part, 8)]
+    seen.add(kind)
     says = f"part {name_at(part + 8)} {name_at(part + 0xC)} {word(part + 0x10):08x} {signed(word(part + 0x14))} "
     if kind not in PORTED:
         kind = None
@@ -414,17 +425,24 @@ class Draw:
             return self.counted(lambda: self.text() + self.counted(lambda: self.rows("ss")))
         return b""
 
-    def part(self):
-        component = self.rng.choice((self.rng.choice(components), self.rng.choice(PLAIN + BY_ANCESTOR), "CModelUpdaterComponent", "CAnimationComponent", "CFXComponent", "CGrabComponent",
+    def set_all(self, kind):
+        """Each field once, no two numbers the same, so that none can stand for another."""
+        words = {"f": "float", "i": "int", "b": "bool", "v": "vec3", "s": "string"}
+        all_ = [name.encode() + b"\0" + words[letter].encode() + b"\0" + (self.text(12) if letter == "s" else struct.pack("<i", self.rng.randrange(1 << 20)) if letter == "i" else self.number(letter) if letter == "b" else
+                struct.pack(f"<{3 if letter == 'v' else 1}f", *(self.rng.uniform(-99, 99) for _ in range(3 if letter == "v" else 1)))) for name, letter in fields[kind]]
+        return struct.pack("<i", len(all_)) + b"".join(all_)
+
+    def part(self, kind=None):
+        component = kind and ("C" + kind.removeprefix("CCharClass") if kind != PORTED[0] else PLAIN[0]) or self.rng.choice((self.rng.choice(components), self.rng.choice(PLAIN + BY_ANCESTOR), "CModelUpdaterComponent", "CAnimationComponent", "CFXComponent", "CGrabComponent",
                                      "CCollisionComponent"))
         calls = self.counted(lambda: self.rows("sbb") + self.values())
-        return self.text() + component.encode() + b"\0" + self.rows("if") + calls + self.settings() + self.after_settings(component)
+        return self.text() + component.encode() + b"\0" + self.rows("if") + calls + (self.set_all(kind) if kind else self.settings()) + self.after_settings(component)
 
-    def actor(self, needs):
+    def actor(self, needs, kinds=()):
         def names(of):
             return struct.pack("<i", len(of)) + b"".join(n.encode() + b"\0" for n in of)
         return b"MSAD\1\0\x2c\0" + self.rows("ss" + "bfffffffffbiibbb") + self.rng.choice((b"\0", b"Enemies\0", b"enemies\0")) + self.number("b") + names(needs) + \
-            names([self.text(5)[:-1].decode() for _ in range(self.rng.randrange(3))]) + self.counted(self.part, 5) + self.groups() + \
+            names([self.text(5)[:-1].decode() for _ in range(self.rng.randrange(3))]) + (struct.pack("<i", len(kinds)) + b"".join(map(self.part, kinds)) if kinds else self.counted(self.part, 5)) + self.groups() + \
             self.rng.choice((b"", self.counted(lambda: self.rows("sb"), 4)))
 
     def does(self, frames):
@@ -479,6 +497,14 @@ def a_run(rng, draw):
     yield from (("use", name) for name in rng.choices(every, k=18))
 
 
+def every_class(draw):
+    """Each that we have at least once, by itself, with all that a file can set."""
+    kinds = [kind for kind in PORTED if kind in fields]
+    yield from (("file", f"actors/{kind}.bmsad", draw.actor([], [kind]).hex()) for kind in kinds)
+    yield ("boot",)
+    yield from (("use", kind, f"actors/{kind}.bmsad") for kind in kinds)
+
+
 def of_the_dump():
     """Each under a name of its own, so that those it needs aren't found."""
     import packs
@@ -507,7 +533,7 @@ def main():
     draw = Draw(rng)
     classes_wanted()
     lines, wanted_lines, spoiled = [], [], 0 if real else 300
-    for run in of_the_dump() if real else (a_run(rng, draw) for _ in range(6)):
+    for run in of_the_dump() if real else [every_class(Draw(random.Random("every class"))), *(a_run(rng, draw) for _ in range(6))]:
         files.new()
         animations.clear()
         for command in run:
@@ -534,11 +560,13 @@ def main():
     for i, (theirs, line) in enumerate(zip(wanted_lines, ours)):
         if theirs != line:
             at = next((n for n, (a, b) in enumerate(zip(theirs, line)) if a != b), min(len(theirs), len(line)))
-            raise SystemExit(f"line {i}, from character {max(at - 40, 0)}:\n  the original: {theirs[max(at - 40, 0):][:200]}\n  ours:         {line[max(at - 40, 0):][:200]}")
+            raise SystemExit(f"line {i}, {' '.join(theirs.split(' ')[:6])}, from character {max(at - 40, 0)}:\n  the original: {theirs[max(at - 40, 0):][:200]}\n  ours:         {line[max(at - 40, 0):][:200]}")
     if len(ours) != len(wanted_lines):
         raise SystemExit(f"ours says {len(ours)} lines, not {len(wanted_lines)}")
     if not real and not spoiled // 2 < refused < spoiled:
         raise SystemExit(f"{refused} of {spoiled} damaged files refused")
+    if missing := [kind for kind in PORTED if not real and kind in fields and kind not in seen]:
+        raise SystemExit(f"never drawn: {missing}")
     parts = [line.split(" ") for line in ours if line.startswith("part ")]
     unported = sum(part[5] not in PORTED for part in parts)
     print(f"{sum(line.startswith('actor ') for line in ours)} actors shown with {len(parts)} parts and {sum(line.startswith('action ') for line in ours)} actions as the original has them; of {unported} parts the settings are kept as "

@@ -95,7 +95,7 @@ void CCharClassGammaAIComponent::declare(Declare<CCharClassGammaAIComponent>& d)
     d.property<&C::m_core_protected_on_ground>("m_fCoreProtectedTimeAfterFrozenGround", 1.0f);
     d.property<&C::m_core_protected_flying>("m_fCoreProtectedTimeAfterFrozenAir", 0.5f);
     d.property<&C::m_hit_speed_chance>("m_fImpactSpeedModifierProbability", 0.0f);
-    d.property<&C::m_hit_speed>("m_fImpactSpeedModifier", 2.0f);
+    d.property<&C::hit_speed, &C::set_hit_speed>("m_fImpactSpeedModifier", 2.0f);
     d.property<&C::m_hit_speed_for>("m_fImpactSpeedModifierTime", 0.56f);
     d.field<&C::m_hit_speed_curve>("m_sImpactSpeedModifierFunction", "2ais");
     d.property<&C::m_discharge_cone>("m_fAttackElectricDischargeAirConeRotation", 45.0f);

@@ -119,7 +119,7 @@ As few components are ported, the class for the others comes from a list in `act
 
 - `shared_animations`: drawn actions, notes, files that come and go, and parts that bring them, through the addresses under "The animations of the actions". Every note, animation and the uses of
   every resource are compared.
-- `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared; damaged files are given to ours alone.
+- `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared. First each settings class that is ported comes by itself, with every field that a file can set, no two numbers alike. Damaged files are given to ours alone.
 - `actor_files_real`: each of the cartridge's 400 files. Of the 495 parts above, the bytes ours keeps are compared with those the original goes through; that is no proof that their settings are
   understood.
 
