@@ -7152,13 +7152,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028D9E8	44	4		272	enemies	high	class 0078002C: vtable	src/game/behavior/value_behaviors.h		
 0028DA14	64		create	208	enemies	high	class 0077DD80: create			
 0028DA54	140	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::run	acid_tsumuri acid_tsumuri_in_play	
-0028DAE0	8			208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::abort	acid_tsumuri acid_tsumuri_in_play	
-0028DAE8	28	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::stepped	acid_tsumuri acid_tsumuri_in_play	
+0028DAE0	8			208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.h CWaitForDistanceAction::abort	acid_tsumuri acid_tsumuri_in_play	
+0028DAE8	28	4		208	enemies	high	file 208: between 0028DA14 and 0028DB04	src/game/behavior/path_behaviors.h CWaitForDistanceAction::stepped	acid_tsumuri acid_tsumuri_in_play	
 0028DB04	224	128	fields	208	enemies	high	class 0077DD80: fields	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::declare	acid_tsumuri acid_tsumuri_in_play	
 0028DBE4	128			208	enemies	high	file 208: between 0028DB04 and 0028DE40	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::ends	acid_tsumuri acid_tsumuri_in_play	
 0028DC64	476	8		208	enemies	high	file 208: between 0028DB04 and 0028DE40	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::begin	acid_tsumuri acid_tsumuri_in_play	
-0028DE40	132	24		208	enemies	high	class 0077DD80: constructor	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
-0028DEC4	128	8		208	enemies	high	class 0077DD80: vtable	src/game/behavior/path_behaviors.cpp CWaitForDistanceAction::~CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
+0028DE40	132	24		208	enemies	high	class 0077DD80: constructor	src/game/behavior/path_behaviors.h CWaitForDistanceAction::CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
+0028DEC4	128	8		208	enemies	high	class 0077DD80: vtable	src/game/behavior/path_behaviors.h CWaitForDistanceAction::~CWaitForDistanceAction	acid_tsumuri acid_tsumuri_in_play	
 0028DF44	64	4	create	621	bosses	high	class 0078CB4C: create	src/game/behavior/zeta_behaviors.h	registrations	
 0028DF84	4		fields	621	bosses	high	class 0078CB4C: fields	src/game/behavior/zeta_behaviors.h	registrations	
 0028DF88	16			621	bosses	high	class 0078CB4C: vtable	src/game/behavior/zeta_behaviors.h	registrations	
@@ -14252,7 +14252,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042F990	40	4		327	bosses	high	class 00781FD4: vtable			
 0042F9B8	92	4	create	345	enemies	high	class 007829C0: create			
 0042FA14	4		fields	345	enemies	high	class 007829C0: fields	src/game/world/autoad_ai.h CCharClassAutoadShockwaveAttack::declare	registrations	
-0042FA18	48	4		345	enemies	high	class 007829C0: sets its vtable	src/game/world/autoad_ai.h CCharClassAutoadShockwaveAttack::CCharClassAutoadShockwaveAttack	autoad_in_play	
+0042FA18	48	4		345	enemies	high	class 007829C0: sets its vtable	src/game/world/autoad_ai.h	autoad_in_play	
 0042FA48	52	4		345	enemies	high	class 007829C0: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 0042FA7C	48	4		345	enemies	high	class 007829C0: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 0042FAAC	4			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
