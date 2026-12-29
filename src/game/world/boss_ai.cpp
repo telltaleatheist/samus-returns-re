@@ -1,3 +1,4 @@
+#include "game/tunables/metroid_tunables.h"
 #include "game/world/boss_ai.h"
 
 #include <algorithm>
@@ -79,6 +80,21 @@ Bounds3 CCharClassBossAIComponent::fight_box(const CEntity& own) const {
     const auto least = [](float x, float size) { return std::min(x, canonical(canonical(x - size * 0.5f) - kAround)); };
     const auto most = [](float x, float size) { return std::max(x, canonical(canonical(x + size * 0.5f) + kAround)); };
     return {{least(at.x, own.mCC.x), least(at.y, own.mCC.y), least(at.z, own.mCC.z)}, {most(at.x, own.mCC.x), most(at.y, own.mCC.y), most(at.z, own.mCC.z)}};
+}
+
+float metroid_factor(const MetroidFactors& all, uint32_t kinds, MetroidPart part) {
+    const auto of = [&](float MetroidFactors::* core, float MetroidFactors::* head, float MetroidFactors::* held) { return all.*(part == MetroidPart::kHeld ? held : part == MetroidPart::kMouth ? head : core); };
+    using F = MetroidFactors;
+    const bool usual = g_time_speed == 1.0f;
+    if (kinds & kWeaponBoost) {
+        if (kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost, &F::grab_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase, &F::grab_plasma_beam_boost_phase);
+        if (kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost, &F::grab_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase, &F::grab_spazer_beam_boost_phase);
+        if (kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost, &F::grab_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase, &F::grab_wave_beam_boost_phase);
+        return 1.0f;
+    }
+    if (kinds & kIceBeam) return kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
+    if (kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
+    return kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
 }
 
 void CBossAIComponent::declare(Declare<CBossAIComponent>& d) {

@@ -13,6 +13,7 @@
 
 namespace msr::game {
 
+class MetroidFactors;
 struct Block;
 struct LevelPoint;
 // The cameras of its death.
@@ -164,6 +165,10 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     void keep_life();                                                // for when she comes back. @ 0x002E88C4
     void recover();                                                  // what it has gained since then. @ 0x002E89BC
 };
+
+// Of a grown Metroid's numbers in the balance file the one that a hit's harm is multiplied by: by its kinds, and by where it is hit or that Samus holds it. In 0x00312728 and 0x002FC21C
+enum class MetroidPart { kCore, kMouth, kHeld };
+float metroid_factor(const MetroidFactors& all, uint32_t kinds, MetroidPart part);
 
 // vtable 0x006D1514
 class CBossLifeComponent : public CEnemyLifeComponent {

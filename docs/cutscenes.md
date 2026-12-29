@@ -157,7 +157,9 @@ The script also holds the level's music: the room's goes on, though it has anoth
 **The Diggernaut's chase** ([area4.md](area4.md)) has two, both begun by the script of `s050_area5`. In `intromanicminerbotchase` (`LaunchManicMinerBotChase`) Samus hears it, turns and sees its eye in the dark, and the chase begins as it ends.
 In `manicminerbotchaseend` the machine comes after her once more, gets stuck, bursts and is gone, and a sphere is left on the floor; she is a ball on her ledge as it ends. The machine of the chase is no longer there then.
 
-**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 153, 165, 189 and 191.
+**The first Zeta** (`introzeta`), two takes, 506 steps in all, begun by the script of `s050_area5` as Samus comes into its room. She finds what is left of a Gamma, and in the second take the Zeta stands over her. It is the level's own that is seen, from then on, and both stay where the scene leaves them. What isn't there is the sign for a Metroid nearby, which the scene's script holds for as long.
+
+**What an action in a cutscene can set off that ours doesn't have**, by its number: 152, showing and hiding; and 123, 140, 141, 165, 189 and 191.
 166 is a list of frames at which the time stands. A cutscene that needs one of these can't play before it is ported.
 
 **In a wider picture** nobody was found standing beside the original's edges, waiting to come in. Mostly someone is seen 1 to 10 frames sooner or later (the seal's: 3). The longest: a part of the last Ridley's planet 84 frames and of its rays 50, the wall in the digger's death 23. Counted by joints, not by what is

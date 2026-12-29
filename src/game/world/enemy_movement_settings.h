@@ -6,6 +6,18 @@
 
 namespace msr::game {
 
+// The names of its actions on the ground, in the original's order.
+struct WalkingActions {
+    static constexpr uint32_t k3dsSize = 0x1C;
+    const StringId* relax;                           // +0x00
+    const StringId* front;                           // +0x04
+    const StringId* back;                            // +0x08
+    const StringId* front_begins;                    // +0x0C
+    const StringId* back_begins;                     // +0x10
+    const StringId* front_ends;                      // +0x14
+    const StringId* back_ends;                       // +0x18
+};
+
 // vtable 0x006D804C
 class CCharClassEnemyMovement : public CCharClassMovementComponent {
  public:
@@ -16,6 +28,11 @@ class CCharClassEnemyMovement : public CCharClassMovementComponent {
 
     enum class State : int32_t { kNone, kIdle, kWalking, kFlying, kSide, kUnset };
     enum class Turn180 : int32_t { kNone, kAxisX, kAxisY, kDot };    // when it counts as turned round
+
+    // Its own of the file, or others for where it is. vtable +0x1C. @ 0x005BCE68
+    virtual WalkingActions walking_actions(const CEntity& /*own*/) const {
+        return {&walking_relax, &walking_front, &walking_back, &walking_front_begins, &walking_back_begins, &walking_front_ends, &walking_back_ends};
+    }
 
     // The file has these in degrees; kept in radians.
     float up_from() const;

@@ -1,0 +1,255 @@
+#include "game/world/zeta_ai.h"
+
+#include <algorithm>
+#include <limits>
+#include <utility>
+
+#include "crt/arm_float.h"
+#include "game/collision/collider.h"
+#include "game/collision/plane.h"
+#include "game/combat/damage_source.h"
+#include "game/reflection/declare.h"
+#include "game/tunables/metroid_tunables.h"
+#include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
+#include "game/world/ball_movement.h"
+#include "game/world/collision_component.h"
+#include "game/world/entity.h"
+#include "game/world/fx_component.h"
+#include "game/world/grab_component.h"
+#include "game/world/level_loading.h"
+#include "game/world/samus_movement.h"
+#include "game/world/scenario.h"
+
+namespace msr::game {
+
+using crt::canonical;
+using Surface = CZetaMovement::Surface;
+
+constinit CClass CCharClassZetaAIComponent::s_class = a_class<CCharClassZetaAIComponent, CCharClassBossAIComponent>("CCharClassZetaAIComponent");
+constinit CClass CZetaAIComponent::s_class = a_class<CZetaAIComponent, CBossAIComponent>("CZetaAIComponent");
+
+namespace {
+const StringId kGroundToCeiling("fGroundToCeilProb"), kCeilingToGround("fCeilToGroundProb"), kFloorWallCeiling("fFloorWallCeilProb"), kCeilingWallCeiling("fCeilWallCeilProb");
+
+// Its one way to fight. 0x0078D434
+constexpr float kOffFloorFor = 30.0f;                // seconds, after which it means to come down
+constexpr float kUsually[] = {0.5f, 0.75f, 0.8f, 0.2f};
+constexpr float kToFloor[] = {0, 1, 0, 0};           // 0x0078D414
+constexpr float kToCeiling[] = {1, 0, 1, 1};         // 0x0078D424
+// So many attacks at least and at most before it leaves a surface, and between those how likely it is to stay for one more.
+struct Attacks {
+    const char* least;
+    const char* most;
+    const char* stays;
+    int32_t m_least;
+    int32_t m_most;
+    float m_stays;
+};
+constexpr Attacks kAttacks[] = {{"iGroundMinAttacks", "iGroundMaxAttacks", "fGroundKeepAttackingProb", 2, 3, 0.5f},
+                                {"iWallMinAttacks", "iWallMaxAttacks", "fWallKeepAttackingProb", 1, 1, 1},
+                                {"iCeilMinAttacks", "iCeilMaxAttacks", "fCeilKeepAttackingProb", 1, 2, 0.5f}};
+}  // namespace
+
+void CCharClassZetaAIComponent::declare(Declare<CCharClassZetaAIComponent>& d) {
+    using C = CCharClassZetaAIComponent;
+    d.field<&C::m_death_camera>("m_sDeathCamera", "actors/characters/zeta/cameras/death.bccam");
+    d.field<&C::m_death_close_camera>("m_sDeathCloseCamera", "actors/characters/omega/cameras/deathclose.bccam");
+    d.field<&C::m_bouncing_fire_ball>("m_sBouncingFireBallCharClassName", "zetabouncingfireball");
+    d.field<&C::m_fire_ball>("m_sFireBallCharClassName", "zetafireball");
+    d.field<&C::m_fire_ball_arc>("m_sFireBallArcCharClassName", "zetafireballarc");
+    d.field<&C::m_is_evolved>("m_bEvolved", false);
+}
+
+void CCharClassZetaAIComponent::after_reading() {
+    CCharClassBossAIComponent::after_reading();
+    m_chooses_ahead = true;
+}
+
+void CCharClassZetaAIComponent::name_death_cameras() {
+    m_death_cameras = {.m_is_named = true,
+                       .m_other_way = true,
+                       .m_other_side = true,
+                       .m_goes_for = m_camera_goes_for,
+                       .m_from_afar = {.m_frame = -1, .m_comes = true, .m_factor = 5, .m_comes_for = m_camera_comes_for, .m_file = m_death_camera},
+                       .m_close = {.m_frame = -1, .m_comes = false, .m_factor = 0, .m_comes_for = 0, .m_file = m_death_close_camera}};
+}
+
+Bounds3 CCharClassZetaAIComponent::fight_box(const CEntity& own) const {
+    Bounds3 box = CCharClassBossAIComponent::fight_box(own);
+    const auto* const ai = dynamic_cast<const CZetaAIComponent*>(own.way(Way::kAI));
+    if (!ai) return box;
+    const auto& rows = own.place.m_matrix.rows;
+    for (const float height : {ai->m_arena.least.y, ai->m_arena.most.y}) {
+        const Vector3 at{rows[0][3], height, rows[2][3]};
+        box.least = {std::min(box.least.x, at.x), std::min(box.least.y, at.y), std::min(box.least.z, at.z)};
+        box.most = {std::max(box.most.x, at.x), std::max(box.most.y, at.y), std::max(box.most.z, at.z)};
+    }
+    return box;
+}
+
+StringId CCharClassZetaAIComponent::turn_action(const CEntity& own) const {
+    const auto* const moves = dynamic_cast<const CZetaMovement*>(own.way(Way::kMovement));
+    const Surface now = moves ? moves->surface_now() : Surface::kFloor;   // FIX (A): the original reads through null without one
+    return StringId(now == Surface::kFloor ? "turn180" : now == Surface::kCeiling ? "turnceiling" : "");
+}
+
+bool CZetaAIComponent::is_open(const StringId& part) {
+    static const StringId kOpen[] = {StringId("core"), StringId("left_core_grapple"), StringId("right_core_grapple"), StringId("mouth")};
+    return std::find(std::begin(kOpen), std::end(kOpen), part) != std::end(kOpen);
+}
+
+bool CCharClassZetaAIComponent::ignores(const CEntity& own, const Hit& hit) const {
+    if (hit.m_kinds & kEnergyShield) return true;
+    const auto* const colliders = dynamic_cast<const CCollisionComponent*>(own.way(Way::kCollision));
+    if (hit.m_kinds & kSpinAttack || !hit.m_touched || !colliders) return false;
+    return !CZetaAIComponent::is_open(colliders->kind_of(*hit.m_touched)) || !(hit.m_kinds & (kIceBeam | kMissile | kSuperMissile | kWeaponBoost));
+}
+
+ElectrifiedReaction CCharClassZetaAIComponent::reaction_to_armor(const Hit& hit) const {
+    static const StringId kCloseFire("AttackCloseFire");
+    return hit.m_by_collider && hit.m_by_collider->m_name == kCloseFire ? ElectrifiedReaction::kNoneFromHer : m_electrified_reaction;
+}
+
+void CZetaAIComponent::declare(Declare<CZetaAIComponent>& d) { d.field<&CZetaAIComponent::m_arena_shape>("m_sNavigableAreaID", ""); }
+
+void CZetaAIComponent::renew() {
+    CBossAIComponent::renew();
+    mean(Means::kUsual);
+    m_means_for = -1.0f;
+    m_attacks_here = 0;
+    m_since_attack_here = 0;
+}
+
+void CZetaAIComponent::write_chances(const float (&four)[4]) {
+    int at = 0;
+    for (const StringId* const each : {&kGroundToCeiling, &kCeilingToGround, &kFloorWallCeiling, &kCeilingWallCeiling}) m_values.set(section(), *each, four[at++]);
+}
+
+void CZetaAIComponent::write_attacks() {
+    for (const Attacks& each : kAttacks) {
+        m_values.set(section(), StringId(each.least), each.m_least);
+        m_values.set(section(), StringId(each.most), each.m_most);
+        m_values.set(section(), StringId(each.stays), each.m_stays);
+    }
+}
+
+void CZetaAIComponent::mean(Means to) {
+    if (std::exchange(m_means, to) == to) return;
+    if (to == Means::kUsual) m_means_for = -1.0f;
+    if (to != Means::kNothing) write_chances(to == Means::kUsual ? kUsually : to == Means::kToFloor ? kToFloor : kToCeiling);
+}
+
+void CZetaAIComponent::preset_changed() {
+    CBossAIComponent::preset_changed();
+    if (m_means == Means::kUsual) write_chances(kUsually);
+    write_attacks();
+}
+
+void CZetaAIComponent::begin_play() {
+    CBossAIComponent::begin_play();
+    if (!m_placeholder) {
+        write_chances(kUsually);
+        write_attacks();
+        if (const LevelShape* const its = m_arena_shape.empty() ? nullptr : level_shape(m_arena_shape.c_str())) {
+            const Bounds3 box = its->shape->box(its->shape->m_place);
+            m_arena = {{box.least.x, box.least.y}, {box.most.x, box.most.y}};
+        }
+    }
+    m_since_attack_here = 0;
+}
+
+const CZetaMovement* CZetaAIComponent::movement() const { return dynamic_cast<const CZetaMovement*>(entity->way(Way::kEnemyMovement)); }
+
+void CZetaAIComponent::look_at_surface(float delta) {
+    const CZetaMovement* const moves = movement();
+    if (!moves) return;
+    if (const Surface before = std::exchange(m_surface, moves->surface); before != m_surface) {
+        m_attacks_here = 0, m_since_attack_here = 0;
+        m810 = 0;
+        if (before == Surface::kCeiling) write_attacks();
+    }
+    const auto* const attacks = dynamic_cast<const CAttackComponent*>(entity->way(Way::kAttack));
+    const bool counts = !(attacks && attacks->m_attacks) && !m_ignored && !shown_placeholder();   // FIX (A): the original reads through null without one
+    m_since_attack_here = counts ? canonical(m_since_attack_here + delta) : 0;
+}
+
+void CZetaAIComponent::attack_begun(const CAttack& attack) {
+    CBossAIComponent::attack_begun(attack);
+    look_at_surface(0);
+    ++m_attacks_here;
+}
+
+void CZetaAIComponent::attack_ended(const CAttack* attack) {
+    CBossAIComponent::attack_ended(attack);
+    look_at_surface(0);
+    m_since_attack_here = 0;
+}
+
+void CZetaAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool) const { order_varied(asked, preset, 1, 4); }
+
+void CZetaAIComponent::hold_ends() {
+    m_attacks_here = std::numeric_limits<int32_t>::max();
+    mean(Means::kToCeiling);
+    m_means_for = 20.0f;
+}
+
+void CZetaAIComponent::step(float delta) {
+    CBossAIComponent::step(delta);
+    look_at_surface(delta);
+    if (m_means_for > 0) {
+        m_means_for = canonical(m_means_for - delta);
+        if (m_means_for <= 0) mean(Means::kUsual);
+    }
+    const CZetaMovement* const moves = movement();
+    if (!moves) return;                                              // FIX (A): the original reads through null without one
+    if (m_means == Means::kUsual) {
+        if (moves->surface != Surface::kFloor && kOffFloorFor <= moves->off_floor_for) mean(Means::kToFloor);
+    } else if (m_means == Means::kToFloor && moves->surface == Surface::kFloor) {
+        mean(Means::kUsual);
+    }
+    if (m_surface == Surface::kFloor) step_abuse();
+}
+
+// In a Space Jump's spin for longer than a second, once it turned round twice for her; or as a Spider Ball on what is above her for longer than two.
+bool CZetaAIComponent::is_abused() const {
+    const CEntity* const her = target_of(*entity);
+    if (!her) return false;
+    if (const auto* const samus = dynamic_cast<const CSamusMovement*>(her->way(Way::kSamusMovement)))
+        return !action_has(*her, "Hang") && samus->in_air && samus->space_jumps > 0 && action_has(*her, "Spin Jump") && plane::whole(samus->spin_seconds) > plane::whole(1.0f) && m810 >= 2;
+    const auto* const ball = dynamic_cast<const CMorphBallMovement*>(her->way(Way::kMorphBallMovement));
+    return ball && ball->moves_as == BallWay::kHolds && plane::whole(ball->spider_seconds) > plane::whole(2.0f) && ball->kept_touch.m_collider && 0 <= ball->kept_touch.m_contact.m_toward.y;
+}
+
+// It jumps back from her then, unless there is more room before it than behind it.
+void CZetaAIComponent::step_abuse() {
+    const auto* const attacks = dynamic_cast<const CAIAttackComponent*>(entity->way(Way::kAIAttack));
+    if (!entity->way(Way::kAnimation) || action_has(*entity, "Ignore Attack") || !attacks || attacks->m_attacks || !is_abused()) return;
+    const float at = entity->place.place().x, hers = target_of(*entity)->place.place().x;
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves || !(canonical(moves->look.x * canonical(hers - at)) > 0)) return;
+    float ahead = canonical(m_arena.most.x - at), behind = canonical(at - m_arena.least.x);
+    if (!(entity->place.matrix().rows[0][2] > 0)) std::swap(ahead, behind);
+    if (ahead <= behind && start_action(*entity, "abusejumpback")) m810 = 0;
+}
+
+HitResult CZetaAIComponent::met_hit(Hit& hit) {
+    const auto* const colliders = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision));
+    const StringId part = colliders && hit.m_touched ? colliders->kind_of(*hit.m_touched) : StringId("");
+    if (hit.m_kinds & kSpinAttack && !(hit.m_kinds & kIceBeam && is_open(part))) return HitResult::kHurt;
+    if (hit.m_touched && colliders) {
+        const CGrabComponent* const holds = grab_of(*entity);
+        const bool is_held = holds && holds->is_in_grab();
+        const MetroidFactors& all = settings().m_is_evolved ? static_cast<const MetroidFactors&>(CTunableCharClassZetaEvolvedAIComponent::s_tunable) : CTunableCharClassZetaAIComponent::s_tunable;
+        const MetroidPart where = is_held ? MetroidPart::kHeld : part == StringId("mouth") ? MetroidPart::kMouth : MetroidPart::kCore;
+        if (is_held || is_open(part)) hit.m_damage = canonical(hit.m_damage * metroid_factor(all, hit.m_kinds, where));
+    }
+    return CBossAIComponent::met_hit(hit);
+}
+
+void CZetaAIComponent::died(const Hit& hit) {
+    CBossAIComponent::died(hit);
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->end_and_let_go(StringId("initfireburst"));
+}
+
+}  // namespace msr::game

@@ -161,7 +161,7 @@ Vector3 CMovementComponent::along_floor(bool in_air, const Touch& floor) {
     return {canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
 }
 
-Vector3 CMovementComponent::looking_angles() const { return angles_along(look); }
+Vector3 CMovementComponent::looking_angles(const Vector3&) const { return angles_along(look); }
 
 Vector3 CMovementComponent::angles_along(const Vector3& way) {
     const float across = canonical(std::sqrt(way.x * way.x + way.z * way.z));
@@ -239,7 +239,7 @@ void CMovementComponent::turn_by_action(ObjectPlace& to, const Matrix* kept, con
     if (!keeps && ahead) {
         turn = product(turn, *ahead), turns = true;
     } else if (!keeps) {
-        const Vector3 is = to.angles(), wanted = looking_angles();
+        const Vector3 is = to.angles(), wanted = looking_angles(is);
         constexpr float kSame = 0x1.0624dep-10f;     // 0.001, at 0x006C85A0
         const auto off = [](float a, float b) { return canonical(a - kSame) > b || canonical(a + kSame) < b; };
         if (off(wanted.x, is.x) || off(wanted.y, is.y) || off(wanted.z, is.z)) {

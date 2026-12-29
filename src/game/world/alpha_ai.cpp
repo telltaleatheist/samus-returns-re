@@ -317,19 +317,7 @@ void HitSpeed::step(float delta, float most, const char* curve) {
 
 float CBaseAlphaAIComponent::factor(const MetroidFactors& all, const Hit& hit, bool in_head) const {
     const CGrabComponent* const holds = grab_of(*entity);
-    const bool is_held = holds && holds->is_in_grab();
-    const auto of = [&](float MetroidFactors::* core, float MetroidFactors::* head, float MetroidFactors::* held) { return all.*(is_held ? held : in_head ? head : core); };
-    using F = MetroidFactors;
-    const bool usual = g_time_speed == 1.0f;
-    if (hit.m_kinds & kWeaponBoost) {
-        if (hit.m_kinds & kPlasmaBeam) return usual ? of(&F::core_plasma_beam_boost, &F::mouth_plasma_beam_boost, &F::grab_plasma_beam_boost) : of(&F::core_plasma_beam_boost_phase, &F::mouth_plasma_beam_boost_phase, &F::grab_plasma_beam_boost_phase);
-        if (hit.m_kinds & kSpazerBeam) return usual ? of(&F::core_spazer_beam_boost, &F::mouth_spazer_beam_boost, &F::grab_spazer_beam_boost) : of(&F::core_spazer_beam_boost_phase, &F::mouth_spazer_beam_boost_phase, &F::grab_spazer_beam_boost_phase);
-        if (hit.m_kinds & kWaveBeam) return usual ? of(&F::core_wave_beam_boost, &F::mouth_wave_beam_boost, &F::grab_wave_beam_boost) : of(&F::core_wave_beam_boost_phase, &F::mouth_wave_beam_boost_phase, &F::grab_wave_beam_boost_phase);
-        return 1.0f;
-    }
-    if (hit.m_kinds & kIceBeam) return hit.m_kinds & kChargeBeam ? of(&F::core_charged_ice_beam, &F::mouth_charged_ice_beam, &F::grab_charged_ice_beam) : of(&F::core_ice_beam, &F::mouth_ice_beam, &F::grab_ice_beam);
-    if (hit.m_kinds & kSuperMissile) return of(&F::core_super_missile, &F::mouth_super_missile, &F::grab_super_missile);
-    return hit.m_kinds & kMissile ? of(&F::core_missile, &F::mouth_missile, &F::grab_missile) : 1.0f;
+    return metroid_factor(all, hit.m_kinds, holds && holds->is_in_grab() ? MetroidPart::kHeld : in_head ? MetroidPart::kMouth : MetroidPart::kCore);
 }
 
 void CAlphaAIComponent::declare(Declare<CAlphaAIComponent>& d) {

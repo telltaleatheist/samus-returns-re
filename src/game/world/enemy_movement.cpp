@@ -357,7 +357,7 @@ void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vec
     if (began_curve) way = {0, 0, 0};
     if (at_end && !action_has(*entity, "Turn")) shows = 6;
     frame.to.put_at({there.x, there.y, 0});
-    if (keeps_its_angles()) frame.to.take_angles(looking_angles());
+    if (keeps_its_angles()) frame.to.take_angles(looking_angles(frame.to.angles()));
     else if (its->on_two_legs || action_has(*entity, "Turn")) frame.to.take_matrix(product(frame.to.matrix(), frame.turn));
     else frame.to.take_angles(angles_on_path());
     if (start_action(*entity, asked)) go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
@@ -492,6 +492,7 @@ StringId CEnemyMovement::flying_action(float* seconds) {
 
 // With an action to begin with, that plays first, and one to end with as it stops: until those are over.
 ActionAsked CEnemyMovement::walking_action() {
+    const WalkingActions names = its->walking_actions(*entity);
     ActionAsked asked;
     StringId& name = asked.name;
     const CAnimationComponent* const animation = animation_of(*entity);
@@ -499,26 +500,26 @@ ActionAsked CEnemyMovement::walking_action() {
     const auto plays = [this](const StringId& of) { return !of.empty() && plays_action(*entity, of.c_str()); };
     const auto has = [&](const StringId& of) { return !of.empty() && animation->find_action(StringId("FullBody"), of, false); };
     const auto begin_or = [&](uint8_t what, const StringId& begin, const StringId& usual) {
-        const bool begins = shows != what && has(begin) && !plays(its->walking_front);   // that one for both ways, as in the original
+        const bool begins = shows != what && has(begin) && !plays(*names.front);   // that one for both ways, as in the original
         name = begins || plays(begin) ? begin : usual;
         shows = what;
     };
     if (ai && ai->own() && animation) {
         if (how_much == 0) {
-            const StringId& end = shows == 2 ? its->walking_front_ends : its->walking_back_ends;
+            const StringId& end = shows == 2 ? *names.front_ends : *names.back_ends;
             if ((shows == 2 || shows == 3) && has(end)) name = end;
-            if (plays(its->walking_front_ends)) name = its->walking_front_ends;
-            else if (plays(its->walking_back_ends)) name = its->walking_back_ends;
+            if (plays(*names.front_ends)) name = *names.front_ends;
+            else if (plays(*names.back_ends)) name = *names.back_ends;
             shows = 1;
         } else if ((0 <= way.x && 0 <= look.x) || !(crt::gt_or_nan(way.x, 0) || crt::gt_or_nan(look.x, 0))) {
             asked = to_run(false);
-            if (name.empty()) begin_or(2, its->walking_front_begins, its->walking_front);
+            if (name.empty()) begin_or(2, *names.front_begins, *names.front);
             shows = 2;
         } else {
-            begin_or(3, its->walking_back_begins, its->walking_back);
+            begin_or(3, *names.back_begins, *names.back);
         }
     }
-    if (name.empty()) name = its->walking_relax;
+    if (name.empty()) name = *names.relax;
     return asked;
 }
 
@@ -544,7 +545,7 @@ ActionAsked CEnemyMovement::side_action() {
 StringId CEnemyMovement::stopped_action() const {
     switch (state) {
         case State::kIdle: return its->idle;
-        case State::kWalking: return its->walking_relax;
+        case State::kWalking: return *its->walking_actions(*entity).relax;
         case State::kFlying: return its->flying_relax;
         case State::kSide: return its->side_relax;
         default: return StringId("");
@@ -614,6 +615,7 @@ void CEnemyMovement::move_through_level(StepFrame& frame) {
     MoveState move_state;
     MoveOptions options;
     options.m_leaves_ground = true;
+    options.m_down = down();
     const auto go = [&] { take_moved(move(options, motion_of(frame), &move_state, this), frame); };
     static const StringId kAgainstPlayer("CharacterPlayerCollision");   // what kind of collider it is
     if (player_to_hurt() && !action_has(*entity, "Ignore Character Player Collision")) {
@@ -664,7 +666,7 @@ void CEnemyMovement::round_done(const MoveRound& round) {
     }
     if (in_air || !g_level_shapes) return;               // FIX (A): without a level the original reads through null
     GroundSearch how;
-    how.down = kDown;
+    how.down = down();
     how.below = its->ground_tolerance;
     how.above = std::numeric_limits<float>::max();
     how.flattest = kFlattest;
@@ -794,7 +796,7 @@ void CGulluggMovement::ask_to_go(const Vector3* to, const Vector3* to_look, cons
 
 void CGulluggMovement::set_angles(Vector3& angles) const {
     if (looks_along)
-        angles = looking_angles();
+        angles = looking_angles(angles);
     else
         CSideEnemyMovement::set_angles(angles);
 }

@@ -63,6 +63,7 @@
 #include "game/world/ship_recharge_component.h"
 #include "game/world/wallfire_ai.h"
 #include "game/world/wallfire_ball_ai.h"
+#include "game/world/zeta_ai.h"
 
 #include "printing_cartridge.h"
 
@@ -255,6 +256,13 @@ void show_part(const CCharClassComponent& part) {
             show(cameras->m_is_named, cameras->m_other_way, cameras->m_other_side, cameras->m_goes_for);
             for (const DeathCameras::Camera* const one : {&cameras->m_from_afar, &cameras->m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
         }
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassZetaAIComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_death_camera, p->m_death_close_camera, p->m_bouncing_fire_ball, p->m_fire_ball, p->m_fire_ball_arc, p->m_is_evolved);
+        const DeathCameras& cameras = p->m_death_cameras;
+        show(cameras.m_is_named, cameras.m_other_way, cameras.m_other_side, cameras.m_goes_for);
+        for (const DeathCameras::Camera* const one : {&cameras.m_from_afar, &cameras.m_close}) show(one->m_frame, one->m_comes, one->m_factor, one->m_comes_for, one->m_file);
     }
     if (const auto* const p = dynamic_cast<const CCharClassArachnusBallAIComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };

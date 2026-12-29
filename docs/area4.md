@@ -11,17 +11,17 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**The area can't be finished yet.** One thing stops her, in `s050_area5`:
+**Nothing that is known stops her any more,** but nobody has walked the area from one end to the other.
 
-- **The Zeta doesn't fight.** It is made, but has no AI, so it leaves no DNA. The second seal wants three, one from every Metroid that is left, and without them the way to Area 6 stays under poison.
+**The Zeta comes, can be beaten and leaves its DNA, but doesn't fight yet** (tried): it stands where its scene leaves it. The second seal wants three, one from every Metroid that is left.
 
 **The Diggernaut chases her** through all three stages, can catch her, and leaves the Space Jump at the end (tried).
 
-**Three of the four Metroids can be beaten** (tried): `Alpha_001`, `Gamma_001` and `Gamma_002`. Both seals take their DNA and drain their pools (tried).
+**All four Metroids can be beaten** (tried): `Alpha_001`, `Gamma_001`, `Gamma_002` and `Zeta_001`. Both seals take their DNA and drain their pools (tried).
 
 **The Spazer Beam and the Super Missile can be taken and fired** (tried). So can the Space Jump, and with it she jumps again in the air (tried).
 
-**All kinds of creatures but the Zeta are there** and do what they do.
+**All kinds of creatures are there** and, but for the Zeta, do what they do.
 
 Both levels load and run from all their 32 starting points without a crash and with less than 0.3 GB. Two of `s040_area4` lie in the first pool, and kill her as long as it is full; the game uses them only later.
 
@@ -58,7 +58,7 @@ The elevator lies on the right, behind the first pool.
 | 11 | from the end of the chase up on the right and through `Door007`; the Teleport Station, `LE_SaveStation_002`, the energy recharge; two events in the background; **tsumuris that leave acid behind them**, motos, stronger gulluggs | "The creatures" | the tsumuris leave their acid, and the motos charge (tried) |
 | 12 | a door for missiles: **the Super Missile** | [abilities.md](abilities.md) | she takes it, and it flies (tried). From there on three doors open that only it opens |
 | 13 | up on the right: **Metroid** `Gamma_002`, Evolved, with three caves; gawrons | [arenas.md](arenas.md) | fights in all three, was beaten in the first (tried) |
-| 14 | on the left, through a door for the Super Missile or one for the Spazer Beam: **stronger motos**, and **Metroid** `Zeta_001` | "The Zeta" | nothing happens in its room (tried) |
+| 14 | on the left, through a door for the Super Missile or one for the Spazer Beam: **stronger motos**, and **Metroid** `Zeta_001` | "The Zeta" | it comes, stands, can be killed and leaves its DNA (tried) |
 
 ### Back to the second seal
 
@@ -100,13 +100,12 @@ This isn't the fight with the Diggernaut. That is in a later area.
 
 ## The Zeta
 
-The third form of a Metroid, and by its files the first that walks: on the floor, up the walls and along the ceiling. It bites, leaps at her, and spits fire in five ways. It can be seized with the Grapple Beam. Its scene, `introzeta`, has two takes and shows it coming out of a Gamma's skin; it plays when switched on (tried, as above).
+The third form of a Metroid, and by its files the first that walks: on the floor, up the walls and along the ceiling. It bites, leaps at her, and spits fire in five ways. It can be seized with the Grapple Beam. Its scene, `introzeta`, shows it coming out of a Gamma's skin.
 
-Ported of it are the numbers that can be tuned, and what all Metroids share: the arena, the doors, the DNA. Missing, 74.5 KB:
+Ported of it are its AI, its settings and its movement ([zeta.md](zeta.md)), and what all Metroids share: the doors, the camera, the DNA. Missing, 48.2 KB, and what its AI does for the Grapple Beam's hold and the balls of fire:
 
 | what | records | KB |
 |---|---|---|
-| its AI, settings and movement | 0x78D328, 0x78D038, 0x78D474, 0x78D264 | 26.3 |
 | what its behavior tree does and asks: climbing up and down a wall, turning on it, waiting, chasing; which surface it is on, how long and with how many attacks; whether it is held by the Grapple Beam | 0x78CB4C to 0x78CFAC, 0x77FCE4 | 22.1 |
 | the attack that the others build on, the bite and the leap | 0x78C548, 0x78C6EC, 0x78C28C, 0x78C778, 0x78C660, 0x78CAC0 | 8.5 |
 | fire: bouncing, close, in an arc, in a burst, in a burst along the ground; how its balls of fire fly | 0x78C318 to 0x78C4BC, 0x78C5D4, 0x78C804 to 0x78CA34, 0x794568, 0x7945E8 | 17.6 |
@@ -130,7 +129,7 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | | what | KB | points | after |
 |---|---|---|---|---|
 | 1 | done: the Diggernaut's chase | 12.3 | 5 | |
-| 2 | the Zeta, first part: its scene, AI, settings and movement; it stands in its room, can be hurt and killed, and leaves its DNA | 26.3 | 8 | |
+| 2 | done: the Zeta, first part: its scene, AI, settings and movement | 26.3 | 8 | |
 | 3 | the Zeta, second part: its behavior tree, with the walls and the ceiling, and the Grapple Beam's hold | 22.1 | 5 | 2 |
 | 4 | the Zeta, third part: the bite and the leap | 8.5 | 3 | 3 |
 | 5 | the Zeta, fourth part: fire | 17.6 | 5 | 3 |
@@ -139,4 +138,4 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 8 | done: the autoad | 12.5 | 3 | |
 | 9 | the area on foot, from elevator to elevator | | 5 | 1 to 5 |
 
-Some 119 KB and 40 points in all, of which rows 1, 6, 7 and 8 are done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.
+Some 119 KB and 40 points in all, of which rows 1, 2, 6, 7 and 8 are done; the rest of the Zeta is 48.2 KB of it. For the way itself nothing of that is needed, but without rows 3 to 5 the Zeta stands there and is harmless.

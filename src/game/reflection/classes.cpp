@@ -166,6 +166,8 @@
 #include "game/world/return_area.h"
 #include "game/world/robot_ai.h"
 #include "game/world/persistence_component.h"
+#include "game/world/zeta_ai.h"
+#include "game/world/zeta_movement.h"
 
 namespace msr {
 
@@ -529,9 +531,13 @@ std::span<CClass* const> all_classes() {
         &game::CWallfireAIComponent::s_class,
         &game::CWallfireFlameAIComponent::s_class,
         &game::CWallfireFlameAttackComponent::s_class,
+        &game::CCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
+        &game::CCharClassZetaMovement::s_class,
+        &game::CZetaAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,
+        &game::CZetaMovement::s_class,
         &game::CAINavigationComponent::s_class,
         &game::CCharClassAINavigationComponent::s_class,
         &game::CCharClassGammaValveComponent::s_class,

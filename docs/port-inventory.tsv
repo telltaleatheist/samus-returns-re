@@ -934,7 +934,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011EF5C	136	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_RecoveryMode_0011EF5C	
 0011EFE4	12	4	returns constant	561	bosses	high	file 561: reads its variable 0078A9B0			
 0011EFF0	12	4	returns constant	700	samus	high	file 700: reads its variable 0079038C			
-0011EFFC	12	4	returns constant	633	bosses	high	file 633: reads its variable 0078D474			
+0011EFFC	12	4	returns constant	633	bosses	high	file 633: reads its variable 0078D474	src/game/world/zeta_movement.h	zeta_in_play	
 0011F008	12	4	returns constant	135	graphics-engine	high	file 135: reads its variable 0077B3F0			
 0011F014	12	4	returns constant	677	world	high	file 677: reads its variable 0078F048			
 0011F020	12	4	returns constant	883	engine	high	file 883: reads its variable 00799C48			
@@ -985,7 +985,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011FD18	584	12			unknown	none	no evidence			
 0011FF60	12	4	returns constant	702	samus	high	file 702: reads its variable 00790548			
 0011FF6C	12	4	returns constant	767	world	high	file 767: reads its variable 00792D68			
-0011FF78	12	4	returns constant	632	bosses	high	file 632: reads its variable 0078D328			
+0011FF78	12	4	returns constant	632	bosses	high	file 632: reads its variable 0078D328	src/game/world/zeta_ai.h	zeta_in_play	
 0011FF84	420	24			unknown	none	no evidence			
 00120128	12	4	returns constant	319	bosses	high	file 319: reads its variable 007819C4			
 00120134	12	4	returns constant	658	samus	high	file 658: reads its variable 0078E23C			
@@ -1144,7 +1144,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00122F88	12	4	returns constant	139	samus	high	file 139: reads its variable 0077B818			
 00122F94	12	4	returns constant	145	enemies	high	file 145: reads its variable 0077BB54			
 00122FA0	12	4	returns constant	548	bosses	high	file 548: reads its variable 0078A294			
-00122FAC	12	4	returns constant	631	bosses	high	file 631: reads its variable 0078D264			
+00122FAC	12	4	returns constant	631	bosses	high	file 631: reads its variable 0078D264	src/game/world/zeta_movement.h	zeta_in_play	
 00122FB8	12	4	returns constant	370	enemies	high	file 370: reads its variable 007838DC			
 00122FC4	12	4	returns constant	844	engine	high	file 844: reads its variable 00798B40			
 00122FD0	12	4	returns constant	685	samus	high	file 685: reads its variable 0078F710			
@@ -1228,7 +1228,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001257FC	12	4	returns constant	504	bosses	high	file 504: reads its variable 00788790			
 00125808	12	4	returns constant	524	bosses	high	file 524: reads its variable 007894A0			
 00125814	12	4	returns constant	756	world	high	file 756: reads its variable 0079269C			
-00125820	12	4	returns constant	630	bosses	high	file 630: reads its variable 0078D038			
+00125820	12	4	returns constant	630	bosses	high	file 630: reads its variable 0078D038	src/game/world/zeta_ai.h	zeta_in_play	
 0012582C	12	4	returns constant	666	collision	high	file 666: reads its variable 0078E9CC	src/game/world/trigger_component.h	triggers	
 00125838	12	4	returns constant	589	enemies	high	file 589: reads its variable 0078B9B8			
 00125844	252	4			unknown	none	no evidence	src/game/world/entity_lists.cpp kLongestStep	entity_steps entity_steps_real level_real	
@@ -7943,19 +7943,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B23A4	44	4		700	samus	high	class 0079038C: vtable			
 002B23D0	4			693	samus	high	class 0078FD38: vtable			002B23D4
 002B23D4	40	4		700	samus	high	class 0079038C: vtable			
-002B23FC	492	20		633	bosses	high	file 633: reads its variable 00744184			
-002B25E8	384	8		633	bosses	high	file 633: between 002B23FC and 002B2768			
-002B2768	136	12	create	633	bosses	high	class 0078D474: create			
-002B27F0	44	4		633	bosses	high	class 0078D474: vtable			
-002B281C	4		fields	633	bosses	high	class 0078D474: fields			
+002B23FC	492	20		633	bosses	high	file 633: reads its variable 00744184	src/game/world/zeta_movement.cpp CZetaMovement::find_ground_height	zeta_ai zeta_in_play	
+002B25E8	384	8		633	bosses	high	file 633: between 002B23FC and 002B2768	src/game/world/zeta_movement.cpp CZetaMovement::add_gravity	zeta_ai zeta_in_play	
+002B2768	136	12	create	633	bosses	high	class 0078D474: create	src/game/world/zeta_movement.h	zeta_in_play	
+002B27F0	44	4		633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.cpp CZetaMovement::renew	zeta_in_play	
+002B281C	4		fields	633	bosses	high	class 0078D474: fields	src/game/world/zeta_movement.h CZetaMovement::declare	registrations	
 002B2820	40			633	bosses	high	file 633: between 002B281C and 002B2890			
-002B2848	72	4		633	bosses	high	file 633: between 002B281C and 002B2890			
-002B2890	160	24		633	bosses	high	file 633: reads its variable 00744180			
-002B2930	160	4		633	bosses	high	file 633: reads its variable 0078D494			
+002B2848	72	4		633	bosses	high	file 633: between 002B281C and 002B2890	src/game/world/zeta_movement.cpp CZetaMovement::find_surface	zeta_ai zeta_in_play	
+002B2890	160	24		633	bosses	high	file 633: reads its variable 00744180	src/game/world/zeta_movement.cpp CZetaMovement::fall_end	zeta_ai zeta_in_play	
+002B2930	160	4		633	bosses	high	file 633: reads its variable 0078D494	src/game/world/zeta_movement.cpp CZetaMovement::looking_angles	zeta_ai zeta_in_play	
 002B29D0	4			633	bosses	high	file 633: between 002B2930 and 002B29D4			
-002B29D4	80	4		633	bosses	high	class 0078D474: vtable			
-002B2A24	24			633	bosses	high	class 0078D474: vtable			
-002B2A3C	16			633	bosses	high	class 0078D474: vtable			
+002B29D4	80	4		633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.cpp CZetaMovement::step	zeta_in_play	
+002B2A24	24			633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	
+002B2A3C	16			633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 002B2A4C	80				unknown	none	no evidence			
 002B2A9C	164	4			unknown	none	no evidence			
 002B2B40	208	4			unknown	none	no evidence			
@@ -8026,7 +8026,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B71CC	24				enemies	weak	related code 0.71, strength 1.0: neighbors	src/game/world/enemy_movement.h CEnemyMovement::falls	enemy_movement	
 002B71E4	124	16			enemies	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/world/enemy_movement.cpp CEnemyMovement::stand_on_wall	enemy_contacts	
 002B7260	64		create	884	enemies	high	class 00799CD4: create			
-002B72A0	4			633	bosses	high	class 0078D474: vtable			002B72A4
+002B72A0	4			633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	002B72A4
 002B72A4	444			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.h CEnemyMovement::pre_begin_play	enemy_movement	
 002B7460	204	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
 002B752C	4				enemies	weak	related code 1.00, strength 1.5: neighbors			002B7530
@@ -8660,7 +8660,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E746C	28	4			bosses	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/boss_ai.cpp CBossAIComponent::most_life	gamma_valves boss_fight	
 002E7488	1332	52			bosses	weak	related code 0.69, strength 2.4: neighbors, callers	src/game/world/boss_ai.cpp CBossAIComponent::is_found	boss_fight gamma_in_lava_lair gamma_in_its_lair	
 002E79BC	408	16			bosses	weak	related code 0.81, strength 4.0: callers, neighbors, shared data	src/game/world/boss_ai.cpp CBossAIComponent::fight_changed	boss_fight	
-002E7B54	4			632	bosses	high	class 0078D328: vtable			002E7B58
+002E7B54	4			632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.h	zeta_in_play	002E7B58
 002E7B58	800	60		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
 002E7E78	1116	56		302	bosses	high	file 302: reads its variable 0071F260	src/game/world/boss_ai.cpp CBossAIComponent::ask_for_fight	boss_fight	
 002E82D4	1020	432	fields	302	bosses	high	class 0078101C: fields	src/game/world/boss_ai.cpp CBossAIComponent::declare	registrations	
@@ -8994,20 +8994,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FB60C	684	44		767	world	high	class 00792D68: constructor	src/game/world/usable_component.h CUsableComponent	usables	
 002FB8B8	16			767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
 002FB8C8	408	12		767	world	high	class 00792D68: vtable	src/game/world/usable_component.h CUsableComponent	usables	
-002FBA60	52	4			unknown	none	no evidence			
+002FBA60	52	4			unknown	none	no evidence	src/game/world/zeta_ai.cpp CZetaAIComponent::attack_ended	zeta_ai	
 002FBA94	180	16		632	bosses	high	file 632: reads its variable 00743F1C			
-002FBB48	68	4	create	632	bosses	high	class 0078D328: create			
-002FBB8C	264	12		632	bosses	high	file 632: reads its variable 00743F60			
+002FBB48	68	4	create	632	bosses	high	class 0078D328: create	src/game/world/zeta_ai.h	zeta_in_play	
+002FBB8C	264	12		632	bosses	high	file 632: reads its variable 00743F60	src/game/world/zeta_ai.cpp CZetaAIComponent::attack_begun		
 002FBC94	360	32		632	bosses	high	file 632: reads its variable 00743F44			
-002FBDFC	244	12		632	bosses	high	class 0078D328: vtable			
-002FBEF0	84	44	fields	632	bosses	high	class 0078D328: fields			
-002FBF44	260	8		632	bosses	high	file 632: reads its variable 0078D434			
+002FBDFC	244	12		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::renew	zeta_ai zeta_in_play	
+002FBEF0	84	44	fields	632	bosses	high	class 0078D328: fields	src/game/world/zeta_ai.h CZetaAIComponent::declare	registrations	
+002FBF44	260	8		632	bosses	high	file 632: reads its variable 0078D434	src/game/world/zeta_ai.cpp CZetaAIComponent::look_at_surface	zeta_ai zeta_in_play	
 002FC048	128	8		632	bosses	high	file 632: reads its variable 00743F38			
 002FC0C8	252	20		632	bosses	high	file 632: reads its variable 00743F18			
 002FC1C4	88			632	bosses	high	class 0078D328: vtable			
-002FC21C	1544	16		632	bosses	high	file 632: between 002FC1C4 and 002FC894			
+002FC21C	1544	16		632	bosses	high	file 632: between 002FC1C4 and 002FC894	src/game/world/zeta_ai.cpp CZetaAIComponent::met_hit	zeta_ai zeta_in_play	
 002FC824	88	4		632	bosses	high	file 632: between 002FC1C4 and 002FC894			
-002FC87C	24			632	bosses	high	file 632: between 002FC1C4 and 002FC894			
+002FC87C	24			632	bosses	high	file 632: between 002FC1C4 and 002FC894	src/game/world/zeta_ai.cpp CZetaAIComponent::order_attacks		
 002FC894	660	36		632	bosses	high	file 632: reads its variable 00743F20			
 002FCB28	44			632	bosses	high	file 632: between 002FC894 and 002FCBD4			
 002FCB54	104	8		632	bosses	high	file 632: between 002FC894 and 002FCBD4			
@@ -9018,7 +9018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FCEE8	72	16		632	sdk	high	Thumb code: only the libraries have any			
 002FCF30	28	2		632	sdk	high	Thumb code: only the libraries have any			
 002FCF4C	16	6		632	sdk	high	Thumb code: only the libraries have any			
-002FCF5C	312	44		632	bosses	high	file 632: reads its variable 00743F94			
+002FCF5C	312	44		632	bosses	high	file 632: reads its variable 00743F94	src/game/world/zeta_ai.cpp CZetaAIComponent::write_attacks	zeta_ai zeta_in_play	
 002FD094	8				sdk	weak	related code 0.62, strength 2.7: callers, neighbors			
 002FD09C	12	2			sdk	high	Thumb code: only the libraries have any			
 002FD0A8	32				sdk	high	same code as A Link Between Worlds 0010DE90			002FD0C8
@@ -9090,7 +9090,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FE060	8			632	bosses	high	file 632: between 002FDB04 and 002FE12C			002FE068
 002FE068	184	4		632	sdk	high	same code as A Link Between Worlds 001080D4			
 002FE120	12	6		632	sdk	high	Thumb code: only the libraries have any			
-002FE12C	172	28		632	bosses	high	file 632: reads its variable 0078D434			
+002FE12C	172	28		632	bosses	high	file 632: reads its variable 0078D434	src/game/world/zeta_ai.cpp CZetaAIComponent::preset_changed	zeta_ai zeta_in_play	
 002FE1D8	12	4		632	sdk	high	Thumb code: only the libraries have any			
 002FE1E4	12	6		632	sdk	high	Thumb code: only the libraries have any			
 002FE1F0	12	6		632	sdk	high	Thumb code: only the libraries have any			
@@ -9110,7 +9110,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FE4C4	104			632	sdk	high	same code as A Link Between Worlds 0010C0F8			002FE52C
 002FE52C	32			632	sdk	high	same code as A Link Between Worlds 0010C160			
 002FE54C	8			632	sdk	high	Thumb code: only the libraries have any			
-002FE554	380	36		632	bosses	high	file 632: reads its variable 0078D434			
+002FE554	380	36		632	bosses	high	file 632: reads its variable 0078D434	src/game/world/zeta_ai.cpp CZetaAIComponent::mean	zeta_ai zeta_in_play	
 002FE6D0	60	8		1187	sdk	high	Thumb code: only the libraries have any			
 002FE70C	84	16		1187	sdk	high	Thumb code: only the libraries have any			
 002FE760	8				sdk	weak	related code 0.65, strength 2.0: neighbors			002FE768
@@ -9142,9 +9142,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FEF9C	44	8		632	sdk	high	Thumb code: only the libraries have any			
 002FEFC8	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
 002FEFE4	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
-002FF000	68	4		632	bosses	high	file 632: reads its variable 00743F08			
+002FF000	68	4		632	bosses	high	file 632: reads its variable 00743F08	src/game/world/zeta_ai.cpp CZetaAIComponent::died	zeta_in_play	
 002FF044	68	10		632	sdk	high	Thumb code: only the libraries have any			
-002FF088	1040	40		632	bosses	high	class 0078D328: vtable			
+002FF088	1040	40		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::step	zeta_ai zeta_in_play	
 002FF498	8				sdk	weak	related code 0.71, strength 2.5: callers, neighbors			
 002FF4A0	36	10			sdk	high	Thumb code: only the libraries have any			
 002FF4C4	20				unknown	none	no evidence			002FF4D8
@@ -9161,13 +9161,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FF780	96	10		963	sdk	high	Thumb code: only the libraries have any			
 002FF7E0	24	4		963	sdk	high	Thumb code: only the libraries have any			
 002FF7F8	16	2		963	sdk	high	Thumb code: only the libraries have any			
-002FF808	180	16		963	sdk	high	file 963: between 002FF614 and 002FF984			
+002FF808	180	16		963	sdk	high	file 963: between 002FF614 and 002FF984	src/game/world/zeta_ai.cpp CZetaAIComponent::met_hit	zeta_ai zeta_in_play	
 002FF8BC	200	8		963	sdk	high	Thumb code: only the libraries have any			
 002FF984	76	4		963	sdk	high	Thumb code: only the libraries have any			
 002FF9D0	176	10		963	sdk	high	Thumb code: only the libraries have any			
 002FFA80	60	6		1193	sdk	high	Thumb code: only the libraries have any			
 002FFABC	60	6		1193	sdk	high	Thumb code: only the libraries have any			
-002FFAF8	368	36		632	bosses	high	class 0078D328: vtable			
+002FFAF8	368	36		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_play	zeta_in_play	
 002FFC68	8			632	bosses	high	file 632: between 002FFAF8 and 002FFDB0			
 002FFC70	36	2		632	sdk	high	Thumb code: only the libraries have any			
 002FFC94	8			632	bosses	high	file 632: between 002FFAF8 and 002FFDB0			
@@ -9181,12 +9181,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FFDB0	424			632	bosses	high	class 0078D328: vtable			
 002FFF58	60	6		632	sdk	high	Thumb code: only the libraries have any			
 002FFF94	84			632	crt	high	read: memset to zero			
-002FFFE8	48	4		632	bosses	high	file 632: between 002FFDB0 and 00300018			
-00300018	572	36		632	bosses	high	class 0078D328: constructor			
+002FFFE8	48	4		632	bosses	high	file 632: between 002FFDB0 and 00300018	src/game/world/zeta_ai.cpp CZetaAIComponent::hold_ends	zeta_ai	
+00300018	572	36		632	bosses	high	class 0078D328: constructor	src/game/world/zeta_ai.h	zeta_in_play	
 00300254	12	6			sdk	high	Thumb code: only the libraries have any			
 00300260	16	6		1141	sdk	high	Thumb code: only the libraries have any			
-00300270	16			632	bosses	high	class 0078D328: vtable			
-00300280	520	16		632	bosses	high	class 0078D328: vtable			
+00300270	16			632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.h	zeta_in_play	
+00300280	520	16		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.h	zeta_in_play	
 00300488	20				sdk	high	Thumb code: only the libraries have any			
 0030049C	28				sdk	high	Thumb code: only the libraries have any			
 003004B8	596	8		128	samus	high	file 128: reads its variable 0070E3BC	src/game/world/ability.cpp	pulse_in_first_level	
@@ -9533,7 +9533,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00311EC4	432	48		422	bosses	high	file 422: reads its variable 007858C4	src/game/world/gamma_ai.cpp CGammaAIComponent::step_mouth	gamma_lightning gamma_lightning_in_play	
 00312074	1020	68		422	bosses	high	file 422: reads its variable 0072C6AC	src/game/world/gamma_ai.cpp CGammaAIComponent::step_shell	gamma_lightning gamma_lightning_in_play	
 00312470	696	16		422	bosses	high	file 422: reads its variable 0072C6BC	src/game/world/gamma_ai.cpp CGammaAIComponent::protect_core		
-00312728	1216	28		422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/alpha_ai.cpp CBaseAlphaAIComponent::factor	gamma_ai gamma_in_play	
+00312728	1216	28		422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/boss_ai.cpp metroid_factor	gamma_ai gamma_in_play zeta_ai	
 00312BE8	596			422	bosses	high	file 422: between 00312470 and 00312E3C	src/game/world/gamma_ai.cpp CGammaAIComponent::order_attacks	gamma_attacks gamma_attacks_in_play	
 00312E3C	684	24		422	bosses	high	file 422: reads its variable 0072C690	src/game/world/gamma_valve.cpp CGammaAIComponent::step_wants_valve	gamma_valves gamma_004_flees gamma_005_flees gamma_007_flees	
 003130E8	60	8		422	bosses	high	file 422: between 00312E3C and 003138FC	src/game/world/gamma_ai.cpp CGammaAIComponent::movement_changed		
@@ -11704,9 +11704,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A4A0C	16			548	bosses	high	class 0078A294: vtable			
 003A4A1C	4			552	bosses	high	class 0078A4C4: vtable			003A4A20
 003A4A20	4			548	bosses	high	class 0078A294: vtable			
-003A4A24	64	4	create	631	bosses	high	class 0078D264: create			
-003A4A64	4		fields	631	bosses	high	class 0078D264: fields			
-003A4A68	16			631	bosses	high	class 0078D264: vtable			
+003A4A24	64	4	create	631	bosses	high	class 0078D264: create	src/game/world/zeta_movement.h	zeta_in_play	
+003A4A64	4		fields	631	bosses	high	class 0078D264: fields	src/game/world/zeta_movement.h CCharClassZetaMovement::declare	registrations	
+003A4A68	16			631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 003A4A78	68	8	create	370	enemies	high	class 007838DC: create	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 003A4ABC	4		fields	370	enemies	high	class 007838DC: fields	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 003A4AC0	16			370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
@@ -12551,17 +12551,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D43F8	140	4		756	world	high	class 0079269C: vtable	src/game/world/usable_component.h CCharClassUsableComponent		
 003D4484	136	4		756	world	high	class 0079269C: vtable	src/game/world/usable_component.h CCharClassUsableComponent		
 003D450C	488	44		630	bosses	high	class 0078D038: vtable			
-003D46F4	164			630	bosses	high	class 0078D038: vtable			
-003D4798	264	12	create	630	bosses	high	class 0078D038: create			
+003D46F4	164			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.h CCharClassZetaAIComponent::add_presets	zeta_in_play	
+003D4798	264	12	create	630	bosses	high	class 0078D038: create	src/game/world/zeta_ai.h	zeta_in_play	
 003D48A0	372	100		630	bosses	high	file 630: between 003D4798 and 003D4BA0			
 003D4A14	232	40		630	bosses	high	file 630: between 003D4798 and 003D4BA0			
 003D4AFC	164	24		630	bosses	high	file 630: between 003D4798 and 003D4BA0			
-003D4BA0	24			630	bosses	high	class 0078D038: vtable			
-003D4BB8	484	296	fields	630	bosses	high	class 0078D038: fields			
+003D4BA0	24			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::after_reading	registrations actor_files actor_files_real zeta_in_play	
+003D4BB8	484	296	fields	630	bosses	high	class 0078D038: fields	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::declare	registrations actor_files actor_files_real	
 003D4D9C	232	52		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
 003D4E84	232	44		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
 003D4F6C	172	32		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
-003D5018	300	12		630	bosses	high	class 0078D038: vtable			
+003D5018	300	12		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::name_death_cameras	registrations actor_files actor_files_real zeta_in_play	
 003D5144	328	96		630	bosses	high	file 630: between 003D5018 and 003D528C			
 003D528C	8		create	630	bosses	high	class 0078D1B8: create			
 003D5294	1904	908	fields	630	bosses	high	class 0078D1B8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassZetaAIComponent::declare	registrations	
@@ -12571,8 +12571,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D5A20	1908	912	fields	630	bosses	high	class 0078D1D8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassZetaEvolvedAIComponent::declare	registrations	
 003D6194	16			630	bosses	high	class 0078D1D8: vtable			
 003D61A4	4			630	bosses	high	class 0078D1D8: vtable			
-003D61A8	212	8		630	bosses	high	class 0078D038: sets its vtable			
-003D627C	124	4		630	bosses	high	class 0078D038: vtable			
+003D61A8	212	8		630	bosses	high	class 0078D038: sets its vtable	src/game/world/zeta_ai.h	zeta_in_play	
+003D627C	124	4		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.h	zeta_in_play	
 003D62F8	64	4	create	666	collision	high	class 0078E9CC: create	src/game/world/trigger_component.h	registrations	
 003D6338	4		fields	666	collision	high	class 0078E9CC: fields	src/game/world/trigger_component.h	registrations	
 003D633C	168	4		666	collision	high	class 0078E9CC: vtable	src/game/world/trigger_component.cpp	triggers	
@@ -18581,10 +18581,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A89B8	172	8		561	bosses	high	file 561: between 005A8850 and 005A8A64			
 005A8A64	12	4	returns constant	561	bosses	high	class 0078A9B0: vtable			
 005A8A70	12	4	returns constant	700	samus	high	class 0079038C: vtable			
-005A8A7C	56	8		633	bosses	high	file 633: reads its variable 0078D4AC			
-005A8AB4	72	4		633	bosses	high	file 633: between 005A8A7C and 005A8AFC			
-005A8AFC	284	20		633	bosses	high	file 633: reads its variable 0074416C			
-005A8C18	12	4	returns constant	633	bosses	high	class 0078D474: vtable			
+005A8A7C	56	8		633	bosses	high	file 633: reads its variable 0078D4AC	src/game/world/zeta_movement.cpp CZetaMovement::down	zeta_ai zeta_in_play	
+005A8AB4	72	4		633	bosses	high	file 633: between 005A8A7C and 005A8AFC	src/game/world/zeta_movement.cpp CZetaMovement::on_wall	zeta_ai zeta_in_play	
+005A8AFC	284	20		633	bosses	high	file 633: reads its variable 0074416C	src/game/world/zeta_movement.cpp CZetaMovement::surface_now	zeta_ai zeta_in_play	
+005A8C18	12	4	returns constant	633	bosses	high	class 0078D474: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 005A8C24	276	8			unknown	none	no evidence	src/game/world/scenario.cpp LevelPath::bounds	ai	
 005A8D38	8				unknown	none	no evidence			
 005A8D40	32				unknown	none	no evidence	src/game/world/scenario.cpp LevelPath::bounds	ai	
@@ -18790,10 +18790,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ACAE4	36			632	bosses	high	file 632: between 005ACAA4 and 005ACB08			
 005ACB08	12	4	returns constant	632	bosses	high	class 0078D388: vtable			
 005ACB14	220	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
-005ACBF0	8			632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
+005ACBF0	8			632	bosses	high	file 632: between 005ACB08 and 005ACCA4	src/game/world/zeta_ai.h CZetaAIComponent::may_be_held		
 005ACBF8	92	8		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
 005ACC54	80	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
-005ACCA4	12	4	returns constant	632	bosses	high	class 0078D328: vtable			
+005ACCA4	12	4	returns constant	632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.h	zeta_in_play	
 005ACCB0	132	4			unknown	none	no evidence			
 005ACD34	1720	52		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::counters	countered alpha_grip	
 005AD3EC	24	4		128	samus	high	file 128: between 005ACD34 and 005AD4BC			
@@ -18934,7 +18934,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B26C8	12				unknown	none	no evidence			
 005B26D4	56	4			unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	
 005B270C	236	4			unknown	none	no evidence	src/game/world/usable_component.cpp looks_right	usables	
-005B27F8	16	4		886	engine	high	file 886: reads its variable 00799E30			
+005B27F8	16	4		886	engine	high	file 886: reads its variable 00799E30	src/game/world/movement.h CMovementComponent::down	enemy_movement	
 005B2808	56	4		886	engine	high	file 886: between 005B27F8 and 005B2840	src/game/world/movement.cpp	movements movements_real	
 005B2840	12	4	returns constant	886	engine	high	class 00799DEC: vtable			
 005B284C	12	4	returns constant	732	world	high	class 007918F8: vtable			
@@ -19214,8 +19214,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBD04	12	4	returns constant	139	samus	high	class 0077B818: vtable			
 005BBD10	12	4	returns constant	145	enemies	high	class 0077BB54: vtable			
 005BBD1C	12	4	returns constant	548	bosses	high	class 0078A294: vtable			
-005BBD28	96	4		631	bosses	high	class 0078D264: vtable			
-005BBD88	12	4	returns constant	631	bosses	high	class 0078D264: vtable			
+005BBD28	96	4		631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.cpp CCharClassZetaMovement::walking_actions	zeta_ai zeta_in_play	
+005BBD88	12	4	returns constant	631	bosses	high	class 0078D264: vtable	src/game/world/zeta_movement.h	zeta_in_play	
 005BBD94	12	4	returns constant	370	enemies	high	class 007838DC: vtable	src/game/world/chute_leech_ai.h	chute_leech_in_play	
 005BBDA0	12	4	returns constant	844	engine	high	class 00798B40: vtable			
 005BBDAC	296	12			samus	weak	related code 0.83, strength 4.8: callers, shared data, neighbors	src/game/world/grapple_point.cpp CGrapplePointComponent::where_held	grapple_beam grapple_in_play	
@@ -19268,7 +19268,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCE44	12	4	returns constant	897	graphics-engine	high	class 0079A468: vtable			
 005BCE50	12	4	returns constant	675	world	high	class 0078EF30: vtable			
 005BCE5C	12	4	returns constant	663	engine	high	class 0078E840: vtable	src/game/world/dummy_movement.h	dummy_movement actor_files	
-005BCE68	8			726	enemies	high	class 00791560: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::stopped_action	enemy_contacts	
+005BCE68	8			726	enemies	high	class 00791560: vtable	src/game/world/enemy_movement_settings.h CCharClassEnemyMovement::walking_actions	enemy_contacts	
 005BCE70	12	4	returns constant	726	enemies	high	class 00791560: vtable			
 005BCE7C	12	4	returns constant	421	bosses	high	class 0078579C: vtable			
 005BCE88	12	4	returns constant	832	enemies	high	class 00798560: vtable			
@@ -19387,14 +19387,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C034C	12	4	returns constant	504	bosses	high	class 00788790: vtable			
 005C0358	12	4	returns constant	524	bosses	high	class 007894A0: vtable			
 005C0364	12	4	returns constant	756	world	high	class 0079269C: vtable			
-005C0370	84	12		630	bosses	high	class 0078D038: vtable			
-005C03C4	180	16		630	bosses	high	class 0078D038: vtable			
-005C0478	8			630	bosses	high	class 0078D038: vtable			
-005C0480	356			630	bosses	high	class 0078D038: vtable			
-005C05E4	52	4		630	bosses	high	class 0078D038: vtable			
+005C0370	84	12		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::turn_action	zeta_ai zeta_in_play	
+005C03C4	180	16		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::ignores	zeta_ai zeta_in_play	
+005C0478	8			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.h CCharClassZetaAIComponent::struck	zeta_in_play	
+005C0480	356			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::fight_box	zeta_ai zeta_in_play	
+005C05E4	52	4		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::reaction_to_armor	zeta_ai zeta_in_play	
 005C0618	12	4	returns constant	630	bosses	high	class 0078D1B8: vtable			
 005C0624	12	4	returns constant	630	bosses	high	class 0078D1D8: vtable			
-005C0630	12	4	returns constant	630	bosses	high	class 0078D038: vtable			
+005C0630	12	4	returns constant	630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.h	zeta_in_play	
 005C063C	84	8		642	game-sound	high	file 642: reads its variable 0078D95C	src/game/world/trigger_component.cpp size	triggers	
 005C0690	552	20		642	game-sound	high	file 642: between 005C063C and 005C08B8	src/game/world/trigger_component.cpp touches	triggers	
 005C08B8	100	12		642	game-sound	high	file 642: reads its variable 0078D95C	src/game/world/trigger_component.cpp middle	triggers	
@@ -19759,7 +19759,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9608	12	4	returns constant	351	enemies	high	class 00782D1C: vtable			
 005C9614	28				unknown	none	no evidence	src/game/world/ai_component.cpp CBehaviorTreeAIComponent::came_from_point	ai	005C9630
 005C9630	72	4			enemies	weak	related code 0.76, strength 3.2: callers, shared data, neighbors			
-005C9678	4			630	bosses	high	class 0078D038: vtable			005C967C
+005C9678	4			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.h	zeta_in_play	005C967C
 005C967C	208	4		365	enemies	high	class 00783638: vtable	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::add_states	ai	
 005C974C	12	4	returns constant	365	enemies	high	class 00783638: vtable			
 005C9758	12	4	returns constant	708	world	high	class 007909A8: vtable			

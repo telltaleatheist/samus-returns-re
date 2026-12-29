@@ -198,7 +198,7 @@ void CCharacterMovement::find_ground_height(StepFrame& frame) {
     if (Collider* const usual = !ground.m_collider && is_flying() && g_level_shapes ? usual_collider() : nullptr) {
         constexpr float kFlattest = -0.3f, kFar = 3000.0f;      // from 0x00329F24, 0x00329F20
         Touch far;
-        if (find_ground(g_level_shapes->m_space, m1C8, *usual, entity->place.place(), {kDown, kFar, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &far)) keep_touch(far);
+        if (find_ground(g_level_shapes->m_space, m1C8, *usual, entity->place.place(), {down(), kFar, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &far)) keep_touch(far);
     }
     const Collider* const its = ground.m_collider.get();
     if (!its || !its->m_shape) return;

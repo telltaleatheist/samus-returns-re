@@ -47,11 +47,12 @@ class CMovementComponent : public CComponent {
     virtual void air_changed() {}                                    // vtable +0x88, it left the ground or came to it. @ 0x00344694
     virtual bool falls() const;                                      // vtable +0x8C, gravity counts. @ 0x00344130
     virtual void add_gravity();                                      // vtable +0x90. @ 0x00344184
+    virtual Vector3 down() const { return kDown; }                   // toward the ground, vtable +0xA4. @ 0x005B27F8
     virtual void take_step(float delta);                             // vtable +0xC4. @ 0x00344458
     virtual void stop(bool starts_action);                           // vtable +0xCC. @ 0x00344020
     virtual void ask_for(const Vector3* way, const Vector3* look, const float* how_much);   // vtable +0xD0. @ 0x00344EA8
-    // The angles with which it looks that way, vtable +0xE4. @ 0x001EF53C
-    virtual Vector3 looking_angles() const;
+    // The angles with which it looks that way, from those it has now, vtable +0xE4. @ 0x001EF53C
+    virtual Vector3 looking_angles(const Vector3& now) const;
     static Vector3 angles_along(const Vector3& way);                 // @ 0x001EF544
     virtual void keep_ground(const Touch& touch) { ground = touch; }   // vtable +0xE0. @ 0x00344684
 

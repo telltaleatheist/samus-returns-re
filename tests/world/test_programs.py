@@ -328,6 +328,7 @@ program("gawron", target="gawron_probe", script="tests/world/gawron.py", needs=[
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/spit_stand_ins.h"])
 program("autoad_in_play", target="autoad_in_play_probe", needs=["MSR_DUMP"])
+program("zeta_in_play", target="zeta_in_play_probe", needs=["MSR_DUMP"])
 program("leaving_levels_in_play", target="leaving_levels_in_play_probe", needs=["MSR_DUMP"])
 program("gawron_in_play", target="gawron_in_play_probe", needs=["MSR_DUMP"])
 program("autrack", target="autrack_probe", script="tests/world/autrack.py", needs=["MSR_CODE_BIN"],
@@ -363,6 +364,8 @@ program("acid_tsumuri", target="acid_tsumuri_probe", script="tests/world/acid_ts
 program("alpha_ai", target="alpha_ai_probe", script="tests/world/alpha_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 program("gamma_ai", target="gamma_ai_probe", script="tests/world/gamma_ai.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
+program("zeta_ai", target="zeta_ai_probe", script="tests/world/zeta_ai.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py"])
 program("gamma_attacks", target="gamma_attacks_probe", script="tests/world/gamma_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
