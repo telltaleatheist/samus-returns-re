@@ -5,7 +5,7 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 
 | Subsystem | Functions | KB | high | likely | weak | inline data | ported | Share |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| gui | 2,082 | 1009 | 847 | 107 | 54 | 73 | 486 | 17.1% |
+| gui | 2,082 | 1009 | 847 | 107 | 54 | 73 | 487 | 17.1% |
 | enemies | 4,369 | 834 | 756 | 44 | 34 | 111 | 370 | 14.1% |
 | bosses | 3,821 | 731 | 692 | 13 | 25 | 103 | 196 | 12.4% |
 | samus | 1,995 | 599 | 532 | 26 | 41 | 77 | 458 | 10.1% |

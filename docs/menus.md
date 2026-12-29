@@ -999,7 +999,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
 - the counters of Metroid DNA and of Metroids (0x4F7B4C, 0x4787D8, 0x4743A4, 0x47813C);
 - the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well;
-- the signs over the map for what was found (0x480128, 0x47BB30, 0x48ACC0).
+- the signs over the map for what was found (0x47BB30, 0x48ACC0), and what the map shows as she has enough DNA for a seal, of which only the 7 seconds are kept (0x49B5D4, 0x480128; [alpha.md](alpha.md), "Its DNA").
 
 `hud_of_the_dump` makes the menu by the dump's scripts in ours and in the original's code, brings the HUD, sends it away and has cutscenes come between, and compares after each step the state, the number, the panels, the ten tanks and each sound
 that is asked for, over changes of energy, missiles and Aeion by chance and by hand. `drops_in_play` sees her energy go down with a hit and up with what an enemy drops, and her missiles go down with a shot, and the bar of Aeion with what is used up and up with a drop, and `samus_dies` that the HUD is back after her death.

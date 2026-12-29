@@ -13,6 +13,8 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/widget_call.h"
 #include "game/world/cutscene.h"
+#include "game/world/dna_taking.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
 
@@ -96,7 +98,24 @@ void CIngameMenu::step_message(float seconds) {
     m_message.step_buttons(seconds);
 }
 
-// Left out: the map, the panels' lock (0x0049BB2C), the signs for what was found (0x00480128, 0x0047BB30), the
+// Left out: that the panels are locked meanwhile, but for the map (0x00480BD8), and what the map shows: it goes to the seal's square (0x0051002C), which flashes (0x0016B914), and
+// back to her (0x00510704).
+void CIngameMenu::say_enough_dna() {
+    m_enough_step = 4;
+    m_enough_seconds = 7;
+}
+
+// Left out: its other use, for a husk that shines (0x00499B74).
+void CIngameMenu::step_enough_dna(float seconds) {
+    if (m_enough_step < 1) return;
+    m_enough_seconds -= seconds;
+    constexpr float kUntil[] = {0, 2, 4.5f, 5};      // the map is back, it goes back, the square flashes, the map is there
+    if (!(m_enough_seconds < kUntil[m_enough_step - 1]) || --m_enough_step > 0) return;
+    CEntity* const samus = game_entities().m_player.get();
+    if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
+}
+
+// Left out: the map, the panels' lock (0x0049BB2C), a sign for what was found (0x0047BB30), the
 // reserve tanks (0x00498900, and all the steps of +0x25B8, in which one fills up what it is for) and the count of Metroids (0x004787D8).
 void CIngameMenu::step_hud(float seconds) {
     if (in_cutscene() && g_cutscenes.plays() && g_cutscenes.take().m_can_be_skipped && !m_is_changing) {   // through one that can't be skipped the HUD stays
@@ -105,6 +124,7 @@ void CIngameMenu::step_hud(float seconds) {
         return;
     }
     step_weapon_groups(seconds);
+    step_enough_dna(seconds);
     step_message(seconds);
     step_aeion_back(seconds);
     step_weapons(seconds);

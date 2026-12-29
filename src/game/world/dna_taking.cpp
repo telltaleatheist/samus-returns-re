@@ -14,6 +14,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/camera_animation.h"
 #include "game/graphics/held_effect.h"
+#include "game/menus/ingame_menu.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
@@ -461,9 +462,15 @@ void CADNScannerUserComponent::step_has_enough(float delta) {
     go_to(State::kIdle);
 }
 
-// Left out: 138, with which the HUD says which seal it is that she has enough for (0x0049B5D4).
 void CADNScannerUserComponent::happened(int16_t kind) {
     static const StringId kLeft("recievednalastinitleft"), kRight("recievednalastinitright");
+    if (kind == 138) {
+        static const StringId kGame("GAME"), kSeal("CurrentDNAMechID");
+        String seal("");
+        if (!g_game || !g_game->m_board.get(kGame.hash(), kSeal, &seal) || !*seal.c_str()) return;
+        if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->say_enough_dna();   // FIX (A): without the menu the original writes through null
+        return;
+    }
     if (kind != 43) return;
     CAnimationComponent* const plays = animation_of(*entity);
     if (plays && has_enough(0)) plays->play(crt::le_or_nan(entity->place.angles().y, 0) ? kLeft : kRight);

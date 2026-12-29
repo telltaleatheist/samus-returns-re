@@ -12205,7 +12205,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C0294	348	36		137	samus	high	file 137: reads its variable 0070F17C	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_holding_out	alpha_dies	
 003C03F0	120	12		137	samus	high	file 137: between 003C0294 and 003C0468	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_has_enough	alpha_dies	
 003C0468	4			137	samus	high	class 0077B56C: vtable			
-003C046C	336	32		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::happened	alpha_dies	
+003C046C	336	32		137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::happened	alpha_dies alpha_dies_enough	
 003C05BC	4			137	samus	high	class 0077B56C: vtable			
 003C05C0	468	28		137	samus	high	file 137: between 003C05BC and 003C0794	src/game/world/death_scene.cpp move_her	death_scene alpha_dies_near	
 003C0794	296	32		137	samus	high	file 137: reads its variable 0070F174	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_seeing_seal	alpha_dies	
@@ -12221,7 +12221,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C19E4	1500	572	fields	137	samus	high	class 0077B608: fields	src/game/tunables/world_tunables.cpp CTunableADNScannerUserComponent::declare	registrations	
 003C1FC0	36	4		137	samus	high	class 0077B608: vtable			
 003C1FE4	32	4		137	samus	high	class 0077B608: vtable			
-003C2004	16	4		137	samus	high	file 137: between 003C1FE4 and 003C2014	src/game/world/dna_taking.h CADNScannerUserComponent::let_go	alpha_dies	
+003C2004	16	4		137	samus	high	file 137: between 003C1FE4 and 003C2014	src/game/world/dna_taking.h CADNScannerUserComponent::let_go	alpha_dies_enough	
 003C2014	8			137	samus	high	class 0077B56C: accessor	src/game/world/dna_taking.h CADNScannerUserComponent::death_camera_is_over	alpha_dies	
 003C201C	1560	136		137	samus	high	file 137: between 003C2014 and 003C2634	src/game/world/death_scene.cpp play_death_camera	death_scene alpha_dies	
 003C2634	100			137	samus	high	class 0077B56C: vtable	src/game/world/dna_taking.cpp CADNScannerUserComponent::step	alpha_dies	
@@ -15139,7 +15139,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0047F5E4	640	32		815	gui	high	file 815: between 0047F4C4 and 0047F864	src/game/menus/ingame_menu_status.cpp CIngameMenu::change_status_a	status_page_of_the_dump pause_in_play	
 0047F864	864	56		815	gui	high	file 815: reads its variable 00794CE4	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_energy	hud_of_the_dump, drops_in_play	
 0047FBC4	1380	88		815	gui	high	file 815: reads its variable 0079544C	src/game/menus/ingame_menu_ammo.cpp CIngameMenu::step_ammo	hud_of_the_dump, drops_in_play	
-00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184			
+00480128	532	40		815	gui	high	file 815: between 0047FBC4 and 00481184	src/game/menus/ingame_menu_play.cpp CIngameMenu::step_enough_dna	hud_of_the_dump alpha_dies_enough	
 0048033C	636	44		815	gui	high	file 815: between 0047FBC4 and 00481184			
 004805B8	192	12		815	gui	high	file 815: between 0047FBC4 and 00481184	src/game/menus/ingame_menu_status.cpp CIngameMenu::blink_more_text	status_page_of_the_dump pause_in_play	
 00480678	52			815	gui	high	file 815: between 0047FBC4 and 00481184			
@@ -15320,7 +15320,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0049B198	640	32		815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_abilities.cpp CIngameMenu::change_abilities_a	new_item_pages_of_the_dump pause_in_play	
 0049B418	88			815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B470	356	12		815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_question.cpp CIngameMenu::step_skip_text	ingame_menu_of_the_dump cutscene_skips_in_play	
-0049B5D4	92	4		815	gui	high	file 815: between 0049B034 and 0049C714			
+0049B5D4	92	4		815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::say_enough_dna	hud_of_the_dump alpha_dies_enough	
 0049B630	28			815	gui	high	file 815: between 0049B034 and 0049C714	src/game/menus/ingame_menu_play.cpp CIngameMenu::let_play_follow	hud_of_the_dump	
 0049B64C	348	28		815	gui	high	file 815: between 0049B034 and 0049C714			
 0049B7A8	172			815	gui	high	file 815: between 0049B034 and 0049C714			

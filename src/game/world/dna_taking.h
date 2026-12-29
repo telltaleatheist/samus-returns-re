@@ -32,7 +32,7 @@ class CADNScannerUserComponent : public CComponent {
     void dna_is_there(CEntity& dna);                                 // it came out of that. @ 0x003BEF04
     void dna_came();                                                 // to her hand. @ 0x003C124C
     Vector3 hand() const;                                            // where it flies to. @ 0x005BDB64
-    void let_go() { m_goes_in = 0.5f; }                              // as the last DNA that a seal needs is hers; the lower screen says so once it has shown which seal (0x00480128), which isn't ported. @ 0x003C2004
+    void let_go() { m_goes_in = 0.5f; }                              // as the last DNA that a seal needs is hers, and the HUD has said so. @ 0x003C2004
     // Whether she has as much DNA as the seal that is next needs, with so many more. @ 0x005BE2D0
     bool has_enough(int32_t more) const;
 

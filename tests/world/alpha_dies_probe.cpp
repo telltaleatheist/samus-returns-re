@@ -1,6 +1,7 @@
 // The game itself, without a window, with the end of the first Metroid. Samus comes past where the checkpoint before it is prepared and to its introduction, and the fight begins. She dies in it: she is back at
 // the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted.
-// Run with an argument, she is near it as it dies, and the test ends with its DNA. Else: it gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
+// Run with "enough", she has one DNA before, and the seal wants two: she waits until the HUD has said that it is enough, and can act again.
+// Run with "near", she is near it as it dies, and the test ends with its DNA. Else: it gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -69,6 +70,7 @@ std::string setup_there() {
 using Taking = CADNScannerUserComponent::State;
 CADNScannerUserComponent& takes() { return *dna_taking_of(*game_entities().m_first_player.get()); }
 CEntity* dna() { return takes().m_dna.get(); }
+float had();                                         // of DNA, before
 float amount(const char* item) { return items_of_player()->amount(StringId(item)); }
 const CAnimatedCameraCtrl* death_camera() {
     const CCameraComponent* const camera = game_camera(game_entities());
@@ -132,7 +134,7 @@ void watch(const Alpha& it) {
         if (seen.scene_from && !seen.scene_to) seen.scene_to = seen.steps;
         seen.others_camera |= takes().m_state != Taking::kIdle && !dna_camera_plays();
     }
-    if (takes().m_state != Taking::kTakesIn) seen.not_counted &= amount("ITEM_ADN") == 0 && amount("ITEM_METROID_COUNT") == 0 && count() == 0;
+    if (takes().m_state != Taking::kTakesIn) seen.not_counted &= amount("ITEM_ADN") == had() && amount("ITEM_METROID_COUNT") == 0 && count() == 0;
     const CEntity* const its = dna();
     if (!its) return;
     if (!seen.out) std::printf("  its DNA comes out at step %u, the body is at %.0f %.0f\n", seen.steps, double(its->place.place().x), double(its->place.place().y));
@@ -153,7 +155,9 @@ struct Part {
     uint32_t most;                                   // steps
     bool (*step)(uint32_t since);
 };
+bool has_another = false;                            // the third run: she has one DNA before, and the seal wants two
 bool is_near_it = false;                             // the second run: she is too near for the camera from afar
+float had() { return has_another ? 1 : 0; }
 uint32_t died = 0;
 Vector3 fell, thrown;
 
@@ -179,6 +183,13 @@ const Part kParts[] = {
     {"it dies", 300, [](uint32_t since) {
         const Alpha it = alpha();
         if (since == 0) stands_at(her(), -3000, -9900);
+        if (since == 0 && has_another) {
+            const uint32_t game = StringId("GAME").hash();
+            g_game->m_board.set(game, StringId("CurrentDNAMechID"), String("LE_ChozoUnlockAreaDNA"));
+            g_game->m_board.set(game, StringId("CurrentDNAMechScenario"), String("s000_surface"));
+            g_game->m_board.set(game, StringId("CurrentDNAMechMax"), 2);
+            static_cast<CInventoryComponent*>(her().ways[size_t(Way::kInventory)])->add(StringId("ITEM_ADN"), 1);
+        }
         if (since == 25 && is_near_it) stands_at(her(), it.at().x - 100, -9900);     // near it, wherever its flight has brought it
         if (since == 20) shoot_door();
         if (since == 28) save("alpha_fight");
@@ -220,7 +231,7 @@ const Part kParts[] = {
     }},
     {"she takes its DNA", 200, [](uint32_t since) {
         if (!since) check(seen.out && seen.from_body < 150 && takes().m_state == Taking::kDnaIsThere, "its DNA has come out of its body, and hangs in the air");
-        if (takes().m_state != Taking::kSeesSeal && takes().m_state != Taking::kIdle) return watch({}), false;
+        if (takes().m_state != Taking::kSeesSeal && takes().m_state != Taking::kHasEnough && takes().m_state != Taking::kIdle) return watch({}), false;
         std::printf("  it came out %.0f from the body's place, and flew %.0f in %u steps\n", double(seen.from_body), double(seen.went), seen.flew);
         check(seen.flew > 10 && seen.went > 500, "it flies to her");
         std::printf("  the scene goes on from step %u to %u after its death\n", seen.scene_from, seen.scene_to), std::printf("  her place %.0f\n", double(her().place.place().x));
@@ -228,7 +239,7 @@ const Part kParts[] = {
         check(!seen.others_camera, "after it the camera is the DNA's");
         check(seen.held && !seen.ages, "until she has it she can neither act nor be hurt, and nothing else that lies about grows old");
         check(seen.not_counted && !seen.kept_early, "before that nothing is counted, and the checkpoint is the one before the fight");
-        check(amount("ITEM_ADN") == 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one, and the Metroid is counted");
+        check(amount("ITEM_ADN") == had() + 1 && amount("ITEM_METROID_COUNT") == 1 && count() == 1, "then she has one more, and the Metroid is counted");
         return true;
     }},
     {"she is shown the seal", 500, [](uint32_t since) {
@@ -281,6 +292,24 @@ const Part kParts[] = {
     {"after Continue", 300, [](uint32_t since) { return since < 100 ? false : finds_it_dead(since - 100, "after Continue"); }},
 };
 
+// Only in the third run: she stands and looks at the camera until the HUD has said that it is enough, 7 seconds long, and then can act again.
+const Part kEnough{"she has enough for the seal", 600, [](uint32_t since) {
+    static bool held = true;
+    static uint32_t said_from = 0, said_to = 0;
+    if (!since) check(takes().m_state == Taking::kHasEnough, "it is enough for the seal, and she waits");
+    const int32_t says = play_menu()->m_enough_step;
+    if (says && !said_from) said_from = since;
+    if (!says && said_from && !said_to) said_to = since;
+    if (since == 120) save("dna_enough");
+    if (takes().m_state != Taking::kIdle) return held &= is_ignored(), false;
+    static uint32_t idle = 0;
+    if (++idle < 10) return false;                   // she can act a tenth of a second later
+    std::printf("  the HUD says so from step %u to %u, she is free at %u\n", said_from, said_to, since);
+    check(said_from && said_to >= said_from + 208 && said_to <= said_from + 212, "the HUD says so for 7 seconds");
+    check(held && !is_ignored() && !dna_camera_plays(), "until then she can't act; then she can, and the usual camera is back");
+    return true;
+}};
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -294,8 +323,8 @@ void at_step(uint32_t frame) {
     static size_t now = 0;
     static uint32_t began = kPut;
     keeper.told.clear();
-    if (frame < kPut || !game_entities().m_player.get() || now == (is_near_it ? 6 : std::size(kParts))) return;
-    const Part& part = kParts[now];
+    if (frame < kPut || !game_entities().m_player.get() || now == (has_another ? 7 : is_near_it ? 6 : std::size(kParts))) return;
+    const Part& part = has_another && now == 6 ? kEnough : kParts[now];
     const bool late = frame - began >= part.most;
     if (late) check(false, std::string(part.name) + ": it takes too long");
     const bool over = late || part.step(frame - began);
@@ -306,7 +335,9 @@ void at_step(uint32_t frame) {
 
 }  // namespace
 
-int main(int count, char**) {
+int main(int count, char** arguments) {
+    has_another = count > 1 && std::string_view(arguments[1]) == "enough";
+    if (has_another) return play(2000, 36);
     is_near_it = count > 1;                          // it ends as the DNA is hers: what follows is the same
     return is_near_it ? play(1100, 33) : play(1900, 55);
 }

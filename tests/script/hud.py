@@ -2,7 +2,7 @@
 """The HUD in play, ours against the original's: the pause menu made by its script from your own dump (MSR_DUMP), its state 2 (0x49E70C, 0x49E3F4, 0x44CC48, 0x472264) coming, going and
 making way for a cutscene, and Samus's energy, step by step: what the HUD hears (0x4F88BC, 0x4FA29C) and what scripts call (0x4F6EE4), how it counts to a new amount, its flare, its
 tanks and the two alarms (0x4F9994, 0x44F788, 0x478D54, 0x47F864, 0x49CE54, 0x16A0A8). The same of the missiles, super missiles and power bombs, by what she has and which of them she is about to
-fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), and how it goes and comes back as she gets the Scan Pulse (0x4984B4, 0x498810, 0x49883C, 0x4988DC, 0x48ACC0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
+fire (0x4FC894, 0x4F9A64, 0x478E98, 0x47FBC4, 0x47A188). The bar of her Aeion (0x4FB15C, 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), that she has enough DNA for a seal, and when Samus may go on after that (0x49B5D4, 0x480128), and how it goes and comes back as she gets the Scan Pulse (0x4984B4, 0x498810, 0x49883C, 0x4988DC, 0x48ACC0). What the HUD does about steady harm (0x4FC7AC, 0x4FC67C, 0x6A96B0, 0x6A97A4, 0x4F8740, 0x4F8680), with the two
 values set by hand; it fails if anything of what runs here sets them.
 
 Stood in for: the player, of whom only the life part, the amounts (0x1C895C) and the name of the gun in use (0x2A9274) are asked, her part for Aeion, and all of the state that ours leaves out. The rest is as in ingame_menu.py. Run by the test ledger (docs/testing.md)."""
@@ -15,7 +15,7 @@ from ingame_menu import look, menu
 from menu_scripts import CUTSCENES, GAME, allocate, arg, call, out, put, sc, text_at, uc, word
 from unicorn import UC_HOOK_MEM_WRITE
 
-PLAYER, LIFE, HAS, GUN, AEION = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C)
+PLAYER, LIFE, HAS, GUN, AEION, TAKES, PARTS, NAMED = allocate(0x1C8), allocate(0xC0), allocate(0x10), allocate(0x10), allocate(0x3C), allocate(0x244), allocate(4), allocate(0xC)
 scene = {"cutscene": 0, "gun": 0, "aeion": 0}
 amounts = {}
 KINDS = "MISSILE", "SUPER_MISSILE", "POWER_BOMB"
@@ -69,7 +69,7 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
-LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x480128, 0x48A604, 0x47BB30, 0x475A00, 0x498900, 0x4787D8,
+LEFT_OUT = (0x48A420, 0x48EB2C, 0x1E2FEC, 0x47813C, 0x48AE28, 0x49BB2C, 0x49C12C, 0x51002C, 0x16B914, 0x510704, 0x48A604, 0x47BB30, 0x475A00, 0x498900, 0x4787D8,
             0x4743A4, 0x1F4978, 0x449CF8, 0x5089BC, 0x4F8930, 0x4F7B4C, 0x4FA808, 0x480BD8)
 STANDS = {**dict.fromkeys(LEFT_OUT, lambda: 0), 0x16C948: plays, 0x19BB6C: louder, 0x19BC68: pitched, 0x1E490C: fades, 0x1B237C: stops, 0x1A5654: lambda: PLAYER if word(PLAYER + 0x130) else 0,
           0x144C58: lambda: scene["aeion"], 0x1C895C: amount, 0x2A9274: lambda: scene["gun"], 0x13FA98: lambda: scene["cutscene"], 0x59C40C: lambda: scene["cutscene"]}
@@ -92,6 +92,12 @@ def make():
     take = allocate(0x110)
     uc.mem_write(take, bytes(0x110))
     put(word(CUTSCENES), take)
+    put(TAKES, 0x6D8D20)                            # her part for the DNA, the only one in the player's list
+    put(TAKES + 0x28, NAMED)
+    put(NAMED + 8, word(ms.name_id("ADNSCANNERUSER")))
+    put(PARTS, TAKES)
+    put(PLAYER + 0x44, PARTS, 1)
+    put(TAKES + 0x240, 0)
     call(0x4F6DEC, hud(), menu())
     call(0x4F952C, hud())                           # of the HUD's start, which is stood in for
     for value in hud() + 0x1EC, hud() + 0x1F4:
@@ -122,6 +128,12 @@ def aeion(amount, most, cost, there=1, alpha=0.0):
     uc.mem_write(AEION + 0x30, struct.pack("<2f", most, amount))
     put(0x77B1B8 + 0x38, bits(cost))
     put(menu() + 0x2564, bits(alpha))                # by what of the abilities isn't ported
+
+
+def enough():
+    """She has enough DNA for the seal, and her part waits."""
+    put(TAKES + 0x240, 0)
+    call(0x49B5D4, menu(), 0)
 
 
 def pauses(*which):
@@ -169,6 +181,7 @@ def seen():
     for its in 0x164, 0x18C, 0x1B4, 0x1DC, 0x204:
         number(at + its)
     out.append("aeion" + "".join(f" {word(at + o):08x}" for o in (0x255C, 0x2560, 0x2564)) + "\n")
+    out.append(f"enough {word(at + 0x24DC)} {word(at + 0x24E0):08x} {word(TAKES + 0x240):08x}\n")
     look(*SHOWN)
 
 
@@ -195,7 +208,7 @@ def steps(count):
         seen()
 
 
-ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_pauses": pauses, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
+ms.COMMANDS.update({"hud": make, "hud_life": life, "hud_hears": hears, "hud_fires": fires, "hud_aeion": aeion, "hud_enough": enough, "hud_pauses": pauses, "hud_harm": harm, "hud_cutscene": cutscene, "hud_steps": steps, "hud_play": lambda: call(0x470424, menu())})
 
 
 def script(number, line):
@@ -311,6 +324,17 @@ def commands():
     yield "hud_steps", 24
     yield from script(71, "Game.HUDIdleScreenLeave()")
     yield "hud_steps", 40
+    # Enough DNA: until its end, with a cutscene in between, and again before it is over.
+    yield "hud_enough",
+    yield "hud_steps", 45
+    yield "hud_cutscene", 1
+    yield "hud_steps", 24
+    yield "hud_cutscene", 0
+    yield "hud_steps", 100
+    yield "hud_enough",
+    yield "hud_steps", 60
+    yield "hud_enough",
+    yield "hud_steps", 120
     # Steady harm, by the scripts and by the two values.
     for i, (line, *values) in enumerate((("",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageStart()",), ("hud:OnContinuousDamageEnd()",), ("", 2000, 1), ("", 2000, 1), ("hud:OnContinuousDamageStart()", 2000, 1),
                                          ("hud:ResetContinuousDamage()", 2000, 1), ("hud:StartImpactDamageAnimation(0.5)", 2000, 1), ("", 2000, 0), ("hud:OnContinuousDamageStart()", 2000, 0), ("hud:OnContinuousDamageEnd()", 2000, 0),

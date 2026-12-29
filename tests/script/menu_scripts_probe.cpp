@@ -50,6 +50,7 @@
 #include "game/world/ability_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/cutscene.h"
+#include "game/world/dna_taking.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
@@ -823,6 +824,11 @@ void step_ingame(CIngameMenu& m, const std::vector<std::string>& paths, int coun
 }
 
 // The HUD, on the requests of hud.py.
+CADNScannerUserComponent& hers_for_dna() {
+    static auto* const its = new CADNScannerUserComponent;   // the player's, who keeps it
+    return *its;
+}
+
 struct PlayersLife : CPlayerLifeComponent {
     CEntity player;
 } * players_life = nullptr;
@@ -830,7 +836,13 @@ struct PlayersLife : CPlayerLifeComponent {
 CHUD& hud_of(CIngameMenu& menu) { return static_cast<CHUD&>(*menu.m_composition.get()); }
 
 void take_players_life(float energy, float most, bool there) {
-    if (!players_life) players_life = new PlayersLife;
+    if (!players_life) {
+        static CCharClassComponent settings;
+        settings.name = StringId("ADNSCANNERUSER");
+        hers_for_dna().settings = &settings;
+        players_life = new PlayersLife;
+        players_life->player.add(std::unique_ptr<CComponent>(&hers_for_dna()));
+    }
     players_life->m_life = energy, players_life->m_most = most;
     players_life->player.ways[size_t(Way::kLife)] = there ? players_life : nullptr;
     game_entities().m_player = EntityHandle(&players_life->player);
@@ -856,6 +868,7 @@ void take_guns(const std::vector<std::string>& part) {
     if (!players_life) take_players_life(0, 0, false);
     CEntity& player = players_life->player;
     gun.m_name = StringId(part[1].c_str());
+    guns.entity = &player;                           // a cutscene ends what she does with them
     guns.m_gun = nullptr, guns.m_second = &gun, guns.m_uses_first = false;
     player.ways[size_t(Way::kInventory)] = &items;
     player.ways[size_t(Way::kGun)] = part[1].empty() ? nullptr : &guns;
@@ -950,6 +963,8 @@ void step_hud(CIngameMenu& m, int count) {
         }
         std::printf("aeion");
         for (const float x : {m.m_aeion_before, m.m_aeion_blinks, m.m_aeion_cost_alpha}) show(x);
+        std::printf("\nenough %d", m.m_enough_step);
+        show(m.m_enough_seconds), show(hers_for_dna().m_goes_in);
         std::printf("\n");
         for (const std::string& path : parts) show_ingame_part(path);
     }
@@ -1266,6 +1281,9 @@ int main() {
             for (int i = std::stoi(part[1]); i > 0; --i) ingame_menu(ingame).step(0.0625f), look_at_weapons(ingame_menu(ingame));
         } else if (what == "hud_fires") {
             take_guns(part);
+        } else if (what == "hud_enough") {
+            hers_for_dna().m_goes_in = 0;
+            ingame_menu(ingame).say_enough_dna();
         } else if (what == "hud_cutscene") {
             set_cutscene(part[1] == "1");
         } else if (what == "hud_play") {

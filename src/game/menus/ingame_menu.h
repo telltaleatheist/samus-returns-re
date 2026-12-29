@@ -115,6 +115,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void set_elevator(const char* name, bool goes_down);
     void show_ride(bool by_a);                            // goes to state 26. @ 0x0049AEBC
     void end_ride();                                      // goes from there to state 2. @ 0x0049AE90
+    void say_enough_dna();                                // for the seal that is next. She waits for its end. @ 0x0049B5D4
     void show_new_item(bool ability);                     // goes to state 11 or 12, for what is in m_new_item. @ 0x0049AE04, 0x0047BC98
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
@@ -221,6 +222,8 @@ class CIngameMenu : public CDisplayObjectContainer {
     float m_list_speed = 0;                               // +0x24BC, of the legend, for a step
     bool m_play_follows = false;                          // +0x24C1, state 2 comes after state 1 as soon as no cutscene plays
     bool m_amiibo_is_unlocked = false;                    // +0x2534
+    int32_t m_enough_step = 0;                            // +0x24DC, from 4 to 1; 0: nothing is said
+    float m_enough_seconds = -1;                          // +0x24E0, until its end
     int32_t m_text_page = 0;                              // +0x24E8
     int32_t m_text_pages = 1;                             // +0x24EC
     float m_text_letters = 0;                             // +0x24F0, typed so far; -1: the page is whole
@@ -291,6 +294,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void leave_hud();                                     // @ 0x0049E3F4
     void step_message(float seconds);                     // @ 0x0048A604
     void step_hud(float seconds);                         // @ 0x0044CC48
+    void step_enough_dna(float seconds);                  // @ 0x00480128
     void change_hud(float seconds);                       // @ 0x00472264
     void change_hud_and_pause(float seconds);             // @ 0x0046FEAC, to and from state 7
     void move_panels(float shown);
