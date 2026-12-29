@@ -19,7 +19,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
-**The Beam Burst can be taken but not used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The Grapple Beam's swing and the blocks that it moves are steps of the Grapple Beam's own ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken but not used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The blocks that the Grapple Beam moves are a step of its own ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -52,7 +52,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 |---|---|---|---|
 | 12 | from the elevator of row 6: autracks, **halzyns**, blocking plants, a third blob thrower; an event in the background | "The creatures" | the event plays its actor's animation |
 | 13 | **the Grapple Beam**, in the hands of a statue | [grapple-beam.md](grapple-beam.md) | she takes it, and the message comes (tried) |
-| 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | the Grapple Beam's steps | the point to hang from works |
+| 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | the blocks that move | the points to hang and to swing from work |
 | 15 | **Metroid** `Gamma_005`, with three caves | "The Gammas that flee" | doesn't come (tried) |
 
 ### `s036_area3c`
@@ -61,7 +61,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 |---|---|---|---|
 | 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | |
 | 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
-| 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | the Grapple Beam's swing | it was beaten, with Samus put before its door (tried) |
+| 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | | it was beaten, with Samus put before its door (tried) |
 | 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | "The Gammas that flee" | |
 | 20 | the elevator down to `s033_area3b` | | arrives (tried) |
 
@@ -71,7 +71,7 @@ With ten DNA the pool drains, and the way goes on under it through doors, strong
 
 **For later:** a door with a shield for Power Bombs in `s036_area3c`, with the area's one **gunzoo** behind it; one for Super Missiles there; one for the Spazer Beam in `s033_area3b`; blocks for the Screw Attack, Power Bombs and the Baby.
 
-**What the Grapple Beam's steps owe the area:** the swing, for 6 to 16 points in each level, on the way to `Gamma_007` and `Alpha_001` (whether she can get there otherwise isn't tried); the blocks that move along, two small ones and a wide one; that a pull is answered by creatures. Plates and blocks to pull off are ported.
+**What the Grapple Beam's steps owe the area:** the blocks that move along, two small ones and a wide one; that a pull is answered by creatures. Plates and blocks to pull off are ported, and so is the swing, for 6 to 16 points in each level (two of `s036_area3c` tried, one after the other), on the way to `Gamma_007` and `Alpha_001` too (whether she can get there otherwise isn't tried).
 
 ## The Gammas that flee
 
@@ -133,7 +133,7 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing. Row 1, the Gammas in their lairs, is done.
+Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing, which is there. Row 1, the Gammas in their lairs, is done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
@@ -149,7 +149,7 @@ Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing. Row
 | 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
 | 12 | the wallfires that spit fireballs | 9 | 3 | |
 | 13 | the smoothing of what is seen of creatures | 4 | 2 | |
-| 14 | the area on foot, from elevator to elevator | | 5 | 2, the swing |
+| 14 | the area on foot, from elevator to elevator | | 5 | 2 |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
 Some 140 KB in all.

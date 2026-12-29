@@ -48,8 +48,8 @@ for each, does in {0x353E4C: moved, 0x1E1FF8: started, 0x1ED38C: lambda: int(boo
 
 
 class Original(pulls.Original):
-    def __init__(self, at, angles, wide, places):
-        super().__init__(HANG, 0, 0, at, places)
+    def __init__(self, at, angles, wide, places, kind=HANG):
+        super().__init__(kind, 0, 0, at, places)
         for where, text in NAMES.items():
             guest.new_name(where, text.encode())
         for start in (0x7C3D04, 0x7C3D70, 0x7C3F28):

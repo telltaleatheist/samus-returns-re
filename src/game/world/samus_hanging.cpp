@@ -170,14 +170,14 @@ void SamusHanging::collider_changed(const Collider&, bool) {
 
 // --- her states ---
 
-void CSamusMovement::change_state() {
+void CSamusMovement::change_state(StepFrame* frame) {
     const MovesAs next = std::exchange(m_wanted, MovesAs::kNone);
     if (next == MovesAs::kNone || next == m_moves_as) return;
     if (m_moves_as == MovesAs::kHangs) end_hanging();
     if (m_moves_as == MovesAs::kGrapples) m_grapple.m_point.clear();   // @ 0x003F843C
     m_moves_as = next;
     if (next == MovesAs::kHangs) begin_hanging();
-    if (next == MovesAs::kGrapples) begin_grapple();
+    if (next == MovesAs::kGrapples) begin_grapple(frame);
 }
 
 void CSamusMovement::ask_for(MovesAs next) {
@@ -195,13 +195,13 @@ void CSamusMovement::dies() {
 // What was asked for outside of a step, by the jump button, comes only now.
 void CSamusMovement::step_state(StepFrame& frame) {
     m_steps_as = true;
-    if (m_wanted != MovesAs::kNone) change_state();
+    if (m_wanted != MovesAs::kNone) change_state(&frame);
     for (int left = 10; left; --left) {              // the next one steps at once
         if (m_moves_as == MovesAs::kHangs) step_hanging(frame);
         else if (m_moves_as == MovesAs::kGrapples) step_grapple(frame);
         else step_usual(frame);
         if (m_wanted == MovesAs::kNone) break;
-        change_state();
+        change_state(&frame);
     }
     m_steps_as = false;
 }
@@ -447,8 +447,7 @@ CSamusMovement::Answer CSamusMovement::jump_from_edge() {
     }
 
     const CGunComponent* const gun_part = gun();
-    const bool may_spin = !action_has(*entity, "Spin Jump") && !(gun_part && gun_part->mB0 == 2 && gun_part->mDA) && !action_has(*entity, "Ignore SpinJump");   // @ 0x005A9BB0. FIX (A): it reads through null without a gun
-    if (holds && how_much > 0 && may_spin && (aims == kAimFrontUp || aims == kAimFront)) {
+    if (holds && how_much > 0 && may_spin() && (aims == kAimFrontUp || aims == kAimFront)) {
         its->play(kSpin, -1.0f, kOnlyAfter);
         const float across = whole(how_much) >= whole(0.5f) ? canonical(running_jump_x * way.x) : speed.x;
         set_speed({across, has(kBoots) ? high_jump_y : jump_y, speed.z});

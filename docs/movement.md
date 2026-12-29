@@ -130,7 +130,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), her swing from the Grapple Beam, and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), the factor on the fastest fall (at 0x2C69B4),
 the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C4318, 0x2C4920). The blocks that break under her weight, and those that she breaks by touching them:
 [blocks.md](blocks.md), "Under Samus" and "The Screw Attack".
@@ -159,13 +159,13 @@ the dust of landing (in 0x2CC62C), and being put on the ground (0x2C5660, 0x2C43
 - **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
-**Left out by name:** climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+**Left out by name:** climbing into a gap (0x2C7B54), her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"). With the Screw Attack a spin jump and a Space Jump each draw from the shared random sequence for
 their sound (0x2CBD10, 0x2CC1C4). For the spin it changes nothing: both of its sounds are the same file.
 
 ## Samus hangs from an edge
 
-`src/game/world/samus_hanging.cpp`. She has four ways to move, each an object with a number: as usual (1), by what the Grapple Beam holds (2, [grapple-beam.md](grapple-beam.md), "She hangs" and "She pulls"), hanging (3) and dead (4). The dead's steps as the usual one's,
+`src/game/world/samus_hanging.cpp`. She has four ways to move, each an object with a number: as usual (1), by what the Grapple Beam holds (2, [grapple-beam.md](grapple-beam.md), "She hangs", "She swings" and "She pulls"), hanging (3) and dead (4). The dead's steps as the usual one's,
 but after the step it begins no fall (its table's +0x18, 0x3CB620). One steps in each of her steps, right after
 gravity (0x6A9D88). One that asks for another is left at once and the other steps too, ten times at most; what the jump button asks for between the steps comes at the next one.
 

@@ -425,6 +425,20 @@ void CAimComponent::end_free(bool was_locked) {
     entity->face({0, samus->look.x > 0 ? kQuarter : -kQuarter, 0});
 }
 
+bool CAimComponent::turn_over() {
+    static const StringId kOver[] = {StringId("relaxanalogwideinvert"), StringId("crouchanalogwideinvert"), StringId("fallanaloginvert")};
+    if (bits(m_free_angle) - 0x3FC90FDC >= 0xBCFAB6) return false;   // between a quarter of a turn and two thirds
+    const auto* const samus = dynamic_cast<const CSamusMovement*>(entity->way(Way::kMovement));
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!samus || !its || samus->look.x == sign(entity->place.angles().y)) return false;
+    const auto plays = [its](const StringId& name) {
+        const Action *const now = its->action_in("FullBody"), *const before = its->action_before("FullBody");
+        return (now && now->name == name) || (before && before->name == name);
+    };
+    const int which = plays(kFreeActions[3]) ? 0 : plays(kFreeActions[2]) ? 1 : plays(kFreeActions[0]) ? 2 : 3;
+    return which < 3 && its->play(kOver[which], 0, 0x409);
+}
+
 float CAimComponent::side_of_motion() const {
     const CAnimationComponent* const its = animation_of(*entity);
     if (!entity->way(Way::kSamusMovement) || !its || !its->mA8) return entity->place.angles().y > 0 ? 1.0f : -1.0f;

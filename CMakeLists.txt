@@ -377,6 +377,7 @@ add_library(msr_game STATIC
   src/game/world/projectile_movement.cpp
   src/game/world/samus_model.cpp
   src/game/world/samus_grapple.cpp
+  src/game/world/samus_swing.cpp
   src/game/world/samus_hanging.cpp
   src/game/world/spider_ball.cpp
   src/game/world/spider_ball_look.cpp
@@ -863,6 +864,9 @@ target_include_directories(grapple_in_play_probe PRIVATE tests/graphics)
 add_executable(grapple_hang_in_play_probe EXCLUDE_FROM_ALL tests/world/grapple_hang_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(grapple_hang_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(grapple_hang_in_play_probe PRIVATE tests/graphics)
+add_executable(grapple_swing_in_play_probe EXCLUDE_FROM_ALL tests/world/grapple_swing_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(grapple_swing_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(grapple_swing_in_play_probe PRIVATE tests/graphics)
 add_executable(parabites_in_play_probe EXCLUDE_FROM_ALL tests/world/parabites_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(parabites_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(parabites_in_play_probe PRIVATE tests/graphics)

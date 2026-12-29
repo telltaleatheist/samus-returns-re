@@ -302,7 +302,7 @@ int CGrappleBeamGun::let_go() {
 void CGrappleBeamGun::jump_pressed() {
     CGrappleBeamComponent* const its = beam();
     const auto* const moves = dynamic_cast<const CSamusMovement*>(m_entity->way(Way::kSamusMovement));
-    if (its && its->holds() && moves && moves->hangs_by_grapple()) its->ask_to_let_go();
+    if (its && its->holds() && moves && (moves->hangs_by_grapple() || moves->swings_by_grapple())) its->ask_to_let_go();
     if (its && moves && action_has(*m_entity, "Spin Jump")) its->rest();
 }
 

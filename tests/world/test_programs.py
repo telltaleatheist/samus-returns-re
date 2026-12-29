@@ -180,6 +180,7 @@ program("varia_suit_in_play", target="varia_suit_in_play_probe", needs=["MSR_DUM
 program("fleech_swarm_in_play", target="fleech_swarm_in_play_probe", needs=["MSR_DUMP"])
 program("spin_attack_in_play", target="spin_attack_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_in_play", target="grapple_in_play_probe", needs=["MSR_DUMP"])
+program("grapple_swing_in_play", target="grapple_swing_in_play_probe", needs=["MSR_DUMP"])
 program("grapple_hang_in_play", target="grapple_hang_in_play_probe", needs=["MSR_DUMP"])
 program("parabites_in_play", target="parabites_in_play_probe", needs=["MSR_DUMP"])
 program("electric_blow_in_play", target="electric_blow_in_play_probe", needs=["MSR_DUMP"])
@@ -243,6 +244,8 @@ program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_C
 program("grapple_beam", target="grapple_beam_probe", script="tests/world/grapple_beam.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_pulls", target="samus_pulls_probe", script="tests/world/samus_pulls.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", *MOVEMENT_FILES])
 program("samus_hangs_at_points", target="samus_pulls_probe", script="tests/world/samus_hangs_at_points.py", needs=["MSR_CODE_BIN"], files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", *MOVEMENT_FILES])
+program("samus_swings", target="samus_pulls_probe", script="tests/world/samus_swings.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/grapple_beam.py", "tests/world/samus_pulls.py", "tests/world/samus_hangs_at_points.py", *MOVEMENT_FILES])
 program("pieces", target="pieces_probe", script="tests/world/pieces.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drops", target="drops_probe", script="tests/world/drops.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("drop_directions", target="drop_directions_probe", script="tests/world/drop_directions.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

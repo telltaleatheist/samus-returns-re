@@ -64,6 +64,7 @@ class CAnimationComponent : public CComponent {
     void set_time_in(const char* nodes, float seconds, bool since_last = false);
     // What the first of those that go by that name plays, or null, and how far in it is: 0 without one.
     const Action* action_in(const char* nodes) const;                // @ 0x001D83EC, 0x005B3498
+    const Action* action_before(const char* nodes) const;            // and what that one played before. @ 0x005B3900
     float seconds_in(const char* nodes) const;                       // @ 0x001D8414
     int32_t frame_in(const char* nodes) const;                       // @ 0x001D8444
     void hold(bool holds);                                           // the actions stay where they are, or go on. @ 0x001E1F48

@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along, and that she swings from a point.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along.
 
 ## What it takes hold of
 
@@ -54,8 +54,6 @@ An actor of its own, "grapplebeam", which her gun makes as Samus begins to play 
 
 **A quirk that is kept:** the help for a swing works only while her muzzle is above the level's zero (0x5BB4B8 on compares the place itself with 0, not a distance).
 
-Left out: her way to swing (0x43EED0 and more).
-
 ## She hangs
 
 `src/game/world/samus_grapple.cpp`. Once the beam holds a point, her way to move is the second of the four ([movement.md](movement.md), "Samus hangs from an edge"; 0x36E160). What she does then is again one of four, by the kind of the point (0x3F8520): nothing (1), swing (2), hang (3), pull (4). With one to hang from (0x435DB0):
@@ -70,6 +68,22 @@ Left out: her way to swing (0x43EED0 and more).
 - **It ends** (0x34B690) as the button is let go or a wall comes between: she falls, or stands. The jump button lets go too (0x399214). It is no jump, as her action there has the tag "Ignore Jump".
 
 While her action has the tag "Grapple" her gravity is the usual one times "gravity_multiplier" (0x5A9F44).
+
+## She swings
+
+`src/game/world/samus_swing.cpp`, for a point of the kind Swing (0x43EED0). First she is on her way, and then below the point.
+
+- **On her way** (0x43E4C4, 0x43E250) she is drawn as to a point to hang from, with numbers of their own in the same tunable, and plays "grappleinit", or "grappleupinit" if the point is steeply above her. Unlike there, whatever is in her way stops her.
+- **She swings at one of two lengths,** `swing_short_distance` or `swing_long_distance`. The short one is chosen if she begins less than 100 beside the point and nearer to it than the long one. Up and down on the stick, held for `swing_input_desired_distance_time` and not pushed to the side, ask for the short and the long one, and to ask again the stick has to be level in between (0x43CC58). Only at the long one can she swing.
+- **There, she hangs or swings** (0x43CE10). At the long one she goes on in a swing, if she comes there from more than 50 beside it, or faster than that the way she looks. It dies down by itself: below the point and slower than 350 she only hangs (0x43D9BC).
+- **There has to be room below** (0x43E8C0): with anything of the level on a circle around the point, 50 wider than the long way, where that circle faces down by more than 0.6, the stick doesn't swing her, nor does she come there in a swing. She only turns round ("grappleturn"). What is beside or above her doesn't count.
+- **The stick to the side gives one push** (0x43DF0C, 0x43EA54), for `swing_progressive_max_time` at the most and weaker from step to step. It makes her no faster than what brings her up to the angle of `swing_max_angle_cos`. Pushed toward the point, or as she hangs, it counts. Pushed away from the point it brakes her if she looks the other way, and else does nothing at all until the stick has been let go. While it lasts the friction across the beam is 0.
+- **Down brakes** as well, for as long as it is held.
+- **She plays** what goes with it: forward and back as the point is before or behind her, "grapplebrake", and what her action's tag "Grapple" names for the push ("SwingAccelImpulseAnim") and for the end ("SwingEndAnim").
+- **She leans along the beam** (the end of 0x3F72A8), and turns to the side of the push, by no more than `swing_yaw_speed` a second (0x43EC88), unless the action turns her itself.
+- **It ends in a jump** (0x43D0E8), whether by the fire button let go, the jump button, a wall between or a wall that she hits (0x43CC0C, only an upright one). To the side of the stick, or the one she looks to, she is at least `swing_exit_impulse_min_speed_x` and at most `swing_exit_impulse_max_speed_x` fast, and at least `swing_exit_impulse_min_velocity_y` up, and spins. For half a second her rise has a factor of its own (+0x268 of her movement). If she only hangs, is on her way, or may not spin, she falls instead ("grapple2fall" or "fall").
+
+Nothing asks for the wait before a push (+0x148 of the swing), and `swing_impulse_preparation_time` isn't read there.
 
 ## She pulls
 
@@ -102,5 +116,7 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 - `grapple_beam` compares the beam and its gun over drawn places with walls, blocks, creatures and points of all kinds, step by step, and the places of its pieces.
 - `samus_pulls` compares how she pulls at drawn points of three kinds, step by step, with drawn sticks, stages and tags: what she plays, how she looks, stands and moves, the beam, the point and its dust, and how it ends.
 - `samus_hangs_at_points` compares how she is drawn to drawn points and hangs there, step by step: her speed, turn and place, the numbers of the tunable, what she plays, the gun's lock, and how it ends; and which touches stop her, the jump button, and where she can be hit. Not in it: that a wall is in between as it begins.
+- `samus_swings` compares how she swings at drawn points, step by step, with drawn places, speeds, sticks, walls, actions and numbers of the tunable: all that the swing keeps, what she plays, her speed, turn and place, and how it ends.
+- `grapple_swing_in_play` swings from two points in the third level of Area 3: there in a swing that dies down, by the stick to both sides, nearer and farther, off with the jump button, on to the next point in the air, and over the pool with the fire button let go.
 - `grapple_hang_in_play` does it at both points of the first three areas, in Areas 2 and 2b: she is drawn, hangs, and is off by the jump button and with the fire button let go.
 - `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling. She pulls: let go early the block stays, else it comes off and is heard, and the save has it. She pulls off the other one, on the way to the next area, and back in Area 1 the first is still gone.

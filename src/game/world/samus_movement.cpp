@@ -443,7 +443,7 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump and what is seen and heard at a wall with oil (+0x3C4).
+// Left out: what is seen and heard at a wall with oil (+0x3C4).
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kScrew("ITEM_SCREW_ATTACK"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);
@@ -865,6 +865,7 @@ bool CSamusMovement::stops_in_flight(const Vector3& normal) { return !near(std::
 bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
     if (m_moves_as == MovesAs::kGrapples) {          // @ 0x003F664C, 0x00329DC0
         if (hangs_by_grapple() && !stops_in_flight(touch.m_contact.m_normal)) return false;
+        if (swings_by_grapple() && near(std::fabs(touch.m_contact.m_toward.x), 1, 0x1.4f8b58p-17f)) m_grapple.m_swing.m_has_hit = true;   // @ 0x0043CC0C
         return CCharacterMovement::touched(touch, round);
     }
     if (is_crushed_by(touch)) return false;
@@ -942,6 +943,7 @@ bool CSamusMovement::stand_up(const Touch& found, const MoveRound& round, Collid
 }
 
 void CSamusMovement::round_done(const MoveRound& round) {
+    if (m_moves_as == MovesAs::kGrapples && swings_by_grapple()) return;   // no ground counts then. @ 0x003F836C
     static const StringId kNotSupported("CharacterNotSupported");   // named at 0x00619908
     keep_smart_object(round);
     for (const Touch& each : round.m_touches)

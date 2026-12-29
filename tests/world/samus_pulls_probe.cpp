@@ -1,4 +1,4 @@
-// Samus pulls at what the Grapple Beam holds, or hangs from it, on the requests of tests/world/samus_pulls.py and samus_hangs_at_points.py, which have the original's side. stdin: a command to a line; stdout: what was started and told, how she, her beam and the point
+// Samus pulls at what the Grapple Beam holds, hangs or swings from it, on the requests of tests/world/samus_pulls.py, samus_hangs_at_points.py and samus_swings.py, which have the original's side. stdin: a command to a line; stdout: what was started and told, how she, her beam and the point
 // are after it, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -33,6 +33,7 @@
 #include "game/world/grapple_beam.h"
 #include "game/combat/guns.h"
 #include "game/world/gun_component.h"
+#include "game/world/level_shapes.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -40,11 +41,13 @@ using namespace msr::game;
 
 namespace {
 
-enum Tag : uint32_t { kGrapples = 1, kSpins = 2, kNotPulled = 4, kSmallest = 8, kCrouches = 16, kRuns = 32 };
+enum Tag : uint32_t { kGrapples = 1, kSpins = 2, kNotPulled = 4, kSmallest = 8, kCrouches = 16, kRuns = 32, kKeepsPush = 64, kNoSpin = 128 };
 uint32_t tags = 0;                                   // what her action says, and the point's
 const CEntity* point_entity = nullptr;
 ActionCall::Span span;
-bool hangs = false;                                  // the point is one to hang from
+bool hangs = false, swings = false;                  // the point is one to hang or swing from; to swing from
+std::string action;                                  // of hers
+bool names_end = false, names_push = false;          // the action says what comes after it, and with a push
 std::string out;
 
 void add(uint32_t value) {
@@ -68,11 +71,13 @@ struct Told : EffectObject {                         // an effect that is only o
     bool m_ended = false;
 };
 struct Node : CAnimatedNode {                        // says what is started
-    void play(float seconds, const Action& action, uint32_t flags) override { out += std::string("plays ") + action.name.c_str(), add(seconds), add(flags), out += "\n", m_playing.m28 = nullptr, m_playing.m14 = 1, m_tree->m144 = this; }   // so what is kept of a motion stays
+    void play(float seconds, const Action& action, uint32_t flags) override { out += std::string("plays ") + action.name.c_str(), add(seconds), add(flags), out += "\n", ::action = action.name.c_str(), m_playing.m28 = nullptr, m_playing.m14 = 1, m_tree->m144 = this; }   // so what is kept of a motion stays
 };
 
 constexpr const char* kActions[] = {"relaxshot", "grapplerelaxwide", "grappledragwide", "relax", "grapplerelaxwideturn", "relaxshot2drag", "fall", "another drag", "an event's",
-                                      "grappleinit", "grapplehanginit", "grapplehanginitshort", "grapplehang"};
+                                      "grappleinit", "grapplehanginit", "grapplehanginitshort", "grapplehang",
+                                      "grappleupinit", "grappleloopend", "grappleturn", "grappleendforward", "grapplerelax", "grapplestartforward", "grapplebackward", "grappleforward2backward", "grapplebackward2forward",
+                                      "grappleforward", "grapplebrake", "grappleinstantimpulse", "spinjumpinit", "relaxanalogwide", "crouchanalogwide", "fallanalog", "relaxanalogwideinvert", "crouchanalogwideinvert", "fallanaloginvert", "grapple2fall"};
 
 struct Her {
     CEntity entity, actor, point_of;
@@ -92,6 +97,9 @@ struct Her {
     AnimationTreeFile::Part part;
     ActionGroup group{StringId("Default")};
     std::vector<Action*> actions;                    // the group's
+    ActionSet* set = nullptr;                        // knows the last of them only if she swings
+    Collider wall;
+    std::unique_ptr<LevelShapes> level;
     AnimationTree::Named& whole = *new AnimationTree::Named;   // these three stay to the end
     Node& node = *new Node;
     std::unique_ptr<CGrappleBeamComponent> beam = std::make_unique<CGrappleBeamComponent>();
@@ -112,11 +120,11 @@ struct Her {
         whole.nodes.push_back(&node);
         plays.m_tree->m_named.emplace_back(&whole);
         plays.m_tree->m_animated.push_back(&node);
-        auto* const set = new ActionSet(part.name, int32_t(std::size(kActions)), &group);
+        set = new ActionSet(part.name, int32_t(std::size(kActions)), &group);
         for (const char* const name : kActions) {
             Action& one = *actions.emplace_back(new Action(1));
-            one.name = StringId(name), one.m14 = 0.75f, one.seconds = 10.0f / float(actions.size()), one.frames = 300, one.flags = Action::kTurnsIt, one.set = set;
-            set->actions.add(one.name, &one);
+            one.name = StringId(name), one.m14 = 0.75f, one.seconds = 10.0f / float(actions.size()), one.frames = 300, one.flags = actions.size() <= 13 || actions.size() % 2 ? Action::kTurnsIt : 0, one.set = set;
+            if (actions.size() <= 13) set->actions.add(one.name, &one);
         }
         group.sets.add(part.name, set);
         dust->m_object.m_on = false;
@@ -135,6 +143,7 @@ struct Her {
         moves.lets_go_seconds = 1000;                // she takes hold of no edge
     }
     ~Her() {
+        g_level_shapes = nullptr;
         gun->m_beam = {};
         actor.parts.remove_at(0), point_of.parts.remove_at(0);
         dusts.m_kept.clear(), guns.m_gun = nullptr;
@@ -151,10 +160,11 @@ const ActionCall::Span* action_tag(const CEntity& entity, const char* tag) { ret
 bool action_has(const CEntity& entity, const char* tag) {
     const std::string name = tag;
     if (&entity == point_entity) return name == "Ignore Grapple Pull" && tags & kNotPulled;
-    return (name == "Grapple" && tags & kGrapples) || (name == "Spin Jump" && tags & kSpins) || (name == "Need Smallest Hittable" && tags & kSmallest) || (name == "Crouch" && tags & kCrouches) || (name == "Run" && tags & kRuns);
+    return (name == "Grapple" && tags & kGrapples) || (name == "Spin Jump" && tags & kSpins) || (name == "Need Smallest Hittable" && tags & kSmallest) || (name == "Crouch" && tags & kCrouches) || (name == "Run" && tags & kRuns) ||
+           (name == "Ignore Stop Grapple Impulse" && tags & kKeepsPush) || (name == "Ignore SpinJump" && tags & kNoSpin);
 }
 bool has_action(const CEntity&, const char*) { return false; }
-bool plays_action(const CEntity&, const char*) { return false; }
+bool plays_action(const CEntity&, const char* name) { return swings && action == name; }
 bool action_goes_on(const CEntity&, const StringId&) { return false; }
 bool start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
 void start_action_at_end(const CEntity&, const char*) {}
@@ -187,7 +197,8 @@ int main() {
             her->point.m_used = int32_t(next());
             her->point_of.place.put_at(three());
             float wide = 50;
-            if (hangs = her->says.m_kind == GrappleKind::kHang) her->point_of.place.take_angles(three()), wide = real();
+            swings = her->says.m_kind == GrappleKind::kSwing;
+            if (hangs = swings || her->says.m_kind == GrappleKind::kHang) her->point_of.place.take_angles(three()), wide = real();
             for (const char* const name : {"GrapplePoint", hangs && wide > 0 ? "HangPoint" : "CollisionHitLeft", "CollisionHitRight"}) {
                 ColliderRow row;
                 row.m_collider = std::make_unique<Collider>();
@@ -198,6 +209,14 @@ int main() {
                 one.m_place = place_and_scale(three(), {1, 1, 1});
                 one.m_part = &her->body, row.m_goes_along = false;
                 her->body.m_rows.push_back(std::move(row));
+            }
+            if (swings) {                            // a wall that may be in the way
+                for (size_t i = 13; i < her->actions.size(); ++i) her->set->actions.add(her->actions[i]->name, her->actions[i]);
+                her->level = std::make_unique<LevelShapes>(), g_level_shapes = her->level.get();
+                auto box = std::make_unique<BoxShape>();
+                box->m_least = {-25, -25}, box->m_most = {25, 25}, her->wall.m_shape = std::move(box), her->wall.m8A = true;
+                her->wall.m_place = place_and_scale(three(), {1, 1, 1});
+                her->level->m_space.add(her->wall), her->level->m_space.sort();
             }
             continue;
         }
@@ -223,8 +242,10 @@ int main() {
             tags = next();
             const uint32_t stage = next();
             span.arguments = std::make_unique<NamedValues>();
+            if (names_end) span.arguments->set(name_hash("SwingEndAnim"), "grapplestartforward");
+            if (names_push) span.arguments->set(name_hash("SwingAccelImpulseAnim"), "grapplebackward");
             if (stage != 9) span.arguments->set(StringId("PullStage"), int32_t(stage));
-            her->node.m_playing.m28 = her->actions[next()];
+            her->node.m_playing.m28 = her->actions[next()], action = her->node.m_playing.m28->name.c_str();
             her->moves.step_state(frame);
         } else if (what == "dies") {
             her->moves.dies();
@@ -234,6 +255,25 @@ int main() {
             auto& its = CTunableSamusGrappleMovementState::s_tunable;
             for (float* const each : {&its.init_hang_distance, &its.going_to_grapple_min_speed, &its.going_to_grapple_max_speed, &its.going_to_hang_accel, &its.going_to_hang_perpendicular_friction, &its.hang_arrive_desired_time,
                                       &its.to_grapple_perpendicular_friction_interp_speed, &its.to_grapple_target_distance_interp_speed, &its.direction_max_speed_interp_speed}) *each = real();
+        } else if (what == "numbers") {
+            auto& its = CTunableSamusGrappleMovementState::s_tunable;
+            for (float* const each : {&its.swing_short_distance, &its.swing_long_distance, &its.going_to_grapple_max_speed, &its.going_to_swing_accel, &its.going_to_swing_perpendicular_friction, &its.swing_arrive_desired_time,
+                                      &its.swing_progressive_impulse_accel, &its.swing_progressive_max_time, &its.swing_max_angle_cos, &its.swing_short_perpendicular_friction, &its.swing_long_perpendicular_friction,
+                                      &its.swing_long_perpendicular_friction_impulse, &its.swing_long_perpendicular_friction_impulse_braking, &its.swing_direction_max_speed, &its.swing_direction_accel, &its.swing_yaw_speed,
+                                      &its.swing_input_desired_distance_time, &its.swing_exit_impulse_min_speed_x, &its.swing_exit_impulse_max_speed_x, &its.swing_exit_impulse_min_velocity_y, &its.gravity_multiplier}) *each = real();
+            its.swing_play_animations = next();
+        } else if (what == "plays") {                // the action before, how far the one at play is, whether it turns her, what it names, and how she aims
+            her->node.m_playing.m2C = her->actions[next()], her->node.m_playing.m14 = int32_t(next()), her->node.m_playing.m10 = real();
+            her->plays.m_tree->m149 = next(), her->plays.m_tree->m144 = &her->node;
+            names_end = next(), names_push = next(), her->aim.m_free_angle = real();
+        } else if (what == "hits") {                 // something in her way
+            Touch touch;
+            touch.m_contact.m_toward = {real(), 0, 0}, touch.m_contact.m_normal = {0, 1, 0};
+            const MoveOptions options;
+            const Motion motion;
+            const MoveStep step;
+            MoveState state;
+            if (her->moves.m_moves_as == MovesAs::kGrapples && her->moves.swings_by_grapple()) her->moves.touched(touch, {{}, options, motion, step, state}), out += "goes on to touch 1\n";
         } else if (what == "air") {
             her->moves.seconds_in_air = real(), her->moves.falling_seconds = real();
         } else if (what == "more") {                 // what is added to her speed, and what is kept of a motion
@@ -293,6 +333,13 @@ int main() {
         }
         std::snprintf(text, sizeof text, "\npoint %d %d %d dust %d %d\n", her->point_of.on, her->point.m_used, her->point.m_holder.get() != nullptr, her->dust->m_object.m_on, static_cast<const Told&>(her->dust->m_object).m_ended);
         out += text;
+        if (swings) {
+            const GrappleSwing& its = moves.m_grapple.m_swing;
+            std::snprintf(text, sizeof text, "swing %d %d push %d %d stick %d %d %d hit %d waits %d %d", int(its.m_state), its.m_swings, its.m_may_push, int(its.m_push), int(its.m_asked), int(its.m_length), its.m_stick_was_level, its.m_has_hit, its.m_waits, int(its.m_next));
+            out += text, add(its.m_push_side), add(its.m_push_seconds), add(its.m_push_waits), add(its.m_asked_seconds), add(its.m_turns_to);
+            out += " rises", add(moves.other_rise), add(moves.other_rise_seconds), add(moves.to_other_rise), add(moves.to_usual_rise);
+            out += " faces", add(her->entity.place.angles()), out += " motion", add(her->plays.mAC), out += "\n";
+        }
         std::printf("%s.\n", out.c_str());
         std::fflush(stdout);
     }

@@ -7699,7 +7699,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0	src/game/world/aim_component.cpp CAimComponent::lock_on	melee_camera melee_in_play	
 002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858	src/game/world/aim_component.cpp CAimComponent::lock_on	melee_hits melee_in_play	
 002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level samus_locks samus_locks_in_first_level near_aims near_aim_in_play	
-002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC			
+002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::turn_over	samus_swings grapple_swing_in_play	
 002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::turn_to	samus_aims_freely samus_aims_freely_in_first_level	
 002A200C	4			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	002A2010
 002A2010	256			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
@@ -10302,14 +10302,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034B4D8	16			569	bosses	high	class 0078AE10: vtable			
 0034B4E8	4			569	bosses	high	class 0078AE10: vtable			
 0034B4EC	44	4		852	samus	high	class 00799010: sets its vtable			
-0034B518	364	4			samus	likely	related code 1.00, strength 2.0: neighbors, shared data, callees	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play	
+0034B518	364	4			samus	likely	related code 1.00, strength 2.0: neighbors, shared data, callees	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 0034B684	8				samus	weak	related code 1.00, strength 1.5: neighbors			
 0034B68C	4				samus	weak	related code 1.00, strength 1.5: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_hangs_at_points grapple_hang_in_play	0034B690
 0034B690	144	12			samus	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_hangs_at_points grapple_hang_in_play	
 0034B720	28				samus	likely	related code 0.92, strength 2.6: callers, neighbors			
 0034B73C	4				samus	weak	related code 1.00, strength 1.2: neighbors			
 0034B740	220	12			samus	weak	related code 1.00, strength 1.7: callees, neighbors	src/game/world/samus_grapple.cpp CSamusMovement::finish_grapple	samus_pulls grapple_in_play	
-0034B81C	1032	48			samus	weak	related code 0.79, strength 3.8: shared data, callers, neighbors	src/game/world/samus_grapple.cpp CSamusMovement::relax_from_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play	
+0034B81C	1032	48			samus	weak	related code 0.79, strength 3.8: shared data, callers, neighbors	src/game/world/samus_grapple.cpp CSamusMovement::relax_from_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 0034BC24	12				unknown	none	no evidence			
 0034BC30	80				samus	weak	related code 1.00, strength 0.7: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::step_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play	
 0034BC80	12				samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::begin_grapple	samus_hangs_at_points grapple_hang_in_play	
@@ -13031,21 +13031,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F68B4	4				samus	weak	related code 1.00, strength 1.3: neighbors			
 003F68B8	104				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::pull_event	samus_pulls	
 003F6920	120				samus	weak	related code 1.00, strength 1.7: neighbors, callees	src/game/world/samus_grapple.cpp CSamusMovement::leave_grapple	samus_pulls grapple_in_play	
-003F6998	1060	36		1080	samus	high	file 1080: reads its variable 007C3F34	src/game/world/samus_grapple.cpp CSamusMovement::begin_hanging_by_grapple	samus_hangs_at_points grapple_hang_in_play	
-003F6DBC	232	4		1080	samus	high	file 1080: between 003F6998 and 003F6EC4	src/game/world/samus_grapple.cpp CSamusMovement::turn_on	samus_hangs_at_points grapple_hang_in_play	
+003F6998	1060	36		1080	samus	high	file 1080: reads its variable 007C3F34	src/game/world/samus_grapple.cpp CSamusMovement::reach_for_point	samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
+003F6DBC	232	4		1080	samus	high	file 1080: between 003F6998 and 003F6EC4	src/game/world/samus_grapple.cpp CSamusMovement::turn_on	samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 003F6EA4	32			1080	samus	high	file 1080: between 003F6998 and 003F6EC4	src/game/world/samus_grapple.cpp CSamusMovement::grapple_point	samus_pulls grapple_in_play	
-003F6EC4	996	44		1080	samus	high	file 1080: reads its variable 007C3F28	src/game/world/samus_grapple.cpp CSamusMovement::play_turning	samus_hangs_at_points grapple_hang_in_play	
-003F72A8	1140	28		1080	samus	high	file 1080: reads its variable 007C3F70	src/game/world/samus_grapple.cpp CSamusMovement::draw_to	samus_hangs_at_points grapple_hang_in_play	
+003F6EC4	996	44		1080	samus	high	file 1080: reads its variable 007C3F28	src/game/world/samus_grapple.cpp CSamusMovement::play_turning	samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
+003F72A8	1140	28		1080	samus	high	file 1080: reads its variable 007C3F70	src/game/world/samus_grapple.cpp CSamusMovement::draw_to	samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 003F771C	8		create	1080	samus	high	class 007C3F08: create			
 003F7724	3124	1684	fields	1080	samus	high	class 007C3F08: fields	src/game/tunables/samus_tunables.cpp CTunableSamusGrappleMovementState::declare	registrations	
 003F8358	16			1080	samus	high	class 007C3F08: vtable			
 003F8368	4			1080	samus	high	class 007C3F08: vtable			
-003F836C	72				samus	likely	related code 1.00, strength 2.3: neighbors, callees			
+003F836C	72				samus	likely	related code 1.00, strength 2.3: neighbors, callees	src/game/world/samus_movement.cpp CSamusMovement::round_done	grapple_swing_in_play	
 003F83B4	16				samus	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/samus_grapple.cpp how_to_hang	samus_hangs_at_points grapple_hang_in_play	
 003F83C4	120				samus	weak	related code 1.00, strength 1.6: neighbors, callees	src/game/world/samus_grapple.cpp CSamusMovement::leave_grapple	samus_pulls grapple_in_play	
 003F843C	72				samus	weak	related code 1.00, strength 0.8: neighbors	src/game/world/samus_hanging.cpp CSamusMovement::change_state	samus_pulls grapple_in_play	
-003F8484	156				samus	weak	related code 1.00, strength 1.3: neighbors, callees	src/game/world/samus_grapple.cpp CSamusMovement::step_grapple	samus_pulls grapple_in_play	
-003F8520	496	28			samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::begin_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play	
+003F8484	156				samus	weak	related code 1.00, strength 1.3: neighbors, callees	src/game/world/samus_grapple.cpp CSamusMovement::step_grapple	samus_pulls grapple_in_play samus_swings grapple_swing_in_play	
+003F8520	496	28			samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_grapple.cpp CSamusMovement::begin_grapple	samus_pulls grapple_in_play samus_hangs_at_points grapple_hang_in_play samus_swings grapple_swing_in_play	
 003F8710	272	16			samus	likely	related code 0.96, strength 4.5: shared data, callers, callees	src/game/world/samus_movement.h SamusGrapple	samus_pulls grapple_in_play	
 003F8820	4				samus	weak	related code 0.80, strength 1.0: neighbors			
 003F8824	4				unknown	none	no evidence			
@@ -14597,35 +14597,35 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043CAD8	84	12		482	bosses	high	class 00787A2C: sets its vtable			
 0043CB2C	116	8		482	bosses	high	class 00787A2C: vtable			
 0043CBA0	108	8		482	bosses	high	class 00787A2C: vtable			
-0043CC0C	68	8			bosses	weak	related code 0.67, strength 1.0: neighbors			
+0043CC0C	68	8			bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/world/samus_movement.cpp CSamusMovement::touched	samus_swings grapple_swing_in_play	
 0043CC50	8				samus	weak	related code 0.83, strength 2.5: callers, neighbors			
-0043CC58	440	12		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043CE10	192	12		1080	samus	high	file 1080: between 0043CC58 and 0043D0E8			
+0043CC58	440	12		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::step_swing	samus_swings grapple_swing_in_play	
+0043CE10	192	12		1080	samus	high	file 1080: between 0043CC58 and 0043D0E8	src/game/world/samus_swing.cpp CSamusMovement::swing_there	samus_swings grapple_swing_in_play	
 0043CED0	376	24		1080	samus	high	file 1080: between 0043CC58 and 0043D0E8			
-0043D048	52			1080	samus	high	file 1080: between 0043CC58 and 0043D0E8			
-0043D07C	108	4		1080	samus	high	file 1080: between 0043CC58 and 0043D0E8			
-0043D0E8	880	44		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043D458	52			1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
-0043D48C	252	4		1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
+0043D048	52			1080	samus	high	file 1080: between 0043CC58 and 0043D0E8	src/game/world/samus_grapple.cpp CSamusMovement::leave_grapple	samus_swings grapple_swing_in_play	
+0043D07C	108	4		1080	samus	high	file 1080: between 0043CC58 and 0043D0E8	src/game/world/samus_swing.cpp CSamusMovement::swing_stick	samus_swings grapple_swing_in_play	
+0043D0E8	880	44		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::jump_off_swing	samus_swings grapple_swing_in_play	
+0043D458	52			1080	samus	high	file 1080: between 0043D0E8 and 0043D818	src/game/world/samus_swing.cpp CSamusMovement::begin_swing	samus_swings grapple_swing_in_play	
+0043D48C	252	4		1080	samus	high	file 1080: between 0043D0E8 and 0043D818	src/game/world/samus_swing.cpp CSamusMovement::swing_there	samus_swings grapple_swing_in_play	
 0043D588	8			1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
-0043D590	500	20		1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
-0043D784	140			1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
+0043D590	500	20		1080	samus	high	file 1080: between 0043D0E8 and 0043D818	src/game/world/samus_swing.cpp CSamusMovement::step_still	samus_swings grapple_swing_in_play	
+0043D784	140			1080	samus	high	file 1080: between 0043D0E8 and 0043D818	src/game/world/samus_swing.cpp CSamusMovement::step_swing	samus_swings grapple_swing_in_play	
 0043D810	8			1080	samus	high	file 1080: between 0043D0E8 and 0043D818			
-0043D818	412	32		1080	samus	high	file 1080: reads its variable 007C3E48			
+0043D818	412	32		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::begin_push	samus_swings grapple_swing_in_play	
 0043D9B4	8			1080	samus	high	file 1080: between 0043D818 and 0043D9BC			
-0043D9BC	1360	72		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043DF0C	532	12		1080	samus	high	file 1080: reads its variable 007C3E48			
+0043D9BC	1360	72		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::step_swinging	samus_swings grapple_swing_in_play	
+0043DF0C	532	12		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::push_goes_on	samus_swings grapple_swing_in_play	
 0043E120	8			1080	samus	high	file 1080: between 0043DF0C and 0043E4C4			
 0043E128	288	24		1080	samus	high	file 1080: between 0043DF0C and 0043E4C4			
 0043E248	8			1080	samus	high	file 1080: between 0043DF0C and 0043E4C4			
-0043E250	628	24		1080	samus	high	file 1080: between 0043DF0C and 0043E4C4			
-0043E4C4	696	36		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043E77C	324	12			samus	weak	related code 0.80, strength 4.0: neighbors, callers, callees			
-0043E8C0	404	24		1079	samus	high	file 1079: reads its variable 007C3E00			
-0043EA54	564	28		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043EC88	380	16		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043EE04	204	8		1080	samus	high	file 1080: reads its variable 007C3E48			
-0043EED0	412	24			samus	likely	related code 0.89, strength 8.5: shared data, callers, neighbors			
+0043E250	628	24		1080	samus	high	file 1080: between 0043DF0C and 0043E4C4	src/game/world/samus_swing.cpp CSamusMovement::step_swing	samus_swings grapple_swing_in_play	
+0043E4C4	696	36		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::begin_swing	samus_swings grapple_swing_in_play	
+0043E77C	324	12			samus	weak	related code 0.80, strength 4.0: neighbors, callers, callees	src/game/world/samus_swing.cpp CSamusMovement::turn_in_swing	samus_swings grapple_swing_in_play	
+0043E8C0	404	24		1079	samus	high	file 1079: reads its variable 007C3E00	src/game/world/samus_swing.cpp CSamusMovement::may_swing	samus_swings grapple_swing_in_play	
+0043EA54	564	28		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::push_swing	samus_swings grapple_swing_in_play	
+0043EC88	380	16		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::turn_to_side	samus_swings grapple_swing_in_play	
+0043EE04	204	8		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_swing.cpp CSamusMovement::how_to_swing	samus_swings grapple_swing_in_play	
+0043EED0	412	24			samus	likely	related code 0.89, strength 8.5: shared data, callers, neighbors	src/game/world/samus_movement.h	samus_swings grapple_swing_in_play	
 0043F06C	80	8	create	311	bosses	high	class 00781564: create			
 0043F0BC	4		fields	311	bosses	high	class 00781564: fields			
 0043F0C0	36	8		311	bosses	high	class 00781564: sets its vtable	src/game/world/electric_mines.h CCharClassAlphaElectricMinesAttack	alpha_mines	
@@ -16717,7 +16717,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005217C4	184	4			unknown	none	no evidence			
 0052187C	100	4			unknown	none	no evidence			
 005218E0	224	12			unknown	none	no evidence	src/game/math/matrix.cpp matrix_of	between_00521CB0 animations animations_real	
-005219C0	156	8			samus	weak	related code 0.60, strength 1.5: callers			
+005219C0	156	8			samus	weak	related code 0.60, strength 1.5: callers	src/game/world/samus_swing.cpp CSamusMovement::turn_to_side	samus_swings grapple_swing_in_play	
 00521A5C	156	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp y_turned_about	particle_corners	
 00521AF8	64	4			graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::put	fx_component	
 00521B38	108	4			collision	likely	called only by 0053C2AC and what it calls			
@@ -18629,7 +18629,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9AC8	12	4	returns constant	695	samus	high	class 0078FEC8: vtable			
 005A9AD4	56	4			samus	weak	related code 0.67, strength 2.0: neighbors	src/game/world/samus_movement.cpp	samus_on_blocks	
 005A9B0C	164	12			samus	likely	related code 1.00, strength 2.5: callers, shared data, neighbors	src/game/world/samus_hanging.cpp CSamusMovement::may_step_up	samus_low_edges samus_low_edges_in_first_level	
-005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
+005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors	src/game/world/samus_swing.cpp CSamusMovement::may_spin	samus_hangs samus_hangs_in_first_level samus_swings grapple_swing_in_play	
 005A9C34	36	4			samus	likely	related code 0.87, strength 3.4: callers, shared data, neighbors			
 005A9C58	36	4			samus	weak	related code 0.66, strength 3.5: neighbors, shared data, callers	src/game/world/gamma_lightning.cpp grapples	gamma_attacks gamma_lightning_in_play	
 005A9C7C	464	136			samus	likely	related code 1.00, strength 2.9: callers, shared data, neighbors			
@@ -18643,7 +18643,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA430	40				unknown	none	no evidence	src/game/world/samus_movement.h	samus_jumps samus_jumps_in_first_level samus_in_play	
 005AA458	96	4			samus	weak	related code 1.00, strength 0.7: neighbors	src/game/world/samus_hanging.cpp	triggers	
 005AA4B8	32				samus	weak	related code 0.69, strength 2.1: neighbors, callers	src/game/world/samus_movement.h CSamusMovement::hangs_by_grapple	samus_hangs_at_points grapple_hang_in_play	
-005AA4D8	32				samus	likely	related code 1.00, strength 2.5: callers, neighbors			
+005AA4D8	32				samus	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/samus_movement.h	samus_swings grapple_swing_in_play	
 005AA4F8	12	4	returns constant	739	samus	high	class 00791CE4: vtable			
 005AA504	44	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005AA530	16	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
@@ -18980,12 +18980,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B34D0	108				unknown	none	no evidence			
 005B353C	72	4			samus	weak	related code 0.61, strength 1.4: callers			
 005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors	src/game/graphics/action_clock.cpp own_seconds	samus_in_water moves_in_water	
-005B3674	220				samus	weak	related code 0.92, strength 1.8: callers			
+005B3674	220				samus	weak	related code 0.92, strength 1.8: callers	src/game/world/samus_swing.cpp CSamusMovement::play_named_by_action	samus_swings grapple_swing_in_play	
 005B3750	168	4			samus	weak	related code 0.88, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::find_moving	samus_low_edges samus_low_edges_in_first_level	
 005B37F8	120				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::is_over	frozen	
 005B3870	52	4			engine	weak	related code 0.60, strength 0.9: callers	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
 005B38A4	92	4			world	weak	related code 0.75, strength 1.5: callers	src/game/world/smart_object.cpp	platforms	
-005B3900	56	4			samus	weak	related code 0.60, strength 1.5: callers			
+005B3900	56	4			samus	weak	related code 0.60, strength 1.5: callers	src/game/world/animation_component.cpp CAnimationComponent::action_before	samus_swings grapple_swing_in_play	
 005B3938	1332	84		922	graphics-engine	high	file 922: reads its variable 0079B908	src/game/world/animation_component.cpp CAnimationComponent::motion	actions, actions_real	
 005B3E6C	148	4		922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/animation_component.cpp CAnimationComponent::asked_for	frozen	
 005B3F00	20			922	graphics-engine	high	file 922: between 005B3938 and 005B42F0	src/game/world/enemy_movement.cpp CEnemyMovement::turned_by_action	enemy_contacts	
@@ -19776,8 +19776,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CA0C4	404				enemies	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp CFlockingSwarmControllerComponent::home	swarm_controller parabites_in_play	
 005CA258	12	4	returns constant	653	enemies	high	class 0078DF34: vtable			
 005CA264	12	4	returns constant	482	bosses	high	class 00787A2C: vtable			
-005CA270	36				unknown	none	no evidence			
-005CA294	772	28		1079	samus	high	file 1079: reads its variable 007C3E24			
+005CA270	36				unknown	none	no evidence	src/game/world/samus_grapple.cpp CSamusMovement::step_grapple	samus_swings grapple_swing_in_play	
+005CA294	772	28		1079	samus	high	file 1079: reads its variable 007C3E24	src/game/world/samus_swing.cpp CSamusMovement::swing_now	samus_swings grapple_swing_in_play	
 005CA598	12	4	returns constant	311	bosses	high	class 00781564: vtable			
 005CA5A4	12	4	returns constant	336	bosses	high	class 007824C0: vtable	src/game/world/arachnus_attacks.h		
 005CA5B0	12	4	returns constant	337	bosses	high	class 0078254C: vtable	src/game/world/arachnus_attacks.h		

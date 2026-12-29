@@ -211,6 +211,11 @@ const Action* CAnimationComponent::action_in(const char* nodes) const {
     return first ? first->m_playing.m28 : nullptr;
 }
 
+const Action* CAnimationComponent::action_before(const char* nodes) const {
+    const CAnimatedNode* const first = first_of(m_tree, nodes);
+    return first ? first->m_playing.m2C : nullptr;
+}
+
 float CAnimationComponent::seconds_in(const char* nodes) const {
     const CAnimatedNode* const first = first_of(m_tree, nodes);
     return first ? first->m_playing.m10 : 0.0f;

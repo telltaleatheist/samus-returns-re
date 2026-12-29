@@ -56,8 +56,8 @@ struct SamusHanging :                                // @ 0x003BBD34
     bool m_aimed_freely = false;                     // +0x56, in the last step
 };
 
-// What it is that she does by what the Grapple Beam holds, each an object with that number in the original. Left out: that she swings, 2.
-enum class GrapplesAs : uint32_t { kNone = 1, kHangs = 3, kPulls = 4 };
+// What it is that she does by what the Grapple Beam holds, each an object with that number in the original.
+enum class GrapplesAs : uint32_t { kNone = 1, kSwings = 2, kHangs = 3, kPulls = 4 };
 // And how far she is as she hangs from it.
 enum class GrappleHang : uint32_t { kNone = 1, kGoes = 2, kThere = 3 };
 
@@ -71,7 +71,37 @@ struct GrapplePull {                                 // @ 0x003F83B4
     float m_most = 0;                                // +0x10, her speed
 };
 
-// By what the Grapple Beam holds. Left out: her way to swing from it, for which this one isn't begun.
+// How far below the point she swings, which the stick asks for up and down.
+enum class SwingLength : uint32_t { kNone = 0, kShort = 1, kLong = 2 };
+enum class SwingPush : uint32_t { kNone = 0, kPushes = 1, kBrakes = 2 };
+
+// She swings from a point: on her way to below it first, and then at one of two lengths. Only at the long one the stick sideways gives her speed. docs/grapple-beam.md, "She swings".
+// vtable 0x006DF844
+struct GrappleSwing {                                // @ 0x0043EED0
+    static constexpr uint32_t k3dsSize = 0x168;
+    enum class State : uint32_t { kNone = 1, kGoes = 2, kThere = 3 };
+
+    // +0x00 not kept, 20 bytes: what each way begins with, and the machine of these states
+    State m_state = State::kNone;                    // +0x14, there a pointer to one of them
+    // +0x18 not kept, 56 bytes: the rest of the machine, and the start of another
+    bool m_swings = false;                           // +0x50, there a pointer to one of two states: 1 she hangs, or 2 swings with the stick
+    // +0x54 not kept, 228 bytes: the rest of that machine, and the states
+    bool m_may_push = true;                          // +0x138
+    float m_push_side = 0;                           // +0x13C
+    SwingPush m_push = SwingPush::kNone;             // +0x140
+    float m_push_seconds = 0;                        // +0x144
+    float m_push_waits = 0;                          // +0x148, seconds; never set
+    SwingLength m_asked = SwingLength::kNone;        // +0x14C, by the stick
+    SwingLength m_length = SwingLength::kNone;       // +0x150, stays from one time to the next
+    bool m_stick_was_level = false;                  // +0x154, so that it may ask again
+    float m_asked_seconds = 0;                       // +0x158
+    float m_turns_to = 0;                            // +0x15C, a side, or 0
+    bool m_has_hit = false;                          // +0x160, a wall: it ends
+    bool m_waits = false;                            // +0x161, the next length does until the action lets her
+    SwingLength m_next = SwingLength::kNone;         // +0x164
+};
+
+// By what the Grapple Beam holds.
 // vtable 0x006DBC3C
 struct SamusGrapple : SamusWay {                     // @ 0x003F8710
     static constexpr uint32_t k3dsSize = 0x39C;
@@ -80,7 +110,9 @@ struct SamusGrapple : SamusWay {                     // @ 0x003F8710
 
     // +0x0C not kept, 8 bytes: the machine of the four ways to do it
     GrapplesAs m_as = GrapplesAs::kNone;             // +0x14, there a pointer to one of them
-    // +0x18 not kept, 440 bytes: a list of them, and the first two
+    // +0x18 not kept, 60 bytes: a list of them, and the first
+    GrappleSwing m_swing;                            // +0x54
+    // +0x1BC not kept, 20 bytes: what each of them begins with
     // The third, she hangs, vtable 0x006DF3C0.
     GrappleHang m_hang = GrappleHang::kNone;         // +0x1D0, there a pointer to one of its three states
     Vector3 m_hangs_at{0, 0, 0};                     // +0x270
@@ -93,7 +125,7 @@ struct SamusGrapple : SamusWay {                     // @ 0x003F8710
     float m_turn_seconds = 0;                        // +0x37C, for all of it
     float m_turn_left = 0;                           // +0x380
     GrapplePull m_draws;                             // +0x384
-    // +0x398 not kept, 4 bytes: the step's frame
+    // +0x398 not kept, 4 bytes: the step's frame, which is handed on
 };
 
 // vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures.
@@ -232,6 +264,7 @@ class CSamusMovement : public CPlayerMovement {
     void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
     bool hangs_by_grapple() const { return m_grapple.m_as == GrapplesAs::kHangs; }   // or is on her way. @ 0x005AA4B8
+    bool swings_by_grapple() const { return m_grapple.m_as == GrapplesAs::kSwings; }   // the same. @ 0x005AA4D8
     static bool stops_in_flight(const Vector3& normal);              // what is touched as she is drawn to a point: not what is level or upright. @ 0x00435A48
     void pull_event(NamedValues& arguments);                         // and 42, as she pulls. @ 0x00436B24
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
@@ -286,24 +319,65 @@ class CSamusMovement : public CPlayerMovement {
     CGrappleBeamComponent* grapple_beam() const;                     // of the gun in her hand, or null
     CGrapplePointComponent* grapple_point() const;                   // the one that this began with, or null. @ 0x003F6EA4
     bool grapples_now() const;                                       // the beam holds what she can hang from or pull. The start of 0x0036E160
-    void begin_grapple();                                            // @ 0x003F8520, 0x00436AC4
+    void begin_grapple(StepFrame* frame);                            // @ 0x003F8520, 0x00436AC4
     void step_grapple(StepFrame& frame);                             // @ 0x003F8484, 0x0034BC30
     void leave_grapple();                                            // from outside, or as it is over. @ 0x003F683C, 0x003F83C4, 0x003F6920
     void end_pull();                                                 // @ 0x0029F064, 0x00436CE4
     void finish_grapple(StepFrame& frame);                           // @ 0x0034B518, 0x0034B740, 0x0034B690
     void relax_from_grapple(StepFrame& frame);                       // she let go before it came off. @ 0x0034B81C
-    void begin_hanging_by_grapple();                                 // @ 0x00435DB0, 0x00436454
+    void begin_hanging_by_grapple(StepFrame* frame);                 // @ 0x00435DB0, 0x00436454
     void step_hanging_by_grapple(StepFrame& frame);                  // @ 0x00436120, 0x004362BC, 0x00435AC4
     void hang_there();                                               // she is there. @ 0x00435B74
     void end_flight();                                               // @ 0x002AB168
     void be_still();                                                 // no speed, and none that is added
-    void draw_to(StepFrame& frame, const GrapplePull& how);          // nearer to the point. @ 0x003F72A8
+    void draw_to(StepFrame& frame, const GrapplePull& how, bool leans = false);   // nearer to the point; and her head toward it. @ 0x003F72A8
+    void play_from_here(const char* name, const Vector3& to);        // already turned about y to where she ends, so that only the rest is left for the action
+    void reach_for_point(const char* name, StepFrame* frame, bool turns);   // an action on the way to it. @ 0x003F6998
     bool play_turning(const char* name, float seconds, const Matrix& now, const Vector3& to);   // below 0: for as long as the action takes. @ 0x003F6EC4
-    void turn_on(StepFrame& frame);                                  // a step of that turn. @ 0x003F6DBC
+    bool turn_on(StepFrame& frame);                                  // a step of that turn, or false. @ 0x003F6DBC
     void begin_pulling();                                            // @ 0x00436FE8
     void step_pulling(StepFrame& frame);                             // @ 0x00436D00
     float pull_way(const CGrapplePointComponent& point, float* angle, float* across) const;   // how much the stick is pushed toward it. A part of both
     void play_pull(float pushed, const Vector3& from, float turned, const Vector3& there, bool begins);   // @ 0x00437334
+
+    // samus_swing.cpp
+    struct SwingStick {
+        SwingLength to = SwingLength::kNone;         // +0x00
+        float x = 0;                                 // +0x04
+    };
+    // How she is under the point.
+    struct SwingNow {
+        Vector3 way{0, 0, 0};                        // +0x00, to the point, without its depth
+        float far = 0;                               // +0x0C
+        // +0x10 not kept, 12 bytes: the way, one long
+        Vector3 beside{0, 0, 0};                     // +0x1C, to the right as she is below it
+        Vector3 speed{0, 0, 0};                      // +0x28
+        // +0x34 not kept, 4 bytes: how much of it goes to the point
+        float across = 0;                            // +0x38, and to that side
+        Vector3 faces{0, 0, 0};                      // +0x3C
+        bool is_slow = false;                        // +0x48
+        bool is_below = false;                       // +0x49
+        // +0x4C not kept, 4 bytes: the side that she goes to, or is pushed to
+    };
+    void begin_swing(StepFrame* frame);                              // @ 0x0043D458, 0x0043E4C4
+    void step_swing(StepFrame& frame);                               // @ 0x0043D784, 0x0043E250, 0x0043CC58
+    void swing_there();                                              // @ 0x0043CE10
+    // Each says whether the other one takes its turn now.
+    bool step_still(const SwingStick& stick, SwingLength asked, const SwingNow& now, float delta);     // @ 0x0043D590
+    bool step_swinging(const SwingStick& stick, SwingLength asked, const SwingNow& now, float delta);   // @ 0x0043D9BC
+    void play_swing(const SwingStick& stick, const SwingNow& now, bool brakes);                        // what goes with it. A part of that
+    void play_named_by_action(const char* argument, const char* otherwise, float seconds);              // by the tag "Grapple" of the one at play. A part of both 0x0043D818 and 0x0043D9BC
+    void jump_off_swing(StepFrame& frame);                           // or she only lets go. @ 0x0043D0E8
+    SwingStick swing_stick() const;                                  // @ 0x0043D07C
+    SwingNow swing_now() const;                                      // @ 0x005CA294
+    GrapplePull how_to_swing(SwingLength stick, bool goes) const;    // on her way there, or there. @ 0x0043EE04
+    bool may_swing() const;                                          // nothing below the point that she would meet. @ 0x0043E8C0
+    bool push_goes_on(float x, const SwingNow& now, float delta);    // @ 0x0043DF0C
+    void begin_push(float side);                                     // @ 0x0043D818
+    void push_swing(const SwingNow& now, float delta);               // @ 0x0043EA54
+    void turn_in_swing(StepFrame& frame);                            // @ 0x0043E77C
+    Matrix turn_to_side(float side, StepFrame& frame) const;         // about y, so far as it comes in a step. @ 0x0043EC88
+    bool may_spin() const;                                           // a jump. @ 0x005A9BB0
 
     // samus_hanging.cpp
     friend struct SamusHanging;
@@ -319,7 +393,7 @@ class CSamusMovement : public CPlayerMovement {
     bool may_step_up() const;                                        // @ 0x005A9B0C, inline in 0x002CAD70
     void step_hanging(StepFrame& frame);                             // @ 0x003BB73C
     void ask_for(MovesAs next);                                      // at once, or after the step of the one there is. The end of 0x002CC310 and 0x002CC600
-    void change_state();                                             // @ 0x006A9C94
+    void change_state(StepFrame* frame = nullptr);                   // @ 0x006A9C94
     void begin_hanging();                                            // @ 0x003BBB80
     void end_hanging();                                              // @ 0x003BB700, 0x003BAEF8
     enum class Answer : uint8_t { kUsual, kJumped, kNothing };
