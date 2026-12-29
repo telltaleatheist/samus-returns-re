@@ -77,12 +77,16 @@ emu_probe.py stop
 - **The graphics commands** of whole frames: `tools/gpu_capture.py save <folder>` while the emulator runs, then `count`. It stops at the request queue
   (0x1AE170) and once a frame (0x156450). `ALBW_TOOLS` names the folder of ALBW's `emu_probe.py`. What was found is in docs/graphics.md.
 - **The home may hold a save** from an earlier run. The title's first taps then open that file's menu, not a new game.
+- **Any place of the game, in minutes:** ours writes saves in the original's own format. Go to a start point in ours, give Samus what she needs, save, and put the save's three files into `profile0` of the title's
+  save folder in the emulator's scratch home. The original's "Continue" then leads there. Ours shows her items in full only after going on with a save too, so do that before comparing.
+- **Save states**, saved and loaded. After loading one, attach the debugger again and detach it; then the game goes on and screenshots answer.
+- **Moving Samus:** stop the game with the debugger and write her place. Writes through the memory requests while it runs didn't take.
+- **An ability's button** acts as it is let go, so tap it.
+- **A look at the camera:** its field, place and direction can be read from memory and set beside ours. That says whether two pictures may be compared at all.
 
 ## What doesn't, or wasn't tried
 
-- **The cartridge save file** can't simply be copied in: the emulator keeps saves as loose files, not as a cartridge image. Not tried.
-- **Save states**: saving one works. After loading one, the screenshot request got no answer within its time. Probably the loaded game waits for
-  the debugger, as every boot does; not checked.
+- **The cartridge save file** can't simply be copied in: the emulator keeps saves as loose files, not as a cartridge image. Saves that ours wrote can be (above).
 - **Every screenshot with one frame drawn in 60**: some came out blank or in one flat color. Take another, or draw every frame.
 - **Real timing**: the emulator doesn't time a 3DS's processor and graphics, so it can't show where the original slows down. That needs a console.
 
@@ -93,3 +97,14 @@ emu_probe.py stop
 - `tools/emu_drive/to-gameplay.txt`, once from boot, with an emulator of its own: it ended with Samus walking on her ship. `to-title.txt` is that
   script's first two steps and wasn't run apart.
 - The results on the frame time, the threads and the visibility flag are in docs/timing.md.
+
+## Our pictures beside the emulator's (2026-12-29)
+
+Seen in pairs: the surface, Area 1's elevator, four places of Area 6 (dark, water, two with lava), the Phase Drift, and the first Gamma's scene up to the fight's begin. The emulator isn't a console.
+
+- **The same:** where Samus stands, and the camera, to a few tenths of a unit. In the Gamma's scene the camera takes the same way. The colors, water, lava, sky, glow and effects look alike.
+- **Ours, still to do:** a closed door's lights run over its whole frame, where the original lights only the short ones by its middle ([doors.md](doors.md), "What isn't ported"). The arm cannon is all teal, where the
+  original has yellow on it ([entities.md](entities.md), the color by the gun). In an elevator room of Area 6 the original's lower screen was dimmed and ours wasn't; why isn't known. The counters of DNA and Metroids aren't seen in play.
+- **Not explained:** ours is a little brighter, in three places by about 2 of 255 without the glow and by some 5 with it. It may be how the emulator rounds. Only a console can say.
+- **The emulator's own:** the glow in blocks of 8 by 8, speckled textures, and a picture one row lower.
+- **Another step, not a difference:** creatures, sparks and the flicker of light in the Gamma's scene.

@@ -237,7 +237,7 @@ In the Phase Drift the world is violet and darker toward its edges, and a second
 In the wide view the mask and the larger picture have their middle in that view's, so that nothing lies askew. With 3D on, the original does all this once for each eye, and mask and violet go twice as fast; ours has no 3D.
 
 **Checked:** each setting, number and draw against 0x590140, in order, with how far mask and violet have gone (`draw_phase_drift`); the shader's three moved pictures on the graphics card (`settings_renderer`); when it is chosen against the original
-(`phase_drift`). Looked at in play in Area 6, before, in and after a drift, in the 3DS's view and the wide one. Not checked: the emulator or a console beside it. Not tried: Vulkan and Direct3D 12. The fourth constant color, which no stage reads, is a default in the original and black in ours.
+(`phase_drift`). Looked at in play in Area 6, before, in and after a drift, in the 3DS's view and the wide one. Beside the emulator's pictures of the same place the look is the same, from its begin through its end; the flash at its end came at most a picture apart, and which step each one shows isn't known. Not checked: a console beside it. Not tried: Vulkan and Direct3D 12. The fourth constant color, which no stage reads, is a default in the original and black in ours.
 
 **Cost:** 0.3 to 0.8 ms a frame on an M1 Ultra (Metal), of which 0.2 ms to hand the work over. It is the same in a window of 1280 by 720 and in 4K, as the screens keep the console's size until they are put together.
 
