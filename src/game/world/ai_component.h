@@ -63,6 +63,8 @@ class CCharClassAIComponent : public CCharClassComponent {
 
     // What a blow does to its creature. vtable +0x3C. @ 0x005BAA44
     virtual Struck struck(const CEntity& /*own*/) const { return Struck::kNothing; }
+    // The same when she strikes back at that hit of its: in the original one function, with a null there for any other blow.
+    virtual Struck struck_for(const CEntity& own, const Hit& /*hit*/) const { return struck(own); }
 
     // What becomes of its creature if that hit of its is stopped by the lightning armor; kUnset as kNone. vtable +0x40. @ 0x005BABB4
     virtual ElectrifiedReaction reaction_to_armor(const Hit& /*hit*/) const { return m_electrified_reaction; }
@@ -110,7 +112,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     StringId m_electrified_node{""};                 // +0xF8
     Vector3 m_electrified_place{0, 0, 0};            // +0xFC
     Vector3 m_electrified_angles{0, 0, 0};           // +0x108
-    // No names in the file for these two, and no class that is ported turns one on.
+    // No names in the file for these two. The autrack turns the second on, and no class that is ported the first.
     bool m_struck_only_ahead = false;                // +0x114, a blow must come from in front of Samus, not from behind her by a little
     bool m_struck_only_ahead_hanging = false;        // +0x115, the same while she hangs
     float m_reaches_hanging = 0;                     // +0x118, so much higher it can reach her while she hangs; no name in the file

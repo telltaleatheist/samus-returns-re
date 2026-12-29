@@ -3651,7 +3651,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE518	212	4			unknown	none	no evidence			
 001BE5EC	292				engine	weak	related code 0.62, strength 1.0: neighbors	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
 001BE710	8			839	engine	high	class 00798904: accessor	src/game/world/entity_for_scripts.cpp CEntity::is_in_view	entity_scripts	001BE718
-001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles aim_laser within drivel_bomb	
+001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles aim_laser within drivel_bomb autrack	
 001BEC00	8				game-sound	weak	related code 0.73, strength 1.8: callers			001BEC08
 001BEC08	20				unknown	none	no evidence	src/game/sound/sound_player.cpp give_voice	sound_player	
 001BEC1C	136				unknown	none	no evidence	src/game/sound/sound_player.cpp heard	sound_player	
@@ -10472,9 +10472,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00355CD0	480	16		923	game-sound	high	file 923: between 00355A88 and 00355EB0	src/game/world/area_components.cpp CAreaSoundComponent::comes_in	areas	
 00355EB0	68	4		923	game-sound	high	class 0079B974: vtable	src/game/world/area_components.h CAreaSoundComponent		
 00355EF4	88	4	create	352	enemies	high	class 00782DA8: create			
-00355F4C	4		fields	352	enemies	high	class 00782DA8: fields			
-00355F50	4			348	enemies	high	class 00782B78: vtable			00355F54
-00355F54	100			352	enemies	high	class 00782DA8: vtable			
+00355F4C	4		fields	352	enemies	high	class 00782DA8: fields	src/game/world/autrack_ai.h	autrack autrack_in_play	
+00355F50	4			348	enemies	high	class 00782B78: vtable	src/game/world/autrack_ai.h	autrack	00355F54
+00355F54	100			352	enemies	high	class 00782DA8: vtable	src/game/world/autrack_ai.cpp CAutrackAIComponent::take_settings	autrack autrack_in_play	
 00355FB8	40	4		352	enemies	high	class 00782DA8: constructor			
 00355FE0	36	4		352	enemies	high	class 00782DA8: vtable			
 00356004	32	4		352	enemies	high	class 00782DA8: vtable			
@@ -12265,22 +12265,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C3D20	16			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3D30	4			325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 003C3D34	68	8	create	348	enemies	high	class 00782B78: create			
-003C3D78	4		fields	348	enemies	high	class 00782B78: fields			
-003C3D7C	20			348	enemies	high	file 348: between 003C3D78 and 003C3D90			
+003C3D78	4		fields	348	enemies	high	class 00782B78: fields	src/game/world/autrack_ai.h	autrack	
+003C3D7C	20			348	enemies	high	file 348: between 003C3D78 and 003C3D90	src/game/world/autrack_ai.cpp CAutrackBlackAIComponent::met_hit	autrack	
 003C3D90	16			348	enemies	high	class 00782B78: vtable			
-003C3DA0	852	144		350	enemies	high	file 350: reads its variable 00724934			
+003C3DA0	852	144		350	enemies	high	file 350: reads its variable 00724934	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::fire	autrack autrack_in_play	
 003C40F4	180	8	create	350	enemies	high	class 00782C90: create			
-003C41A8	140	32		350	enemies	high	file 350: between 003C40F4 and 003C4234			
-003C4234	152	8		350	enemies	high	file 350: reads its variable 00724938			
-003C42CC	300	28		350	enemies	high	file 350: reads its variable 00724938			
-003C43F8	472	20		350	enemies	high	file 350: between 003C42CC and 003C45D0			
-003C45D0	316	16		350	enemies	high	file 350: reads its variable 00724930			
-003C470C	268	136	fields	350	enemies	high	class 00782C90: fields			
-003C4818	80			350	enemies	high	class 00782C90: vtable			
-003C4868	2024	152		350	enemies	high	class 00782C90: vtable			
-003C5050	308	16		350	enemies	high	class 00782C90: vtable			
-003C5184	56			350	enemies	high	class 00782C90: vtable			
-003C51BC	136	8		350	enemies	high	class 00782C90: sets its vtable			
+003C41A8	140	32		350	enemies	high	file 350: between 003C40F4 and 003C4234	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::show_laser	autrack autrack_in_play	
+003C4234	152	8		350	enemies	high	file 350: reads its variable 00724938	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::stop_charging	autrack autrack_in_play	
+003C42CC	300	28		350	enemies	high	file 350: reads its variable 00724938	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::charge	autrack autrack_in_play	
+003C43F8	472	20		350	enemies	high	file 350: between 003C42CC and 003C45D0	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::aim_laser	autrack autrack_in_play	
+003C45D0	316	16		350	enemies	high	file 350: reads its variable 00724930	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::hit	autrack autrack_in_play	
+003C470C	268	136	fields	350	enemies	high	class 00782C90: fields	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::declare	autrack autrack_in_play	
+003C4818	80			350	enemies	high	class 00782C90: vtable	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::ends	autrack autrack_in_play	
+003C4868	2024	152		350	enemies	high	class 00782C90: vtable	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::step	autrack autrack_in_play	
+003C5050	308	16		350	enemies	high	class 00782C90: vtable	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::begins	autrack autrack_in_play	
+003C5184	56			350	enemies	high	class 00782C90: vtable	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::take_settings	autrack autrack_in_play	
+003C51BC	136	8		350	enemies	high	class 00782C90: sets its vtable	src/game/world/autrack_ai.h	autrack autrack_in_play	
 003C5244	84	4		350	enemies	high	class 00782C90: vtable			
 003C5298	80	4		350	enemies	high	class 00782C90: vtable			
 003C52E8	4		fields	166	enemies	high	class 0077C6D0: fields			
@@ -13368,15 +13368,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0040F6E4	120	20	create	774	bosses	high	class 00793124: create	src/game/world/arachnus_shots.h CCharClassArachnusFireSplash	arachnus_attacks arachnus_in_play actor_files	
 0040F75C	348	160	fields	774	bosses	high	class 00793124: fields	src/game/world/arachnus_shots.cpp CCharClassArachnusFireSplash::declare	registrations actor_files	
 0040F8B8	16			774	bosses	high	class 00793124: vtable	src/game/world/arachnus_shots.h		
-0040F8C8	4			349	enemies	high	class 00782C04: vtable	src/game/world/arachnus_shots.h		0040F8CC
-0040F8CC	32			353	enemies	high	class 00782E34: vtable	src/game/world/arachnus_shots.h		
-0040F8EC	4			349	enemies	high	class 00782C04: vtable			0040F8F0
-0040F8F0	644	36		353	enemies	high	class 00782E34: vtable			
-0040FB74	4			349	enemies	high	class 00782C04: vtable			0040FB78
-0040FB78	164			353	enemies	high	class 00782E34: vtable			
+0040F8C8	4			349	enemies	high	class 00782C04: vtable	src/game/world/autrack_ai.h	autrack	0040F8CC
+0040F8CC	32			353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::set_defaults	autrack autrack_in_play	
+0040F8EC	4			349	enemies	high	class 00782C04: vtable	src/game/world/autrack_ai.h	autrack	0040F8F0
+0040F8F0	644	36		353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::add_attacks	autrack autrack_in_play	
+0040FB74	4			349	enemies	high	class 00782C04: vtable	src/game/world/autrack_ai.h	autrack	0040FB78
+0040FB78	164			353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.h	autrack autrack_in_play	
 0040FC1C	168	32	create	353	enemies	high	class 00782E34: create			
-0040FCC4	800	496	fields	353	enemies	high	class 00782E34: fields			
-0040FFE4	124	32		353	enemies	high	class 00782E34: constructor			
+0040FCC4	800	496	fields	353	enemies	high	class 00782E34: fields	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::declare	autrack autrack_in_play	
+0040FFE4	124	32		353	enemies	high	class 00782E34: constructor	src/game/world/autrack_ai.h	autrack autrack_in_play	
 00410060	44	4		353	enemies	high	class 00782E34: vtable			
 0041008C	40	4		353	enemies	high	class 00782E34: vtable			
 004100B4	1620	44		649	graphics-engine	high	class 0078DD10: vtable	src/game/world/billboard_component.cpp CCharClassBillboardComponent::read_settings	swarm_controller parabites_in_play	
@@ -14524,11 +14524,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00438240	16			328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
 00438250	4			328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
 00438254	64	4	create	349	enemies	high	class 00782C04: create			
-00438294	4		fields	349	enemies	high	class 00782C04: fields			
+00438294	4		fields	349	enemies	high	class 00782C04: fields	src/game/world/autrack_ai.h	autrack	
 00438298	16			349	enemies	high	class 00782C04: vtable			
 004382A8	228	48	create	351	enemies	high	class 00782D1C: create			
-0043838C	4		fields	351	enemies	high	class 00782D1C: fields			
-00438390	204	64		351	enemies	high	class 00782D1C: sets its vtable			
+0043838C	4		fields	351	enemies	high	class 00782D1C: fields	src/game/world/autrack_ai.h	autrack autrack_in_play	
+00438390	204	64		351	enemies	high	class 00782D1C: sets its vtable	src/game/world/autrack_ai.h	autrack autrack_in_play	
 0043845C	52	4		351	enemies	high	class 00782D1C: vtable			
 00438490	48	4		351	enemies	high	class 00782D1C: vtable			
 004384C0	4			365	enemies	high	class 00783638: vtable			
@@ -18998,7 +18998,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B42FC	12	4	returns constant	773	bosses	high	class 00793098: vtable	src/game/world/arachnus_shots.h		
 005B4308	12	4	returns constant	642	game-sound	high	class 0078D93C: vtable			
 005B4314	12	4	returns constant	923	game-sound	high	class 0079B974: vtable			
-005B4320	44				unknown	none	no evidence			
+005B4320	44				unknown	none	no evidence	src/game/world/autrack_ai.cpp CAutrackAIComponent::goes_by_motion_speed	autrack autrack_in_play	
 005B434C	12	4	returns constant	352	enemies	high	class 00782DA8: vtable			
 005B4358	12	4	returns constant	646	graphics-engine	high	class 0078DB6C: vtable			
 005B4364	1416	24			unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::within	bombs_into_blocks	
@@ -19329,8 +19329,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BEEF8	112	4		325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.cpp CArachnusBallStompAttack::action	arachnus_ball arachnus_in_play	
 005BEF68	12	4	returns constant	325	bosses	high	class 00781EBC: vtable	src/game/world/arachnus_ball.h		
 005BEF74	12	4	returns constant	348	enemies	high	class 00782B78: vtable			
-005BEF80	140	4		350	enemies	high	class 00782C90: vtable			
-005BF00C	656	24		350	enemies	high	file 350: between 005BEF80 and 005BF29C			
+005BEF80	140	4		350	enemies	high	class 00782C90: vtable	src/game/world/autrack_ai.cpp CAutrackEnergyShotAttack::may_be_chosen	autrack autrack_in_play	
+005BF00C	656	24		350	enemies	high	file 350: between 005BEF80 and 005BF29C	src/game/world/autrack_ai.cpp sees	autrack autrack_in_play	
 005BF29C	12	4	returns constant	350	enemies	high	class 00782C90: vtable			
 005BF2A8	12	4	returns constant	166	enemies	high	class 0077C6D0: vtable			
 005BF2B4	12	4	returns constant	779	samus	high	class 00793414: vtable			
@@ -19548,10 +19548,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4C44	12	4	returns constant	645	graphics-engine	high	class 0078DAE0: vtable			
 005C4C50	12	4	returns constant	641	graphics-engine	high	class 0078D8BC: vtable			
 005C4C5C	12	4	returns constant	774	bosses	high	class 00793124: vtable	src/game/world/arachnus_shots.h		
-005C4C68	4			349	enemies	high	class 00782C04: vtable			005C4C6C
-005C4C6C	4			353	enemies	high	class 00782E34: vtable			
-005C4C70	44	4		353	enemies	high	class 00782E34: vtable			
-005C4C9C	32	4		353	enemies	high	class 00782E34: vtable			
+005C4C68	4			349	enemies	high	class 00782C04: vtable	src/game/world/autrack_ai.h	autrack	005C4C6C
+005C4C6C	4			353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.h	autrack autrack_in_play	
+005C4C70	44	4		353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::struck_for	autrack autrack_in_play	
+005C4C9C	32	4		353	enemies	high	class 00782E34: vtable	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::reaction_to_armor	autrack autrack_in_play	
 005C4CBC	12	4	returns constant	353	enemies	high	class 00782E34: vtable			
 005C4CC8	12	4	returns constant	649	graphics-engine	high	class 0078DD10: vtable			
 005C4CD4	12	4	returns constant	831	collision	high	class 007984E0: vtable			
@@ -19754,7 +19754,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C946C	344	8		332	bosses	high	class 00782290: vtable	src/game/world/arachnus_ball.cpp CCharClassArachnusBallAIComponent::fight_box	arachnus_ball arachnus_in_play	
 005C95C4	12	4	returns constant	332	bosses	high	class 00782290: vtable			
 005C95D0	12	4	returns constant	328	bosses	high	class 00782060: vtable	src/game/world/arachnus_ball.h		
-005C95DC	32	4		349	enemies	high	class 00782C04: vtable			
+005C95DC	32	4		349	enemies	high	class 00782C04: vtable	src/game/world/autrack_ai.cpp CCharClassAutrackAIComponent::reaction_to_armor	autrack	
 005C95FC	12	4	returns constant	349	enemies	high	class 00782C04: vtable			
 005C9608	12	4	returns constant	351	enemies	high	class 00782D1C: vtable			
 005C9614	28				unknown	none	no evidence	src/game/world/ai_component.cpp CBehaviorTreeAIComponent::came_from_point	ai	005C9630

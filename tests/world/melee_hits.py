@@ -113,6 +113,12 @@ def script():
     return base.say(f"script {guest.text_at(guest.arg(1)).decode()}{says}")
 
 
+def answers():
+    """What an enemy says to being struck. It is told of the hit when she strikes back at one."""
+    base.say(f"asks {'for the hit' if guest.arg(3) and guest.arg(3) == now['hit'] else guest.arg(3)}")
+    return now["answers"][guest.arg(0)]
+
+
 def struck():
     assert guest.arg(0) == now["armor"]
     now["shocked"] = guest.arg(1)
@@ -144,7 +150,7 @@ STANDS = {each: lambda: 0 for each in (0x5ACD34, 0x20EE90, 0x19DFBC, 0x1BD000, N
     0x2A1370: lambda: now.update(locks_on=guest.arg(1)) or guest.put(guest.arg(0) + 0x254, handle(guest.arg(1))) or 0,
     0x20F0F0: script, 0x1C84BC: lambda: now["armor"] if now["scene"] & HAS_ARMOR else 0, 0x1211A0: lambda: ARMOR, 0x1A9700: lambda: BODIES, 0x5B4C1C: touches_hers, 0x37A398: struck,
     0x1E9878: part_of, SWARM_STRUCK: swarm_struck,
-    STRUCK: lambda: base.say(f"struck by her {now['minds'].index(guest.arg(0))} {int(guest.arg(1) == now['entity'])}"), HIT: hit, ANSWERS: lambda: now["answers"][guest.arg(0)]}
+    STRUCK: lambda: base.say(f"struck by her {now['minds'].index(guest.arg(0))} {int(guest.arg(1) == now['entity'])}"), HIT: hit, ANSWERS: answers}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -295,13 +301,16 @@ class Original:
         touches = rest[48:]
         now["touches"] = [touches[i:i + 14] for i in range(1, len(touches), 14)]
         guest.put(part + 0x90, bits(5))
+        now["hit"] = 0
         if by == STRIKES:
             guest.call(0x304934, part)
         elif by == TOUCHED:
-            guest.call(0x3090D8, part, self.theirs[whatever][0], 0)
+            now["hit"] = room(0x80)
+            guest.call(0x3090D8, part, self.theirs[whatever][0], now["hit"])
             out.append(f"strikes {uc.reg_read(guest.R[0])}")
         else:                                    # a hit as `touches` has the first, by that one or nobody
-            guest.put(at := room(0x80), 0, 0, 0 if by == NOBODY else self.theirs[by][0], whatever << 8)
+            now["hit"] = at = room(0x80)
+            guest.put(at, 0, 0, 0 if by == NOBODY else self.theirs[by][0], whatever << 8)
             guest.put(at + 0x24, *now["touches"][0][1:13])
             keeps = guest.call(0x3099DC, part, at) or uc.reg_read(guest.R[0])
             out.append(f"keeps {keeps}")

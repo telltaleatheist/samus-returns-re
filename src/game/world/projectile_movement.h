@@ -214,5 +214,7 @@ class CSuperMissileMovement : public CMissileMovement {
 bool stands_on_screen(const CEntity& entity);
 // Whether a corner of its box is, of one that isn't a player: there it is the box of what can be hit. The same, asked with 1
 bool is_partly_on_screen(const CEntity& entity);
+// Whether three of the middles of its box's four sides are, of such a one. The same, asked with 3
+bool is_mostly_on_screen(const CEntity& entity);
 
 }  // namespace msr::game

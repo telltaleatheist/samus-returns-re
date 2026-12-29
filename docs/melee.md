@@ -24,16 +24,16 @@ The action's own files say how she moves meanwhile: on the ground she stops.
 ## Whom it strikes
 
 While the action has the tag "Melee Damage" with "CheckCollider", her collider "Melee" is tested each step against what can be hit of enemies (0x304934). Whoever owns a collider that it touches is struck, but once a blow, and only from where she can
-reach (0x309498): ahead of her or above, and not much lower. Of a few whose AI says so (its settings' +0x114 and +0x115), and at a ledge of whoever doesn't fly, none behind her at all.
+reach (0x309498): ahead of her or above, and not much lower. Of a few whose AI says so (its settings' +0x114 and +0x115; the second counts while she hangs, and the autrack has it), and at a ledge of whoever doesn't fly, none behind her at all.
 
 What comes of it (0x302DFC) is decided by who it is:
 
 - **Nothing** for the dead, and in an action with the tag "Ignore Melee Hit". Such a one can still be struck later in the same blow.
-- **A creature** answers by its AI's settings (vtable +0x3C). The usual one answers nothing (0x5BAA44). The hornoad (0x5C4EB0) and the gullugg (0x5C4E50) are pushed, unless their action has the tag "Allow Crazy", as while they charge: then the blow was
+- **A creature** answers by its AI's settings (vtable +0x3C), which are told of the hit when she strikes back at one: only the autrack's looks at it. The usual one answers nothing (0x5BAA44). The hornoad (0x5C4EB0) and the gullugg (0x5C4E50) are pushed, unless their action has the tag "Allow Crazy", as while they charge: then the blow was
   **in time**. What becomes of it is below.
 - **A frozen creature** takes a hit with as much damage as it has life ([freezing.md](freezing.md)), also in an action with the tag "Ignore Melee Hit".
 - **A thing** whose life part is open to melee takes a hit with a damage of 1000 (0x3041C8).
-- **One that blocks** (no creature that is ported does) makes her play "meleefail", at a ledge "meleehangfail". Only while she has the part that aims (her +0x1A8).
+- **One that blocks** (a machine) makes her play "meleefail", at a ledge "meleehangfail". Only while she has the part that aims (her +0x1A8).
 
 After a blow in time she may strike again at once. If her action has the tag "Melee Success Action" and she isn't in the air, she plays the action that it names, with "back" at its end when the creature is behind her and there is one, and her gun is
 charged in full ([shots.md](shots.md)). Her aim is locked on that creature then ([movement.md](movement.md), "She is locked on a creature"); while it is, a blow that is blocked shows nothing (0x3030C0).

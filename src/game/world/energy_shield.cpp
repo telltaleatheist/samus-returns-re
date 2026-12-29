@@ -304,7 +304,7 @@ void CAbilityEnergyShield::tell(const Hit& hit, bool kept_off, float hit_before)
 HitResult CAbilityEnergyShield::keep_off(Hit& hit) {
     using R = ElectrifiedReaction;
     if (!shields(hit)) return HitResult::kNothing;
-    if (hit.m_by && m_part->strikes_who_touches(*hit.m_by)) return HitResult::kCannotBeHurt;
+    if (hit.m_by && m_part->strikes_who_touches(hit)) return HitResult::kCannotBeHurt;
 
     const bool may_react = !hit.m_without_reaction && (hit.m_whatever || seconds_since(m_reaction_at) >= kReactsAgainAfter);
     const float now = g_game->m_game_time;

@@ -532,7 +532,7 @@ bool blow_reaches(const Vector3& from, const Vector3& angles, const Vector3& at,
 }
 
 // FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none.
-Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
+Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch, const Hit* answered) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") && !is_frozen(who)) return Struck::kNothing;
     if (action_has(who, "Attack Fail Action")) {
@@ -541,7 +541,7 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& 
         return Struck::kCountered;
     }
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
-    Struck does = ai && ai->own() ? ai->own()->struck(who) : Struck::kNothing;
+    Struck does = !ai || !ai->own() ? Struck::kNothing : answered ? ai->own()->struck_for(who, *answered) : ai->own()->struck(who);
     if (does == Struck::kNothing)
         if (const auto* const thing = dynamic_cast<const CItemLifeComponent*>(life_of(who)); thing && thing->m_open_to & kinds_of_blow()) does = Struck::kImpact;
     if (does == Struck::kNothing && swarm_controller_of(who)) does = Struck::kImpact;
@@ -803,10 +803,11 @@ Collider* CAbilityComponent::touches_with(CEntity& who, uint32_t blow, Touch* to
     return hers;
 }
 
-bool CAbilityComponent::strikes_who_touches(CEntity& who) {
+bool CAbilityComponent::strikes_who_touches(const Hit& hit) {
+    CEntity& who = *hit.m_by;
     Touch touch;
     Collider* const hers = touches_with(who, m_blow, &touch);
-    return hers && strike_one(who, hers, touch) != Struck::kNothing;
+    return hers && strike_one(who, hers, touch, &hit) != Struck::kNothing;
 }
 
 bool CAbilityComponent::blocks(const Hit& hit) const {
@@ -830,7 +831,7 @@ void CAbilityComponent::answer(const Hit& hit) {
     if (!its && colliders) its = colliders->find(StringId("Body"));
     Touch touch;
     touch.m_collider = Handle<Collider>(its), touch.m_edge = hit.m_edge, touch.m_contact = hit.m_contact;
-    strike_one(*hit.m_by, nullptr, touch);
+    strike_one(*hit.m_by, nullptr, touch, &hit);
 }
 
 bool can_use_aeion() {

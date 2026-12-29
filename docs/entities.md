@@ -131,7 +131,7 @@ Phase Drift slows all but the player and the camera's: their time goes by the en
 Then its parts, in their order, those that are enabled. A part with an interval (+0x10) gets a step once that has passed, as long as the whole intervals in it; one with an interval below 0 gets none.
 
 **The enemies.** Those in view step each time. One that has been out of view for more than 5 steps goes to the smallest of four groups. Each step one group has its turn, and its enemies step by all the time
-that passed since their last (+0xEC), at most 4/30 of a second; the rest wait. One that comes in view is back among the others at once. So an enemy out of view steps once in four.
+that passed since their last (+0xEC), at most 4/30 of a second; the rest wait. One that comes in view is back among the others at once. So an enemy out of view steps once in four. A moto that turns round there does so in a few jumps.
 +0x1C7 keeps one out of the groups. The numbers 4 and 1/30: 0x10DF68, 0x125844, 0x1408F0.
 
 ## The scenario's

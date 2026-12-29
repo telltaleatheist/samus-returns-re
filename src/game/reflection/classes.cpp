@@ -79,6 +79,7 @@
 #include "game/world/arachnus_ball.h"
 #include "game/world/arachnus_shots.h"
 #include "game/world/area_components.h"
+#include "game/world/autrack_ai.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_parts.h"
 #include "game/world/bomb_fan.h"
@@ -345,6 +346,12 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusChaseTargetAction::s_class,
         &game::CArachnusAIComponent::s_class,
         &game::CCharClassArachnusAIComponent::s_class,
+        &game::CAutrackBlackAIComponent::s_class,
+        &game::CCharClassAutrackBlackAIComponent::s_class,
+        &game::CAutrackEnergyShotAttack::s_class,
+        &game::CCharClassAutrackEnergyShotAttack::s_class,
+        &game::CAutrackAIComponent::s_class,
+        &game::CCharClassAutrackAIComponent::s_class,
         &game::CBlockingPlantAIComponent::s_class,
         &game::CCharClassBlockingPlantAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,

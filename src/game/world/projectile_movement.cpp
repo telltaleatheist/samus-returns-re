@@ -426,6 +426,15 @@ bool is_partly_on_screen(const CEntity& entity) {
     return is_on_screen({left, low, middle.z}) || is_on_screen({right, low, middle.z}) || is_on_screen({right, high, middle.z}) || is_on_screen({left, high, middle.z});
 }
 
+bool is_mostly_on_screen(const CEntity& entity) {
+    if (!is_seen(entity)) return false;
+    Vector3 middle = entity.place.place();
+    middle.y = canonical(entity.mD8 + middle.y);
+    const float x = canonical(entity.mCC.x * 0.5f), y = canonical(entity.mCC.y * 0.5f);
+    return is_on_screen({middle.x, canonical(middle.y + y), middle.z}) + is_on_screen({middle.x, canonical(middle.y - y), middle.z}) +
+               is_on_screen({canonical(middle.x - x), middle.y, middle.z}) + is_on_screen({canonical(middle.x + x), middle.y, middle.z}) >= 3;
+}
+
 constinit CClass CMissileMovement::s_class = a_class<CMissileMovement, CProjectileMovement>("CMissileMovement");
 constinit CClass CSuperMissileMovement::s_class = a_class<CSuperMissileMovement, CMissileMovement>("CSuperMissileMovement");
 

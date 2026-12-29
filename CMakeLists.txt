@@ -336,6 +336,7 @@ add_library(msr_game STATIC
   src/game/world/collision_component.cpp
   src/game/sound/game_sounds.cpp
   src/game/world/audio_component.cpp
+  src/game/world/autrack_ai.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/entity_for_scripts.cpp
@@ -953,6 +954,9 @@ target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
 add_executable(gammas_flee_in_play_probe EXCLUDE_FROM_ALL tests/world/gammas_flee_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gammas_flee_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gammas_flee_in_play_probe PRIVATE tests/graphics)
+add_executable(autrack_in_play_probe EXCLUDE_FROM_ALL tests/world/autrack_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(autrack_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(autrack_in_play_probe PRIVATE tests/graphics)
 add_executable(camera_around_in_play_probe EXCLUDE_FROM_ALL tests/world/camera_around_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(camera_around_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(camera_around_in_play_probe PRIVATE tests/graphics)
@@ -1117,6 +1121,8 @@ add_executable(drivel_bomb_probe EXCLUDE_FROM_ALL tests/world/drivel_bomb_probe.
 target_link_libraries(drivel_bomb_probe PRIVATE msr_game)
 add_executable(hornoad_spit_probe EXCLUDE_FROM_ALL tests/world/hornoad_spit_probe.cpp)
 target_link_libraries(hornoad_spit_probe PRIVATE msr_game)
+add_executable(autrack_probe EXCLUDE_FROM_ALL tests/world/autrack_probe.cpp)
+target_link_libraries(autrack_probe PRIVATE msr_game)
 add_executable(moheek_ram_probe EXCLUDE_FROM_ALL tests/world/moheek_ram_probe.cpp)
 target_link_libraries(moheek_ram_probe PRIVATE msr_game)
 add_executable(motos_probe EXCLUDE_FROM_ALL tests/world/motos_probe.cpp)

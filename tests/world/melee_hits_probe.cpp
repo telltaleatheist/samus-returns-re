@@ -70,7 +70,8 @@ struct CreatureLife : CCharacterLifeComponent {
 };
 struct Says : CCharClassAIComponent {
     uint32_t answer = 0;
-    Struck struck(const CEntity&) const override { return Struck(answer); }
+    Struck struck(const CEntity&) const override { return std::puts("asks 0"), Struck(answer); }
+    Struck struck_for(const CEntity&, const Hit&) const override { return std::puts("asks for the hit"), Struck(answer); }
 };
 struct Creature : CEnemyMovement {                   // in place of what `ground_steps` has
     void turn_to_player() override { std::printf("turns %d\n", number); }
@@ -359,7 +360,9 @@ int main() {
             if (by == 5) {
                 if (touches.m_count) part->strike_all(blow, touches);
             } else if (by == 6) {
-                std::printf("strikes %d\n", part->strikes_who_touches(theirs[whatever]->entity));
+                Hit hit;
+                hit.m_by = &theirs[whatever]->entity;
+                std::printf("strikes %d\n", part->strikes_who_touches(hit));
             } else {
                 Hit hit;
                 hit.m_by = by < 4 ? &theirs[by]->entity : nullptr, hit.m_whatever = whatever;

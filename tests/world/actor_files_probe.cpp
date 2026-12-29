@@ -18,6 +18,7 @@
 #include "game/world/arachnus_shots.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/attack_component.h"
+#include "game/world/autrack_ai.h"
 #include "game/world/dna_seal.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/aim_component.h"
@@ -203,6 +204,11 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBlockingPlantAIComponent*>(&part)) std::printf(" %08x", bits(p->m_deactivated_for));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireFlameAIComponent*>(&part))
         std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
+    if (const auto* const p = dynamic_cast<const CCharClassAutrackAIComponent*>(&part)) {
+        std::printf(" %s", p->m_bump_effect.c_str());
+        for (const float each : {p->m_turns, p->m_turns_slowed, p->m_charges_for, p->m_waits_unseen, p->m_waits_off_screen, p->m_until_charging, p->m_shot_shows, p->m_shot_damage}) std::printf(" %08x", bits(each));
+        std::printf(" %s", p->m_damage.c_str());
+    }
     if (const auto* const p = dynamic_cast<const CCharClassGlowflyAIComponent*>(&part)) {
         for (const float each : {p->m_burst_radius, p->m_sight_x, p->m_sight_y, p->m_bursts_within, p->m_unseen_most, p->m_unreached_most, p->m_seen_first}) std::printf(" %08x", bits(each));
         std::printf(" %s", p->m_damage.c_str());

@@ -276,6 +276,17 @@ The code sets these up (0x41D714, 0x41DAC8, 0x41DCB0), not his file.
 - **Two numbers of its file do nothing:** `m_fTimeBetweenAttacks` is read by nobody, and `m_fPreparationTime` never gets to the attack, which prepares for the half second that the code gives it.
 - Her Screw Attack is no help against a flame: the hit is given the kind for that (0x4220FC).
 
+## The autrack's shot (0x782C90)
+
+`ENERGYSHOT`, `src/game/world/autrack_ai.h`. It begins (0x5BEF80) when three of the middles of the creature's four sides are on the screen (0x1BE718 with 3) and **a line to her** is free: from the joint "DC_Shot" to her place, or else to the top of what can be hit of her, or else to its bottom (0x5BF00C).
+
+- **Its head** is turned by its action "analogrelax", which goes once round: each step puts that at the time that stands for where she is, by at most `m_fMaxAngularSpeed` seconds of it in a second, or `m_fMaxAngularSpeedWhenPhaseDisplacement` while Phase Drift slows it (0x3C4868).
+- **It charges** from `m_fTimeToStartCharge` after its last shot on, while it sees her and a corner of its box is on the screen: with the effect "charge", a hum that gets higher, and "maxcharge" in the last 0.666 seconds. Without her it keeps the charge that it has.
+- **The thin line** "lasertarget" goes from the muzzle the way that points, as far as a wall, at most 300 (0x3C43F8). It is there only while it charges.
+- **It fires** (0x3C3DA0) once it has charged for `m_fTimeCharging`, which is two seconds in its file, and its head is within half a step of her. Nothing flies: she is hit at once (0x3C45D0), with the tunable `fDamageAutrackShot`, by a hit that also counts while nothing can hurt her. What is seen, "laser" and a burst, goes to where it saw her.
+- **It gives up** after `m_fTimeAbortingWhenNotInLOS` without a free line, or `m_fTimeAbortingWhenNotInFustrum` off the screen. Both add to one clock, so out of sight and off the screen it goes twice as fast. Its head goes back to 0.33 seconds of the action, with a sound, and it closes. Seen again on the way, it goes on.
+- **Its file** has a number for the shot's damage, which the tunable goes over, and `fTimeAborting`, which no field has.
+
 ## A shock wave (0x791E7C)
 
 `src/game/world/shock_wave.h`. An actor of its own that whoever sends it makes (0x36F4A0) and tells what it is to be, a `ShockWave` (0x2CF2F4): from where, how far, in how many seconds, how long it stays then, how much it hurts and whom.
@@ -341,4 +352,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge and the wallfire's flame: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the moto's charge, the wallfire's flame and the autrack's shot: its list is empty, and no attack begins.
