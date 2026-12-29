@@ -369,7 +369,7 @@ int main() {
             its->walk.m_goes_back = next(), its->walk.m_left = real(), its->walk.m_gone = real(), animation->m_place = next(), ai->m_keeps_path = next();
             its->walk.m_angle = real();
         } else if (what == "sided" || what == "side") {   // for side_steps.py: on which side it is, and its two actions; and which way it looks along its line
-            if (what == "sided") animation->m_place = next(), settings->side_relax = name(), settings->side_walk = name();
+            if (what == "sided") animation->m_place = next(), settings->side_relax = name(), its->side_walk = settings->side_walk = name();   // which it takes as it goes over to that
             const Vector3 looks = ai->looks_along(*its);
             std::printf("side %d looks", animation->m_place), say(looks), std::puts("");
         } else if (what == "shows") {            // for side_steps.py: what it shows as it goes one way now, and went another
