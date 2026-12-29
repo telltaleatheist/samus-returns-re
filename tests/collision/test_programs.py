@@ -36,5 +36,6 @@ MOVES = WAYS | dict(script="tests/collision/moves.py", files=[*WAYS["files"], "t
 program("moves_in_space", **MOVES, arguments=["drawn"])
 program("moves_in_levels", **MOVES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVES["files"], "tools/packs.py"]), arguments=["real"])
 program("round_shapes_on_their_way", **WAYS, arguments=["round"])
+program("turned_boxes_on_their_way", **WAYS, arguments=["turned"])
 program("samus_on_her_way_in_levels", **WAYS | REAL | dict(files=[*WAYS["files"], "tools/packs.py"]), arguments=["samus"])
 program("samus_moves_in_levels", **MOVES | REAL | dict(files=[*MOVES["files"], "tools/packs.py"]), arguments=["samus"])

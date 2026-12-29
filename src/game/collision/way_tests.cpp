@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <iterator>
 #include <utility>
 
@@ -192,27 +191,33 @@ uint32_t test_with_polygons(const Shape& first, const Vector2& by, const Polygon
 
 constexpr uint32_t both(ShapeKind a, ShapeKind b) { return static_cast<uint32_t>(a) + static_cast<uint32_t>(b); }
 
-struct NotPorted {
-    uint32_t kinds;                                  // the two added up
-    const char* name;
-};
-constexpr NotPorted kNotPorted[] = {
-    {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), "a turned box and a line"},       // 0x005DC4FC
-    {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), "a turned box and a circle"},      // 0x005DC250
-};
-
-// Tells the log of each pair once.
-void say_not_ported(const NotPorted& pair) {
-    static bool said[std::size(kNotPorted)];
-    if (!std::exchange(said[&pair - kNotPorted], true)) std::fprintf(stderr, "Taken for not touching on the way, as the test isn't ported: %s\n", pair.name);
+// A turned box in its own axes, where it is upright. A circle meets it on its way, but in the original not the other way round; with a line both ways.
+bool turned_box_on_way(const TurnedBoxShape& box, const Matrix& place, const Shape& other, const Vector2& by, const Vector2& way, bool box_goes, Contact& contact) {
+    const float angle = box.angle_at(place);
+    const TurnedBox turned = turned_box(plus(box.m_middle, by), angle, box.m_size);
+    const BoxAxes axes(turned, angle);
+    const Vector2 its_way = axes.put_in(way);
+    if (other.kind() == ShapeKind::kCircle) {        // @ 0x005DC250, 0x005391D0, 0x00538BF0
+        if (box_goes) return false;
+        const auto& circle = static_cast<const CircleShape&>(other);
+        const Vector2 halfway = axes.put_in(minus(times(plus(times(circle.m_middle, 2.0f), way), 0.5f), turned.middle));
+        if (!circle_meets_box_on_way({minus(halfway, times(its_way, 0.5f)), circle.m_radius}, its_way, axes.upright(), contact)) return false;
+    } else {                                         // @ 0x005DC4FC, 0x00539FCC, 0x0053A110, 0x00538AEC
+        const auto& segment = static_cast<const SegmentShape&>(other);
+        const Vector2 middle = axes.put_in(minus(times(plus(segment.m_to, segment.m_from), 0.5f), turned.middle));
+        const Vector2 half = times(axes.put_in(minus(segment.m_to, segment.m_from)), 0.5f), from = minus(middle, half), to = plus(middle, half);
+        if (!(box_goes ? box_meets_segment_on_way(axes.upright(), its_way, from, to, contact) : segment_meets_box_on_way(from, to, its_way, axes.upright(), contact))) return false;
+    }
+    axes.put_out(contact);
+    return true;
 }
 
 // The one of the two that comes first in its pair's sums.
-int rank(ShapeKind kind) { return kind == ShapeKind::kCapsule ? 3 : kind == ShapeKind::kCircle ? 2 : kind == ShapeKind::kBox ? 1 : 0; }
+int rank(ShapeKind kind) { return kind == ShapeKind::kTurnedBox ? 4 : kind == ShapeKind::kCapsule ? 3 : kind == ShapeKind::kCircle ? 2 : kind == ShapeKind::kBox ? 1 : 0; }
 
 struct Pair {
     uint32_t kinds;
-    Sums sums;                                       // null: with polygons
+    Sums sums;                                       // null: with polygons, or a turned box
 };
 constexpr Pair kPairs[] = {
     {both(ShapeKind::kBox, ShapeKind::kBox), box_box}, {both(ShapeKind::kBox, ShapeKind::kSegment), box_segment},
@@ -220,6 +225,7 @@ constexpr Pair kPairs[] = {
     {both(ShapeKind::kCircle, ShapeKind::kBox), circle_box}, {both(ShapeKind::kCapsule, ShapeKind::kBox), capsule_box},
     {both(ShapeKind::kCapsule, ShapeKind::kCircle), capsule_circle}, {both(ShapeKind::kBox, ShapeKind::kPolygons), nullptr},
     {both(ShapeKind::kCircle, ShapeKind::kPolygons), nullptr}, {both(ShapeKind::kCapsule, ShapeKind::kPolygons), nullptr},
+    {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), nullptr}, {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), nullptr},
 };
 
 }  // namespace
@@ -363,8 +369,6 @@ bool circle_meets_capsule_on_way(const Circle& circle, const Vector2& way, const
 
 uint32_t test_way(const Shape& a, const Matrix& a_place, const Shape& b, const Matrix& b_place, const Vector2& way, ShapeListener* listener) {
     const uint32_t kinds = both(a.kind(), b.kind());
-    for (const NotPorted& pair : kNotPorted)
-        if (pair.kinds == kinds) return say_not_ported(pair), 0;
     const Pair* const pair = std::ranges::find(kPairs, kinds, &Pair::kinds);
     if (pair == std::end(kPairs)) return 0;
 
@@ -373,10 +377,11 @@ uint32_t test_way(const Shape& a, const Matrix& a_place, const Shape& b, const M
     const Matrix &its_place = asker_first ? a_place : b_place, &other_place = asker_first ? b_place : a_place;
     const Vector3 at{other_place.rows[0][3], other_place.rows[1][3], canonical((its_place.rows[2][3] + other_place.rows[2][3]) * 0.5f)};
     const Vector2 by = minus({its_place.rows[0][3], its_place.rows[1][3]}, xy(at));   // 0x0020A780
-    if (!pair->sums) return test_with_polygons(first, by, static_cast<const PolygonsShape&>(second), way, {listener, at});
+    const bool is_turned = first.kind() == ShapeKind::kTurnedBox;
+    if (!pair->sums && !is_turned) return test_with_polygons(first, by, static_cast<const PolygonsShape&>(second), way, {listener, at});
 
     Contact contact;
-    if (!pair->sums(first, second, by, way, asker_first, contact)) return 0;
+    if (!(is_turned ? turned_box_on_way(static_cast<const TurnedBoxShape&>(first), its_place, second, by, way, asker_first, contact) : pair->sums(first, second, by, way, asker_first, contact))) return 0;
     if (!listener) return kTouched | kEnough;
     contact.m_at = {canonical(contact.m_at.x + at.x), canonical(contact.m_at.y + at.y), canonical(contact.m_at.z + at.z)};   // 0x002177F8
     return listener->touched(ShapeListener::kNoEdge, contact);

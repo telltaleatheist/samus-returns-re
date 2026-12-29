@@ -109,7 +109,7 @@ That it broke away is said by its action's event 73 (0x2FC1C4).
 
 A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): its core, the two places at the core for the Grapple Beam, and its mouth. Only ice, missiles and a boost of Samus's do anything there; a beam without ice and a bomb don't. Everywhere else it has armor. The harm is multiplied by the numbers of the balance file: a missile does less than its worth, ice does more, and a charged shot of it three times its worth. The Screw Attack touches it without harm, unless it comes with ice and touches one of those places.
 
-**As it stands, its core is covered:** a missile from the front goes off its head. One from between its legs hits the core (tried).
+**As it stands, its core is covered:** a missile from the front goes off its head, a tilted box that moves as it breathes. Some get past it into the open mouth, which takes harm too. One from between its legs hits the core (all tried).
 
 **It dies** with a camera from afar or one from near by, which is the Omega's by the file's name (0x3D5018). Then as for an Alpha: the DNA comes out, it is counted, the door opens.
 

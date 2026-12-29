@@ -4,6 +4,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/collision/capsule.h"
 #include "game/collision/edges.h"
 
 namespace msr::game {
@@ -35,21 +36,12 @@ uint32_t test_polygons(const Line& line, const PolygonsShape& shape, const EdgeT
 
 // Against a box that is turned: as an upright one about 0, 0, with the line put into its own axes. @ 0x0021B898, 0x0021E1B8, 0x0021EBA0
 bool meets_turned_box(const Line& line, const TurnedBoxShape& box, const Vector2& middle, float angle, Contact& contact) {
-    const float cosine = crt::f32_cos(angle), sine = crt::f32_sin(angle);
-    const Vector2 across{cosine, sine}, up{-sine, cosine};
-    const auto put_in = [&](const Vector2& v) { return Vector2{canonical(dot(v, across)), canonical(dot(v, up))}; };
-    const Vector2 center = put_in(minus(times(plus(line.to, line.from), 0.5f), middle)), half = times(put_in(minus(line.to, line.from)), 0.5f);
+    const BoxAxes axes(turned_box(middle, angle, box.m_size), angle);
+    const Vector2 center = axes.put_in(minus(times(plus(line.to, line.from), 0.5f), middle)), half = times(axes.put_in(minus(line.to, line.from)), 0.5f);
     Line inside{minus(center, half), plus(center, half)};
     inside.along = minus(inside.to, inside.from);
-    const Vector2 size = times(box.m_size, 0.5f);
-    if (!line_meets_box(inside, {{-size.x, -size.y}, size}, contact)) return false;
-    const float back = -canonical(angle), back_cosine = crt::f32_cos(back), back_sine = crt::f32_sin(back);
-    const auto put_out = [&](const Vector3& v) {
-        return Vector2{canonical(v.x * back_cosine + v.y * back_sine), canonical(v.x * -back_sine + v.y * back_cosine)};
-    };
-    contact.m_at = flat(plus(put_out(contact.m_at), middle));
-    contact.m_toward = flat(put_out(contact.m_toward));
-    contact.m_normal = flat(put_out(contact.m_normal));
+    if (!line_meets_box(inside, axes.upright(), contact)) return false;
+    axes.put_out(contact);
     return true;
 }
 

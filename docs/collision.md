@@ -188,7 +188,9 @@ the map. `src/game/collision/way_tests.cpp` has the pairs of boxes, circles and 
 - **A capsule** is a circle at its top, one at its bottom and a box as wide between them. Against an edge (0x53B1DC) the box is asked first and counts only if what stops it is its straight side; then the top,
   if what it meets isn't below it, then the bottom, if that isn't above it. Against a box (0x53AACC) and a circle (0x53B014) the two ends are asked first. The first that counts is told, not the nearest.
 - Of the box between its ends only the straight sides count, never a corner or the flat top: against a circle the direction into it has to be level (0x53B014), against a box level to within 0.001.
-- The pairs with turned boxes, against a circle and a line, aren't ported: each is named in the log once and counts as not touching. The original has none for a capsule against a capsule or a line, two lines, polygons
+- **A turned box** is upright in its own axes, so the other shape and the way are turned into those, and the contact back (0x5DC250, 0x5DC4FC). A line meets it whichever of the two is moved. A circle does only when the circle is moved: a turned
+  box that is moved goes through circles. A Zeta's head is one, and a missile in flight a circle.
+- The original has nothing for a capsule against a capsule or a line, two lines, polygons
   against polygons or a line, nor for a turned box against anything but a circle and a line.
 
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
@@ -237,7 +239,6 @@ While its creature is frozen, a tag "Freeze In Frame" goes before the first of t
 ## What isn't ported
 
 - A turned box against a capsule (0x1FD1D8, 0x207D44) and against another (0x1FCB78, 0x205EC4). Each is named in the log once and counts as not touching.
-- A turned box moved along a way, or in the way of a circle.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -251,7 +252,7 @@ at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge
 boxes and lines among each other and 6,000 capsules and polygons, as the two before. `samus_in_levels`: 1,000 of the cartridge's three capsules in the walls of five of its levels. `contacts_found`: what the three listeners keep, the ground under things, pairs
 of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels. `boxes_on_their_way`: 4,200 ways
 in drawn spaces, two in three of them of boxes and the rest of lines and polygons, 600 each from afar, touching at the start, corner exactly to corner, along an edge, inside at the start, of no length and not a number.
-`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels. `round_shapes_on_their_way`: 4,200 of all seven kinds
+`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels. `turned_boxes_on_their_way`: 4,200 of all seven kinds with circles and lines moved among turned boxes, and those moved among them. `round_shapes_on_their_way`: 4,200 of all seven kinds
 for circles and capsules among everything. `samus_on_her_way_in_levels` and `samus_moves_in_levels`: as the two for boxes, with the cartridge's three capsules, two of them Samus's. `moves_in_space`: 5,000 steps of the mover
 ([movement.md](movement.md)), up to 8 in a row, with every option, a state that goes on, numbers that aren't, up to 40 things at the same distance, and boxes that rest on another for 40 steps. `moves_in_levels`: 40 of the cartridge's boxes
 that fall and slide in the walls of five of its levels for 60 steps each.

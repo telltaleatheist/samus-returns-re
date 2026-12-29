@@ -154,7 +154,6 @@ void CLifeComponent::die(bool with_action, bool by_player) {
     set_state(State::kDead, &hit);
 }
 
-// Left out: a movement of the class "CZetaFireBallMovement" lets all through that isn't a burst (0x00122F58).
 Passes CLifeComponent::lets_through(uint32_t kinds, const Collider*) const {
     if (kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam)) return Passes::kYes;
     // Of all shots only those of the Beam Burst meet a Zeta's fire.

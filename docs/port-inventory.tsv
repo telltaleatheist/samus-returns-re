@@ -4896,7 +4896,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021790C	348	8			unknown	none	no evidence			
 00217A68	588	16			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::joint_in	samus_shoots samus_shoots_in_first_level	
 00217CB4	12				game-sound	weak	related code 0.77, strength 0.9: callers			
-00217CC0	40				unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
+00217CC0	40				unknown	none	no evidence	src/game/collision/capsule.h BoxAxes	lines_in_space lines_in_levels turned_boxes_on_their_way	
 00217CE8	308	4			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 00217E1C	216	4			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 00217EF4	256	4			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
@@ -4985,7 +4985,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021E93C	436	4			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 0021EAF0	156	12			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 0021EB8C	20				unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
-0021EBA0	156				unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
+0021EBA0	156				unknown	none	no evidence	src/game/collision/capsule.h BoxAxes	lines_in_space lines_in_levels turned_boxes_on_their_way	
 0021EC3C	72	8			sdk	weak	related code 1.00, strength 1.8: callers, neighbors			
 0021EC84	364	4			unknown	none	no evidence	src/game/base/list.h		
 0021EDF0	208	12			sdk	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/animation.cpp number_at	animations animations_real	
@@ -16820,17 +16820,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538A34	12				enemies	weak	related code 1.00, strength 1.5: callers			
 00538A40	88				collision	weak	related code 1.00, strength 1.8: callers			
 00538A98	84				unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
-00538AEC	260	4			unknown	none	no evidence			
-00538BF0	228	8			unknown	none	no evidence			
+00538AEC	260	4			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
+00538BF0	228	8			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
 00538CD4	192				world	weak	related code 1.00, strength 1.5: callers	src/game/world/shock_wave.cpp	shock_wave arachnus_in_play	
 00538D94	216				unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::within	bombs_into_blocks	
 00538E6C	364	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 00538FD8	504	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
-005391D0	316	12			unknown	none	no evidence			
+005391D0	316	12			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
 0053930C	1852	24			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
-00539A48	1412	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
-00539FCC	324	12			unknown	none	no evidence			
-0053A110	324	12			unknown	none	no evidence			
+00539A48	1412	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way turned_boxes_on_their_way	
+00539FCC	324	12			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
+0053A110	324	12			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
 0053A254	1396	28			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 0053A7C8	244	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 0053A8BC	184	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
@@ -20061,9 +20061,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DC090	136	8			collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DC118	12	4	returns constant	835	collision	high	class 007986D8: vtable			
 005DC124	300	4			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/way_tests.cpp	boxes_on_their_way	
-005DC250	360	8			unknown	none	no evidence			
+005DC250	360	8			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
 005DC3B8	324	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
-005DC4FC	396	8			unknown	none	no evidence			
+005DC4FC	396	8			unknown	none	no evidence	src/game/collision/way_tests.cpp turned_box_on_way	turned_boxes_on_their_way zeta_in_play	
 005DC688	348	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005DC7E4	280	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 005DC8FC	324	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	

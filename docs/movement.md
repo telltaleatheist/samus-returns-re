@@ -552,7 +552,7 @@ fit ([fixes.md](fixes.md)). 0x32B924 (828) looks for two contacts against each o
 | a box against polygons, a box, a line | 0x5DCDD0, 0x5DC124, 0x5DC688 and what they call | 5.2 |
 | a circle against the same and a circle | 0x5DCCD0, 0x5DC3B8, 0x5DC7E4, 0x5DC8FC and what is left | 7.2 |
 | a capsule against a box, a circle, polygons: Samus | 0x5DCA40, 0x5DCB88, 0x5DCEE8 and what is left | 4.1 |
-| a turned box against a line and a circle; not ported | 0x5DC4FC, 0x5DC250 and what is left | 1.7 |
+| a turned box against a line and a circle | 0x5DC4FC, 0x5DC250 and what they call | 1.7 |
 
 There is no function for a capsule against a capsule or a line, polygons against polygons or two lines, nor for a turned box against a box, capsule, turned box or polygons.
 

@@ -2,8 +2,8 @@
 """Boxes, circles and capsules, and lines and polygons against them, moved along a way in a space, as ours tests them (Space::test_way in
 src/game/collision/space.h) and as the original does (0x5DE638). What the listener is told, in its order, and the answer are compared.
 
-"drawn": boxes among boxes, lines and polygons, each of the cases in HOW. "round": the same with circles and capsules among everything. "real": the
-cartridge's boxes moved in the walls of five of its levels. "samus": the cartridge's capsules there, Samus's two and one more. Run by the test ledger
+"drawn": boxes among boxes, lines and polygons, each of the cases in HOW. "round": the same with circles and capsules among everything. "turned": circles and lines among
+turned boxes, and those among them. "real": the cartridge's boxes moved in the walls of five of its levels. "samus": the cartridge's capsules there, Samus's two and one more. Run by the test ledger
 (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -38,6 +38,7 @@ class Original(shapes.Original):
 space.Original = Original
 KINDS = b"AABOX2D", shapes.POLYGONS, b"SEGMENT2D", shapes.POLYGONS
 ROUND = b"CAPSULE2D", shapes.POLYGONS, b"CIRCLE", b"AABOX2D", b"CIRCLE", b"SEGMENT2D"
+TURNED = b"OBOX2D", b"CIRCLE", b"SEGMENT2D", b"CIRCLE", b"OBOX2D", b"AABOX2D"
 HOW = "from afar", "touching at the start", "corner to corner", "along an edge", "inside at the start", "no length", "not a number"
 asked, found = collections.Counter(), collections.Counter()
 
@@ -153,5 +154,6 @@ def real(rng, kind=BOX, name=b"AABOX2D"):
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    modes = {"drawn": drawn, "round": lambda rng: drawn(rng, ROUND, (0, 0, 0, 1, 2, 3, 4, 5)), "real": real, "samus": lambda rng: real(rng, CAPSULE, b"CAPSULE2D")}
+    modes = {"drawn": drawn, "round": lambda rng: drawn(rng, ROUND, (0, 0, 0, 1, 2, 3, 4, 5)), "turned": lambda rng: drawn(rng, TURNED, (0, 0, 1, 1, 2, 2, 3)), "real": real,
+             "samus": lambda rng: real(rng, CAPSULE, b"CAPSULE2D")}
     print(modes[sys.argv[1]](random.Random(sys.argv[1])))

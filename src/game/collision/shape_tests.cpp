@@ -80,8 +80,7 @@ void turned_box_box(const TurnedBox& box, const Shape& second, bool inside, Cont
 }
 // The first of those, moved `by`, and turned as its place is.
 TurnedBox turned_at(const TurnedBoxShape& box, const Matrix& place, const Vector2& by) {
-    const float angle = box.angle_at(place), cosine = crt::f32_cos(angle), sine = crt::f32_sin(angle);
-    return {plus(box.m_middle, by), {cosine, sine}, {-sine, cosine}, box.m_size};
+    return turned_box(plus(box.m_middle, by), box.angle_at(place), box.m_size);
 }
 
 constexpr uint32_t both(ShapeKind a, ShapeKind b) { return static_cast<uint32_t>(a) + static_cast<uint32_t>(b); }

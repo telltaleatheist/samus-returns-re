@@ -110,6 +110,25 @@ const Part kParts[] = {
         stands_at(her(), -10075, 3950);
         return true;
     }},
+    {"at its head", 500, [](uint32_t since) {
+        constexpr uint32_t kEach = 47, kShots = 10;     // so that its head is somewhere else each time, as it breathes
+        const Zeta it = zeta();
+        it.ai->m_ignored_for_time = true, it.ai->m_ignored_for = 1;   // so it stays
+        if (since == 0) it.life->set_life(it.life->most(), false);
+        const uint32_t step = since % kEach;
+        if (step < 23) stands_at(her(), -10075, 3950);
+        std::vector<SDL_Scancode> keys{kFreely, kMissiles, kRight};
+        if (step == 21) keys.push_back(kFires);
+        press(step < 3 ? std::vector<SDL_Scancode>{} : keys);
+        static float before = 0;
+        static uint32_t in = 0;
+        if (step == 0) before = it.life->life();
+        if (step == kEach - 1) in += it.life->life() == before - 70, std::printf("  missile %u takes %.0f\n", since / kEach, double(before - it.life->life()));
+        if (since < kEach * kShots - 1) return false;
+        press({});
+        check(in == 3, "its head is a tilted box, and stops her missiles; some get into its mouth beside it");
+        return true;
+    }},
     {"it is hurt", 100, [](uint32_t since) {
         const Zeta it = zeta();
         it.ai->m_ignored_for_time = true, it.ai->m_ignored_for = 1;   // so it stays
@@ -164,5 +183,5 @@ const std::span<const Part> parts = kParts;
 
 int main() {
     void(&alpha), void(&fight_is_on);                // of the first Metroid's
-    return play(4000, 20);
+    return play(4000, 21);
 }
