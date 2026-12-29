@@ -14,6 +14,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_pool.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
@@ -99,6 +100,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = new GameObject;
+    g_frame_drawing = new FrameDrawing;
     lua::g_state = luaL_newstate();
     lua_newtable(lua::g_state);
     for (const char* const each : {"OnAbilityPDBegin", "OnAbilityPDEnd"}) {
@@ -152,6 +154,7 @@ int main() {
             part->m_abilities.push_back(std::make_unique<CAbilityScanningPulse>(kind(0)));
             part->m_abilities.push_back(std::make_unique<CAbilityPhaseDisplacement>(kind(1)));
             drift = static_cast<CAbilityPhaseDisplacement*>(part->m_abilities[1].get());
+            g_frame_drawing->m_effect = PictureEffect::kBloom;
             g_time_speed = pitch_of_all = 1, sound_goes_on = false, crossing_of(*g_sub_areas) = SubAreas::Crossing::kNone, game_entities().m_boss = {};
             for (const auto& each : part->m_abilities) each->begin(*part);
             sounds_asked.clear();
@@ -223,7 +226,7 @@ int main() {
         std::printf("drift %d %x\nslows %x %x", drift->m_has_begun, bits(drift->m_price), bits(slows->m_factor), bits(slows->m_pitch));
         for (const auto& each : {slows->m_speed, slows->m_sounds})
             for (const float value : {each.now, each.from, each.to, each.whole, each.passed}) std::printf(" %x", bits(value));
-        std::printf("\ntime %x pitch %x\n", bits(g_time_speed), bits(pitch_of_all));
+        std::printf("\ntime %x pitch %x look %d\n", bits(g_time_speed), bits(pitch_of_all), int(g_frame_drawing->m_effect));
         say_sounds();
         std::puts(".");
         std::fflush(stdout);

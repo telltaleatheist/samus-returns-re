@@ -118,6 +118,8 @@ struct Drawer {
     DrawerNumbers m_numbers = {};                // +0x8F08, the current program's
     Vector3 m_shift{0, 0, 0};                    // +0x8FFC, of every mesh
     float m_slanted_view = 1.0f;                 // +0x9008, how far cameras still see that don't look along z, in 2000s; 0: all alike
+    resource::Resource* m_mask_file = nullptr;           // +0x900C
+    const Texture* m_mask = nullptr;             // +0x9010, for the Phase Drift's effect (picture_effects.h)
     VertexProgram* m_program = nullptr;          // +0x9014
     Shader* m_shader = nullptr;                  // +0x9018
     resource::Resource* m_home_sign_file = nullptr;      // +0x901C

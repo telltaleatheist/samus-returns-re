@@ -27,6 +27,7 @@ FrameDrawing* g_frame_drawing;
 Drawer* g_drawer;
 PictureEffects g_picture_effects;
 bool PictureEffects::draw_bloom(Drawer&, const Vector3&, const Vector3&) { return false; }
+bool PictureEffects::draw_phase_drift(Drawer&) { return false; }
 SmallItemPool* g_small_items;
 LargeItemPool* g_large_items;
 DrawDefaults g_draw_defaults;

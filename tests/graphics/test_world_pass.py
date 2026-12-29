@@ -293,6 +293,7 @@ void set_clear_color(Drawer& d, const float (&c)[3]) {
 void choose_screen(uint32_t screen) { note("screen %u", screen); }
 PictureEffects g_picture_effects;
 bool PictureEffects::draw_bloom(Drawer& d, const Vector3& color, const Vector3& factor) { note("bloom %08X %08X, fog %d", shown(color.y), shown(factor.z), d.m_fog); return true; }
+bool PictureEffects::draw_phase_drift(Drawer& d) { note("drift, fog %d", d.m_fog); return true; }
 void FlatItemDrawer::draw(const PassLook&, const CameraView*, DrawnItem* const*, uint32_t) {}
 void draw_world(Drawer& d, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count) {
     note("world %u %u, fog %d, clear %08X, items %u, lights %u", view.m_width, view.m_height, d.m_fog, d.m_clear_color, count, lights.size());
@@ -326,6 +327,11 @@ def note_bloom(calls):
     return 0
 
 
+def note_drift(calls):
+    calls.note(f"drift, fog {calls.byte(calls.word(calls.reg('r0') + 0x4C) + 0xCEBE)}")
+    return 0
+
+
 def no_other_effects(calls, case):
     no_other_items(calls, case)
     calls.sent = calls.reg("r0")
@@ -333,7 +339,7 @@ def no_other_effects(calls, case):
 
 
 FRAME = {0x549DA8: lambda calls: calls.note(f"screen {calls.reg('r0')}"), 0x549F04: NOTHING, 0x58D160: lambda calls: 1, 0x58A758: says("camera"), 0x1536BC: note_clear, 0x58F59C: note_world,
-         0x58C5D0: a_picture, 0x58ABEC: NOTHING, 0x54A008: NOTHING, 0x58A65C: NOTHING, 0x58B0B4: NOTHING, 0x58D1B8: NOTHING, 0x58FEF8: note_bloom, 0x590140: NOTHING}   # the picture between, and the effects
+         0x58C5D0: a_picture, 0x58ABEC: NOTHING, 0x54A008: NOTHING, 0x58A65C: NOTHING, 0x58B0B4: NOTHING, 0x58D1B8: NOTHING, 0x58FEF8: note_bloom, 0x590140: note_drift}   # the picture between, and the effects
 
 
 @differential(0x00590608, takes=["pointer", "pointer", "pointer", "u32", "f32", "f32", "f32", "f32", "pointer", "u32", "u32"], returns="void",

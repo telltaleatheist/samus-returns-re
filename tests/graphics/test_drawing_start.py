@@ -65,6 +65,9 @@ extern "C" void ours(Drawer* p, const void*) {
     const void* const file = start_with(*p, p->m_home_sign_texture, WHOLE);
     note("kept %d", static_cast<const void*>(p->m_home_sign_file) == file);
     p->m_home_sign_file = nullptr;
+    if (WHOLE) note("mask %d %d", static_cast<const void*>(p->m_mask_file) == file, p->m_mask == p->m_home_sign_texture);
+    p->m_mask_file = nullptr;
+    p->m_mask = nullptr;
     delete std::exchange(g_large_items, nullptr);
     delete std::exchange(g_small_items, nullptr);
 }
@@ -72,7 +75,7 @@ extern "C" void ours(Drawer* p, const void*) {
 SOURCES = ["tests/graphics/drawing_start_stand_ins.cpp", "src/game/graphics/drawing_start.cpp", "src/game/graphics/drawer.cpp", "src/game/math/matrix.cpp", "src/game/base/string_id.cpp"]
 SIGN, SIGN_FILE, SIGN_TEXTURE = 0x8B00, 0x901C, 0x9020
 DRAWER_SIZE = 0x9050
-SIGN_NAME, SHADER_NAME = 0x0070AEA8, 0x0070AEB4            # the ids, which static constructors make
+SIGN_NAME, SHADER_NAME, MASK_NAME = 0x0070AEA8, 0x0070AEB4, 0x0070AEA4            # the ids, which static constructors make
 FILE, QUIET, NAMES = PAGE + 0x2000, PAGE + 0x3000, PAGE + 0x4000
 
 
@@ -85,6 +88,8 @@ def before(calls, case):
     for one, (at, text) in enumerate(((SIGN_NAME, b"system/engine/textures/system_ui_disabled.bctex"), (SHADER_NAME, b"shader_hud"))):
         calls.uc.mem_write(NAMES + 0x80 * one, text + b"\0")
         calls.write(at, NAMES + 0x80 * one)
+    calls.uc.mem_write(NAMES + 0x100, b"system/engine/postprocess/textures/tex00.bctex\0")
+    calls.write(MASK_NAME, NAMES + 0x100)
     calls.write(NAMES + 0x70, NAMES + 0x80)
     calls.write(SHADER_NAME, NAMES + 0x70)                  # through one more pointer
     for one in (QUIET, FILE):                               # objects whose functions give the object back
@@ -102,7 +107,7 @@ def before_start(calls, case):
 
 
 def load(calls):
-    if calls.reg("r1") == SIGN_NAME:                        # not the texture for finding mistakes, nor the shader's file
+    if calls.reg("r1") in (SIGN_NAME, MASK_NAME):           # not the texture for finding mistakes, nor the shader's file
         calls.note(f"load {calls.string(calls.reg('r1'))} {calls.reg('r2')} {calls.reg('r3')}")
     return FILE
 
@@ -130,6 +135,7 @@ def place(calls):
 def last_place(calls):
     """The start's last call: what the original has set in the drawer goes back to what it was."""
     place(calls)
+    calls.note(f"mask {int(calls.word(calls.object + 0x900C) == FILE)} {int(calls.word(calls.object + 0x9010) == calls.word(calls.object + SIGN_TEXTURE))}")
     calls.uc.mem_write(calls.object, calls.kept)
 
 
@@ -156,7 +162,7 @@ def start_test(address, whole, calls, before=before):
 
 def drawers():
     for texture in (None, Object("Texture", m_width=64)):
-        yield Object("Drawer", m_home_sign=Object("ScreenPicture", m_look=3), m_home_sign_texture=texture, m_home_sign_file=None, m_camera=None)
+        yield Object("Drawer", m_home_sign=Object("ScreenPicture", m_look=3), m_home_sign_texture=texture, m_home_sign_file=None, m_mask_file=None, m_mask=None, m_camera=None)
 
 
 @start_test(0x00155D84, "false", SIGN_CALLS)

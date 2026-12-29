@@ -4,7 +4,7 @@ turned on and off, runs out of Aeion and is taken from her for a time (0x3CB958,
 own; and her part that slows time (0x40352C, vtable 0x6DC7F8): as it begins, goes on and ends (0x403E14, 0x403474, 0x403DB4), and as the game goes into another mode (0x403D14). After each request her abilities part, both abilities, her Aeion, the
 part that slows time, the speed of time (0x70EBF8), the pitch of all sounds, the sounds that are asked for and the scripts are compared.
 
-Stood in for: what tests/world/abilities.py does, the sounds, of which only what is asked for is kept, and the picture over the screen (0x4035CC, 0x403E9C), which isn't ported. Not run: an actor without the part that slows time. What slows down with
+Stood in for: what tests/world/abilities.py does, the sounds, of which only what is asked for is kept, the model that no one sees (0x4035CC), and what chooses the effect on the finished picture (0x12B8B4), of which only the choice is kept. Not run: an actor without the part that slows time. What slows down with
 it `phase_drift_in_play` has. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -42,11 +42,16 @@ def part_of():
     return {"ABILITY": ab.now["part"], "SPECIALENERGY": ab.now["aeion"], "PHASEDISPLACEMENT": ab.now["slows"]}.get(guest.said(guest.arg(1)), 0)
 
 
+def look():
+    ab.now["look"] = guest.arg(1)
+    return 0
+
+
 def number(i):
     return f" {uc.reg_read(ab.base.S0 + i):x}"
 
 
-STANDS = {0x20F0F0: script, 0x1E9878: part_of, 0x1EB828: lambda: int(guest.arg(0) != ab.now["no_boss"]), 0x4035CC: lambda: 0, 0x403E9C: lambda: 0,
+STANDS = {0x20F0F0: script, 0x1E9878: part_of, 0x1EB828: lambda: int(guest.arg(0) != ab.now["no_boss"]), 0x4035CC: lambda: 0, 0x12B8B4: look,
           0x16C948: sounds_noted.STANDS[0x16C948], 0x19BB6C: lambda: note("loudness" + number(0)), 0x19BB40: lambda: note("fades" + number(0) + number(1))}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -57,7 +62,7 @@ for at, its in STANDS.items():
 
 class Original(ab.Original):
     def __init__(self):
-        ab.now.update(slows=0, no_boss=0)
+        ab.now.update(slows=0, no_boss=0, look=1)
         super().__init__()
         for at, text in NAMES.items():
             guest.new_name(at, text)
@@ -111,7 +116,7 @@ class Original(ab.Original):
         else:
             lines = super().do(what, *given)
         w = lambda at: f"{word(at):x}"                      # noqa: E731
-        return lines + [f"drift {byte(self.drift + 0x148)} {w(self.drift + 0x14C)}", "slows " + " ".join(w(self.slows + at) for at in range(0x30, 0x60, 4)), f"time {w(TIME)} pitch {w(self.sounds + 0x1D3C)}", *noted]
+        return lines + [f"drift {byte(self.drift + 0x148)} {w(self.drift + 0x14C)}", "slows " + " ".join(w(self.slows + at) for at in range(0x30, 0x60, 4)), f"time {w(TIME)} pitch {w(self.sounds + 0x1D3C)} look {ab.now['look']}", *noted]
 
 
 def requests(rng):

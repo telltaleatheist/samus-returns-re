@@ -132,7 +132,7 @@ void lights_left_out() {
 }
 
 void programs_and_corners() {
-    CHECK(find_program("shader_hud_ctr") == Program::kFlat && find_program("pp_mixer_ctr") == Program::kMixing);
+    CHECK(find_program("shader_hud_ctr") == Program::kFlat && find_program("pp_mixer_ctr") == Program::kMixing && find_program("pp_maskedmixer_ctr") == Program::kMaskedMixing);
     CHECK(find_program("hud_ctr") == Program::kNone && find_program("") == Program::kNone && find_program(nullptr) == Program::kNone);
     DrawSettings s = menu_settings();
     Draw d = kQuad.draw(s);

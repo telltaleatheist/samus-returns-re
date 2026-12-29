@@ -76,6 +76,21 @@ Between mixing_vertex(VertexIn v) {
     return o;
 }
 
+// pp_maskedmixer_ctr: the same with all three moved.
+Between masked_mixing_vertex(VertexIn v) {
+    const float2 at = on_screen(v);
+    Between o;
+    o.position = flat_place(-at.y, at.x);
+    o.color = v.color;
+    o.uv0 = upward(about(v.uv.xy, rows[19].xy, rows[13], rows[14]));
+    o.uv1 = upward(about(v.uv.xy, rows[20].xy, rows[15], rows[16]));
+    o.uv2 = upward(about(v.uv.xy, rows[21].xy, rows[17], rows[18]));
+    o.turn = 0;
+    o.view = 0;
+    o.distance = 0;
+    return o;
+}
+
 // None of the game's: for the tests of the lights. It hands on a turn in place of the color, and a view in place of the texture coordinates.
 Between trial_vertex(VertexIn v) {
     const float2 at = on_screen(v);

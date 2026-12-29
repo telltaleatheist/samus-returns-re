@@ -124,7 +124,7 @@ int main() {
         if (p.marked > 100)   // a material's
             ++ways[way];
     }
-    same("vertex programs", programs, 25);
+    same("vertex programs", programs, 26);
     // Those of the materials: 19 alike, and the three that can take the depth farther away.
     same("ways to the place", (long long)ways.size(), 2);
     for (const auto& [way, count] : ways)

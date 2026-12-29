@@ -1,9 +1,11 @@
 """What is done to the finished picture (src/game/graphics/picture_effects.cpp) against the original's: the copies, every setting, the numbers of
 the program and the draw, in order. The settings that only change which effect is chosen are in test_world_fog.py."""
+import struct
+
 from engine.calls import PAGE, Calls
 from graphics.flat_calls import GLUE, NOTHING, ORIGINAL, SOURCES
-from harness.differential import Case, Global, Object, differential
-from harness.floats import SPECIAL
+from harness.differential import Block, Case, Global, Object, differential
+from harness.floats import SPECIAL, of
 
 SOURCES = [*SOURCES, "src/game/graphics/picture_effects.cpp", "src/game/math/matrix.cpp", "src/crt/float_math.cpp"]
 MATRIX = 'note("matrix %d %08X", n.m_place, shown(m[0][0]));'
@@ -17,6 +19,7 @@ OURS = GLUE.replace(MATRIX, 'std::string all; for (auto& row : m) for (float x :
 #include "game/graphics/screen_picture.h"
 #include "game/graphics/vertex_numbers.h"
 namespace msr::game {
+const char* asked_for = "pp_mixer";                  // the only program that there is
 std::string hex(float x) { char text[9]; std::snprintf(text, sizeof text, "%08X", shown(x + 0.0f)); return text; }
 """, 1) + """
 namespace msr::game {
@@ -41,7 +44,7 @@ const ProgramNumber* number_named(const Shader&, const char* name) {
     return nullptr;
 }
 VertexProgram* program_of(const Shader&) { static VertexProgram one; return &one; }
-Shader* ShaderList::ask(const std::string& name) { static Shader one{.m_number = 3}; return name == "pp_mixer" ? &one : nullptr; }
+Shader* ShaderList::ask(const std::string& name) { static Shader one{.m_number = 3}; return name == asked_for ? &one : nullptr; }
 void ShaderList::give_back(Shader*) {}
 ScreenPicture* make_picture(const Texture*) {
     static VertexFormat vertices{.m_count = 4};
@@ -78,20 +81,19 @@ extern "C" void ours(WorldGiven* p, uint32_t, const void*) {
 
 # Where the case's own things lie, that ours doesn't have: the effect pictures of each size, the shape and what it is made of.
 PICTURES, SHAPE, NUMBERS, SHADER, FLAGS, TEXTURES = (PAGE + 0x2000 + 0x200 * i for i in range(6))
-MIXER = 0x5C0                                  # in the world's drawer
 ONE = 0x3F800000
 
 
-def lay_out(calls, _case):
-    """What the constructors 0x001B8870, 0x001B8AB4 and 0x001B8960 leave in the mixer, and what it draws with."""
+def lay_out_mixer(calls, at, vtable, textures, *of_the_program):
+    """What the constructors 0x001B8870, 0x001B8AB4 and 0x001B8960 leave in the mixer, or 0x001B8DB8 and 0x001B8BF0 in the other, and what it draws with."""
     this = calls.reg("r0")
-    mixer, drawer = this + MIXER, calls.word(this + 0x4C)
+    mixer, drawer = this + at, calls.word(this + 0x4C)
     calls.begun, calls.last = False, TEXTURES
     calls.set("r2", TEXTURES)
-    calls.write(mixer, 0x006E8920)
-    calls.write(mixer + 0x08, SHADER, 2)
-    calls.write(mixer + 0x1C, 4)
-    for i, (place, count) in enumerate(((13, 2), (15, 2), (17, 1), (18, 1))):
+    calls.write(mixer, vtable)
+    calls.write(mixer + 0x08, SHADER, textures)
+    calls.write(mixer + 0x1C, len(of_the_program))
+    for i, (place, count) in enumerate(of_the_program):
         entry = mixer + 0x20 + i * 0x4C
         calls.write(entry + 4, *((ONE, 0, 0, 0, 0, ONE, 0, 0) if count == 2 else (0, 0, 0, 0)))
         calls.write(entry + 0x44, count, NUMBERS + i * 8)
@@ -99,7 +101,7 @@ def lay_out(calls, _case):
     calls.write(mixer + 0x1E8, 4)
     calls.write(mixer + 0x268, drawer, 1, ONE)
     calls.uc.mem_write(mixer + 0x274, b"\1")
-    calls.uc.mem_write(mixer + 0x278, b"\0\1")
+    calls.uc.mem_write(mixer + 0x278, b"\0\1\1")
     calls.write(SHADER + 0x28, 3)
     for at in (0x8AF4, 0x8AF8, 0x8AFC):
         calls.write(drawer + at, SHAPE)
@@ -110,11 +112,15 @@ def lay_out(calls, _case):
         calls.write(PICTURES + 0x60 * size + 0x40, 240, 400, TEXTURES + 0x20 * (size + 1), 0, 256, 512)
     calls.write(0x7646AC, FLAGS)
     calls.write(FLAGS + 4, FLAGS)
-    # Three constants that the original makes when they are first asked for: white, and a quarter turn either way.
-    calls.write(0x765F70, 1)
-    calls.write(0x7C2EB8, ONE, ONE, ONE, ONE)
+    # Two constants that the original makes when they are first asked for: a quarter turn either way.
     calls.write(0x70AE8C, 1, 1)
     calls.write(0x77709C, 0, 0, 0xBFC90FDB, 0, 0, 0x3FC90FDB)
+
+
+def lay_out(calls, _case):
+    lay_out_mixer(calls, 0x5C0, 0x006E8920, 2, (13, 2), (15, 2), (17, 1), (18, 1))
+    calls.write(0x765F70, 1)                    # and white
+    calls.write(0x7C2EB8, ONE, ONE, ONE, ONE)
 
 
 def note_copy(calls):
@@ -228,3 +234,107 @@ def draw_bloom_0058FEF8(rng):
         yield case([rng.uniform(0, 1.2) for _ in range(3)], [rng.uniform(0, 1.5) for _ in range(3)])
     for _ in range(20):
         yield case([rng.choice(SPECIAL) for _ in range(3)], [rng.choice(SPECIAL) for _ in range(3)])
+
+
+# --- while time is slowed ---
+MASK_WIDTH = 64
+TURNED, SHARE, GUARD_OF_SHARE = 0x765FA0, 0x765FB0, 0x765F7C       # and after SHARE how fast it changes
+MOVE = "const bool still = angle == 0 && offset[0] == 0 && offset[1] == 0 && scale[0] == 1 && scale[1] == 1;"
+NAMED = OURS[OURS.index("    static constexpr ProgramNumber all[4]"):OURS.index("    return nullptr;\n}\nVertexProgram")]
+assert MOVE in OURS and "draw_bloom(*p->m_drawer, p->m_bloom_color, p->m_color_factor);" in OURS and 'note("tell"); ' in OURS
+OURS_DRIFT = OURS.replace(NAMED, """    static constexpr ProgramNumber all[6] = {{2, 13, 14, ""}, {2, 15, 16, ""}, {2, 17, 18, ""}, {2, 19, 19, ""}, {2, 20, 20, ""}, {2, 21, 21, ""}};
+    static constexpr const char* names[6] = {"uTex0Matrix", "uTex1Matrix", "uTex2Matrix", "uTex0Pivot", "uTex1Pivot", "uTex2Pivot"};
+    for (int i = 0; i < 6; ++i) if (std::string(names[i]) == name) return &all[i];
+""").replace(MOVE, """note("move %08X, %08X %08X, %08X %08X", shown(angle), shown(offset[0]), shown(offset[1]), shown(scale[0]), shown(scale[1]));
+    const bool still = false;""").replace('note("tell"); ', """
+    const auto& now = g_picture_effects.m_drift;
+    note("tell, turned %08X share %08X %08X", shown(now.turned), shown(now.share), shown(now.share_speed)); """).replace(
+    "g_picture_effects.draw_bloom(*p->m_drawer, p->m_bloom_color, p->m_color_factor);", """g_picture_effects.m_drift = {at[0], at[1], at[2]};
+    g_picture_effects.draw_phase_drift(*p->m_drawer);""").replace("uint32_t, const void*) {\n    Shaders all;", "uint32_t, const void*, const float* at) {\n    Shaders all;\n    asked_for = \"pp_maskedmixer\";")
+
+
+def lay_out_drift(calls, _case):
+    stands = calls.reg("r3")
+    lay_out_mixer(calls, 0x83C, 0x006E898C, 3, (13, 2), (15, 2), (17, 2), (19, 1), (20, 1), (21, 1))
+    calls.write(GUARD_OF_SHARE, 1)                # its first value is the case's
+    calls.write(TURNED, calls.word(stands))
+    calls.write(SHARE, calls.word(stands + 4), calls.word(stands + 8))
+
+
+def move(calls):
+    """0x001B46B4 is compared in its own test."""
+    at = [calls.reg("s0"), *(calls.word(calls.reg(r) + 4 * i) for r in ("r1", "r2") for i in (0, 1))]
+    calls.note(f"move {at[0]:08X}, {at[1]:08X} {at[2]:08X}, {at[3]:08X} {at[4]:08X}")
+    calls.write(calls.reg("r0"), 0x40E00000, 0, 0, 0, 0, 0x40E00000, 0, 0)
+    return calls.reg("r0")
+
+
+class Kept(Calls):
+    """What it keeps for the next time lies in the game's data, as do its constants, which it makes anew in each case. The first is compared at tell_drift, the others as they are used."""
+    def attach(self, original):
+        super().attach(original)
+        self.written = original._written
+
+    OWN = ((TURNED, TURNED + 4), (SHARE, SHARE + 8), (0x766008, 0x766038), (0x7C2EC8, 0x7C2EE8))
+
+    def forget(self):
+        self.written[:] = [(at, size) for at, size in self.written if not any(start <= at < end for start, end in self.OWN)]
+
+
+def tell_drift(calls):
+    calls.note(f"tell, turned {calls.word(TURNED):08X} share {calls.word(SHARE):08X} {calls.word(SHARE + 4):08X}")
+    calls.forget()
+    return calls.given("tell")
+
+
+def drift_rows(calls):
+    """What is turned about has two numbers. The original hands on the two behind them in its data as well, which the program doesn't read."""
+    if calls.byte(calls.reg("r1") + 2) >= 19:
+        calls.note(f"rows {calls.byte(calls.reg('r1') + 2)} {calls.word(calls.reg('r3')):08X} {calls.word(calls.reg('r3') + 4):08X} 00000000 00000000")
+        return 0
+    return set_rows(calls)
+
+
+def drift_texture(unit):
+    def step(calls):
+        got = calls.reg("r0")
+        calls.note(f"texture {unit} {256 if got == TEXTURES else calls.word(got + 0x10) & 0xFFFF}")
+        return 0
+    return step
+
+
+DRIFT = {**BLOOM, 0x1B46B4: move, 0x1B4DB8: drift_rows, 0x5497F8: tell_drift, 0x307608: lambda calls: 1, 0x54A51C: drift_texture(0), 0x54A5DC: drift_texture(1), 0x54A69C: drift_texture(2),
+         0x54AAC0: unit_setting(2, "magnify"), 0x54AB18: unit_setting(2, "minify")}
+
+
+@differential(0x00590140, takes=["pointer", "u32", "u32", "pointer"], returns="void", sources=SOURCES, additions=[Kept(DRIFT, at=0x00590140, before=lay_out_drift)], glue="""
+#include "game/graphics/drawer.h"
+namespace msr {
+struct WorldGiven {
+    static constexpr uint32_t k3dsSize = 0xAEC;
+    game::Drawer* m_drawer;      // +0x4C
+    uint32_t m_picture_view[6];  // +0x6C
+    // +0x83C not kept, 640 bytes: the mixer, which the test lays out
+};
+}
+""" + OURS_DRIFT)
+def draw_phase_drift_00590140(rng):
+    def case(turned, share, speed, delta, tell=1):
+        number = lambda place: Object("ProgramNumber", m_kind=2, m_place=place, m_last=place)
+        drawer = Object("Drawer", m_numbers=dict(m_flat_place=number(25), m_flat_info=number(29)), m_view_width=400.0, m_view_height=240.0, m_flat=rng.getrandbits(1), m_look=rng.randrange(-1, 4), m_camera=None,
+                        m_material=None, m_mask=Object("Texture", m_width=MASK_WIDTH, m_height=64))
+        shader = Object("Shader", m_number=8)
+        return Case(Object("WorldGiven", m_drawer=drawer, m_picture_view=[0, 0, 400, 240, 0, ONE]), 0, 0, Block(struct.pack("<3I", of(turned), of(share), of(speed))),
+                    uses=[Global("g_drawer", value=drawer), Global("g_shaders", value=Object("ShadersStandIn", m_current=shader, m_found=shader)), Global("g_clock", value=Object("GameClock", m_delta=delta))],
+                    answers={"tell": [tell]})
+    yield case(0.0, 0.7, 0.05, 1 / 30)
+    yield case(0.0, 0.7, 0.05, 1 / 30, 0)
+    for share, speed in ((0.7999, 0.05), (0.8, 0.05), (0.7001, -0.05), (0.7, -0.05), (0.75, -0.05)):
+        yield case(rng.uniform(0, 7), share, speed, 1 / 30)
+    for share in (0.8, 0.7):   # right at a limit, and it stays there
+        for speed in (0.05, -0.05):
+            yield case(1.0, share, speed, 0.0)
+    for _ in range(60):
+        yield case(rng.uniform(0, 100), rng.uniform(0.65, 0.85), rng.choice((0.05, -0.05)), rng.choice((1 / 30, 1 / 60, 0.0, 1.0, 5.0)))
+    for _ in range(30):
+        yield case(*(rng.choice(SPECIAL) for _ in range(4)))

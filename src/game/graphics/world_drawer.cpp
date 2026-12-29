@@ -77,6 +77,7 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
     draw_world(drawer, *m_camera, view, m_lights, m_drawn.begin(), m_drawn.size());
 
     if (m_effects_on && m_bloom_on) g_picture_effects.draw_bloom(drawer, m_bloom_color, m_color_factor);
+    if (m_effects_on && m_phase_drift_on) g_picture_effects.draw_phase_drift(drawer);
     drawer.m_fog = false;
     m_camera = nullptr;
 }

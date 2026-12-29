@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/picture_effects.h"
 #include "game/menus/placement.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
@@ -29,6 +30,8 @@ const StringId& sound_of_it() { static const StringId kIt("actors/samus/ener_tim
 
 }  // namespace
 
+void show_drift(bool shown) { choose_picture_effect(shown ? PictureEffect::kPhaseDrift : PictureEffect::kBloom); }
+
 constinit CClass CPhaseDisplacementComponent::s_class = a_class<CPhaseDisplacementComponent, CComponent>("CPhaseDisplacementComponent");
 
 void CPhaseDisplacementComponent::declare(Declare<CPhaseDisplacementComponent>& d) {
@@ -46,6 +49,7 @@ void CPhaseDisplacementComponent::begin() {
     m_sounds = {.now = 1, .from = 1, .to = m_pitch, .whole = 0.2f};
     g_time_speed = m_speed.now;
     set_pitch_of_sounds(m_sounds.now);
+    show_drift(true);
 }
 
 void CPhaseDisplacementComponent::Change::step(float delta) {
@@ -68,6 +72,7 @@ void CPhaseDisplacementComponent::go_on(float delta) {
 void CPhaseDisplacementComponent::end() {
     set_pitch_of_sounds(1);
     g_time_speed = 1;
+    show_drift(false);
 }
 
 bool CPhaseDisplacementComponent::is_as_slow_as_it_gets() const {

@@ -106,7 +106,7 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 
 ## Left out
 
-- **What is seen of the Phase Drift.** The number of the pass over the finished picture is set to 2 (0x12B8B4, "PP_ENABLED" and "PP_TYPE", 0x13D944; the world's drawer hears of it at 0x590788). That pass (0x590140) makes the picture smaller, blurs it, and mixes both through a moving mask, by the shader "pp_maskedmixer"; type 1 is the bloom (0x58FEF8). And a model over the whole screen, "fsclock", which her part makes (0x4035CC) and fades from white in 0.2 seconds (0x403E9C); it goes away while the menu is open (0x271724).
+- **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. Not checked in the emulator. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
 - **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
 
 - **A Metroid's scream** in the distance, now and then while the blocks are shown (0x4A48E0). It draws a random number, which ours doesn't.

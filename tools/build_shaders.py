@@ -14,7 +14,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "src/platform/gfx/shaders"
 OUT = ROOT / "src/platform/gfx/built_shaders.cpp"
-SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "textured_vertex": "vs_6_0", "standard_vertex": "vs_6_0", "prop_vertex": "vs_6_0", "reflecting_vertex": "vs_6_0",
+SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "masked_mixing_vertex": "vs_6_0", "textured_vertex": "vs_6_0", "standard_vertex": "vs_6_0", "prop_vertex": "vs_6_0", "reflecting_vertex": "vs_6_0",
            "plain_vertex": "vs_6_0", "flowing_vertex": "vs_6_0", "effect_vertex": "vs_6_0",
            "colored_vertex": "vs_6_0", "skylit_vertex": "vs_6_0", "shell_vertex": "vs_6_0", "core_vertex": "vs_6_0", "effect_pair_vertex": "vs_6_0",
            "still_vertex": "vs_6_0", "character_vertex": "vs_6_0", "mirror_vertex": "vs_6_0", "shield_vertex": "vs_6_0", "screened_vertex": "vs_6_0",

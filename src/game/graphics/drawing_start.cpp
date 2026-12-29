@@ -37,6 +37,8 @@ void start_drawer(Drawer& drawer, file::Registry& devices, resource::ResourceMan
     g_small_items = new SmallItemPool;
     g_small_items->reset();
     set_flat(drawer, false, true);
+    drawer.m_mask_file = resources.load(StringId("system/engine/postprocess/textures/tex00.bctex"), resource::Group::Graphics, 3);
+    drawer.m_mask = texture_of(drawer.m_mask_file);
     make_home_sign(drawer, resources);
 }
 
@@ -46,6 +48,9 @@ void end_drawer(Drawer& drawer) {
     g_shader_list->resources().give_back(drawer.m_home_sign_file);
     drawer.m_home_sign_file = nullptr;
     drawer.m_home_sign_texture = nullptr;
+    g_shader_list->resources().give_back(drawer.m_mask_file);
+    drawer.m_mask_file = nullptr;
+    drawer.m_mask = nullptr;
     delete g_small_items;
     g_small_items = nullptr;
     delete g_large_items;

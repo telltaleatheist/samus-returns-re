@@ -504,6 +504,30 @@ void copies_of_the_picture() {
             const uint8_t* const pixel = &got.rgba[size_t((y * got.width + x) * 4)];
             expect("a copy laid over the picture", x, got, x, y, {wanted, wanted, wanted, pixel[3]}, 1);
         }
+
+    // The other program moves all three. Each in turn is turned by half about the picture's middle, the others lie as they are.
+    CHECK(renderer.copy_picture({nullptr, &names[0], kWidths, kHeights}));
+    for (int turned = 0; turned < 3; ++turned) {
+        for (int unit = 0; unit < 3; ++unit) {
+            s.textures[unit] = {};
+            s.textures[unit].texels = &names[0];
+            s.textures[unit].width = kWidths, s.textures[unit].height = kHeights;
+            s.textures[unit].kind = uint8_t(unit);
+            const float way = unit == turned ? -1.0f : 1.0f;
+            auto& across = s.numbers.rows[13 + 2 * unit], &down = s.numbers.rows[14 + 2 * unit], &middle = s.numbers.rows[19 + unit];
+            across[0] = down[1] = way, across[1] = across[2] = across[3] = down[0] = down[2] = down[3] = 0;
+            middle[0] = 120.0f / kWidths, middle[1] = float(kLength) / 2 / kHeights;
+        }
+        s.stages[0].combine[0] = 0, s.stages[0].color_sources[0] = uint8_t(3 + turned);
+        s.changed = ~0u;
+        renderer.draw(s, part.draw(s, "pp_maskedmixer_ctr"));
+        const Image now = read(drawn);
+        for (int y = 0; y < kLength; y += 5)
+            for (int x = 0; x < SettingsRenderer::kAcross; ++x) {
+                const uint8_t* const from = &got.rgba[size_t(((kLength - 1 - y) * got.width + SettingsRenderer::kAcross - 1 - x) * 4)];
+                expect("a picture turned by half, by unit", turned, now, x, y, {from[0], from[1], from[2], now.rgba[size_t((y * now.width + x) * 4) + 3]}, 1);
+            }
+    }
     CHECK(renderer.failed() == 0);
 }
 

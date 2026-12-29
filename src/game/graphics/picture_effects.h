@@ -23,9 +23,19 @@ class PictureEffects {
 
     // Bright things glow: a small copy of the picture is added to it. False: it stays as it is. @ 0x0058FEF8
     bool draw_bloom(Drawer& drawer, const Vector3& color, const Vector3& factor);
+    // While time is slowed: all is violet and darker toward the edges, with a second, larger picture in it, by a mask that turns. @ 0x00590140
+    bool draw_phase_drift(Drawer& drawer);
+
+    // How the last one stood when it ended, and the next goes on.
+    struct Drift {
+        float turned = 0;             // @ 0x00765FA0, the mask, in radians
+        float share = 0.7f;           // @ 0x00765FB0, how much is left of the picture's own color; the rest is violet
+        float share_speed = 0.05f;    // @ 0x00765FB4, a second
+    } m_drift;
 
  private:
     Shader* mixer_ = nullptr;         // pp_mixer
+    Shader* masked_ = nullptr;        // pp_maskedmixer
     ScreenPicture* shape_ = nullptr;  // what is drawn: one of the drawer's in the original
 };
 extern PictureEffects g_picture_effects;

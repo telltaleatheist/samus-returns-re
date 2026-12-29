@@ -45,6 +45,7 @@ constexpr ProgramFacts kPrograms[] = {
     {nullptr, 0b111, false, false},
     {"flat_vertex", 0b111, false, false},
     {"mixing_vertex", 0b111, false, false},
+    {"masked_mixing_vertex", 0b111, false, false},
     {"textured_vertex", kNoColor, true, true},
     {"standard_vertex", kNoColor, true, true},
     {"prop_vertex", kNoColor, true, true},
@@ -78,6 +79,7 @@ constexpr struct {
 } kNames[] = {
     {Program::kFlat, {"shader_hud"}},
     {Program::kMixing, {"pp_mixer"}},
+    {Program::kMaskedMixing, {"pp_maskedmixer"}},
     {Program::kTextured, {"mp_texmtl00", "mp_texadditivemtl00"}},
     {Program::kStandard, {"mp_standardmtl00", "mp_standardemmtl00", "mp_standardtelemtl00"}},
     {Program::kProp, {"mp_standardpropmtl00"}},

@@ -6,6 +6,9 @@
 
 namespace msr::game {
 
+// What is seen while time is slowed, or the bloom again. @ 0x00403E9C, less the model that no one sees (docs/abilities.md)
+void show_drift(bool shown);
+
 // Her part "PHASEDISPLACEMENT", which has how slowly time goes and how low all sounds are. vtable 0x006DC7F8
 class CPhaseDisplacementComponent : public CComponent {
  public:
@@ -33,7 +36,7 @@ class CPhaseDisplacementComponent : public CComponent {
     float m_pitch = 0.7f;                            // +0x34, of all sounds but those that keep theirs
     Change m_speed;                                  // +0x38; over no time at all, so it is there at once
     Change m_sounds;                                 // +0x4C
-    // +0x60 not kept, 4 bytes: the picture over the screen
+    // +0x60 not kept, 4 bytes: "fsclock", a model that is made and never shown (0x004035CC)
 };
 
 // Vtable 0x006D9BD0, class record 0x0077B060.

@@ -178,8 +178,8 @@ Not looked at: a setting that lights both sides of a surface (`C3D_LightTwoSideD
 
 ## The game's vertex programs
 
-Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, 24 are here: `shader_hud_ctr` (pictures and text),
-`pp_mixer_ctr` (the effects over the scene), and 22 for materials. Everything the first two draw is flat, at depth `DepthRange::offset`.
+Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, 25 are here: `shader_hud_ctr` (pictures and text),
+`pp_mixer_ctr` and `pp_maskedmixer_ctr` (the effects over the scene), and 22 for materials. Everything the first three draw is flat, at depth `DepthRange::offset`.
 
 **Which materials have one.** The player's 4,085 models have 5,773 materials with 41 shaders, and these have 21 programs, as some have the same one, instruction for instruction (counted 2026-12-25).
 Instructions are those after the start that all share. Nine more material shaders are on no model. Six of them have one of these programs too: `mp_standardtelemtl00` that of `mp_standardmtl00`, `mp_causticsmtl00`,
@@ -250,7 +250,7 @@ Built ahead for all three systems and kept in the repository as `built_shaders.c
 ### The same place in every program
 
 A material that lies over a model (docs/effects.md) is drawn by another vertex program than the model's own, and then only where the depth is exactly the same. A shader compiler may join a multiplication and an addition in one
-program and not in the other, and the last bit differs: the model would be speckled, flicker or not be seen. So all 25 vertex programs are held to the same steps:
+program and not in the other, and the last bit differs: the model would be speckled, flicker or not be seen. So all 26 vertex programs are held to the same steps:
 
 - **In the source:** every step toward the place is `precise`, and dot products on the way are written out (`along`), since a mark on a dot product doesn't say how it is added up. The place itself carries `[[vk::ext_decorate(18)]]`,
   SPIR-V's Invariant. `precise` alone doesn't put that there. A value handed to a function as an argument can lose its mark, so it is named first.

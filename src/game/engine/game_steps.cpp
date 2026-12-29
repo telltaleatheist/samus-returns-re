@@ -24,6 +24,7 @@
 #include "game/world/flying_drops.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/phase_drift.h"
 #include "game/world/player_info.h"
 #include "game/world/sound_there.h"
 
@@ -167,7 +168,7 @@ bool time_is_displaced() {
     const CEntity* const player = g_time_speed != 1.0f ? game_entities().m_player.get() : nullptr;
     return player && player->part(kPart);
 }
-void show_displaced_time(bool) {}
+void show_displaced_time(bool shown) { show_drift(shown); }
 void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {
     if (g_frame_drawing) g_frame_drawing->m_speed = 1;

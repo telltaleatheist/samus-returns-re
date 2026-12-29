@@ -193,7 +193,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 **What isn't ported of it:**
 
-- **The picture between.** The original draws the world into a picture of its own, puts its effects on that and then puts it on the screen (0x590898). Ours draws straight to the screen and puts the effects on what is there: "The finished picture". Of its two effects, that of the Phase Drift (0x590140) is missing.
+- **The picture between.** The original draws the world into a picture of its own, puts its effects on that and then puts it on the screen (0x590898). Ours draws straight to the screen and puts the effects on what is there: "The finished picture".
 - **Models with a stencil number**, which are drawn before all others.
 - **Other kinds of item:** 0x20 and 0x1000 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
@@ -223,6 +223,21 @@ Samus dies it is 0, from where only she is left to be seen, and afterwards what 
 
 **Checked:** each setting, number and draw against 0x58FEF8, in order (`draw_bloom`); which effect is on against 0x590788 and 0x12B8B4; the copies and the sum on the graphics card against values worked out (`settings_renderer`, within 1 of 255); the
 title beside the emulator's by eye: the same colors. The emulator shows the small copy in blocks of 8 by 8 there, though the game asks for it smoothly. What a console shows is not checked.
+
+#### While time is slowed
+
+In the Phase Drift the world is violet and darker toward its edges, and a second picture of it, a little larger, shows through (0x590140; ours: `draw_phase_drift`). It is drawn after the bloom, so the glow is in it.
+
+- The shader `pp_maskedmixer` mixes the picture with itself: as it is, and made larger by 3 in 100 about its middle. A mask, a small picture of the game's own that is loaded with the drawer (0x13E8CC), says how much of each is seen where.
+- The mask turns by half a radian a second of the game's clock. The violet swings between 20 and 30 in 100, at 5 in 100 a second. Both go on from where the last drift ended.
+- It begins and ends at once, with the part that slows time (0x403E14, 0x403DB4). While the menu is open it is off (0x271724).
+- Its switch for smaller, blurred copies is the bloom's (0x765F54): off, so it has none.
+- The player's switch for the bloom (`[video] bloom`) doesn't turn it off.
+
+In the wide view the mask and the larger picture have their middle in that view's, so that nothing lies askew. With 3D on, the original does all this once for each eye, and mask and violet go twice as fast; ours has no 3D.
+
+**Checked:** each setting, number and draw against 0x590140, in order, with how far mask and violet have gone (`draw_phase_drift`); the shader's three moved pictures on the graphics card (`settings_renderer`); when it is chosen against the original
+(`phase_drift`). Looked at in play in Area 6, before, in and after a drift, in the 3DS's view and the wide one. Not checked: the emulator or a console beside it. Not tried: Vulkan and Direct3D 12. The fourth constant color, which no stage reads, is a default in the original and black in ours.
 
 **Cost:** 0.3 to 0.8 ms a frame on an M1 Ultra (Metal), of which 0.2 ms to hand the work over. It is the same in a window of 1280 by 720 and in 4K, as the screens keep the console's size until they are put together.
 
