@@ -1,6 +1,6 @@
 # From the second elevator to the third: Area 2
 
-What Area 2 asks of Samus from the elevator that brings her out of Area 1 to the one that takes her down to `s030_area3`, in order, and which of the original's code does it. The page before this one is [area1.md](area1.md).
+What Area 2 asks of Samus from the elevator that brings her out of Area 1 to the one that takes her down to `s030_area3`, in order, and which of the original's code does it. The page before this one is [area1.md](area1.md). The next one is [area3.md](area3.md).
 
 The area is three levels: `s028_area2c`, with both elevators and the seal; `s020_area2`, the great hall and the shafts under it; `s025_area2b`, the hot caves. She goes through them in that order, and back to the first one's seal.
 
