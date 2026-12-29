@@ -31,6 +31,7 @@ program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
 program("autrack_in_play", target="autrack_in_play_probe", needs=["MSR_DUMP"])
 program("ramulken_in_play", target="ramulken_in_play_probe", needs=["MSR_DUMP"])
+program("bees_in_play", target="bees_in_play_probe", needs=["MSR_DUMP"])
 program("moto_in_play", target="moto_in_play_probe", needs=["MSR_DUMP"])
 program("chute_leech_in_play", target="chute_leech_in_play_probe", needs=["MSR_DUMP"])
 program("spider_ball_in_play", target="spider_ball_in_play_probe", needs=["MSR_DUMP"])
@@ -294,6 +295,8 @@ program("fleech_swarm", target="fleech_swarm_probe", script="tests/world/fleech_
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("swarm_controller", target="swarm_controller_probe", script="tests/world/swarm_controller.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/picture_pool.py"])
+program("bee_swarm", target="swarm_controller_probe", script="tests/world/bee_swarm.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/picture_pool.py", "tests/world/swarm_controller.py"])
 program("armor_shocks", target="armor_shocks_probe", script="tests/world/armor_shocks.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("lightning_armor", target="lightning_armor_probe", script="tests/world/lightning_armor.py", needs=["MSR_CODE_BIN"],

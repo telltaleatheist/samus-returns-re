@@ -395,6 +395,7 @@ add_library(msr_game STATIC
   src/game/combat/met.cpp
   src/game/world/billboard_component.cpp
   src/game/world/billboard_parts.cpp
+  src/game/world/bee_swarm.cpp
   src/game/world/swarm_attack.cpp
   src/game/world/swarm_controller.cpp
   src/game/world/dummy_movement.cpp
@@ -914,6 +915,9 @@ target_include_directories(gravitt_in_play_probe PRIVATE tests/graphics)
 add_executable(ramulken_in_play_probe EXCLUDE_FROM_ALL tests/world/ramulken_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ramulken_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ramulken_in_play_probe PRIVATE tests/graphics)
+add_executable(bees_in_play_probe EXCLUDE_FROM_ALL tests/world/bees_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(bees_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(bees_in_play_probe PRIVATE tests/graphics)
 add_executable(moto_in_play_probe EXCLUDE_FROM_ALL tests/world/moto_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(moto_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(moto_in_play_probe PRIVATE tests/graphics)

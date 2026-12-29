@@ -31,6 +31,7 @@
 #include "game/world/frozen_component.h"
 #include "game/world/grab_component.h"
 #include "game/world/electric_mine_movement.h"
+#include "game/world/bee_swarm.h"
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/billboard_component.h"
 #include "game/world/bomb_fan.h"
@@ -262,6 +263,12 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassFlockingSwarmControllerComponent*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->m_reach, int32_t(p->m_turns), p->m_turn_speed, p->m_cohesion, p->m_separation, p->m_separation_factor, p->m_to_target, p->m_containment, p->m_sharp_turns);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassBeeSwarmControllerComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_joined_within, p->m_attack_way, p->m_attacks_within, p->m_dives, p->m_between_attacks, p->m_apart, p->m_apart_attacking, p->m_joins_within, p->m_rises, p->m_prepares_for, p->m_attack_speed);
+        show(p->m_attack_color.x, p->m_attack_color.y, p->m_attack_color.z, p->m_attack_alpha, p->m_color_comes_in, p->m_color_goes_in, p->m_most_attacking, p->m_first_attack_sound, p->m_last_attack_sound);
+        show(p->m_attack_sound, p->m_prepares_sound);
     }
     if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {

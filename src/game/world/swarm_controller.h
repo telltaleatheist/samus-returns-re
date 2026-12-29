@@ -60,8 +60,7 @@ class CCharClassFlockingSwarmControllerComponent : public CCharClassSwarmControl
     bool m_sharp_turns = false;                      // +0xF4
 };
 
-// The swarm that all kinds derive from. By itself it stays where it is. vtable 0x006DAB34. Left out: +0x40, for a time four answers of where Samus is, seen from the paths
-// (0x003E2D2C, 0x003E2FA4), which only the bees ask for.
+// The swarm that all kinds derive from. By itself it stays where it is. vtable 0x006DAB34.
 class CSwarmControllerComponent : public CComponent {
  public:
     struct Group {
@@ -98,6 +97,7 @@ class CSwarmControllerComponent : public CComponent {
     const LevelPath* m_attack_path = nullptr;        // +0x34
     const LevelPath* m_idle_path = nullptr;          // +0x38
     CBillboardComponent* m_billboards = nullptr;     // +0x3C, a handle there
+    // +0x40 not kept, 4 bytes: whether the bees may attack, which they ask once in a step (0x003E2D2C, 0x003E2FA4)
     std::vector<Group> m_groups;                     // +0x44
     // +0x5C not kept, 4 bytes: its settings once more
     uint8_t m_groups_left = 0;                       // +0x60
@@ -115,10 +115,11 @@ class CSwarmControllerComponent : public CComponent {
     virtual bool begins_to_wait(int32_t /*group*/) const { return false; }   // vtable +0x98. @ 0x003E419C, 0x0043B290
     virtual void wait(float /*delta*/, int32_t /*group*/) {}         // vtable +0x9C. @ 0x003E120C, 0x00439A60
     virtual void came_to_wait(int32_t /*group*/) {}                  // vtable +0xA0. @ 0x003E20AC
+    virtual void no_longer_waits(int32_t /*group*/) {}               // vtable +0xA4. @ 0x003E1438
     virtual void group_died(int32_t /*group*/) {}                    // vtable +0xA8. @ 0x003E24D4
     virtual void arrived(int32_t /*group*/) {}                       // vtable +0xB4. @ 0x003E30B8
     virtual float speed_of(int32_t /*group*/) const { return 0; }    // vtable +0xB8. @ 0x003E22D4
-    virtual Vector3 target_of(int32_t /*group*/) const { return {0, 0, 0}; }   // vtable +0xBC. @ 0x003E2D18
+    virtual Vector3 target_of(int32_t /*group*/) { return {0, 0, 0}; }   // vtable +0xBC. @ 0x003E2D18
 
  private:
     struct Found {                                   // a creature, and where the line of a shot comes nearest to it
@@ -139,6 +140,11 @@ class CSwarmControllerComponent : public CComponent {
     void kill(PooledPicture& picture, size_t which, Hit& hit);       // @ 0x003E1CFC
     bool strip_ended(PooledPicture& picture, const PictureStrip& strip);   // @ 0x003E30BC
 };
+
+// Its creatures around its middle, so far off at most, by chance. @ 0x005C9F48, 0x005C4AC4
+void spread(BillboardGroup& group, float room);
+// A turn that is a little nearer to the wanted one, both of 255. In 0x00439A64, 0x00409014
+int32_t leaned(int32_t now, int32_t wanted);
 
 // The parabites. Their groups fly about a target, which goes along a path. vtable 0x006DF730
 class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
@@ -187,7 +193,6 @@ class CFlockingSwarmControllerComponent : public CSwarmControllerComponent {
     std::vector<Vector3> wishes(const std::vector<Vector3>& places) const;
     const CCharClassFlockingSwarmControllerComponent* flocks() const;    // its settings, +0x70 there
     Vector3 home() const;                                            // @ 0x005CA0C4
-    void spread(BillboardGroup& group) const;                        // its creatures, around its middle. @ 0x005C9F48
 };
 
 // The entity's part of that name, or null.

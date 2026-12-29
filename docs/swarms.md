@@ -1,6 +1,6 @@
 # Swarms: many small creatures that are one actor
 
-A swarm is one actor without a model. It is seen as groups of small flat pictures, each picture a creature with a life of its own. The parabites of Area 2 are the ones that are ported: ten groups of five. The bees use the same parts, with a controller of their own (`CBeeSwarmControllerComponent`, 0x78DA54), which isn't ported. The fleech swarm is none of these: [fleech-swarm.md](fleech-swarm.md).
+A swarm is one actor without a model. It is seen as groups of small flat pictures, each picture a creature with a life of its own. The parabites of Area 2 are ten groups of five, the bees of Area 3 fifteen. Both have the same parts, and the bees a controller of their own. The fleech swarm is none of these: [fleech-swarm.md](fleech-swarm.md).
 
 | part | what it does | ours |
 |---|---|---|
@@ -8,6 +8,7 @@ A swarm is one actor without a model. It is seen as groups of small flat picture
 | "COLLISION", `CBillboardCollisionComponent` | a round collider for each group | `billboard_parts.h` |
 | "LIFE", `CBillboardLifeComponent` | hands each hit to the group that is met | `billboard_parts.h` |
 | "CONTROLLER", `CSwarmControllerComponent`, `CFlockingSwarmControllerComponent` | where the groups go, who of them a hit reaches, how each and the whole end | `swarm_controller.h` |
+| the same for bees, `CBeeSwarmControllerComponent` | how they fly along their path, and attack | `bee_swarm.h` |
 | "ATTACK", `CSwarmAttackComponent` | its harm | `swarm_attack.h` |
 
 ## What is seen
@@ -61,15 +62,39 @@ How deep they are in the picture hardly counts. Only groups that are seen are as
 
 **The pictures turn** with it (0x439A64), by one number for a group, of 255 for a whole turn. By the kind `Inclinate` they lean a little as they fly to the left or right, one step at a time, and with `Raw` they look where they fly.
 
+## How bees fly
+
+The level's script gives a swarm of bees a path to live on and, lower down, a path for its attacks; the point that made it may have a shape that they fight in. (A blob thrower's bees come out of it and go home to it. That part of the controller, from 0x40771C on, isn't ported.)
+
+**They fly in rows** (0x40DD2C, 0x40E240). A row has one group that leads, and each of the others flies behind the one before it, a set distance apart. All of a swarm begin as one row. Each group knows only the next, and the first of a row the last of it, so a row is a ring. How far apart they fly changes by 180 a second at most, when an attack begins or ends (0x40BE80).
+
+**Where the row goes.** With Samus where they fight, the middle of the whole swarm is to be over her, as far as their path goes. Where that is up the path is asked at two places only, on both sides (0x5C1778), and with a corner of the path before that the row flies to the corner first (0x40A54C). When she isn't there, they fly to the end of their path that is farthest from her, and wait. Without a shape it counts whether she is as far left or right as their path goes (0x40BA10).
+
+**When a group dies** (0x40AB68), the one behind it closes up. When it is the one that leads, the last of its row leads from then on, in an attack too.
+
+## How bees attack
+
+An attack begins (0x40BE80, 0x408EF0) when enough time has gone by since the last, she is between the two paths, and a group that is on the screen is near enough to her left or right. The swarm mustn't have to go more than 50 to its right to be over her; how far it is to its left isn't asked, as the number is compared with its sign. The nearest group begins it, and from then on leads its row.
+
+| phase | what they do |
+|---|---|
+| prepares | those next to the leader, more than an attack has, become a row of their own and stay. The others turn red, rise, and are heard. |
+| dives | they fly down from there, much faster, to a place under their own, and on to the path of the attack |
+| along the path | a set way along it to her side, and back from its end if it ends before |
+| returns | up to the path that they live on, as fast as ever |
+| joins | for what is left of that step along that path, and there it waits until all are as high as it; each row that they come near becomes one with theirs. Then the attack is over. |
+
+The leader is told a place that runs a little ahead of it, and in one step that goes through as many of the phases as it comes to (0x4086B0). Where a step ends one stretch, it goes on by too little: the original takes what is left of the step for what is left of the way.
+
 ## What a touch does
 
-Each group touches by itself, with its round collider, and hurts as often as it has creatures left: their damage times that number, up to the most that the settings allow (0x3A0BC4). A full group of parabites hurts five times as much as the last of one, and just comes to that most. The rest is as with any creature, [attacks.md](attacks.md): Samus is thrown back and can't be hurt for a while, so a second group doesn't count at once.
+Each group touches by itself, with its round collider, and hurts as often as it has creatures left: their damage times that number, up to the most that the settings allow (0x3A0BC4). A full group of parabites hurts five times as much as the last of one, and just comes to that most. With bees the whole row counts, not the group that touches her (0x40A790): so a touch by the full row does the most, and one by the last few less. The rest is as with any creature, [attacks.md](attacks.md): Samus is thrown back and can't be hurt for a while, so a second group doesn't count at once.
 
 **Her Lightning Armor** keeps it off for a part of the plain price. It strikes back along the line of the touch, from where she was met: a creature of that group on the line dies, with all around it. When none is on the line, nobody dies, and the touch costs all the same.
 
 ## What is heard
 
-One loop while more than a share of all is left, another while fewer are; and a sound for each hit, out of four files by chance. The number is drawn from 0 to 3, but the files have 1 to 4: every fourth hit asks for a file that isn't there, and the last file is never heard.
+One loop while more than a share of all is left, another while fewer are; and a sound for each hit, out of four files by chance. The number is drawn from 0 to 3, but the files have 1 to 4: every fourth hit asks for a file that isn't there, and the last file is never heard. The sound of the bees' dive is drawn out of three in the same way, but from the first, so there it is the third that is never heard (0x409580).
 
 ## What an electric blow costs
 
@@ -79,5 +104,7 @@ It asks the attack part for the name of its damage, which has its own price ([ab
 
 - `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. More than half of the swarms flock, about a target at rest or along a path. Stood in for: for the others, what other kinds of controllers have of their own (speed, target); and the effect.
 - `drops`: what a creature leaves. `melee_hits`: whom a blow strikes. `lightning_armor`: that a swarm that is kept off is told.
+- `bee_swarm`: a made-up swarm of bees beside the original's own controller, along drawn paths, after a Samus who walks about, hit now and then: all that `swarm_controller` compares, and the rows and the attack. Not compared: a shape to fight in that isn't polygons.
+- `bees_in_play`: Area 3's first swarm, from the end of its path to her, a whole attack with its harm, a beam, and its end, group by group. The test makes up the hits.
 - `parabites_in_play`: Area 2's first swarm, which flies about its rest, with her beams, her blows, a missile, their harm and her armor, until none is left; that her first hit sends them over her and back to rest.
 - Not compared by themselves: the lists of who a shot has met.

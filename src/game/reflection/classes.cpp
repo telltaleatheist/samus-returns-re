@@ -80,6 +80,7 @@
 #include "game/world/arachnus_shots.h"
 #include "game/world/area_components.h"
 #include "game/world/autrack_ai.h"
+#include "game/world/bee_swarm.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_parts.h"
 #include "game/world/bomb_fan.h"
@@ -489,9 +490,11 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAnimationComponent::s_class,
         &game::CAreaMusicComponent::s_class,
         &game::CAudioComponent::s_class,
+        &game::CBeeSwarmControllerComponent::s_class,
         &game::CBillboardCollisionComponent::s_class,
         &game::CBillboardComponent::s_class,
         &game::CBillboardLifeComponent::s_class,
+        &game::CCharClassBeeSwarmControllerComponent::s_class,
         &game::CCharClassBillboardComponent::s_class,
         &game::CCharClassFlockingSwarmControllerComponent::s_class,
         &game::CCharClassSwarmAttackComponent::s_class,

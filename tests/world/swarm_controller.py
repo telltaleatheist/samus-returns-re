@@ -28,6 +28,7 @@ SLOTS = {name: guest.RETURN + 0x9A0 + 4 * i for i, name in enumerate(("dies", "s
 BOMB, REST = 0xB0B0, 0xB0C0
 out, found, now = [], collections.Counter(), {}
 hexes = lambda numbers: "".join(f" {each:x}" for each in numbers)            # noqa: E731
+real_of = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
 floats = lambda first, count: [uc.reg_read(guest.arm.UC_ARM_REG_S0 + first + i) for i in range(count)]   # noqa: E731
 on_stack = lambda i: word(uc.reg_read(guest.arm.UC_ARM_REG_SP) + 4 * i)      # noqa: E731
 said = lambda at: guest.said(at)                                             # noqa: E731
@@ -156,14 +157,22 @@ STANDS = {
     SLOTS["group died"]: lambda: say(f"group {guest.arg(1)} died"), SLOTS["lines"]: lambda: word(guest.arg(0) + 4), SLOTS["line"]: lambda: word(word(guest.arg(0) + 8) + 4 * guest.arg(1)),
     SLOTS["places"]: lambda: word(guest.arg(0) + 4), SLOTS["place"]: lambda: word(word(guest.arg(0) + 8) + 4 * guest.arg(1)), SLOTS["point"]: lambda: guest.arg(0) + 4,
 }
-for at, its in STANDS.items():
+
+
+def stand_in(at, its):
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
+for at, its in STANDS.items():
+    stand_in(at, its)
+
+
 class Original:
+    renews, counts = 0x43A810, 0x3E24A0
+
     def __init__(self, seed, pictures, numbers, names, controller, lives, tunables, mode, place, drift):
         self.base = pool.Original()
         out.clear()
@@ -277,7 +286,7 @@ class Original:
         if what == "made":
             c(0x356960, self.pictures)
         elif what == "renew":
-            c(0x3568CC, self.pictures), c(0x43A810, self.controller)
+            c(0x3568CC, self.pictures), c(self.renews, self.controller)
         elif what == "on":
             c(0x357130, self.pictures)
         elif what == "off":
@@ -337,7 +346,7 @@ class Original:
             which = given[0]
             c(0x5B4FA0, self.collision, self.colliders[which] if which < len(self.colliders) else self.hers)
             number = uc.reg_read(guest.R[0])
-            c(0x3E24A0, self.controller, which - 1 & 0xFFFFFFFF)
+            c(self.counts, self.controller, which - 1 & 0xFFFFFFFF)
             say(f"number {number - (1 << 32) if number >> 31 else number} left {uc.reg_read(guest.R[0])}")
         return self.state()
 
@@ -368,16 +377,27 @@ class Original:
         c = self.controller
         for i in range(word(c + 0x48)):
             g = word(c + 0x44) + 0x2C * i
-            way = guest.words(word(c + 0x74) + 0xC * i, 3) if i < word(c + 0x78) else ()
-            lines.append(f"lives{hexes((byte(g), byte(g + 1), word(g + 0x28), *guest.words(g + 4, 3), *guest.words(word(g + 0x10), word(g + 0x14)), *way))}")
-        lines.append(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3), *guest.words(c + 0x90, 6), word(c + 0x8C), *guest.words(c + 0xA8, 5), word(word(c + 0xC8) + 8)))} {next((name for name, at in self.paths.items() if at == word(c + 0x144)), chr(45))}")
+            lines.append(f"lives{hexes((byte(g), byte(g + 1), word(g + 0x28), *guest.words(g + 4, 3), *guest.words(word(g + 0x10), word(g + 0x14)), *self.way_of(i)))}")
+        lines += self.leads(f"controller{hexes((byte(c + 0x60), *guest.words(c + 0x64, 3)))}")
         guest.call(0x103580 | 1)
         lines.append(f"drew {uc.reg_read(guest.R[0]):x}")
         return lines
 
+    def way_of(self, group):
+        c = self.controller
+        return guest.words(word(c + 0x74) + 0xC * group, 3) if group < word(c + 0x78) else ()
+
+    def leads(self, line):
+        """What the kind of controller has of its own."""
+        c = self.controller
+        return [f"{line}{hexes((*guest.words(c + 0x90, 6), word(c + 0x8C), *guest.words(c + 0xA8, 5), word(word(c + 0xC8) + 8)))} {next((name for name, at in self.paths.items() if at == word(c + 0x144)), chr(45))}"]
+
     def heard(self):
         its, use = guest.words(self.pictures + 0x5C, 2)
         return its and use and word(its) and word(its + 4) == use
+
+
+KINDS = [0x1, 0x1, 0x2, 0x2000, 0x4000, 0x8000, 0x4, 0x8, 0x10, 0x20, 0x40, 0x200, 0x400, 0x80000000, 0x80000000, 0x800, 0x14, 0]
 
 
 class Course:
@@ -412,19 +432,50 @@ class Course:
                 if line.startswith("hit") and state != now.get("goes") and state[0] == "2":
                     found["goes along a shape's path" if int(state[1][-1]) > 2 else "goes along its own path"] += 1
                 now["goes"] = state
-            if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "drew") or (what == "group" and each.endswith("died")):
+            if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "link", "bees", "drew") or (what == "group" and each.endswith("died")):
                 found["a group died" if what == "group" else what if what != "answer" else "answer " + each.split()[1]] += 1
         return expected
 
     def say(self, what, *given):
         return self.ask(" ".join([what, *(f"{each & 0xFFFFFFFF:x}" for each in given)]), *given)
 
+    def hit(self, what, groups, may_be=KINDS):
+        """At one of the creatures, or a little beside it."""
+        rng = self.rng
+        a, flag = rng.choice, lambda chance=0.5: int(rng.random() < chance)
+        some = lambda low, high: bits(rng.uniform(low, high))   # noqa: E731
+        value = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
+        state = self.theirs
+        first = word(state.group() + 8)
+        which = rng.randrange(word(state.group() + 4))
+        guest.call(0x5AA8C0, first + pool.PICTURE * which)
+        at = [value(each) for each in floats(0, 3)]
+        its = word(first + pool.PICTURE * which + 8)
+        group = (its - word(state.pictures + 0x38)) // 0x84 if its and flag(0.93) else rng.randrange(groups + 1)
+        beside = a((2, 10, 60, 300))
+        near = [each + rng.uniform(-beside, beside) for each in at[:2]] + [at[2]]
+        toward = [rng.uniform(-1, 1), rng.uniform(-1, 1), 0]
+        size = sum(each * each for each in toward) ** 0.5 or 1
+        toward = [each / size for each in toward]
+        from_ = [each - 80 * to for each, to in zip(near, toward)]
+        wide, high = rng.uniform(4, 60), rng.uniform(4, 60)
+        stands = [near[0] + rng.uniform(-90, 90), near[1] + rng.uniform(-60, 20), 0]
+        how = (1 if flag(0.95) else 0) | (2 if flag(0.93) else 0) | a((0, 4, 4, 8)) | a((0, 16, 16))
+        kinds = a(may_be)
+        if not how & 1:                            # the original reads through null
+            kinds &= ~(0x30 | 0x80000000)
+            how |= int(what != "hit")
+        self.say(what, some(1, 60) if flag(0.6) else bits(1000), kinds, group, how, *map(bits, from_), *map(bits, toward), a((0x20, 0x20, 0x28, 0)), flag(0.8), *map(bits, (near[0] - wide, near[1] - high, near[0] + wide, near[1] + high)),
+                   some(5, 60), *map(bits, stands), 0, bits(a((-1.5, 1.5)) + rng.uniform(-0.1, 0.1)), 0, some(20, 150))
+        found[f"{what} of kind {kinds:x}" if what == "hit" else f"{what} {how >> 4}"] += 1
+
 
 def text(value):
     return value.encode() + b"\0"
 
 
-def swarm(course, rng):
+def begin(course, rng, original):
+    """A new swarm, and whether it has any groups, how many, and where it is."""
     a, flag = rng.choice, lambda chance=0.5: int(rng.random() < chance)
     some = lambda low, high: bits(rng.uniform(low, high))   # noqa: E731
     value = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
@@ -452,9 +503,18 @@ def swarm(course, rng):
     tunables = [some(20, 90) for _ in range(5)]
     mode, place, drift = a((1, 2, 2, 2, 2, 3, 3, 4)), [some(-300, 300) for _ in range(3)], some(0.2, 1)
     seed = rng.randrange(1 << 32)
-    course.theirs = Original(seed, pictures, numbers, names, controller, lives, tunables, mode, place, drift)
+    course.theirs = original(seed, pictures, numbers, names, controller, lives, tunables, mode, place, drift)
     line = " ".join(["new", f"{seed:x}", (bytes(4) + pictures).hex(), *(f"{each:x}" for each in numbers), *names, (bytes(4) + controller).hex(), *(f"{each & 0xFFFFFFFF:x}" for each in (*lives, *tunables, mode, *place, drift))])
     course.ask(line)
+    return bool(all(numbers[i] for i in (0, 2, 5, 6)) and names[0] != "-"), groups, place
+
+
+def swarm(course, rng):
+    a, flag = rng.choice, lambda chance=0.5: int(rng.random() < chance)
+    some = lambda low, high: bits(rng.uniform(low, high))   # noqa: E731
+    value = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
+    begun = begin(course, rng, Original)
+    place = begun[2]
     now["following"] = 0
     flocks = flag(0.6)
     now["flocks"] = flocks
@@ -473,10 +533,7 @@ def swarm(course, rng):
                     corners[0] = [[some(300, 600) if right else some(-600, -300), some(300, 600) if up else some(-600, -300)] for right, up in ((0, 0), (1, 0), (1, 1), (0, 1))]
                 course.ask(" ".join(["shape", f"shape_{name}", f"{of_kind:x} {len(corners):x} {closed:x}", *(" ".join([f"{len(line):x}", *(f"{x:x}" for corner in line for x in corner)]) for line in corners)]), of_kind, corners, closed)
             course.ask(" ".join(["path", name, f"{kind:x}", f"{len(lines):x}", *(" ".join([f"{len(each):x}", *(f"{x:x}" for point in each for x in point)]) for each in lines)]), name, kind, lines)
-    return bool(all(numbers[i] for i in (0, 2, 5, 6)) and names[0] != "-"), groups, place
-
-
-KINDS = [0x1, 0x1, 0x2, 0x2000, 0x4000, 0x8000, 0x4, 0x8, 0x10, 0x20, 0x40, 0x200, 0x400, 0x80000000, 0x80000000, 0x800, 0x14, 0]
+    return begun
 
 
 def main():
@@ -485,32 +542,6 @@ def main():
     course, a, flag = Course(rng, ours), rng.choice, lambda chance=0.5: int(rng.random() < chance)
     some = lambda low, high: bits(rng.uniform(low, high))   # noqa: E731
     value = lambda number: struct.unpack("<f", struct.pack("<I", number))[0]   # noqa: E731
-
-    def hit(what, groups):
-        """At one of the creatures, or a little beside it."""
-        state = course.theirs
-        first = word(state.group() + 8)
-        which = rng.randrange(word(state.group() + 4))
-        guest.call(0x5AA8C0, first + pool.PICTURE * which)
-        at = [value(each) for each in floats(0, 3)]
-        its = word(first + pool.PICTURE * which + 8)
-        group = (its - word(state.pictures + 0x38)) // 0x84 if its and flag(0.93) else rng.randrange(groups + 1)
-        beside = a((2, 10, 60, 300))
-        near = [each + rng.uniform(-beside, beside) for each in at[:2]] + [at[2]]
-        toward = [rng.uniform(-1, 1), rng.uniform(-1, 1), 0]
-        size = sum(each * each for each in toward) ** 0.5 or 1
-        toward = [each / size for each in toward]
-        from_ = [each - 80 * to for each, to in zip(near, toward)]
-        wide, high = rng.uniform(4, 60), rng.uniform(4, 60)
-        stands = [near[0] + rng.uniform(-90, 90), near[1] + rng.uniform(-60, 20), 0]
-        how = (1 if flag(0.95) else 0) | (2 if flag(0.93) else 0) | a((0, 4, 4, 8)) | a((0, 16, 16))
-        kinds = a(KINDS)
-        if not how & 1:                            # the original reads through null
-            kinds &= ~(0x30 | 0x80000000)
-            how |= int(what != "hit")
-        course.say(what, some(1, 60) if flag(0.6) else bits(1000), kinds, group, how, *map(bits, from_), *map(bits, toward), a((0x20, 0x20, 0x28, 0)), flag(0.8), *map(bits, (near[0] - wide, near[1] - high, near[0] + wide, near[1] + high)),
-                   some(5, 60), *map(bits, stands), 0, bits(a((-1.5, 1.5)) + rng.uniform(-0.1, 0.1)), 0, some(20, 150))
-        found[f"{what} of kind {kinds:x}" if what == "hit" else f"{what} {how >> 4}"] += 1
 
     turns = int(os.environ.get("TURNS", 90))
     for _ in range(turns):
@@ -534,7 +565,7 @@ def main():
                 elif what == "numbers":
                     course.say(what, rng.randrange(groups + 2))
                 else:
-                    hit(what, groups)
+                    course.hit(what, groups)
             course.say(a(("away", "off")))
             course.say("off")
     ours.stdin.close()

@@ -478,6 +478,7 @@ void CFlockingSwarmControllerComponent::begin_places() {
     m_home = home();
     move_target(0);
     m_ways.resize(m_billboards->m_groups.size());
+    const float room = canonical(m_billboards->own()->m_group_radius - m_billboards->own()->m_radius);
     const auto near = [own](float middle) {
         const float reach = own->m_reach, by = canonical(-reach + canonical(chance() * canonical(reach + reach)));
         return canonical(middle + canonical(by * 0.8f));
@@ -488,15 +489,14 @@ void CFlockingSwarmControllerComponent::begin_places() {
         group.set_place({x, y, m_target.z});
         const Vector3 way = less(m_home, group.place());
         m_ways[i] = scaled(way, canonical(1.0f / canonical(canonical(std::sqrt(square_of(way))) + kShortest)));
-        spread(group);
+        spread(group, room);
     }
 }
 
-void CFlockingSwarmControllerComponent::spread(BillboardGroup& group) const {
+void spread(BillboardGroup& group, float room) {
     constexpr float kRound = 0x1.921fb6p+2f;
-    const CCharClassBillboardComponent& own = *m_billboards->own();
     if (group.m_pictures.empty()) return;
-    const float half = canonical(kRound / canonical(static_cast<float>(group.m_pictures.size()) * 2.0f)), room = canonical(own.m_group_radius - own.m_radius);
+    const float half = canonical(kRound / canonical(static_cast<float>(group.m_pictures.size()) * 2.0f));
     float at = canonical(chance() * kRound);
     for (PooledPicture* const each : group.m_pictures) {
         const float more_angle = canonical(-half + canonical(chance() * canonical(half + half)));
@@ -621,6 +621,11 @@ void CFlockingSwarmControllerComponent::lead(float delta) {
     }
 }
 
+int32_t leaned(int32_t now, int32_t wanted) {
+    if (now > wanted) return now + (now - wanted <= 128 ? -5 : 5);
+    return now + (wanted - now <= 128 ? 1 : -1);
+}
+
 void CFlockingSwarmControllerComponent::turn_creatures(float, int32_t which) {
     const auto* const own = flocks();
     if (!own || static_cast<size_t>(which) >= m_ways.size()) return;   // FIX (A): the original reads through null
@@ -634,8 +639,7 @@ void CFlockingSwarmControllerComponent::turn_creatures(float, int32_t which) {
             now = crt::to_s32(canonical((up ? canonical(1.0f - share) : share) * 255.0f));
         } else if (own->m_turns == Turns::kInclinate) {
             const int32_t lean = crt::to_s32(canonical(std::fabs(way.x) * 15.0f)), wanted = way.x > 0 ? 255 - lean : lean;
-            if (now > wanted) now += now - wanted <= 128 ? -5 : 5;
-            else now += wanted - now <= 128 ? 1 : -1;
+            now = leaned(now, wanted);
         }
     }
     turn = static_cast<uint8_t>(now % 255);

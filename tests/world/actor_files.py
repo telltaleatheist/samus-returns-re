@@ -41,7 +41,9 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassBillboardComponent", "CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent",
           "CCharClassSwarmAttackComponent", "CCharClassGlowflyAIComponent", "CCharClassGlowflyMovementComponent", "CCharClassGammaValveComponent",
           "CCharClassHornoadStrongerAIComponent", "CCharClassGravittAdamantAIComponent",
-          "CCharClassAutrackAIComponent", "CCharClassAutrackBlackAIComponent", "CCharClassRamulkenAIComponent"]
+          "CCharClassAutrackAIComponent", "CCharClassAutrackBlackAIComponent", "CCharClassRamulkenAIComponent",
+          "CCharClassBeeSwarmControllerComponent"]
+BEE_FIELDS = [*(("f", at) for at in (*range(0xD4, 0xF8, 4), 0xFC, 0x100, *range(0x104, 0x11C, 4), 0xF8, 0x120, 0x124)), ("s", 0x11C), ("s", 0x128)]
 AUTRACK_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x26C, 0x28C, 4)), ("t", 0x28C)]
 WALLFIRE_FIELDS = [("s", 0x124), *(("f", at) for at in range(0x128, 0x13C, 4))]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("b", 0x8C), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
@@ -240,10 +242,12 @@ def show_part(part):
             one = word(one + 0x6C)
     elif kind == "CCharClassSceneModelAnimationComponent":
         says += " " + name_at(part + 0x30) + "".join(f" {name_at(row)},{name_at(row + 4)}" for row in range(word(part + 0x34), word(part + 0x34) + 0xC * word(part + 0x38), 0xC))
-    elif kind in ("CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent"):
+    elif kind in ("CCharClassSwarmControllerComponent", "CCharClassFlockingSwarmControllerComponent", "CCharClassBeeSwarmControllerComponent"):
         says += hexed(part + 0x30, 8) + "".join(f" {word(part + at)}" + names_in(part + at + 4, word(part + at)) for at in (0x50, 0x7C, 0xA8))
         if kind == "CCharClassFlockingSwarmControllerComponent":
             says += hexed(part + 0xD4, 8) + f" {byte(part + 0xF4)}"
+        if kind == "CCharClassBeeSwarmControllerComponent":
+            says += "".join(" " + name_at(part + at) if letter == "s" else hexed(part + at, 1) for letter, at in BEE_FIELDS)
     elif kind == "CCharClassGammaValveComponent":
         pass                                             # nothing of its own
     elif kind in PORTED[10:]:

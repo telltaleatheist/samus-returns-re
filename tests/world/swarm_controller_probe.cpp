@@ -1,4 +1,4 @@
-// A swarm on the requests of tests/world/swarm_controller.py, which has the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, and a line with a dot.
+// A swarm on the requests of tests/world/swarm_controller.py or, with the argument "bees", of tests/world/bee_swarm.py, which have the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, and a line with a dot.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -23,6 +23,8 @@
 #include "game/reflection/class_table.h"
 #include "game/sound/game_sounds.h"
 #include "game/tunables/enemy_tunables.h"
+#include "game/graphics/screen_point.h"
+#include "game/world/bee_swarm.h"
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_group.h"
 #include "game/world/billboard_parts.h"
@@ -32,6 +34,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 #include "game/world/swarm_attack.h"
 #include "game/world/swarm_controller.h"
 
@@ -46,7 +49,8 @@ void say(const Vector3& of) { say(of.x), say(of.y), say(of.z); }
 void say(const Vector2& of) { say(of.x), say(of.y); }
 template <typename... T> void whole(T... each) { ((std::printf(" %x", static_cast<uint32_t>(each))), ...); }
 
-bool heard = false;
+bool heard = false, of_bees = false;
+float seen_from = 0;                                 // that far to the right the screen begins
 
 struct Life : CBillboardLifeComponent {
     void die(bool with_action, bool by_player) override { std::printf("dies %d %d\n", with_action, by_player); }
@@ -57,7 +61,7 @@ struct Hurts : CLifeComponent {
 struct Controller : CFlockingSwarmControllerComponent {
     using CSwarmControllerComponent::its;
     float speed_of(int32_t which) const override { return flocks ? CFlockingSwarmControllerComponent::speed_of(which) : speed; }   // one that does not flock has the way of going that other kinds give the base
-    Vector3 target_of(int32_t which) const override { return flocks || speed == 0 ? CFlockingSwarmControllerComponent::target_of(which) : target; }
+    Vector3 target_of(int32_t which) override { return flocks || speed == 0 ? CFlockingSwarmControllerComponent::target_of(which) : target; }
     HitResult hit(BillboardGroup& group, Hit& hit) override { return flocks ? CFlockingSwarmControllerComponent::hit(group, hit) : CSwarmControllerComponent::hit(group, hit); }
     void lead(float delta) override { if (flocks) CFlockingSwarmControllerComponent::lead(delta); }
     void turn_creatures(float delta, int32_t which) override { if (flocks) CFlockingSwarmControllerComponent::turn_creatures(delta, which); }
@@ -67,6 +71,9 @@ struct Controller : CFlockingSwarmControllerComponent {
     float speed = 0;
     Vector3 target{0, 0, 0};
 };
+struct Bees : CBeeSwarmControllerComponent {
+    using CSwarmControllerComponent::its;
+};
 struct Bomb : CBombMovement {};
 struct Other : CMovementComponent {
     const CClass* get_class() const override { return &CMovementComponent::s_class; }
@@ -74,11 +81,17 @@ struct Other : CMovementComponent {
 
 struct World {
     CCharClassBillboardComponent of_pictures;
-    CCharClassFlockingSwarmControllerComponent of_controller;
+    CCharClassFlockingSwarmControllerComponent of_flock;
+    CCharClassBeeSwarmControllerComponent of_swarm_of_bees;
+    CCharClassSwarmControllerComponent& of_controller = of_bees ? static_cast<CCharClassSwarmControllerComponent&>(of_swarm_of_bees) : of_flock;
     CCharClassComponent of_rest[3];
-    CEntity swarm, samus, by;
+    CEntity swarm, samus, by, maker;
     CBillboardComponent* pictures = new CBillboardComponent;
-    Controller* controller = new Controller;
+    Controller* flock = of_bees ? nullptr : new Controller;
+    Bees* bees = of_bees ? new Bees : nullptr;
+    CSwarmControllerComponent* controller = of_bees ? static_cast<CSwarmControllerComponent*>(bees) : flock;
+    CCharClassComponent of_point;
+    CSpawnPointComponent* point = new CSpawnPointComponent;
     CBillboardCollisionComponent* colliders = new CBillboardCollisionComponent;
     Life* life = new Life;
     CDropComponent* drops = new CDropComponent;
@@ -107,11 +120,18 @@ struct World {
         drops->m_usual.m_count = 0, drops->m_usual.m_aeion = 2, drops->m_usual.m_aeion_without_abilities = true;
         drops->m_usual.m_least_aeion = drops->m_usual.m_most_aeion = 1, drops->m_usual.m_least_big_aeion = drops->m_usual.m_most_big_aeion = 0;
         colliders->m_in_space = true;
+        of_point.name = StringId("SPAWNPOINT"), point->settings = &of_point, maker.name = StringId("its point"), maker.add(std::unique_ptr<CComponent>(point));
     }
 
     void say_moves(const MovementPlayer& m) {
         std::printf(" %s %s", m.m_next ? m.m_next->m_name.c_str() : "-", m.m_movement ? m.m_movement->m_name.c_str() : "-");
         say(m.m_usual_factor), whole(m.m_flags), say(m.m_time), say(m.m_factor), say(m.m_shift), say(m.m_size), whole(m.m_turn), say(m.m_alpha);
+    }
+    void say_bees() {
+        for (const auto& each : bees->m_links) std::printf("link"), whole(each.m_next, each.m_leads, each.m_count), say(each.m_wanted), say(each.m_now), say(each.m_speed), std::puts("");
+        const auto& a = bees->m_attack;
+        std::printf("bees"), whole(bees->m_attacks), say(bees->m_since_attack), whole(a.m_state, a.m_group), say(a.m_place), whole(a.m_node), say(a.m_left), whole(static_cast<uint8_t>(a.m_way)), say(a.m_to), whole(bees->m_rest);
+        say(bees->m_rest_place), whole(bees->m_chosen), say(bees->m_until_attack), say(bees->m_offset), whole(bees->m_she_is_out, bees->m_rows), std::puts("");
     }
     void say_state() {
         CBillboardComponent& b = *pictures;
@@ -141,15 +161,21 @@ struct World {
             const auto& circle = static_cast<const CircleShape&>(*row.m_collider->m_shape);
             say(circle.m_middle), say(circle.m_radius), std::puts("");
         }
-        Controller& c = *controller;
+        const CSwarmControllerComponent& c = *controller;
         for (size_t i = 0; i < c.m_groups.size(); ++i) {
             const auto& g = c.m_groups[i];
             std::printf("lives"), whole(g.m_waits, g.m_stays, g.m_left), say(g.m_speed);
             for (const float each : g.m_lives) say(each);
-            if (i < c.m_ways.size()) say(c.m_ways[i]);
+            if (flock && i < flock->m_ways.size()) say(flock->m_ways[i]);
             std::puts("");
         }
-        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds), say(c.m_home), say(c.m_target), say(c.m_seconds), whole(c.m_next), say(c.m_until_next), say(c.m_target_way), whole(c.m_goes), std::printf(" %s", c.m_attack_along ? c.m_attack_along->name.c_str() : "-"), std::puts("");
+        std::printf("controller"), whole(c.m_groups_left), say(c.m_creatures_per_drop), say(c.m_until_drop), whole(c.m_last_kinds);
+        if (flock) {
+            const Controller& f = *flock;
+            say(f.m_home), say(f.m_target), say(f.m_seconds), whole(f.m_next), say(f.m_until_next), say(f.m_target_way), whole(f.m_goes), std::printf(" %s", f.m_attack_along ? f.m_attack_along->name.c_str() : "-");
+        }
+        std::puts("");
+        if (bees) say_bees();
         std::printf("drew %x\n", static_cast<uint32_t>(crt::random()));
     }
 };
@@ -164,6 +190,8 @@ HeldBillboards* msr::game::hold_billboards(const StringId& texture, int32_t pass
     held->m_object.m_item->make_material();
     return held;
 }
+
+bool msr::game::is_on_screen(const Vector3& at) { return at.x >= seen_from; }
 
 namespace msr::game {
 
@@ -227,7 +255,8 @@ void leave_dna(const CEntity&, const StringId&, const Vector3&) {}
 
 }  // namespace msr::game
 
-int main() {
+int main(int count, char**) {
+    of_bees = count > 1;
     build_classes();
     crt::set_game_float_mode();
     g_game = new GameObject;
@@ -251,6 +280,7 @@ int main() {
         if (what == "new") {
             now = new World;                         // the last one stays: handles point to it
             heard = false;
+            if (of_bees) game_entities().m_player = EntityHandle(&now->samus);
             const uint32_t seed = next();
             CCharClassBillboardComponent& b = now->of_pictures;
             const auto of_pictures = data();
@@ -265,15 +295,16 @@ int main() {
                 words >> text;
                 *each = StringId(text == "-" ? "" : text.c_str());
             }
-            CCharClassFlockingSwarmControllerComponent& c = now->of_controller;
+            CCharClassSwarmControllerComponent& c = now->of_controller;
             const auto of_controller = data();
             data::FileReader lists({of_controller.data(), of_controller.size()});
             c.read_settings(lists);
-            c.m_life = real(), c.m_drops = int32_t(next()), c.m_reach = real();
+            c.m_life = real(), c.m_drops = int32_t(next()), now->of_flock.m_reach = real();
             CTunableSwarmDamage& numbers = CTunableSwarmDamage::s_tunable;
             for (float* const each : {&numbers.lightning_armor_impact_radius, &numbers.missile_collider_radius, &numbers.missile_splash_damage_radius, &numbers.super_missile_splash_damage_radius, &numbers.charged_impact_extra_radius})
                 *each = real();
-            now->controller->m_mode = CFlockingSwarmControllerComponent::Mode(next());
+            const auto mode = CFlockingSwarmControllerComponent::Mode(next());
+            if (now->flock) now->flock->m_mode = mode;
             now->swarm.place.put_at(three()), now->swarm.drift_factor = real();
             crt::seed_random(seed);
             std::puts("."), std::fflush(stdout);
@@ -297,7 +328,7 @@ int main() {
             if (kind == 0) w.controller->set_idle_path(name.c_str());
             if (kind == 1) w.controller->set_logic_path(name.c_str());
             if (kind == 2) w.controller->set_attack_path(name.c_str());
-            if (kind == 3) w.controller->add_shape_path(level.m_shapes.back().name.c_str(), name.c_str());
+            if (kind == 3) w.flock->add_shape_path(level.m_shapes.back().name.c_str(), name.c_str());
             std::puts("."), std::fflush(stdout);
             continue;
         } else if (what == "shape") {                // for the next path of an attack
@@ -320,10 +351,29 @@ int main() {
             std::puts("."), std::fflush(stdout);
             continue;
         } else if (what == "flocks") {
-            CCharClassFlockingSwarmControllerComponent& its = w.of_controller;
+            CCharClassFlockingSwarmControllerComponent& its = w.of_flock;
             its.m_speed = real(), its.m_turns = CCharClassFlockingSwarmControllerComponent::Turns(next());
             for (float* const each : {&its.m_turn_speed, &its.m_cohesion, &its.m_separation, &its.m_separation_factor, &its.m_to_target, &its.m_containment}) *each = real();
-            its.m_sharp_turns = next(), w.controller->flocks = true;
+            its.m_sharp_turns = next(), w.flock->flocks = true;
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "bees") {
+            CCharClassBeeSwarmControllerComponent& its = w.of_swarm_of_bees;
+            its.m_speed = real(), its.m_attack_offset = real();
+            for (float* const each : {&its.m_joined_within, &its.m_attack_way, &its.m_attacks_within, &its.m_dives, &its.m_between_attacks, &its.m_apart, &its.m_apart_attacking, &its.m_joins_within, &its.m_rises}) *each = real();
+            its.m_most_attacking = int32_t(next()), its.m_prepares_for = real(), its.m_attack_speed = real(), its.m_attack_color = three(), its.m_attack_alpha = real(), its.m_color_comes_in = real(), its.m_color_goes_in = real();
+            its.m_first_attack_sound = int32_t(next()), its.m_last_attack_sound = int32_t(next());
+            const uint32_t which = next();
+            its.m_attack_sound = StringId(which & 1 ? "dives_" : ""), its.m_prepares_sound = StringId(which & 2 ? "rises.wav" : "");
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "point") {                // that made it, and with 1 the last shape is where they fight
+            EntityTable& all = game_entities().m_stepped;
+            if (all.has(w.maker.name)) all.remove(w.maker.name);
+            all.add(w.maker.name, &w.maker);
+            const uint32_t fights = next();
+            w.swarm.made_by = StringId("its point"), w.maker.place.put_at(three());
+            if (fights) w.point->m_area = std::make_unique<Collider>(), w.point->m_area->m_shape = std::move(level.m_shapes.back().shape), level.m_shapes.pop_back();
             std::puts("."), std::fflush(stdout);
             continue;
         } else if (what == "made") {
@@ -344,7 +394,8 @@ int main() {
             game_entities().m_player = which & 1 ? EntityHandle(&w.samus) : EntityHandle();
             w.samus.place.put_at(three());
             if (which & 2) heard = false;            // it came to its end by itself
-            w.controller->speed = real(), w.controller->target = three();
+            if (w.flock) w.flock->speed = real(), w.flock->target = three();
+            else seen_from = real();
             b.step(delta), w.controller->step(delta), w.colliders->step(delta);
         } else if (what == "hit" || what == "armor" || what == "blow") {
             Hit hit;
