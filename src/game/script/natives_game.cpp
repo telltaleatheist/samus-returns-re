@@ -117,7 +117,7 @@ const std::vector<Native> kGameNatives = {
     {"GetPlayerBlackboardSectionName", 0x2444B8, player_section_name},
     {"GetTarget", 0x224D44},
     {"GetEntity", 0x224C84, entity},
-    {"GetBoss", 0x22283C},
+    {"GetBoss", 0x22283C, boss},
     {"GetEntityFromSpawnPoint", 0x23DB50, entity_from_spawn_point},
     {"GetEntities", 0x2279B0},
     {"GetEntityPosition", 0x232764},

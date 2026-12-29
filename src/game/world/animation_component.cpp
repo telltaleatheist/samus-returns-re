@@ -8,6 +8,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/model_in_pass.h"
@@ -17,6 +18,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
 #include "game/world/actor_class.h"
+#include "game/world/attack_component.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
@@ -133,6 +135,7 @@ void CAnimationComponent::set_default_loop(MemoryStream& given) {
 
 void CAnimationComponent::happened(int16_t kind, NamedValues& arguments) {
     static const StringId kRaw("Raw");               // all its parts know of it at once
+    if (kind == 20) return plays_another(arguments);
     if (kind != 147) return;
     bool raw = false;
     arguments.get(kRaw.hash(), &raw);
@@ -140,6 +143,22 @@ void CAnimationComponent::happened(int16_t kind, NamedValues& arguments) {
     if (raw) return entity->face(other);
     entity->place.take_angles(other);
     entity->was_turned = true;
+}
+
+void CAnimationComponent::plays_another(NamedValues& arguments) {
+    static const StringId kAction("Action"), kForce("Force"), kIsAttack("Is Attack"), kFrame("Frame"), kProbability("Probability");
+    String action;
+    bool forced = false, is_attack = false;
+    int32_t frame = 0;
+    float chance = 1;
+    arguments.get(kAction.hash(), &action);
+    arguments.get(kForce.hash(), &forced);
+    arguments.get(kIsAttack.hash(), &is_attack);
+    arguments.get(kFrame.hash(), &frame);
+    arguments.get_number(kProbability, &chance);
+    if (!*action.c_str() || (chance < 1 && canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f) > chance)) return;
+    if (auto* const attack = is_attack ? dynamic_cast<CAttackComponent*>(entity->way(Way::kAttack)) : nullptr) attack->start_attack(-1.0f, StringId(action.c_str()), forced, false, frame);
+    else start_action(*entity, action.c_str(), forced, frame);
 }
 
 bool CAnimationComponent::has_track(const char* name) { return action_has(*entity, name); }

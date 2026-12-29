@@ -9,6 +9,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/combat/hit.h"
@@ -16,6 +17,7 @@
 #include "game/engine/game_steps.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -67,6 +69,15 @@ void say_settings(const CCharClassTrailAttack& its) {
 }
 
 }  // namespace
+
+int32_t drawn = 0;                                   // the one random number that is asked for
+int left = 0;
+int32_t msr::crt::random() { return --left, drawn; }
+void msr::crt::seed_random(uint32_t) {}
+
+struct Attacks : CAttackComponent {
+    bool start_attack(float, const StringId& action, uint32_t flags, bool, int32_t frame) override { return std::printf("attacks %s %x %d\n", action.c_str(), flags, frame), true; }
+};
 
 // In place of the game's, which would need the actions of a file.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
@@ -162,6 +173,19 @@ int main() {
             animation.entity = &entity, animation.happened(147, says);
             const Vector3& angles = entity.place.angles();
             std::printf("turned %x %x %x %x\n", bits(angles.x), bits(angles.y), bits(angles.z), bits(now->moves.look.x));
+        } else if (what == "another") {
+            std::string name;
+            words.line >> name;
+            Attacks attacks;
+            entity.ways[size_t(Way::kAttack)] = words.next() ? &attacks : nullptr;
+            NamedValues says;
+            says.set(StringId("Action").hash(), name == "-" ? "" : name.c_str());
+            says.set(StringId("Force").hash(), words.next() != 0), says.set(StringId("Is Attack").hash(), words.next() != 0);
+            says.set(StringId("Frame").hash(), int32_t(words.next())), says.set(StringId("Probability").hash(), words.real());
+            drawn = int32_t(words.next()), left = 1;
+            animation.entity = &entity, animation.happened(20, says);
+            entity.ways[size_t(Way::kAttack)] = nullptr;
+            std::printf("left %d\n", left);
         } else if (what == "hurts") {
             Hit hit;
             now->ai.m_rams[0].has_hurt(entity, hers, hit);

@@ -13,6 +13,7 @@
 
 namespace msr::game {
 
+struct Block;
 struct LevelPoint;
 // The cameras of its death.
 struct DeathCameras {
@@ -95,6 +96,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
 
     void add_camera(const char* name);                               // @ 0x002E7070
     void set_camera(MemoryStream& given);                            // whether at once. @ 0x002E71E4
+    virtual void block_was_uncovered(const Block& /*block*/) {}       // or broken, of the last boss that came out. vtable +0x198. @ 0x002E7280
     virtual std::optional<float> camera_floor() const;        // vtable +0x178. @ 0x005ABC8C
     void add_floor(const char* landmark);                            // @ 0x002E8D20
     void add_ceiling(const char* landmark);                          // @ 0x002E8E60
@@ -141,6 +143,7 @@ class CBossAIComponent : public CBehaviorTreeAIComponent {
     virtual bool changes_layer() const { return false; }             // of its arena, and is about to: then its fight pauses. vtable +0x1B0
     virtual void fight_changed();                                    // it began or ended. vtable +0x1B4. @ 0x002E79BC
     virtual bool was_found() const;                                  // vtable +0x1A0. @ 0x005ABB10
+    void is_found();                                                 // the blackboard keeps that, and its husk goes out. @ 0x002E7488
     void share_fight(CEntity* other) const;                          // of a boss that is two creatures: the other fights as it does. In 0x0037D42C and 0x003C2E78
 
  private:

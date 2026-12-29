@@ -45,6 +45,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/attack_turns.h"
 #include "game/world/blocks.h"
+#include "game/world/boss_ai.h"
 #include "game/world/cutscene.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -698,6 +699,9 @@ void block_group_has_turned(BlockGroup& group, bool on) {
 }
 
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
+    if (from == BlockState::kCovered && block.m_state != BlockState::kCovered)
+        if (const CEntity* const boss = game_entities().m_boss.get())
+            if (auto* const its = dynamic_cast<CBossAIComponent*>(boss->way(Way::kAI))) its->block_was_uncovered(block);
     if (g_minimap && block.m39 && from != BlockState::kBroken && block.m_state != BlockState::kCovered) g_minimap->way_is_open({block.m_at.x + 50, block.m_at.y + 50});
     if (block.m_state == BlockState::kBroken && game_entities().m_scenario)
         for (CPickableItemComponent* const item : game_entities().m_scenario->m_hidden_items)

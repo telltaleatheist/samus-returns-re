@@ -42,8 +42,8 @@ class CAnimationComponent : public CComponent {
     void turned(const Vector3& angles) override;                     // what was left of a motion is gone. Inline at 0x001D73A0
     int32_t call(FunctionCall& given) override;                      // @ 0x003542C4
 
-    // What an action sets off with number 147: it is turned to its other side, by angles that are the same but for their signs. Left out: the other numbers that come here, which turn it to Samus or by angles
-    // that they name, change how fast its actions play and how joints look at her. @ 0x00351C7C, with 0x00354200
+    // What an action sets off. With number 147 it is turned to its other side, by angles that are the same but for their signs; with 20 it plays another action, always or by chance. Left out: the other numbers
+    // that come here, which play one only in the air, by its speed and the like, turn it to Samus or by angles that they name, and change how joints look at her. @ 0x00351C7C, with 0x00354200 and 0x00352508
     void happened(int16_t kind, NamedValues& arguments);
 
     bool use_tree(const StringId& path);                             // unless it has one. @ 0x001A9420
@@ -126,6 +126,7 @@ class CAnimationComponent : public CComponent {
     // +0x12C not kept, 20 bytes: the last action that was found, and by what
 
  private:
+    void plays_another(NamedValues& arguments);      // by the attack part, if it is an attack. In 0x00352508
     bool any_has(uint32_t flag) const;               // the action of a node, whether that runs or not
 };
 

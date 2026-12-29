@@ -3,9 +3,10 @@
 cameras of its death (0x3E8D84), which of them counts (0x5C2008), the action that turns it round (0x5C1DF4), what a hit comes to (0x3141A8 with 0x312728), whether it goes as fast as its action
 moves and which ground is under it (0x5AE75C, 0x5AE7A8), how far under it that is looked for (0x313A94), what it plays when it meets something as it falls (0x2BD204), which contacts of its front count
 (0x2BD4F0), that its lightning goes through the Screw Attack (0x396EC0),
-when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), and how a hit has it go faster for a time (0x313468). Hits, numbers, places and what its action says are drawn.
+when it cries in its lair (0x313A94) and which block's going lets it out of there (0x311068), when it wants to land (0x311AC4), to take off (0x313794) and, frozen, to flee or to thaw (0x3135B0), and how a hit has it go faster for a time (0x313468). Hits, numbers, places and what its action says are drawn.
 
-Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have.
+Stood in for: as in `alpha_ai`, and the inventory (0x186F58), the start of an action (0x1E1FF8) and what every creature's contacts and attacks do (0x2B705C, 0x326564), which `enemy_contacts` and `ai_attack` have, that
+it is found (0x2E7488, which `boss_fight` has) and calling a script (0x18406C).
 Not run, as ours leaves it out: that it dodges, staggers in the air or falls for a bomb: its action is never open to those here.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
@@ -38,6 +39,7 @@ def start():
 
 
 STANDS = {0x186F58: lambda: now["boots"], 0x1E1FF8: start, 0x2B705C: lambda: out.append("met") or now["stops"], 0x326564: lambda: out.append(f"kinds {word(guest.arg(2) + 0x64):x}") or 1,
+          0x2E7488: lambda: 0, 0x18406C: lambda: out.append(f"calls {guest.text_at(guest.arg(0)).decode()}") or 1,
           **{each: lambda: 0 for each in (0x3E90C4, 0x311EC4, 0x312074, 0x311B98, 0x312E3C, 0x310578)}}
 for each, its in STANDS.items():
     if each in guest.HOOKS:
@@ -156,6 +158,22 @@ class Original(alpha_ai.Original):
             if "path" not in out:
                 out.append("no path")
             out.append(f"ground {self.place_of(word(a + 0xDAC))}")
+        elif what == "cries":
+            waits, since, delta, drawn = given
+            now["random"] = [drawn, 0, 0, 0, 0]
+            now["tags"][0].clear()
+            now["tags"][0].update({"Gamma In Lair"} if waits else ())
+            guest.put(a + 0xDF4, *since)
+            uc.reg_write(attack_choice.S0, delta)
+            guest.call(0x313A94, a)
+            out[:] = [f"cry {word(a + 0xDF4):x} {word(a + 0xDF8):x}"]
+        elif what == "uncovered":
+            calls, *numbers = given
+            guest.new_name(a + 0xE08, b"Lair.goes" if calls else b"")
+            guest.put(a + 0xDFC, *numbers[:2], 0)
+            guest.put(block := room(0x50), 0)
+            guest.put(block + 0x2C, *numbers[2:])
+            guest.call(0x311068, a, block)
         elif what == "waits":
             flies, frozen, *flags = given[:6]
             for at, value in zip((0xCCC, *FLAGS, 0xCD4), (frozen, *flags, 0)):
@@ -217,6 +235,15 @@ def requests(rng):
         yield "floors", *map(bits, floors)
         yield "falls", bits(1 / 60)
         yield "falls", bits(1 / 60)
+        for _ in range(4):
+            yield "cries", a((0, 1, 1, 1)), (bits(a((-1, 0, rng.uniform(0, 8)))), bits(a((-1, 4, rng.uniform(0, 8))))), bits(a((0, 1 / 60, 1))), rng.randrange(1 << 31)
+            x, y = rng.uniform(-9000, 9000), rng.uniform(-9000, 9000)
+            aside = lambda: a((0, 0, 0, 0.05, -0.09, 0.1, 0.11, -0.2, 100, float("nan") if rng.random() < 0.2 else 0))         # noqa: E731
+            yield "uncovered", a((0, 1, 1, 1)), bits(x), bits(y), bits(x + aside()), bits(y + aside())
+
+
+def flat(line):
+    return [each for some in line for each in (some if isinstance(some, tuple) else (some,))]
 
 
 def main():
@@ -224,7 +251,7 @@ def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
-        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in flat(line)), file=ours.stdin, flush=True)
         said = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             said.append(its.rstrip("\n"))
@@ -240,7 +267,7 @@ def main():
             found.update(each[:5] if each[:3] == "hit" else each[:15] if each[:5] == "wants" else each for each in wanted if line[0] != "settings")
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("hit 0", "hit 1", "hit 7", "turns ''", "turns 'turn180'", "turns 'turn180back'", "turns 'frozenturn180'", "turns 'frozenturn180back'", "in the air 0", "in the air 1", "flies 0", "flies 1", "own ground 1",
+    for case in ("calls Lair.goes", "hit 0", "hit 1", "hit 7", "turns ''", "turns 'turn180'", "turns 'turn180back'", "turns 'frozenturn180'", "turns 'frozenturn180back'", "in the air 0", "in the air 1", "flies 0", "flies 1", "own ground 1",
                  "left 1", "left 2", "wants 1 0 0 0 0", "wants 0 1 0 0 0", "wants 0 0 1 0 0", "wants 0 0 0 1 1", "plays falldown 8", "plays fallfront 8", "plays fallinitdown 8", "plays fallinitfront 8", "front 0", "front 1", "path", "no path", "ground 0"):
         if found[case] < 20:
             raise SystemExit(f"hardly any case of {case}: {found[case]}")

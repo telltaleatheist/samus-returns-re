@@ -152,6 +152,8 @@ different actor files there are 2,584 actions with 12,017 events and 817 notes, 
 | 224 | 198 | 25 | whether the model can be out of view | yes |
 | 77, 78 | 173, 125 | 23, 13 | hides or shows a part of the model | yes |
 
+Kind 20 has it play another action (0x352508): "Action", from "Frame", with "Force" over one that would not give way, by its attack part with "Is Attack", and with a "Probability" below 1 only by chance. So a Gamma that leaves its lair goes on from one to the next. The kinds 204 to 217 that ask for something first, such as whether it is in the air, are left out.
+
 Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or at once for 0. The dead go this way, by the action of their death; one that already goes isn't put off or hurried (0x593180).
 
 Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it.

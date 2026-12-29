@@ -16,12 +16,14 @@
 #include "game/graphics/held_effect.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
@@ -358,6 +360,7 @@ void CGammaAIComponent::renew() {
     m_thrown_for = 0;
     m_ground.m_collider = {};
     m_shell_seen_for = 0;
+    m_since_cry = m_cries_at = -1.0f;
     m_lair_tile = {0, 0, 0};
     m_lair_callback = StringId("");
     m_arena_life = -1.0f;
@@ -434,6 +437,23 @@ HitResult CGammaAIComponent::met_hit(Hit& hit) {
     return hit.m_kinds & (kIceBeam | kMissile | kWeaponBoost) ? HitResult::kNothing : HitResult::kCannotBeHurt;
 }
 
+// The first time at once, then after 4 to 8 seconds.
+void CGammaAIComponent::cry_in_lair(float delta) {
+    m_since_cry = canonical(m_since_cry + delta);
+    if (!(m_cries_at <= m_since_cry)) return;
+    m_since_cry = 0;
+    m_cries_at = canonical(4.0f + canonical(drawn() * 4.0f));
+    call_script("PlayInLairScream");
+}
+
+void CGammaAIComponent::block_was_uncovered(const Block& block) {
+    constexpr float kNear = 0.1f;
+    const auto is_at = [](float wanted, float at) { return canonical(wanted - kNear) <= at && at <= canonical(wanted + kNear); };
+    if (m_lair_callback.empty() || !is_at(m_lair_tile.x, block.m_at.x) || !is_at(m_lair_tile.y, block.m_at.y)) return;
+    is_found();
+    script::call(m_lair_callback.c_str());
+}
+
 // Only in the air. With room along its path it is faster for a time too, and what it does looks otherwise.
 void CGammaAIComponent::thrown_by_super_missile(const Hit& hit) {
     const float seconds = settings().m_hit_speed_for, thrown_for = canonical(seconds + kThrownFor);
@@ -457,6 +477,7 @@ void CGammaAIComponent::died(const Hit& hit) {
 
 void CGammaAIComponent::step(float delta) {
     constexpr float kDown = 2000.0f;                 // 0x00313E40
+    if (action_has(*entity, "Gamma In Lair")) cry_in_lair(delta);
     step_mouth();
     step_shell(delta);
     if (m_thrown_for > 0) m_thrown_for = std::max(canonical(m_thrown_for - delta), 0.0f);

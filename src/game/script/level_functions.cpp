@@ -79,6 +79,7 @@ int set_game_mode_start_button_forbidden(lua_State* L) {
 int player(lua_State* L) { return push_one(L, game::game_entities().m_player.get()); }
 int default_player(lua_State* L) { return push_one(L, game::game_entities().m_first_player.get()); }
 int secondary_player(lua_State* L) { return push_one(L, game::game_entities().m_second_player.get()); }
+int boss(lua_State* L) { return push_one(L, game::game_entities().m_boss.get()); }
 int player_info(lua_State* L) { return push_one(L, &game::player_info()); }
 
 int scenario_blackboard_section(lua_State* L) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A tsumuri without its trail, ours (src/game/world/tsumuri_ai.h, trail_attack.h) against the original's: the settings of its attacks (0x413D20 with 0x413C20, 0x4330F8, 0x39598C) and what a blow does to it
 (0x5C545C), how far off its target is along its path (0x5B7170), whether it sees that and for how long (0x371684), what comes of a hit on it (0x3717A8), and what its ram would play once it has hurt
-someone (0x324910), and how its action turns it to its other side (0x351C7C with number 147, 0x354200, 0x1D7200). Paths, places, angles, hits and tags are drawn. The hits have a NaN at times;
+someone (0x324910), and how its action turns it to its other side (0x351C7C with number 147, 0x354200, 0x1D7200) or plays another, by chance (number 20, 0x352508). Paths, places, angles, hits and tags are drawn. The hits have a NaN at times;
 a place is none, as the original then never ends.
 
 Stood in for: what `attack_choice` and `gullugg_dive` name, whether it sees its target (0x5A39D4, which `crawl` has), the start of an action (0x1E1FF8), and whether one is at play (0x19E888).
@@ -27,6 +27,18 @@ found = collections.Counter()
 def says_yes():                                      # a flag of an action's arguments
     if guest.arg(1) == 0x708B58:
         uc.mem_write(guest.arg(2), bytes([now["raw"]]))
+    if guest.arg(1) in (0x70831C, 0x70868C):
+        uc.mem_write(guest.arg(2), bytes([now["another"][guest.arg(1) == 0x70868C]]))
+    return 1
+
+
+def says_number():                                   # "Frame" and "Probability"
+    guest.put(guest.arg(2), now["another"][2 + (guest.arg(1) == 0x708B08)])
+    return 1
+
+
+def attacks():
+    out.append(f"attacks {guest.said(guest.arg(1))} {guest.arg(2):x} {guest.arg(3)}")
     return 1
 
 
@@ -35,7 +47,7 @@ def plays():
     return 1
 
 
-for each, its in {0x1E1FF8: plays, 0x5A39D4: lambda: now["sees"], 0x1337E8: lambda: 0, 0x1BE080: says_yes, 0x163DE0: lambda: 0, 0x19E888: lambda: int("Plays" in now["tags"][0])}.items():
+for each, its in {0x1E1FF8: plays, 0x5A39D4: lambda: now["sees"], 0x1337E8: lambda: 0, 0x1BE080: says_yes, 0x5E0238: says_number, 0x1D988C: says_number, 0x2E45B0: attacks, 0x163DE0: lambda: 0, 0x19E888: lambda: int("Plays" in now["tags"][0])}.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = its
@@ -158,6 +170,17 @@ class Original(attack_choice.Original):
             guest.call(0x351C7C, self.animations[0], 147, 0)
             out.clear()                              # that all its parts know shows in where it looks
             out.append("turned " + " ".join(f"{each:x}" for each in (*guest.words(entity + 0xA4, 3), word(moves + 0x48))))
+        elif what == "another":
+            name, attacks, now["another"], now["random"] = given[0], given[1], given[2:6], [given[6]]
+            guest.put(entity + 0x180, self.moves if attacks else 0)
+            guest.put(rows := room(0x60), row := room(12), 1)
+            guest.put(row, word(word(guest.new_name(0x707D40, b"Action")) + 0x10), 0, ord("s"))
+            guest.put(rows + 0x44, text := room(0x20))
+            uc.mem_write(text, name.strip("-").encode() + b"\0")
+            guest.put(self.animations[0] + 8, entity)
+            guest.call(0x351C7C, self.animations[0], 20, rows)
+            guest.put(entity + 0x180, 0)
+            out.append(f"left {len(now['random'])}")
         elif what == "hurts":
             guest.call(0x324910, self.ram, 0, 0, 0)
         done = out[:]
@@ -210,6 +233,8 @@ def main():
                 yield ("hurts",)
                 if how & 12 == 12:
                     yield "mirrored", a((0, 1)), *(bits(a((math.pi / 2, -math.pi / 2, 0.0, 1.2, -0.3))) for _ in range(3))
+                if how & 8:
+                    yield "another", a(("ram", "relax", "-")), a((0, 1)), a((0, 1)), a((0, 1)), a((0, 12)), bits(a((1.0, 0.5, 0.0, 2.0, rng.random()))), rng.randrange(1 << 31)
                 for _ in range(4):
                     kinds = a((1, 0x1000, 0x1001, 0x400, 0x400, 0x2000, 1 << rng.randrange(32), 1 << rng.randrange(32), 0x401))
                     normal = a(((0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0.95, -0.31, 0), (0.95, -0.3, 0), (0, 0, 1)))

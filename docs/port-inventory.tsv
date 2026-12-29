@@ -2755,7 +2755,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00180C80	268	12			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimatedNode::may_play	actions, actions_real	
 00180D8C	544	4			unknown	none	no evidence			
 00180FAC	24				unknown	none	no evidence			
-00180FC4	2788	312		1093	world	high	file 1093: reads its variable 007C4748	src/game/world/block_effects.cpp show_block_change	fired_effects effect_in_level	
+00180FC4	2788	312		1093	world	high	file 1093: reads its variable 007C4748	src/game/world/block_effects.cpp show_block_change	fired_effects effect_in_level gamma_in_lava_lair gamma_in_its_lair	
 00181AA8	20				world	weak	related code 0.69, strength 1.0: neighbors			
 00181ABC	132	16			unknown	none	no evidence	src/game/world/blocks.h Block	blocks blocks_real	
 00181B40	56	4			unknown	none	no evidence			
@@ -5139,7 +5139,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00222428	808				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 00222750	128	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_husk	script_calls	
 002227D0	108	16			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_fade_out_002227D0	
-0022283C	92	4			lua	high	in the script function table 006C6BE8			
+0022283C	92	4			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp boss	level_functions gamma_in_lava_lair	
 00222898	112	12			lua	high	in the script function table 006C6BE8			
 00222908	200	16			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
 002229D0	28	4			lua	high	in the script function table 006C6BE8			
@@ -8658,7 +8658,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E7280	4			302	bosses	high	file 302: between 002E71E4 and 002E7284			
 002E7284	488	16		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::renew	alpha_ai	
 002E746C	28	4			bosses	likely	related code 1.00, strength 2.8: callers, neighbors			
-002E7488	1332	52			bosses	weak	related code 0.69, strength 2.4: neighbors, callers	src/game/world/boss_ai.cpp CBossAIComponent::fight_changed	boss_fight	
+002E7488	1332	52			bosses	weak	related code 0.69, strength 2.4: neighbors, callers	src/game/world/boss_ai.cpp CBossAIComponent::is_found	boss_fight gamma_in_lava_lair gamma_in_its_lair	
 002E79BC	408	16			bosses	weak	related code 0.81, strength 4.0: callers, neighbors, shared data	src/game/world/boss_ai.cpp CBossAIComponent::fight_changed	boss_fight	
 002E7B54	4			632	bosses	high	class 0078D328: vtable			002E7B58
 002E7B58	800	60		302	bosses	high	class 0078101C: vtable	src/game/world/boss_ai.cpp CBossAIComponent::put_away	boss_fight	
@@ -9519,7 +9519,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00310C78	84	4		422	bosses	high	file 422: between 003107FC and 00310CCC	src/game/world/gamma_ai.cpp CGammaAIComponent::attack_begun	gamma_attacks gamma_attacks_in_play	
 00310CCC	852	16		422	bosses	high	file 422: reads its variable 0072C694			
 00311020	72	4		422	bosses	high	file 422: between 00310CCC and 00311130			
-00311068	180	16		422	bosses	high	file 422: between 00310CCC and 00311130			
+00311068	180	16		422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_ai.cpp CGammaAIComponent::block_was_uncovered	gamma_ai gamma_in_lava_lair gamma_in_its_lair	
 0031111C	20			422	bosses	high	file 422: between 00310CCC and 00311130	src/game/world/gamma_climb.cpp CGammaAIComponent::climb		
 00311130	1252	88		422	bosses	high	file 422: reads its variable 0072C6CC			
 00311614	736	44		422	bosses	high	class 00785828: vtable	src/game/world/gamma_ai.cpp CGammaAIComponent::renew	gamma_in_play	
@@ -10419,7 +10419,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00351BB8	88			922	graphics-engine	high	file 922: between 00351820 and 00351C7C			
 00351C10	108			922	graphics-engine	high	file 922: between 00351820 and 00351C7C	src/game/world/animation_component.cpp CAnimationComponent::set_time	actions, actions_real	
 00351C7C	2188	136		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.cpp CAnimationComponent::happened	tsumuri tsumuri_in_play	
-00352508	3136	156		922	graphics-engine	high	file 922: between 00351C7C and 00353B58			
+00352508	3136	156		922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.cpp CAnimationComponent::plays_another	tsumuri gamma_in_lava_lair gamma_in_its_lair	
 00353148	400			922	graphics-engine	high	file 922: between 00351C7C and 00353B58			
 003532D8	88			922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.h CAnimationComponent	actions, actions_real, model_component, model_component_real	
 00353330	1992			922	graphics-engine	high	file 922: between 00351C7C and 00353B58			

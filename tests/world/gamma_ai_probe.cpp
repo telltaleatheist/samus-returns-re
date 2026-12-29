@@ -17,9 +17,12 @@
 #include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -43,7 +46,7 @@ struct Words {
     std::string text() { std::string its; return line >> its, its; }
 };
 
-constexpr const char* kTags[] = {"Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init"};
+constexpr const char* kTags[] = {"Flying", "Gamma Ignore Damage", "Gamma FX Mouth", "Fall", "Fall Init", "Gamma In Lair"};
 uint32_t tags = 0;
 std::vector<int32_t> drawn;                          // what comes next of random numbers, the last first
 
@@ -115,10 +118,17 @@ bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
+int goes(lua_State*) { return std::puts("calls Lair.goes"), 0; }
+
 int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    lua::g_state = lua::new_state();                 // with the one script that is called
+    lua_newtable(lua::g_state);
+    lua_pushcclosure(lua::g_state, goes, 0);
+    lua_setfield(lua::g_state, -2, "goes");
+    lua_setglobal(lua::g_state, "Lair");
     CEntity entity;
     auto* const player = new CEntity;
     auto* const items = new CInventoryComponent;
@@ -223,6 +233,21 @@ int main() {
             now->ai.step(words.real());
             const int ground = ground_of(*now);
             std::printf("%s\nground %s\n", now->ai.m_path_is_old ? "path" : "no path", ground < 0 ? "none" : std::to_string(ground).c_str());
+        } else if (what == "cries") {
+            tags = words.next() ? 32 : 0;
+            now->ai.m_since_cry = words.real(), now->ai.m_cries_at = words.real();
+            const float delta = words.real();
+            drawn = {int32_t(words.next())};
+            now->ai.step(delta);
+            drawn.clear();
+            std::printf("cry %x %x\n", bits(now->ai.m_since_cry), bits(now->ai.m_cries_at));
+        } else if (what == "uncovered") {
+            now->ai.m_lair_callback = StringId(words.next() ? "Lair.goes" : "");
+            const float x = words.real(), y = words.real();
+            now->ai.m_lair_tile = {x, y, 0};
+            Block block;
+            block.m_at.x = words.real(), block.m_at.y = words.real();
+            now->ai.block_was_uncovered(block);
         } else if (what == "waits") {
             auto& ai = now->ai;
             auto& its = now->settings;

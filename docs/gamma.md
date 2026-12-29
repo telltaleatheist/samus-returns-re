@@ -110,9 +110,20 @@ No evolved Gamma is in this arena: the test tells this one to use the giant mine
 
 **An action may protect its core** for a time that it names (0x311DBC, the action's event 27); the longer of two counts.
 
+## In its lair
+
+Two of Area 3 wait behind a valve, `Gamma_003` and `Gamma_006`, in an action with the tag "Gamma In Lair". The level's script tells each the place of a block and a function of the level.
+
+- **It can be heard**: a cry of its script's choice at once, then after every 4 to 8 seconds, drawn (in 0x313A94).
+- **It comes out when that block is uncovered or breaks.** The game tells the last boss that came out of the store of each such block (0x180FC4), which only a Gamma heeds (0x311068): within 0.1 of its place the fight counts as found (0x2E7488), and the function is called. That opens the valve and has it leave. Its last action there has another begin at its end (number 20, 0x352508), so it flies out by itself. One block goes by a bomb from below, the other by one laid on top of it.
+- **After that it is no longer in there.** The function turns off the point that made it and turns on another in the open, which the save keeps: come back later, and it fights at once.
+- **`Gamma_003` spares her in the passage below its cave.** Two triggers of the level ask for the last boss (`Game.GetBoss` 0x22283C) and tell it whether to attack.
+
+Test in the game itself: `gamma_in_lava_lair` and `gamma_in_its_lair`.
+
 ## Left out
+
 
 - That it dodges a Super Missile.
 - **Valves** (0x312E3C, 0x313FC8), from Area 3 on.
 - **What its settings don't ask for:** effects of plasma, and that a hit has it go faster for a time. The speed itself is there (0x313468): it dodges with it.
-- Its cries before Samus comes (in 0x313A94).

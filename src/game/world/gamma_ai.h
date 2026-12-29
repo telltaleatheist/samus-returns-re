@@ -109,8 +109,8 @@ class CCharClassGammaAIComponent : public CCharClassBaseAlphaAIComponent {
 };
 
 // It is in the air or on the ground, its movement's state: LANDING and TAKEOFF take it from one to the other, each after a time. On the ground an ice beam at its core freezes it.
-// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what plasma keeps off;
-// its cries in its lair, and that this hears of a place there (0x00311068). vtable 0x006D0468
+// In a lair it can only be heard, until a certain block there is uncovered: then the level's script lets it out.
+// Left out: valves (0x00312E3C, 0x00313FC8, 0x00311130), which come in later areas; what plasma keeps off. vtable 0x006D0468
 class CGammaAIComponent : public CBaseAlphaAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x1124;
@@ -129,6 +129,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     void died(const Hit& hit) override;                              // it is thrown away from her. @ 0x003138FC
     bool may_be_held(const Grab&, const CEntity&) const override { return true; }   // @ 0x005AE7E4, 0x005AE7A0
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x00315498
+    void block_was_uncovered(const Block& block) override;           // the one that hides its lair. @ 0x00311068
     void was_hurt(const Hit& hit) override;                          // an ice beam may freeze it, and enough of all has it stagger on the ground. @ 0x00314004
     void hold_ends() override;                                       // it flies off, or flees and thaws. @ 0x00315800
     void attack_begun(const CAttack& attack) override;               // @ 0x00310C78
@@ -163,6 +164,7 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     bool is_about_to_change() const { return m_begins_to_thaw || (m_forced_attack.empty() && (m_wants_to_land || m_wants_to_take_off)); }
 
     // Parts of step().
+    void cry_in_lair(float delta);                   // in 0x00313A94
     void step_mouth();                               // lightning between its fangs, for as long as its action says. @ 0x00311EC4
     void step_shell(float delta);                    // and on its shell, which comes and goes. @ 0x00312074
     void step_until_landing(float delta);            // @ 0x00311AC4
@@ -217,8 +219,10 @@ class CGammaAIComponent : public CBaseAlphaAIComponent {
     const ActionCall::Span* m_shell_tag = nullptr;   // +0xDE8
     float m_shell_seen_for = 0;                      // +0xDEC, seconds until it is hidden
     float m_thrown_for = 0;                          // +0xDF0, seconds until a Super Missile can throw it again
-    Vector3 m_lair_tile{0, 0, 0};                    // +0xDFC, for the script of its lair, as the next
-    StringId m_lair_callback{""};                    // +0xE08
+    float m_since_cry = -1.0f;                       // +0xDF4, seconds, in its lair
+    float m_cries_at = -1.0f;                        // +0xDF8, when that is so many
+    Vector3 m_lair_tile{0, 0, 0};                    // +0xDFC, the block whose going lets it out
+    StringId m_lair_callback{""};                    // +0xE08, the script's function that does
     float m_stagger_damage = 0;                      // +0xE0C
     float m_since_stagger = -1.0f;                   // +0xE10, seconds; below 0: never
     float m_arena_life = -1.0f;                      // +0xE14, it leaves its arena with that much; nothing ported asks

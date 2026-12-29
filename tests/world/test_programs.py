@@ -51,6 +51,8 @@ program("wide_view", target="wide_view_probe", script="tests/world/wide_view.py"
 program("alpha_rams", target="alpha_rams_probe", needs=["MSR_DUMP"])
 program("alpha_reacts_in_play", target="alpha_reacts_in_play_probe", needs=["MSR_DUMP"])
 program("gamma_reacts_in_play", target="gamma_reacts_in_play_probe", needs=["MSR_DUMP"])
+program("gamma_in_lava_lair", target="gamma_lairs_in_play_probe", arguments=["3"], needs=["MSR_DUMP"])
+program("gamma_in_its_lair", target="gamma_lairs_in_play_probe", arguments=["6"], needs=["MSR_DUMP"])
 program("alpha_grip", target="alpha_grip_probe", needs=["MSR_DUMP"])
 program("alpha_mines_in_play", target="alpha_mines_in_play_probe", needs=["MSR_DUMP"])
 program("layers_in_play", target="layers_in_play_probe", needs=["MSR_DUMP"])

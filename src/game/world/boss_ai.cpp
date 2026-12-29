@@ -340,20 +340,23 @@ void CBossAIComponent::share_fight(CEntity* other) const {
 }
 
 // Left out: the map's picture of it.
+void CBossAIComponent::is_found() {
+    if (m_found.empty()) find_names();
+    if (!g_game || m_found.empty()) return;
+    const CSpawnPointComponent* const point = point_of(*entity);
+    g_game->m_board.set(section_of_level(), m_found, true);
+    meet_metroid_of_husk(g_game->m_board, g_game->m_scenario.c_str(), point && point->spawn_group() ? point->group() : "");
+}
+
 void CBossAIComponent::fight_changed() {
     m_fights_for = 0;
     if (!m_fights) return unlock_doors();
     m_waits_for_door = false;
-    if (m_found.empty()) find_names();
-    const CSpawnPointComponent* const point = point_of(*entity);
-    const char* const group = point && point->spawn_group() ? point->group() : "";
-    if (g_game && !m_found.empty()) {
-        g_game->m_board.set(section_of_level(), m_found, true);
-        meet_metroid_of_husk(g_game->m_board, g_game->m_scenario.c_str(), group);
-    }
+    is_found();
     lock_doors(false);
+    const CSpawnPointComponent* const point = point_of(*entity);
     const CLifeComponent* const life = life_of(*entity);
-    if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(group));
+    if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(point && point->spawn_group() ? point->group() : ""));
 }
 
 // Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets).

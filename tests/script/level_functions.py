@@ -72,6 +72,13 @@ def part(name, kind, on):
         handle = allocate(12)
         put(handle, 0, 0, entity)
         put(its + 0x98, handle)
+    turns = allocate(0x98)                                             # it is the last boss that came, or none did
+    uc.mem_write(turns, bytes(0x98))
+    if on:
+        boss = allocate(12)
+        put(boss, 0, 0, entity)
+        put(turns + 0x90, boss)
+    put(0x76F228, turns)
     put(parts, *things.its["parts"], its)
     put(entity + 0x44, parts, 4)
     special.update(part=its, kind=kind if kind in KINDS else None)
@@ -105,7 +112,7 @@ def a_line(rng, has_audio):
     four = ", ".join(n() for _ in range(4))
     key, section = a(("'one'", "'two'", "'THREE'")), a(("''", "'other'", "'GAME'"))
     line = a((
-        f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", f"print(Game.{a(('GetVariaSuitOn', 'GetGravitySuitOn'))}())", f"Game.SetItemAmount('samus', {a(('ITEM_VARIA_SUIT', 'ITEM_GRAVITY_SUIT'))!r}, {n()})",
+        f"local e = Game.{a(('GetPlayer', 'GetDefaultPlayer', 'GetSecondaryPlayer'))}() print(e and e.sName)", "local e = Game.GetBoss() print(e and e.sName)", f"print(Game.{a(('GetVariaSuitOn', 'GetGravitySuitOn'))}())", f"Game.SetItemAmount('samus', {a(('ITEM_VARIA_SUIT', 'ITEM_GRAVITY_SUIT'))!r}, {n()})",
         f"print(Game.EnableEntity({a(('thing', 'thing', 'samus', 'nobody'))!r}))", *(f"print(Game.{each}({of}))" for each in ("EnableTrigger", "DisableTrigger", "SaturateSpawnGroup", "DesaturateSpawnGroup", "IsPoolActivated")),
         f"local e = Game.GetEntityFromSpawnPoint({of}) print(e and e.sName)", f"print(Game.PlayEntitySound({sound}, {of}, {four}))", f"Game.PlayEntitySound({sound}, {of}, {four}, {a(('MUSIC', 'OTHER'))!r})",
         f"print(Game.PlayEntitySoundContinueOnDead({sound}, {of}, {four}))", f"Game.PlayEntityLoop({sound}, {of}, {four}, {flag()})", f"Game.PlayEntityGUISound({sound}, {of}, {n()}, {n()})",

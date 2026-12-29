@@ -518,6 +518,7 @@ struct Scripted {
             if (auto* const its = dynamic_cast<game::CHazarousPoolComponent*>(extra.get())) its->m_is_there = on;
             if (auto* const its = dynamic_cast<game::CSpawnPointComponent*>(extra.get()); its && on) its->m_last = game::EntityHandle(&entity);
             entity.parts.append(extra.get());
+            game::game_entities().m_boss = game::EntityHandle(on ? &entity : nullptr);
             show_part();
             return true;
         }

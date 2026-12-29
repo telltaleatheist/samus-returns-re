@@ -11,10 +11,11 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 ## In short
 
-**The seal wants ten DNA, one of every Metroid here, and five of them can't be fought yet.** So the area can't be finished.
+**The seal wants ten DNA, one of every Metroid here, and three of them can't be fought yet.** So the area can't be finished.
 
 - **Three Gammas flee from cave to cave**, `Gamma_004`, `Gamma_005` and `Gamma_007`. Which cave one is in is chosen by code that isn't ported, so none of the three comes at all (`Gamma_004` and `Gamma_005` tried; `Gamma_007` has the same scripts).
-- **Two Gammas hide in a lair**, `Gamma_003` and `Gamma_006`, and nothing tells them that she has opened it (`Gamma_003` tried: it is there behind its valve and stays).
+
+**Two Gammas hide in a lair**, `Gamma_003` and `Gamma_006`. Both come out and can be beaten (tried).
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
@@ -41,7 +42,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 6 | up a shaft to the elevator back to `s030_area3`; down it to **Metroid** `Gamma_001` | [gamma.md](gamma.md) | it fights (tried) |
 | 7 | **Metroid** `Gamma_002`, over water, which first waits in the wall; the Teleport Stations, two more save stations | [gamma.md](gamma.md) | not brought about in the tries |
 | 8 | up on the right: **Metroid** `Alpha_003`, Evolved | [alpha.md](alpha.md) | it fights (tried) |
-| 9 | above lava: **Metroid** `Gamma_003`, Evolved, in its lair | "A Gamma in its lair" | stays inside (tried) |
+| 9 | above lava: **Metroid** `Gamma_003`, Evolved, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 10 | at the bottom of the shaft: **Metroid** `Gamma_004`, Evolved, with three caves | "The Gammas that flee" | doesn't come (tried) |
 | 11 | in the middle: a plate to pull off with the Grapple Beam; behind it **the Diggernaut's first scene**, and the way to `s036_area3c` | "The Diggernaut's first scene" | not tried with the beam |
 
@@ -59,7 +60,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
 | 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | |
-| 17 | **Metroid** `Gamma_006`, in its lair | "A Gamma in its lair" | |
+| 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it comes out and fights (tried) |
 | 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | the Grapple Beam's swing | it was beaten, with Samus put before its door (tried) |
 | 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | "The Gammas that flee" | |
 | 20 | the elevator down to `s033_area3b` | | arrives (tried) |
@@ -83,12 +84,6 @@ Such a Gamma fights in one cave for a while, then crawls into a valve in the wal
 - **How** (0x310CCC, 0x311130, 0x30FF0C, 0x313E38, 0x313FC8, 0x315C08; 4.5): it takes the nearest valve that it can reach, goes in, writes down its life and how often it has fled, and asks for the next cave. `CGammaGotoValveAction` 0x7852B4 (2.3) is the step of its tree, `CGammaValveComponent` 0x78D698 with its settings 0x78D60C (2.8) the valve.
 
 About 16 KB in all. The scripts that belong to it (`OnMultiArenaTrigger`, `SetArenaLife`, `GetNumValveUsed`) are the game's data and run.
-
-## A Gamma in its lair
-
-`Gamma_003` and `Gamma_006` wait behind a valve with two sides. The level's script tells each the place of a block and a function of the level. When something goes away at that place (0x311068, 0.2), the function is called: the valve opens, the waiting one gives way to the one that fights. Ours keeps both settings, but doesn't call.
-
-`Gamma_003` also attacks only from some places: two triggers ask for the boss by `Game.GetBoss` 0x22283C, which isn't ported, and let it attack or not.
 
 ## The Beam Burst
 
@@ -138,11 +133,10 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 and 2 open the way, with the Grapple Beam's swing.
+Each row is one hand-in. Row 2 opens the way, with the Grapple Beam's swing. Row 1, the Gammas in their lairs, is done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 1 | the Gammas in their lairs come out; `GetBoss` | 0.5 | 2 | |
 | 2 | the Gammas that flee: the choice of the cave, the valves, going in and out with the same life | 16 | 8 | |
 | 3 | the stronger hornoad and the adamant gravitt | 9 | 3 | |
 | 4 | the autrack | 12 | 5 | |
@@ -155,7 +149,7 @@ Each row is one hand-in. Rows 1 and 2 open the way, with the Grapple Beam's swin
 | 11 | the Diggernaut's first scene, by the plate that comes off | | 3 | |
 | 12 | the wallfires that spit fireballs | 9 | 3 | |
 | 13 | the smoothing of what is seen of creatures | 4 | 2 | |
-| 14 | the area on foot, from elevator to elevator | | 5 | 1, 2, the swing |
+| 14 | the area on foot, from elevator to elevator | | 5 | 2, the swing |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
 Some 140 KB in all.

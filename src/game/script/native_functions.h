@@ -123,6 +123,7 @@ int teleport_entity_to_landmark(lua_State* L);       // @ 0x0023EF34
 int player(lua_State* L);                            // @ 0x00224D14
 int default_player(lua_State* L);                    // @ 0x0022FB40
 int secondary_player(lua_State* L);                  // @ 0x00233E88
+int boss(lua_State* L);                              // the last that came out of the store. @ 0x0022283C
 int scenario_blackboard_section(lua_State* L);       // @ 0x002444F8
 int player_info(lua_State* L);                       // @ 0x0022BAC8
 int varia_suit_on(lua_State* L);                     // @ 0x0022C6D0
