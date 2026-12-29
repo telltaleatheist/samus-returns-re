@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Samus swings from a point that the Grapple Beam holds, ours (src/game/world/samus_swing.cpp) against the original's: her states' step (0x6A9D88) from the moment the beam holds the point on, with her way there (0x43E4C4, 0x43E250, 0x3F6998,
 0x2A1A94), how she hangs below it and swings (0x43CE10, 0x43D48C, 0x43CC58, 0x43D590, 0x43D9BC), the stick and the numbers (0x43D07C, 0x43EE04, 0x5CA294), her pushes (0x43DF0C, 0x43D818, 0x43EA54), how she turns (0x43E77C, 0x43EC88, 0x3F72A8),
-the room that she needs (0x43E8C0), and how it ends: 0x43D0E8, 0x43D048, a wall (0x43CC0C, 0x5CA270) and the jump button (0x399214).
+the room that she needs (0x43E8C0), that no ground counts meanwhile (0x3F836C), and how it ends: 0x43D0E8, 0x43D048, a wall (0x43CC0C, 0x5CA270) and the jump button (0x399214).
 
 Drawn points, places, speeds, sticks, actions, a wall and numbers of the tunable, step by step. What is started, how she moves and turns, all that the swing keeps, the frame and the beam are compared bit by bit.
 
@@ -31,6 +31,7 @@ hangs.TAGS.update({"Ignore Stop Grapple Impulse": KEEPS_PUSH, "Ignore SpinJump":
 SAYS = {"SwingEndAnim": 0x52BCF8, "SwingAccelImpulseAnim": 0x52B7A4}                                   # where the original's code has "grapplestartforward" and "grapplebackward"
 STARTED = guest.CALLED[0x1E1FF8]
 found = collections.Counter()
+now_ = []                                                                                              # what the ground's own part was asked
 
 
 def named():
@@ -55,7 +56,7 @@ def moved():
 
 
 for each, does in {0x19E888: lambda: int(guest.said(guest.arg(1)) == pulls.now.action), 0x5B3498: lambda: pulls.now.name_at[pulls.now.action], 0x5B3900: lambda: pulls.now.name_at[ACTIONS[pulls.now.before]], 0x1D8444: lambda: pulls.now.frame_now,
-                   0x5B3674: named, 0x5B4078: moved, 0x1E1FF8: started, 0x1ED304: lambda: 0}.items():
+                   0x5B3674: named, 0x5B4078: moved, 0x1E1FF8: started, 0x1ED304: lambda: 0, 0x2CAD70: lambda: now_.append(1) or 0}.items():
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
     guest.CALLED[each] = does
@@ -101,6 +102,9 @@ class Original(hangs.Original):
             if word(word(moves + 0x754) + 8) == 2 and own and word(own + 8) == 2:
                 guest.call(0x43CC0C, swing, touch)              # its own part of 0x3F664C, that the usual one follows
                 first = [f"goes on to touch {uc.reg_read(guest.R[0]) & 0xFF}"]
+        elif what == "ground" and word(word(moves + 0x754) + 8) == 2:
+            now_.clear(), guest.call(0x3F836C, moves + 0x794, room(8))
+            first = ["the ground counts" if now_ else "the ground doesn't count"]
         said = super().do(what, *given)
         if what in ("holds", "drops"):
             return said
@@ -141,7 +145,7 @@ def main():
         faces_, said, held, speed, stick, action = rng.choice((1, -1)), [], False, [rng.choice((0, 300, -900)), rng.choice((0, -700, 400)), 0], (0, 0), None
         steps = ["numbers", "tuned"] + ["plays", "step"] * rng.randrange(2) + ["plays", "holds"]
         for i in range(rng.choice((8, 16, 40))):
-            steps += ["air"] * (rng.random() < 0.05) + ["plays"] * (rng.random() < 0.4) + ["step"] + ["jump"] * (rng.random() < 0.03) + ["hits"] * (rng.random() < 0.05) + ["hittable"] * (rng.random() < 0.03)
+            steps += ["air"] * (rng.random() < 0.05) + ["plays"] * (rng.random() < 0.4) + ["step"] + ["jump"] * (rng.random() < 0.03) + ["hits"] * (rng.random() < 0.05) + ["ground"] * (rng.random() < 0.05) + ["hittable"] * (rng.random() < 0.03)
             steps += ["drops"] * (rng.random() < 0.02) + ["dies", "lives"] * (rng.random() < 0.005) + ["more"] * (rng.random() < 0.05)
         for step in steps:
             given = []
@@ -189,7 +193,7 @@ def main():
             said = said_now or said
     ours.stdin.close()
     wanted = ("step", "dies", "drops", "she goes there", "she comes there and hangs", "she comes there and swings", "she hangs", "she swings", "she begins to swing", "she ends to swing", "she lets go on her way", "she lets go as she hangs",
-              "she jumps off", "a push", "she brakes", "it gets shorter", "it gets longer", "the next length waits", "she hits a wall", "lets go 1", "goes on to touch 1", *(f"plays {each}" for each in SWINGS if each not in ("grappleforward", "relaxanalogwide", "crouchanalogwide", "fallanalog")))
+              "she jumps off", "a push", "she brakes", "it gets shorter", "it gets longer", "the next length waits", "she hits a wall", "lets go 1", "the ground doesn't count", "goes on to touch 1", *(f"plays {each}" for each in SWINGS if each not in ("grappleforward", "relaxanalogwide", "crouchanalogwide", "fallanalog")))
     for each in wanted:
         if found[each] < 10:
             sys.exit(f"hardly any time {each}: {dict(found)}")
@@ -220,7 +224,7 @@ def count(step, before, said):
     for each in said:
         if each.startswith("plays "):
             found[each.rsplit(" ", 2)[0]] += 1
-        elif each.split()[0] in ("lets", "goes"):
+        elif each.split()[0] in ("lets", "goes") or each.startswith("the ground"):
             found[each.strip()] += 1
 
 

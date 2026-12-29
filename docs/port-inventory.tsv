@@ -11717,19 +11717,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A56D4	276	32		844	engine	high	class 00798B40: vtable			
 003A57E8	104				samus	weak	related code 0.71, strength 2.5: callers, neighbors			
 003A5850	140	12	create	685	samus	high	class 0078F710: create	src/game/world/grapple_point.h CGrapplePointComponent	registrations	
-003A58DC	136	8		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::pre_begin_play	grapple_in_play	
-003A5964	452	56		685	samus	high	file 685: reads its variable 0078F730	src/game/world/grapple_point.cpp CGrapplePointComponent::pull_ends	samus_pulls grapple_in_play	
+003A58DC	136	8		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::pre_begin_play	grapple_in_play grapple_moves_in_play	
+003A5964	452	56		685	samus	high	file 685: reads its variable 0078F730	src/game/world/grapple_point.cpp CGrapplePointComponent::pull_ends	samus_pulls grapple_in_play grapple_moves grapple_moves_in_play	
 003A5B28	8			685	samus	high	class 0078F710: vtable			
 003A5B30	92	40	fields	685	samus	high	class 0078F710: fields	src/game/world/grapple_point.cpp CGrapplePointComponent::declare	registrations	
 003A5B8C	496	8		685	samus	high	file 685: reads its variable 00749328	src/game/world/grapple_point.cpp CGrapplePointComponent::pulled_at	samus_pulls	
-003A5D7C	336	8		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::player_is_reset	grapple_in_play	
+003A5D7C	336	8		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::player_is_reset	grapple_in_play grapple_moves grapple_moves_in_play	
 003A5ECC	656	56		685	samus	high	file 685: reads its variable 00749328	src/game/world/grapple_point.cpp CGrapplePointComponent::taken_by	grapple_beam grapple_in_play	
 003A615C	116	28		685	samus	high	file 685: between 003A5ECC and 003A66B0	src/game/world/grapple_point.cpp CGrapplePointComponent::let_go	grapple_beam grapple_in_play	
-003A61D0	1120	4		685	samus	high	file 685: between 003A5ECC and 003A66B0	src/game/world/grapple_point.cpp CGrapplePointComponent::keep_used	grapple_in_play	
-003A6630	128	16		685	samus	high	file 685: between 003A5ECC and 003A66B0	src/game/world/grapple_point.cpp CGrapplePointComponent::pre_begin_play	grapple_in_play	
-003A66B0	840	68		685	samus	high	file 685: reads its variable 0078F710			
+003A61D0	1120	4		685	samus	high	file 685: between 003A5ECC and 003A66B0	src/game/world/grapple_point.cpp CGrapplePointComponent::keep_used	grapple_in_play grapple_moves grapple_moves_in_play	
+003A6630	128	16		685	samus	high	file 685: between 003A5ECC and 003A66B0	src/game/world/grapple_point.cpp CGrapplePointComponent::pre_begin_play	grapple_in_play grapple_moves_in_play	
+003A66B0	840	68		685	samus	high	file 685: reads its variable 0078F710	src/game/world/grapple_point.cpp CGrapplePointComponent::move_toward	grapple_moves grapple_moves_in_play	
 003A69F8	4			685	samus	high	class 0078F710: vtable			
-003A69FC	180	16		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play	grapple_in_play	
+003A69FC	180	16		685	samus	high	class 0078F710: vtable	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play	grapple_in_play grapple_moves	
 003A6AB0	24			685	samus	high	class 0078F710: vtable			
 003A6AC8	124			685	samus	high	file 685: between 003A6AB0 and 003A6B44	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play		
 003A6B44	84	4		685	samus	high	class 0078F710: vtable			
@@ -13040,7 +13040,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F7724	3124	1684	fields	1080	samus	high	class 007C3F08: fields	src/game/tunables/samus_tunables.cpp CTunableSamusGrappleMovementState::declare	registrations	
 003F8358	16			1080	samus	high	class 007C3F08: vtable			
 003F8368	4			1080	samus	high	class 007C3F08: vtable			
-003F836C	72				samus	likely	related code 1.00, strength 2.3: neighbors, callees	src/game/world/samus_movement.cpp CSamusMovement::round_done	grapple_swing_in_play	
+003F836C	72				samus	likely	related code 1.00, strength 2.3: neighbors, callees	src/game/world/samus_movement.cpp CSamusMovement::round_done	grapple_swing_in_play samus_swings	
 003F83B4	16				samus	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/samus_grapple.cpp how_to_hang	samus_hangs_at_points grapple_hang_in_play	
 003F83C4	120				samus	weak	related code 1.00, strength 1.6: neighbors, callees	src/game/world/samus_grapple.cpp CSamusMovement::leave_grapple	samus_pulls grapple_in_play	
 003F843C	72				samus	weak	related code 1.00, strength 0.8: neighbors	src/game/world/samus_hanging.cpp CSamusMovement::change_state	samus_pulls grapple_in_play	
@@ -19018,7 +19018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers			
 005B51F8	112				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 005B5268	512				collision	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/world/collision_component.cpp CCollisionComponent::all_marked	damage	
-005B5468	260	8			samus	weak	related code 0.60, strength 1.5: callers			
+005B5468	260	8			samus	weak	related code 0.60, strength 1.5: callers	src/game/world/grapple_point.cpp CGrapplePointComponent::begin_play	grapple_moves	
 005B556C	12	4	returns constant	704	collision	high	class 00790778: vtable			
 005B5578	352	12			unknown	none	no evidence			
 005B56D8	12	4	returns constant	669	world	high	class 0078EBE8: vtable			
@@ -19220,7 +19220,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBDA0	12	4	returns constant	844	engine	high	class 00798B40: vtable			
 005BBDAC	296	12			samus	weak	related code 0.83, strength 4.8: callers, shared data, neighbors	src/game/world/grapple_point.cpp CGrapplePointComponent::where_held	grapple_beam grapple_in_play	
 005BBED4	132	12			samus	weak	related code 0.82, strength 2.9: callers, neighbors	src/game/world/grapple_point.cpp side_of	aim_laser	
-005BBF58	676	28			samus	likely	related code 0.88, strength 2.5: callers, neighbors			
+005BBF58	676	28			samus	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/world/grapple_point.cpp CGrapplePointComponent::has_room	grapple_moves grapple_moves_in_play	
 005BC1FC	12	4	returns constant	685	samus	high	class 0078F710: vtable			
 005BC208	12	4	returns constant	705	world	high	class 00790804: vtable	src/game/world/hazardous_pool.h	registrations	
 005BC214	120	8			world	weak	related code 0.80, strength 2.0: neighbors	src/game/world/recharge_components.cpp	usables, new_game_in_play	
@@ -22865,7 +22865,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BA710	816	4			unknown	none	no evidence	src/game/collision/find_contact.cpp NearestTouches::touched	shots shots_in_levels	
 006BAA40	1128	8			unknown	none	no evidence			
 006BAEA8	148	8			unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
-006BAF3C	128	8			unknown	none	no evidence			
+006BAF3C	128	8			unknown	none	no evidence	src/game/world/grapple_point.cpp OthersTouched::touched	grapple_moves	
 006BAFBC	316	12			unknown	none	no evidence	src/game/world/aim_laser.cpp touched	aim_laser	
 006BB0F8	116	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 006BB16C	52	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			

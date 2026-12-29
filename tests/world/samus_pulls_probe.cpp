@@ -274,6 +274,18 @@ int main() {
             const MoveStep step;
             MoveState state;
             if (her->moves.m_moves_as == MovesAs::kGrapples && her->moves.swings_by_grapple()) her->moves.touched(touch, {{}, options, motion, step, state}), out += "goes on to touch 1\n";
+        } else if (what == "ground") {               // it is met at the end of a round
+            CSamusMovement& moves = her->moves;
+            const MoveOptions options;
+            const Motion motion;
+            const MoveStep step;
+            MoveState state;
+            state.m_ground.m_collider = &her->wall;
+            const bool in_air = std::exchange(moves.in_air, false);
+            const auto kept = moves.kept_touch;
+            moves.kept_touch.m_collider = {};
+            if (moves.m_moves_as == MovesAs::kGrapples) moves.round_done({{}, options, motion, step, state}), out += moves.kept_touch.m_collider ? "the ground counts\n" : "the ground doesn't count\n";
+            moves.in_air = in_air, moves.kept_touch = kept;
         } else if (what == "air") {
             her->moves.seconds_in_air = real(), her->moves.falling_seconds = real();
         } else if (what == "more") {                 // what is added to her speed, and what is kept of a motion

@@ -27,7 +27,7 @@ class CCharClassGrapplePointComponent : public CCharClassComponent {
     StringId m_drag_action{""};                      // +0x38, of hers, as she pulls it
 };
 
-// Left out: a block that she moves goes nowhere yet, so the save has nothing of it (0x003A66B0); and what a creature does as she pulls it (0x003A57E8, and a part of 0x003A5964 and 0x003A5B8C).
+// Left out: that a block which she moves is seen to glide (in 0x003A66B0); and what a creature does as she pulls it (0x003A57E8, and a part of 0x003A5964 and 0x003A5B8C).
 // vtable 0x006D7080
 class CGrapplePointComponent : public CComponent {
  public:
@@ -48,17 +48,23 @@ class CGrapplePointComponent : public CComponent {
     void taken_by(CGrappleBeamComponent& beam);
     void let_go();
     void pulled_at(const CEntity& samus, int32_t stage);             // her action is at another stage: in the first dust is seen. @ 0x003A5B8C
-    void pull_ends(bool finished);                                   // finished, it comes off, and the save keeps it. @ 0x003A5964
+    void pull_ends(const CEntity& samus, bool finished);             // finished, it comes off or is a tile nearer to her, and the save keeps it. @ 0x003A5964
+    Vector3 grabbed_at(const Vector3& from, float side) const;       // where dust is seen at one that moved from there, beside its place. In 0x003A66B0
+    static float grabbed_turn(float angle, float side);               // and how it is turned about the upright, by half a turn to the left
     Vector3 hangs_at() const;                                        // where she hangs from it. @ 0x004361AC
     Vector3 where_held() const;                                      // where the beam ends that holds it. @ 0x005BBDAC
 
     ObjectRef m_holder;                              // +0x30, the beam
     StringId m_used_name;                            // +0x34, of what the save keeps of it
-    // +0x38 not kept, 12 bytes: where it is at first, which counts for one that she moves
-    int32_t m_used = 0;                              // +0x44, what the save has there: 1 for one that came off
-    // +0x48 not kept, 16 bytes: the middle of its colliders, and its settings once more
+    Vector3 m_at_first;                              // +0x38, where the level's file has it
+    int32_t m_used = 0;                              // +0x44, what the save has there: 1 for one that came off, or how many tiles it was moved to the right, -1 to 1
+    // +0x48 not kept, 4 bytes: the middle of its colliders
+    float m_bottom = 0;                              // +0x4C, of its colliders as play begins
+    // +0x50 not kept, 8 bytes: its settings once more
 
  private:
+    bool has_room(float side) const;                                 // for a tile more to that side. @ 0x005BBF58
+    void move_toward(const CEntity& samus);                          // @ 0x003A66B0
     void keep_used(int32_t used);                                    // @ 0x003A61D0
 };
 

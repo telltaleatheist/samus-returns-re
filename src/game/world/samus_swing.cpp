@@ -54,7 +54,8 @@ class BelowIt : public TouchListener {
 CSamusMovement::SwingStick CSamusMovement::swing_stick() const {
     const auto* const input = dynamic_cast<const CInputComponent*>(entity->way(Way::kInput));
     if (!input) return {};
-    return {input->m_y < -kStickUp ? SwingLength::kLong : input->m_y > kStickUp ? SwingLength::kShort : SwingLength::kNone, input->m_x};
+    constexpr uint32_t kDown = 0xBF000000;           // -0.5, compared as whole numbers
+    return {std::bit_cast<uint32_t>(input->m_y) > kDown ? SwingLength::kLong : whole(input->m_y) > whole(kStickUp) ? SwingLength::kShort : SwingLength::kNone, input->m_x};
 }
 
 GrapplePull CSamusMovement::how_to_swing(SwingLength stick, bool goes) const {

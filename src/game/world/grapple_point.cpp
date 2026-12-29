@@ -7,8 +7,12 @@
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
 #include "game/collision/contact.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/shape.h"
+#include "game/collision/space.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/shared_effects.h"
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
@@ -19,6 +23,7 @@
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
 #include "game/world/level_loading.h"
+#include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/script_component.h"
@@ -40,6 +45,17 @@ const StringId& side_of(const CGrapplePointComponent& block, float to) {
     static const StringId kLeft("CollisionHitLeft"), kRight("CollisionHitRight");
     return turned(Vector2{to, 0}, block.entity->place.angles().y).x < 0 ? kLeft : kRight;
 }
+
+constexpr float kTile = 100;
+float side_from(float at, float to) { const float way = canonical(to - at); return float((way > 0) - (way < 0)); }
+
+// All but who asks. vtable 0x006E76F8
+class OthersTouched : public FourTouches {
+ public:
+    explicit OthersTouched(const CCollisionComponent* own) : m_own(own) {}
+    uint32_t touched(const Touch& touch) override { return touch.m_collider && touch.m_collider->m_part == m_own ? 0 : FourTouches::touched(touch); }   // @ 0x006BAF3C
+    const CCollisionComponent* m_own;                // +0x40
+};
 
 }  // namespace
 
@@ -80,14 +96,32 @@ void CGrapplePointComponent::begin_play() {
     const auto* const its = dynamic_cast<const CCharClassGrapplePointComponent*>(settings);
     auto* const effects = its && its->m_glows ? dynamic_cast<CFXComponent*>(entity->way(Way::kFX)) : nullptr;
     if (effects) effects->enable(kGlow, true, false);
+    if (const auto* const body = dynamic_cast<const CCollisionComponent*>(entity->way(Way::kCollision))) {   // @ 0x005B5468
+        m_bottom = 0x1.fffffep127f;
+        for (const ColliderRow& each : body->m_rows) {
+            Collider& one = *each.m_collider;
+            if (!one.m8A || !one.m_layers) continue;
+            if (one.m_bounds_are_old) one.find_bounds();
+            if (one.m_bounds.least.y <= m_bottom) m_bottom = one.m_bounds.least.y;
+        }
+    }
     if (g_game) player_is_reset(g_game->m_board);
 }
 
-void CGrapplePointComponent::pre_begin_play() { m_used_name = StringId((std::string("entity_") + entity->name.c_str() + "_used").c_str()); }
+void CGrapplePointComponent::pre_begin_play() {
+    m_at_first = entity->place.place();
+    m_used_name = StringId((std::string("entity_") + entity->name.c_str() + "_used").c_str());
+}
 
 void CGrapplePointComponent::player_is_reset(Blackboard& kept) {
     if (!kept.get(section_of_level(), m_used_name, &m_used)) return;
-    if (m_used != 0 && kind() == GrappleKind::kPullOff) game_entities().delete_later(*entity);
+    if (m_used == 0) return;
+    if (kind() == GrappleKind::kMovable) {
+        const Vector3 at = entity->place.place();
+        entity->place.put_at({canonical(at.x + canonical(float(m_used) * kTile)), canonical(at.y + 0.0f), canonical(at.z + 0.0f)});
+        entity->was_placed = true;
+    }
+    if (kind() == GrappleKind::kPullOff) game_entities().delete_later(*entity);
 }
 
 void CGrapplePointComponent::keep_used(int32_t used) {
@@ -103,9 +137,60 @@ void CGrapplePointComponent::pulled_at(const CEntity& samus, int32_t stage) {
     }
 }
 
-void CGrapplePointComponent::pull_ends(bool finished) {
+// The box of the side that she pulls at must fit there, but for a hundredth of it, and is moved from a little behind.
+bool CGrapplePointComponent::has_room(float side) const {
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    const Collider* const its = colliders ? colliders->find(side_of(*this, side)) : nullptr;
+    const auto* const box = its ? dynamic_cast<const BoxShape*>(its->m_shape.get()) : nullptr;
+    if (!box || !g_level_shapes) return false;       // FIX (A): the original reads through null without a level
+    BoxShape moved = *box;
+    const auto shrink = [](float& least, float& most) {
+        const float middle = canonical(canonical(least + most) * 0.5f);
+        least = canonical(canonical(canonical(least - middle) * 0.99f) + middle), most = canonical(canonical(canonical(most - middle) * 0.99f) + middle);
+    };
+    shrink(moved.m_least.x, moved.m_most.x), shrink(moved.m_least.y, moved.m_most.y);
+    const Vector3 at = entity->place.place();
+    OthersTouched others(colliders);
+    return !g_level_shapes->m_space.test_way(kGeneric, moved, place_and_scale({canonical(at.x - canonical(side * 5.0f)), at.y, at.z}, {1, 1, 1}), {canonical(side * kTile), 0}, &others);
+}
+
+Vector3 CGrapplePointComponent::grabbed_at(const Vector3& from, float side) const {
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    Collider* const its = colliders ? colliders->find(side_of(*this, side)) : nullptr;
+    if (!its) return {0, 0, 0};
+    if (its->m_bounds_are_old) its->find_bounds();
+    return {canonical(canonical(canonical(its->m_bounds.most.x + its->m_bounds.least.x) * 0.5f) - from.x), canonical(m_bottom - from.y), 200};
+}
+
+float CGrapplePointComponent::grabbed_turn(float angle, float side) { return side < 0 ? canonical(angle + 0x1.921fb6p+1f) : angle; }
+
+// Left out: it is there at once, where the original lets its part "INTERPOLATION" show it glide there.
+void CGrapplePointComponent::move_toward(const CEntity& samus) {
+    static const StringId kGrabbed("actors/props/grapplemovable4x1right/fx/grappleblockgrab.bcptl"), kJoint("DC_FX");
+    const Vector3 from = entity->place.place();
+    const float side = side_from(from.x, samus.place.place().x);
+    if (!has_room(side)) return;
+    const float x = canonical(from.x + canonical(side * kTile));
+    entity->place.put_at({x, canonical(from.y + 0.0f), canonical(from.z + 0.0f)});
+    entity->was_placed = true;
+    CComponent* const model = entity->way(Way::kModelUpdater);
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (drawn && effects) {
+        Matrix joint = scale_matrix(1, 1, 1);
+        drawn->joint_place(kJoint, joint);
+        if (HeldEffect* const dust = shared_effects().fire(kGrabbed, {joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]}, {0, 0, 0}, entity->drift_factor, {1, 1, 1})) {
+            const Vector3 angles = angles_of(joint);
+            effects->go_with_entity(*dust, grabbed_at(from, side), {angles.x, grabbed_turn(angles.y, side), angles.z});
+        }
+    }
+    keep_used(int32_t(side_from(m_at_first.x, x)));
+}
+
+void CGrapplePointComponent::pull_ends(const CEntity& samus, bool finished) {
     static const StringId kBreaks("actors/props/grapplepulloffpoint/fx/grapplebreak.bcptl");
     if (CScriptComponent* const script = script_of(*entity)) script->call_own("OnGrapplePullFinished", {finished});
+    if (finished && kind() == GrappleKind::kMovable) move_toward(samus);
     if (finished && kind() == GrappleKind::kPullOff) {
         keep_used(1);
         entity->turn(false);

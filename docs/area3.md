@@ -19,7 +19,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
-**The Beam Burst can be taken but not used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The blocks that the Grapple Beam moves are a step of its own ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken but not used.** **Eight kinds of creature stand still**, and the swarms of bees aren't there. The blocks that the Grapple Beam moves do, but aren't seen to glide yet ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -52,7 +52,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 |---|---|---|---|
 | 12 | from the elevator of row 6: autracks, **halzyns**, blocking plants, a third blob thrower; an event in the background | "The creatures" | the event plays its actor's animation |
 | 13 | **the Grapple Beam**, in the hands of a statue | [grapple-beam.md](grapple-beam.md) | she takes it, and the message comes (tried) |
-| 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | the blocks that move | the points to hang and to swing from work |
+| 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | that the blocks are seen to glide | the points to hang and to swing from work, and so do the blocks; `LE_GrappleMov_003` was moved |
 | 15 | **Metroid** `Gamma_005`, with three caves | "The Gammas that flee" | doesn't come (tried) |
 
 ### `s036_area3c`
@@ -71,7 +71,7 @@ With ten DNA the pool drains, and the way goes on under it through doors, strong
 
 **For later:** a door with a shield for Power Bombs in `s036_area3c`, with the area's one **gunzoo** behind it; one for Super Missiles there; one for the Spazer Beam in `s033_area3b`; blocks for the Screw Attack, Power Bombs and the Baby.
 
-**What the Grapple Beam's steps owe the area:** the blocks that move along, two small ones and a wide one; that a pull is answered by creatures. Plates and blocks to pull off are ported, and so is the swing, for 6 to 16 points in each level (two of `s036_area3c` tried, one after the other), on the way to `Gamma_007` and `Alpha_001` too (whether she can get there otherwise isn't tried).
+**What the Grapple Beam's steps owe the area:** that the blocks that move along, two small ones and a wide one, are seen to glide; that a pull is answered by creatures. The blocks move (one of the small ones was tried). Plates and blocks to pull off are ported, and so is the swing, for 6 to 16 points in each level (two of `s036_area3c` tried, one after the other), on the way to `Gamma_007` and `Alpha_001` too (whether she can get there otherwise isn't tried).
 
 ## The Gammas that flee
 

@@ -124,7 +124,7 @@ void CSamusMovement::end_pull() {
 
 void CSamusMovement::finish_grapple(StepFrame& frame) {
     if (m_grapple.m_as == GrapplesAs::kPulls)
-        if (CGrapplePointComponent* const point = grapple_point()) point->pull_ends(m_grapple.m_has_finished);
+        if (CGrapplePointComponent* const point = grapple_point()) point->pull_ends(*entity, m_grapple.m_has_finished);
     if (swings_by_grapple()) {
         jump_off_swing(frame);
     } else {

@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, and that she pulls a block off the wall with it. Not in it yet: a block that she pulls along.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, that she pulls a block off the wall with it, and that she pulls one along. Not in it yet: that such a block is seen to glide, and what creatures do as she pulls at them.
 
 ## What it takes hold of
 
@@ -18,7 +18,7 @@ An actor with the part "GRAPPLEPOINT" (`CGrapplePointComponent`, 0x78F710; `src/
 - **The light at a point is there from the start,** with or without the beam: the effect "glow" of its actor file, unless `m_bAutoEnableGlow` says no.
 - **The model of one to hang from stays upright,** however its actor is turned in the level (0x3A6AC8). How it is turned says where she can take hold.
 
-While the beam holds one, the point knows it (+0x30, 0x3A5ECC, 0x3A615C), and its script is told ("OnGrappleBeamAttached", "OnGrappleBeamDetached"), which makes the sound. **What the save keeps:** 1 for a block that was pulled off, under "entity_(its name)_used" in the level's own section (0x3A58DC, 0x3A61D0). As play begins, or the player is reset, such a one is gone (0x3A5D7C). Left out: how far a block was moved.
+While the beam holds one, the point knows it (+0x30, 0x3A5ECC, 0x3A615C), and its script is told ("OnGrappleBeamAttached", "OnGrappleBeamDetached"), which makes the sound. **What the save keeps:** 1 for a block that was pulled off, under "entity_(its name)_used" in the level's own section (0x3A58DC, 0x3A61D0). As play begins, or the player is reset, such a one is gone (0x3A5D7C). For a block that she moves it is -1, 0 or 1: to which side of its place in the level it is, and it is put 100 to that side then.
 
 ## The aim finds one
 
@@ -91,8 +91,13 @@ With a point of the kinds Movable, PullOff or AI she pulls. If her feet are on t
 
 - **She takes her stand:** the aim is off, and she turns to the point. She holds her arm level, up at an angle, or straight up, by where the point is from her: the borders are 63 and 18 degrees from straight up. Once she stands they give way a little, so that she doesn't waver: 67.5 and 49.5 for the first, 18 and 13.5 for the second (0x436D00).
 - **The stick decides** (0x4366C8 and 0x437334): pushed away from the point, by however little, she drags. With the stick at rest or toward it she only stands. Her script's name for the drag may come from the point ("m_sGrappleDragWide").
-- **How far she is** the action itself says: its tag "Grapple" has a number, "PullStage". 1, she begins, and dust is seen under a block that can be moved; 2, the stick no longer counts, and none of the two blocks tried in play came to that; 3, it is off. So the time it takes is that of the action, about two thirds of a second in Area 1, and who lets go of the stick begins anew.
+- **How far she is** the action itself says: its tag "Grapple" has a number, "PullStage". 1, she begins, and dust is seen under a block that can be moved; 2, the stick no longer counts, and none of the three blocks tried in play came to that; 3, it is off. So the time it takes is that of the action, about two thirds of a second in Area 1, and who lets go of the stick begins anew.
 - **It is off** (0x3A5964): its script is told ("OnGrapplePullFinished", with whether it was finished), which makes the sound; the block is turned off, "grapplebreak" is seen where it was, and the save keeps it. The beam is made no longer than 350 and is gone at once.
+- **A block that can be moved goes one tile toward her** (0x3A66B0) at that moment, 100 to her side, and never up or down.
+  - **There must be room** (0x5BBF58): the box of the side that she pulls at, made smaller by a hundredth, is moved over that way from 5 behind its place, and nothing solid but the block itself may be met. Else it stays, with no other sign than that.
+  - **How often** isn't counted, only the room is asked for. But the save knows no more than the side, so a block that was moved by two tiles would come back one tile from its first place.
+  - **It is seen** by the dust "grappleblockgrab", which goes along with the block at the foot of that side (the lowest of all its colliders, looked for as play begins, 0x5B5468), and is turned round if it goes to the left.
+  - **Left out:** the original shows it glide there, by its part "INTERPOLATION". Ours is there at once. What Samus touches is there at once in both.
 - **It ends before that** (0x34B740) as the button is let go, or her action is another: then she plays "relaxshot", or falls, no faster to the side than twice what she runs in the air. So it does as she dies (0x2CC310) or leaves the level.
 - An action's event 42 names one to play as she stands so, unless L is held (0x436B24).
 
@@ -116,7 +121,9 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 - `grapple_beam` compares the beam and its gun over drawn places with walls, blocks, creatures and points of all kinds, step by step, and the places of its pieces.
 - `samus_pulls` compares how she pulls at drawn points of three kinds, step by step, with drawn sticks, stages and tags: what she plays, how she looks, stands and moves, the beam, the point and its dust, and how it ends.
 - `samus_hangs_at_points` compares how she is drawn to drawn points and hangs there, step by step: her speed, turn and place, the numbers of the tunable, what she plays, the gun's lock, and how it ends; and which touches stop her, the jump button, and where she can be hit. Not in it: that a wall is in between as it begins.
-- `samus_swings` compares how she swings at drawn points, step by step, with drawn places, speeds, sticks, walls, actions and numbers of the tunable: all that the swing keeps, what she plays, her speed, turn and place, and how it ends.
+- `samus_swings` compares how she swings at drawn points, step by step, with drawn places, speeds, sticks, walls, actions and numbers of the tunable: all that the swing keeps, what she plays, her speed, turn and place, and how it ends; and that the ground doesn't count once she is near the point.
+- `grapple_moves` compares how drawn blocks move, turned to both sides, with drawn walls: whether there is room, where they go, the dust, what the save keeps, and where they are after a reset.
+- `grapple_moves_in_play` moves a block in the first level of Area 3 by one tile, tries it again where there is no room, and finds it there after another level.
 - `grapple_swing_in_play` swings from two points in the third level of Area 3: there in a swing that dies down, by the stick to both sides, nearer and farther, off with the jump button, on to the next point in the air, and over the pool with the fire button let go.
 - `grapple_hang_in_play` does it at both points of the first three areas, in Areas 2 and 2b: she is drawn, hangs, and is off by the jump button and with the fire button let go.
 - `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling. She pulls: let go early the block stays, else it comes off and is heard, and the save has it. She pulls off the other one, on the way to the next area, and back in Area 1 the first is still gone.
