@@ -48,6 +48,7 @@
 #include "game/world/glowfly_ai.h"
 #include "game/world/glowfly_parts.h"
 #include "game/world/gravitt_ai.h"
+#include "game/world/gunzoo.h"
 #include "game/world/scene_model_animation.h"
 #include "game/world/swarm_attack.h"
 #include "game/world/swarm_controller.h"
@@ -221,6 +222,10 @@ void show_part(const CCharClassComponent& part) {
         std::printf(" %s %08x %08x %08x %08x %08x", p->m_bump_effect.c_str(), bits(p->m_between), bits(p->m_prepares_for), bits(p->m_lasts), bits(p->m_burns_after), bits(p->m_short));
     if (const auto* const p = dynamic_cast<const CCharClassWallfireAIComponent*>(&part))
         std::printf(" %08x %08x %08x %08x %s", bits(p->m_between), bits(p->m_prepares_for), bits(p->m_farthest), bits(p->m_speed), p->m_damage.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassGunzooAIComponent*>(&part)) {
+        std::printf(" %s", p->m_bump_effect.c_str());
+        for (const float each : {p->m_rail_length, p->m_prepares, p->m_cools, p->m_reach, p->m_goes, p->m_shoots, p->m_until_shot, p->m_until_turn}) std::printf(" %08x", bits(each));
+    }
     if (const auto* const p = dynamic_cast<const CCharClassAutrackAIComponent*>(&part)) {
         std::printf(" %s", p->m_bump_effect.c_str());
         for (const float each : {p->m_turns, p->m_turns_slowed, p->m_charges_for, p->m_waits_unseen, p->m_waits_off_screen, p->m_until_charging, p->m_shot_shows, p->m_shot_damage}) std::printf(" %08x", bits(each));

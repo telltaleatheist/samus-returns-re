@@ -20,7 +20,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. All five were beaten (walked).
 
-**The Beam Burst can be taken and used.** **One kind of creature stands still:** the gunzoo. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken and used.** **No creature stands still** any more. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -128,7 +128,7 @@ When the special plate comes off, the level's script turns two models off, takes
 
 | what | how many | what it does | records | KB |
 |---|---|---|---|---|
-| gunzoo | 1 in 3c, behind the Power Bomb door | by its settings: moves on a rail and fires a laser; armored | 0x7868C0, 0x786834, 0x78694C, 0x7867A8, 0x786708, 0x77E74C | 19.0 |
+| gunzoo | 1 in 3c, behind the Power Bomb door | moves on a rail and fires a laser; armored. Ported: [attacks.md](attacks.md), "The gunzoo's laser"; tried in Area 6 only | 0x7868C0, 0x786834, 0x78694C, 0x7867A8, 0x786708, 0x77E74C | 19.0 |
 | blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths. Ported: [ai.md](ai.md#the-blob-thrower) | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
 | stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits. Ported: [attacks.md](attacks.md), "The stronger hornoad's spit" | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
 | adamant gravitt | 2 in 3a, 15 in 3b | the gravitt's stronger kind, behind a shield that only heat gets through. Ported: [ai.md](ai.md), "The adamant gravitt" | 0x78619C, 0x786110 | 1.8 |
@@ -150,12 +150,6 @@ When the special plate comes off, the level's script turns two models off, takes
 
 When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That setup names other sounds at most: the place for how the room looks is empty, and what a setup leaves empty, "Default" gives ([sub-areas.md](sub-areas.md); compared with the original by the test `sub_areas`). "Default" names the purple look. In `s028_area2c` and `s030_area3` there are no lights of that setup's own either, and the smoke and the patches of mud are scenery of the room that no script turns off. It is so for every such setup in every level with a pool. So ours is right, and the seal of this area will look the same.
 
-## What is missing, in the order for making it
+## What is missing
 
-Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the blob thrower, the Beam Burst's statue with its cutscene, the bees, the wallfires that spit fireballs, and the Diggernaut's first scene, are done.
-
-| | what | KB | points | after |
-|---|---|---|---|---|
-| 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
-
-Some 21 KB in all.
+Of what stops her or stands still, nothing: all that was listed here was made, the gunzoo last. What is left out elsewhere stands in the page of each thing.

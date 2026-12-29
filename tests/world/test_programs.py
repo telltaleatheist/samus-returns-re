@@ -28,6 +28,7 @@ program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("plants_in_play", target="plants_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_in_play", target="drivel_in_play_probe", needs=["MSR_DUMP"])
 program("drivel_stronger_in_play", target="drivel_stronger_in_play_probe", needs=["MSR_DUMP"])
+program("gunzoo_in_play", target="gunzoo_in_play_probe", needs=["MSR_DUMP"])
 program("gravitt_in_play", target="gravitt_in_play_probe", needs=["MSR_DUMP"])
 program("tsumuri_in_play", target="tsumuri_in_play_probe", needs=["MSR_DUMP"])
 program("acid_tsumuri_in_play", target="acid_tsumuri_in_play_probe", needs=["MSR_DUMP"])
@@ -343,6 +344,9 @@ program("gawron_in_play", target="gawron_in_play_probe", needs=["MSR_DUMP"])
 program("autrack", target="autrack_probe", script="tests/world/autrack.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
+program("gunzoo", target="gunzoo_probe", script="tests/world/gunzoo.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/autrack.py", "tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py",
+               "tests/world/gullugg_dive.py", "tests/world/effects_noted.py", "tests/world/effects_noted.h"])
 program("drivel_bomb", target="drivel_bomb_probe", script="tests/world/drivel_bomb.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py",
                "tests/world/spit_stand_ins.h"])

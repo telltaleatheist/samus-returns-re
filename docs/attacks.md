@@ -360,6 +360,24 @@ It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the
 - **It gives up** after `m_fTimeAbortingWhenNotInLOS` without a free line, or `m_fTimeAbortingWhenNotInFustrum` off the screen. Both add to one clock, so out of sight and off the screen it goes twice as fast. Its head goes back to 0.33 seconds of the action, with a sound, and it closes. Seen again on the way, it goes on.
 - **Its file** has a number for the shot's damage, which the tunable goes over, and `fTimeAborting`, which no field has.
 
+## The gunzoo's laser (0x7867A8)
+
+`GUNZOO_LASER`, `src/game/world/gunzoo.h`. A gunzoo flies along a rail that lies or stands ([ai.md](ai.md), "The machines") and fires straight across it: up or down from one that lies, to the left or right from one that stands. The five of Area 6 all lie.
+
+- **When it may** (0x5B074C): she is inside the shape that the level gives its spawn point, and a corner of its box is on the screen. It looks to her side of the rail at once (0x3327CC).
+- **It opens** (0x3326B8) for at least `m_fAttackPreparationTime`, with the effect "charge", a hum that gets higher, and "maxcharge" in the last 0.666 seconds. The rail lights up in 3 seconds and goes dark again in half of one (0x331270).
+- **The laser** is on from the event 148 of an action on (0x333118), which the file has near the beginning of "attackopen": so it is seen, and hurts, while the gunzoo still opens and turns. It goes from the joint "DC_Shot" the way that points, as far as `m_fLaserMaxRange` or to what is in its way (0x5B07B8, 0x5B0920), where a burst is seen. At another creature it ends as well, but does it nothing and has no burst.
+- **It hits** each step whoever is there and has a life (0x332394), with the tunable `fDamageGunzooLaserWall`. The Lightning Armor takes that without her doing anything (0x5C39E8).
+- **It flies** meanwhile to the end of the rail that is on her side of it (0x331B30, 0x332880), `m_fAttackMovementSpeed` times as fast as else. It doesn't follow her: it goes past her and on to the end. There it cools for `m_fAttackCooldownTime`, closes, and may begin again at once. The laser is on for `m_fMinAttackTime` at least.
+- **When she changes the side** and stays there for longer than `m_fTurnDelay`, it stops, and the laser goes off until it is seen to have turned (0x3324F0). Then it goes on.
+- **When she leaves** that shape it closes where it is.
+- **Off the screen** it is stepped on as long as the laser's end can be seen.
+- **Never seen:** a state in which it would fly to the rail's other end and fire on (0x332A60), [discoveries.md](discoveries.md). Two numbers of its file do nothing: `m_fRailLength` and `m_fWaitToShotTime`.
+
+`gunzoo` compares all of this with the original's, and also its beginning, its rail, its turning and its tree's node; the path, what is in the laser's way, and places, times and states are drawn. `gunzoo_in_play`: the game itself in Area 6's `s067_area6c`. It flies to and fro and doesn't fire while Samus isn't near; when she is under it, it opens, fires down, hurts her, cools and closes; as she gets above it, it turns and fires up; missiles kill it.
+
+Left out: a gunzoo on a rail that stands, or without the parts that the original reads through null, was seen only in the test.
+
 ## The gawron's ram (0x785A78)
 
 `KAMIKAZE`, `src/game/world/gawron_ai.h`. A gawron lies in the rock, and smoke shows where. When Samus comes into the shape that the level gives its spawn point it rises, as far as the level's script says with `vOutOffset`, and begins at once. It always looks to where she is.
@@ -455,4 +473,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball"), and the autoad.
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps, the autrack's shot, the stronger drivel's bombs and the gunzoo's laser: its list is empty, and no attack begins.

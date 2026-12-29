@@ -57,7 +57,7 @@ class CEnemyMovement : public CCharacterMovement {
 
     // Its AI asks it to go that way, to look that way, and how much; null for what stays. vtable +0xC8. @ 0x002B8B7C
     virtual void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much);
-    virtual void set_angles(Vector3& /*angles*/) const {}            // vtable +0x130, for how it moves. @ 0x002BCD3C
+    virtual void set_angles(Vector3& /*angles*/) {}                  // vtable +0x130, for how it moves. @ 0x002BCD3C
     virtual bool turns_as_it_moves() const { return false; }         // vtable +0x134. @ 0x002B9BA4
 
     // The path of its AI is a new one: where on it it is. In the air without a line of it.
@@ -147,7 +147,7 @@ class CSideEnemyMovement : public CEnemyMovement {
     bool keeps_its_angles() const override;                          // @ 0x005B3280
     // It looks where it goes, and `look` counts for nothing. @ 0x0034DF3C
     void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;
-    void set_angles(Vector3& angles) const override;                 // @ 0x0034E1E8
+    void set_angles(Vector3& angles) override;                       // @ 0x0034E1E8
     void was_frozen() override;                                      // it turns to the right, but for one on walls. @ 0x0034E0F8
     bool turns_as_it_moves() const override { return its && its->turns_as_it_moves; }   // @ 0x0034E024
     Vector3 angles_on_path() const override;                         // about y as it is. @ 0x005B31E8
@@ -168,7 +168,7 @@ class CGulluggMovement : public CSideEnemyMovement {
     const CClass* get_class() const override { return &s_class; }
 
     void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;   // @ 0x0034DE50
-    void set_angles(Vector3& angles) const override;                 // @ 0x0034E1BC
+    void set_angles(Vector3& angles) override;                       // @ 0x0034E1BC
 
     bool looks_along = false;                        // +0x3F4, turned the way that it is told to look
 };

@@ -15,7 +15,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **All four abilities can be taken** (tried): the Plasma Beam, the Screw Attack and the Gravity Suit work, and since then the Phase Drift too ([abilities.md](abilities.md)). Whether the way needs it isn't known: the map shows which places are joined, but not whether she can jump there, or has to stand on blocks that give way under her.
 
-**One kind of creature stands still:** the gunzoo.
+**No creature stands still** any more.
 
 All three levels load and run from all their 45 starting points without a crash and with less than 0.3 GB. At two of them Samus is soon dead: the one from Area 7 lies in the pool as long as it is full, and at `ST_Gamma_004_Checkpoint` the Metroid is right beside her, who has only the 99 energy of a new game. No player comes to either like that.
 
@@ -39,7 +39,7 @@ All three levels load and run from all their 45 starting points without a crash 
 |---|---|---|---|
 | 8 | from the elevator to the left: autoads, glowflies, `LE_SaveStation001` | [ai.md](ai.md) | loads there and is right to look at (tried) |
 | 9 | farther to the left, past a plate to pull off with the Grapple Beam, gawrons and a point to hang from: **Metroid** `Gamma_001`, Evolved, over lava | [grapple-beam.md](grapple-beam.md), [gamma.md](gamma.md) | beaten (tried) |
-| 10 | from the elevator up through `Door002`: three **gunzoos**; `Door003` and the Teleport Station; the elevator up to `s065_area6b` | "The gunzoo" | the gunzoos stand still and do nothing (tried) |
+| 10 | from the elevator up through `Door002`: three **gunzoos**; `Door003` and the Teleport Station; the elevator up to `s065_area6b` | [attacks.md](attacks.md), "The gunzoo's laser" | the first one flies, fires at her and can be beaten (tried) |
 | 11 | from the Teleport Station through `Door020`: a block to pull off, one to move, a door for missiles, and **the Plasma Beam** | [abilities.md](abilities.md), [shots.md](shots.md) | she takes it, and it fires (tried) |
 | 12 | with it through one of the three `doorcreature` here, `Door014`; then blocks for the Screw Attack; **Metroid** `Zeta_002`, Evolved | [doors.md](doors.md), [zeta.md](zeta.md) | the door opens for the Plasma Beam and not for the Power Beam (tried); the Zeta beaten (tried) |
 
@@ -81,18 +81,9 @@ There is a shorter way from `s067_area6c` to the far left of `s060_area6`: the l
 
 6 is `s060_area6`, 6b `s065_area6b`, 6c `s067_area6c`.
 
-**Ported:** gullugg, stronger and electric; moto, stronger; ramulken and the stronger one; moheek; meboid; parabite; chute leech; fleech swarm; wallfire with balls of fire, and the black one; stronger hornoad; stronger drivel; blob thrower; blocking plant; autoad; autrack; glowfly; gawron; bee swarm; and of the Metroids the Alpha, Evolved, the Gamma of both kinds, and the Zeta of both kinds.
+**Ported:** gullugg, stronger and electric; moto, stronger; ramulken and the stronger one; moheek; meboid; parabite; chute leech; fleech swarm; wallfire with balls of fire, and the black one; stronger hornoad; stronger drivel; blob thrower; blocking plant; autoad; autrack; gunzoo; glowfly; gawron; bee swarm; and of the Metroids the Alpha, Evolved, the Gamma of both kinds, and the Zeta of both kinds.
 
 **The evolved Zeta** is the Zeta with other numbers, another model and more sounds: the same classes, and the same settings by name. So it came for nothing (tried).
-
-### The gunzoo
-
-Five in 6c, and one in Area 3 ([area3.md](area3.md)). A machine that flies along a path and shoots with a laser along a rail (guessed by the names).
-
-- its AI, `CGunzooAIComponent` 0x7868C0, and the settings 0x786834: 5.5 KB;
-- its laser, `CGunzooLaserAttack` 0x7867A8, and the settings 0x786708: 11.0 KB;
-- its movement, `CGunzooMovement` 0x78694C: 1.4 KB;
-- the node of its tree, `CGunzooFollowPathAction` 0x77E74C: 1.1 KB.
 
 ## Small things
 
@@ -108,9 +99,8 @@ Each row is one hand-in, and as far as is known none of them opens the way. The 
 |---|---|---|---|
 | 1 | the area on foot, from elevator to elevator, in stretches: it says whether the way needs the Phase Drift | | 8 |
 | 2 | what is seen of the Phase Drift | 2.5 | 5 |
-| 3 | the gunzoo | 19.0 | 5 |
 
-Some 21 KB and 18 points in all.
+Some 3 KB and 13 points in all.
 
 ## What comes after: Area 7
 

@@ -104,6 +104,7 @@
 #include "game/world/continuous_drool.h"
 #include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
+#include "game/world/gunzoo.h"
 #include "game/world/hazardous_pool.h"
 #include "game/world/input_component.h"
 #include "game/world/faction_component.h"
@@ -275,6 +276,7 @@ std::span<CClass* const> all_classes() {
         &game::CAutoadStalkTarget::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CFleechSwarmDamageAction::s_class,
+        &game::CGunzooFollowPathAction::s_class,
         &game::CSetWallfireFrequency::s_class,
         &game::CTurnWhenImpacted::s_class,
         &game::CWaitAction::s_class,
@@ -481,6 +483,11 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassGulluggAIComponent::s_class,
         &game::CGulluggAIComponent::s_class,
         &game::CGulluggMovement::s_class,
+        &game::CCharClassGunzooLaserAttack::s_class,
+        &game::CGunzooLaserAttack::s_class,
+        &game::CCharClassGunzooAIComponent::s_class,
+        &game::CGunzooAIComponent::s_class,
+        &game::CGunzooMovement::s_class,
         &game::CCharClassHalzynStompAttack::s_class,
         &game::CHalzynStompAttack::s_class,
         &game::CCharClassHalzynAIComponent::s_class,

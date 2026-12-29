@@ -770,7 +770,7 @@ void CSideEnemyMovement::ask_to_go(const Vector3* to, const Vector3*, const floa
 }
 
 // The faster it goes, the more it is turned to that side and leans.
-void CSideEnemyMovement::set_angles(Vector3& angles) const {
+void CSideEnemyMovement::set_angles(Vector3& angles) {
     constexpr float kToTheRight = 0x1.921fb6p+0f;        // a quarter turn
     if (!its) return;
     angles.y = kToTheRight;
@@ -794,7 +794,7 @@ void CGulluggMovement::ask_to_go(const Vector3* to, const Vector3* to_look, cons
     ask_next(to, to ? to_look : nullptr, much);          // FIX (A): with a way and no look the original reads through null
 }
 
-void CGulluggMovement::set_angles(Vector3& angles) const {
+void CGulluggMovement::set_angles(Vector3& angles) {
     if (looks_along)
         angles = looking_angles(angles);
     else

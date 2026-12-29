@@ -283,8 +283,8 @@ class CFollowPathAction : public CGotoAction {
     virtual const LevelPath* choose_path() const;    // vtable +0x50. @ 0x005A51AC
     virtual bool stays_on_path() const;              // or it may change at any time, not only after m_change_after. vtable +0x58. @ 0x005A5178
 
- private:
-    void follow();                                   // vtable +0x4C. @ 0x0027F2A4
+ protected:
+    virtual void follow();                           // vtable +0x4C. @ 0x0027F2A4
 };
 
 // Goes from one end of its path along the ground to the other and back, or toward its target, while that is to be reached before the end. vtable 0x006E1D24

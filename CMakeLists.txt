@@ -502,6 +502,7 @@ add_library(msr_game STATIC
   src/game/world/enemy_movement.cpp
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
+  src/game/world/gunzoo.cpp
   src/game/world/halzyn_ai.cpp
   src/game/world/hornoad_ai.cpp
   src/game/world/hornoad_stronger_ai.cpp
@@ -940,6 +941,9 @@ target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
 add_executable(drivel_stronger_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_stronger_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drivel_stronger_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drivel_stronger_in_play_probe PRIVATE tests/graphics)
+add_executable(gunzoo_in_play_probe EXCLUDE_FROM_ALL tests/world/gunzoo_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(gunzoo_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(gunzoo_in_play_probe PRIVATE tests/graphics)
 add_executable(autoad_in_play_probe EXCLUDE_FROM_ALL tests/world/autoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(autoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(autoad_in_play_probe PRIVATE tests/graphics)
@@ -1270,6 +1274,8 @@ add_executable(alpha_mines_probe EXCLUDE_FROM_ALL tests/world/alpha_mines_probe.
 target_link_libraries(alpha_mines_probe PRIVATE msr_game)
 add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)
 target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
+add_executable(gunzoo_probe EXCLUDE_FROM_ALL tests/world/gunzoo_probe.cpp)
+target_link_libraries(gunzoo_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)
 target_link_libraries(ways_probe PRIVATE msr_game)
 add_executable(spin_attack_probe EXCLUDE_FROM_ALL tests/world/spin_attack_probe.cpp)

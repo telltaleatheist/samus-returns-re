@@ -232,7 +232,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 
 ## The machines
 
-`CRobotAIComponent` (0x78B570, `src/game/world/robot_ai.h`) is under the wallfires, the autracks and the autoads.
+`CRobotAIComponent` (0x78B570, `src/game/world/robot_ai.h`) is under the wallfires, the autracks, the autoads and the gunzoos.
 
 - **Its armor** (0x320D34) lets in a missile, a Super Missile, a Power Bomb, the Beam Burst, the Spider Ball's impulse and the Plasma Beam. All else does no harm.
 - **Who runs into it** and is hurt by that sets off one of two sounds, and the effect that its settings name (0x320AC0), but not when it was a laser. For a wallfire not when it was the flame (0x3E4B94).
@@ -243,6 +243,8 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 **Another kind** (0x78C0E8, `wallfire_ball_ai.h`) spits [balls of fire](attacks.md#the-wallfires-ball-of-fire-0x78beb8) in place of the flame, and is like it in all else, but that it does nothing of its own when someone runs into it. Its black one (0x78BC88), of later areas, wakes when it is hit (0x3E4B0C).
 
 **An autrack** (0x782DA8, `autrack_ai.h`) stands on the ground, closed. When it may attack, its tree has it open, and it aims at Samus and fires until it has been without her for too long; then it closes ([its shot](attacks.md#the-autracks-shot-0x782c90)). It has no movement. A counter to its shot does nothing to it, and it doesn't react when the Lightning Armor takes the shot (0x5C4C70, 0x5C4C9C). Any other blow is blocked. The black one (0x782B78), of later areas, has a shield, and wakes when it is hit (0x3C3D7C).
+
+**A gunzoo** (0x7868C0, `gunzoo.h`) flies along a [path](#paths) of the level that is its rail, and closed as long as Samus isn't near. A path that is wider than high lies, each other stands (0x331754). Its laser is [its only attack](attacks.md#the-gunzoos-laser-0x7867a8). Its rail and the rail's two ends are effects of its own, placed by the path's ends (0x331320); it is dark but for the attack. Its movement (0x78694C) turns it by the side that it fires to, and its script hears of a new one (0x2D6C1C); it doesn't go past the place that its navigation has it go to (0x2D6B20). After an attack its tree's node (0x77E74C) has it go on the way that it went before.
 
 **An autoad** (0x782A4C, `autoad_ai.h`, `autoad_behaviors.h`) goes round on its path, along floors, walls and ceilings, and strikes the ground ([its wave](attacks.md#the-autoads-shock-wave-0x782920)).
 
@@ -366,7 +368,7 @@ ground; missiles kill it. `drivel_stronger` and `drivel_stronger_in_play`: the s
 her shots; two that share a path jump at her side by side.
 `wallfires`: the flame, the machines' answers, the shield and the two nodes, with drawn times, walls, hits and heat. `wallfires_in_play`: the game itself in Area 2, before a plain wallfire and below the first black one: its times, its flame and what hurts it, and how the shield gets hot, lets a hit in and cools.
 `wallfire_balls`: the settings, the attack's times, the ball that it makes and `CSetWallfireFrequency`, with drawn times, places and joints. `wallfire_balls_in_play`: the game itself in Area 3: one spits a ball each second across a shaft, and the ball bursts at the other wall, or at Samus, and hurts her; an electric blow breaks it; missiles beat the wallfire.
-`autrack`: the shot with all that it asks for, step by step, with drawn places, walls, times and a drawn screen, and the answers to a blow and to the armor. `autrack_in_play`: the game itself in Area 3: it opens, aims, charges, fires and hurts her, closes without her, and missiles beat it.
+`autrack`: the shot with all that it asks for, step by step, with drawn places, walls, times and a drawn screen, and the answers to a blow and to the armor. `autrack_in_play`: the game itself in Area 3: it opens, aims, charges, fires and hurts her, closes without her, and missiles beat it. `gunzoo` and `gunzoo_in_play`: the gunzoo, as [attacks.md](attacks.md) says.
 `ramulkens`: its settings, when it may rush, the rush step by step, also with several in one attack, and the answers to hits and blows, with drawn paths, places and settings. `ramulken_in_play`: the game itself in Area 3: one goes over ground, wall and ceiling, rushes at Samus and hurts her; its shell keeps a beam off and its belly doesn't; a bomb stops it, ice holds it as a ball, and missiles beat it.
 `halzyns`: its settings, when either stomp may begin, both step by step, and the answers to hits, with drawn paths, places, speeds and settings. `ways_back`: the nodes that go back to a path and the wait of a drawn length, as `crawl`, with ways through drawn polygons. `halzyn_in_play`: the game itself in Area 3: one flies to and fro, stomps down on Samus, hurts her and goes back up; told to, it stomps upward too; its arms keep a beam off and its body doesn't, and missiles beat it.
 `glowfly`: what is told above of the glowfly but its wave, its light and its bomb's touch, on drawn paths, with drawn places, times and actions. `glowfly_in_play`: the game itself in Area 2: it runs from hole to hole, bursts at Samus and hurts her, freezes and thaws, takes the other hole once a bomb has opened the floor, and behind it she gets to the tank.

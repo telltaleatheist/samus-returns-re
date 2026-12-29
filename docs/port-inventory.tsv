@@ -846,7 +846,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011E8D0	12	4	returns constant	413	bosses	high	file 413: reads its variable 0078519C			
 0011E8DC	12	4	returns constant	417	bosses	high	file 417: reads its variable 007853CC			
 0011E8E8	12	4	returns constant	196	enemies	high	file 196: reads its variable 0077D714			
-0011E8F4	12	4	returns constant	226	enemies	high	file 226: reads its variable 0077E74C			
+0011E8F4	12	4	returns constant	226	enemies	high	file 226: reads its variable 0077E74C	src/game/world/gunzoo.h CGunzooFollowPathAction	gunzoo gunzoo_in_play	
 0011E900	12	4	returns constant	280	enemies	high	file 280: reads its variable 00780480			
 0011E90C	12	4	returns constant	284	enemies	high	file 284: reads its variable 007806B0			
 0011E918	12	4	returns constant	185	enemies	high	file 185: reads its variable 0077D128			
@@ -946,7 +946,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011F068	12	4	returns constant	898	graphics-engine	high	file 898: reads its variable 0079A4F4			
 0011F074	12	4	returns constant	891	graphics-engine	high	file 891: reads its variable 0079A114			
 0011F080	12	4	returns constant	689	samus	high	file 689: reads its variable 0078F9B8			
-0011F08C	12	4	returns constant	453	enemies	high	file 453: reads its variable 0078694C			
+0011F08C	12	4	returns constant	453	enemies	high	file 453: reads its variable 0078694C	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
 0011F098	12	4	returns constant	794	samus	high	file 794: reads its variable 00793C00			
 0011F0A4	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMenuMode_0011F0A4	
 0011F100	128	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IntroLogosMode_0011F100	
@@ -1016,8 +1016,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012048C	12	4	returns constant	428	enemies	high	file 428: reads its variable 00785B90			
 00120498	12	4	returns constant	441	enemies	high	file 441: reads its variable 007862B4			
 001204A4	12	4	returns constant	445	enemies	high	file 445: reads its variable 007864E4			
-001204B0	12	4	returns constant	452	enemies	high	file 452: reads its variable 007868C0			
-001204BC	12	4	returns constant	450	enemies	high	file 450: reads its variable 007867A8			
+001204B0	12	4	returns constant	452	enemies	high	file 452: reads its variable 007868C0	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	
+001204BC	12	4	returns constant	450	enemies	high	file 450: reads its variable 007867A8	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
 001204C8	12	4	returns constant	457	enemies	high	file 457: reads its variable 00786B7C	src/game/world/halzyn_ai.h		
 001204D4	12	4	returns constant	455	enemies	high	file 455: reads its variable 00786A64			
 001204E0	12	4	returns constant	461	enemies	high	file 461: reads its variable 00786DAC	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
@@ -1280,8 +1280,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125E34	12	4	returns constant	427	enemies	high	file 427: reads its variable 00785B04			
 00125E40	12	4	returns constant	440	enemies	high	file 440: reads its variable 00786228			
 00125E4C	12	4	returns constant	444	enemies	high	file 444: reads its variable 00786458			
-00125E58	12	4	returns constant	451	enemies	high	file 451: reads its variable 00786834			
-00125E64	12	4	returns constant	449	enemies	high	file 449: reads its variable 00786708			
+00125E58	12	4	returns constant	451	enemies	high	file 451: reads its variable 00786834	src/game/world/gunzoo.h CCharClassGunzooAIComponent	gunzoo gunzoo_in_play	
+00125E64	12	4	returns constant	449	enemies	high	file 449: reads its variable 00786708	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
 00125E70	12	4	returns constant	456	enemies	high	file 456: reads its variable 00786AF0			
 00125E7C	12	4	returns constant	454	enemies	high	file 454: reads its variable 007869D8			
 00125E88	12	4	returns constant	459	enemies	high	file 459: reads its variable 00786C94	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
@@ -6243,7 +6243,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002560D4	24			900	enemies	high	file 900: between 00256084 and 00256540	src/game/world/ai_component.cpp CAIComponent::armor_throws	armor_shocks armor_shocks_in_play	002560EC
 002560EC	1108	68		900	enemies	high	file 900: between 00256084 and 00256540	src/game/world/ai_component.cpp CAIComponent::struck_away	armor_shocks armor_shocks_in_play	
 00256540	28			900	enemies	high	class 0079A674: vtable			
-0025655C	4			452	enemies	high	class 007868C0: vtable			00256560
+0025655C	4			452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	00256560
 00256560	824	16		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::renew	ai	
 00256898	152	8		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_idle_path	ai	
 00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees			
@@ -7205,10 +7205,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028F764	480	12		196	enemies	high	file 196: between 0028F5B4 and 0028FA88	src/game/behavior/path_return_behaviors.cpp CGotoMiddleOfPathAction::middle_of	ways_back	
 0028F944	324			196	enemies	high	file 196: between 0028F5B4 and 0028FA88	src/game/behavior/path_return_behaviors.cpp CGotoMiddleOfPathAction::far_end_of	ways_back	
 0028FA88	36	4		196	enemies	high	class 0077D714: vtable	src/game/behavior/path_return_behaviors.h		
-0028FAAC	64	4	create	226	enemies	high	class 0077E74C: create			
-0028FAEC	4		fields	226	enemies	high	class 0077E74C: fields			
-0028FAF0	268	8		226	enemies	high	file 226: between 0028FAEC and 0028FBFC			
-0028FBFC	116	8		226	enemies	high	class 0077E74C: vtable			
+0028FAAC	64	4	create	226	enemies	high	class 0077E74C: create	src/game/world/gunzoo.h CGunzooFollowPathAction	gunzoo gunzoo_in_play	
+0028FAEC	4		fields	226	enemies	high	class 0077E74C: fields	src/game/world/gunzoo.h CGunzooFollowPathAction	registrations	
+0028FAF0	268	8		226	enemies	high	file 226: between 0028FAEC and 0028FBFC	src/game/world/gunzoo.cpp CGunzooFollowPathAction::follow	gunzoo gunzoo_in_play	
+0028FBFC	116	8		226	enemies	high	class 0077E74C: vtable	src/game/world/gunzoo.h CGunzooFollowPathAction	gunzoo gunzoo_in_play	
 0028FC70	100	8	create	280	enemies	high	class 00780480: create			
 0028FCD4	344	180	fields	280	enemies	high	class 00780480: fields	src/game/behavior/path_behaviors.cpp CIsTargetInLOSCondition::declare	glowfly_in_play	
 0028FE2C	116			280	enemies	high	file 280: between 0028FCD4 and 0028FEA0	src/game/behavior/path_behaviors.cpp CIsTargetInLOSCondition::holds	glowfly glowfly_in_play	
@@ -8031,7 +8031,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B7460	204	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
 002B752C	4				enemies	weak	related code 1.00, strength 1.5: neighbors			002B7530
 002B7530	356				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::take_step	enemy_contacts enemy_movement ground_steps	
-002B7694	4			453	enemies	high	class 0078694C: vtable			002B7698
+002B7694	4			453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	002B7698
 002B7698	68	4		884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::renew	enemy_movement	
 002B76DC	1352	12		884	enemies	high	file 884: reads its variable 0075AEFC	src/game/world/ground_walk.cpp GroundWalk::go	ground_steps	
 002B7C24	772	32		884	enemies	high	file 884: between 002B76DC and 002B7F28	src/game/world/enemy_movement.cpp CEnemyMovement::air_changed	enemy_movement ground_steps	
@@ -8391,13 +8391,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D6974	156	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::landed	grapple_beam	
 002D6A10	4			689	samus	high	class 0078F9B8: vtable			
 002D6A14	140	4		689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::~CGrappleBeamGun	grapple_in_play	
-002D6AA0	120	8	create	453	enemies	high	class 0078694C: create			
-002D6B18	4			453	enemies	high	file 453: between 002D6AA0 and 002D6B1C			
-002D6B1C	4		fields	453	enemies	high	class 0078694C: fields			
-002D6B20	168	4		453	enemies	high	file 453: between 002D6B1C and 002D6BC8			
-002D6BC8	84	4		453	enemies	high	class 0078694C: vtable			
-002D6C1C	352	32		453	enemies	high	file 453: reads its variable 0072FC0C			
-002D6D7C	16			453	enemies	high	class 0078694C: vtable			
+002D6AA0	120	8	create	453	enemies	high	class 0078694C: create	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
+002D6B18	4			453	enemies	high	file 453: between 002D6AA0 and 002D6B1C	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
+002D6B1C	4		fields	453	enemies	high	class 0078694C: fields	src/game/world/gunzoo.h CGunzooMovement	registrations	
+002D6B20	168	4		453	enemies	high	file 453: between 002D6B1C and 002D6BC8	src/game/world/gunzoo.cpp CGunzooMovement::may_go	gunzoo gunzoo_in_play	
+002D6BC8	84	4		453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.cpp CGunzooMovement::begin_play	gunzoo gunzoo_in_play	
+002D6C1C	352	32		453	enemies	high	file 453: reads its variable 0072FC0C	src/game/world/gunzoo.cpp CGunzooMovement::set_angles	gunzoo gunzoo_in_play	
+002D6D7C	16			453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
 002D6D8C	128	8	create	794	samus	high	class 00793C00: create			
 002D6E0C	4		fields	794	samus	high	class 00793C00: fields			
 002D6E10	188	4		794	samus	high	file 794: between 002D6E0C and 002D6F6C			
@@ -9965,39 +9965,39 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00330F18	100	16		445	enemies	high	class 007864E4: constructor	src/game/world/gullugg_ai.h CGulluggDiveAttack::CGulluggDiveAttack	gullugg_dive spawns_in_play	
 00330F7C	116	8		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::~CGulluggDiveAttack		
 00330FF0	108	8		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::~CGulluggDiveAttack		
-0033105C	392	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
-003311E4	140	12	create	452	enemies	high	class 007868C0: create			
-00331270	172	28		452	enemies	high	file 452: reads its variable 0072FA38			
-0033131C	4		fields	452	enemies	high	class 007868C0: fields			
-00331320	888	36		452	enemies	high	file 452: between 0033131C and 00331698			
-00331698	188	8		452	enemies	high	class 007868C0: vtable			
-00331754	848	24		452	enemies	high	class 007868C0: vtable			
-00331AA4	100			452	enemies	high	class 007868C0: vtable			
-00331B08	40	4		452	enemies	high	class 007868C0: vtable			
-00331B30	296	12		450	enemies	high	file 450: reads its variable 0072F680			
-00331C58	496	40		450	enemies	high	file 450: reads its variable 0072F690			
-00331E48	148	8	create	450	enemies	high	class 007867A8: create			
-00331EDC	76			450	enemies	high	class 007867A8: vtable			00331F28
-00331F28	280	4		450	enemies	high	file 450: between 00331EDC and 003320E4			
-00332040	164	8		450	enemies	high	file 450: between 00331EDC and 003320E4			
-003320E4	336	28		450	enemies	high	file 450: reads its variable 0072F694			
-00332234	352	8		450	enemies	high	file 450: between 003320E4 and 00332394			
-00332394	348	16		450	enemies	high	file 450: reads its variable 0072F68C			
-003324F0	188	4		450	enemies	high	file 450: between 00332394 and 003325AC			
-003325AC	268	136	fields	450	enemies	high	class 007867A8: fields			
-003326B8	276	20		450	enemies	high	file 450: reads its variable 0072F678			
-003327CC	180			450	enemies	high	file 450: between 003326B8 and 00333118			
-00332880	480	4		450	enemies	high	file 450: between 003326B8 and 00333118			
-00332A60	1720	4		450	enemies	high	file 450: between 003326B8 and 00333118			
-00333118	36			450	enemies	high	class 007867A8: vtable			
-0033313C	172	8		450	enemies	high	file 450: between 00333118 and 003331E8			
-003331E8	1268	72		450	enemies	high	class 007867A8: vtable			
-003336DC	256	12		450	enemies	high	class 007867A8: vtable			
-003337DC	56			450	enemies	high	class 007867A8: vtable			
-00333814	232	12		450	enemies	high	file 450: between 003337DC and 003338FC			
-003338FC	104	8		450	enemies	high	class 007867A8: sets its vtable			
-00333964	76	4		450	enemies	high	class 007867A8: vtable			
-003339B0	72	4		450	enemies	high	class 007867A8: vtable			
+0033105C	392	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/gunzoo.cpp CGunzooAIComponent::take_rail	gunzoo gunzoo_in_play	
+003311E4	140	12	create	452	enemies	high	class 007868C0: create	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	
+00331270	172	28		452	enemies	high	file 452: reads its variable 0072FA38	src/game/world/gunzoo.cpp CGunzooAIComponent::light_rail	gunzoo gunzoo_in_play	
+0033131C	4		fields	452	enemies	high	class 007868C0: fields	src/game/world/gunzoo.h CGunzooAIComponent	registrations	
+00331320	888	36		452	enemies	high	file 452: between 0033131C and 00331698	src/game/world/gunzoo.cpp CGunzooAIComponent::place_rail	gunzoo gunzoo_in_play	
+00331698	188	8		452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.cpp CGunzooAIComponent::step	gunzoo gunzoo_in_play	
+00331754	848	24		452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.cpp CGunzooAIComponent::begin_play	gunzoo gunzoo_in_play	
+00331AA4	100			452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.cpp CGunzooAIComponent::take_settings	gunzoo gunzoo_in_play	
+00331B08	40	4		452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	
+00331B30	296	12		450	enemies	high	file 450: reads its variable 0072F680	src/game/world/gunzoo.cpp CGunzooLaserAttack::change_to	gunzoo gunzoo_in_play	
+00331C58	496	40		450	enemies	high	file 450: reads its variable 0072F690	src/game/world/gunzoo.cpp CGunzooLaserAttack::show	gunzoo gunzoo_in_play	
+00331E48	148	8	create	450	enemies	high	class 007867A8: create	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
+00331EDC	76			450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::ends	gunzoo gunzoo_in_play	00331F28
+00331F28	280	4		450	enemies	high	file 450: between 00331EDC and 003320E4	src/game/world/gunzoo.cpp CGunzooLaserAttack::stop_charging	gunzoo gunzoo_in_play	
+00332040	164	8		450	enemies	high	file 450: between 00331EDC and 003320E4	src/game/world/gunzoo.cpp CGunzooLaserAttack::stand	gunzoo gunzoo_in_play	
+003320E4	336	28		450	enemies	high	file 450: reads its variable 0072F694	src/game/world/gunzoo.cpp CGunzooLaserAttack::charge	gunzoo gunzoo_in_play	
+00332234	352	8		450	enemies	high	file 450: between 003320E4 and 00332394	src/game/world/gunzoo.cpp CGunzooLaserAttack::is_near	gunzoo gunzoo_in_play	
+00332394	348	16		450	enemies	high	file 450: reads its variable 0072F68C	src/game/world/gunzoo.cpp CGunzooLaserAttack::hit	gunzoo gunzoo_in_play	
+003324F0	188	4		450	enemies	high	file 450: between 00332394 and 003325AC	src/game/world/gunzoo.cpp CGunzooLaserAttack::step	gunzoo gunzoo_in_play	
+003325AC	268	136	fields	450	enemies	high	class 007867A8: fields	src/game/world/gunzoo.cpp CGunzooLaserAttack::declare	registrations	
+003326B8	276	20		450	enemies	high	file 450: reads its variable 0072F678	src/game/world/gunzoo.cpp CGunzooLaserAttack::step	gunzoo gunzoo_in_play	
+003327CC	180			450	enemies	high	file 450: between 003326B8 and 00333118	src/game/world/gunzoo.cpp CGunzooLaserAttack::side_of_target	gunzoo gunzoo_in_play	
+00332880	480	4		450	enemies	high	file 450: between 003326B8 and 00333118	src/game/world/gunzoo.cpp CGunzooLaserAttack::end_toward_target	gunzoo gunzoo_in_play	
+00332A60	1720	4		450	enemies	high	file 450: between 003326B8 and 00333118	src/game/world/gunzoo.cpp CGunzooLaserAttack::go_to_other_end	gunzoo gunzoo_in_play	
+00333118	36			450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::fire	gunzoo gunzoo_in_play	
+0033313C	172	8		450	enemies	high	file 450: between 00333118 and 003331E8	src/game/world/gunzoo.cpp CGunzooLaserAttack::go_to	gunzoo gunzoo_in_play	
+003331E8	1268	72		450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::step	gunzoo gunzoo_in_play	
+003336DC	256	12		450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::begins	gunzoo gunzoo_in_play	
+003337DC	56			450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::take_settings	gunzoo gunzoo_in_play	
+00333814	232	12		450	enemies	high	file 450: between 003337DC and 003338FC	src/game/world/gunzoo.cpp CGunzooLaserAttack::go_to	gunzoo gunzoo_in_play	
+003338FC	104	8		450	enemies	high	class 007867A8: sets its vtable	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
+00333964	76	4		450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
+003339B0	72	4		450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
 003339F8	108	4	create	457	enemies	high	class 00786B7C: create	src/game/world/halzyn_ai.h		
 00333A64	496	28		457	enemies	high	class 00786B7C: vtable	src/game/world/halzyn_ai.cpp CHalzynAIComponent::pre_begin_play	halzyns halzyn_in_play	
 00333C54	4		fields	457	enemies	high	class 00786B7C: fields	src/game/world/halzyn_ai.h		
@@ -13147,17 +13147,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FDC5C	24	4		444	enemies	high	class 00786458: sets its vtable			
 003FDC74	16			444	enemies	high	class 00786458: vtable			
 003FDC84	4			444	enemies	high	class 00786458: vtable			
-003FDC88	24			451	enemies	high	class 00786834: vtable			
-003FDCA0	640	44		451	enemies	high	class 00786834: vtable			
-003FDF20	164			451	enemies	high	class 00786834: vtable			
-003FDFC4	120	12	create	451	enemies	high	class 00786834: create			
-003FE03C	708	488	fields	451	enemies	high	class 00786834: fields			
-003FE300	36	4		451	enemies	high	class 00786834: vtable			
-003FE324	140	20	create	449	enemies	high	class 00786708: create			
-003FE3B0	4		fields	449	enemies	high	class 00786708: fields			
-003FE3B4	100	20		449	enemies	high	class 00786708: sets its vtable			
-003FE418	36	4		449	enemies	high	class 00786708: vtable			
-003FE43C	32	4		449	enemies	high	class 00786708: vtable			
+003FDC88	24			451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.cpp CCharClassGunzooAIComponent::set_defaults	gunzoo gunzoo_in_play	
+003FDCA0	640	44		451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.cpp CCharClassGunzooAIComponent::add_attacks	gunzoo gunzoo_in_play	
+003FDF20	164			451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.h CCharClassGunzooAIComponent	gunzoo gunzoo_in_play	
+003FDFC4	120	12	create	451	enemies	high	class 00786834: create	src/game/world/gunzoo.h CCharClassGunzooAIComponent	gunzoo gunzoo_in_play	
+003FE03C	708	488	fields	451	enemies	high	class 00786834: fields	src/game/world/gunzoo.cpp CCharClassGunzooAIComponent::declare	registrations actor_files	
+003FE300	36	4		451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.h CCharClassGunzooAIComponent	gunzoo gunzoo_in_play	
+003FE324	140	20	create	449	enemies	high	class 00786708: create	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
+003FE3B0	4		fields	449	enemies	high	class 00786708: fields	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	registrations	
+003FE3B4	100	20		449	enemies	high	class 00786708: sets its vtable	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
+003FE418	36	4		449	enemies	high	class 00786708: vtable	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
+003FE43C	32	4		449	enemies	high	class 00786708: vtable	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
 003FE45C	32			456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.cpp CCharClassHalzynAIComponent::set_defaults	halzyns halzyn_in_play	
 003FE47C	680	148		456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.cpp CCharClassHalzynAIComponent::add_attacks	halzyns halzyn_in_play	
 003FE724	164			456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.h	halzyns halzyn_in_play	
@@ -18453,7 +18453,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A59A4	12	4	returns constant	413	bosses	high	class 0078519C: vtable			
 005A59B0	12	4	returns constant	417	bosses	high	class 007853CC: vtable			
 005A59BC	12	4	returns constant	196	enemies	high	class 0077D714: vtable	src/game/behavior/path_return_behaviors.h		
-005A59C8	12	4	returns constant	226	enemies	high	class 0077E74C: vtable			
+005A59C8	12	4	returns constant	226	enemies	high	class 0077E74C: vtable	src/game/world/gunzoo.h CGunzooFollowPathAction	gunzoo gunzoo_in_play	
 005A59D4	12	4	returns constant	280	enemies	high	class 00780480: vtable			
 005A59E0	12	4	returns constant	284	enemies	high	class 007806B0: vtable			
 005A59EC	12	4	returns constant	185	enemies	high	class 0077D128: vtable			
@@ -18671,7 +18671,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA764	52			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::can_fire	grapple_beam grapple_in_play	
 005AA798	68			689	samus	high	class 0078F9B8: vtable	src/game/combat/guns.cpp CGrappleBeamGun::holds_laser	grapple_beam grapple_in_play	
 005AA7DC	12	4	returns constant	689	samus	high	class 0078F9B8: vtable			
-005AA7E8	12	4	returns constant	453	enemies	high	class 0078694C: vtable			
+005AA7E8	12	4	returns constant	453	enemies	high	class 0078694C: vtable	src/game/world/gunzoo.h CGunzooMovement	gunzoo gunzoo_in_play	
 005AA7F4	144	8			unknown	none	no evidence			
 005AA884	12	4	returns constant	794	samus	high	class 00793C00: vtable			
 005AA890	12	4	returns constant	706	samus	high	class 00790890: vtable			
@@ -18897,12 +18897,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B0408	476	20		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::may_be_chosen	gullugg_dive	
 005B05E4	328	44		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::action	gullugg_dive	
 005B072C	12	4	returns constant	445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::get_class		
-005B0738	8				enemies	likely	related code 1.00, strength 2.0: neighbors			
-005B0740	12	4	returns constant	452	enemies	high	class 007868C0: vtable			
-005B074C	108			450	enemies	high	class 007867A8: vtable			
-005B07B8	360	12		450	enemies	high	file 450: between 005B074C and 005B0CAC			
-005B0920	908	24		450	enemies	high	file 450: between 005B074C and 005B0CAC			
-005B0CAC	12	4	returns constant	450	enemies	high	class 007867A8: vtable			
+005B0738	8				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	
+005B0740	12	4	returns constant	452	enemies	high	class 007868C0: vtable	src/game/world/gunzoo.h CGunzooAIComponent	gunzoo gunzoo_in_play	
+005B074C	108			450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.cpp CGunzooLaserAttack::may_be_chosen	gunzoo gunzoo_in_play	
+005B07B8	360	12		450	enemies	high	file 450: between 005B074C and 005B0CAC	src/game/world/gunzoo.cpp CGunzooLaserAttack::aim	gunzoo gunzoo_in_play	
+005B0920	908	24		450	enemies	high	file 450: between 005B074C and 005B0CAC	src/game/world/gunzoo.cpp CGunzooLaserAttack::meets	gunzoo gunzoo_in_play	
+005B0CAC	12	4	returns constant	450	enemies	high	class 007867A8: vtable	src/game/world/gunzoo.h CGunzooLaserAttack	gunzoo gunzoo_in_play	
 005B0CB8	44				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/halzyn_ai.cpp CHalzynAIComponent::goes_by_motion_speed	halzyn_in_play	
 005B0CE4	12	4	returns constant	457	enemies	high	class 00786B7C: vtable	src/game/world/halzyn_ai.h		
 005B0CF0	868	16		455	enemies	high	class 00786A64: vtable	src/game/world/halzyn_ai.cpp CHalzynStompAttack::may_be_chosen	halzyns halzyn_in_play	
@@ -19503,10 +19503,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C39C4	12	4	returns constant	427	enemies	high	class 00785B04: vtable	src/game/world/gawron_ai.h CCharClassGawronAIComponent::get_class		
 005C39D0	12	4	returns constant	440	enemies	high	class 00786228: vtable			
 005C39DC	12	4	returns constant	444	enemies	high	class 00786458: vtable			
-005C39E8	32	4		451	enemies	high	class 00786834: vtable			
-005C3A08	12	4	returns constant	451	enemies	high	class 00786834: vtable			
-005C3A14	12	4	returns constant	449	enemies	high	file 449: reads its variable 00786794			
-005C3A20	12	4	returns constant	449	enemies	high	class 00786708: vtable			
+005C39E8	32	4		451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.cpp CCharClassGunzooAIComponent::reaction_to_armor	gunzoo gunzoo_in_play	
+005C3A08	12	4	returns constant	451	enemies	high	class 00786834: vtable	src/game/world/gunzoo.h CCharClassGunzooAIComponent	gunzoo gunzoo_in_play	
+005C3A14	12	4	returns constant	449	enemies	high	file 449: reads its variable 00786794	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
+005C3A20	12	4	returns constant	449	enemies	high	class 00786708: vtable	src/game/world/gunzoo.h CCharClassGunzooLaserAttack	gunzoo gunzoo_in_play	
 005C3A2C	200	8		456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.cpp CCharClassHalzynAIComponent::ignores	halzyns halzyn_in_play	
 005C3AF4	80	4		456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.h	halzyns halzyn_in_play	
 005C3B44	12	4	returns constant	456	enemies	high	class 00786AF0: vtable	src/game/world/halzyn_ai.h		
@@ -19540,7 +19540,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::nearest	ai	
 005C4574	500	12		1064	bosses	high	file 1064: reads its variable 007C383C	src/game/world/ai_path_following.cpp FollowingMode::turns_round_within	alpha_mines	
 005C4768	592	12			bosses	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::way_from	ai	
-005C49B8	60				unknown	none	no evidence			
+005C49B8	60				unknown	none	no evidence	src/game/world/gunzoo.cpp path_of_mode	gunzoo gunzoo_in_play	
 005C49F4	164	4			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::is_there	ai	
 005C4A98	44				enemies	likely	related code 0.89, strength 2.0: callers, neighbors	src/game/world/ai_path_following.h FollowingMode::wanted	ai	
 005C4AC4	372	24			enemies	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/world/swarm_controller.cpp spread	swarm_controller parabites_in_play bee_swarm bees_in_play blob_thrower blob_thrower_in_play	
@@ -19667,7 +19667,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C764C	456	40			sdk	high	same code as A Link Between Worlds 00563548	src/game/graphics/texture_units.cpp	tell_textures_0054ABDC tell_changes_005497F8	
 005C7814	456	40			sdk	high	same code as A Link Between Worlds 00563750	src/game/graphics/texture_units.cpp	tell_textures_0054ABDC tell_changes_005497F8	
 005C79DC	416	16			sdk	high	same code as A Link Between Worlds 00563A5C	src/game/graphics/draw_state.cpp	tell_state_and_viewport_0054A180 tell_changes_005497F8	
-005C7B7C	20				enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
+005C7B7C	20				enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/gunzoo.cpp path_of_mode	gunzoo gunzoo_in_play	
 005C7B90	124	4		142	enemies	high	class 0077B9B0: vtable			
 005C7C0C	12	4	returns constant	142	enemies	high	class 0077B9B0: vtable			
 005C7C18	12	4	returns constant	322	bosses	high	class 00781D18: vtable			
@@ -21468,7 +21468,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0061BD18	20	4	initializer	1025	graphics-engine	high	initializer of file 1025			
 0061BD2C	640	136	initializer	197	enemies	high	initializer of file 197			
 0061BFAC	752	176	initializer	689	samus	high	class 0078FA18: sets its vtable			
-0061C29C	684	156	initializer	453	enemies	high	initializer of file 453			
+0061C29C	684	156	initializer	453	enemies	high	initializer of file 453	src/game/world/gunzoo.cpp s_class	registrations	
 0061C548	584	104	initializer	794	samus	high	initializer of file 794			
 0061C790	496	68	initializer	928	gui	likely	initializer of file 928			
 0061C980	636	132	initializer	706	samus	high	initializer of file 706			
@@ -21614,8 +21614,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00636124	720	168	initializer	428	enemies	high	initializer of file 428			
 006363F4	640	136	initializer	441	enemies	high	initializer of file 441			
 00636674	960	264	initializer	445	enemies	high	initializer of file 445			
-00636A34	788	188	initializer	452	enemies	high	initializer of file 452			
-00636D48	1000	304	initializer	450	enemies	high	initializer of file 450			
+00636A34	788	188	initializer	452	enemies	high	initializer of file 452	src/game/world/gunzoo.cpp s_class	registrations	
+00636D48	1000	304	initializer	450	enemies	high	initializer of file 450	src/game/world/gunzoo.cpp s_class	registrations	
 00637130	716	164	initializer	457	enemies	high	initializer of file 457			
 006373FC	684	156	initializer	455	enemies	high	initializer of file 455			
 006376A8	640	136	initializer	461	enemies	high	initializer of file 461			
@@ -21885,7 +21885,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0065DC94	648	144	initializer	417	bosses	high	initializer of file 417			
 0065DF1C	644	140	initializer	435	enemies	high	initializer of file 435			
 0065E1A0	460	124	initializer	196	enemies	high	initializer of file 196			
-0065E36C	648	144	initializer	226	enemies	high	initializer of file 226			
+0065E36C	648	144	initializer	226	enemies	high	initializer of file 226	src/game/world/gunzoo.cpp s_class	registrations	
 0065E5F4	772	196	initializer	460	enemies	high	initializer of file 460			
 0065E8F8	648	144	initializer	919	graphics-engine	high	initializer of file 919			
 0065EB80	240	24	initializer	1096	collision	weak	related code 1.00, strength 1.0: shared data			
@@ -22046,8 +22046,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00677604	596	116	initializer	427	enemies	high	initializer of file 427			
 00677858	596	116	initializer	440	enemies	high	initializer of file 440			
 00677AAC	596	116	initializer	444	enemies	high	initializer of file 444			
-00677D00	644	140	initializer	451	enemies	high	initializer of file 451			
-00677F84	652	148	initializer	449	enemies	high	initializer of file 449			
+00677D00	644	140	initializer	451	enemies	high	initializer of file 451	src/game/world/gunzoo.cpp s_class	registrations	
+00677F84	652	148	initializer	449	enemies	high	initializer of file 449	src/game/world/gunzoo.cpp s_class	registrations	
 00678210	648	144	initializer	456	enemies	high	initializer of file 456			
 00678498	596	116	initializer	454	enemies	high	initializer of file 454			
 006786EC	596	116	initializer	459	enemies	high	initializer of file 459			
