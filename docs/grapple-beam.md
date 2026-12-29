@@ -1,6 +1,6 @@
 # The Grapple Beam
 
-What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, that she pulls a block off the wall with it, and that she pulls one along. Not in it yet: that such a block is seen to glide, and what creatures do as she pulls at them.
+What of it is in the program: the points that it can take hold of, that her aim finds them, that its gun comes into her hand by itself, the beam, which flies, holds on, and comes back, that she is drawn to a point and hangs there or swings from it, that she pulls a block off the wall with it, and that she pulls one along. Not in it yet: what creatures do as she pulls at them.
 
 ## What it takes hold of
 
@@ -97,7 +97,7 @@ With a point of the kinds Movable, PullOff or AI she pulls. If her feet are on t
   - **There must be room** (0x5BBF58): the box of the side that she pulls at, made smaller by a hundredth, is moved over that way from 5 behind its place, and nothing solid but the block itself may be met. Else it stays, with no other sign than that.
   - **How often** isn't counted, only the room is asked for. But the save knows no more than the side, so a block that was moved by two tiles would come back one tile from its first place.
   - **It is seen** by the dust "grappleblockgrab", which goes along with the block at the foot of that side (the lowest of all its colliders, looked for as play begins, 0x5B5468), and is turned round if it goes to the left.
-  - **Left out:** the original shows it glide there, by its part "INTERPOLATION". Ours is there at once. What Samus touches is there at once in both.
+  - **It is seen to glide there** in 0.8 seconds ([smoothing.md](smoothing.md)). What Samus touches is there at once.
 - **It ends before that** (0x34B740) as the button is let go, or her action is another: then she plays "relaxshot", or falls, no faster to the side than twice what she runs in the air. So it does as she dies (0x2CC310) or leaves the level.
 - An action's event 42 names one to play as she stands so, unless L is held (0x436B24).
 

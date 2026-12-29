@@ -7,6 +7,7 @@
 #include "game/engine/game_steps.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
+#include "game/world/interpolation_component.h"
 
 namespace msr::game {
 
@@ -77,7 +78,7 @@ void AttackTurns::measure() {
         const CEntity* const own = each.m_own.get();
         const CEntity* const target = own ? target_of(*own) : nullptr;
         if (!target) continue;
-        const Vector3 there = target->place.place(), here = own->place.place();
+        const Vector3 there = seen_place(*target), here = seen_place(*own);
         const float x = canonical(there.x - here.x), y = canonical(there.y - here.y);
         each.m_distance = canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
     }

@@ -54,6 +54,7 @@ extern "C" {
 #include "lauxlib.h"
 }
 #include "sounds_noted.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -288,6 +289,7 @@ int main() {
     build_classes();
     SoundsNoted sounds;
     crt::set_game_float_mode();
+    CInterpolationComponent seen;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     lua::g_state = luaL_newstate();                  // making an entity collects the scripts' garbage
     Actor file;
@@ -435,6 +437,7 @@ int main() {
             entity.place = {}, hers.place = {};
             entity.place.put_at(here), hers.place.put_at(her);
             entity.place.take_angles({0, turn, 0});
+            put_seen_near(entity, seen);
         } else if (what == "ai") {
             CAlphaAIComponent& ai = now->ai;
             ai.m8CC = words.real(), ai.m2C8 = words.real(), ai.m_since_attack = words.real(), ai.m_fights_for = words.real(), ai.m_mine_in = words.real();

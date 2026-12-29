@@ -121,6 +121,7 @@ class CEnemyMovement : public CCharacterMovement {
     void take_place(const Vector3& there);                           // its entity
     void end_step(float delta);                                      // what the steps on the path and in the air end with
     void fly(float delta);                                           // vtable +0x148. @ 0x002BACF0
+    void show_turn();                                                // it is seen to turn bit by bit, but by an action at once. Inline in 0x002BACF0, 0x002B9BAC, 0x002BBE28
     bool turned_by_action() const;                                   // @ 0x005B3F00
     bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002B80C4

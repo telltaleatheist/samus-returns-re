@@ -115,7 +115,7 @@ class CAlphaElectricMinesAttack : public CBaseAlphaElectricMinesAttack {
     void take_settings(const CCharClassAttack* its) override;        // @ 0x003CCA64
     void begins() override;                                          // @ 0x003CC9F8
     void step(float delta) override;                                 // @ 0x003CC6FC
-    // Not for an Evolved one, nor too soon after its last attack if that was with mines too, nor while Samus hangs. Left out: that an interpolation part still turns it (0x005E2F40). @ 0x005BFDEC
+    // Not for an Evolved one, nor too soon after its last attack if that was with mines too, nor while Samus hangs. @ 0x005BFDEC
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
 
     const CCharClassAlphaElectricMinesAttack* m_alphas = nullptr;    // +0x18, its settings, if they are such

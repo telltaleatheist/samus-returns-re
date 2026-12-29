@@ -18,6 +18,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/sub_areas.h"
 
@@ -196,7 +197,7 @@ void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
         if (m_push.y == 0) {
             take_lift(most, up);
         } else if (player) {
-            const float y = player->place.place().y, half = player->mCC.y * 0.5f;
+            const float y = seen_place(*player).y, half = player->mCC.y * 0.5f;
             const auto within = [most](float x) { return x <= kLeast ? kLeast : x >= most ? most : x; };
             // Pushed up, the player in the lower half: as far as there is room under the player's feet.
             if (m_push.y > 0 && (top + bottom) * 0.5f > y) {

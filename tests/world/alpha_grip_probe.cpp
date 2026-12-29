@@ -24,13 +24,13 @@ bool camera_is_around(const CEntity& whom) {
 }
 bool ai_is_on(const Alpha& it) { return it.ai->is_enabled && it.own->way(Way::kMovement)->is_enabled; }
 
-// She strikes as it is near. True once that has countered it; its energy and hers stay as they were.
+// She strikes as it is near: from farther off the blow is over before it comes. True once that has countered it; its energy and hers stay as they were.
 bool counters_it(uint32_t since) {
     static uint32_t struck = 0;
     static float hers = 0;
     if (since == 0) struck = 0;
     const Alpha it = alpha();
-    if (it.ai->m_ram.m_state == State::kRams && !struck && std::fabs(it.at().x - here().x) < 900) struck = since, hers = energy();
+    if (it.ai->m_ram.m_state == State::kRams && !struck && std::fabs(it.at().x - here().x) < 760) struck = since, hers = energy();
     press(struck && since - struck < 4 ? std::vector{kStrikes} : std::vector<SDL_Scancode>{});
     if (!struck || since < struck + 12) return false;
     check(energy() == hers && std::string(action_of(her())) == "block", "she strikes it back and loses nothing");

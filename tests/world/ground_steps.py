@@ -6,7 +6,7 @@ long and short lines, closed and open, on two legs or not. All that ours keeps i
 
 Stood in for: what `enemy_contacts` names. That one whose action has the
 tag "Turn" listens to its end (0x3519B4) isn't in ours.
-Not in it: one that is seen from the side (0x5B30E8, 0x371FBC), which `side_steps` has; and an interpolation part, which isn't in ours.
+Not in it: one that is seen from the side (0x5B30E8, 0x371FBC), which `side_steps` has.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 from pathlib import Path

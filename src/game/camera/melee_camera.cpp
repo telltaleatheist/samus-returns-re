@@ -14,6 +14,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
+#include "game/world/interpolation_component.h"
 
 namespace msr::game {
 namespace {
@@ -74,24 +75,23 @@ bool CSynchronizedBlockCameraCtrl::is_over() const {
 
 void CSynchronizedBlockCameraCtrl::start_over() {
     m_offset = {0, 0, 0};
-    if (CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = player->place.place();
+    if (CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = seen_place(*player);
     m_distance = m_least_distance;
 }
 
 Vector3 CSynchronizedBlockCameraCtrl::eye_offset() const { return {m_offset.x, m_offset.y, canonical(m_distance + m_offset.z)}; }
 
-// Left out: of one with the part "INTERPOLATION", which isn't ported, it takes that part's place (0x0019B350).
 void CSynchronizedBlockCameraCtrl::look_for() {
     CEntity* const player = game_entities().m_player.get();
     if (!player) return;
-    const Vector3 at = player->place.place();
+    const Vector3 at = seen_place(*player);
     const bool left = player->place.angles().y < 0;
     const Room &low = left ? m_ahead : m_behind, &high = left ? m_behind : m_ahead;
     const float middle = canonical(player->mD8 + at.y), wide = canonical(player->mCC.x * 0.5f), tall = canonical(player->mCC.y * 0.5f);
     Extent across{canonical(canonical(at.x - wide) - low.across), canonical(canonical(at.x + wide) + high.across)};
     Extent up{canonical(canonical(middle - tall) - low.up), canonical(canonical(middle + tall) + high.up)};
     if (CEntity* const other = m_other.get()) {
-        const Vector3 its = other->place.place();
+        const Vector3 its = seen_place(*other);
         const float its_middle = canonical(other->mD8 + its.y), its_wide = canonical(other->mCC.x * 0.5f), its_tall = canonical(other->mCC.y * 0.5f);
         across.take(canonical(its.x + its_wide)), across.take(canonical(its.x - its_wide));
         up.take(canonical(its_middle + its_tall)), up.take(canonical(its_middle - its_tall));

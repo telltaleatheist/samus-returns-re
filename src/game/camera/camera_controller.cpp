@@ -11,6 +11,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 
 namespace msr::game {
 namespace {
@@ -138,7 +139,7 @@ float CCameraCtrl::wanted_depth() const { return wanted_depth(game_entities().m_
 float CCameraCtrl::wanted_depth(const CEntity* whose, float less) const {
     if (!whose) return 1.0f;
     const CEntity* const player = game_entities().m_player.get();
-    const float z = player && action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : whose->place.place().z;
+    const float z = player && action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : seen_place(*whose).z;
     const float depth = canonical(std::fabs(z - m_wanted.position.z) - less);
     return crt::le_or_nan(1.0f, depth) ? depth : 1.0f;
 }

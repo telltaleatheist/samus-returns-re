@@ -19,6 +19,7 @@
 #include "game/world/ball_movement.h"
 #include "game/world/boss_ai.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_music.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -102,7 +103,7 @@ void CBossCameraCtrl::went() {
 
 void CBossCameraCtrl::start_over() {
     const CEntity* const samus = game_entities().m_player.get();
-    if (samus) m_followed = m_wants_to_follow = samus->place.place();   // FIX (A): the original reads through null without her
+    if (samus) m_followed = m_wants_to_follow = seen_place(*samus);   // FIX (A): the original reads through null without her
     m_distance_speed = 1.0f;
 }
 
@@ -111,7 +112,7 @@ void CBossCameraCtrl::look_for() {
 }
 
 void CBossCameraCtrl::find_samus(const CEntity& samus) {
-    m_samus_at = samus.place.place();
+    m_samus_at = seen_place(samus);
     if (dynamic_cast<const CMorphBallMovement*>(samus.way(msr::game::Way::kMovement))) m_samus_at.y = canonical(m_samus_at.y + kBallUp);
     m_samus_size = {samus.mCC.x, canonical(samus.mD8 + samus.mCC.y), samus.mCC.z};
 }

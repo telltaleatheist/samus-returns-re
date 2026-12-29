@@ -8,7 +8,7 @@ Stood in for: the action's tags (0x1ED38C, 0x5B33F8) the start of one (0x1E1FF8)
 (0x2BA748: it may) and that it turns round (0x2BC504). Stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has).
 One that is seen from the side shows what it does (0x371FBC), but on a path `side_steps` has it.
 Not in it: a creature that follows the ground, which `ground_steps` has, one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
-far under one that flies (in 0x329E08: the entity here has no colliders), and an interpolation part.
+far under one that flies (in 0x329E08: the entity here has no colliders). What it tells its part INTERPOLATION of its turn is compared; that part itself is in `interpolation`.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -103,6 +103,8 @@ class Original:
         self.kind, self.clock = kind, clock
         self.settings, self.its, self.entity, self.ai, self.ai_settings = room(0xEC), room(0x400), room(0x1C8), room(0x924), room(0x1A8)
         self.animation, self.tree, self.life, self.actor_class, self.floor = room(0x140), room(0x160), room(0xC0), room(0x100), room(0x100)
+        guest.call(0x3B849C, seen := room(0x84))
+        self.seen = seen
         s, m, e = self.settings, self.its, self.entity
         guest.call(0x3B57B8, s)
         for at, value in ((0x30, motion), (0x34, friction), (0x3C, state), (0x78, blend), (0x7C, up_from), (0x80, down_from), (0xA8, least), (0xAC, full), *zip((0xB0, 0xB4, 0xB8, 0xBC), angles)):
@@ -130,7 +132,7 @@ class Original:
         guest.put(self.ai + 0x7F0, bits(1.0))
         guest.put(self.animation + 8, e)
         guest.put(self.animation + 0x30, self.tree)
-        for at, value in ((0x148, m), (0x158, m), (0x15C, self.animation), (0x16C, self.ai), (0x5C, self.actor_class), (0xBC, 7)):
+        for at, value in ((0x148, m), (0x158, m), (0x15C, self.animation), (0x16C, self.ai), (0x5C, self.actor_class), (0x168, self.seen), (0xBC, 7)):
             guest.put(e + at, value)
         for at in (0x64, 0x78, 0x8C, 0xA0, 0xB0, 0xB4, 0xB8):
             guest.put(e + at, bits(1.0))
@@ -187,6 +189,10 @@ class Original:
             guest.put(self.animation + 0x48, cosine, 0, sine, x, 0, bits(1.0), 0, y, sine ^ 1 << 31, 0, cosine, z, 0, 0, 0, bits(1.0))
             guest.put(self.animation + 0xA0, 4)                                 # its matrix is known
             guest.put(self.animation + 0xA8, 3)
+        elif what == "turning":                                                  # its action turns it, and how fast it is seen to turn in the air
+            uc.mem_write(self.tree + 0x149, bytes([given[0]]))
+            uc.mem_write(self.settings + 0x84, bytes([given[1]]))
+            guest.put(self.settings + 0x88, given[2])
         elif what == "push":
             guest.put(m + 0x15C, *given)
         elif what == "hears":
@@ -217,7 +223,7 @@ class Original:
         yield "numbers " + x(m, *three(0x30, 0x3C, 0x48, 0x54), 0x60, 0x64, *three(0x68, 0x74), 0x84, 0x88, *three(0x90), 0x9C, 0x120, *three(0x128, 0x134), 0x148, 0x14C,
                              *three(0x150, 0x1F8, 0x204), 0x210, 0x218, 0x354, 0x358, 0x174)
         state = word(m + 0x228)
-        yield "flags " + " ".join(str(byte(m + at)) for at in (0x2D, 0x80, 0x81, 0x82, 0x8C, 0x11C, 0x1B0, 0x1B1, 0x1B2, 0x214, 0x215, 0x21C, 0x21D, 0x25C, 0x301, 0x35D)) + f" state {word(state + 8) if state else 5}"
+        yield "flags " + " ".join(str(byte(m + at)) for at in (0x2D, 0x80, 0x81, 0x82, 0x8C, 0x11C, 0x1B0, 0x1B1, 0x1B2, 0x214, 0x215, 0x21C, 0x21D, 0x25C, 0x301, 0x35D)) + f" state {word(state + 8) if state else 5} turns {word(self.seen + 0x5C)} {word(self.seen + 0x64):x}"
         if self.kind:
             yield "side " + x(m, 0x3E8, 0x3EC, 0x3F0)
         known = word(e + 0xBC)
@@ -236,6 +242,9 @@ SMALL = tuple(map(bits, (0, 0, 1, 1, -1, 0.6, -0.8, 0.8, -0.0, 0.0009, 0.001, 0.
 SPEEDS = tuple(map(bits, (0, 0, 0, 50, 49.9, 300, 301, 175, -120, 33.25, 0.001)))
 DELTAS = tuple(map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 0.05, 0)))
 STATES = ("Idle", "Flying", "Flying", "Flying", "Walking", "Side", "Other")
+
+
+turns = random.Random("how it is seen to turn")
 
 
 def requests(rng):
@@ -260,6 +269,7 @@ def requests(rng):
             yield ("pre_begin_play",)
             yield ("begin_play",)
             begun = True
+        yield "turning", turns.choice((0, 0, 1)), turns.choice((0, 1)), bits(turns.choice((3, 1.5)))
         for who in (0, 1):
             if rng.random() < 0.5:
                 yield "hears", who, a((0, 1, 1))
@@ -315,6 +325,8 @@ def main():
                         found[each[2:]] += 1
                     if each[:5] == "plays":
                         found[f"{line[0]} {each.split()[1]}"] += 1
+                if line[0] == "step":
+                    found["seen to turn " + wanted[1 if wanted[0][0] == "n" else next(i for i, each in enumerate(wanted) if each[:5] == "flags")].split(" turns ")[1]] += 1
                 if line[0] == "step" and before and wanted[-1] != before[-1]:
                     found["moved"] += 1
             if wanted != got:
@@ -323,7 +335,7 @@ def main():
             if "7fc00000" in wanted[-1]:            # a place with a NaN in it, which a look straight up can make: the original's sine never ends with it
                 found["lost its place"] += 1
                 break
-    for case in ("hears 1", "hears 2", "hears 3", "hears 6", "step", "moved", "push", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
+    for case in (*(f"seen to turn {each}" for each in ("0 40400000", "0 40c00000", "0 3fc00000", "2 40400000")), "hears 1", "hears 2", "hears 3", "hears 6", "step", "moved", "push", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
         if found[case] < 50:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['step']} steps, {found['moved']} of them with a change of place")

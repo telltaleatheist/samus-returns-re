@@ -4,8 +4,8 @@ colliders end below as play begins (0x3A69FC, 0x5B5468), and where the save puts
 
 Drawn blocks, turned and not, with drawn boxes, layers, a wall that may be in the way, and Samus at either side, several pulls in a row. Where the block is, what the save has and where its dust is seen are compared bit by bit.
 
-Stood in for in the original: scripts and effects (0x20F0F0, 0x17FF4C, 0x1A058C, 0x2648FC, whose place and turn are looked at; 0x19E630, a joint that is not turned), and the save's own (0x3A61D0, 0x1ED424, 0x1C5428, 0x1D1240, 0x1D1230). That it
-glides there is told to its part INTERPOLATION, which isn't ported. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+Stood in for in the original: scripts and effects (0x20F0F0, 0x17FF4C, 0x1A058C, 0x2648FC, whose place and turn are looked at; 0x19E630, a joint that is not turned), and the save's own (0x3A61D0, 0x1ED424, 0x1C5428, 0x1D1240, 0x1D1230). What its
+part INTERPOLATION is told, so that it is seen to glide, is compared too. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 import random
@@ -65,7 +65,7 @@ def with_save(does):                                                            
 
 
 class Original(pulls.Original):
-    def __init__(self, used_before, at, turned, boxes, wall):
+    def __init__(self, used_before, at, turned, how, boxes, wall):
         global now
         super().__init__(3, 0, 0, at, [box[6:9] for box in boxes])
         now = self
@@ -78,6 +78,10 @@ class Original(pulls.Original):
         pulls.place(entity + 0x64, at, [0, turned, 0])
         guest.put(entity + 0xBC, 3)
         guest.put(entity + 0x148, 0)
+        guest.call(0x3B849C, seen := room(0x84))
+        guest.put(seen + 0x50, how)
+        self.seen = seen if how < 3 else 0
+        guest.put(entity + 0x168, self.seen)
         guest.put(entity + 0x160, model := room(0x40))
         guest.put(model + 0x30, room(0x100))
         colliders = self.colliders_of[word(entity + 0x1A0)]
@@ -109,6 +113,9 @@ class Original(pulls.Original):
     def at(self):
         return [word(self.point_entity + 0x70 + 0x10 * i) for i in range(3)]
 
+    def glides(self):
+        return " glides " + " ".join(f"{word(self.seen + each):x}" for each in (0x48, 0x50, 0x54, 0x58)) if self.seen else ""
+
     def pull(self, her, finished):
         for i in range(3):
             guest.put(self.samus + 0x70 + 0x10 * i, her[i])
@@ -137,8 +144,9 @@ def main():
         side = rng.choice((1, -1))
         far = big[0] + 25 + rng.choice((99, 100, 101, 60, 199, 201, 300, 20))
         wall = [*map(bits, (-25, -25, 25, 25)), 0, 0, bits(moved + side * far), bits(y + rng.choice((0, 0, big[1] + 24, big[1] + 25, big[1] + 26, 900))), 0, rng.choice((1, 1, 1, 0x80, 9)), int(rng.random() < 0.95)]
+        how = rng.choice((1, 1, 1, 0, 2, 3))                       # it is seen to be, or 3: without the part
         steps = [([bits(moved + rng.choice((1, -1, side, side)) * rng.uniform(100, 400)) if rng.random() < 0.97 else bits(moved), at[1], 0], int(rng.random() < 0.9)) for _ in range(rng.choice((1, 2, 4)))]
-        theirs = Original(before, at, turned, boxes, wall)
+        theirs = Original(before, at, turned, how, boxes, wall)
         said = [" ".join(f"{each:x}" for each in theirs.at()) + f" {signed(word(theirs.point + 0x44))} {word(theirs.point + 0x4C):x}"]
         found["the save moves it"] += before != 0
         for her, finished in steps:
@@ -146,6 +154,7 @@ def main():
             theirs.pull(her, finished)
             new = theirs.at()
             line = " ".join(f"{each:x}" for each in new) + f" {signed(word(theirs.point + 0x44))} {signed(theirs.used)}"
+            line += theirs.glides()
             if theirs.dust and new != old:
                 place, link, joint = theirs.dust
                 assert (link, joint, place[3], place[5]) == (0, 4, 0, 0), theirs.dust
@@ -153,7 +162,7 @@ def main():
             found["it moves" if new != old else "she lets go early" if not finished else "there is no room" if her[0] != old[0] else "she is above it"] += 1
             found["it is back"] += was != 0 and theirs.used == 0
             said.append(line)
-        print(told(f"{each:x}" for each in (before, *at, turned, *sum(boxes, []), *wall, len(steps), *sum(([*her, finished] for her, finished in steps), []))), file=ours.stdin, flush=True)
+        print(told(f"{each:x}" for each in (before, *at, turned, how, *sum(boxes, []), *wall, len(steps), *sum(([*her, finished] for her, finished in steps), []))), file=ours.stdin, flush=True)
         mine = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             mine.append(its.rstrip("\n"))

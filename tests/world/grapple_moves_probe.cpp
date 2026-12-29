@@ -17,6 +17,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/grapple_point.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
 
@@ -45,6 +46,10 @@ int main() {
         block.name = StringId("block");
         const uint32_t used = next();
         block.place.put_at(three()), block.place.take_angles({0, real(), 0});
+        CInterpolationComponent seen;
+        const uint32_t how = next();
+        seen.m_how = CInterpolationComponent::How(how);
+        if (how < 3) block.ways[size_t(Way::kInterpolation)] = &seen;
         const auto collider = [&](Collider& one) {
             auto box = std::make_unique<BoxShape>();
             box->m_least.x = real(), box->m_least.y = real(), box->m_most.x = real(), box->m_most.y = real();
@@ -78,6 +83,7 @@ int main() {
             int32_t kept = 0;
             g_game->m_board.get(section_of_level(), point.m_used_name, &kept);
             say(now, " "), std::printf("%d %d", point.m_used, kept);
+            if (how < 3) std::printf(" glides %x %x %x %x", std::bit_cast<uint32_t>(seen.m_place_seconds), uint32_t(seen.m_how), uint32_t(seen.m_how_after), std::bit_cast<uint32_t>(seen.m_speed));
             if (now.x != from.x) std::printf(" dust "), say(point.grabbed_at(from, now.x > from.x ? 1.0f : -1.0f), ""), std::printf(" %x", std::bit_cast<uint32_t>(point.grabbed_turn(0, now.x > from.x ? 1.0f : -1.0f)));
             std::printf("\n");
         }

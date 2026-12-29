@@ -193,7 +193,6 @@ Its ram has the tag that lets a blow in time end it, and so has one more of its 
 - **Meanwhile:** that nothing is recovered while she scans for DNA (in 0x2E8EAC).
 - **Of a boss:** its anger (0x2E6A78), its colors by its life (0x2E86D4; at the start 0x2E6F04), its flashes (0x2E7228), and where its arena ends (0x5A0384).
 - **Of an Alpha:** what plasma keeps off (`FX Control`, in 0x30CA44).
-- **Of the ram:** that an interpolation part turns it (0x5E2F40).
 - **Of the hold:** that the camera METROID is told of it (0x337338).
 
 ## Tests

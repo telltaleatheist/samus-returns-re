@@ -12,6 +12,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/flying_drops.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
 
@@ -53,7 +54,7 @@ void leave_dna(const CEntity& creature, const StringId& joint, const Vector3& of
     constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;   // 0x00706AF0, set by 0x0062D000
     static const StringId kActor("adn");
     ObjectPlace its = creature.place;
-    Vector3 at = its.place();
+    Vector3 at = seen_place(creature);
     if (const CEntity* const target = target_of(creature)) at.z = target->place.place().z;
     if (joint == StringId("")) {
         take_middle(at, creature);
@@ -75,7 +76,7 @@ void fly_out(const DropAsked& asked) {
     if (asked.kind == DropKind::kDna) return leave_dna(*asked.from, asked.joint, asked.offset);
     const CEntity& from = *asked.from;
     ObjectPlace its = from.place;
-    Vector3 at = its.place(), angles = its.angles();
+    Vector3 at = seen_place(from), angles = its.angles();
     if (const CEntity* const target = target_of(from)) at.z = target->place.place().z;
     if (asked.joint == StringId("")) {
         take_middle(at, from);

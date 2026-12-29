@@ -32,6 +32,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/samus_movement.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -98,6 +99,7 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity entity, hers;
+    CInterpolationComponent seen;
     first = &entity;
     CAnimationComponent animation, her_animation;
     CEnemyMovement moves;
@@ -141,7 +143,7 @@ int main() {
             preset.m_enabled = words.next(), preset.m_least_pause = words.real(), preset.m_most_pause = words.real(), preset.m_again_after = words.real();
             preset.m_player_is = words.next(), preset.m_minds_distance = words.next();
             for (float* const each : {&preset.m_near, &preset.m_medium, &preset.m_far, &preset.m_abused_near, &preset.m_abused_medium, &preset.m_abused_far}) *each = words.real();
-            preset.m_looks_to_target = words.next();
+            preset.m_looks_to_target = words.next(), preset.m_looks_away = words.next();
         } else if (what == "ai") {
             CAIComponent& ai = now->ai;
             ai.m_forced_attack = words.name();
@@ -166,6 +168,8 @@ int main() {
             entity.mC0 = words.real(), hers.mC0 = words.real();
             entity.place.put_at(words.vector()), hers.place.put_at(words.vector());
             her_moves.kept_touch.m_contact.m_normal = words.vector();
+            entity.place.take_angles({0, words.real(), 0});
+            put_seen_near(entity, seen);
         } else if (what == "ground") {
             GroundPath& path = now->ai.m_path;
             path.clear();

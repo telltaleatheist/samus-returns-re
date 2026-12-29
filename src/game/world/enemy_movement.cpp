@@ -24,6 +24,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/player_movement.h"
@@ -248,7 +249,7 @@ void CEnemyMovement::take_step(float delta) {
     if (ai->m_path.lines() == 0) ai->m_path_is_old = true;
 }
 
-// Left out: what the class has left out, and how its interpolation part goes to the new angles (its +0x5C, +0x64).
+// Left out: what the class has left out.
 void CEnemyMovement::fly(float delta) {
     constexpr float kSame = 0x1.4f8b58p-17f;             // 1e-5, from 0x002BB0E4
     StepFrame frame;
@@ -281,8 +282,18 @@ void CEnemyMovement::fly(float delta) {
         set_angles(angles);
         entity->place.take_angles(angles);
         entity->was_turned = true;
+        show_turn();
     }
     end_step(delta);
+}
+
+void CEnemyMovement::show_turn() {
+    CInterpolationComponent* const seen = interpolation_of(*entity);
+    if (!seen) return;
+    seen->m_how_turned = turned_by_action() ? CInterpolationComponent::How::kAtOnce : CInterpolationComponent::How::kEased;
+    if (turned_by_action()) return;
+    const bool flies = in_air || is_flying();
+    seen->m_turn_speed = !flies ? 6.0f : its->has_flying_turn_speed ? its->flying_turn_speed : 3.0f;
 }
 
 void CEnemyMovement::take_place(const Vector3& there) {
@@ -299,7 +310,6 @@ void CEnemyMovement::end_step(float delta) {
     seconds_not_flying = flies ? 0 : canonical(seconds_not_flying + delta);
 }
 
-// Left out: how its interpolation part goes to the new angles (its +0x5C, +0x64).
 void CEnemyMovement::step_on_path(float delta, CAIComponent& ai) {
     constexpr float kSame = 0x1.4f8b58p-17f;             // 1e-5, from 0x002B9EA8
     find_radius();
@@ -328,6 +338,7 @@ void CEnemyMovement::step_on_path(float delta, CAIComponent& ai) {
         else angles = {angles.x, frame.from.angles().y, frame.from.angles().z};   // it only leans with the ground
         entity->place.take_angles(angles);
         entity->was_turned = true;
+        if (turns) show_turn();
     }
     end_step(delta);
 }
@@ -390,7 +401,6 @@ Vector3 CEnemyMovement::angles_on_path() const {
     return within_half_turn(Vector3{walk.m_onward || keeps_its_angles() ? -leans : leans, walk.m_onward ? kQuarter : -kQuarter, 0});
 }
 
-// Left out: how its interpolation part goes to the new angles (its +0x5C, +0x64).
 void CEnemyMovement::step_to_ground(float delta) {
     constexpr float kQuarter = 0x1.921fb6p+0f;
     StepFrame frame;
@@ -409,6 +419,7 @@ void CEnemyMovement::step_to_ground(float delta) {
     set_angles(angles);
     entity->place.take_angles(angles);
     entity->was_turned = true;
+    show_turn();
 }
 
 // One that does already goes last.

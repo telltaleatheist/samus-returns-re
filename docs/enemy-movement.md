@@ -108,7 +108,6 @@ Or it hangs on another entity, so far from it (0x2B6E00), and goes where that on
 
 ## Not ported yet
 
-- How an interpolation part goes to new angles.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least. Samus's electric blow sets it as it pushes ([melee.md](melee.md)), and it is over with the step.
 - While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).

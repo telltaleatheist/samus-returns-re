@@ -21,6 +21,7 @@
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/script_component.h"
@@ -209,6 +210,7 @@ void CAlphaElectricMinesAttack::step(float delta) {
 }
 
 bool CAlphaElectricMinesAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    if (m_entity && !shows_its_turn(*m_entity, 0.1f)) return false;
     if (const CAlphaAIComponent* const ai = alpha_of(asked); ai && (!ai->m_layers.may_attack() || is_evolved(*ai) || is_after_mines(*ai, *this, "SINGLEMINES"))) return false;
     return !(m_entity && hangs(target_of(*m_entity))) && CBaseAlphaElectricMinesAttack::may_be_chosen(asked, number);
 }
@@ -276,6 +278,7 @@ bool CAlphaSingleElectricMinesAttack::may_be_chosen(const AttackAsked& asked, in
     const CEntity* const her = ai ? target_of(*m_entity) : nullptr;
     // Samus is in none of the arena's layers where she hangs from its edge.
     if (her && ai->m_layers.any() && !ai->m_mines_if_hanging && ai->m_layers.m_hers == -1 && hangs(her)) return false;
+    if (m_entity && !shows_its_turn(*m_entity, 0.1f)) return false;
     if (her && (was_just_after_target(*ai) || !ai->m_layers.may_attack() || is_evolved(*ai) || is_after_mines(*ai, *this, "MINES"))) return false;
     return CAttack::may_be_chosen(asked, number);
 }

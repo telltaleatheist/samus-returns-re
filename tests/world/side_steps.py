@@ -3,7 +3,7 @@
 what it shows (0x371FBC), that its actions are those of its other side once it turned round (0x34E040), and how it looks along its line (0x5B30E8, 0x5B329C), at first by its state "Side" (0x3721E0).
 All that ours keeps, the side, and the way that it looks are compared after each call, bit by bit.
 
-Stood in for: what `ground_steps` names. Not in it: names of the two sides that stand for others than left and right, and an interpolation part.
+Stood in for: what `ground_steps` names. Not in it: names of the two sides that stand for others than left and right.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path

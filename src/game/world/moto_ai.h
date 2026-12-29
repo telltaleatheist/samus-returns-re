@@ -32,7 +32,7 @@ class CMotoAIComponent : public CBehaviorTreeAIComponent {
     static void declare(Declare<CMotoAIComponent>&) {}               // @ 0x002F49C0
     const CClass* get_class() const override { return &s_class; }
     void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x002F4BA8
-    // From the front only what is strong gets through. Left out: the place that an interpolation shows it at (0x005E2FA0). @ 0x002F49C4
+    // From the front only what is strong gets through. @ 0x002F49C4
     HitResult met_hit(Hit& hit) override;
 
     // +0x8D8 not kept, 4 bytes: its settings once more

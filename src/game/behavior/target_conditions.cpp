@@ -7,6 +7,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/attack_component.h"
 #include "game/world/boss_ai.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 
 namespace msr::game {
@@ -44,7 +45,7 @@ bool CTargetDetectedCondition::holds() const {
     const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
     if (!target || !g_level_shapes) return false;    // FIX (A): without a level the original reads through null
     const float side = m_entity->place.angles().y;
-    const Vector3 here = m_entity->place.place(), there = target->place.place();
+    const Vector3 here = shown_place(*m_entity), there = shown_place(*target);
     if (!(side > 0 && there.x > here.x) && !(side < 0 && there.x < here.x)) return false;
     SegmentShape between;
     between.m_from = plane::xy(here), between.m_to = plane::xy(there);

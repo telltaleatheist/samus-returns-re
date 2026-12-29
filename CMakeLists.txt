@@ -394,6 +394,7 @@ add_library(msr_game STATIC
   src/game/world/swarm_attack.cpp
   src/game/world/swarm_controller.cpp
   src/game/world/dummy_movement.cpp
+  src/game/world/interpolation_component.cpp
   src/game/world/moto_ai.cpp
   src/game/world/rock_icicle.cpp
   src/game/world/fake_physics_movement.cpp
@@ -1042,6 +1043,8 @@ add_executable(pieces_probe EXCLUDE_FROM_ALL tests/world/pieces_probe.cpp)
 target_link_libraries(pieces_probe PRIVATE msr_game)
 add_executable(fans_probe EXCLUDE_FROM_ALL tests/world/fans_probe.cpp)
 target_link_libraries(fans_probe PRIVATE msr_game)
+add_executable(interpolation_probe EXCLUDE_FROM_ALL tests/world/interpolation_probe.cpp)
+target_link_libraries(interpolation_probe PRIVATE msr_game)
 add_executable(dummy_movement_probe EXCLUDE_FROM_ALL tests/world/dummy_movement_probe.cpp)
 target_link_libraries(dummy_movement_probe PRIVATE msr_game)
 add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)

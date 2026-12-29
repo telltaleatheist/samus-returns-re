@@ -23,6 +23,8 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/math/angles.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -169,6 +171,8 @@ float off_path(const LevelPath& path, const Vector3& at) {
 void patrols(uint32_t frame, CEntity& samus, const Drivel& it) {
     static float most = 0, least = 1e9f, farthest_off = 0, fastest = 0, before = 0;
     static bool bombed = false, back = false;
+    static float seen_before = 0, widest = 0;       // how far round its model goes in a step
+    static uint32_t late = 0;                        // steps in which that isn't yet where it is
     const uint32_t step = frame - began;
     if (CEntity* const other = made_by("Drivel_002"); other && !other->is_going) game_entities().delete_later(*other);   // whose path goes over her
     if (step == 0) return stands_at(samus, kBeside);
@@ -180,9 +184,17 @@ void patrols(uint32_t frame, CEntity& samus, const Drivel& it) {
     before = x, least = std::min(least, x), most = std::max(most, x), farthest_off = std::max(farthest_off, off_path(*path, it.at())), bombed = bombed || it.bombs() || drop_now();
     back = back || x < most - 300;
     if (step == 60) save("patrols");
+    const float is = it.own->place.angles().y, seen = static_cast<CModelUpdaterComponent*>(it.own->way(Way::kModelUpdater))->drawn_model()->m_place.angles().y;
+    if (step > 60) {
+        widest = std::max(widest, std::abs(within_half_turn(seen - seen_before)));
+        if (std::abs(within_half_turn(seen - is)) > 0.2f && ++late % 4 == 1 && late < 20) save("turns_" + std::to_string(late));
+    }
+    seen_before = seen;
     if (!back && step < 700) return;
     std::printf("  %u: it went from %.0f to %.0f, %.1f in one step at most and %.1f off its path; its path is from %.0f to %.0f\n", frame, double(least), double(most), double(fastest), double(farthest_off), double(path->lines[0].front().x), double(path->lines[0].back().x));
     check(back && most - least > 800 && farthest_off < 30, "it flies along its path, and turns round at its end");
+    std::printf("  it is seen to turn by at most %.3f in one step, and in %u steps isn't yet seen to look where it does\n", double(widest), late);
+    check(late > 8 && widest < 1.0f, "it turns at once, but is seen to do so bit by bit");
     check(!bombed, "and lets nothing fall while she isn't under it");
     next(frame);
 }
@@ -299,6 +311,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 11 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 11 && !wrong ? 0 : 1;
+    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 12 && !wrong ? 0 : 1;
 }

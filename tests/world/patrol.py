@@ -6,7 +6,7 @@ paths, where the creature and its target are, how it looks, its values and how i
 that it turns round are compared after each call, bit by bit.
 
 Stood in for: what `ai` names, and that the movement turns round (0x2BC504), which here only says so. The tree runs by itself (0x27B414), as the AI's step doesn't know a target over the ground
-(0x259580). Not in ours, and not in it: the angles of one with an interpolation part (0x5E2F40).
+(0x259580).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

@@ -20,6 +20,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/grab_component.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/texture_folders.h"
 
 namespace msr::game {
@@ -101,12 +102,12 @@ void CModelUpdaterComponent::pre_begin_play() {
     m_angle_offset = its.angle_offset;
 }
 
-// Left out: what its entity's grapple and interpolation parts have to say, what an action calls, and a model that hangs on another. docs/entities.md, "The model".
+// Left out: what its entity's grapple part has to say, what an action calls, and a model that hangs on another. docs/entities.md, "The model".
 void CModelUpdaterComponent::step(float delta) {
     CComponent::step(delta);
     if (!m_held) return;
-    Vector3 at = entity->place.place(), angles = entity->place.angles();
-    if (m_turned_around) angles.y = canonical(angles.y - 0x1.921fb6p1f);
+    Vector3 at = shown_place(*entity), angles = shown_angles(*entity);
+    if (m_turned_around) angles.y = canonical(entity->place.angles().y - 0x1.921fb6p1f);
     if (m_shakes_for > 0) {
         m_since_shake = canonical(m_since_shake + delta);
         if (std::bit_cast<int32_t>(m_since_shake) > std::bit_cast<int32_t>(kShakesEach)) {

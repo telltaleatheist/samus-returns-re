@@ -24,6 +24,7 @@ OF_SPACES = {each: space.guest.CALLED[each] for each in space.guest.HOOKS}      
 import alpha_ai  # noqa: E402
 from alpha_ai import attack_choice, bits, byte, guest, now, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
+import seen_near  # noqa: E402
 
 RAM, SETTINGS, TRIPLE, TRIPLES, PRESET, S0 = 0x1158, 0x210, 0x12D0, 0x2FC, 0x77C4A0, attack_choice.S0
 TURN, WARN, RAMS, END, IMPACT = (b"attackaerialramming" + each for each in (b"turn", b"init", b"", b"end", b"impact"))
@@ -273,6 +274,7 @@ class Original(alpha_ai.Original):
                     guest.put(whose + offset, value)
                 guest.put(whose + 0xBC, 3)
             guest.put(entity + 0xA4, 0, turn, 0)
+            seen_near.put(entity)
             uc.mem_write(entity + 0x108, b"\0")
             guest.put(moves + 0x90, *speed, share)
             guest.put(moves + 0x128, 0, 0, 0)

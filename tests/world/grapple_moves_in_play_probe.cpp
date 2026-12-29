@@ -1,4 +1,4 @@
-// The game itself, without a window: Samus moves a block with the Grapple Beam in Area 3, with presses of buttons alone. She drags it one tile; a second tile has no room; and after another level it is where she left it.
+// The game itself, without a window: Samus moves a block with the Grapple Beam in Area 3, with presses of buttons alone. She drags it one tile, and it is seen to glide there; a second tile has no room; and after another level it is where she left it.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
@@ -10,6 +10,8 @@
 #include "game/world/grapple_beam.h"
 #include "game/world/grapple_point.h"
 #include "game/world/gun_component.h"
+#include "game/world/interpolation_component.h"
+#include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 
 namespace {
@@ -37,6 +39,10 @@ int32_t kept() {
 }
 bool is_at(float x) { return block().place.place().x == x && collider_from() == x - 50; }
 
+float seen() {                                       // where its model is
+    return static_cast<CModelUpdaterComponent*>(block().way(Way::kModelUpdater))->drawn_model()->m_place.place().x;
+}
+
 bool goes_there(uint32_t since) {
     if (!since) g_game->ask_for_scenario(String("c10_samus"), String(kLevel), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
     if (since < 130 || !is_in(kLevel)) return false;
@@ -59,16 +65,23 @@ bool drags(uint32_t since) {
 bool moves(uint32_t since) {
     static float before = 0;
     static uint32_t moved = 0;
-    static bool dust = false;
+    static bool dust = false, glides = true;
+    static float last = 0;
     if (!since) before = block().place.place().x, check(before == 3250 && is_at(before) && kept() == 0, "a block is where the level has it");
     if (since == 118) save("aims");
     if (since == 135) check(beam().holds() && is_at(before), "the beam holds it, and it stays where it is"), save("holds");
     dust |= !moved && static_cast<CFXComponent*>(block().way(Way::kFX))->effect(StringId("dust"))->m_object.m_on;
     if (since == 155) save("drags");
-    if (!moved && block().place.place().x != before) moved = since;
-    if (moved && since == moved + 3) save("moves");
+    if (!moved && block().place.place().x != before) moved = since, last = before;
+    if (moved && since < moved + 12) {
+        const float now = seen();
+        glides &= now > last && now < before + 100;
+        last = now;
+        if (since == moved + 2) save("glides");
+    }
     if (!drags(since)) return false;
     check(moved && dust && is_at(before + 100), "she drags it one tile toward her, and what is touched of it goes along");
+    check(glides && last > before + 99.9f, "it is seen to glide there");
     check(kept() == 1 && beam().rests() && own().m_moves_as == MovesAs::kUsual, "the save keeps it, and she is free again"), save("moved");
     return true;
 }
@@ -77,7 +90,7 @@ bool stays(uint32_t since) {
     dragged |= since > 110 && own().m_grapple.m_stage == 1;
     finished |= dragged && own().m_grapple.m_has_finished;
     if (!drags(since)) return false;
-    check(finished && is_at(3350) && kept() == 1, "a second time she drags it as long, but there is no room, and it stays");
+    check(finished && is_at(3350) && std::abs(seen() - 3350) < 0.01f && kept() == 1, "a second time she drags it as long, but there is no room, and it stays");
     return true;
 }
 bool leaves(uint32_t since) {
@@ -98,4 +111,4 @@ void each_step() {                                   // what grows and lives the
 }
 }  // namespace
 
-int main() { return play("grapple-moves-in-play", 4000, 7); }
+int main() { return play("grapple-moves-in-play", 4000, 8); }

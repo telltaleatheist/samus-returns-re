@@ -23,6 +23,7 @@
 #include "game/world/entity.h"
 #include "game/world/gamma_ai.h"
 #include "game/world/grab_component.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_movement.h"
 
@@ -158,7 +159,6 @@ bool CGammaLandingAttack::is_near_ground(float* height) const {
     return *height <= m_its_own->m_ends_from;
 }
 
-// Left out: that an interpolation part still turns it (0x005E2F40).
 bool CGammaLandingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
     constexpr float kToOneSide = 0.5f, kQuarter = std::numbers::pi_v<float> / 2;
     const bool may = CGammaAttack::may_be_chosen(asked, number);
@@ -168,7 +168,7 @@ bool CGammaLandingAttack::may_be_chosen(const AttackAsked& asked, int32_t number
     const CAnimationComponent* const animation = animation_of(*m_entity);
     Collider* const its = collider_of(*m_entity);
     if (!navigation || !animation || !m_its_own || !its || !m_entity->way(Way::kAIAttack) || !target_of(*m_entity)) return false;
-    if (!(std::fabs(navigation->m_look.x) > kToOneSide)) return false;
+    if (!shows_its_turn(*m_entity, 0.2f) || !(std::fabs(navigation->m_look.x) > kToOneSide)) return false;
 
     Vector3 from = m_entity->place.place();
     if (const Action* const action = animation->find_action(StringId("FullBody"), m_its_own->m_action, false)) {

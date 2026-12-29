@@ -227,7 +227,7 @@ and the new model's item knows nothing of the tree. None of the three that load 
 of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`. Ours takes the address from the player as the model goes, and a player without a model moves nothing (docs/fixes.md). The new model stands still until the tree is
 given it (`AnimationTree::belong_to`), as in the original.
 
-**Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C), the place between two steps from the interpolation part
+**Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C)
 (+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), and tints and blinking (0x3A8B74).
 
 ### Samus's model

@@ -47,6 +47,7 @@
 #include "game/world/nav_mesh.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -315,6 +316,7 @@ bool msr::game::is_on_screen(const Vector3&) { return on_screen_now; }
 int main() {
     build_classes();
     crt::set_game_float_mode();
+    CInterpolationComponent seen;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CCharClassAIComponent idle;
     CCharClassBehaviorTreeAIComponent tree;
@@ -582,6 +584,7 @@ int main() {
         } else if (what == "at") {               // where it is, which way it looks, how fast it was, and where its joint is
             const float x = real(), y = real(), z = real(), angle = real();
             entity->place.put_at({x, y, z}), entity->place.take_angles({0, angle, 0}), entity->was_turned = false;
+            put_seen_near(*entity, seen, false);
             walks->real_speed_length = real();
             joint_now.x = real(), joint_now.y = real(), joint_now.z = real();
         } else if (what == "nav_begins") {

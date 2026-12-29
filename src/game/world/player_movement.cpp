@@ -15,6 +15,7 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/smart_object.h"
 
@@ -107,9 +108,9 @@ void CPlayerMovement::happened(int16_t kind) {
     kind == 33 ? object.player_is_ready() : kind == 37 ? object.player_uses_it() : object.ride_begins();
 }
 
-// Left out: its interpolation part is told (+0x50).
 void CPlayerMovement::stop(bool starts_action) {
     CCharacterMovement::stop(starts_action);
+    if (CInterpolationComponent* const its = interpolation_of(*entity)) its->m_how = CInterpolationComponent::How::kBetweenSteps;
     m220 = 0;
     m_stick_x = m_stick_y = 0;
     free_stick();

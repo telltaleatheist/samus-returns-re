@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alpha_ram  # noqa: E402
 from alpha_ram import FOLLOW, S0, bits, byte, guest, now, only, out, real, room, uc, word  # noqa: E402
 from attack import signed  # noqa: E402
+import seen_near  # noqa: E402
 
 TRIPLE, MINES, SINGLE, GIANT = 0x12D0, 0x1450, 0x1494, 0x1470
 GROUND = 0x76F218                                    # what has the electric ground
@@ -55,13 +56,6 @@ def order():
     return 0
 
 
-def turned_too():
-    """Where an interpolation part would show it: as it is."""
-    for i, value in enumerate(guest.words(guest.arg(0) + 0xA4, 3)):
-        uc.reg_write(S0 + i, value)
-    return 0
-
-
 def made():
     self = Original.now
     if guest.said(guest.arg(2)) != now["makes"]:
@@ -89,7 +83,7 @@ def touch():
     return guest.arg(0)
 
 
-STANDS = {**alpha_ram.OF_THE_RAM, 0x19DEA4: lambda: Original.now.body if now["has_ground"] else 0, 0x1FDFD0: lambda: guest.arg(0), 0x1FBB34: touch, 0x42E58C: lambda: 0, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x5E2F40: turned_too, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
+STANDS = {**alpha_ram.OF_THE_RAM, 0x19DEA4: lambda: Original.now.body if now["has_ground"] else 0, 0x1FDFD0: lambda: guest.arg(0), 0x1FBB34: touch, 0x42E58C: lambda: 0, 0x1E2360: order, 0x3A1800: lambda: Original.now.mode if now["nav"]["at"] == 2 else 0, 0x1C8540: made, 0x1E9878: its_movement, SHOOTER: shooter,
           0x3916E4: lambda: 0, 0x2E941C: lambda: 0, 0x19E888: lambda: int(now["plays"] and guest.said(guest.arg(1)) in ("attacksingleelectricmines", LEAVES)), 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x17FF4C: lambda: 0,
           0x59D734: lambda: now["level"].get(guest.text_at(guest.arg(1)).decode(), 0), MAY: lambda: int(now["rams"] >> (guest.arg(0) != Original.now.ram) & 1)}
 for each in (0x103580, 0x5E19D4, 0x391AC0):                     # the original's own
@@ -259,6 +253,7 @@ class Original(alpha_ram.Original):
                     guest.put(whose + offset, value)
                 guest.put(whose + 0xBC, 3)
             guest.put(entity + 0xA4, 0, turn, 0)
+            seen_near.put(entity)
         elif what == "ai":
             for offset, value in zip((0x8CC, 0x2C8, 0xA58, 0xA60, 0xA94), given):
                 guest.put(alpha + offset, value)

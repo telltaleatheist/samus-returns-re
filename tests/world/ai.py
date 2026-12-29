@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sub_areas as guest  # noqa: E402
 import nav_ways  # noqa: E402
 from sub_areas import uc, word  # noqa: E402
+import seen_near  # noqa: E402
 
 S0 = guest.arm.UC_ARM_REG_S0
 STREAM, STREAM_SIZE = 0x14, 0x18              # in a stream: its bytes, and how many
@@ -380,6 +381,7 @@ class Original:
                 guest.put(self.entity + 0x70 + 0x10 * i, where[i])
             guest.put(self.entity + 0xA4, 0, angle, 0)
             guest.put(self.entity + 0xBC, 1)
+            seen_near.put(self.entity, False)          # the requests say whether it is on
             guest.put(self.movement + 0x9C, speed)
         elif what in ("nav_begins", "nav_renews"):
             guest.call(0x3A1618 if what == "nav_begins" else 0x3A1B80, self.navigation)

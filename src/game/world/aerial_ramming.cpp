@@ -30,6 +30,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
@@ -285,7 +286,9 @@ bool CAerialRammingAttack::is_free(const CEntity* own, const Vector3* from) cons
     return true;
 }
 
-bool CAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const { return CAttack::may_be_chosen(asked, number) && is_free(asked.m_own, nullptr); }
+bool CAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t number) const {
+    return (!m_entity || shows_its_turn(*m_entity, 0.1f)) && CAttack::may_be_chosen(asked, number) && is_free(asked.m_own, nullptr);
+}
 
 StringId CAerialRammingAttack::action(CEntity& own) const {
     return m_its_own && !m_its_own->m_turn.empty() && is_behind(to_her().x) ? m_its_own->m_turn : CAttack::action(own);

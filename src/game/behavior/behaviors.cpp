@@ -21,6 +21,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
 
@@ -357,11 +358,10 @@ void CPatrolBlcPosAction::begin() {
     if (CEnemyMovement* const moves = enemy_movement_of(m_entity)) listen_to(moves);
 }
 
-// Left out: the angles of one that has an interpolation part (0x005E2F40).
 void CPatrolBlcPosAction::stepped(How how) {
     if (how == How::kForward) m_stopped = false;
     if (how != How::kStopped || m_stopped) return;
-    const int32_t angle = std::bit_cast<int32_t>(m_entity->place.angles().y);
+    const int32_t angle = std::bit_cast<int32_t>(shown_angles(*m_entity).y);
     const bool to_left = uint32_t(angle) > 0xBFC00000, to_right = angle > 0x3FC00000;   // past -1.5 and 1.5, compared as bits
     if (m_going != Going::kLeft && m_going != Going::kRight) return;
     const bool left = m_going == Going::kLeft;

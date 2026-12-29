@@ -59,7 +59,7 @@ class CAerialRammingAttack : public CAttack {
     void begins() override;                                                    // @ 0x0037C62C
     void step(float delta) override;                                           // @ 0x0037C578
     void ends() override;                                                      // @ 0x005B86E0
-    // Not while she is too near, too far or above it a little, nor when a wall is on the way. Left out: that an interpolation part still turns it (0x005E2F40). @ 0x005B7974
+    // Not while she is too near, too far or above it a little, nor when a wall is on the way, nor while it is seen to turn still. @ 0x005B7974
     bool may_be_chosen(const AttackAsked& asked, int32_t preset) const override;
     void event_148() override;                                                 // it goes. @ 0x0037C228
     // @ 0x0037BC38

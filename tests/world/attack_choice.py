@@ -7,7 +7,7 @@ are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are 
 Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
 whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours). Not run, as ours leaves it out: the turns to
 attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
-what goes along walls, a free line to the target (0x5A39D4), Samus as a ball, and of a preset the look away (+0x41), the places (+0x5C, +0x74, +0x8C) and the room behind
+what goes along walls, a free line to the target (0x5A39D4), Samus as a ball, and of a preset the places (+0x5C, +0x74, +0x8C) and the room behind
 (+0x48). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
 (0x274AB8, 0x180B24, 0x5A4A78); the distances are drawn. A boss's own way to order them (0x2584E4) isn't run.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -21,6 +21,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ai_attack  # noqa: E402
 from ai_attack import NAN, S0, attack, base, bits, byte, guest, out, room, uc, word  # noqa: E402
+import seen_near  # noqa: E402
 
 NAMES = {0x70852C: b"Ignore Attack", 0x708784: b"KeepApplyingAfterAnimationIsFinished", 0x70891C: b"MOVEMENT", 0x708304: b"Flying", 0x708494: b"Hang", 0x7080F0: b"Crouch", 0x708508: b"ID",
          0x707E5C: b"ATTACK", 0x707D8C: b"AI", 0x707ED0: b"bEntityImpacted"}
@@ -55,7 +56,7 @@ for each, its in STANDS.items():
 
 # The settings that are drawn: their places, and how many bytes.
 FIELDS = ((0x28, 1), (0x29, 1), (0x2C, 4), (0x48, 4), (0x4C, 4), (0x50, 1), (0x51, 1), (0x54, 4), (0x58, 4), (0x5C, 4), (0x60, 4), (0x64, 4), (0x74, 4), (0x78, 4), (0x7C, 4))
-PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1), *((offset, 4) for offset in range(0x28, 0x40, 4)), (0x40, 1))
+PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1), *((offset, 4) for offset in range(0x28, 0x40, 4)), (0x40, 1), (0x41, 1))
 AI_FIELDS = ((0x2E, 1), (0x198, 4), (0x1A0, 1), (0x1A4, 4), (0x1C0, 4), (0x2C4, 4), (0x2C8, 4), (0x2CC, 4), (0x2D4, 4), (0x7F4, 4), (0x8BC, 4), (0x8C1, 1), (0x8C4, 4), (0x8C8, 1))
 
 
@@ -152,7 +153,7 @@ class Original(ai_attack.Original):
             fill(ai, AI_FIELDS, values)
         elif what == "around":
             how, shows, may, plays, d8, dc, time, reach, her_reach, *places = given
-            here, there, normal = places[:3], places[3:6], places[6:]
+            here, there, normal, angle = places[:3], places[3:6], places[6:9], places[9]
             hers = self.hers
             for bit, whose, offset, thing in ((1, self.entity, 0x148, self.moves), (1, self.entity, 0x158, self.moves), (2, self.entity, 0x190, part), (4, hers, 0x148, self.her_moves),
                                               (4, hers, 0x14C, self.her_moves), (4, hers, 0x150, self.her_moves)):
@@ -176,6 +177,8 @@ class Original(ai_attack.Original):
                 for offset, value in zip((0x70, 0x80, 0x90), at):
                     guest.put(whose + offset, value)
                 guest.put(whose + 0xBC, 3)
+            guest.put(self.entity + 0xA4, 0, angle, 0)
+            seen_near.put(self.entity)
         elif what == "ground":
             closed, which, notes, *look = given[:6]
             uc.mem_write(ai + 0x68, bytes([closed]))
@@ -292,7 +295,7 @@ class Original(ai_attack.Original):
 
 
 def main():
-    rng = random.Random("attack_choice")
+    rng, looks = random.Random("attack_choice"), random.Random("which way it looks")
     a = rng.choice
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
@@ -324,7 +327,7 @@ def main():
             yield ("attack", which, names, pick("attack", "-"), pick(0, 1, 2), a((0, 1)), pick(*f(0.4, 1, None)), a((seconds(), seconds(), *f(1, 3))), pick(0, 1, 2, 4, 8, 0x20, 0x2E, 6), a((0, 1)), pick(0, 1),
                    seconds(), a(f(-1, 0, 5, 60, None)), seconds(), seconds(), seconds(), pick(bits(-1), *f(0, 10, 50, None)), a(f(-1, -1, 0, 50, 10, None)), a(f(-1, 550, 100, 60, 50, None)))
             for _ in range(a((0, 1, 1, 2))):
-                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)), *(a(chances) for _ in range(6)), a((0, 0, 1)))
+                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)), *(a(chances) for _ in range(6)), a((0, 0, 1)), looks.randrange(2))
         yield ("ai", pick("-", "dive", "dive", "other"), a((0, 1, 1, 2)), a((0, 1, 1)), pick(1, 0), *f(a((3, 1, 0.5))), pick(1, 0), pick(0, *f(-1, 0.5, None)), a((0, 0, 1, 2)), a(f(-1, 0, 1, 2, 0.5, None)),
                a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), pick(bits(5), *f(0.4, 0.2, 1, None)), a((0, 1, 2)), pick(0, 1), pick(0, *f(-1, 1, None)), pick(0, 1))
         yield ("turns", *f(a((-1, 0, 50, 100, None)), a((-1, 0, 50, 100, 300, None))), a((0, 1, 1)), a(f(0, 50, 80, 100, 400, None)), a((0, 1)), a(f(5, 200)))
@@ -332,7 +335,7 @@ def main():
         for _ in range(3):
             how = sum(bit for bit in (1, 2, 4, 8) if rng.random() >= odd / 2) | sum(bit for bit in (16, 32) if rng.random() < 0.4)
             yield ("around", how, a((0, 5, 6, 6)), pick(1, 0), pick(1, 0), pick(bits(-1), *f(0, 1, None)), pick(bits(-1), *f(0, 1, None)), *f(a((12.5, 14, 30))), near(0, 20), near(0, 10, 40),
-                   near(0, 50), near(0, 100), near(0, 5), near(0, 60, 50, 110, -120), near(100, 110, 50, 170, -60), near(0, 30), *(near(0, 1, -1, 0.5) for _ in range(3)))
+                   near(0, 50), near(0, 100), near(0, 5), near(0, 60, 50, 110, -120), near(100, 110, 50, 170, -60), near(0, 30), *(near(0, 1, -1, 0.5) for _ in range(3)), bits(looks.choice((1.5707964, -1.5707964, 1.5, -1.5, 1.44, -1.44, 0.3))))
             wide = lambda: [near(-60, -20, -5, 0), near(-50, 0, 0), near(60, 20, 5, 0), near(0, 5, 50, 100)]   # noqa: E731
             along = sorted(rng.sample((-300, -130, -70, -20, 5, 15, 45, 70, 130, 400), a((0, 1, 2, 2, 3, 3, 4, 5))))
             points = [each for x in along for each in (near(x), near(0, 40, 60, 95, -60))]

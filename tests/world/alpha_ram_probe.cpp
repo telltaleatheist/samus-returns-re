@@ -42,6 +42,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -167,6 +168,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 int main() {
     build_classes();
     crt::set_game_float_mode();
+    CInterpolationComponent seen;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity& entity = *new CEntity;                  // these stay to the end
     CEntity& hers = *new CEntity;
@@ -285,6 +287,7 @@ int main() {
             entity.place = {}, hers.place = {};
             entity.place.put_at(here), hers.place.put_at(her);
             entity.place.take_angles({0, turn, 0});
+            put_seen_near(entity, seen);
             entity.was_turned = false;
             now->moves.real_speed = speed, now->moves.real_speed_length = share, now->moves.speed = {0, 0, 0}, now->moves.in_air = true;
             const auto move = [&](int which, const Vector3& to) {

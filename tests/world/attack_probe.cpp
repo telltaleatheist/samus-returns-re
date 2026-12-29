@@ -28,6 +28,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -106,6 +107,7 @@ int main() {
     CTunableCharClassAttackComponent::s_tunable.arachnus_default = -5.0f;
     CTunableCharClassAttackComponent::s_tunable.alpha_default = std::bit_cast<float>(0x7FC00000);
     CEntity entity, hers;
+    CInterpolationComponent seen[2];
     hers_is = &hers;
     Life life;
     Collider theirs, *const own[2] = {new Collider, new Collider};   // the first is the part's of its creature
@@ -175,6 +177,7 @@ int main() {
             entity.place.put_at(words.three());
             entity.place.take_angles(words.three());
             hers.place.put_at(words.three());
+            put_seen_near(entity, seen[0]), put_seen_near(hers, seen[1]);
             moves.look.x = words.real();
             entity.was_turned = false;
             comes_of_it = HitResult(words.next());

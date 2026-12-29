@@ -34,6 +34,7 @@
 #include "game/world/scenario_entities.h"
 #include "game/world/spawn_point.h"
 #include "sounds_noted.h"
+#include "seen_near.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -131,6 +132,7 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity entity, hers;
+    CInterpolationComponent seen;
     CAnimationComponent animation;
     CEnemyMovement her_moves;
     CCollisionComponent collision;
@@ -198,6 +200,7 @@ int main() {
             entity.place.put_at(here), hers.place.put_at(there), entity.place.take_angles(angles);
             entity.m38 = 0x12345;
             entity.ways = {}, hers.ways = {};
+            put_seen_near(entity, seen);
             const auto give = [&entity](Way way, CComponent& part) { entity.ways[size_t(way)] = &part; };
             ai = how >> 25 & 1 ? static_cast<CAIComponent*>(&now->boss) : how >> 24 & 1 ? static_cast<CAIComponent*>(&now->icicle) : &now->moto;
             GroundPath path = std::move(now->moto.m_path);

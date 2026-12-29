@@ -62,6 +62,7 @@
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/gravitt_ai.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/moto_ai.h"
 #include "game/world/rock_icicle.h"
 #include "game/world/moheek_ai.h"
@@ -671,6 +672,7 @@ std::span<CClass* const> all_classes() {
         &game::CPlayerLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CStartPointComponent::s_class,
+        &game::CInterpolationComponent::s_class,
         &game::CModelUpdaterComponent::s_class,
         &game::CAnimationComponent::s_class,
         &game::CAreaSoundComponent::s_class,

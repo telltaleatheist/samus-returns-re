@@ -18,6 +18,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 
@@ -73,7 +74,7 @@ void CMetroidCameraCtrl::start_over() {
     m_steps_to_jump = 0;
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return;
-    const Vector3 at = player->place.place();
+    const Vector3 at = seen_place(*player);
     m_followed = m_wants_to_follow = {at.x, canonical(at.y + kMiddle), 0};
 }
 
@@ -125,7 +126,7 @@ void CMetroidCameraCtrl::look_for() {
     if (player) {
         const auto* const movement = dynamic_cast<const CMovementComponent*>(player->way(game::Way::kMovement));
         const auto* const samus = dynamic_cast<const CSamusMovement*>(movement);
-        const Vector3 at = player->place.place();
+        const Vector3 at = seen_place(*player);
         m_wants_to_follow = {at.x, canonical(at.y + kMiddle), 0};
         if (action_has(*player, "Ignore Metroid Camera Offsets")) {
             m_wants_ahead = {};

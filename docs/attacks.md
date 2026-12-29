@@ -315,7 +315,6 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   +0xD88).
 
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
-- That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - That a charge made of three hears how a step of the movement ended (0x3714E4, in 0x325560), and that the moto's wall ends its charge when it doesn't keep to its path (in 0x5A9018).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).

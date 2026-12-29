@@ -5,7 +5,7 @@ begin of an attack (0x2E674C, 0x2E45CC) and its end (0x2E6820), its renewal (0x2
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8) and whether it may (0x3512D0), the target (0x19E80C), a tunable number by its name
 (0x5A4CDC), the life part's hit, whether its AI lets it hurt anyone (0x5A3050), and the motion that is forgotten (0x163DE0). Not run, as ours leaves it out: Samus's melee
-counter in 0x2E58C4 (she has no gun here), who is told that it hurt someone (nobody), the turns to attack (0x15D4F0), and where an interpolation shows someone (0x5E2FA0).
+counter in 0x2E58C4 (she has no gun here), who is told that it hurt someone (nobody), and the turns to attack (0x15D4F0).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
 from life import NAN, bits, byte, guest, out, room, uc, word  # noqa: E402
+import seen_near  # noqa: E402
 
 S0 = guest.arm.UC_ARM_REG_S0
 SP = guest.arm.UC_ARM_REG_SP
@@ -147,6 +148,8 @@ class Original:
                     guest.put(whose + offset, value)
                 guest.put(whose + 0xBC, 3)
             guest.put(entity + 0xA4, *angles)
+            seen_near.put(entity)
+            seen_near.put(hers)
             guest.put(self.moves + 0x48, look)
             uc.mem_write(entity + 0x108, b"\0")
             for offset, value in zip((0x2D, 0x2E, 0x2F, 0x34), (attacks, has, keeps, turns)):

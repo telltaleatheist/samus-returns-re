@@ -22,6 +22,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/grapple_beam.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
@@ -164,7 +165,7 @@ Vector3 CGrapplePointComponent::grabbed_at(const Vector3& from, float side) cons
 
 float CGrapplePointComponent::grabbed_turn(float angle, float side) { return side < 0 ? canonical(angle + 0x1.921fb6p+1f) : angle; }
 
-// Left out: it is there at once, where the original lets its part "INTERPOLATION" show it glide there.
+// It is there at once, but is seen to glide there.
 void CGrapplePointComponent::move_toward(const CEntity& samus) {
     static const StringId kGrabbed("actors/props/grapplemovable4x1right/fx/grappleblockgrab.bcptl"), kJoint("DC_FX");
     const Vector3 from = entity->place.place();
@@ -173,6 +174,7 @@ void CGrapplePointComponent::move_toward(const CEntity& samus) {
     const float x = canonical(from.x + canonical(side * kTile));
     entity->place.put_at({x, canonical(from.y + 0.0f), canonical(from.z + 0.0f)});
     entity->was_placed = true;
+    if (CInterpolationComponent* const its = interpolation_of(*entity)) its->ease_place_for(0.8f, 15.0f);
     CComponent* const model = entity->way(Way::kModelUpdater);
     DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
     auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));

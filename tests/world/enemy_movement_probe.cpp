@@ -33,6 +33,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/player_movement.h"
@@ -105,8 +106,9 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     std::printf(" %x %x", bits(its.seconds_in_air), bits(its.seconds_on_ground));
     for (const Vector3* const each : {&its.added, &its.asked_way, &its.asked_look}) say(*each);
     std::printf(" %x %x %x %x %x", bits(its.asked_how_much), bits(its.since_turn), bits(its.seconds_flying), bits(its.seconds_not_flying), bits(its.push_seconds));
-    std::printf("\nflags %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d state %d\n", its.was_asked, its.m80, its.in_air, its.was_in_air, its.has_gravity, its.through_creatures, its.on_ground,
-                its.was_on_ground, its.fall_has_no_end, its.has_ground_height, its.may_fall, its.shows, its.is_limited, its.walk.m_onward, its.takes_class_scale, its.shows_fall, int(its.state));
+    const CInterpolationComponent& seen = *interpolation_of(entity);
+    std::printf("\nflags %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d state %d turns %d %x\n", its.was_asked, its.m80, its.in_air, its.was_in_air, its.has_gravity, its.through_creatures, its.on_ground,
+                its.was_on_ground, its.fall_has_no_end, its.has_ground_height, its.may_fall, its.shows, its.is_limited, its.walk.m_onward, its.takes_class_scale, its.shows_fall, int(its.state), int(seen.m_how_turned), bits(seen.m_turn_speed));
     if (const auto* const side = dynamic_cast<const CSideEnemyMovement*>(&its)) std::printf("side"), say(side->first_angles), std::puts("");
     ObjectPlace& at = entity.place;
     std::printf("at %x", at.m_known);
@@ -158,6 +160,7 @@ int main() {
     std::unique_ptr<CCharClassEnemyMovement> settings;
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<CAIComponent> ai;
+    std::unique_ptr<CInterpolationComponent> seen;
     std::unique_ptr<CEnemyMovement> movement;
     std::unique_ptr<LevelShapes> level;              // these are for enemy_contacts.py
     std::unique_ptr<CCollisionComponent> body;
@@ -210,6 +213,8 @@ int main() {
             entity->ways[size_t(Way::kAIAttack)] = &attack_part;
             attack_part.m_met = attack_part.m_met_wall = false;
             entity->ways[size_t(Way::kAnimation)] = animation.get();
+            seen = std::make_unique<CInterpolationComponent>();
+            entity->ways[size_t(Way::kInterpolation)] = seen.get();
             entity->on = true;
             settings = std::make_unique<CCharClassEnemyMovement>();
             settings->motion_speed = real(), settings->friction = real(), settings->can_fall = next();
@@ -256,6 +261,8 @@ int main() {
             entity->place.take_angles(angles);
             its->ground.m_collider = next() ? Handle<Collider>(&floor) : Handle<Collider>();
             its->ground.m_contact.m_at.z = real();
+        } else if (what == "turning") {
+            animation->m_tree->m149 = next(), settings->has_flying_turn_speed = next(), settings->flying_turn_speed = real();
         } else if (what == "motion") {           // that an action left behind: a turn about y, and a way
             const float cosine = real(), sine = real();
             const Vector3 way = three();

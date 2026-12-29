@@ -17,6 +17,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/player_movement.h"
 
 namespace msr::game {
@@ -119,9 +120,9 @@ bool looks_away(const CEntity& own, const CEntity& target) {
     const bool to_side = dynamic_cast<const CSideEnemyMovement*>(moves);
     const float here = own.place.place().x, there = target.place.place().x;
     ObjectPlace its_place = own.place;               // a copy, as its angles may have to be found first
-    const float angle = its_place.angles().y;
-    if (((!to_side && angle > -kAside) || moves->look.x > 0) && there > here) return false;
-    return !(((!to_side && angle < kAside) || moves->look.x < 0) && there < here);
+    const float angle = its_place.angles().y, seen = shown_angles(own).y;   // either one does
+    if (((!to_side && (angle > -kAside || seen > -kAside)) || moves->look.x > 0) && there > here) return false;
+    return !(((!to_side && (angle < kAside || seen < kAside)) || moves->look.x < 0) && there < here);
 }
 
 bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CEntity& target) {

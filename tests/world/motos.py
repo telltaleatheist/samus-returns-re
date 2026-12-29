@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sounds_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc, word  # noqa: E402
+import seen_near  # noqa: E402
 
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]          # noqa: E731
 real = lambda value: struct.unpack("<f", struct.pack("<I", value))[0]          # noqa: E731
@@ -155,6 +156,7 @@ class Original:
             uc.mem_write(self.her_moves + 0x81, bytes([has(20)]))
             self.placed(entity, here, angles)
             self.placed(self.hers, there)
+            seen_near.put(entity)
             guest.put(self.point + 0x80, point)
             uc.mem_write(self.move_settings + 0xDB, bytes([1, has(11)]))
             uc.mem_write(moves + 0x25C, bytes([has(13)]))

@@ -19,6 +19,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -117,7 +118,6 @@ CFXComponent::Follower::~Follower() {
 }
 
 // FIX (A): whom the original goes by after they are gone, and a model that it reads through null.
-// Left out: the place that is drawn between two steps (the entity's +0x168).
 void CFXComponent::Follower::step(bool in_any_case) const {
     const EffectObject& object = m_effect->m_object;
     CEntity* const whom = m_whom.get();
@@ -125,7 +125,7 @@ void CFXComponent::Follower::step(bool in_any_case) const {
     if (!whom || (!in_any_case && !(object.m_on && object.m_shown && (by_joint || object.is_alive())))) return;
     Vector3 from{0, 0, 0}, own = m_at;
     if (!by_joint) {
-        from = whom->place.place();
+        from = seen_place(*whom);
     } else if (Matrix joint; joint_of(*whom, m_joint, joint)) {
         from = place_in(joint);
         put_at(joint, {0, 0, 0});

@@ -9,6 +9,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
+#include "game/world/interpolation_component.h"
 
 namespace msr::game {
 
@@ -55,7 +56,7 @@ HitResult CMotoAIComponent::met_hit(Hit& hit) {
     constexpr uint32_t kFromBehind = 0xBD4CCCCD;     // -0.05, compared as bits; from 0x002F4BA0
     const HitResult answer = CBehaviorTreeAIComponent::met_hit(hit);
     if (answer != HitResult::kNothing || is_frozen(*entity)) return answer;
-    const float here = entity->place.place().x, side = entity->place.angles().y;
+    const float here = shown_place(*entity).x, side = entity->place.angles().y;
     float away = hit.m_contact.m_says & Contact::kAt ? canonical(hit.m_contact.m_at.x - here) : 0;
     if (away == 0 && hit.m_by) away = canonical(hit.m_by->place.place().x - here);
     if (!(side > 0 && away > 0) && !(side < 0 && away < 0)) return HitResult::kNothing;

@@ -51,7 +51,7 @@ class CTargetDetectedCondition : public CBaseCondition {
     static CClass s_class;   // @ 0x0078096C
     static void declare(Declare<CTargetDetectedCondition>&) {}       // @ 0x00291598
     const CClass* get_class() const override { return &s_class; }
-    // Left out: the places that an interpolation shows the two at (0x005E2FA0). @ 0x0029159C
+    // @ 0x0029159C
     bool holds() const override;
 };
 

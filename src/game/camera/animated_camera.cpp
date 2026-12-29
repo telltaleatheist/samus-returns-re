@@ -23,6 +23,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/model_component.h"
 #include "game/world/model_joint.h"
 #include "game/world/shared_animations.h"
@@ -239,7 +240,7 @@ void CAnimatedCameraCtrl::begin(CameraObject& camera) {
     m_camera = &camera;
     stand_as_camera();
     m_from = m_now;                                      // CCameraCtrl::begin already looks where to go
-    if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = player->place.place();
+    if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = seen_place(*player);
     CCameraCtrl::begin(camera);
     start();
     m_from = m_now;
@@ -270,7 +271,7 @@ void CAnimatedCameraCtrl::look_for() {
             const CameraView& view = *m_camera->m_object.m_view;
             m_wanted.position = sum(placed(turn_by(view.m_carrier_angles), place), view.m_carrier);
         }
-        if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = player->place.place();
+        if (const CEntity* const player = game_entities().m_player.get()) m_followed = m_wants_to_follow = seen_place(*player);
         const Vector3 ahead = way(place, target);
         const float by = canonical(1.0f / canonical(long_is(ahead) + 0x1.a36e2ep-14f));   // 0.0001
         m_wanted.direction = kept({ahead.x * by, ahead.y * by, ahead.z * by});

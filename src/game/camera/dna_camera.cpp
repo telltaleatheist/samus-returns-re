@@ -8,6 +8,7 @@
 #include "game/math/ease.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity_lists.h"
+#include "game/world/interpolation_component.h"
 
 namespace msr::game {
 namespace {
@@ -51,7 +52,7 @@ void CADNCameraCtrl::came() {
 }
 
 void CADNCameraCtrl::start_over() {
-    if (const CEntity* const dna = m_dna.get()) m_followed = m_wants_to_follow = dna->place.place();
+    if (const CEntity* const dna = m_dna.get()) m_followed = m_wants_to_follow = seen_place(*dna);
 }
 
 void CADNCameraCtrl::follow(CEntity* dna) {
@@ -71,11 +72,11 @@ void CADNCameraCtrl::go_back() {
 float CADNCameraCtrl::distance() const {
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return 1500.0f;
-    const Vector3 at = player->place.place();
+    const Vector3 at = seen_place(*player);
     const float middle = canonical(player->mD8 + at.y), wide = canonical(player->mCC.x * 0.5f), tall = canonical(player->mCC.y * 0.5f);
     framing::Extent across{canonical(at.x - wide), canonical(at.x + wide)}, up{canonical(middle - tall), canonical(middle + tall)};
     if (const CEntity* const dna = m_dna.get()) {
-        const Vector3 its = dna->place.place();
+        const Vector3 its = seen_place(*dna);
         const float its_middle = canonical(dna->mD8 + its.y), its_wide = canonical(dna->mCC.x * 0.5f), its_tall = canonical(dna->mCC.y * 0.5f);
         across.take(canonical(its.x + its_wide)), across.take(canonical(its.x - its_wide));
         up.take(canonical(its_middle + its_tall)), up.take(canonical(its_middle - its_tall));

@@ -3085,7 +3085,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B320	16				unknown	none	no evidence			
 0019B330	16				unknown	none	no evidence			
 0019B340	16	4			unknown	none	no evidence			
-0019B350	92				unknown	none	no evidence			
+0019B350	92				unknown	none	no evidence	src/game/world/interpolation_component.cpp seen_place	interpolation	
 0019B3AC	12				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/entity_lists.cpp delete_later	entity_steps entity_steps_real level_real	
 0019B3B8	12	4	returns constant	839	engine	high	file 839: reads its variable 00798904			
 0019B3C4	868	12			unknown	none	no evidence	src/game/world/entity.cpp make_kept_calls	players players_real entity_store entity_store_real	
@@ -5820,7 +5820,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002436A8	108	8			lua	high	in the script function table 006C6BE8			
 00243714	88	4			lua	high	in the script function table 006C6BE8	src/game/script/minimap_functions.cpp update_items_on_map	minimap_signs minimap_signs_real	
 0024376C	164	8			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
-00243810	276	4			unknown	none	no evidence			
+00243810	276	4			unknown	none	no evidence	src/game/world/interpolation_component.cpp nearest	interpolation	
 00243924	92	4			unknown	none	no evidence	src/game/math/angles.h nearest_turn	effect_step_MoveEffect_004EF0E4	
 00243980	48	8			lua	high	in the script function table 006C7E18			
 002439B0	32	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp let_hud_follow	hud_of_the_dump	
@@ -12037,15 +12037,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B7648	56			460	enemies	high	class 00786D20: vtable	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::take_settings	hornoad_jump	
 003B7680	32	4		460	enemies	high	class 00786D20: sets its vtable			
 003B76A0	16			460	enemies	high	class 00786D20: vtable			
-003B76B0	8			919	graphics-engine	high	class 0079B344: vtable			
+003B76B0	8			919	graphics-engine	high	class 0079B344: vtable	src/game/world/interpolation_component.h CInterpolationComponent::get_class		
 003B76B8	64		create	919	graphics-engine	high	class 0079B344: create			
-003B76F8	84	8		919	graphics-engine	high	class 0079B344: vtable			
-003B774C	4		fields	919	graphics-engine	high	class 0079B344: fields			
-003B7750	144	20		919	graphics-engine	high	file 919: between 003B774C and 003B77E0			
-003B77E0	244	12		919	graphics-engine	high	class 0079B344: vtable			
-003B78D4	2448	48		919	graphics-engine	high	class 0079B344: vtable			
-003B8264	568	12		919	graphics-engine	high	class 0079B344: vtable			
-003B849C	192	12		919	graphics-engine	high	class 0079B344: constructor			
+003B76F8	84	8		919	graphics-engine	high	class 0079B344: vtable	src/game/world/interpolation_component.cpp CInterpolationComponent::renew	interpolation	
+003B774C	4		fields	919	graphics-engine	high	class 0079B344: fields	src/game/world/interpolation_component.h CInterpolationComponent::declare		
+003B7750	144	20		919	graphics-engine	high	file 919: between 003B774C and 003B77E0	src/game/world/interpolation_component.cpp CInterpolationComponent::between_steps	interpolation	
+003B77E0	244	12		919	graphics-engine	high	class 0079B344: vtable	src/game/world/interpolation_component.cpp CInterpolationComponent::happened	interpolation	
+003B78D4	2448	48		919	graphics-engine	high	class 0079B344: vtable	src/game/world/interpolation_component.cpp CInterpolationComponent::step	interpolation grapple_moves_in_play	
+003B8264	568	12		919	graphics-engine	high	class 0079B344: vtable	src/game/world/interpolation_component.cpp CInterpolationComponent::call		
+003B849C	192	12		919	graphics-engine	high	class 0079B344: constructor	src/game/world/interpolation_component.h CInterpolationComponent	interpolation	
 003B855C	16			919	graphics-engine	high	class 0079B344: vtable			
 003B856C	44	4		852	samus	high	class 00799010: sets its vtable			
 003B8598	64	4	create	509	bosses	high	class 00788A4C: create			
@@ -20236,9 +20236,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E2E84	128	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::preset	attack_choice	
 005E2F04	12	4	returns constant	140	enemies	high	class 0077B898: vtable			
 005E2F10	48				unknown	none	no evidence			
-005E2F40	84				unknown	none	no evidence			
+005E2F40	84				unknown	none	no evidence	src/game/world/interpolation_component.cpp shown_angles	interpolation alpha_ram alpha_mines attack_choice patrol	
 005E2F94	12				unknown	none	no evidence			
-005E2FA0	84				enemies	weak	related code 0.82, strength 2.2: callers, neighbors			
+005E2FA0	84				enemies	weak	related code 0.82, strength 2.2: callers, neighbors	src/game/world/interpolation_component.cpp shown_place	interpolation attack motos	
 005E2FF4	12				unknown	none	no evidence			
 005E3000	196	16			enemies	weak	related code 0.61, strength 1.7: callers, neighbors	src/game/world/tsumuri_trail.cpp harmed_by_place	tsumuri_trail	
 005E30C4	152	12			enemies	weak	related code 0.86, strength 1.5: callers	src/game/world/tsumuri_trail.cpp harmed_by_place	tsumuri_trail	

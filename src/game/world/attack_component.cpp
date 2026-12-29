@@ -16,6 +16,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/gun_component.h"
+#include "game/world/interpolation_component.h"
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
 
@@ -222,11 +223,11 @@ HitResult CAttackComponent::touched(CEntity& who, const Touch& touch, Collider* 
 bool CAttackComponent::target_is_in_front(const CEntity& target, float* look) const {
     const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
     *look = moves ? moves->look.x : looks_to_x(entity->place.angles());
-    const float own = entity->place.place().x, its = target.place.place().x;
+    const float own = shown_place(*entity).x, its = shown_place(target).x;
     return (*look > 0 && its > own) || (*look <= 0 && its < own);
 }
 
-// What its action says goes before the settings, also when it says an empty text. Left out: the place that an interpolation shows someone at (0x005E2FA0).
+// What its action says goes before the settings, also when it says an empty text.
 String CAttackComponent::action_after() const {
     static constexpr char kTag[] = "Modify Bumped Action";
     String action;
@@ -240,7 +241,7 @@ String CAttackComponent::action_after() const {
     }
     // FIX (A): without settings no action. The original reads through null
     const auto from_settings = [this](const String CCharClassAttackComponent::*which) { return m_its ? m_its->*which : String(); };
-    const Vector3 own = entity->place.place(), its = target->place.place();
+    const Vector3 own = shown_place(*entity), its = shown_place(*target);
     if (std::fabs(its.x - own.x) <= entity->mC0) {
         const bool below = !(own.y <= its.y);
         if (!tag_text(*entity, kTag, below ? "On Success Down" : "On Success Up", &action))
