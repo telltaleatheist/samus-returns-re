@@ -11,6 +11,7 @@
 #include "game/graphics/shared_effects.h"
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
+#include "game/world/ability_component.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -18,8 +19,10 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/movement.h"
+#include "game/world/script_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
+#include "game/world/special_energy_component.h"
 
 namespace msr::game {
 
@@ -62,6 +65,7 @@ void CShockWaveComponent::renew() {
     m_so = {};
     m_hurt.clear();
     m_since = m_far = m_fast = m_open = 0;
+    m_took_aeion = m_disabled = false;
 }
 
 void CShockWaveComponent::send(const ShockWave& so) {
@@ -100,6 +104,17 @@ bool CShockWaveComponent::reaches(const CEntity& whom, const Vector3& middle) co
     return ball_meets_box(m_far, at, box_of(whom));
 }
 
+// Her abilities only by a wave that may take Aeion and didn't yet, as in the original. Left out: the flash of her as she loses some (0x00266B14).
+void CShockWaveComponent::weaken(CEntity& whom) {
+    if (!m_so.m_aeion || m_took_aeion || &whom != game_entities().m_player.get()) return;
+    if (CSpecialEnergyComponent* const aeion = aeion_of_player(); aeion && aeion->use(*m_so.m_aeion)) {
+        m_took_aeion = true;
+        if (auto* const script = dynamic_cast<CScriptComponent*>(whom.way(Way::kScript))) script->call_own("OnSpecialEnergyLost");
+    }
+    if (!m_so.m_disables_for || m_disabled) return;
+    if (CAbilityComponent* const abilities = abilities_of_who_plays()) abilities->disable_for(*m_so.m_disables_for), m_disabled = true;
+}
+
 void CShockWaveComponent::hurt_side(uint32_t side, const Vector3& middle) {
     if (!m_so.m_reaches_all && m_so.m_side != side && m_so.m_side != 7) return;
     std::vector<CEntity*> there;                     // the original keeps a list for each side
@@ -107,6 +122,7 @@ void CShockWaveComponent::hurt_side(uint32_t side, const Vector3& middle) {
         if (each && uint32_t(side_of(*each)) == side) there.push_back(each);
     for (CEntity* const each : there) {
         if (each == m_so.m_from.get() || !reaches(*each, middle)) continue;
+        weaken(*each);
         CLifeComponent* const life = m_so.m_hit.m_damage > 0 ? life_of(*each) : nullptr;
         if (!life) continue;
         Hit hit = m_so.m_hit;

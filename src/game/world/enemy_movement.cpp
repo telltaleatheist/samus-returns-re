@@ -139,6 +139,7 @@ void CEnemyMovement::change_state(State to) {
     if (!ai) return;                                     // FIX (A): the original reads through null
     if (to == State::kIdle) ai->m_path.clear();          // @ 0x00371F74
     const bool walks = to == State::kWalking || to == State::kSide;
+    if (to == State::kSide && its) side_walk = its->side_walk;
     if (walks && ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kGround) ai->m_path_is_old = true;   // @ 0x003B0F10, 0x003721E0
 }
 
@@ -534,7 +535,7 @@ ActionAsked CEnemyMovement::side_action() {
         if (animation->m_place != (way.x > 0 ? kOnTheRight : kOnTheLeft)) turn_round(true);
     } else {
         animation->m_place = way.x > 0 ? (animation->m_place & ~kOnTheLeft) | kOnTheRight : (animation->m_place & ~kOnTheRight) | kOnTheLeft;
-        if (!its->side_walk.empty()) asked.name = its->side_walk;
+        if (!side_walk.empty()) asked.name = side_walk;
     }
     shows = 2;
     return asked;

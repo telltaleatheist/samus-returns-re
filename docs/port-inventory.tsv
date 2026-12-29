@@ -6479,7 +6479,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270928	392	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_on_from_save	new_game_in_play	
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
 00270C3C	36				unknown	none	no evidence	src/game/minimap/minimap.h Minimap::area	items pause_menu_of_the_dump	
-00270C60	88	4			unknown	none	no evidence	src/game/world/ability_component.cpp can_use_aeion	drops status_page_of_the_dump	
+00270C60	88	4			unknown	none	no evidence	src/game/world/ability_component.cpp abilities_of_who_plays	drops status_page_of_the_dump shock_wave autoad_in_play	
 00270CB8	92	36			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::restart_from_save	pause_in_play	
 00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/checkpoint.cpp GameObject::write_save	save_0026F074, new_game_in_play	
 00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees	src/game/world/elevator_component.cpp go_on_using	elevator_in_play	
@@ -6894,15 +6894,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002814D8	68	36	fields	231	enemies	high	class 0077EA08: fields	src/game/behavior/behaviors.cpp CWaitRandomAction::declare	ways_back	
 0028151C	84	4		231	enemies	high	file 231: between 002814D8 and 00281570	src/game/behavior/behaviors.cpp CWaitRandomAction::begin	ways_back	
 00281570	16			231	enemies	high	class 0077EA08: vtable	src/game/behavior/behaviors.h		
-00281580	64		create	214	enemies	high	class 0077E0B0: create			
-002815C0	1012	40		214	enemies	high	file 214: between 00281580 and 002819D4			
-002819B4	8			214	enemies	high	file 214: between 00281580 and 002819D4			
-002819BC	24			214	enemies	high	file 214: between 00281580 and 002819D4			
-002819D4	268	152	fields	214	enemies	high	class 0077E0B0: fields			
-00281AE0	324	8		214	enemies	high	file 214: between 002819D4 and 00281E48			
-00281C24	548	8		214	enemies	high	file 214: between 002819D4 and 00281E48			
-00281E48	120	24		214	enemies	high	class 0077E0B0: constructor			
-00281EC0	128	8		214	enemies	high	class 0077E0B0: vtable			
+00281580	64		create	214	enemies	high	class 0077E0B0: create	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::CAutoadStalkTarget	autoad autoad_in_play	
+002815C0	1012	40		214	enemies	high	file 214: between 00281580 and 002819D4	src/game/behavior/autoad_behaviors.cpp CAutoadStalkTarget::run	autoad autoad_in_play	
+002819B4	8			214	enemies	high	file 214: between 00281580 and 002819D4	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::abort	autoad autoad_in_play	
+002819BC	24			214	enemies	high	file 214: between 00281580 and 002819D4	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::stepped	autoad autoad_in_play	
+002819D4	268	152	fields	214	enemies	high	class 0077E0B0: fields	src/game/behavior/autoad_behaviors.cpp CAutoadStalkTarget::declare	autoad autoad_in_play	
+00281AE0	324	8		214	enemies	high	file 214: between 002819D4 and 00281E48	src/game/behavior/autoad_behaviors.cpp CAutoadStalkTarget::ends	autoad autoad_in_play	
+00281C24	548	8		214	enemies	high	file 214: between 002819D4 and 00281E48	src/game/behavior/autoad_behaviors.cpp CAutoadStalkTarget::begin	autoad autoad_in_play	
+00281E48	120	24		214	enemies	high	class 0077E0B0: constructor	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::CAutoadStalkTarget	autoad autoad_in_play	
+00281EC0	128	8		214	enemies	high	class 0077E0B0: vtable	src/game/behavior/autoad_behaviors.h CAutoadStalkTarget::~CAutoadStalkTarget	autoad autoad_in_play	
 00281F40	164	16	create	187	enemies	high	class 0077D240: create			
 00281FE4	4			187	enemies	high	file 187: between 00281F40 and 00282984			00281FE8
 00281FE8	2448	48		187	enemies	high	file 187: between 00281F40 and 00282984	src/game/behavior/gamma_behaviors.cpp CChaseTargetAction::run		
@@ -7088,10 +7088,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028C1B8	136	60	fields	178	enemies	high	class 0077CD54: fields	src/game/behavior/value_behaviors.cpp CStoreBoolInBlcAction::declare	gotos	
 0028C240	48	8		178	enemies	high	class 0077CD54: sets its vtable			
 0028C270	36	4		178	enemies	high	class 0077CD54: vtable			
-0028C294	80	8	create	259	enemies	high	class 0077F910: create			
-0028C2E4	48	16	fields	259	enemies	high	class 0077F910: fields			
-0028C314	84			259	enemies	high	file 259: between 0028C2E4 and 0028C368			
-0028C368	16			259	enemies	high	class 0077F910: vtable			
+0028C294	80	8	create	259	enemies	high	class 0077F910: create	src/game/behavior/autoad_behaviors.h	autoad autoad_in_play	
+0028C2E4	48	16	fields	259	enemies	high	class 0077F910: fields	src/game/behavior/autoad_behaviors.cpp CTimeNotInLOSMoreThan::declare	autoad autoad_in_play	
+0028C314	84			259	enemies	high	file 259: between 0028C2E4 and 0028C368	src/game/behavior/autoad_behaviors.cpp CTimeNotInLOSMoreThan::holds	autoad autoad_in_play	
+0028C368	16			259	enemies	high	class 0077F910: vtable	src/game/behavior/autoad_behaviors.h	autoad autoad_in_play	
 0028C378	8				bosses	weak	related code 0.67, strength 2.0: callers, neighbors			
 0028C380	8				bosses	weak	related code 0.83, strength 2.5: callers, neighbors			
 0028C388	8				bosses	likely	related code 0.88, strength 2.5: callers, neighbors			
@@ -7231,10 +7231,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00290398	52	8		182	enemies	high	class 0077CF84: sets its vtable	src/game/behavior/value_behaviors.h		
 002903CC	44	4		182	enemies	high	class 0077CF84: vtable			
 002903F8	76	4	create	213	enemies	high	class 0077E024: create			
-00290444	76			213	enemies	high	file 213: between 002903F8 and 00290498			
-00290490	8			213	enemies	high	file 213: between 002903F8 and 00290498			
-00290498	72	32	fields	213	enemies	high	class 0077E024: fields			
-002904E0	16			213	enemies	high	class 0077E024: vtable			
+00290444	76			213	enemies	high	file 213: between 002903F8 and 00290498	src/game/behavior/autoad_behaviors.cpp CAutoadSetTargetDetected::run	autoad autoad_in_play	
+00290490	8			213	enemies	high	file 213: between 002903F8 and 00290498	src/game/behavior/autoad_behaviors.h CAutoadSetTargetDetected::abort	autoad autoad_in_play	
+00290498	72	32	fields	213	enemies	high	class 0077E024: fields	src/game/behavior/autoad_behaviors.cpp CAutoadSetTargetDetected::declare	autoad autoad_in_play	
+002904E0	16			213	enemies	high	class 0077E024: vtable	src/game/behavior/autoad_behaviors.h	autoad autoad_in_play	
 002904F0	76	4	create	215	enemies	high	class 0077E13C: create			
 0029053C	100	4		215	enemies	high	file 215: between 002904F0 and 002905A8			
 002905A0	8			215	enemies	high	file 215: between 002904F0 and 002905A8			
@@ -7347,10 +7347,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029406C	4		fields	416	bosses	high	class 00785340: fields	src/game/behavior/gamma_behaviors.h CGammaWantsUnfrozenAction::declare	registrations	
 00294070	128	8		416	bosses	high	file 416: between 0029406C and 002940F0	src/game/behavior/gamma_behaviors.cpp CGammaWantsUnfrozenAction::begin		
 002940F0	16			416	bosses	high	class 00785340: vtable			
-00294100	80	8	create	258	enemies	high	class 0077F884: create			
-00294150	48	16	fields	258	enemies	high	class 0077F884: fields			
-00294180	84			258	enemies	high	file 258: between 00294150 and 002941D4			
-002941D4	16			258	enemies	high	class 0077F884: vtable			
+00294100	80	8	create	258	enemies	high	class 0077F884: create	src/game/behavior/autoad_behaviors.h	autoad autoad_in_play	
+00294150	48	16	fields	258	enemies	high	class 0077F884: fields	src/game/behavior/autoad_behaviors.cpp CTimeNotInFrustumMoreThan::declare	autoad autoad_in_play	
+00294180	84			258	enemies	high	file 258: between 00294150 and 002941D4	src/game/behavior/autoad_behaviors.cpp CTimeNotInFrustumMoreThan::holds	autoad autoad_in_play	
+002941D4	16			258	enemies	high	class 0077F884: vtable	src/game/behavior/autoad_behaviors.h	autoad autoad_in_play	
 002941E4	108	12	create	339	bosses	high	class 00782664: create			
 00294250	612	20		339	bosses	high	file 339: between 002941E4 and 002944B8	src/game/behavior/arachnus_behaviors.cpp CArachnusChaseTargetAction::run	arachnus arachnus_in_play	
 002944B4	4			339	bosses	high	file 339: between 002941E4 and 002944B8	src/game/behavior/arachnus_behaviors.h	arachnus_in_play	
@@ -7608,7 +7608,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029CBA0	600	12			enemies	weak	related code 0.83, strength 3.4: neighbors, callers	src/game/engine/blackboard.cpp Blackboard::set	ai	
 0029CDF8	556	12			enemies	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/behavior/value_behaviors.cpp CStoreStringInBlcAction::run	gotos arachnus_in_play	
 0029D024	424	4			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
-0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors	src/game/behavior/behaviors.cpp CCheckDamageAndTurnAction::run	patrol	
+0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors	src/game/behavior/behaviors.cpp CCheckDamageAndTurnAction::run	patrol autoad autoad_in_play	
 0029D38C	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/base_condition.h CBehavior::copy_to	ai	
 0029D394	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
 0029D39C	4		fields	234	enemies	high	class 0077EB88: fields	src/game/behavior/base_condition.cpp CBehavior::declare	registrations	
@@ -8250,7 +8250,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CC388	632	132		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002CC600	44			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.h CSamusMovement::lives_again	samus_dies	
 002CC62C	1440	352		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_aims_freely	
-002CCBCC	116	8		739	samus	high	file 739: between 002CAD70 and 002CCC40			
+002CCBCC	116	8		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp CSamusMovement::is_jumping	autoad autoad_in_play	
 002CCC40	72			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CCC88	1216	120		739	samus	high	class 00791CE4: constructor	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CD148	16			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
@@ -8275,7 +8275,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CF158	392	60		701	samus	high	class 00790418: constructor	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CF2E0	16			701	samus	high	class 00790418: vtable			
 002CF2F0	4				unknown	none	no evidence			
-002CF2F4	228	36			unknown	none	no evidence	src/game/world/shock_wave.h ShockWave	shock_wave arachnus_in_play	
+002CF2F4	228	36			unknown	none	no evidence	src/game/world/shock_wave.h ShockWave	shock_wave arachnus_in_play autoad autoad_in_play	
 002CF3D8	800	4			unknown	none	no evidence	src/game/world/shock_wave.h ShockWave	shock_wave arachnus_in_play	
 002CF6F8	76	4	create	108	enemies	high	class 00779C90: create			
 002CF744	16	4		108	enemies	high	class 00779C90: vtable	src/game/world/ai_states.h CAIInitialState::own_name	ai	
@@ -9299,7 +9299,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00305580	32	4		128	sdk	high	Thumb code: only the libraries have any			
 003055A0	916	480	fields	128	samus	high	class 0077A658: fields	src/game/world/ability_component.cpp CAbilityComponent::declare	registrations	
 00305934	12			128	sdk	high	Thumb code: only the libraries have any			
-00305940	224	20		128	samus	high	file 128: reads its variable 0070E1B0			
+00305940	224	20		128	samus	high	file 128: reads its variable 0070E1B0	src/game/world/ability_component.cpp CAbilityComponent::disable_for	abilities autoad_in_play	
 00305A20	10			128	sdk	high	Thumb code: only the libraries have any			
 00305A2A	30	2		128	sdk	high	Thumb code: only the libraries have any			
 00305A48	16	6		128	sdk	high	Thumb code: only the libraries have any			
@@ -9334,7 +9334,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003061EC	328	20		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::happened	melee electric_blow_in_play	
 00306334	34			128	sdk	high	Thumb code: only the libraries have any			
 00306356	186	2		128	sdk	high	Thumb code: only the libraries have any			
-00306410	240	8		128	samus	high	file 128: between 003061EC and 00306860			
+00306410	240	8		128	samus	high	file 128: between 003061EC and 00306860	src/game/world/ability_component.cpp CAbilityComponent::allow	abilities autoad_in_play	
 00306500	56			128	sdk	high	Thumb code: only the libraries have any			
 00306538	64	18		128	sdk	high	Thumb code: only the libraries have any			
 00306578	26			128	sdk	high	Thumb code: only the libraries have any			
@@ -9354,7 +9354,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306A6C	16			128	sdk	high	Thumb code: only the libraries have any			
 00306A7C	308	8		128	sdk	high	Thumb code: only the libraries have any			
 00306BB0	16	2		128	sdk	high	Thumb code: only the libraries have any			
-00306BC0	344	28		128	samus	high	file 128: reads its variable 0070E1C0			
+00306BC0	344	28		128	samus	high	file 128: reads its variable 0070E1C0	src/game/world/ability_component.cpp CAbilityComponent::disable_for	abilities autoad_in_play	
 00306D18	40	4			sdk	high	Thumb code: only the libraries have any			
 00306D40	12				sdk	high	Thumb code: only the libraries have any			
 00306D4C	1524	60		725	samus	high	file 725: reads its variable 00791554			00307340
@@ -9407,7 +9407,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003084C0	36				unknown	none	no evidence			
 003084E4	20				sdk	high	Thumb code: only the libraries have any			
 003084F8	28	10		1202	sdk	high	Thumb code: only the libraries have any			
-00308514	396	28		128	samus	high	file 128: reads its variable 0070E1B8	src/game/world/ability_component.cpp see_whether_allowed	abilities	
+00308514	396	28		128	samus	high	file 128: reads its variable 0070E1B8	src/game/world/ability_component.cpp see_whether_allowed	abilities autoad_in_play	
 003086A0	18			128	sdk	high	Thumb code: only the libraries have any			
 003086B2	24			128	sdk	high	Thumb code: only the libraries have any			
 003086CA	28			128	sdk	high	Thumb code: only the libraries have any			
@@ -9827,20 +9827,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00328B20	16			130	samus	high	class 0077AE38: vtable			
 00328B30	300	16		130	samus	high	class 0077AE38: vtable			
 00328C5C	148	12	create	346	enemies	high	class 00782A4C: create			
-00328CF0	72			346	enemies	high	class 00782A4C: vtable			
-00328D38	4		fields	346	enemies	high	class 00782A4C: fields			
-00328D3C	100	4		346	enemies	high	file 346: between 00328D38 and 003293A0			
-00328DA0	964	28		346	enemies	high	file 346: between 00328D38 and 003293A0			
-00329164	572	8		346	enemies	high	file 346: between 00328D38 and 003293A0			
-003293A0	908	16		346	enemies	high	file 346: reads its variable 007241E8			
-0032972C	124	4		346	enemies	high	class 00782A4C: vtable			
-003297A8	60	8		346	enemies	high	file 346: between 0032972C and 003297E4			
-003297E4	144	4		346	enemies	high	class 00782A4C: vtable			
+00328CF0	72			346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.cpp CAutoadAIComponent::put_away	autoad autoad_in_play	
+00328D38	4		fields	346	enemies	high	class 00782A4C: fields	src/game/world/autoad_ai.h CAutoadAIComponent::declare	registrations	
+00328D3C	100	4		346	enemies	high	file 346: between 00328D38 and 003293A0	src/game/world/autoad_ai.cpp CAutoadAIComponent::set_detected	autoad autoad_in_play	
+00328DA0	964	28		346	enemies	high	file 346: between 00328D38 and 003293A0	src/game/world/autoad_ai.cpp CAutoadAIComponent::take_detected	autoad autoad_in_play	
+00329164	572	8		346	enemies	high	file 346: between 00328D38 and 003293A0	src/game/world/autoad_ai.cpp CAutoadAIComponent::look_for_target	autoad autoad_in_play	
+003293A0	908	16		346	enemies	high	file 346: reads its variable 007241E8	src/game/world/autoad_ai.cpp CAutoadAIComponent::keep_last_reached	autoad autoad_in_play	
+0032972C	124	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.cpp CAutoadAIComponent::step	autoad autoad_in_play	
+003297A8	60	8		346	enemies	high	file 346: between 0032972C and 003297E4	src/game/world/autoad_ai.cpp CAutoadAIComponent::on_ground_again	autoad autoad_in_play	
+003297E4	144	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.cpp CAutoadAIComponent::begin_play	autoad autoad_in_play	
 00329874	4			342	enemies	high	class 00782808: vtable			00329878
-00329878	112			346	enemies	high	class 00782A4C: vtable			
-003298E8	96	8		346	enemies	high	class 00782A4C: constructor			
-00329948	40	4		346	enemies	high	class 00782A4C: vtable			
-00329970	36	4		346	enemies	high	class 00782A4C: vtable			
+00329878	112			346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.cpp CAutoadAIComponent::take_settings	autoad autoad_in_play	
+003298E8	96	8		346	enemies	high	class 00782A4C: constructor	src/game/world/autoad_ai.h	autoad_in_play	
+00329948	40	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+00329970	36	4		346	enemies	high	class 00782A4C: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 00329994	88	8	create	776	bosses	high	class 00793270: create			
 003299EC	280	8		776	bosses	high	file 776: between 00329994 and 00329B04			
 00329B04	36	4		776	bosses	high	class 00793270: vtable			
@@ -10175,7 +10175,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00343150	48	4		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp landed	ball_in_level spider_ball	
 00343180	36			725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp level_changed	spider_ball	003431A4
 003431A4	104			725	samus	high	file 725: between 00343180 and 00343218	src/game/world/ball_movement.cpp move_as	spider_ball	
-0034320C	12			725	samus	high	file 725: between 00343180 and 00343218	src/game/world/ball_movement.h	ball_rolls ball_in_level ball_in_play	
+0034320C	12			725	samus	high	file 725: between 00343180 and 00343218	src/game/world/ball_movement.h CMorphBallMovement::is_jumping	autoad autoad_in_play	
 00343218	148	8		725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp turned_on	ball_rolls player_changes spider_ball	
 003432AC	604	12		725	samus	high	file 725: between 00343218 and 00343508	src/game/world/spider_ball.cpp step_on_surface	spider_ball	
 00343508	1284	116		725	samus	high	class 00791458: constructor	src/game/world/ball_movement.cpp CMorphBallMovement	ball_rolls player_changes spider_ball	
@@ -10840,7 +10840,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036F804	4		fields	742	world	high	class 00791E7C: fields	src/game/world/shock_wave.h CShockWaveComponent::declare	registrations	
 0036F808	588	24			world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::middle	shock_wave arachnus_in_play	
 0036FA54	360	16			world	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::send	shock_wave arachnus_in_play	
-0036FBBC	1040	44			world	weak	related code 0.60, strength 3.5: neighbors, callers	src/game/world/shock_wave.cpp CShockWaveComponent::hurt_side	shock_wave arachnus_in_play	
+0036FBBC	1040	44			world	weak	related code 0.60, strength 3.5: neighbors, callers	src/game/world/shock_wave.cpp CShockWaveComponent::hurt_side	shock_wave arachnus_in_play autoad_in_play	
 0036FFCC	312	12			world	likely	related code 0.92, strength 2.8: callers, neighbors	src/game/world/shock_wave.cpp CShockWaveComponent::reaches	shock_wave arachnus_in_play	
 00370104	4			678	world	high	class 0078F14C: vtable	src/game/world/shock_wave.h CShockWaveComponent::declare	registrations	00370108
 00370108	704	12		742	world	high	class 00791E7C: vtable	src/game/world/shock_wave.cpp CShockWaveComponent::step	shock_wave arachnus_in_play	
@@ -11665,16 +11665,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A34D0	64	8		324	bosses	high	class 00781E30: sets its vtable			
 003A3510	16			324	bosses	high	class 00781E30: vtable			
 003A3520	4			324	bosses	high	class 00781E30: vtable			
-003A3524	64	4	create	344	enemies	high	class 00782920: create			
-003A3564	4		fields	344	enemies	high	class 00782920: fields			
-003A3568	288	8		344	enemies	high	class 00782920: vtable			
-003A3688	4			344	enemies	high	class 00782920: vtable			
-003A368C	4			344	enemies	high	class 00782920: vtable			
-003A3690	36			344	enemies	high	class 00782920: vtable			
-003A36B4	56			344	enemies	high	class 00782920: vtable			
-003A36EC	24	4		344	enemies	high	class 00782920: sets its vtable			
-003A3704	16			344	enemies	high	class 00782920: vtable			
-003A3714	4			344	enemies	high	class 00782920: vtable			
+003A3524	64	4	create	344	enemies	high	class 00782920: create	src/game/world/autoad_ai.h	autoad_in_play	
+003A3564	4		fields	344	enemies	high	class 00782920: fields	src/game/world/autoad_ai.h CAutoadShockwaveAttack::declare	registrations	
+003A3568	288	8		344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.cpp CAutoadShockwaveAttack::event_148	autoad autoad_in_play	
+003A3688	4			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003A368C	4			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003A3690	36			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003A36B4	56			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.cpp CAutoadShockwaveAttack::take_settings	autoad autoad_in_play	
+003A36EC	24	4		344	enemies	high	class 00782920: sets its vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003A3704	16			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003A3714	4			344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 003A3718	64	4		356	enemies	high	file 356: reads its variable 0072542C			
 003A3758	116	8	create	356	enemies	high	class 00782FD8: create			
 003A37CC	4			356	enemies	high	file 356: between 003A3758 and 003A37D0			
@@ -13117,14 +13117,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FC794	280	12		772	bosses	high	class 0079300C: vtable	src/game/world/arachnus_shots.cpp CArachnusEnergyWaveMovement::step	arachnus_attacks arachnus_in_play	
 003FC8AC	132	16		772	bosses	high	file 772: between 003FC794 and 003FC930	src/game/world/arachnus_shots.cpp CArachnusEnergyWaveMovement::strike	arachnus_attacks arachnus_in_play	
 003FC930	16			772	bosses	high	class 0079300C: vtable	src/game/world/arachnus_shots.h		
-003FC940	32			347	enemies	high	class 00782AEC: vtable			
-003FC960	164			347	enemies	high	class 00782AEC: vtable			
-003FCA04	164	24	create	347	enemies	high	class 00782AEC: create			
-003FCAA8	624	404	fields	347	enemies	high	class 00782AEC: fields			
-003FCD18	652	40		347	enemies	high	class 00782AEC: vtable			
-003FCFA4	116	24		347	enemies	high	class 00782AEC: constructor			
-003FD018	60	4		347	enemies	high	class 00782AEC: vtable			
-003FD054	56	4		347	enemies	high	class 00782AEC: vtable			
+003FC940	32			347	enemies	high	class 00782AEC: vtable	src/game/world/autoad_ai.cpp CCharClassAutoadAIComponent::set_defaults	registrations actor_files actor_files_real autoad autoad_in_play	
+003FC960	164			347	enemies	high	class 00782AEC: vtable	src/game/world/autoad_ai.h CCharClassAutoadAIComponent::add_presets	autoad_in_play	
+003FCA04	164	24	create	347	enemies	high	class 00782AEC: create	src/game/world/autoad_ai.h	registrations	
+003FCAA8	624	404	fields	347	enemies	high	class 00782AEC: fields	src/game/world/autoad_ai.cpp CCharClassAutoadAIComponent::declare	registrations actor_files actor_files_real	
+003FCD18	652	40		347	enemies	high	class 00782AEC: vtable	src/game/world/autoad_ai.cpp CCharClassAutoadAIComponent::add_attacks	autoad autoad_in_play	
+003FCFA4	116	24		347	enemies	high	class 00782AEC: constructor	src/game/world/autoad_ai.h CCharClassAutoadAIComponent::CCharClassAutoadAIComponent	registrations actor_files actor_files_real autoad autoad_in_play	
+003FD018	60	4		347	enemies	high	class 00782AEC: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+003FD054	56	4		347	enemies	high	class 00782AEC: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 003FD08C	32			377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.cpp CCharClassDrivelAIComponent::set_defaults	drivel_bomb drivel_in_play	
 003FD0AC	592	56		377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.cpp CCharClassDrivelAIComponent::add_attacks	drivel_bomb drivel_in_play	
 003FD2FC	164			377	enemies	high	class 00783CB0: vtable	src/game/world/drivel_ai.h CCharClassDrivelAIComponent::add_presets	drivel_bomb drivel_in_play	
@@ -14251,10 +14251,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042F964	44	4		327	bosses	high	class 00781FD4: vtable			
 0042F990	40	4		327	bosses	high	class 00781FD4: vtable			
 0042F9B8	92	4	create	345	enemies	high	class 007829C0: create			
-0042FA14	4		fields	345	enemies	high	class 007829C0: fields			
-0042FA18	48	4		345	enemies	high	class 007829C0: sets its vtable			
-0042FA48	52	4		345	enemies	high	class 007829C0: vtable			
-0042FA7C	48	4		345	enemies	high	class 007829C0: vtable			
+0042FA14	4		fields	345	enemies	high	class 007829C0: fields	src/game/world/autoad_ai.h CCharClassAutoadShockwaveAttack::declare	registrations	
+0042FA18	48	4		345	enemies	high	class 007829C0: sets its vtable	src/game/world/autoad_ai.h CCharClassAutoadShockwaveAttack::CCharClassAutoadShockwaveAttack	autoad_in_play	
+0042FA48	52	4		345	enemies	high	class 007829C0: vtable	src/game/world/autoad_ai.h	autoad_in_play	
+0042FA7C	48	4		345	enemies	high	class 007829C0: vtable	src/game/world/autoad_ai.h	autoad_in_play	
 0042FAAC	4			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 0042FAB0	4			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 0042FAB4	164			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
@@ -18291,7 +18291,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A16A0	116	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 005A1714	956	20			enemies	weak	related code 1.00, strength 1.3: neighbors, callees	src/game/world/ai_component.cpp CAIComponent::path_distance_to	crawl moheek_ram glowfly	
 005A1AD0	12				enemies	weak	related code 1.00, strength 1.3: neighbors			
-005A1ADC	32	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors			
+005A1ADC	32	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/autoad_ai.cpp CAutoadShockwaveAttack::may_be_chosen	autoad autoad_in_play	
 005A1AFC	684	12			enemies	weak	related code 0.69, strength 1.2: neighbors	src/game/world/ai_component.cpp CAIComponent::nearest_path	ai	
 005A1DA8	1360	12			bosses	weak	related code 0.67, strength 2.4: callers	src/game/world/ai_component.cpp CAIComponent::order_varied	gamma_attacks gamma_attacks_in_play hornoad_spit stronger_in_play	
 005A22F8	192	4			enemies	weak	related code 0.81, strength 2.9: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::choose_path	ai	
@@ -18304,7 +18304,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
 005A3058	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_be_held		
 005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/electric_area.cpp find_electric_area	electric_ground moheek_electric_in_play	
-005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::sees	crawl hornoad_spit stronger_in_play	
+005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::sees	crawl hornoad_spit stronger_in_play autoad autoad_in_play	
 005A3ED4	160			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A3F74	116			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::attack_named	attack_choice	
 005A3FE8	12	4	returns constant	900	enemies	high	class 0079A674: vtable			
@@ -18318,7 +18318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A41FC	12	4	returns constant	379	enemies	high	class 00783DC8: vtable			
 005A4208	16				unknown	none	no evidence			
 005A4218	16				bosses	weak	related code 0.60, strength 1.5: callers			
-005A4228	16				unknown	none	no evidence			
+005A4228	16				unknown	none	no evidence	src/game/world/autoad_ai.cpp CAutoadAIComponent::anger	autoad_in_play	
 005A4238	12	4	returns constant	913	graphics-engine	high	class 0079AEA8: vtable			
 005A4244	76	8			game-sound	weak	related code 0.70, strength 2.3: callers, neighbors	src/game/world/audio_component.cpp may_not_sound_now		
 005A4290	28				unknown	none	no evidence			
@@ -18870,7 +18870,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF484	12	4	returns constant	130	samus	high	class 0077AFB0: vtable			
 005AF490	12	4	returns constant	130	samus	high	class 0077AE38: vtable			
 005AF49C	8				samus	weak	related code 0.67, strength 1.0: neighbors			
-005AF4A4	500	12			enemies	weak	related code 0.74, strength 2.0: neighbors, callees			
+005AF4A4	500	12			enemies	weak	related code 0.74, strength 2.0: neighbors, callees	src/game/world/autoad_ai.cpp CAutoadAIComponent::sees	autoad autoad_in_play	
 005AF698	12	4	returns constant	346	enemies	high	class 00782A4C: vtable			
 005AF6A4	12	4	returns constant	776	bosses	high	class 00793270: vtable			
 005AF6B0	12	4	returns constant	707	bosses	high	class 0079091C: vtable			
@@ -18879,7 +18879,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AFC1C	208	8		727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/ball_movement.cpp stands	ball_rolls spider_ball	
 005AFCEC	128			727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFD6C	12	4	returns constant	727	samus	high	class 00791648: vtable			
-005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp CCharacterMovement::half_side	ai ground_walk	
+005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp CCharacterMovement::half_side	ai ground_walk autoad autoad_in_play	
 005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	movements movements_real	
 005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFE48	12	4	returns constant	727	samus	high	class 007915EC: vtable			
@@ -19208,7 +19208,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBC2C	12	4	returns constant	755	world	high	class 00792610: vtable	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 005BBC38	4			324	bosses	high	class 00781E30: vtable			
 005BBC3C	12	4	returns constant	324	bosses	high	class 00781E30: vtable			
-005BBC48	164	4		344	enemies	high	class 00782920: vtable			
+005BBC48	164	4		344	enemies	high	class 00782920: vtable	src/game/world/autoad_ai.cpp CAutoadShockwaveAttack::may_be_chosen	autoad autoad_in_play	
 005BBCEC	12	4	returns constant	344	enemies	high	class 00782920: vtable			
 005BBCF8	12	4	returns constant	356	enemies	high	class 00782FD8: vtable			
 005BBD04	12	4	returns constant	139	samus	high	class 0077B818: vtable			
@@ -19695,10 +19695,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C85F8	12	4	returns constant	355	enemies	high	class 00782F4C: vtable			
 005C8604	12	4	returns constant	635	collision	high	class 0078D58C: vtable			
 005C8610	12	4	returns constant	327	bosses	high	class 00781FD4: vtable			
-005C861C	20	4			enemies	weak	related code 0.67, strength 2.0: callers, neighbors			
-005C8630	20	4			enemies	weak	related code 0.83, strength 2.5: callers, neighbors			
-005C8644	20	4			enemies	likely	related code 0.88, strength 2.5: callers, neighbors			
-005C8658	12	4	returns constant	345	enemies	high	class 007829C0: vtable			
+005C861C	20	4			enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/autoad_ai.cpp CCharClassAutoadShockwaveAttack::aeion	autoad autoad_in_play	
+005C8630	20	4			enemies	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/autoad_ai.cpp CCharClassAutoadShockwaveAttack::damage	autoad autoad_in_play	
+005C8644	20	4			enemies	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/world/autoad_ai.cpp CCharClassAutoadShockwaveAttack::disables_for	autoad autoad_in_play	
+005C8658	12	4	returns constant	345	enemies	high	class 007829C0: vtable	src/game/world/autoad_ai.h	registrations	
 005C8664	52			369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.cpp CCharClassChuteLeechAIComponent::struck	dummy_movement	
 005C8698	12	4	returns constant	369	enemies	high	class 00783850: vtable	src/game/world/chute_leech_ai.h	dummy_movement actor_files_real chute_leech_in_play	
 005C86A4	12	4	returns constant	683	samus	high	class 0078F594: vtable			

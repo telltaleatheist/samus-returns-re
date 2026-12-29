@@ -362,6 +362,20 @@ It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the
 
 `gawron` compares the ram, its orders and its hits with the original's code, on drawn places, times and settings. `gawron_in_play`: the game itself in Area 4. One stays in its ledge while she is far; one rams her; one misses her and bursts near her without harm; one dies by a missile as it charges.
 
+## The autoad's shock wave (0x782920)
+
+`SHOCKWAVE`, `src/game/world/autoad_ai.h`. The action's event 148 (0x3A3568) sends a wave from where the autoad is out to all sides, as far as `m_fDamageRadius`; what it is made of is told in the next section. Between two strikes are three seconds at least, and none begins while it gets angry.
+
+What the wave does stands in three tunable numbers, whose names the autoad's file gives:
+
+- **Energy** (`fDamageAutoadShockwave`): the code has 50, the game's own list 0. So the wave doesn't hurt.
+- **Aeion** (`fDamageSEAutoadShockwave`): the code has none, the list 200.
+- **Seconds in which she can use no ability** (`fDamageAutoadDisableTime`): the code has 5, the list some 6.7 ([abilities.md](abilities.md), "The states").
+
+Whoever touches the autoad itself is hurt as by others.
+
+`autoad` compares its settings, its look, its nodes, the attack and the wave that it asks for with the original's code, on drawn paths, places and times. `autoad_in_play`: the game itself in Area 4. It walks, sees her, gets angry, runs and strikes; she loses the Aeion and her abilities, and no energy; behind a rock she is let go, and has her abilities again; a hit makes it run once more, and it dies.
+
 ## A shock wave (0x791E7C)
 
 `src/game/world/shock_wave.h`. An actor of its own that whoever sends it makes (0x36F4A0) and tells what it is to be, a `ShockWave` (0x2CF2F4): from where, how far, in how many seconds, how long it stays then, how much it hurts and whom.
@@ -371,9 +385,10 @@ It rolls up by the action "attackinit". As it begins (0x36DAA8) it looks for the
 - **Each is hurt once** (0x36FBBC): who was hit, or can't be hurt, isn't asked again. One whose life answers that nothing happened is asked in the next step again. One that reaches all sides hits the others without harm.
 - **Along the floor**, `CFloorShockWaveComponent` 0x78F14C: it is put on the ground up to 1500 below where it is sent. It reaches only who isn't in the air and whose foot is at most 50 above or below it (0x3C7ED8), so a jump gets over it.
   Its tilt's sign says to which side alone it goes.
-- **Left out**, as nothing ported asks for it: that it follows a joint of its sender (+0xE0), and that it takes Aeion (+0x10C, 0x266B14).
+- **It can take Aeion** of Samus, once (+0x10C), and with it her abilities for some seconds (+0x114). Only one that takes Aeion can take the abilities, though she needn't have any left. Both come before its harm is looked at, so a wave without harm does them too.
+- **Left out:** that it follows a joint of its sender (+0xE0), as nothing ported asks for it, and the flash of her as she loses Aeion (0x266B14).
 
-Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
+Arachnus's stomp sends one ([area2.md](area2.md), "As a ball"), and the autoad.
 
 ## What Samus does in a spin
 
@@ -427,4 +442,4 @@ Arachnus's stomp sends one ([area2.md](area2.md), "As a ball").
   boss's phase (+0x50, +0x54).
 - Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
   the settings (0x5BAF10).
-- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.
+- Every other creature's own attacks but an Alpha's ([alpha.md](alpha.md)), a Gamma's ([gamma.md](gamma.md)), the moheek's ram, the gravitt's claws, the drivel's acid, the tsumuri's trail, the charges of both motos, the gawron's ram, the autoad's shock wave, the wallfire's flame and its ball of fire, the ramulken's rush, the halzyn's stomps and the autrack's shot: its list is empty, and no attack begins.

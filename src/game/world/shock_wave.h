@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <limits>
 #include <numbers>
+#include <optional>
 #include <vector>
 
 #include "game/base/string_id.h"
@@ -36,14 +37,15 @@ struct ShockWave {                                   // @ 0x002CF2F4
     EntityHandle m_from;                             // +0xD0, whom it spares, and whose way it goes
     // +0xD4 not kept, 4 bytes: nothing found reads it
     StringId m_actor{"shockwave"};                   // +0xD8
-    // +0xDC not kept, 16 bytes: Aeion that she loses
+    std::optional<float> m_aeion;                    // +0xDC, that the player loses, once
+    std::optional<float> m_disables_for;             // +0xE4, seconds in which she can use no ability
     float m_speed = 0;                               // +0xEC, once it is there, along x
     float m_goes = 0;                                // +0xF0, to which side
     float m_right = std::numeric_limits<float>::max();    // +0xF4, it goes no farther than this
     float m_left = -std::numeric_limits<float>::max();    // +0xF8
 };
 
-// Left out, for waves that nothing ported sends: that it follows a joint of who sent it (+0xE0, in 0x00370108), and that who is hurt loses Aeion (+0x10C, +0x114, in 0x0036FBBC). vtable 0x006D43A0
+// Left out: that it follows a joint of who sent it (+0xE0, in 0x00370108), for waves that nothing ported sends. vtable 0x006D43A0
 class CShockWaveComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x158;
@@ -66,11 +68,14 @@ class CShockWaveComponent : public CComponent {
     float m_far = 0;                                 // +0x148, how far it is
     float m_fast = 0;                                // +0x14C
     float m_open = 0;                                // +0x150, half of its angle
+    bool m_took_aeion = false;                       // +0x154
+    bool m_disabled = false;                         // +0x155
 
  protected:
     float side_of_sender() const;                    // in 0x0036F808 and 0x003C7E34
 
  private:
+    void weaken(CEntity& whom);                                      // her Aeion and her abilities. In 0x0036FBBC
     void hurt_side(uint32_t side, const Vector3& middle);            // @ 0x0036FBBC
 };
 

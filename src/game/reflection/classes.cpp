@@ -1,6 +1,7 @@
 // The list of every ported class. A class that isn't here doesn't exist for the game: tests/reflection/registrations.py
 // fails when one is missing or out of order.
 #include "game/behavior/arachnus_behaviors.h"
+#include "game/behavior/autoad_behaviors.h"
 #include "game/behavior/base_condition.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
@@ -84,6 +85,7 @@
 #include "game/world/arachnus_ball.h"
 #include "game/world/arachnus_shots.h"
 #include "game/world/area_components.h"
+#include "game/world/autoad_ai.h"
 #include "game/world/autrack_ai.h"
 #include "game/world/bee_swarm.h"
 #include "game/world/billboard_component.h"
@@ -263,6 +265,8 @@ std::span<CClass* const> all_classes() {
         &game::CRotateToPlayer::s_class,
         &game::CSetRotationAction::s_class,
         &game::CSetWantsEnabledAction::s_class,
+        &game::CAutoadSetTargetDetected::s_class,
+        &game::CAutoadStalkTarget::s_class,
         &game::CCheckDamageAndTurnAction::s_class,
         &game::CFleechSwarmDamageAction::s_class,
         &game::CSetWallfireFrequency::s_class,
@@ -289,6 +293,8 @@ std::span<CClass* const> all_classes() {
         &game::CGlowflyShouldEnterBurrowCondition::s_class,
         &game::CIsAcidDroolInsidePathCondition::s_class,
         &game::CIsNewHomeEstablished::s_class,
+        &game::CTimeNotInFrustumMoreThan::s_class,
+        &game::CTimeNotInLOSMoreThan::s_class,
         &game::CIsAIIgnored::s_class,
         &game::CIsAttacking::s_class,
         &game::CIsDead::s_class,
@@ -364,6 +370,10 @@ std::span<CClass* const> all_classes() {
         &game::CArachnusChaseTargetAction::s_class,
         &game::CArachnusAIComponent::s_class,
         &game::CCharClassArachnusAIComponent::s_class,
+        &game::CAutoadShockwaveAttack::s_class,
+        &game::CCharClassAutoadShockwaveAttack::s_class,
+        &game::CAutoadAIComponent::s_class,
+        &game::CCharClassAutoadAIComponent::s_class,
         &game::CAutrackBlackAIComponent::s_class,
         &game::CCharClassAutrackBlackAIComponent::s_class,
         &game::CAutrackEnergyShotAttack::s_class,

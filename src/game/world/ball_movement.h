@@ -37,6 +37,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     void find_collider() override;                                   // @ 0x0033D1DC
     void keep_touch(const Touch& given) override;                    // @ 0x0033F73C
     void let_run(bool) override {}                                   // it writes +0x2E8, which nothing reads. @ 0x0033C15C
+    bool is_jumping() const override { return jumps; }               // @ 0x0034320C
     void landed() override;                                          // @ 0x00343150
     void fall_ended() override;                                      // @ 0x0034006C
     bool touched(const Touch& touch, const MoveRound& round) override;                          // @ 0x00337A2C
@@ -82,7 +83,7 @@ class CMorphBallMovement : public CPlayerMovement,   // +0x000
     uint32_t m_oil_sound = 0;                        // +0x2D8
     uint32_t m_oil_back_sound = 0;                   // +0x2E0
     // +0x2E8 not kept, 1 byte: whether it may run
-    bool jumps = false;                              // +0x2E9, by itself, until it is on the ground again. vtable +0x124: 0x0034320C
+    bool jumps = false;                              // +0x2E9, by itself, until it is on the ground again
     bool holds_jump = false;                         // +0x2EA, since it jumped
     // +0x2EB not kept, 9 bytes: padding, and two numbers that stay 0
     float slides_seconds = 0;                        // +0x2F4, that are left in which nothing slows it, after a hit

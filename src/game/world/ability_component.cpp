@@ -136,7 +136,7 @@ void CAbilityComponent::step(float delta) {
     CComponent::step(delta);
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || cutscene_is_playing()) return;
     if (std::exchange(m_is_allowed, g_game->m13CC) && !m_is_allowed) choose(nullptr, true), turn_all_off(true);
-    see_whether_allowed();
+    see_whether_allowed(delta);
     const CInputComponent* const input = input_of(entity);
     if (input && !input->is_input_ignored()) hear_input();
     if (std::exchange(m_began_to_aim, false) && m_was_refused) m_was_refused = false, m_refused_for = 0;
@@ -184,6 +184,7 @@ void CAbilityComponent::level_changed() {
     if (!g_game->m13CC) choose(nullptr, true), turn_all_off(true);
     for (const auto& each : m_abilities) each->renew();
     m_button_seconds = 0;
+    m_disabled_for = -1.0f;
 }
 
 void CAbilityComponent::turned_off() {
@@ -274,8 +275,20 @@ void CAbilityComponent::cutscene_begins() {
     if (auto* const its = dynamic_cast<CAbilityScanningPulse*>(ability(kPulse)); its && its->is_unlocked()) its->hide(false);
 }
 
-// Left out: a tutorial's lock (+0x9C), which nothing found sets.
-void CAbilityComponent::see_whether_allowed() {
+// Left out: her effect "sedebuf", a part of her guns' models, and what the lower screen shows, here and in the next.
+void CAbilityComponent::disable_for(float seconds) {
+    if (m_disabled_for <= 0 && seconds > 0) call_script("OnBeginAbilitiesDisabled");
+    m_disabled_for = seconds;
+    if (seconds > 0) call_script("OnResetAbilitiesDisabled");   // @ 0x00306BC0
+    allow(false, true);
+}
+
+void CAbilityComponent::see_whether_allowed(float delta) {
+    if (m_disabled_for > 0) {
+        m_disabled_for = crt::canonical(m_disabled_for - delta);
+        if (m_disabled_for <= 0) call_script("OnEndAbilitiesDisabled");
+        return allow(false, true);
+    }
     const CEntity* const player = game_entities().m_player.get();
     if (!player) return allow(false);                        // FIX (A): the original reads through null
     const CInputComponent* const input = input_of(player);
@@ -283,11 +296,12 @@ void CAbilityComponent::see_whether_allowed() {
     allow(!action_has(*player, "Ignore Ability Activation") && !is_deaf && !scenario_is_loading() && !g_game->m_request.m_asked);
 }
 
-void CAbilityComponent::allow(bool allowed) {
+void CAbilityComponent::allow(bool allowed, bool turns_off) {
     if (m_can_be_used == allowed) return;
     if (!allowed) m_button_seconds = 0, m_button_is_down = false;
     m_can_be_used = allowed;
-    for (const auto& each : m_abilities) each->settle();
+    for (const auto& each : m_abilities)
+        if (each->settle(); turns_off) each->turn_off(true);
 }
 
 // The last of the messages chooses.
@@ -834,10 +848,14 @@ void CAbilityComponent::answer(const Hit& hit) {
     strike_one(*hit.m_by, nullptr, touch, &hit);
 }
 
-bool can_use_aeion() {
+CAbilityComponent* abilities_of_who_plays() {
     const CEntity* const player = game_entities().m_player.get();
     static const StringId kAbility("ABILITY");
-    auto* const its = player ? dynamic_cast<CAbilityComponent*>(player->part(kAbility)) : nullptr;
+    return player ? dynamic_cast<CAbilityComponent*>(player->part(kAbility)) : nullptr;
+}
+
+bool can_use_aeion() {
+    CAbilityComponent* const its = abilities_of_who_plays();
     return its && its->has_any_ability();
 }
 

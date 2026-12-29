@@ -219,6 +219,8 @@ void CSamusMovement::take_step(float delta) {
     if (m_moves_as == MovesAs::kUsual) fall_in_air();
 }
 
+bool CSamusMovement::is_jumping() const { return !action_has(*entity, "Hang") && !action_has(*entity, "Grapple") && in_air; }
+
 void CSamusMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     m_turns_back = false;

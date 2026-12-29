@@ -34,6 +34,7 @@ class CPlayerMovement : public CCharacterMovement {
     void happened(int16_t kind);                                     // an action's events 33 and 37. @ 0x002DD5A8
 
     virtual void let_run(bool on) = 0;                               // vtable +0x120
+    virtual bool is_jumping() const { return false; }                // off the ground, and holds on to nothing. vtable +0x124; both have their own
     virtual Collider* harmed_collider() { return collider(); }       // vtable +0x15C, for a trigger that harms; null: it doesn't. @ 0x001EB9F8
     virtual void choose_hittable();                                  // vtable +0x154. @ 0x002DECC8
     virtual void landed() = 0;                                       // vtable +0x144

@@ -21,7 +21,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **The Spazer Beam and the Super Missile can be taken and fired** (tried). So can the Space Jump, and with it she jumps again in the air (tried).
 
-**One kind of creature stands still:** the autoad.
+**All kinds of creatures but the Zeta are there** and do what they do.
 
 Both levels load and run from all their 32 starting points without a crash and with less than 0.3 GB. Two of `s040_area4` lie in the first pool, and kill her as long as it is full; the game uses them only later.
 
@@ -33,7 +33,7 @@ Both levels load and run from all their 32 starting points without a crash and w
 |---|---|---|---|
 | 1 | the elevator from Area 3; **halzyns**, the first **gawron** | "The creatures" | the elevator's place is right (tried); gawrons burst out of the rock and ram her (tried with another one of this level) |
 | 2 | **the first seal**, `LE_ChozoUnlockAreaDNA_001`, which wants one DNA, and its pool, `hazarouspool_04` | "Two seals" | it takes one of the DNA, and the pool drains (tried) |
-| 3 | to the left through `Door006`, for a charged shot: the save station, the Teleport Station, a tall shaft with **autoads** | "The creatures" | the autoads stand still (tried) |
+| 3 | to the left through `Door006`, for a charged shot: the save station, the Teleport Station, a tall shaft with **autoads** | "The creatures" | an autoad sees her, runs after her and strikes the ground, which takes Aeion and her abilities for a time (tried) |
 | 4 | down through `Door007`, another for a charged shot, and to the left through a long hall: a door for missiles, and behind it **the Spazer Beam** in the hands of a statue | [abilities.md](abilities.md) | she takes it, the message comes, and three shots fly (tried) |
 | 5 | down through `Door008`, which opens from one side: **Metroid** `Alpha_001`, Evolved, behind `Door012` | [alpha.md](alpha.md) | beaten, and its DNA taken (tried) |
 | 6 | up the shaft, past the ammo recharge, and through a door for the Spazer Beam: **Metroid** `Gamma_001`, with three caves, and a loop of swing points, crystals and brambles between them | [arenas.md](arenas.md), [gamma.md](gamma.md) | it fights and flees in the first cave, and was beaten in each of the other two, which were set up by hand (tried) |
@@ -113,13 +113,7 @@ Ported of it are the numbers that can be tuned, and what all Metroids share: the
 
 ## The creatures
 
-4 is `s040_area4`, 5 `s050_area5`. What each does is told by the names of its classes and settings, and not by a reading of their code.
-
-| what | how many | what it does | records | KB |
-|---|---|---|---|---|
-| autoad | 5 in 4 | a machine that goes after her and strikes the ground, which sends out a shock wave. Now it stands still | 0x782A4C, 0x782AEC, 0x77E024, 0x77E0B0, 0x782920, 0x7829C0 | 12.5 |
-
-**Ported:** the gawron, 10 in 4 and 12 in 5 ([attacks.md](attacks.md), "The gawron's ram"); the acid tsumuri, `tsumurialternative`, 21 in 5, and the stronger moto, 15 in 5 (the same, "The acid tsumuri's trail" and "The stronger moto's charge"); halzyn, moheek, mumbo, tsumuri, moto, stronger gullugg, parabites, a swarm of bees, a swarm of fleeches, wallfires with flames and with balls of fire.
+4 is `s040_area4`, 5 `s050_area5`. All are ported: the autoad, 5 in 4 ([attacks.md](attacks.md), "The autoad's shock wave", and [ai.md](ai.md), "The machines"); the gawron, 10 in 4 and 12 in 5 ([attacks.md](attacks.md), "The gawron's ram"); the acid tsumuri, `tsumurialternative`, 21 in 5, and the stronger moto, 15 in 5 (the same, "The acid tsumuri's trail" and "The stronger moto's charge"); halzyn, moheek, mumbo, tsumuri, moto, stronger gullugg, parabites, a swarm of bees, a swarm of fleeches, wallfires with flames and with balls of fire.
 
 ## Small things
 
@@ -142,7 +136,7 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 5 | the Zeta, fourth part: fire | 17.6 | 5 | 3 |
 | 6 | done: the gawron, 22 of them in both levels | 8.1 | 3 | |
 | 7 | done: the tsumuri that leaves acid wherever it goes, and the stronger moto | 11.9 | 3 | |
-| 8 | the autoad | 12.5 | 3 | |
+| 8 | done: the autoad | 12.5 | 3 | |
 | 9 | the area on foot, from elevator to elevator | | 5 | 1 to 5 |
 
-Some 119 KB and 40 points in all, of which rows 1, 6 and 7 are done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.
+Some 119 KB and 40 points in all, of which rows 1, 6, 7 and 8 are done; the Zeta alone is 74.5 KB of it. For the way itself rows 2 and 3 are the least that is left; without 4 and 5 the Zeta would be harmless.

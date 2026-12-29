@@ -99,6 +99,8 @@ int main() {
             items->set(kind(which).m_item, float(next()));
         } else if (what == "aeion") {
             aeion->set_amount(real());
+        } else if (what == "disable") {
+            part->disable_for(real());
         } else if (what == "unlock") {
             CAbility& its = *part->m_abilities[next()];
             its.unlock(next());
@@ -128,8 +130,8 @@ int main() {
         const auto bits = [](float value) { return std::bit_cast<uint32_t>(value); };
         const CAbilityComponent& p = *part;
         const int chosen = p.m_chosen == p.m_abilities[0].get() ? 0 : p.m_chosen ? 1 : -1;
-        std::printf("part %d %d %x %d %x %d %d %d %d aeion %x\n", chosen, p.m_was_refused, bits(p.m_refused_for), p.m_button_is_down, bits(p.m_button_seconds), p.m_aims, p.m_is_allowed,
-                    p.m_can_be_used, p.m_began_to_aim, bits(aeion->m_amount));
+        std::printf("part %d %d %x %d %x %d %d %d %d disabled %x aeion %x\n", chosen, p.m_was_refused, bits(p.m_refused_for), p.m_button_is_down, bits(p.m_button_seconds), p.m_aims, p.m_is_allowed,
+                    p.m_can_be_used, p.m_began_to_aim, bits(p.m_disabled_for), bits(aeion->m_amount));
         for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
         std::printf("pulse %x %x\n.\n", bits(pulse.m_left), bits(pulse.m_shows_for));

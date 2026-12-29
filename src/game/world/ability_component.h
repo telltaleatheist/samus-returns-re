@@ -65,7 +65,8 @@ class CAbilityComponent : public CComponent {
     void choose_any();                                               // the first that she has, when there is none. @ 0x00308ED4
     void turn_all_off(bool in_any_case);                             // or those that can be. @ 0x003080C0
     void cutscene_begins();                                          // @ 0x003054FC
-    void cutscene_is_over() { see_whether_allowed(); }               // @ 0x00305BB0
+    void cutscene_is_over() { see_whether_allowed(0); }              // @ 0x00305BB0
+    void disable_for(float seconds);                                 // she can use none, and those that are on go off. @ 0x00305940
     void use_aeion(float amount);                                    // or what she has. @ 0x00306760
     HeldEffect* show_effect(const Color& color);                     // her effect "specialab", from now on; null: she has none. @ 0x00309588
     void hide_effect(HeldEffect& effect);                            // if one of her effects parts still has it
@@ -102,7 +103,8 @@ class CAbilityComponent : public CComponent {
     bool m_began_to_aim = false;                     // +0x99
     bool m_accurate_aiming = false;                  // +0x9A
     bool m_electric_costs = true;                    // +0x9B, an electric blow Aeion
-    // +0x9C not kept, 8 bytes: how long a tutorial waits, her part "SPECIALENERGY"
+    float m_disabled_for = -1.0f;                    // +0x9C, seconds left
+    // +0xA0 not kept, 4 bytes: her part "SPECIALENERGY"
     float m_shown_at = 0;                            // +0xA4, the effect of a counter, the game's time
     StringId m_block_effect{""};                     // +0xA8
     std::vector<const CEntity*> m_struck;            // +0xAC, whom this blow has struck: only to compare, they may be gone
@@ -116,8 +118,8 @@ class CAbilityComponent : public CComponent {
     void release_button();                                           // the chosen one goes on or off. @ 0x003092A0
     void step_button(float delta);                                   // @ 0x00307A68
     void refuse();
-    void see_whether_allowed();                                      // @ 0x00308514
-    void allow(bool allowed);                                        // @ 0x00306410
+    void see_whether_allowed(float delta);                           // @ 0x00308514
+    void allow(bool allowed, bool turns_off = false);                // @ 0x00306410
     void hear_input();                                               // @ 0x00301174
     bool may_strike();                                               // or it waits. @ 0x003017F0
     void strike();                                                   // the ball becomes Samus first. @ 0x003009F0
@@ -144,7 +146,8 @@ class CAbilityComponent : public CComponent {
 
 CAbilityComponent* abilities_of(const CEntity& player);              // null: she has no such part
 
-// Whether the player has one of the abilities that use Aeion. @ 0x00270C60, 0x005AD404
+CAbilityComponent* abilities_of_who_plays();                         // of who plays now. @ 0x00270C60
+// Whether the player has one of the abilities that use Aeion. @ 0x005AD404
 bool can_use_aeion();
 
 // Whether what is there is before one who strikes from a place, turned so. @ 0x00309498

@@ -116,6 +116,7 @@ add_library(msr_game STATIC
   src/game/behavior/boss_behaviors.cpp
   src/game/behavior/composites.cpp
   src/game/behavior/arachnus_behaviors.cpp
+  src/game/behavior/autoad_behaviors.cpp
   src/game/behavior/gamma_behaviors.cpp
   src/game/behavior/glowfly_behaviors.cpp
   src/game/behavior/goto_behaviors.cpp
@@ -339,6 +340,7 @@ add_library(msr_game STATIC
   src/game/world/collision_component.cpp
   src/game/sound/game_sounds.cpp
   src/game/world/audio_component.cpp
+  src/game/world/autoad_ai.cpp
   src/game/world/autrack_ai.cpp
   src/game/world/component.cpp
   src/game/world/continuous_drool.cpp
@@ -812,6 +814,8 @@ target_link_libraries(samus_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_in_play_probe PRIVATE tests/graphics)
 add_executable(ai_probe EXCLUDE_FROM_ALL tests/world/ai_probe.cpp)
 target_link_libraries(ai_probe PRIVATE msr_game)
+add_executable(autoad_probe EXCLUDE_FROM_ALL tests/world/autoad_probe.cpp)
+target_link_libraries(autoad_probe PRIVATE msr_game)
 add_executable(enemy_movement_probe EXCLUDE_FROM_ALL tests/world/enemy_movement_probe.cpp)
 target_link_libraries(enemy_movement_probe PRIVATE msr_game)
 add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
@@ -923,6 +927,9 @@ target_include_directories(plants_in_play_probe PRIVATE tests/graphics)
 add_executable(drivel_in_play_probe EXCLUDE_FROM_ALL tests/world/drivel_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(drivel_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(drivel_in_play_probe PRIVATE tests/graphics)
+add_executable(autoad_in_play_probe EXCLUDE_FROM_ALL tests/world/autoad_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(autoad_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(autoad_in_play_probe PRIVATE tests/graphics)
 add_executable(gawron_in_play_probe EXCLUDE_FROM_ALL tests/world/gawron_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gawron_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gawron_in_play_probe PRIVATE tests/graphics)

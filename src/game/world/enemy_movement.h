@@ -95,7 +95,8 @@ class CEnemyMovement : public CCharacterMovement {
     float seconds_not_flying = 0;                    // +0x358
     bool looks_for_ground = true;                    // +0x35C, to follow
     bool shows_fall = true;                          // +0x35D, not since it began
-    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC, below
+    // +0x360 not kept, 128 bytes: the four states but for the next, who hears of an action's end (+0x3CC), and +0x3DC, below
+    StringId side_walk{""};                          // +0x3C0, how one that is seen from the side walks: its settings', from when it goes over to that
     bool pushed_by_electric_blow = false;            // +0x3DC, in this step: then it is pushed out of walls in two rounds at least
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
 

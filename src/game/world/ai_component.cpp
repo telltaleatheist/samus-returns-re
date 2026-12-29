@@ -734,7 +734,7 @@ HitResult CAIComponent::met_hit(Hit&) {
     return HitResult::kNothing;
 }
 
-void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) const {
+void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) {
     using Follows = CCharClassAIComponent::Follows;
     const CEntity* const target = target_of(*entity);
     *reached = *there = target != nullptr;
@@ -886,6 +886,7 @@ bool CAIComponent::sees(Sight how, const SightLine& line) const {
     const Shape* const own = how == Sight::kFrontAndBack ? shape_of(*entity, Way::kMovement) : nullptr;
     if (!own) return false;
     const float half = canonical(size_of(*own).x * 0.5f);
+    to = plane::xy(target->place.place());            // without what the line says of the target's side, as in the original
     const auto aside = [&](float by) { return Vector3{canonical(middle.x + ahead.x * by), canonical(middle.y + ahead.y * by), canonical(middle.z + ahead.z * by)}; };
     return free_from(aside(half)) && free_from(aside(-half));
 }

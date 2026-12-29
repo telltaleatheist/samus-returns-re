@@ -22,6 +22,8 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 
 **She can use none** (0x308514) while her action has the tag "Ignore Ability Activation", while the input is ignored (but for a smooth crossing between two sub-areas), while a level loads or one is asked for, and in a cutscene (0x3054FC, 0x305BB0).
 
+**A blow can take them from her for some seconds** (0x305940), as the autoad's shock wave does. Those that are on go off at once. A second blow begins the time anew. The scripts hear when it begins, at each new blow, and when it is over.
+
 ## The buttons
 
 - **Choosing** (0x301174): up is the Scan Pulse, down the Phase Drift, left the Lightning Armor, right the Beam Burst. One that she lacks can't be chosen (0x307364). With none in use the first that she has is taken as she gets an item (0x308ED4), in the order right, left, down, up.
@@ -92,12 +94,12 @@ The same one can't hit her again within a tenth of a second (0x5B7620). She isn'
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).
-- A tutorial's lock on them (the part's +0x9C) and the ball's effect "sedebuf".
+- What is seen while a blow has taken them from her: the effect "sedebuf", a part of her guns' models, and the lower screen (0x4F8900, 0x4F6ED8, 0x4FC730).
 - The Phase Drift.
 
 ## How it was compared
 
-- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items and interruptions, against the original's whole step: which is chosen, each one's state and time, the refusals, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
+- **`abilities`:** her part with the Scan Pulse and a plain ability, given drawn buttons, Aeion, items, interruptions and blows that take them from her for a time, against the original's whole step: which is chosen, each one's state and time, the refusals, her Aeion, and how long the pulse and its blocks last. Without effects, pictures, a map or blocks.
 - **`beam_burst`:** the Beam Burst with her gun part, in drawn steps, presses, beams, amounts of Aeion, choices, cutscenes and changes to the ball and back: its state, her Aeion, what the gun is asked to fire, sounds, scripts, and all that is told to the three effects. The shots themselves are in `beam_guns`.
 - **`beam_burst_in_play`:** Area 3, by a gamepad and the keyboard: it is chosen, goes on and off and costs Aeion, kills an adamant gravitt, whose shield the same beam alone only warms, and a ramulken.
 - **`minimap_wave`:** the wave on made-up maps, square by square.

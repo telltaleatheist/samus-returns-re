@@ -230,7 +230,7 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 
 ## The machines
 
-`CRobotAIComponent` (0x78B570, `src/game/world/robot_ai.h`) is under the wallfires, the autracks and, not ported, the autoads and their like.
+`CRobotAIComponent` (0x78B570, `src/game/world/robot_ai.h`) is under the wallfires, the autracks and the autoads.
 
 - **Its armor** (0x320D34) lets in a missile, a Super Missile, a Power Bomb, the Beam Burst, the Spider Ball's impulse and the Plasma Beam. All else does no harm.
 - **Who runs into it** and is hurt by that sets off one of two sounds, and the effect that its settings name (0x320AC0), but not when it was a laser. For a wallfire not when it was the flame (0x3E4B94).
@@ -241,6 +241,14 @@ What the trees of these two ask and no other's does is in `src/game/behavior/tar
 **Another kind** (0x78C0E8, `wallfire_ball_ai.h`) spits [balls of fire](attacks.md#the-wallfires-ball-of-fire-0x78beb8) in place of the flame, and is like it in all else, but that it does nothing of its own when someone runs into it. Its black one (0x78BC88), of later areas, wakes when it is hit (0x3E4B0C).
 
 **An autrack** (0x782DA8, `autrack_ai.h`) stands on the ground, closed. When it may attack, its tree has it open, and it aims at Samus and fires until it has been without her for too long; then it closes ([its shot](attacks.md#the-autracks-shot-0x782c90)). It has no movement. A counter to its shot does nothing to it, and it doesn't react when the Lightning Armor takes the shot (0x5C4C70, 0x5C4C9C). Any other blow is blocked. The black one (0x782B78), of later areas, has a shield, and wakes when it is hit (0x3C3D7C).
+
+**An autoad** (0x782A4C, `autoad_ai.h`, `autoad_behaviors.h`) goes round on its path, along floors, walls and ceilings, and strikes the ground ([its wave](attacks.md#the-autoads-shock-wave-0x782920)).
+
+- **It detects her** when it is on the screen, she is in front of it with nothing between, and its path comes within `m_fDetectionRadius` of her (0x329164). A hit does it too. It gets angry, on the spot, and then runs along the path to where that is nearest to her.
+- **It sees Samus** (0x5AF4A4) when one of three lines is free: to her middle, to a little below the top of her and to a little above her feet. Of the ball it is the plain line, as with others.
+- **It stalks** (`CAutoadStalkTarget`, 0x2815C0): it turns round when that place is more than 50 behind it, stops when it is within `m_fStalkDistance` of her and sees her, and goes on when she is farther off than `m_fWaitDistance`. With no way to her, and she not in the air, it lets her go.
+- **It loses her** after five seconds without a free line, or three off the screen. Then it walks again.
+- While she stands behind a rock at the end of its path it runs to and fro there, until the five seconds are over.
 
 Two nodes of the wallfires' trees are only there: `CSetWallfireFrequency`, and `CCurrentActionCondition`, whether the action of a name goes on (0x28F094).
 

@@ -149,6 +149,7 @@ class CSamusMovement : public CPlayerMovement {
     ActionAsked fall_end() const override;                           // she runs on, or she spun. @ 0x002CA3FC
     void fall_ended() override;                                      // @ 0x002C8E48
     void let_run(bool on) override { may_run = on; }                 // @ 0x002C5704
+    bool is_jumping() const override;                                // @ 0x002CCBCC
     void choose_hittable() override;                                 // @ 0x002CA9B4
     Collider* harmed_collider() override;                            // none while the Grapple Beam draws her to where she will hang. @ 0x005AA458
     void colliders_are_new() override { m_hit_at = StringId(); }     // @ 0x002CA38C

@@ -16,6 +16,7 @@
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
+#include "game/behavior/autoad_behaviors.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
@@ -31,6 +32,7 @@
 #include "game/file/devices.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/screen_point.h"
+#include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/gullugg_ai.h"
@@ -38,6 +40,7 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/ai_within_path.h"
 #include "game/world/animation_component.h"
+#include "game/world/autoad_ai.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -46,6 +49,7 @@
 #include "game/world/moheek_ai.h"
 #include "game/world/model_joint.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/player_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 #include "seen_near.h"
@@ -66,8 +70,25 @@ struct Life : CCharacterLifeComponent {
     HitResult hit(Hit&) override { return {}; }
 };
 
+#ifdef AUTOADS                                        // for autoad_probe.cpp: an autoad with its settings, its movement and Samus's
+using KindOfAI = CAutoadAIComponent;
+using KindOfSettings = CCharClassAutoadAIComponent;
+using KindOfMovement = CSideEnemyMovement;
+struct HerMoves : CPlayerMovement {
+    void let_run(bool) override {}
+    void landed() override {}
+    Vector3 drop_from(const Vector3& from, float, bool*, Touch*) override { return from; }
+    bool is_jumping() const override { return tags.contains("Jumps"); }
+};
+#else
+using KindOfAI = CGulluggAIComponent;
+using KindOfSettings = CCharClassBehaviorTreeAIComponent;
+using KindOfMovement = CEnemyMovement;
+using HerMoves = CEnemyMovement;
+#endif
+
 // Says what it is asked for.
-struct Walks : CEnemyMovement {
+struct Walks : KindOfMovement {
     void ask_to_go(const Vector3* way, const Vector3* look, const float* much) override {
         std::printf("asks");
         for (const float each : {way->x, way->y, way->z, look->x, look->y, look->z, *much}) std::printf(" %x", std::bit_cast<uint32_t>(each));
@@ -81,9 +102,9 @@ struct Walks : CEnemyMovement {
     }
 };
 // An AI that goes by its actions alone, or by its settings' speed.
-struct Gullugg : CGulluggAIComponent {
+struct TheAI : KindOfAI {
     bool by_speed = false, says_path = false;
-    void find_path_along_ground() override { if (says_path) std::puts("path anew"); else CGulluggAIComponent::find_path_along_ground(); }
+    void find_path_along_ground() override { if (says_path) std::puts("path anew"); else KindOfAI::find_path_along_ground(); }
     bool goes_by_motion_speed() const override { return by_speed; }
 };
 
@@ -183,6 +204,11 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CGotoBlcPosAction*>(each))
             std::printf(" %d '%s' %x %x %x %x '%s' %d %x '%s' %d", its->m_looks, its->m_place.c_str(), bits(its->m_there_within), bits(its->m_offset.x), bits(its->m_offset.y), bits(its->m_offset.z),
                         its->m_offset_name.c_str(), its->m_looks_to_player, bits(its->m_speed), its->m_speed_name.c_str(), its->m_stopped);
+        if (const auto* its = dynamic_cast<const CAutoadSetTargetDetected*>(each)) std::printf(" %d", its->m_value);
+        if (const auto* its = dynamic_cast<const CAutoadStalkTarget*>(each))
+            std::printf(" %d %d %x '%s' %x %x %x %d", its->m_looks_along, its->m_stopped, bits(its->m_side), its->m_side_name.c_str(), bits(its->m_goes), bits(its->m_stalks_within), bits(its->m_waits_within), its->m_is_going);
+        if (const auto* its = dynamic_cast<const CTimeNotInFrustumMoreThan*>(each)) std::printf(" %x", bits(its->m_seconds));
+        if (const auto* its = dynamic_cast<const CTimeNotInLOSMoreThan*>(each)) std::printf(" %x", bits(its->m_seconds));
         if (const auto* its = dynamic_cast<const CSpeedModifierAction*>(each)) std::printf(" %x", bits(its->m_speed));
         if (const auto* its = dynamic_cast<const CRotateToPlayer*>(each)) std::printf(" %d", its->m_goes_on);
         if (const auto* its = dynamic_cast<const CIsTargetUnderPathCondition*>(each)) std::printf(" %x %d %x %x", unsigned(its->m_side), its->m_on_screen, bits(its->m_wider), bits(its->m_higher));
@@ -302,7 +328,7 @@ void show_values(CAIComponent& ai, const std::set<std::string>& names) {
 }  // namespace
 
 bool msr::game::action_has(const CEntity& entity, const char* tag) { return entity.way(Way::kAnimation) && tags.contains(tag); }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s %x %d\n", name, flags, frame), !tags.contains("Refused"); }
+bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t frame) { return entity.way(Way::kAnimation) && std::printf("plays %s %x %d\n", name, flags, frame) && !tags.contains("Refused"); }
 const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char* tag) {
     static ActionCall::Span its;
     its.arguments = std::make_unique<NamedValues>();
@@ -311,7 +337,7 @@ const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char*
 }
 bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, true; }
 const msr::StringId* msr::game::second_joint(const CEntity&) { return nullptr; }
-bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
+bool msr::game::plays_action(const CEntity& entity, const char*) { return entity.way(Way::kAnimation) && tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
@@ -326,7 +352,7 @@ int main() {
     CInterpolationComponent seen;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CCharClassAIComponent idle;
-    CCharClassBehaviorTreeAIComponent tree;
+    KindOfSettings tree;
     CAnimationComponent animation;
     const AnimationTreeFile no_file{StringId("none")};   // for within.py: a tree with one action at play
     auto& plays = *new AnimationTree{no_file};       // it is the animation part's from then on
@@ -336,7 +362,7 @@ int main() {
     Looks looks;
     std::unique_ptr<CEntity> entity, hers;
     std::unique_ptr<Life> life, her_life;
-    std::unique_ptr<Gullugg> ai;
+    std::unique_ptr<TheAI> ai;
     std::unique_ptr<CAINavigationComponent> navigation;
     std::unique_ptr<Walks> walks;
     CCharClassEnemyMovement walks_so;
@@ -351,7 +377,7 @@ int main() {
     std::unique_ptr<NavMesh> ways;
     LevelShapes level;                               // for crawl.py: one wall in it, and the boxes of the creature and its target
     Collider wall, own_box, her_box;
-    CEnemyMovement her_moves;
+    HerMoves her_moves;
     for (Collider* const each : {&wall, &own_box, &her_box}) each->m_shape = std::make_unique<BoxShape>();
     const auto box = [](Collider& of, const Vector2& least, const Vector2& most) { auto& its = static_cast<BoxShape&>(*of.m_shape); its.m_least = least, its.m_most = most, of.m_bounds_are_old = true; };
     auto& maker = *new CEntity;                      // for gotos.py: its spawn point
@@ -369,7 +395,7 @@ int main() {
         const auto next = [&words] { uint32_t value = 0; return words >> value, value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {
-            ai = std::make_unique<Gullugg>(), walks = std::make_unique<Walks>();
+            ai = std::make_unique<TheAI>(), walks = std::make_unique<Walks>();
             if (hers) game_entities().m_stepped.forget(*hers);
             entity = std::make_unique<CEntity>(), hers = std::make_unique<CEntity>();
             hers->name = StringId("some"), game_entities().m_stepped.add(hers->name, hers.get());
@@ -508,6 +534,54 @@ int main() {
         } else if (what == "speed") {
             const Vector3& turned = entity->place.angles();
             std::printf("speed %x turned %x %x %x\n", bits(ai->m_speed_factor), bits(turned.x), bits(turned.y), bits(turned.z));
+#ifdef AUTOADS
+        } else if (what == "knows") {            // what an autoad keeps, how high Samus's box is, whether she is the ball or jumps, and the line that it goes along
+            static Collider her_body;
+            tree.m_detection_radius = real();
+            game_entities().m_second_player = next() ? EntityHandle(hers.get()) : EntityHandle();
+            her_body.m_bounds.least.y = real(), her_body.m_bounds.most.y = real(), her_body.m_bounds_are_old = false;
+            her_moves.m_hittable = &her_body;
+            if (next()) tags.insert("Jumps");
+            ai->m_unseen_for = real(), ai->m_off_screen_for = real();
+            ai->m_last_reached.x = real(), ai->m_last_reached.y = real(), ai->m_last_reached.z = real();
+            ai->m_detected = next();
+            walks->walk.m_on_curve = next();
+            for (Vector2* const each : {&walks->walk.m_way, &walks->walk.m_now.from, &walks->walk.m_now.to}) each->x = real(), each->y = real();
+            animation.m_place = next() ? 1 : 0;
+            ai->m_values.set(CAIComponent::section(), StringId("bDetected"), false), names.insert({"bDetected", "v3LastReachablePos", "fNowhere"});
+        } else if (what == "detects") {
+            ai->set_detected(next());
+        } else if (what == "begins") {
+            ai->begin_play();
+        } else if (what == "lands") {
+            ai->on_ground_again();
+        } else if (what == "strikes") {          // its attack: the settings of it, whether it may be chosen when all that every attack asks is so, and the wave
+            KindOfSettings its;
+            its.m_detection_radius = real(), its.m_damage_radius = real(), its.m_expands_for = real(), its.m_stays_for = real(), its.m_reaction_radius = real();
+            CTunableCharClassAttackComponent::s_tunable.set_defaults();
+            its.m_damage = String("fDamageAutoadShockwave"), its.m_aeion = String("fDamageSEAutoadShockwave"), its.m_disables = String("fDamageAutoadDisableTime");
+            its.add_attacks();
+            const CCharClassAutoadShockwaveAttack& so = its.m_shockwave;
+            std::printf("'%s' '%s' %d %x %d %d %x %d %d %x %x %x %x %x", so.m_name.c_str(), so.m_action.c_str(), int(so.m_flying), bits(so.m_after_begin), int(so.m_sight), so.m_on_screen, bits(so.m_on_screen_for), so.m_after_pause,
+                        so.m_reaches_target, bits(so.m_most_distance), bits(so.m_radius), bits(so.m_expands_for), bits(so.m_stays_for), bits(so.m_reaction_radius));
+            const auto& preset = dynamic_cast<const CAttackPreset_Default&>(**so.m_presets.begin());
+            std::printf(" pauses %x %x %d\n", bits(preset.m_least_pause), bits(preset.m_most_pause), preset.m_looks_to_target);
+            CAutoadShockwaveAttack attack;
+            attack.m_entity = entity.get(), attack.take_settings(&so);
+            const ShockWave wave = attack.wave();
+            std::printf("wave '%s' %x all %d side %u at %x %x %x %d %x %x %x aeion %d %x disables %d %x\n", wave.m_actor.c_str(), bits(wave.m_hit.m_damage), wave.m_reaches_all, wave.m_side, bits(wave.m_at.x), bits(wave.m_at.y),
+                        bits(wave.m_at.z), wave.m_on_floor, bits(wave.m_most), bits(wave.m_seconds), bits(wave.m_stays), wave.m_aeion.has_value(), bits(wave.m_aeion.value_or(0)), wave.m_disables_for.has_value(),
+                        bits(wave.m_disables_for.value_or(0)));
+            CAutoadAIComponent another;                  // of which every attack is allowed that a pause allows
+            another.m198 = 1.0f, another.m1A4 = real();
+            const EntityHandle player = std::exchange(game_entities().m_player, EntityHandle());
+            CComponent* const has = std::exchange(entity->ways[size_t(Way::kAI)], &another);
+            CComponent* const goes = std::exchange(entity->ways[size_t(Way::kMovement)], nullptr);
+            AttackAsked asked;
+            asked.m_own = entity.get();
+            std::printf("may %d\n", attack.may_be_chosen(asked, 0));
+            entity->ways[size_t(Way::kAI)] = has, entity->ways[size_t(Way::kMovement)] = goes, game_entities().m_player = player;
+#endif
         } else if (what == "side") {             // a moheek is pushed
             keep_side(*ai);
         } else if (what == "asks") {             // how far off its target is along the path, whether it sees it, and whether that is there
@@ -619,6 +693,9 @@ int main() {
         }
         show(*ai, *entity);
         if (navigation) show_way(*navigation, *walks);
+#ifdef AUTOADS
+        std::printf("autoad %d %x %x %x %x goes by '%s'\n", ai->m_detected, bits(ai->m_unseen_for), bits(ai->m_last_reached.x), bits(ai->m_last_reached.y), bits(ai->m_last_reached.z), walks->side_walk.c_str());
+#endif
         show_values(*ai, names);
         std::puts(".");
         std::fflush(stdout);

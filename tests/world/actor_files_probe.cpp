@@ -18,6 +18,7 @@
 #include "game/world/arachnus_shots.h"
 #include "game/world/arachnus_ball.h"
 #include "game/world/attack_component.h"
+#include "game/world/autoad_ai.h"
 #include "game/world/autrack_ai.h"
 #include "game/world/halzyn_ai.h"
 #include "game/world/ramulken_ai.h"
@@ -229,6 +230,10 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassBlobThrowerAIComponent*>(&part)) {
         std::printf(" %s %08x %08x", p->m_swarm.c_str(), bits(p->m_between_swarms), bits(p->m_comes_far));
         for (const Vector3& each : {p->m_left, p->m_right}) std::printf(" %08x %08x %08x", bits(each.x), bits(each.y), bits(each.z));
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassAutoadAIComponent*>(&part)) {
+        for (const float each : {p->m_detection_radius, p->m_damage_radius, p->m_expands_for, p->m_stays_for, p->m_reaction_radius}) std::printf(" %08x", bits(each));
+        for (const String* const each : {&p->m_damage, &p->m_aeion, &p->m_disables}) std::printf(" %s", each->c_str());
     }
     if (const auto* const p = dynamic_cast<const CCharClassGlowflyAIComponent*>(&part)) {
         for (const float each : {p->m_burst_radius, p->m_sight_x, p->m_sight_y, p->m_bursts_within, p->m_unseen_most, p->m_unreached_most, p->m_seen_first}) std::printf(" %08x", bits(each));
