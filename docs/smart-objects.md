@@ -169,11 +169,12 @@ A counter ([melee.md](melee.md), "A counter against a boss") only makes the crea
 - **Meanwhile** she can fire: each shot but those of kind 2 shakes the camera toward the other, with the effect that the creature's file names (0x2BFEBC). A hit anywhere on it counts, with factors of its own ([alpha.md](alpha.md), "Held after a counter").
 - **It ends early** when she is hurt so that she plays an action for it, or dies (0x38493C, 0x383D14). The AIs are told of the beginning and the end (vtable +0xD8, +0xDC).
 
+- **Room for a Zeta's scene** (0x2BE538): event 88 of the action has both pushed to the middle of its arena, or "OffsetX" past it to where the Zeta looks, in "Time" seconds. Only when the one that leads is a Zeta.
+
 **Left out:**
 
 | what | where |
 |---|---|
-| the push that event 88 of an action gives them; only for a creature that leads, which an Alpha doesn't | 0x2BE538, +0xD8 to +0xF0 |
 | that the camera METROID is told of the hold | 0x337338 |
 | the call of a script by event 79 of the action | 0x3592F0 |
 | how far above the ground each may be, as no file of the game's says | 0x5B24AC |

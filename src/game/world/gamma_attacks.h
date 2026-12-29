@@ -56,6 +56,9 @@ class CCharClassGammaTakeOffAttack : public CCharClassGammaAttack {
     const CClass* get_class() const override { return &s_class; }
 };
 
+// Of three actions that warn for different times, any but the one that it began with the last time. In 0x005C2074 and 0x005BF2C0
+StringId one_that_warns(const StringId& last, const StringId& usual, const StringId& longer, const StringId& shorter);
+
 // vtable 0x006DB280
 class CCharClassGammaStingAttack : public CCharClassGammaAttack {
  public:

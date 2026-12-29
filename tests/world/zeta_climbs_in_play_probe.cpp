@@ -1,7 +1,7 @@
 // The game itself, without a window: how the first Zeta Metroid of Area 4 moves, and what the Grapple Beam does to it. Left alone it runs from Samus to a wall, up it and onto the ceiling, and along that to
 // her; when she leaves its arena it comes down again and waits at the end that is farther from her. Up there, as it is exhausted, she takes hold of it: lets go too early, pulls too long and not enough, and
 // pulls it down. It falls, lies stunned and gets up. On a wall it turns round before it climbs down.
-// That it is exhausted the test says: that comes of its fire, which isn't there yet. Nothing hurts Samus here.
+// That it is exhausted the test says, and that it makes no attacks. Nothing hurts Samus here.
 #include "zeta_in_play.h"
 
 #include <cstring>
@@ -56,6 +56,7 @@ const Part kParts[] = {
         if (!it || !it.ai->m_fights) return false;
         dynamic_cast<CInventoryComponent*>(her().way(Way::kInventory))->set(StringId("ITEM_WEAPON_GRAPPLE_BEAM"), 1);
         life_of(her())->m_cannot_be_hurt = true;
+        keep_from_attacks(it);
         return true;
     }},
     {"up to the ceiling", 400, [](uint32_t since) {

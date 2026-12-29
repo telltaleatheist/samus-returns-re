@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/base/named_values.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/engine/game_clock.h"
@@ -31,6 +32,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/script_component.h"
+#include "game/world/zeta_ai.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -113,7 +115,15 @@ struct Level {
                 models[i - 2].entity = &its, models[i - 2].is_enabled = kind == "1";
                 if (kind != "2") its.ways[size_t(Way::kModelUpdater)] = &models[i - 2];
             }
-            minds[i].entity = &its, minds[i].is_enabled = true, its.ways[size_t(Way::kAI)] = &minds[i];
+            if (std::stoul(given[32], nullptr, 16) == size_t(i) && i < 2) {
+                auto zeta = std::make_unique<CZetaAIComponent>();
+                const auto real = [&given](size_t which) { return std::bit_cast<float>(uint32_t(std::stoul(given[which], nullptr, 16))); };
+                zeta->m_arena.least.x = real(33), zeta->m_arena.most.x = real(34);
+                minds[i] = std::move(zeta);
+            } else {
+                minds[i] = std::make_unique<CAIComponent>();
+            }
+            minds[i]->entity = &its, minds[i]->is_enabled = true, its.ways[size_t(Way::kAI)] = minds[i].get();
             all.append(&its);
         }
         g_game->m_ai_is_on = false;
@@ -125,7 +135,7 @@ struct Level {
     One ones[2];
     CEntity by[2];
     CModelUpdaterComponent models[2];
-    CAIComponent minds[4];
+    std::unique_ptr<CAIComponent> minds[4];
 };
 
 std::string who(const Level& level, const EntityHandle& which) {
@@ -137,9 +147,9 @@ void show(Level& level) {
     for (One& one : level.ones) {
         const CGrabComponent& part = one.grab;
         const Grab& its = part.m_grab;
-        std::printf("part %u %s %s %s %u '%s' '%s' %x %d %d %d %d %d %u %x %x %x %x %x %x\n", unsigned(part.m_state), who(level, part.m_holder).c_str(), who(level, part.m_target).c_str(), who(level, part.m_asked).c_str(), unsigned(its.m_leads),
+        std::printf("part %u %s %s %s %u '%s' '%s' %x %d %d %d %d %d %u %x %x %x %x %x %x %x %x\n", unsigned(part.m_state), who(level, part.m_holder).c_str(), who(level, part.m_target).c_str(), who(level, part.m_asked).c_str(), unsigned(its.m_leads),
                     its.m_action.c_str(), its.m_target_action.c_str(), bits(its.m_seconds), its.m_level_with, its.m_not_by_melee, its.m_turns, its.m_ends_shots, its.m18, unsigned(part.m_joins), bits(part.m_joins_seconds), bits(part.m_joins_from.x),
-                    bits(part.m_joins_from.y), bits(part.m_joins_from.z), bits(part.m_joins_lasts), bits(part.m_free_seconds));
+                    bits(part.m_joins_from.y), bits(part.m_joins_from.z), bits(part.m_joins_lasts), bits(part.m_free_seconds), bits(part.m_push), bits(part.m_push_for));
         const auto& playing = one.animation.m_tree->m_animated[0]->m_playing;
         std::printf("plays %s %x %d\n", playing.m28 ? playing.m28->name.c_str() : "-", bits(playing.m10), playing.m04 < 0);
         const ObjectPlace& place = one.entity.place;
@@ -155,7 +165,7 @@ void show(Level& level) {
     }
     if (const CSamusMovement* const her = level.ones[0].her.get()) std::printf("samus %d %zu ", her->hears_nothing, her->m_hears.m_messages.size());
     std::printf("minds");
-    for (const CAIComponent& each : level.minds) std::printf(" %d", each.is_enabled);
+    for (const auto& each : level.minds) std::printf(" %d", each->is_enabled);
     std::printf(" %d\n", g_game->m_ai_is_on);
 }
 
@@ -225,7 +235,16 @@ int main() {
         } else if (what == "step") level->ones[number(1)].grab.step(real(2));
         else if (what == "renew") level->ones[number(1)].grab.renew();
         else if (what == "off") level->ones[number(1)].grab.left(entities);
-        else if (what == "plays") level->ones[number(1)].play(given[2]);
+        else if (what == "pushes") {
+            NamedValues its;
+            for (size_t i = 0; i < 2; ++i) {
+                const std::string& kind = given[3 + 2 * i];
+                const uint32_t name = name_hash(i ? "OffsetX" : "Time");
+                if (kind == "f") its.set(name, real(4 + 2 * i));
+                if (kind == "i") its.set(name, int32_t(number(4 + 2 * i)));
+            }
+            level->ones[number(1)].grab.happened(int16_t(number(2)), its);
+        } else if (what == "plays") level->ones[number(1)].play(given[2]);
         show(*level);
         std::puts("."), std::fflush(stdout);
     }

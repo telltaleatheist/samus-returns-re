@@ -25,6 +25,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/grab_component.h"
 #include "game/world/interpolation_component.h"
 #include "game/world/level_music.h"
 #include "game/world/life_component.h"
@@ -391,6 +392,18 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             CComponent* const its = entity->way(Way::kModelUpdater);
             const DrawnModel* const drawn = its && *material.c_str() ? its->drawn_model() : nullptr;
             have_light_follow(StringId(light.c_str()), drawn ? drawn->model() : nullptr, StringId(material.c_str()), uint32_t(color));
+            return;
+        }
+        case 88:   // 0x003587DC
+            if (CGrabComponent* const holds = grab_of(*entity)) holds->happened(kind, *arguments);
+            return;
+        case 229: {   // 0x00358924. FIX (A): a speed or time that isn't said is 1 and 0, where the original takes what its stack holds
+            static const StringId kSpeed("Slomo"), kCurve("Function");
+            float speed = 1;
+            String curve;
+            arguments->get_number(kSpeed, &speed);
+            arguments->get(kCurve.hash(), &curve);
+            g_game->ease_speed_for(speed, seconds_of(*arguments), StringId(curve.c_str()));
             return;
         }
         // Nothing in the original either.

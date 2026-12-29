@@ -204,16 +204,18 @@ bool CGammaAerialRammingAttack::may_be_chosen(const AttackAsked& asked, int32_t 
     return !(ai && ai->is_about_to_change()) && CAerialRammingAttack::may_be_chosen(asked, number);
 }
 
+StringId one_that_warns(const StringId& last, const StringId& usual, const StringId& longer, const StringId& shorter) {
+    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    const bool as_shorter = last == shorter, as_longer = !as_shorter && last == longer, as_usual = !as_shorter && !as_longer && last == usual;
+    if (as_shorter) return share < 0.5f && !longer.empty() ? longer : usual;
+    if (as_longer) return share < 0.5f && !shorter.empty() ? shorter : usual;
+    if (share < (as_usual ? 0.5f : 0.33f) && !shorter.empty()) return shorter;
+    return (as_usual || share < 0.66f) && !longer.empty() ? longer : usual;
+}
+
 StringId CCharClassGammaStingAttack::action(const CEntity& own) const {
     const CGammaAIComponent* const ai = gamma_of(own);
-    if (!ai) return m_action;
-    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
-    const StringId& last = ai->m_last_sting;
-    const bool as_shorter = last == m_shorter, as_longer = !as_shorter && last == m_longer, as_usual = !as_shorter && !as_longer && last == m_action;
-    if (as_shorter) return share < 0.5f && !m_longer.empty() ? m_longer : m_action;
-    if (as_longer) return share < 0.5f && !m_shorter.empty() ? m_shorter : m_action;
-    if (share < (as_usual ? 0.5f : 0.33f) && !m_shorter.empty()) return m_shorter;
-    return (as_usual || share < 0.66f) && !m_longer.empty() ? m_longer : m_action;
+    return ai ? one_that_warns(ai->m_last_sting, m_action, m_longer, m_shorter) : m_action;
 }
 
 void CGammaStingAttack::take_settings(const CCharClassAttack* its) {

@@ -2,6 +2,7 @@
 #pragma once
 #include "by_keys.h"
 
+#include "game/world/ai_attack_component.h"
 #include "game/world/zeta_ai.h"
 #include "game/world/zeta_movement.h"
 
@@ -24,6 +25,11 @@ Zeta zeta() {
             if (each->entity->name == StringId("SP_Zeta_001") || each->entity->name == StringId("Zeta_001"))
                 if (CEntity* const one = each->m_last.get()) return {one, dynamic_cast<CZetaAIComponent*>(one->way(Way::kAI)), dynamic_cast<CZetaMovement*>(one->way(Way::kMovement)), life_of(*one)};
     return {};
+}
+
+// So a test can look at what it does without an attack.
+[[maybe_unused]] void keep_from_attacks(const Zeta& it) {
+    if (auto* const part = dynamic_cast<CAIAttackComponent*>(it.own->way(Way::kAIAttack))) part->mD8 = 1000;
 }
 
 [[maybe_unused]] bool its_door_is(Door state) {

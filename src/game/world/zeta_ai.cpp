@@ -1,8 +1,10 @@
 #include "game/world/zeta_ai.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <utility>
 
 #include "crt/arm_float.h"
@@ -115,6 +117,46 @@ ElectrifiedReaction CCharClassZetaAIComponent::reaction_to_armor(const Hit& hit)
 
 void CZetaAIComponent::declare(Declare<CZetaAIComponent>& d) { d.field<&CZetaAIComponent::m_arena_shape>("m_sNavigableAreaID", ""); }
 
+namespace {
+
+// What the bite and the leap share: she stands on the ground, and nothing but a short pause is asked for.
+CAttackPreset_Default& add_preset_to(CCharClassZetaAttack& attack) {
+    attack.m_flying = CCharClassAttack::Flying::kNot;
+    attack.m_target_is = CCharClassAttack::kOnGround | CCharClassAttack::kNotHanging;
+    attack.m_surfaces = CCharClassZetaAttack::bit(Surface::kFloor);
+    auto preset = std::make_unique<CAttackPreset_Default>();
+    preset->set_defaults();
+    preset->m_least_pause = 0, preset->m_most_pause = 0.5f, preset->m_abuse_time = 3.0f;
+    preset->m_player_is = CAttackPreset_Default::kOnFloor;
+    preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+    return static_cast<CAttackPreset_Default&>(attack.add_preset(std::move(preset)));
+}
+
+}  // namespace
+
+void CCharClassZetaAIComponent::add_attacks() {
+    m_bite.m_name = StringId("BITE");                // 0x003D48A0
+    m_bite.m_action = StringId("attackbiteinit"), m_bite.m_longer = StringId("attackbiteinitlonger"), m_bite.m_shorter = StringId("attackbiteinitshorter");
+    m_bite.m_after_hold = 30.0f;
+    m_bite.m_least_distance = -1.0f, m_bite.m_most_distance = 400.0f;
+    CAttackPreset_Default& bites = add_preset_to(m_bite);
+    bites.m_abused_near = bites.m_abused_medium = 1.0f;
+
+    m_jump.m_name = StringId("JUMP");                // 0x003D4A14
+    m_jump.m_action = StringId("jump");
+    m_jump.m_least_distance = 600.0f, m_jump.m_most_distance = 700.0f;
+    m_jump.m_counts = false;
+    add_preset_to(m_jump);
+}
+
+void CZetaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CBossAIComponent::take_settings(its, its_own);
+    const auto* const own = dynamic_cast<const CCharClassZetaAIComponent*>(its);
+    const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_bite, own ? &own->m_bite : nullptr);
+    add(m_jump, own ? &own->m_jump : nullptr);
+}
+
 void CZetaAIComponent::renew() {
     CBossAIComponent::renew();
     change(Grapple::kFree);
@@ -122,6 +164,7 @@ void CZetaAIComponent::renew() {
     m_means_for = -1.0f;
     m_attacks_here = 0;
     m_since_attack_here = 0;
+    m_last_bite = StringId("");
     m_fires_up = false, m_fires_up_for = 0;
     listen_to(nullptr);
 }
@@ -311,10 +354,23 @@ int32_t CZetaAIComponent::attacks_here() {
     return m_attacks_here;
 }
 
+bool CZetaAIComponent::is_near_its_floor(const Touch& touch) const {
+    constexpr float kAbove = 500.0f;
+    // As the original compares it: toward it at -0.99 or below, NaN with its sign too.
+    return touch.m_collider && std::bit_cast<uint32_t>(touch.m_contact.m_toward.y) >= 0xBF7D70A4 &&
+           plane::whole(canonical(touch.m_contact.m_at.y - m_arena.least.y)) < plane::whole(kAbove);
+}
+
 void CZetaAIComponent::attack_begun(const CAttack& attack) {
     CBossAIComponent::attack_begun(attack);
+    if (&attack == &m_bite)
+        if (const CAnimationComponent* const animation = animation_of(*entity)) {
+            const Action* const plays = animation->action_in("FullBody");
+            m_last_bite = StringId(plays ? plays->name.c_str() : "");
+        }
     look_at_surface(0);
-    ++m_attacks_here;
+    const auto* const its = dynamic_cast<const CCharClassZetaAttack*>(attack.m_its);
+    if (!its || its->m_counts) ++m_attacks_here;
 }
 
 void CZetaAIComponent::attack_ended(const CAttack* attack) {

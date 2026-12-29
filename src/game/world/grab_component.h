@@ -55,7 +55,7 @@ class CCharClassGrabComponent : public CCharClassComponent {
     StringId m_camera_effect{""};                    // +0x48, as it fires at what it holds
 };
 
-// Left out of a hold on a creature: a push that an action's event 88 gives both (+0xD8 to +0xF0, 0x002BE538 and in 0x002BEC74), which is only for a boss that leads, the Metroid's camera (0x00337338),
+// Left out of a hold on a creature: the Metroid's camera (0x00337338),
 // the list of all these parts (0x002BEBC4), and "GrabbedCharClass" (0x002C0954).
 // Of all: the abilities that end (+0xF8, at 0x002BF558 and 0x002C04C8), and a number of the renderer's that is -1 meanwhile (+0x30, 0x0019B320).
 // vtable 0x006CDA80
@@ -72,6 +72,8 @@ class CGrabComponent : public CComponent {
     void renew() override;                                           // @ 0x002BDF90
     void left(ScenarioEntities&) override;                           // @ 0x002BEF88
     void step(float delta) override;                                 // @ 0x002C0060
+    // Event 88 of its action: a Zeta that leads goes to the middle of its arena, or so far past it as the event says, in the time that it says. So their scene has room. @ 0x002BE538
+    void happened(int16_t kind, NamedValues& arguments);
 
     void ask(const Grab& what, CEntity& target);                     // it takes hold in its next step. @ 0x002BDBEC
     void let_go();                                                   // from either side. @ 0x002C02BC
@@ -106,6 +108,8 @@ class CGrabComponent : public CComponent {
     Vector3 m_joins_from{0, 0, 0};                     // +0xC4
     float m_joins_lasts = 0;                           // +0xD0
     float m_free_seconds = Grab::kFar;              // +0xD4, since the last hold
+    float m_push = 0;                                // +0xD8, a second, along x: there a vector, whose other two are always 0, as the factors of its own way at +0xE4 are always 1
+    float m_push_for = 0;                            // +0xF0, seconds left
 
  private:
     bool can_be_held() const;                        // @ 0x005A9860

@@ -81,6 +81,7 @@ const Part kParts[] = {
         check(it.ai->own()->m_presets == 1 && it.life->life() == it.life->most() && it.life->life() > 0, "it has one way to fight, and all its life");
         check(it.ai->m_arena.least.x < -11000 && it.ai->m_arena.most.x > -9000 && it.ai->m_arena.most.y > it.ai->m_arena.least.y + 900, "it knows its arena, from the floor to the ceiling");
         stood = it.at();
+        keep_from_attacks(it);
         return true;
     }},
     {"it stands", 200, [](uint32_t since) {

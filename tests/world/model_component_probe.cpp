@@ -417,6 +417,7 @@ int main() {
             } else if (kind == 57) {
                 std::printf("fades in after %08x in %08x from %08x %08x %08x %08x\n", raw_of(fade.m_delay), raw_of(fade.m_seconds), raw_of(fade.m_color[0]), raw_of(fade.m_color[1]), raw_of(fade.m_color[2]), raw_of(fade.m_alpha));
             }
+            if (const Easing& slows = g_game->m_speed_easing; kind == 229) std::printf("slows to %08x in %08x by '%s'\n", raw_of(slows.m_to), raw_of(slows.m_length), slows.m_curve.c_str());
             std::printf("random %d\n", crt::random());
             if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);
             continue;

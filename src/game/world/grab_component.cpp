@@ -7,11 +7,13 @@
 #include "game/base/named_values.h"
 #include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
+#include "game/collision/plane.h"
 #include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
@@ -26,6 +28,7 @@
 #include "game/world/projectile_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
+#include "game/world/zeta_ai.h"
 
 namespace msr::game {
 
@@ -262,6 +265,7 @@ void CGrabComponent::begin() {
         own->forget_motion();
         m_joins = Joins::kIsThere;
     }
+    m_push = m_push_for = 0;
     tell_minds(*target, true);
     tell(*target, "OnStartGrab", "OnGrabbedBy");
 }
@@ -279,6 +283,23 @@ void CGrabComponent::hold(float delta) {
     else let_go();
 }
 
+void CGrabComponent::happened(int16_t kind, NamedValues& arguments) {
+    static const StringId kTime("Time"), kOffset("OffsetX");
+    CEntity* const target = m_target.get();
+    if (kind != 88 || !target) return;
+    float past = 0;
+    m_push = m_push_for = 0;
+    arguments.get_number(kTime, &m_push_for);
+    arguments.get_number(kOffset, &past);
+    if (!(plane::whole(m_push_for) > plane::whole(0x1p-23f)) || m_grab.m_leads == Grab::Leads::kNeither) return;   // FIX (A): without one that leads the original reads through null
+    CEntity& leads = m_grab.m_leads == Grab::Leads::kOwn ? *entity : *target;
+    const auto* const ai = dynamic_cast<const CZetaAIComponent*>(leads.way(Way::kAI));
+    if (!ai) return;
+    const float middle = canonical(canonical(ai->m_arena.least.x + ai->m_arena.most.x) * 0.5f);
+    if (!(::msr::turned(turn_by(leads.place.angles()), {0, 0, 1}).x >= 0)) past = -past;
+    m_push = canonical(canonical(canonical(past + middle) - leads.place.place().x) / m_push_for);
+}
+
 void CGrabComponent::lead(float delta, CEntity& who) {
     auto* const moves = dynamic_cast<CMovementComponent*>(who.way(Way::kMovement));
     if (!moves) return;
@@ -290,6 +311,11 @@ void CGrabComponent::lead(float delta, CEntity& who) {
     Vector3 look{0, 0, 0};
     moves->go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, look);
     if (its) its->hold(true);
+    if (plane::whole(m_push_for) > plane::whole(0x1p-23f)) {
+        const float pushed = canonical(m_push * delta);
+        frame.m60.x = canonical(frame.m60.x + pushed), frame.carried.x = canonical(frame.carried.x + pushed);
+        m_push_for = canonical(m_push_for - delta);
+    }
     frame.go(-1.0f, {0, 0, 0}, {0, 0, 0});
     collide(delta, frame, who);
     frame.put(who);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The part by which one entity holds another, ours (src/game/world/grab_component.h) against the original's (0x2C0A18, vtable 0x6CDA80). Two entities, the first of them Samus or not, are drawn: where they stand, whether they live, what
-moves them, and what they play. One asks for a hold of the other (0x2BDBEC), both step (0x2C0060, with 0x5A9860, 0x2BF120, 0x2BDFD0, 0x2BEC74, 0x2BE13C, 0x2BE84C, 0x2BE2C8, 0x2BFAFC), are renewed and left behind (0x2BDF90, 0x2BEF88), and
+moves them, and what they play. One asks for a hold of the other (0x2BDBEC), both step (0x2C0060, with 0x5A9860, 0x2BF120, 0x2BDFD0, 0x2BEC74, 0x2BE13C, 0x2BE84C, 0x2BE2C8, 0x2BFAFC), are renewed and left behind (0x2BDF90, 0x2BEF88), are told of an event of their action that takes both to the middle of a Zeta's arena (0x2BE538), and
 the hold ends by itself, as an action does, or by those (0x2C02BC). Both have an AI, as do two others that stand by (0x26CE84, 0x26CDA8). Compared after each: all that both parts keep but what is left out, both places, both actions and
 their times, which parts are on, where they look, and what the scripts are told.
 
@@ -113,6 +113,18 @@ def enables():
     return 0
 
 
+def event(given):
+    """Its values, as (name, "f" or "i", bits)."""
+    values, rows, data = room(0x58), room(12 * len(given) + 12), room(64)
+    for i, (name, kind, value) in enumerate(given):
+        guest.put(rows + 12 * i, guest.hash_of(name.encode()), 4 * i, ord(kind))
+        guest.put(data + 4 * i, value)
+    guest.put(values, rows, len(given))
+    guest.put(values + 0x30, 0x6E6E84)
+    guest.put(values + 0x44, data, 64)
+    return values
+
+
 for at, its in {0x1E1FF8: plays, 0x1E1F48: holds, 0x1ED38C: says, 0x5B37F8: is_over, STEPS: animation_steps, 0x1D8414: its_seconds, 0x1D83EC: lambda: 0, 0x5B3498: its_name, 0x1C8804: takes_seconds, 0x212C5C: lambda: 0, 0x20A35C: lambda: 0,
                 0x19DFBC: lambda: 0, 0x5432A8: moves, 0x20F0F0: tells, ENABLES: enables, NOTHING: lambda: 0, ENDS_INPUT: lambda: found.update(["her input ends"]) or 0, 0x32FFA4: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1802CC: lambda: 0,
                 0x1D9C68: lambda: 0, 0x19B320: lambda: 0, 0x15D4F0: lambda: guest.arg(0), 0x15CF18: lambda: 0, 0x120468: lambda: 1, 0x1EB828: lambda: int(guest.arg(0) in now["characters"]), 0x1EB9FC: lambda: word(guest.arg(0) + 0x1BC),
@@ -127,10 +139,12 @@ class Original:
     """What is drawn of each: x, y, angle, whether it is about to go, its life, 0 for none, its movement (without any the original reads through null), 1: any, 2: a character's, 3: that with a collider, whether it has a script and an interpolation part, which link, its model's floor,
     a push and its seconds, and its action."""
 
-    def __init__(self, samus, ones, others):
+    def __init__(self, samus, ones, others, zeta):
         guest.begin()
         for at, text in NAMES.items():
             guest.new_name(at, text)
+        guest.put(0x79AD30, *[bits(1)] * 3)         # what the program makes as it starts: how much of an action's own way is left in a push, and ahead
+        guest.put(0x79AD6C, 0, 0, bits(1))
         uc.mem_write(guest.GAME, bytes(0x1C00))
         guest.put(guest.GAME + 0x340, bits(1 / 32))
         for mask in (0x75DC84, 0x74D914, 0x75760C):       # what a new matrix makes of a place's angles and scale: unknown
@@ -201,10 +215,13 @@ class Original:
                     guest.put(entity + 0x160, model := room(0x40))
                     guest.put(model + 8, entity)
                     uc.mem_write(model + 0x18, bytes([has_model]))
-            guest.put(entity + 0x16C, mind := room(0x40))
+            guest.put(entity + 0x16C, mind := room(0xAF0))
             guest.put(mind, table, 0, entity)
             uc.mem_write(mind + 0x18, b"\1")
             self.minds.append(mind)
+            if i == zeta[0]:
+                now["characters"].add(mind)
+                guest.put(mind + 0xAE0, zeta[1], 0, zeta[2], 0)
             guest.put(all_ + 4 * i, entity)
         guest.put(guest.GAME + 0x18, all_, 0, 4)
 
@@ -241,6 +258,8 @@ class Original:
             guest.call(0x2BDF90, self.parts[given[0]])
         elif what == "off":
             guest.call(0x2BEF88, self.parts[given[0]])
+        elif what == "pushes":
+            guest.call(0x2BE538, self.parts[given[0]], given[1], event([each for each in (("Time", *given[2:4]), ("OffsetX", *given[4:6])) if each[1] != "-"]))
         elif what == "plays":
             now["animations"][word(self.entities[given[0]] + 0x15C)].update(name=given[1], time=0.0)
         return [*base.out, *self.lines()]
@@ -252,7 +271,7 @@ class Original:
             known = word(entity + 0xBC)
             movement, between = word(entity + 0x148), word(entity + 0x168)
             lines.append(f"part {byte(part + 0x48)} {self.who(word(part + 0x38))} {self.who(word(part + 0x3C))} {self.who(word(part + 0x4C))} {byte(part + 0x50)} '{guest.said(part + 0x58)}' '{guest.said(part + 0x5C)}' {word(part + 0x60):x} "
-                         + " ".join(str(byte(part + 0x64 + i)) for i in range(5)) + f" {byte(part + 0xBC)} " + " ".join(f"{word(part + at):x}" for at in (0xC0, 0xC4, 0xC8, 0xCC, 0xD0, 0xD4)))
+                         + " ".join(str(byte(part + 0x64 + i)) for i in range(5)) + f" {byte(part + 0xBC)} " + " ".join(f"{word(part + at):x}" for at in (0xC0, 0xC4, 0xC8, 0xCC, 0xD0, 0xD4, 0xD8, 0xF0)))
             lines.append(f"plays {its['name']} {bits(its['time']):x} {its['held']}")
             matrix = guest.words(entity + 0x64, 16)
             lines.append(f"at {known} " + " ".join(f"{each:x}" for each in (matrix if known & 4 else matrix[3:12:4])) + (" by " + " ".join(f"{each:x}" for each in guest.words(entity + 0xA4, 3)) if known & 1 else ""))
@@ -288,6 +307,9 @@ def requests(rng):
                 yield "renew", which
             elif chance < 0.1:
                 yield "step", 1 - which, dt()
+            elif chance < 0.2:
+                time = a((("f", bits(f32(rng.uniform(0.05, 0.6)))), ("f", bits(f32(rng.uniform(0.05, 0.6)))), ("i", 1), ("f", 0), ("-", 0)))
+                yield "pushes", which, a((88, 88, 88, 88, 89)), *time, *a((("f", bits(f32(rng.uniform(-300, 300)))), ("i", rng.randrange(300)), ("-", 0)))
             else:
                 yield "step", which, dt()
 
@@ -308,8 +330,9 @@ def main():
     count = 0
     for _ in range(1200):
         samus, ones, others = rng.randrange(2), [one(rng) for _ in range(2)], [rng.choice((0, 1, 2)) for _ in range(2)]
-        theirs, asked = Original(samus, ones, others), []
-        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1])
+        zeta = rng.choice((0, 1, 1, 1, 2)), bits(f32(rng.uniform(-1500, -100))), bits(f32(rng.uniform(100, 1500)))
+        theirs, asked = Original(samus, ones, others, zeta), []
+        wanted, got = theirs.lines(), send("new", samus, *others, *ones[0], *ones[1], *zeta)
         for line in requests(rng):
             if wanted != got:
                 break
@@ -319,13 +342,15 @@ def main():
             before = wanted[-9].split()[1:4]
             wanted, got = theirs.do(*line), send(*line)
             count += 1
+            if line[0] == "pushes" and wanted[4 * line[1]].split()[-2] != "0":
+                found["a push"] += 1
             after = wanted[-9].split()[1:4]
             if line[0] == "step" and after[0] == "2" and before == after:
                 found["steps of a hold"] += 1
         if wanted != got:
             pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (wanted, got))
             raise SystemExit(f"{samus} {ones} {others}, request {count}: {asked}\n  original {pair[0]}\n  ours     {pair[1]}" + ("\n" + "\n".join(["-", *wanted, "-", *got]) if "HOLDS_ALL" in os.environ else ""))
-    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold"):
+    for each in ("OnStartGrab", "OnGrabbedBy", "OnEndGrab", "OnEndGrabbedBy", "her input ends", "goes through the level", "an action is over", "an action goes round", "steps of a hold", "a push"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike; {dict(found)}")

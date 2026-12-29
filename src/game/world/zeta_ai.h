@@ -6,11 +6,12 @@
 #include "game/collision/boxes.h"
 #include "game/world/animation_component.h"
 #include "game/world/boss_ai.h"
+#include "game/world/zeta_attacks.h"
 #include "game/world/zeta_movement.h"
 
 namespace msr::game {
 
-// Left out: its attacks (0x003D450C). vtable 0x006DA244
+// Left out: its attacks with fire. vtable 0x006DA244
 class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5C4;
@@ -19,6 +20,7 @@ class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
     const CClass* get_class() const override { return &s_class; }
 
     void after_reading() override;                                   // @ 0x003D4BA0
+    void add_attacks() override;                                     // @ 0x003D450C
     void name_death_cameras() override;                              // @ 0x003D5018
     void add_presets() override { ++m_presets; }                     // it fights in one way until it dies. @ 0x003D46F4
     // Its arena too, from the floor to the ceiling. @ 0x005C0480
@@ -34,12 +36,15 @@ class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
     StringId m_fire_ball;                            // +0x1A0
     StringId m_fire_ball_arc;                        // +0x1A4
     bool m_is_evolved = false;                       // +0x1A8
-    // +0x1AC not kept, 1048 bytes: the settings of its attacks
+    // +0x1AC not kept, 144 bytes: the settings of an attack with fire
+    CCharClassZetaBiteAttack m_bite;                 // +0x23C
+    CCharClassZetaJumpAttack m_jump;                 // +0x2D4
+    // +0x364 not kept, 608 bytes: the settings of four attacks with fire
 };
 
 // Where it goes from one surface to another, and how many attacks it makes on each, are numbers for its tree: it writes them where that looks.
 // The Grapple Beam at its core pulls it: from the floor it only stands up to that, from a wall or the ceiling it falls and lies stunned.
-// Left out: its attacks and its balls of fire; its action for when it gets angry (0x005ACAA4); and what the player may hold as it shoots at it (0x005ACC54). vtable 0x006CFDB8
+// Left out: its attacks with fire and its balls of fire; its action for when it gets angry (0x005ACAA4); and what the player may hold as it shoots at it (0x005ACC54). vtable 0x006CFDB8
 class CZetaAIComponent : public CBossAIComponent,    // +0x00
                          public ActionEndListener {   // +0xBA0, there three words
  public:
@@ -49,6 +54,7 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     static void declare(Declare<CZetaAIComponent>& d);               // @ 0x002FBEF0
     const CClass* get_class() const override { return &s_class; }
 
+    void take_settings(CCharClassComponent* its, bool its_own) override;   // @ 0x002FFDB0
     void renew() override;                                           // @ 0x002FBDFC
     void begin_play() override;                                      // it looks its arena up. @ 0x002FFAF8
     void step(float delta) override;                                 // @ 0x002FF088
@@ -76,6 +82,8 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
 
     int32_t attacks_here();                                          // how many it made on the surface that it is on now. @ 0x002FEF2C
 
+    bool is_near_its_floor(const Touch& touch) const;   // that ground below someone. @ 0x005ACBF8
+
     static bool is_open(const StringId& part);                       // that kind of its colliders: one of three at its core, or its mouth
 
     Grapple m_grapple = Grapple::kFree;              // +0xA8C, that object there
@@ -94,7 +102,12 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     bool m_is_dragged = false;                       // +0xB08, she pulls harder
     float m_dragged_for = 0;                         // +0xB0C, seconds
     ObjectRef m_listened;                            // +0xBAC, the animation part that tells it
-    // +0xBB0 not kept, 1876 bytes: what its balls of fire need
+    // +0xBB0 not kept, 44 bytes: what its balls of fire need
+    StringId m_last_bite{""};                        // +0xBDC, the action with which its last one began
+    CZetaBiteAttack m_bite;                          // +0xBE0
+    // +0xBF8 not kept, 24 bytes: an attack with fire
+    CZetaJumpAttack m_jump;                          // +0xC10
+    // +0xC38 not kept, 1740 bytes: four attacks with fire
     bool m_fires_up = false;                         // +0x1304, a fountain of fire, after she let go
     float m_fires_up_for = 0;                        // +0x1308, seconds
 

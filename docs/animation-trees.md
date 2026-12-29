@@ -156,6 +156,8 @@ Kind 20 has it play another action (0x352508): "Action", from "Frame", with "For
 
 Kind 153 shakes the camera by one of its presets, "Preset", from "DirX", "DirY" and "DirZ" ([game-object.md](game-object.md), "The camera's presets"). Without a preset, or with one that isn't there, nothing happens; the game's own script has all 46 that the files name.
 
+Kind 88 is for the part that holds another creature (0x3587DC; [smart-objects.md](smart-objects.md)). Kind 229 slows the game, or lets it go on as usual (0x358924): "Slomo" is the speed, "Time" the seconds in which it gets there, "Function" the curve.
+
 Kind 60 has the entity itself go (0x358998): after "Time To Delete" seconds, or at once for 0. The dead go this way, by the action of their death; one that already goes isn't put off or hurried (0x593180).
 
 Kind 234 calls a script (0x359328): the function "LUA Function" with the text "Param1", or with a yes when that has "true" in it, so also for "untrue". The seal in the first level is found by it.

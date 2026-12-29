@@ -1,8 +1,8 @@
 # The Zeta Metroid
 
-The third form of a Metroid. The first one, `Zeta_001`, is in `s050_area5`, and Area 4 can't be finished without its DNA ([area4.md](area4.md)). `src/game/world/zeta_ai.h` and `zeta_movement.h`, over what all Metroids share ([alpha.md](alpha.md)). Its tree's nodes are in `src/game/behavior/zeta_behaviors.h`. Tests: `zeta_ai` and `zeta_behaviors` compare them with the original by drawn requests, `zeta_in_play` and `zeta_climbs_in_play` are the game itself.
+The third form of a Metroid. The first one, `Zeta_001`, is in `s050_area5`, and Area 4 can't be finished without its DNA ([area4.md](area4.md)). `src/game/world/zeta_ai.h` and `zeta_movement.h`, over what all Metroids share ([alpha.md](alpha.md)). Its tree's nodes are in `src/game/behavior/zeta_behaviors.h`, its attacks in `src/game/world/zeta_attacks.h`. Tests: `zeta_ai`, `zeta_behaviors` and `zeta_attacks` compare them with the original by drawn requests, `zeta_in_play`, `zeta_climbs_in_play` and `zeta_attacks_in_play` are the game itself.
 
-So far it comes out of its Gamma's skin, goes after Samus over the floor, the walls and the ceiling, can be pulled down with the Grapple Beam, hurt and killed, and leaves its DNA. It doesn't attack: its bite, leap and fire aren't ported.
+So far it comes out of its Gamma's skin, goes after Samus over the floor, the walls and the ceiling, bites, leaps over her, can be struck back, pulled down with the Grapple Beam, hurt and killed, and leaves its DNA. Its fire isn't ported.
 
 ## How it comes
 
@@ -33,7 +33,7 @@ It also writes how many attacks it makes at least and at most before it leaves a
 
 ## How it goes there
 
-These are nodes of its tree. The tree asks what it is on and what it was on before (0x298ED8), how many attacks it made there (0x29C444), and for how long it made none (0x29C844). Without its attacks the last of these decides: after four seconds on the floor without one it leaves.
+These are nodes of its tree. The tree asks what it is on and what it was on before (0x298ED8), how many attacks it made there (0x29C444), and for how long it made none (0x29C844). After four seconds on the floor without an attack it leaves too.
 
 - **To a wall and onto it** (0x28E678). It runs away from Samus, to the wall on that side. The place where it leaves the floor is reckoned from how far its action "runground2wall" will carry it, so that it ends 101 from the wall. If it looked the other way, was not to attack on the way, and has at least 300 to go, it plays "turn2run" first. From the ceiling the same leads down onto a wall ("runceiling2wall").
 - **Off the wall** (0x291F38): with its head up to the ceiling, with its head down to the floor. A small push in the first fifth of a second evens out what the action alone would miss by.
@@ -41,6 +41,24 @@ These are nodes of its tree. The tree asks what it is on and what it was on befo
 - **No going back:** while one of the actions on a wall plays, the tree can't take it away from it (0x28E08C, 0x291E68, 0x28C894).
 - **When she isn't in its arena** it comes down and waits at the end that is farther from her, 600 from the wall, and looks into the arena (0x292D18).
 - **Along the ceiling** (0x29B7A4) it goes to a place by chance: not nearer to the ends than 600, and not within 200 of itself.
+
+## Its bite and its leap
+
+Each attack says on which surfaces it may begin, and whether it counts among those after which it leaves the surface (0x5A00B0, 0x2FBB8C). These two are for the floor, and need Samus on the ground, not hanging.
+
+**She is within its reach** (0x5A0280) when what she stands on is less than 500 above the arena's floor, or when she is in the air for less than three seconds and neither in a Space Jump's spin nor hanging. Only the bite asks for that.
+
+**The bite,** "BITE", with her up to 400 away. It warns with one of three actions: "attackbiteinit", a longer and a shorter one, but never the same as the last time (0x5BF2C0), as a Gamma does with its sting. Then "attackbite" takes 160 of her energy (tried).
+
+**She can strike it back** as it comes (tried): it goes into "attacksynchrofail", and a shot of hers then begins the hold "grabsamuszeta", in which she fires at it. An event of that action takes both to the middle of the arena, so that the scene has room ([smart-objects.md](smart-objects.md)). At its end the Zeta means to go to the ceiling.
+
+**The leap,** "JUMP", with her 600 to 700 away (0x5AB528). It begins only if
+
+- she doesn't move away from it,
+- it has more than 1,400 before it in its arena,
+- on its own side of her the arena goes on for 700 and half its width more.
+
+It harms her only by its touch, and doesn't count among its attacks there. As it comes down (0x2E38D4) it either turns to her ("jumpturn") or runs on and leaves the floor ("jump2run"). It runs on when she is still more than 100 before it, and by an even chance if it already made an attack on that surface. Both ways tried, the second with her put ahead of it as it leaps.
 
 ## When the Grapple Beam holds it
 
@@ -65,7 +83,7 @@ A hit counts by the kind of the collider that it touches (0x5C03C4, 0x2FF808): i
 
 ## What is missing
 
-- Its bite and leap; its fire. In that order in [area4.md](area4.md).
+- Its fire ([area4.md](area4.md)). On a wall and on the ceiling it has no other attack.
 - With its fire: what the hold does with its balls and its burst (in 0x2FC0C8, 0x2FEA48 and 0x2FF088), and the actions that it chooses by whether it is angry (0x5ACAA4).
 - As nothing exhausts it without its fire, the test of the hold in the game starts that action itself.
 - Tried only in the test beside the original, not in the game: the jump back.
