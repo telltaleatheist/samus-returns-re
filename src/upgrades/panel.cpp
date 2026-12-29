@@ -20,13 +20,13 @@ void Panel::add(float x, float y, float width, float height, const SpriteFrame& 
     for (const int each : {0, 1, 2, 2, 1, 3}) indices_.push_back(static_cast<uint16_t>(first + each));
 }
 
-void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bool only_its_alpha) {
+void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bool only_its_alpha, bool is_light) {
     if (indices_.empty()) return;
     gfx::DrawSettings s = {};
     s.changed = ~0u;
     s.program = "shader_hud_ctr";
     s.viewport = {uint32_t(at_.x), uint32_t(height - at_.y - at_.height), uint32_t(at_.width), uint32_t(at_.height)};
-    s.blend = {0, 0, 6, 1, 7, 7, {}};                            // by its alpha
+    s.blend = {0, 0, 6, 1, uint8_t(is_light ? 1 : 7), 7, {}};    // by its alpha
     s.alpha_test.compare = 1;
     s.depth = {false, false, 1, 15};
     s.target_writes = {true, false, false};
@@ -50,9 +50,9 @@ void Panel::draw(gfx::Renderer& renderer, const Texture* texture, int height, bo
 }
 
 void Panel::draw_text(gfx::Renderer& renderer, const text::Font& font, int height) {
-    draw(renderer, font.texture(), height, true);
+    draw(renderer, font.texture(), height, true, false);
     std::swap(indices_, of_pictures_);
-    draw(renderer, font.texture(), height, false);
+    draw(renderer, font.texture(), height, false, false);
     std::swap(indices_, of_pictures_);
 }
 

@@ -145,6 +145,16 @@ class Minimap {
     void lock(bool locked) { m_is_locked = locked; }           // it stays where it is. @ 0x00508660, 0x0050885C
     void follow_camera(float seconds);                         // it shows where the camera is, once it has gone there. @ 0x0051053C
     void go_back_to_her(float seconds);                        // @ 0x00510704
+    void show_seal(const StringId& seal);                      // it goes to that one's square in two seconds, and stays there. @ 0x0051002C
+    void show_square(int32_t column, int32_t row);             // in 0x0051002C
+    // Where it looks: as her mark's place, of the square in its middle. Hers, but while it shows the camera or a square. Of 0x00506F30
+    Vector2 looks_at() const;
+    // Where her mark is: it stays there while the map goes back to her, when m_last_column is nowhere.
+    int32_t her_column() const { return m_last_column == kNowhere ? m_mark_column : m_last_column; }
+    int32_t her_row() const { return m_last_row == kNowhere ? m_mark_row : m_last_row; }
+
+    // The square of the seal that she has enough DNA for flashes, until the map is put away. Whether that begins now. @ 0x0016B914
+    bool flash_seal();
 
     // The legend: which signs she knows.
     static void know(const StringId& sign, bool known, bool if_it_was_seen = false, bool if_it_was_used = false);   // @ 0x001E472C
@@ -162,6 +172,13 @@ class Minimap {
     void station_has_changed(const StringId& name);   // a Teleport Station is switched on. In 0x003FACBC
 
     String m_group{""};                                        // +0x134
+    Vector2 m_middle{0, 0};                                    // +0x190, where it looks while it isn't at her
+    Vector2 m_goes_to{0, 0};                                   // +0x198, and where to, or as it goes back where from
+    int32_t m_mark_column = kNowhere;                          // ours alone: where her mark was as the map began to go back
+    int32_t m_mark_row = kNowhere;                             // ours alone: the same, its row
+    float m_flashes_for = -1;                                  // +0x208, in seconds; below 0: nothing does
+    const MinimapSquare* m_flashing = nullptr;                 // ours alone: whose first sign it is about. The original keeps that one's place, +0x20C
+    // +0x214 not kept, 2 bytes: that a husk's flash ends, and that it is a seal's
     const MinimapSquare* m_last = nullptr;                     // +0x184, where she was
     int32_t m_last_column = kNowhere;                          // +0x188
     int32_t m_last_row = kNowhere;                             // +0x18C
@@ -169,10 +186,13 @@ class Minimap {
     MinimapScenario* m_shown = nullptr;                        // +0x1D8
     bool m_jumps = false;                                      // +0x229, she was put somewhere: what lies between isn't seen
     bool m_follows_camera = false;                             // +0x22A
-    // +0x22B not kept, 9 bytes: that it shows a square for the HUD
+    bool m_shows_square = false;                               // +0x22B, for the HUD
+    int32_t m_square_column = 0;                               // +0x22C
+    int32_t m_square_row = 0;                                  // +0x230
     bool m_is_locked = false;                                  // +0x274
     EntityHandle m_instead;                                    // +0x278, whom it shows in her place for one step
-    float m_moves_for = 0;                                     // +0x284, in seconds
+    float m_moves_for = 0;                                     // +0x284, in seconds, of which two pass in one
+    float m_moves_by = 0;                                      // +0x288, 1 through how long all of the way takes
     bool m_stays_there = false;                                // +0x28C, with the camera
     bool m_first_poison = false;                               // +0x2B4, squares that look 4 are poisoned
     bool m_second_poison = false;                              // +0x2B5, and those that look 8

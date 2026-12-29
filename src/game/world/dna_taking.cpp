@@ -468,7 +468,7 @@ void CADNScannerUserComponent::happened(int16_t kind) {
         static const StringId kGame("GAME"), kSeal("CurrentDNAMechID");
         String seal("");
         if (!g_game || !g_game->m_board.get(kGame.hash(), kSeal, &seal) || !*seal.c_str()) return;
-        if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->say_enough_dna();   // FIX (A): without the menu the original writes through null
+        if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->say_enough_dna(StringId(seal.c_str()));   // FIX (A): without the menu the original writes through null
         return;
     }
     if (kind != 43) return;

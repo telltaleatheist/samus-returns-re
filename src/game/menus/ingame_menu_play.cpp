@@ -98,9 +98,9 @@ void CIngameMenu::step_message(float seconds) {
     m_message.step_buttons(seconds);
 }
 
-// Left out: that the panels are locked meanwhile, but for the map (0x00480BD8), and what the map shows: it goes to the seal's square (0x0051002C), which flashes (0x0016B914), and
-// back to her (0x00510704).
-void CIngameMenu::say_enough_dna() {
+// Left out: that the lower screen's other panels are locked meanwhile (0x00480BD8), which ours doesn't have.
+void CIngameMenu::say_enough_dna(const StringId& seal) {
+    m_minimap.show_seal(seal);
     m_enough_step = 4;
     m_enough_seconds = 7;
 }
@@ -110,7 +110,10 @@ void CIngameMenu::step_enough_dna(float seconds) {
     if (m_enough_step < 1) return;
     m_enough_seconds -= seconds;
     constexpr float kUntil[] = {0, 2, 4.5f, 5};      // the map is back, it goes back, the square flashes, the map is there
-    if (!(m_enough_seconds < kUntil[m_enough_step - 1]) || --m_enough_step > 0) return;
+    if (!(m_enough_seconds < kUntil[m_enough_step - 1]) || --m_enough_step > 2) return;
+    if (m_enough_step == 2 && m_minimap.flash_seal()) play_menu_sound("gui/hud_eggfound.wav");   // @ 0x0018C940
+    if (m_enough_step == 1) m_minimap.go_back_to_her(1);
+    if (m_enough_step > 0) return;
     CEntity* const samus = game_entities().m_player.get();
     if (auto* const takes = samus ? dna_taking_of(*samus) : nullptr) takes->let_go();
 }

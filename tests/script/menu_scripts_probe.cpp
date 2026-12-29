@@ -1300,7 +1300,7 @@ int main() {
             take_guns(part);
         } else if (what == "hud_enough") {
             hers_for_dna().m_goes_in = 0;
-            ingame_menu(ingame).say_enough_dna();
+            ingame_menu(ingame).say_enough_dna(StringId("LE_Seal"));
         } else if (what == "hud_cutscene") {
             const StringId name = abilities_class.name;
             abilities_class.name = StringId();       // the part isn't told: it is there for its one state alone

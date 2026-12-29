@@ -53,7 +53,7 @@ Known known_of(const Minimap& map, const StationChoice::Station* station) {
     for (int32_t row = 0; row < its.m_data.m_rows; ++row)
         for (int32_t column = 0; column < its.m_data.m_columns; ++column)
             if (const MinimapCell& cell = *its.cell(column, row); cell.m_square && cell.m_state & 3) add(column, row);
-    if (map.m_last_column >= 0 && is_hers(map)) add(map.m_last_column, map.m_last_row);
+    if (map.her_column() >= 0 && is_hers(map)) add(map.her_column(), map.her_row());
     if (station) add(station->column, station->row);
     return known;
 }
@@ -76,13 +76,13 @@ float middle_of(float from, float to, float place, float at) {
 bool plays() {
     if (!g_game || !g_game->m_mode || g_game->m_mode->m_name != "INGAME" || g_game->m_scenario_is_loading || cutscene_is_playing()) return false;
     const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
-    return menu && menu->m_state == CIngameMenu::kPlay && !menu->m_is_changing && !menu->m_message.m_is_open && g_minimap && g_minimap->m_shown && g_minimap->m_last_column >= 0;
+    return menu && menu->m_state == CIngameMenu::kPlay && !menu->m_is_changing && !menu->m_message.m_is_open && g_minimap && g_minimap->m_shown && g_minimap->her_column() >= 0;
 }
 
 bool is_paused_by_start() {
     if (!g_game || !g_game->m_mode || g_game->m_mode->m_name != "MAP_MENU") return false;
     const auto* const menu = static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get());
-    return menu && menu->m_state == CIngameMenu::kPause && !menu->m_is_changing && g_minimap && g_minimap->m_shown && g_minimap->m_last_column >= 0;
+    return menu && menu->m_state == CIngameMenu::kPause && !menu->m_is_changing && g_minimap && g_minimap->m_shown && g_minimap->her_column() >= 0;
 }
 
 bool is_black(const ScreenFade& fade) {
@@ -105,6 +105,17 @@ bool is_at_station() {
 bool is_led(const CEntity& her) {
     const auto* const input = static_cast<const CInputComponent*>(her.way(Way::kInput));
     return !input || input->m_ignores_all || (input->m_is_deaf && is_at_station());
+}
+
+// It is said that the next seal has enough DNA: the map goes to its square and back, while she stands still.
+bool shows_seal() { return static_cast<const CIngameMenu*>(g_game->m_menu_of_play.get())->m_enough_step > 0; }
+
+// Which place of the map, in squares, the small one has in its middle.
+Vector2 small_middle(const Minimap& map) {
+    const MinimapData& data = map.m_shown->m_data;
+    if (!map.m_follows_camera && !map.m_shows_square) return {float(map.her_column()) + 0.5f, float(data.m_rows - map.her_row()) - 0.5f};
+    const Vector2 at = map.looks_at(), first = her_mark_place(data, 0, 0);
+    return {(at.x - first.x) / kMapSquare.x + 0.5f, (at.y - first.y) / kMapSquare.y + float(data.m_rows) - 0.5f};
 }
 
 }  // namespace
@@ -137,7 +148,7 @@ void MapView::step(bool pressed, bool cancelled, const PadSample& pad) {
     const bool there = plays() && her, black = there && view_is_black();
     goes_through_door_ = there && (goes_into_dark_door() || (goes_through_door_ && black));
     const bool free = there && !goes_through_door_ && !black && !is_led(*her);
-    shows_small_ = settings_.small && (free || goes_through_door_);
+    shows_small_ = settings_.small && (free || goes_through_door_ || (there && !black && shows_seal()));
     shows_in_pause_ = is_paused_by_start();
     const bool pins_asked = std::exchange(pins_asked_, false) && shows_in_pause_;
     if (is_open_) {
@@ -207,7 +218,7 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
         at = {0, 0, part_of(view.width, settings_.small_width), part_of(view.height, settings_.small_height)};
         at.x = view.x + view.width - at.width - part_of(view.width, settings_.small_across), at.y = view.y + part_of(view.height, settings_.small_down);
         square = float(view.height) / kOriginalHeight * 10 * float(settings_.small_zoom) / 100;
-        middle = {float(g_minimap->m_last_column) + 0.5f, float(data.m_rows - g_minimap->m_last_row) - 0.5f};
+        middle = small_middle(*g_minimap);
         solid = settings_.small_ground;
         stays = 1 - gives_way_.share() * (1 - float(settings_.small_behind) / 100);
     }
@@ -217,14 +228,15 @@ void MapView::draw(gfx::Renderer& renderer, const ViewRect& view, int height) co
 
     const bool hers = is_hers(*g_minimap);
     draw_ground(renderer, at, float(solid) / 100 * stays, height);
-    Panel map(at);
+    Panel map(at), light(at);
     for (const MapPicture& each : map_pictures(*g_minimap, seconds_)) {
         if (each.m_is_her && !hers) continue;
         Color color = each.m_color;
         if (!each.m_is_her) color.a *= stays;
-        map.add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
+        (each.m_is_light ? light : map).add(left + each.m_place.x / kMapSquare.x * square, top + each.m_place.y / kMapSquare.y * square, each.m_size.x / kMapSquare.x * square, each.m_size.y / kMapSquare.y * square, each.m_part, color);
     }
     map.draw(renderer, texture, height);
+    light.draw(renderer, texture, height, true);
     if (choice_.is_open() && !choice_.stations().empty()) {
         const StationChoice::Station& its = choice_.chosen();
         const float light = 0.5f + 0.5f * std::fabs(std::fmod(seconds_, 1.0f) * 2 - 1), line = std::max(2.0f, std::round(square / 8)), side = square + 4 * line;

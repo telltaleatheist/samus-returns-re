@@ -10,7 +10,9 @@
 #include "game/camera/camera_controller.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/math/ease.h"
 #include "game/menus/world_map_areas.h"
+#include "game/minimap/minimap_drawing.h"
 #include "game/world/ball_movement.h"
 #include "game/world/entity_lists.h"
 
@@ -44,11 +46,14 @@ void Minimap::show(const String& group, const StringId& level, const OpenFile& o
     keep_as_known(its->m_data.m_name, its->m_data.m_levels[0]);
     find_poison(nullptr);
     its->make_pictures();
+    flash_seal();
 }
 
 void Minimap::put_away() {
     if (m_shown) m_shown->end_lights(), m_wave_is_on = false, keep(g_game->m_board);
     m_shown = nullptr;
+    m_flashes_for = -1, m_flashing = nullptr;
+    m_mark_column = m_mark_row = kNowhere;
 }
 
 void Minimap::keep(Blackboard& board) {
@@ -105,16 +110,38 @@ void Minimap::stop_wave_clock() {
 void Minimap::follow_camera(float seconds) {
     m_follows_camera = m_stays_there = true;
     m_moves_for = seconds;
+    m_moves_by = crt::canonical(1 / seconds);
+}
+
+// FIX (A): for a seal that this map doesn't have the original reads through null. Left out: that the touch lets go of the map (0x00449CF8).
+void Minimap::show_seal(const StringId& seal) {
+    if (const MinimapCell* const its = m_shown ? m_shown->cell_with(MinimapSign::kSeal, seal) : nullptr) show_square(its->m_square->m_column, its->m_square->m_row);
+}
+
+void Minimap::show_square(int32_t column, int32_t row) {
+    m_shows_square = m_stays_there = true;
+    m_moves_for = m_moves_by = 1;
+    m_square_column = column, m_square_row = row;
+}
+
+Vector2 Minimap::looks_at() const {
+    if (m_moves_by > 0 && (m_follows_camera || m_shows_square)) return m_middle;
+    return m_shown ? her_mark_place(m_shown->m_data, her_column(), her_row()) : Vector2{0, 0};
 }
 
 void Minimap::go_back_to_her(float seconds) {
+    m_mark_column = her_column(), m_mark_row = her_row();
     m_last = nullptr;
     m_last_column = m_last_row = kNowhere;
     m_stays_there = false;
     m_moves_for = seconds;
+    m_moves_by = crt::canonical(1 / seconds);
+    m_goes_to = m_middle;
 }
 
+// In time, whether it is locked or not. @ 0x0018F484, less the end of a husk's
 void Minimap::step(float seconds, uint32_t level) {
+    if (m_flashes_for >= 0) m_flashes_for = crt::canonical(m_flashes_for + seconds);
     if ((m_is_locked && !m_instead.get()) || !g_game || g_game->m_request.m_asked) return;
     if (const CEntity* const player = game_entities().m_player.get()) look_around(*player, seconds, level);
     m_instead = EntityHandle();
@@ -150,7 +177,15 @@ void Minimap::see_corner(int32_t column, int32_t row) {
         m_shown->set_seen(*over, true);
 }
 
-// Left out: a square that the HUD has it show (0x0051002C, 0x0051019C), the radar, which hears of a new square (0x001F4978), and how it moves there.
+namespace {
+Vector2 between(const Vector2& a, const Vector2& b, float share) {   // @ 0x001B2750
+    if (share >= 1) return b;
+    const float rest = crt::canonical(1 - share);
+    return {crt::canonical(crt::canonical(a.x * rest) + crt::canonical(b.x * share)), crt::canonical(crt::canonical(a.y * rest) + crt::canonical(b.y * share))};
+}
+}  // namespace
+
+// Left out: a husk's square, which the HUD has it show as well (0x0051019C), and the radar, which hears of a new square (0x001F4978).
 void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) {
     if (!m_shown || level == StringId().hash() || std::ranges::none_of(m_shown->m_data.m_levels, [&](const StringId& each) { return each.hash() == level; })) return;
     constexpr float kStands = 0x1.529fb2p+6f, kAbove = 100.0f;   // 84.656
@@ -158,6 +193,7 @@ void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) 
     const CComponent* const movement = player.way(Way::kMovement);
     if (!movement || !is_a(*movement, &CMorphBallMovement::s_class)) place.y -= kStands;   // FIX (A): without a movement the original reads through null
     const CEntity* const instead = m_instead.get();
+    const bool is_elsewhere = m_follows_camera || m_shows_square;
     if (m_follows_camera) {
         const CCameraComponent* const camera = game_camera(game_entities());
         const CCameraCtrl* const first = camera ? camera->first() : nullptr;
@@ -169,7 +205,8 @@ void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) 
     const MinimapData& map = m_shown->m_data;
     const Vector2& offset = map.m_offsets[m_shown->m_level];
     int32_t column = kNowhere, row = kNowhere;
-    map.find({place.x + offset.x * map.m_square_size.x, place.y + offset.y * map.m_square_size.y}, m_shown->m_level, m_last, m_last_column, m_last_row, column, row);
+    if (m_shows_square) column = m_square_column, row = m_square_row;
+    else map.find({place.x + offset.x * map.m_square_size.x, place.y + offset.y * map.m_square_size.y}, m_shown->m_level, m_last, m_last_column, m_last_row, column, row);
     const auto is_there = [&](int32_t at_column, int32_t at_row) {
         const MinimapCell* const cell = m_shown->cell(at_column, at_row);
         return cell && cell->m_square;
@@ -187,22 +224,28 @@ void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) 
         else
             return;
     }
-    if (!m_follows_camera && !instead && m_last_column != kNowhere && m_last_row != kNowhere && !m_jumps) {
+    if (!is_elsewhere && !instead && m_last_column != kNowhere && m_last_row != kNowhere && !m_jumps) {
         see_between(column, row);
         see_corner(column, row);
     }
     m_jumps = false;
-    if (!m_follows_camera && (column != m_last_column || row != m_last_row)) {
-        move_wave(column, row);
+    if (column != m_last_column || row != m_last_row) move_wave(column, row);
+    if (!is_elsewhere && (column != m_last_column || row != m_last_row)) {
         m_last_column = column, m_last_row = row;
+        m_mark_column = m_mark_row = kNowhere;
         m_last = map.square(column, row);
     }
-    see(column, row);
-    if (!m_follows_camera) return;
-    if (m_moves_for > 0)
-        m_moves_for -= seconds * 0.5f;
-    else if (!m_stays_there)
-        m_follows_camera = false;
+    if (!m_shows_square) see(column, row);
+    if (!is_elsewhere) return;
+    if (m_stays_there) m_goes_to = her_mark_place(map, column, row);
+    if (m_moves_for > 0) {
+        const Vector2 hers = her_column() == kNowhere ? m_goes_to : her_mark_place(map, her_column(), her_row());   // FIX (A): without her the original has the mark wherever it was
+        const Vector2 &to = m_stays_there ? m_goes_to : hers, &from = m_stays_there ? hers : m_goes_to;
+        m_moves_for = crt::canonical(m_moves_for - crt::canonical(seconds * 0.5f));
+        m_middle = m_moves_for > 0 ? between(to, from, ease(crt::canonical(m_moves_for * m_moves_by))) : to;
+    } else if (!m_stays_there) {
+        m_follows_camera = m_shows_square = false;
+    }
 }
 
 }  // namespace msr::game

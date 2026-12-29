@@ -1,6 +1,7 @@
 // The game itself, without a window, with the end of the first Metroid. Samus comes past where the checkpoint before it is prepared and to its introduction, and the fight begins. She dies in it: she is back at
 // the start point before it, and it begins again. Then missiles take all its life: it dies, and its DNA comes out, flies to her and is hers. Until then she can neither act nor be hurt; then it is counted.
-// Run with "enough", she has one DNA before, and the seal wants two: she waits until the HUD has said that it is enough, and can act again.
+// Run with "enough", she has one DNA before, and the seal wants two: she waits until the HUD has said that it is enough, and can act again. Meanwhile the small map goes to the seal's square, which
+// flashes from then on, and back to her. From a save it flashes at once.
 // Run with "near", she is near it as it dies, and the test ends with its DNA. Else: it gets dark, she is shown the seal, and the checkpoint is kept. The door opens, where it was made knows that it is dead, and the level's part around it changes as its script says. It stays dead, and its DNA hers, after a save and Continue.
 #include <algorithm>
 #include <cmath>
@@ -22,6 +23,8 @@
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
 #include "game/world/scenario.h"
+#include "game/minimap/minimap_drawing.h"
+#include "upgrades/map_view.h"
 
 namespace {
 
@@ -161,6 +164,13 @@ float had() { return has_another ? 1 : 0; }
 uint32_t died = 0;
 Vector3 fell, thrown;
 
+const Part kSaves{"a save", 200, [](uint32_t since) {
+    if (!since) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved");
+    if (since < 60) return false;
+    check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "and goes on from its files");
+    return true;
+}};
+
 const Part kParts[] = {
     {"the fight begins", 400, [](uint32_t since) { return begins_fight(since, "first"); }},
     {"she dies in it", 400, [](uint32_t since) {
@@ -189,6 +199,7 @@ const Part kParts[] = {
             g_game->m_board.set(game, StringId("CurrentDNAMechScenario"), String("s000_surface"));
             g_game->m_board.set(game, StringId("CurrentDNAMechMax"), 2);
             static_cast<CInventoryComponent*>(her().ways[size_t(Way::kInventory)])->add(StringId("ITEM_ADN"), 1);
+            g_minimap->seal_has_changed();
         }
         if (since == 25 && is_near_it) stands_at(her(), it.at().x - 100, -9900);     // near it, wherever its flight has brought it
         if (since == 20) shoot_door();
@@ -283,14 +294,32 @@ const Part kParts[] = {
         check(setup_there() == "PostAlpha_001", "where its script asks, that part changes");
         return true;
     }},
-    {"a save", 200, [](uint32_t since) {
-        if (!since) check(g_game->save(String("AProbe"), String("StartPoint0"), true, {}), "the game is saved");
-        if (since < 60) return false;
-        check(g_game->read_profile_file(String("profile0"), true) && g_game->go_on_from_save(), "and goes on from its files");
-        return true;
-    }},
+    kSaves,
     {"after Continue", 300, [](uint32_t since) { return since < 100 ? false : finds_it_dead(since - 100, "after Continue"); }},
 };
+// The small map alone, as it lies over a view of that size.
+void save_map(const std::string& name) {
+    if (!pictures) return;
+    constexpr int kWide = 1280, kHigh = 720;
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(kWide, kHigh);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        g_map_view->draw(renderer, {0, 0, kWide, kHigh}, kHigh);
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
+}
+
+// Where the map looks, and how far that is from her mark, in squares.
+Vector2 squares_away() {
+    const Vector2 at = g_minimap->looks_at(), hers = her_mark_place(g_minimap->m_shown->m_data, g_minimap->her_column(), g_minimap->her_row());
+    return {(at.x - hers.x) / kMapSquare.x, (hers.y - at.y) / kMapSquare.y};
+}
 
 // Only in the third run: she stands and looks at the camera until the HUD has said that it is enough, 7 seconds long, and then can act again.
 const Part kEnough{"she has enough for the seal", 600, [](uint32_t since) {
@@ -301,12 +330,41 @@ const Part kEnough{"she has enough for the seal", 600, [](uint32_t since) {
     if (says && !said_from) said_from = since;
     if (!says && said_from && !said_to) said_to = since;
     if (since == 120) save("dna_enough");
+    static bool shows = true, mark_stays = true;
+    static uint32_t there_from = 0, there_to = 0, back = 0, flashes_from = 0, sounds = 0;
+    static const int32_t column = g_minimap->her_column(), row = g_minimap->her_row();
+    static const MinimapCell* const seal = g_minimap->m_shown->cell_with(MinimapSign::kSeal, StringId("LE_ChozoUnlockAreaDNA"));
+    if (!since) check(seal && g_minimap->m_flashes_for < 0, "the map has the seal, and nothing flashes there yet");
+    if (said_from && seal) {
+        const uint32_t at = since - said_from;
+        const Vector2 away = squares_away(), to{float(seal->m_square->m_column - column), float(seal->m_square->m_row - row)};
+        const bool is_there = std::hypot(away.x - to.x, away.y - to.y) < 0.01f, is_hers = std::hypot(away.x, away.y) < 0.01f;
+        if (at == 1) std::printf("  the seal is %.0f across and %.0f up from her on the map\n", double(to.x), double(to.y));
+        shows &= !says || at < 2 || g_map_view->shows_small(), mark_stays &= g_minimap->her_column() == column && g_minimap->her_row() == row;
+        if (is_there && !there_from) there_from = at;
+        if (is_there) there_to = at;
+        if (is_hers && there_to && !back) back = at;
+        if (g_minimap->m_flashes_for >= 0 && !flashes_from) flashes_from = at;
+        if (at % 12 == 0 && at < 240) save_map("map_" + std::to_string(1000 + at));
+    }
     if (takes().m_state != Taking::kIdle) return held &= is_ignored(), false;
     static uint32_t idle = 0;
     if (++idle < 10) return false;                   // she can act a tenth of a second later
     std::printf("  the HUD says so from step %u to %u, she is free at %u\n", said_from, said_to, since);
     check(said_from && said_to >= said_from + 208 && said_to <= said_from + 212, "the HUD says so for 7 seconds");
     check(held && !is_ignored() && !dna_camera_plays(), "until then she can't act; then she can, and the usual camera is back");
+    std::printf("  the map is at the seal from step %u to %u, and at her again at %u; it flashes from %u\n", there_from, there_to, back, flashes_from);
+    check(shows && mark_stays, "the small map is there meanwhile, and her mark stays in her square");
+    check(there_from >= 58 && there_from <= 62 && there_to >= 149 && there_to <= 153 && back >= said_to - said_from - 2 && back <= said_to - said_from + 2, "it goes to the seal in two seconds, and in the last two back to her");
+    check(flashes_from >= 74 && flashes_from <= 78 && g_minimap->m_flashes_for >= 0, "the seal flashes from a moment later on, and goes on so");
+    return true;
+}};
+
+const Part kFlashesAgain{"the seal after Continue", 300, [](uint32_t since) {
+    if (since < 100 || !g_minimap->m_shown) return false;
+    std::printf("  it has flashed for %.1f seconds\n", double(g_minimap->m_flashes_for));
+    check(g_minimap->m_flashes_for > 0 && !play_menu()->m_enough_step && std::hypot(squares_away().x, squares_away().y) < 0.01f, "it flashes again, and the map stays with her");
+    save_map("map_after_continue");
     return true;
 }};
 
@@ -323,8 +381,8 @@ void at_step(uint32_t frame) {
     static size_t now = 0;
     static uint32_t began = kPut;
     keeper.told.clear();
-    if (frame < kPut || !game_entities().m_player.get() || now == (has_another ? 7 : is_near_it ? 6 : std::size(kParts))) return;
-    const Part& part = has_another && now == 6 ? kEnough : kParts[now];
+    if (frame < kPut || !game_entities().m_player.get() || now == (has_another ? 9 : is_near_it ? 6 : std::size(kParts))) return;
+    const Part& part = !has_another || now < 6 ? kParts[now] : now == 6 ? kEnough : now == 7 ? kSaves : kFlashesAgain;
     const bool late = frame - began >= part.most;
     if (late) check(false, std::string(part.name) + ": it takes too long");
     const bool over = late || part.step(frame - began);
@@ -337,7 +395,7 @@ void at_step(uint32_t frame) {
 
 int main(int count, char** arguments) {
     has_another = count > 1 && std::string_view(arguments[1]) == "enough";
-    if (has_another) return play(2000, 36);
+    if (has_another) return play(2400, 43);
     is_near_it = count > 1;                          // it ends as the DNA is hers: what follows is the same
     return is_near_it ? play(1100, 33) : play(1900, 55);
 }

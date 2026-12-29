@@ -18,6 +18,7 @@ struct MapPicture {
     SpriteFrame m_part;         // of the texture
     Color m_color{1, 1, 1, 1};
     bool m_is_her = false;      // ours alone: the mark of where she is
+    bool m_is_light = false;    // it is added to what is below
 };
 
 inline constexpr const char* kMapTexture = "gui/textures/texturehud.bctex";
@@ -39,13 +40,17 @@ Color sign_color(const MinimapSquare& square, const MinimapSign& sign, const Col
 // Her own mark's, which comes and goes. In 0x00511B24
 Color her_mark_color(float seconds);
 Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row);   // in 0x00506F30
+// What flashes about a seal: larger and fainter, and then from the start, by its seconds. In 0x0018F484
+Color flash_color(float seconds);
+Vector2 flash_size(float seconds);
+Vector2 flash_place(const Vector2& of_sign, const Vector2& size);
 // One of the player's pins, by its kind: half a square above its own, for its tip to be in the middle. @ 0x0018D000
 Color pin_color(uint8_t kind);
 Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row);
 inline constexpr Vector2 kPinSize{0.03125f, 0x1.5553fp-5f};
 inline constexpr const char* kPinPicture = "Marker_A";       // 0x00707BE8
 
-// All of the map that is shown, without the flashes about something that was found. `seconds` moves her mark. Empty
+// All of the map that is shown, without the flashes about a husk or a Metroid. `seconds` moves her mark. Empty
 // without a map. @ 0x0016A454, 0x0016A700, 0x0016A954
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds);
 

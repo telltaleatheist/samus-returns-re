@@ -544,6 +544,24 @@ void Minimap::seal_has_changed() {
     if (MinimapCell* const its = m_shown->cell_with(MinimapSign::kSeal, seal)) m_shown->see_or_update(*its);
 }
 
+// The sign that it goes by is the square's first, whichever that is, and nothing comes of it if that one is another level's than the seal.
+bool Minimap::flash_seal() {
+    if (!m_shown || m_flashes_for >= 0) return false;
+    const std::string seal = text_in("GAME", "CurrentDNAMechID");
+    const MinimapCell* const its = seal.empty() ? nullptr : m_shown->cell_with(MinimapSign::kSeal, StringId(seal.c_str()));
+    if (!its) return false;
+    const StringId level(text_in("GAME", "CurrentDNAMechScenario").c_str());
+    const MinimapSign& sign = its->m_square->m_signs.front();
+    if (!(sign.m_level == level) || !sign.m_has_picture) return false;   // FIX (A): without a picture the original reads through null
+    const CEntity* const player = game_entities().m_player.get();
+    const auto* const items = player ? static_cast<const CInventoryComponent*>(player->way(Way::kInventory)) : nullptr;
+    const int32_t has = items ? static_cast<int32_t>(items->amount(StringId("ITEM_ADN"))) : 0;   // FIX (A): the original reads through null without them
+    if (has + kept_number(level, StringId(of_entity(seal, "_usedDNA").c_str()), 0) < kept_number(StringId("GAME"), StringId("CurrentDNAMechMax"), 0)) return false;
+    m_flashes_for = 0;
+    m_flashing = its->m_square;
+    return true;
+}
+
 void Minimap::station_has_changed(const StringId& name) {
     if (MinimapCell* const its = m_shown ? m_shown->cell_with(MinimapSign::kTeleporter, name) : nullptr) m_shown->see_or_update(*its);
 }

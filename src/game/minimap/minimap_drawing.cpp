@@ -152,6 +152,27 @@ Vector2 her_mark_place(const MinimapData& map, int32_t column, int32_t row) {
     return {canonical(kMapSquare.x * static_cast<float>(column) - kMapSquare.x), canonical(kMapSquare.y * static_cast<float>(map.m_rows - row - 1) - kMapSquare.y)};
 }
 
+namespace {
+float of_flash(float seconds) {
+    const float at = canonical(seconds * 1.5f);
+    return canonical(at - std::floor(at));
+}
+}  // namespace
+
+Color flash_color(float seconds) { return {1, 1, 1, canonical(1 - of_flash(seconds))}; }   // from 0x00797E70 to 0x00797E80
+
+Vector2 flash_size(float seconds) {
+    constexpr float kSmall = 0.3f, kLarge = 0.7f, kSteps = 20, kStep = 0.05f;             // @ 0x00755E80, 0x00755E88
+    const float rest = canonical(of_flash(seconds) - 1), to = canonical(1 + canonical(canonical(rest * rest) * rest));   // the curve 0x001B2734
+    const float scale = to >= 1 ? kLarge : canonical(canonical(kSmall * canonical(1 - to)) + canonical(kLarge * to));
+    const float whole = canonical(std::floor(canonical(scale * kSteps)) * kStep);
+    return {canonical(0.125f * whole), canonical(0.166666f * whole)};
+}
+
+Vector2 flash_place(const Vector2& of_sign, const Vector2& size) {
+    return {canonical(canonical(of_sign.x + 0.0125f) - canonical(size.x * 0.5f)), canonical(canonical(of_sign.y + 0.016666f) - canonical(size.y * 0.5f))};   // @ 0x00755E90
+}
+
 Color pin_color(uint8_t kind) {
     switch (kind) {                                          // @ 0x00794C14 to 0x00794C54
         case 0x81: return {1, 0.33f, 0.33f, 1};
@@ -168,7 +189,7 @@ Vector2 pin_place(const MinimapData& map, int32_t column, int32_t row) {
 }
 
 std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
-    static const StringId kNoWays("secret0000"), kHerMark("playericon");
+    static const StringId kNoWays("secret0000"), kHerMark("playericon"), kFlash("DNAHighlight");
     std::vector<MapPicture> layers[4];
     if (!map.m_shown) return {};
     MinimapScenario& its = *map.m_shown;
@@ -205,12 +226,18 @@ std::vector<MapPicture> map_pictures(const Minimap& map, float seconds) {
     if (const SpriteItem* const pin = item_of(kPin))
         for (size_t i = 0; i < MinimapScenario::kPins; ++i)
             if (its.m_pin_kinds[i] >= 0x80) layers[3].push_back({pin_place(its.m_data, its.m_pin_columns[i], its.m_pin_rows[i]), kPinSize, *pin->m_frames.begin(), pin_color(its.m_pin_kinds[i])});
-    if (map.m_last_column >= 0 && map.m_last_row >= 0)
+    if (map.her_column() >= 0 && map.her_row() >= 0)
         if (const SpriteItem* const mark = item_of(kHerMark)) {
             Color color = her_mark_color(seconds);
             color.a = std::clamp(color.a, 0.0f, 1.0f);
-            layers[3].push_back({her_mark_place(its.m_data, map.m_last_column, map.m_last_row), kHerMarkSize, *mark->m_frames.begin(), color, true});
+            layers[3].push_back({her_mark_place(its.m_data, map.her_column(), map.her_row()), kHerMarkSize, *mark->m_frames.begin(), color, true});
         }
+    if (const SpriteItem* const flash = map.m_flashes_for >= 0 ? item_of(kFlash) : nullptr) {
+        const MinimapSign& sign = map.m_flashing->m_signs.front();
+        const SpriteItem* const first = item_of(sign.m_placed_as);
+        const Vector2 size = flash_size(map.m_flashes_for);
+        layers[3].push_back({flash_place(sign_place(its.m_data, *map.m_flashing, sign, first ? size_of(*first) : kMapSquare), size), size, *flash->m_frames.begin(), flash_color(map.m_flashes_for), false, true});
+    }
     std::vector<MapPicture> all;
     for (const auto& layer : layers) all.insert(all.end(), layer.begin(), layer.end());
     return all;

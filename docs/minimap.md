@@ -56,6 +56,7 @@ Each step of the menus (0x506F30, thirty times a second) asks for the square of 
 
 - hers, less 84.656 in height, but for the ball; or
 - the camera's, while the map follows it (+0x22A), as the seal is shown; or
+- none, while the HUD has it show a square (+0x22B): it is that one (+0x22C, +0x230), and nothing comes to be seen by it; or
 - that of the elevator in which she comes into a level (+0x278), and 100 above it.
 
 While she is in the last square, its edges included, she stays in it, also where two overlap. Else the square is worked out from the place (0x1D8C18). If there is none, or she isn't in
@@ -63,6 +64,20 @@ it, as squares may be larger or smaller than usual, the eight around it are aske
 (0x1EC334). If none has her, the last one stays. If the grid has nothing there, her old column or her old row is tried with the new one of the other.
 
 The map stands still while it is locked (+0x274), as an elevator opens and until the ride is over, and while a level is asked for.
+
+## How it goes to a square and back
+
+As she has enough DNA for the seal, the HUD has the map show that one's square (0x51002C), a while later the seal flashes (0x16B914), and then it goes back to her (0x510704); [alpha.md](alpha.md), "Its DNA", has the times. The way there and the way back take
+twice as long as asked for, two seconds each, slowly at both ends (0x1E4B7C). It goes in the same way after the camera (0x51053C). Meanwhile her mark stays where it was. The square of the seal is the first that has a sign of its name (0x18DA68).
+
+What flashes (0x18F484) is a ring about the first sign of that square. It grows from 0.3 to 0.7 of its size, in steps of a twentieth, fades meanwhile, and begins anew three times in two seconds. It begins only if
+
+- the seal is of the same level as that sign, and
+- her DNA and what the seal has already are as much as it asks for.
+
+The same is asked, without the sound (0x18C940), whenever a map is shown (0x150980). So the seal flashes from Continue or an elevator on, too, until the map is put away (0x18F2D4). The only other thing that ends a flash (0x50FF9C) leaves a seal's alone.
+
+In ours the small map does all that ([map-view.md](map-view.md)), and the flash is on the whole one as well.
 
 ## What she sees
 
@@ -200,14 +215,14 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 
 | What | KB | Where |
 |---|---|---|
-| **How it moves** on the lower screen | 12 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
-| **What flashes** as a Metroid or a husk is found | 3 | 0x18F484, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
+| **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
+| **What flashes** as a Metroid or a husk is found | 2 | the end of 0x18F484, 0x50FF9C, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
 | **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
 | **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
-Also left out: a square that the HUD has the map show (+0x22B; 0x51002C, 0x51019C), the scripts' calls
+Also left out: the square of a husk, which the HUD has the map show as well (0x51019C), the scripts' calls
 `minimap.SetScenarioSelected` and `SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited` (0x245B90), the marks that lie on an ability's sign and go with it (0x1CEFCC, 0x1CF27C).
 The sign of the ball that Arachnus leaves is chosen when the camera of his death is done (0x37DBA8), in `src/game/world/arachnus.cpp`.
 
@@ -220,7 +235,7 @@ The sign of the ball that Arachnus leaves is chosen when the camera of his death
 - **`minimap_signs`:** about 180 made-up maps with a made-up blackboard and inventory, shown by both, and then all that can happen to their signs: squares seen and updated, doors, covers, items, blocks, seals, pools and the scripts. After each
   every sign, every way and the blackboard are compared. **`minimap_signs_real`:** the same with the nine maps of the player's dump.
 - **`minimap_drawing`**, **`minimap_drawing_real`:** the color and the picture of every square, the color of every way and sign, and where all of them are, on made-up maps and on the nine of the player's dump, in all states; and her mark's color and place
-  as time goes. The pictures' sizes are made up; with them the original works out the places itself.
+  as time goes. Then the map goes to a seal or after the camera and back, step by step, while she goes on: where it looks, her mark, and the flash with its size, its color and its place, and whether there is one. The pictures' sizes are made up; with them the original works out the places itself.
 - **`doors`** has what a door for a charged shot keeps for the map.
 - **`first_level`** counts the squares at the end of its way. That way, step by step, was once given to the original's 0x506F30, too: 11,229 steps, and the same squares after each. So were the 162 things of that way that change signs, with the blackboard of
   that moment: all signs were the same after each.

@@ -46,7 +46,7 @@ std::u16string of_ours(const std::string& key) { return g_map_words ? g_map_word
 void MapCursor::open(const MapSquares& known, const PadSample& pad) {
     list_.clear();
     asks_ = false;
-    column_ = g_minimap ? g_minimap->m_last_column : 0, row_ = g_minimap ? g_minimap->m_last_row : 0;
+    column_ = g_minimap ? g_minimap->her_column() : 0, row_ = g_minimap ? g_minimap->her_row() : 0;
     if (column_ < known.left || column_ > known.right || row_ < known.bottom || row_ > known.top) column_ = (known.left + known.right) / 2, row_ = (known.bottom + known.top) / 2;
     held_before_ = pad.held;
     across_before_ = up_before_ = 0;
@@ -114,7 +114,7 @@ bool MapCursor::has_choice() const { return std::ranges::any_of(rows(), &Row::ca
 std::u16string MapCursor::signs() const {
     MinimapScenario* const its = map();
     std::vector<std::string> keys;
-    if (its && g_minimap->m_last_column == column_ && g_minimap->m_last_row == row_) keys.emplace_back("#GUI_LEGEND_SAMUS");
+    if (its && g_minimap->her_column() == column_ && g_minimap->her_row() == row_) keys.emplace_back("#GUI_LEGEND_SAMUS");
     const MinimapCell* const cell = its ? its->cell(column_, row_) : nullptr;
     if (cell && cell->m_square && cell->m_state & (MinimapCell::kBeenThere | MinimapCell::kScanned))
         for (const MinimapSign& sign : cell->m_square->m_signs)

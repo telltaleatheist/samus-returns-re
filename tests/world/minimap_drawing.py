@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """How the map of the lower screen looks (src/game/minimap/minimap_drawing.cpp), as ours works it out and as the original does: each square's color and which picture it is (0x1AF310 with
 0x1AF148 and 0x1AEFE0), the color of the ways that a block hid, where the signs and those ways are (0x1CBC24, 0x16A954), and her own mark (0x511B24, 0x506F30).
+Then how the map goes to a seal's square and back (0x51002C, 0x510704), or after the camera (0x51053C), and what flashes about the seal, and when (0x16B914, 0x18F484).
 
 Without an argument: made-up maps. With "real": the maps of the player's dump. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
@@ -57,8 +58,26 @@ def place_picture():
     return 0
 
 
-NATIVE = (0x1AF310, 0x1FE6B8, 0x1E4B7C)
-STANDS = {0x1C9F5C: item, 0x1CD850: size_of_item, 0x1CA1B8: color_cell, 0x1CA254: picture_cell, 0x1CA2E8: color_picture, 0x1AF928: place_picture,
+def place_of_picture():
+    """0x1BD2D4, of the part of a widget that says where it is."""
+    for i, value in enumerate(seen["places"].get(arg(0) - 0x48, (0, 0))):
+        uc.reg_write(float_of(i), value)
+    return 0
+
+
+def scale_picture():
+    put(arg(0) + 0x64, *words(arg(1), 2))
+    return 0
+
+
+def begin_sound():
+    seen["sounds"] += 1
+    return 0
+
+
+NATIVE = (0x1AF310, 0x1FE6B8, 0x1E4B7C, 0x1B2750)
+STANDS = {0x1C9F5C: item, 0x1CD850: size_of_item, 0x1CA1B8: color_cell, 0x1CA254: picture_cell, 0x1CA2E8: color_picture, 0x1AF928: place_picture, 0x1BD2D4: place_of_picture,
+          0x1AFC74: scale_picture, 0x18C940: begin_sound,
           **dict.fromkeys((0x1E3734, 0x508C7C, 0x4A8408), lambda: 0)}
 for address in NATIVE:
     uc.hook_del(guest.HOOKS.pop(address))
@@ -86,6 +105,7 @@ def compare(rng, ours, maps, number):
             put(sign + 0x58, 0)
     put(its.object + 0x1EC, 1)                           # its grid of squares, which only the stand-ins get to see
     guest.call(0x16A954, its.object)                     # makes the pictures, and puts them there
+    seen["signs"] = dict(seen["places"])
     where = []
     for square in squares:
         line, ways = "square", word(square + 0x10)
@@ -104,7 +124,9 @@ def compare(rng, ours, maps, number):
         uc.mem_write(the_map + 0x2B4, bytes(poison))
         progress, steady = single(a((1.0, 1.0, 0.3, 0.0, rng.random(), rng.random()))), a((0, 1, 1))
         seen["cells"] = {}
-        for square in cell_of:
+        for square in cell_of:                           # the original leaves a color that is nearly right as it was
+            if word(square + 0x10):
+                put(word(square + 0x10) + 0x70, *(bits(-1.0),) * 4)
             for sign in signs.Signs.signs_of(square):
                 if word(sign + 0x58):
                     put(word(sign + 0x58) + 0x70, *(bits(-1.0),) * 4)
@@ -129,6 +151,8 @@ def compare(rng, ours, maps, number):
             found["poisoned"] += not looks & 3 and bool(looks & 4 and poison[0] or looks & 8 and poison[1])
             found["hot"] += looks & 3 == 2
     compare_her(rng, ours, its, the_map)
+    for _ in range(3):
+        compare_seal(rng, ours, its, number, the_map)
 
 
 def compare_her(rng, ours, its, the_map):
@@ -164,11 +188,90 @@ def compare_her(rng, ours, its, the_map):
         same(f"her mark after {time} s", wanted, ours.send("mark", bits(time), column, row))
 
 
+def compare_seal(rng, ours, its, number, the_map):
+    """The map goes to the square of a seal and back to her, while she goes on; and that seal flashes, if she has the DNA for it."""
+    a = rng.choice
+    squares = list(guest.rows(its.data + 0x74, 0x1C))
+    seals = [sign for square in squares for sign in signs.Signs.signs_of(square) if signs.string(sign + 0x18) == "systemmechdna" and word(sign + 0x58)]
+    if not seals:
+        return
+    sign = a(seals)
+    seal = signs.string(sign + 4)
+    # The map: her mark, what flashes, and where it lies.
+    mark, flash, menu = allocate(0x164), allocate(0x164), allocate(0x164)
+    for at, offset in ((mark, 0x280), (flash, 0x204), (menu, 0x27C)):
+        uc.mem_write(at, bytes(0x164))
+        holder = allocate(12)
+        put(holder, 0, 1, at), put(the_map + offset, holder)
+    put(flash + 0x5C, bits(0.125), 0x3E2AAA7E, bits(1.0), bits(1.0))         # as 0x45F6C4 sets it
+    put(the_map + 0x208, bits(-1.0)), put(the_map + 0x284, 0, 0)
+    uc.mem_write(the_map + 0x28C, b"\0"), uc.mem_write(the_map + 0x22A, b"\0\0"), uc.mem_write(the_map + 0x214, b"\0\0")
+    put(the_map + 0x184, 0), put(the_map + 0x188, base.NOWHERE, base.NOWHERE), put(the_map + 0x278, 0)
+    # What the board says of the seal, and what she has.
+    signs.sections.clear(), signs.streams.clear()
+    ours.send("sections", "GAME")
+    level = said(sign + 0x3C)
+    needs, used, has = rng.randrange(1, 6), rng.randrange(3), a((0, 1, 2, 3, 5))
+    for section, what, kind, value in (("GAME", "CurrentDNAMechID", "s", seal), ("GAME", "CurrentDNAMechScenario", "s", a((level, level, level, level, "another"))), ("GAME", "CurrentDNAMechMax", "i", needs),
+                                       (level, f"entity_{seal}_usedDNA", "i", used)):
+        if rng.random() < 0.97:
+            signs.section_of(guest.hash_of(section.encode())).set(what, kind, value)
+            ours.send("set", section, what, kind, value)
+    signs.there["amounts"] = {"ITEM_ADN": bits(float(has))}
+    ours.send("has", "ITEM_ADN", bits(float(has)))
+    player = allocate(0x200)
+    uc.mem_write(player, bytes(0x200))
+    put(player + 0x18C, player)
+    signs.there["player"], signs.there["ball"] = player, 1
+    signs.there["camera"] = camera = allocate(12)
+    put(its.object + 0x20C, 0)
+    put(guest.SCENARIO + 0xC, guest.name(its.levels[0].encode()))
+    offset, size = [real_of(each) for each in words(its.data + 0x14, 2)], [real_of(each) for each in words(its.data + 0x64, 2)]
+    seen.update(places={**seen["signs"]}, sounds=0)
+    ours.send("walk", number, 0, its.states().hex())
+
+    def somewhere():
+        x0, y0, x1, y1 = (real_of(each) for each in words(a(squares), 4))
+        return bits((x0 + x1) / 2 - offset[0] * size[0]), bits((y0 + y1) / 2 - offset[1] * size[1]), 0
+    begins, returns, by_camera = 2, a((20, 70)), rng.random() < 0.2
+    delta = single(a((1 / 30, 1 / 30, 1 / 60)))
+    at = somewhere()
+    for step in range(150):
+        if rng.random() < 0.05:
+            at = somewhere()
+        moves = {begins: 4 if by_camera else 1, returns: 2, returns - 9: 3}.get(step, 0)
+        put(player + 0x70, at[0]), put(player + 0x80, at[1])
+        looks = somewhere() if moves == 4 or step < 2 else looks
+        put(camera, *looks)
+        uc.reg_write(float_of(0), bits(1.0))
+        if moves == 3:
+            guest.call(0x16B914, the_map, 0)
+        elif moves:
+            guest.call({1: 0x51002C, 2: 0x510704, 4: 0x51053C}[moves], the_map, guest.name(seal.encode()))
+        uc.reg_write(float_of(0), bits(delta))
+        guest.call(0x511B24, the_map)
+        if mark not in seen["places"]:
+            return
+        elsewhere = uc.mem_read(the_map + 0x22A, 2)
+        goes = any(elsewhere) and real_of(word(the_map + 0x284)) > 0
+        flashes = real_of(word(the_map + 0x208)) >= 0
+        wanted = [f"{word(the_map + 0x188):x}", f"{word(the_map + 0x18C):x}", *(str(each) for each in elsewhere), str(uc.mem_read(the_map + 0x28C, 1)[0] if any(elsewhere) else 0), str(seen["sounds"])]
+        wanted += [f"{each:x}" for each in (*seen["places"][mark], *(words(the_map + 0x190, 2) if goes else ()))]
+        if flashes:
+            across, down = (single(real_of(word(flash + 0x5C + i)) * real_of(word(flash + 0x64 + i))) for i in (0, 4))
+            wanted += [f"{each:x}" for each in (word(the_map + 0x208), *words(flash + 0x70, 4), bits(across), bits(down), *seen["places"][flash])]
+        same(f"step {step} on the way to {seal} of {its.levels}, {moves}", [" ".join(wanted)], ours.send("seal", moves, seal, *at, *looks, bits(delta), guest.hash_of(its.levels[0].encode())))
+        found["it goes to a seal"] += goes and not by_camera
+        found["it goes after the camera"] += goes and by_camera
+        found["a seal flashes"] += flashes
+        found["no flash"] += step == returns and not flashes
+
+
 def compare_group(rng, ours, group, rounds):
     signs.begin()
     for at, values in colors.items():
         put(at, *values)
-    guest.new_name(0x707D0C, WAYS_SIZE.encode())
+    guest.new_name(0x707D0C, WAYS_SIZE.encode()), guest.new_name(0x7086B8, b"ITEM_ADN")
     put(0x755E78, *SQUARE)
     signs.there["samus"], signs.there["true"] = allocate(0x200), allocate(0x100)
     put(signs.there["true"], *(0x18E528,) * 64)
@@ -215,7 +318,7 @@ def main():
         for i in range(60):
             base.made_group(rng, f"c{i}_made")
             compare_group(rng, ours, f"c{i}_made", 1)
-    for case in ("ways", "a sign elevator", "a sign door", "a sign of another kind", "poisoned", "hot", "her mark"):
+    for case in ("ways", "a sign elevator", "a sign door", "a sign of another kind", "poisoned", "hot", "her mark", "it goes to a seal", "it goes after the camera", "a seal flashes", "no flash"):
         if found[case] < 5:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print("alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

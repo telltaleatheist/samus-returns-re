@@ -177,6 +177,7 @@ int main() {
     items->entity = &samus, samus.ways[size_t(Way::kInventory)] = items;
     lua_State* const L = luaL_newstate();
     std::vector<std::string> sections;
+    int sounds = 0;
     std::map<std::string, Vector2> sizes;            // of the pictures, by name
     GameObject::s_blackboard_sections.emplace_back(StringId("s110_surfaceb"), StringId("s000_surface"));
 
@@ -194,7 +195,8 @@ int main() {
             set_states(*map.m_shown, bytes_of(words.text()));
             map.m_shown->m_cells_changed = map.m_shown->m_pins_changed = false;
             map.m_last = nullptr, map.m_last_column = map.m_last_row = Minimap::kNowhere;
-            map.m_jumps = map.m_follows_camera = map.m_is_locked = map.m_stays_there = false, map.m_moves_for = 0;
+            map.m_jumps = map.m_follows_camera = map.m_is_locked = map.m_stays_there = map.m_shows_square = false, map.m_moves_for = map.m_moves_by = 0;
+            map.m_mark_column = map.m_mark_row = Minimap::kNowhere, map.m_flashes_for = -1, map.m_flashing = nullptr, sounds = 0;
         } else if (what == "step") {
             const uint32_t moves = words.next(), has_player = words.next(), as_ball = words.next();
             CEntity& player = as_ball ? ball : samus;
@@ -213,6 +215,33 @@ int main() {
             std::printf("%d %x %x %x %x %x %x %x %x %x %s\n", map.m_last ? static_cast<int>(map.m_last - map.m_shown->m_data.m_squares.data()) : -1, static_cast<uint32_t>(map.m_last_column),
                         static_cast<uint32_t>(map.m_last_row), map.m_jumps, map.m_follows_camera, map.m_is_locked, map.m_stays_there, map.m_shown->m_cells_changed, map.m_instead.get() != nullptr,
                         std::bit_cast<uint32_t>(map.m_moves_for), hex_of(states_of(*map.m_shown)).c_str());
+        } else if (what == "seal") {
+            const uint32_t moves = words.next();
+            const std::string seal = words.text();
+            game_entities().m_player = &ball;
+            ball.ways[size_t(Way::kInventory)] = items;
+            ball.place.put_at(words.vector());
+            view->m_now.position = words.vector();
+            if (moves == 1) map.show_seal(StringId(seal.c_str()));
+            if (moves == 2) map.go_back_to_her(1);
+            if (moves == 3) sounds += map.flash_seal();
+            if (moves == 4) map.follow_camera(1);
+            const float seconds = words.real();
+            map.step(seconds, words.next());
+            std::printf("%x %x %d %d %d %d", static_cast<uint32_t>(map.m_last_column), static_cast<uint32_t>(map.m_last_row), map.m_follows_camera, map.m_shows_square,
+                        (map.m_follows_camera || map.m_shows_square) && map.m_stays_there, sounds);
+            const auto say = [](std::initializer_list<float> values) { for (const float each : values) std::printf(" %x", std::bit_cast<uint32_t>(each)); };
+            const MinimapData& its = map.m_shown->m_data;
+            const Vector2 mark = her_mark_place(its, map.her_column(), map.her_row()), middle = map.looks_at();
+            say({mark.x, mark.y});
+            if ((map.m_follows_camera || map.m_shows_square) && map.m_moves_for > 0) say({middle.x, middle.y});
+            if (map.m_flashes_for >= 0) {
+                const MinimapSign& sign = map.m_flashing->m_signs.front();
+                const Color color = flash_color(map.m_flashes_for);
+                const Vector2 size = flash_size(map.m_flashes_for), at = flash_place(sign_place(its, *map.m_flashing, sign, sizes[sign.m_placed_as.c_str()]), size);
+                say({map.m_flashes_for, color.r, color.g, color.b, color.a, size.x, size.y, at.x, at.y});
+            }
+            std::puts("");
         } else if (what == "keep" || what == "back") {
             MinimapScenario& its = map.m_maps.at(words.next());
             Blackboard board;

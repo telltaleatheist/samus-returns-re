@@ -2,7 +2,7 @@
 
 On the 3DS the map is on the lower screen all the time. Here there is one screen, so ours puts it over the game's view, in `src/upgrades/map_view.h`:
 
-- **a small one** in the upper right corner while she plays, with the square that she is in in its middle. It is 30 percent of the view wide and 34 high, and shows about 11 by 7 squares, a little larger than on the 3DS;
+- **a small one** in the upper right corner while she plays, with the square that she is in in its middle, or on the way to one that the game shows. It is 30 percent of the view wide and 34 high, and shows about 11 by 7 squares, a little larger than on the 3DS;
 - **the whole one** of the level, or of all of it that she knows, in the middle of the view, on the map's button (M, or the gamepad's back button). It gets as large as its place allows, up to `whole_zoom`. The same lies between the bars of the pause menu that START opens, where the 3DS has its map ([one-view.md](one-view.md)); there it comes and goes with the menu, and its own button does nothing; the menu's button for the pins gives it the cursor. It is the map of the area that was chosen on the map of the world, if one was ([menus.md](menus.md), "The map of the world"), and her sign is only on her own.
 
 What is on it, where and in which color is the original's ([minimap.md](minimap.md), "How it is drawn"): `map_pictures` says it and `MapView` draws it, with the original's texture. Only the background and the line around it are ours.
@@ -17,7 +17,8 @@ Places and sizes are settings, `[map]` in [config.md](config.md). They are in pe
 | the pause menu, once it is there | no | it is there |
 | a message that waits for an answer, another menu, a cutscene, another level coming | no | no |
 | a station, a ship or an elevator, from her way to its middle until she is free | no | no |
-| a scene that takes the controls away (`m_ignores_all`) | no | no |
+| the HUD says that she has enough DNA for the seal: the small one goes to its square and back ([minimap.md](minimap.md)) | yes | no |
+| another scene that takes the controls away (`m_ignores_all`) | no | no |
 | the picture goes black, or is | no | no |
 | she is dead | yes, until the picture goes black | no |
 

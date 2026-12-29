@@ -115,7 +115,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void set_elevator(const char* name, bool goes_down);
     void show_ride(bool by_a);                            // goes to state 26. @ 0x0049AEBC
     void end_ride();                                      // goes from there to state 2. @ 0x0049AE90
-    void say_enough_dna();                                // for the seal that is next. She waits for its end. @ 0x0049B5D4
+    void say_enough_dna(const StringId& seal);            // for that one: the map goes there. She waits for its end. @ 0x0049B5D4
     void show_new_item(bool ability);                     // goes to state 11 or 12, for what is in m_new_item. @ 0x0049AE04, 0x0047BC98
 
     // A button that is pressed while the new state comes is kept, and done once it is there. The numbers are the original's.
