@@ -47,7 +47,7 @@ It was walked on the build of commit 1ee621ce. Another build moves the creatures
 - **The Super Missile**, for `Door005`, `Door002` and `Door012` of `s050_area5`, for the blocks on the way back from `Gamma_002`, and at `LE_GrappleDest_005`.
 - **The Space Jump**, for the way up after the chase.
 
-`Door002` of `s040_area4` and `Door005` of `s050_area5` open only from the right.
+`Door002` and `Door009` of `s040_area4` and `Door005` of `s050_area5` open only from the right: their actor file names no weapon for the left. So from `Alpha_001` she comes back by `Door008`, which opens only from the left.
 
 **The chase can be won by buttons alone,** with nothing changed or given. Its three stages took her 36, 24 and 37 seconds. Mostly the drill was 600 to 1700 behind her. Where it was closest, it came to where she had been one second later: at the blocks for bombs, which she has to break at once. On the last ledge it stopped 110 short of her. The Lightning Armor took the harm of the spikes on the way. That was one run by one way; the time that other ways leave wasn't measured.
 
