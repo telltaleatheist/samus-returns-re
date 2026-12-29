@@ -234,6 +234,7 @@ add_library(msr_game STATIC
   src/game/menus/ingame_menu_ammo.cpp
   src/game/menus/ingame_menu_counters.cpp
   src/game/menus/ingame_menu_weapons.cpp
+  src/game/menus/metroid_radar.cpp
   src/game/menus/ingame_menu_play.cpp
   src/game/menus/ingame_menu_pause.cpp
   src/game/menus/ingame_menu_question.cpp
@@ -833,6 +834,8 @@ add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
 target_link_libraries(spawns_probe PRIVATE msr_game)
 add_executable(arenas_probe EXCLUDE_FROM_ALL tests/world/arenas_probe.cpp)
 target_link_libraries(arenas_probe PRIVATE msr_game)
+add_executable(metroid_radar_probe EXCLUDE_FROM_ALL tests/world/metroid_radar_probe.cpp)
+target_link_libraries(metroid_radar_probe PRIVATE msr_game)
 add_executable(samus_dies_probe EXCLUDE_FROM_ALL tests/world/samus_dies_probe.cpp src/app/run_game.cpp)
 target_link_libraries(samus_dies_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_dies_probe PRIVATE tests/graphics)
@@ -1041,6 +1044,9 @@ target_include_directories(stronger_in_play_probe PRIVATE tests/graphics)
 add_executable(diggernaut_chase_in_play_probe EXCLUDE_FROM_ALL tests/world/diggernaut_chase_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(diggernaut_chase_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(diggernaut_chase_in_play_probe PRIVATE tests/graphics)
+add_executable(metroid_radar_in_play_probe EXCLUDE_FROM_ALL tests/world/metroid_radar_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(metroid_radar_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(metroid_radar_in_play_probe PRIVATE tests/graphics)
 add_executable(gammas_flee_in_play_probe EXCLUDE_FROM_ALL tests/world/gammas_flee_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(gammas_flee_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(gammas_flee_in_play_probe PRIVATE tests/graphics)

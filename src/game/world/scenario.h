@@ -88,6 +88,7 @@ class Scenario : public ScenarioEntities {
     StringId m_name;                     // +0x00C
     ByName<LevelPath> m_paths;           // +0x028
     Arenas m_arenas;                     // +0x054
+    std::vector<Handle<CSpawnGroupComponent>> m_metroid_groups;   // +0x288, a chain there: each that Metroids come from, in the order they came. @ 0x002A3CC4, 0x0059DCD0
     ByName<CLogicCamera> m_cameras;       // +0x090
     ByName<LevelPoint> m_points;         // +0x0BC
     ByName<LevelShape> m_shapes;         // +0x2E8

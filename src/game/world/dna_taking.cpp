@@ -190,7 +190,6 @@ void CADNScannerUserComponent::begin_for(CEntity& creature) {
     go_to(State::kCreatureDies);
 }
 
-// Left out: the HUD's picture of how many Metroids there are is told (0x004A3878).
 void CADNScannerUserComponent::dna_is_there(CEntity& dna) {
     m_dna = EntityHandle(&dna);
     if (m_places.m_she_stays) move_her(*entity, m_creature.get(), m_places, m_fit);
@@ -199,9 +198,10 @@ void CADNScannerUserComponent::dna_is_there(CEntity& dna) {
         camera->aim(0, true);
     }
     if (const CEntity* const its = m_creature.get()) {
-        const auto* const ai = part_of<CAIComponent>(*its, Way::kAI);
-        CLifeComponent* const life = life_of(*its);
-        if (ai && life && !ai->m_tells_point) life->tell_point();
+        if (const auto* const ai = part_of<CAIComponent>(*its, Way::kAI); ai && !ai->m_tells_point) {
+            if (CLifeComponent* const life = life_of(*its)) life->tell_point();
+            if (MetroidRadar* const radar = metroid_radar()) radar->metroid_dies(*its);
+        }
     }
     go_to(State::kDnaIsThere);
 }

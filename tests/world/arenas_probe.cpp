@@ -62,7 +62,7 @@ int main() {
     new (&g_game->m_board) Blackboard;
     EntityLists& lists = game_entities();
     std::unique_ptr<Scenario> level;
-    std::unique_ptr<Seen> arenas;
+    Seen* arenas = nullptr;                          // the level's own
     std::vector<Group> groups;
     std::set<std::string> flags, texts;
     for (std::string line; std::getline(std::cin, line);) {
@@ -74,14 +74,14 @@ int main() {
         const auto id = [&text] { return StringId(text().c_str()); };
         if (what == "new") {
             if (level) level->m_actors.clear();
-            arenas.reset(), groups.clear(), level.reset(), flags.clear(), texts.clear();
+            groups.clear(), level.reset(), flags.clear(), texts.clear();
             g_game->m_board.~Blackboard();
             new (&g_game->m_board) Blackboard;
             crt::seed_random(next());
             CTunableArenaManager::s_tunable.select_previous_arena_probability = std::bit_cast<float>(next());
             level = std::make_unique<Scenario>(lists, StringId("level"), StringId("scenario"));
             lists.m_scenario = level.get();
-            arenas = std::make_unique<Seen>();
+            arenas = static_cast<Seen*>(&level->m_arenas);
         } else if (what == "group") {
             Group its;
             const std::string name = text(), arena = text();

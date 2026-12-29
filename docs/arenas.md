@@ -50,7 +50,7 @@ As the level starts (0x15D704) each arena that isn't over goes back to the cave 
 
 ## Left out
 
-- The Metroid's picture on the lower screen (0x1F58B0) and the radar (0x1F4978), as a cave changes.
+- That a husk's hint at the Metroid goes from the map as a cave changes (0x1F58B0): ours has no such hints. The sign for a Metroid nearby looks again then ([radar.md](radar.md)).
 
 ## Tests
 

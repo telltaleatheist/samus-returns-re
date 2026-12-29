@@ -4191,15 +4191,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E2EE4	80	4			sdk	high	same code as A Link Between Worlds 003E3EB0			
 001E2F34	16	4			sdk	likely	related code 0.93, strength 2.8: callers, neighbors, shared data			
 001E2F44	116				gui	weak	related code 0.75, strength 2.9: callers, neighbors	src/game/text/label_layout.cpp	label_requests label_requests_real	
-001E2FB8	24				unknown	none	no evidence			001E2FD0
-001E2FD0	16				unknown	none	no evidence			
+001E2FB8	24				unknown	none	no evidence	src/game/menus/ingame_menu_counters.cpp metroid_radar	metroid_radar_in_play	001E2FD0
+001E2FD0	16				unknown	none	no evidence	src/game/menus/ingame_menu_counters.cpp metroid_radar	metroid_radar_in_play	
 001E2FE0	12				unknown	none	no evidence			001E2FEC
 001E2FEC	972	56		815	gui	high	file 815: reads its variable 0079526C	src/game/menus/ingame_menu_status.cpp CIngameMenu::show_reserve_tanks	status_page_of_the_dump pause_in_play	
 001E33B8	160	8			gui	likely	related code 0.94, strength 2.7: callers, neighbors			
 001E3458	136	12			gui	likely	related code 0.86, strength 3.4: shared data, neighbors, callees	src/game/minimap/minimap_signs.cpp look_of	minimap_signs minimap_signs_real	
 001E34E0	136	12			gui	weak	related code 0.62, strength 1.3: neighbors, shared data, callees	src/game/minimap/minimap_signs.cpp look_of	minimap_signs minimap_signs_real	
 001E3568	52				gui	weak	related code 0.79, strength 1.5: neighbors, callers			
-001E359C	408	16			gui	weak	related code 0.62, strength 2.9: neighbors, callers, shared data	src/game/world/arenas.cpp forget_place	arenas gamma_004_flees gamma_005_flees gamma_007_flees	
+001E359C	408	16			gui	weak	related code 0.62, strength 2.9: neighbors, callers, shared data	src/game/world/arenas.cpp forget_place	arenas gamma_004_flees gamma_005_flees gamma_007_flees metroid_radar metroid_radar_in_play	
 001E3734	84	4			gui	likely	related code 0.95, strength 3.8: callers, neighbors	src/game/menus/display_object.cpp	widget_changed_001E3734	
 001E3788	40	4			gui	likely	related code 0.92, strength 5.0: callers, neighbors	src/game/menus/display_object.cpp	menu_scripts_of_the_dump	
 001E37B0	668	60			gui	likely	called only by 001CBC24 and what it calls	src/game/minimap/minimap_signs.cpp find_pictures	minimap_signs minimap_signs_real	
@@ -4496,7 +4496,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F450C	16				sdk	weak	related code 0.60, strength 1.9: neighbors, callers			
 001F451C	16	4			gui	weak	related code 0.83, strength 3.1: callers, neighbors	src/game/graphics/picture_object.cpp	pictures_on_stages	
 001F452C	1100	24			unknown	none	no evidence			
-001F4978	3896	60		819	gui	high	file 819: reads its variable 00755C9C			
+001F4978	3896	60		819	gui	high	file 819: reads its variable 00755C9C	src/game/menus/metroid_radar.cpp MetroidRadar::look	metroid_radar metroid_radar_in_play	
 001F58B0	572	16			gui	weak	related code 0.83, strength 4.1: neighbors, shared data, callers			
 001F5AEC	3172	84		1087	gui	high	file 1087: reads its variable 007C4278	src/game/minimap/minimap_signs.cpp update	minimap_signs minimap_signs_real	
 001F6750	340				gui	weak	related code 0.61, strength 2.0: neighbors, callers	src/game/minimap/minimap_signs.cpp find_metroid	minimap_signs minimap_signs_real	
@@ -4675,7 +4675,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00204A80	12	4	returns constant		sdk	likely	related code 0.89, strength 3.1: callers, neighbors			
 00204A8C	160	16			graphics-engine	likely	related code 0.86, strength 5.6: callers	src/game/math/vector2.cpp	table_sin_cos_00204A8C	
 00204B2C	196	4			unknown	none	no evidence	src/game/minimap/minimap_scenario.cpp set_seen	minimap minimap_real	
-00204BF0	228	8			gui	weak	related code 0.69, strength 1.8: callers			
+00204BF0	228	8			gui	weak	related code 0.69, strength 1.8: callers	src/game/minimap/minimap.cpp middle_of_her_square	metroid_radar metroid_radar_in_play	
 00204CD4	624	24			unknown	none	no evidence			
 00204F44	776	8			unknown	none	no evidence	src/game/math/matrix.cpp inverse	particle_files particle_files_real	
 0020524C	1400	12			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
@@ -4704,7 +4704,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020A184	452				engine	weak	related code 0.60, strength 0.9: callers	src/game/world/entity.cpp close_ways	entities entities_real players players_real	
 0020A348	20				gui	weak	related code 0.67, strength 2.1: callers, neighbors	src/game/world/gun_component.h uses_second	samus_aims samus_aims_in_first_level	
 0020A35C	80				unknown	none	no evidence			
-0020A3AC	228	4			gui	likely	related code 1.00, strength 2.1: callers			
+0020A3AC	228	4			gui	likely	related code 1.00, strength 2.1: callers	src/game/menus/metroid_radar.cpp deaths_in	metroid_radar metroid_radar_in_play	
 0020A490	164	4			gui	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/menus/placement.cpp	placement_box_001FB71C	
 0020A534	128				unknown	none	no evidence	src/game/sound/stream_player.cpp sample_of	music	
 0020A5B4	316	20			unknown	none	no evidence	src/game/math/angles.cpp	shape_boxes	
@@ -5692,7 +5692,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D8B0	52	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp end_melee_reminder	creature_scenes_in_play	
 0023D8E4	224	28			lua	high	in the script function table 006C7E18			
 0023D9C4	96	8			lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp enable_environment_sounds	music_functions	
-0023DA24	80	8			lua	high	in the script function table 006C6BE8			
+0023DA24	80	8			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp let_metroid_radar_be_heard	metroid_radar_in_play	
 0023DA74	112	12			lua	high	in the script function table 006C6BE8			
 0023DAE4	64	4			lua	high	in the script function table 006C6BE8			
 0023DB24	44	8			lua	high	in the script function table 006C6BE8			
@@ -5761,7 +5761,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023FD4C	136	12			lua	high	in the script function table 006C6BE8			
 0023FDD4	152	12			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp increment_metroid_total_count	hud_of_the_dump	
 0023FE6C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-0023FE74	76	8			lua	high	in the script function table 006C6BE8			
+0023FE74	76	8			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp is_metroid_radar_heard		
 0023FEC0	380	36			lua	high	in the script function table 006C6BE8			
 0024003C	300	28			lua	high	in the script function table 006C6BE8			
 00240168	28	4			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	script_items	
@@ -5783,7 +5783,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240B98	24	8		677	lua	high	in the script function table 006C6BE8			
 00240BB0	284	16		677	lua	high	in the script function table 006C6BE8			
 00240CCC	124	8		677	lua	high	in the script function table 006C6BE8			
-00240D48	60	8		677	lua	high	in the script function table 006C6BE8			
+00240D48	60	8		677	lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp let_metroid_radar_go	metroid_radar_in_play	
 00240D84	64	4		677	lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_current_environment_music	music_functions	
 00240DC4	64	4		677	lua	high	in the script function table 006C6BE8	src/game/script/music_functions.cpp play_current_environment_sound	music_functions	
 00240E04	348	16		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_relative_camera_animation	camera_around_in_play	
@@ -5832,7 +5832,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243C04	96	8			lua	high	in the script function table 006C6BE8			
 00243C64	32	4			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp show_new_ability	new_item_pages_of_the_dump pause_in_play	
 00243C84	116	12			lua	high	in the script function table 006C6BE8			
-00243CF8	140	16			lua	high	in the script function table 006C6BE8			
+00243CF8	140	16			lua	high	in the script function table 006C6BE8	src/game/script/widget_functions.cpp force_metroid_radar	metroid_radar_in_play	
 00243D84	116	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp play_directional_camera_fx_preset	none	
 00243DF8	252	24			lua	high	in the script function table 006C6BE8	src/game/script/level_functions.cpp	level_functions	
 00243EF4	204	12			lua	high	in the script function table 006C6BE8			
@@ -7740,7 +7740,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A398C	328	12		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4	src/game/graphics/animation_nodes.cpp CAnimatedNode::play	actions, actions_real	
 002A3AD4	384	12		109	graphics-engine	high	class 00779CB0: constructor	src/game/graphics/animation_nodes.h CAnimatedNode	animation_trees, animation_trees_real, registrations	
 002A3C54	112	4		109	graphics-engine	high	class 00779CB0: vtable			
-002A3CC4	280	4			world	weak	related code 0.71, strength 2.5: callers, neighbors			
+002A3CC4	280	4			world	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	metroid_radar_in_play	
 002A3DDC	8		create	1108	world	high	class 007C4D14: create			
 002A3DE4	716	108	fields	1108	world	high	class 007C4D14: fields	src/game/tunables/world_tunables.cpp CTunableArenaManager::declare	registrations	
 002A40B0	16			1108	world	high	class 007C4D14: vtable			
@@ -8667,7 +8667,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E86D0	4			302	bosses	high	file 302: between 002E82D4 and 002E86D4	src/game/world/boss_ai.h CBossAIComponent::pulled		
 002E86D4	240	12		302	bosses	high	file 302: reads its variable 0071F25C			
 002E87C4	8			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
-002E87CC	64	4		302	bosses	high	file 302: between 002E86D4 and 002E8D20			
+002E87CC	64	4		302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/camera/boss_camera.cpp CBossCameraCtrl::begin	metroid_radar_in_play	
 002E880C	4			302	bosses	high	file 302: between 002E86D4 and 002E8D20			
 002E8810	180	16		302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/world/boss_ai.cpp CBossAIComponent::forget_life	gamma_004_flees gamma_005_flees gamma_007_flees	
 002E88C4	248	16		302	bosses	high	file 302: between 002E86D4 and 002E8D20	src/game/world/boss_ai.cpp CBossAIComponent::keep_life	boss_fight	
@@ -15412,21 +15412,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/minimap/minimap_scenario.cpp visit_and_scan_all	minimap minimap_real	
 004A3590	4		fields	952	gui	high	class 0079C9D4: fields			
 004A3594	64		create	819	gui	high	class 00797D48: create			
-004A35D4	376	12		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/ingame_menu_counters.cpp CIngameMenu::find_counters	hud_of_the_dump	
-004A374C	72	4		819	gui	high	file 819: between 004A3594 and 004A3B8C			
-004A3794	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
-004A37E0	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
-004A382C	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
-004A3878	548	24		819	gui	high	file 819: between 004A3594 and 004A3B8C			
-004A3A9C	240	8		819	gui	high	file 819: between 004A3594 and 004A3B8C			
+004A35D4	376	12		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::reset	hud_of_the_dump metroid_radar metroid_radar_in_play	
+004A374C	72	4		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::find	hud_of_the_dump metroid_radar_in_play	
+004A3794	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::find	hud_of_the_dump metroid_radar_in_play	
+004A37E0	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::find	hud_of_the_dump metroid_radar_in_play	
+004A382C	76	8		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::find	hud_of_the_dump metroid_radar_in_play	
+004A3878	548	24		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::metroid_dies	metroid_radar metroid_radar_in_play	
+004A3A9C	240	8		819	gui	high	file 819: between 004A3594 and 004A3B8C	src/game/menus/metroid_radar.cpp MetroidRadar::leave	metroid_radar metroid_radar_in_play	
 004A3B8C	4		fields	819	gui	high	class 00797D48: fields			
-004A3B90	504	16		819	gui	high	file 819: between 004A3B8C and 004A3D88			
+004A3B90	504	16		819	gui	high	file 819: between 004A3B8C and 004A3D88	src/game/menus/metroid_radar.cpp MetroidRadar::met	metroid_radar metroid_radar_in_play	
 004A3D88	8		create	819	gui	high	class 00797DB4: create			
 004A3D90	916	208	fields	819	gui	high	class 00797DB4: fields	src/game/tunables/world_tunables.cpp CTunableMetroidRadar::declare	registrations	
 004A4124	16			819	gui	high	class 00797DB4: vtable			
 004A4134	4			819	gui	high	class 00797DB4: vtable			
-004A4138	1960	108		819	gui	high	file 819: reads its variable 00755C90			
-004A48E0	1360	56		819	gui	high	file 819: reads its variable 00755C9C			
+004A4138	1960	108		819	gui	high	file 819: reads its variable 00755C90	src/game/menus/metroid_radar.cpp MetroidRadar::step	hud_of_the_dump metroid_radar metroid_radar_in_play	
+004A48E0	1360	56		819	gui	high	file 819: reads its variable 00755C9C	src/game/menus/metroid_radar.cpp MetroidRadar::seconds_to_scream	metroid_radar metroid_radar_in_play	
 004A4E30	220	24		819	gui	high	class 00797D48: constructor			
 004A4F0C	132	4		819	gui	high	class 00797D48: vtable			
 004A4F90	12				gui	likely	inside the block of GUI code			

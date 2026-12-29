@@ -11,6 +11,7 @@
 #include "game/menus/menu_buttons.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/message_window.h"
+#include "game/menus/metroid_radar.h"
 #include "game/menus/tutorial_window.h"
 #include "game/menus/world_map_areas.h"
 #include "game/minimap/minimap.h"
@@ -150,6 +151,7 @@ class CIngameMenu : public CDisplayObjectContainer {
     void show_abilities(bool on);                         // the cross and the bar. @ 0x001AF6D4
     PartRef<CDisplayObjectContainer> m_abilities;         // +0x264, the cross of her abilities
     AeionBar m_aeion_bar;                                 // +0x268
+    MetroidRadar m_radar;                                 // +0x334, one of its widgets in the original
     Minimap m_minimap;                                    // +0x550, one of its widgets in the original
     PartRef<CDisplayObjectContainer> m_top;               // +0x568
     PartRef<CDisplayObjectContainer> m_top_info;          // +0x56C

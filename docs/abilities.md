@@ -39,6 +39,7 @@ Which it should be is found anew (0x5946A4) when she gets or loses the item, and
 1. **It charges** for `charging_time`, with an effect about her that grows to its size (0x38DCFC, 0x38DBD8), half as large for the ball. It can be broken off by the button. The wave on the map begins here ([minimap.md](minimap.md), "The Scan Pulse").
 2. **It goes off** (0x38D850): the Aeion is taken, an effect begins where she is and another goes along with her, and the hidden blocks are shown. The wave lasts as long as the script said; the one on her stops giving birth to particles while she is further than `discovered_tiles_distance` from where it began (0x38EE3C).
 3. **The blocks stay shown** for `discovered_tiles_time` from the start, over all that is in front of them, and come and go in 0.3 seconds.
+4. **A Metroid that is near screams** meanwhile (0x4A48E0): [radar.md](radar.md).
 
 **Which blocks** (0x5B959C): of the sub-area's group those that something still covers, but not those that break by weight; and in the whole level those that hide an item, covered or not. All within the distance to each side of where she was, not as the crow flies (0x1D8564). A block that breaks or is uncovered meanwhile goes out.
 With another group of blocks or actors on, they are looked for again; blocks that are turned on by themselves are added, and ones that are turned off are taken out (0x1AACA0).
@@ -109,7 +110,6 @@ Both this and the Beam Burst can be on at once: a shot of the burst then has ano
 - **A model over the whole screen in the Phase Drift,** "fsclock", which her part makes (0x4035CC). It is made turned off and not shown, and what is called later only fades its color (0x403E9C). Nothing found turns it on, so it isn't seen. The emulator agrees (2026-12-29): over some 42 pictures, from a drift's begin through its end, it wasn't seen, and it stayed off and not shown at every look. How the world looks in the drift is in [graphics.md](graphics.md), "While time is slowed".
 - **Of the Lightning Armor:** a reserve of Aeion that would count too (0x5BD534).
 
-- **A Metroid's scream** in the distance, now and then while the blocks are shown (0x4A48E0). It draws a random number, which ours doesn't.
 - Samus's scripts `OnAbilitySPBegin` and `OnAbilityTypeChanged` (0x20F0F0), which sound.
 - What a refusal looks and sounds like (0x309044, 0x4F7804).
 - That a hold ends her abilities (0x3084C0, 0x308480, 0x306054, 0x307340), and that her guns and her aim hear of a choice (0x2BE470, 0x33DD6C, 0x2BFD5C, 0x2BFD6C, 0x2BF110).

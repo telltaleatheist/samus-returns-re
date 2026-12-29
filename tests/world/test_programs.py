@@ -105,6 +105,9 @@ program("enemy_movement", target="enemy_movement_probe", script="tests/world/ene
 program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
 program("spawns", target="spawns_probe", script="tests/world/spawns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("metroid_radar", target="metroid_radar_probe", script="tests/world/metroid_radar.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/spawns.py", "tests/world/arenas.py", "tests/world/sounds_noted.py"])
+program("metroid_radar_in_play", target="metroid_radar_in_play_probe", needs=["MSR_DUMP"])
 program("arenas", target="arenas_probe", script="tests/world/arenas.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/spawns.py"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 
@@ -433,7 +436,7 @@ program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.
 program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("abilities", target="abilities_probe", script="tests/world/abilities.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/sounds_noted.py", "tests/world/sounds_noted.h"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("countered", target="countered_probe", script="tests/world/countered.py", needs=["MSR_CODE_BIN"],

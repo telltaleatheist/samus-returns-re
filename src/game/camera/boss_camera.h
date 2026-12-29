@@ -10,7 +10,6 @@ namespace msr::game {
 
 class CBossAIComponent;
 
-// Left out: that the map's signals hear of it as it begins (0x002E87CC).
 // vtable 0x006CE038
 class CBossCameraCtrl : public CCameraBoundaryCtrl {
  public:

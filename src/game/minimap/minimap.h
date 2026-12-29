@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -152,6 +153,8 @@ class Minimap {
     // Where her mark is: it stays there while the map goes back to her, when m_last_column is nowhere.
     int32_t her_column() const { return m_last_column == kNowhere ? m_mark_column : m_last_column; }
     int32_t her_row() const { return m_last_row == kNowhere ? m_mark_row : m_last_row; }
+
+    std::optional<Vector2> middle_of_her_square() const;       // in the level; none without a square. @ 0x00204BF0
 
     // The square of the seal that she has enough DNA for flashes, until the map is put away. Whether that begins now. @ 0x0016B914
     bool flash_seal();

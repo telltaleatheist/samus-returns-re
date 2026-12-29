@@ -221,7 +221,7 @@ int main() {
                         p.m_can_be_used, p.m_began_to_aim, bits(p.m_disabled_for), bits(aeion->m_amount));
             for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
             const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
-            std::printf("pulse %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for));
+            std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
         }
         std::printf("drift %d %x\nslows %x %x", drift->m_has_begun, bits(drift->m_price), bits(slows->m_factor), bits(slows->m_pitch));
         for (const auto& each : {slows->m_speed, slows->m_sounds})

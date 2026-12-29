@@ -13,7 +13,7 @@ ways. How they look and where they are is worked out too (`minimap_drawing`).
 | `CMinimap`, vtable 0x6E6120, 704 bytes, constructor 0x511D68 | the map in play: one of the pause menu's widgets (+0x550), found by 0x1AE614 and 0x1AE62C. It has the maps of a group of levels (+0x1D4) and shows one (+0x1D8) | `Minimap`, a member of `CIngameMenu`; `g_minimap` |
 | `CMinimapScenario`, 0x6E5384, 540 bytes, 0x1B0F20 | one map: its data (+0x134), its grid (+0x13C), ten marks of the player's (+0x1CC) | `MinimapScenario` |
 | `CMinimapMark`, 0x6E4EC4, 404 bytes | one of those marks on the screen | not ported |
-| `CMetroidRadar`, 0x6E4FEC, 396 bytes | the thing that beeps as a Metroid is near; it hears of each new square (0x1F4978) | not ported |
+| `CMetroidRadar`, 0x6E4FEC, 396 bytes | the thing that beeps as a Metroid is near; it looks again at each new square (0x1F4978) | [radar.md](radar.md) |
 | plain data: a map 0xA4 bytes, a square 0x1C, a sign 0x5C | what the files say | `MinimapData`, `MinimapSquare`, `MinimapSign` |
 
 ## The files
@@ -132,7 +132,7 @@ as what is in it changes, or as a script says so. In a square that was only scan
 | any door with a text (0x1E3FCC) | | once the level's section has that text as true; with it goes the half across |
 | an elevator | dim until she has been there, or at its other end | |
 | a teleporter | `teleporter` once two are known, before that `teleporteroff` | |
-| a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which the radar will do (0x1F6750); one that flees to another cave has to be found again ([arenas.md](arenas.md)) |
+| a Metroid (0x1CB8CC) | `Metroid_A`, and `Metroid_B` once its arena is empty or, without an arena, it is gone | until it was found (`_discovered`), which happens as its fight begins, by the sign for a Metroid nearby (0x1F6750, [radar.md](radar.md)); one that flees to another cave has to be found again ([arenas.md](arenas.md)) |
 | a seal (0x1CB700) | `systemmechdna` for the one that she needs DNA for, else `systemmechdnaoff` | |
 
 The two looks of an item have two more each, `...heat` and `...poison`, for a square in the heat (looks 2) and one in a pool's poison (4, and 8 for a level's second pool). Which pool is there is found
@@ -217,9 +217,9 @@ About 111 KB in all, by the functions' sizes; about half of them are what is des
 |---|---|---|
 | **How it moves** on the lower screen, but for the way to a square and back: its edges, and the touch | 11 | the rest of 0x506F30, 0x16B774, 0x18EFFC |
 | **What flashes** as a Metroid or a husk is found | 2 | the end of 0x18F484, 0x50FF9C, 0x18F6FC, 0x508C7C, the rest of 0x18E534 |
-| **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC, 0x4A4138 |
+| **The map in the pause menu** | 21 | 0x49D7E4, 0x4966CC, 0x5089BC |
 | **A faint ring** that goes out from her mark with the Scan Pulse | not measured | 0x508A5C, 0x18F3F0 |
-| **The radar**, which finds the Metroids for the map | 9 | 0x1F4978, 0x1E2FD0, 0x1E359C, 0x1F58B0, 0x4A3B90 |
+| **A husk's hint** at the next Metroid | 4 | 0x4E7034, 0x16C32C, 0x1F58B0, 0x204CD4 |
 | **A pool that goes down:** the squares lose its color one after another, and their items its look | 28 | 0x509054, 0x4E7D78 |
 
 Also left out: the square of a husk, which the HUD has the map show as well (0x51019C), the scripts' calls

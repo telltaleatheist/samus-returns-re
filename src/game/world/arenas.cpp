@@ -8,6 +8,7 @@
 #include "crt/random.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/metroid_radar.h"
 #include "game/minimap/minimap.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/entity_lists.h"
@@ -32,15 +33,15 @@ void turn_trigger(const CSpawnGroupComponent& of, bool on) {
     if (trigger) on ? trigger->enable_trigger() : trigger->disable_trigger();
 }
 
-// The Metroid is no longer there: the map forgets where it was. @ 0x001E359C
-// Left out: the picture of it on the lower screen (0x001F58B0), and the radar (0x001F4978).
-void forget_place(const Arena& arena, const CSpawnGroupComponent& group) {
-    if (!arena.m_all_dead && arena.m_selected.get() != &group)
+}  // namespace
+
+// Left out: that the mark goes which a husk's hint has put on the map (0x001F58B0), as ours has none.
+void forget_place(const CSpawnGroupComponent& group) {
+    auto* const level = static_cast<Scenario*>(game_entities().m_scenario);
+    if (const Arena* const its = level ? level->m_arenas.find(StringId(group.arena())) : nullptr; its && !its->m_all_dead && its->m_selected.get() != &group)
         g_game->m_board.set(section_of_level(), StringId((std::string("entity_") + group.entity->name.c_str() + "_discovered").c_str()), false);
     if (g_minimap && g_minimap->m_shown) g_minimap->m_shown->find_metroid(group.entity->name);
 }
-
-}  // namespace
 
 StringId of_arena(const char* arena, const char* end) { return StringId((std::string("Arena_") + arena + end).c_str()); }
 
@@ -97,7 +98,7 @@ void Arena::select(CSpawnGroupComponent* next) {
     CSpawnGroupComponent* const old = m_selected.get();
     if (old) old->stop();
     m_selected = Group(next);
-    if (old) forget_place(*this, *old);
+    if (old) forget_place(*old), look_for_metroids(true);
     if (next) {
         for (const Group& each : m_groups)
             if (each) turn_trigger(*each.get(), false);

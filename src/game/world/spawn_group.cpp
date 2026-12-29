@@ -36,7 +36,10 @@ void CSpawnGroupComponent::declare(Declare<CSpawnGroupComponent>& d) {
 Scenario* CSpawnGroupComponent::scenario() const { return static_cast<Scenario*>(entity && entity->group ? entity->group : game_entities().m_scenario); }
 
 CSpawnGroupComponent::~CSpawnGroupComponent() {
-    if (Scenario* const its = *arena() ? scenario() : nullptr) its->m_arenas.remove(*this);
+    if (Scenario* const its = entity ? scenario() : nullptr) {
+        if (*arena()) its->m_arenas.remove(*this);
+        std::erase_if(its->m_metroid_groups, [this](const auto& each) { return !each || each.get() == this; });
+    }
     if (m_area_is_levels) (void)m_area->m_shape.release();
 }
 
@@ -96,7 +99,10 @@ void CSpawnGroupComponent::left(ScenarioEntities&) {
 void CSpawnGroupComponent::add(CSpawnPointComponent& point) {
     m_points.push_back(&point);
     point.m_group = EntityHandle(entity);
-    if (Scenario* const its = is_metroid(point.makes) ? scenario() : nullptr; its) its->m_arenas.add(*this);
+    Scenario* const its = is_metroid(point.makes) ? scenario() : nullptr;
+    if (!its || std::ranges::any_of(its->m_metroid_groups, [this](const auto& each) { return each.get() == this; })) return;
+    its->m_metroid_groups.emplace_back(this);
+    its->m_arenas.add(*this);
 }
 
 void CSpawnGroupComponent::forget(const CSpawnPointComponent& point) { std::erase(m_points, &point); }

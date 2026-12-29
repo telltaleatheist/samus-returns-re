@@ -17,6 +17,7 @@
 #include "game/sound/game_music.h"
 #include "game/world/action_tags.h"
 #include "game/world/ball_movement.h"
+#include "game/menus/metroid_radar.h"
 #include "game/world/boss_ai.h"
 #include "game/world/entity_lists.h"
 #include "game/world/interpolation_component.h"
@@ -71,6 +72,7 @@ void CBossCameraCtrl::begin(CameraObject& camera) {
     m_boss_is_dead = false;
     m_distance_speed = 1.0f;
     m_share = 0.015f;
+    if (const CEntity* const its = boss(); its && dynamic_cast<const CBossAIComponent*>(its->way(game::Way::kAI))) look_for_metroids(true);   // @ 0x002E87CC
     m_distance = m_wants_distance = find_distance();
     if (const Vector3 at = camera.m_object.place(); at.z < 3000.0f) m_followed.x = at.x, m_followed.y = at.y, m_distance = at.z;
     const Vector3& ahead = camera.m_object.m_view->m_ahead;

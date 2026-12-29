@@ -52,8 +52,7 @@ void CIngameMenu::find_counters() {
     keep_part(m_seal_dna.m_flare, info, "MechFlare");
     keep_part(m_metroids.m_text, info, "MetroidCounter");
     keep_part(m_message.m_dna_light, info, "DNAFlare");
-    // The sign for a Metroid nearby, as it is without any (0x004A35D4). Left out: that it knows of one (0x004A4138).
-    for (const char* const lit : {"MetroidRadarColor", "MetroidRadarWhite", "MetroidFlare"}) paint(part_of<CSprite>(info, lit), {1, 1, 1, 0});
+    m_radar.find(info);
 }
 
 void CIngameMenu::set_dna(float amount) {
@@ -113,6 +112,15 @@ void CIngameMenu::step_counters(float seconds) {
 void tell_of_seal(bool map_too) {
     if (auto* const menu = static_cast<CIngameMenu*>(g_game->m_menu_of_play.get())) menu->show_seal_dna();
     if (map_too && g_minimap) g_minimap->seal_has_changed();
+}
+
+MetroidRadar* metroid_radar() {
+    auto* const menu = g_game ? static_cast<CIngameMenu*>(g_game->m_menu_of_play.get()) : nullptr;
+    return menu ? &menu->m_radar : nullptr;
+}
+
+void look_for_metroids(bool again) {
+    if (MetroidRadar* const radar = metroid_radar()) radar->look(again);
 }
 
 void tell_of_metroids() {

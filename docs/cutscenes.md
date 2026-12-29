@@ -105,7 +105,7 @@ the ball stands for the game's own. That changes nothing, as the main actor, Sam
 
 **The first larva** (`intrometroidlarvasurface`), 775 frames, begun by the script as Samus comes through `Door009` (`LaunchIntroMetroidLarvaSurfacePresentation`); it can't be skipped. The camera is there at once and goes back in 1.5 seconds. Samus stands for the player; the larva and the Hornoad stand for nobody.
 She looks at what her suit shows her, the camera goes down through the rock, and the larva, hidden from frame 1 on (event 81) and seen from frame 310 (80), takes its prey, whose colors go. From frame 660 the picture goes dark, and in 681 it comes back to her (56, 57).
-**Missing in ours:** what the script asks of the radar for Metroids on the lower screen, to blink slowly meanwhile (`MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48): the radar isn't ported.
+Meanwhile the script has the sign for a Metroid nearby blink slowly on the lower screen (`MetroidRadarForceStateOnBegin` 0x243CF8, `MetroidRadarForceStateOnEnd` 0x240D48; [radar.md](radar.md)).
 
 **The first Alpha** (`introalpha`), begun by its trigger `TG_Intro_Alpha` as Samus rolls into the room, and skippable once it was seen. The camera comes in 0.7 seconds, and goes back in one:
 

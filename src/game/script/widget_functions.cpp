@@ -214,6 +214,34 @@ int let_hud_follow(lua_State*) {
     return 0;
 }
 
+// The sign for a Metroid nearby. FIX (A): without the menu of play the first two write through null in the original.
+int force_metroid_radar(lua_State* L) {
+    int32_t finds = 0;
+    float nearness = 0;
+    bool is_heard = false, at_fight = false;
+    game::MetroidRadar* const radar = game::metroid_radar();
+    if (read_arguments(L, "ifbb", &finds, &nearness, &is_heard, &at_fight) && radar) radar->force(finds, nearness, is_heard, at_fight);
+    return 0;
+}
+
+int let_metroid_radar_go(lua_State*) {
+    if (game::MetroidRadar* const radar = game::metroid_radar()) radar->let_go();
+    return 0;
+}
+
+int is_metroid_radar_heard(lua_State* L) {
+    const game::MetroidRadar* const radar = game::metroid_radar();
+    lua_pushboolean(L, radar && !radar->m_is_silent);
+    return 1;
+}
+
+int let_metroid_radar_be_heard(lua_State* L) {
+    bool is_heard = false;
+    game::MetroidRadar* const radar = game::metroid_radar();
+    if (read_arguments(L, "b", &is_heard) && radar) radar->m_is_silent = !is_heard;
+    return 0;
+}
+
 int keep_hud_away(lua_State*) {
     if (game::CIngameMenu* const menu = menu_of_play()) menu->let_play_follow(false);
     return 0;

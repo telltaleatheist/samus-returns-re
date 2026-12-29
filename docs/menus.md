@@ -58,7 +58,7 @@ Each is a class the engine knows by name (docs/reflection.md), so a script can a
 | `CText`, `CLabel` | 0x6E5CA0, 0x6E5DAC | text on one line; text with lines, pages and symbols |
 | `CButton`, `CList`, `CSpriteGrid` | 0x6E5EBC, 0x6E5B7C, 0x6E4DB8 | as named |
 | `CScene3D`, `CModel3D` | 0x6E6354, 0x6E6240 | a model shown in a menu |
-| `CHUD`, `CMinimap`, `CMetroidRadar` | 0x6E5A5C, 0x6E6120, - | parts of the lower screen in play |
+| `CHUD`, `CMinimap`, `CMetroidRadar` | 0x6E5A5C, 0x6E6120, 0x6E4FEC | parts of the lower screen in play |
 | `CLowerScreenMenu` | 0x6E5248 | **the main menu** (0x1314 bytes, made at 0x4E437C) |
 | `CIngameMenu` | 0x6E4C98 | **the pause menu** |
 
@@ -964,7 +964,7 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
   - **How much DNA the seal in use has got, of how much it wants** (0x47813C), as "2 / 5": only while one is in use, from the moment that a script leads her to it until its pool is empty. The first time it is there at once, later it counts (0x471798, 0x4787D8, 0x4743A4).
   - **The Metroids that are left** (0x169FC0): the whole number less those she has beaten, written at once. The whole is 40, which is set here the first time that it is asked for, and a script makes it more (`Game.IncrementMetroidTotalCount`, 0x23FDD4). It is written as a level's map is there, as play goes on after a menu or
     the credits, and as she takes in a Metroid's DNA. Two bosses do so too (0x31DF14, 0x369BBC), which aren't ported.
-  - **The Metroid's sign** gets a color when a Metroid is near, on the 3DS. Ours has it as it is without one (0x4A35D4); what knows of the Metroids (`CMetroidRadar`, 0x4A4138, 0x1F4978; 6.7 KB) isn't ported.
+  - **The Metroid's sign** lights up, pulses and beeps when a Metroid is near: [radar.md](radar.md).
   - The panel's frame and its button for the menu, which needs a touch, aren't shown in ours, as the upper panel's frame isn't.
 - **Aeion has a bar** (`ingame_menu_aeion.cpp`; 0x49E2A4, 0x470CF8, 0x46D95C, 0x47A6C0), with 140 steps for the 2,200 that she can have in the end. A dark line under it is as long as her most, a yellow strip as what she has, at least one
   step if there is any at all.
@@ -1002,9 +1002,8 @@ Scripts call 15 functions of it (0x4F6EE4): those for the energy, for the second
 **Not ported**, and not seen in ours:
 
 - of the cross of the abilities: how a refusal flashes (0x4F7804), how it blinks (0x46AA94), and the circle that fills as she ends two abilities at once (0x4F7CE0);
-- the map (0x4966CC, 0x5089BC, 0x4A4138);
+- the map (0x4966CC, 0x5089BC);
 - the reserve tanks: whether they are there (0x498900, 0x1E2FEC), and how one fills up what it is for (0x48A420, 0x48EB2C, and the steps by +0x25B8);
-- that the Metroid's sign knows of a Metroid nearby (`CMetroidRadar`);
 - the lock of single panels (+0x24C2, 0x49BB2C, 0x480BD8, 0x47BD2C), by scripts and when she is hit (0x385CA0), under which the alarm is silent as well, START opens nothing (0x488CA4), and what isn't to stay lit is dimmed to a half in a quarter of a second. An elevator, a station, a teleporter and a seal lock them while they are used, which is why the original's lower screen is dark in an elevator's room. 29 places call it;
 - the signs over the map for what was found (0x47BB30, 0x48ACC0); and that the panels are locked while the HUD says that she has enough DNA for a seal (0x49B5D4).
 

@@ -13,8 +13,7 @@ struct Block;
 struct PictureGroup;
 struct PooledPicture;
 
-// Vtable 0x006D57F4, class record 0x0077B198. Left out: the scream that answers it where a Metroid of a level is near (0x004A48E0, 0x0038EE3C, each with
-// a random number; +0x25C).
+// Vtable 0x006D57F4, class record 0x0077B198.
 class CAbilityScanningPulse : public CAbility {
  public:
     static constexpr uint32_t k3dsSize = 0x260;
@@ -54,7 +53,7 @@ class CAbilityScanningPulse : public CAbility {
     Vector2 m_her_place{0, 0};                       // +0x22C, as it began: the blocks are near that
     StringId m_blocks_of;                            // +0x234, the group of blocks that is on, and of actors: with another, what is shown is looked for again. Texts there
     StringId m_actors_of;                            // +0x248
-    // +0x25C not kept, 4 bytes: until the scream
+    float m_screams_in = -1.0f;                      // +0x25C, seconds until a Metroid nearby answers; below 0: none does
 
  protected:
     void begin_unavailable() override { turn_off(true), tell(); }     // @ 0x005943D0
@@ -67,6 +66,7 @@ class CAbilityScanningPulse : public CAbility {
     void lay_on(HeldEffect* effect, CEntity* whom);                   // it goes along with them. @ 0x0038ECC4
     void step_wave(float delta);
     void step_blocks(float delta);
+    void step_scream(float delta);
     void show_blocks();                                               // @ 0x0038E15C
     void find_blocks();                                               // @ 0x005B959C
     bool is_near(const Block& block) const;                           // @ 0x001D8564

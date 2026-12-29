@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Samus's Aeion abilities, ours (src/game/world/ability.h, scanning_pulse.h, ability_component.h) against the original's: the whole step of her part (0x309840) with what its
 buttons ask (0x301174, 0x3092A0, 0x307A68, 0x307364), whether they may be used (0x308514), that she can use none for a time (0x305940), and the states that the Scan Pulse (0x38F9E4) and a plain ability (0x594918) go through
-as they are given to her, chosen, turned on, run out of Aeion, and are turned off by what happens to her. After each request her part, both abilities and the Aeion are compared.
+as they are given to her, chosen, turned on, run out of Aeion, and are turned off by what happens to her; when a Metroid answers the pulse with its scream, and which (+0x25C). After each request her part, both abilities and the Aeion are compared.
 
 There are no effects, pictures, map or blocks: what the pulse shows is left out, and that she keeps them while she goes from one sub-area to another. Stood in for: her items, the action's tag (0x1ED38C), who plays (0x1A5654), the blow
 (0x3017F0, 0x300E40), scripts (0x18406C, 0x20F0F0), the menus and sounds. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -15,15 +15,17 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life as base  # noqa: E402
+import sounds_noted  # noqa: E402
 from life import amounts, bits, byte, guest, room, uc, word  # noqa: E402
 
 NAMES = {0x707D2C: b"ABILITY", 0x708C6C: b"ScanningPulse", 0x70824C: b"EnergyShield", 0x708250: b"EnergyWave", 0x708A80: b"PhaseDisplacement", 0x708D8C: b"SPECIALENERGY",
          0x708514: b"Ignore Ability Activation", 0x7086C8: b"ITEM_CURRENT_SPECIAL_ENERGY", 0x7086D8: b"ITEM_MAX_SPECIAL_ENERGY", 0x708D98: b"Spin Jump", 0x70E1C4: b"specialab",
-         0x708230: b"", 0x768660: b""}
+         0x708230: b"", 0x768660: b"", 0x708170: b"DEFAULT"}
 PULSE, WAVE = b"ScanningPulse", b"EnergyWave"
 ITEMS = {PULSE: b"ITEM_SPECIAL_ENERGY_SCANNING_PULSE", WAVE: b"ITEM_SPECIAL_ENERGY_ENERGY_WAVE"}
 COST, CHARGES = bits(300), bits(0.5)      # as good as any
 NO_TANK = guest.RETURN + 0x910
+SEED = 0x101000
 found, now = collections.Counter(), {}
 
 
@@ -33,15 +35,21 @@ def give_item():
     return 0
 
 
+def no_scream():                                       # `metroid_radar` has when one is near
+    uc.reg_write(base.S0, bits(-1))
+    return 0
+
+
 STANDS = {each: lambda: 0 for each in (0x3017F0, 0x300E40, 0x18406C, 0x20F0F0, 0x2499C8, 0x1A4D30, 0x1AE62C, 0x270C3C, 0x1A3BEC, 0x6A3ED0, 0x14CFB0, 0x14D830, 0x189320, 0x1C8ED8,
-                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x4A48E0, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x49DFC4, 0x47BD24, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x103580, 0x1B1CA8, 0x19BB6C)} | {
-    0x1A5654: lambda: now["entity"], 0x1A9FE0: give_item, 0x1ED38C: lambda: now["ignores"], 0x1300C8: lambda: now["loading"],
+                                       0x5B959C, 0x306BC0, 0x307788, 0x4F8900, 0x4F6ED8, 0x4FC730, 0x309588, 0x309044, 0x26A488, 0x3A8288, 0x26656C, 0x49DFC4, 0x47BD24, 0x1AE614, 0x18F3F0, 0x5AC4D4, 0x4E802C, 0x4E7EA8, 0x4EB7FC, 0x4ED9F0, 0x20EEBC, 0x593378, 0x1E2FB8, 0x1B1CA8, 0x19BB6C)} | {
+    0x4A48E0: no_scream, 0x1A5654: lambda: now["entity"], 0x1A9FE0: give_item, 0x1ED38C: lambda: now["ignores"], 0x1300C8: lambda: now["loading"],
     0x1E9878: lambda: {"ABILITY": now["part"], "SPECIALENERGY": now["aeion"]}.get(guest.said(guest.arg(1)), 0), 0x1EB828: lambda: 1, NO_TANK: lambda: 0}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+guest.CALLED[0x1B1CA8] = lambda: sounds_noted.STANDS[0x1B1CA8]() if word(sounds_noted.stack(2)) and guest.said(guest.arg(3)).startswith("generic/scream") else 0
 
 
 class Original:
@@ -51,6 +59,8 @@ class Original:
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
         guest.put(guest.GAME + 0x374, bits(1))
+        for each in (0x70E9CC, 0x70E9D0, 0x70E9D4):         # the names of the three screams, each made once
+            guest.put(each, 0)
         uc.mem_write(guest.GAME + 0x13CC, b"\1")
         guest.put(guest.GAME + 0x170, table := room(0x40))
         guest.put(table + 0x18, NO_TANK)                    # no reserve of Aeion
@@ -62,7 +72,7 @@ class Original:
         guest.put(0x76F320, room(0xC70))
         guest.put(0x76F240, room(0x1C8))
         self.entity, self.aeion, self.input, self.items, self.part = (room(size) for size in (0x1C8, 0x40, 0xCC0, 0x64, 0xD4))
-        now.update(entity=self.entity, part=self.part, aeion=self.aeion, ignores=0, loading=0)
+        now.update(entity=self.entity, part=self.part, aeion=self.aeion, ignores=0, loading=0, shows=False)
         guest.call(0x309C48, self.part)
         for each in (self.part, self.aeion, self.input, self.items):
             guest.put(each + 8, self.entity)
@@ -86,6 +96,7 @@ class Original:
                 guest.put(one + 0x4C, bits(100))
             guest.call(slot, one, self.part, kind)
             self.abilities.append(one)
+        guest.put(self.abilities[0] + 0x25C, bits(-1))       # which it leaves as it finds it, until a pulse
         listed = room(8)
         guest.put(listed, *self.abilities)
         guest.put(self.part + 0x30, listed, 2, 2)
@@ -94,12 +105,16 @@ class Original:
         return word(one + 0x3C) if word(one + 0x3C) != 7 else word(word(one + 0x10) + 8)
 
     def do(self, what, *given):
+        sounds_noted.asked.clear()
         part = self.part
         if what == "item":
             amounts[ITEMS[(PULSE, WAVE)[given[0]]].decode()] = bits(given[1])
         elif what == "aeion":
             uc.reg_write(base.S0, given[0])
             guest.call(0x168724, self.aeion)
+        elif what == "scream":
+            guest.put(self.abilities[0] + 0x25C, given[0])
+            guest.call(SEED | 1, given[1])
         elif what == "disable":
             uc.reg_write(base.S0, given[0])
             guest.call(0x305940, part)
@@ -123,7 +138,7 @@ class Original:
                  f"{byte(part + 0x85)} {byte(part + 0x86)} {byte(part + 0x99)} disabled {w(part + 0x9C)} aeion {w(self.aeion + 0x34)}"]
         lines += [f"ability {self.state(one)} {byte(one + 0x55)} {w(one + 0x5C)}" for one in self.abilities]
         pulse = self.abilities[0]
-        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)}"]
+        return lines + [f"pulse {w(pulse + 0x170)} {w(pulse + 0x178)} {w(pulse + 0x25C)}"] + [each for each in sounds_noted.asked if "scream" in each]
 
 
 def requests(rng):
@@ -137,7 +152,9 @@ def requests(rng):
     down = 0
     for _ in range(rng.randrange(20, 60)):
         way = rng.random()
-        if way < 0.91:
+        if some(0.15 if now["shows"] else 0.02):
+            yield ("scream", bits(a((0, 0.05, 0.1, 0.5))), rng.randrange(1 << 31))
+        elif way < 0.91:
             messages = []
             if down:
                 down -= 1
@@ -174,7 +191,7 @@ def main():
         return said
 
     count, before = 0, None
-    for _ in range(80):
+    for _ in range(400):
         theirs = Original()
         send("new")
         for line in requests(rng):
@@ -186,10 +203,11 @@ def main():
             for i, state in enumerate(states):
                 if before and state != before[i]:
                     found[f"{'pulse' if i == 0 else 'wave'} {state}"] += 1
+            found["screams"] += "scream" in wanted[-1]
             found["disabled"] += line[0] == "disable"
             found["refused"] += wanted[0].split(" ")[2] == "1"
-            before = states
-    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "disabled"):
+            before, now["shows"] = states, wanted[3].split(" ")[2] != "0"
+    for each in ("pulse 2", "pulse 3", "pulse 4", "pulse 5", "pulse 6", "wave 4", "wave 6", "refused", "disabled", "screams"):
         if found[each] < 3:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike: " + ", ".join(f"{case} {times}" for case, times in sorted(found.items())))

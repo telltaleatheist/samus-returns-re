@@ -13,6 +13,7 @@
 #include "game/graphics/picture_pool.h"
 #include "game/graphics/shared_effects.h"
 #include "game/menus/menu_looks.h"
+#include "game/menus/metroid_radar.h"
 #include "game/minimap/minimap.h"
 #include "game/sound/game_sounds.h"
 #include "game/tunables/samus_tunables.h"
@@ -177,6 +178,8 @@ void CAbilityScanningPulse::begin_active() {
     m_shows_for = numbers().discovered_tiles_time;
     m_her_place = {at.x, at.y};
     show_blocks();
+    const MetroidRadar* const radar = metroid_radar();
+    m_screams_in = radar ? radar->seconds_to_scream() : -1.0f;       // FIX (A): without a radar the original reads through null
     m_left = m_lasts;
 }
 
@@ -191,7 +194,18 @@ void CAbilityScanningPulse::step(float delta) {
     CAbility::step(delta);
     step_wave(delta);
     if (state() == kActive && m_left <= 0) turn_off(false);
+    step_scream(delta);
     step_blocks(delta);
+}
+
+// Only as long as the blocks are shown. It is heard at Samus, whole up to 100 meters and gone at 300, so all the same wherever the Metroid is.
+void CAbilityScanningPulse::step_scream(float delta) {
+    if (!(m_shows_for > 0) || !(m_screams_in >= 0)) return;
+    m_screams_in = canonical(m_screams_in - delta);
+    if (!(m_screams_in < 0)) return;
+    m_screams_in = -1.0f;
+    static const StringId kScreams[] = {StringId("generic/scream_metroid_01.wav"), StringId("generic/scream_metroid_02.wav"), StringId("generic/scream_metroid_03.wav")};
+    if (const CEntity* const samus = game_entities().m_player.get()) begin_sound_at({.file = kScreams[crt::random() % 3]}, samus->place.place(), 10000, 30000);
 }
 
 // On her no more is born while she is far from where it began.
@@ -329,6 +343,7 @@ void CAbilityScanningPulse::left() {
 }
 
 void CAbilityScanningPulse::hide(bool at_once) {
+    m_screams_in = -1.0f;
     m_shows_for = 0;
     drop_blocks();
     end_loop();

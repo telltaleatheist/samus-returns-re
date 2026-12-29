@@ -236,6 +236,10 @@ int launch_message_ability(lua_State* L);    // @ 0x00240690
 int launch_message_sequence(lua_State* L);   // @ 0x00236C40
 int set_music_and_sounds_in_menu(lua_State* L);   // @ 0x0023DDFC
 int let_hud_follow(lua_State* L);            // @ 0x002439B0
+int force_metroid_radar(lua_State* L);       // @ 0x00243CF8
+int let_metroid_radar_go(lua_State* L);      // @ 0x00240D48
+int is_metroid_radar_heard(lua_State* L);    // @ 0x0023FE74
+int let_metroid_radar_be_heard(lua_State* L);   // @ 0x0023DA24
 int keep_hud_away(lua_State* L);             // @ 0x0024443C
 int add_font(lua_State* L);                  // @ 0x0022157C
 int get_language(lua_State* L);              // @ 0x00233DC0

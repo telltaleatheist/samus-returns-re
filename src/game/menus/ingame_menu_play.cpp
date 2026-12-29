@@ -55,6 +55,7 @@ void CIngameMenu::go_on_to_play() {
 
 // From states 1 and 26: the numbers stand still at what they were to count to. Left out: the map and its hints, the numbers that aren't here, the reserve tanks (0x001E2FEC, 0x0048A420, 0x0048EB2C), and that a part of the panels is locked (+0x24C2).
 void CIngameMenu::enter_hud() {
+    m_radar.look(false);
     if (m_state_before != kResting && m_state_before != kRide) return show_hud_again();
     settle_hud();
     show_weapons(true);
@@ -136,6 +137,8 @@ void CIngameMenu::step_hud(float seconds) {
     step_weapons(seconds);
     if (m_is_changing) return;
     m_tutorial.step(seconds);
+    if (g_cutscenes.plays()) m_radar.look(false);
+    m_radar.step(seconds, m_message.m_is_open);
     step_energy(seconds);
     step_aeion(seconds);
     for (size_t kind = 0; kind < m_ammo.size(); ++kind) step_ammo(kind, seconds);

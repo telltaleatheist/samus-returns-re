@@ -1,4 +1,5 @@
 // Where Samus is on the map, and which squares she sees on her way. docs/minimap.md.
+#include "game/menus/metroid_radar.h"
 #include "game/minimap/minimap.h"
 
 #include <algorithm>
@@ -177,6 +178,18 @@ void Minimap::see_corner(int32_t column, int32_t row) {
         m_shown->set_seen(*over, true);
 }
 
+std::optional<Vector2> Minimap::middle_of_her_square() const {
+    const MinimapCell* const its = m_shown ? m_shown->cell(m_last_column, m_last_row) : nullptr;
+    if (!its || !its->m_square) return std::nullopt;
+    const MinimapData& map = m_shown->m_data;
+    const auto middle = [](float low, float high, float offset, float size) {
+        const float there = crt::canonical(offset * size);
+        return crt::canonical(crt::canonical(crt::canonical(low - there) + crt::canonical(high - there)) * 0.5f);
+    };
+    const Vector2 &low = its->m_square->m_low, &high = its->m_square->m_high, &offset = map.m_offsets[m_shown->m_level], &size = map.m_square_size;
+    return Vector2{middle(low.x, high.x, offset.x, size.x), middle(low.y, high.y, offset.y, size.y)};
+}
+
 namespace {
 Vector2 between(const Vector2& a, const Vector2& b, float share) {   // @ 0x001B2750
     if (share >= 1) return b;
@@ -185,7 +198,7 @@ Vector2 between(const Vector2& a, const Vector2& b, float share) {   // @ 0x001B
 }
 }  // namespace
 
-// Left out: a husk's square, which the HUD has it show as well (0x0051019C), and the radar, which hears of a new square (0x001F4978).
+// Left out: a husk's square, which the HUD has it show as well (0x0051019C).
 void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) {
     if (!m_shown || level == StringId().hash() || std::ranges::none_of(m_shown->m_data.m_levels, [&](const StringId& each) { return each.hash() == level; })) return;
     constexpr float kStands = 0x1.529fb2p+6f, kAbove = 100.0f;   // 84.656
@@ -234,6 +247,7 @@ void Minimap::look_around(const CEntity& player, float seconds, uint32_t level) 
         m_last_column = column, m_last_row = row;
         m_mark_column = m_mark_row = kNowhere;
         m_last = map.square(column, row);
+        look_for_metroids(false);
     }
     if (!m_shows_square) see(column, row);
     if (!is_elsewhere) return;

@@ -261,7 +261,7 @@ Ported: [abilities.md](abilities.md), "The Lightning Armor", has how it works an
 | `Game.LockAeionReserveTank` 0x237714; `PlayLoadingMusic` 0x22FDDC, `PlayLoadingStream` 0x232CD0, `SetSFXMuted` 0x2283CC; `SetLoadScreenType` 0x23318C | all three | as in Area 1 |
 | `GUI.ElevatorStartUseActionStep1InnerArea` 0x2450A8 | all three | the lower screen goes off for a ride inside the area. The ride works without it |
 | `Game.HUDAvailabilityGoOff` 0x237674, `SetIgnoreHUDAvailabilityActivationByAbilityComponent` 0x245B4C | 02c, 02b | the same screen's parts |
-| `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma |
+| `Game.MetroidRadarForceStateOnBegin` 0x243CF8 | 02b | the sign of a Metroid nearby, before the Gamma; ported ([radar.md](radar.md)) |
 
 `area2cam01` is played. So are `introgamma01` and `variasuit01`. So is `energyshield01` (tried).
 

@@ -6,11 +6,13 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "lauxlib.h"
 #include "lua.h"
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
@@ -25,6 +27,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/scanning_pulse.h"
 #include "game/world/special_energy_component.h"
+#include "sounds_noted.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -62,6 +65,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = new GameObject;
+    listen_to_sounds();
     lua::g_state = luaL_newstate();                  // without scripts, so nobody hears what is called
     auto& pulse_numbers = CTunableAbilityScanningPulse::s_tunable;
     pulse_numbers.energy_on_activation = 300, pulse_numbers.discovered_tiles_time = 6, pulse_numbers.discovered_tiles_distance = 1500, pulse_numbers.charging_time = 0.5f;
@@ -99,6 +103,9 @@ int main() {
             items->set(kind(which).m_item, float(next()));
         } else if (what == "aeion") {
             aeion->set_amount(real());
+        } else if (what == "scream") {
+            static_cast<CAbilityScanningPulse&>(*part->m_abilities[0]).m_screams_in = real();
+            crt::seed_random(next());
         } else if (what == "disable") {
             part->disable_for(real());
         } else if (what == "unlock") {
@@ -134,7 +141,11 @@ int main() {
                     p.m_can_be_used, p.m_began_to_aim, bits(p.m_disabled_for), bits(aeion->m_amount));
         for (const auto& each : p.m_abilities) std::printf("ability %d %d %x\n", int(each->state()), each->m_is_on, bits(each->m_seconds));
         const auto& pulse = static_cast<const CAbilityScanningPulse&>(*p.m_abilities[0]);
-        std::printf("pulse %x %x\n.\n", bits(pulse.m_left), bits(pulse.m_shows_for));
+        std::printf("pulse %x %x %x\n", bits(pulse.m_left), bits(pulse.m_shows_for), bits(pulse.m_screams_in));
+        std::istringstream asked(std::exchange(sounds_asked, {}));
+        for (std::string its; std::getline(asked, its);)
+            if (its.find("scream") != std::string::npos) std::puts(its.c_str());
+        std::puts(".");
         std::fflush(stdout);
     }
     std::_Exit(0);   // what is made up here isn't owned as in play

@@ -39,6 +39,9 @@ struct Arena {
     uint32_t choose() const;                         // which is next. In 0x001A5AAC
 };
 
+// The Metroid is no longer at that place: the map forgets where it was, unless its fight is over or has come back there. @ 0x001E359C, less look_for_metroids()
+void forget_place(const CSpawnGroupComponent& group);
+
 // The scenario's.
 class Arenas {
  public:

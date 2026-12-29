@@ -13,6 +13,7 @@
 #include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/menus/metroid_radar.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/sound/game_music.h"
@@ -318,7 +319,9 @@ void CBossAIComponent::ask_for_fight(bool wanted, bool at_once) {
     if (!wanted || action_has(*entity, "Ignore Boss Camera") || changes_layer()) {
         set_fights(false);
         shows->watch(nullptr);
+        if (!has_fight_camera()) return;
         leave_fight_camera();
+        look_for_metroids(true);
         return;
     }
     const auto may = [&] {
@@ -371,13 +374,14 @@ void CBossAIComponent::is_found() {
 
 void CBossAIComponent::fight_changed() {
     m_fights_for = 0;
-    if (!m_fights) return unlock_doors();
+    if (!m_fights) return unlock_doors(), look_for_metroids(true);
     m_waits_for_door = false;
     is_found();
     lock_doors(false);
     const CSpawnPointComponent* const point = point_of(*entity);
     const CLifeComponent* const life = life_of(*entity);
     if (life && life->life() == life->most()) boss_checkpoints().fight_began(StringId(point && point->spawn_group() ? point->group() : ""));
+    look_for_metroids(true);
 }
 
 // Left out: who else waits for its turn to attack (the turns' +0x90, which nothing ported sets).
