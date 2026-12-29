@@ -84,6 +84,9 @@ struct Minds : CCharClassAIComponent {
     bool harmless = false;
     bool ignores(const CEntity&, const Hit&) const override { return harmless; }
 };
+struct Mind : CAIComponent {
+    void met_beam_burst(const Hit&, bool kept_off) override { std::printf("met the Beam Burst %d\n", kept_off); }
+};
 struct Words {
     std::istringstream line;
     uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
@@ -167,7 +170,7 @@ int main() {
             part = std::make_unique<Told>();
             hers.place.put_at({0, 0, 0});
             part->entity = &entity, part->settings = &settings;
-            ai = std::make_unique<CAIComponent>(), navigation = std::make_unique<CAINavigationComponent>();
+            ai = std::make_unique<Mind>(), navigation = std::make_unique<CAINavigationComponent>();
             ai->take_settings(&minds, false), ai->entity = navigation->entity = &entity;
             entity.place.take_angles({0, 0, 0}), entity.was_turned = entity.sleeps = false, entity.drift_factor = 1, any_moves.speed = side_moves.speed = {0, 0, 0};
             std::fill_n(looks.mix(0), 4, 0.0f), std::fill_n(looks.mix(1), 4, 0.0f);

@@ -28,7 +28,7 @@ S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 NAMES = {0x708578: b"Ignore Impact", 0x7080D4: b"Crazy", 0x708688: b"Invulnerability", 0x7085A4: b"Ignore Reaction", 0x7085AC: b"Ignore Rotate To Instigator", 0x708ED8: b"turn180",
          0x708ECC: b"Turn", 0x708304: b"Flying", 0x708F04: b"Tweak Impact Animation", 0x708EF0: b"Tweak Death Action", 0x707D40: b"Action", 0x708328: b"Frame", 0x708BB4: b"right",
          0x7087A0: b"Launch Block FX", 0x707F04: b"Block FX Relative To Player", 0x707F08: b"Block FX Relative To Player Radius", 0x7087C4: b"left", 0x707D2C: b"ABILITY", 0x708230: b"p", 0x707ECC: b"bImpacted", 0x707EB4: b"bDamaged", 0x70828C: b"fAccumulatedDamage", 0x708508: b"ID", 0x7085B4: b"Ignore Rotation"}
-KEEPS, IGNORES, ICE, SHIELD = (guest.RETURN + 0x910 + 0x10 * i for i in range(4))
+KEEPS, IGNORES, ICE, SHIELD, BURST = (guest.RETURN + 0x910 + 0x10 * i for i in range(5))
 STREAM = 0x14                                 # of a stream: its data
 now = {"abilities": 0, "ignores": 0, "player": 0, "random": 0, "hurt": 0, "death": 0, "actions": ()}
 colors, found = [], collections.Counter()
@@ -83,7 +83,7 @@ def ice_flashes():
 NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x2F019C: ice_flashes,
-    KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], ICE: lambda: base.say("asks the ice", now["ice"]), SHIELD: lambda: base.say("asks the shield", now["shield"]), 0x5B34D0: launches, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
+    BURST: lambda: base.say(f"met the Beam Burst {guest.arg(2)}", 0), KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], ICE: lambda: base.say("asks the ice", now["ice"]), SHIELD: lambda: base.say("asks the shield", now["shield"]), 0x5B34D0: launches, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
     0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]), 0x1D9E7C: place_of, 0x1A5654: lambda: now["player"], 0x5A4DEC: life_by_name, 0x103580: lambda: now["random"],
     0x1EB828: lambda: int(guest.arg(0) == now["abilities"] or now["side"] and guest.arg(0) == now["moves"]), 0x1E9878: lambda: now["abilities"] if word(guest.arg(1)) == word(0x707D2C) and guest.arg(0) == now["player"] else 0, 0x5E0E30: color_of, 0x5860A4: takes_color}
 uc.hook_del(guest.HOOKS.pop(0x1C5428))           # the sections of the values: the original's own
@@ -94,7 +94,7 @@ for at, its in STANDS.items():
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
-# At its end a hit of the Beam Burst tells the AI, without asking whether there is one.
+# At its end a hit of the Beam Burst tells the AI, without asking whether there is one: whether it was kept off.
 for each in (0x365500, 0x365558):                       # the second with the shield
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_: now["ai"] or uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x365574), begin=each, end=each)
 base.player = 0
@@ -143,7 +143,7 @@ class Original:
             guest.put(each + 0x814, self.ai_settings)
             guest.put(each, table := room(0x170), 0, self.entity)
             guest.put(table + 0x9C, 0x25BC1C, 0, 0x25BBA0)
-            guest.put(table + 0x148, 0x259564)
+            guest.put(table + 0x148, BURST)
             guest.put(table + 0x160, 0x255EF4)
             guest.put(table + 0x118, 0x259564)            # in place of 0x25B5A8, which ends the effect of a crazy one
             guest.put(each + 0x1BC, room(0x40))
@@ -389,10 +389,10 @@ def main():
             found["kept off with a block"] += bool(shielded) and "asks the shield" in wanted and any(each.startswith("fired system/fx/generic/block") for each in wanted)
             found["kept off"] += bool(shielded) and "asks the shield" in wanted
             found["damage counted"] += line[0] == "hit" and "kept bDamaged 1" in wanted
-            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "hit ", "look", "hear", "kept")] + [" ".join(each.split(" ")[:2]) for each in wanted if each[:6] in ("starts", "answer")])
+            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "hit ", "look", "hear", "kept")] + [" ".join(each.split(" ")[:2]) for each in wanted if each[:6] in ("starts", "answer", "met th")])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("kept off", "kept off with a block", "died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "asks", "damage counted", "boost", "blocks", "blocks at its own radius", "bleeds", "sound"):
+    for each in ("kept off", "kept off with a block", "died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "asks", "damage counted", "boost", "met the", "blocks", "blocks at its own radius", "bleeds", "sound"):
         if found[each] < 15:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['died']} deaths")

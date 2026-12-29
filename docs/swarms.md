@@ -64,7 +64,7 @@ How deep they are in the picture hardly counts. Only groups that are seen are as
 
 ## How bees fly
 
-The level's script gives a swarm of bees a path to live on and, lower down, a path for its attacks; the point that made it may have a shape that they fight in. (A blob thrower's bees come out of it and go home to it. That part of the controller, from 0x40771C on, isn't ported.)
+The level's script gives a swarm of bees a path to live on and, lower down, a path for its attacks; the point that made it may have a shape that they fight in. A blob thrower does both for its own, [below](#a-blob-throwers-bees).
 
 **They fly in rows** (0x40DD2C, 0x40E240). A row has one group that leads, and each of the others flies behind the one before it, a set distance apart. All of a swarm begin as one row. Each group knows only the next, and the first of a row the last of it, so a row is a ring. How far apart they fly changes by 180 a second at most, when an attack begins or ends (0x40BE80).
 
@@ -86,6 +86,21 @@ An attack begins (0x40BE80, 0x408EF0) when enough time has gone by since the las
 
 The leader is told a place that runs a little ahead of it, and in one step that goes through as many of the phases as it comes to (0x4086B0). Where a step ends one stretch, it goes on by too little: the original takes what is left of the step for what is left of the way.
 
+## A blob thrower's bees
+
+A [blob thrower](ai.md#the-blob-thrower) makes a swarm (0x3B30D4) and says where it has to go. The swarm knows by one number what it is doing (+0x190), and the first three of these are only for such bees:
+
+| | what they do |
+|---|---|
+| 1 | **they come out**: all from one place beside the plant, tiny, and in a second they grow and fly to their path (0x40B510, 0x40DBD8). The place there is a set distance off: the nearest one of the path, and along it away from the plant for what is left (0x3B2D08). The farther it is, the faster they begin; all end at one speed |
+| 2 | **they spread** for 0.4 seconds, to their size and as far apart as bees fly (0x40C7B4) |
+| 3 | **they change paths** (0x40771C, 0x40D000): the group that is farthest from where they leave the old path becomes the first of one row. It leads them to that place, over the joining path, and along the new one until the group behind it is over that, too, or the path ends. Each of the others comes after the one before it only when that is farther off than it should be (0x40DA30) |
+| 4 | they fly and attack as all bees do |
+
+In the first three they start no attack, though a touch hurts. When she goes back while they are on the joining path, they turn there (0x40771C). When they haven't left the old path yet, the plant doesn't notice that she is back, and they fly to the joining path before they turn.
+
+**A plant that dies** while they change paths gives them the paths for a dead one's bees, but the number stays 3. So on the joining path they go on by its count of places on another path, and end up on the live side's path after all.
+
 ## What a touch does
 
 Each group touches by itself, with its round collider, and hurts as often as it has creatures left: their damage times that number, up to the most that the settings allow (0x3A0BC4). A full group of parabites hurts five times as much as the last of one, and just comes to that most. With bees the whole row counts, not the group that touches her (0x40A790): so a touch by the full row does the most, and one by the last few less. The rest is as with any creature, [attacks.md](attacks.md): Samus is thrown back and can't be hurt for a while, so a second group doesn't count at once.
@@ -105,6 +120,8 @@ It asks the attack part for the name of its damage, which has its own price ([ab
 - `swarm_controller`: a made-up swarm, beside the original's own parts, from its making to its end: pictures, colliders, lives, sounds, the falls that it asks for, the damage of a touch and the random numbers. More than half of the swarms flock, about a target at rest or along a path. Stood in for: for the others, what other kinds of controllers have of their own (speed, target); and the effect.
 - `drops`: what a creature leaves. `melee_hits`: whom a blow strikes. `lightning_armor`: that a swarm that is kept off is told.
 - `bee_swarm`: a made-up swarm of bees beside the original's own controller, along drawn paths, after a Samus who walks about, hit now and then: all that `swarm_controller` compares, and the rows and the attack. Not compared: a shape to fight in that isn't polygons.
+- `blob_thrower`: a made-up plant and its swarm beside the original's, along drawn paths, while she runs from side to side and somebody hits the bees now and then: the paths and where they meet, how the bees come out, spread and change paths, the plant's death at any moment, and all that `bee_swarm` compares. Stood in for: how the swarm's actor is made, and that its colliders go along. Not compared: when the plant attacks and by which action, which only `blob_thrower_in_play` sees.
+- `blob_thrower_in_play`: Area 3's third plant: it grows, her beam doesn't hurt it but brings the bees, they come after her to the other side, the Beam Burst kills it, and its bees live on. One that is peaceful sends none.
 - `bees_in_play`: Area 3's first swarm, from the end of its path to her, a whole attack with its harm, a beam, and its end, group by group. The test makes up the hits.
 - `parabites_in_play`: Area 2's first swarm, which flies about its rest, with her beams, her blows, a missile, their harm and her armor, until none is left; that her first hit sends them over her and back to rest.
 - Not compared by themselves: the lists of who a shot has met.

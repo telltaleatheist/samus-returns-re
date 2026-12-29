@@ -157,7 +157,7 @@ void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
 }
 
 // Left out, as those parts aren't ported: that one with a target part is hurt by the player alone, the next of its AI's ways to attack (0x00257F68; the
-// ported ones that attack have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most),
+// ported ones that attack have one),
 // what the attack of who hit it does when the shield keeps it off (its vtable +0x8C, nothing in all), and what scripts are told: "LaunchDamageSound",
 // and Sound.BlockSound with the shield, which in the game's files plays a sound without a name.
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
@@ -218,7 +218,10 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     } else if (reacts) {
         react(hit);
     }
-    if (result == HitResult::kNoHarm) tell_hurt(hit, false);
+    const auto tell_of_burst = [&](bool kept_off) {
+        if (ai && m_life > 0 && hit.m_kinds & kWeaponBoost) ai->met_beam_burst(hit, kept_off);
+    };
+    if (result == HitResult::kNoHarm) tell_hurt(hit, false), tell_of_burst(true);
     if (result != HitResult::kHurt) return result;
     tell_hurt(hit, true);
     if (ai) {
@@ -236,6 +239,7 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         const float between = canonical(its->m_most_between_sounds - its->m_least_between_sounds);
         m_next_sound = canonical(its->m_least_between_sounds + canonical(between * canonical(drawn * kShare)));
     }
+    tell_of_burst(false);
     return result;
 }
 

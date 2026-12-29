@@ -1,4 +1,4 @@
-// A swarm on the requests of tests/world/swarm_controller.py or, with the argument "bees", of tests/world/bee_swarm.py, which have the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, and a line with a dot.
+// A swarm on the requests of tests/world/swarm_controller.py or, with the argument "bees", of tests/world/bee_swarm.py and blob_thrower.py, which have the original's side. stdin: a request to a line, numbers as their bits in hexadecimal; stdout: what came of it, and a line with a dot.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -28,6 +28,7 @@
 #include "game/world/billboard_component.h"
 #include "game/world/billboard_group.h"
 #include "game/world/billboard_parts.h"
+#include "game/world/blob_thrower_ai.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/drop_component.h"
 #include "game/world/entity.h"
@@ -74,6 +75,9 @@ struct Controller : CFlockingSwarmControllerComponent {
 struct Bees : CBeeSwarmControllerComponent {
     using CSwarmControllerComponent::its;
 };
+struct Thrower : CBlobThrowerAIComponent {
+    using CBehaviorTreeAIComponent::m_own;
+};
 struct Bomb : CBombMovement {};
 struct Other : CMovementComponent {
     const CClass* get_class() const override { return &CMovementComponent::s_class; }
@@ -101,6 +105,10 @@ struct World {
     Collider hers;
     Bomb bomb;
     Other other;
+    CEntity plant;
+    CCharClassBlobThrowerAIComponent of_thrower;
+    Hurts of_plant;
+    Thrower* thrower = nullptr;
 
     World() {
         of_pictures.name = StringId("BILLBOARD"), of_controller.name = StringId("CONTROLLER");
@@ -132,6 +140,20 @@ struct World {
         const auto& a = bees->m_attack;
         std::printf("bees"), whole(bees->m_attacks), say(bees->m_since_attack), whole(a.m_state, a.m_group), say(a.m_place), whole(a.m_node), say(a.m_left), whole(static_cast<uint8_t>(a.m_way)), say(a.m_to), whole(bees->m_rest);
         say(bees->m_rest_place), whole(bees->m_chosen), say(bees->m_until_attack), say(bees->m_offset), whole(bees->m_she_is_out, bees->m_rows), std::puts("");
+        const auto name = [](const LevelPath* path) { return path ? path->name.c_str() : "-"; };
+        using Flight = CBeeSwarmControllerComponent::Flight;
+        const auto &c = bees->m_coming;
+        const auto &d = bees->m_change;
+        std::printf("goes %s %s", name(bees->m_logic_path), name(bees->m_attack_path)), whole(bees->m_flight);
+        if (bees->m_flight == Flight::kComesOut || bees->m_flight == Flight::kSpreads) say(c.m_place), say(c.m_way), say(c.m_scale), say(c.m_grows), say(c.m_apart), say(c.m_spreads), say(c.m_speed), say(c.m_speeds_up), say(c.m_left);
+        if (bees->m_flight == Flight::kChangesPath)
+            std::printf(" %s %s %s", name(d.m_logic), name(d.m_attack), name(d.m_along)), whole(d.m_leaves, d.m_enters, d.m_ends, d.m_goes_on), say(d.m_place), whole(d.m_node, d.m_way, d.m_phase, d.m_group);
+        std::puts("");
+        if (!thrower) return;
+        std::printf("thrower"), whole(thrower->m_swarm.get() == &swarm), say(thrower->m_without), say(thrower->m_side);
+        for (const auto& meets : {thrower->m_left_meets, thrower->m_right_meets}) whole(meets.m_own, meets.m_change);
+        for (const auto& side : {thrower->m_left, thrower->m_right, thrower->m_dead}) std::printf(" %s %s", name(side.m_path), name(side.m_attack));
+        std::printf(" %s", name(thrower->m_change)), say(swarm.place.place()), std::puts("");
     }
     void say_state() {
         CBillboardComponent& b = *pictures;
@@ -376,6 +398,35 @@ int main(int count, char**) {
             if (fights) w.point->m_area = std::make_unique<Collider>(), w.point->m_area->m_shape = std::move(level.m_shapes.back().shape), level.m_shapes.pop_back();
             std::puts("."), std::fflush(stdout);
             continue;
+        } else if (what == "thrower") {              // a plant that is to let the swarm out
+            w.thrower = new Thrower;
+            CCharClassBlobThrowerAIComponent& its = w.of_thrower;
+            w.plant.place.put_at(three()), its.m_between_swarms = real(), its.m_comes_far = real(), its.m_left = three(), its.m_right = three();
+            w.thrower->m_its_own = &its, w.thrower->entity = &w.plant, w.plant.ways[size_t(Way::kLife)] = &w.of_plant;
+            std::puts("."), std::fflush(stdout);
+            continue;
+        } else if (what == "tells") {
+            std::string side, path, attack;
+            words >> side >> path >> attack;
+            if (side == "left") w.thrower->add_left_paths(path.c_str(), attack.c_str());
+            if (side == "right") w.thrower->add_right_paths(path.c_str(), attack.c_str());
+            if (side == "change") w.thrower->add_change_path(path.c_str());
+            if (side == "dead") {
+                MemoryStream given;
+                for (const std::string* const each : {&path, &attack}) given.write(each->c_str(), uint32_t(each->size() + 1));
+                given.move_to(0);
+                w.thrower->add_dead_paths(given);
+            }
+        } else if (what == "stands") {               // she
+            w.samus.place.put_at(three());
+        } else if (what == "lets") {
+            const Vector3 place = w.thrower->swarm_place();
+            w.swarm.place.put_at(place);
+            w.thrower->let_out(w.swarm, place);
+        } else if (what == "thinks") {
+            w.thrower->step(real());
+        } else if (what == "dies") {
+            w.thrower->died(Hit());
         } else if (what == "made") {
             b.pre_begin_play();
         } else if (what == "renew") {

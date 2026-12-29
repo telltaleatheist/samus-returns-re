@@ -1,5 +1,7 @@
 #include "game/world/scenario.h"
 
+#include <bit>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <utility>
@@ -111,6 +113,46 @@ Bounds3 LevelPath::bounds(size_t line) const {
         its.most = {greater(its.most.x, at.x), greater(its.most.y, at.y), greater(its.most.z, at.z)};
     }
     return its;
+}
+
+using crt::canonical;
+
+namespace {
+
+Vector3 less(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
+float dot(const Vector3& a, const Vector3& b) { return canonical(canonical(canonical(a.x * b.x) + canonical(a.y * b.y)) + canonical(a.z * b.z)); }
+
+// As square_to_line() of ground_path.cpp, with all three axes. @ 0x00522B90, 0x0053B5E0
+Vector3 nearest_between(const Vector3& from, const Vector3& to, const Vector3& place) {
+    const Vector3 way = less(to, from);
+    const float square = dot(way, way);
+    if (square == 0) return from;
+    const float gone = canonical(canonical(canonical(way.y * from.y) + canonical(way.z * from.z)) + canonical(-dot(place, way) + canonical(way.x * from.x)));
+    if (-gone <= 0) return from;
+    if (-gone > square) return to;
+    const Vector3 along = scaled(scaled(way, -gone), canonical(1.0f / square));
+    return {canonical(from.x + along.x), canonical(from.y + along.y), canonical(from.z + along.z)};
+}
+
+}  // namespace
+
+LevelPath::Nearest LevelPath::nearest(const Vector3& to) const {
+    constexpr int32_t kNone = 0x34000000;            // a length this short, by its bits, is none
+    Nearest found;
+    float least = 0x1.fffffep127f;
+    for (size_t line = 0; line < lines.size(); ++line) {
+        for (size_t node = 0; node + 1 < lines[line].size(); ++node) {
+            const Vector3 &a = lines[line][node], &b = lines[line][node + 1];
+            const Vector3 at = nearest_between(a, b, to), off = less(to, at);
+            const float square = dot(off, off);
+            if (!(square < least)) continue;
+            const Vector3 whole = less(b, a), part = less(at, a);
+            const float length = canonical(std::sqrt(dot(whole, whole)));
+            least = square;
+            found = {static_cast<int32_t>(line), static_cast<int32_t>(node), std::bit_cast<int32_t>(length) <= kNone ? 0 : canonical(canonical(std::sqrt(dot(part, part))) / length), square};
+        }
+    }
+    return found;
 }
 
 // Left out: it stops before the shapes, after a camera and between two actors when +0x1378 of the game object is set (docs/level-loading.md).

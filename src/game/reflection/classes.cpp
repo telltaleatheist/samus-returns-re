@@ -44,6 +44,7 @@
 #include "game/tunables/tunable.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/blob_thrower_ai.h"
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/ability_component.h"
 #include "game/world/actor_class_parts.h"
@@ -362,6 +363,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAutrackEnergyShotAttack::s_class,
         &game::CAutrackAIComponent::s_class,
         &game::CCharClassAutrackAIComponent::s_class,
+        &game::CBlobThrowerSwarmAttack::s_class,
+        &game::CCharClassBlobThrowerSwarmAttack::s_class,
+        &game::CBlobThrowerAIComponent::s_class,
+        &game::CCharClassBlobThrowerAIComponent::s_class,
         &game::CBlockingPlantAIComponent::s_class,
         &game::CCharClassBlockingPlantAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,

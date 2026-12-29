@@ -432,7 +432,7 @@ class Course:
                 if line.startswith("hit") and state != now.get("goes") and state[0] == "2":
                     found["goes along a shape's path" if int(state[1][-1]) > 2 else "goes along its own path"] += 1
                 now["goes"] = state
-            if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "link", "bees", "drew") or (what == "group" and each.endswith("died")):
+            if what not in ("swarm", "group", "picture", "collider", "lives", "controller", "link", "bees", "goes", "thrower", "drew") or (what == "group" and each.endswith("died")):
                 found["a group died" if what == "group" else what if what != "answer" else "answer " + each.split()[1]] += 1
         return expected
 

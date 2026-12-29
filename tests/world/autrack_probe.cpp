@@ -251,7 +251,7 @@ int main() {
             std::printf("may %d\n", shot->may_be_chosen(asked, 0));
             shot->m_its = &settings->m_shot;
         } else if (what == "screen") {
-            std::printf("stands %d partly %d mostly %d\n", stands_on_screen(entity), is_partly_on_screen(entity), is_mostly_on_screen(entity));
+            std::printf("stands %d partly %d mostly %d all %d\n", stands_on_screen(entity), is_partly_on_screen(entity), is_mostly_on_screen(entity), is_all_on_screen(entity));
         } else if (what == "struck") {
             Hit hit;
             hit.m_damage_name = StringId(words.text().c_str());

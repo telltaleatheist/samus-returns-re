@@ -1,6 +1,7 @@
 // The swarms of bees: they fly in a row along a path, over Samus, and some of them leave it and dive at her. docs/swarms.md.
 #pragma once
 #include "game/base/string_id.h"
+#include "game/world/entity.h"
 #include "game/world/swarm_controller.h"
 
 namespace msr::game {
@@ -36,7 +37,7 @@ class CCharClassBeeSwarmControllerComponent : public CCharClassSwarmControllerCo
 };
 
 // vtable 0x006DCABC. Its groups are in rows, each behind the one before it and the first behind the last, so that a row is a ring of numbers with one that leads.
-// Not ported: how a blob thrower's swarm comes out and goes home (from 0x0040771C on; three states at +0x190, with +0x94 to +0xFC, +0x18C and off at times +0x185).
+// A blob thrower's swarm comes out of it, small and close together, and goes over to another path when she is on its other side.
 class CBeeSwarmControllerComponent : public CSwarmControllerComponent {
  public:
     struct Link {
@@ -62,6 +63,36 @@ class CBeeSwarmControllerComponent : public CSwarmControllerComponent {
         Vector3 m_to{0, 0, 0};                       // +0x24, on the path that they go to
         // +0x30 not kept, 12 bytes: where she was, which nothing reads
     };
+    // What the whole swarm does. The numbers are the original's.
+    enum class Flight : int32_t { kComesOut = 1, kSpreads = 2, kChangesPath = 3, kUsual = 4 };
+    struct Coming {                                  // out of a blob thrower
+        static constexpr uint32_t k3dsSize = 0x34;
+        Vector3 m_place{0, 0, 0};                    // +0x00, of those that lead
+        Vector3 m_way{0, 0, 0};                      // +0x0C, 1 long
+        float m_scale = 0;                           // +0x18, of all groups
+        float m_grows = 0;                           // +0x1C, in a second, as the next ones that go up
+        float m_apart = 0;                           // +0x20, how far the others are behind
+        float m_spreads = 0;                         // +0x24
+        float m_speed = 0;                           // +0x28
+        float m_speeds_up = 0;                       // +0x2C
+        float m_left = 0;                            // +0x30, seconds
+    };
+    enum class Phase : int32_t { kToChange = 0, kAlongChange = 1, kOnNew = 2 };
+    struct Change {                                  // from one path to another, along a third
+        static constexpr uint32_t k3dsSize = 0x38;
+        const LevelPath* m_logic = nullptr;          // +0x00, the new ones
+        const LevelPath* m_attack = nullptr;         // +0x04
+        const LevelPath* m_along = nullptr;          // +0x08, the third
+        int32_t m_leaves = -1;                       // +0x0C, the place of the old path that they leave it from
+        int32_t m_enters = -1;                       // +0x10, of the third where they come to it
+        int32_t m_ends = -1;                         // +0x14, and where they leave that
+        int32_t m_goes_on = -1;                      // +0x18, of the new one
+        Vector3 m_place{0, 0, 0};                    // +0x1C, where the first of them has to be
+        int32_t m_node = 0;                          // +0x28, the next, of the path that they are on
+        int32_t m_way = 0;                           // +0x2C, 1 or -1, through its places
+        Phase m_phase = Phase::kToChange;            // +0x30
+        int32_t m_group = 0;                         // +0x34, the first; of a swarm that is dead any
+    };
     static constexpr uint32_t k3dsSize = 0x194;
     static CClass s_class;   // @ 0x0078DA54
     static void declare(Declare<CBeeSwarmControllerComponent>&) {}   // @ 0x0040A78C
@@ -70,10 +101,17 @@ class CBeeSwarmControllerComponent : public CSwarmControllerComponent {
     CBeeSwarmControllerComponent() = default;                        // @ 0x0040E828
     int32_t left_in(int32_t group) const override;                   // of its whole row. @ 0x0040A790
 
+    // The swarm is made anew at `place` and flies to `to` in a second, faster at first the farther it is. In 0x003B30D4
+    void come_out(const Vector3& place, const Vector3& to);
+    // It is to live on another path. False while some of them attack, and nothing changed. @ 0x0040771C
+    bool change_path(const Change& to);
+
     std::vector<Link> m_links;                       // +0x74
     bool m_attacks = false;                          // +0x8D
     // +0x8E not kept, 1 byte: whether they may attack, which nothing else reads
     float m_since_attack = 0;                        // +0x90, seconds
+    Coming m_coming;                                 // +0x94
+    Change m_change;                                 // +0xC8
     Attack m_attack;                                 // +0x100
     // +0x13C not kept, 4 bytes: the state of a second Attack, of which only the next two are used
     int32_t m_rest = -1;                             // +0x140, who leads those that stay behind
@@ -83,10 +121,13 @@ class CBeeSwarmControllerComponent : public CSwarmControllerComponent {
     float m_until_attack = 0;                        // +0x17C, seconds
     float m_offset = 0;                              // +0x180, how far to the right the swarm would have to go to be over her
     bool m_she_is_out = true;                        // +0x184, of where they fight
+    // +0x185 not kept, 1 byte: true from the start on, and nothing sets it
     int32_t m_rows = 0;                              // +0x188
+    EntityHandle m_thrower;                          // +0x18C, that it came out of
+    Flight m_flight = Flight::kUsual;                // +0x190
 
  protected:
-    void lead(float delta) override;                                 // @ 0x0040D000, 0x0040BE80
+    void lead(float delta) override;                                 // @ 0x0040D000, with 0x0040BE80
     void begin_places() override;                                    // @ 0x00409CB4
     void turn_creatures(float delta, int32_t group) override;        // @ 0x00409014
     bool begins_to_wait(int32_t group) const override;               // @ 0x0040E60C
@@ -109,6 +150,17 @@ class CBeeSwarmControllerComponent : public CSwarmControllerComponent {
     void join(int32_t leader, int32_t other);                        // two rows into one. In 0x0040CDE4, 0x00409684
     void join_near_rows(int32_t leader);                             // @ 0x0040CDE4
     void color_row(int32_t which, float seconds, const float (&color)[4]);   // @ 0x0040B88C
+
+    void come(float delta);                                          // what coming out and spreading have in common. In 0x0040B510, 0x0040C7B4
+    void lead_out(float delta);                                      // @ 0x0040B510
+    void lead_spreading(float delta);                                // @ 0x0040C7B4
+    void lead_over(float delta);                                     // to the other path. In 0x0040D000
+    void has_changed();                                              // or won't. In 0x0040771C, 0x0040D000
+    Vector3 target_coming(int32_t which) const;                      // of one that doesn't lead. @ 0x0040DBD8
+    Vector3 target_changing(int32_t which);                          // @ 0x0040DA30
+    Vector3 nearer(int32_t which, int32_t to, bool always) const;    // its place, but no farther from that one than is wanted
+    void close_up(Link& link, float most);                           // what is, to what is wanted
+    void look_for_her();                                             // how far off she is, and whether out. In 0x0040BE80, 0x0040C7B4
 
     Bounds2 box();                                                   // around those that lead, and how many they are. @ 0x0040A900
     bool she_is_out() const;                                         // @ 0x0040BA10

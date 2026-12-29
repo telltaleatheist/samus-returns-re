@@ -265,6 +265,17 @@ Left out: a second attack of the same kind that the tunnels' one has room for, a
 
 What a hit on it sounds like is in [audio.md](audio.md#shots-that-hit).
 
+## The blob thrower
+
+A plant that stands still and sends bees at Samus. `src/game/world/blob_thrower_ai.h`; its bees are a swarm like any other, and how they come out and change sides is in [swarms.md](swarms.md#a-blob-throwers-bees). Three are in Area 3.
+
+- **It grows** when she comes near and sinks again when she leaves: its tree asks for a box around it. It sends nothing until something has struck it for the first time, even if that did no harm. One whose script says `bPeaceful` never sends any, struck or not, and shows no nest (0x3B2EF8). Two of the three in Area 3 are so.
+- **A swarm** comes when none of its own is alive and has not been for the settings' time (0x5BCD2C), and only while all of the plant is on the screen (0x3B34D4). It comes out on the side that she is on, for which it has two actions (0x5BCDD8). Each side has its own place where the bees begin.
+- **The script names its paths** (0x3B283C, 0x3B2C40, 0x3B2B88, 0x3B2798): for each side one to live on and one for attacks, one that joins the sides, and two for the bees of a dead plant. Where a side's path and the joining one are nearest to each other, the bees change from one to the other (0x3B23D0).
+- **It watches her** (0x3B25DC). When she is on its other side, it sends the bees over. While they attack they don't go, and it asks again in the next step.
+- **Its shield** keeps all off but heat ([life.md](life.md#the-shield)). Each hit of the Beam Burst that it lives through has it twitch, kept off or not (0x3B2DA8, told at the end of a hit through the AI's vtable +0x148).
+- **When it dies** (0x3B2DE4) its bees live on, on the paths for that.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going

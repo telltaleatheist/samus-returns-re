@@ -15,7 +15,8 @@ import swarm_controller as swarms
 from swarm_controller import bits, byte, found, guest, hexes, now, room, uc, word
 
 SLOTS, VTABLE = swarms.SLOTS, 0x6DCABC
-SLOTS["bounds"] = guest.RETURN + 0x9A0 + 4 * len(SLOTS)
+for each in ("bounds", "rows", "row", "count", "each"):
+    SLOTS[each] = guest.RETURN + 0x9A0 + 4 * len(SLOTS)
 FIELDS = (*range(0xD4, 0x11C, 4), 0x120, 0x124)
 STATES = ("none", "dives", "along the path", "returns", "joins", "over", "prepares")
 
@@ -26,7 +27,12 @@ def seen():
     return int(on)
 
 
+# A path as a level has it: its lines in one piece, and the places of a line, each with a table of its own.
 swarms.stand_in(SLOTS["bounds"], lambda: word(guest.arg(0) + 0xC))
+swarms.stand_in(SLOTS["rows"], lambda: word(guest.arg(0) + 0x1C))
+swarms.stand_in(SLOTS["row"], lambda: word(guest.arg(0) + 0x18) + 0x38 * guest.arg(1))
+swarms.stand_in(SLOTS["count"], lambda: word(guest.arg(0) + 8))
+swarms.stand_in(SLOTS["each"], lambda: word(guest.arg(0) + 4) + 0x10 * guest.arg(1))
 swarms.stand_in(0x1D9BD0, seen)
 
 
@@ -45,21 +51,19 @@ class Bees(swarms.Original):
         guest.call(0x101000 | 1, seed)
 
     def way(self, lines):
-        def thing(slots, *numbers):
-            guest.put(at := room(0x1C), table := room(0x40), *numbers)
+        def table(slots):
+            at = room(0x40)
             for offset, name in slots.items():
-                guest.put(table + offset, SLOTS[name])
+                guest.put(at + offset, SLOTS[name])
             return at
-
-        def listed(all_):
-            guest.put(at := room(4 * len(all_) + 4), *all_, 0)
-            return at
-        rows = []
-        for line in lines:
-            sides = [[swarms.real_of(each[i]) for each in line] for i in range(3)]
+        of_point, of_line, rows = table({8: "point"}), table({0xC: "count", 0x10: "each", 0x14: "bounds"}), room(0x38 * len(lines))
+        for i, line in enumerate(lines):
+            sides = [[swarms.real_of(each[k]) for each in line] for k in range(3)]
             guest.put(around := room(0x18), *(bits(min(side)) for side in sides), *(bits(max(side)) for side in sides))
-            rows.append(thing({0xC: "places", 0x10: "place", 0x14: "bounds"}, len(line), listed([thing({8: "point"}, *each) for each in line]), around))
-        return thing({0x10: "lines", 0x14: "line"}, len(rows), listed(rows), 0, 0, 0, rows[0])
+            guest.put(points := room(0x10 * len(line)), *(number for each in line for number in (of_point, *each)))
+            guest.put(rows + 0x38 * i, of_line, points, len(line), around)
+        guest.put(at := room(0x20), table({0x10: "rows", 0x14: "row"})), guest.put(at + 0x18, rows, len(lines))
+        return at
 
     def do(self, what, *given):
         c = self.of_controller
@@ -89,7 +93,16 @@ class Bees(swarms.Original):
         links = [word(c + 0x74) + 0x18 * i for i in range(word(c + 0x78))]
         a, b = c + 0x100, c + 0x13C
         numbers = (byte(c + 0x8D), word(c + 0x90), byte(a), *guest.words(a + 4, 6), byte(a + 0x1C), *guest.words(a + 0x24, 3), *guest.words(b + 4, 4), *guest.words(c + 0x178, 3), byte(c + 0x184), word(c + 0x188))
-        return [line, *(f"link{hexes((word(at), byte(at + 4), *guest.words(at + 8, 4)))}" for at in links), f"bees{hexes(numbers)}"]
+        flight, name = word(c + 0x190), self.name_of
+        goes = f"goes {name(word(c + 0x30))} {name(word(c + 0x34))} {flight:x}"
+        if flight in (1, 2):
+            goes += hexes(guest.words(c + 0x94, 13))
+        if flight == 3:
+            goes += "".join(f" {name(at)}" for at in guest.words(c + 0xC8, 3)) + hexes(guest.words(c + 0xD4, 11))
+        return [line, *(f"link{hexes((word(at), byte(at + 4), *guest.words(at + 8, 4)))}" for at in links), f"bees{hexes(numbers)}", goes]
+
+    def name_of(self, path):
+        return next((name for name, at in self.paths.items() if at == path), "-")
 
 
 def drawn_path(rng, low, high):

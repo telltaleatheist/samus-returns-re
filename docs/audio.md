@@ -136,7 +136,7 @@ can't be hurt (+0x80). Each begins one sound of a few, drawn by chance, at that 
 
 - **The three beams that go through walls** are silent there, as long as the rule for blocks is the usual one, by which beams don't uncover them ([blocks.md](blocks.md)).
 - **The creature's** and **the shield's** are named by the creature's settings (+0x48, +0x4C of their table), which are given the shot's kinds. All 46 classes of creatures have one of four pairs: most have flesh (0x5BA5E8, 0x5BA7B0); the machines,
-  the gunzoo and the wallfires have metal (0x5C28D0); the blob thrower (0x5C89BC, 0x5C8AD4), which isn't ported, and the blocking plant (0x5CA5CC, 0x5CA6F4) have flesh as well, and another sound for shots of the Beam Burst that their shield
+  the gunzoo and the wallfires have metal (0x5C28D0); the blob thrower (0x5C89BC, 0x5C8AD4) and the blocking plant (0x5CA5CC, 0x5CA6F4) have flesh as well, and another sound for shots of the Beam Burst that their shield
   keeps off. A door and a door's shield sound as shields do (0x5B00E0, 0x5BF49C); other things don't.
 - **After a hit that hurt,** what is kept off within the next 0.7 seconds is heard at a fifth (`fTimeHitMissedModifierDuration`, `fVolumeHitMissedModifier`). Only beams note the time.
 - **The Beam Burst's shots** have five sounds of their own for walls and for whom they hurt (0x254360).

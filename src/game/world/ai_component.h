@@ -190,6 +190,9 @@ class CAIComponent : public CComponent {
     // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
     virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
 
+    // The Beam Burst did, or was kept off by its shield, and it lives. vtable +0x148. @ 0x00259564, 0x002E8D1C
+    virtual void met_beam_burst(const Hit& /*hit*/, bool /*kept_off*/) {}
+
     // Its creature did. Left out: that the effect of being crazy ends, which isn't ported (0x00267330). vtable +0x118. @ 0x0025B5A8
     virtual void died(const Hit& /*hit*/) { m_shows_crazy = false; }
 

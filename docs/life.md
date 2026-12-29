@@ -62,7 +62,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 `CEnemyShieldComponent` (0x790DD0, `src/game/world/enemy_shield_component.h`), a part of its own beside an enemy's life. It keeps off every hit until it is hot through.
 
-- **Who has it:** the black wallfires (7 in Area 2's `s025_area2b`, 7 in Area 9), the blocking plants (one in Area 2, more in 3 and 6), the [adamant gravitts](ai.md) from Area 3 on, and in later areas the blob thrower, and the black kinds of the wallfire with balls, the autoad and the autrack. None in Area 1.
+- **Who has it:** the black wallfires (7 in Area 2's `s025_area2b`, 7 in Area 9), the blocking plants (one in Area 2, more in 3 and 6), the [adamant gravitts](ai.md) from Area 3 on, the [blob throwers](ai.md#the-blob-thrower), and in later areas the black kinds of the wallfire with balls, the autoad and the autrack. None in Area 1.
 - **A hit** (0x396A24) says how hot it can make the shield and how much of that it adds (its +0x6C, +0x70). The shield's own factor, `m_fFractionOfHeatMultiplier`, is multiplied in. Below 1 the hit does no harm. At 1 it is through: the hit counts, and so do those that follow while it stays that hot.
 - **Only the Beam Burst and a Power Bomb** can make it that hot, so nothing else gets through. The Wave, Spazer and Plasma Beams warm it, but not to a third.
 - **It cools** (0x396750) by 0.6 a second by the game's file, and by 3 once the enemy is dead. As it gets hot the model turns yellow, and then red, and hums.

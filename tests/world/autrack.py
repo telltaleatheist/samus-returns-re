@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The autracks, ours (src/game/world/autrack_ai.h) against the original's: the settings (0x40FFE4, 0x40F8F0) and that the AI has its shot (0x355F54), whether the shot may begin (0x5BEF80 with
 0x5BF00C), its begin, steps and end (0x3C5050, 0x3C4868, 0x3C4818) with all that these call of the attack's own (0x3C4234, 0x3C42CC, 0x3C41A8, 0x3C43F8, 0x3C3DA0, 0x3C45D0), whether its
-box is on the screen (0x1BE718 with 0, 1 and 3), what comes of striking it for its shot (0x5C4C70, 0x5C4C9C, 0x5C95DC), a hit on the black one (0x3C3D7C) and whether it goes by its own speed (0x5B4320). Numbers are drawn; NaN are among
+box is on the screen (0x1BE718 with 0 to 3), what comes of striking it for its shot (0x5C4C70, 0x5C4C9C, 0x5C95DC), a hit on the black one (0x3C3D7C) and whether it goes by its own speed (0x5B4320). Numbers are drawn; NaN are among
 them where no wall is looked for.
 
 Stood in for: what `attack_choice` and `gullugg_dive` name, sounds (0x593378, 0x5933E0, 0x20EEBC, 0x19BC68), effects (effects_noted.py) and those that it carries (0x26A488, 0x1C5C40), a line
@@ -283,10 +283,10 @@ class Original(gullugg_dive.Original):
             guest.put(shot + 0xC, self.shot_settings)
         elif what == "screen":
             answers = []
-            for mode in (0, 1, 3):
+            for mode in (0, 1, 3, 2):
                 guest.call(0x1BE718, entity, mode)
                 answers.append(answer())
-            out.append("stands {} partly {} mostly {}".format(*answers))
+            out.append("stands {} partly {} mostly {} all {}".format(*answers))
         elif what == "struck":
             hit = room(0x80)
             guest.new_name(hit + 0x68, given[0].strip("-").encode())

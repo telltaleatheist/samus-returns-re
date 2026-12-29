@@ -33,6 +33,7 @@
 #include "game/world/grab_component.h"
 #include "game/world/electric_mine_movement.h"
 #include "game/world/bee_swarm.h"
+#include "game/world/blob_thrower_ai.h"
 #include "game/world/blocking_plant_ai.h"
 #include "game/world/billboard_component.h"
 #include "game/world/bomb_fan.h"
@@ -219,6 +220,10 @@ void show_part(const CCharClassComponent& part) {
         for (const uint32_t each : {bits(p->m_goes), bits(p->m_goes_last), bits(p->m_after_thrown), bits(p->m_near_after_thrown), bits(p->m_reached_behind), uint32_t(p->m_rushes), bits(p->m_least_before_turn), bits(p->m_past_before_turn)}) std::printf(" %08x", each);
     if (const auto* const p = dynamic_cast<const CCharClassHalzynAIComponent*>(&part))
         for (const float each : {p->m_farthest_stomp, p->m_reach, p->m_estimated, p->m_least_height}) std::printf(" %08x", bits(each));
+    if (const auto* const p = dynamic_cast<const CCharClassBlobThrowerAIComponent*>(&part)) {
+        std::printf(" %s %08x %08x", p->m_swarm.c_str(), bits(p->m_between_swarms), bits(p->m_comes_far));
+        for (const Vector3& each : {p->m_left, p->m_right}) std::printf(" %08x %08x %08x", bits(each.x), bits(each.y), bits(each.z));
+    }
     if (const auto* const p = dynamic_cast<const CCharClassGlowflyAIComponent*>(&part)) {
         for (const float each : {p->m_burst_radius, p->m_sight_x, p->m_sight_y, p->m_bursts_within, p->m_unseen_most, p->m_unreached_most, p->m_seen_first}) std::printf(" %08x", bits(each));
         std::printf(" %s", p->m_damage.c_str());

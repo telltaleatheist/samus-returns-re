@@ -427,14 +427,21 @@ bool is_seen(const CEntity& entity) {
 
 bool stands_on_screen(const CEntity& entity) { return is_seen(entity) && is_on_screen(entity.place.place()); }
 
-bool is_partly_on_screen(const CEntity& entity) {
-    if (!is_seen(entity)) return false;
+namespace {
+
+// Of the four corners of its box.
+int corners_on_screen(const CEntity& entity) {
     Vector3 middle = entity.place.place();
     middle.y = canonical(entity.mD8 + middle.y);
     const float x = canonical(entity.mCC.x * 0.5f), y = canonical(entity.mCC.y * 0.5f);
     const float left = canonical(middle.x - x), right = canonical(middle.x + x), low = canonical(middle.y - y), high = canonical(middle.y + y);
-    return is_on_screen({left, low, middle.z}) || is_on_screen({right, low, middle.z}) || is_on_screen({right, high, middle.z}) || is_on_screen({left, high, middle.z});
+    return is_on_screen({left, low, middle.z}) + is_on_screen({right, low, middle.z}) + is_on_screen({right, high, middle.z}) + is_on_screen({left, high, middle.z});
 }
+
+}  // namespace
+
+bool is_partly_on_screen(const CEntity& entity) { return is_seen(entity) && corners_on_screen(entity) > 0; }
+bool is_all_on_screen(const CEntity& entity) { return is_seen(entity) && corners_on_screen(entity) == 4; }
 
 bool is_mostly_on_screen(const CEntity& entity) {
     if (!is_seen(entity)) return false;

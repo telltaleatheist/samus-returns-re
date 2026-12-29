@@ -228,6 +228,7 @@ void CBeeSwarmControllerComponent::group_died(int32_t which) {
             link(which).m_leads = false, link(before).m_leads = true;
             link(before).m_count = link(which).m_count;
             if (m_attack.m_group == which) m_attack.m_group = before;
+            if (m_change.m_group == which) m_change.m_group = before;
         } else if (m_attack.m_group == which) {
             m_attack.m_group = m_rest = -1;
         }
@@ -256,6 +257,169 @@ void CBeeSwarmControllerComponent::begin_places() {
     m_attack.m_group = m_rest = -1;
     m_attack.m_state = State::kNone;
     m_rows = 1;
+}
+
+// Out of a blob thrower, and to another path
+
+void CBeeSwarmControllerComponent::come_out(const Vector3& place, const Vector3& to) {
+    constexpr float kEndsAt = 400.0f;                // its speed after a second
+    const Vector3 way = less(to, place);
+    const float far = length(way);
+    m_flight = Flight::kComesOut;
+    m_coming = {.m_place = place, .m_way = scaled(way, canonical(1.0f / canonical(far + 0.0001f))), .m_grows = 1.5f, .m_spreads = 90.0f, .m_speed = canonical(canonical(far * 2.0f) - kEndsAt), .m_left = 1.0f};
+    m_coming.m_speeds_up = canonical(kEndsAt - m_coming.m_speed);
+}
+
+void CBeeSwarmControllerComponent::come(float delta) {
+    Coming& its = m_coming;
+    const auto by = [delta](float value, float in_a_second) { return canonical(value + canonical(in_a_second * delta)); };
+    its.m_place = more(its.m_place, scaled(scaled(its.m_way, its.m_speed), delta));
+    its.m_scale = by(its.m_scale, its.m_grows);
+    its.m_apart = by(its.m_apart, its.m_spreads);
+    its.m_speed = by(its.m_speed, its.m_speeds_up);
+    its.m_left = canonical(its.m_left - delta);
+}
+
+// Then they get as big and as far apart as they are to be.
+void CBeeSwarmControllerComponent::lead_out(float delta) {
+    constexpr float kSpreadsFor = 0.4f, kInOne = 2.5f, kSpeed = 400.0f;
+    come(delta);
+    for (int32_t i = 0; i < static_cast<int32_t>(m_links.size()); ++i) {
+        group(i).m_scale = m_coming.m_scale;
+        if (!link(i).m_leads) link(i).m_wanted = m_coming.m_apart;
+    }
+    if (!(m_coming.m_left <= 0)) return;
+    m_flight = Flight::kSpreads;
+    m_coming.m_way = {0, 0, 0};
+    m_coming.m_grows = canonical(canonical(1.0f - m_coming.m_scale) * kInOne);
+    m_coming.m_spreads = canonical(canonical(bees()->m_apart - m_coming.m_apart) * kInOne);
+    m_coming.m_speeds_up = canonical(canonical(bees()->m_speed - kSpeed) * kInOne);
+    m_coming.m_speed = kSpeed;
+    m_coming.m_left = kSpreadsFor;
+}
+
+void CBeeSwarmControllerComponent::lead_spreading(float delta) {
+    come(delta);
+    if (player() && has_places(m_logic_path)) look_for_her();   // FIX (A): the original asks for the path alone
+    for (int32_t i = 0; i < static_cast<int32_t>(m_links.size()); ++i) {
+        group(i).m_scale = m_coming.m_scale;
+        if (link(i).m_leads) continue;
+        link(i).m_wanted = m_coming.m_apart;
+        close_up(link(i), canonical(kCloses * delta));
+    }
+    if (m_coming.m_left <= 0) m_flight = Flight::kUsual;
+}
+
+Vector3 CBeeSwarmControllerComponent::nearer(int32_t which, int32_t to, bool always) const {
+    const Vector3 from = group(which).place(), way = less(group(to).place(), from);
+    const float far = length(way), wanted = m_links[static_cast<size_t>(which)].m_wanted;
+    if (!(far > 0) || !(always || wanted < far)) return from;
+    return more(from, scaled(way, canonical(1.0f - canonical(wanted / far))));
+}
+
+Vector3 CBeeSwarmControllerComponent::target_coming(int32_t which) const {
+    const int32_t leader = m_links[static_cast<size_t>(which)].m_next == -1 ? -1 : leader_of(which);
+    return leader == -1 ? group(which).place() : nearer(which, leader, false);
+}
+
+Vector3 CBeeSwarmControllerComponent::target_changing(int32_t which) {
+    if (which == m_change.m_group) {
+        join_near_rows(which);
+        return m_change.m_place;
+    }
+    const Link& its = link(which);
+    return its.m_next == -1 ? group(which).place() : nearer(which, its.m_next, its.m_leads);
+}
+
+// Asked for once more while they fly over: before they have left the old path they stay on it (the thrower never asks then); on the third path they turn
+// back; and on the new one it all begins again. The group that is farthest from where they leave becomes the first of its row.
+bool CBeeSwarmControllerComponent::change_path(const Change& to) {
+    const auto is_one = [](const LevelPath* path, int32_t node) { return has_places(path) && node >= 0 && static_cast<size_t>(node) < path->lines.front().size(); };
+    if (!m_billboards || m_attacks) return false;
+    if (m_flight == Flight::kChangesPath && m_change.m_phase == Phase::kToChange) return has_changed(), true;
+    // FIX (A): the original goes to places that a path doesn't have, or reads through null.
+    if (!is_one(m_logic_path, to.m_leaves) && !(m_flight == Flight::kChangesPath && m_change.m_phase == Phase::kAlongChange)) return false;
+    if (!is_one(to.m_along, to.m_enters) || !is_one(to.m_along, to.m_ends) || !is_one(to.m_logic, to.m_goes_on)) return false;
+    const Change before = m_change;
+    m_change = to;
+    if (m_flight == Flight::kChangesPath && before.m_phase == Phase::kAlongChange) {
+        m_change.m_place = before.m_place, m_change.m_node = before.m_node, m_change.m_way = -before.m_way, m_change.m_phase = before.m_phase, m_change.m_group = before.m_group;
+        return true;
+    }
+    m_flight = Flight::kChangesPath;
+    m_change.m_place = before.m_place, m_change.m_node = before.m_node, m_change.m_way = before.m_way, m_change.m_group = before.m_group;
+    const Vector3 leaves = m_logic_path->lines.front()[static_cast<size_t>(to.m_leaves)];
+    int32_t first = -1;
+    float most = -1.0f;
+    for (int32_t i = 0; i < static_cast<int32_t>(m_links.size()); ++i) {
+        if (link(i).m_next == -1) continue;
+        const Vector3 way = less(group(i).place(), leaves);
+        if (const float square = dot(way, way); most < square) most = square, first = i;
+    }
+    if (first == -1) return false;
+    make_leader(first);
+    m_change.m_group = first;
+    m_change.m_place = group(first).place();
+    const int32_t node = m_logic_path->nearest(m_change.m_place).node;
+    const bool ahead = node < to.m_leaves;
+    m_change.m_node = ahead ? node + 1 : node;
+    m_change.m_way = ahead ? 1 : -1;
+    return true;
+}
+
+void CBeeSwarmControllerComponent::has_changed() {
+    m_flight = Flight::kUsual;
+    for (Link& each : m_links)
+        if (!each.m_leads) each.m_wanted = bees()->m_apart;
+}
+
+// The first goes through the places of the old path, of the third and then of the new one, until the next behind it is over that, too, or the path ends.
+void CBeeSwarmControllerComponent::lead_over(float delta) {
+    Change& its = m_change;
+    if (static_cast<size_t>(its.m_group) >= m_links.size() || !has_places(m_logic_path)) return;   // FIX (A): the original reads through null
+    // FIX (A): a thrower that has died meanwhile has put them on another path, which may have fewer places; the original reads past them.
+    const auto place_of = [this](int32_t node) {
+        const Places& line = m_logic_path->lines.front();
+        return line[static_cast<size_t>(std::clamp(node, 0, static_cast<int32_t>(line.size()) - 1))];
+    };
+    float still = canonical(speed_of(its.m_group) * delta);
+    size_t in_place = 0;
+    while (still > 0) {
+        const Vector3 to = place_of(its.m_node), way = less(to, its.m_place);
+        const float far = length(way);
+        if (still <= far) {
+            its.m_place = more(its.m_place, scaled(scaled(way, still), canonical(1.0f / far)));
+            if (its.m_phase != Phase::kOnNew || link(its.m_group).m_next < 0) return;
+            const float x = group(link(its.m_group).m_next).place().x;
+            const Bounds3 all = m_logic_path->bounds(0);
+            if (all.least.x < x && x < all.most.x) has_changed();
+            return;
+        }
+        its.m_place = to;
+        still = canonical(still - far);
+        in_place = far > 0 ? 0 : in_place + 1;
+        if (in_place > 2 * (m_logic_path->lines.front().size() + its.m_along->lines.front().size() + its.m_logic->lines.front().size())) return;   // FIX (A): the original never comes out of this
+        if (its.m_phase == Phase::kToChange && its.m_node == its.m_leaves) {
+            m_logic_path = its.m_along;
+            its.m_node = its.m_enters;
+            its.m_way = (its.m_ends > its.m_enters) - (its.m_ends < its.m_enters);
+            its.m_phase = Phase::kAlongChange;
+        } else if (its.m_phase == Phase::kAlongChange && its.m_node == its.m_ends) {
+            const Vector3 along = less(place_of(its.m_node), place_of(its.m_node - its.m_way));
+            m_logic_path = its.m_logic, m_attack_path = its.m_attack;
+            its.m_phase = Phase::kOnNew;
+            its.m_node = its.m_goes_on;
+            const bool is_last = its.m_node + 1 >= static_cast<int32_t>(m_logic_path->lines.front().size());
+            const float ahead = is_last ? -1.0f : dot(along, less(place_of(its.m_node + 1), its.m_place));
+            const float behind = its.m_node == 0 ? -1.0f : dot(along, less(place_of(its.m_node - 1), its.m_place));
+            its.m_way = behind <= ahead ? 1 : -1;
+        } else if (its.m_phase == Phase::kOnNew && its.m_node == (its.m_way == -1 ? 0 : static_cast<int32_t>(m_logic_path->lines.front().size()) - 1)) {
+            has_changed();
+            return;
+        } else {
+            its.m_node += its.m_way;
+        }
+    }
 }
 
 Bounds2 CBeeSwarmControllerComponent::box() {
@@ -326,7 +490,11 @@ int32_t CBeeSwarmControllerComponent::nearest_seen() const {
 // Each row that is alone wants to be on her side, and the whole wants to be over her. Only a swarm that has to go no more than 50 to the right may attack: how far it is to
 // the left isn't asked, for the number is compared with its sign.
 void CBeeSwarmControllerComponent::lead(float delta) {
-    if (!bees() || !player() || !has_places(m_logic_path)) return;   // FIX (A): the original asks for the path alone, but not for a place of it
+    if (!bees()) return;                             // FIX (A): the original reads through null
+    if (m_flight == Flight::kComesOut) return lead_out(delta);
+    if (m_flight == Flight::kSpreads) return lead_spreading(delta);
+    if (m_flight == Flight::kChangesPath) return lead_over(delta);
+    if (!player() || !has_places(m_logic_path)) return;   // FIX (A): the original asks for the path alone, but not for a place of it
     if (!m_attacks) m_since_attack = canonical(m_since_attack + delta);
     const float her = player()->place.place().x, reach = bees()->m_attacks_within, closes = canonical(kCloses * delta);
     const auto count = static_cast<int32_t>(m_links.size());
@@ -334,8 +502,7 @@ void CBeeSwarmControllerComponent::lead(float delta) {
         Link& its = link(i);
         if (its.m_next < 0) continue;
         if (!its.m_leads) {
-            const float still = canonical(its.m_wanted - its.m_now);
-            its.m_now = closes <= std::fabs(still) ? canonical(its.m_now + canonical(static_cast<float>(sign_of(still)) * closes)) : its.m_wanted;
+            close_up(its, closes);
             continue;
         }
         const float x = group(i).place().x;
@@ -344,20 +511,35 @@ void CBeeSwarmControllerComponent::lead(float delta) {
             if (k != i && link(k).m_leads && link(k).m_next >= 0 && !(canonical(reach * 2.0f) <= std::fabs(canonical(group(k).place().x - x)))) alone = false;
         its.m_wanted = alone ? canonical(canonical(static_cast<float>(sign_of(canonical(her - x))) * kCloses) * delta) : 0;
     }
+    look_for_her();
+    m_chosen = -1;
+    if (m_since_attack >= bees()->m_between_attacks && m_offset <= 50.0f && !m_attacks && she_is_between()) m_chosen = nearest_seen();
+}
+
+void CBeeSwarmControllerComponent::close_up(Link& link, float most) {
+    const float still = canonical(link.m_wanted - link.m_now);
+    link.m_now = most <= std::fabs(still) ? canonical(link.m_now + canonical(static_cast<float>(sign_of(still)) * most)) : link.m_wanted;
+}
+
+void CBeeSwarmControllerComponent::look_for_her() {
+    const float her = player()->place.place().x;
     const Bounds2 its = box();
     const Bounds3 path = m_logic_path->bounds(0);
     m_offset = canonical(her - canonical(canonical(its.least.x + its.most.x) * 0.5f));
     if (canonical(its.most.x + m_offset) > path.most.x) m_offset = canonical(path.most.x - its.most.x);
     else if (canonical(its.least.x + m_offset) < path.least.x) m_offset = canonical(path.least.x - its.least.x);
     m_she_is_out = she_is_out();
-    m_chosen = -1;
-    if (m_since_attack >= bees()->m_between_attacks && m_offset <= 50.0f && !m_attacks && she_is_between()) m_chosen = nearest_seen();
 }
 
-float CBeeSwarmControllerComponent::speed_of(int32_t which) const { return m_links[static_cast<size_t>(which)].m_speed; }
+float CBeeSwarmControllerComponent::speed_of(int32_t which) const {
+    return m_flight == Flight::kComesOut || m_flight == Flight::kSpreads ? m_coming.m_speed : m_links[static_cast<size_t>(which)].m_speed;
+}
 
 Vector3 CBeeSwarmControllerComponent::target_of(int32_t which) {
+    if (m_flight == Flight::kComesOut) return link(which).m_leads ? m_coming.m_place : target_coming(which);
+    if (m_flight == Flight::kChangesPath) return target_changing(which);
     if (!link(which).m_leads) return follower_target(which);
+    if (m_flight == Flight::kSpreads) return group(which).place();
     if (which == m_attack.m_group) return m_attack.m_place;
     if (which == m_rest) return m_rest_place;
     if (m_attacks) return group(which).place();
@@ -381,7 +563,7 @@ Vector3 CBeeSwarmControllerComponent::leader_target(int32_t which) const {
         else to.y = height(goal, to.x);
     } else {
         const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
-        to = (point ? point->entity : entity)->place.place();
+        to = (m_thrower.get() ? m_thrower.get() : point ? point->entity : entity)->place.place();
         if (!has_places(m_logic_path)) return to;
         if (const CEntity* const her = player()) {
             const float x = her->place.place().x;

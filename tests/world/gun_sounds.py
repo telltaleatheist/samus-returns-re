@@ -21,7 +21,7 @@ from sub_areas import uc  # noqa: E402
 GUNS = 0x6CCD80, 0x6CBCD0, 0x6CC7C4, 0x6CDBBC, 0x6CDDE4, 0x6CBDF4, 0x6CFAFC
 NUMBERS, DOOR, SHIELD, OTHER = 0x78FAC4, 0x790B34, 0x790CB8, 0x790778
 THREE, NOBODY, NOTHING, A_DOOR, A_SHIELD, A_THING, CREATURES = 0x80, 0, 1, 2, 3, 4, 5
-TABLES = {"Alpha": 0x6DB100, "Ramulken": 0x6DDAC4, "BaseAlpha": 0x6DE26C, "ArachnusBall": 0x6DF494, "Arachnus": 0x6DD998, "AutrackBlack": 0x6DF528, "Autrack": 0x6DCC54, "BlockingPlant": 0x6DF960, "": 0x6D5C08, "BehaviorTree": 0x6DF5B0, "Boss": 0x6DA094,
+TABLES = {"Alpha": 0x6DB100, "Ramulken": 0x6DDAC4, "BaseAlpha": 0x6DE26C, "ArachnusBall": 0x6DF494, "Arachnus": 0x6DD998, "AutrackBlack": 0x6DF528, "Autrack": 0x6DCC54, "BlobThrower": 0x6DF04C, "BlockingPlant": 0x6DF960, "": 0x6D5C08, "BehaviorTree": 0x6DF5B0, "Boss": 0x6DA094,
           "Robot": 0x6DB3CC, "ChuteLeech": 0x6DE9AC, "Drivel": 0x6DC10C, "FleechSwarm": 0x6DF0D4, "Gamma": 0x6DB1EC, "Glowfly": 0x6DCD98, "Gravitt": 0x6DCDF8, "GravittAdamant": 0x6DFDE8, "Gullugg": 0x6DCE58, "Hornoad": 0x6DCEB8, "HornoadStronger": 0x6DFF40, "Moheek": 0x6DC378, "Moto": 0x6DA120,
           "RockIcicle": 0x6DEB1C, "Halzyn": 0x6DC2A4, "Tsumuri": 0x6DD03C, "WallfireFlameBlack": 0x6E0248, "WallfireFlame": 0x6DFB98,
           "Wallfire": 0x6DDB74, "WallfireBlack": 0x6DFB38}

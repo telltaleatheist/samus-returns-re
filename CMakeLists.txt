@@ -429,6 +429,7 @@ add_library(msr_game STATIC
   src/game/world/wallfire_ai.cpp
   src/game/world/wallfire_ball.cpp
   src/game/world/wallfire_ball_ai.cpp
+  src/game/world/blob_thrower_ai.cpp
   src/game/world/blocking_plant_ai.cpp
   src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
@@ -895,6 +896,9 @@ target_include_directories(fleech_swarm_in_play_probe PRIVATE tests/graphics)
 add_executable(lightning_armor_in_play_probe EXCLUDE_FROM_ALL tests/world/lightning_armor_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(lightning_armor_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(lightning_armor_in_play_probe PRIVATE tests/graphics)
+add_executable(blob_thrower_in_play_probe EXCLUDE_FROM_ALL tests/world/blob_thrower_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(blob_thrower_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(blob_thrower_in_play_probe PRIVATE tests/graphics)
 add_executable(blocking_plant_in_play_probe EXCLUDE_FROM_ALL tests/world/blocking_plant_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(blocking_plant_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(blocking_plant_in_play_probe PRIVATE tests/graphics)

@@ -19,7 +19,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 The three Alphas, `Gamma_001` and `Gamma_002` need nothing new. `Alpha_001`, `Alpha_002`, `Alpha_003` and `Gamma_001` come and fight (tried); `Alpha_001` was beaten.
 
-**The Beam Burst can be taken and used.** **Two kinds of creature stand still:** the blob thrower and the gunzoo. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
+**The Beam Burst can be taken and used.** **One kind of creature stands still:** the gunzoo. The blocks that the Grapple Beam moves work ([grapple-beam.md](grapple-beam.md)).
 
 All three levels load and run, from 28 starting points and more, without a crash and with less than 0.5 GB.
 
@@ -32,7 +32,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 | 1 | the elevator from Area 2; the first **autrack** and the first **stronger hornoads** | "The creatures" | the elevator arrives (tried); both kinds fight (tried) |
 | 2 | the seal and its pool, `hazarouspool_03`; the cutscene `area3cam01`; `Door002` for a charged shot; `LE_SaveStation_001` | [seal.md](seal.md) | the cutscene is one of those that ours plays; the seal is not tried |
 | 3 | `Door004`, which opens from one side; an elevator down to `s033_area3b` | [doors.md](doors.md) | |
-| 4 | up from the save station: a tall shaft and the hall of **the Beam Burst**; under it two **blob throwers**, a black wallfire | "The Beam Burst", "The creatures" | tried: a block shot out below the hall uncovers it; she rolls into the statue's mouth, and the cutscene plays |
+| 4 | up from the save station: a tall shaft and the hall of **the Beam Burst**; under it two **blob throwers**, a black wallfire | "The Beam Burst", "The creatures" | tried: a block shot out below the hall uncovers it; she rolls into the statue's mouth, and the cutscene plays. These two blob throwers are peaceful and send no bees (one was tried) |
 
 ### `s033_area3b`, down and up again
 
@@ -50,7 +50,7 @@ All three levels load and run, from 28 starting points and more, without a crash
 
 | | what she meets | what it hangs on | ours |
 |---|---|---|---|
-| 12 | from the elevator of row 6: autracks, **halzyns**, blocking plants, a third blob thrower; an event in the background | "The creatures", [ai.md](ai.md#the-halzyn) | a halzyn fights (tried); the event plays its actor's animation |
+| 12 | from the elevator of row 6: autracks, **halzyns**, blocking plants, a third blob thrower, the only one that sends bees; an event in the background | "The creatures", [ai.md](ai.md#the-halzyn) | a halzyn fights (tried); the event plays its actor's animation |
 | 13 | **the Grapple Beam**, in the hands of a statue | [grapple-beam.md](grapple-beam.md) | she takes it, and the message comes (tried) |
 | 14 | from there on places for the Grapple Beam: seven points to swing from, one to hang from, two blocks to move; bees; `LE_SaveStation_002`; the elevator to `s036_area3c` | nothing | the bees fight (tried); the points to hang and to swing from work, and so do the blocks; `LE_GrappleMov_003` was moved |
 | 15 | **Metroid** `Gamma_005`, with three caves | [arenas.md](arenas.md) | it flees twice and can be beaten (tried) |
@@ -95,11 +95,11 @@ When the special plate comes off, the level's script turns two models off, takes
 | what | how many | what it does | records | KB |
 |---|---|---|---|---|
 | gunzoo | 1 in 3c, behind the Power Bomb door | by its settings: moves on a rail and fires a laser; armored | 0x7868C0, 0x786834, 0x78694C, 0x7867A8, 0x786708, 0x77E74C | 19.0 |
-| blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
+| blob thrower | 3 in 3a | a plant with a shield that sends bees to the left and right; the level's script gives it their paths. Ported: [ai.md](ai.md#the-blob-thrower) | 0x7831FC, 0x7832B4, 0x7830E4, 0x783170 | 10.8 |
 | stronger hornoad | 24 in 3a, 9 in 3c | the hornoad that also spits. Ported: [attacks.md](attacks.md), "The stronger hornoad's spit" | 0x786FDC, 0x786EC4, 0x786DAC, 0x786C94 | 7.4 |
 | adamant gravitt | 2 in 3a, 15 in 3b | the gravitt's stronger kind, behind a shield that only heat gets through. Ported: [ai.md](ai.md), "The adamant gravitt" | 0x78619C, 0x786110 | 1.8 |
 
-**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)); the ramulken, 25 in 3b and 17 in 3c ([ai.md](ai.md#the-ramulken)); the halzyn, 13 in 3a ([ai.md](ai.md#the-halzyn)); the bees, 2 swarms in 3a and 1 in 3c ([swarms.md](swarms.md#how-bees-fly)); the wallfire that spits balls of fire, 4 in 3c ([attacks.md](attacks.md#the-wallfires-ball-of-fire-0x78beb8)).
+**Ported for this area:** the autrack, 10 in 3a ([ai.md](ai.md#the-machines)); the ramulken, 25 in 3b and 17 in 3c ([ai.md](ai.md#the-ramulken)); the halzyn, 13 in 3a ([ai.md](ai.md#the-halzyn)); the blob thrower, 3 in 3a ([ai.md](ai.md#the-blob-thrower)); the bees, 2 swarms in 3a and 1 in 3c ([swarms.md](swarms.md#how-bees-fly)); the wallfire that spits balls of fire, 4 in 3c ([attacks.md](attacks.md#the-wallfires-ball-of-fire-0x78beb8)).
 
 **Ported, and here again:** gullugg and its stronger kind, moheek, gravitt, drivel, tsumuri, mumbo, parabites, wallfire, blocking plant, rock icicle, glowfly.
 
@@ -118,12 +118,11 @@ When the pool is gone the level gives its rooms the setup `Hazarous_empty`. That
 
 ## What is missing, in the order for making it
 
-Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the Beam Burst's statue with its cutscene, the bees, the wallfires that spit fireballs, and the Diggernaut's first scene, are done.
+Each row is one hand-in. Rows 1 to 5, 7 and 8, the Gammas in their lairs, those that flee, the stronger hornoad with the adamant gravitt, the autrack, the ramulken, the halzyn, the blob thrower, the Beam Burst's statue with its cutscene, the bees, the wallfires that spit fireballs, and the Diggernaut's first scene, are done.
 
 | | what | KB | points | after |
 |---|---|---|---|---|
-| 9 | the blob thrower, with how its bees come out and go home | 11 | 5 | |
 | 14 | the area on foot, from elevator to elevator | | 5 | |
 | 15 | the gunzoo; it can wait until there are Power Bombs | 21 | 5 | |
 
-Some 32 KB in all.
+Some 21 KB in all.

@@ -35,6 +35,14 @@ struct LevelPath {                       // vtable 0x006CBC00, @ 0x0017F8D0
     std::vector<std::vector<Vector3>> lines;   // +0x18
 
     Bounds3 bounds(size_t line) const;   // around all its places. @ 0x005A8D40, 0x005A8C24
+
+    // Between two places of a line.
+    struct Nearest {
+        int32_t line = -1, node = -1;    // the first of the two; -1: no line has two places
+        float share = 0;                 // of the way from it to the next
+        float square = 0;                // of how far off that is
+    };
+    Nearest nearest(const Vector3& to) const;   // of all lines. @ 0x0059FB9C
 };
 struct LevelShape {
     StringId name;                       // +0x00
