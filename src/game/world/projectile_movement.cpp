@@ -266,6 +266,7 @@ bool CProjectileMovement::hits(const Vector3& from, const Vector3& to, bool look
     m_way_from = {from.x, from.y, 0};
     Space& space = g_level_shapes->m_space;
     const Vector2 way_there{canonical(to.x - from.x), canonical(to.y - from.y)};
+    m_way_there = {way_there.x, way_there.y, 0};
     Vector2 along = way_there;
     if (const float length = canonical(std::sqrt(canonical(canonical(along.x * along.x) + canonical(along.y * along.y)))); length != 0)
         along = {canonical(along.x / length), canonical(along.y / length)};

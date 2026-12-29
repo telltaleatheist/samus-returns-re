@@ -13,7 +13,7 @@ Sizes are of the original's code, in KB: what isn't ported of a class's file.
 
 **Nothing that is known stops her any more,** but nobody has walked the area from one end to the other.
 
-**The Zeta comes, moves, can be beaten and leaves its DNA, but has no fire yet** (tried): it goes from the floor up the walls and along the ceiling, bites, leaps over her, and can be struck back or pulled down with the Grapple Beam. The second seal wants three, one from every Metroid that is left.
+**The Zeta fights, can be beaten and leaves its DNA** (tried): it goes from the floor up the walls and along the ceiling, bites, leaps over her, spits fire, and can be struck back or pulled down with the Grapple Beam. The second seal wants three, one from every Metroid that is left.
 
 **The Diggernaut chases her** through all three stages, can catch her, and leaves the Space Jump at the end (tried).
 
@@ -102,11 +102,7 @@ This isn't the fight with the Diggernaut. That is in a later area.
 
 The third form of a Metroid, and by its files the first that walks: on the floor, up the walls and along the ceiling. It bites, leaps at her, and spits fire in five ways. It can be seized with the Grapple Beam. Its scene, `introzeta`, shows it coming out of a Gamma's skin.
 
-Ported of it are its AI, its settings, its movement and what its tree does with that, the Grapple Beam's hold, its bite and its leap ([zeta.md](zeta.md)), and what all Metroids share: the doors, the camera, the DNA. Missing, 17.6 KB, and what its AI does for the balls of fire:
-
-| what | records | KB |
-|---|---|---|
-| fire: bouncing, close, in an arc, in a burst, in a burst along the ground; how its balls of fire fly | 0x78C318 to 0x78C4BC, 0x78C5D4, 0x78C804 to 0x78CA34, 0x794568, 0x7945E8 | 17.6 |
+Ported of it are its AI, its settings, its movement and what its tree does with that, the Grapple Beam's hold, its bite, its leap and its fire ([zeta.md](zeta.md)), and what all Metroids share: the doors, the camera, the DNA.
 
 ## The creatures
 
@@ -130,7 +126,7 @@ Each row is one hand-in. Rows 1 to 5 open the way. The rows for the chase and fo
 | 2 | done: the Zeta, first part: its scene, AI, settings and movement | 26.3 | 8 | |
 | 3 | done: the Zeta, second part: its behavior tree, with the walls and the ceiling, and the Grapple Beam's hold | 22.1 | 5 | |
 | 4 | done: the Zeta, third part: the bite and the leap | 8.5 | 3 | |
-| 5 | the Zeta, fourth part: fire | 17.6 | 5 | |
+| 5 | done: the Zeta, fourth part: fire | 17.6 | 5 | |
 | 6 | done: the gawron, 22 of them in both levels | 8.1 | 3 | |
 | 7 | done: the tsumuri that leaves acid wherever it goes, and the stronger moto | 11.9 | 3 | |
 | 8 | done: the autoad | 12.5 | 3 | |

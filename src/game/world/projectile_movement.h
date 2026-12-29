@@ -156,10 +156,11 @@ class CProjectileMovement : public CWeaponMovement {
     // The script of who shot it hears where: "OnProjectileEntityCollision", "OnProjectileScenarioCollision". @ 0x0036C3C0, 0x0036C43C
     void tell_shooter(const char* function, const Vector3& at) const;
     void fly_with(float speed);                      // along its way
+    Vector3 m_way_from{0, 0, 0};                     // ours alone: where the way that hits() looks along begins, which the original hands on
+    Vector3 m_way_there{0, 0, 0};                    // ours alone: and how far it goes
     uint16_t layers() const;                         // with those of whoever is on another side. @ 0x005B6DCC, and inline in 0x0036B2B0
 
  private:
-    Vector3 m_way_from{0, 0, 0};                     // ours alone: where the way that hits() looks along begins, which the original hands on
     void find_collider();
     // Of the contacts the first that ends it. `inside`: where it is, so that only what it goes into counts. @ 0x0036BC28
     bool ends_at(const NearestTouches& all, bool inside, const Vector2& along);

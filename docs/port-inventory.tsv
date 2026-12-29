@@ -1038,7 +1038,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001208D4	12	4	returns constant	699	samus	high	file 699: reads its variable 007902A0			
 001208E0	12	4	returns constant	729	enemies	high	file 729: reads its variable 00791754			
 001208EC	12	4	returns constant	752	world	high	file 752: reads its variable 00792458	src/game/world/tutorial_component.cpp CTutorialComponent::s_class	tutorials scripts_in_play	
-001208F8	12	4	returns constant	617	bosses	high	file 617: reads its variable 0078C91C			
+001208F8	12	4	returns constant	617	bosses	high	file 617: reads its variable 0078C91C	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
 00120904	12	4	returns constant	773	bosses	high	file 773: reads its variable 00793098	src/game/world/arachnus_shots.h		
 00120910	12	4	returns constant	352	enemies	high	file 352: reads its variable 00782DA8			
 0012091C	12	4	returns constant	828	world	high	file 828: reads its variable 00798340			
@@ -1090,8 +1090,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00121500	12	4	returns constant	573	bosses	high	file 573: reads its variable 0078B040			
 0012150C	12	4	returns constant	602	enemies	high	file 602: reads its variable 0078C0E8			
 00121518	12	4	returns constant	599	enemies	high	file 599: reads its variable 0078BF44			
-00121524	12	4	returns constant	616	bosses	high	file 616: reads its variable 0078C890			
-00121530	12	4	returns constant	618	bosses	high	file 618: reads its variable 0078C9A8			
+00121524	12	4	returns constant	616	bosses	high	file 616: reads its variable 0078C890	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+00121530	12	4	returns constant	618	bosses	high	file 618: reads its variable 0078C9A8	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
 0012153C	12	4	returns constant	136	world	high	file 136: reads its variable 0077B47C			
 00121548	12	4	returns constant	331	bosses	high	file 331: reads its variable 00782204			
 00121554	12	4	returns constant	162	enemies	high	file 162: reads its variable 0077C4A0			
@@ -1137,7 +1137,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00122F34	12	4	returns constant	738	bosses	high	file 738: reads its variable 00791C40			
 00122F40	12	4	returns constant	792	samus	high	file 792: reads its variable 00793AF4			
 00122F4C	12	4	returns constant	656	enemies	high	file 656: reads its variable 0078E0B8			
-00122F58	12	4	returns constant	812	bosses	high	file 812: reads its variable 007945E8			
+00122F58	12	4	returns constant	812	bosses	high	file 812: reads its variable 007945E8	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
 00122F64	12	4	returns constant	755	world	high	file 755: reads its variable 00792610			
 00122F70	12	4	returns constant	324	bosses	high	file 324: reads its variable 00781E30			
 00122F7C	12	4	returns constant	344	enemies	high	file 344: reads its variable 00782920			
@@ -1188,7 +1188,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00123198	12	4	returns constant	584	enemies	high	file 584: reads its variable 0078B714			
 001231A4	12	4	returns constant	591	enemies	high	file 591: reads its variable 0078BAE4			
 001231B0	12	4	returns constant	598	enemies	high	file 598: reads its variable 0078BEB8			
-001231BC	12	4	returns constant	615	bosses	high	file 615: reads its variable 0078C804			
+001231BC	12	4	returns constant	615	bosses	high	file 615: reads its variable 0078C804	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
 001231C8	12	4	returns constant	137	samus	high	file 137: reads its variable 0077B56C			
 001231D4	12	4	returns constant	330	bosses	high	file 330: reads its variable 00782178			
 001231E0	12	4	returns constant	325	bosses	high	file 325: reads its variable 00781EBC			
@@ -1273,7 +1273,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125D94	88	4			unknown	none	no evidence			
 00125DEC	12	4	returns constant	766	world	high	file 766: reads its variable 00792CC8	src/game/world/teleporter_component.cpp		
 00125DF8	12	4	returns constant	807	enemies	high	file 807: reads its variable 00794344			
-00125E04	12	4	returns constant	619	bosses	high	file 619: reads its variable 0078CA34			
+00125E04	12	4	returns constant	619	bosses	high	file 619: reads its variable 0078CA34	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
 00125E10	12	4	returns constant	772	bosses	high	file 772: reads its variable 0079300C	src/game/world/arachnus_shots.h		
 00125E1C	12	4	returns constant	347	enemies	high	file 347: reads its variable 00782AEC			
 00125E28	12	4	returns constant	377	enemies	high	file 377: reads its variable 00783CB0			
@@ -1291,7 +1291,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125EB8	12	4	returns constant	576	bosses	high	file 576: reads its variable 0078B1E4			
 00125EC4	12	4	returns constant	555	bosses	high	file 555: reads its variable 0078A668			
 00125ED0	12	4	returns constant	556	bosses	high	file 556: reads its variable 0078A6F4			
-00125EDC	12	4	returns constant	608	bosses	high	file 608: reads its variable 0078C430			
+00125EDC	12	4	returns constant	608	bosses	high	file 608: reads its variable 0078C430	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 00125EE8	12	4	returns constant	426	enemies	high	file 426: reads its variable 00785A78			
 00125EF4	12	4	returns constant	465	enemies	high	file 465: reads its variable 00786FDC	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
 00125F00	12	4	returns constant	134	samus	high	file 134: reads its variable 0077B344			
@@ -1343,8 +1343,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126128	12	4	returns constant	560	bosses	high	file 560: reads its variable 0078A924			
 00126134	12	4	returns constant	600	enemies	high	file 600: reads its variable 0078BFD0			
 00126140	12	4	returns constant	597	enemies	high	file 597: reads its variable 0078BE2C			
-0012614C	12	4	returns constant	607	bosses	high	file 607: reads its variable 0078C3A4			
-00126158	12	4	returns constant	611	bosses	high	file 611: reads its variable 0078C5D4			
+0012614C	12	4	returns constant	607	bosses	high	file 607: reads its variable 0078C3A4	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+00126158	12	4	returns constant	611	bosses	high	file 611: reads its variable 0078C5D4	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 00126164	12	4	returns constant	781	enemies	high	file 781: reads its variable 00793514			
 00126170	12	4	returns constant	372	enemies	high	file 372: reads its variable 007839F4			
 0012617C	12	4	returns constant	403	bosses	high	file 403: reads its variable 00784C24			
@@ -1380,7 +1380,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126600	12	4	returns constant	522	bosses	high	file 522: reads its variable 00789388			
 0012660C	12	4	returns constant	528	bosses	high	file 528: reads its variable 007896D0			
 00126618	12	4	returns constant	651	enemies	high	file 651: reads its variable 0078DE28			
-00126624	12	4	returns constant	811	bosses	high	file 811: reads its variable 00794568			
+00126624	12	4	returns constant	811	bosses	high	file 811: reads its variable 00794568	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
 00126630	12	4	returns constant	796	bosses	high	file 796: reads its variable 00793D24			
 0012663C	12	4	returns constant	595	enemies	high	file 595: reads its variable 0078BD14			
 00126648	12	4	returns constant	770	bosses	high	file 770: reads its variable 00792F00			
@@ -1419,7 +1419,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001267D4	12	4	returns constant	583	enemies	high	file 583: reads its variable 0078B688			
 001267E0	12	4	returns constant	588	enemies	high	file 588: reads its variable 0078B938			
 001267EC	12	4	returns constant	596	enemies	high	file 596: reads its variable 0078BDA0			
-001267F8	12	4	returns constant	606	bosses	high	file 606: reads its variable 0078C318			
+001267F8	12	4	returns constant	606	bosses	high	file 606: reads its variable 0078C318	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
 00126804	12	4	returns constant	673	world	high	file 673: reads its variable 0078EE18			
 00126810	12	4	returns constant	402	bosses	high	file 402: reads its variable 00784B98			
 0012681C	12	4	returns constant	480	bosses	high	file 480: reads its variable 007878F4			
@@ -1462,7 +1462,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001269D8	12	4	returns constant	789	bosses	high	file 789: reads its variable 0079395C			
 001269E4	12	4	returns constant	760	world	high	file 760: reads its variable 007928B4	src/game/world/dna_seal.h	actor_files	
 001269F0	12	4	returns constant	503	bosses	high	file 503: reads its variable 00788704			
-001269FC	12	4	returns constant	609	bosses	high	file 609: reads its variable 0078C4BC			
+001269FC	12	4	returns constant	609	bosses	high	file 609: reads its variable 0078C4BC	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 00126A08	12	4	returns constant	425	enemies	high	file 425: reads its variable 007859EC			
 00126A14	12	4	returns constant	463	enemies	high	file 463: reads its variable 00786EC4	src/game/world/hornoad_stronger_ai.h	registrations stronger_in_play	
 00126A20	12	4	returns constant	762	world	high	file 762: reads its variable 00792A80			
@@ -5080,7 +5080,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002200C4	28	8		761	world	high	file 761: reads its variable 0079297C			
 002200E0	28	8		761	world	high	file 761: reads its variable 007929A4			
 002200FC	28	8		761	world	high	file 761: reads its variable 007929CC			
-00220118	28	8		1062	bosses	high	file 1062: reads its variable 007C36E0			
+00220118	28	8		1062	bosses	high	file 1062: reads its variable 007C36E0	src/game/world/zeta_fire.cpp row_of	zeta_fire zeta_fire_in_play	
 00220134	28	8		577	bosses	high	file 577: reads its variable 0078B3AC			
 00220150	28	8		1137	sdk	high	file 1137: reads its variable 007C59A4			
 0022016C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
@@ -8142,7 +8142,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C110C	56	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_cannot_be_hurt	life	
 002C1144	4			916	enemies	high	class 0079B0C8: vtable			002C1148
 002C1148	428	20		916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/spawn_point.cpp point_of	spawns spawns_in_play	
-002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/life_component.cpp CLifeComponent::lets_through	life shots_hurt	
+002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/life_component.cpp CLifeComponent::lets_through	life shots_hurt zeta_fire	
 002C1344	4			916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.h CLifeComponent::pre_begin_play	life	002C1348
 002C1348	208	12		916	enemies	high	file 916: between 002C1344 and 002C1418	src/game/world/life_component.cpp CLifeComponent::take_from_items	life	
 002C1418	932	428	fields	916	enemies	high	class 0079B0C8: fields	src/game/world/life_component.cpp CLifeComponent::declare	registrations	
@@ -9012,8 +9012,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FCB28	44			632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
 002FCB54	104	8		632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::step_grapple	zeta_behaviors zeta_climbs_in_play	
 002FCBBC	24	4		632	bosses	high	file 632: between 002FC894 and 002FCBD4	src/game/world/zeta_ai.cpp CZetaAIComponent::change	zeta_behaviors zeta_climbs_in_play	
-002FCBD4	544	20		632	bosses	high	file 632: reads its variable 0078D348			
-002FCDF4	44	8		632	bosses	high	file 632: reads its variable 0078D434			
+002FCBD4	544	20		632	bosses	high	file 632: reads its variable 0078D348	src/game/world/zeta_ai.cpp CZetaAIComponent::let_ball_bounce	zeta_fire zeta_fire_in_play	
+002FCDF4	44	8		632	bosses	high	file 632: reads its variable 0078D434	src/game/world/zeta_ai.cpp CZetaAIComponent::look_at_surface	zeta_attacks	
 002FCE20	200	24		632	bosses	high	file 632: reads its variable 00743F10	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_pulled	zeta_behaviors zeta_climbs_in_play	
 002FCEE8	72	16		632	sdk	high	Thumb code: only the libraries have any			
 002FCF30	28	2		632	sdk	high	Thumb code: only the libraries have any			
@@ -9119,7 +9119,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FE844	12	6			sdk	high	Thumb code: only the libraries have any			
 002FE850	16	4			sdk	high	Thumb code: only the libraries have any			
 002FE860	24	2			sdk	high	Thumb code: only the libraries have any			
-002FE878	352	12		632	bosses	high	file 632: reads its variable 00743F0C			
+002FE878	352	12		632	bosses	high	file 632: reads its variable 00743F0C	src/game/world/zeta_ai.cpp CZetaAIComponent::end_balls	zeta_fire_in_play	
 002FE9D8	44	4		632	sdk	high	Thumb code: only the libraries have any			
 002FEA04	12	4		632	sdk	high	Thumb code: only the libraries have any			
 002FEA10	8			632	bosses	high	file 632: between 002FE878 and 002FEA48			
@@ -9130,7 +9130,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FEBB4	92	4		1143	sdk	high	Thumb code: only the libraries have any			
 002FEC10	16				sdk	high	Thumb code: only the libraries have any			
 002FEC20	12	2			sdk	high	Thumb code: only the libraries have any			
-002FEC2C	32				bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
+002FEC2C	32				bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/zeta_ai.cpp CZetaAIComponent::begin_exhaustion	zeta_fire zeta_fire_in_play	
 002FEC4C	324	28		632	bosses	high	file 632: reads its variable 00743F58	src/game/world/zeta_ai.cpp CZetaAIComponent::end_exhaustion	zeta_behaviors zeta_climbs_in_play	
 002FED90	176			632	sdk	high	Thumb code: only the libraries have any			
 002FEE40	22			632	sdk	high	Thumb code: only the libraries have any			
@@ -9140,8 +9140,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FEF2C	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::attacks_here	zeta_behaviors zeta_climbs_in_play	
 002FEF48	84	12		632	sdk	high	Thumb code: only the libraries have any			
 002FEF9C	44	8		632	sdk	high	Thumb code: only the libraries have any			
-002FEFC8	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
-002FEFE4	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000			
+002FEFC8	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::fires_here	zeta_fire zeta_fire_in_play	
+002FEFE4	28	4		632	bosses	high	file 632: between 002FEC4C and 002FF000	src/game/world/zeta_ai.cpp CZetaAIComponent::bursts_here	zeta_fire zeta_fire_in_play	
 002FF000	68	4		632	bosses	high	file 632: reads its variable 00743F08	src/game/world/zeta_ai.cpp CZetaAIComponent::died	zeta_in_play	
 002FF044	68	10		632	sdk	high	Thumb code: only the libraries have any			
 002FF088	1040	40		632	bosses	high	class 0078D328: vtable	src/game/world/zeta_ai.cpp CZetaAIComponent::step	zeta_ai zeta_in_play	
@@ -10372,18 +10372,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034EC50	724	8			unknown	none	no evidence	src/game/world/shared_animations.cpp SharedAnimations::forget	shared_animations	
 0034EF24	624	12			graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/world/shared_animations.cpp SharedAnimations::give_back	shared_animations	
 0034F194	52				unknown	none	no evidence			
-0034F1C8	144	12	create	617	bosses	high	class 0078C91C: create			
-0034F258	4		fields	617	bosses	high	class 0078C91C: fields			
-0034F25C	400	32		617	bosses	high	file 617: reads its variable 007423B4			
-0034F3EC	644	32		617	bosses	high	class 0078C91C: vtable			
-0034F670	128			617	bosses	high	class 0078C91C: vtable			
-0034F6F0	4			617	bosses	high	class 0078C91C: vtable			
-0034F6F4	704	48		617	bosses	high	file 617: reads its variable 007423B0			
-0034F9B4	432	12		617	bosses	high	class 0078C91C: vtable			
-0034FB64	88			617	bosses	high	class 0078C91C: vtable			
-0034FBBC	92	12		617	bosses	high	class 0078C91C: sets its vtable			
-0034FC18	16			617	bosses	high	class 0078C91C: vtable			
-0034FC28	148	8		617	bosses	high	class 0078C91C: vtable			
+0034F1C8	144	12	create	617	bosses	high	class 0078C91C: create	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
+0034F258	4		fields	617	bosses	high	class 0078C91C: fields	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
+0034F25C	400	32		617	bosses	high	file 617: reads its variable 007423B4	src/game/world/zeta_fire.cpp CZetaFireArcAttack::action_ended	zeta_fire zeta_fire_in_play	
+0034F3EC	644	32		617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::event_142	zeta_fire zeta_fire_in_play	
+0034F670	128			617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::ends	zeta_fire zeta_fire_in_play	
+0034F6F0	4			617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
+0034F6F4	704	48		617	bosses	high	file 617: reads its variable 007423B0	src/game/world/zeta_fire.cpp CZetaFireArcAttack::aim	zeta_fire zeta_fire_in_play	
+0034F9B4	432	12		617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::begins	zeta_fire zeta_fire_in_play	
+0034FB64	88			617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::take_settings	zeta_fire zeta_fire_in_play	
+0034FBBC	92	12		617	bosses	high	class 0078C91C: sets its vtable	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
+0034FC18	16			617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
+0034FC28	148	8		617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.h CZetaFireArcAttack	zeta_fire zeta_fire_in_play	
 0034FCBC	256	48			unknown	none	no evidence			
 0034FDBC	304	48			unknown	none	no evidence			
 0034FEEC	268	4			unknown	none	no evidence	src/game/world/drop_component.h	drops	
@@ -10792,7 +10792,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036CA38	24			795	enemies	high	class 00793C8C: vtable			
 0036CA50	284	20		795	enemies	high	class 00793C8C: constructor	src/game/world/projectile_movement.h	projectiles	
 0036CB6C	172	4		795	enemies	high	class 00793C8C: vtable			
-0036CC18	4			812	bosses	high	class 007945E8: vtable			0036CC1C
+0036CC18	4			812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	0036CC1C
 0036CC1C	160	4		795	enemies	high	class 00793C8C: vtable			
 0036CCBC	88	8	create	531	bosses	high	class 00789874: create			
 0036CD14	4		fields	531	bosses	high	class 00789874: fields			
@@ -11233,19 +11233,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038C104	40	4		599	enemies	high	class 0078BF44: sets its vtable			
 0038C12C	36	4		599	enemies	high	class 0078BF44: vtable			
 0038C150	32	4		599	enemies	high	class 0078BF44: vtable			
-0038C170	76	4	create	616	bosses	high	class 0078C890: create			
-0038C1BC	4		fields	616	bosses	high	class 0078C890: fields			
-0038C1C0	56			616	bosses	high	class 0078C890: vtable			
-0038C1F8	32	4		616	bosses	high	class 0078C890: sets its vtable			
-0038C218	16			616	bosses	high	class 0078C890: vtable			
-0038C228	4			616	bosses	high	class 0078C890: vtable			
-0038C22C	100	4	create	618	bosses	high	class 0078C9A8: create			
-0038C290	4		fields	618	bosses	high	class 0078C9A8: fields			
-0038C294	32			618	bosses	high	class 0078C9A8: vtable			
-0038C2B4	56			618	bosses	high	class 0078C9A8: vtable			
-0038C2EC	52	4		618	bosses	high	class 0078C9A8: sets its vtable			
-0038C320	36	4		618	bosses	high	class 0078C9A8: vtable			
-0038C344	32	4		618	bosses	high	class 0078C9A8: vtable			
+0038C170	76	4	create	616	bosses	high	class 0078C890: create	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C1BC	4		fields	616	bosses	high	class 0078C890: fields	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C1C0	56			616	bosses	high	class 0078C890: vtable	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C1F8	32	4		616	bosses	high	class 0078C890: sets its vtable	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C218	16			616	bosses	high	class 0078C890: vtable	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C228	4			616	bosses	high	class 0078C890: vtable	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0038C22C	100	4	create	618	bosses	high	class 0078C9A8: create	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
+0038C290	4		fields	618	bosses	high	class 0078C9A8: fields	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
+0038C294	32			618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	
+0038C2B4	56			618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
+0038C2EC	52	4		618	bosses	high	class 0078C9A8: sets its vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
+0038C320	36	4		618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
+0038C344	32	4		618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
 0038C364	228	8			world	weak	related code 0.71, strength 2.5: callers, neighbors			
 0038C448	64	8		136	world	high	class 0077B47C: vtable	src/game/world/dna_movement.cpp CADNMovementComponent::turned_off	alpha_dies	
 0038C488	64		create	136	world	high	class 0077B47C: create			
@@ -11615,18 +11615,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A0BC4	152			656	enemies	high	file 656: between 003A0BC0 and 003A0C5C	src/game/world/swarm_attack.cpp CSwarmAttackComponent::hurt	swarm_controller parabites_in_play	
 003A0C5C	24			656	enemies	high	class 0078E0B8: vtable	src/game/world/swarm_attack.cpp CSwarmAttackComponent::take_settings	swarm_controller parabites_in_play	
 003A0C74	80	4		656	enemies	high	class 0078E0B8: vtable	src/game/world/swarm_attack.h CSwarmAttackComponent	swarm_controller parabites_in_play	
-003A0CC4	48	4		812	bosses	high	class 007945E8: vtable			
-003A0CF4	64	4	create	812	bosses	high	class 007945E8: create			
-003A0D34	92	4		812	bosses	high	class 007945E8: vtable			
-003A0D90	220	16		812	bosses	high	file 812: reads its variable 00794614			
-003A0E6C	56	4		812	bosses	high	file 812: between 003A0D90 and 003A0EA4			
-003A0EA4	40	8		812	bosses	high	class 007945E8: vtable			
-003A0ECC	252	4		812	bosses	high	file 812: between 003A0EA4 and 003A0FC8			
-003A0FC8	4		fields	812	bosses	high	class 007945E8: fields			
-003A0FCC	672	68		812	bosses	high	file 812: reads its variable 00794608			
-003A126C	56	8		812	bosses	high	class 007945E8: vtable			
-003A12A4	24	4		812	bosses	high	class 007945E8: constructor			
-003A12BC	16			812	bosses	high	class 007945E8: vtable			
+003A0CC4	48	4		812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.cpp CZetaFireBallMovement::start	zeta_fire zeta_fire_in_play	
+003A0CF4	64	4	create	812	bosses	high	class 007945E8: create	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
+003A0D34	92	4		812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.cpp CZetaFireBallMovement::pre_begin_play	zeta_fire zeta_fire_in_play	
+003A0D90	220	16		812	bosses	high	file 812: reads its variable 00794614	src/game/world/zeta_fire.cpp CZetaFireBallMovement::breaks	zeta_fire zeta_fire_in_play	
+003A0E6C	56	4		812	bosses	high	file 812: between 003A0D90 and 003A0EA4	src/game/world/zeta_fire.cpp CZetaFireBallMovement::take_step	zeta_fire zeta_fire_in_play	
+003A0EA4	40	8		812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.cpp CZetaFireBallMovement::renew	zeta_fire zeta_fire_in_play	
+003A0ECC	252	4		812	bosses	high	file 812: between 003A0EA4 and 003A0FC8	src/game/world/zeta_fire.cpp CZetaFireBallMovement::hit_entity	zeta_fire_in_play	
+003A0FC8	4		fields	812	bosses	high	class 007945E8: fields	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
+003A0FCC	672	68		812	bosses	high	file 812: reads its variable 00794608	src/game/world/zeta_fire.cpp CZetaFireBallMovement::hit_wall	zeta_fire zeta_fire_in_play	
+003A126C	56	8		812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.cpp CZetaFireBallMovement::begin_play	zeta_fire zeta_fire_in_play	
+003A12A4	24	4		812	bosses	high	class 007945E8: constructor	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
+003A12BC	16			812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
 003A12CC	12				bosses	weak	related code 0.83, strength 1.0: neighbors	src/game/world/enemy_movement.cpp CEnemyMovement::stopped_action	enemy_contacts	
 003A12D8	724	40			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::flying_action	enemy_movement	
 003A15AC	4				unknown	none	no evidence			
@@ -12171,17 +12171,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BDA2C	56			598	enemies	high	class 0078BEB8: vtable	src/game/world/wallfire_ball_ai.cpp CWallfireFireBallAttack::take_settings	wallfire_balls wallfire_balls_in_play	
 003BDA64	32	4		598	enemies	high	class 0078BEB8: sets its vtable			
 003BDA84	16			598	enemies	high	class 0078BEB8: vtable			
-003BDA94	108	8	create	615	bosses	high	class 0078C804: create			
-003BDB00	4		fields	615	bosses	high	class 0078C804: fields			
-003BDB04	176	16		615	bosses	high	file 615: reads its variable 00741FF8			
-003BDBB4	544	32		615	bosses	high	class 0078C804: vtable			
-003BDDD4	188			615	bosses	high	class 0078C804: vtable			
-003BDE90	144	12		615	bosses	high	class 0078C804: vtable			
-003BDF20	392	12		615	bosses	high	class 0078C804: vtable			
-003BE0A8	56			615	bosses	high	class 0078C804: vtable			
-003BE0E0	60	8		615	bosses	high	class 0078C804: sets its vtable			
-003BE11C	116	8		615	bosses	high	class 0078C804: vtable			
-003BE190	108	8		615	bosses	high	class 0078C804: vtable			
+003BDA94	108	8	create	615	bosses	high	class 0078C804: create	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
+003BDB00	4		fields	615	bosses	high	class 0078C804: fields	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
+003BDB04	176	16		615	bosses	high	file 615: reads its variable 00741FF8	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::action_ended	zeta_fire zeta_fire_in_play	
+003BDBB4	544	32		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::event_142	zeta_fire zeta_fire_in_play	
+003BDDD4	188			615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::ends	zeta_fire zeta_fire_in_play	
+003BDE90	144	12		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::step	zeta_fire zeta_fire_in_play	
+003BDF20	392	12		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::begins	zeta_fire zeta_fire_in_play	
+003BE0A8	56			615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
+003BE0E0	60	8		615	bosses	high	class 0078C804: sets its vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
+003BE11C	116	8		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
+003BE190	108	8		615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	zeta_fire zeta_fire_in_play	
 003BE1FC	228	12			samus	weak	related code 0.65, strength 2.5: callers, neighbors	src/game/world/dna_taking.cpp CADNScannerUserComponent::end_idle	alpha_dies	
 003BE2E0	1780	48		137	samus	high	file 137: reads its variable 0077B628	src/game/world/death_scene.cpp find_places	death_scene alpha_dies	
 003BE9D4	516	24		137	samus	high	file 137: reads its variable 0070F180	src/game/world/dna_taking.cpp CADNScannerUserComponent::begin_idle	alpha_dies	
@@ -12555,14 +12555,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D4798	264	12	create	630	bosses	high	class 0078D038: create	src/game/world/zeta_ai.h	zeta_in_play	
 003D48A0	372	100		630	bosses	high	file 630: between 003D4798 and 003D4BA0	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_attacks zeta_attacks_in_play	
 003D4A14	232	40		630	bosses	high	file 630: between 003D4798 and 003D4BA0	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_attacks zeta_attacks_in_play	
-003D4AFC	164	24		630	bosses	high	file 630: between 003D4798 and 003D4BA0			
+003D4AFC	164	24		630	bosses	high	file 630: between 003D4798 and 003D4BA0	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_fire zeta_fire_in_play	
 003D4BA0	24			630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::after_reading	registrations actor_files actor_files_real zeta_in_play	
 003D4BB8	484	296	fields	630	bosses	high	class 0078D038: fields	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::declare	registrations actor_files actor_files_real	
-003D4D9C	232	52		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
-003D4E84	232	44		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
-003D4F6C	172	32		630	bosses	high	file 630: between 003D4BB8 and 003D5018			
+003D4D9C	232	52		630	bosses	high	file 630: between 003D4BB8 and 003D5018	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_fire zeta_fire_in_play	
+003D4E84	232	44		630	bosses	high	file 630: between 003D4BB8 and 003D5018	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_fire zeta_fire_in_play	
+003D4F6C	172	32		630	bosses	high	file 630: between 003D4BB8 and 003D5018	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_fire zeta_fire_in_play	
 003D5018	300	12		630	bosses	high	class 0078D038: vtable	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::name_death_cameras	registrations actor_files actor_files_real zeta_in_play	
-003D5144	328	96		630	bosses	high	file 630: between 003D5018 and 003D528C			
+003D5144	328	96		630	bosses	high	file 630: between 003D5018 and 003D528C	src/game/world/zeta_ai.cpp CCharClassZetaAIComponent::add_attacks	zeta_fire zeta_fire_in_play	
 003D528C	8		create	630	bosses	high	class 0078D1B8: create			
 003D5294	1904	908	fields	630	bosses	high	class 0078D1B8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassZetaAIComponent::declare	registrations	
 003D5A04	16			630	bosses	high	class 0078D1B8: vtable			
@@ -13092,16 +13092,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FBF7C	88			807	enemies	high	class 00794344: vtable	src/game/world/tsumuri_trail.cpp CTsumuriAcidDroolCollision::put_away	tsumuri_in_play	
 003FBFD4	4		fields	807	enemies	high	class 00794344: fields			
 003FBFD8	80	4		807	enemies	high	class 00794344: vtable			
-003FC028	96	4	create	619	bosses	high	class 0078CA34: create			
-003FC088	4		fields	619	bosses	high	class 0078CA34: fields			
-003FC08C	12			619	bosses	high	class 0078CA34: vtable			
-003FC098	32			619	bosses	high	class 0078CA34: vtable			
-003FC0B8	12			619	bosses	high	class 0078CA34: vtable			
-003FC0C4	28			619	bosses	high	class 0078CA34: vtable			
-003FC0E0	56			619	bosses	high	class 0078CA34: vtable			
-003FC118	56	4		619	bosses	high	class 0078CA34: sets its vtable			
-003FC150	36	4		619	bosses	high	class 0078CA34: vtable			
-003FC174	32	4		619	bosses	high	class 0078CA34: vtable			
+003FC028	96	4	create	619	bosses	high	class 0078CA34: create	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
+003FC088	4		fields	619	bosses	high	class 0078CA34: fields	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
+003FC08C	12			619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	zeta_fire zeta_fire_in_play	
+003FC098	32			619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	zeta_fire zeta_fire_in_play	
+003FC0B8	12			619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	zeta_fire zeta_fire_in_play	
+003FC0C4	28			619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	zeta_fire zeta_fire_in_play	
+003FC0E0	56			619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.cpp CZetaGroundFireBurstAttack::take_settings	zeta_fire zeta_fire_in_play	
+003FC118	56	4		619	bosses	high	class 0078CA34: sets its vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
+003FC150	36	4		619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
+003FC174	32	4		619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
 003FC194	332				bosses	weak	related code 1.00, strength 1.2: neighbors	src/game/world/ai_navigation.cpp StandingMode::take	ai	
 003FC2E0	336	8			bosses	weak	related code 1.00, strength 0.7: neighbors	src/game/world/ai_navigation.cpp StandingMode::may_go	ai enemy_contacts	
 003FC430	356	12			unknown	none	no evidence	src/game/world/ai_navigation.cpp StandingMode::step	ai	
@@ -13227,11 +13227,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00401B94	24	4		556	bosses	high	class 0078A6F4: sets its vtable			
 00401BAC	16			556	bosses	high	class 0078A6F4: vtable			
 00401BBC	4			556	bosses	high	class 0078A6F4: vtable			
-00401BC0	64	4	create	608	bosses	high	class 0078C430: create			
-00401C00	4		fields	608	bosses	high	class 0078C430: fields			
-00401C04	24	4		608	bosses	high	class 0078C430: sets its vtable			
-00401C1C	16			608	bosses	high	class 0078C430: vtable			
-00401C2C	4			608	bosses	high	class 0078C430: vtable			
+00401BC0	64	4	create	608	bosses	high	class 0078C430: create	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
+00401C00	4		fields	608	bosses	high	class 0078C430: fields	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
+00401C04	24	4		608	bosses	high	class 0078C430: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
+00401C1C	16			608	bosses	high	class 0078C430: vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
+00401C2C	4			608	bosses	high	class 0078C430: vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 00401C30	228				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
 00401D14	152	12			unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
 00401DAC	44	4			enemies	weak	related code 0.60, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
@@ -13706,16 +13706,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041F2D8	84	16		597	enemies	high	class 0078BE2C: sets its vtable			
 0041F32C	36	4		597	enemies	high	class 0078BE2C: vtable			
 0041F350	32	4		597	enemies	high	class 0078BE2C: vtable			
-0041F370	64	4	create	607	bosses	high	class 0078C3A4: create			
-0041F3B0	4		fields	607	bosses	high	class 0078C3A4: fields			
-0041F3B4	24	4		607	bosses	high	class 0078C3A4: sets its vtable			
-0041F3CC	16			607	bosses	high	class 0078C3A4: vtable			
-0041F3DC	4			607	bosses	high	class 0078C3A4: vtable			
-0041F3E0	76	4	create	611	bosses	high	class 0078C5D4: create			
-0041F42C	4		fields	611	bosses	high	class 0078C5D4: fields			
-0041F430	32	4		611	bosses	high	class 0078C5D4: sets its vtable			
-0041F450	16			611	bosses	high	class 0078C5D4: vtable			
-0041F460	4			611	bosses	high	class 0078C5D4: vtable			
+0041F370	64	4	create	607	bosses	high	class 0078C3A4: create	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+0041F3B0	4		fields	607	bosses	high	class 0078C3A4: fields	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+0041F3B4	24	4		607	bosses	high	class 0078C3A4: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+0041F3CC	16			607	bosses	high	class 0078C3A4: vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+0041F3DC	4			607	bosses	high	class 0078C3A4: vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+0041F3E0	76	4	create	611	bosses	high	class 0078C5D4: create	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
+0041F42C	4		fields	611	bosses	high	class 0078C5D4: fields	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
+0041F430	32	4		611	bosses	high	class 0078C5D4: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
+0041F450	16			611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
+0041F460	4			611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 0041F464	4			781	enemies	high	class 00793514: vtable			
 0041F468	512	40		781	enemies	high	file 781: reads its variable 00752818			
 0041F668	4			781	enemies	high	file 781: between 0041F468 and 0041F66C			
@@ -14167,10 +14167,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042CE6C	80	8	create	651	enemies	high	class 0078DE28: create	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent	registrations actor_files	
 0042CEBC	88	44	fields	651	enemies	high	class 0078DE28: fields	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
 0042CF14	16			651	enemies	high	class 0078DE28: vtable	src/game/world/swarm_attack.h CCharClassSwarmAttackComponent	registrations actor_files	
-0042CF24	84	4	create	811	bosses	high	class 00794568: create			
-0042CF78	96	44	fields	811	bosses	high	class 00794568: fields			
-0042CFD8	40	4		811	bosses	high	class 00794568: constructor			
-0042D000	16			811	bosses	high	class 00794568: vtable			
+0042CF24	84	4	create	811	bosses	high	class 00794568: create	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
+0042CF78	96	44	fields	811	bosses	high	class 00794568: fields	src/game/world/zeta_fire.cpp CCharClassZetaFireBallMovement::declare	registrations actor_files	
+0042CFD8	40	4		811	bosses	high	class 00794568: constructor	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
+0042D000	16			811	bosses	high	class 00794568: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
 0042D010	380	8			bosses	weak	related code 1.00, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
 0042D18C	196	12			bosses	weak	related code 0.69, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
 0042D250	52	4			bosses	weak	related code 0.80, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
@@ -14183,17 +14183,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042D3B8	4		fields	595	enemies	high	class 0078BD14: fields	src/game/world/wallfire_ai.h	wallfires wallfires_in_play	
 0042D3BC	20			595	enemies	high	file 595: between 0042D3B8 and 0042D3D0	src/game/world/wallfire_ai.cpp CWallfireFlameBlackAIComponent::met_hit	wallfires wallfires_in_play	
 0042D3D0	16			595	enemies	high	class 0078BD14: vtable			
-0042D3E0	576	8		1062	bosses	high	file 1062: reads its variable 007C36E0			
-0042D620	12			618	bosses	high	class 0078C9A8: vtable			0042D62C
+0042D3E0	576	8		1062	bosses	high	file 1062: reads its variable 007C36E0	src/game/world/zeta_fire.cpp ZetaBurst::action_ended	zeta_fire zeta_fire_in_play	
+0042D620	12			618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	0042D62C
 0042D62C	32				bosses	likely	related code 1.00, strength 4.5: neighbors, callers, callees			
-0042D64C	848	36		1062	bosses	high	file 1062: reads its variable 007C36E0			
-0042D99C	100				bosses	likely	related code 1.00, strength 3.8: neighbors, callers			
-0042DA00	12			618	bosses	high	class 0078C9A8: vtable			0042DA0C
-0042DA0C	464	12		1062	bosses	high	file 1062: reads its variable 007C3674			
-0042DBDC	28			618	bosses	high	class 0078C9A8: vtable			0042DBF8
-0042DBF8	480	8			bosses	likely	related code 1.00, strength 5.0: neighbors, callers, callees			
-0042DDD8	128	12		1062	bosses	high	file 1062: reads its variable 007C3674			
-0042DE58	128	4			bosses	likely	related code 1.00, strength 4.3: callers, neighbors			
+0042D64C	848	36		1062	bosses	high	file 1062: reads its variable 007C36E0	src/game/world/zeta_fire.cpp ZetaBurst::shoot	zeta_fire zeta_fire_in_play	
+0042D99C	100				bosses	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/zeta_fire.h ZetaBurst	zeta_fire zeta_fire_in_play	
+0042DA00	12			618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	0042DA0C
+0042DA0C	464	12		1062	bosses	high	file 1062: reads its variable 007C3674	src/game/world/zeta_fire.cpp ZetaBurst::step	zeta_fire zeta_fire_in_play	
+0042DBDC	28			618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	0042DBF8
+0042DBF8	480	8			bosses	likely	related code 1.00, strength 5.0: neighbors, callers, callees	src/game/world/zeta_fire.cpp ZetaBurst::begin	zeta_fire zeta_fire_in_play	
+0042DDD8	128	12		1062	bosses	high	file 1062: reads its variable 007C3674	src/game/world/zeta_fire.h ZetaBurst	zeta_fire zeta_fire_in_play	
+0042DE58	128	4			bosses	likely	related code 1.00, strength 4.3: callers, neighbors	src/game/world/zeta_fire.h ZetaBurst	zeta_fire zeta_fire_in_play	
 0042DED8	4			770	bosses	high	class 00792F00: vtable			
 0042DEDC	4			770	bosses	high	file 770: between 0042DED8 and 0042DEE0			
 0042DEE0	64		create	770	bosses	high	class 00792F00: create			
@@ -14430,11 +14430,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00433328	68	16		596	enemies	high	class 0078BDA0: sets its vtable	src/game/world/wallfire_ball_ai.h	wallfire_balls	
 0043336C	36	4		596	enemies	high	class 0078BDA0: vtable			
 00433390	32	4		596	enemies	high	class 0078BDA0: vtable			
-004333B0	64	4	create	606	bosses	high	class 0078C318: create			
-004333F0	4		fields	606	bosses	high	class 0078C318: fields			
-004333F4	24	4		606	bosses	high	class 0078C318: sets its vtable			
-0043340C	16			606	bosses	high	class 0078C318: vtable			
-0043341C	4			606	bosses	high	class 0078C318: vtable			
+004333B0	64	4	create	606	bosses	high	class 0078C318: create	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
+004333F0	4		fields	606	bosses	high	class 0078C318: fields	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
+004333F4	24	4		606	bosses	high	class 0078C318: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
+0043340C	16			606	bosses	high	class 0078C318: vtable	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
+0043341C	4			606	bosses	high	class 0078C318: vtable	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
 00433420	92	4			unknown	none	no evidence			
 0043347C	80	8	create	673	world	high	class 0078EE18: create			
 004334CC	8			673	world	high	file 673: between 0043347C and 004334D4			
@@ -14776,11 +14776,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00444A50	36	4		503	bosses	high	class 00788704: vtable			
 00444A74	4			501	bosses	high	class 007885EC: vtable			00444A78
 00444A78	32	4		503	bosses	high	class 00788704: vtable			
-00444A98	164	20	create	609	bosses	high	class 0078C4BC: create			
-00444B3C	4		fields	609	bosses	high	class 0078C4BC: fields			
-00444B40	124	20		609	bosses	high	class 0078C4BC: sets its vtable			
-00444BBC	28	4		609	bosses	high	class 0078C4BC: vtable			
-00444BD8	16	4		609	bosses	high	class 0078C4BC: vtable			
+00444A98	164	20	create	609	bosses	high	class 0078C4BC: create	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
+00444B3C	4		fields	609	bosses	high	class 0078C4BC: fields	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
+00444B40	124	20		609	bosses	high	class 0078C4BC: sets its vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
+00444BBC	28	4		609	bosses	high	class 0078C4BC: vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
+00444BD8	16	4		609	bosses	high	class 0078C4BC: vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 00444BE8	244	4		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_grapple.cpp toward	samus_hangs_at_points grapple_hang_in_play	
 00444CDC	336	12			unknown	none	no evidence			
 00444E2C	1548	28		1065	unknown	none	no evidence			
@@ -18268,7 +18268,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0098	12	4	returns constant	160	enemies	high	class 0077C388: vtable			
 005A00A4	12	4	returns constant	126	graphics-engine	high	class 0077A54C: vtable			
 005A00B0	156			613	bosses	high	class 0078C6EC: vtable	src/game/world/zeta_attacks.cpp CZetaAttack::may_be_chosen	zeta_attacks zeta_attacks_in_play	
-005A014C	308			613	bosses	high	file 613: between 005A00B0 and 005A036C			
+005A014C	308			613	bosses	high	file 613: between 005A00B0 and 005A036C	src/game/world/zeta_fire.cpp CZetaCloseFireAttack::may_be_chosen	zeta_fire zeta_fire_in_play	
 005A0280	236	4		613	bosses	high	file 613: between 005A00B0 and 005A036C	src/game/world/zeta_attacks.cpp CZetaAttack::gets_to_her	zeta_attacks zeta_attacks_in_play	
 005A036C	12	4	returns constant	613	bosses	high	class 0078C6EC: vtable	src/game/world/zeta_attacks.h CZetaAttack	registrations	
 005A0378	12	4	returns constant	107	enemies	high	class 00779C10: vtable			
@@ -18789,7 +18789,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ACAA4	64	8		632	bosses	high	file 632: reads its variable 00743F5C			
 005ACAE4	36			632	bosses	high	file 632: between 005ACAA4 and 005ACB08			
 005ACB08	12	4	returns constant	632	bosses	high	class 0078D388: vtable			
-005ACB14	220	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
+005ACB14	220	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4	src/game/world/zeta_ai.cpp CZetaAIComponent::her_ways	zeta_fire zeta_fire_in_play	
 005ACBF0	8			632	bosses	high	file 632: between 005ACB08 and 005ACCA4	src/game/world/zeta_ai.h CZetaAIComponent::may_be_held		
 005ACBF8	92	8		632	bosses	high	file 632: between 005ACB08 and 005ACCA4	src/game/world/zeta_ai.cpp CZetaAIComponent::is_near_its_floor	zeta_attacks zeta_attacks_in_play	
 005ACC54	80	4		632	bosses	high	file 632: between 005ACB08 and 005ACCA4			
@@ -18969,9 +18969,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B329C	12				enemies	weak	related code 0.83, strength 1.0: neighbors	src/game/world/enemy_movement.h	side_steps	
 005B32A8	12	4	returns constant	729	enemies	high	class 00791754: vtable			
 005B32B4	12	4	returns constant	752	world	high	class 00792458: vtable	src/game/world/tutorial_component.h CTutorialComponent::get_class	tutorials scripts_in_play	
-005B32C0	212			617	bosses	high	class 0078C91C: vtable			
-005B3394	68	12		617	bosses	high	class 0078C91C: vtable			
-005B33D8	12	4	returns constant	617	bosses	high	class 0078C91C: vtable			
+005B32C0	212			617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::may_be_chosen	zeta_fire zeta_fire_in_play	
+005B3394	68	12		617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.cpp CZetaFireArcAttack::action	zeta_fire zeta_fire_in_play	
+005B33D8	12	4	returns constant	617	bosses	high	class 0078C91C: vtable	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
 005B33E4	8			889	graphics-engine	high	class 00799FFC: vtable			
 005B33EC	12	4	returns constant	889	graphics-engine	high	class 00799FFC: vtable			
 005B33F8	52				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag		
@@ -19120,9 +19120,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B930C	12	4	returns constant	602	enemies	high	class 0078C0E8: vtable			
 005B9318	4			599	enemies	high	class 0078BF44: vtable			
 005B931C	12	4	returns constant	599	enemies	high	class 0078BF44: vtable			
-005B9328	256	4		616	bosses	high	class 0078C890: vtable			
-005B9428	12	4	returns constant	616	bosses	high	class 0078C890: vtable			
-005B9434	12	4	returns constant	618	bosses	high	class 0078C9A8: vtable			
+005B9328	256	4		616	bosses	high	class 0078C890: vtable	src/game/world/zeta_fire.cpp CZetaCloseFireAttack::may_be_chosen	zeta_fire zeta_fire_in_play	
+005B9428	12	4	returns constant	616	bosses	high	class 0078C890: vtable	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+005B9434	12	4	returns constant	618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
 005B9440	12	4	returns constant	136	enemies	high	class 0077B4D4: vtable			
 005B944C	12	4	returns constant	136	world	high	class 0077B47C: vtable			
 005B9458	56	4			unknown	none	no evidence	src/game/world/ground_path.h GroundPath::length	ground_walk	
@@ -19202,7 +19202,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BBB78	12	4	returns constant	743	world	high	class 00791F08: vtable			
 005BBB84	12	4	returns constant	792	samus	high	class 00793AF4: vtable			
 005BBB90	12	4	returns constant	656	enemies	high	class 0078E0B8: vtable			
-005BBB9C	12	4	returns constant	812	bosses	high	class 007945E8: vtable			
+005BBB9C	12	4	returns constant	812	bosses	high	class 007945E8: vtable	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
 005BBBA8	12	4	returns constant	634	collision	high	class 0078D500: vtable			
 005BBBB4	120	8			unknown	none	no evidence	src/game/world/recharge_components.cpp	usables, new_game_in_play	
 005BBC2C	12	4	returns constant	755	world	high	class 00792610: vtable	src/game/world/recharge_components.cpp	usables, new_game_in_play	
@@ -19308,9 +19308,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BD808	12	4	returns constant	591	enemies	high	class 0078BAE4: vtable			
 005BD814	4			598	enemies	high	class 0078BEB8: vtable			
 005BD818	12	4	returns constant	598	enemies	high	class 0078BEB8: vtable			
-005BD824	172			615	bosses	high	class 0078C804: vtable			
-005BD8D0	12	4	returns constant	615	bosses	high	class 0078C804: vtable			
-005BD8DC	12	4	returns constant	615	bosses	high	class 0078C804: vtable			
+005BD824	172			615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.cpp CZetaBouncingFireAttack::may_be_chosen	zeta_fire zeta_fire_in_play	
+005BD8D0	12	4	returns constant	615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	zeta_fire zeta_fire_in_play	
+005BD8DC	12	4	returns constant	615	bosses	high	class 0078C804: vtable	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
 005BD8E8	636	16			samus	weak	related code 0.64, strength 1.8: callers, neighbors			
 005BDB64	204	8			unknown	none	no evidence	src/game/world/dna_taking.cpp CADNScannerUserComponent::hand	alpha_dies	
 005BDC30	1696	20			samus	likely	related code 0.86, strength 2.0: callers, neighbors	src/game/world/death_scene.cpp has_floor	death_scene	
@@ -19491,8 +19491,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3744	16				world	weak	related code 0.83, strength 1.0: neighbors	src/game/world/teleporter_component.h can_be_used	usables teleporter_in_play	
 005C3754	12	4	returns constant	766	world	high	class 00792CC8: vtable			
 005C3760	12	4	returns constant	807	enemies	high	class 00794344: vtable			
-005C376C	460	8		619	bosses	high	class 0078CA34: vtable			
-005C3938	12	4	returns constant	619	bosses	high	class 0078CA34: vtable			
+005C376C	460	8		619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.cpp CZetaGroundFireBurstAttack::may_be_chosen	zeta_fire zeta_fire_in_play	
+005C3938	12	4	returns constant	619	bosses	high	class 0078CA34: vtable	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
 005C3944	12	4	returns constant	772	bosses	high	class 0079300C: vtable	src/game/world/arachnus_shots.h		
 005C3950	12	4	returns constant	347	enemies	high	class 00782AEC: vtable			
 005C395C	4			377	enemies	high	class 00783CB0: vtable			
@@ -19525,7 +19525,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3F44	12	4	returns constant	576	bosses	high	class 0078B1E4: vtable			
 005C3F50	12	4	returns constant	555	bosses	high	class 0078A668: vtable			
 005C3F5C	12	4	returns constant	556	bosses	high	class 0078A6F4: vtable			
-005C3F68	12	4	returns constant	608	bosses	high	class 0078C430: vtable			
+005C3F68	12	4	returns constant	608	bosses	high	class 0078C430: vtable	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 005C3F74	4			426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack	gawron gawron_in_play	
 005C3F78	12	4	returns constant	426	enemies	high	class 00785A78: vtable	src/game/world/gawron_ai.h CGawronKamikazeFlightAttack::get_class		
 005C3F84	12	4	returns constant	465	enemies	high	class 00786FDC: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
@@ -19625,8 +19625,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C5DC0	12	4	returns constant	560	bosses	high	class 0078A924: vtable			
 005C5DCC	12	4	returns constant	600	enemies	high	class 0078BFD0: vtable			
 005C5DD8	12	4	returns constant	597	enemies	high	class 0078BE2C: vtable			
-005C5DE4	12	4	returns constant	607	bosses	high	class 0078C3A4: vtable			
-005C5DF0	12	4	returns constant	611	bosses	high	class 0078C5D4: vtable			
+005C5DE4	12	4	returns constant	607	bosses	high	class 0078C3A4: vtable	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+005C5DF0	12	4	returns constant	611	bosses	high	class 0078C5D4: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 005C5DFC	12	4	returns constant	781	enemies	high	class 00793514: vtable			
 005C5E08	136	4		372	enemies	high	class 007839F4: vtable			
 005C5E90	204	4		372	enemies	high	file 372: between 005C5E08 and 005C60A8			
@@ -19682,11 +19682,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C7C84	12	4	returns constant	522	bosses	high	class 00789388: vtable			
 005C7C90	12	4	returns constant	528	bosses	high	class 007896D0: vtable			
 005C7C9C	12	4	returns constant	651	enemies	high	class 0078DE28: vtable			
-005C7CA8	12	4	returns constant	811	bosses	high	class 00794568: vtable			
+005C7CA8	12	4	returns constant	811	bosses	high	class 00794568: vtable	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
 005C7CB4	12	4	returns constant	796	bosses	high	class 00793D24: vtable			
 005C7CC0	12	4	returns constant	595	enemies	high	class 0078BD14: vtable			
-005C7CCC	72	4		618	bosses	high	class 0078C9A8: vtable			
-005C7D14	1576	48		1062	bosses	high	file 1062: reads its variable 007C36E0			
+005C7CCC	72	4		618	bosses	high	class 0078C9A8: vtable	src/game/world/zeta_fire.h CZetaFireBurstAttack	zeta_fire zeta_fire_in_play	
+005C7D14	1576	48		1062	bosses	high	file 1062: reads its variable 007C36E0	src/game/world/zeta_fire.cpp ZetaBurst::aim	zeta_fire zeta_fire_in_play	
 005C833C	12	4	returns constant	770	bosses	high	class 00792F00: vtable			
 005C8348	516	20		307	bosses	high	class 00781334: vtable	src/game/world/electric_mines.cpp CAlphaSingleElectricMinesAttack::may_be_chosen	alpha_mines	
 005C854C	12	4	returns constant	307	bosses	high	class 00781334: vtable			
@@ -19741,7 +19741,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8F3C	12	4	returns constant	583	enemies	high	class 0078B688: vtable			
 005C8F48	12	4	returns constant	588	enemies	high	class 0078B938: vtable			
 005C8F54	12	4	returns constant	596	enemies	high	class 0078BDA0: vtable			
-005C8F60	12	4	returns constant	606	bosses	high	class 0078C318: vtable			
+005C8F60	12	4	returns constant	606	bosses	high	class 0078C318: vtable	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
 005C8F6C	12	4	returns constant	673	world	high	class 0078EE18: vtable			
 005C8F78	908	60		402	bosses	high	class 00784B98: vtable	src/game/world/gamma_lightning.cpp CGammaElectricDischargeAirAttack::may_be_chosen	gamma_attacks gamma_lightning_in_play	
 005C9304	12	4	returns constant	402	bosses	high	class 00784B98: vtable			
@@ -19821,7 +19821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CAD94	12	4	returns constant	789	bosses	high	class 0079395C: vtable			
 005CADA0	12	4	returns constant	760	world	high	class 007928B4: vtable	src/game/world/dna_seal.h	registrations	
 005CADAC	12	4	returns constant	503	bosses	high	class 00788704: vtable			
-005CADB8	12	4	returns constant	609	bosses	high	class 0078C4BC: vtable			
+005CADB8	12	4	returns constant	609	bosses	high	class 0078C4BC: vtable	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 005CADC4	12	4	returns constant	425	enemies	high	class 007859EC: vtable	src/game/world/gawron_ai.h CCharClassGawronKamikazeFlightAttack::get_class		
 005CADD0	80	4		463	enemies	high	class 00786EC4: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
 005CAE20	12	4	returns constant	463	enemies	high	class 00786EC4: vtable	src/game/world/hornoad_stronger_ai.h	hornoad_spit stronger_in_play	
@@ -20089,7 +20089,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DEAFC	12	4	returns constant	833	collision	high	class 007985EC: vtable			
 005DEB08	12	4	returns constant	838	engine	high	class 00798878: vtable			
 005DEB14	12	4	returns constant	471	bosses	high	class 00787388: vtable			
-005DEB20	352	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
+005DEB20	352	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/zeta_fire.cpp aims_for	zeta_fire zeta_fire_in_play	
 005DEC80	12	4	returns constant	676	world	high	class 0078EFBC: vtable			
 005DEC8C	48				world	weak	related code 0.69, strength 1.0: neighbors	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
 005DECBC	172	8			samus	weak	related code 0.71, strength 1.5: callers	src/game/combat/shots.cpp tail_is_on_screen	shots shots_in_levels	
@@ -21030,8 +21030,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7EEC	60			741	graphics-engine	high	class 00791DFC: accessor	src/game/world/scene_model_animation.cpp animate	plants_in_play	
 005E7F28	8			651	enemies	high	class 0078DE28: accessor	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
 005E7F30	8			651	enemies	high	class 0078DE28: accessor	src/game/world/swarm_attack.cpp CCharClassSwarmAttackComponent::declare	registrations actor_files	
-005E7F38	44	12		811	bosses	high	class 00794568: accessor			
-005E7F64	76	8		811	bosses	high	class 00794568: accessor			
+005E7F38	44	12		811	bosses	high	class 00794568: accessor	src/game/world/zeta_fire.cpp CCharClassZetaFireBallMovement::declare	registrations actor_files	
+005E7F64	76	8		811	bosses	high	class 00794568: accessor	src/game/world/zeta_fire.cpp CCharClassZetaFireBallMovement::declare	registrations actor_files	
 005E7FB0	8			635	collision	high	class 0078D58C: accessor			
 005E7FB8	8			635	collision	high	class 0078D58C: accessor			
 005E7FC0	92	24		635	collision	high	class 0078D58C: accessor			
@@ -21654,7 +21654,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0063BA54	584	104	initializer	752	world	high	initializer of file 752			
 0063BC9C	552	100	initializer	32	unknown	none	no evidence			
 0063BEC4	492	64	initializer	1110	unknown	none	no evidence			
-0063C0B0	988	316	initializer	617	bosses	high	initializer of file 617			
+0063C0B0	988	316	initializer	617	bosses	high	initializer of file 617	src/game/world/zeta_fire.h CZetaFireArcAttack	registrations	
 0063C48C	440	48	initializer	959	sdk	high	initializer of file 959			
 0063C644	432	44	initializer	872	unknown	none	no evidence			
 0063C7F4	56	12	initializer	1183	sdk	high	same code as A Link Between Worlds 005EBB54			
@@ -21759,8 +21759,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0064AC60	432	44	initializer	1153	graphics-engine	high	initializer of file 1153			
 0064AE10	592	112	initializer	602	enemies	high	initializer of file 602			
 0064B060	920	248	initializer	599	enemies	high	initializer of file 599			
-0064B3F8	684	156	initializer	616	bosses	high	initializer of file 616			
-0064B6A4	644	140	initializer	618	bosses	high	initializer of file 618			
+0064B3F8	684	156	initializer	616	bosses	high	initializer of file 616	src/game/world/zeta_fire.h CZetaCloseFireAttack	registrations	
+0064B6A4	644	140	initializer	618	bosses	high	initializer of file 618	src/game/world/zeta_fire.h CZetaFireBurstAttack	registrations	
 0064B928	20	4	initializer	1118	unknown	none	no evidence			
 0064B93C	712	160	initializer	136	enemies	high	class 0077B4D4: sets its vtable			
 0064BC04	980	276	initializer	132	samus	high	class 0077B238: sets its vtable			
@@ -21813,7 +21813,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006535CC	592	112	initializer	656	enemies	high	initializer of file 656			
 0065381C	628	100	initializer	1150	graphics-engine	high	initializer of file 1150			
 00653A90	592	112	initializer	259	enemies	high	initializer of file 259			
-00653CE0	592	112	initializer	812	bosses	high	initializer of file 812			
+00653CE0	592	112	initializer	812	bosses	high	initializer of file 812	src/game/world/zeta_fire.h CZetaFireBallMovement	registrations	
 00653F30	808	208	initializer	625	bosses	high	initializer of file 625			
 00654258	548	96	initializer	1072	unknown	none	no evidence			
 0065447C	684	156	initializer	634	collision	high	initializer of file 634			
@@ -21913,7 +21913,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00661DC4	700	172	initializer	591	enemies	high	initializer of file 591			
 00662080	336	68	initializer	4	engine	likely	initializer of file 4			
 006621D0	732	180	initializer	598	enemies	high	initializer of file 598			
-006624AC	888	244	initializer	615	bosses	high	initializer of file 615			
+006624AC	888	244	initializer	615	bosses	high	initializer of file 615	src/game/world/zeta_fire.h CZetaBouncingFireAttack	registrations	
 00662824	500	72	initializer	877	unknown	none	no evidence			
 00662A18	1348	452	initializer	137	samus	high	class 0077B608: sets its vtable			
 00662F5C	780	204	initializer	330	bosses	high	initializer of file 330			
@@ -22037,7 +22037,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00676100	856	196	initializer	766	world	high	initializer of file 766			
 00676458	432	44	initializer	1152	graphics-engine	high	initializer of file 1152			
 00676608	648	144	initializer	807	enemies	high	initializer of file 807			
-00676890	648	144	initializer	619	bosses	high	initializer of file 619			
+00676890	648	144	initializer	619	bosses	high	initializer of file 619	src/game/world/zeta_fire.h CZetaGroundFireBurstAttack	registrations	
 00676B18	552	100	initializer	1066	unknown	none	no evidence			
 00676D40	680	152	initializer	772	bosses	high	initializer of file 772			
 00676FE8	596	116	initializer	347	enemies	high	initializer of file 347			
@@ -22057,7 +22057,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00678E8C	816	216	initializer	576	bosses	high	class 0078B294: sets its vtable			
 006791BC	596	116	initializer	555	bosses	high	initializer of file 555			
 00679410	596	116	initializer	556	bosses	high	initializer of file 556			
-00679664	648	144	initializer	608	bosses	high	initializer of file 608			
+00679664	648	144	initializer	608	bosses	high	initializer of file 608	src/game/world/zeta_fire.h CCharClassZetaFireArcAttack	registrations	
 006798EC	528	88	initializer	814	gui	high	initializer of file 814			
 00679AFC	648	144	initializer	426	enemies	high	initializer of file 426			
 00679D84	596	116	initializer	465	enemies	high	initializer of file 465			
@@ -22132,8 +22132,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00684560	600	120	initializer	560	bosses	high	initializer of file 560			
 006847B8	600	120	initializer	600	enemies	high	initializer of file 600			
 00684A10	600	120	initializer	597	enemies	high	initializer of file 597			
-00684C68	652	148	initializer	607	bosses	high	initializer of file 607			
-00684EF4	652	148	initializer	611	bosses	high	initializer of file 611			
+00684C68	652	148	initializer	607	bosses	high	initializer of file 607	src/game/world/zeta_fire.h CCharClassZetaCloseFireAttack	registrations	
+00684EF4	652	148	initializer	611	bosses	high	initializer of file 611	src/game/world/zeta_fire.h CCharClassZetaFireBurstAttack	registrations	
 00685180	652	148	initializer	183	enemies	high	initializer of file 183			
 0068540C	652	148	initializer	781	enemies	high	initializer of file 781			
 00685698	700	172	initializer	372	enemies	high	initializer of file 372			
@@ -22163,7 +22163,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00688D6C	600	120	initializer	522	bosses	high	initializer of file 522			
 00688FC4	600	120	initializer	528	bosses	high	initializer of file 528			
 0068921C	344	80	initializer	651	enemies	high	initializer of file 651			
-00689374	372	84	initializer	811	bosses	high	initializer of file 811			
+00689374	372	84	initializer	811	bosses	high	initializer of file 811	src/game/world/zeta_fire.h CCharClassZetaFireBallMovement	registrations	
 006894E8	600	120	initializer	282	enemies	high	initializer of file 282			
 00689740	600	120	initializer	176	enemies	high	initializer of file 176			
 00689998	652	148	initializer	796	bosses	high	initializer of file 796			
@@ -22213,7 +22213,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006908CC	604	124	initializer	583	enemies	high	initializer of file 583			
 00690B28	348	84	initializer	588	enemies	high	initializer of file 588			
 00690C84	604	124	initializer	596	enemies	high	initializer of file 596			
-00690EE0	656	152	initializer	606	bosses	high	initializer of file 606			
+00690EE0	656	152	initializer	606	bosses	high	initializer of file 606	src/game/world/zeta_fire.h CCharClassZetaBouncingFireAttack	registrations	
 00691170	604	124	initializer	673	world	high	initializer of file 673			
 006913CC	756	204	initializer	402	bosses	high	initializer of file 402			
 006916C0	604	124	initializer	286	enemies	high	initializer of file 286			
@@ -22271,7 +22271,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0069994C	656	152	initializer	438	enemies	high	initializer of file 438			
 00699BDC	376	88	initializer	789	bosses	high	initializer of file 789			
 00699D54	604	124	initializer	503	bosses	high	initializer of file 503			
-00699FB0	656	152	initializer	609	bosses	high	initializer of file 609			
+00699FB0	656	152	initializer	609	bosses	high	initializer of file 609	src/game/world/zeta_fire.h CCharClassZetaGroundFireBurstAttack	registrations	
 0069A240	244	28	initializer	1012	graphics-engine	high	initializer of file 1012			
 0069A334	552	100	initializer	1065	unknown	none	no evidence			
 0069A55C	608	128	initializer	425	enemies	high	initializer of file 425			

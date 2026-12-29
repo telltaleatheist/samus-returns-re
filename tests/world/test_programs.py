@@ -331,6 +331,7 @@ program("autoad_in_play", target="autoad_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_in_play", target="zeta_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_climbs_in_play", target="zeta_climbs_in_play_probe", needs=["MSR_DUMP"])
 program("zeta_attacks_in_play", target="zeta_attacks_in_play_probe", needs=["MSR_DUMP"])
+program("zeta_fire_in_play", target="zeta_fire_in_play_probe", needs=["MSR_DUMP"])
 program("leaving_levels_in_play", target="leaving_levels_in_play_probe", needs=["MSR_DUMP"])
 program("gawron_in_play", target="gawron_in_play_probe", needs=["MSR_DUMP"])
 program("autrack", target="autrack_probe", script="tests/world/autrack.py", needs=["MSR_CODE_BIN"],
@@ -373,6 +374,8 @@ program("zeta_behaviors", target="zeta_behaviors_probe", script="tests/world/zet
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
 program("zeta_attacks", target="zeta_attacks_probe", script="tests/world/zeta_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py"])
+program("zeta_fire", target="zeta_fire_probe", script="tests/world/zeta_fire.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/zeta_ai.py", "tests/world/zeta_attacks.py"])
 program("gamma_attacks", target="gamma_attacks_probe", script="tests/world/gamma_attacks.py", needs=["MSR_CODE_BIN"],
         files=["tests/world/seen_near.py", "tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py", "tests/world/alpha_ai.py", "tests/world/gamma_ai.py"])
 program("gamma_lightning", target="gamma_lightning_probe", script="tests/world/gamma_lightning.py", needs=["MSR_CODE_BIN"],

@@ -73,7 +73,7 @@ const Part kParts[] = {
     }},
     {"down again", 900, [](uint32_t since) {
         const Zeta it = zeta();
-        // Up there it has only its fire, which isn't there yet, so it stays for good: only when she is gone does it come down.
+        // Without an attack it stays up there for good: only when she is gone does it come down.
         it.ai->m_forced_attack = StringId("none");
         stands_at(her(), -8843, 3950);
         return since > 150 && can_begin(it);

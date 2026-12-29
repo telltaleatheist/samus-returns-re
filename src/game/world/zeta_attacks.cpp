@@ -113,7 +113,7 @@ bool CZetaJumpAttack::action_ended(const Action& ended) {
     CAnimationComponent* const animation = animation_of(*m_entity);
     const auto* const moves = dynamic_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
     if (!ai || !animation || !moves) return false;   // FIX (A): the original reads through null
-    const int32_t made = ai->attacks_here();
+    const int32_t made = ai->attacks_here();         // it looks at the surface before it knows where she is: 0x002FCDF4 does
     bool runs_on = false;
     if (const CEntity* const her = target_of(*m_entity)) {
         const Vector3 at = m_entity->place.place(), hers = her->place.place();

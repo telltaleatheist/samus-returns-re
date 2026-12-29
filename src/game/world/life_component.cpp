@@ -21,6 +21,7 @@
 #include "game/world/movement.h"
 #include "game/world/script_component.h"
 #include "game/world/spawn_point.h"
+#include "game/world/zeta_fire.h"
 
 namespace msr::game {
 
@@ -155,7 +156,9 @@ void CLifeComponent::die(bool with_action, bool by_player) {
 
 // Left out: a movement of the class "CZetaFireBallMovement" lets all through that isn't a burst (0x00122F58).
 Passes CLifeComponent::lets_through(uint32_t kinds, const Collider*) const {
-    return kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kYes : Passes::kNo;
+    if (kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam)) return Passes::kYes;
+    // Of all shots only those of the Beam Burst meet a Zeta's fire.
+    return !(kinds & kWeaponBoost) && dynamic_cast<const CZetaFireBallMovement*>(entity->way(Way::kMovement)) ? Passes::kYes : Passes::kNo;
 }
 
 HitResult CLifeComponent::lose_to(const Hit& hit) {

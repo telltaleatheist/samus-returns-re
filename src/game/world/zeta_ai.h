@@ -1,17 +1,20 @@
 // The AI of a Zeta Metroid. docs/zeta.md.
 #pragma once
+#include <bit>
 #include <cstdint>
+#include <vector>
 
 #include "game/base/string_id.h"
 #include "game/collision/boxes.h"
 #include "game/world/animation_component.h"
 #include "game/world/boss_ai.h"
 #include "game/world/zeta_attacks.h"
+#include "game/world/zeta_fire.h"
 #include "game/world/zeta_movement.h"
 
 namespace msr::game {
 
-// Left out: its attacks with fire. vtable 0x006DA244
+// vtable 0x006DA244
 class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x5C4;
@@ -36,15 +39,19 @@ class CCharClassZetaAIComponent : public CCharClassBossAIComponent {
     StringId m_fire_ball;                            // +0x1A0
     StringId m_fire_ball_arc;                        // +0x1A4
     bool m_is_evolved = false;                       // +0x1A8
-    // +0x1AC not kept, 144 bytes: the settings of an attack with fire
+    CCharClassZetaCloseFireAttack m_close_fire;      // +0x1AC
     CCharClassZetaBiteAttack m_bite;                 // +0x23C
     CCharClassZetaJumpAttack m_jump;                 // +0x2D4
-    // +0x364 not kept, 608 bytes: the settings of four attacks with fire
+    CCharClassZetaGroundFireBurstAttack m_ground_burst;   // +0x364
+    CCharClassZetaFireBurstAttack m_burst;           // +0x414
+    CCharClassZetaFireArcAttack m_arc;               // +0x4A4
+    CCharClassZetaBouncingFireAttack m_bouncing;     // +0x534
 };
 
 // Where it goes from one surface to another, and how many attacks it makes on each, are numbers for its tree: it writes them where that looks.
 // The Grapple Beam at its core pulls it: from the floor it only stands up to that, from a wall or the ceiling it falls and lies stunned.
-// Left out: its attacks with fire and its balls of fire; its action for when it gets angry (0x005ACAA4); and what the player may hold as it shoots at it (0x005ACC54). vtable 0x006CFDB8
+// Balls of fire that bounce exhaust it for a time, in which that beam holds it longer.
+// Left out: its action for when it gets angry (0x005ACAA4); and what the player may hold as it shoots at it (0x005ACC54). vtable 0x006CFDB8
 class CZetaAIComponent : public CBossAIComponent,    // +0x00
                          public ActionEndListener {   // +0xBA0, there three words
  public:
@@ -80,18 +87,33 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     enum class Grapple : int32_t { kFree = 1, kIsPulled = 2, kFalls = 3, kLies = 4 };
     void change(Grapple to);                                         // @ 0x006A68DC
 
-    int32_t attacks_here();                                          // how many it made on the surface that it is on now. @ 0x002FEF2C
+    // How many it made on the surface that it is on now; of those with fire that only the ceiling has; and of its bursts. @ 0x002FEF2C, 0x002FEFC8, 0x002FEFE4
+    int32_t attacks_here();
+    int32_t fires_here();
+    int32_t bursts_here();
+
+    void begin_exhaustion(float seconds);                            // @ 0x002FEC2C
+    void end_exhaustion();                                           // and with it her pull, and its balls. @ 0x002FEC4C
+    void let_ball_bounce(const Vector3& from, const Vector3& way);   // one more. @ 0x002FCBD4, and in 0x003BDBB4
+    void end_balls(float seconds);                                   // those that bounce; it isn't exhausted any more either. @ 0x002FE878
+
+    // How she keeps out of its reach, a bit for each: in a Space Jump's spin for longer than a second, on what is above her as a Spider Ball for longer than two, or hanging. @ 0x005ACB14
+    enum : uint32_t { kSpaceJumps = 2, kSpiderBall = 4, kHangs = 8 };
+    uint32_t her_ways() const;
 
     bool is_near_its_floor(const Touch& touch) const;   // that ground below someone. @ 0x005ACBF8
 
+    const CCharClassZetaAIComponent& settings() const { return *static_cast<const CCharClassZetaAIComponent*>(own()); }
     static bool is_open(const StringId& part);                       // that kind of its colliders: one of three at its core, or its mouth
 
     Grapple m_grapple = Grapple::kFree;              // +0xA8C, that object there
     Surface m_surface = Surface::kNone;              // +0xAC4, that it was on when it last looked
     int32_t m_attacks_here = 0;                      // +0xAC8, on that surface
-    // +0xACC not kept, 8 bytes: how many of its balls of fire it made, and burst, there
+    int32_t m_fires_here = 0;                        // +0xACC, on that surface
+    int32_t m_bursts_here = 0;                       // +0xAD0
     float m_since_attack_here = 0;                   // +0xAD4, seconds on that surface, but for those in which it couldn't
-    // +0xAD8 not kept, 8 bytes: how many attacks of one kind, and a flag for other numbers on the ceiling, which nothing sets
+    int32_t m_fired = 0;                             // +0xAD8, as m_fires_here, since it is there
+    // +0xADC not kept, 4 bytes: a flag for other numbers on the ceiling, which nothing sets
     Bounds2 m_arena;                                 // +0xAE0
     StringId m_arena_shape{""};                      // +0xAF0, the level's, that a script names
     Means m_means = Means::kNothing;                 // +0xAF4
@@ -102,12 +124,17 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
     bool m_is_dragged = false;                       // +0xB08, she pulls harder
     float m_dragged_for = 0;                         // +0xB0C, seconds
     ObjectRef m_listened;                            // +0xBAC, the animation part that tells it
-    // +0xBB0 not kept, 44 bytes: what its balls of fire need
+    bool m_exhausted = false;                        // +0xBB0
+    float m_exhausted_for = -1.0f;                   // +0xBB4, seconds left
+    std::vector<EntityHandle> m_balls;               // +0xBB8, those that bounce; there with a fixed room for eight
     StringId m_last_bite{""};                        // +0xBDC, the action with which its last one began
     CZetaBiteAttack m_bite;                          // +0xBE0
-    // +0xBF8 not kept, 24 bytes: an attack with fire
+    CZetaCloseFireAttack m_close_fire;               // +0xBF8
     CZetaJumpAttack m_jump;                          // +0xC10
-    // +0xC38 not kept, 1740 bytes: four attacks with fire
+    CZetaFireBurstAttack m_burst;                    // +0xC38
+    CZetaGroundFireBurstAttack m_ground_burst;       // +0xF30
+    CZetaFireArcAttack m_arc;                        // +0x1234
+    CZetaBouncingFireAttack m_bouncing;              // +0x12D4
     bool m_fires_up = false;                         // +0x1304, a fountain of fire, after she let go
     float m_fires_up_for = 0;                        // +0x1308, seconds
 
@@ -116,13 +143,12 @@ class CZetaAIComponent : public CBossAIComponent,    // +0x00
 
  private:
     void listen_to(CAnimationComponent* animation);
+    bool holds_out() const { return m_exhausted && !(std::bit_cast<int32_t>(m_exhausted_for) < 0x3F800000); }   // too weak to break away
     void begin_pulled();                                             // @ 0x002FCE20
     void begin_fall();                                               // @ 0x002FC894
     void step_grapple(float delta);                                  // @ 0x002FCB54, 0x002FC824
     void break_away(bool late) const;                                // @ 0x002FBA94
-    void end_exhaustion();                                           // @ 0x002FEC4C
     void get_up();                                                   // @ 0x002FBC94
-    const CCharClassZetaAIComponent& settings() const { return *static_cast<const CCharClassZetaAIComponent*>(own()); }
     const CZetaMovement* movement() const;
     void look_at_surface(float delta);                               // @ 0x002FBF44
     void write_chances(const float (&four)[4]);                      // for its tree. In 0x002FE554

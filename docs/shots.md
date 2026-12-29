@@ -212,6 +212,10 @@ Nothing was found that reads the times `m_fTimeStopped`, `m_fMinTimeToExplode` a
 
 Whatever flies as a missile does tells the script of who shot it: "OnProjectileEntityCollision" when it met someone, hurt or not (0x36AF6C), and "OnProjectileScenarioCollision" at a wall (0x36BA68). With it goes a place. It is where the step that met it began and not where it met it. The spit tells neither.
 
+### A Zeta's balls of fire
+
+Her shots go through them, but for those of the Beam Burst (0x2C12F4): [zeta.md](zeta.md), "Its fire".
+
 ### A wallfire's ball of fire
 
 `CWallfireFireBall` (`src/game/world/wallfire_ball.h`, vtable 0x6D0FD4) flies as a missile does, and burns to hear all the way (0x324F04).

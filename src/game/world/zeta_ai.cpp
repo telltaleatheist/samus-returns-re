@@ -5,13 +5,18 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <tuple>
 #include <utility>
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/particle_system.h"
+#include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/metroid_tunables.h"
 #include "game/world/action_tags.h"
@@ -19,8 +24,10 @@
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/grab_component.h"
+#include "game/world/hornoad_spit.h"
 #include "game/world/level_loading.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
@@ -132,9 +139,28 @@ CAttackPreset_Default& add_preset_to(CCharClassZetaAttack& attack) {
     return static_cast<CAttackPreset_Default&>(attack.add_preset(std::move(preset)));
 }
 
+// And what those with fire share, but for the one from the floor.
+CAttackPreset_Default& add_fire_to(CCharClassZetaAttack& attack, const char* name, uint32_t surfaces, float chance) {
+    attack.m_name = StringId(name);
+    attack.m_flying = CCharClassAttack::Flying::kNot;
+    attack.m_surfaces = surfaces;
+    auto preset = std::make_unique<CAttackPreset_Default>();
+    preset->set_defaults();
+    preset->m_least_pause = 0, preset->m_most_pause = 0.5f;
+    preset->m_near = preset->m_medium = preset->m_far = chance;
+    return static_cast<CAttackPreset_Default&>(attack.add_preset(std::move(preset)));
+}
+
 }  // namespace
 
 void CCharClassZetaAIComponent::add_attacks() {
+    constexpr uint32_t kFloor = CCharClassZetaAttack::bit(Surface::kFloor), kWall = CCharClassZetaAttack::bit(Surface::kWall), kCeiling = CCharClassZetaAttack::bit(Surface::kCeiling);
+    CAttackPreset_Default& close = add_fire_to(m_close_fire, "CLOSEFIRE", kFloor, 1.0f);   // 0x003D4D9C
+    m_close_fire.m_action = StringId("attackclosefire");
+    m_close_fire.m_least_distance = 300.0f, m_close_fire.m_most_distance = 600.0f;
+    close.m_abuse_time = 3.0f;
+    close.m_abused_near = close.m_abused_medium = 1.0f;
+
     m_bite.m_name = StringId("BITE");                // 0x003D48A0
     m_bite.m_action = StringId("attackbiteinit"), m_bite.m_longer = StringId("attackbiteinitlonger"), m_bite.m_shorter = StringId("attackbiteinitshorter");
     m_bite.m_after_hold = 30.0f;
@@ -147,22 +173,55 @@ void CCharClassZetaAIComponent::add_attacks() {
     m_jump.m_least_distance = 600.0f, m_jump.m_most_distance = 700.0f;
     m_jump.m_counts = false;
     add_preset_to(m_jump);
+
+    CAttackPreset_Default& bursts = add_fire_to(m_burst, "FIREBURST", kWall | kCeiling, 3.0f);   // 0x003D4E84
+    m_burst.m_action = StringId("attackfireburst");
+    m_burst.m_on_wall = CCharClassZetaAttack::bit(CZetaMovement::OnWall::kUpright);
+    m_burst.m_is_burst = true;
+    m_burst.m_least_distance = m_burst.m_most_distance = -1.0f;
+    bursts.m_looks_to_target = false;
+
+    m_ground_burst.m_name = StringId("GROUNDFIREBURST");   // 0x003D5144
+    m_ground_burst.m_action = StringId("attackfireburstgroundinit");
+    m_ground_burst.m_surfaces = kFloor;
+    m_ground_burst.m_least = -1.0f, m_ground_burst.m_most = 600.0f;
+    m_ground_burst.m_on_screen = false;
+    m_ground_burst.add_choice(StringId("attackfireburstjumpback"), -1.0f, 800.0f, -1.0f);
+    m_ground_burst.m_least_distance = m_ground_burst.m_most_distance = -1.0f;
+    auto preset = std::make_unique<CAttackPreset_Default>();
+    preset->set_defaults();
+    preset->m_least_pause = 0, preset->m_most_pause = 0.5f, preset->m_abuse_time = 3.0f;
+    preset->m_near = preset->m_medium = preset->m_far = 1.0f;
+    m_ground_burst.add_preset(std::move(preset));
+
+    for (const auto& [attack, name, chance] : {std::tuple<CCharClassZetaAttack*, const char*, float>{&m_arc, "FIREARC", 1.0f}, {&m_bouncing, "BOUNCINGFIRE", 3.0f}}) {   // 0x003D4AFC, 0x003D4F6C
+        CAttackPreset_Default& its = add_fire_to(*attack, name, kCeiling, chance);
+        attack->m_is_fire = true;
+        attack->m_least_distance = attack->m_most_distance = -1.0f;
+        its.m_looks_to_target = false;
+    }
 }
 
 void CZetaAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     CBossAIComponent::take_settings(its, its_own);
     const auto* const own = dynamic_cast<const CCharClassZetaAIComponent*>(its);
     const auto add = [this](CAttack& attack, const CCharClassAttack* of) { m_attacks.append(&attack), attack.take_settings(of); };
+    add(m_close_fire, own ? &own->m_close_fire : nullptr);
     add(m_bite, own ? &own->m_bite : nullptr);
     add(m_jump, own ? &own->m_jump : nullptr);
+    add(m_burst, own ? &own->m_burst : nullptr);
+    add(m_ground_burst, own ? &own->m_ground_burst : nullptr);
+    add(m_arc, own ? &own->m_arc : nullptr);
+    add(m_bouncing, own ? &own->m_bouncing : nullptr);
 }
 
 void CZetaAIComponent::renew() {
     CBossAIComponent::renew();
     change(Grapple::kFree);
+    end_balls(0);
     mean(Means::kUsual);
     m_means_for = -1.0f;
-    m_attacks_here = 0;
+    m_attacks_here = m_fires_here = m_bursts_here = m_fired = 0;
     m_since_attack_here = 0;
     m_last_bite = StringId("");
     m_fires_up = false, m_fires_up_for = 0;
@@ -218,7 +277,7 @@ void CZetaAIComponent::pulled(CEntity&, int32_t stage, int32_t before) {
         if (before != 0) return;
         if (animation) animation->play(StringId("yankdrag"));
         m_is_dragged = true, m_dragged_for = 0;
-    } else if (plane::whole(m_dragged_for) >= plane::whole(0.2f)) {
+    } else if (plane::whole(m_dragged_for) >= plane::whole(0.2f) && !holds_out()) {
         m_grapple_seconds = -1.0f;
         break_away(false);
     } else {
@@ -233,9 +292,13 @@ void CZetaAIComponent::pull_ends(CEntity&, bool finished) {
         end_exhaustion();
         return change(Grapple::kFalls);
     }
-    m_is_dragged = false, m_dragged_for = 0;
-    if (CAnimationComponent* const animation = animation_of(*entity)) animation->play(StringId("exhaustedfirearcinit"), -1.0f, kOnlyAfter);
-    if (!m_fires_up) m_fires_up = true, m_fires_up_for = 0;
+    if (m_exhausted && !holds_out()) {
+        end_exhaustion();
+    } else {
+        m_is_dragged = false, m_dragged_for = 0;
+        if (CAnimationComponent* const animation = animation_of(*entity)) animation->play(StringId(m_exhausted ? "yank2exhausted" : "exhaustedfirearcinit"), -1.0f, kOnlyAfter);
+        if (!m_exhausted && !m_fires_up) m_fires_up = true, m_fires_up_for = 0;
+    }
     change(Grapple::kFree);
 }
 
@@ -247,7 +310,43 @@ void CZetaAIComponent::end_exhaustion() {
         if (action_goes_on(*entity, StringId("exhausted"))) animation->play(StringId("attackbouncingfireend"), -1.0f, kOnlyAfter);
         else if (action_goes_on(*entity, StringId("exhaustedfirearc"))) animation->play(StringId("exhaustedfirearcend"), -1.0f, kOnlyAfter);
     }
+    end_balls(0.6f);
     m_fires_up = false, m_fires_up_for = 0;
+}
+
+void CZetaAIComponent::begin_exhaustion(float seconds) {
+    m_exhausted = plane::whole(seconds) > 0x34000000;   // 2^-23
+    m_exhausted_for = seconds;
+}
+
+void CZetaAIComponent::end_balls(float seconds) {
+    static const StringId kFire("fireball");
+    for (const EntityHandle& each : m_balls) {
+        CEntity* const ball = each.get();
+        if (!ball) continue;
+        if (!(seconds > 0)) {
+            game_entities().delete_later(*ball);
+            continue;
+        }
+        if (ball->seconds_left < 0) ball->seconds_left = seconds;   // 0x00593180
+        auto* const effects = dynamic_cast<CFXComponent*>(ball->way(Way::kFX));
+        if (HeldEffect* const its = effects ? effects->effect(kFire) : nullptr; its && its->m_object.particles()) {   // 0x005A4228
+            its->m_object.particles()->set_emits(false);
+            its->m_object.end_after_last();
+        }
+    }
+    m_balls.clear();
+    m_exhausted = false, m_exhausted_for = -1.0f;
+}
+
+void CZetaAIComponent::let_ball_bounce(const Vector3& from, const Vector3& way) {
+    CProjectileMovement* const ball = make_shot(*entity, settings().m_bouncing_fire_ball, from, way, angles_to(way));
+    if (!ball) return;
+    ball->how_much = CTunableZetaAIComponent::s_tunable.bouncing_fire_ball_speed;
+    ball->m_falls_by = 0;
+    auto* const effects = dynamic_cast<CFXComponent*>(ball->entity->way(Way::kFX));
+    if (HeldEffect* const its = effects ? effects->effect(StringId("fireball")) : nullptr; its && its->m_object.particles()) its->m_object.set_can_be_unseen(false);
+    m_balls.push_back(EntityHandle(ball->entity));
 }
 
 void CZetaAIComponent::begin_fall() {
@@ -341,6 +440,7 @@ void CZetaAIComponent::look_at_surface(float delta) {
     if (!moves) return;
     if (const Surface before = std::exchange(m_surface, moves->surface); before != m_surface) {
         m_attacks_here = 0, m_since_attack_here = 0;
+        m_fires_here = m_bursts_here = 0;
         m810 = 0;
         if (before == Surface::kCeiling) write_attacks();
     }
@@ -352,6 +452,16 @@ void CZetaAIComponent::look_at_surface(float delta) {
 int32_t CZetaAIComponent::attacks_here() {
     look_at_surface(0);
     return m_attacks_here;
+}
+
+int32_t CZetaAIComponent::fires_here() {
+    look_at_surface(0);
+    return m_fires_here;
+}
+
+int32_t CZetaAIComponent::bursts_here() {
+    look_at_surface(0);
+    return m_bursts_here;
 }
 
 bool CZetaAIComponent::is_near_its_floor(const Touch& touch) const {
@@ -371,6 +481,8 @@ void CZetaAIComponent::attack_begun(const CAttack& attack) {
     look_at_surface(0);
     const auto* const its = dynamic_cast<const CCharClassZetaAttack*>(attack.m_its);
     if (!its || its->m_counts) ++m_attacks_here;
+    if (its && its->m_is_fire) ++m_fired, ++m_fires_here;
+    if (its ? its->m_is_burst : attack.m_its && attack.m_its->m_name == StringId("GROUNDFIREBURST")) ++m_bursts_here;
 }
 
 void CZetaAIComponent::attack_ended(const CAttack* attack) {
@@ -406,17 +518,28 @@ void CZetaAIComponent::step(float delta) {
     } else if (m_means == Means::kToFloor && moves->surface == Surface::kFloor) {
         mean(Means::kUsual);
     }
+    if (m_exhausted) {
+        m_exhausted_for = std::max(canonical(m_exhausted_for - delta), 0.0f);
+        if (m_exhausted_for <= 0 && m_grapple != Grapple::kIsPulled) end_exhaustion();
+    }
     if (m_surface == Surface::kFloor) step_abuse();
 }
 
-// In a Space Jump's spin for longer than a second, once it turned round twice for her; or as a Spider Ball on what is above her for longer than two.
-bool CZetaAIComponent::is_abused() const {
+uint32_t CZetaAIComponent::her_ways() const {
     const CEntity* const her = target_of(*entity);
-    if (!her) return false;
-    if (const auto* const samus = dynamic_cast<const CSamusMovement*>(her->way(Way::kSamusMovement)))
-        return !action_has(*her, "Hang") && samus->in_air && samus->space_jumps > 0 && action_has(*her, "Spin Jump") && plane::whole(samus->spin_seconds) > plane::whole(1.0f) && m810 >= 2;
+    if (!her) return 0;
+    if (const auto* const samus = dynamic_cast<const CSamusMovement*>(her->way(Way::kSamusMovement))) {
+        if (action_has(*her, "Hang")) return kHangs;
+        return samus->in_air && samus->space_jumps > 0 && action_has(*her, "Spin Jump") && plane::whole(samus->spin_seconds) > plane::whole(1.0f) ? kSpaceJumps : 0;
+    }
     const auto* const ball = dynamic_cast<const CMorphBallMovement*>(her->way(Way::kMorphBallMovement));
-    return ball && ball->moves_as == BallWay::kHolds && plane::whole(ball->spider_seconds) > plane::whole(2.0f) && ball->kept_touch.m_collider && 0 <= ball->kept_touch.m_contact.m_toward.y;
+    return ball && ball->moves_as == BallWay::kHolds && plane::whole(ball->spider_seconds) > plane::whole(2.0f) && ball->kept_touch.m_collider && 0 <= ball->kept_touch.m_contact.m_toward.y ? kSpiderBall : 0;
+}
+
+// She stays out of its reach, and in a Space Jump it has turned round twice for her.
+bool CZetaAIComponent::is_abused() const {
+    const uint32_t ways = her_ways();
+    return ways & kSpiderBall || (ways & kSpaceJumps && m810 >= 2);
 }
 
 // It jumps back from her then, unless there is more room before it than behind it.

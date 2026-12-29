@@ -264,6 +264,7 @@ class CSamusMovement : public CPlayerMovement {
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
     void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     void step_state(StepFrame& frame);                               // @ 0x006A9D88
+    float gravity_of_action() const;                                 // @ 0x005A9F44
     bool hangs_by_grapple() const { return m_grapple.m_as == GrapplesAs::kHangs; }   // or is on her way. @ 0x005AA4B8
     bool swings_by_grapple() const { return m_grapple.m_as == GrapplesAs::kSwings; }   // the same. @ 0x005AA4D8
     static bool stops_in_flight(const Vector3& normal);              // what is touched as she is drawn to a point: not what is level or upright. @ 0x00435A48
@@ -307,7 +308,6 @@ class CSamusMovement : public CPlayerMovement {
     void find_rise(float delta);                                     // @ 0x002CA810
     void add_her_gravity(const Vector3& along);                      // @ 0x002C4F0C
     void slow_in_air(float delta);                                   // @ 0x002C6E24
-    float gravity_of_action() const;                                 // @ 0x005A9F44
     // How fast she loses speed to the sides in the air, and the speed she keeps.
     struct AirFriction {
         float slows = 10, keeps = 0;

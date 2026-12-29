@@ -122,7 +122,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 - **Of the enemies:** that a boss flashes its own way (0x2E7228); what its ice, its target part and who holds it answer; the sparks of a hit, the effects and sounds of a death, a blood of its own (its effects part's +0x5C), and the effect that some have in place of the flash (0x26694C); that nobody aims at the dead (0x180B24).
 
 - What scripts hear of an end ("OnDead", 0x20F0F0).
-- That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).
+- That an AI part can say that the file's life doesn't count (its +0x814).
 - What the gun hears of a hit (`show_hit_on`, 0x548ABC).
 
 ## How it is checked
