@@ -38,6 +38,7 @@ class CGunComponent : public CComponent {
 
     void renew() override;                                           // @ 0x002A945C
     void begins_to_play(CEntity* before) override;                   // @ 0x002A9E9C
+    void stops_playing(CEntity* next) override;                      // the gun before comes back. Left out: this one's effects end (0x0051B298). @ 0x002AA8C8
     void left(ScenarioEntities&) override { end_charge(false); }          // @ 0x002ABAAC
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002A7CAC, with 0x002AA184
 
@@ -149,6 +150,7 @@ class CSamusGunComponent : public CGunComponent {
     const CClass* get_class() const override { return &s_class; }
 
     void renew() override;                                           // @ 0x0034C0AC
+    void stops_playing(CEntity* next) override;                      // and the Screw Attack ends. @ 0x0034CA88
     void step(float delta) override;                                 // @ 0x0034D41C
     void player_is_reset(Blackboard& kept) override;                 // @ 0x0034C180
     // The Grapple Beam lets go of what it holds and comes back, or, `at_once`, is gone. @ 0x0034C9F8

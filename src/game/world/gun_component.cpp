@@ -580,6 +580,11 @@ void CGunComponent::begins_to_play(CEntity* before) {
     m_is_locked = false;
 }
 
+void CGunComponent::stops_playing(CEntity*) {
+    go_back();
+    end_charge(false);
+}
+
 void CGunComponent::player_is_reset(Blackboard&) {
     end_charge(false);
     m_gun = m_groups.empty() || m_groups[0].empty() ? nullptr : m_groups[0][0].get();   // FIX (A): the original reads through null

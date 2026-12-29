@@ -1,5 +1,5 @@
 // The game itself, without a window: Samus swings from two points in the third level of Area 3 with presses of buttons alone. The beam brings her below the first in a swing that dies down; the stick sideways swings her, to both sides and as high
-// as she may; up and down bring her nearer to the point and further from it. With the jump button she flies off, takes hold of the second point in the air, swings on, and lets go of the button to land behind the pool.
+// as she may; up and down bring her nearer to the point and further from it. With the jump button she flies off, takes hold of the second point in the air, swings on, and lets go of the button to land behind the pool. At last she becomes the ball in the air after a swing, and stands up with her beam of before.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card.
 #include "used_in_play.h"
 
@@ -52,6 +52,7 @@ bool comes(uint32_t since) {
         check(point && point->kind() == GrappleKind::kSwing, "there is a point to swing from");
     }
     static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_WEAPON_GRAPPLE_BEAM"), 1);
+    static_cast<CInventoryComponent*>(who().way(Way::kInventory))->set(StringId("ITEM_MORPH_BALL"), 1);
     return true;
 }
 bool aims(uint32_t since) {
@@ -163,12 +164,39 @@ bool lets_go(uint32_t since) {
     save("lands");
     return true;
 }
+bool becomes_ball(uint32_t since) {                  // from the first point again, and into the ball before she lands
+    static uint32_t off = 0, ball = 0;
+    static StringId before;
+    const auto is_ball = [] { return game_entities().m_player.get() != game_entities().m_first_player.get(); };
+    if (since == 0) before = gun().m_gun->m_name;
+    if (since == 0 || since == 50) put({7760, 2850, 0}, 1);
+    if (since < 100) return false;
+    if (since > 500) return check(false, "she never becomes the ball and stands up again"), true;
+    if (since == 100) press("l", true);
+    if (since > 101 && !off && !own().swings_by_grapple()) aim_at(kFirst);
+    if (since == 140) press("y", true);
+    if (!off && since > 140 && own().swings_by_grapple()) press("l", false), push(1, 0);
+    if (!off && since > 140 && is_there() && from(kFirst).x > 60) off = since, press("y", false);
+    if (!off) return false;
+    if (!ball && is_ball()) {
+        ball = since;
+        check(before != StringId("grapplebeam") && static_cast<CGunComponent*>(game_entities().m_first_player.get()->way(Way::kGun))->m_gun->m_name == before, "she becomes the ball in the air after a swing, and her beam of before is back");
+    }
+    if (!ball) return push(0, since > off + 6 && (since - off) % 4 < 2 ? -1.0f : 0.0f), false;
+    if (since < ball + 60) return push(0, 0), false;
+    push(0, is_ball() && (since - ball) % 10 < 3 ? 1.0f : 0.0f);
+    if (is_ball() || since < ball + 90) return false;
+    save("stands");
+    check(gun().in_use()->m_name == before, "she stands up with that one in her hand");
+    return true;
+}
 const std::vector<Part> kParts = {{kLevel, 900, comes}, {"she aims", 200, aims}, {"she arrives", 500, arrives}, {"the stick sideways", 300, swings}, {"the stick up and down", 400, shortens},
-                                  {"the jump button", 400, jumps}, {"the second point", 300, goes_on}, {"the button let go", 500, lets_go}};
+                                  {"the jump button", 400, jumps}, {"the second point", 300, goes_on}, {"the button let go", 500, lets_go},
+                                  {"the ball", 600, becomes_ball}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {                                   // what grows and lives there doesn't matter
     if (g_game && game_entities().m_player.get() && !g_game->m_scenario_is_loading) life().m_life = 99;
 }
 }  // namespace
 
-int main() { return play("grapple-swing-in-play", 4000, 18); }
+int main() { return play("grapple-swing-in-play", 4600, 20); }

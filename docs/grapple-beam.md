@@ -115,6 +115,7 @@ A point with the tag "Ignore Grapple Pull" in its action isn't dragged. A creatu
 
 - **It comes at once** if she isn't charging (less than 0.01 seconds) and the gun in her hand fired more than 0.2 seconds ago (0x5CC14C). Else it waits (+0xBC), and is looked at again in each step (0x34CE40).
 - The gun of before is kept (+0xB8). **It comes back** (0x2A8DC8) from the Grapple Beam's own step (0x2D68B4), once nobody is locked on, the aim is at no point, the beam is back, and no shot of that gun waits to leave. As she lands (0x2D6974) the same is looked at.
+- **As the other player takes over** (0x2AA8C8, Samus's own 0x34CA88) it comes back in any case, and none waits any more: so she stands up from the ball with it, also if she became the ball in the air after a swing. Her charge and the Screw Attack end then too.
 - A gun that she chooses by a button, and a reset of the player, forget both.
 - **Her script hears of each change** ("OnBeamWeaponChanged", "OnMissileWeaponChanged"), and makes the sound of it. It is told when a beam came by itself, or while a level is read: then there is no sound.
 
@@ -130,6 +131,6 @@ With the button `grapple_beam` ([config.md](config.md)) she takes the beam in he
 - `samus_swings` compares how she swings at drawn points, step by step, with drawn places, speeds, sticks, walls, actions and numbers of the tunable: all that the swing keeps, what she plays, her speed, turn and place, and how it ends; and that the ground doesn't count once she is near the point.
 - `grapple_moves` compares how drawn blocks move, turned to both sides, with drawn walls: whether there is room, where they go, the dust, what the save keeps, and where they are after a reset.
 - `grapple_moves_in_play` moves a block in the first level of Area 3 by one tile, tries it again where there is no room, and finds it there after another level.
-- `grapple_swing_in_play` swings from two points in the third level of Area 3: there in a swing that dies down, by the stick to both sides, nearer and farther, off with the jump button, on to the next point in the air, and over the pool with the fire button let go.
+- `grapple_swing_in_play` swings from two points in the third level of Area 3: there in a swing that dies down, by the stick to both sides, nearer and farther, off with the jump button, on to the next point in the air, over the pool with the fire button let go, and into the ball before she lands, after which her beam of before is back.
 - `grapple_hang_in_play` does it at both points of the first three areas, in Areas 2 and 2b: she is drawn, hangs, and is off by the jump button and with the fire button let go.
 - `grapple_in_play` aims at the block in Area 1: without the beam, with it, with R held, off the block, and with L let go. The beam flies to the block, holds and comes back, is heard and seen; it goes as she turns, and comes back by itself from the ceiling. She pulls: let go early the block stays, else it comes off and is heard, and the save has it. She pulls off the other one, on the way to the next area, and back in Area 1 the first is still gone.

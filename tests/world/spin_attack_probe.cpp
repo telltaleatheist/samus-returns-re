@@ -353,6 +353,8 @@ int main() {
             std::printf("answers %d\n", int(its.attack.touched(things[0]->entity, touch, theirs, next())));
         } else if (what == "renew") {
             gun->renew();
+        } else if (what == "stops") {
+            gun->stops_playing(nullptr);
         } else if (what == "cutscene") {
             gun->cutscene_begins();
         } else if (what == "waits") {

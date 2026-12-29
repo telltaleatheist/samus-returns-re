@@ -320,6 +320,8 @@ int main() {
             two->gun.player_is_reset(kept);
         } else if (what == "renew") {
             two->gun.renew();
+        } else if (what == "stops") {
+            two->gun.stops_playing(&two->other);
         } else {
             two->gun.mA8 = 0.5f, two->gun.mDA = true;
         }

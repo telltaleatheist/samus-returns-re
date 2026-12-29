@@ -2,7 +2,7 @@
 """The guns of Samus's gun part, ours (src/game/world/gun_component.h, src/game/combat/guns.h) against the original's: made by an actor file's call (0x2A874C,
 0x2A8368), chosen by name (0x2AD8C8, 0x2AD648, 0x2A9680, 0x2AA838), the strongest one that she has after a reset (0x2A7CAC, 0x2AA184, 0x2AC024, 0x5CC004,
 0x27109C), and renewed (0x2A945C). The same of the secondary ones (0x2A91D4, 0x2A8EB0): readied and put away, also by the ball's part (0x2A8C14), when she begins to
-play again (0x2A9E9C), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); a charge that ends as a gun is put away (0x2ABEAC, 0x2A7CE4), and which gun can have one (0x2AA934); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), which scripts and listeners are called of all this, and when (0x2ACD88, the end of her step), and the parts of her model that
+play again (0x2A9E9C) or stops (0x2AA8C8), the next one (0x2AABEC); what the buttons do about it (0x2A7FE0); a charge that ends as a gun is put away (0x2ABEAC, 0x2A7CE4), and which gun can have one (0x2AA934); whether a missile can be fired (0x5AA9A8), how many are left (0x2DB8A8, 0x2DB884), one less (0x252170), what a missile is as it leaves (0x2DC420), which scripts and listeners are called of all this, and when (0x2ACD88, the end of her step), and the parts of her model that
 show it (0x252CBC, 0x252064, 0x252DB0); and how the Grapple Beam's gun is chosen by itself and goes again (0x2A8A58, 0x2A89AC, 0x2A8DC8, 0x34CE40, 0x2D68B4, 0x5AA6F0). Drawn guns, all of the power beam's class and of the missiles', in drawn groups. After each call the groups, the gun in use and the part's fields
 are compared.
 
@@ -265,7 +265,7 @@ def main():
         for _ in range(110):
             steps.insert(extra.randrange(first + 1, len(steps)), extra.choice((*[("choose", extra.choice((grapple, grapple, grapple, names[0])), extra.choice((1, 1, 2)), int(extra.random() < 0.2))] * 3, *[("no_more", extra.choice((grapple, grapple, names[0])))] * 2,
                          *[("step",)] * 2, *[("aims", *(int(extra.random() < 0.3) for _ in range(4)))] * 2, *[("charge", bits(extra.choice((0, 0, 0, 0.0099, 0.01, 1))), 0, 0)] * 3, *[("hear", 0, *[(extra.choice((0x10, 4, 0x800)), extra.choice((1, 2, 3))) for _ in range(extra.randrange(3))])] * 2,
-                         ("use", 0, extra.randrange(2)), ("select", extra.choice((names[0], grapple))))))
+                         ("use", 0, extra.randrange(2)), ("select", extra.choice((names[0], grapple))), ("stops",))))
         for step in steps:
             what, *given = step
             if what in ("count", "fire") and not has:              # the original reads through null without an inventory
@@ -367,6 +367,9 @@ def main():
             elif what == "renew":
                 guest.call(0x2A945C, theirs.part)
                 mine = send("renew")
+            elif what == "stops":
+                guest.call(0x2AA8C8, theirs.part, 1)
+                mine = send("stops")
             else:
                 uc.mem_write(theirs.part + 0xA8, struct.pack("<f", 0.5))
                 uc.mem_write(theirs.part + 0xDA, b"\1")
@@ -384,6 +387,8 @@ def main():
             found["a gun that comes by itself, or goes back"] += "a beam by itself" in said[-2]
             found["it goes back in its own step"] += what in ("step", "hear") and "a beam by itself" in said[-2] and before[0].split()[-2] != "-" and said[0].split()[-2] == "-"
             found["one that waited comes in her step"] += what == "hear" and before[0].split()[-1] != "-" and "a beam by itself" in said[-2]
+            found["it goes back as she stops playing"] += what == "stops" and before[0].split()[-2] != "-" and "a beam by itself" in said[-2]
+            found["none waits then"] += what == "stops" and before[0].split()[-1] != "-"
             found["with a missile out"] += said[-1] == "shown 1 0 1 0"
             found["with a Super Missile out"] += said[-1] == "shown 0 0 1 1"
             found["with the cannon open and none in it"] += said[-1] == "shown 0 0 1 0"

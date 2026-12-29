@@ -7846,7 +7846,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AA31C	792	284	fields	691	samus	high	class 0078FBA0: fields	src/game/world/gun_component.cpp CGunComponent::declare	registrations	
 002AA634	516			691	samus	high	file 691: between 002AA31C and 002AA838			
 002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_down	guns	
-002AA8C8	108	8		691	samus	high	class 0078FBA0: vtable			
+002AA8C8	108	8		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::stops_playing	guns grapple_swing_in_play	
 002AA934	228	8		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::set_charge	guns melee_in_play	
 002AAA18	324	12		691	samus	high	file 691: reads its variable 00749E20			
 002AAB5C	144	8		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp set_boost	beam_burst	
@@ -10324,7 +10324,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034C200	1884	40		699	samus	high	file 699: reads its variable 007902C0	src/game/world/samus_gun_component.cpp CSamusGunComponent::strike	spin_attack	
 0034C95C	156	80	fields	699	samus	high	class 007902A0: fields	src/game/world/samus_gun_component.cpp CSamusGunComponent::declare	registrations	
 0034C9F8	144			699	samus	high	file 699: between 0034C95C and 0034CA88	src/game/world/samus_gun_component.cpp CSamusGunComponent::let_go_of_grapple	grapple_beam grapple_in_play	
-0034CA88	112	12		699	samus	high	class 007902A0: vtable			
+0034CA88	112	12		699	samus	high	class 007902A0: vtable	src/game/world/samus_gun_component.cpp CSamusGunComponent::stops_playing	spin_attack	
 0034CAF8	644	44		699	samus	high	file 699: reads its variable 00790320	src/game/world/samus_gun_component.cpp CSamusGunComponent::bounces_off	spin_attack	
 0034CD7C	196	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CE40	116	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4	src/game/world/gun_component.cpp CGunComponent::step_waiting_gun	guns	

@@ -62,6 +62,11 @@ void CSamusGunComponent::renew() {
     m_struck.clear();
 }
 
+void CSamusGunComponent::stops_playing(CEntity* next) {
+    if (m_screw) end_screw();
+    CGunComponent::stops_playing(next);
+}
+
 // Its effect stays as it is: whoever resets her switches them off. The Screw Attack goes on.
 void CSamusGunComponent::player_is_reset(Blackboard& kept) {
     CGunComponent::player_is_reset(kept);
