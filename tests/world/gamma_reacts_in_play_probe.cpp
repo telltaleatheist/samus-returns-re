@@ -16,8 +16,11 @@ const char* thrown_by(const Gamma& it) {
     return nullptr;
 }
 
-// She aims at it and fires as it is in line. Whether one has hit it since the part began.
-bool fires_until_it_hits(uint32_t since, const Gamma& it, float* took) {
+// Where one throws it: as it flies, unless what it does there says that none does.
+bool can_be_thrown(const Gamma& it) { return it.moves->is_flying() && !action_has(*it.own, "Gamma Ignore Super Missile Reaction"); }
+
+// She aims at it and fires as it is in line and `may`. Whether one has hit it since the part began.
+bool fires_until_it_hits(uint32_t since, const Gamma& it, float* took, bool may = true) {
     static uint32_t fired = 0;
     static float life = 0;
     is_well();
@@ -27,7 +30,7 @@ bool fires_until_it_hits(uint32_t since, const Gamma& it, float* took) {
     bool in_line = false;
     std::vector<SDL_Scancode> keys = aims_at(it.at(), &in_line);
     keys.push_back(kSupers);
-    if (since > 20 && since - fired > 40 && in_line) fired = since;
+    if (since > 20 && since - fired > 40 && in_line && may) fired = since;
     if (fired && since - fired < 3) keys.push_back(kFires);
     press(keys);
     return false;
@@ -41,13 +44,16 @@ const Part kParts[] = {
     }},
     {"a Super Missile throws it", 2400, [](uint32_t since) {
         static uint32_t hit = 0;
+        static bool could = false;                   // in the step before
         const Gamma it = gamma();
         float took = 0;
         if (hit) {
             if ((since - hit) % 4 == 0) save("gamma_thrown_" + std::to_string(since - hit));
             return since > hit + 30;
         }
-        if (!fires_until_it_hits(since, it, &took)) return false;
+        const bool counts = std::exchange(could, can_be_thrown(it));
+        if (!fires_until_it_hits(since, it, &took, could)) return false;
+        if (!counts) return it.life->set_life(it.life->most(), false), fires_until_it_hits(0, it, &took), false;   // it came down meanwhile: the next one
         hit = since;
         const char* const action = thrown_by(it);
         const Vector3 fast = it.moves->speed;

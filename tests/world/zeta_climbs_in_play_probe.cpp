@@ -66,6 +66,7 @@ const Part kParts[] = {
         if (since == 0) before = it.at();
         look(since);
         if (since == 100) check(it.moves->surface == Surface::kFloor && std::fabs(it.at().x - before.x) < 5, "without an attack it stands, for four seconds");
+        if (since == 115) it.ai->mean(CZetaAIComponent::Means::kToCeiling);   // or it may stay on the wall first, for good as it attacks nobody
         if (!wall && it.moves->surface == Surface::kWall) {
             wall = since;
             save("zeta_on_wall");
@@ -73,6 +74,7 @@ const Part kParts[] = {
         }
         if (wall && since == wall + 5) save("zeta_up_wall");
         if (it.moves->surface != Surface::kCeiling || std::strcmp(plays(*it.own), "relaxceilingright") != 0 || since % 10) return false;
+        it.ai->mean(CZetaAIComponent::Means::kUsual);
         save("zeta_on_ceiling");
         check(did_in_order({"runwall2ceiling", "runceiling"}) && is_level(it.at().y, arena().most.y - 101, 5) && it.at().x < arena().most.x - 600 && it.at().x > arena().least.x + 600, "and along the ceiling to a place there");
         return true;

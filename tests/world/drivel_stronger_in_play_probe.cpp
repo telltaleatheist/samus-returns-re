@@ -64,18 +64,21 @@ bool under(uint32_t since) {
     static float flown = 0, before = 0;
     static size_t bombs = 0, clouds = 0, most = 0;
     static uint32_t longest = 0, wrong_count = 0;
-    static bool on_ground = true;
+    static bool on_ground = true, anew = false, strides = true;   // the second: since the last bomb it let go of her, or all of its bombs and clouds were gone. Then the next comes at once, however near
     if (!since) put(kUnder);
     full();
     const float x = the_drivel()->place.place().x;
     if (since) flown += std::fabs(x - before);
-    before = x;
+    before = x, anew |= !attacks() || ai().m_drops_at_once;
     for (const char* const kind : {kBomb, kCloud})
         for (const CEntity* const one : all_of(kind)) {
             if (began.contains(one)) continue;
             began[one] = since;
             if (kind == kCloud) ++clouds, on_ground &= lies_on_ground(*one), save("cloud_" + std::to_string(clouds));
-            else if (bombs++) apart.push_back(std::exchange(flown, 0.0f)), save("bomb_" + std::to_string(bombs)); else flown = 0;
+            else {
+                if (bombs) apart.push_back(flown), strides &= anew || flown >= 245;
+                ++bombs, flown = 0, anew = false, save("bomb_" + std::to_string(bombs));
+            }
         }
     std::set<const CEntity*> there;
     for (const char* const kind : {kBomb, kCloud}) for (const CEntity* const one : all_of(kind)) there.insert(one);
@@ -88,8 +91,7 @@ bool under(uint32_t since) {
     std::printf("  %zu bombs and %zu clouds, %zu of both at a time at most, which its count missed in %u steps; the longest was there for %u; it flew", bombs, clouds, most, wrong_count, longest);
     for (const float each : apart) std::printf(" %.0f", double(each));
     std::puts(" from one to the next");
-    const auto least = std::min_element(apart.begin(), apart.end());
-    check(attacks() && bombs >= 5 && *least >= 245, "as she is under it, it drops bomb after bomb, none sooner than 250 after the one before");
+    check(attacks() && bombs >= 5 && strides, "as she is under it, it drops bomb after bomb, none sooner than 250 after the one before while anything of that is left");
     return check(clouds >= 4 && on_ground && !wrong_count, "each that meets the ground leaves a cloud there, and its count has all of both"), true;
 }
 
@@ -97,10 +99,17 @@ template <int kWhich> bool hurts(uint32_t since) {
     static float before = 0, lost = 0;
     static int32_t drools = 0;
     static uint32_t at_step = 0;
-    if (!since) put(kUnder);
+    constexpr uint32_t kStands = 90;                 // until then the bomb before may throw her off that ground, and for a moment nothing else hurts her: she waits beside the path
+    if (since < kStands) return put(kBeside), full(), false;
+    if (since == kStands) put(kUnder);
     if (!at_step) full();
     const auto all = all_of(kWhich ? kCloud : kBomb);
-    if (!at_step && !all.empty() && (kWhich || all[0]->place.place().y < kFloor + 320)) {
+    // One that falls on her leaves no cloud: until there is one she keeps out of the way of each, and under the path.
+    if (const auto bombs = all_of(kBomb); kWhich && !at_step && !bombs.empty())
+        if (const float x = bombs[0]->place.place().x; std::fabs(x - who().place.place().x) < 150) put({x < 3900 ? x + 250 : x - 250, kUnder.y, 0});
+    // A bomb beside the ground that she stands on, whose edge is near, falls past it.
+    const auto is_over_floor = [](const CEntity& one) { return ground_under(who(), {one.place.place().x, kUnder.y, 0}).y > kFloor - 100; };
+    if (!at_step && !all.empty() && (kWhich || (all[0]->place.place().y < kFloor + 320 && is_over_floor(*all[0])))) {
         at_step = since, full(), before = life().m_life, drools = ai().m_drools;
         const Vector3 there = all[0]->place.place();
         put({there.x, kWhich ? there.y + 60 : kFloor + 20, 0});
@@ -141,7 +150,7 @@ bool dies(uint32_t since) {
     return false;
 }
 
-const std::vector<Part> kParts = {{"the level", 900, level}, {"beside it", 500, beside}, {"under it", 700, under}, {"a bomb on her", 400, hurts<0>}, {"in a cloud", 400, hurts<1>}, {"beside it again", 400, lets_go}, {"its death", 600, dies}};
+const std::vector<Part> kParts = {{"the level", 900, level}, {"beside it", 500, beside}, {"under it", 700, under}, {"a bomb on her", 900, hurts<0>}, {"in a cloud", 900, hurts<1>}, {"beside it again", 400, lets_go}, {"its death", 600, dies}};
 const std::vector<Part>& parts() { return kParts; }
 void each_step() {                                   // nobody else is to come between them
     for (CEntity* const one : game_entities().m_stepped.m_entities)

@@ -76,10 +76,14 @@ void next(const char* attack) {
     did.clear(), flights.clear();
     press({});
     zeta().ai->m_forced_attack = StringId(attack);
+    // As if it had just come to that surface: after enough attacks there, or four seconds without one, it would leave it first.
+    zeta().ai->m_attacks_here = 0, zeta().ai->m_since_attack_here = 0;
     life_of(her())->set_life(599, false);
 }
 void stands_before(const Zeta& it, float far) { stands_at(her(), it.at().x + it.moves->look.x * far, 3950); }
 bool can_begin(const Zeta& it) { return it.moves->surface == Surface::kFloor && is_at(it, "relax"); }
+// It goes to where it is to hang or stand. A wall and the ceiling it leaves only after it has attacked there, so there it may fire, unless it has come to where it `stays`.
+void goes_on(const Zeta& it, Surface stays) { it.ai->m_forced_attack = StringId(it.moves->surface == Surface::kFloor || it.moves->surface == stays ? "none" : "FIREBURST"); }
 bool hangs(const Zeta& it) { return it.moves->surface == Surface::kCeiling && std::strncmp(plays(*it.own), "relaxceiling", 12) == 0; }
 
 const Part kParts[] = {
@@ -141,7 +145,7 @@ const Part kParts[] = {
         life_of(her())->set_life(599, false);
         look(since), follow(), only_this(it, "attackfirearcleftrightinit"), only_this(it, "attackfirearcrightleftinit");
         if (flights.size() > came) came = uint32_t(flights.size()), save("zeta_arc_" + std::to_string(came));
-        if (!did_one_of({"attackfirearcleftright", "attackfirearcrightleft"}) || there_now() || !hangs(it)) return false;
+        if (!did_one_of({"attackfirearcleftright", "attackfirearcrightleft"}) || there_now() || did.back().starts_with("attack")) return false;
         check(came == 7 && did_one_of({"attackfirearcleftrightinit", "attackfirearcrightleftinit"}), "first comes the arc, of seven balls");
         check(it.ai->m_fired == 1, "which counts");
         return true;
@@ -149,12 +153,13 @@ const Part kParts[] = {
     {"it goes and comes again", 1800, [](uint32_t since) {
         const Zeta it = zeta();
         static bool left = false;
-        if (since == 0) did.clear(), it.ai->m_forced_attack = StringId("none");
+        if (since == 0) did.clear();
+        goes_on(it, left ? Surface::kCeiling : Surface::kFloor);
         it.ai->mean(left ? CZetaAIComponent::Means::kToCeiling : CZetaAIComponent::Means::kToFloor);
         life_of(her())->set_life(599, false);
-        look(since);
+        look(since), follow();
         if (it.moves->surface == Surface::kFloor) left = true;
-        if (!left || !hangs(it)) return false;
+        if (!left || !hangs(it) || there_now()) return false;
         check(it.ai->m_fires_here == 0 && it.ai->m_fired == 1, "on the ceiling once more it may fire again, and knows that the arc was there");
         return true;
     }},
@@ -179,10 +184,13 @@ const Part kParts[] = {
         check(since - rested <= 20, "then they are over as well");
         return true;
     }},
-    {"it hangs again", 600, [](uint32_t since) {
-        if (since == 0) zeta().ai->m_forced_attack = StringId("none");
-        look(since);
-        return hangs(zeta());
+    {"it hangs again", 1800, [](uint32_t since) {
+        const Zeta it = zeta();
+        goes_on(it, Surface::kCeiling);
+        it.ai->mean(CZetaAIComponent::Means::kToCeiling);
+        life_of(her())->set_life(599, false);
+        look(since), follow();
+        return hangs(it) && !there_now();
     }},
     {"three balls from the ceiling", 500, [](uint32_t since) {
         const Zeta it = zeta();

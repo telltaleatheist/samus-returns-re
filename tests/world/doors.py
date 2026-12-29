@@ -6,7 +6,7 @@ off (0x32DDA8, 0x32EC6C), what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8) and ho
 
 Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10), an action's tags (0x1ED304, 0x1ED38C), who plays (0x1A5654) with the collider and the
 inventory, where someone is (0x1D9E7C), the door's own collider (0x19DEA4), the blackboard (0x1C5428, 0x1DB19C), the look-up of its shield (0x1C5E0C), where it was made (0x2C1144),
-the colliders going into the space (0x35ECA0) and, for a door, following its action (0x35F810). The door has no model, so that nothing colors it. Left out, as in ours: colors (0x32DB00, 0x32E0B0, 0x1B87C8), effects and the map. Its sounds are what both ask for (sounds_noted.py). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the colliders going into the space (0x35ECA0) and, for a door, following its action (0x35F810). Of the door's model only the three colors of the material that glows are there (0x5E0D98, 0x586048, 0x586214); what it makes of them (0x32DB00, 0x32E0B0 and in 0x32F204) is compared, the colors it starts from being those of 0x635844. The effects are only asked for, on both sides (0x2657FC, 0x17C6B0), and compared by where they are put, how they are mirrored and what they are called; that no particles are born of them yet isn't. Not compared: the map. Its sounds are what both ask for (sounds_noted.py). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -22,12 +22,18 @@ import sounds_noted  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
+S16, S17 = guest.arm.UC_ARM_REG_S16, guest.arm.UC_ARM_REG_S17
 NAMES = {0x708170: b"DEFAULT", 0x708230: b"", 0x707CD0: b"DOOR_FAIL", 0x74BE68: b"props/doorchargecharge/door_fail.wav", 0x708014: b"close", 0x708018: b"closed", 0x708A50: b"open", 0x708A58: b"opened", 0x708A54: b"openBroken", 0x708AEC: b"powerbomb", 0x708710: b"ITEM_WEAPON_CHARGE_BEAM",
-         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x74BE84: b"props/doorchargecharge/doorfire_opened.wav", 0x74BE88: b"props/doorchargecharge/doorfire_closed.wav", 0x708934: b"material",
+         0x708354: b"FullBody", 0x708334: b"Freeze In Frame", 0x708904: b"Modify Collider State", 0x7085D4: b"Disable Colliders", 0x74BE80: b"door", 0x74BE84: b"props/doorchargecharge/doorfire_opened.wav", 0x74BE88: b"props/doorchargecharge/doorfire_closed.wav", 0x708934: b"MP_FlowAdditiveAlphaClipMtl00_01",
+         0x74BE8C: b"actors/props/door/fx/doorchargecharge_heatfx.bcptl", 0x74BE90: b"actors/props/door/fx/doorchargecharge_heatopenfx.bcptl", 0x74BE94: b"areafx", 0x74BE98: b"areaopenfx",
          0x708034: b"Colliders Enabled", 0x7087B4: b"Layers Enabled", 0x708028: b"Colliders Disabled", 0x7087A8: b"Layers Disabled",
          0x708038: b"Colliders Enabled (2)", 0x7087B8: b"Layers Enabled (2)", 0x70802C: b"Colliders Disabled (2)", 0x7087AC: b"Layers Disabled (2)"}
 now = {"plays": "", "player": 0, "collider": 0, "tag": 0, "takes_out": False, "opened": 2}
 places, found = {}, collections.Counter()
+
+
+def real(value):
+    return struct.unpack("<f", struct.pack("<I", value))[0]
 
 
 def place_of():
@@ -68,13 +74,60 @@ def tag():
     return int(its != 0)
 
 
-NOTHING = (0x1B87C8, 0x2C1144, 0x32DB00, 0x32E0B0, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
+def colored():
+    """At once: a change of that color is over."""
+    assert guest.said(guest.arg(1)) == GLOWS
+    now["colors"][guest.arg(2)] = guest.words(guest.arg(3), 4)
+    now["changes"].pop(guest.arg(2), None)
+    return 1
+
+
+def recolors():
+    assert guest.said(guest.arg(1)) == GLOWS
+    now["changes"][guest.arg(2)] = (*guest.words(guest.arg(3), 4), uc.reg_read(S[0]))
+    return 1
+
+
+def its_color():
+    assert guest.said(guest.arg(1)) == GLOWS
+    guest.put(guest.arg(3), *now["colors"][guest.arg(2)])
+    return 1
+
+
+def takes():
+    now["effects"][at := room(0x100)] = {"size": (bits(1),) * 3}
+    return base.say(f"takes {guest.said(guest.arg(2))} {guest.arg(1)} {guest.arg(3)}", at)
+
+
+def puts():
+    now["effects"][guest.arg(0)]["at"] = guest.words(guest.arg(1), 3)
+    return 0
+
+
+def sizes():
+    now["effects"][guest.arg(0) - 0x14]["size"] = guest.words(guest.arg(1), 3)
+    return 0
+
+
+def holds():
+    now["effects"][guest.arg(1)]["name"] = guest.said(guest.arg(2))
+    return 0
+
+
+def emits():
+    assert guest.arg(1) == 0 and guest.arg(0) - 0x14 in now["effects"]
+    return 0
+
+
+GLOWS = "MP_FlowAdditiveAlphaClipMtl00_01"
+NOTHING = (0x2C1144, 0x1A3BEC, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
            0x508B60, 0x20A154)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x19E888: lambda: int(now["plays"] == guest.said(guest.arg(1))), 0x1E1FF8: starts, 0x1D846C: lambda: 5,
     0x351C10: lambda: base.say("at its end" if uc.reg_read(S[0]) == bits(5 / 30) else "elsewhere"), 0x1A5654: lambda: now["player"], 0x1EB9FC: lambda: now["collider"],
     0x1D9E7C: place_of, 0x19DEA4: lambda: now["door"], 0x1C5428: lambda: now["sections"][now["opened"]], 0x1DB19C: is_kept, 0x1C5E0C: lambda: now["shield"] if guest.said(guest.arg(1)) == "LE_Shield" else 0,
-    0x35ECA0: in_space, 0x1ED304: tag, 0x1ED38C: lambda: int(now["takes_out"])}
+    0x17C6B0: lambda: base.say(f"ahead {guest.said(guest.arg(1))} {guest.arg(2)} {guest.arg(3)}"), 0x2657FC: takes, 0x57D9B0: puts, 0x581A78: sizes, 0x266208: holds, 0x581C04: emits,
+    0x586048: colored, 0x586214: recolors, 0x5E0D98: its_color, 0x35ECA0: in_space, 0x1ED304: tag, 0x1ED38C: lambda: int(now["takes_out"])}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -98,6 +151,10 @@ def begin():
     uc.mem_write(guest.GAME, bytes(0x1C00))
     guest.put(0x76F320, guest.GAME)
     guest.put(0x76ADB4, 0)                                      # the word "ALL", which is made once
+    now.update(colors=[(0,) * 4] * 3, changes={}, effects={})
+    for register, value in ((S16, 0.0), (S17, 1.0), (guest.arm.UC_ARM_REG_SP, None)):      # as the initializer has them where it begins with the door's colors
+        uc.reg_write(register, room(0x400) + 0x200 if value is None else bits(value))
+    uc.emu_start(0x635B20, 0x635EA4)
 
 
 def entity_of(kind=b"other"):
@@ -114,13 +171,17 @@ class Door:
         begin()
         self.part, self.entity, self.settings = room(0x244), entity_of(), room(0x60)
         self.player, self.bomb, self.items, self.hers = entity_of(), entity_of(b"powerbomb"), room(0x64), room(0x90)
-        now.update(plays="", player=0, collider=0, opened=2, door=room(0x90), shield=entity_of())
+        now.update(plays="", cutscene=0, player=0, collider=0, opened=2, door=room(0x90), shield=entity_of())
         guest.call(0x32FA54, self.part)
         now["sections"] = [section_with(opened) for opened in range(3)]
         guest.new_name(self.entity + 0x3C, b"Door001")
         guest.put(self.entity + 0x15C, room(0x34))
         guest.put(word(self.entity + 0x15C) + 0x30, 1)          # it has a tree
         guest.put(self.entity + 0x1A0, 1)
+        guest.put(self.entity + 0x160, room(0x34))
+        guest.put(word(self.entity + 0x160) + 0x30, room(0xF4))
+        self.cutscene = room(0xF8)
+        uc.mem_write(self.cutscene + 0xF4, b"\1")
         guest.put(self.entity + 0x11C, bits(1))
         guest.put(self.player + 0x14C, 1)
         guest.put(self.part + 8, self.entity)
@@ -148,9 +209,15 @@ class Door:
             guest.put(self.player + 0x18C, self.items if how & 4 else 0)
             base.amounts.clear()
             base.amounts["ITEM_WEAPON_CHARGE_BEAM"] = bits(how >> 3 & 1)
+            guest.put(guest.GAME, self.cutscene if how & 16 else 0)
+            now["cutscene"] = how & 16
+        elif what == "looks":
+            now.update(colors=[given[i:i + 4] for i in (0, 4, 8)], changes={})
         elif what == "level":
             least, beyond, overcharged, shield, *glows = given
             self.slot(0x24, stream(struct.pack("<IIB", least, beyond, overcharged) + shield.strip("-").encode() + b"\0" + struct.pack("<2I", *glows)))
+            for each in now["effects"].values():
+                out.append(f"holds {each['name']} " + " ".join(f"{n:x}" for n in each["at"]) + " size " + " ".join(f"{n:x}" for n in each["size"]))
         elif what == "sides":
             self.slot(0xB8, stream(b"".join(each.strip("-").encode() + b"\0" for each in given)))
         elif what in ("pre_begin", "begin", "renew", "entered", "left", "reset"):
@@ -189,12 +256,14 @@ class Door:
             out.append(f"answers {self.slot(0x8C, hit)}")
             places[shooter] = before
         w = lambda offset: f"{word(part + offset):x}"            # noqa: E731
-        # An overcharged one counts at +0x180 for its color, which is left out.
         state, shield = word(part + 0xE0), word(part + 0xD4)
-        out.append(f"door {w(0xC8)} {w(0xCC)} {byte(part + 0xD0)} {int(shield != 0)} {word(state + 8) if state else 4} {w(0x10C)} {byte(part + 0x110)} {0 if byte(part + 0xD0) else word(part + 0x180):x} {w(0x198)} {w(0x19C)} "
+        out.append(f"door {w(0xC8)} {w(0xCC)} {byte(part + 0xD0)} {int(shield != 0)} {word(state + 8) if state else 4} {w(0x10C)} {byte(part + 0x110)} {w(0x180)} {w(0x198)} {w(0x19C)} "
                    f"{w(0x1A0)} {w(0x1A4)} {w(0xB4)} {w(0x1B8)} {w(0x1BC)} {w(0x1C4)} {w(0x1C8)} {w(0x184)} {byte(part + 0x1CC)} {word(entity + 0x11C):x} {now['plays'] or '-'}")
-        done = sorted(out, key=lambda line: line[:5] in ("keeps", "door "))    # ours knows only at the end what is kept
-        done[-1:-1] = sounds_noted.said()
+        out.append(f"light {byte(part + 0x188)} {byte(part + 0x189)} {w(0x18C)} {w(0x190)} {w(0x194)} {byte(part + 0x1CD)} {w(0x1D0)} "
+                   + " ".join(f"{each:x}" for each in (*guest.words(part + 0x1D4, 24), *(number for color in now["colors"] for number in color)))
+                   + "".join(f" change {which} " + " ".join(f"{each:x}" for each in change) for which, change in sorted(now["changes"].items())))
+        done = sorted(out, key=lambda line: line[:5] in ("keeps", "door ", "light"))    # ours knows only at the end what is kept
+        done[-2:-2] = sounds_noted.said()
         out.clear()
         return done
 
@@ -211,7 +280,7 @@ def door_requests(rng, fresh):
     def around():
         away = a((0, 99, 100, 101, 130.5, 131, 150, 350, 399.9, 400, 401, 600, 3000)) * a((1, -1))
         return ("around", bits(x), bits(y), bits(x + away), bits(y + a((0, 150, 150, 310, 312, 560, -260, 900))), f(60, 60, 80, 900), f(150, 180), f(200, 0, 900), f(320, 0), a(ACTIONS), a((0, 1, 2, 2)),
-                f(-1, 0, 0.5), f(-1, 1, 0.5), a((3, 3, 3, 7, 15, 1, 0, 2)))
+                f(-1, 0, 0.5), f(-1, 1, 0.5), a((3, 3, 3, 7, 15, 1, 0, 2)) | a((0, 0, 0, 16)))
     yield around()
     if fresh:
         yield "level", f(-1, 0, 3, 0.1), f(-1, 0, 100, 200, 201, 400), a((0, 0, 0, 1)), a(("-", "-", "LE_Shield", "LE_None")), a((0, 1, 1, 2)), a((0, 0, 1, 3))
@@ -220,9 +289,11 @@ def door_requests(rng, fresh):
         yield ("begin",)
     locks = ("lock", "lock", "lock_at_once", "script_locks", "unlock", "unlock", "unlock") if rng.random() < 0.3 else ()
     for _ in range(9):
-        what = a(("around", "hit", "hit", "hit", "hit", "step", "step", "step", "step", "renew", "entered", "left", "left", "reset", "close", "safe", "pre_begin", *locks))
+        what = a(("around", "hit", "hit", "hit", "hit", "step", "step", "step", "step", "renew", "entered", "left", "left", "reset", "close", "safe", "pre_begin", "looks", "looks", "looks", *locks))
         if what == "around":
             yield around()
+        elif what == "looks":                                    # above all how bright the first is
+            yield what, *(f(0, 0.2, 0.75, 1) for _ in range(3)), f(0, 0, 0.0005, 0.002, 0.3, 0.4985, 0.4995, 0.5, 0.5, 0.5005, 0.5015, 1, 1), *(f(0, 0.3, 1) for _ in range(8))
         elif what == "step":
             yield what, f(1 / 30, 0.2, 0.2, 1, 3)
         elif what == "hit":
@@ -335,13 +406,15 @@ def main():
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             if kind == "door":
-                of_it = wanted[-1].split()
-                found.update(each for each, is_so in (("locked", of_it[5] == "3"), ("waits for her", of_it[-3] == "1")) if is_so)
-            found.update([line[0]] + [each for each in wanted if each[:5] not in ("door ", "colli", "sound", "ends ")] + [f"{each.split()[0]} {name}" for each in wanted for name in re.findall(r"^(?:sound|ends).*/(\w+)\.wav", each)] + ([wanted[-1].split(" in ")[0]] if kind != "door" else []))
+                of_it, light = wanted[-2].split(), wanted[-1].split()
+                at_light = real(int(light[5], 16)), light[4] != "0"
+                found.update(each for each, is_so in (("rests", at_light == (0.5, True)), ("is as bright as can be", at_light == (1, True)), ("goes out", at_light[0] == 0 and "change" in light), ("flashes", light[7] not in ("0", "bdcccccd")),
+                                                      ("is red", light[6] == "1"), ("pales", light[1] == "1"), ("was seen open", light[2] == "1"), ("changes", "change" in light), ("in a cutscene", now["cutscene"] and of_it[5] == "3"), ("locked", of_it[5] == "3"), ("waits for her", of_it[-3] == "1")) if is_so)
+            found.update([line[0]] + [each for each in wanted if each[:5] not in ("door ", "light", "colli", "sound", "ends ")] + [f"{each.split()[0]} {name}" for each in wanted for name in re.findall(r"^(?:sound|ends).*/(\w+)\.wav", each)] + ([wanted[-1].split(" in ")[0]] if kind != "door" else []))
         if wanted != got:
             raise SystemExit(f"{kind}, request {count}: {requests}\n  original {wanted}\n  ours     {got}")
     if kind == "door":
-        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her", "keeps entity_Door001_dead 1", "sound door_fail", "sound doorfire_closed", "sound doorfire_opened", "ends doorfire_closed", "ends doorfire_opened"):
+        for each in ("answers 0", "answers 1", "answers 2", "answers 8", "answers 9", "starts open 0", "starts open 14", "starts openBroken 0", "starts opened 0", "starts close 0", "starts closed 0", "at its end", "locks 0", "locks 1", "unlocks 0", "unlocks 1", "locked", "waits for her", "rests", "is as bright as can be", "goes out", "flashes", "is red", "pales", "was seen open", "changes", "in a cutscene", "ahead actors/props/door/fx/door_open_overcharge.bcptl 1 0", "takes actors/props/door/fx/doorchargecharge_heatfx.bcptl 0 0", "keeps entity_Door001_dead 1", "sound door_fail", "sound doorfire_closed", "sound doorfire_opened", "ends doorfire_closed", "ends doorfire_opened"):
             if found[each] < 20:
                 raise SystemExit(f"hardly any case of {each}: {found}")
         print(f"{count} requests alike, {found['answers 8']} hits open a door, {found['answers 2']} don't, {found['answers 9']} won't before it is charged, {found['starts close 0']} times it closes")

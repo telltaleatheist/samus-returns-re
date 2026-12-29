@@ -4,7 +4,7 @@ A door is an entity with a life part of its own, `CDoorLifeComponent` (0x790B34,
 
 ## What a door is told
 
-- **By its level's list** (0x32D684): how many seconds it stays open at least, beyond which distance from her it closes (never less than 200), whether it is overcharged, and the entity that is its shield. Two numbers more say what glow stands before each side: left out. A door that isn't told
+- **By its level's list** (0x32D684): how many seconds it stays open at least, beyond which distance from her it closes (never less than 200), whether it is overcharged, and the entity that is its shield. Two numbers more say on which side it is hot ("Its light" below). A door that isn't told
   has 3 seconds and 400 from its class (0x32D404); the code's own defaults, 5 and 2,000, never stay.
 - **By its actor file**, `SetInteractionParams` (0x32DFF0): four lists of weapons with "|" between them (`damage_source.h`): what opens it from the left, from the right, and both again for later, once it was opened.
 - **By the blackboard**, "entity_*name*_open" in the level's section: whether it was opened before (0x32DE38).
@@ -32,6 +32,24 @@ Its states are a machine of the game's own (0x6A6DBC, 0x6A6EB0), four in all, an
 "close" has no such span for the players, so the door is solid at once.
 
 When its sub-area is turned off, an open door that she is far enough from closes (0x32EC6C); when it is turned on again, one that was closing is closed at once (0x32DDA8). Scripts have `CloseDoor` (0x32FA10) and `CanBeClosedSafely` (0x32D3DC with 0x5B01F8), which says whether she is clear of it.
+
+## Its light
+
+A door's lamps are one material, `MP_FlowAdditiveAlphaClipMtl00_01`, and its three colors are all that changes. The first color's alpha is the light: how far the lit bands reach from the lens over the frame.
+
+| the door | light | colors |
+|---|---|---|
+| shut, any shot may open it | 0.5, the short bands by the lens | yellow |
+| shut, asks for the Charge Beam from either side | 0, dark | |
+| opening and open | 1, the whole frame | yellow, a third brighter |
+| locked | 1 | red |
+
+- **On its way** (0x32DB00) the light takes the square of (how far it goes, times 0.65) in seconds: a tenth of a second from 0.5 to 1. From then on it is looked at in every step (0x32E0B0): once it is there and the door plays "closed", it goes back to how the door rests.
+  The original means to wait between two looks, but it writes the step's own seconds over the time that is left, so it doesn't.
+- **A plain shot at a door that wants a charged one** lights it to 0.5 for a moment, from a side that such a shot would open later.
+- **Locked** it turns red in 0.15 seconds (0x32C7E0), or at once if a cutscene plays (0x32CF70). A hit has it flash, red and dark in turns, for 0.6 seconds (0x32F580, 0x32F204). **Unlocked** it goes white in 0.21 seconds (0x32C0A4), and from 0.378 seconds before its end back to yellow.
+- **An overcharged one** loses its light 0.3 seconds after it was seen open (0x32D110); the particles of its breaking belong to its action. Its level makes them ahead (0x32D684).
+- **Hot on one side:** with one of the level's two numbers set, 0x32D684 makes two hazes, `areafx` for the shut door and `areaopenfx` for the open one, and mirrors one of them. The door's actions switch them. With a 1 a fire is heard too. A haze that emits draws random numbers in each step, more while it is in view, so in a level with a hot door the luck of all others, an enemy's choices too, hangs on it, as in the original.
 
 ## Locked
 
@@ -62,13 +80,13 @@ file (`AddDamageSource`, [life.md](life.md)).
 
 ## What isn't ported
 
-- **Its colors and glow** (0x32DB00, 0x32E0B0, and their parts of 0x32D110, 0x32F204, 0x32F580, 0x32C7E0, 0x32CF70, 0x32C270 and 0x32C0A4), and an overcharged one's particles (0x2657FC, 0x266208, 0x17C6B0). So doors for different weapons look alike.
-- **The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
+**The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
 
 ## How it is checked
 
 `doors`: 700 doors with drawn lists, distances and shields, each through a row of hits, steps, resets, locks and turnings on and off; after each all that the part keeps, its answer and the actions it starts are compared. Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10),
-who plays and with what collider (0x1A5654, 0x1EB9FC), the blackboard (0x1C5428, 0x1DB19C), the look-up of the shield (0x1C5E0C) and where it was made (0x2C1144). What an overcharged door counts for its color isn't compared.
+who plays and with what collider (0x1A5654, 0x1EB9FC), the blackboard (0x1C5428, 0x1DB19C), the look-up of the shield (0x1C5E0C) and where it was made (0x2C1144). Its light is compared too: the colors, what they change to and in what time, all that it counts for them, and the hazes and particles that it asks for. The model's material and the effects themselves are stood in for.
+Beside the emulator's pictures three shut doors of Area 6 look the same. So does the haze of Area 2's hot door, from both of its rooms, and in the original's memory that effect is on and emits as in ours. A locked one and one that opens were seen in ours only.
 
 `door_shields`: 1,400 shields and Spazer doors, each with drawn life, settings, colliders and model, through hits of all kinds on all colliders, steps, resets and questions what flies through, with no numbers among them. After each all that the part keeps, the colors of the model and what they change to, its lids, its
 answer, the actions it starts and what goes on the blackboard are compared. The test's head names what is stood in for. Of what its effects part makes of a hit and an end only the seconds are compared; the rest is `fx_component`'s.

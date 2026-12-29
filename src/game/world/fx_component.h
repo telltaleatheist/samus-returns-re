@@ -59,6 +59,7 @@ class CFXComponent : public CComponent {
     void switch_on(HeldEffect& effect, bool on, bool restarts);      // also while the part isn't in play; and it goes where it belongs at once. @ 0x001E0858
     void enable_all(bool on, bool restarts);                         // each, as the one before. @ 0x001F1F4C
     void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
+    HeldEffect* hold(const StringId& name, const StringId& path, const Vector3& at);   // one of its own, there; no particles are born until it is activated. Null without such a file. In 0x0032D684
     // The one that it keeps by that name, or a new one that goes along with the joint; its particles are born. As at 0x002EF5EC
     void show_at_joint(const StringId& name, const StringId& path, const char* joint);
     // The same beside the joint, and turning with it. In 0x002592F8

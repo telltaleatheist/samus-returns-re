@@ -10,6 +10,10 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/shared_effects.h"
 #include "game/minimap/minimap.h"
 #include "game/reflection/declare.h"
 #include "game/sound/game_sounds.h"
@@ -19,8 +23,10 @@
 #include "game/world/character_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
+#include "game/world/model_component.h"
 
 namespace msr::game {
 
@@ -32,6 +38,15 @@ namespace {
 
 const StringId& fire_when_open() { static const StringId kFile("props/doorchargecharge/doorfire_opened.wav"); return kFile; }
 const StringId& fire_when_shut() { static const StringId kFile("props/doorchargecharge/doorfire_closed.wav"); return kFile; }
+
+const StringId& glowing_material() { static const StringId kName("MP_FlowAdditiveAlphaClipMtl00_01"); return kName; }   // the word at 0x00708934
+
+using Colors = CDoorLifeComponent::Colors;
+// 0x00635844 makes them.
+constexpr Colors kUsual{{{1, 0.9f, 0, 1}, {1, 1, 0.5f, 0}, {1, 0.5f, 0, 1}}};             // 0x00790B90
+constexpr Colors kLocked{{{0, 0, 0, 1}, {0.8f, 0.06f, 0.07f, 1}, {0.5f, 0, 0, 1}}};       // 0x00790BC0
+constexpr Colors kFlash{{{0.5f, 0, 0, 1}, {1, 0, 0, 0}, {0.5f, 0, 0, 1}}};                // 0x00790BF0
+constexpr Colors kWhite{{{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}}};
 
 constexpr const char *kOpen = "open", *kOpened = "opened", *kClose = "close", *kClosed = "closed", *kOpenBroken = "openBroken";
 
@@ -45,6 +60,77 @@ void slow_as_doors(CEntity& entity) {
 
 }  // namespace
 
+CDoorLifeComponent::CDoorLifeComponent() : m_flash(kLocked), m_colors(kUsual) {}
+
+DrawnModel* CDoorLifeComponent::model() const {
+    const auto* const its = dynamic_cast<const CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
+    return its && its->m_held ? its->m_held->m_object.m_item : nullptr;
+}
+
+void CDoorLifeComponent::show_colors(const Colors& colors) const {
+    if (DrawnModel* const its = model())
+        for (uint32_t which = 0; which < 3; ++which) its->set_mix_color(glowing_material(), which, colors.of[which]);
+}
+
+void CDoorLifeComponent::change_colors(const Colors& colors, float seconds) const {
+    if (DrawnModel* const its = model())
+        for (uint32_t which = 0; which < 3; ++which) its->change_mix_color(glowing_material(), which, colors.of[which], seconds);
+}
+
+bool CDoorLifeComponent::wants_charge() const { return (m_opens_from_left | m_opens_from_right) & kChargeBeam; }
+
+// The first color's alpha is the light, and the first two are the brighter the more there is. The farther the light has to go the longer it takes, by the square.
+void CDoorLifeComponent::light_up(float light, float speed) {
+    constexpr float kLeast = 0.75f, kSoon = 0.001f;
+    if (m_state == State::kLocked && light != 0 && speed == 0) return;
+    float now[4] = {1, 1, 1, 1};
+    const DrawnModel* const its = model();
+    if (!its) return;                                // FIX (A): the original reads through null
+    its->mix_color(glowing_material(), 0, now);
+    const float way = canonical(std::fabs(canonical(light - now[3])) * speed), seconds = canonical(way * way);
+    const float more = canonical(canonical(std::clamp(light, 0.5f, 1.0f) - 0.5f) * 2.0f);
+    const float bright = more < 1 ? canonical(canonical(canonical(1.0f - more) * kLeast) + more) : 1.0f;
+    Colors colors = m_colors;
+    for (float& each : colors.of[0]) each = canonical(each * bright);
+    for (float& each : colors.of[1]) each = canonical(each * bright);
+    colors.of[0][3] = std::clamp(light, 0.0f, 1.0f);
+    seconds > 0 ? change_colors(colors, seconds) : show_colors(colors);
+    if (!(seconds > 0) && !(speed > 0)) return;
+    m_light = light;
+    if (light > 0) m_light_waits = seconds > 0 ? seconds : kSoon;
+}
+
+// Once the light has come to where it was told to, and the door is shut, it goes back to how it rests. The seconds that it waits aren't counted: the original
+// puts the step's own there, below 0, and so looks at the very next step.
+void CDoorLifeComponent::step_light(float delta) {
+    constexpr float kSlack = 0.001f, kLater = 0.2f;
+    if (!(m_light_waits > 0)) return;
+    m_light_waits = canonical(-delta);
+    if (!(m_light_waits < 0)) return;
+    const DrawnModel* const its = model();
+    if (!its) return;                                // FIX (A): the original reads through null
+    float now[4] = {1, 1, 1, 1};
+    its->mix_color(glowing_material(), 0, now);
+    const float apart = canonical(now[3] - m_light);
+    if (canonical(apart - kSlack) > 0 || canonical(apart + kSlack) < 0 || !plays_action(*entity, kClosed)) {
+        m_light_waits = kLater;
+        return;
+    }
+    light_up(m_state == State::kLocked ? 1.0f : resting_light(), m_light_speed);
+    m_light_waits = 0;
+}
+
+// Red and dark in turns, a step each, and dark at the end.
+void CDoorLifeComponent::step_flash(float delta) {
+    const bool is_dark = is_near(m_flash.of[0][0], kLocked.of[0][0], 0.001f);
+    if (m_flash_left <= 0 && is_dark) return;
+    m_flash_left = canonical(m_flash_left - delta);
+    if (!model()) return;
+    m_flash = is_dark ? kFlash : kLocked;
+    change_colors(m_flash, delta);
+    m_colors = m_flash;
+}
+
 // @ 0x0032D404
 void CDoorLifeComponent::declare(Declare<CDoorLifeComponent>& d) {
     using C = CDoorLifeComponent;
@@ -56,7 +142,7 @@ void CDoorLifeComponent::declare(Declare<CDoorLifeComponent>& d) {
     d.function<&C::can_be_closed_safely>("CanBeClosedSafely");
 }
 
-// "ffbsii". Left out: the glow that the last two ask for, and an overcharged one's own (0x0017C6B0, 0x00266208).
+// "ffbsii". The last two say on which side it is hot; the door's actions switch the haze on and off.
 void CDoorLifeComponent::set_scenario_params(MemoryStream& given) {
     constexpr float kNearest = 200.0f;               // at 0x006C573C
     CItemLifeComponent::set_scenario_params(given);
@@ -68,7 +154,17 @@ void CDoorLifeComponent::set_scenario_params(MemoryStream& given) {
     given.read(&m_left_glow, sizeof m_left_glow), given.read(&m_right_glow, sizeof m_right_glow);
     if (0 <= least) m_least_open = least;
     if (0 <= beyond) m_closes_beyond = beyond < kNearest ? kNearest : beyond;
+    if (m_overcharged)
+        for (const char* const its : {"actors/props/door/fx/door_open_overcharge.bcptl", "actors/props/door/fx/door_open_overcharge_activ.bcptl"}) shared_effects().make_ahead(StringId(its), 1, false);
     m_shield = EntityHandle(shield[0] ? game_entities().find(StringId(shield), EntityLists::kAsScripts) : nullptr);
+    auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX));
+    if (!effects || (m_left_glow == 0 && m_right_glow == 0)) return;
+    static const StringId kShut("areafx"), kOpened("areaopenfx");
+    const Vector3 mirrored{-1, 1, 1};
+    HeldEffect* const shut = effects->hold(kShut, StringId("actors/props/door/fx/doorchargecharge_heatfx.bcptl"), entity->place.place());
+    if (shut && m_left_glow == 0) shut->m_object.set_scale(mirrored);
+    HeldEffect* const opened = effects->hold(kOpened, StringId("actors/props/door/fx/doorchargecharge_heatopenfx.bcptl"), entity->place.place());
+    if (opened && m_left_glow != 0) opened->m_object.set_scale(mirrored);
 }
 
 // What opens it from the left and from the right, and once a charged shot has opened it.
@@ -85,7 +181,9 @@ void CDoorLifeComponent::pre_begin_play() {
     CItemLifeComponent::pre_begin_play();
     m_was_opened = StringId((std::string("entity_") + entity->name.c_str() + "_open").c_str());
     m_was_broken = StringId((std::string("entity_") + entity->name.c_str() + "_dead").c_str());
+    m_colors = kUsual;
     want(State::kClosed);
+    light_up(resting_light(), 0);
 }
 
 void CDoorLifeComponent::begin_play() {
@@ -134,12 +232,12 @@ void CDoorLifeComponent::player_is_reset(Blackboard& kept) {
     bool was_opened = false;
     if (!kept.get(section_of_level(), m_was_opened, &was_opened) || !was_opened) return;
     forget_charge();
-    if (!m_overcharged) return;
+    if (!m_overcharged) return light_up(resting_light(), 0);
     start_action(*entity, kOpened);
     want(State::kOpen);
+    light_up(0, 0);
 }
 
-// Left out: its colors (0x0032E0B0, and what follows it here).
 void CDoorLifeComponent::step(float delta) {
     CItemLifeComponent::step(delta);
     m_steps_state = true;                                    // @ 0x006A6EB0
@@ -150,6 +248,8 @@ void CDoorLifeComponent::step(float delta) {
         change();
     }
     m_steps_state = false;
+    step_light(delta);
+    step_flash(delta);
 }
 
 void CDoorLifeComponent::want(State state) {
@@ -164,7 +264,14 @@ void CDoorLifeComponent::burns_shut() const {
 void CDoorLifeComponent::change() {
     if (m_wanted != State::kNone && m_wanted != m_state) {
         if (m_state != State::kNone) end_sound_of(*entity, m_state == State::kOpen ? fire_when_open() : fire_when_shut(), 0.5f);   // @ 0x0032C3EC, 0x0032C204
-        if (m_state == State::kLocked) m_unlocks_in = -1.0f;  // Left out: its color. @ 0x0032C270
+        if (m_state == State::kLocked) {                      // @ 0x0032C270
+            m_is_red = m_pales = false;
+            show_colors(kUsual);
+            light_up(resting_light(), m_light_speed);
+            m_flash = kLocked, m_flash_left = 0;
+            m_unlocks_in = -1.0f;
+            m_colors = kUsual;
+        }
         m_state = m_wanted;
         m_state == State::kOpen ? open_starts() : m_state == State::kLocked ? locked_starts() : closed_starts();
     }
@@ -177,7 +284,7 @@ void CDoorLifeComponent::open_starts() {
     // One that is closing opens from as far as it is.
     start_action(*entity, m_overcharged ? kOpenBroken : kOpen, plays_action(*entity, kClose) ? kKeepsPlace | kMirrors : 0);
     if (has_fire()) sound_of(*entity, fire_when_open(), {.volume = 1, .near = 500, .far = 1400, .pitch = 1.4f, .loops = true});
-    const bool for_charge = (m_opens_from_left | m_opens_from_right) & kChargeBeam;
+    const bool for_charge = wants_charge();
     if (g_game) g_game->m_board.set(section_of_level(), m_was_opened, true);
     if (g_game && for_charge) g_game->m_board.set(section_of_level(), m_was_broken, true);
     if (g_minimap) g_minimap->door_opens(m_middle, for_charge, m_overcharged);
@@ -190,21 +297,33 @@ void CDoorLifeComponent::closed_starts() {
     burns_shut();
 }
 
-// Left out: its color.
 void CDoorLifeComponent::locked_starts() {
-    m_locks_after_her = false;
+    m_locks_after_her = m_is_red = false;
     m_unlocks_in = -1.0f;
-    if (plays_action(*entity, kClose) || plays_action(*entity, kClosed)) return;
-    start_action(*entity, kClose);
-    burns_shut();
-    if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
+    if (!plays_action(*entity, kClose) && !plays_action(*entity, kClosed)) {
+        start_action(*entity, kClose);
+        burns_shut();
+        if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
+    }
+    if (cutscene_is_playing()) return;               // then its step does it, at once
+    m_is_red = true;
+    change_colors(kLocked, 0.15f);
+    m_colors = kLocked;
 }
 
-// Left out: its color, which fades as it unlocks.
 void CDoorLifeComponent::locked_step(float delta) {
+    constexpr float kPales = 0x1.83127p-2f;              // 0.378
+    if (!m_is_red) {
+        m_is_red = true;
+        show_colors(kLocked);
+        m_colors = kLocked;
+    }
     if (!(m_unlocks_in > 0)) return;
     m_unlocks_in = canonical(m_unlocks_in - delta);
-    if (m_unlocks_in <= 0) want(State::kClosed);
+    if (m_unlocks_in <= 0) return want(State::kClosed);
+    if (m_unlocks_in > kPales || m_pales || !model()) return;
+    change_colors(kUsual, kPales);
+    m_pales = true;
 }
 
 bool CDoorLifeComponent::measure(Vector2& apart, Vector2& within) const {
@@ -223,9 +342,18 @@ bool CDoorLifeComponent::measure(Vector2& apart, Vector2& within) const {
     return true;
 }
 
-// Left out: the color of an overcharged one.
 void CDoorLifeComponent::open_step(float delta) {
-    if (m_overcharged) return;
+    constexpr float kLightStays = 0.3f;
+    if (m_overcharged) {
+        if (!m_was_seen_open) {
+            m_was_seen_open = plays_action(*entity, kOpened);
+            return;
+        }
+        const bool was_lit = m_open_for < kLightStays;
+        m_open_for = canonical(m_open_for + delta);
+        if (was_lit && m_open_for >= kLightStays) light_up(0, m_light_speed);
+        return;
+    }
     m_open_for = canonical(m_open_for + delta);
     Vector2 apart, within;
     if (!measure(apart, within)) return;
@@ -250,7 +378,7 @@ bool CDoorLifeComponent::close() {
 
 bool CDoorLifeComponent::lock(bool at_once) {
     if (m_state == State::kLocked) {
-        if (m_unlocks_in > 0) m_unlocks_in = -1.0f;
+        if (m_unlocks_in > 0) m_unlocks_in = -1.0f, m_is_red = false;
         return false;
     }
     if (m_state == State::kOpen && !at_once && !can_be_closed_safely()) m_locks_after_her = true;
@@ -264,25 +392,32 @@ bool CDoorLifeComponent::unlock() {
     m_locks_after_her = false;
     if (m_state != State::kLocked) return false;
     m_unlocks_in = 0.6f;
+    if (model()) change_colors(kWhite, 0x1.ae147cp-3f), m_colors = kUsual;   // 0.21
     return true;
 }
 
-// Left out: the byte at the game object's +0xC61, with which nothing opens, and the flash of a door that stays shut.
+// Left out: the byte at the game object's +0xC61, with which nothing opens.
 HitResult CDoorLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt || m_not_hurt_for > 0 || !enabled()) return HitResult::kNothing;
     const CEntity* const shield = m_shield.get();
     const bool is_covered = shield && !(0 <= shield->seconds_left && !(hit.m_kinds & kPowerBomb));   // one that is going has seconds left
     if (!is_covered && is_open_to(hit)) return breaks(hit) ? HitResult::kHurt : HitResult::kOpens;
     withstood(hit);
+    HitResult answer = HitResult::kNoHarm;
     if (hit.m_contact.m_says & Contact::kToward) {
         const float toward = canonical(hit.m_contact.m_toward.x);
         if ((toward > 0 && hit.m_kinds & m_later_from_left) || (toward < 0 && hit.m_kinds & m_later_from_right)) {
             static const StringId kFails("props/doorchargecharge/door_fail.wav"), kLimit("DOOR_FAIL");
+            light_up(0.5f, m_light_speed);
             begin_sound_at({.file = kFails, .limited_as = kLimit, .volume = 0.5f, .pitch = 1.4f}, m_middle, 500, 2000);
-            return HitResult::kOpensLater;
+            answer = HitResult::kOpensLater;
+        }
+        if (m_state == State::kLocked) {
+            if (model()) m_flash = kFlash, show_colors(kFlash);
+            m_flash_left = 0.6f;
         }
     }
-    return HitResult::kNoHarm;
+    return answer;
 }
 
 bool CDoorLifeComponent::is_open_to(const Hit& hit) const {
@@ -309,10 +444,11 @@ bool CDoorLifeComponent::is_open_to(const Hit& hit) const {
     return !items || items->amount(kMeleeCharge) > 0;
 }
 
-// True when a rule that it was given has it go like other things; the original answers 8 where this is false. Left out: its color.
+// True when a rule that it was given has it go like other things; the original answers 8 where this is false.
 bool CDoorLifeComponent::breaks(Hit& hit) {
     if (CItemLifeComponent::breaks(hit)) return true;
     want(State::kOpen);
+    light_up(1.0f, m_light_speed);
     return false;
 }
 

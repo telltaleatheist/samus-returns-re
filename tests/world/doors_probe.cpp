@@ -10,25 +10,37 @@
 #include <string>
 #include <vector>
 
+#include "lauxlib.h"
+#include "lua.h"
+
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
 #include "game/base/named_values.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/scene_layers.h"
+#include "game/graphics/shared_effects.h"
+#include "game/lua/script_garbage.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/character_movement.h"
 #include "game/world/collision_component.h"
+#include "game/world/cutscene.h"
 #include "game/world/door_life.h"
 #include "game/world/entity.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "sounds_noted.h"
 
 using namespace msr;
@@ -43,6 +55,8 @@ bool takes_out;                                  // and whether it has "Disable 
 
 float number(uint32_t bits) { return std::bit_cast<float>(bits); }
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
+
+HeldEffect* last_taken[2];                       // for a shut door and for an open one
 
 struct Player : CCharacterMovement {
     Collider hers;
@@ -75,9 +89,17 @@ class Door {
         m_player.ways[size_t(Way::kMovement)] = &m_moves, m_moves.entity = &m_player;
         m_part.entity = &m_entity, m_part.settings = &m_settings;
         m_entity.ways[size_t(Way::kAudio)] = &m_sounds;
+        m_effects.entity = &m_entity, m_entity.ways[size_t(Way::kFX)] = &m_effects;
+        auto* const object = new ModelObject;
+        Material& glows = object->m_materials.emplace_back();
+        m_of.name = "MP_FlowAdditiveAlphaClipMtl00_01";
+        glows.m_from = &m_of;
+        for (int which = 0; which < 3; ++which) glows.m_mix[which] = m_of.colors.mix[which];
+        m_held.m_object.m_item->m_drawn = object, m_held.m_object.m_shown = true;
+        m_model.m_held = &m_held, m_entity.ways[size_t(Way::kModelUpdater)] = &m_model;
         plays.clear();
     }
-    ~Door() { game_entities().m_player = {}, game_entities().m_idle.remove(m_shield.name); }
+    ~Door() { g_cutscenes.end(), game_entities().m_player = {}, game_entities().m_idle.remove(m_shield.name); }
 
     void obey(const std::string& what, Words& given) {
         static const StringId kOpened("entity_Door001_open");
@@ -106,6 +128,18 @@ class Door {
             m_moves.m_usual = how & 2 ? &m_moves.hers : nullptr;
             m_player.ways[size_t(Way::kInventory)] = how & 4 ? &m_items : nullptr;
             m_items.set(StringId("ITEM_WEAPON_CHARGE_BEAM"), how & 8 ? 1.0f : 0.0f);
+            if (cutscene_is_playing() != bool(how & 16)) {
+                g_cutscenes.end();
+                game_entities().m_player = {};
+                if (how & 16) g_cutscenes.start([](const String&, Take&) { return true; }), g_cutscenes.launch(String("one"));
+                game_entities().m_player = EntityHandle(how & 1 ? &m_player : nullptr);
+            }
+        } else if (what == "looks") {                // the colors that it has now, and none changes
+            for (uint32_t which = 0; which < 3; ++which) {
+                float color[4];
+                for (float& each : color) each = given.real();
+                m_held.m_object.m_item->set_mix_color(0, which, color);
+            }
         } else if (what == "level" || what == "sides") {
             MemoryStream stream;
             const auto write_text = [&stream, &given] {
@@ -123,6 +157,11 @@ class Door {
                 }
                 stream.move_to(0);
                 m_part.set_scenario_params(stream);
+                for (const char* const name : {"areafx", "areaopenfx"})
+                    if (const HeldEffect* const its = m_effects.effect(StringId(name)); its && its == last_taken[name[4] == 'o']) {
+                        const Vector3 at = its->m_object.m_place.place(), size = its->m_object.m_place.scale();
+                        std::printf("holds %s %x %x %x size %x %x %x\n", name, bits(at.x), bits(at.y), bits(at.z), bits(size.x), bits(size.y), bits(size.z));
+                    }
             } else {
                 for (int i = 0; i < 4; ++i) write_text();
                 stream.move_to(0);
@@ -163,6 +202,18 @@ class Door {
         std::printf("door %x %x %d %d %d %x %d %x %x %x %x %x %x %x %x %x %x %x %d %x %s\n", bits(p.m_least_open), bits(p.m_closes_beyond), p.m_overcharged, p.m_shield.get() != nullptr, int(p.state()),
                     int(p.m_wanted), p.m_steps_state, bits(p.m_open_for), p.m_opens_from_left, p.m_opens_from_right, p.m_later_from_left, p.m_later_from_right, p.m_open_to, bits(p.m_middle.x),
                     bits(p.m_middle.y), bits(p.m_size.x), bits(p.m_size.y), bits(p.m_unlocks_in), p.m_locks_after_her, bits(m_entity.drift_factor), plays.empty() ? "-" : plays.c_str());
+        std::printf("light %d %d %x %x %x %d %x", p.m_pales, p.m_was_seen_open, bits(p.m_light_speed), bits(p.m_light_waits), bits(p.m_light), p.m_is_red, bits(p.m_flash_left));
+        for (const auto* const colors : {&p.m_flash, &p.m_colors})
+            for (const auto& each : colors->of)
+                for (const float number : each) std::printf(" %x", bits(number));
+        const DrawnModel& drawn = *m_held.m_object.m_item;
+        for (const float* const each : drawn.model()->m_materials[0].m_mix)
+            for (int i = 0; i < 4; ++i) std::printf(" %x", bits(each[i]));
+        for (uint32_t i = 0; i < 3 * drawn.m_change_count; ++i) {      // by the color's number
+            const MixChange& each = drawn.m_changes[i % drawn.m_change_count];
+            if (each.m_which == i / drawn.m_change_count) std::printf(" change %u %x %x %x %x %x", each.m_which, bits(each.m_to[0]), bits(each.m_to[1]), bits(each.m_to[2]), bits(each.m_to[3]), bits(each.m_seconds));
+        }
+        std::puts("");
     }
 
  private:
@@ -171,7 +222,11 @@ class Door {
     CCollisionComponent m_colliders;
     Player m_moves;
     CInventoryComponent m_items;
+    CModelUpdaterComponent& m_model = *new CModelUpdaterComponent;
+    HeldModel& m_held = *new HeldModel;
+    resource::ModelMaterial& m_of = *new resource::ModelMaterial{};
     SoundsNoted m_sounds;
+    CFXComponent& m_effects = *new CFXComponent;
     CDoorLifeComponent m_part;
     ScenarioEntities& m_scenario = *static_cast<ScenarioEntities*>(std::calloc(1, 0x4000));   // which it doesn't look at
     CEntity &m_entity = *new CEntity, &m_player = *new CEntity, &m_bomb = *new CEntity, &m_shield = *new CEntity;
@@ -238,6 +293,34 @@ class Colliders {
 
 }  // namespace
 
+// In place of src/game/graphics/shared_effects.cpp, whose effects need a renderer.
+namespace msr::game {
+EffectPool::~EffectPool() = default;
+SharedEffects::~SharedEffects() = default;
+void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) { std::printf("ahead %s %u %d\n", name.c_str(), count, more); }
+void SharedEffects::drop(const StringId&) {}
+void SharedEffects::step() {}
+void SharedEffects::end_all() {}
+HeldEffect* SharedEffects::fire(const StringId&, const Vector3&, const Vector3&, float, const Vector3&) { return nullptr; }
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKind kind) {
+    std::printf("takes %s %d %d\n", name.c_str(), made_ahead, int(kind));
+    HeldEffect* const its = new HeldEffect;
+    its->m_marks = kNoPass;
+    return last_taken[std::string(name.c_str()).find("open") != std::string::npos] = its;
+}
+HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
+HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
+void SharedEffects::let_fly(HeldEffect*) {}
+void SharedEffects::give_back(HeldEffect*) {}
+void SharedEffects::begin(HeldEffect*) {}
+void tint(HeldEffect*, const float (&)[4]) {}
+SharedEffects& shared_effects() {
+    static SharedEffects effects;
+    return effects;
+}
+void end_shared_effects() {}
+}  // namespace msr::game
+
 // In place of the game's, which would need an animation.
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "Modify Collider State" ? says_now : std::string(tag) == "Freeze In Frame" ? in_frame : nullptr; }
 bool msr::game::action_has(const CEntity&, const char* tag) { return takes_out && std::string(tag) == "Disable Colliders"; }
@@ -250,6 +333,7 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 int main() {
     build_classes();
     listen_to_sounds();
+    lua::g_state = luaL_newstate();                  // without scripts, so nobody hears of a cutscene
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     new (&g_game->m_board) Blackboard;

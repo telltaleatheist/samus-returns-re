@@ -34,6 +34,8 @@ void next(const char* attack) {
     did.clear();
     press({});
     zeta().ai->m_forced_attack = StringId(attack);
+    // As if it had just come to that surface: after enough attacks there, or four seconds without one, it would leave it first.
+    zeta().ai->m_attacks_here = 0, zeta().ai->m_since_attack_here = 0;
     life_of(her())->set_life(599, false);
 }
 void stands_before(const Zeta& it, float far) { stands_at(her(), it.at().x + it.moves->look.x * far, 3950); }

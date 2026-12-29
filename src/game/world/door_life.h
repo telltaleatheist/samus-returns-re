@@ -10,6 +10,8 @@
 
 namespace msr::game {
 
+struct DrawnModel;
+
 // vtable 0x006D1700
 class CDoorLifeComponent : public CItemLifeComponent {
  public:
@@ -20,7 +22,7 @@ class CDoorLifeComponent : public CItemLifeComponent {
 
     enum class State : int32_t { kOpen = 1, kClosed = 2, kLocked = 3, kNone = 4 };
 
-    CDoorLifeComponent() = default;                                  // @ 0x0032FA54
+    CDoorLifeComponent();                                            // @ 0x0032FA54
 
     void set_scenario_params(MemoryStream& given) override;          // what its level says. @ 0x0032D684
     void pre_begin_play() override;                                  // it is closed. @ 0x0032C454
@@ -41,6 +43,11 @@ class CDoorLifeComponent : public CItemLifeComponent {
 
     State state() const { return m_state; }
 
+    // The three colors of the material that glows.
+    struct Colors {
+        float of[3][4];
+    };
+
     float m_least_open = 5.0f;                       // +0xC8, seconds
     float m_closes_beyond = 2000.0f;                 // +0xCC, how far she is then
     bool m_overcharged = false;                      // +0xD0, once open it stays open
@@ -51,19 +58,26 @@ class CDoorLifeComponent : public CItemLifeComponent {
     // +0x111 not kept, 111 bytes: a switch that nothing sets, and the states
     float m_open_for = 0;                            // +0x180, seconds
     float m_unlocks_in = -1.0f;                      // +0x184, seconds, for one that is locked; 0 or less: it stays locked
-    // +0x188 not kept, 16 bytes: of its color
+    bool m_pales = false;                            // +0x188, unlocked, it is on its way back to its usual colors
+    bool m_was_seen_open = false;                    // +0x189, an overcharged one: its light goes 0.3 seconds later
+    float m_light_speed = 0.65f;                     // +0x18C
+    float m_light_waits = 0;                         // +0x190, above 0: the light is on its way, and is looked at in each step
+    float m_light = 0;                               // +0x194, what it was told last: 0 none, 0.5 as it rests, 1 as it opens
     uint32_t m_opens_from_left = 0;                  // +0x198, a DamageSource for each
     uint32_t m_opens_from_right = 0;                 // +0x19C
     uint32_t m_later_from_left = 0;                  // +0x1A0, once a charged shot has opened it
     uint32_t m_later_from_right = 0;                 // +0x1A4
-    int32_t m_left_glow = 0;                         // +0x1A8, what stands before its left side; 1: a charged shot's fire, which is heard
+    int32_t m_left_glow = 0;                         // +0x1A8, not 0: a hot haze comes from its left side; 1: a fire is heard too
     int32_t m_right_glow = 0;                        // +0x1AC
     StringId m_was_opened;                           // +0x1B0, the name of that on the blackboard
     StringId m_was_broken;                           // +0x1B4, the same for the map: that a charged shot opened it
     Vector3 m_middle{0, 0, 0};                       // +0x1B8
     Vector2 m_size{0, 0};                            // +0x1C4
     bool m_locks_after_her = false;                  // +0x1CC, once she is out of it
-    // +0x1CD not kept, 119 bytes: of its colors
+    bool m_is_red = false;                           // +0x1CD, locked, it has the colors for that
+    float m_flash_left = 0;                          // +0x1D0, seconds, of a locked one that was hit
+    Colors m_flash;                                  // +0x1D4, what it flashes with now
+    Colors m_colors;                                 // +0x204, at full light
     State m_state = State::kNone;                    // ours alone: in the original the machine's
 
  private:
@@ -81,6 +95,14 @@ class CDoorLifeComponent : public CItemLifeComponent {
     void closed_starts();                                            // @ 0x0032C73C
     void locked_starts();                                            // @ 0x0032C7E0
     void locked_step(float delta);                                   // @ 0x0032CF70
+    DrawnModel* model() const;
+    void show_colors(const Colors& colors) const;                    // at once
+    void change_colors(const Colors& colors, float seconds) const;
+    bool wants_charge() const;                                       // from either side
+    float resting_light() const { return wants_charge() ? 0.0f : 0.5f; }
+    void light_up(float light, float speed);                         // the lower the speed the sooner; 0: at once. @ 0x0032DB00
+    void step_light(float delta);                                    // @ 0x0032E0B0
+    void step_flash(float delta);                                    // in 0x0032F204
     void forget_charge();                                            // inline at 0x0032DE38 and 0x0032C998
     // How far the player is from it, and how far she may be to be in it. False without her. Inline at 0x0032D110 and 0x005B01F8
     bool measure(Vector2& apart, Vector2& within) const;

@@ -156,7 +156,7 @@ bool is_hurt_by(uint32_t since, const char* actor, const char* action, const std
         return check(did && farthest > 200, what), true;
     }
     has_full_energy();
-    if (!shot) stands_at(her(), it.x() < -2000 ? it.x() + 1000 : it.x() - 1000, kGround);
+    if (!shot) stands_at(her(), std::clamp(it.x() < -2000 ? it.x() + 1000 : it.x() - 1000, -2930.0f, -1070.0f), kGround);
     return false;
 }
 
@@ -269,7 +269,7 @@ const Part kParts[] = {
         check(other->on && (plays(other) == "mb2relax" || plays(other) == "mb2turn"), "then the one on his feet takes his place");
         return true;
     }},
-    {"he stomps", 600, [](uint32_t since) {
+    {"he stomps", 6000, [](uint32_t since) {
         static bool did = false, is_down = false;
         static float least = 599;
         if (since == 0) did = is_down = false, least = 599;

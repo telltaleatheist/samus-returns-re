@@ -275,6 +275,15 @@ void CFXComponent::show_there(const StringId& name, const StringId& path, const 
     let_emit(*its, true);
 }
 
+HeldEffect* CFXComponent::hold(const StringId& name, const StringId& path, const Vector3& at) {
+    HeldEffect* const its = make(path, false, 0);
+    if (!its) return nullptr;
+    its->set_place(at);
+    let_emit(*its, false);
+    keep(*its, name, nullptr, false);
+    return its;
+}
+
 void CFXComponent::play_to_end(const StringId& name) {
     HeldEffect* const its = effect(name);
     if (!its || its->m_marks >> 24 != HeldEffect::kOfParticles >> 24) return;
