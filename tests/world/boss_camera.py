@@ -4,10 +4,13 @@
 Samus and a drawn boss go through drawn regions and through those of the first level on the player's cartridge; the boss dies now and then, and lives again. After each step all that
 the controller has is compared bit by bit, with the shaking that it asks for.
 
+"fall": Samus lands far below, while the camera that has only just begun still shows a Gamma up in its cave, in a region of Area 3: it says how long she is out of the picture.
+
 The music that goes with the fight is asked for by the original too (0x57A988), and the game is told which boss it is (0x26DAE0); given is what music goes on.
 
 Given: where the two are and how large they are, Samus's speed, whether she is the ball, whether the boss has a boss's AI, and its action's tag (0x1ED38C). How much around the boss is
-to be seen is the original's too (0x5BAA4C, 0x5C1C54), and so is that its arena has a floor and a ceiling (0x5BA564, 0x5ABCA8), whose places are given. Without a player or a level the original reads through null. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+to be seen is the original's too (0x5BAA4C, 0x5C1C54, a Gamma's 0x5C1EA4), and so is that its arena has a floor and a ceiling (0x5BA564, 0x5ABCA8), whose places are given. Without a player or a level the original reads through null. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import math
 import os
 from pathlib import Path
 import random
@@ -22,6 +25,7 @@ S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 STATICS = {0x78E388: (0.5, 0.25, 1), 0x78E3D0: (-1, 0, 0), 0x78E3C4: (1, 0, 0), 0x78E394: (0, 0, 0), 0x78E3E8: (0, 0, -1), 0x78E3DC: (0, 0, 1), 0x78E438: (0, 1, 0)}
 FLOATS = ("x", "y", "z", "vy", "wide", "tall", "lifted", "bx", "by", "bz", "bwide", "btall", "blifted", "boxx", "boxy", "delta", "nearest", "farthest", "cx", "cy", "cz", "ax", "ay", "floor", "ceiling")
 WHOLE = ("ball", "moves", "state", "ai", "watched", "tag", "level camera", "enabled", "jumps", "has floor", "has ceiling", "what", "kind", "music")
+GAMMA = 3                                              # of "ai", beside none of a boss, one and none at all: a Gamma's
 KINDS = (b"queen", b"gammaevolved", b"zeta", b"omega")
 now, asked = {}, []
 
@@ -107,7 +111,9 @@ class Original(boundary.Original):
             guest.put(at[name] + 0x18, given[name])
             guest.put(at["ai"] + where, at[name] if given["has " + name] else 0)
         uc.mem_write(at["life"] + 0x51, bytes([given["state"]]))
-        guest.put(at["settings"] + 0x1E0, given["boxx"], given["boxy"], 0)
+        guest.put(at["settings"], 0x6DB1EC if given["ai"] == GAMMA else 0x6DB100)
+        for where in (0x1E0, 0x2C8):                   # an Alpha's and a Gamma's
+            guest.put(at["settings"] + where, given["boxx"], given["boxy"], 0)
         guest.put(at["shown"] + 0x50, given["nearest"], given["farthest"])
         guest.put(c + 0x90, self.shown if given["level camera"] else 0)
         uc.mem_write(c + 8, bytes([given["enabled"]]))
@@ -147,6 +153,16 @@ NAMES = ["time", *(f"{a}.{b}" for a in ("now", "wanted") for b in "px py pz dx d
          "left", "right", "below", "above", "nears", "nears less", "goes", "goes less", "share", "region", "held", "region changed", "change waits", "holds x", "holds y", "dead", "over"]
 
 
+def alike(original, i, numbers, whole):
+    given = {name: bits(numbers[name]) for name in FLOATS} | {name: int(whole[name]) for name in WHOLE}
+    print("step", *(f"{given[name]:08x}" for name in FLOATS), *(given[name] for name in WHOLE), file=ours.stdin, flush=True)
+    wanted, got = original.step(given).split(), ours.stdout.readline().split()
+    if wanted != got:
+        different = [f"{name}: {w} {g}" for name, w, g in zip(NAMES, wanted, got) if w != g]
+        raise SystemExit(f"step {i} differs, the original's first: {different[:12]} {wanted[82:]} {got[82:]} ({len(wanted)}, {len(got)}, {len(NAMES)}), {whole}")
+    return wanted
+
+
 def walk(rng, file, regions, steps, seen):
     original = Original(file)
     print("regions", file.hex(), file=ours.stdin)
@@ -160,7 +176,7 @@ def walk(rng, file, regions, steps, seen):
     ends = {"floor": place[1] + rng.uniform(-900, 0), "ceiling": place[1] + rng.uniform(0, 900)}
     has_ends = {"has " + name: rng.random() < 0.4 for name in ends}
     kind = rng.randrange(len(KINDS))
-    ball, ai, shown, watched = 0, rng.choice((1, 1, 1, 0, 2)), 1, 1
+    ball, ai, shown, watched = 0, rng.choice((1, 1, GAMMA, 0, 2)), 1, 1
     for i in range(steps):
         left -= 1
         if left < 0:
@@ -179,15 +195,10 @@ def walk(rng, file, regions, steps, seen):
                                cy=place[1] + rng.uniform(-200, 200), cz=rng.choice((1665.8, 1200, 499, 2999, 15000)), ax=rng.choice((0, 0, 0.2)), ay=rng.choice((0, 0, -0.2))) | ends
         whole = dict(ball=ball, moves=rng.random() < 0.97, state=2 if dead else 1, ai=ai, watched=watched and rng.random() < 0.98, tag=rng.random() < 0.3, enabled=rng.random() < 0.97, jumps=rng.random() < 0.03,
                      what=1 if i == 0 else rng.choice((1, 2, 3, 4, 5)) if rng.random() < 0.05 else 0) | has_ends | {"level camera": shown and rng.random() < 0.98, "kind": kind, "music": rng.choice((1, 3))}
-        given = {name: bits(numbers[name]) for name in FLOATS} | {name: int(whole[name]) for name in WHOLE}
-        print("step", *(f"{given[name]:08x}" for name in FLOATS), *(given[name] for name in WHOLE), file=ours.stdin, flush=True)
-        wanted, got = original.step(given).split(), ours.stdout.readline().split()
-        if wanted != got:
-            different = [f"{name}: {w} {g}" for name, w, g in zip(NAMES, wanted, got) if w != g]
-            raise SystemExit(f"step {i} differs, the original's first: {different[:12]} {wanted[82:]} {got[82:]} ({len(wanted)}, {len(got)}, {len(NAMES)}), {whole}")
+        wanted = alike(original, i, numbers, whole)
         has = dict(zip(NAMES, wanted))
         value = lambda name: boundary.struct.unpack("<f", bytes.fromhex(has[name])[::-1])[0]  # noqa: E731
-        for name, is_so in (("a dead one", has["dead"] == "1"), ("shakes", "shakes" in wanted), ("stops shaking", "stops" in wanted), ("over", has["over"] == "1"), ("a fight's music", "asks 3" in " ".join(wanted)), ("calm again", "asks 1" in " ".join(wanted)), ("the ball", ball), ("no boss's AI", ai != 1),
+        for name, is_so in (("a dead one", has["dead"] == "1"), ("shakes", "shakes" in wanted), ("stops shaking", "stops" in wanted), ("over", has["over"] == "1"), ("a fight's music", "asks 3" in " ".join(wanted)), ("calm again", "asks 1" in " ".join(wanted)), ("the ball", ball), ("no boss's AI", ai in (0, 2)), ("a Gamma", ai == GAMMA),
                             ("as near as it gets", has["wants distance"] == f"{bits(nearest):08x}"), ("as far as it gets", has["wants distance"] == f"{bits(farthest):08x}"),
                             ("a region beside her", value("left") < 250 or value("right") < 250), ("slower", 0 < value("goes") < value("goes less") * 2), ("jumps", whole["jumps"]), ("down to its floor", has_ends["has floor"] and has["least.y"] == f"{bits(ends['floor']):08x}"),
                             ("up to its ceiling", has_ends["has ceiling"] and has["most.y"] == f"{bits(ends['ceiling']):08x}"),
@@ -206,13 +217,45 @@ def drawn(rng):
 
 def real(rng):
     steps, seen = 0, {}
-    for data in boundary.files_of_first_level():
+    for data in boundary.camera_files():
         regions = boundary.regions_in(data)
         for _ in range(12):
             steps += walk(rng, data, regions, 200, seen)
     return boundary.said(steps, seen)
 
 
+def fall(_):
+    """As a made-up player fell on the way through Area 3, by round numbers: up to 3212, the floor is at 2627."""
+    region = "collision_camera_027"
+    data, = (each for each in boundary.camera_files("s036") if region.encode() in each)
+    original = Original(data)
+    print("regions", data.hex(), file=ours.stdin)
+    x, y, up, landed, seen = -590, 3142, 790, None, None
+    own = dict(z=0, wide=80, tall=190, lifted=-32, bx=-3.3, by=3182, bz=0, bwide=360, btall=80, blifted=0, boxx=400, boxy=400, delta=1 / 30, nearest=1665.81, farthest=2250, cx=-827, cy=3134.6, cz=1665.8,
+               ax=0, ay=0, floor=0, ceiling=3600)
+    whole = dict.fromkeys(WHOLE, 0) | {"moves": 1, "state": 1, "ai": GAMMA, "watched": 1, "level camera": 1, "enabled": 1, "has ceiling": 1, "kind": 1, "music": 3}
+    out, pace = 0, 1
+    for i in range(120):
+        pace += (10 - pace) * 0.1                                     # how fast the camera's part has it go, as in play: it was given the camera just now
+        guest.put(at["part"] + 0xE8, bits(pace))
+        print(f"interp {bits(pace):08x}", file=ours.stdin)
+        has = dict(zip(NAMES, alike(original, i, own | dict(x=x, y=y, vy=up), whole | {"what": i == 0})))
+        eye_y, eye_z = (boundary.struct.unpack(">f", bytes.fromhex(has["now." + each]))[0] for each in ("py", "pz"))
+        low = eye_y - eye_z * 0.6 * math.tan(math.radians(22.5))      # the picture's lower edge
+        feet = y - 84.656
+        out += feet + 158 < low
+        if landed is None and y == 2627:
+            landed = i
+        elif landed is None:
+            up = max(up - 3700 / 30, -1862)
+            x, y = x + 20, max(y + up / 30, 2627)
+        if landed is not None and seen is None and feet >= low:
+            seen = i
+    if not out or seen is None:
+        raise SystemExit(f"she is never out of the picture, or never back: {out} {seen}")
+    return f"120 steps want what the original's do: she lands in step {landed}, is wholly out of the picture for {out} steps, and is wholly in it {seen - landed} after she landed"
+
+
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    print({"drawn": drawn, "real": real}[sys.argv[1]](random.Random("boss " + sys.argv[1])))
+    print({"drawn": drawn, "real": real, "fall": fall}[sys.argv[1]](random.Random("boss " + sys.argv[1])))

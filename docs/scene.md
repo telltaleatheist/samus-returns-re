@@ -156,9 +156,10 @@ played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnim
 
 BOSS (`boss_camera.cpp`, class 0x78E368) has the camera in a fight ([alpha.md](alpha.md)), from the locked doors until the fight is given up or its boss is dead and its action no longer has the tag "Ignore Boss Camera Finished" (0x2D2A84): for the first Metroid that is well before it is gone.
 
-- **What it shows** (0x2D3884) is a box around Samus and the boss: 250 to each side of her, or up to the camera's next region, 200 above and 100 below; and what the boss's settings say of it, at least 100 around it (0x5BAA4C, 0x5C1C54). It looks at the middle of the box, but stays in its region as any does.
+- **What it shows** (0x2D3884) is a box around Samus and the boss: 250 to each side of her, or up to the camera's next region, 200 above and 100 below; and what the boss's settings say of it, at least 100 around it (0x5BAA4C, 0x5C1C54, and 0x5C1EA4 for a Gamma). It looks at the middle of the box, but stays in its region as any does.
 - **How far away:** as far as the box needs, between the level's camera's "MinExtraZDist" and "MaxExtraZDist". As far as it gets it is Samus's part of the box that stays in view, not the boss.
 - **It goes there** by the square of the distance, slowly at first and then faster with each step (0x2D36A8).
+- **She can land below the picture.** When the fight begins while she is high up in a jump, the camera has only just begun to go, and doesn't come after her as fast as she falls. In the cave of `Gamma_007` in Area 3 she fell some 580 and was out of the picture for 2 steps. The original does the same: it was given the places of 80 steps of that very jump, from a game that was played, and its camera went bit by bit as ours did. `boss_camera_fall` has a fall like it: 4 steps out of the picture, and wholly in it 26 steps after she lands, if she stays where she is.
 - **When the boss dies** the preset "METROID_KNOCK_BACK" shakes the camera, and it goes up to the boss, slower and slower.
 
 - **An arena can have a floor and a ceiling** for it, landmarks that the boss's script names (`AddBossCameraFloorLandmark` 0x2E8D20, `AddBossCameraCeilingLandmark` 0x2E8E60): the box reaches at least that far. Two Metroids of Area 1 have a floor.

@@ -141,6 +141,7 @@ program("metroid_camera_real", **METROID, arguments=["real"], needs=["MSR_CODE_B
 BOSS_CAMERA = dict(target="boss_camera_probe", script="tests/world/boss_camera.py")
 program("boss_camera", **BOSS_CAMERA, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py"])
 program("boss_camera_real", **BOSS_CAMERA, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
+program("boss_camera_fall", **BOSS_CAMERA, arguments=["fall"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
 program("melee_camera", target="melee_camera_probe", script="tests/world/melee_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 program("dna", target="dna_probe", script="tests/world/dna.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")

@@ -8339,11 +8339,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D2D6C	48			660	bosses	high	file 660: between 002D2D50 and 002D2D9C	src/game/camera/boss_camera.cpp CBossCameraCtrl::look_for	boss_camera boss_camera_real	
 002D2D9C	312	20		660	bosses	high	class 0078E368: vtable	src/game/camera/boss_camera.cpp CBossCameraCtrl::came	boss_camera boss_camera_real	
 002D2ED4	208	24		660	bosses	high	class 0078E368: vtable	src/game/camera/boss_camera.cpp CBossCameraCtrl::went	boss_camera boss_camera_real	
-002D2FA4	1792	48		660	bosses	high	file 660: between 002D2ED4 and 002D36A4	src/game/camera/boss_camera.cpp CBossCameraCtrl::find_distance	boss_camera boss_camera_real	
+002D2FA4	1792	48		660	bosses	high	file 660: between 002D2ED4 and 002D36A4	src/game/camera/boss_camera.cpp CBossCameraCtrl::find_distance	boss_camera boss_camera_real boss_camera_fall	
 002D36A4	4		fields	660	bosses	high	class 0078E368: fields	src/game/camera/boss_camera.h CBossCameraCtrl	registrations	
-002D36A8	476	20		660	bosses	high	file 660: reads its variable 0078E388	src/game/camera/boss_camera.cpp CBossCameraCtrl::come_nearer	boss_camera boss_camera_real	
-002D3884	3236	108		660	bosses	high	file 660: between 002D36A8 and 002D4528	src/game/camera/boss_camera.cpp CBossCameraCtrl::look	boss_camera boss_camera_real	
-002D4528	368	28		660	bosses	high	class 0078E368: vtable	src/game/camera/boss_camera.cpp CBossCameraCtrl::begin	boss_camera boss_camera_real	
+002D36A8	476	20		660	bosses	high	file 660: reads its variable 0078E388	src/game/camera/boss_camera.cpp CBossCameraCtrl::come_nearer	boss_camera boss_camera_real boss_camera_fall	
+002D3884	3236	108		660	bosses	high	file 660: between 002D36A8 and 002D4528	src/game/camera/boss_camera.cpp CBossCameraCtrl::look	boss_camera boss_camera_real boss_camera_fall	
+002D4528	368	28		660	bosses	high	class 0078E368: vtable	src/game/camera/boss_camera.cpp CBossCameraCtrl::begin	boss_camera boss_camera_real boss_camera_fall	
 002D4698	164	12		660	bosses	high	class 0078E368: vtable	src/game/camera/boss_camera.cpp CBossCameraCtrl::end	boss_camera boss_camera_real	
 002D473C	276	8		660	bosses	high	class 0078E368: constructor	src/game/camera/boss_camera.h CBossCameraCtrl	boss_camera boss_camera_real	
 002D4850	80	4		660	bosses	high	class 0078E368: vtable			
@@ -19434,7 +19434,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C1DDC	12	4	returns constant	659	samus	high	class 0078E2E8: vtable	src/game/world/bomb_fan.h	fans actor_files	
 005C1DE8	12	4	returns constant	367	enemies	high	class 00783750: vtable			
 005C1DF4	176	12		420	bosses	high	class 00785570: vtable	src/game/world/gamma_ai.cpp CCharClassGammaAIComponent::turn_action	gamma_ai	
-005C1EA4	356			420	bosses	high	class 00785570: vtable	src/game/world/gamma_ai.h CCharClassGammaAIComponent::fight_box	gamma_in_play	
+005C1EA4	356			420	bosses	high	class 00785570: vtable	src/game/world/gamma_ai.h CCharClassGammaAIComponent::fight_box	gamma_in_play boss_camera boss_camera_real boss_camera_fall	
 005C2008	60			420	bosses	high	class 00785570: vtable	src/game/world/gamma_ai.cpp CCharClassGammaAIComponent::death_cameras	gamma_ai gamma_in_play	
 005C2044	12	4	returns constant	420	bosses	high	class 007856F0: vtable			
 005C2050	12	4	returns constant	420	bosses	high	class 00785710: vtable			

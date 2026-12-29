@@ -96,7 +96,7 @@ The Wave Beam of Area 2 opens `LE_WaveShield_Door_006`, before `Gamma_007`, and 
 | 16 | from above: ramulkens, wallfires, three events in the background, **wallfires that spit fireballs**, bees | "The creatures" | the ramulkens work (one was tried in 3b), and so do the wallfires (tried) |
 | 17 | **Metroid** `Gamma_006`, in its lair | [gamma.md](gamma.md), "In its lair" | it was beaten (walked) |
 | 18 | to the right, along swing points over lava: **Metroid** `Alpha_001`, a normal one | | it was beaten (walked) |
-| 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | [arenas.md](arenas.md) | it flees twice and was beaten (walked) |
+| 19 | to the left, along swing points: **Metroid** `Gamma_007`, with two caves; a door for the Wave Beam | [arenas.md](arenas.md) | it flees twice and was beaten (walked). She can land below the picture as its fight begins, in the original too: [scene.md](scene.md), "How it follows a fight" |
 | 20 | the elevator down to `s033_area3b`, shut from both sides on this visit ("On foot") | | arrives (tried) |
 
 ### Back to the seal

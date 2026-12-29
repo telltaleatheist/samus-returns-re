@@ -265,10 +265,10 @@ def drawn(rng):
     return said(steps, seen)
 
 
-def files_of_first_level():
+def camera_files(level="s000"):
     import packs
     rom = packs.RomFs(os.environ["MSR_DUMP"])
-    return sorted({pack[start:end] for path in rom.files if path.endswith(".pkg") and "s000" in path for pack in [rom.read(path)] for _, start, end in packs.read_pack(pack)
+    return sorted({pack[start:end] for path in rom.files if path.endswith(".pkg") and level in path for pack in [rom.read(path)] for _, start, end in packs.read_pack(pack)
              if pack[start:start + 4] == b"MSCD" and b"camera" in pack[start:end].lower()})
 
 
@@ -283,7 +283,7 @@ def regions_in(data):
 
 def real(rng, looks=False):
     steps, seen, count = 0, {}, 0
-    for data in files_of_first_level():
+    for data in camera_files():
         regions = regions_in(data)
         count += len(regions)
         for _ in range(12):

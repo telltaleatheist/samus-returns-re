@@ -188,7 +188,7 @@ def drawn(rng):
 
 def real(rng):
     steps, seen = 0, {}
-    for data in boundary.files_of_first_level():
+    for data in boundary.camera_files():
         regions = boundary.regions_in(data)
         for _ in range(12):
             steps += walk(rng, data, regions, 150, seen)
